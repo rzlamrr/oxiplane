@@ -478,6 +478,9 @@ impl QuillApp {
                     self.auth_ui.signin.phone_step.code_phone(),
                 );
             }
+            AuthorizationState::WaitPhoneNumber if self.bot_form_visible(state) => {
+                self.bot_form_view(&mut view);
+            }
             AuthorizationState::WaitPhoneNumber => {
                 view.body = tr(keys::PHONE_DESC).to_string();
             }

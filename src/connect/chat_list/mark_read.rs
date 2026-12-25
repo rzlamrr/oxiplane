@@ -110,6 +110,10 @@ impl<S: JsonSender> ConnectDriver<S> {
         chat_id: ChatId,
         id: MessageId,
     ) -> Result<Option<RequestId>, ConnectSendError> {
+        if self.session.is_bot_account() {
+            self.session.read_bot_chat(chat_id, id);
+            return Ok(None);
+        }
         let purpose = RequestPurpose::ReadChatInbox;
         if self.session.requests.has_purpose_for_chat(purpose, chat_id) {
             return Ok(None);

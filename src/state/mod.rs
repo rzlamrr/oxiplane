@@ -118,6 +118,7 @@ mod session_apply_ok;
 mod session_apply_queries;
 mod session_apply_users;
 mod session_boost_settings;
+mod session_bot_account;
 mod session_calls;
 mod session_chat_caps;
 mod session_chat_look;

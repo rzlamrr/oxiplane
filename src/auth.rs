@@ -60,6 +60,19 @@ pub fn database_error_detail(message: &str) -> Option<String> {
     (!detail.is_empty()).then_some(detail)
 }
 
+/// Whether `text` has the shape of a bot token, `<bot id>:<secret>`, so a
+/// typo is answered here instead of by the server.
+pub fn is_bot_token(text: &str) -> bool {
+    text.split_once(':').is_some_and(|(id, secret)| {
+        !id.is_empty()
+            && id.bytes().all(|b| b.is_ascii_digit())
+            && !secret.is_empty()
+            && secret
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    })
+}
+
 /// Sign-in errors whose raw message is dropped later but which the UI
 /// needs to tell apart (tdesktop `PhoneWidget::phoneSubmitFail`).
 pub fn classify_sign_in_message(message: &str) -> Option<ErrorClass> {

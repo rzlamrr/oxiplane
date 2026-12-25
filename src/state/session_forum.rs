@@ -155,6 +155,8 @@ impl Session {
         self.groups
             .supergroup_is_forum
             .insert(supergroup_id, is_forum);
+        // TDLib lists no topics to a bot: the forum reads as one chat.
+        let is_forum = is_forum && !self.is_bot_account();
         let Some(chat) = self.supergroup_chat_mut(supergroup_id) else {
             return false;
         };
@@ -166,11 +168,12 @@ impl Session {
     /// `updateNewChat`: take on the forum flag `updateSupergroup` sent ahead
     /// of the chat.
     pub(crate) fn adopt_supergroup_forum_for_chat(&mut self, chat_id: ChatId) {
+        let topics_listed = !self.is_bot_account();
         if let Some(chat) = self.chats.get_mut(&chat_id.0)
             && let ChatKind::Supergroup { supergroup_id, .. } = chat.kind
             && let Some(is_forum) = self.groups.supergroup_is_forum.get(&supergroup_id)
         {
-            chat.is_forum = Some(*is_forum);
+            chat.is_forum = Some(*is_forum && topics_listed);
         }
     }
 

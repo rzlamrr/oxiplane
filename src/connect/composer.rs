@@ -451,6 +451,12 @@ impl<S: JsonSender> ConnectDriver<S> {
             return Ok(None);
         }
         let ids = self.session.message_ids_to_view(chat_id);
+        if self.session.is_bot_account() {
+            if let Some(newest) = ids.iter().max_by_key(|id| id.0) {
+                self.session.read_bot_chat(chat_id, *newest);
+            }
+            return Ok(None);
+        }
         if ids.is_empty() {
             return Ok(None);
         }

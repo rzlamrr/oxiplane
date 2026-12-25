@@ -46,6 +46,18 @@ pub fn get_authorization_state(extra: RequestId) -> String {
     .to_string()
 }
 
+/// `checkAuthenticationBotToken token:string = Ok;`
+/// (`schema/td_api.tl:12985`): signs in as a bot. Works only in
+/// `authorizationStateWaitPhoneNumber`.
+pub fn check_authentication_bot_token(extra: RequestId, token: &str) -> String {
+    json!({
+        "@type": "checkAuthenticationBotToken",
+        "@extra": extra.as_extra(),
+        "token": token,
+    })
+    .to_string()
+}
+
 /// Slice A3: `getActiveSessions = Sessions;` (TDLib 1.8.67,
 /// `schema/td_api.tl:15102`): "Returns all active sessions of the current
 /// user."

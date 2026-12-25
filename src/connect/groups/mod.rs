@@ -8,9 +8,9 @@ use crate::telegram::envelope::{ChatKind, ParsedCommunity};
 use crate::telegram::requests::{
     add_chat_welcome_message, boost_chat, create_community, create_forum_topic,
     delete_chat_welcome_message, delete_community, delete_forum_topic, edit_chat_welcome_message,
-    edit_forum_topic, get_available_chat_boost_slots, get_chat_boost_status, get_chat_history,
-    get_chat_member, get_chat_statistics, get_community_full_info, get_forum_topics, get_me,
-    get_supergroup, get_supergroup_full_info, join_chat, leave_chat, load_chat_welcome_messages,
+    edit_forum_topic, get_available_chat_boost_slots, get_chat_boost_status, get_chat_member,
+    get_chat_statistics, get_community_full_info, get_forum_topics, get_me, get_supergroup,
+    get_supergroup_full_info, join_chat, leave_chat, load_chat_welcome_messages,
     search_chat_messages, set_chat_member_tag, set_chat_message_auto_delete_time,
     set_chat_slow_mode_delay, set_community_name, set_community_permissions, set_community_photo,
     toggle_forum_topic_closed, toggle_forum_topic_pinned, toggle_general_forum_topic_hidden,
@@ -546,14 +546,9 @@ impl<S: JsonSender> ConnectDriver<S> {
             .entry(chat_id)
             .or_default();
         preview.begin_with(extra);
-        if let Err(err) = self.sender.send_json(&get_chat_history(
-            extra,
-            chat_id,
-            MessageId(0),
-            0,
-            PREVIEW_HISTORY_LIMIT,
-            false,
-        )) {
+        let request =
+            self.chat_history_request(extra, chat_id, MessageId(0), 0, PREVIEW_HISTORY_LIMIT);
+        if let Err(err) = self.sender.send_json(&request) {
             self.session.requests.take(extra);
             self.session
                 .chat_list

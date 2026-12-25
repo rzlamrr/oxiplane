@@ -141,6 +141,10 @@ impl<S: JsonSender> ConnectDriver<S> {
         if !self.chats_path_active() {
             return Ok(None);
         }
+        if self.session.is_bot_account() {
+            self.session.chat_list.main_paging.end();
+            return Ok(None);
+        }
         if self.session.chat_list.main_paging.is_exhausted() {
             return Ok(None);
         }
@@ -192,6 +196,10 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// `TdlibChatList.loadMore`).
     pub fn maybe_load_archive_chats(&mut self) -> Result<Option<RequestId>, ConnectSendError> {
         if !self.chats_path_active() || self.session.chat_list.archive_paging.is_exhausted() {
+            return Ok(None);
+        }
+        if self.session.is_bot_account() {
+            self.session.chat_list.archive_paging.end();
             return Ok(None);
         }
         if self.session.chat_list.archive_paging.is_loading() {

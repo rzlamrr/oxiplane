@@ -21,6 +21,10 @@ impl<S: JsonSender> ConnectDriver<S> {
         if !self.chats_path_active() {
             return Ok(None);
         }
+        if self.session.is_bot_account() {
+            self.session.chat_list.folder_ended(folder_id);
+            return Ok(None);
+        }
         if self
             .session
             .chat_list

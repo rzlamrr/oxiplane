@@ -109,6 +109,8 @@ pub enum GroupCommandsKey {
 }
 
 pub struct BotsState {
+    /// Whether the account itself is a bot, and the chats it remembers.
+    pub(crate) account: BotAccount,
     /// `userTypeBot` ids from `updateUser`. Private chats with these users skip drafts.
     pub(crate) bot_user_ids: HashSet<i64>,
     /// Cached `botInfo` from `getUserFullInfo` / `updateUserFullInfo`, keyed
@@ -236,6 +238,7 @@ impl BotsState {
 
     pub(crate) fn new() -> Self {
         Self {
+            account: BotAccount::default(),
             bot_user_ids: HashSet::new(),
             bot_info: HashMap::new(),
             bot_start_params: HashMap::new(),

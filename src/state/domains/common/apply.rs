@@ -79,6 +79,7 @@ impl Session {
                     && *id > 0
                 {
                     self.my_user_id = Some(*id);
+                    self.note_bot_account();
                 }
                 if name == "prefer_ipv6"
                     && let OptionValue::Boolean(on) = &value

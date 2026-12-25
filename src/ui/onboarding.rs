@@ -30,10 +30,12 @@ impl QuillApp {
         let auth = &disk_full.unwrap_or_else(|| self.signin_view(auth, &state));
         // "Wrong number?" swaps the code form for the phone form.
         let editing_phone = signin_open && self.signin_phone_visible(&state) && !show_phone;
-        let show_phone = show_phone || editing_phone;
+        let bot_form = signin_open && self.bot_form_visible(&state);
+        let show_phone = (show_phone || editing_phone) && !bot_form;
         let show_code = show_code && !editing_phone;
         let busy = self.auth_submit_busy();
         let can_qr = signin_open
+            && !bot_form
             && quill::auth::can_request_qr_login(&self.current_auth())
             && (self.live.is_some() || self.auth_demo.demo_inputs);
         let live_or_demo = self.live.is_some() || self.auth_demo.demo_inputs;
@@ -105,7 +107,9 @@ impl QuillApp {
                 form = form.child(element);
             }
         }
-        if show_phone || show_code {
+        if bot_form {
+            form = form.child(self.bot_form(busy, locked, error_elements, cx));
+        } else if show_phone || show_code {
             for element in error_elements {
                 form = form.child(element);
             }
@@ -173,6 +177,13 @@ impl QuillApp {
                     .disabled(busy)
                     .on_click(cx.listener(|this, _, _, cx| this.request_qr_login(cx))),
             );
+        }
+        if signin_open
+            && !bot_form
+            && live_or_demo
+            && matches!(state, AuthorizationState::WaitPhoneNumber)
+        {
+            form = form.child(self.bot_form_link(busy, cx));
         }
         if matches!(auth.action, AuthAction::PremiumRequired)
             && let AuthorizationState::WaitPremiumPurchase {

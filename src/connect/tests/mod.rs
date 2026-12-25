@@ -9,6 +9,7 @@ mod auth_leftovers;
 mod birthday_gift;
 mod boost_box;
 mod boost_level_refresh;
+mod bot_login;
 mod bot_pending;
 mod bot_verification;
 mod bots;
