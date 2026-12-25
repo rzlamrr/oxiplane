@@ -53,7 +53,7 @@ fn archive_avatar(size: f32) -> AnyElement {
     div()
         .size(px(size))
         .flex_none()
-        .rounded_full()
+        .rounded(crate::ui::oxi_look::avatar_radius(px(size)))
         .bg(bg_badge_muted())
         .flex()
         .items_center()

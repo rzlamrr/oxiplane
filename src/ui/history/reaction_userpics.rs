@@ -3,6 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::ui::image_budget::{SizedSource, sized_image};
+use crate::ui::oxi_look::avatar_radius;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use std::path::PathBuf;
@@ -34,7 +35,7 @@ pub(super) fn userpics(name: String, reactors: &[(String, Option<PathBuf>)], fil
                 .absolute()
                 .top(px(-inset))
                 .left(px(STEP * ix as f32 - inset))
-                .rounded_full()
+                .rounded(avatar_radius(px(SIZE + 2. * inset)))
                 .when(ringed, |this| {
                     this.debug_selector(move || ring)
                         .border(px(STROKE))
@@ -63,7 +64,7 @@ fn face(selector: String, name: &str, photo: Option<&std::path::Path>) -> AnyEle
                 px(SIZE),
             ))
             .size(px(SIZE))
-            .rounded_full()
+            .rounded(avatar_radius(px(SIZE)))
             .object_fit(ObjectFit::Cover)
             .with_fallback(initials),
         )

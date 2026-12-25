@@ -265,7 +265,7 @@ impl QuillApp {
                                 .rounded(radius)
                                 .bg(quote_bg)
                                 .text_xs()
-                                .font_family(super::message_text::MONO_FONT)
+                                .font_family(crate::ui::oxi_look::mono_font())
                                 .max_h(px(240.))
                                 .overflow_y_scroll()
                                 .child(clip(preview, 6000)),

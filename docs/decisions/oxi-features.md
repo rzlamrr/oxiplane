@@ -84,6 +84,22 @@ the main window, chat windows, calls, picture in picture, the screen chooser
 and Quill's own notifications. Notifications drawn by the system are not
 covered. Linux has no such setting; the page says that it has no effect there.
 
+## Look
+
+`src/oxi/look.rs`, drawn by `src/ui/oxi_look.rs`, all off by default: corners
+of bubbles and profile pictures, the font of code, own text or icons for the
+"edited" and "deleted" marks, and which buttons the main menu, the message box
+and the message menu show. AyuGram's icons, logos and theme are left out: this
+client has its own branding.
+
+- Hiding a button hides only the button. Files still drop and paste, and `/`
+  still lists commands. Without the microphone the button is Send, also over
+  an empty field.
+- Settings can't be hidden from the main menu, so everything can be brought
+  back.
+- "With Ctrl or Shift" is decided as the message menu opens.
+- Avatars drawn by the system (notifications, the tray) stay as they are.
+
 ## Small options
 
 A new install has AyuGram's defaults: profiles show the Bot API id, ads are

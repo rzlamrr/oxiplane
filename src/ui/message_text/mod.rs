@@ -345,11 +345,11 @@ pub(super) fn message_footer_meta(meta: &FooterMeta) -> Option<AnyElement> {
     let tooltip = meta.tooltip.clone();
     let alpha = footer_alpha(meta.delivery.is_outgoing());
     let label = if meta.deleted {
-        Some(tr(keys::Q_OXI_DELETED))
+        Some(super::oxi_look::mark(super::oxi_look::Mark::Deleted))
     } else if meta.imported {
-        Some(tr(keys::IMPORTED))
+        Some(tr(keys::IMPORTED).into_any_element())
     } else if meta.edited {
-        Some(tr(keys::Q_MEDIA_EDITED))
+        Some(super::oxi_look::mark(super::oxi_look::Mark::Edited))
     } else {
         None
     };
@@ -422,6 +422,7 @@ pub(super) fn kit_avatar_element(
         return Avatar::new()
             .name(name)
             .with_size(size)
+            .rounded(super::oxi_look::avatar_radius(size))
             // Decoded at the drawn size, not the file's (`image_budget`).
             .src(super::image_budget::sized_image(
                 super::image_budget::SizedSource::Path(std::sync::Arc::from(path)),
@@ -454,7 +455,7 @@ fn initials_circle(name: &str, size: Pixels) -> AnyElement {
     div()
         .size(size)
         .flex_none()
-        .rounded_full()
+        .rounded(super::oxi_look::avatar_radius(size))
         .flex()
         .items_center()
         .justify_center()
@@ -527,16 +528,6 @@ pub(super) fn message_chrome(
         max_width: None,
     }
 }
-
-/// Monospace family for `code` / `pre` entity runs (Phase 4.1). macOS has
-/// no generic `monospace` alias, so name its system face; elsewhere the
-/// generic family resolves through the platform font stack.
-#[cfg(target_os = "macos")]
-pub(super) const MONO_FONT: &str = "Menlo";
-#[cfg(target_os = "windows")]
-pub(super) const MONO_FONT: &str = "Consolas";
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
-pub(super) const MONO_FONT: &str = "monospace";
 
 /// Custom emoji ids in `entities` → downloaded sticker image paths, via the
 /// EmojiPanel's `getCustomEmojiStickers` cache (thumbnail first, else static
@@ -711,7 +702,7 @@ fn paint_text_run(
         el = el.line_through();
     }
     if style.code || style.pre {
-        el = el.font_family(MONO_FONT);
+        el = el.font_family(crate::ui::oxi_look::mono_font());
     }
     if style.pre {
         return pre_block(order, breaks, run, msg_key, is_caption, index, font, cx);
@@ -799,7 +790,7 @@ fn pre_block(
         .px_2()
         .py_1()
         .my_1()
-        .font_family(MONO_FONT)
+        .font_family(crate::ui::oxi_look::mono_font())
         .when_some(language, |this, language| {
             // tdesktop copies the block on a click on this line.
             let text = copy_text.clone();

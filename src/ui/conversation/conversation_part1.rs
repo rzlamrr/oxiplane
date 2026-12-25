@@ -4,6 +4,7 @@ use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::chrome::frame::ConversationFrame;
 use quill::lang::{keys, tr};
+use quill::oxi::look::ComposerButton;
 
 impl QuillApp {
     /// One part of the open chat's column: the composer
@@ -444,33 +445,21 @@ impl QuillApp {
                     .gap(px(self.density().composer_gap))
                     .when(show_attach, |row| {
                         row.when_some(self.bot_menu_button(cx), |row, button| row.child(button))
-                            .child(
-                                self.ai_compose_attach_column(
-                                    self.attach_menu_button(polls_allowed, cx)
-                                        .into_any_element(),
-                                    cx,
-                                ),
-                            )
-                            .child(
-                                Button::new("composer-emoji")
-                                    .icon(IconName::FaceSlightlySmiling)
-                                    .ghost()
-                                    .tooltip(if self.sticker_panel_open() {
-                                        tr(keys::Q_CHAT_CLOSE_STICKERS)
-                                    } else {
-                                        tr(keys::Q_CHAT_STICKERS)
-                                    })
-                                    .accessibility_label(tr(keys::Q_CHAT_STICKERS))
-                                    .on_click(cx.listener(|this, _, _, cx| {
-                                        this.toggle_media_panel(
-                                            super::media_panel::PanelTab::Emoji,
-                                            cx,
-                                        );
-                                    })),
-                            )
-                            .when(rich_preview.is_none(), |row| {
-                                row.child(self.format_menu_button(cx))
+                            .children({
+                                let attach = self
+                                    .shows_composer_button(ComposerButton::Attach)
+                                    .then(|| self.attach_menu_button(polls_allowed, cx))
+                                    .map(IntoElement::into_any_element);
+                                self.ai_compose_attach_column(attach, cx)
                             })
+                            .when(self.shows_composer_button(ComposerButton::Emoji), |row| {
+                                row.child(self.composer_emoji_button(cx))
+                            })
+                            .when(
+                                rich_preview.is_none()
+                                    && self.shows_composer_button(ComposerButton::Formatting),
+                                |row| row.child(self.format_menu_button(cx)),
+                            )
                     })
                     .when(!show_attach, |row| row.children(self.ai_compose_button(cx)))
                     .when_some(rich_preview, |row, preview| row.child(preview))

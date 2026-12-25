@@ -1,6 +1,7 @@
 //! Methods moved out of `message_text.rs` to keep files under 1000 lines.
 
 use super::*;
+use crate::ui::oxi_look::{Mark, mark_width};
 
 impl FooterMeta {
     pub(in crate::ui) fn of(
@@ -58,8 +59,12 @@ impl FooterMeta {
     /// extras that precede it.
     pub(in crate::ui) fn reserve(&self, base: Pixels) -> Pixels {
         let mut width = base;
-        if self.edited || self.imported || self.deleted {
+        if self.deleted {
+            width += mark_width(Mark::Deleted);
+        } else if self.imported {
             width += px(44.);
+        } else if self.edited {
+            width += mark_width(Mark::Edited);
         }
         if self.pinned {
             width += px(20.);

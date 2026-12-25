@@ -6,6 +6,7 @@
 //!
 //! - [`prefs`]: the switches. One process-wide set, read by the driver and
 //!   the views wherever a request would go out.
+//! - [`look`]: fonts, corners, marks and which buttons show.
 //! - [`options`]: the small options (peer IDs, seconds, questions before
 //!   sending, hidden stories, ads and similar channels, local Premium).
 //! - [`kept`]: the messages kept per account, a field of `Session`.
@@ -16,6 +17,7 @@
 pub(crate) mod agent_deletes;
 pub mod details;
 pub mod kept;
+pub mod look;
 pub mod options;
 pub mod prefs;
 pub mod remote_file_id;

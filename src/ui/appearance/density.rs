@@ -71,7 +71,7 @@ impl QuillApp {
     /// window's history measures its rows again around its anchor, and what
     /// was placed in the old sizes (a pinned-row drag, the tab strips'
     /// scroll to the selected tab) starts over.
-    pub(super) fn appearance_layout_changed(&mut self, cx: &mut Context<Self>) {
+    pub(in crate::ui) fn appearance_layout_changed(&mut self, cx: &mut Context<Self>) {
         self.chat_list.pin.end_drag();
         self.keep_chat_list_top();
         self.folders.tabs_revealed.set(None);

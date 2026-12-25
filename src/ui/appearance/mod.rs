@@ -194,6 +194,7 @@ impl QuillApp {
         } else {
             u64::from(accent)
         };
+        super::oxi_look::apply(cx);
         let applied = (mode, look, hc, scale, family.clone());
         if self.preferences.appearance_applied.as_ref() == Some(&applied) {
             return;
@@ -420,6 +421,8 @@ impl QuillApp {
                 cx.theme().foreground
             },
             joined_above: false,
+            ends_run: true,
+            radius: super::oxi_look::bubble_radius(cx),
             out_fill: self
                 .chat_look(self.open_chat_id().map(|c| c.0), cx)
                 .outgoing,

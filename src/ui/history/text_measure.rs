@@ -215,7 +215,7 @@ impl<'a> Measurer<'a> {
     fn advance(&mut self, face: Face, c: char) -> f32 {
         let font_id = *self.fonts.entry(face).or_insert_with(|| {
             let family = if face.mono {
-                SharedString::from(crate::ui::message_text::MONO_FONT)
+                crate::ui::oxi_look::mono_font()
             } else {
                 self.family.clone()
             };

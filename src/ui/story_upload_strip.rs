@@ -217,7 +217,7 @@ impl QuillApp {
                     .id(("story-upload-cancel", chat_id as u64))
                     .absolute()
                     .inset_0()
-                    .rounded_full()
+                    .rounded(super::oxi_look::avatar_radius(px(size)))
                     .flex()
                     .items_center()
                     .justify_center()

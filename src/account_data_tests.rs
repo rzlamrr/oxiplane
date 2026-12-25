@@ -364,6 +364,10 @@ const KEPT: &[(&str, &str)] = &[
         "the same key wrapped by the passcode; goes with the folder",
     ),
     (
+        "oxi_look.json",
+        "app-wide look options (fonts, corners, marks, buttons)",
+    ),
+    (
         "prefs.json",
         "device preference (notification view, sounds, keys)",
     ),

@@ -101,7 +101,7 @@ pub(super) fn reply_bar(
                 .children(avatars.iter().enumerate().map(|(ix, (name, photo))| {
                     div()
                         .when(ix > 0, |this| this.ml(px(-6.)))
-                        .rounded_full()
+                        .rounded(super::oxi_look::avatar_radius(px(BAR_AVATAR + 2.)))
                         .border_1()
                         .border_color(if outgoing {
                             accent_strong()

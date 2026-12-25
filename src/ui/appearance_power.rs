@@ -74,6 +74,16 @@ pub(super) fn interface_font(stored: &str, cx: &App) -> String {
         .map_or_else(|| default.clone(), str::to_string)
 }
 
+/// The installed spelling of a stored family; `None` for the default or a
+/// font that is no longer installed.
+pub(super) fn installed_family(stored: &str, cx: &App) -> Option<SharedString> {
+    if stored.trim().is_empty() {
+        return None;
+    }
+    quill::font_choice::resolve(stored, installed_fonts(cx))
+        .map(|name| SharedString::from(name.to_string()))
+}
+
 /// The switch id for a power-saving flag.
 fn flag_id(flag: Flag) -> &'static str {
     match flag {
@@ -161,6 +171,22 @@ impl QuillApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> FontPicker {
+        Self::new_family_picker(
+            stored,
+            |this, family, cx| this.set_appearance(cx, |a| a.font_family = family),
+            window,
+            cx,
+        )
+    }
+
+    /// A picker of installed families that saves the chosen one ("" for
+    /// "Default") through `save`.
+    pub(in crate::ui) fn new_family_picker(
+        stored: &str,
+        save: fn(&mut Self, String, &mut Context<Self>),
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> FontPicker {
         let installed = installed_fonts(cx);
         let mut items = vec![FontChoice { family: None }];
         items.extend(installed.iter().map(|name| FontChoice {
@@ -180,13 +206,13 @@ impl QuillApp {
         });
         cx.subscribe(
             &picker,
-            |this, _, event: &SelectEvent<SearchableVec<FontChoice>>, cx| {
+            move |this, _, event: &SelectEvent<SearchableVec<FontChoice>>, cx| {
                 let SelectEvent::Confirm(value) = event;
                 let family = value
                     .clone()
                     .flatten()
                     .map_or_else(String::new, |name| name.to_string());
-                this.set_appearance(cx, |a| a.font_family = family);
+                save(this, family, cx);
             },
         )
         .detach();

@@ -313,7 +313,7 @@ impl MediaCorners {
             bg_bubble_incoming()
         });
         let large = if led {
-            cx.theme().radius_2xl() - px(1.)
+            (crate::ui::oxi_look::bubble_radius(cx) - px(1.)).max(px(0.))
         } else {
             px(MEDIA_SMALL_RADIUS)
         };
@@ -331,22 +331,24 @@ impl MediaCorners {
     /// the bottom corner on the avatar's side, and the top one there when
     /// the bubble joins the one above. Only corners that sit on the bubble's
     /// edge change, so the tile's outline follows the bubble's
-    /// (Telegram Desktop `Media::adjustedBubbleRounding`).
-    pub(in crate::ui) fn joined(self, right: bool, joined_above: bool) -> Self {
+    /// (Telegram Desktop `Media::adjustedBubbleRounding`). The last bubble of
+    /// a run (`ends_run`) has no small bottom corner once tails are removed.
+    pub(in crate::ui) fn joined(self, right: bool, joined_above: bool, ends_run: bool) -> Self {
         // Inside the bubble's 1 px border, as the large radius is.
         let joined = px(crate::ui::synthetic::JOINED_RADIUS - 1.);
         let cap = |own: Pixels, on: bool| {
             if on && own > px(MEDIA_SMALL_RADIUS) {
-                joined
+                joined.min(own)
             } else {
                 own
             }
         };
+        let bottom = crate::ui::oxi_look::small_bottom(ends_run);
         Self {
             tl: cap(self.tl, !right && joined_above),
             tr: cap(self.tr, right && joined_above),
-            br: cap(self.br, right),
-            bl: cap(self.bl, !right),
+            br: cap(self.br, right && bottom),
+            bl: cap(self.bl, !right && bottom),
             behind: self.behind,
         }
     }
@@ -358,7 +360,7 @@ impl MediaCorners {
     pub(in crate::ui) fn bare(cx: &App, right: bool, joined_above: bool) -> Self {
         let joined = |side: bool| !(joined_above && side);
         Self::edges(
-            cx.theme().radius_2xl(),
+            crate::ui::oxi_look::bubble_radius(cx),
             joined(!right),
             joined(right),
             true,
@@ -495,18 +497,18 @@ mod tests {
         let large = px(17.);
         let joined = px(crate::ui::synthetic::JOINED_RADIUS - 1.);
         let all = super::MediaCorners::edges(large, true, true, true, true, None);
-        let incoming = all.joined(false, true);
+        let incoming = all.joined(false, true, true);
         assert_eq!(
             (incoming.tl, incoming.tr, incoming.br, incoming.bl),
             (joined, large, large, joined)
         );
-        let outgoing = all.joined(true, false);
+        let outgoing = all.joined(true, false, true);
         assert_eq!(
             (outgoing.tl, outgoing.tr, outgoing.br, outgoing.bl),
             (large, large, joined, large)
         );
-        let under_caption =
-            super::MediaCorners::edges(large, true, true, false, false, None).joined(false, false);
+        let under_caption = super::MediaCorners::edges(large, true, true, false, false, None)
+            .joined(false, false, true);
         assert_eq!(under_caption.bl, px(super::MEDIA_SMALL_RADIUS));
     }
 }

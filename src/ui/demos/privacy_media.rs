@@ -302,12 +302,52 @@ impl QuillApp {
             "accent" => {
                 self.appearance.accent_rgb = 0x8b5cf6;
             }
+            "look" => self.demo_showcase_look(ChatId(sc::HIKERS), cx),
             "calls" => self.demo_showcase_calls(),
             "contacts" => self.demo_showcase_contacts(),
             _ => {}
         }
         // The README captures carry no debug caption.
         self.connection.clear_note();
+    }
+
+    /// The look options (`quill::oxi::look`) away from their defaults, on a
+    /// chat whose last messages were edited and deleted.
+    fn demo_showcase_look(&mut self, chat: ChatId, cx: &mut Context<Self>) {
+        let last: Vec<i64> = self
+            .session()
+            .and_then(|session| session.histories.get(&chat.0))
+            .map(|history| {
+                history
+                    .messages
+                    .iter()
+                    .rev()
+                    .take(2)
+                    .map(|(id, _)| *id)
+                    .collect()
+            })
+            .unwrap_or_default();
+        if let [deleted, edited] = last.as_slice() {
+            self.demo_apply_jsons([
+                format!(
+                    r#"{{"@type":"updateMessageEdited","chat_id":{},"message_id":{edited},"edit_date":1700000000}}"#,
+                    chat.0
+                ),
+                format!(
+                    r#"{{"@type":"updateDeleteMessages","chat_id":{},"message_ids":[{deleted}],"is_permanent":true,"from_cache":false}}"#,
+                    chat.0
+                ),
+            ]);
+        }
+        self.set_look(cx, |look| {
+            look.bubble_radius = Some(4);
+            look.remove_bubble_tail = true;
+            look.avatar_corners = 7;
+            look.edited_mark = "✎ changed".into();
+            look.deleted_mark = "🧹 gone".into();
+            look.show_button(quill::oxi::look::ComposerButton::Emoji, false);
+            look.show_button(quill::oxi::look::ComposerButton::Microphone, false);
+        });
     }
 
     fn demo_ready_text_entities(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
