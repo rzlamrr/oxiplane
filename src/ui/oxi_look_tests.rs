@@ -15,11 +15,14 @@ use gpui_kit::{
 };
 use quill::ids::{ChatId, MessageId};
 use quill::main_menu::Entry;
-use quill::oxi::look::{ComposerButton, LookOptions, MarkStyle, MenuVisibility, current, load};
+use quill::oxi::look::{
+    ComposerButton, LookOptions, MARK_MAX_CHARS, MarkStyle, MenuVisibility, current, load,
+};
 use quill::settings_catalog::Page;
 
 const CHAT: ChatId = crate::ui::message_menu_ui::origin_rows::TIMES_CHAT;
 const MESSAGE: MessageId = MessageId(71);
+const FORWARD_CHAT: ChatId = crate::ui::message_menu_ui::origin_rows::FORWARD_CHAT;
 
 struct Ui {
     app: Entity<QuillApp>,
@@ -84,22 +87,32 @@ impl Ui {
     /// Open the message's menu with or without Shift held, say whether it
     /// has the reactions, and close it.
     fn menu_has_reactions(&mut self, modifiers: Modifiers) -> bool {
+        self.menu_has("reaction-strip", CHAT, MESSAGE, modifiers)
+    }
+
+    fn menu_has(
+        &mut self,
+        id: &'static str,
+        chat_id: ChatId,
+        message_id: MessageId,
+        modifiers: Modifiers,
+    ) -> bool {
         self.cx.simulate_modifiers_change(modifiers);
         self.cx.update(|window, cx| {
             self.app.update(cx, |app, cx| {
                 if let Some(session) = app.demo_session.as_mut() {
-                    seed_reaction_options(session, CHAT, MESSAGE);
+                    seed_reaction_options(session, chat_id, message_id);
                 }
                 let menu = MessageMenuState {
-                    chat_id: CHAT,
-                    message_id: MESSAGE,
+                    chat_id,
+                    message_id,
                     position: point(px(400.), px(300.)),
                 };
                 app.open_message_menu(menu, window, cx);
             });
         });
         self.frames();
-        let shown = self.has("reaction-strip");
+        let shown = self.has(id);
         self.app
             .update(&mut self.cx, |app, _| app.close_message_menu());
         self.cx.simulate_modifiers_change(Modifiers::default());
@@ -151,6 +164,29 @@ fn reactions_can_wait_for_a_modifier(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn hidden_views_take_the_date_of_a_forward_along(cx: &mut TestAppContext) {
+    let _prefs = own_appearance_prefs("quill-look-views");
+    let mut ui = Ui::new(cx);
+    ui.app.update(&mut ui.cx, |app, cx| {
+        if let Some(session) = app.demo_session.as_mut() {
+            session.open_chat(FORWARD_CHAT);
+        }
+        cx.notify();
+    });
+    ui.frames();
+    let plain = Modifiers::default();
+    let forward = MessageId(40);
+    let date = "menu-original-date";
+    assert!(ui.menu_has(date, FORWARD_CHAT, forward, plain));
+    ui.set(|look| look.menu_views = MenuVisibility::Hidden);
+    assert!(!ui.menu_has(date, FORWARD_CHAT, forward, plain));
+    assert!(
+        ui.menu_has("menu-copy", FORWARD_CHAT, forward, plain),
+        "the rest stays"
+    );
+}
+
+#[gpui_kit::test]
 fn the_settings_page_changes_and_saves_the_look(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("quill-look-page");
     let mut ui = Ui::new(cx);
@@ -192,6 +228,9 @@ fn shapes_and_marks_follow_the_options(cx: &mut TestAppContext) {
     assert!(middle.top_left < px(12.), "joined to the one above");
     assert_eq!(bubble_corners(true, true, false, px(2.)).top_right, px(2.));
     assert!(mark_width(Mark::Deleted) > default_width);
+    ui.set(|look| look.deleted_mark = "W".repeat(MARK_MAX_CHARS));
+    // DejaVu Sans, a common Linux default, draws a W 11.9px wide at 12px.
+    assert!(mark_width(Mark::Deleted) >= px(11.9 * MARK_MAX_CHARS as f32));
     assert_eq!(mark_width(Mark::Edited), default_width);
     assert!(!mono_font().contains("No Such"), "not installed");
 }
