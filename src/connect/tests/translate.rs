@@ -161,7 +161,7 @@ fn translate_selection_round_trips_a_text_job() {
     let mut h = Harness::new();
     let job = h
         .driver
-        .translate_selection("Привет, мир", "en")
+        .translate_selection(ChatId(7), "Привет, мир", "en")
         .expect("request");
     let v = sent_request(&h.recorder, "translateText");
     assert_eq!(v["text"]["text"], "Привет, мир");
@@ -186,7 +186,11 @@ fn translate_selection_round_trips_a_text_job() {
             entities: Vec::new(),
         })
     );
-    assert!(h.driver.translate_selection("   ", "en").is_err());
+    assert!(
+        h.driver
+            .translate_selection(ChatId(7), "   ", "en")
+            .is_err()
+    );
 }
 
 #[test]
@@ -563,8 +567,14 @@ mod external {
     #[test]
     fn a_selection_is_translated_and_a_closed_box_sends_nothing() {
         let (mut h, http) = with_google();
-        let kept = h.driver.translate_selection("uno", "en").expect("asked");
-        let closed = h.driver.translate_selection("dos", "en").expect("asked");
+        let kept = h
+            .driver
+            .translate_selection(ChatId(7), "uno", "en")
+            .expect("asked");
+        let closed = h
+            .driver
+            .translate_selection(ChatId(7), "dos", "en")
+            .expect("asked");
         h.driver.session.drop_text_translation(closed);
         h.driver.external_translate_tick();
         h.driver.external_translate_queue().work_off();
@@ -617,6 +627,68 @@ mod external {
         );
     }
 
+    fn receive_part(h: &mut Harness) {
+        receive(
+            h,
+            serde_json::json!({"@type": "messageRichMessage", "message": {
+            "@type": "richMessage", "is_full": false, "is_rtl": false, "blocks": [
+                {"@type": "pageBlockParagraph",
+                 "text": {"@type": "richTextPlain", "text": "Hola"}},
+            ]}}),
+        );
+    }
+
+    #[test]
+    fn a_partial_rich_message_is_loaded_before_it_is_sent() {
+        let (mut h, http) = with_google();
+        receive_part(&mut h);
+        h.driver
+            .translate_message(ChatId(7), MessageId(42), "en")
+            .expect("asked");
+        let load = sent_request(&h.recorder, "getFullRichMessage");
+        h.driver.external_translate_tick();
+        h.driver.external_translate_queue().work_off();
+        assert!(http.0.lock().unwrap().is_empty(), "not the part");
+        assert!(matches!(of_42(&h), Some(Translation::Pending { .. })));
+
+        h.ingest(
+            &serde_json::json!({"@type": "richMessage", "@extra": load["@extra"],
+                "is_full": true, "is_rtl": false, "blocks": [
+                {"@type": "pageBlockParagraph",
+                 "text": {"@type": "richTextPlain", "text": "Hola"}},
+                {"@type": "pageBlockParagraph",
+                 "text": {"@type": "richTextPlain", "text": "Mundo"}},
+            ]})
+            .to_string(),
+        );
+        h.driver.external_translate_tick();
+        h.driver.external_translate_queue().work_off();
+        h.driver.external_translate_tick();
+        let Some(Translation::DoneRich(rich)) = of_42(&h) else {
+            panic!("a rich translation, got {:?}", of_42(&h));
+        };
+        assert!(rich.copy_text().contains("Mundo!"));
+    }
+
+    #[test]
+    fn a_partial_rich_message_that_cannot_be_loaded_fails() {
+        let (mut h, http) = with_google();
+        receive_part(&mut h);
+        h.driver
+            .translate_message(ChatId(7), MessageId(42), "en")
+            .expect("asked");
+        let load = sent_request(&h.recorder, "getFullRichMessage");
+        h.ingest(
+            &serde_json::json!({"@type": "error", "@extra": load["@extra"],
+                "code": 500, "message": "X"})
+            .to_string(),
+        );
+        assert!(h.driver.external_translate_tick());
+        assert!(matches!(of_42(&h), Some(Translation::Failed { .. })));
+        h.driver.external_translate_queue().work_off();
+        assert!(http.0.lock().unwrap().is_empty());
+    }
+
     #[test]
     fn an_edit_or_another_provider_drops_the_old_text() {
         let (mut h, http) = with_google();
@@ -649,9 +721,24 @@ mod external {
         h.ingest(
             r#"{"@type":"updateNewChat","chat":{"id":31,"title":"S","type":{"@type":"chatTypeSecret","secret_chat_id":3,"user_id":5},"unread_count":0}}"#,
         );
+        h.ingest(
+            &serde_json::json!({"@type": "updateNewMessage", "message": {
+                "id": 42, "chat_id": 31, "is_outgoing": false, "date": 1_700_000_000,
+                "content": {"@type": "messageText", "text":
+                    {"@type": "formattedText", "text": "Hola", "entities": []}},
+            }})
+            .to_string(),
+        );
+        let loaded = h.driver.session.loaded_message(ChatId(31), MessageId(42));
+        assert!(loaded.is_some(), "the chat alone must refuse it");
         assert!(
             h.driver
                 .translate_message(ChatId(31), MessageId(42), "en")
+                .is_err()
+        );
+        assert!(
+            h.driver
+                .translate_selection(ChatId(31), "Hola", "en")
                 .is_err()
         );
         h.driver.external_translate_queue().work_off();

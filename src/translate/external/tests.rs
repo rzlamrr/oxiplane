@@ -219,13 +219,52 @@ fn a_worker_thread_answers_and_ends_with_the_queue() {
     }
     let (sender, reports) = std::sync::mpsc::channel();
     let mut queue = TranslateQueue::threaded(Arc::new(Reports(sender)));
-    queue.push(job(TranslateProvider::Google, "id"));
-    queue.push(job(TranslateProvider::Google, "id"));
-    reports.recv().unwrap();
-    reports.recv().unwrap();
+    for request in [1, 2] {
+        queue.push(Job {
+            request: RequestId(request),
+            ..job(TranslateProvider::Google, "id")
+        });
+    }
+    let mut answers = queue.wait_for_answers(2);
+    answers.sort_by_key(|(request, _)| request.0);
+    assert!(matches!(
+        answers.as_slice(),
+        [
+            (RequestId(1), Translation::Done { text: one, .. }),
+            (RequestId(2), Translation::Done { text: two, .. }),
+        ] if one == "Halo" && two == "Halo"
+    ));
+    assert_eq!(reports.try_iter().count(), 2);
     drop(queue);
     // The workers held the last senders.
     assert!(reports.recv().is_err());
+}
+
+/// The job stops being wanted while its first request is out.
+#[test]
+fn a_job_dropped_during_a_request_sends_nothing_more() {
+    use std::sync::{OnceLock, Weak};
+    #[derive(Default)]
+    struct Drops {
+        queue: OnceLock<Weak<TranslateQueue>>,
+        asked: Mutex<usize>,
+    }
+    impl Http for Drops {
+        fn post(&self, _: &HttpPost) -> Result<Vec<u8>, ExternalError> {
+            *self.asked.lock().unwrap() += 1;
+            let queue = self.queue.get().and_then(Weak::upgrade).unwrap();
+            queue.keep_only(|_| false);
+            Err(ExternalError::Unreachable)
+        }
+    }
+    let http = Arc::new(Drops::default());
+    let mut queue = TranslateQueue::manual(http.clone());
+    queue.push(job(TranslateProvider::Google, "id"));
+    let queue = Arc::new(queue);
+    assert!(http.queue.set(Arc::downgrade(&queue)).is_ok());
+    queue.work_off();
+    assert_eq!(*http.asked.lock().unwrap(), 1);
+    assert!(queue.take_answers().is_empty());
 }
 
 #[test]

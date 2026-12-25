@@ -35,4 +35,8 @@ regexes = [
     # src/carrier/script.rs tests)
     '''00112233445566778899aabbccddeeff''',
     '''ffeeddccbbaa99887766554433221100''',
+    # the public key Google's own web page translation widget sends, the same
+    # for every visitor; not a key of this project
+    # (src/translate/external/google.rs)
+    '''AIzaSyATBXajvzQLTDHEQbcpq0Ihe0vWDHmO520''',
 ]

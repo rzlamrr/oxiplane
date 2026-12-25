@@ -3,8 +3,9 @@
 //! The driver hands in jobs and takes answers out on its poll; two worker
 //! threads do the blocking requests in between and poke the poll loop when
 //! one is done. A job is named by the `RequestId` of the pending
-//! translation it serves. Dropping the queue (the account closed) ends the
-//! workers after the request they are in.
+//! translation it serves, and is dropped once nobody waits for it, also
+//! between the requests of one job. Dropping the queue (the account closed)
+//! ends the workers after the request they are in.
 
 use super::http::{Http, network};
 use super::{ExternalError, TranslateProvider, parse, request, rich};
@@ -12,7 +13,9 @@ use crate::ids::RequestId;
 use crate::locks::lock_or_recover;
 use crate::state::Translation;
 use crate::telegram::envelope::RichMessageContent;
-use std::collections::VecDeque;
+use crate::thread_guard::{InflightSlot, run_guarded, spawn_guarded};
+use std::collections::{HashSet, VecDeque};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::time::Duration;
 
@@ -44,8 +47,16 @@ pub struct Job {
 #[derive(Default)]
 struct Shelf {
     jobs: VecDeque<Job>,
+    /// The jobs somebody waits for: queued, or with a worker.
+    wanted: HashSet<RequestId>,
     answers: Vec<(RequestId, Translation)>,
     closed: bool,
+}
+
+impl Shelf {
+    fn wants(&self, request: RequestId) -> bool {
+        !self.closed && self.wanted.contains(&request)
+    }
 }
 
 struct Shared {
@@ -57,8 +68,9 @@ struct Shared {
 
 pub struct TranslateQueue {
     shared: Arc<Shared>,
-    /// Worker threads started so far (at the first jobs, up to `limit`).
-    started: usize,
+    /// Worker threads alive: they start with the first jobs, up to `limit`,
+    /// and one that is gone is replaced at the next job.
+    workers: Arc<AtomicUsize>,
     limit: usize,
 }
 
@@ -77,7 +89,7 @@ impl TranslateQueue {
                 http,
                 first_wait,
             }),
-            started: 0,
+            workers: Arc::default(),
             limit,
         }
     }
@@ -107,42 +119,62 @@ impl TranslateQueue {
     }
 
     pub fn push(&mut self, job: Job) {
-        lock_or_recover(&self.shared.shelf).jobs.push_back(job);
-        if self.started < self.limit {
+        let mut shelf = lock_or_recover(&self.shared.shelf);
+        shelf.wanted.insert(job.request);
+        shelf.jobs.push_back(job);
+        drop(shelf);
+        if let Some(slot) = InflightSlot::acquire(&self.workers, self.limit) {
             let shared = self.shared.clone();
-            let spawned = std::thread::Builder::new()
-                .name("quill-translate".into())
-                .spawn(move || shared.work());
-            match spawned {
-                Ok(_) => self.started += 1,
-                // No thread to be had: the waiting jobs fail, rather than
-                // wait for good.
-                Err(_) if self.started == 0 => {
-                    let mut shelf = lock_or_recover(&self.shared.shelf);
-                    while let Some(job) = shelf.jobs.pop_front() {
-                        shelf
-                            .answers
-                            .push((job.request, failed(ExternalError::Unreachable)));
-                    }
+            let spawned = spawn_guarded("quill-translate", move || {
+                let _slot = slot;
+                shared.work();
+            });
+            // No thread to be had: the waiting jobs fail, rather than wait
+            // for good.
+            if spawned.is_err() && self.workers.load(Ordering::SeqCst) == 0 {
+                let mut shelf = lock_or_recover(&self.shared.shelf);
+                while let Some(job) = shelf.jobs.pop_front() {
+                    shelf.wanted.remove(&job.request);
+                    shelf
+                        .answers
+                        .push((job.request, failed(ExternalError::Unreachable)));
                 }
-                Err(_) => {}
             }
         }
         self.shared.changed.notify_all();
     }
 
-    /// Drop the waiting jobs whose translation nobody waits for any more.
-    /// Returns them.
+    /// Drop the jobs whose translation nobody waits for any more; one a
+    /// worker has sends no further request. Returns them.
     pub fn keep_only(&self, wanted: impl Fn(RequestId) -> bool) -> Vec<RequestId> {
         let mut dropped = Vec::new();
-        lock_or_recover(&self.shared.shelf).jobs.retain(|job| {
-            let keep = wanted(job.request);
+        let mut shelf = lock_or_recover(&self.shared.shelf);
+        shelf.wanted.retain(|request| {
+            let keep = wanted(*request);
             if !keep {
-                dropped.push(job.request);
+                dropped.push(*request);
             }
             keep
         });
+        shelf.jobs.retain(|job| !dropped.contains(&job.request));
+        drop(shelf);
+        if !dropped.is_empty() {
+            // A worker may be waiting to try one of them again.
+            self.shared.changed.notify_all();
+        }
         dropped
+    }
+
+    /// Wait until `count` answers are there, and take them.
+    #[cfg(test)]
+    pub(super) fn wait_for_answers(&self, count: usize) -> Vec<(RequestId, Translation)> {
+        let shelf = lock_or_recover(&self.shared.shelf);
+        let mut shelf = self
+            .shared
+            .changed
+            .wait_while(shelf, |shelf| shelf.answers.len() < count)
+            .unwrap_or_else(PoisonError::into_inner);
+        std::mem::take(&mut shelf.answers)
     }
 
     /// The answers since the last call.
@@ -188,21 +220,23 @@ impl Shared {
     fn answer(&self, job: Job) {
         let request = job.request;
         // A panic would end the worker with the job unanswered.
-        let translation =
-            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.translate(job)))
-                .unwrap_or(Err(ExternalError::BadAnswer))
-                .unwrap_or_else(failed);
-        lock_or_recover(&self.shelf)
-            .answers
-            .push((request, translation));
+        let translation = run_guarded(|| self.translate(job))
+            .unwrap_or(Err(ExternalError::BadAnswer))
+            .unwrap_or_else(failed);
+        let mut shelf = lock_or_recover(&self.shelf);
+        if !shelf.wanted.remove(&request) {
+            return;
+        }
+        shelf.answers.push((request, translation));
+        drop(shelf);
+        self.changed.notify_all();
         crate::wake::UPDATES.poke();
     }
 
     fn translate(&self, job: Job) -> Result<Translation, ExternalError> {
-        let (provider, to) = (job.provider, job.to.as_str());
         match job.text {
-            JobText::Plain(text) => {
-                let translated = self.ask(provider, &[text], to)?;
+            JobText::Plain(ref text) => {
+                let translated = self.ask_all(&job, vec![text.clone()])?;
                 let text = translated
                     .into_iter()
                     .next()
@@ -212,11 +246,9 @@ impl Shared {
                 let entities = crate::text::about::bot_description_entities(&text);
                 Ok(Translation::Done { text, entities })
             }
-            JobText::Rich(mut content) => {
-                let mut translated = Vec::new();
-                for part in parts(rich::texts(&content.blocks)) {
-                    translated.extend(self.ask(provider, &part, to)?);
-                }
+            JobText::Rich(ref content) => {
+                let mut content = content.clone();
+                let translated = self.ask_all(&job, rich::texts(&content.blocks))?;
                 rich::replace(
                     &mut content.blocks,
                     translated,
@@ -227,22 +259,46 @@ impl Shared {
         }
     }
 
+    /// The translations of `texts`, in as many requests as their size takes.
+    fn ask_all(&self, job: &Job, texts: Vec<String>) -> Result<Vec<String>, ExternalError> {
+        let split: Vec<Vec<Piece>> = texts.iter().map(|text| pieces(text)).collect();
+        let flat = split.iter().flatten().map(|piece| piece.text.to_string());
+        let mut translated = Vec::new();
+        for part in parts(flat.collect()) {
+            translated.extend(self.ask(job, &part)?);
+        }
+        let mut translated = translated.into_iter();
+        split
+            .iter()
+            .map(|pieces| {
+                let mut whole = String::new();
+                for piece in pieces {
+                    whole.push_str(&translated.next().ok_or(ExternalError::BadAnswer)?);
+                    whole.push_str(piece.gap);
+                }
+                Ok(whole)
+            })
+            .collect()
+    }
+
     /// Ask the provider, again after a failure that may pass.
-    fn ask(
-        &self,
-        provider: TranslateProvider,
-        texts: &[String],
-        to: &str,
-    ) -> Result<Vec<String>, ExternalError> {
+    fn ask(&self, job: &Job, texts: &[String]) -> Result<Vec<String>, ExternalError> {
         let mut wait = self.first_wait;
         let mut tries = 1;
         loop {
+            if !lock_or_recover(&self.shelf).wants(job.request) {
+                // Nobody reads this answer; what matters is that the text
+                // of an edited message, or one for the provider before, is
+                // not sent.
+                return Err(ExternalError::Unreachable);
+            }
             // Built for each try: Microsoft's signature carries the time.
-            let answer = request(provider, texts, to)
+            let answer = request(job.provider, texts, &job.to)
                 .and_then(|post| self.http.post(&post))
-                .and_then(|body| parse(provider, &body, texts.len()));
+                .and_then(|body| parse(job.provider, &body, texts.len()));
             match answer {
-                Err(error) if error.is_transient() && tries < TRIES && !self.pause(wait) => {
+                Err(error) if error.is_transient() && tries < TRIES => {
+                    self.pause(job.request, wait);
                     tries += 1;
                     wait = wait.saturating_mul(2);
                 }
@@ -251,15 +307,53 @@ impl Shared {
         }
     }
 
-    /// Wait `time` out; `true` when the queue closed meanwhile.
-    fn pause(&self, time: Duration) -> bool {
+    /// Wait `time` out, or until nobody wants `request` any more.
+    fn pause(&self, request: RequestId, time: Duration) {
         let shelf = lock_or_recover(&self.shelf);
-        let (shelf, _) = self
-            .changed
-            .wait_timeout_while(shelf, time, |shelf| !shelf.closed)
-            .unwrap_or_else(PoisonError::into_inner);
-        shelf.closed
+        drop(
+            self.changed
+                .wait_timeout_while(shelf, time, |shelf| shelf.wants(request))
+                .unwrap_or_else(PoisonError::into_inner),
+        );
     }
+}
+
+/// A stretch of a text that fits one request, and the white space between
+/// it and the next.
+#[derive(Debug, PartialEq, Eq)]
+struct Piece<'a> {
+    text: &'a str,
+    gap: &'a str,
+}
+
+/// `text` in pieces of at most `MAX_CHARS`, cut at a line's end, else
+/// between words, else anywhere.
+fn pieces(text: &str) -> Vec<Piece<'_>> {
+    let mut pieces = Vec::new();
+    let mut rest = text;
+    while let Some((head, _)) = rest
+        .char_indices()
+        .nth(MAX_CHARS)
+        .and_then(|(limit, _)| rest.split_at_checked(limit))
+    {
+        let text = head
+            .rsplit_once('\n')
+            .or_else(|| head.rsplit_once(char::is_whitespace))
+            .map(|(before, _)| before.trim_end())
+            .filter(|before| !before.trim().is_empty())
+            .unwrap_or(head);
+        let tail = rest.strip_prefix(text).unwrap_or_default();
+        rest = tail.trim_start();
+        let gap = tail.strip_suffix(rest).unwrap_or_default();
+        pieces.push(Piece { text, gap });
+    }
+    if !rest.is_empty() || pieces.is_empty() {
+        pieces.push(Piece {
+            text: rest,
+            gap: "",
+        });
+    }
+    pieces
 }
 
 /// `texts` in the pieces one request each carries.
@@ -295,5 +389,26 @@ mod tests {
         let long = vec!["b".repeat(MAX_CHARS - 1), "cc".into(), "d".into()];
         let sizes: Vec<usize> = parts(long).iter().map(Vec::len).collect();
         assert_eq!(sizes, [1, 2]);
+    }
+
+    #[test]
+    fn a_text_too_long_for_one_request_is_cut_between_words() {
+        assert_eq!(
+            pieces("a b"),
+            [Piece {
+                text: "a b",
+                gap: ""
+            }]
+        );
+        let line = "é".repeat(MAX_CHARS - 10);
+        let words = format!("{line}\n\n{line} {line}");
+        let cut = pieces(&words);
+        let gaps: Vec<&str> = cut.iter().map(|piece| piece.gap).collect();
+        assert_eq!(gaps, ["\n\n", " ", ""]);
+        assert!(cut.iter().all(|piece| piece.text == line));
+        // No white space to cut at.
+        let solid = "x".repeat(MAX_CHARS * 2 + 1);
+        let sizes: Vec<usize> = pieces(&solid).iter().map(|p| p.text.len()).collect();
+        assert_eq!(sizes, [MAX_CHARS, MAX_CHARS, 1]);
     }
 }

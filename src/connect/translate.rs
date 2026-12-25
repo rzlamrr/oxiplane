@@ -156,15 +156,18 @@ impl<S: JsonSender> ConnectDriver<S> {
         Ok(extra)
     }
 
-    /// Translate a piece of text (a selection) into `to_language`. The
+    /// Translate a piece of `chat_id`'s text (a selection) into
+    /// `to_language`. Secret chats are refused, as for a message. The
     /// returned request id reads the answer from
     /// `Session::text_translation`.
     pub fn translate_selection(
         &mut self,
+        chat_id: ChatId,
         text: &str,
         to_language: &str,
     ) -> Result<RequestId, ConnectSendError> {
-        if !self.chats_path_active() || text.trim().is_empty() {
+        self.translate_guard(chat_id, to_language)?;
+        if text.trim().is_empty() {
             return Err(ConnectSendError::InvalidRequest);
         }
         if self.translates_externally() {
