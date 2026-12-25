@@ -7,6 +7,12 @@ use quill::lang::{keys, tr_with};
 use quill::telegram::envelope::ChatKind;
 use quill::telegram::envelope::MessageReaction;
 
+/// Whether two fills are too close for an edge between them to show.
+fn blends(a: Rgba, b: Rgba) -> bool {
+    use crate::ui::chrome::luminance;
+    quill::layout_style::contrast_ratio(luminance(a.into()), luminance(b.into())) < 1.5
+}
+
 /// Whether `message` shows reaction chips (or a paid reaction).
 fn has_reactions(message: &HistoryMessage) -> bool {
     !message.reaction_chips().is_empty() || message.paid_reaction().is_some()
@@ -164,11 +170,11 @@ fn reaction_chip_row(
             cx,
         ));
     }
-    // Where your chosen chip and its border are both the color of your own
-    // bubble, it has no edge.
+    // Where your chosen chip and its border are both about the color of your
+    // own bubble, it has no edge.
     let ringed = message.is_outgoing
         && matches!(place, ChipPlace::InBubble(_, Some(fill))
-            if fill == accent_strong() && fill == accent());
+            if blends(accent_strong(), fill) && blends(accent(), fill));
     // A private chat knows both who could have reacted.
     let private = session.and_then(|s| {
         match s.chats.get(&chat_id.0)?.kind {

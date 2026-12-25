@@ -792,9 +792,13 @@ impl QuillApp {
                         .gap_2()
                         .child(
                             div().flex_1().min_w_0().child(
-                                Textarea::new(&self.pickers.sticker_search_input)
-                                    .aria_label(tr(keys::Q_MEDIA_SEARCH_STICKERS))
-                                    .h(px(36.)),
+                                crate::ui::chrome::list_parts::search_field(
+                                    Textarea::new(&self.pickers.sticker_search_input)
+                                        .aria_label(tr(keys::Q_MEDIA_SEARCH_STICKERS))
+                                        .h(px(crate::ui::chrome::list_parts::PICKER_SEARCH))
+                                        .center_line(true),
+                                    cx.theme(),
+                                ),
                             ),
                         )
                         .child(

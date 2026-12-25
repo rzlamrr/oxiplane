@@ -226,13 +226,55 @@ pub(crate) fn apply(colors: &mut ThemeColor, palette: &Palette) {
     ensure_danger_aa(colors, dark);
 }
 
+/// Quill's own `palette` in the kit's colours. Quill Dark's surfaces are the
+/// kit's too, or its panes would be neutral grays beside blue ones; the kit's
+/// text is a step brighter than a message's. Quill Light keeps the kit's
+/// white surfaces and only sets the chat list and secondary text apart.
+pub(crate) fn apply_quill(colors: &mut ThemeColor, palette: &Palette) {
+    if palette.is_dark() {
+        let mut palette = palette.clone();
+        palette.set(PaletteKey::WindowFg, 0xf0f4f8ff);
+        apply(colors, &palette);
+    } else {
+        colors.sidebar = hsla(palette.rgba(PaletteKey::DialogsBg));
+        colors.muted_foreground = hsla(0x66717dff);
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{apply, hsla};
+    use super::{apply, apply_quill, hsla};
 
     use super::rgb_of as hsla_to_rgb;
     use gpui_kit::component::theme::ThemeColor;
     use quill::app_theme::{BuiltinTheme, PaletteKey};
+
+    /// The chat list is a surface of its own beside the chat, and secondary
+    /// text on it stays readable, in both of Quill's themes.
+    #[test]
+    fn quills_list_stands_apart_and_stays_readable() {
+        for theme in [BuiltinTheme::QuillLight, BuiltinTheme::QuillDark] {
+            let mut colors = if theme.is_dark() {
+                *ThemeColor::dark()
+            } else {
+                *ThemeColor::light()
+            };
+            apply_quill(&mut colors, &theme.palette());
+            assert_ne!(colors.sidebar, colors.background, "{theme:?}");
+            for (text, surface) in [
+                (colors.muted_foreground, colors.sidebar),
+                (colors.muted_foreground, colors.background),
+                (colors.foreground, colors.sidebar),
+            ] {
+                let ratio =
+                    quill::theme_colorize::contrast(hsla_to_rgb(text), hsla_to_rgb(surface));
+                assert!(
+                    ratio >= quill::theme_colorize::WCAG_AA,
+                    "{theme:?}: {ratio}"
+                );
+            }
+        }
+    }
 
     #[test]
     fn kit_colours_follow_the_palette() {

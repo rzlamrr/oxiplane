@@ -6,10 +6,10 @@
 //! `night-green` `.tdesktop-theme` files) and the accent colorizer
 //! (`ColorizerFrom`).
 //!
-//! Quill Light and Quill Dark are drawn by Quill's own token pairs and the
-//! kit's default colours, exactly as before themes existed. Their palette
-//! here only describes them: the preview tiles, and the starting point of
-//! "Create new theme".
+//! Quill Light and Quill Dark are drawn by Quill's own token pairs. Their
+//! palette here describes them: it colors the kit's own parts (Quill Dark;
+//! Quill Light keeps the kit's but for the chat list), the preview tiles,
+//! and the starting point of "Create new theme".
 
 use super::keys::PaletteKey;
 use super::palette::{Palette, ThemeBackground};
@@ -113,8 +113,8 @@ impl BuiltinTheme {
     /// background, outgoing bubble, incoming bubble.
     pub fn preview(self) -> [u32; 3] {
         match self {
-            BuiltinTheme::QuillLight => [0xf6f8fa, 0x0969da, 0xeaeef2],
-            BuiltinTheme::QuillDark => [0x0d1117, 0x1f6feb, 0x2d333b],
+            BuiltinTheme::QuillLight => [0xf3f5f8, 0x3d78b8, 0xeaeef2],
+            BuiltinTheme::QuillDark => [0x0e1621, 0x2b5278, 0x182533],
             BuiltinTheme::Classic => [0x9bd494, 0xeaffdc, 0xffffff],
             BuiltinTheme::Day => [0x7ec4ea, 0xd7f0ff, 0xffffff],
             BuiltinTheme::Tinted => [0x485761, 0x5ca7d4, 0x6b808d],
@@ -179,15 +179,15 @@ impl BuiltinTheme {
 const QUILL_LIGHT: [u32; PaletteKey::COUNT] = [
     0xffffffff, 0x24292fff, 0x1f2328ff, 0x59636eff, 0xeaeef2ff, 0xd0d7deff, 0x0969daff, 0xffffffff,
     0x0969daff, 0x0969daff, 0x0860caff, 0xffffffff, 0xd1242cff, 0xcf222eff, 0xffffffff, 0xd0d7deff,
-    0xd0d7deff, 0x6e7781ff, 0xf6f8faff, 0xd0d7deff, 0x00000053, 0xf6f8faff, 0xf6f8faff, 0x6e7681ff,
-    0xeaeef2ff, 0x0969daff, 0xffffffff,
+    0xd0d7deff, 0x6e7781ff, 0xf6f8faff, 0xd0d7deff, 0x00000053, 0xf6f8faff, 0xf3f5f8ff, 0x6e7681ff,
+    0xeaeef2ff, 0x3d78b8ff, 0xffffffff,
 ];
 
 const QUILL_DARK: [u32; PaletteKey::COUNT] = [
-    0x0d1117ff, 0xc9d1d9ff, 0xffffffff, 0x8b949eff, 0x21262dff, 0x444c56ff, 0x1f6febff, 0xffffffff,
-    0x58a6ffff, 0x1f6febff, 0x388bfdff, 0xffffffff, 0xf85149ff, 0xff7b72ff, 0x161b22ff, 0x30363dff,
-    0x30363dff, 0x9a9a9aff, 0x161b22ff, 0x444c56ff, 0xffffff53, 0x161b22ff, 0x161b22ff, 0x6e7681ff,
-    0x2d333bff, 0x1f6febff, 0xffffffff,
+    0x0e1621ff, 0xc9d1d9ff, 0xffffffff, 0x7f91a4ff, 0x232e3cff, 0x2b3947ff, 0x1f6febff, 0xffffffff,
+    0x58a6ffff, 0x1f6febff, 0x388bfdff, 0xffffffff, 0xf85149ff, 0xff7b72ff, 0x17212bff, 0x22303eff,
+    0x2b3947ff, 0x8a9badff, 0x17212bff, 0x4a5a6bff, 0xffffff53, 0x17212bff, 0x17212bff, 0x56697cff,
+    0x182533ff, 0x2b5278ff, 0xffffffff,
 ];
 
 // Generated from tdesktop's palettes.

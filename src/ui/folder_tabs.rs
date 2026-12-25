@@ -6,8 +6,8 @@
 use super::app::{ChatListFilter, QuillApp};
 use super::chat_theme::{accent, accent_strong, text_on_fill};
 use super::folder_extras::FolderTabTarget;
-use super::folder_glyphs::folder_glyph;
 use super::folder_rail_indicator::RailIndicatorTrack;
+pub(super) use super::folder_slots::{FolderSlot, FolderSlotKind, build_slots, selected_slot};
 use super::folder_tabs_drag::{folder_tab_drag, slot_can_reorder};
 use super::folder_tabs_fit::{FadeEdges, RevealKey, fade_edges, needs_reveal};
 use super::pressable::PressableDiv;
@@ -24,90 +24,15 @@ use quill::folder_icons::{FolderTabsMode, FolderTabsView};
 use quill::lang::{keys, tr};
 use quill::state::FolderBadge;
 
-/// Column width (tdesktop `windowFiltersWidth` is 72px; the topic column
-/// uses 68px with the same name width).
-pub(super) const RAIL_WIDTH: f32 = 68.;
+/// Column width (tdesktop `windowFiltersWidth`).
+pub(super) const RAIL_WIDTH: f32 = 72.;
 /// Narrower column when only icons show.
 pub(super) const RAIL_WIDTH_ICONS: f32 = 52.;
-const RAIL_NAME_WIDTH: f32 = 54.;
+const RAIL_NAME_WIDTH: f32 = 64.;
 /// Key contexts over the tabs, so the history shortcuts can tell that the
 /// focused control moves with these keys itself.
 pub(super) const FOLDER_TABS_CONTEXT: &str = "QuillFolderTabs";
 pub(super) const FOLDER_RAIL_CONTEXT: &str = "QuillFolderRail";
-
-/// What a slot selects. The order of the slots is the order of the tabs:
-/// the folders with All at its position among them (Premium can move it),
-/// then the Unread and Archived category filters.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum FolderSlotKind {
-    All,
-    Newsfeed,
-    Folder(i32),
-    Unread,
-    Archived,
-}
-
-pub(super) struct FolderSlot {
-    pub kind: FolderSlotKind,
-    pub name: String,
-    pub glyph: IconName,
-    /// Unread chats in this folder (tdesktop `setUnreadCount`).
-    pub badge: Option<FolderBadge>,
-}
-
-/// The slots for a folder list `(id, name, icon name)` with All at
-/// `main_position` among the folders (clamped to the end).
-pub(super) fn build_slots(
-    folders: &[(i32, String, String)],
-    main_position: usize,
-) -> Vec<FolderSlot> {
-    let mut slots: Vec<FolderSlot> = folders
-        .iter()
-        .map(|(id, name, icon)| FolderSlot {
-            kind: FolderSlotKind::Folder(*id),
-            name: name.clone(),
-            glyph: folder_glyph(icon),
-            badge: None,
-        })
-        .collect();
-    slots.insert(
-        main_position.min(slots.len()),
-        FolderSlot {
-            kind: FolderSlotKind::All,
-            name: tr(keys::FILTERS_ALL_SHORT).into(),
-            glyph: folder_glyph(tr(keys::FILTERS_ALL_SHORT)),
-            badge: None,
-        },
-    );
-    slots.push(FolderSlot {
-        kind: FolderSlotKind::Unread,
-        name: tr(keys::FILTERS_NAME_UNREAD).into(),
-        glyph: folder_glyph(tr(keys::FILTERS_NAME_UNREAD)),
-        badge: None,
-    });
-    slots.push(FolderSlot {
-        kind: FolderSlotKind::Archived,
-        name: tr(keys::FILTERS_TYPE_NO_ARCHIVED).into(),
-        glyph: IconName::Archive,
-        badge: None,
-    });
-    slots
-}
-
-/// Which slot is selected for the current filter and folder tab.
-pub(super) fn selected_slot(
-    slots: &[FolderSlot],
-    filter: ChatListFilter,
-    folder_tab: Option<i32>,
-) -> usize {
-    let wanted = match (filter, folder_tab) {
-        (ChatListFilter::Unread, _) => FolderSlotKind::Unread,
-        (ChatListFilter::Archived, _) => FolderSlotKind::Archived,
-        (_, Some(id)) => FolderSlotKind::Folder(id),
-        _ => FolderSlotKind::All,
-    };
-    slots.iter().position(|s| s.kind == wanted).unwrap_or(0)
-}
 
 /// The unread-chats counter on a folder tab: accent when something unmuted
 /// is unread, muted gray when every counted chat is muted. On the solid
@@ -364,7 +289,7 @@ fn folder_rail_item(
         .flex_col()
         .flex_none()
         .w_full()
-        .py(px(8.))
+        .py(px(10.))
         .gap(px(4.))
         .cursor_pointer()
         .pressable(cx.theme())
@@ -383,14 +308,15 @@ fn folder_rail_item(
             )
         })
         .when(show_icon, |this| {
-            this.child(Icon::new(slot.glyph).size(px(22.)).text_color(color))
+            this.child(Icon::new(slot.glyph).size(px(24.)).text_color(color))
         })
         .when(show_text, |this| {
             this.child(
                 div()
                     .w(px(RAIL_NAME_WIDTH.min(width - 6.)))
-                    .text_size(px(10.))
-                    .line_height(px(12.))
+                    .text_size(px(11.))
+                    .line_height(px(13.))
+                    .font_medium()
                     .text_center()
                     .line_clamp(2)
                     .text_ellipsis()
@@ -402,8 +328,8 @@ fn folder_rail_item(
             this.child(
                 div()
                     .absolute()
-                    .top(px(2.))
-                    .right(px(6.))
+                    .top(px(4.))
+                    .right(px(10.))
                     .child(folder_badge_pill(badge, false, cx)),
             )
         })
@@ -431,8 +357,8 @@ fn folder_rail_item(
                     div()
                         .absolute()
                         .left_0()
-                        .top(px(8.))
-                        .bottom(px(8.))
+                        .top(px(10.))
+                        .bottom(px(10.))
                         .w(px(4.))
                         .rounded_r(px(2.))
                         .bg(accent()),
@@ -472,7 +398,7 @@ impl QuillApp {
             })
             .unwrap_or_default();
         let main_position = self.session().map_or(0, |s| s.chat_list.main_list_position);
-        let mut slots = build_slots(&folders, main_position);
+        let mut slots = build_slots(&folders, main_position, self.chat_list.view.filter());
         if self.newsfeed_tab_visible() {
             let insert_at = slots
                 .iter()
@@ -811,9 +737,10 @@ impl QuillApp {
         point(px(self.folder_rail_width()), px(64.))
     }
 
-    /// The Left layout's column (tdesktop `FiltersMenu`): one item per
-    /// slot, the folders' icon over its name, an accent bar on the active
-    /// one, and the folder settings button at the foot.
+    /// The Left layout's column (tdesktop `FiltersMenu`): the main menu
+    /// button beside the search field, one item per slot, the folders' icon
+    /// over its name, an accent bar on the active one, and at the foot the
+    /// proxy and lock buttons, when used, and the folder settings.
     ///
     /// Built as a vertical icon-over-label list rather than a kit `TabBar`
     /// (which is horizontal), so drag-to-reorder here uses `folder_tab_drag`
@@ -894,6 +821,23 @@ impl QuillApp {
                 )
             })
             .child(
+                // On the search field's line, as tall as it.
+                div()
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .justify_center()
+                    .pt(px(self.density().sidebar_inset_y))
+                    .pb(px(self.density().sidebar_gap))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .h(px(self.row_density().search_field))
+                            .child(self.main_navigation_menu(cx)),
+                    ),
+            )
+            .child(
                 div()
                     .relative()
                     .flex()
@@ -911,9 +855,12 @@ impl QuillApp {
             .child(
                 div()
                     .flex()
+                    .flex_col()
                     .flex_none()
-                    .justify_center()
+                    .items_center()
+                    .gap_1()
                     .py_2()
+                    .children(self.header_status_buttons(cx))
                     .child(folder_manage_button(weak)),
             )
             .into_any_element()
@@ -972,70 +919,6 @@ impl QuillApp {
             .child(self.setting_spot(&["folders.tabs_view"], view_group, cx))
             .child(self.setting_spot(&["folders.tabs_appearance"], mode_group, cx))
             .into_any_element()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{FolderSlotKind, build_slots, selected_slot};
-    use crate::ui::app::ChatListFilter;
-
-    fn folders() -> Vec<(i32, String, String)> {
-        vec![
-            (4, "Work".into(), "Work".into()),
-            (9, "News".into(), "Channels".into()),
-        ]
-    }
-
-    #[test]
-    fn slots_are_all_folders_unread_archived() {
-        let slots = build_slots(&folders(), 0);
-        let kinds: Vec<_> = slots.iter().map(|s| s.kind).collect();
-        assert_eq!(
-            kinds,
-            vec![
-                FolderSlotKind::All,
-                FolderSlotKind::Folder(4),
-                FolderSlotKind::Folder(9),
-                FolderSlotKind::Unread,
-                FolderSlotKind::Archived,
-            ]
-        );
-        assert_eq!(slots[1].name, "Work");
-    }
-
-    #[test]
-    fn selection_follows_filter_then_folder() {
-        let slots = build_slots(&folders(), 0);
-        assert_eq!(selected_slot(&slots, ChatListFilter::All, None), 0);
-        assert_eq!(selected_slot(&slots, ChatListFilter::All, Some(9)), 2);
-        assert_eq!(selected_slot(&slots, ChatListFilter::Unread, Some(9)), 3);
-        assert_eq!(selected_slot(&slots, ChatListFilter::Archived, None), 4);
-        // A folder that vanished falls back to All.
-        assert_eq!(selected_slot(&slots, ChatListFilter::All, Some(77)), 0);
-    }
-
-    #[test]
-    fn all_sits_at_the_main_list_position() {
-        let kinds = |position| -> Vec<_> {
-            build_slots(&folders(), position)
-                .iter()
-                .map(|s| s.kind)
-                .collect()
-        };
-        assert_eq!(
-            kinds(1),
-            vec![
-                FolderSlotKind::Folder(4),
-                FolderSlotKind::All,
-                FolderSlotKind::Folder(9),
-                FolderSlotKind::Unread,
-                FolderSlotKind::Archived,
-            ]
-        );
-        assert_eq!(kinds(9).get(2), Some(&FolderSlotKind::All));
-        let slots = build_slots(&folders(), 2);
-        assert_eq!(selected_slot(&slots, ChatListFilter::All, None), 2);
     }
 }
 

@@ -3,7 +3,7 @@
 
 use super::app::QuillApp;
 use super::chat_row::initials_avatar;
-use super::chat_row::{chat_avatar, compact_count};
+use super::chat_row::{compact_count, shaped_chat_avatar};
 use super::pressable::action_row;
 use super::profile_panels::{CopyAction, copy_menu};
 use super::*;

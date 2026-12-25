@@ -1,5 +1,9 @@
 # Chat-list header fits at every sidebar width
 
+**The tabs described here are gone** ([calm-chat-list](calm-chat-list.md)):
+the search field leads the list and Contacts and Calls open from the main
+menu. What is said about the select bar still holds.
+
 tdesktop: the sidebar top row holds the menu button, an optional lock button,
 the search field and the proxy button; the search field gives way, never the
 buttons. Its bulk selection bar (`SelectedBar`) names what the next click does

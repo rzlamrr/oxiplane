@@ -238,10 +238,10 @@ impl QuillApp {
     pub(super) fn settings_search_field(&self, cx: &App) -> Option<AnyElement> {
         let input = self.settings.search.input.as_ref()?;
         Some(
-            crate::ui::chrome::list_parts::search_field(
+            crate::ui::chrome::list_parts::search_input(
                 Input::new(input)
                     .id("settings-search")
-                    .small()
+                    .with_size(self.control_size())
                     .cleanable(true)
                     .aria_label(tr(keys::Q_SETTINGS_SEARCH))
                     .prefix(
@@ -249,7 +249,8 @@ impl QuillApp {
                             .size_4()
                             .text_color(cx.theme().muted_foreground),
                     ),
-                self.chrome_metrics(),
+                self.row_density().search_field,
+                cx.theme(),
             )
             .into_any_element(),
         )

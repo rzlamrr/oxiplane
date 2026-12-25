@@ -165,7 +165,13 @@ fn synthetic_tabs_do_not_drag_or_corrupt_folder_reorder(cx: &mut TestAppContext)
         cx.notify();
     });
     frames(vcx);
-    // Slots: [All(0), Newsfeed(1), Work(2), Family(3), Unread(4), Archived(5)]
+    // The Unread tab is there while its filter shows.
+    app.update(vcx, |app, cx| {
+        app.select_folder_slot(FolderSlotKind::Unread, cx);
+        cx.notify();
+    });
+    frames(vcx);
+    // Slots: [All(0), Newsfeed(1), Work(2), Family(3), Unread(4)]
     // Dragging Newsfeed or Unread does nothing.
     drag_in_strip(vcx, 1, 3, true);
     drag_in_strip(vcx, 4, 2, false);

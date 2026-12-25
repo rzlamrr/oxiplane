@@ -67,9 +67,6 @@ pub struct DensityMetrics {
     /// Between the sidebar's header, folder tabs and list, and between the
     /// search's sections.
     pub sidebar_gap: f32,
-    /// A labelled sidebar tab's horizontal padding plus its share of the
-    /// segmented bar (`TabVariant::Segmented` at `control`).
-    pub tab_padding: f32,
 
     /// A two-line chat-list row: see [`crate::chatlist_style::chat_row_height_px`].
     pub row_base: f32,
@@ -163,7 +160,6 @@ pub const STANDARD: DensityMetrics = DensityMetrics {
     sidebar_inset_x: 12.,
     sidebar_inset_y: 12.,
     sidebar_gap: 8.,
-    tab_padding: 34.,
     row_base: 64.,
     row_line: 16.,
     row_tags: 24.,
@@ -184,7 +180,7 @@ pub const STANDARD: DensityMetrics = DensityMetrics {
     channel_bar: 52.,
     message_gap: 4.,
     sender_gap: 8.,
-    search_field: 40.,
+    search_field: 36.,
     search_photo: 40.,
     search_inset_y: 6.,
     search_gap: 4.,
@@ -210,7 +206,6 @@ pub const COMPACT: DensityMetrics = DensityMetrics {
     sidebar_inset_x: 8.,
     sidebar_inset_y: 8.,
     sidebar_gap: 4.,
-    tab_padding: 30.,
     // Two 18px lines and a little air; the third line fits topic chips and
     // the unread badge.
     row_base: 40.,

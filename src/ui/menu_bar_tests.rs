@@ -324,6 +324,11 @@ fn open_quill_demo_named(
     let app = slot.get().expect("demo app initialized").clone();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, _| window.activate_window());
+    // Off by default; these tests are about the bar.
+    app.update(&mut vcx, |app, cx| {
+        app.appearance.show_menu_bar = true;
+        cx.notify();
+    });
     draw_frames(&mut vcx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.composer.update(cx, |input, cx| input.focus(window, cx));
@@ -1606,12 +1611,12 @@ fn quill_modal_overlays_block_menu_bar_activation(cx: &mut TestAppContext) {
     app.update(&mut vcx, |app, cx| app.close_media_panel(cx));
     draw_frames(&mut vcx);
 
-    // Main menu grid overlay.
+    // Main menu overlay.
     app.update_in(&mut vcx, |app, window, cx| {
         app.set_main_menu_open(true, window, cx);
     });
     draw_frames(&mut vcx);
-    assert!(app.read_with(&vcx, |app, _| app.main_menu_grid_open()
+    assert!(app.read_with(&vcx, |app, _| app.main_menu_showing()
         && app.blocks_menu_bar_activation()));
     vcx.simulate_keystrokes("f10");
     send_alt_tap(&mut vcx);

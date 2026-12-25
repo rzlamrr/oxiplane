@@ -50,8 +50,9 @@ pub(in crate::ui) fn panel_frame<E: Styled + FluentBuilder>(
     }
 }
 
-/// The folder rail's frame (the Left folder layout): Classic's fill and
-/// right border; over cards the rail and the chat list are one card, so
+/// The folder rail's frame (the Left folder layout): in Classic, beside a
+/// dark list, the chat pane's darker fill, so the list stands out between
+/// the two; over cards the rail and the chat list are one card, so
 /// the rail takes the card's left corners and its edge on its three outer
 /// sides, and the list's own edge is the line between them
 /// ([`joined_to_rail`]). Over glass the slot's lens is the fill.
@@ -63,7 +64,11 @@ pub(in crate::ui) fn rail_frame<E: Styled + FluentBuilder>(
 ) -> E {
     match chrome.metrics.look {
         Look::Lines => this
-            .bg(theme.sidebar)
+            .bg(if theme.is_dark() {
+                theme.background
+            } else {
+                theme.sidebar
+            })
             .border_r_1()
             .border_color(theme.border),
         Look::Cards => {

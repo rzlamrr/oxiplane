@@ -249,7 +249,7 @@ fn a_paste_a_drop_and_add_put_more_files_in_the_box(cx: &mut TestAppContext) {
     // A drop beside the box, over the chat list, joins it too and is not
     // the chat row's.
     let home = open_chat(&app, vcx);
-    let beside = point(px(120.), px(300.));
+    let beside = point(px(120.), px(190.));
     assert!(!part(vcx, "dialog-0").contains(&beside));
     for event in [
         FileDropEvent::Entered {
@@ -291,7 +291,7 @@ fn nothing_under_the_box_takes_a_click_and_a_click_outside_keeps_it(cx: &mut Tes
         show_tray(&app, vcx, &[PHOTO, PHOTO]);
         part(vcx, "dialog-0").left()
     };
-    let row = point(px(120.), px(300.));
+    let row = point(px(120.), px(190.));
     assert!(row.x < dialog_left, "the point is outside the box");
     vcx.simulate_click(row, Modifiers::none());
     frames(vcx);

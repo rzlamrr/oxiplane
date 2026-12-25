@@ -17,7 +17,7 @@ impl QuillApp {
     ) -> AnyElement {
         let avatar = self.info_cover_avatar(
             quill::state::PhotoOwner::Chat(chat_id),
-            chat_avatar(title, photo, 96.).into_any_element(),
+            shaped_chat_avatar(title, photo, 96., self.chat_photo_shape(chat_id)),
             self.info_cover_behind(cx),
         );
         let has_photo = self

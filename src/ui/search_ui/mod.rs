@@ -65,6 +65,7 @@ pub(super) fn search_result_row(
     date: Option<i32>,
     query: &str,
     photo: Option<std::path::PathBuf>,
+    shape: super::chat_row::PhotoShape,
     saved: bool,
     corners: Pixels,
     m: &DensityMetrics,
@@ -106,8 +107,7 @@ pub(super) fn search_result_row(
         .child(if saved {
             super::chat_row::saved_messages_avatar(m.search_photo)
         } else {
-            super::chat_row::chat_avatar(&title, photo.as_deref(), m.search_photo)
-                .into_any_element()
+            super::chat_row::shaped_chat_avatar(&title, photo.as_deref(), m.search_photo, shape)
         })
         .child(
             super::chat_row::row_text_lines(m)
@@ -121,8 +121,8 @@ pub(super) fn search_result_row(
                                 .flex_1()
                                 .min_w_0()
                                 .truncate()
-                                .text_sm()
-                                .font_medium()
+                                .text_size(super::chat_row::ROW_TEXT)
+                                .font_semibold()
                                 .child(super::bidi_line::name_line(title)),
                         )
                         .when_some(stamp, |this, stamp| {
@@ -137,7 +137,7 @@ pub(super) fn search_result_row(
                 )
                 .child(
                     div()
-                        .text_xs()
+                        .text_size(super::chat_row::ROW_TEXT)
                         .truncate()
                         .text_color(cx.theme().muted_foreground)
                         .child(super::bidi_line::one_line(preview, highlights, Vec::new())),

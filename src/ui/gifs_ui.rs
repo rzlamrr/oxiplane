@@ -466,18 +466,22 @@ impl QuillApp {
             .map_or(&no_panel, |session| &session.stickers.gifs);
         let loading = self.gifs_loading(panel);
         let muted = cx.theme().muted_foreground;
-        let search = div().px_2().py_2().child(
-            Input::new(&self.pickers.gif_search_input)
-                .small()
-                .cleanable(true)
-                .prefix(
-                    Icon::new(gpui_kit::assets::IconName::Search)
-                        .size(px(14.))
-                        .text_color(muted),
-                )
-                .when(loading, |input| input.suffix(Spinner::new().small()))
-                .aria_label(tr(keys::GIFS_SEARCH)),
-        );
+        let search = div()
+            .px_2()
+            .py_2()
+            .child(crate::ui::chrome::list_parts::search_input(
+                Input::new(&self.pickers.gif_search_input)
+                    .cleanable(true)
+                    .prefix(
+                        Icon::new(gpui_kit::assets::IconName::Search)
+                            .size(px(14.))
+                            .text_color(muted),
+                    )
+                    .when(loading, |input| input.suffix(Spinner::new().small()))
+                    .aria_label(tr(keys::GIFS_SEARCH)),
+                crate::ui::chrome::list_parts::PICKER_SEARCH,
+                cx.theme(),
+            ));
         let shown = self.gif_shown(panel);
         let animations: &[AnimationItem] = match shown {
             GifShown::Live => panel.visible_animations(),

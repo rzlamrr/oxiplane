@@ -313,7 +313,7 @@ fn left_folder_rail_indicator_glides_reverses_and_respects_reduced_motion(cx: &m
     let _prefs = own_appearance_prefs("quill-motion-rail");
     let _motion = enable_test_motion();
     quill::power_saving::isolate_for_tests();
-    let (app, mut vcx) = new_motion_app(cx, "quill-motion-rail", "ready-chats", 1180., 800.);
+    let (app, mut vcx) = new_motion_app(cx, "quill-motion-rail", "ready-folder-tabs", 1180., 800.);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(false));
 

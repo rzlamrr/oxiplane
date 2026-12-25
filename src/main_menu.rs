@@ -2,22 +2,22 @@
 //!
 //! tdesktop's menu opens with My Profile, then New Group / New Channel,
 //! Contacts, Calls, Saved Messages, Settings and a Night Mode switch.
-//! Quill shows its entries as a filterable icon grid and leaves out the
-//! ones the window already shows elsewhere ([`Entry`] says where).
+//! The menu lists its entries in groups ([`Group`]), filterable, and leaves
+//! out the ones the window already shows elsewhere ([`Entry`] says where).
 //! The switch flips between the day and night theme in one step, which is
 //! what `night_mode_toggle` decides from the theme in effect.
 #![deny(clippy::indexing_slicing)]
 
 use crate::settings::{AutoNight, ThemeChoice};
 
-/// One tile of the main menu grid, in display order.
+/// One row of the main menu ([`entries`] has the display order).
 ///
 /// Left out on purpose, because the window already shows them:
-/// Contacts and Calls (the chat list's tabs), Saved Messages (pinned in
-/// the chat list, and in search), New story (the "+" of the stories
-/// strip), New supergroup (tdesktop has only New Group; TDLib upgrades a
-/// group as it grows), New secret chat (a contact's profile menu, as in
-/// tdesktop) and New Community (a button in the Communities box).
+/// Saved Messages (pinned in the chat list, and in search), New story (the
+/// "+" of the stories strip), New supergroup (tdesktop has only New Group;
+/// TDLib upgrades a group as it grows), New secret chat (a contact's
+/// profile menu, as in tdesktop) and New Community (a button in the
+/// Communities box).
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
 )]
@@ -28,6 +28,8 @@ pub enum Entry {
     EmojiStatus,
     NewGroup,
     NewChannel,
+    Contacts,
+    Calls,
     Communities,
     MyGroups,
     MyChannels,
@@ -39,32 +41,86 @@ pub enum Entry {
     Settings,
 }
 
-/// The grid's tiles; the archive pair only while the archive lives in
-/// the menu (tdesktop `archiveInMainMenu`).
-pub fn entries(archive_in_menu: bool) -> Vec<Entry> {
+/// The menu's groups, a line between two of them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Group {
+    /// The account: its profile, stories, status and the other accounts.
+    You,
+    /// Lists to open beside the chats.
+    Lists,
+    /// Groups and channels, new and yours.
+    Create,
+    /// The app itself.
+    App,
+}
+
+impl Entry {
+    pub fn group(self) -> Group {
+        match self {
+            Self::MyProfile | Self::MyStories | Self::EmojiStatus | Self::Accounts => Group::You,
+            Self::Contacts | Self::Calls | Self::Archive | Self::ArchiveToList => Group::Lists,
+            Self::NewGroup
+            | Self::NewChannel
+            | Self::Communities
+            | Self::MyGroups
+            | Self::MyChannels => Group::Create,
+            Self::Downloads | Self::MarkRead | Self::Settings => Group::App,
+        }
+    }
+}
+
+/// What the menu says about the archive.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArchiveInMenu {
+    /// No archived chats: nothing to open.
+    Absent,
+    /// The archive also has its row on top of the chat list.
+    AlsoInList,
+    /// Only here (tdesktop `archiveInMainMenu`): with the way back.
+    OnlyHere,
+}
+
+impl ArchiveInMenu {
+    pub fn of(has_archived: bool, in_main_menu: bool) -> Self {
+        match (has_archived, in_main_menu) {
+            (false, _) => Self::Absent,
+            (true, false) => Self::AlsoInList,
+            (true, true) => Self::OnlyHere,
+        }
+    }
+}
+
+/// The menu's rows, group by group.
+pub fn entries(archive: ArchiveInMenu) -> Vec<Entry> {
     use Entry::*;
     [
         MyProfile,
         MyStories,
         EmojiStatus,
-        NewGroup,
-        NewChannel,
-        Communities,
-        MyGroups,
-        MyChannels,
-        Downloads,
+        Accounts,
+        Contacts,
+        Calls,
         Archive,
         ArchiveToList,
+        NewGroup,
+        NewChannel,
+        MyGroups,
+        MyChannels,
+        Communities,
+        Downloads,
         MarkRead,
-        Accounts,
         Settings,
     ]
     .into_iter()
-    .filter(|e| archive_in_menu || !matches!(e, Archive | ArchiveToList))
+    .filter(|e| match e {
+        Archive => archive != ArchiveInMenu::Absent,
+        ArchiveToList => archive == ArchiveInMenu::OnlyHere,
+        _ => true,
+    })
     .collect()
 }
 
-/// Whether a tile's label matches the filter field: every word of the
+/// Whether a row's label matches the filter field: every word of the
 /// query starts a word of the label, ignoring case ("my ch" finds
 /// "My Channels", "read" finds "Mark all chats as read").
 pub fn matches_filter(label: &str, query: &str) -> bool {
@@ -75,34 +131,25 @@ pub fn matches_filter(label: &str, query: &str) -> bool {
         .all(|q| words.iter().any(|w| w.starts_with(&q)))
 }
 
-/// A move of the keyboard highlight in the grid.
+/// A move of the keyboard highlight in the menu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
-    Left,
-    Right,
     Up,
     Down,
 }
 
-/// The highlighted tile after `step` in a grid of `len` tiles laid out
-/// `columns` wide. Left/Right wrap through the rows; Up/Down stay put at
-/// the edge. `None` (nothing highlighted yet) lands on the first tile.
-pub fn step(current: Option<usize>, step: Step, len: usize, columns: usize) -> Option<usize> {
+/// The highlighted row after `step` in a list of `len`, around its ends.
+/// `None` (nothing highlighted yet) lands on the first row.
+pub fn step(current: Option<usize>, step: Step, len: usize) -> Option<usize> {
     if len == 0 {
         return None;
     }
     let Some(i) = current.filter(|i| *i < len) else {
         return Some(0);
     };
-    let columns = columns.max(1);
     Some(match step {
-        Step::Left => (i + len - 1) % len,
-        Step::Right => (i + 1) % len,
-        Step::Up => i.checked_sub(columns).unwrap_or(i),
-        Step::Down => {
-            let below = i + columns;
-            if below < len { below } else { i }
-        }
+        Step::Up => (i + len - 1) % len,
+        Step::Down => (i + 1) % len,
     })
 }
 
@@ -171,11 +218,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn archive_tiles_follow_the_setting() {
-        assert!(!entries(false).contains(&Entry::Archive));
-        let with = entries(true);
-        assert!(with.contains(&Entry::Archive) && with.contains(&Entry::ArchiveToList));
-        assert_eq!(with.len(), entries(false).len() + 2);
+    fn the_archive_is_in_the_menu_while_there_is_one() {
+        let rows = |has, only| entries(ArchiveInMenu::of(has, only));
+        assert!(!rows(false, true).contains(&Entry::Archive));
+        assert!(rows(true, false).contains(&Entry::Archive));
+        // Back to the list only while the list has no row for it.
+        assert!(!rows(true, false).contains(&Entry::ArchiveToList));
+        assert!(rows(true, true).contains(&Entry::ArchiveToList));
+    }
+
+    #[test]
+    fn every_group_is_one_run_of_rows() {
+        let mut groups: Vec<Group> = entries(ArchiveInMenu::OnlyHere)
+            .into_iter()
+            .map(Entry::group)
+            .collect();
+        groups.dedup();
+        assert_eq!(
+            groups,
+            [Group::You, Group::Lists, Group::Create, Group::App]
+        );
     }
 
     #[test]
@@ -188,16 +250,14 @@ mod tests {
     }
 
     #[test]
-    fn step_moves_through_the_grid() {
-        assert_eq!(step(None, Step::Down, 5, 3), Some(0));
-        assert_eq!(step(Some(0), Step::Left, 5, 3), Some(4));
-        assert_eq!(step(Some(4), Step::Right, 5, 3), Some(0));
-        assert_eq!(step(Some(1), Step::Down, 5, 3), Some(4));
-        assert_eq!(step(Some(2), Step::Down, 5, 3), Some(2));
-        assert_eq!(step(Some(4), Step::Up, 5, 3), Some(1));
-        assert_eq!(step(Some(0), Step::Up, 5, 3), Some(0));
-        assert_eq!(step(Some(9), Step::Up, 5, 3), Some(0));
-        assert_eq!(step(Some(0), Step::Down, 0, 3), None);
+    fn step_moves_through_the_list_and_around_its_ends() {
+        assert_eq!(step(None, Step::Down, 5), Some(0));
+        assert_eq!(step(Some(1), Step::Down, 5), Some(2));
+        assert_eq!(step(Some(4), Step::Down, 5), Some(0));
+        assert_eq!(step(Some(4), Step::Up, 5), Some(3));
+        assert_eq!(step(Some(0), Step::Up, 5), Some(4));
+        assert_eq!(step(Some(9), Step::Up, 5), Some(0), "a filtered list");
+        assert_eq!(step(Some(0), Step::Down, 0), None);
     }
 
     #[test]

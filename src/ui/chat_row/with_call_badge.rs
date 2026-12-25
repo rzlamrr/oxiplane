@@ -96,7 +96,7 @@ pub(in crate::ui) fn draft_prefix(reply: bool, bare: bool) -> impl IntoElement {
         .flex()
         .items_center()
         .gap_0p5()
-        .text_xs()
+        .text_size(super::ROW_TEXT)
         .text_color(tone)
         .when(reply, |this| {
             this.child(
@@ -211,20 +211,6 @@ pub(super) fn unread_pill(
         .font_semibold()
         .when(!dot, |this| this.child(label))
         .into_any_element()
-}
-
-/// Phase 5.1: forum indicator for forum supergroups in the chat list.
-pub(super) fn forum_badge(chat_id: ChatId, cx: &App) -> impl IntoElement {
-    div()
-        .id(("forum-badge", chat_id.0 as u64))
-        .flex_none()
-        .px_1()
-        .rounded_sm()
-        .border_1()
-        .border_color(cx.theme().border)
-        .text_color(cx.theme().muted_foreground)
-        .text_xs()
-        .child(tr(keys::Q_CHATLIST_TOPICS))
 }
 
 /// kit Phase 4: the unread indicator is a kit `Badge` overlaying the given

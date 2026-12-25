@@ -53,11 +53,11 @@ budget.
 | Role | Surfaces |
 | --- | --- |
 | Menu | context menus and submenus (`MenuSurface`), kit popovers and selects, the mention and suggestion menus |
-| Panel | the main menu grid, the emoji/sticker/GIF panel, the reaction bar, status toasts and kit toasts |
+| Panel | the emoji/sticker/GIF panel, the reaction bar, status toasts and kit toasts |
 | Control | the jump-to-latest and jump-to-mention buttons, the floating date pill |
 | MediaIcon | the media viewer's arrows, the story viewer's arrows, the plain call buttons |
 | MediaText | the media viewer's docked bar, captions, the video controller |
-| Selection | the Chats/Contacts/Calls selection, which slides as clearer glass ringed in the accent (1.3 px), and its label is semibold; the solid look fills its capsule a quarter of the way from the background to the accent. A background-coloured capsule barely showed in themes whose background and panel colours are close (2026-12-08, Idan). The glass takes a ring, not a tint: a tint drops the label under the contrast floor over a bright backdrop |
+| Selection | a segmented tab bar's selection (it was made for the Chats/Contacts/Calls bar, which is gone: docs/decisions/calm-chat-list.md), which slides as clearer glass ringed in the accent (1.3 px), and its label is semibold; the solid look fills its capsule a quarter of the way from the background to the accent. A background-coloured capsule barely showed in themes whose background and panel colours are close (2026-12-08, Idan). The glass takes a ring, not a tint: a tint drops the label under the contrast floor over a bright backdrop |
 | Bar | the chat list's header, folder tabs and search field, fixed above the column's body on every sidebar tab (Classic only: in Floating the list card is the glass). It first floated over the rows, which scrolled under it; on 2026-12-08 Idan asked for it to stay put above the list and look the same on Chats, Contacts and Calls |
 | Card | the Floating layout's cards: the chat list card, the header-and-bars card, the composer card, the side-panel card and the left tab column. The liquid look (2026-11-26, after #1508): the bar's 30 px pull gathered at the rim, a quiet rim light (0.35, no glowing frame) and the bar's frost and 8 px blur under the rows (docs/decisions/floating-layout.md, "Glass on the cards") |
 

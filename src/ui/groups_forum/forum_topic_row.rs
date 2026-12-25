@@ -9,7 +9,7 @@
 use super::*;
 use crate::ui::chat_row::row_badges::row_badges;
 use crate::ui::chat_row::{
-    chat_row_height, draft_prefix, row_glyph, row_text_lines, selected_secondary_fg,
+    ROW_TEXT, chat_row_height, draft_prefix, row_glyph, row_text_lines, selected_secondary_fg,
     tinted_open_row_hover_fill,
 };
 use crate::ui::chatlist_style::chat_list_preview_line_layered;
@@ -143,14 +143,13 @@ impl QuillApp {
                                                 div()
                                                     .id(("forum-topic-name", topic_id as u64))
                                                     .test_support()
-                                                    .text_sm()
+                                                    .text_size(ROW_TEXT)
                                                     .font_semibold()
                                                     .min_w_0()
                                                     .truncate()
                                                     .child(
                                                         crate::ui::emoji_sprites::one_line(
-                                                            &name,
-                                                            px(14.),
+                                                            &name, ROW_TEXT,
                                                         )
                                                         .unwrap_or_else(|| {
                                                             crate::ui::bidi_line::one_line_plain(
@@ -159,10 +158,7 @@ impl QuillApp {
                                                             .into_any_element()
                                                         }),
                                                     ),
-                                            )
-                                            .when(muted, |this| {
-                                                this.child(row_glyph(IconName::BellOff, muted_fg))
-                                            }),
+                                            ),
                                     )
                                     .when_some(stamp, |this, stamp| {
                                         this.child(
@@ -198,7 +194,7 @@ impl QuillApp {
                                                     this.child(
                                                         div()
                                                             .flex_none()
-                                                            .text_xs()
+                                                            .text_size(ROW_TEXT)
                                                             .text_color(if selected {
                                                                 muted_fg
                                                             } else {

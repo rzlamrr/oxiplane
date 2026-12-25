@@ -51,12 +51,6 @@ pub fn row_mode(
     }
 }
 
-/// Whether the main menu carries the "Archived chats" entry
-/// (`checkArchive` in `window_main_menu.cpp`).
-pub fn show_in_main_menu(has_archived: bool, in_main_menu: bool) -> bool {
-    has_archived && in_main_menu
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArchiveName {
     pub title: String,
@@ -298,8 +292,5 @@ mod tests {
         assert_eq!(row_mode(true, false, true, true), ArchiveRowMode::Hidden);
         // Folders and category filters never show it.
         assert_eq!(row_mode(true, false, false, false), ArchiveRowMode::Hidden);
-        assert!(show_in_main_menu(true, true));
-        assert!(!show_in_main_menu(false, true));
-        assert!(!show_in_main_menu(true, false));
     }
 }

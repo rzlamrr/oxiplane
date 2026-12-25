@@ -182,7 +182,10 @@ fn classic_folder_switch_springs_underline_on_animation_layer(cx: &mut TestAppCo
     let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, cx| {
-        app.set_appearance(cx, |appearance| appearance.layout = LayoutStyle::Classic);
+        app.set_appearance(cx, |appearance| {
+            appearance.layout = LayoutStyle::Classic;
+            appearance.folder_tabs_view = quill::folder_icons::FolderTabsView::Top;
+        });
     });
     vcx.run_until_parked();
     for _ in 0..4 {

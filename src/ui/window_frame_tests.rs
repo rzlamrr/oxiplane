@@ -279,9 +279,7 @@ fn hiding_the_menu_bar_blocks_activation_and_dismisses_an_open_menu(cx: &mut Tes
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     app.update_in(&mut vcx, |app, _, cx| {
-        assert!(app.appearance.show_menu_bar);
-        assert!(!app.blocks_menu_bar_activation());
-        app.set_appearance(cx, |a| a.show_menu_bar = false);
+        assert!(!app.appearance.show_menu_bar, "off by default");
         assert!(app.blocks_menu_bar_activation());
         assert!(!app.menu_bar.read(cx).is_active());
         app.set_appearance(cx, |a| a.show_menu_bar = true);
@@ -303,6 +301,9 @@ fn hiding_the_title_bar_removes_the_top_strip_and_blocks_menu_activation(cx: &mu
     });
     let app = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
+    app.update(&mut vcx, |app, cx| {
+        app.set_appearance(cx, |a| a.show_menu_bar = true)
+    });
     vcx.run_until_parked();
     vcx.update(|window, cx| window.render_frame(cx));
 
@@ -385,6 +386,9 @@ fn toggling_show_title_bar_in_system_settings_hides_top_bar_and_menu_bar_switch_
     });
     let app = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
+    app.update(&mut vcx, |app, cx| {
+        app.set_appearance(cx, |a| a.show_menu_bar = true)
+    });
     vcx.update(|window, _| window.activate_window());
     frames(&mut vcx);
 

@@ -183,7 +183,7 @@ fn swipes_over_the_chat_list_change_the_folder(cx: &mut TestAppContext) {
     let menu_open = |app: &QuillApp| {
         matches!(
             app.main_menu.stage,
-            crate::ui::main_menu_grid::MenuStage::Open { .. }
+            crate::ui::main_menu_list::MenuStage::Open { .. }
         )
     };
     assert!(!app.read_with(vcx, |app, _| menu_open(app)));
@@ -343,7 +343,7 @@ fn jitter_back_on_the_first_tab_leaves_the_left_swipe_to_the_row(cx: &mut TestAp
     assert!(!list_pulling(&app, vcx));
     assert!(!app.read_with(vcx, |app, _| matches!(
         app.main_menu.stage,
-        crate::ui::main_menu_grid::MenuStage::Open { .. }
+        crate::ui::main_menu_list::MenuStage::Open { .. }
     )));
 }
 

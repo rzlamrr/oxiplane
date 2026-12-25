@@ -756,32 +756,38 @@ impl UserpicFrame {
         }
     }
 
-    fn picture(player: &VideoPlayer, size: f32, behind: Hsla) -> AnyElement {
+    fn picture(player: &VideoPlayer, size: f32, radius: Pixels, behind: Hsla) -> AnyElement {
         div()
             .size(px(size))
             .child(
                 video_frame(player)
                     .object_fit(ObjectFit::Cover)
-                    .corner_radii(
-                        Corners::all(super::oxi_look::avatar_radius(px(size))),
-                        behind,
-                    ),
+                    .corner_radii(Corners::all(radius), behind),
             )
             .into_any_element()
     }
 
-    /// `still` with the clip over it, `size` pt square.
-    pub(in crate::ui) fn over(this: Option<&Self>, still: AnyElement, size: f32) -> AnyElement {
+    /// `still` with the clip over it, `size` pt square with corners of
+    /// `radius`.
+    pub(in crate::ui) fn over(
+        this: Option<&Self>,
+        still: AnyElement,
+        size: f32,
+        radius: Pixels,
+    ) -> AnyElement {
         let Some(this) = this else {
             return still;
         };
         let (videos, key, behind) = (this.videos.clone(), this.key, this.behind);
-        let tile =
-            super::anim_layer::tile(Self::picture(&this.player, size, behind), 0, move || {
+        let tile = super::anim_layer::tile(
+            Self::picture(&this.player, size, radius, behind),
+            0,
+            move || {
                 videos
                     .current(key)
-                    .map(|player| Self::picture(&player, size, behind))
-            });
+                    .map(|player| Self::picture(&player, size, radius, behind))
+            },
+        );
         div()
             .relative()
             .flex_none()

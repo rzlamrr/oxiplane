@@ -342,8 +342,9 @@ pub struct AppearancePrefs {
     #[serde(default = "default_true")]
     pub show_title_bar: bool,
     /// Show the in-window menu bar (File, Edit, View, Window, Help) on Linux
-    /// and Windows. On by default.
-    #[serde(default = "default_true")]
+    /// and Windows. Off by default, as in Telegram Desktop: the main menu
+    /// has what the bar has.
+    #[serde(default)]
     pub show_menu_bar: bool,
 }
 
@@ -406,7 +407,7 @@ impl Default for AppearancePrefs {
             archive_collapsed: false,
             archive_in_main_menu: false,
             swipe_action: crate::chat_swipe::SwipeAction::Disabled,
-            folder_tabs_view: crate::folder_icons::FolderTabsView::Top,
+            folder_tabs_view: crate::folder_icons::FolderTabsView::Left,
             folder_tabs_mode: crate::folder_icons::FolderTabsMode::Default,
             start_in_tray: false,
             close_behavior: crate::tray::close_behavior::CloseBehavior::default(),
@@ -414,7 +415,7 @@ impl Default for AppearancePrefs {
             tray_icon_monochrome: true,
             native_window_frame: false,
             show_title_bar: true,
-            show_menu_bar: true,
+            show_menu_bar: false,
         }
     }
 }
@@ -659,7 +660,7 @@ mod tests {
             archive_collapsed: true,
             archive_in_main_menu: true,
             swipe_action: crate::chat_swipe::SwipeAction::Archive,
-            folder_tabs_view: crate::folder_icons::FolderTabsView::Left,
+            folder_tabs_view: crate::folder_icons::FolderTabsView::Top,
             folder_tabs_mode: crate::folder_icons::FolderTabsMode::IconsOnly,
             start_in_tray: true,
             close_behavior: crate::tray::close_behavior::CloseBehavior::RunInBackground,
@@ -667,11 +668,25 @@ mod tests {
             tray_icon_monochrome: false,
             native_window_frame: true,
             show_title_bar: false,
-            show_menu_bar: false,
+            show_menu_bar: true,
         };
         save_appearance_prefs(&paths, &prefs);
         assert_eq!(load_appearance_prefs(&paths), prefs);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Folders sit in the left column unless the user moved them on top.
+    #[test]
+    fn folder_tabs_default_to_the_left() {
+        use crate::folder_icons::FolderTabsView;
+        assert_eq!(
+            AppearancePrefs::default().folder_tabs_view,
+            FolderTabsView::Left
+        );
+        let unset: AppearancePrefs = serde_json::from_str("{}").unwrap();
+        assert_eq!(unset.folder_tabs_view, FolderTabsView::Left);
+        let top: AppearancePrefs = serde_json::from_str(r#"{"folder_tabs_view":"Top"}"#).unwrap();
+        assert_eq!(top.folder_tabs_view, FolderTabsView::Top);
     }
 
     /// Prefs written before "Use monochrome icon" existed keep it on, as
@@ -698,11 +713,12 @@ mod tests {
     /// Prefs written before "Show menu bar" existed keep it on by default,
     /// and an explicit off survives.
     #[test]
-    fn show_menu_bar_defaults_on() {
+    fn show_menu_bar_defaults_off() {
         let old: AppearancePrefs = serde_json::from_str("{}").unwrap();
-        assert!(old.show_menu_bar);
-        let off: AppearancePrefs = serde_json::from_str(r#"{"show_menu_bar":false}"#).unwrap();
-        assert!(!off.show_menu_bar);
+        assert!(!old.show_menu_bar && !AppearancePrefs::default().show_menu_bar);
+        // A bar that was saved as shown stays.
+        let on: AppearancePrefs = serde_json::from_str(r#"{"show_menu_bar":true}"#).unwrap();
+        assert!(on.show_menu_bar);
     }
 
     /// Settings → Appearance: a corrupt prefs file falls back to

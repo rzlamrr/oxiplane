@@ -142,11 +142,11 @@ fn hidden_main_menu_tiles_go_and_settings_stays(cx: &mut TestAppContext) {
         look.hide_night_mode = true;
     });
     ui.click("main-menu");
-    let tile = |entry: Entry| ("main-menu-tile", entry as usize);
-    assert!(!ui.has(tile(Entry::NewGroup)));
+    let row = |entry: Entry| ("main-menu-row", entry as usize);
+    assert!(!ui.has(row(Entry::NewGroup)));
     assert!(!ui.has("main-menu-night-switch"));
-    assert!(ui.has(tile(Entry::NewChannel)));
-    assert!(ui.has(tile(Entry::Settings)));
+    assert!(ui.has(row(Entry::NewChannel)));
+    assert!(ui.has(row(Entry::Settings)));
     assert!(ui.has("main-menu-ghost-switch"));
 }
 

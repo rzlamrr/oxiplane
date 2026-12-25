@@ -11,7 +11,7 @@
 //! bubbles, as before.
 #![deny(clippy::indexing_slicing)]
 
-use super::chat_theme::accent_strong;
+use super::chat_theme::bg_bubble_outgoing;
 use gpui_kit::*;
 use quill::telegram::envelope::ThemeSettings;
 use quill::wallpaper_raster::vertical_color_at;
@@ -156,9 +156,10 @@ impl OutgoingFill {
     }
 }
 
-/// The background of outgoing bubbles: the theme's fill, else the accent.
+/// The background of outgoing bubbles: the theme's fill, else the
+/// palette's own.
 pub(crate) fn outgoing_bubble_color(fill: Option<OutgoingFill>) -> Rgba {
-    fill.map_or_else(accent_strong, |f| rgb(f.solid()))
+    fill.map_or_else(bg_bubble_outgoing, |f| rgb(f.solid()))
 }
 
 /// Where a bubble from `top` to `bottom` sits in `area`, as 0-1 fractions.

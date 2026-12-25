@@ -105,7 +105,7 @@ impl QuillApp {
             .flex()
             .flex_col()
             .gap(px(m.sidebar_gap))
-            .child(self.sidebar_header(mode, cx))
+            .children(self.sidebar_header(mode, cx))
             .when_some(
                 (self.chat_list.tab == SidebarTab::Chats)
                     .then(|| chat_list_caption(mode, self.session()))
@@ -161,23 +161,11 @@ impl QuillApp {
         // When Newsfeed is active, keep the top chrome and folder strip intact
         // and replace the unrelated DM chat list with the Newsfeed Navigator.
         if self.newsfeed.is_open() {
-            list = list.child(self.folder_tabs_with_community_banner(cx));
+            list = list.children(self.folder_tabs_with_community_banner(cx));
             let navigator = self.newsfeed_sidebar(cx);
             return self.chat_list_header_over(list, navigator, cx);
         }
-        // Searching spans every chat: the folder tabs fold away.
         let motion = self.search_field_frame(window, cx);
-        if motion.open < 1. {
-            let strip = div()
-                .flex()
-                .flex_col()
-                .gap(px(self.density().sidebar_gap))
-                .children(self.suggestion_card(cx))
-                .child(self.folder_tabs_with_community_banner(cx))
-                // A shared folder whose owner added chats.
-                .children(self.folder_new_chats_bar(cx));
-            list = list.children(self.folding_folder_strip(strip, motion));
-        }
         // Stories strip: its tiles, and the collapsed stack that takes its
         // place beside the search field once the list scrolls the strip
         // away.
@@ -189,7 +177,27 @@ impl QuillApp {
             self.story_compact_stack(cx)
                 .or_else(|| self.add_story_search_button(cx))
         };
-        list = list.child(self.sidebar_search_field(story_stack, motion, cx));
+        let field = self.sidebar_search_field(story_stack, motion, cx);
+        list = list.child(self.search_field_line(field, cx));
+        // Searching spans every chat: the folder tabs fold away.
+        if motion.open < 1. {
+            let parts: Vec<AnyElement> = self
+                .suggestion_card(cx)
+                .into_iter()
+                .chain(self.folder_tabs_with_community_banner(cx))
+                // A shared folder whose owner added chats.
+                .chain(self.folder_new_chats_bar(cx))
+                .collect();
+            // Nothing between the field and the rows leaves no gap either.
+            if !parts.is_empty() {
+                let strip = div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(self.density().sidebar_gap))
+                    .children(parts);
+                list = list.children(self.folding_folder_strip(strip, motion));
+            }
+        }
         if self.search_is_open() {
             let search_focus_visible =
                 self.focus_sidebar.is_focused(window) && window.last_input_was_keyboard();

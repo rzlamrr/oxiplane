@@ -494,7 +494,7 @@ fn message_bubble_with_quote(
         component::message::MessageAlignment::Start
     };
     // kit Phase 4: the bubble surface keeps the Phase 0 palette
-    // (`accent_strong()` / `bg_bubble_incoming()`); the kit only supplies
+    // (`bg_bubble_outgoing()` / `bg_bubble_incoming()`); the kit only supplies
     // the shape/chrome, never the colors. Sender and footer live in the kit
     // `MessageHeader` / `MessageFooter` slots — the header above the bubble,
     // the footer below it, right-aligned like the old in-bubble timestamp.

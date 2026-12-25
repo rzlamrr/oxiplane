@@ -80,6 +80,7 @@ impl QuillApp {
                         None,
                         "",
                         photo,
+                        self.chat_photo_shape(chat_id),
                         false,
                         self.list_row_corners(cx),
                         self.density(),
@@ -250,10 +251,16 @@ impl QuillApp {
             )
             .child(
                 crate::ui::chat_row::row_text_lines(m)
-                    .child(div().truncate().text_sm().font_medium().child(label))
                     .child(
                         div()
-                            .text_xs()
+                            .truncate()
+                            .text_size(crate::ui::chat_row::ROW_TEXT)
+                            .font_semibold()
+                            .child(label),
+                    )
+                    .child(
+                        div()
+                            .text_size(crate::ui::chat_row::ROW_TEXT)
                             .truncate()
                             .text_color(cx.theme().muted_foreground)
                             .child(crate::ui::bidi_line::one_line_plain(subtitle)),

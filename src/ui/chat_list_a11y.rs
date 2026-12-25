@@ -309,7 +309,7 @@ impl QuillApp {
             || self.call_overlay_open()
             || self.shows_disk_screen()
             || self.pickers.media_panel.selector_anchor().is_some()
-            || self.main_menu_grid_open()
+            || self.main_menu_showing()
     }
 
     /// Whether `#chat-rows` is currently active, unobscured by a modal/viewer/

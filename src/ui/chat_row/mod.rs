@@ -2,7 +2,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::app::{PaneMode, QuillApp};
-use super::message_text::kit_avatar_element;
+use super::message_text::{kit_avatar_element, kit_avatar_rounded};
 use super::pressable::PressableDiv;
 use super::userpic_videos::UserpicFrame;
 use super::*;
@@ -184,45 +184,6 @@ pub(super) fn static_chat_row(
         )
 }
 
-/// Phase 6: circular initials avatar (contact rows, info panels) shown
-/// when no downloaded profile photo is available.
-/// kit Phase 4: kit `Avatar` — initials + theme fallback colors.
-pub(super) fn initials_avatar(name: &str, size: f32) -> impl IntoElement {
-    kit_avatar_element(name, None, px(size))
-}
-
-/// Parity slice: circular chat avatar — the downloaded `chat.photo.small`
-/// thumbnail when available, otherwise the kit's initials + theme
-/// fallback colors. Used by chat-list rows, the conversation header, and
-/// info panels.
-/// kit Phase 4: kit `Avatar`; the old `chat_avatar_color` palette is gone.
-pub(in crate::ui) fn chat_avatar(
-    name: &str,
-    photo_path: Option<&std::path::Path>,
-    size: f32,
-) -> impl IntoElement {
-    kit_avatar_element(name, photo_path, px(size))
-}
-
-/// Saved Messages' avatar: a bookmark on the accent color (Telegram
-/// Desktop draws it instead of your own photo).
-pub(super) fn saved_messages_avatar(size: f32) -> AnyElement {
-    div()
-        .size(px(size))
-        .flex_none()
-        .rounded(crate::ui::oxi_look::avatar_radius(px(size)))
-        .bg(accent())
-        .flex()
-        .items_center()
-        .justify_center()
-        .child(
-            Icon::new(IconName::Bookmark)
-                .size(px(size * 0.45))
-                .text_color(gpui_kit::white()),
-        )
-        .into_any_element()
-}
-
 /// Parity slice: compact subscriber/member counts for the header
 /// ("12.3K", "1.2M").
 pub(super) fn compact_count(count: i32) -> String {
@@ -300,6 +261,10 @@ pub(super) fn chat_row_height(
         m,
     ))
 }
+
+/// The one size of a list row's name and of the lines under it; the name
+/// stands out by its weight and color. Only the date is smaller.
+pub(in crate::ui) const ROW_TEXT: Pixels = px(13.);
 
 /// A list row's text column, title over preview, at the density's line
 /// height and gap (the row heights fit them). Chat, archive and community
@@ -473,6 +438,8 @@ pub(super) fn session_chat_row(
     let tags = chat_row_tags(chat, folders, show_tags, viewing_folder);
     let m = row_style.metrics();
     let avatar_size = m.avatar;
+    // A story ring is a circle, and so is the photo in it.
+    let shape = PhotoShape::of(chat);
     div()
         .id(("chat-row", id.0 as u64))
         .a11y_tag(quill::agent::ui_driver::redact::chat_tag(id.0))
@@ -482,13 +449,15 @@ pub(super) fn session_chat_row(
         .aria_label(row_label)
         // kit Phase 3: fixed height (`chat_row_height`) — the `VirtualList`
         // positions rows from declared sizes, so the row enforces the same
-        // height and centers its content. Title and preview truncate to one
-        // line each, so content can never overflow it; the heights fit the
-        // density's line height (`DensityMetrics::line_height`).
+        // height. The photo is as far from the top as a two-line row
+        // centers it, so photos and names line up whatever is under them.
+        // Title and preview truncate to one line each, so content can never
+        // overflow it; the heights fit the density's line height
+        // (`DensityMetrics::line_height`).
         .h(height)
         .flex()
         .flex_col()
-        .justify_center()
+        .pt(px((m.row_base - avatar_size) / 2.))
         .rounded(corners)
         .when_some(glass.filter(|_| selected), |this, lens| {
             this.backdrop_glass(Some(lens))
@@ -568,13 +537,22 @@ pub(super) fn session_chat_row(
         .child(
             div()
                 .flex()
-                .items_center()
+                .items_start()
                 .gap(px(m.row_gap))
-                // Parity slice: circular chat photo or colored initials for
-                // every chat-list row / chat type.
+                // Parity slice: chat photo or colored initials for every
+                // chat-list row / chat type.
                 // Slice CL3: the select-mode check circle precedes the
                 // avatar while multi-select is active.
-                .when(selecting, |this| this.child(select_check(id, checked)))
+                .when(selecting, |this| {
+                    this.child(
+                        div()
+                            .flex()
+                            .flex_none()
+                            .items_center()
+                            .h(px(avatar_size))
+                            .child(select_check(id, checked)),
+                    )
+                })
                 .child(with_presence_dot_scaled(
                     with_call_badge(
                     match story_ring {
@@ -587,6 +565,7 @@ pub(super) fn session_chat_row(
                                         video.as_ref(),
                                         chat_avatar(&title, photo_path, size).into_any_element(),
                                         size,
+                                        PhotoShape::Chat.radius(size),
                                     )
                                 }
                             },
@@ -597,8 +576,9 @@ pub(super) fn session_chat_row(
                         None if saved => saved_messages_avatar(avatar_size),
                         None => UserpicFrame::over(
                             video.as_ref(),
-                            chat_avatar(&title, photo_path, avatar_size).into_any_element(),
+                            shaped_chat_avatar(&title, photo_path, avatar_size, shape),
                             avatar_size,
+                            shape.radius(avatar_size),
                         ),
                     },
                     quill::peer_badge::shows_call_badge(chat.video_chat.as_ref()),
@@ -611,6 +591,9 @@ pub(super) fn session_chat_row(
                 ))
                 .child(
                     row_text_lines(m)
+                        // Two lines are centered on the photo.
+                        .min_h(px(avatar_size))
+                        .justify_center()
                         .child(
                             div()
                                 .flex()
@@ -641,12 +624,12 @@ pub(super) fn session_chat_row(
                                         })
                                         .child(
                                             div()
-                                                .text_sm()
+                                                .text_size(ROW_TEXT)
                                                 .font_semibold()
                                                 .min_w_0()
                                                 .truncate()
                                                 .child(
-                                                    super::emoji_sprites::one_line(&title, px(14.))
+                                                    super::emoji_sprites::one_line(&title, ROW_TEXT)
                                                         .unwrap_or_else(|| {
                                                             super::bidi_line::one_line_plain(title)
                                                                 .into_any_element()
@@ -659,16 +642,10 @@ pub(super) fn session_chat_row(
                                                 badge_emoji,
                                                 cx,
                                             ))
-                                        })
-                                        .when(muted, |this| {
-                                            this.child(row_glyph(
-                                                IconName::BellOff,
-                                                muted_fg,
-                                            ))
-                                        })
-                                        .when(chat.is_forum_chat(), |this| {
-                                            this.child(forum_badge(id, cx))
                                         }),
+                                    // No bell and no "Topics" here: a muted
+                                    // chat's badge is gray, and a forum's
+                                    // photo has its own shape.
                                 )
                                 .when_some(stamp, |this, (status, stamp)| {
                                     this.child(
@@ -703,7 +680,7 @@ pub(super) fn session_chat_row(
                             // chat title).
                             this.child(
                                 div()
-                                    .text_xs()
+                                    .text_size(ROW_TEXT)
                                     .font_semibold()
                                     .truncate()
                                     .text_color(muted_fg)
@@ -741,7 +718,7 @@ pub(super) fn session_chat_row(
                                                 this.child(
                                                     div()
                                                         .flex_none()
-                                                        .text_xs()
+                                                        .text_size(ROW_TEXT)
                                                         .text_color(ink.sender)
                                                         // Drawn on its own, so a Hebrew name keeps its colon
                                                         // on the reading side (isolated, as tdesktop's WrapRtl).
@@ -779,7 +756,7 @@ pub(super) fn session_chat_row(
                                                 .flex_1()
                                                 .flex()
                                                 .items_center()
-                                                .text_xs()
+                                                .text_size(ROW_TEXT)
                                                 .text_color(ink.activity)
                                                 .child(
                                                     super::activity_indicator::activity_indicator(
@@ -957,6 +934,10 @@ pub(super) fn with_presence_dot_scaled(
 pub(in crate::ui) const CHAT_ROW_AVATAR: f32 = 46.;
 
 mod folder_tag_context;
+mod photo;
+pub(in crate::ui) use photo::{
+    PhotoShape, chat_avatar, initials_avatar, saved_messages_avatar, shaped_chat_avatar,
+};
 mod row_input;
 pub(in crate::ui) use row_input::ChatRowInput;
 mod pin_lift;

@@ -84,12 +84,14 @@ impl ComposerButton {
 /// The main menu tiles that can be hidden. Settings always shows, so what
 /// was hidden can be brought back; the archive's tiles follow the setting
 /// that moves the archive to the menu.
-pub const HIDEABLE_MENU_ENTRIES: [Entry; 11] = [
+pub const HIDEABLE_MENU_ENTRIES: [Entry; 13] = [
     Entry::MyProfile,
     Entry::MyStories,
     Entry::EmojiStatus,
     Entry::NewGroup,
     Entry::NewChannel,
+    Entry::Contacts,
+    Entry::Calls,
     Entry::Communities,
     Entry::MyGroups,
     Entry::MyChannels,
@@ -322,7 +324,7 @@ mod tests {
     fn a_missing_value_changes_nothing() {
         assert_eq!(parse("{}"), LookOptions::default());
         assert!(
-            crate::main_menu::entries(true)
+            crate::main_menu::entries(crate::main_menu::ArchiveInMenu::OnlyHere)
                 .iter()
                 .all(|e| LookOptions::default().shows_entry(*e))
         );

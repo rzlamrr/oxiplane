@@ -159,11 +159,16 @@ impl QuillApp {
                     .items_center()
                     .gap_1()
                     .child(
-                        div().flex_1().child(
-                            Textarea::new(&self.chat_list.global.contacts_search)
-                                .aria_label(tr(keys::Q_CHATLIST_SEARCH_CONTACTS))
-                                .h(px(40.)),
-                        ),
+                        div()
+                            .flex_1()
+                            .child(crate::ui::chrome::list_parts::search_field(
+                                Textarea::new(&self.chat_list.global.contacts_search)
+                                    .aria_label(tr(keys::Q_CHATLIST_SEARCH_CONTACTS))
+                                    .with_size(self.control_size())
+                                    .h(px(self.row_density().search_field))
+                                    .center_line(true),
+                                cx.theme(),
+                            )),
                     )
                     .child(
                         Button::new("contacts-sort")

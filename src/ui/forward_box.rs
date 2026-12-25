@@ -236,7 +236,7 @@ impl QuillApp {
                     .pl(px(30.))
                     .h(px(36.))
                     .center_line(true),
-                self.chrome_metrics(),
+                cx.theme(),
             ))
             .child(
                 div()

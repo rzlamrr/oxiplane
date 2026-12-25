@@ -7,7 +7,7 @@
 
 use super::*;
 use crate::ui::chat_list_keys::ListRow;
-use crate::ui::chat_row::row_text_lines;
+use crate::ui::chat_row::{ROW_TEXT, row_text_lines};
 use crate::ui::pressable::PressableDiv;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
@@ -370,7 +370,7 @@ impl QuillApp {
         let Some(summary) = self.community_row_summary(community_id) else {
             return div().into_any_element();
         };
-        let m = self.density();
+        let m = self.row_density();
         let avatar_size = m.avatar;
         let badge = summary.badge();
         let mentioned = summary.mentioned;
@@ -433,7 +433,7 @@ impl QuillApp {
                                     .child(
                                         div()
                                             .flex_1()
-                                            .text_sm()
+                                            .text_size(ROW_TEXT)
                                             .font_semibold()
                                             .min_w_0()
                                             .truncate()

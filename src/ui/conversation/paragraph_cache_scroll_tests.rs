@@ -75,6 +75,16 @@ fn scroll_through(
     }
 }
 
+/// The tabs above the list, which leave the history the widths the tests
+/// are written for: a column beside it takes 72 px of each.
+fn folders_on_top(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+    app.update(cx, |app, cx| {
+        app.appearance.folder_tabs_view = quill::folder_icons::FolderTabsView::Top;
+        app.notify_sidebar(cx);
+        cx.notify();
+    });
+}
+
 /// One more frame that draws everything again, which ends the one before.
 fn redraw(cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
@@ -146,6 +156,7 @@ fn resizing_lays_out_each_width_once(cx: &mut TestAppContext) {
 fn going_back_to_an_earlier_width_lays_out_nothing(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
+    folders_on_top(&app, vcx);
     rtl_group(&app, vcx);
     // The window opens at C, where a bubble is as wide as it gets.
     for width in [700., 640.] {
@@ -184,6 +195,7 @@ fn dragging_back_over_widths_lays_out_none_again(cx: &mut TestAppContext) {
 fn widening_until_posts_fit_lays_out_none_again(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
+    folders_on_top(&app, vcx);
     resize(&app, vcx, 640., 800.);
     rtl_group_of(&app, vcx, |n| words(n, 8));
     redraw(vcx);

@@ -95,8 +95,8 @@ fn quill_themes_are_the_defaults_and_keep_their_look() {
     assert_eq!(purple.rgb(PaletteKey::WindowBgActive), 0x8957e5);
     assert_eq!(
         purple.rgb(PaletteKey::MsgOutBg),
-        0x1f6feb,
-        "bubbles keep accent_strong"
+        0x2b5278,
+        "bubbles keep their own muted fill"
     );
     assert_eq!(
         purple.rgb(PaletteKey::WindowActiveTextFg),

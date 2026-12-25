@@ -26,7 +26,7 @@ use quill::glass_tuning::{GlassDial, GlassTuning};
 pub(crate) enum GlassRole {
     /// Context menus, submenus and the kit's popovers.
     Menu,
-    /// Larger floating panels: the main menu grid, the emoji panel, toasts.
+    /// Larger floating panels: the emoji panel, toasts.
     Panel,
     /// Floating's cards (the chat list, the side panels, the header and
     /// composer pills): large and always on screen, so a quiet rim, a pull
@@ -340,15 +340,6 @@ pub(crate) fn recipe(role: GlassRole, colors: &ThemeColor, t: &GlassTuning) -> L
 const HIGHLIGHT_TINT: f32 = 0.25;
 /// Width of the accent ring around the selected tab's glass capsule.
 const SELECTION_RING: f32 = 1.3;
-/// How far the selected tab's solid capsule leans from the background to
-/// the accent: a background capsule alone barely shows on the bar in
-/// themes whose background and panel colours are close.
-const SELECTION_TINT: f32 = 0.25;
-
-/// The selected segmented tab's solid capsule (`TabBar::selection_fill`).
-pub(crate) fn selection_fill(colors: &ThemeColor) -> Hsla {
-    mix(colors.background, colors.primary, SELECTION_TINT)
-}
 
 /// `from` moved `t` of the way to `to`, in sRGB.
 fn mix(from: Hsla, to: Hsla, t: f32) -> Hsla {

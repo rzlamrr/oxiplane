@@ -163,9 +163,10 @@ impl QuillApp {
             .ok()
             .and_then(|value| value.parse().ok())
             .unwrap_or(0);
-        if std::env::var_os("QUILL_DEMO_FOLDER_RAIL").is_some() {
-            self.appearance.folder_tabs_view = quill::folder_icons::FolderTabsView::Left;
-        }
+        self.appearance.folder_tabs_view = match std::env::var_os("QUILL_DEMO_FOLDER_RAIL") {
+            Some(_) => quill::folder_icons::FolderTabsView::Left,
+            None => quill::folder_icons::FolderTabsView::Top,
+        };
         if std::env::var_os("QUILL_DEMO_FOLDER_ICONS").is_some() {
             self.appearance.folder_tabs_mode = quill::folder_icons::FolderTabsMode::TextAndIcons;
         }

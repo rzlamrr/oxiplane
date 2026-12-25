@@ -1,13 +1,13 @@
-//! The main menu (the chat list's top-left button): a popover with a
-//! filter field, a grid of icon tiles and the Night Mode switch. Which
-//! tiles exist, the filter and the keyboard moves are decided in
-//! `quill::main_menu`; this file draws them from `MainMenuUi`.
+//! The main menu (the window's top-left button): a solid popover with a
+//! filter field, a list of icon and label rows in groups, and the Night
+//! Mode switch. Which rows exist, their groups, the filter and the keyboard
+//! moves are decided in `quill::main_menu`; this file draws them from
+//! `MainMenuUi` (docs/decisions/main-menu-list.md).
 #![deny(clippy::indexing_slicing)]
 
 use super::app::QuillApp;
 use super::navigation::NavigationAction;
 use super::pressable::{PressableDiv, focus_ring, hover_fill};
-use crate::ui::glass::{GlassRole, GlassSurface as _};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -17,12 +17,16 @@ use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use quill::lang::{keys, tr};
-use quill::main_menu::{Entry, Step, entries, matches_filter, step};
+use quill::main_menu::{ArchiveInMenu, Entry, Step, entries, matches_filter, step};
 
-/// Tiles per grid row.
-const COLUMNS: usize = 3;
+/// A row's height, and the text in it.
+const ROW_HEIGHT: f32 = 34.;
+const ROW_TEXT: Pixels = px(13.);
+/// Room the window keeps above and below the list: the menu's button, its
+/// filter and its switches.
+const AROUND_LIST: f32 = 240.;
 
-/// Closed, or open with the tile Enter opens (moved with the arrow keys;
+/// Closed, or open with the row Enter opens (moved with the arrow keys;
 /// `None` until an arrow is pressed or the filter has text).
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum MenuStage {
@@ -42,6 +46,8 @@ impl MenuStage {
 pub(crate) struct MainMenuUi {
     pub(super) stage: MenuStage,
     pub(super) filter: Entity<InputState>,
+    /// The rows, scrolled in a short window; the highlight stays in view.
+    scroll: ScrollHandle,
 }
 
 impl MainMenuUi {
@@ -64,12 +70,33 @@ impl MainMenuUi {
         Self {
             stage: MenuStage::Closed,
             filter,
+            scroll: ScrollHandle::new(),
         }
     }
 }
 
 /// The menu closes with the account it was opened on.
 impl super::on_screen::Farewell for MainMenuUi {}
+
+/// One line of the menu: an icon, its label and what follows it.
+fn menu_line() -> Div {
+    div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap_4()
+        .w_full()
+        .h(px(ROW_HEIGHT))
+        .px_3()
+        .text_size(ROW_TEXT)
+}
+
+fn menu_icon(name: IconName, theme: &Theme) -> Icon {
+    Icon::new(name)
+        .size(px(20.))
+        .flex_none()
+        .text_color(theme.muted_foreground)
+}
 
 fn icon(entry: Entry) -> IconName {
     match entry {
@@ -78,6 +105,8 @@ fn icon(entry: Entry) -> IconName {
         Entry::EmojiStatus => IconName::Sparkles,
         Entry::NewGroup => IconName::UserPlus,
         Entry::NewChannel => IconName::RadioTower,
+        Entry::Contacts => IconName::User,
+        Entry::Calls => IconName::Phone,
         Entry::Communities => IconName::Network,
         Entry::MyGroups => IconName::Users,
         Entry::MyChannels => IconName::Megaphone,
@@ -97,6 +126,8 @@ fn action(entry: Entry) -> NavigationAction {
         Entry::EmojiStatus => NavigationAction::EmojiStatus,
         Entry::NewGroup => NavigationAction::Group,
         Entry::NewChannel => NavigationAction::Channel,
+        Entry::Contacts => NavigationAction::Contacts,
+        Entry::Calls => NavigationAction::Calls,
         Entry::Communities => NavigationAction::Communities,
         Entry::MyGroups => NavigationAction::MyGroups,
         Entry::MyChannels => NavigationAction::MyChannels,
@@ -117,6 +148,8 @@ impl QuillApp {
             Entry::EmojiStatus => self.emoji_status_menu_label(),
             Entry::NewGroup => tr(keys::CREATE_GROUP_TITLE),
             Entry::NewChannel => tr(keys::CREATE_CHANNEL_TITLE),
+            Entry::Contacts => tr(keys::MENU_CONTACTS),
+            Entry::Calls => tr(keys::MENU_CALLS),
             Entry::Communities => tr(keys::Q_NAVIGATION_COMMUNITIES),
             Entry::MyGroups => tr(keys::MENU_MY_GROUPS),
             Entry::MyChannels => tr(keys::MENU_MY_CHANNELS),
@@ -129,23 +162,23 @@ impl QuillApp {
         }
     }
 
-    /// The tiles the filter leaves, in grid order.
-    fn main_menu_tiles(&self, cx: &App) -> Vec<Entry> {
-        let archive_in_menu = quill::chatlist_archive::show_in_main_menu(
+    /// The rows the filter leaves, in order.
+    fn main_menu_rows(&self, cx: &App) -> Vec<Entry> {
+        let archive = ArchiveInMenu::of(
             self.session().is_some_and(|s| s.has_archived_chats()),
             self.appearance.archive_in_main_menu,
         );
         let query = self.main_menu.filter.read(cx).value().to_string();
         let look = quill::oxi::look::current();
-        entries(archive_in_menu)
+        entries(archive)
             .into_iter()
             .filter(|e| look.shows_entry(*e))
             .filter(|e| matches_filter(self.main_menu_label(*e), &query))
             .collect()
     }
 
-    /// True while the main menu grid overlay is open.
-    pub(in crate::ui) fn main_menu_grid_open(&self) -> bool {
+    /// True while the main menu is open.
+    pub(in crate::ui) fn main_menu_showing(&self) -> bool {
         matches!(self.main_menu.stage, MenuStage::Open { .. })
     }
 
@@ -178,18 +211,19 @@ impl QuillApp {
 
     fn main_menu_key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let move_to = match event.keystroke.key.as_str() {
-            "left" => Some(Step::Left),
-            "right" => Some(Step::Right),
             "up" => Some(Step::Up),
             "down" => Some(Step::Down),
             "enter" => None,
             _ => return,
         };
-        let tiles = self.main_menu_tiles(cx);
+        let rows = self.main_menu_rows(cx);
         match move_to {
             Some(dir) => {
                 if let MenuStage::Open { highlight } = &mut self.main_menu.stage {
-                    *highlight = step(*highlight, dir, tiles.len(), COLUMNS);
+                    *highlight = step(*highlight, dir, rows.len());
+                    if let Some(row) = *highlight {
+                        self.main_menu.scroll.scroll_to_item(row);
+                    }
                 }
                 cx.notify();
             }
@@ -198,7 +232,7 @@ impl QuillApp {
                     .main_menu
                     .stage
                     .highlight()
-                    .and_then(|i| tiles.get(i).copied())
+                    .and_then(|i| rows.get(i).copied())
                 else {
                     return;
                 };
@@ -219,13 +253,11 @@ impl QuillApp {
                 let _ = view.update(cx, |this, cx| this.set_main_menu_open(open, window, cx));
             })
             .track_focus(&focus)
-            // The menu floats over the chat list, which shows through it:
-            // a hint of it on the solid surface, frosted glass with glass
-            // effects on.
-            .glass_or(GlassRole::Panel, cx, |this| {
-                this.bg(cx.theme().popover.opacity(0.94))
-            })
-            .w(rems(20.))
+            // Solid in every look: rows of a chat list showing through the
+            // menu's own rows read as one jumble.
+            .bg(cx.theme().popover)
+            .p_2()
+            .w(rems(16.5))
             .trigger(
                 Button::new("main-menu")
                     .icon(IconName::Menu)
@@ -247,14 +279,10 @@ impl QuillApp {
         self.with_other_accounts_dot(popover)
     }
 
-    fn main_menu_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let tiles = self.main_menu_tiles(cx);
+    fn main_menu_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let rows = self.main_menu_rows(cx);
         let highlight = self.main_menu.stage.highlight();
-        let mut grid = div().grid().grid_cols(COLUMNS as u16).gap_1();
-        for (i, entry) in tiles.iter().copied().enumerate() {
-            grid = grid.child(self.main_menu_tile(entry, highlight == Some(i), cx));
-        }
-        let body = if tiles.is_empty() {
+        let body = if rows.is_empty() {
             div()
                 .py_6()
                 .flex()
@@ -264,21 +292,52 @@ impl QuillApp {
                 .child(tr(keys::Q_MEDIA_NO_RESULTS))
                 .into_any_element()
         } else {
-            grid.into_any_element()
+            let room = (window.viewport_size().height - px(AROUND_LIST)).max(px(3. * ROW_HEIGHT));
+            let mut list = div()
+                .id("main-menu-list")
+                .flex()
+                .flex_col()
+                .max_h(room)
+                .overflow_y_scroll()
+                .track_scroll(&self.main_menu.scroll);
+            let mut above: Option<Entry> = None;
+            for (i, entry) in rows.iter().copied().enumerate() {
+                let new_group = above.is_some_and(|above| above.group() != entry.group());
+                above = Some(entry);
+                // One child per entry, so the scroll handle counts entries.
+                list = list.child(
+                    div()
+                        .flex_none()
+                        .when(new_group, |this| {
+                            this.child(div().my_1().h_px().bg(cx.theme().border))
+                        })
+                        .child(self.main_menu_row(entry, highlight == Some(i), cx)),
+                );
+            }
+            list.into_any_element()
         };
         let look = quill::oxi::look::current();
         div()
             .id("main-menu-panel")
             .flex()
             .flex_col()
-            .gap_2()
+            .gap_1()
             .capture_key_down(cx.listener(|this, event, window, cx| {
                 this.main_menu_key(event, window, cx);
             }))
             .child(
-                Input::new(&self.main_menu.filter)
-                    .prefix(IconName::Search)
-                    .cleanable(true),
+                div()
+                    .pb_1()
+                    .child(crate::ui::chrome::list_parts::search_input(
+                        Input::new(&self.main_menu.filter)
+                            .prefix(IconName::Search)
+                            .cleanable(true)
+                            .with_size(self.control_size())
+                            // Always focused while the menu shows: the caret says so.
+                            .focus_bordered(false),
+                        self.row_density().search_field,
+                        cx.theme(),
+                    )),
             )
             .child(body)
             .when(look.shows_night_mode() || look.shows_ghost_mode(), |this| {
@@ -293,12 +352,7 @@ impl QuillApp {
             .into_any_element()
     }
 
-    fn main_menu_tile(
-        &self,
-        entry: Entry,
-        highlighted: bool,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
+    fn main_menu_row(&self, entry: Entry, highlighted: bool, cx: &mut Context<Self>) -> AnyElement {
         let label = self.main_menu_label(entry);
         let theme = cx.theme();
         let badge = match entry {
@@ -309,79 +363,34 @@ impl QuillApp {
         };
         let ring = focus_ring(theme);
         let over = hover_fill(theme);
-        // Glass effects: the lit tile is a glass highlight, not a grey square.
-        let glass = super::glass::lens(GlassRole::Highlight, cx);
-        div()
-            .id(("main-menu-tile", entry as usize))
+        menu_line()
+            .id(("main-menu-row", entry as usize))
             .test_support()
-            .relative()
-            .flex()
-            .flex_col()
-            .items_center()
-            .gap_1p5()
-            .px_1()
-            .pt_2p5()
-            .pb_2()
-            .rounded(theme.radius_lg)
+            .rounded(theme.radius)
             .cursor_pointer()
             .role(gpui_kit::Role::Button)
             .aria_label(label)
             .tab_index(0)
-            .pressable_lit(theme, glass)
-            .when(highlighted, |tile| {
-                match glass {
-                    Some(lens) => tile.backdrop_glass(Some(lens)),
-                    None => tile.bg(over),
-                }
-                .shadow(vec![ring])
-            })
-            .child(
-                div()
-                    .size(rems(2.5))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded(theme.radius_lg)
-                    .bg(theme.foreground.opacity(0.07))
-                    .text_color(theme.foreground)
-                    .child(Icon::new(icon(entry)).size(rems(1.25))),
-            )
-            .child(
-                div()
-                    .w_full()
-                    .text_xs()
-                    .text_center()
-                    .line_clamp(2)
-                    .text_color(theme.foreground)
-                    .child(label),
-            )
-            .when_some(badge, |tile, badge| {
-                tile.child(div().absolute().top_1().right_1().child(badge))
-            })
+            .pressable(theme)
+            .when(highlighted, |row| row.bg(over).shadow(vec![ring]))
+            .child(menu_icon(icon(entry), theme))
+            .child(div().flex_1().min_w_0().truncate().child(label))
+            .children(badge)
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.activate_main_menu(entry, window, cx);
             }))
             .into_any_element()
     }
 
-    /// Night Mode stays a switch under the grid: it changes a state the
+    /// Night Mode stays a switch under the list: it changes a state the
     /// window shows at once, so the menu stays open to show it.
     fn night_mode_row(&self, cx: &mut Context<Self>) -> AnyElement {
         let label = tr(keys::MENU_NIGHT_MODE);
         let theme = cx.theme();
-        div()
+        menu_line()
             .id("main-menu-night-mode")
-            .flex()
-            .items_center()
-            .gap_2()
-            .px_2()
-            .py_1()
-            .child(
-                Icon::new(IconName::Moon)
-                    .size(rems(1.))
-                    .text_color(theme.muted_foreground),
-            )
-            .child(div().flex_1().text_sm().child(label))
+            .child(menu_icon(IconName::Moon, theme))
+            .child(div().flex_1().min_w_0().truncate().child(label))
             .child(
                 Switch::new("main-menu-night-switch")
                     .checked(self.night_mode_on())
@@ -398,19 +407,10 @@ impl QuillApp {
     fn ghost_mode_row(&self, cx: &mut Context<Self>) -> AnyElement {
         let label = tr(keys::Q_OXI_GHOST);
         let theme = cx.theme();
-        div()
+        menu_line()
             .id("main-menu-ghost-mode")
-            .flex()
-            .items_center()
-            .gap_2()
-            .px_2()
-            .py_1()
-            .child(
-                Icon::new(IconName::EyeOff)
-                    .size(rems(1.))
-                    .text_color(theme.muted_foreground),
-            )
-            .child(div().flex_1().text_sm().child(label))
+            .child(menu_icon(IconName::EyeOff, theme))
+            .child(div().flex_1().min_w_0().truncate().child(label))
             .child(
                 Switch::new("main-menu-ghost-switch")
                     .checked(quill::oxi::prefs().ghost)

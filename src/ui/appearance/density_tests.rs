@@ -227,24 +227,29 @@ fn a_noted_top_row_ends_with_the_list_it_was_noted_in(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn the_header_fit_reckons_with_the_sizes_the_kit_draws(cx: &mut TestAppContext) {
+fn the_menu_button_heads_the_folders_beside_the_search_field(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("quill-density-header");
     let (app, mut vcx) = new_app(cx, 800.);
     let vcx = &mut vcx;
     for density in [Density::Standard, Density::Compact] {
         set_density(&app, vcx, density);
         let m = density.metrics();
-        // The window's left edge, the list's (inside the sidebar's inset),
-        // and the menu button leading the header at the same inset.
-        let window = bounds(vcx, "title-bar");
-        let list = app.read_with(vcx, |app, _| app.chat_list.scroll.bounds());
         let menu = bounds(vcx, "main-menu");
+        let search = bounds(vcx, "sidebar-search");
         assert_eq!(menu.size.width, px(m.icon_button), "{density:?}");
-        assert_eq!(
-            list.left() - window.left(),
-            px(m.sidebar_inset_x),
-            "{density:?}"
-        );
-        assert_eq!(menu.left(), list.left(), "{density:?}");
+        assert!(menu.right() < search.left(), "{density:?}: in the rail");
+        assert_eq!(menu.center().y, search.center().y, "{density:?}: one line");
     }
+    // With the folders on top it leads the search field's own line.
+    app.update(vcx, |app, cx| {
+        app.set_appearance(cx, |appearance| {
+            appearance.density = Density::Standard;
+            appearance.folder_tabs_view = quill::folder_icons::FolderTabsView::Top;
+        });
+    });
+    frames(vcx);
+    let (menu, search) = (bounds(vcx, "main-menu"), bounds(vcx, "sidebar-search"));
+    let list = app.read_with(vcx, |app, _| app.chat_list.scroll.bounds());
+    assert_eq!(menu.left(), list.left());
+    assert!(menu.right() <= search.left());
 }

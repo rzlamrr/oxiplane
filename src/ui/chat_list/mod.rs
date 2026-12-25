@@ -15,7 +15,6 @@ use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
-use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::gpui::Size as ItemSize;
 use gpui_kit::prelude::FluentBuilder;
@@ -373,21 +372,22 @@ impl QuillApp {
     pub(super) fn folder_tabs_with_community_banner(
         &self,
         cx: &mut Context<Self>,
-    ) -> impl IntoElement {
+    ) -> Option<AnyElement> {
         // "Tabs on the left": the folders live in the column beside the
         // list, so only the community banner stays here.
         let tabs = (!self.folder_rail_active()).then(|| self.folder_tabs(cx));
         if let ChatListFilter::Community(community_id) = self.chat_list.view.filter() {
-            div()
-                .flex()
-                .flex_col()
-                .gap_2()
-                .children(tabs)
-                .child(self.community_mode_banner(community_id, cx))
-                .into_any_element()
+            Some(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .children(tabs)
+                    .child(self.community_mode_banner(community_id, cx))
+                    .into_any_element(),
+            )
         } else {
             tabs.map(IntoElement::into_any_element)
-                .unwrap_or_else(|| div().into_any_element())
         }
     }
 

@@ -13,6 +13,7 @@ use crate::ui::app::{ChatListFilter, QuillApp};
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::chat_ui_state::A11yFocus;
 use crate::ui::folder_extras::FolderTabTarget;
+use crate::ui::folder_slots::FolderSlotKind;
 use crate::ui::frame_clock::take_slice_renders;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::media_panel::PanelTab;
@@ -38,6 +39,12 @@ fn frames(vcx: &mut VisualTestContext) {
     for _ in 0..3 {
         vcx.update(|window, cx| window.render_frame(cx));
     }
+}
+
+/// Choose a tab as a click on it does; the focus stays where it is.
+fn show_slot(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, kind: FolderSlotKind) {
+    app.update(vcx, |app, cx| app.select_folder_slot(kind, cx));
+    frames(vcx);
 }
 
 /// Step the deterministic test clock so `TabReveal`'s spring finishes moving.
@@ -307,7 +314,7 @@ fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppCont
             "mode={mode:?}, tabs={tab_labels:?}"
         );
         assert!(
-            tab_labels.contains(&"Unread") && tab_labels.contains(&"Archived"),
+            !tab_labels.contains(&"Unread") && !tab_labels.contains(&"Archived"),
             "mode={mode:?}, tabs={tab_labels:?}"
         );
     }
@@ -347,7 +354,7 @@ fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppCont
     });
     frames(vcx);
 
-    // Move to the last tab ("Archived") via `End`: strip scrolls horizontally
+    // Move to the last tab via `End`: strip scrolls horizontally
     // while active folder selection remains on "All" until Enter.
     vcx.simulate_keystrokes("end");
     settle_spring(vcx);
@@ -362,14 +369,25 @@ fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppCont
         "roving arrow/End focus must not activate tab before Enter"
     );
 
-    // `Shift+F10` on focused "Archived" (`menu_target == None`) must be a
-    // graceful no-op and never open a folder menu or chat menu.
+    // Archived has a tab, last, while it shows. `Shift+F10` on it
+    // (`menu_target == None`) must be a graceful no-op and never open a
+    // folder menu or chat menu.
+    show_slot(&app, vcx, FolderSlotKind::Archived);
+    vcx.simulate_keystrokes("end");
+    settle_spring(vcx);
     vcx.simulate_keystrokes("shift-f10");
     frames(vcx);
     assert!(
         app.read_with(vcx, |app, _| !app.context_menu_open()),
         "shift-f10 on Archived tab must not open folder menu or chat menu"
     );
+    // Its tab goes with the filter, and the focus with the tab.
+    show_slot(&app, vcx, FolderSlotKind::All);
+    vcx.update(|window, cx| {
+        window.simulate_a11y_action(all_tab, AccessibleAction::Focus, None, cx);
+    });
+    vcx.simulate_keystrokes("end");
+    frames(vcx);
 
     // `Home` returns to "All" (`offset.x` scrolls back toward 0), then `Right`
     // past "Newsfeed" to "Work" (Folder(1)); verify `Shift+F10` anchor lies
@@ -452,7 +470,7 @@ fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppCont
 
     // Regression: right-column conversation/composer panels (`pinned-messages`,
     // `gif-panel`) leave the sidebar uncovered and must NOT block folder tabs,
-    // while `main_menu_grid` covers the sidebar and MUST block keyboard and
+    // while `main_menu_list` covers the sidebar and MUST block keyboard and
     // `Shift+F10` actions on folder tabs.
     let pinned_chat = app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
@@ -514,14 +532,14 @@ fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppCont
     frames(vcx);
     let news_tab = draw_a11y_tree(vcx)
         .focus
-        .expect("News tab should be focused before opening main_menu_grid");
+        .expect("News tab should be focused before opening main_menu_list");
     app.update_in(vcx, |app, window, cx| {
         app.set_main_menu_open(true, window, cx);
     });
     frames(vcx);
     assert!(
-        app.read_with(vcx, |app, _| app.main_menu_grid_open()),
-        "main_menu_grid should be open"
+        app.read_with(vcx, |app, _| app.main_menu_showing()),
+        "main_menu_list should be open"
     );
     // `BasePopover` moves focus into the main-menu filter input on open; move
     // focus back onto the unselected News tab (as a screen reader can) to
@@ -533,7 +551,7 @@ fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppCont
     assert_eq!(
         draw_a11y_tree(vcx).focus,
         Some(news_tab),
-        "News tab should hold focus underneath open main_menu_grid"
+        "News tab should hold focus underneath open main_menu_list"
     );
     vcx.simulate_keystrokes("right");
     frames(vcx);
@@ -543,16 +561,16 @@ fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppCont
     assert_eq!(
         draw_a11y_tree(vcx).focus,
         Some(news_tab),
-        "arrows on folder-tabs must be blocked while main_menu_grid is open"
+        "arrows on folder-tabs must be blocked while main_menu_list is open"
     );
     assert_eq!(
         app.read_with(vcx, |app, _| app.chat_list.view.folder()),
         Some(1),
-        "Enter on unselected folder tab must not switch folders under main_menu_grid"
+        "Enter on unselected folder tab must not switch folders under main_menu_list"
     );
     assert!(
         app.read_with(vcx, |app, _| !app.context_menu_open()),
-        "Shift+F10 on folder-tabs must not open a context menu under main_menu_grid"
+        "Shift+F10 on folder-tabs must not open a context menu under main_menu_list"
     );
     app.update_in(vcx, |app, window, cx| {
         app.set_main_menu_open(false, window, cx);
@@ -652,8 +670,8 @@ fn folder_rail_vertical_tabs_scroll_labels_and_context_menu(cx: &mut TestAppCont
         tablist.tag.as_deref(),
         Some(quill::agent::ui_driver::redact::PART_FOLDERS)
     );
-    // 12 folders + All + Newsfeed + Unread + Archived = 16 slots.
-    assert_eq!(tablist.size_of_set, Some(16));
+    // 12 folders + All + Newsfeed = 14 slots.
+    assert_eq!(tablist.size_of_set, Some(14));
 
     // `folder-manage` MUST be strictly outside the vertical TabList.
     let manage = find_node(&tree, |n| {
@@ -674,10 +692,10 @@ fn folder_rail_vertical_tabs_scroll_labels_and_context_menu(cx: &mut TestAppCont
     assert!(tab_labels.contains(&"Work, 3 unread chats"));
     assert!(tab_labels.contains(&"News, 2 unread chats, Muted"));
     assert!(tab_labels.contains(&"Newsfeed"));
-    assert!(tab_labels.contains(&"Archived"));
+    assert!(!tab_labels.contains(&"Archived"));
 
     // Focus the selected rail tab ("All"), then verify single tab-stop:
-    // one `Tab` moves directly to `folder-manage` (skipping the other 15 rail tabs).
+    // one `Tab` moves directly to `folder-manage` (skipping the other 13 rail tabs).
     let all_tab_id = tree
         .nodes
         .iter()
@@ -702,7 +720,7 @@ fn folder_rail_vertical_tabs_scroll_labels_and_context_menu(cx: &mut TestAppCont
     );
 
     // `Shift+Tab` returns to the vertical rail, then `End` scrolls the overflowing
-    // rail down to "Archived" without changing the active filter.
+    // rail down to the last folder without changing the active filter.
     vcx.simulate_keystrokes("shift-tab");
     frames(vcx);
     vcx.simulate_keystrokes("end");
@@ -717,13 +735,23 @@ fn folder_rail_vertical_tabs_scroll_labels_and_context_menu(cx: &mut TestAppCont
         ChatListFilter::All
     );
 
-    // `Shift+F10` on focused "Archived" rail tab is a graceful no-op.
+    // `Shift+F10` on a focused "Archived" rail tab is a graceful no-op.
+    show_slot(&app, vcx, FolderSlotKind::Archived);
+    vcx.simulate_keystrokes("end");
+    frames(vcx);
     vcx.simulate_keystrokes("shift-f10");
     frames(vcx);
     assert!(
         app.read_with(vcx, |app, _| !app.context_menu_open()),
         "Shift+F10 on Archived rail tab must not open folder or chat menu"
     );
+    // Its tab goes with the filter, and the focus with the tab.
+    show_slot(&app, vcx, FolderSlotKind::All);
+    vcx.update(|window, cx| {
+        window.simulate_a11y_action(all_tab_id, AccessibleAction::Focus, None, cx);
+    });
+    vcx.simulate_keystrokes("end");
+    frames(vcx);
 
     // `Home` scrolls back to top, `Down` -> Newsfeed, `Down` -> Work (Folder(1)).
     vcx.simulate_keystrokes("home");

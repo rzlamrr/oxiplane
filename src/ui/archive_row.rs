@@ -92,7 +92,7 @@ fn names_line(summary: &ArchiveRowSummary, cx: &App) -> AnyElement {
         .min_w_0()
         .flex_1()
         .truncate()
-        .text_xs()
+        .text_size(super::chat_row::ROW_TEXT)
         .text_color(muted)
         .child(super::bidi_line::one_line(text, highlights, Vec::new()))
         .into_any_element()
@@ -143,7 +143,7 @@ impl QuillApp {
             .and_then(|s| s.archive_row_summary())
             .unwrap_or_default();
         let badge = summary.badge();
-        let m = self.density();
+        let m = self.row_density();
         div()
             .id("archive-row")
             .a11y_tag(quill::agent::ui_driver::redact::ARCHIVE)
@@ -181,7 +181,7 @@ impl QuillApp {
                         row_text_lines(m)
                             .child(
                                 div()
-                                    .text_sm()
+                                    .text_size(super::chat_row::ROW_TEXT)
                                     .font_semibold()
                                     .min_w_0()
                                     .truncate()

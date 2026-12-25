@@ -138,7 +138,13 @@ impl QuillApp {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .child(Input::new(&self.newsfeed.search_input).cleanable(true)),
+                    .child(crate::ui::chrome::list_parts::search_input(
+                        Input::new(&self.newsfeed.search_input)
+                            .with_size(self.control_size())
+                            .cleanable(true),
+                        self.row_density().search_field,
+                        cx.theme(),
+                    )),
             )
             .child(
                 Button::new("newsfeed-sidebar-search-submit")

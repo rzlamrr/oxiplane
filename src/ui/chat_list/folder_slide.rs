@@ -65,7 +65,8 @@ impl QuillApp {
         let running = self.chat_list.folder_slide.settle(
             shown,
             animate,
-            |from, to| Some(at(to)? > at(from)?),
+            // A category filter's tab goes with it: it was the last one.
+            |from, to| Some(at(to)? > at(from).unwrap_or(usize::MAX)),
             &FOLDER_SLIDE,
             window,
             now,

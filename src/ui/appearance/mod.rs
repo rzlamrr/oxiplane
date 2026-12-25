@@ -143,8 +143,7 @@ impl QuillApp {
         let night = hc || self.night_mode_now(cx);
         let (theme_id, palette) = self.resolve_app_theme(night, cx);
         // Quill Light and Quill Dark (and high contrast) are drawn by the
-        // token pairs and the kit's own colours, exactly as before themes:
-        // no palette is installed for them.
+        // token pairs: no palette is installed for them.
         let painted = !hc
             && !theme_id
                 .builtin()
@@ -215,6 +214,9 @@ impl QuillApp {
             if painted {
                 super::app_theme::kit_colors::apply(colors, &palette);
             } else {
+                if !hc {
+                    super::app_theme::kit_colors::apply_quill(colors, &palette);
+                }
                 // Primary buttons draw from their own tokens: point them at
                 // the accent too, or Send and other primary actions stay
                 // neutral.

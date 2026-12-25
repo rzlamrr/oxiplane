@@ -4,9 +4,10 @@
 //! boots dark, and the View → Toggle Theme menu item flips both the kit
 //! theme (`Theme::change`, so kit components re-theme) and this palette
 //! together through [`set_theme_mode`], so the two can never disagree.
-//! Dark values are the exact pre-migration GitHub-dark colors; light values
-//! are their GitHub primer light counterparts. Deliberate palette moves
-//! belong to the later delight-tuning phases, not to the mechanical wiring.
+//! Dark surfaces are blue-grays a step apart (the chat pane, then the chat
+//! list and panels, then what is hovered), so the columns read without
+//! lines between them; light values are GitHub's primer ones. The outgoing
+//! bubble is a muted accent, not the accent (docs/decisions/calm-chat-list.md).
 //!
 //! [`text_on_fill`] is the one semantic exception: text painted on solid
 //! colored fills (accent buttons, chips, badges, avatars, outgoing bubbles)
@@ -278,11 +279,11 @@ pub fn text_muted() -> Rgba {
         let rgb = readable_cached(fg >> 8, bg >> 8);
         return super::chat_palette::recolor(hex_a((rgb << 8) | (fg & 0xff)));
     }
-    pick_key(K::WindowSubTextFg, 0x8b949e, 0x59636e, Some(0xd9d9d9))
+    pick_key(K::WindowSubTextFg, 0x7f91a4, 0x59636e, Some(0xd9d9d9))
 }
 #[inline]
 pub fn text_faint() -> Rgba {
-    pick_key(K::PlaceholderFg, 0x9a9a9a, 0x6e7781, Some(0xd9d9d9))
+    pick_key(K::PlaceholderFg, 0x8a9bad, 0x6e7781, Some(0xd9d9d9))
 }
 #[inline]
 pub fn text_menu() -> Rgba {
@@ -359,15 +360,15 @@ pub fn warning_bg() -> Rgba {
 // --- surfaces ---
 #[inline]
 pub fn bg_deep() -> Rgba {
-    pick_key(K::WindowBg, 0x0d1117, 0xffffff, Some(0x0))
+    pick_key(K::WindowBg, 0x0e1621, 0xffffff, Some(0x0))
 }
 #[inline]
 pub fn bg_canvas() -> Rgba {
-    pick_key(K::FilterInputInactiveBg, 0x161b22, 0xf6f8fa, Some(0x0))
+    pick_key(K::FilterInputInactiveBg, 0x17212b, 0xf6f8fa, Some(0x0))
 }
 #[inline]
 pub fn bg_subtle() -> Rgba {
-    pick_key(K::WindowBgOver, 0x21262d, 0xeaeef2, Some(0x0))
+    pick_key(K::WindowBgOver, 0x232e3c, 0xeaeef2, Some(0x0))
 }
 #[inline]
 pub fn bg_black() -> Rgba {
@@ -376,27 +377,33 @@ pub fn bg_black() -> Rgba {
 }
 #[inline]
 pub fn bg_code() -> Rgba {
-    pick_key(K::FilterInputInactiveBg, 0x22262d, 0xf6f8fa, Some(0x0))
+    pick_key(K::FilterInputInactiveBg, 0x111b26, 0xf6f8fa, Some(0x0))
 }
 #[inline]
 pub fn bg_bubble_incoming() -> Rgba {
-    pick_key(K::MsgInBg, 0x2d333b, 0xeaeef2, Some(0x1a1a1a))
+    pick_key(K::MsgInBg, 0x182533, 0xeaeef2, Some(0x1a1a1a))
+}
+/// Your own messages: a muted accent, so a chat full of them is not a wall
+/// of the color buttons and links stand out by.
+#[inline]
+pub fn bg_bubble_outgoing() -> Rgba {
+    pick_key(K::MsgOutBg, 0x2b5278, 0x3d78b8, Some(0x0b3d91))
 }
 #[inline]
 pub fn bg_badge_muted() -> Rgba {
     // Mid-gray badge fill with white text works in both modes.
-    pick_key(K::DialogsUnreadBgMuted, 0x6e7681, 0x6e7681, Some(0x6e7681))
+    pick_key(K::DialogsUnreadBgMuted, 0x56697c, 0x6e7681, Some(0x6e7681))
 }
-// 0x444c56 doubles as a muted fill and (once) a spoiler-mask text color.
+// Doubles as a muted fill and (once) a spoiler-mask text color.
 #[inline]
 pub fn fill_muted() -> Rgba {
-    pick(0x444c56, 0xd0d7de, Some(0x444c56))
+    pick(0x3b4a5a, 0xd0d7de, Some(0x444c56))
 }
 
 // --- borders ---
 #[inline]
 pub fn border() -> Rgba {
-    pick_key(K::InputBorderFg, 0x30363d, 0xd0d7de, Some(0xffffff))
+    pick_key(K::InputBorderFg, 0x2b3947, 0xd0d7de, Some(0xffffff))
 }
 
 // --- scrims (modal dims) ---
@@ -441,10 +448,11 @@ mod tests {
         assert_eq!(accent(), hex(0xffd60a));
         // …while fills keep dark values white text stays legible on.
         assert_eq!(accent_strong(), hex(0x0b3d91));
+        assert_eq!(bg_bubble_outgoing(), hex(0x0b3d91));
         assert_eq!(danger(), hex(0xf85149));
         assert_eq!(success(), hex(0x3fb950));
         set_high_contrast(false);
-        assert_eq!(bg_canvas(), hex(0x161b22));
+        assert_eq!(bg_canvas(), hex(0x17212b));
         assert_eq!(text_primary(), hex(0xc9d1d9));
         assert_eq!(accent(), hex(0x58a6ff));
     }

@@ -89,7 +89,7 @@ pub(super) fn forum_topics_line(
         .flex()
         .items_center()
         .gap_2()
-        .text_xs()
+        .text_size(super::ROW_TEXT)
         .text_color(muted_fg)
         .when(forum.topics.is_empty(), |this| match forum.topics {
             RowTopicsView::Failed => this

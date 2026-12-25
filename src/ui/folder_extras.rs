@@ -116,40 +116,6 @@ impl QuillApp {
         cx.notify();
     }
 
-    /// Whether any chat of the folder (or any chat at all for `None`) is
-    /// unread: the menu shows "Mark as read" only then (tdesktop
-    /// `MarkAsReadMenu::AddChatListAction`).
-    fn folder_has_unread(&self, folder_id: Option<i32>) -> bool {
-        self.session().is_some_and(|s| {
-            s.chats.values().any(|c| {
-                c.is_unread()
-                    && match folder_id {
-                        Some(id) => c.folder_positions.contains_key(&id),
-                        None => c.in_main_list(),
-                    }
-            })
-        })
-    }
-
-    /// "Mark as read" for one folder (`readChatList`), or the main list.
-    pub(super) fn mark_folder_read(&mut self, folder_id: Option<i32>, cx: &mut Context<Self>) {
-        let Some(folder_id) = folder_id else {
-            self.mark_all_chats_as_read(false, cx);
-            return;
-        };
-        if let Some(live) = self.live.as_mut() {
-            if let Err(err) = live.driver.mark_folder_as_read(folder_id) {
-                self.set_note(StatusNote::error(user_error_for(
-                    keys::Q_NOTES_FAILED_FOLDER_READ,
-                    &err,
-                )));
-            }
-        } else if let Some(session) = self.demo_session.as_mut() {
-            session.mark_chats_read_locally(|chat| chat.folder_positions.contains_key(&folder_id));
-        }
-        cx.notify();
-    }
-
     /// The menu itself, in tdesktop's order: Edit folder, Mark as read,
     /// Remove (plus Share folder, which Quill keeps beside Edit). The All
     /// tab offers Mark all as read and the folder settings.
@@ -229,6 +195,16 @@ impl QuillApp {
                         cx,
                     ));
                 }
+                rows.push(item(
+                    "folder-menu-unread",
+                    IconName::MessageSquareDot,
+                    tr(keys::FILTERS_NAME_UNREAD),
+                    false,
+                    Box::new(|this, _, cx| {
+                        this.select_folder_slot(super::folder_tabs::FolderSlotKind::Unread, cx)
+                    }),
+                    cx,
+                ));
                 rows.push(item(
                     "folder-menu-setup",
                     IconName::Settings,

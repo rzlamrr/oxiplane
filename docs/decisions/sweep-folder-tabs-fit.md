@@ -21,7 +21,8 @@ they do not fit. The strip never overlaps the controls beside it.
 - Pure helpers (`fade_edges`, `needs_reveal`) live in
   `src/ui/folder_tabs_fit.rs` with unit tests. Unread badges are untouched
   (`flex_none` pills inside the tab).
-- The segmented Chats/Contacts/Calls row (`header_fit.rs`) is unchanged.
+- The segmented Chats/Contacts/Calls row (`header_fit.rs`) was unchanged
+  here; it is gone since [calm-chat-list](calm-chat-list.md).
 
 ## Verified
 Demo captures (`ready-chats`, temporary env hack for sidebar width and extra

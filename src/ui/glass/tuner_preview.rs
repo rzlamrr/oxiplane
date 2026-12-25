@@ -12,7 +12,7 @@ use super::preview_drag::PreviewPiece;
 use super::{GlassRole, GlassSurface as _};
 use crate::ui::QuillApp;
 use crate::ui::chat_theme::{
-    accent_strong, bg_bubble_incoming, danger_bright, text_menu, text_on_fill, text_primary,
+    bg_bubble_incoming, bg_bubble_outgoing, danger_bright, text_menu, text_on_fill, text_primary,
 };
 use crate::ui::menu_surface::MenuSurface as _;
 use gpui_kit::assets::IconName;
@@ -29,10 +29,10 @@ const HEIGHT: f32 = 380.0;
 /// The emoji bar's suggestions.
 const EMOJI: [&str; 7] = ["👍", "❤️", "😂", "🔥", "🎉", "😮", "🙏"];
 
-/// A message bubble with `text`, outgoing in the accent colour.
+/// A message bubble with `text`.
 fn bubble(text: Key, outgoing: bool) -> Div {
     let (bg, fg) = if outgoing {
-        (accent_strong(), text_on_fill())
+        (bg_bubble_outgoing(), text_on_fill())
     } else {
         (bg_bubble_incoming(), text_primary())
     };

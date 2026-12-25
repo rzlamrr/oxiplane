@@ -165,7 +165,7 @@ impl QuillApp {
                                 })
                                 .h(px(36.))
                                 .center_line(true),
-                                self.chrome_metrics(),
+                                cx.theme(),
                             ),
                         ),
                     )
@@ -574,7 +574,7 @@ impl QuillApp {
         frame
     }
 
-    /// The folder strip above the search field, folding away as search
+    /// The folder strip under the search field, folding away as search
     /// opens (`motion.open`) and back as it closes, from the height it last
     /// had in full. Before it has been drawn once it shows or goes at once.
     pub(in crate::ui) fn folding_folder_strip(
@@ -623,9 +623,10 @@ impl QuillApp {
         story_stack: Option<AnyElement>,
         motion: crate::ui::search_state::FieldFrame,
         cx: &mut Context<Self>,
-    ) -> impl IntoElement {
+    ) -> impl IntoElement + use<> {
         div()
             .id("sidebar-search")
+            .test_support()
             .role(gpui_kit::Role::Group)
             .a11y_tag(quill::agent::ui_driver::redact::PART_SEARCH)
             .flex()
@@ -647,7 +648,7 @@ impl QuillApp {
                             .h(px(self.row_density().search_field))
                             .center_line(true)
                             .focus_shown(motion.focus),
-                        self.chrome_metrics(),
+                        cx.theme(),
                     )),
             )
             .children(story_stack.map(|stack| div().ml_2().child(stack)))

@@ -60,7 +60,7 @@ impl QuillApp {
             || self.preferences.keybinding.ptt_armed()
             || self.call_overlay_open()
             || self.shows_disk_screen()
-            || self.main_menu_grid_open()
+            || self.main_menu_showing()
     }
 
     /// Installs the menu-bar activation guard outside `render()`.

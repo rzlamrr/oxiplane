@@ -495,9 +495,9 @@ impl QuillApp {
                     } else {
                         tr(keys::Q_MEDIA_SEARCH_STICKERS)
                     })
-                    .h(px(34.))
+                    .h(px(crate::ui::chrome::list_parts::PICKER_SEARCH))
                     .center_line(true),
-                    metrics,
+                    cx.theme(),
                 ));
             // Footer pack icons are each set's first sticker: load the sets
             // and icon files they need, after the visible rows (two defers

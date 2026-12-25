@@ -418,11 +418,21 @@ pub(super) fn kit_avatar_element(
     photo: Option<&std::path::Path>,
     size: Pixels,
 ) -> AnyElement {
+    kit_avatar_rounded(name, photo, size, super::oxi_look::avatar_radius(size))
+}
+
+/// [`kit_avatar_element`] with corners of its own.
+pub(super) fn kit_avatar_rounded(
+    name: &str,
+    photo: Option<&std::path::Path>,
+    size: Pixels,
+    radius: Pixels,
+) -> AnyElement {
     if let Some(path) = photo {
         return Avatar::new()
             .name(name)
             .with_size(size)
-            .rounded(super::oxi_look::avatar_radius(size))
+            .rounded(radius)
             // Decoded at the drawn size, not the file's (`image_budget`).
             .src(super::image_budget::sized_image(
                 super::image_budget::SizedSource::Path(std::sync::Arc::from(path)),
@@ -430,7 +440,7 @@ pub(super) fn kit_avatar_element(
             ))
             .into_any_element();
     }
-    initials_circle(name, size)
+    initials_circle(name, size, radius)
 }
 
 /// Initials fallback avatar. The kit's own fallback sizes its text box
@@ -438,7 +448,7 @@ pub(super) fn kit_avatar_element(
 /// off-center; this draws the same identity colors (12 OkLCH hues keyed
 /// by the initials, as gpui-kit does) with centered initials at ~40% of
 /// the avatar size.
-fn initials_circle(name: &str, size: Pixels) -> AnyElement {
+fn initials_circle(name: &str, size: Pixels, radius: Pixels) -> AnyElement {
     let initials = avatar_initials(name);
     let hue = (gpui_kit::hash(&SharedString::from(initials.clone())) % 12) as f32 * 30.;
     let (background, foreground) = if crate::ui::chat_theme::is_dark_palette() {
@@ -455,7 +465,7 @@ fn initials_circle(name: &str, size: Pixels) -> AnyElement {
     div()
         .size(size)
         .flex_none()
-        .rounded(super::oxi_look::avatar_radius(size))
+        .rounded(radius)
         .flex()
         .items_center()
         .justify_center()
@@ -512,6 +522,7 @@ pub(super) fn message_chrome(
                     avatar.video.as_ref(),
                     kit_avatar_element(&avatar.name, avatar.photo.as_deref(), px(32.)),
                     32.,
+                    super::oxi_look::avatar_radius(px(32.)),
                 )
             }
         }),
