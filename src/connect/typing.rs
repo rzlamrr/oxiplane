@@ -175,8 +175,11 @@ impl<S: JsonSender> ConnectDriver<S> {
     }
 
     fn typing_chat_allowed(&self, chat_id: ChatId) -> bool {
+        !crate::oxi::hides(crate::oxi::Hide::Typing) && self.typing_chat_known(chat_id)
+    }
+
+    fn typing_chat_known(&self, chat_id: ChatId) -> bool {
         self.chats_path_active()
-            && !crate::oxi::hides(crate::oxi::Hide::Typing)
             && self
                 .session
                 .chats
@@ -188,7 +191,8 @@ impl<S: JsonSender> ConnectDriver<S> {
         let Some(prev) = self.outgoing_typing.take() else {
             return Ok(());
         };
-        if !self.typing_chat_allowed(prev.chat_id) {
+        // Also with ghost mode just turned on: the status already shows.
+        if !self.typing_chat_known(prev.chat_id) {
             return Ok(());
         }
         self.send_outgoing_action(prev.chat_id, prev.topic, false, 0)

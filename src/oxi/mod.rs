@@ -11,6 +11,7 @@
 //!   (docs/decisions/oxi-message-tools.md).
 #![deny(clippy::indexing_slicing)]
 
+pub(crate) mod agent_deletes;
 pub mod details;
 pub mod kept;
 pub mod prefs;

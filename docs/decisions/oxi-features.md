@@ -57,19 +57,22 @@ Off by default. Each status is held back where its request would be sent:
 
 On by default, as in AyuGram. TDLib removes a message from its database before
 it sends `updateDeleteMessages`, so Quill keeps its own copy: the loaded row,
-or one of the last 2,000 new messages for a chat that is not open.
+or, for a chat that is not open, one of the last 2,000 new messages over all
+chats.
 
 - A kept row stays in place with "deleted" in its footer, and returns when its
   part of the history loads again. Its menu has only what works without
   Telegram: copy, edit history, and removing the copy.
 - Never kept: your own deletions, secret chats, and messages with a
-  self-destruct or auto-delete timer.
+  self-destruct or auto-delete timer. A message an agent tool deletes for you
+  counts as your own deletion.
+- Clearing or deleting a chat drops its kept copies too.
 - Copies live in memory, at most 5,000 messages and 50 earlier texts each for
   2,000 messages, and are gone when Quill quits. Saving them needs an encrypted
   file per account, with a way to clear it.
 - Media that was not downloaded before the deletion may no longer load.
-- A comment thread that is closed and opened again does not get its kept rows
-  back. Chats and forum topics do.
+- Kept rows return in chats, forum topics and comment threads. A thread opened
+  inside a forum topic does not get them back.
 
 ## Streamer mode
 

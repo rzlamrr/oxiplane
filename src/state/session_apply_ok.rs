@@ -22,11 +22,7 @@ impl Session {
         {
             self.finish_pending_bot_stop(chat_id, topic_id, draft_id);
         }
-        if let Some(pending) = pending
-            && pending.purpose == RequestPurpose::LoadSavedMessagesTopics
-        {
-            self.threads.saved.page_answered(pending.id);
-        }
+        self.saved_topics_page_ok(pending);
         if let Some(pending) = pending
             && matches!(
                 pending.purpose,
@@ -36,6 +32,7 @@ impl Session {
             self.groups.private_sharing.answer_settled(pending.id);
         }
         if let Some(pending) = pending {
+            self.kept_chat_cleared(pending);
             self.decision_settled(pending.id);
             self.groups.member_action_confirmed(pending.id);
         }

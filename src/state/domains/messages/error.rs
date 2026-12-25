@@ -24,6 +24,11 @@ impl Session {
         {
             self.settle_draft_save(p.id);
         }
+        if let Some(p) = pending
+            && p.purpose == RequestPurpose::DeleteMessages
+        {
+            self.oxi.own_delete_failed(p.id);
+        }
         // A preload that failed leaves no entry: the next pull asks again.
         if let Some(p) = pending
             && p.purpose == RequestPurpose::PreloadHistory
