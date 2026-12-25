@@ -1,10 +1,8 @@
 // Message tools: details, Repeat Message, copying what cannot be forwarded,
 // message screenshots.
 "qll_oxi_details_title" = "Details";
-"qll_oxi_details_views" = "Views";
 "qll_oxi_details_shares" = "Shares";
 "qll_oxi_details_id" = "ID";
-"qll_oxi_details_date" = "Date";
 "qll_oxi_details_edit_date" = "Edit Date";
 "qll_oxi_details_forward_date" = "Forward Date";
 "qll_oxi_details_file_size" = "File Size";
@@ -27,8 +25,6 @@
 "qll_oxi_shot_copied" = "Image copied to clipboard.";
 "qll_oxi_shot_saved" = "Image saved.";
 "qll_oxi_shot_failed" = "Couldn't make the picture.";
-"qll_oxi_shot_copy" = "Copy";
-"qll_oxi_shot_save" = "Save";
 "qll_oxi_tools_sec" = "Message tools";
 "qll_oxi_tools_details" = "Message details";
 "qll_oxi_tools_details_about" = "Adds Details to the message menu: ID, dates, file facts. Click a line to copy it.";

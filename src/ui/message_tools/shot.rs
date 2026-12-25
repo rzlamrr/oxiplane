@@ -430,7 +430,7 @@ impl QuillApp {
                 .gap_2()
                 .child(
                     Button::new("message-shot-save")
-                        .label(tr(keys::Q_OXI_SHOT_SAVE))
+                        .label(tr(keys::SETTINGS_SAVE))
                         .ghost()
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.export_shot(ShotTarget::File, window, cx);
@@ -438,7 +438,7 @@ impl QuillApp {
                 )
                 .child(
                     Button::new("message-shot-copy")
-                        .label(tr(keys::Q_OXI_SHOT_COPY))
+                        .label(tr(keys::MAC_MENU_COPY))
                         .primary()
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.export_shot(ShotTarget::Clipboard, window, cx);

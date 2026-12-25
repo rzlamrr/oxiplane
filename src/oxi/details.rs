@@ -37,10 +37,10 @@ pub enum DetailBlock {
 impl DetailKind {
     pub fn label(self) -> Key {
         match self {
-            Self::Views => keys::Q_OXI_DETAILS_VIEWS,
+            Self::Views => keys::STATS_OVERVIEW_MESSAGE_VIEWS,
             Self::Shares => keys::Q_OXI_DETAILS_SHARES,
             Self::Id => keys::Q_OXI_DETAILS_ID,
-            Self::Date => keys::Q_OXI_DETAILS_DATE,
+            Self::Date => keys::GIFT_LINK_LABEL_DATE,
             Self::EditDate => keys::Q_OXI_DETAILS_EDIT_DATE,
             Self::ForwardDate => keys::Q_OXI_DETAILS_FORWARD_DATE,
             Self::FileSize => keys::Q_OXI_DETAILS_FILE_SIZE,
