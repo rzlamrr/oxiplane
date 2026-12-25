@@ -8,7 +8,7 @@
 
 use crate::ids::{ChatId, MessageId};
 use crate::lang::{keys, tr_with};
-use crate::local_time::{CivilTime, hhmm, needs_year, short_date};
+use crate::local_time::{CivilTime, message_clock, needs_year, short_date};
 use crate::state::{HistoryMessage, Session, month_small};
 use crate::telegram::envelope::{
     GiftOrigin, MessageContent, MessageOrigin, MessageSender, ServiceAction,
@@ -36,7 +36,7 @@ impl Session {
 /// `lng_mediaview_today`, `_yesterday`, `_date_time` over
 /// `langDayOfMonthShort`). The read, original and edited rows all use it.
 pub fn original_date_text(date: &CivilTime, now: &CivilTime) -> String {
-    let time = hhmm(date);
+    let time = message_clock(date);
     match now.day_number() - date.day_number() {
         0 => tr_with(keys::MEDIAVIEW_TODAY, &[("time", &time)]),
         1 => tr_with(keys::MEDIAVIEW_YESTERDAY, &[("time", &time)]),

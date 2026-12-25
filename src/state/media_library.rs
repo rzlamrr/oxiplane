@@ -483,7 +483,7 @@ impl Session {
     pub fn reaction_limit(&self) -> Option<usize> {
         self.stickers
             .reaction_limits
-            .for_account(self.my_is_premium())
+            .for_account(self.has_paid_premium())
     }
 
     /// The user's own `reaction` added (`add`) or taken back, shown before

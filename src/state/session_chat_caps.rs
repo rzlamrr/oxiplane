@@ -223,7 +223,8 @@ impl Session {
         match message.sender? {
             MessageSender::User { user_id } => {
                 let user = self.user(user_id)?;
-                (user.is_premium && self.premium_badges_shown()).then_some(user.emoji_status_id)
+                (self.wears_premium(user) && self.premium_badges_shown())
+                    .then_some(user.emoji_status_id)
             }
             MessageSender::Chat { chat_id } if chat_id != message.chat_id.0 => self
                 .chats_state
@@ -250,7 +251,7 @@ impl Session {
                 let user = self.user(user_id.0)?;
                 Some((
                     user.verification,
-                    user.is_premium && self.premium_badges_shown(),
+                    self.wears_premium(user) && self.premium_badges_shown(),
                     user.emoji_status_id,
                 ))
             }

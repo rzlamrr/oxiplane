@@ -120,6 +120,9 @@ enum RecordMode {
 enum DiscardRow {
     Hidden,
     Confirming(Option<Question>),
+    /// The other question a recording can have up: whether to send it
+    /// (Oxi's voice and round confirmations, `send_confirm`).
+    ConfirmingSend,
 }
 
 /// "Play once": the voice message goes out as a one-time message.
@@ -290,11 +293,24 @@ impl RecordingUi {
         }
     }
 
+    /// The box asks whether to send the recording.
+    pub(super) fn send_confirming(&self) -> bool {
+        self.capture()
+            .is_some_and(|capture| matches!(capture.discard, DiscardRow::ConfirmingSend))
+    }
+
+    /// Ask whether to send the recording.
+    pub(super) fn ask_send(&mut self) {
+        if let Some(capture) = self.capture_mut() {
+            capture.discard = DiscardRow::ConfirmingSend;
+        }
+    }
+
     /// The move the discard box is asking about.
     pub(super) fn question(&self) -> Option<&Question> {
         match &self.capture()?.discard {
             DiscardRow::Confirming(question) => question.as_ref(),
-            DiscardRow::Hidden => None,
+            DiscardRow::Hidden | DiscardRow::ConfirmingSend => None,
         }
     }
 
@@ -304,7 +320,7 @@ impl RecordingUi {
         let capture = self.capture_mut()?;
         match std::mem::replace(&mut capture.discard, DiscardRow::Hidden) {
             DiscardRow::Confirming(question) => question,
-            DiscardRow::Hidden => None,
+            DiscardRow::Hidden | DiscardRow::ConfirmingSend => None,
         }
     }
 
@@ -380,11 +396,12 @@ impl RecordingUi {
         let now = quill::clock::Instant::now();
         let (acting, limit) = match &capture.media {
             CaptureMedia::Voice(voice) => (!voice.is_paused(), None),
-            // At the limit with the discard row up, the answer decides what
+            // At the limit with a question up, the answer decides what
             // happens next: nothing to wake for.
             CaptureMedia::Video(video) => {
                 let left = video.time_left();
-                let waiting = left.is_zero() && self.discard_confirming();
+                let waiting =
+                    left.is_zero() && (self.discard_confirming() || self.send_confirming());
                 (true, (!waiting).then_some(left))
             }
         };

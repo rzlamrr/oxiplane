@@ -215,7 +215,7 @@ impl QuillApp {
                         }
                         // B10: similar channels (cached and deduped by the
                         // driver; best-effort, the section just stays out).
-                        if is_channel {
+                        if is_channel && !quill::oxi::options::current().hide_similar_channels {
                             let _ = live.driver.fetch_similar_chats(chat_id);
                         }
                         // Slice G2: welcome-message pack for admins who may

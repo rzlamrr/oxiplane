@@ -40,7 +40,7 @@ struct LimitView {
 }
 
 fn view_of(session: &Session, kind: PremiumLimitKind, extra: i64) -> Option<LimitView> {
-    let premium = session.my_is_premium();
+    let premium = session.has_paid_premium();
     let possible = session.premium_possible();
     let pair = session.premium_limit_pair(kind);
     // A file over even the Premium limit: no upsell, the Premium size shown.
@@ -143,7 +143,7 @@ impl QuillApp {
         attachments: &[ComposerAttachment],
         cx: &mut Context<Self>,
     ) -> bool {
-        let premium = self.session().is_some_and(|s| s.my_is_premium());
+        let premium = self.session().is_some_and(|s| s.has_paid_premium());
         let worst = attachments
             .iter()
             .filter_map(|att| std::fs::metadata(&att.path).ok())

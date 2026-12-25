@@ -300,6 +300,10 @@ impl QuillApp {
         fact_checks.hash(&mut hasher);
         self.vanish_rows_hash().hash(&mut hasher);
         self.chat_wide().hash(&mut hasher);
+        // Seconds widen every row's time.
+        quill::oxi::options::current()
+            .show_message_seconds
+            .hash(&mut hasher);
         hasher.finish()
     }
 

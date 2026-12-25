@@ -48,7 +48,9 @@ impl<S: JsonSender> ConnectDriver<S> {
             StoryListView::Main => RequestPurpose::LoadActiveStories,
             StoryListView::Archive => RequestPurpose::LoadHiddenStories,
         };
-        if !self.chats_path_active() || !self.session.stories.paging(list).may_load(Instant::now())
+        if crate::oxi::options::current().disable_stories
+            || !self.chats_path_active()
+            || !self.session.stories.paging(list).may_load(Instant::now())
         {
             return Ok(None);
         }
@@ -62,6 +64,15 @@ impl<S: JsonSender> ConnectDriver<S> {
                 self.session.requests.take(extra);
                 Err(err)
             }
+        }
+    }
+
+    /// An Oxi option stopped hiding stories: the lists it kept from
+    /// loading load now.
+    pub fn load_stories_shown_again(&mut self) {
+        for list in [StoryListView::Main, StoryListView::Archive] {
+            // A refused send leaves the page due for the next start.
+            let _ = self.maybe_load_active_stories(list);
         }
     }
 

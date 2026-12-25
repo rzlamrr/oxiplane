@@ -417,11 +417,16 @@ impl Session {
         }
     }
 
+    /// Chats in the main list, highest TDLib order first. An Oxi option
+    /// leaves out the ones shown only as a promotion (a proxy's sponsor, an
+    /// announcement).
     pub fn ordered_chats(&self) -> Vec<&ChatSummary> {
+        let hide_promoted = crate::oxi::options::current().disable_ads;
         self.main_order
             .iter()
             .filter_map(|id| self.chats.get(&id.0))
             .filter(|chat| chat.in_main_list())
+            .filter(|chat| !hide_promoted || crate::promotion::top_promotion(self, chat).is_none())
             .collect()
     }
 

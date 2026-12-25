@@ -87,7 +87,7 @@ impl QuillApp {
             s.payments
                 .paid_messages
                 .can_set_privacy
-                .unwrap_or_else(|| s.my_is_premium())
+                .unwrap_or_else(|| s.has_paid_premium())
         })
     }
 

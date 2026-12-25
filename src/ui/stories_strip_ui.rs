@@ -80,6 +80,8 @@ pub(super) struct StoryTile {
 pub(super) struct StoryTilesKey {
     revision: u64,
     demo: bool,
+    /// An Oxi option hides stories.
+    hidden: bool,
 }
 
 /// Sideways scroll and keyboard-focus state of the expanded strip.
@@ -153,16 +155,18 @@ impl QuillApp {
     /// Rebuild the tile list when the session changed (every render would
     /// clone every title).
     pub(super) fn refresh_story_tiles(&mut self) {
+        let hidden = quill::oxi::options::current().disable_stories;
         let key = self.session().map(|s| StoryTilesKey {
             revision: s.revision,
             demo: self.demo_session.is_some(),
+            hidden,
         });
         if key.is_some() && key == self.stories.strip.tiles_key {
             return;
         }
         self.stories.strip.tiles_key = key;
         let roots = self.media_display_roots();
-        let Some(session) = self.session() else {
+        let Some(session) = self.session().filter(|_| !hidden) else {
             self.stories.strip.tiles = Vec::new();
             return;
         };

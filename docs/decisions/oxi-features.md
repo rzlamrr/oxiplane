@@ -12,6 +12,9 @@ Quill's own; nothing was copied.
 - `src/ui/oxi.rs`, `src/ui/settings_window/oxi.rs`: the Edit History box, the
   menu of a deleted message and the Oxi page in Settings. Ghost mode is
   also a switch under Night Mode in the main menu.
+- `src/oxi/options.rs`: the small options, saved in `oxi_options.json`, with
+  their rows in `src/ui/settings_window/oxi_options.rs` and the question before
+  sending in `src/ui/send_confirm.rs`.
 
 ## Adding another Oxi feature
 
@@ -77,3 +80,20 @@ Uses the capture block that secret chats already have (`capture_block.rs`), for
 the main window, chat windows, calls, picture in picture, the screen chooser
 and Quill's own notifications. Notifications drawn by the system are not
 covered. Linux has no such setting; the page says that it has no effect there.
+
+## Small options
+
+A new install has AyuGram's defaults: profiles show the Bot API id, ads are
+hidden and the similar channels strip starts folded. The rest is off.
+
+- IDs: the Telegram API form is the bare id. Users have the same id in both.
+- Seconds show wherever a message's time does. Last-seen times stay short.
+- Asking before sending: a sticker or GIF waits in the chat it was picked for.
+  A voice message is paused while it is asked about, and Cancel keeps it. A
+  round video cannot be paused, so it records on until the answer.
+- Hidden stories are not asked for either. Showing them again loads them.
+- Hiding ads covers sponsored messages and chats listed only as a promotion (a
+  proxy's sponsor, an announcement).
+- Local Premium changes what Quill shows (`Session::my_is_premium`). Limits,
+  prices, ads and whatever else the server decides follow the real status
+  (`Session::has_paid_premium`).

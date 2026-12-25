@@ -272,7 +272,8 @@ impl QuillApp {
     /// story; its menu hides it until the own story menu brings it back.
     pub(super) fn add_story_search_button(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let me = self.session()?.my_user_id?;
-        let shown = !self.story_strip_available()
+        let shown = !quill::oxi::options::current().disable_stories
+            && !self.story_strip_available()
             && self.chat_list.view.filter() != super::app::ChatListFilter::Archived
             && !self.chat_prefs.add_story_button_hidden;
         if !shown {

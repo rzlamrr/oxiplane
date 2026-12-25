@@ -153,7 +153,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         let choice = classify(chat_id, &slots, now);
         let session = &self.session;
         let receive = session.groups.boosts_per_gift.data().copied().unwrap_or(0);
-        let decision = decide(&choice, session.my_is_premium(), receive, now, |id| {
+        let decision = decide(&choice, session.has_paid_premium(), receive, now, |id| {
             session.chat_is_group(ChatId(id))
         });
         match decision {

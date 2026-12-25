@@ -18,8 +18,12 @@ impl Session {
         }
     }
 
-    /// The story ring for a chat's avatar in the chat list.
+    /// The story ring for a chat's avatar in the chat list; none while
+    /// An Oxi option hides stories.
     pub fn chat_story_ring(&self, chat_id: i64) -> Option<crate::story_ring::StoryRing> {
+        if crate::oxi::options::current().disable_stories {
+            return None;
+        }
         crate::story_ring::StoryRing::from_active(self.stories.tray.get(&chat_id)?)
     }
 

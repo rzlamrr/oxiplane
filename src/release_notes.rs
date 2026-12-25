@@ -211,6 +211,7 @@ fn parse_timestamp(text: &str) -> Option<i64> {
         day: u8::try_from(day).ok().filter(|d| (1..=31).contains(d))?,
         hour: 0,
         minute: 0,
+        second: 0,
         weekday: 0,
     };
     Some(civil.day_number() * 86_400 + hour * 3_600 + minute * 60 + second)

@@ -378,6 +378,7 @@ fn date_labels() {
         day,
         hour: 9,
         minute: 5,
+        second: 0,
         weekday: 0,
     };
     let now = at(2026, 10, 14);

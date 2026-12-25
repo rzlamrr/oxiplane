@@ -189,6 +189,7 @@ pub fn parse_picker_stamp(text: &str) -> Option<CivilTime> {
         day,
         hour,
         minute,
+        second: 0,
         weekday: 0,
     })
 }

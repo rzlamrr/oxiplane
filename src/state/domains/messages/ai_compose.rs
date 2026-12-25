@@ -363,7 +363,7 @@ impl Session {
     /// else the free or Premium value.
     fn style_limit_notice(&self) -> StyleLimitNotice {
         let pair = self.custom_style_limit();
-        let premium = self.my_is_premium();
+        let premium = self.has_paid_premium();
         let count = self
             .messages
             .ai_compose

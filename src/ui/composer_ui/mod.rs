@@ -6,6 +6,7 @@ use super::demo::{demo_file_json, demo_thumb_png_path};
 use super::pressable::PressableDiv;
 use super::*;
 use crate::ui::glass::{GlassRole, GlassSurface as _};
+use crate::ui::send_confirm::{GifPick, SendAsk};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::TestSupportExt;
 use gpui_kit::assets::IconName;
@@ -174,6 +175,27 @@ impl QuillApp {
         {
             return;
         }
+        let pick = GifPick {
+            file_id,
+            duration,
+            width,
+            height,
+        };
+        if quill::oxi::options::current().gif_confirmation {
+            self.ask_before_send(SendAsk::Gif(pick), cx);
+        } else {
+            self.send_gif_now(pick, cx);
+        }
+    }
+
+    /// Send a GIF to the open chat, past the question before it.
+    pub(super) fn send_gif_now(&mut self, pick: GifPick, cx: &mut Context<Self>) {
+        let GifPick {
+            file_id,
+            duration,
+            width,
+            height,
+        } = pick;
         let chat_id = self.session().and_then(|session| session.open_chat_id());
         let Some(chat_id) = chat_id else {
             return;

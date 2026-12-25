@@ -6,10 +6,13 @@
 //!
 //! - [`prefs`]: the switches. One process-wide set, read by the driver and
 //!   the views wherever a request would go out.
+//! - [`options`]: the small options (peer IDs, seconds, questions before
+//!   sending, hidden stories, ads and similar channels, local Premium).
 //! - [`kept`]: the messages kept per account, a field of `Session`.
 #![deny(clippy::indexing_slicing)]
 
 pub mod kept;
+pub mod options;
 pub mod prefs;
 
 pub use kept::{EditVersion, OxiState};

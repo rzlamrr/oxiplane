@@ -81,7 +81,7 @@ impl QuillApp {
             s.chat_list.folder_limits.chats_over(
                 spec.pinned_chat_ids.len() + spec.included_chat_ids.len(),
                 spec.excluded_chat_ids.len(),
-                s.my_is_premium(),
+                s.has_paid_premium(),
             )
         });
         if let Some(kind) = over {
@@ -278,7 +278,7 @@ impl QuillApp {
             return;
         };
         let mut order = session.chat_list.folder_order();
-        if !session.my_is_premium() {
+        if !session.has_paid_premium() {
             order.main_position = 0;
         }
         let ids = &mut order.folder_ids;
