@@ -713,6 +713,7 @@ mod tests {
             size,
             expected_size: size,
             remote_unique_id: "r".into(),
+            datacenter: None,
             local: LocalFileState::from_parts(path, true, active, completed, prefix)
                 .with_prefix(offset, prefix),
         }
@@ -903,6 +904,7 @@ mod tests {
             size: 4096,
             expected_size: 4096,
             remote_unique_id: "r".into(),
+            datacenter: None,
             local: LocalFileState::from_parts("", false, false, false, 0),
         };
         buf.on_file_update(&unavailable);

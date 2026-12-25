@@ -225,7 +225,7 @@ fn capture_frame(
 
 /// The filtered frame's pixels, from the window's renderer.
 #[cfg(not(test))]
-fn read_frame(window: &Window) -> Result<image::RgbaImage, String> {
+pub(super) fn read_frame(window: &Window) -> Result<image::RgbaImage, String> {
     window
         .capture_frame()
         .map_err(|error| capture_failed(&error.to_string()))
@@ -234,7 +234,7 @@ fn read_frame(window: &Window) -> Result<image::RgbaImage, String> {
 /// Under the test platform there is no GPU: the frame's quads are painted
 /// on the CPU instead ([`raster`]).
 #[cfg(test)]
-fn read_frame(window: &Window) -> Result<image::RgbaImage, String> {
+pub(super) fn read_frame(window: &Window) -> Result<image::RgbaImage, String> {
     Ok(raster::raster_quads(window))
 }
 

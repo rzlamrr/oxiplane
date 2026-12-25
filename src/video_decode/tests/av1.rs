@@ -105,6 +105,7 @@ fn downloaded(path: &Path, total: u64, prefix: u64) -> ParsedFile {
         size: total as i64,
         expected_size: total as i64,
         remote_unique_id: "r".into(),
+        datacenter: None,
         local: LocalFileState::from_parts(
             path.to_str().expect("utf8 path"),
             true,

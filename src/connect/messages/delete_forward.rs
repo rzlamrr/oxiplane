@@ -153,6 +153,10 @@ impl<S: JsonSender> ConnectDriver<S> {
         if !dest_ok || !from_ok {
             return Err(ConnectSendError::InvalidRequest);
         }
+        // What Telegram would refuse goes out as new messages.
+        if let Some(resent) = self.resend_forward(dest, draft, options) {
+            return resent;
+        }
         for id in &draft.message_ids {
             let Some(message) = self.session.loaded_message(draft.from_chat_id, *id) else {
                 return Err(ConnectSendError::InvalidRequest);

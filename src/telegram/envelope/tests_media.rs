@@ -141,6 +141,7 @@ fn download_progress_uses_downloaded_size_over_expected_size() {
         size: 0,
         expected_size: 0,
         remote_unique_id: String::new(),
+        datacenter: None,
         local: LocalFileState::from_parts(String::new(), true, true, false, 42),
     };
     assert_eq!(no_total.download_progress(), None);

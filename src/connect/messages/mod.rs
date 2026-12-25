@@ -32,9 +32,11 @@ mod export_files;
 mod jump_down;
 mod media_options;
 mod media_send;
+mod resend;
 mod rich_html;
 mod send_place;
 
+pub use resend::RepeatAs;
 pub use send_place::SendPlace;
 
 impl<S: JsonSender> ConnectDriver<S> {

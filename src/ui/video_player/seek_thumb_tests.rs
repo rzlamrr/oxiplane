@@ -202,6 +202,7 @@ fn partial_stream_recovers_after_early_hover_and_never_wakes_downloader() {
             size: total as i64,
             expected_size: total as i64,
             remote_unique_id: "r".into(),
+            datacenter: None,
             local: LocalFileState::from_parts(
                 path.to_str().expect("utf8 fixture path"),
                 true,
@@ -277,6 +278,7 @@ fn a_downloading_av1_clip_gets_a_preview() {
         size: total as i64,
         expected_size: total as i64,
         remote_unique_id: "r".into(),
+        datacenter: None,
         local: quill::telegram::envelope::LocalFileState::from_parts(
             path.to_str().expect("utf8 path"),
             true,

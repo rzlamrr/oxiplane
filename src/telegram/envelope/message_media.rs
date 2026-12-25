@@ -146,6 +146,9 @@ pub struct ParsedFile {
     pub size: i64,
     pub expected_size: i64,
     pub remote_unique_id: String,
+    /// The datacenter the file is on, read from `remoteFile.id`
+    /// (`oxi::remote_file_id`).
+    pub datacenter: Option<i32>,
     pub local: LocalFileState,
 }
 
@@ -616,6 +619,11 @@ pub(crate) fn parse_file(value: Option<&Value>) -> Result<ParsedFile, ParseError
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_string(),
+        datacenter: value
+            .get("remote")
+            .and_then(|r| r.get("id"))
+            .and_then(Value::as_str)
+            .and_then(crate::oxi::remote_file_id::datacenter),
         local: {
             let state = LocalFileState::from_parts(
                 local
