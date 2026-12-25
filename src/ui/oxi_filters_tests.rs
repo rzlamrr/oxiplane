@@ -166,6 +166,8 @@ fn a_filter_is_written_from_a_message(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn settings_switch_filters_and_open_the_list(cx: &mut TestAppContext) {
     let mut ui = Ui::new(cx);
+    // Tall enough for the whole page.
+    ui.cx.simulate_resize(size(px(1200.), px(4800.)));
     ui.app.update(&mut ui.cx, |app, cx| {
         app.open_settings(Some(Page::Oxi), cx);
         cx.notify();
