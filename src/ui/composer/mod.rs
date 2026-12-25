@@ -481,7 +481,7 @@ impl QuillApp {
         // be opened by Premium users, but double-check here too — the
         // server would reject `inputMessageRichMessage` from a non-Premium
         // user and we never want to fake a successful send.
-        let premium = session.my_is_premium();
+        let premium = session.has_paid_premium();
         if !premium {
             let parsed = blocks.into_iter().map(std::sync::Arc::new).collect();
             match quill::rich::RichDraft::from_parsed(parsed) {

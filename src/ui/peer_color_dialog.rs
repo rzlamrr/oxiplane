@@ -266,7 +266,7 @@ impl QuillApp {
             return;
         }
         let draft = dialog.draft;
-        let premium = self.session().is_some_and(|s| s.my_is_premium());
+        let premium = self.session().is_some_and(|s| s.has_paid_premium());
         match draft.apply_outcome(&current, premium) {
             ApplyOutcome::NeedsPremium => {
                 self.open_premium_at(quill::premium_hub::PremiumFeature::AccentColor, cx);
@@ -343,7 +343,7 @@ impl QuillApp {
             let Some(body) = this.peer_color_body(cx) else {
                 return dialog.on_close(on_close);
             };
-            let premium = this.session().is_some_and(|s| s.my_is_premium());
+            let premium = this.session().is_some_and(|s| s.has_paid_premium());
             let footer = div()
                 .flex()
                 .justify_end()
@@ -503,7 +503,7 @@ impl QuillApp {
             .and_then(|s| s.my_user_id.and_then(|id| s.user(id)))
             .map(|u| u.display_name())
             .unwrap_or_default();
-        let premium = session.is_some_and(|s| s.my_is_premium());
+        let premium = session.is_some_and(|s| s.has_paid_premium());
         let icons_failed =
             session.is_some_and(|s| s.users_state.background_emoji_icons.error().is_some());
         let icons_loading = session.is_some_and(|s| {

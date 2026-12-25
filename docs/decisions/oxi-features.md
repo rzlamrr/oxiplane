@@ -94,6 +94,9 @@ hidden and the similar channels strip starts folded. The rest is off.
 - Hidden stories are not asked for either. Showing them again loads them.
 - Hiding ads covers sponsored messages and chats listed only as a promotion (a
   proxy's sponsor, an announcement).
-- Local Premium changes what Quill shows (`Session::my_is_premium`). Limits,
-  prices, ads and whatever else the server decides follow the real status
-  (`Session::has_paid_premium`).
+- Local Premium changes what Quill shows (`Session::my_is_premium`): the star,
+  the Premium marks, the custom emoji panel and folder tags. What Telegram
+  would refuse without a subscription follows the real status
+  (`Session::has_paid_premium`) and opens the Premium page, as before.
+- A story opened from a link or a message still opens while stories are hidden.
+- The chat list and search keep short times, as the bubble has the seconds.

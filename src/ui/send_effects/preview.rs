@@ -145,7 +145,7 @@ impl QuillApp {
         self.request_animation_tick(fps, cx);
 
         let effect_id = preview.effect_id;
-        let premium = session.my_is_premium();
+        let premium = session.has_paid_premium();
         let bottom = if can_send(effect, premium) {
             send_button(effect_id, cx)
         } else {

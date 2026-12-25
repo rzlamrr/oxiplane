@@ -376,7 +376,7 @@ impl QuillApp {
             let Some(state) = this.dialogs.quick_replies_dialog.clone() else {
                 return dialog.on_close(on_close);
             };
-            let premium = this.session().is_some_and(|s| s.my_is_premium());
+            let premium = this.session().is_some_and(|s| s.has_paid_premium());
             let (title, mut body) = match state.view.clone() {
                 View::List => (
                     tr(keys::BUSINESS_SUBTITLE_QUICK_REPLIES).to_string(),

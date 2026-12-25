@@ -258,7 +258,7 @@ impl QuillApp {
             return;
         };
         let locked = self.session().is_some_and(|session| {
-            !session.my_is_premium()
+            !session.has_paid_premium()
                 && session.stories.available_reactions.items().iter().any(|one| {
                     one.needs_premium
                         && matches!(one.kind, StoryAvailableReactionKind::CustomEmoji(id) if id == custom_emoji_id)
@@ -752,7 +752,7 @@ impl QuillApp {
         );
         (is_user && !item.is_live() && session.premium_possible()).then(|| {
             quill::story_stealth::StealthEntry::of(
-                session.my_is_premium(),
+                session.has_paid_premium(),
                 session.stories.stealth,
                 now_unix_secs(),
             )

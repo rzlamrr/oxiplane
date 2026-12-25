@@ -199,6 +199,9 @@ impl QuillApp {
         if before.disable_stories && !after.disable_stories {
             self.load_stories_again();
         }
+        if before.disable_ads && !after.disable_ads {
+            self.load_newsfeed_ads();
+        }
         cx.notify();
         cx.refresh_windows();
     }

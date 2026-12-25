@@ -81,7 +81,7 @@ impl QuillApp {
         let session = self.session();
         StealthFacts {
             mode: session.map(|s| s.stories.stealth).unwrap_or_default(),
-            premium: session.is_some_and(|s| s.my_is_premium()),
+            premium: session.is_some_and(|s| s.has_paid_premium()),
             periods: session
                 .map(|s| s.stories.stealth_periods)
                 .unwrap_or_default(),

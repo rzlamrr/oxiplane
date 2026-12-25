@@ -521,7 +521,7 @@ impl QuillApp {
                     let premium = this
                         .live
                         .as_ref()
-                        .is_some_and(|live| live.driver.session.my_is_premium());
+                        .is_some_and(|live| live.driver.session.has_paid_premium());
                     if premium {
                         // The editor works on block markup: show it raw.
                         let markup = this.composer_markup(cx);

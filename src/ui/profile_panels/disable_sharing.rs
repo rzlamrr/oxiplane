@@ -44,7 +44,7 @@ impl QuillApp {
     }
 
     fn disable_sharing_or_upsell(&mut self, chat_id: ChatId, cx: &mut Context<Self>) {
-        if self.session().is_some_and(|s| s.my_is_premium()) {
+        if self.session().is_some_and(|s| s.has_paid_premium()) {
             self.disable_private_sharing(chat_id, cx);
         } else {
             self.dismiss_profile_modal();
@@ -82,7 +82,7 @@ impl QuillApp {
                 cx.notify();
             });
         app.update(cx, |this, cx| {
-            let premium = this.session().is_some_and(|s| s.my_is_premium());
+            let premium = this.session().is_some_and(|s| s.has_paid_premium());
             let muted = cx.theme().muted_foreground;
             let features = [
                 (

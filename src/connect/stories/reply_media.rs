@@ -64,7 +64,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             .ok_or(ConnectSendError::InvalidRequest)?;
         if sticker.file_id.0 <= 0
             || (self.session.sticker_requires_premium(sticker.file_id)
-                && !self.session.my_is_premium())
+                && !self.session.has_paid_premium())
         {
             return Err(ConnectSendError::InvalidRequest);
         }
