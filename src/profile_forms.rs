@@ -206,7 +206,7 @@ pub fn can_suggest_birthday(session: &crate::state::Session, user_id: i64) -> bo
         session
             .payments
             .paid_messages
-            .gate_answer(user_id, session.my_is_premium()),
+            .gate_answer(user_id, session.has_paid_premium()),
         Some(crate::paid_messages::CanSend::HasPaidMessages { stars }) if stars > 0
     ) {
         return false;

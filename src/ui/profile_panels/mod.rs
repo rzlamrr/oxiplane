@@ -280,6 +280,9 @@ impl QuillApp {
         chat_id: ChatId,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
+        if quill::oxi::options::current().hide_similar_channels {
+            return None;
+        }
         let list = self.profile_chat_list_section(
             ProfileChatsKind::SimilarChats,
             chat_id.0,
@@ -459,6 +462,7 @@ mod disable_sharing;
 mod edit_contact_save;
 mod main_profile_tab_dialog;
 mod more_menu;
+mod peer_id;
 mod photo_delete;
 mod photo_viewer;
 pub(in crate::ui) use photo_viewer::PendingGallery;

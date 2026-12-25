@@ -42,10 +42,13 @@ impl QuillApp {
     /// Toast the free transcription quota when a transcription changed it,
     /// as tdesktop does; nothing is shown under the voice rows.
     pub(super) fn sync_speech_trial_hint(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((trial, premium, account)) = self
-            .session()
-            .and_then(|s| Some((s.sync.speech_trial?, s.my_is_premium(), s.account.clone())))
-        else {
+        let Some((trial, premium, account)) = self.session().and_then(|s| {
+            Some((
+                s.sync.speech_trial?,
+                s.has_paid_premium(),
+                s.account.clone(),
+            ))
+        }) else {
             return;
         };
         let seen = cx.default_global::<SpeechTrialSeen>().0.for_owner(&account);

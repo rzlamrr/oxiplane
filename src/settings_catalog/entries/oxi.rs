@@ -72,4 +72,34 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.menu_views", P, keys::Q_OXI_LOOK_VIEWS)
         .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
         .keywords(&["hide", "seen", "context menu"]),
+    Entry::new("oxi.peer_id", P, keys::Q_OXI_PEER_ID_ROW)
+        .section(keys::Q_OXI_SEC_SHOW)
+        .keywords(&["user id", "chat id", "bot api"]),
+    Entry::new("oxi.message_seconds", P, keys::Q_OXI_SECONDS)
+        .section(keys::Q_OXI_SEC_SHOW)
+        .keywords(&["timestamp", "clock"]),
+    Entry::new("oxi.hide_stories_all", P, keys::Q_OXI_NO_STORIES).section(keys::Q_OXI_SEC_SHOW),
+    Entry::new("oxi.hide_ads", P, keys::Q_OXI_NO_ADS)
+        .section(keys::Q_OXI_SEC_SHOW)
+        .keywords(&["sponsored", "promoted"]),
+    Entry::new("oxi.collapse_similar", P, keys::Q_OXI_COLLAPSE_SIMILAR)
+        .section(keys::Q_OXI_SEC_SHOW),
+    Entry::new("oxi.hide_similar", P, keys::Q_OXI_NO_SIMILAR)
+        .section(keys::Q_OXI_SEC_SHOW)
+        .keywords(&["recommendations"]),
+    Entry::new("oxi.local_premium", P, keys::Q_OXI_LOCAL_PREMIUM)
+        .section(keys::Q_OXI_SEC_SHOW)
+        .keywords(&["star", "badge"]),
+    Entry::new("oxi.ask_sticker", P, keys::Q_OXI_ASK_STICKER)
+        .section(keys::Q_OXI_SEC_ASK)
+        .keywords(&["confirm"]),
+    Entry::new("oxi.ask_gif", P, keys::Q_OXI_ASK_GIF)
+        .section(keys::Q_OXI_SEC_ASK)
+        .keywords(&["confirm"]),
+    Entry::new("oxi.ask_voice", P, keys::Q_OXI_ASK_VOICE)
+        .section(keys::Q_OXI_SEC_ASK)
+        .keywords(&["confirm"]),
+    Entry::new("oxi.ask_round", P, keys::Q_OXI_ASK_ROUND)
+        .section(keys::Q_OXI_SEC_ASK)
+        .keywords(&["confirm"]),
 ];

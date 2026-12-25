@@ -74,7 +74,7 @@ impl Session {
         if option > 0 {
             option
         } else {
-            shown_limit(self.premium_limit_pair(kind), self.my_is_premium())
+            shown_limit(self.premium_limit_pair(kind), self.has_paid_premium())
         }
     }
 

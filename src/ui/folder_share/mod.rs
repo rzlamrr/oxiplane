@@ -170,7 +170,7 @@ impl QuillApp {
                     .map_or(0, Vec::len);
                 s.chat_list
                     .folder_limits
-                    .links_full(count, s.my_is_premium())
+                    .links_full(count, s.has_paid_premium())
             });
             if full {
                 self.show_folder_limit(quill::folder_limits::FolderLimitKind::InviteLinks, cx);

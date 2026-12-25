@@ -6,7 +6,7 @@ impl Session {
     /// Whether this account may use the Newsfeed now: TDLib says it is
     /// available, and it is a Premium account when TDLib asks for one.
     pub fn newsfeed_available(&self) -> bool {
-        self.newsfeed.availability.usable(self.my_is_premium())
+        self.newsfeed.availability.usable(self.has_paid_premium())
     }
 
     /// Whether the channel is hidden from the chat lists: the value asked

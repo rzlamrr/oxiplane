@@ -84,10 +84,12 @@ pub fn outgoing_status_label(pending: bool, receipt: OutboxReceiptView) -> &'sta
     }
 }
 
-/// Compact local `HH:MM` timestamp for a TDLib `date` (unix seconds).
+/// Compact local `HH:MM` timestamp for a TDLib `date` (unix seconds), with
+/// seconds where the Oxi option asks for them.
 /// Returns `None` for `0`/negative (date absent).
 pub fn message_time_hhmm(unix: i32) -> Option<String> {
-    (unix > 0).then(|| crate::local_time::hhmm(&crate::local_time::civil_local(i64::from(unix))))
+    (unix > 0)
+        .then(|| crate::local_time::message_clock(&crate::local_time::civil_local(i64::from(unix))))
 }
 
 /// The chat-list row's view of `chat.last_message`.

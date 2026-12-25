@@ -114,7 +114,8 @@ impl HistoryMessage {
 impl Session {
     /// A `joinChat` succeeded: a channel gets its joined notice with the
     /// strip expanded (tdesktop `ApiWrap::joinChannel` sets
-    /// `SimilarExpanded`); groups show nothing.
+    /// `SimilarExpanded`), or collapsed with an Oxi option; groups show
+    /// nothing.
     pub(crate) fn note_channel_joined(&mut self, chat_id: ChatId) {
         if !self
             .chats
@@ -127,7 +128,7 @@ impl Session {
             chat_id.0,
             SimilarStrip {
                 joined_at: crate::local_time::now_unix() as i32,
-                expanded: true,
+                expanded: !crate::oxi::options::current().collapse_similar_channels,
             },
         );
     }
@@ -197,7 +198,7 @@ impl Session {
         Some(similar_tiles(
             list,
             total,
-            self.is_premium(),
+            self.has_paid_premium(),
             usize::try_from(limit).unwrap_or(0),
         ))
     }

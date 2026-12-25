@@ -377,7 +377,13 @@ pub(crate) fn footer_reserve(outgoing: bool) -> Pixels {
         quill::clock_style::ClockStyle::Hour24 => px(0.),
         quill::clock_style::ClockStyle::Hour12 => px(20.),
     };
-    time + if outgoing { px(62.) } else { px(46.) }
+    // ":07" of Oxi's seconds.
+    let seconds = if quill::oxi::options::current().show_message_seconds {
+        px(18.)
+    } else {
+        px(0.)
+    };
+    time + seconds + if outgoing { px(62.) } else { px(46.) }
 }
 
 pub(crate) fn session_bubble_quoted(

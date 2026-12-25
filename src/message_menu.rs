@@ -13,7 +13,7 @@
 use crate::ids::FileId;
 use crate::lang::format::{split_bold, unmarked};
 use crate::lang::{keys, tr, tr_with, trn};
-use crate::local_time::{CivilTime, day_label, hhmm};
+use crate::local_time::{CivilTime, day_label, message_clock};
 use crate::telegram::envelope::{MessageContent, MessageReadDate};
 
 /// Sort keys for the rows of the message menu, in Telegram Desktop's order.
@@ -410,7 +410,7 @@ pub fn emoji_pack_footer(packs: usize, name: Option<&str>) -> Option<(String, St
 
 /// "Sent today at 12:34" (`lng_context_sent_today` and its siblings).
 pub fn sent_label(date: &CivilTime, now: &CivilTime) -> String {
-    let time = hhmm(date);
+    let time = message_clock(date);
     match now.day_number() - date.day_number() {
         0 => tr_with(keys::Q_CHAT_SENT_TODAY, &[("time", &time)]),
         1 => tr_with(keys::Q_CHAT_SENT_YESTERDAY, &[("time", &time)]),

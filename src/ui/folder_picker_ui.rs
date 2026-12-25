@@ -40,7 +40,9 @@ impl QuillApp {
             PickerMode::Exclude => FolderLimitKind::ChatsExcluded,
         };
         self.session().map_or(0, |s| {
-            s.chat_list.folder_limits.current(kind, s.my_is_premium())
+            s.chat_list
+                .folder_limits
+                .current(kind, s.has_paid_premium())
         })
     }
 

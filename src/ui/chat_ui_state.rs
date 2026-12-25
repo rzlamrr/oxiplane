@@ -232,6 +232,9 @@ pub(crate) struct ChatUi {
     /// `StopPollWarn` / `StopQuizWarn`: nobody can vote afterwards and
     /// the action can't be undone.
     pub(super) pending_stop_poll: Option<(ChatId, MessageId, bool)>,
+    /// The sticker or GIF picked for this chat that waits for "Send"
+    /// (Oxi's send confirmations).
+    pub(super) send_ask: Option<super::send_confirm::SendAsk>,
     /// What keyboard selection and the screen reader's focus rest on in
     /// this chat: a row (Ctrl+Space, Up / Down) or the unread bar. One
     /// value of the chat, so another chat starts with none.

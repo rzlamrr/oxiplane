@@ -128,7 +128,7 @@ impl QuillApp {
             .map(|u| {
                 quill::peer_badge::header_badges(
                     u.verification,
-                    u.is_premium && session.is_some_and(|s| s.premium_badges_shown()),
+                    session.is_some_and(|s| s.wears_premium(u) && s.premium_badges_shown()),
                     u.emoji_status_id,
                 )
             })
@@ -412,6 +412,7 @@ impl QuillApp {
             };
             body = body.child(self.about_text_block(chat_id, &description, &entities, cx));
         }
+        body = body.children(self.chat_id_card(chat_id, cx));
         if let Some(verification) =
             session.and_then(|s| s.supergroup_bot_verification(supergroup_id))
             && let Some(text) =
@@ -661,6 +662,7 @@ impl QuillApp {
         if !description.is_empty() {
             body = body.child(self.about_text_block(chat_id, &description, &[], cx));
         }
+        body = body.children(self.chat_id_card(chat_id, cx));
         if let Some(section) = self.media_counts_section(0, cx) {
             body = body.child(section);
         }

@@ -20,6 +20,7 @@ pub struct CivilTime {
     pub day: u8,
     pub hour: u8,
     pub minute: u8,
+    pub second: u8,
     /// 0 = Monday … 6 = Sunday.
     pub weekday: u8,
 }
@@ -59,6 +60,7 @@ pub fn civil_at(unix: i64, offset_secs: i32) -> CivilTime {
         day: day as u8,
         hour: (secs_of_day / 3600) as u8,
         minute: ((secs_of_day % 3600) / 60) as u8,
+        second: (secs_of_day % 60) as u8,
         // 1970-01-01 was a Thursday (index 3).
         weekday: (days + 3).rem_euclid(7) as u8,
     }
@@ -281,6 +283,17 @@ pub fn short_weekday_name(weekday: u8) -> &'static str {
 /// (see [`crate::clock_style`]).
 pub fn hhmm(time: &CivilTime) -> String {
     crate::clock_style::ClockStyle::current().format(time)
+}
+
+/// The time on a message: [`hhmm`], with seconds where the Oxi option asks
+/// for them.
+pub fn message_clock(time: &CivilTime) -> String {
+    let style = crate::clock_style::ClockStyle::current();
+    if crate::oxi::options::current().show_message_seconds {
+        style.format_seconds(time)
+    } else {
+        style.format(time)
+    }
 }
 
 /// tdesktop `langDateMaybeWithYear`: the year shows only when the date is
@@ -531,6 +544,7 @@ mod tests {
                 day: 15,
                 hour: 0,
                 minute: 0,
+                second: 0,
                 weekday: 0,
             };
             needs_year(&at(year, month), &at(now_year, now_month))
@@ -667,5 +681,24 @@ mod tests {
             format_date_audio_civil(&civil_at(T - 86_400 - 12 * 3600, 0), &now),
             "yesterday at 9:42 AM"
         );
+    }
+
+    #[test]
+    fn a_message_shows_seconds_only_when_asked() {
+        use crate::oxi::options::SmallOptions;
+        let time = civil_at(T + 7, 0);
+        let day = crate::clock_style::ClockStyle::Hour24.pin();
+        assert_eq!(message_clock(&time), "21:42");
+        let _seconds = SmallOptions {
+            show_message_seconds: true,
+            ..SmallOptions::OFF
+        }
+        .pin();
+        let second = time.second;
+        assert_eq!(message_clock(&time), format!("21:42:{second:02}"));
+        assert_eq!(hhmm(&time), "21:42", "other times stay short");
+        drop(day);
+        let _half_day = crate::clock_style::ClockStyle::Hour12.pin();
+        assert_eq!(message_clock(&time), format!("9:42:{second:02} PM"));
     }
 }

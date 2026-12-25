@@ -148,7 +148,7 @@ impl QuillApp {
 
     fn premium_for_emoji_status(&self) -> bool {
         self.session()
-            .is_some_and(|session| session.my_is_premium())
+            .is_some_and(|session| session.has_paid_premium())
     }
 
     /// `web_app_request_emoji_status_access`.

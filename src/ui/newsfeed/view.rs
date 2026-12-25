@@ -78,7 +78,7 @@ impl QuillApp {
         let sidebar_hidden = layout.list.is_none() || layout.list_column_hidden();
         let need_premium_gate = self
             .session()
-            .is_some_and(|s| s.newsfeed.availability.need_premium && !s.my_is_premium());
+            .is_some_and(|s| s.newsfeed.availability.need_premium && !s.has_paid_premium());
 
         let header = self.render_newsfeed_header(active_tab, layout.chat_back(), cx);
 
@@ -606,6 +606,7 @@ impl QuillApp {
         let recommended = self.session().map(|s| &s.newsfeed.recommended);
         let ads = self
             .session()
+            .filter(|_| !quill::oxi::options::current().disable_ads)
             .and_then(|s| s.newsfeed.sponsored(true).ads())
             .cloned();
 
@@ -785,6 +786,7 @@ impl QuillApp {
             .cloned();
         let ads = self
             .session()
+            .filter(|_| !quill::oxi::options::current().disable_ads)
             .and_then(|s| s.newsfeed.sponsored(false).ads())
             .cloned();
 
