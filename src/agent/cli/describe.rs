@@ -33,13 +33,13 @@ pub fn describe() -> Value {
     json!({
         "name": "quill",
         "version": crate::version::APP,
-        "about": concat!("Quill is a desktop Telegram client. With Agent access on (Quill: ", switch_place!(), "), agents on this computer use the user's Telegram account through the running Quill, under the user's grants."),
+        "about": concat!("Oxiplane is a desktop Telegram client. With Agent access on (Oxiplane: ", switch_place!(), "), agents on this computer use the user's Telegram account through the running Oxiplane, under the user's grants."),
         "transport": {
             "cli": "quill agent <command> [flags] [--json]; quill agent call <tool> --json '{…}' reaches every tool.",
             "mcp": mcp,
             "socket": {
                 "protocol": crate::agent::server::HEADER,
-                "framing": "line-delimited JSON-RPC 2.0; the first request is auth with the token in the agent-token file of Quill's data folder",
+                "framing": "line-delimited JSON-RPC 2.0; the first request is auth with the token in the agent-token file of Oxiplane's data folder",
             },
         },
         "tools": tools,
@@ -48,13 +48,13 @@ pub fn describe() -> Value {
         "errors": {
             "rule": "Every tool error says what to do next. With --json a failure prints {\"error\": {\"kind\", \"exit_code\", \"message\"}}.",
             "common": [
-                {"message": "Agent access is off in Quill", "do": "Ask the user to turn it on."},
-                {"message": "Quill is not signed in", "do": "Ask the user to sign in to Quill."},
+                {"message": "Agent access is off in Oxiplane", "do": "Ask the user to turn it on."},
+                {"message": "Oxiplane is not signed in", "do": "Ask the user to sign in to Oxiplane."},
                 {"message": "Chat not granted", "do": "Call request_access with the chat, the scope and a reason."},
                 {"message": "Several chats match", "do": "Pass the chat id from the list."},
                 {"message": "rate limiting / slow down", "do": "Wait the seconds named, then retry."},
                 {"message": "granted for reading only", "do": "Call request_access with scope read_write."},
-                {"message": "declined this in Quill", "do": "The user said no. Do not retry."},
+                {"message": "declined this in Oxiplane", "do": "The user said no. Do not retry."},
             ],
         },
     })

@@ -1,9 +1,9 @@
 // agent_access: Settings > Agent access (src/ui/settings_window/agent_access.rs, agent_grants.rs; the rest of the page is in agent_page.strings) and the agent request dialogs (src/ui/agent_dialogs.rs).
 // 繁体中文 · zh-hant
 "qll_agent_access" = "智慧代理存取";
-"qll_agent_access_about" = "讓這台電腦上的 AI 智慧代理（例如 Claude Code）透過 Quill 使用你的 Telegram 帳號。只有在你使用者帳號下執行的應用程式才連得上，而且 Quill 本身不會把你的訊息送給任何 AI 服務。";
+"qll_agent_access_about" = "讓這台電腦上的 AI 智慧代理（例如 Claude Code）透過 Oxiplane 使用你的 Telegram 帳號。只有在你使用者帳號下執行的應用程式才連得上，而且 Oxiplane 本身不會把你的訊息送給任何 AI 服務。";
 "qll_agent_access_allow" = "允許智慧代理";
-"qll_agent_access_switch_hint" = "讓這台電腦上的 AI 應用程式透過 Quill 使用你的 Telegram 帳號。預設是關閉的。";
+"qll_agent_access_switch_hint" = "讓這台電腦上的 AI 應用程式透過 Oxiplane 使用你的 Telegram 帳號。預設是關閉的。";
 "qll_agent_access_connect" = "連結智慧代理";
 "qll_agent_access_claude_code" = "Claude Code";
 "qll_agent_access_claude_code_hint" = "在終端機裡執行這個指令。";
@@ -51,15 +51,15 @@
 "qll_agent_request_deny" = "不允許";
 "qll_agent_request_allow" = "允許";
 "qll_agent_request_write_preview" = "它會傳送：";
-"qll_agent_request_write_later" = "Quill 會先問，是因為開了「每次傳送都確認」。你可以在設定的「智慧代理存取」裡把它關掉。";
+"qll_agent_request_write_later" = "Oxiplane 會先問，是因為開了「每次傳送都確認」。你可以在設定的「智慧代理存取」裡把它關掉。";
 "qll_agent_request_raw" = "{agent} 要執行 {method}";
 "qll_agent_request_raw_account" = "這會改動你的 Telegram 帳號、個人資料或登入方式。只有你自己要求的時候才允許。";
 "qll_agent_request_raw_money" = "這可能會花掉星星、TON 或你帳號裡的錢。只有你自己要求的時候才允許。";
 "qll_agent_request_raw_preview" = "請求內容：";
-"qll_agent_request_raw_later" = "智慧代理要改動你的帳號或花錢之前，Quill 一定會先問。按「允許」只適用這一次請求。";
+"qll_agent_request_raw_later" = "智慧代理要改動你的帳號或花錢之前，Oxiplane 一定會先問。按「允許」只適用這一次請求。";
 "qll_agent_confirm_sends" = "每次傳送都確認";
 "qll_agent_confirm_sends_hint" = "智慧代理要傳送、轉傳、編輯、刪除、加表情符號反應或置頂之前，都會先在這裡問你。草稿、標示已讀、關閉通知、封存和資料夾都不會問。";
-"qll_agent_ui_driver" = "讓智慧代理操作 Quill 的視窗";
+"qll_agent_ui_driver" = "讓智慧代理操作 Oxiplane 的視窗";
 "qll_agent_ui_driver_hint" = "智慧代理可以讀取視窗，在裡面點擊和打字，但只限下面允許的聊天。傳送一樣會經過這裡的檢查。";
 "qll_agent_connected_one" = "{agent} 已連結";
 "qll_agent_connected_many" = "已連結 {count} 個智慧代理";
@@ -101,7 +101,7 @@
 "qll_agent_tool_ui_send" = "從訊息輸入框送出";
 "qll_agent_tool_ui_screenshot" = "對視窗截了圖";
 "qll_agent_tool_td_call" = "原始 TDLib 呼叫";
-"qll_agent_activity_declined" = "已在 Quill 拒絕";
+"qll_agent_activity_declined" = "已在 Oxiplane 拒絕";
 "qll_agent_confirm_send_message" = "{agent} 要在「{chat}」裡傳送訊息";
 "qll_agent_confirm_send_file" = "{agent} 要在「{chat}」裡傳送檔案";
 "qll_agent_confirm_send_poll" = "{agent} 要在「{chat}」裡傳送投票";
@@ -122,7 +122,7 @@
 "qll_agent_activity_clear_hint" = "會清掉所有帳號的記錄";
 "qll_agent_takeover_driving" = "{agent} 正在操作";
 "qll_agent_takeover_stop" = "停止";
-"qll_agent_takeover_stop_hint" = "會擋下智慧代理在這個視窗的點擊和打字，直到你在設定裡把「讓智慧代理操作 Quill 的視窗」關掉再打開。智慧代理存取本身還是開著。";
+"qll_agent_takeover_stop_hint" = "會擋下智慧代理在這個視窗的點擊和打字，直到你在設定裡把「讓智慧代理操作 Oxiplane 的視窗」關掉再打開。智慧代理存取本身還是開著。";
 "qll_agent_takeover_paused" = "已暫停";
 "qll_agent_takeover_paused_line" = "{agent} 會等你讓它繼續";
 "qll_agent_takeover_continue" = "讓它繼續";

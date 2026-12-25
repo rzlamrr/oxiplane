@@ -127,7 +127,7 @@ pub fn edit_message(args: &Value) -> Result<ToolOutput, ToolError> {
     let Ok(edited) = get_message(&ctx, &target, id) else {
         return Ok(done(
             format!(
-                "Edited message {id} in \"{}\". Quill could not read it back; call get_message to see it.",
+                "Edited message {id} in \"{}\". Oxiplane could not read it back; call get_message to see it.",
                 target.title
             ),
             json!({"chat": target.summary(), "message_id": id, "edited": true}),

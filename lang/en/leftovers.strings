@@ -75,8 +75,8 @@
 "qll_leftovers_1_message_selected" = "1 message selected";
 "qll_leftovers_2_step_verification_password" = "2-step verification password";
 "qll_leftovers_account_limit_about" = "Up to {limit} accounts; Telegram Premium on an account adds one more (up to {premium_limit}).";
-"qll_leftovers_allow_camera" = "Allow Quill to use the camera.";
-"qll_leftovers_allow_microphone" = "Allow Quill to use the microphone.";
+"qll_leftovers_allow_camera" = "Allow Oxiplane to use the camera.";
+"qll_leftovers_allow_microphone" = "Allow Oxiplane to use the microphone.";
 "qll_leftovers_also_pay_for_upgrade" = "Also pay for the upgrade ({price})";
 "qll_leftovers_audio_start_failed" = "Couldn't start audio: {error}. The call is up but carries no sound.";
 "qll_leftovers_call_connected_for" = "Connected for {duration}";

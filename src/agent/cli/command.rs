@@ -188,7 +188,7 @@ pub fn status() -> (String, serde_json::Value) {
     let (line, installed_at) = match state() {
         CommandState::Installed { at } => (
             format!(
-                "Command line: `{} agent …` works in a terminal ({} runs this Quill).",
+                "Command line: `{} agent …` works in a terminal ({} runs this Oxiplane).",
                 name(),
                 at.display()
             ),
@@ -200,7 +200,7 @@ pub fn status() -> (String, serde_json::Value) {
         ),
         _ => (
             format!(
-                "Command line: the `{}` command is not installed, so run Quill by its full path: {} agent …. `{} agent install-command` installs it (ask the user first).",
+                "Command line: the `{}` command is not installed, so run Oxiplane by its full path: {} agent …. `{} agent install-command` installs it (ask the user first).",
                 name(),
                 exe.as_deref().unwrap_or("quill"),
                 exe.as_deref().unwrap_or("quill"),
@@ -257,7 +257,7 @@ fn link_as_user(link: &Path, target: &Path) -> Result<(), String> {
         .map_err(|e| format!("Could not create {} ({e}).", folder.display()))?;
     if std::fs::symlink_metadata(link).is_ok_and(|meta| !meta.file_type().is_symlink()) {
         return Err(format!(
-            "{} is another program, so Quill left it alone.",
+            "{} is another program, so Oxiplane left it alone.",
             link.display()
         ));
     }
@@ -273,7 +273,7 @@ fn link_as_user(link: &Path, target: &Path) -> Result<(), String> {
 
 #[cfg(not(unix))]
 fn link_as_user(link: &Path, _: &Path) -> Result<(), String> {
-    Err(format!("Quill can't make {} here.", link.display()))
+    Err(format!("Oxiplane can't make {} here.", link.display()))
 }
 
 /// The line to type in a terminal that does what `plan` does, for when the
@@ -390,7 +390,7 @@ mod platform {
         }
         if error.contains("(3)") {
             return Err(format!(
-                "{} is another program, so Quill left it alone.",
+                "{} is another program, so Oxiplane left it alone.",
                 link.display()
             ));
         }
@@ -473,7 +473,7 @@ mod platform {
     }
 
     pub fn link_as_admin(link: &Path, _: &Path) -> Result<Installed, String> {
-        Err(format!("Quill can't make {} here.", link.display()))
+        Err(format!("Oxiplane can't make {} here.", link.display()))
     }
 
     /// Append `dir` to `HKCU\Environment\Path`, kept `REG_EXPAND_SZ` and
@@ -545,7 +545,7 @@ pub(super) fn run(
     let name = name();
     let done = |at: &Path, note: &str| {
         let text = format!(
-            "{} runs this Quill. Open a new terminal and type: {name} agent --help{note}",
+            "{} runs this Oxiplane. Open a new terminal and type: {name} agent --help{note}",
             at.display()
         );
         if global.json {
@@ -561,7 +561,7 @@ pub(super) fn run(
             return Err(Failure::new(
                 Exit::LocalFile,
                 format!(
-                    "{} is another program, so Quill left it alone. Run Quill by its full path instead.",
+                    "{} is another program, so Oxiplane left it alone. Run Oxiplane by its full path instead.",
                     at.display()
                 ),
             ));
@@ -570,20 +570,20 @@ pub(super) fn run(
             return Err(Failure::new(
                 Exit::LocalFile,
                 format!(
-                    "Quill runs in Flatpak, so the command is already there: {command} agent --help"
+                    "Oxiplane runs in Flatpak, so the command is already there: {command} agent --help"
                 ),
             ));
         }
         CommandState::Unavailable(Unavailable::Translocated) => {
             return Err(Failure::new(
                 Exit::LocalFile,
-                "Quill is running from a temporary copy (opened from Downloads or a disk image). Move Quill to /Applications, open it once, then run this again.",
+                "Oxiplane is running from a temporary copy (opened from Downloads or a disk image). Move Oxiplane to /Applications, open it once, then run this again.",
             ));
         }
         CommandState::Unavailable(Unavailable::NoExecutable) => {
             return Err(Failure::new(
                 Exit::LocalFile,
-                "Could not find Quill's own program file.",
+                "Could not find Oxiplane's own program file.",
             ));
         }
     };

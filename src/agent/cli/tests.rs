@@ -246,18 +246,20 @@ fn install_skill_is_idempotent_and_keeps_edits_unless_forced() {
     assert_eq!(updated.updated, words(&["SKILL.md"]));
 
     // The user's own edit is kept, with a diff, until --force.
-    let edited = skill::FILES[0].1.replace("# Quill", "# Quill (my notes)");
+    let edited = skill::FILES[0]
+        .1
+        .replace("# Oxiplane", "# Oxiplane (my notes)");
     std::fs::write(dir.join("SKILL.md"), &edited).unwrap_or_default();
     let kept = skill::install(&dir, false)
         .err()
         .unwrap_or_else(|| panic!("kept"));
     assert_eq!(kept.exit, Exit::LocalFile);
     assert!(
-        kept.message.contains("- # Quill (my notes)"),
+        kept.message.contains("- # Oxiplane (my notes)"),
         "{}",
         kept.message
     );
-    assert!(kept.message.contains("+ # Quill"), "{}", kept.message);
+    assert!(kept.message.contains("+ # Oxiplane"), "{}", kept.message);
     assert_eq!(
         std::fs::read_to_string(dir.join("SKILL.md")).ok(),
         Some(edited.clone())

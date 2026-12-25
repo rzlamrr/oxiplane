@@ -553,7 +553,7 @@ fn serve(
 fn not_responding() -> io::Error {
     io::Error::new(
         io::ErrorKind::TimedOut,
-        "another Quill instance is running but not responding",
+        "another Oxiplane instance is running but not responding",
     )
 }
 
@@ -697,7 +697,7 @@ mod tests {
     #[test]
     fn a_stuck_owner_gets_an_alert_and_every_other_launch_stays_quiet() {
         let (title, body) = Launch::OwnerStuck.alert(false).expect("an alert");
-        assert_eq!(title, "Quill isn't responding");
+        assert_eq!(title, "Oxiplane isn't responding");
         assert!(body.contains("Force it to quit"), "{body}");
         assert_eq!(Launch::OwnerStuck.alert(true), None, "--quit");
         for launch in [Launch::Forwarded, Launch::Primary, Launch::Unchecked] {
@@ -707,10 +707,13 @@ mod tests {
 
     #[test]
     fn windows_root_keys_ignore_case_slashes_and_verbatim_prefix() {
-        let a = super::windows_root_key(r"C:\Users\Me\AppData\Quill");
-        assert_eq!(a, super::windows_root_key(r"c:\users\me\appdata\quill\"));
-        assert_eq!(a, super::windows_root_key("c:/users/me/appdata/quill"));
-        assert_eq!(a, super::windows_root_key(r"\\?\C:\Users\Me\AppData\Quill"));
+        let a = super::windows_root_key(r"C:\Users\Me\AppData\Oxiplane");
+        assert_eq!(a, super::windows_root_key(r"c:\users\me\appdata\oxiplane\"));
+        assert_eq!(a, super::windows_root_key("c:/users/me/appdata/oxiplane"));
+        assert_eq!(
+            a,
+            super::windows_root_key(r"\\?\C:\Users\Me\AppData\Oxiplane")
+        );
         assert_ne!(a, super::windows_root_key(r"C:\Users\Me\AppData\Other"));
     }
 

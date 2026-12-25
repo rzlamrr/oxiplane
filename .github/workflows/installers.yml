@@ -71,7 +71,7 @@ jobs:
           # The runtime libraries are installed above, so none may be reported missing.
           if grep -q "aren't installed" "$RUNNER_TEMP/install.log"; then exit 1; fi
           opt="$HOME/.local/opt/quill"
-          "$HOME/.local/bin/quill" --version | grep '^Quill '
+          "$HOME/.local/bin/quill" --version | grep '^Oxiplane '
           test "$(readlink "$HOME/.local/bin/quill")" = "$opt/quill"
           entry="$HOME/.local/share/applications/org.shinycake.quill.desktop"
           grep -qx "Exec=$opt/quill %u" "$entry"
@@ -144,7 +144,7 @@ jobs:
           ${{ matrix.libs }}
           su tester -c 'QUILL_NO_OPEN=1 bash < /tmp/i.sh' | tee /tmp/full.log
           if grep -q 'needs these system libraries' /tmp/full.log; then exit 1; fi
-          su tester -c '/home/tester/.local/opt/quill/quill --version' | grep '^Quill '
+          su tester -c '/home/tester/.local/opt/quill/quill --version' | grep '^Oxiplane '
 
   linux-refuses:
     name: installer-linux-refuses
@@ -190,7 +190,7 @@ jobs:
           . scripts/windows-common.ps1
           $v = Invoke-QuillExe $exe @('--version')
           Write-Host $v
-          if ($v -notmatch '^Quill \d') { throw "unexpected --version: $v" }
+          if ($v -notmatch '^Oxiplane \d') { throw "unexpected --version: $v" }
           $marked = @(Get-ChildItem -Recurse -File $dest | Where-Object { Get-Item -LiteralPath $_.FullName -Stream Zone.Identifier -ErrorAction SilentlyContinue })
           if ($marked.Count) { throw "files carry the Mark of the Web: $($marked.Name -join ', ')" }
           $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Quill.lnk'

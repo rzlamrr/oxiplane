@@ -6,12 +6,12 @@ use serde_json::Value;
 /// (line 1252) when present.
 #[test]
 fn invite_link_parses_all_fields() {
-    let json = r#"{"@type":"chatInviteLink","invite_link":"https://t.me/+paid","name":"Quill","creator_user_id":101,"date":1700000000,"edit_date":1700000001,"expiration_date":1800000000,"subscription_pricing":{"@type":"starSubscriptionPricing","period":2592000,"star_count":250},"member_limit":50,"member_count":12,"expired_member_count":3,"pending_join_request_count":4,"creates_join_request":true,"is_primary":false,"is_revoked":false}"#;
+    let json = r#"{"@type":"chatInviteLink","invite_link":"https://t.me/+paid","name":"Oxiplane","creator_user_id":101,"date":1700000000,"edit_date":1700000001,"expiration_date":1800000000,"subscription_pricing":{"@type":"starSubscriptionPricing","period":2592000,"star_count":250},"member_limit":50,"member_count":12,"expired_member_count":3,"pending_join_request_count":4,"creates_join_request":true,"is_primary":false,"is_revoked":false}"#;
     let env = parse_envelope(json).unwrap();
     match env.payload {
         EnvelopePayload::Groups(GroupsPayload::ChatInviteLink { link }) => {
             assert_eq!(link.invite_link, "https://t.me/+paid");
-            assert_eq!(link.name, "Quill");
+            assert_eq!(link.name, "Oxiplane");
             assert_eq!(link.creator_user_id, 101);
             assert_eq!(link.date, 1_700_000_000);
             assert_eq!(link.edit_date, 1_700_000_001);
@@ -67,7 +67,7 @@ fn invite_links_and_join_requests_lists_parse() {
         }
         other => panic!("unexpected {other:?}"),
     }
-    let json = r#"{"@type":"chatJoinRequests","total_count":1,"requests":[{"@type":"chatJoinRequest","user_id":7001,"date":1700000100,"bio":"Hello from Quill"}]}"#;
+    let json = r#"{"@type":"chatJoinRequests","total_count":1,"requests":[{"@type":"chatJoinRequest","user_id":7001,"date":1700000100,"bio":"Hello from Oxiplane"}]}"#;
     let env = parse_envelope(json).unwrap();
     match env.payload {
         EnvelopePayload::Groups(GroupsPayload::ChatJoinRequests {
@@ -80,7 +80,7 @@ fn invite_links_and_join_requests_lists_parse() {
                 vec![ParsedChatJoinRequest {
                     user_id: 7001,
                     date: 1_700_000_100,
-                    bio: "Hello from Quill".to_owned(),
+                    bio: "Hello from Oxiplane".to_owned(),
                 }]
             );
         }

@@ -153,7 +153,7 @@ fn a_click_on_the_right_preview_opens_that_poster(cx: &mut TestAppContext) {
     assert!(vcx.debug_bounds("story-sibling-left").is_none());
     let right = vcx
         .debug_bounds("story-sibling-right")
-        .expect("Quill News beside the story");
+        .expect("Oxiplane News beside the story");
     vcx.simulate_click(right.center(), Modifiers::default());
     frames(vcx);
     assert_eq!(shown(&app, vcx), Some((NEWS, 1)));
@@ -201,7 +201,11 @@ fn a_neighbour_whose_story_is_gone_is_passed_over(cx: &mut TestAppContext) {
     frames(vcx);
     assert!(app.read_with(vcx, |app, _| app.story_step_available(1)));
     step(&app, vcx, 1);
-    assert_eq!(shown(&app, vcx), Some((MAYA, 5)), "Quill News is skipped");
+    assert_eq!(
+        shown(&app, vcx),
+        Some((MAYA, 5)),
+        "Oxiplane News is skipped"
+    );
 }
 
 #[gpui_kit::test]
@@ -219,7 +223,7 @@ fn a_neighbour_that_cannot_show_yet_neither_enables_next_nor_blocks_the_end(
     frames(vcx);
     assert!(
         !app.read_with(vcx, |app, _| app.story_step_available(1)),
-        "Quill News is still loading"
+        "Oxiplane News is still loading"
     );
     assert!(vcx.debug_bounds("story-sibling-right").is_none());
     step(&app, vcx, 1);
@@ -261,7 +265,9 @@ fn the_neighbour_sits_beside_the_panel_centred_on_the_story(cx: &mut TestAppCont
     let vcx = &mut vcx;
     let frame = vcx.debug_bounds("story-viewer-frame").expect("the story");
     let panel = vcx.debug_bounds("story-viewer-panel").expect("the panel");
-    let right = vcx.debug_bounds("story-sibling-right").expect("Quill News");
+    let right = vcx
+        .debug_bounds("story-sibling-right")
+        .expect("Oxiplane News");
     let window = f32::from(vcx.update(|window, _| window.viewport_size().width));
     let layout = sibling_layout(window).expect("room beside the story");
     assert!((f32::from(right.size.width) - layout.width).abs() < 0.5);
@@ -295,7 +301,7 @@ fn the_reply_media_panel_hides_the_neighbours(cx: &mut TestAppContext) {
     assert!(app.read_with(vcx, |app, _| app.story_reply_panel_active()));
     assert!(
         vcx.debug_bounds("story-sibling-right").is_none(),
-        "the panel sits where Quill News was"
+        "the panel sits where Oxiplane News was"
     );
     toggle(&app, vcx);
     assert!(
@@ -319,7 +325,7 @@ fn a_poster_waiting_out_a_failed_fetch_is_passed_over(cx: &mut TestAppContext) {
     });
     frames(vcx);
     let next = app.read_with(vcx, |app, _| app.story_sibling_key(1));
-    assert_eq!(next, Some((ChatId(MAYA), 5)), "Quill News is skipped");
+    assert_eq!(next, Some((ChatId(MAYA), 5)), "Oxiplane News is skipped");
     step(&app, vcx, 1);
     assert_eq!(shown(&app, vcx), Some((MAYA, 5)), "Next does not close");
     app.update(vcx, |app, _| {

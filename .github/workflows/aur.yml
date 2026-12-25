@@ -84,7 +84,7 @@ jobs:
           sudo -u builder makepkg --syncdeps --noconfirm
           pacman -U --noconfirm quill-bin-*.pkg.tar.zst
           v="$(quill --version)"
-          [ "$v" = 'Quill ${{ steps.v.outputs.version }}' ] || { echo "installed --version: $v"; exit 1; }
+          [ "$v" = 'Oxiplane ${{ steps.v.outputs.version }}' ] || { echo "installed --version: $v"; exit 1; }
           test -f /usr/share/applications/org.shinycake.quill.desktop
           test -f /usr/share/icons/hicolor/256x256/apps/quill.png
           pacman -R --noconfirm quill-bin

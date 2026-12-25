@@ -583,12 +583,12 @@ waits, prints the output in order and passes the exit code on.
 /// `quill agent --help`.
 pub fn main_help() -> String {
     let mut out = format!(
-        "quill agent: use your Telegram account from scripts and agents, through the Quill running on this computer.
+        "quill agent: use your Telegram account from scripts and agents, through the Oxiplane running on this computer.
 
 Usage: quill agent <command> [flags] [--json] [--start]
 
-Agent access must be on in Quill ({}). Each
-command is one call to a tool in Quill, under the same grants, pacing and
+Agent access must be on in Oxiplane ({}). Each
+command is one call to a tool in Oxiplane, under the same grants, pacing and
 confirmations as MCP agents. MCP apps use `quill mcp` instead.
 
 {WINDOWS_NOTE}
@@ -606,8 +606,8 @@ Commands:
   guide         The guide for agents (also the quill://guide resource)
   install-command
                 Put the quill command on your PATH (quill-cli on Windows)
-  install-skill Install the Quill skill for Claude Code
-  setup-prompt  A prompt that tells an AI agent how to connect to Quill
+  install-skill Install the Oxiplane skill for Claude Code
+  setup-prompt  A prompt that tells an AI agent how to connect to Oxiplane
   connect       Set up Claude Code, Claude Desktop or Cursor
   help <cmd>    Help for a command or tool
 
@@ -621,9 +621,9 @@ Every tool is also a command under its own name:
         "
 Options:
   --json         Print JSON (the tool's structured result, or {\"error\": …})
-  --start        Start Quill if it is not running
+  --start        Start Oxiplane if it is not running
   --images DIR   Save images a tool returns (take_screenshot) as PNG files
-  --client NAME  The name Quill shows the user for this client
+  --client NAME  The name Oxiplane shows the user for this client
   -h, --help     Help
 
 Exit codes:
@@ -653,17 +653,17 @@ Example:
         "guide" => {
             "quill agent guide
 
-Prints the guide for agents: what Quill can do, grants, every tool, recipes,
+Prints the guide for agents: what Oxiplane can do, grants, every tool, recipes,
 errors and the rules. It is the same text as the quill://guide resource, and
-works when Quill is not running.
+works when Oxiplane is not running.
 "
         }
         "setup-prompt" => {
             "quill agent setup-prompt
 
 Prints the prompt the Agent access page copies: paste it into an AI agent
-and it connects itself to this Quill, checks the connection and reads the
-guide. The commands in it use this Quill's real path.
+and it connects itself to this Oxiplane, checks the connection and reads the
+guide. The commands in it use this Oxiplane's real path.
 "
         }
         "describe" => {
@@ -671,30 +671,30 @@ guide. The commands in it use this Quill's real path.
 
 Prints, as JSON, every tool (name, title, description, input schema,
 example, output), the resources, and the exit codes. It comes from the
-same registry Quill serves, and works when Quill is not running.
+same registry Oxiplane serves, and works when Oxiplane is not running.
 "
         }
         "install-command" => {
             "quill agent install-command [--print]
 
 Puts the quill command on your PATH, so any terminal (and any agent) can
-type `quill agent …` and `quill mcp` without Quill's full path. Running it
+type `quill agent …` and `quill mcp` without Oxiplane's full path. Running it
 again is safe; it reports where the command already is.
-  macOS    a link at /usr/local/bin/quill to this Quill. That folder needs
+  macOS    a link at /usr/local/bin/quill to this Oxiplane. That folder needs
            an administrator, so macOS asks for your password. The Homebrew
            cask's /opt/homebrew/bin/quill counts as installed.
   Linux    a link at ~/.local/bin/quill (experimental).
-  Windows  adds Quill's folder to your user PATH, so new terminals can run
+  Windows  adds Oxiplane's folder to your user PATH, so new terminals can run
            quill-cli agent … (experimental).
-An existing quill that is not a link to Quill is left alone. --print prints
+An existing quill that is not a link to Oxiplane is left alone. --print prints
 the command that does the same, to run yourself. The same button is in
-Quill: Settings > Agent access > Terminal command.
+Oxiplane: Settings > Agent access > Terminal command.
 "
         }
         "install-skill" => {
             "quill agent install-skill [--dir DIR] [--force] [--print]
 
-Writes the Quill Agent Skill (SKILL.md and guide.md) to ~/.claude/skills/quill,
+Writes the Oxiplane Agent Skill (SKILL.md and guide.md) to ~/.claude/skills/quill,
 or to DIR. Running it again updates files you haven't changed. If you edited
 one, it shows the difference and keeps your version; --force replaces it
 and saves yours as <file>.bak, or <file>.2.bak and up when an older backup
@@ -704,7 +704,7 @@ is there. --print writes SKILL.md to the terminal.
         "connect" => {
             "quill agent connect claude-code|claude-desktop|cursor [--print] [--yes]
 
-Shows how to add Quill to an MCP app, with this Quill's real path.
+Shows how to add Oxiplane to an MCP app, with this Oxiplane's real path.
   claude-code     prints the `claude mcp add` command
   claude-desktop  shows the entry for claude_desktop_config.json
   cursor          shows the entry for ~/.cursor/mcp.json
@@ -723,8 +723,8 @@ Claude Desktop from the Microsoft Store reads only the file in its package
 folder. When that folder exists, connect uses it, and says so when the
 %APPDATA% file exists too (that one is left alone).
 
-On macOS, connect refuses while Quill runs from a temporary copy (opened
-from Downloads or a disk image). Move Quill to /Applications first.
+On macOS, connect refuses while Oxiplane runs from a temporary copy (opened
+from Downloads or a disk image). Move Oxiplane to /Applications first.
 "
         }
         _ => return None,

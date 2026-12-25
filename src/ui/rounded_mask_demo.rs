@@ -175,7 +175,7 @@ impl MaskDemo {
                         at(-8.0, -22.0, 260.0, 90.0)
                             .text_size(px(72.0))
                             .text_color(pal.text)
-                            .child("Quill"),
+                            .child("Oxiplane"),
                     ),
                 ),
                 (

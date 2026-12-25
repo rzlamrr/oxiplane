@@ -479,7 +479,7 @@
 "qll_money_this_gift_is_listed_for" = "這份禮物是用 TON 上架的。要改上架得用官方應用程式。";
 "qll_money_this_giveaway_is_not_available" = "這個贈獎活動已經沒了。";
 "qll_money_this_invoice_link_is_broken" = "這個帳單連結已失效。";
-"qll_money_this_invoice_uses_a_payment" = "這個帳單用的付款表單類型，Quill 不支援。";
+"qll_money_this_invoice_uses_a_payment" = "這個帳單用的付款表單類型，Oxiplane 不支援。";
 "qll_money_this_takes_from_your_balance" = "這會從你的餘額扣 {stars}{unwrap_or_default}。";
 "qll_money_this_user" = "這位使用者";
 "qll_money_this_user_2" = "這位使用者";
@@ -527,7 +527,7 @@
 "qll_money_views_per_story" = "每則動態的瀏覽次數";
 "qll_money_wallet_address" = "錢包地址：{address}";
 "qll_money_wallet_address_2" = "錢包地址";
-"qll_money_wallet_not_supported" = "Quill 不支援這個功能。要用請開官方 Telegram 應用程式。";
+"qll_money_wallet_not_supported" = "Oxiplane 不支援這個功能。要用請開官方 Telegram 應用程式。";
 "qll_money_warning" = "警告";
 "qll_money_what_each_level_unlocks" = "每一級解鎖什麼";
 "qll_money_what_is" = "什麼是";

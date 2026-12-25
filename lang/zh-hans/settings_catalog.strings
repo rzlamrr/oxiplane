@@ -13,7 +13,7 @@
 "qll_settings_page_shortcuts" = "键盘快捷键";
 "qll_settings_page_system" = "系统";
 "qll_settings_page_telegram" = "Telegram";
-"qll_settings_page_about" = "关于 Quill";
+"qll_settings_page_about" = "关于 Oxiplane";
 "qll_settings_page_advanced" = "高级";
 "qll_settings_about_sec_help" = "帮助";
 "qll_settings_about_version" = "版本";
@@ -88,9 +88,9 @@
 "qll_settings_search_hint" = "输入文字即可查找任意设置";
 "qll_settings_search_forget" = "从「最近」里移除";
 "qll_settings_omarchy" = "Omarchy";
-"qll_settings_omarchy_following" = "Quill 跟随你的 Omarchy 主题并随之改变。换用别的主题即可停止。";
-// The What's New window: every Quill release with its notes.
-"qll_whats_new_title" = "Quill 新功能";
+"qll_settings_omarchy_following" = "Oxiplane 跟随你的 Omarchy 主题并随之改变。换用别的主题即可停止。";
+// The What's New window: every Oxiplane release with its notes.
+"qll_whats_new_title" = "Oxiplane 新功能";
 "qll_whats_new_installed" = "已安装";
 "qll_whats_new_available" = "有新版";
 "qll_whats_new_beta" = "测试版";

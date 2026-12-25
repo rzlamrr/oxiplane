@@ -206,11 +206,11 @@ fn missing_message(what: &str, os: &str) -> String {
     let how = match os {
         "macos" => "Install it with `brew install ffmpeg`.",
         "windows" => {
-            "Quill ships ffmpeg.exe next to Quill.exe; unzip the whole folder, or install \
+            "Oxiplane ships ffmpeg.exe next to Oxiplane.exe; unzip the whole folder, or install \
              it with `winget install ffmpeg`."
         }
         _ => {
-            "Quill ships ffmpeg and ffprobe in its folder; run it from there, or install the \
+            "Oxiplane ships ffmpeg and ffprobe in its folder; run it from there, or install the \
              ffmpeg package (for example `sudo apt install ffmpeg`)."
         }
     };
@@ -333,7 +333,7 @@ pub fn no_audio_message(camera: bool) -> String {
         )
     } else if cfg!(target_os = "macos") {
         format!(
-            "Nothing was recorded. Check that the {device} works and Quill may use it in \
+            "Nothing was recorded. Check that the {device} works and Oxiplane may use it in \
              System Settings → Privacy & Security."
         )
     } else {
@@ -363,28 +363,28 @@ fn failure_from_log(text: &str, camera: bool) -> String {
     {
         return if cfg!(windows) {
             if camera {
-                "Quill can't use the camera or microphone. Allow desktop apps in Settings › \
+                "Oxiplane can't use the camera or microphone. Allow desktop apps in Settings › \
                  Privacy & security › Camera and Microphone."
                     .into()
             } else {
-                "Quill can't use the microphone. Allow desktop apps in Settings › Privacy & \
+                "Oxiplane can't use the microphone. Allow desktop apps in Settings › Privacy & \
                  security › Microphone."
                     .into()
             }
         } else if cfg!(target_os = "macos") {
             if camera {
-                "Quill can't use the camera or microphone. Allow it in System Settings → \
+                "Oxiplane can't use the camera or microphone. Allow it in System Settings → \
                  Privacy & Security."
                     .into()
             } else {
-                "Quill can't use the microphone. Allow it in System Settings → Privacy & \
+                "Oxiplane can't use the microphone. Allow it in System Settings → Privacy & \
                  Security → Microphone."
                     .into()
             }
         } else {
             let detail = last_reason(text).unwrap_or_default();
             format!(
-                "Quill can't open the {}: {detail}",
+                "Oxiplane can't open the {}: {detail}",
                 if camera { "camera" } else { "microphone" }
             )
         };
@@ -590,7 +590,7 @@ mod tests {
     fn the_missing_message_names_the_bundled_tool_where_one_ships() {
         let windows = missing_message("Video messages", "windows");
         assert!(windows.starts_with("Video messages need ffmpeg"));
-        assert!(windows.contains("ffmpeg.exe next to Quill.exe"));
+        assert!(windows.contains("ffmpeg.exe next to Oxiplane.exe"));
         assert!(windows.contains("winget"));
         assert!(missing_message("The camera", "macos").contains("brew install ffmpeg"));
         let linux = missing_message("The camera", "linux");

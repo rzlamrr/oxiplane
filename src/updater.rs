@@ -6,11 +6,11 @@ use serde::{Deserialize, Serialize};
 mod control;
 pub use control::UpdateControl;
 
-pub const RELEASES_URL: &str = "https://github.com/shinycake/quill/releases";
-pub const LATEST_API_URL: &str = "https://api.github.com/repos/shinycake/quill/releases/latest";
+pub const RELEASES_URL: &str = "https://github.com/rzlamrr/oxiplane/releases";
+pub const LATEST_API_URL: &str = "https://api.github.com/repos/rzlamrr/oxiplane/releases/latest";
 /// The releases list, newest first, pre-releases included (What's new reads
 /// it, a page at a time).
-pub const RELEASES_API_URL: &str = "https://api.github.com/repos/shinycake/quill/releases";
+pub const RELEASES_API_URL: &str = "https://api.github.com/repos/rzlamrr/oxiplane/releases";
 pub(crate) const MAX_RESPONSE_BYTES: u64 = 1_048_576;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -248,9 +248,9 @@ impl UpdateState {
 
     pub fn label(&self) -> String {
         match self {
-            Self::Idle => format!("Quill {}", crate::version::APP),
+            Self::Idle => format!("Oxiplane {}", crate::version::APP),
             Self::Checking(_) => "Checking for updates…".into(),
-            Self::Available(release) => format!("Quill {} is available", release.version),
+            Self::Available(release) => format!("Oxiplane {} is available", release.version),
             Self::Downloading(release, progress, _) => crate::lang::tr_with(
                 crate::lang::keys::Q_OPS_DOWNLOADING_UPDATE,
                 &[(
@@ -260,13 +260,13 @@ impl UpdateState {
             ),
             Self::Installing(..) => "Installing update and restarting…".into(),
             Self::DownloadFailed(_, message) | Self::InstallFailed(_, message) => (*message).into(),
-            Self::Installed(release, _) => format!("Updated to Quill {}", release.version),
+            Self::Installed(release, _) => format!("Updated to Oxiplane {}", release.version),
             Self::Staged(release, _) => crate::lang::tr_with(
                 crate::lang::keys::Q_OPS_UPDATE_READY_RESTART,
                 &[("release_version", release.version.as_str())],
             ),
-            Self::UpToDate => "Quill is up to date.".into(),
-            Self::NoRelease => "No published Quill release is available yet.".into(),
+            Self::UpToDate => "Oxiplane is up to date.".into(),
+            Self::NoRelease => "No published Oxiplane release is available yet.".into(),
             Self::Failed(message) => (*message).into(),
         }
     }
@@ -451,7 +451,7 @@ pub(crate) fn fetch_release_json(url: &str) -> Result<(u16, Vec<u8>), Fetch> {
         .new_agent();
     let mut response = agent
         .get(&url)
-        .header("User-Agent", format!("Quill/{}", crate::version::APP))
+        .header("User-Agent", format!("Oxiplane/{}", crate::version::APP))
         .header("Accept", "application/vnd.github+json")
         .call()
         .map_err(|_| Fetch::Unreachable)?;
@@ -597,7 +597,7 @@ mod tests {
             interpret_release(200, &release("invalid"), "0.1.0"),
             UpdateState::Failed(_)
         ));
-        let bad = json!({"tag_name":"v0.2.0","html_url":"https://github.com.evil.invalid/shinycake/quill/releases/tag/v0.2.0","body":null,"draft":false,"prerelease":false});
+        let bad = json!({"tag_name":"v0.2.0","html_url":"https://github.com.evil.invalid/rzlamrr/oxiplane/releases/tag/v0.2.0","body":null,"draft":false,"prerelease":false});
         assert!(matches!(
             interpret_release(200, bad.to_string().as_bytes(), "0.1.0"),
             UpdateState::Failed(_)

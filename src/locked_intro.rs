@@ -117,11 +117,11 @@ mod tests {
             stars: 50,
             channel: true,
         }
-        .pieces("Quill Weekly");
+        .pieces("Oxiplane Weekly");
         assert_eq!(
             pieces,
             vec![
-                IntroPiece::Name("Quill Weekly".into()),
+                IntroPiece::Name("Oxiplane Weekly".into()),
                 IntroPiece::Text(" charges ".into()),
                 IntroPiece::Stars(50),
                 IntroPiece::Text(" per message to its admin.".into()),
@@ -145,12 +145,12 @@ mod tests {
 
     #[test]
     fn free_direct_messages_end_with_the_channel() {
-        let pieces = LockedIntro::FreeDirect.pieces("Quill Weekly");
+        let pieces = LockedIntro::FreeDirect.pieces("Oxiplane Weekly");
         assert_eq!(
             pieces,
             vec![
                 IntroPiece::Text("Send a direct message to the administrator of ".into()),
-                IntroPiece::Name("Quill Weekly".into()),
+                IntroPiece::Name("Oxiplane Weekly".into()),
                 IntroPiece::Text(".".into()),
             ]
         );

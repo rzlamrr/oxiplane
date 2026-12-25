@@ -60,7 +60,7 @@ DIRECT = re.compile(
     r'|StatusNote::(?:info|error|silent))\(\s*"((?:[^"\\]|\\.)*)"\s*\)'
 )
 # Names and symbols that are the same in every language.
-DIRECT_OK = {'GIF', 'HDR', 'Quill', 't.me/'}
+DIRECT_OK = {'GIF', 'HDR', 'Oxiplane', 't.me/'}
 DIRECT_WORD = re.compile(r'[A-Za-z]{2,}')
 
 

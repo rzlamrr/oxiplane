@@ -479,7 +479,7 @@
 "qll_money_this_gift_is_listed_for" = "这份礼物挂的是 TON 价。要改挂单，得用官方应用。";
 "qll_money_this_giveaway_is_not_available" = "这个抽奖已经没有了。";
 "qll_money_this_invoice_link_is_broken" = "这个账单链接已失效。";
-"qll_money_this_invoice_uses_a_payment" = "这个付款用的表单，Quill 不支持。";
+"qll_money_this_invoice_uses_a_payment" = "这个付款用的表单，Oxiplane 不支持。";
 "qll_money_this_takes_from_your_balance" = "这要从你的余额里扣 {stars}{unwrap_or_default}。";
 "qll_money_this_user" = "这个用户";
 "qll_money_this_user_2" = "这个用户";
@@ -527,7 +527,7 @@
 "qll_money_views_per_story" = "每条动态的浏览量";
 "qll_money_wallet_address" = "钱包地址：{address}";
 "qll_money_wallet_address_2" = "钱包地址";
-"qll_money_wallet_not_supported" = "这个 Quill 还不支持。要用的话，请开官方 Telegram 应用。";
+"qll_money_wallet_not_supported" = "这个 Oxiplane 还不支持。要用的话，请开官方 Telegram 应用。";
 "qll_money_warning" = "警告";
 "qll_money_what_each_level_unlocks" = "每一级能解锁什么";
 "qll_money_what_is" = "什么是";

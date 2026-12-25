@@ -197,7 +197,7 @@ fn assert_died_of_the_crash(status: &std::process::ExitStatus) {
 fn assert_report(report: &str) {
     assert!(report.contains("SIGSEGV"), "{report}");
     assert!(report.contains("backtrace:"), "{report}");
-    assert!(report.contains("Quill "), "{report}");
+    assert!(report.contains("Oxiplane "), "{report}");
 }
 
 #[cfg(windows)]

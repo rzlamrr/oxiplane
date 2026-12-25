@@ -101,7 +101,7 @@ fn title_badge_labels_match_visual_badges_and_omit_non_user_premium() {
             supergroup_id: 22,
             is_channel: true,
         },
-        "Quill News",
+        "Oxiplane News",
     );
     let unknown = base_chat(ChatKind::Unknown, "FutureChat");
 
@@ -128,12 +128,12 @@ fn title_badge_labels_match_visual_badges_and_omit_non_user_premium() {
     ch_input.title_badge = Some(TitleBadge::EmojiStatus(99));
     assert_eq!(
         format_chat_row_label(&ch_input),
-        "Channel, Quill News, No messages yet"
+        "Channel, Oxiplane News, No messages yet"
     );
     ch_input.title_badge = Some(TitleBadge::Verified);
     assert_eq!(
         format_chat_row_label(&ch_input),
-        "Channel, Quill News, Verified, No messages yet"
+        "Channel, Oxiplane News, Verified, No messages yet"
     );
 
     // Unknown kind announces Verified, but not Premium/EmojiStatus.
@@ -375,7 +375,7 @@ fn channel_announces_video_chat_archive_pin_and_marked_as_unread() {
             supergroup_id: 22,
             is_channel: true,
         },
-        "Quill News",
+        "Oxiplane News",
     );
     channel.archive = Some(ListPosition {
         order: 5,
@@ -398,7 +398,7 @@ fn channel_announces_video_chat_archive_pin_and_marked_as_unread() {
     ch_input.archived = true;
     assert_eq!(
         format_chat_row_label(&ch_input),
-        "Channel, Quill News, Video chat active, Pinned, Marked as unread, Release notes, Received today at 14:30"
+        "Channel, Oxiplane News, Video chat active, Pinned, Marked as unread, Release notes, Received today at 14:30"
     );
 }
 

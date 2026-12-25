@@ -373,7 +373,7 @@ impl ChatWindowView {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let chat_id = self.chat_id;
-        let title = "Quill".to_string();
+        let title = "Oxiplane".to_string();
         if self.title_shown != title {
             window.set_window_title(&title);
             self.title_shown = title;
@@ -542,7 +542,7 @@ pub(super) fn open_chat_window(
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         window_min_size: Some(size(px(380.), px(400.))),
         titlebar: Some(TitlebarOptions {
-            title: Some("Quill".into()),
+            title: Some("Oxiplane".into()),
             appears_transparent: super::super::window_frame::titlebar_hidden(),
             ..TitleBar::title_bar_options()
         }),

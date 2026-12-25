@@ -1,4 +1,4 @@
-// story editor (Telegram Desktop editor/ and media/stories/ strings, plus Quill's own).
+// story editor (Telegram Desktop editor/ and media/stories/ strings, plus Oxiplane's own).
 "qll_story_editor_pen" = "Penna";
 "qll_story_editor_marker" = "Pennarello";
 "qll_story_editor_blur" = "Sfocatura";

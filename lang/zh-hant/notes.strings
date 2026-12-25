@@ -25,7 +25,7 @@
 "qll_notes_server_error" = "Telegram 出了點問題，等一下再試。";
 "qll_notes_something_went_wrong" = "出了點問題，再試一次。";
 "qll_notes_text_too_long" = "訊息太長（最多 {limit} 個字）。";
-"qll_notes_agent_driving" = "剛才智慧代理在操作 Quill，所以這個沒有送出。智慧代理會用自己的工具寫東西。";
+"qll_notes_agent_driving" = "剛才智慧代理在操作 Oxiplane，所以這個沒有送出。智慧代理會用自己的工具寫東西。";
 "qll_notes_voice_note_not_sent_window_closed" = "語音訊息沒有送出：它的聊天視窗關掉了。";
 "qll_notes_no_story_can_be_added" = "這些動態都沒辦法加進相簿。";
 "qll_notes_stories_skipped#other" = "跳過了 {count} 則沒辦法加進相簿的動態。";

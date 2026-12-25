@@ -33,7 +33,7 @@ pub fn run(args: &Value) -> Result<ToolOutput, ToolError> {
         .map(str::trim)
         .filter(|r| !r.is_empty())
         .ok_or_else(|| {
-            ToolError::new("reason is required: one sentence the user reads in Quill, e.g. \"To summarize this week's messages from Ann.\"")
+            ToolError::new("reason is required: one sentence the user reads in Oxiplane, e.g. \"To summarize this week's messages from Ann.\"")
         })?
         .chars()
         .take(300)
@@ -92,7 +92,7 @@ pub fn run(args: &Value) -> Result<ToolOutput, ToolError> {
     let ask = request.ask(scope);
     let agent = super::current_agent();
     let (id, rx) = prompts::file(ctx.account.clone(), agent, ask, reason).ok_or_else(|| {
-        ToolError::new("Several requests are already waiting for the user in Quill. Wait for those answers, then retry.")
+        ToolError::new("Several requests are already waiting for the user in Oxiplane. Wait for those answers, then retry.")
     })?;
     match prompts::wait(id, &rx, ANSWER_WAIT) {
         Some(Decision::Allowed) => Ok(match request {
@@ -118,7 +118,7 @@ pub fn run(args: &Value) -> Result<ToolOutput, ToolError> {
             images: Vec::new(),
         }),
         None => Err(ToolError::new(format!(
-            "The user did not answer within {} seconds, so the request was withdrawn. Tell the user Quill is asking for {what}, then call request_access again.",
+            "The user did not answer within {} seconds, so the request was withdrawn. Tell the user Oxiplane is asking for {what}, then call request_access again.",
             ANSWER_WAIT.as_secs()
         ))),
     }

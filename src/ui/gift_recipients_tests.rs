@@ -81,7 +81,7 @@ fn several_birthdays_open_the_list_and_a_row_opens_the_gift(cx: &mut TestAppCont
     let today = today.replace("{emoji}", "\u{1F382}");
     assert!(labelled(
         vcx,
-        &format!("Quill Demo, {}", tr(keys::GIFT_SELF_STATUS))
+        &format!("Oxiplane Demo, {}", tr(keys::GIFT_SELF_STATUS))
     ));
     assert!(labelled(vcx, &format!("Ada Lovelace{today}")));
     assert!(labelled(vcx, &format!("Grace Hopper{today}")));

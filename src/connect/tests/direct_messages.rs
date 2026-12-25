@@ -44,7 +44,7 @@ fn an_admin_loads_conversations_and_writes_into_one() {
     ingest(
         &mut driver,
         &format!(
-            r#"{{"@type":"updateNewChat","chat":{{"id":{DIRECT},"title":"Quill Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":82,"is_channel":false}},"unread_count":0,"permissions":{{"can_send_basic_messages":true}},"positions":[{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"1","is_pinned":false}}]}}}}"#
+            r#"{{"@type":"updateNewChat","chat":{{"id":{DIRECT},"title":"Oxiplane Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":82,"is_channel":false}},"unread_count":0,"permissions":{{"can_send_basic_messages":true}},"positions":[{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"1","is_pinned":false}}]}}}}"#
         ),
     );
     assert!(sent(&recorder, "loadDirectMessagesChatTopics").is_empty());
@@ -133,7 +133,7 @@ fn a_failed_first_page_is_asked_again_when_the_chat_opens() {
     ingest(
         &mut driver,
         &format!(
-            r#"{{"@type":"updateNewChat","chat":{{"id":{DIRECT},"title":"Quill Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":82,"is_channel":false}},"unread_count":0,"permissions":{{"can_send_basic_messages":true}},"positions":[{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"1","is_pinned":false}}]}}}}"#
+            r#"{{"@type":"updateNewChat","chat":{{"id":{DIRECT},"title":"Oxiplane Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":82,"is_channel":false}},"unread_count":0,"permissions":{{"can_send_basic_messages":true}},"positions":[{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"1","is_pinned":false}}]}}}}"#
         ),
     );
     let admin = r#"{"@type":"updateSupergroup","supergroup":{"@type":"supergroup","id":82,"is_channel":false,"is_direct_messages_group":true,"is_administered_direct_messages_group":true,"status":{"@type":"chatMemberStatusAdministrator","rights":{"@type":"chatAdministratorRights","can_manage_direct_messages":true}}}}"#;
@@ -166,7 +166,7 @@ fn mark_as_read_reports_the_half_that_went_out_and_fails_only_when_none_did() {
     ingest(
         &mut driver,
         &format!(
-            r#"{{"@type":"updateNewChat","chat":{{"id":{DIRECT},"title":"Quill Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":82,"is_channel":false}},"unread_count":0,"permissions":{{"can_send_basic_messages":true}},"positions":[{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"1","is_pinned":false}}]}}}}"#
+            r#"{{"@type":"updateNewChat","chat":{{"id":{DIRECT},"title":"Oxiplane Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":82,"is_channel":false}},"unread_count":0,"permissions":{{"can_send_basic_messages":true}},"positions":[{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"1","is_pinned":false}}]}}}}"#
         ),
     );
     ingest(

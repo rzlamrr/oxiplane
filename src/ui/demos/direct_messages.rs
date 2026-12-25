@@ -45,7 +45,7 @@ impl QuillApp {
         let verified = r#"{"@type":"verificationStatus","is_verified":true,"is_scam":false,"is_fake":false,"bot_verification_icon_custom_emoji_id":"0"}"#;
         let jsons = [
             format!(
-                r#"{{"@type":"updateNewChat","chat":{{"id":{CHANNEL},"title":"Quill Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":{CHANNEL_GROUP},"is_channel":true}},"unread_count":0}}}}"#
+                r#"{{"@type":"updateNewChat","chat":{{"id":{CHANNEL},"title":"Oxiplane Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":{CHANNEL_GROUP},"is_channel":true}},"unread_count":0}}}}"#
             ),
             format!(
                 r#"{{"@type":"updateChatPosition","chat_id":{CHANNEL},"position":{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"90","is_pinned":false}}}}"#
@@ -57,10 +57,10 @@ impl QuillApp {
                 r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{CHANNEL_GROUP},"supergroup_full_info":{{"description":"","member_count":48210,"linked_chat_id":{DISCUSSION},"direct_messages_chat_id":{DIRECT}}}}}"#
             ),
             format!(
-                r#"{{"@type":"updateNewChat","chat":{{"id":{DISCUSSION},"title":"Quill Weekly Chat","type":{{"@type":"chatTypeSupergroup","supergroup_id":{DISCUSSION_GROUP},"is_channel":false}},"unread_count":0}}}}"#
+                r#"{{"@type":"updateNewChat","chat":{{"id":{DISCUSSION},"title":"Oxiplane Weekly Chat","type":{{"@type":"chatTypeSupergroup","supergroup_id":{DISCUSSION_GROUP},"is_channel":false}},"unread_count":0}}}}"#
             ),
             format!(
-                r#"{{"@type":"updateNewChat","chat":{{"id":{DIRECT},"title":"Quill Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":{DIRECT_GROUP},"is_channel":false}},"unread_count":0}}}}"#
+                r#"{{"@type":"updateNewChat","chat":{{"id":{DIRECT},"title":"Oxiplane Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":{DIRECT_GROUP},"is_channel":false}},"unread_count":0}}}}"#
             ),
             format!(
                 r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{DIRECT_GROUP},"is_channel":false,"is_direct_messages_group":true,"is_administered_direct_messages_group":false,"status":{{"@type":"chatMemberStatusLeft"}},"paid_message_star_count":{stars}}}}}"#

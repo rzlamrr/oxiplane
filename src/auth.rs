@@ -481,7 +481,7 @@ mod device_login_qr_tests {
         assert_eq!(super::database_error_detail("PHONE_CODE_INVALID"), None);
         assert_eq!(
             super::database_error_detail(
-                "Can't open database \"/home/ana/My \"Quill\" data/db.sqlite\": disk I/O error"
+                "Can't open database \"/home/ana/My \"Oxiplane\" data/db.sqlite\": disk I/O error"
             )
             .as_deref(),
             Some("Can't open database: disk I/O error"),

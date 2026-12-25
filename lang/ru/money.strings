@@ -532,7 +532,7 @@
 "qll_money_views_per_story" = "Просмотров на историю";
 "qll_money_wallet_address" = "Адрес кошелька: {address}";
 "qll_money_wallet_address_2" = "Адрес кошелька";
-"qll_money_wallet_not_supported" = "Quill это не поддерживает. Откройте официальные приложения Telegram, чтобы воспользоваться функцией.";
+"qll_money_wallet_not_supported" = "Oxiplane это не поддерживает. Откройте официальные приложения Telegram, чтобы воспользоваться функцией.";
 "qll_money_warning" = "Предупреждение";
 "qll_money_what_each_level_unlocks" = "Что открывает каждый уровень";
 "qll_money_what_is" = "Что такое";

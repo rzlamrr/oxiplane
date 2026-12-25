@@ -34,7 +34,7 @@ const WASM_DEMO_SIDEBAR_WIDTH: f32 = 356.;
 register_demos![DemoSpec::ready(
     WASM_DEMO_KIND,
     seed_wasm_website_session,
-    "Interactive Quill web demo (offline synthetic data)"
+    "Interactive Oxiplane web demo (offline synthetic data)"
 )];
 
 /// Returns the registered [`ScreenshotDemo`] for the browser website demo.

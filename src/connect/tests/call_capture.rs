@@ -73,7 +73,7 @@ fn install_fake_mic(driver: &mut ConnectDriver<Arc<RecordingSender>>) -> Arc<Fak
     driver.inject_call_microphone(Arc::new(move |device, controls, sink| {
         if handle.fail.load(Ordering::SeqCst) {
             return Err(CaptureError::Permission(
-                "Quill can't use the microphone.".into(),
+                "Oxiplane can't use the microphone.".into(),
             ));
         }
         handle
@@ -237,7 +237,7 @@ fn a_refused_microphone_shows_the_error_and_the_call_goes_on() {
     assert_eq!(driver.call_capture().target(), None);
     assert_eq!(
         driver.group_call_level_error(),
-        Some("Quill can't use the microphone.")
+        Some("Oxiplane can't use the microphone.")
     );
     // Leaving clears the note.
     driver.session.calls.active_group_call = None;
@@ -258,7 +258,7 @@ fn a_refused_microphone_is_put_on_the_call_for_its_window() {
     }
     assert_eq!(
         driver.session.calls.group_call_error.as_deref(),
-        Some("Quill can't use the microphone.")
+        Some("Oxiplane can't use the microphone.")
     );
     // Dismissed, it stays gone until the failure changes.
     driver.session.calls.group_call_error = None;

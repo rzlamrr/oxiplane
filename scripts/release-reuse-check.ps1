@@ -25,7 +25,7 @@ $extract = Join-Path ([IO.Path]::GetTempPath()) "quill-reuse-$PID"
 Expand-Archive (Join-Path $Dir $zip) $extract
 $quill = Join-Path $extract 'quill-windows-x86_64/quill.exe'
 $got = Invoke-QuillExe $quill @('--version')
-if ($got -ne "Quill $Version") { throw "reused artifact: $zip is '$got', want 'Quill $Version'" }
+if ($got -ne "Oxiplane $Version") { throw "reused artifact: $zip is '$got', want 'Oxiplane $Version'" }
 $info = Invoke-QuillExe $quill @('--build-info')
 if ($info -ne 'ui') { throw "reused artifact: $zip is not a UI build: $info" }
 $embedded = Invoke-QuillExe $quill @('--embedded-credentials')
@@ -36,7 +36,7 @@ $p = Start-Process -FilePath (Join-Path $Dir $setup) -ArgumentList '/VERYSILENT'
 if ($p.ExitCode -ne 0) { throw "reused artifact: setup exited with $($p.ExitCode)" }
 $app = Join-Path $env:LOCALAPPDATA 'Programs\Quill'
 $got = Invoke-QuillExe (Join-Path $app 'quill.exe') @('--version')
-if ($got -ne "Quill $Version") { throw "reused artifact: installed --version is '$got'" }
+if ($got -ne "Oxiplane $Version") { throw "reused artifact: installed --version is '$got'" }
 $embedded = Invoke-QuillExe (Join-Path $app 'quill.exe') @('--embedded-credentials')
 if ($embedded -ne $Credentials) { throw "reused artifact: installed embedded credentials $embedded, want $Credentials" }
 $un = Start-Process -FilePath (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru

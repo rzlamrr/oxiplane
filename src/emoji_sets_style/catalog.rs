@@ -107,9 +107,9 @@ impl EmojiSetId {
     pub fn credit(self) -> Option<&'static str> {
         match self {
             Self::System | Self::Custom => None,
-            Self::Noto => Some("Noto Emoji by Google, Apache License 2.0, resized by Quill"),
+            Self::Noto => Some("Noto Emoji by Google, Apache License 2.0, resized by Oxiplane"),
             Self::Twemoji => {
-                Some("Twemoji by Twitter, Inc. and contributors, CC-BY 4.0, resized by Quill")
+                Some("Twemoji by Twitter, Inc. and contributors, CC-BY 4.0, resized by Oxiplane")
             }
         }
     }

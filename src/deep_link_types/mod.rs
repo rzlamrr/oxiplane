@@ -789,7 +789,7 @@ pub fn route(link: &InternalLink, original: &str) -> LinkRoute {
         // `addtheme` links install a desktop theme file (`.tdesktop-theme`),
         // which Quill's own light and dark themes do not use.
         InternalLink::Theme => LinkRoute::Message(
-            "Desktop theme links install Telegram Desktop theme files, which Quill doesn't use. Pick colors in Appearance instead.".into(),
+            "Desktop theme links install Telegram Desktop theme files, which Oxiplane doesn't use. Pick colors in Appearance instead.".into(),
         ),
         InternalLink::UserPhoneNumber { phone, draft_text } => {
             let phone: String = phone.chars().filter(char::is_ascii_digit).collect();

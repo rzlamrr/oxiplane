@@ -275,7 +275,7 @@ impl fmt::Display for LoadError {
             ),
             LoadError::ApiMismatch { library } => write!(
                 f,
-                "call engine library speaks API version {library}, Quill needs {QC_API_VERSION}; \
+                "call engine library speaks API version {library}, Oxiplane needs {QC_API_VERSION}; \
                  rebuild it with scripts/build-tgcalls.sh"
             ),
         }

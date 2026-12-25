@@ -239,7 +239,7 @@ impl ProxyIssue {
         match self {
             ProxyIssue::Invalid => "The proxy link is invalid.",
             ProxyIssue::Unsupported => {
-                "Quill doesn't support this proxy type or the proxy link is invalid."
+                "Oxiplane doesn't support this proxy type or the proxy link is invalid."
             }
             ProxyIssue::IncorrectSecret => {
                 "This proxy link uses an invalid secret. Please contact the proxy provider and ask them to update the MTProxy source code and configure it with a correct secret value, then get a new link."

@@ -70,7 +70,7 @@ pub(super) fn stay_awake() -> Awake {
     #[cfg(target_os = "macos")]
     {
         use objc2_foundation::{NSActivityOptions, NSProcessInfo, NSString};
-        let reason = NSString::from_str("Quill web proxy relay");
+        let reason = NSString::from_str("Oxiplane web proxy relay");
         let activity = NSProcessInfo::processInfo().beginActivityWithOptions_reason(
             NSActivityOptions::UserInitiatedAllowingIdleSystemSleep,
             &reason,

@@ -451,7 +451,7 @@ impl QuillApp {
             "@type": "updateNewChat",
             "chat": {
                 "id": PARITY_CHANNEL_CHAT.0,
-                "title": "Quill Dispatch",
+                "title": "Oxiplane Dispatch",
                 "type": {
                     "@type": "chatTypeSupergroup",
                     "supergroup_id": PARITY_CHANNEL_SUPERGROUP,

@@ -14,13 +14,13 @@ use serde_json::{Value, json};
 
 pub(super) const TOOLS: &[Tool] = &[Tool {
     name: "take_screenshot",
-    title: "Screenshot Quill's window",
-    description: "Use to see Quill's window as a picture when read_ui_tree does not tell you enough: the layout, an image, \
-whether something rendered. Needs \"Let agents drive Quill's window\" on in Quill. It shows exactly what read_ui_tree may show: \
+    title: "Screenshot Oxiplane's window",
+    description: "Use to see Oxiplane's window as a picture when read_ui_tree does not tell you enough: the layout, an image, \
+whether something rendered. Needs \"Let agents drive Oxiplane's window\" on in Oxiplane. It shows exactly what read_ui_tree may show: \
 with the chat grants alone, everything outside the granted chats and the chat list's own parts is painted over in grey; \
 with \"All other chats\" on, the whole window except chats that still need their own grant. Settings, agent prompts, payments \
-and the lock screen are refused with the same note as read_ui_tree. Quill's takeover glow, ghost cursor and pill are left out. \
-Screenshots are for operating Quill, not for archiving chats: at most one a second and 20 a minute. \
+and the lock screen are refused with the same note as read_ui_tree. Oxiplane's takeover glow, ghost cursor and pill are left out. \
+Screenshots are for operating Oxiplane, not for archiving chats: at most one a second and 20 a minute. \
 The input tools take \"screenshot\": true for a picture after their step. \
 Example input: {}, or {\"full_resolution\": true}. \
 Output: a PNG image (long side at most 1280 px unless full_resolution) and {width, height, scale (image pixels per window \
@@ -206,7 +206,7 @@ pub fn take_screenshot(args: &Value) -> Result<ToolOutput, ToolError> {
         Ok(UiReply::Refused(reason)) => return Err(ToolError::new(reason)),
         Ok(_) => {
             return Err(ToolError::new(
-                "Quill's window gave an unexpected answer. Retry.",
+                "Oxiplane's window gave an unexpected answer. Retry.",
             ));
         }
         Err(error) => return Err(error),
@@ -214,7 +214,7 @@ pub fn take_screenshot(args: &Value) -> Result<ToolOutput, ToolError> {
     slot.keep();
     let images = vec![image_block(&shot)];
     let text = format!(
-        "Quill window {}x{} px (scale {}). {}",
+        "Oxiplane window {}x{} px (scale {}). {}",
         tree.width,
         tree.height,
         tree.scale,
@@ -283,7 +283,10 @@ mod tests {
             .err()
             .map(|e| e.0)
             .unwrap_or_default();
-        assert!(error.contains("Let agents drive Quill's window"), "{error}");
+        assert!(
+            error.contains("Let agents drive Oxiplane's window"),
+            "{error}"
+        );
         crate::agent::access::set_enabled(false);
     }
 }

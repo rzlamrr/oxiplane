@@ -8,12 +8,13 @@ use std::path::{Path, PathBuf};
 /// third-party apps to tell users in the in-app intro that the app uses the
 /// Telegram API.
 pub const INTRO_NOTICE: &str =
-    "Quill is an unofficial app that uses the Telegram API. It is not affiliated with Telegram.";
+    "Oxiplane is an unofficial app that uses the Telegram API. It is not affiliated with Telegram.";
 
 /// The short disclaimer shown in Settings next to the version.
-pub const DISCLAIMER: &str = "Quill is an independent, unofficial Telegram client. It is not \
+pub const DISCLAIMER: &str = "Oxiplane is an independent, unofficial Telegram client. It is not \
 affiliated with, endorsed by, or sponsored by Telegram. \"Telegram\" is a trademark of its \
-owner and is used here only to describe compatibility. Quill is early, experimental \
+owner and is used here only to describe compatibility. Oxiplane is based on Quill by \
+shinycake, and several of its features are modelled on AyuGram. It is early, experimental \
 software provided under the MIT License, without warranty of any kind. Keep an official \
 Telegram app installed and back up anything important.";
 
@@ -23,13 +24,13 @@ pub const NOTICES_FILE: &str = "THIRD_PARTY.md";
 
 /// Where to read the notices when the bundled copy is missing (a `cargo run`
 /// build, or a package assembled before the notices were staged).
-pub const NOTICES_URL: &str = "https://github.com/shinycake/quill/blob/main/THIRD_PARTY.md";
+pub const NOTICES_URL: &str = "https://github.com/rzlamrr/oxiplane/blob/main/THIRD_PARTY.md";
 
 /// The Quill website: what "Share Quill" copies.
-pub const WEBSITE_URL: &str = "https://shinycake.github.io/quill/";
+pub const WEBSITE_URL: &str = SOURCE_URL;
 
 /// Quill's source repository.
-pub const SOURCE_URL: &str = "https://github.com/shinycake/quill";
+pub const SOURCE_URL: &str = "https://github.com/rzlamrr/oxiplane";
 
 /// Places a package keeps `THIRD_PARTY.md` for an executable at `exe`:
 /// beside it (Linux and Windows packages) and in `Contents/Resources`

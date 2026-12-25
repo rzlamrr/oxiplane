@@ -179,7 +179,7 @@ impl ConnectBlocker {
                 "tdjson library found but failed to load (missing symbols or wrong arch)"
             }
             ConnectBlocker::TdjsonVersion => {
-                "tdjson is a different TDLib version than this build of Quill needs — rebuild it with scripts/build-tdlib.sh"
+                "tdjson is a different TDLib version than this build of Oxiplane needs — rebuild it with scripts/build-tdlib.sh"
             }
             ConnectBlocker::DataFolder => "the account's data folder could not be used",
             ConnectBlocker::DiskFull => tr(keys::Q_DISK_FULL_TITLE),

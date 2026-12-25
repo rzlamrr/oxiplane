@@ -177,9 +177,9 @@ mod tests {
         // backend elsewhere; every form starts the same way.
         assert!(
             friendly("Access is denied. (0x80070005)")
-                .starts_with("Quill can't use the microphone")
+                .starts_with("Oxiplane can't use the microphone")
         );
-        assert!(friendly("Permission denied").starts_with("Quill can't use the microphone"));
+        assert!(friendly("Permission denied").starts_with("Oxiplane can't use the microphone"));
         assert_eq!(
             friendly("device busy"),
             "Couldn't start the microphone: device busy"
@@ -192,9 +192,9 @@ mod tests {
         // backend message may not; the kind decides.
         let err = cpal::Error::with_message(ErrorKind::PermissionDenied, "AudioUnit error -10875");
         assert!(is_permission_error(&err));
-        assert!(friendly_error(&err).starts_with("Quill can't use the microphone"));
+        assert!(friendly_error(&err).starts_with("Oxiplane can't use the microphone"));
         let bare = cpal::Error::new(ErrorKind::PermissionDenied);
-        assert!(friendly_error(&bare).starts_with("Quill can't use the microphone"));
+        assert!(friendly_error(&bare).starts_with("Oxiplane can't use the microphone"));
     }
 
     #[test]

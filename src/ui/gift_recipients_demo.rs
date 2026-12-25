@@ -55,7 +55,7 @@ fn seed(sink: Arc<MemorySink>, today: &[i64]) -> Session {
         }
     };
     let people = [
-        (ME, "Quill", "Demo"),
+        (ME, "Oxiplane", "Demo"),
         (ADA, "Ada", "Lovelace"),
         (GRACE, "Grace", "Hopper"),
         (ALAN, "Alan", "Turing"),

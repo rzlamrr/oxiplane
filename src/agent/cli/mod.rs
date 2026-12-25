@@ -159,21 +159,23 @@ impl Exit {
                 "The tool answered with an error, such as \"Chat not granted\". The message says what to do next."
             }
             Exit::Usage => "The command or its flags are wrong. See quill agent help <command>.",
-            Exit::NotRunning => "Quill is not running. Open Quill, or pass --start to start it.",
+            Exit::NotRunning => {
+                "Oxiplane is not running. Open Oxiplane, or pass --start to start it."
+            }
             Exit::AccessOff => {
                 concat!(
-                    "Agent access is off. The user turns it on in Quill: ",
+                    "Agent access is off. The user turns it on in Oxiplane: ",
                     switch_place!(),
                     "."
                 )
             }
             Exit::Token => {
-                "This client could not authenticate: Quill has no agent token on disk yet or refused it, Quill's data folder was not found, or the Quill answering is another user's Quill. Retry; if it keeps failing, restart Quill."
+                "This client could not authenticate: Oxiplane has no agent token on disk yet or refused it, Oxiplane's data folder was not found, or the Oxiplane answering is another user's Oxiplane. Retry; if it keeps failing, restart Oxiplane."
             }
             Exit::WindowControlOff => {
-                "\"Let agents drive Quill's window\" is off, so the UI tools refuse. The chat tools still work."
+                "\"Let agents drive Oxiplane's window\" is off, so the UI tools refuse. The chat tools still work."
             }
-            Exit::Connection => "Quill closed the connection or did not answer. Retry.",
+            Exit::Connection => "Oxiplane closed the connection or did not answer. Retry.",
             Exit::LocalFile => {
                 "A local file could not be read or written, or it has edits that only --force replaces."
             }

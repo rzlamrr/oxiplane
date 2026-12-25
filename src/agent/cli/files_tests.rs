@@ -219,8 +219,8 @@ fn paths_are_quoted_for_the_shell_they_are_pasted_into() {
     );
     // Double quotes work in PowerShell and cmd alike, quotes inside too.
     assert_eq!(
-        windows(r"C:\Program Files\Ann's Quill\quill.exe"),
-        line(r#""C:\Program Files\Ann's Quill\quill.exe""#)
+        windows(r"C:\Program Files\Ann's Oxiplane\quill.exe"),
+        line(r#""C:\Program Files\Ann's Oxiplane\quill.exe""#)
     );
     // PowerShell expands $ and ` in double quotes: one line per shell.
     assert_eq!(

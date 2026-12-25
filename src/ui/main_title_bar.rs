@@ -28,7 +28,7 @@ pub(super) fn main_title_bar(
     actions: super::chrome::frames::StripActions,
     cx: &mut Context<QuillApp>,
 ) -> impl IntoElement {
-    let title = "Quill";
+    let title = "Oxiplane";
     let show_cycle = mode == PaneMode::Synthetic;
     // kit Phase 7: kit `TitleBar` — native-feel chrome (drag, double-click
     // zoom, Linux min/max/close, macOS traffic-light inset) in theme tokens.

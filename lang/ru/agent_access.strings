@@ -1,8 +1,8 @@
 // agent_access: Settings > Agent access (src/ui/settings_window/agent_access.rs, agent_grants.rs; the rest of the page is in agent_page.strings) and the agent request dialogs (src/ui/agent_dialogs.rs).
 "qll_agent_access" = "Доступ агентов";
-"qll_agent_access_about" = "Разрешите ИИ-агентам на этом компьютере, например Claude Code, использовать ваш аккаунт Telegram через Quill. Подключиться могут только приложения, запущенные под вашей учётной записью, а сам Quill никогда не отправляет ваши сообщения в ИИ-сервис.";
+"qll_agent_access_about" = "Разрешите ИИ-агентам на этом компьютере, например Claude Code, использовать ваш аккаунт Telegram через Oxiplane. Подключиться могут только приложения, запущенные под вашей учётной записью, а сам Oxiplane никогда не отправляет ваши сообщения в ИИ-сервис.";
 "qll_agent_access_allow" = "Разрешить агентам";
-"qll_agent_access_switch_hint" = "Разрешить ИИ-приложениям на этом компьютере использовать ваш аккаунт Telegram через Quill. По умолчанию выключено.";
+"qll_agent_access_switch_hint" = "Разрешить ИИ-приложениям на этом компьютере использовать ваш аккаунт Telegram через Oxiplane. По умолчанию выключено.";
 "qll_agent_access_connect" = "Подключить агента";
 "qll_agent_access_claude_code" = "Claude Code";
 "qll_agent_access_claude_code_hint" = "Выполните это в терминале.";
@@ -50,15 +50,15 @@
 "qll_agent_request_deny" = "Не разрешать";
 "qll_agent_request_allow" = "Разрешить";
 "qll_agent_request_write_preview" = "Будет отправлено:";
-"qll_agent_request_write_later" = "Quill спрашивает, потому что включено «Подтверждать каждую отправку». Выключить это можно в разделе «Настройки → Доступ агентов».";
+"qll_agent_request_write_later" = "Oxiplane спрашивает, потому что включено «Подтверждать каждую отправку». Выключить это можно в разделе «Настройки → Доступ агентов».";
 "qll_agent_request_raw" = "{agent} хочет выполнить {method}";
 "qll_agent_request_raw_account" = "Это изменит ваш аккаунт Telegram, профиль или способ входа. Разрешайте только если вы сами об этом попросили.";
 "qll_agent_request_raw_money" = "Это может потратить звёзды, TON или деньги с вашего аккаунта. Разрешайте только если вы сами об этом попросили.";
 "qll_agent_request_raw_preview" = "Запрос:";
-"qll_agent_request_raw_later" = "Quill всегда спрашивает, прежде чем агент изменит ваш аккаунт или потратит деньги. «Разрешить» действует только на этот запрос.";
+"qll_agent_request_raw_later" = "Oxiplane всегда спрашивает, прежде чем агент изменит ваш аккаунт или потратит деньги. «Разрешить» действует только на этот запрос.";
 "qll_agent_confirm_sends" = "Подтверждать каждую отправку";
 "qll_agent_confirm_sends_hint" = "Спрашивать здесь, прежде чем агент отправит, перешлёт, отредактирует, удалит, поставит реакцию или закрепит. Черновики, отметки о прочтении, отключение уведомлений, архивирование и папки не требуют подтверждения.";
-"qll_agent_ui_driver" = "Разрешить агентам управлять окном Quill";
+"qll_agent_ui_driver" = "Разрешить агентам управлять окном Oxiplane";
 "qll_agent_ui_driver_hint" = "Агенты смогут читать окно, нажимать кнопки и вводить текст, но только в разрешённых ниже чатах. Отправка по-прежнему проходит через проверки, настроенные здесь.";
 "qll_agent_connected_one" = "{agent} подключён";
 "qll_agent_connected_many" = "Подключено агентов: {count}";
@@ -100,7 +100,7 @@
 "qll_agent_tool_ui_send" = "Отправка из поля сообщения";
 "qll_agent_tool_ui_screenshot" = "Снимок окна";
 "qll_agent_tool_td_call" = "Прямой вызов TDLib";
-"qll_agent_activity_declined" = "отклонено в Quill";
+"qll_agent_activity_declined" = "отклонено в Oxiplane";
 "qll_agent_confirm_send_message" = "{agent} хочет отправить сообщение в «{chat}»";
 "qll_agent_confirm_send_file" = "{agent} хочет отправить файлы в «{chat}»";
 "qll_agent_confirm_send_poll" = "{agent} хочет отправить опрос в «{chat}»";

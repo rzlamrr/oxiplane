@@ -26,7 +26,7 @@ fn options(timeout_ms: u32) -> CreationOptions {
         rp_name: "Telegram".into(),
         user_id: vec![1, 2],
         user_name: "+15550100".into(),
-        user_display_name: "Quill".into(),
+        user_display_name: "Oxiplane".into(),
         challenge: vec![0xde, 0xad, 0xbe, 0xef],
         algorithms: vec![-7],
         timeout_ms,

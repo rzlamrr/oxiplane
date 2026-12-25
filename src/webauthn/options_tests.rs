@@ -4,7 +4,7 @@ use super::*;
 /// on the sign-in side; values made up).
 const CREATION: &str = r#"{"publicKey":{
     "rp":{"id":"telegram.org","name":"Telegram"},
-    "user":{"id":"AQIDBA==","name":"+15550100","displayName":"Quill Test"},
+    "user":{"id":"AQIDBA==","name":"+15550100","displayName":"Oxiplane Test"},
     "challenge":"3q2-7w",
     "pubKeyCredParams":[{"type":"public-key","alg":-257},{"type":"public-key","alg":-7}],
     "timeout":120000,
@@ -25,7 +25,7 @@ fn parses_creation_options_like_tdesktop() {
     assert_eq!(options.rp_name, "Telegram");
     assert_eq!(options.user_id, vec![1, 2, 3, 4]);
     assert_eq!(options.user_name, "+15550100");
-    assert_eq!(options.user_display_name, "Quill Test");
+    assert_eq!(options.user_display_name, "Oxiplane Test");
     assert_eq!(options.challenge, vec![0xde, 0xad, 0xbe, 0xef]);
     assert_eq!(options.algorithms, vec![-257, -7]);
     assert_eq!(options.timeout_ms, 120_000);

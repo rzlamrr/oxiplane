@@ -27,32 +27,32 @@ pub enum Class {
 
 /// Quill's own plumbing, and reads that would show what agents may not see.
 const BLOCKED: &[(&str, &str)] = &[
-    ("setTdlibParameters", "Quill sets up TDLib itself."),
-    ("close", "Only Quill closes its Telegram connection."),
-    ("destroy", "Only Quill closes its Telegram connection."),
+    ("setTdlibParameters", "Oxiplane sets up TDLib itself."),
+    ("close", "Only Oxiplane closes its Telegram connection."),
+    ("destroy", "Only Oxiplane closes its Telegram connection."),
     (
         "setOption",
-        "Quill's options belong to Quill: agents never change online status, read receipts or typing.",
+        "Oxiplane's options belong to Oxiplane: agents never change online status, read receipts or typing.",
     ),
-    ("setNetworkType", "Quill tracks the network itself."),
-    ("setLogStream", "Quill owns its logs."),
-    ("setLogVerbosityLevel", "Quill owns its logs."),
-    ("setLogTagVerbosityLevel", "Quill owns its logs."),
-    ("addLogMessage", "Quill owns its logs."),
+    ("setNetworkType", "Oxiplane tracks the network itself."),
+    ("setLogStream", "Oxiplane owns its logs."),
+    ("setLogVerbosityLevel", "Oxiplane owns its logs."),
+    ("setLogTagVerbosityLevel", "Oxiplane owns its logs."),
+    ("addLogMessage", "Oxiplane owns its logs."),
     (
         "registerDevice",
-        "Quill registers for notifications itself.",
+        "Oxiplane registers for notifications itself.",
     ),
     (
         "processPushNotification",
-        "Quill handles notifications itself.",
+        "Oxiplane handles notifications itself.",
     ),
     ("setAlarm", "Not available to agents."),
     ("sendCustomRequest", "Not available to agents."),
     ("answerCustomQuery", "Not available to agents."),
     (
         "addLocalMessage",
-        "Agents cannot put messages in Quill that nobody sent.",
+        "Agents cannot put messages in Oxiplane that nobody sent.",
     ),
     (
         "getCurrentState",
@@ -72,28 +72,31 @@ const BLOCKED: &[(&str, &str)] = &[
     ),
     (
         "setDatabaseEncryptionKey",
-        "Quill would lose its own database.",
+        "Oxiplane would lose its own database.",
     ),
-    ("finishFileGeneration", "Quill generates its own files."),
-    ("writeGeneratedFilePart", "Quill generates its own files."),
+    ("finishFileGeneration", "Oxiplane generates its own files."),
+    (
+        "writeGeneratedFilePart",
+        "Oxiplane generates its own files.",
+    ),
     (
         "setFileGenerationProgress",
-        "Quill generates its own files.",
+        "Oxiplane generates its own files.",
     ),
     (
         "acceptTermsOfService",
-        "The user accepts terms of service in Quill.",
+        "The user accepts terms of service in Oxiplane.",
     ),
     (
         "getLanguagePackString",
-        "It opens a database at any path; Quill handles languages.",
+        "It opens a database at any path; Oxiplane handles languages.",
     ),
-    ("openChat", "Quill tracks which chats are open."),
-    ("closeChat", "Quill tracks which chats are open."),
-    ("logOut", "Only the user signs out, in Quill's Settings."),
+    ("openChat", "Oxiplane tracks which chats are open."),
+    ("closeChat", "Oxiplane tracks which chats are open."),
+    ("logOut", "Only the user signs out, in Oxiplane's Settings."),
     (
         "deleteAccount",
-        "Only the user deletes their account, in Quill's Settings.",
+        "Only the user deletes their account, in Oxiplane's Settings.",
     ),
 ];
 
@@ -311,10 +314,12 @@ pub fn classify(method: &str, shape: Shape) -> Class {
         return Class::Blocked(why);
     }
     if SIGN_IN_PREFIXES.iter().any(|p| method.starts_with(p)) {
-        return Class::Blocked("Quill's own screens handle signing in.");
+        return Class::Blocked("Oxiplane's own screens handle signing in.");
     }
     if TON_WALLET.iter().any(|word| method.contains(word)) {
-        return Class::Blocked("Quill never handles the TON wallet; use Telegram's official apps.");
+        return Class::Blocked(
+            "Oxiplane never handles the TON wallet; use Telegram's official apps.",
+        );
     }
     if shape.takes_file {
         return Class::Blocked("Use download_file, which checks the chat a file came from.");

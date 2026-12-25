@@ -48,7 +48,7 @@ pub(super) fn run(global: &Global, args: &[String]) -> Result<Output, Failure> {
     if dir.is_none() && crate::desktop_app_id::in_flatpak() {
         return Err(Failure::new(
             Exit::LocalFile,
-            "Quill runs in a Flatpak sandbox and cannot write to your home folder. Run install-skill --print and save what it prints as ~/.claude/skills/quill/SKILL.md yourself.",
+            "Oxiplane runs in a Flatpak sandbox and cannot write to your home folder. Run install-skill --print and save what it prints as ~/.claude/skills/quill/SKILL.md yourself.",
         ));
     }
     let dir = match dir {
@@ -109,7 +109,7 @@ impl Report {
     }
 
     fn to_text(&self, dir: &Path) -> String {
-        let mut lines = vec![format!("Quill skill in {}", dir.display())];
+        let mut lines = vec![format!("Oxiplane skill in {}", dir.display())];
         for (label, files) in [
             ("Wrote", &self.written),
             ("Updated", &self.updated),
@@ -183,7 +183,7 @@ pub fn install(dir: &Path, force: bool) -> Result<Report, Failure> {
     if !report.kept.is_empty() {
         let mut message = String::from("You changed these skill files, so nothing was written:\n");
         for (name, diff) in &report.kept {
-            message.push_str(&format!("\n{name} (- yours, + Quill's):\n{diff}\n"));
+            message.push_str(&format!("\n{name} (- yours, + Oxiplane's):\n{diff}\n"));
         }
         message.push_str(
             "\nRun again with --force to replace them; your versions are saved as <file>.bak (or <file>.2.bak and up, so older backups stay).",
@@ -236,7 +236,7 @@ pub fn diff(old: &str, new: &str, name: &str) -> String {
         .min(new.len().saturating_sub(prefix));
     let context = prefix.saturating_sub(2);
     let mut out = vec![format!(
-        "--- {name} (yours)\n+++ {name} (Quill {})",
+        "--- {name} (yours)\n+++ {name} (Oxiplane {})",
         crate::version::APP
     )];
     let old_end = old.len().saturating_sub(suffix);

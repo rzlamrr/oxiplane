@@ -75,7 +75,7 @@ pub(super) fn install(dir: &Path) {
         return;
     };
     let header = format!(
-        "Quill {version}\nos: {os} ({arch})\npid: {pid}\nstarted: {started} (unix seconds)\n",
+        "Oxiplane {version}\nos: {os} ({arch})\npid: {pid}\nstarted: {started} (unix seconds)\n",
         version = crate::version::APP,
         os = std::env::consts::OS,
         arch = std::env::consts::ARCH,
@@ -288,7 +288,7 @@ fn signal_name(signal: c_int) -> &'static [u8] {
 }
 
 fn write_report(fd: c_int, signal: c_int, address: u64, context: *mut libc::c_void) {
-    write_all(fd, b"Quill closed because of a native crash.\nsignal: ");
+    write_all(fd, b"Oxiplane closed because of a native crash.\nsignal: ");
     write_all(fd, signal_name(signal));
     write_all(fd, b" (");
     write_decimal(fd, u64::from(signal.unsigned_abs()));

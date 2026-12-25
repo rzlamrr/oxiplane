@@ -39,11 +39,11 @@ impl Refused {
     /// The next step, for an agent or a person at a terminal.
     pub fn message(&self) -> String {
         match self {
-            Self::NotRunning => "Quill is not running. Open Quill, then retry.".into(),
+            Self::NotRunning => "Oxiplane is not running. Open Oxiplane, then retry.".into(),
             Self::Off => server::OFF_MESSAGE.into(),
-            Self::NoToken => "Quill is running but has not published its agent token. Wait a moment and retry; if it keeps failing, ask the user to restart Quill.".into(),
-            Self::StaleToken => "Quill refused this client's token. Retry; if it keeps failing, ask the user to restart Quill.".into(),
-            Self::OtherUser => "The Quill answering here is another user's Quill, so this client did not connect. Ask the user to open their own Quill, then retry.".into(),
+            Self::NoToken => "Oxiplane is running but has not published its agent token. Wait a moment and retry; if it keeps failing, ask the user to restart Oxiplane.".into(),
+            Self::StaleToken => "Oxiplane refused this client's token. Retry; if it keeps failing, ask the user to restart Oxiplane.".into(),
+            Self::OtherUser => "The Oxiplane answering here is another user's Oxiplane, so this client did not connect. Ask the user to open their own Oxiplane, then retry.".into(),
             Self::Other(message) => message.clone(),
         }
     }
@@ -97,8 +97,8 @@ pub fn appimage_file(
 /// Start Quill detached from this process: no shared stdio (it would corrupt
 /// an MCP stream) and its own process group, so it outlives the caller.
 fn launch_quill() -> Result<(), Refused> {
-    let exe =
-        executable().ok_or_else(|| Refused::Other("Could not find Quill to start it.".into()))?;
+    let exe = executable()
+        .ok_or_else(|| Refused::Other("Could not find Oxiplane to start it.".into()))?;
     let mut command = std::process::Command::new(exe);
     command
         .stdin(std::process::Stdio::null())
@@ -132,7 +132,7 @@ fn launch_quill() -> Result<(), Refused> {
     }
     command.spawn().map(drop).map_err(|e| {
         Refused::Other(format!(
-            "Could not start Quill ({e}). Ask the user to open Quill, then retry."
+            "Could not start Oxiplane ({e}). Ask the user to open Oxiplane, then retry."
         ))
     })
 }
@@ -159,7 +159,7 @@ pub fn connect(root: &Path, endpoint: &Endpoint, start: bool) -> Result<Stream, 
         }
     }
     Err(Refused::Other(
-        "Started Quill, but it did not get ready within 45 seconds. Ask the user to check Quill, then retry.".into(),
+        "Started Oxiplane, but it did not get ready within 45 seconds. Ask the user to check Oxiplane, then retry.".into(),
     ))
 }
 
@@ -185,11 +185,11 @@ pub fn handshake(root: &Path, stream: Stream, client: Option<&str>) -> Result<St
     writer
         .write_all(hello.as_bytes())
         .and_then(|()| writer.flush())
-        .map_err(|_| Refused::Other("Quill closed the connection. Retry.".into()))?;
+        .map_err(|_| Refused::Other("Oxiplane closed the connection. Retry.".into()))?;
     let _ = stream.set_recv_timeout(Some(Duration::from_secs(10)));
     let answer = server::read_line_raw(&stream, 64 * 1024)
         .and_then(|line| serde_json::from_str::<Value>(&line).ok())
-        .ok_or_else(|| Refused::Other("Quill did not answer. Retry.".into()))?;
+        .ok_or_else(|| Refused::Other("Oxiplane did not answer. Retry.".into()))?;
     if let Some(error) = answer.get("error") {
         return Err(match error.get("code").and_then(Value::as_i64) {
             Some(code::UNAUTHORIZED) => Refused::StaleToken,
@@ -198,7 +198,7 @@ pub fn handshake(root: &Path, stream: Stream, client: Option<&str>) -> Result<St
                 error
                     .get("message")
                     .and_then(Value::as_str)
-                    .unwrap_or("Quill refused the connection. Retry.")
+                    .unwrap_or("Oxiplane refused the connection. Retry.")
                     .to_string(),
             ),
         });

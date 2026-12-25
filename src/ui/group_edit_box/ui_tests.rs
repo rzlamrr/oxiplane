@@ -100,7 +100,7 @@ fn an_empty_name_keeps_the_box_open(cx: &mut TestAppContext) {
 fn save_sends_and_closes(cx: &mut TestAppContext) {
     let (app, shell, mut vcx) = open_demo(cx, "ready-channel-edit-box");
     let vcx = &mut vcx;
-    type_title(&app, vcx, "Quill Builds");
+    type_title(&app, vcx, "Oxiplane Builds");
     vcx.update(|window, cx| window.click("group-edit-save", cx));
     frames(vcx);
     // The demo has no live session: the save reaches the send step.

@@ -483,7 +483,7 @@ pub(crate) fn session_fixture(id: i64, current: bool, pending: bool) -> ParsedSe
         can_accept_secret_chats: false,
         can_accept_calls: true,
         device_model: format!("Device {id}"),
-        application_name: "Quill".into(),
+        application_name: "Oxiplane".into(),
         application_version: "0.1".into(),
         platform: "Linux".into(),
         system_version: "6.8".into(),

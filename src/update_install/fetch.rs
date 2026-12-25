@@ -119,7 +119,7 @@ pub(super) fn fetch(
         return Ok(());
     }
     let mut response = loop {
-        let mut request = agent.get(url).header("User-Agent", "Quill-updater");
+        let mut request = agent.get(url).header("User-Agent", "Oxiplane-updater");
         if have > 0 {
             request = request.header("Range", format!("bytes={have}-"));
         }

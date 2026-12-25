@@ -67,7 +67,7 @@ fn seed_type_box_chats(session: &mut Session, sink: &Arc<MemorySink>, seq: &Atom
                 r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{PUBLIC_GROUP},"supergroup_full_info":{{"description":"Weekend hikes around the bay.","member_count":412}}}}"#
             ),
             format!(
-                r#"{{"@type":"updateNewChat","chat":{{"id":{PRIVATE_CHANNEL},"title":"Quill Nightly","type":{{"@type":"chatTypeSupergroup","supergroup_id":{PRIVATE_CHANNEL},"is_channel":true}},"unread_count":0,"can_be_deleted_for_all_users":true}}}}"#
+                r#"{{"@type":"updateNewChat","chat":{{"id":{PRIVATE_CHANNEL},"title":"Oxiplane Nightly","type":{{"@type":"chatTypeSupergroup","supergroup_id":{PRIVATE_CHANNEL},"is_channel":true}},"unread_count":0,"can_be_deleted_for_all_users":true}}}}"#
             ),
             position(PRIVATE_CHANNEL),
             format!(

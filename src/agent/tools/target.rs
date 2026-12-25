@@ -64,7 +64,7 @@ pub(crate) fn my_user_id(ctx: &Ctx) -> Result<i64, ToolError> {
     }
     let me = ctx.call(json!({"@type": "getMe"}))?;
     let id = me.get("id").and_then(Value::as_i64).ok_or_else(|| {
-        ToolError::new("Quill could not read the signed-in account. Retry in a moment.")
+        ToolError::new("Oxiplane could not read the signed-in account. Retry in a moment.")
     })?;
     with_known(|known| known.me.insert(ctx.client.id(), id));
     Ok(id)
@@ -246,7 +246,7 @@ fn by_title(ctx: &Ctx, title: &str, me: i64, reach: Reach) -> Result<i64, ToolEr
         // One answer whether or not an ungranted chat matched, so trying
         // names tells an agent nothing about chats it can't see.
         ([], []) => Err(ToolError::new(format!(
-            "No granted chat is called \"{title}\". Call list_chats for the chats you can use. If the user wants you to use a chat by that name, call request_access {{\"chat\": \"{title}\", \"scope\": \"read\", \"reason\": \"<why>\"}}; Quill shows the user the match and asks."
+            "No granted chat is called \"{title}\". Call list_chats for the chats you can use. If the user wants you to use a chat by that name, call request_access {{\"chat\": \"{title}\", \"scope\": \"read\", \"reason\": \"<why>\"}}; Oxiplane shows the user the match and asks."
         ))),
         _ if reach == Reach::Any => Err(ToolError::new(format!(
             "Several chats match \"{title}\". Ask with the chat's exact title or @username, or with its id if you have it."
@@ -337,7 +337,7 @@ pub(crate) fn lookup(ctx: &Ctx, args: &Value, reach: Reach) -> Result<Found, Too
         .call(json!({"@type": "getChat", "chat_id": chat_id}))
         .map_err(|_| {
             ToolError::new(format!(
-                "Quill does not know chat {chat_id}. Call list_chats for chat ids, or pass a title or @username."
+                "Oxiplane does not know chat {chat_id}. Call list_chats for chat ids, or pass a title or @username."
             ))
         })?;
     let class = classify(ctx, &chat, me)?;

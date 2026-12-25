@@ -254,7 +254,7 @@ fn register_app_menu_actions(handle: AnyWindowHandle, app: &WeakEntity<QuillApp>
     let lock = command(handle, app, |this, _, cx| this.lock_by_passcode(cx));
     cx.on_action(move |_: &LockApp, cx| lock(cx));
     let help = command(handle, app, |this, _, cx| {
-        this.open_link("https://github.com/shinycake/quill", cx);
+        this.open_link("https://github.com/rzlamrr/oxiplane", cx);
     });
     cx.on_action(move |_: &OpenHelp, cx| help(cx));
 }

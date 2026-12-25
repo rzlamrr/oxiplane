@@ -277,7 +277,7 @@ fn a_blocked_surface_answers_with_a_note_and_takes_no_input(cx: &mut TestAppCont
     });
     settle(vcx);
     let reply = drive(&app, vcx, UiCommand::ReadTree);
-    assert!(refused(&reply, "Quill is showing Settings"), "{reply:?}");
+    assert!(refused(&reply, "Oxiplane is showing Settings"), "{reply:?}");
     let reply = drive(
         &app,
         vcx,

@@ -618,7 +618,7 @@ fn a_link_quill_has_no_screen_for_opens_its_web_page() {
     );
     assert_eq!(
         route(&link, "tg://new?x=1"),
-        LinkRoute::Message("This link isn't supported by Quill yet.".into())
+        LinkRoute::Message("This link isn't supported by Oxiplane yet.".into())
     );
 }
 

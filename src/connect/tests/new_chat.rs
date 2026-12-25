@@ -78,7 +78,8 @@ impl Rig {
         users: &[i64],
         photo: Option<ChatPhotoInput>,
     ) -> RequestId {
-        let request = plan_new_chat(kind, " Quill Notes ", "Tips", users, Some(1), 86_400).unwrap();
+        let request =
+            plan_new_chat(kind, " Oxiplane Notes ", "Tips", users, Some(1), 86_400).unwrap();
         self.driver
             .create_new_chat(&request, photo)
             .unwrap()
@@ -92,7 +93,7 @@ impl Rig {
             r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":500,"is_channel":true,"status":{CREATOR},"member_count":1}}}}"#
         ));
         self.ingest(&format!(
-            r#"{{"@type":"chat","id":{CHANNEL},"title":"Quill Notes","type":{{"@type":"chatTypeSupergroup","supergroup_id":500,"is_channel":true}},"unread_count":0,"@extra":"{}"}}"#,
+            r#"{{"@type":"chat","id":{CHANNEL},"title":"Oxiplane Notes","type":{{"@type":"chatTypeSupergroup","supergroup_id":500,"is_channel":true}},"unread_count":0,"@extra":"{}"}}"#,
             extra.0
         ));
     }
@@ -107,7 +108,7 @@ fn a_channel_is_created_then_gets_photo_link_and_subscribers() {
     let extra = rig.create(NewChatKind::Channel, &[5, 6], Some(photo));
     let create = rig.sent("createNewSupergroupChat");
     assert_eq!(create.len(), 1);
-    assert_eq!(create[0]["title"], "Quill Notes");
+    assert_eq!(create[0]["title"], "Oxiplane Notes");
     assert_eq!(create[0]["is_channel"], true);
     assert_eq!(create[0]["description"], "Tips");
     assert_eq!(create[0]["message_auto_delete_time"], 0);
@@ -173,10 +174,10 @@ fn a_group_is_created_with_members_and_opened() {
     let create = rig.sent("createNewBasicGroupChat");
     assert_eq!(create.len(), 1);
     assert_eq!(create[0]["user_ids"], serde_json::json!([5, 6]));
-    assert_eq!(create[0]["title"], "Quill Notes");
+    assert_eq!(create[0]["title"], "Oxiplane Notes");
     assert_eq!(create[0]["message_auto_delete_time"], 86_400);
     rig.ingest(&format!(
-        r#"{{"@type":"updateNewChat","chat":{{"id":{GROUP},"title":"Quill Notes","type":{{"@type":"chatTypeBasicGroup","basic_group_id":8}},"unread_count":0}}}}"#
+        r#"{{"@type":"updateNewChat","chat":{{"id":{GROUP},"title":"Oxiplane Notes","type":{{"@type":"chatTypeBasicGroup","basic_group_id":8}},"unread_count":0}}}}"#
     ));
     rig.ingest(&format!(
         r#"{{"@type":"createdBasicGroupChat","chat_id":{GROUP},"failed_to_add_members":{{"@type":"failedToAddMembers","failed_to_add_members":[]}},"@extra":"{}"}}"#,
@@ -236,7 +237,7 @@ fn an_abandoned_create_neither_blocks_nor_opens_its_chat() {
     rig.driver.abandon_new_chat(extra);
     assert!(rig.driver.create_new_chat(&again, None).unwrap().is_some());
     rig.ingest(&format!(
-        r#"{{"@type":"updateNewChat","chat":{{"id":{GROUP},"title":"Quill Notes","type":{{"@type":"chatTypeBasicGroup","basic_group_id":8}},"unread_count":0}}}}"#
+        r#"{{"@type":"updateNewChat","chat":{{"id":{GROUP},"title":"Oxiplane Notes","type":{{"@type":"chatTypeBasicGroup","basic_group_id":8}},"unread_count":0}}}}"#
     ));
     rig.ingest(&format!(
         r#"{{"@type":"createdBasicGroupChat","chat_id":{GROUP},"failed_to_add_members":{{"@type":"failedToAddMembers","failed_to_add_members":[]}},"@extra":"{}"}}"#,

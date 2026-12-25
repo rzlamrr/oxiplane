@@ -87,7 +87,7 @@ impl ksni::Tray for SniTray {
     }
 
     fn title(&self) -> String {
-        "Quill".into()
+        "Oxiplane".into()
     }
 
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {
@@ -434,7 +434,7 @@ mod tests {
         install(Some(pack));
         let russian = texts(false);
         install(None);
-        assert_eq!(russian.open, "Открыть Quill");
+        assert_eq!(russian.open, "Открыть Oxiplane");
         assert_eq!(
             next_publish(&mut shown, &mut picture, (1, russian), 8),
             Some((1, russian))

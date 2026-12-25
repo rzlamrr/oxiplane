@@ -1,10 +1,10 @@
-# Using Quill as an agent
+# Using Oxiplane as an agent
 
-Quill is a desktop Telegram client. With Agent access turned on (Quill:
+Oxiplane is a desktop Telegram client. With Agent access turned on (Oxiplane:
 Settings > Advanced > Agent access), an agent on the same computer can use
-the user's Telegram account through the Quill that is already running. Quill
-talks to Telegram; the agent talks to Quill. Nothing leaves the computer
-except the Telegram traffic Quill would make anyway.
+the user's Telegram account through the Oxiplane that is already running. Oxiplane
+talks to Telegram; the agent talks to Oxiplane. Nothing leaves the computer
+except the Telegram traffic Oxiplane would make anyway.
 
 ## Start here
 
@@ -23,7 +23,7 @@ tool is `off`, tell the user its `reason` instead of retrying.
 ## Without MCP: the command line
 
 The same tools work from a terminal or a script through `quill agent`,
-which talks to the same running Quill under the same grants:
+which talks to the same running Oxiplane under the same grants:
 
     quill agent status
     quill agent read --chat saved --limit 20
@@ -35,11 +35,11 @@ with flags named after its arguments. `--json` prints the structured
 result, `quill agent help <command>` explains one, `quill agent guide`
 prints this guide, and `quill agent describe` prints every tool's
 schema, example and output shape as JSON.
-The exit code says what went wrong: 1 a tool error, 3 Quill not running
+The exit code says what went wrong: 1 a tool error, 3 Oxiplane not running
 (`--start` starts it), 4 Agent access off, 5 no usable token, 6 window
 control off. `quill agent --help` lists them all.
 
-`quill` here is Quill's executable. A terminal finds it by that name
+`quill` here is Oxiplane's executable. A terminal finds it by that name
 only once the user installed the `quill` command (`quill agent
 install-command`, or Settings > Agent access > Terminal command >
 Install). Until then, "command not found" means: run it by its full path,
@@ -53,14 +53,14 @@ program, so a terminal doesn't wait for it and doesn't get its exit code.
 code.
 
 `quill agent install-command` puts the `quill` command on the user's PATH
-(`quill-cli` on Windows). `quill agent install-skill` installs a Claude Code skill for Quill in
+(`quill-cli` on Windows). `quill agent install-skill` installs a Claude Code skill for Oxiplane in
 `~/.claude/skills/quill`, with this guide. `quill agent connect
 claude-code`, `claude-desktop` or `cursor` sets up an MCP app with
-Quill's real path.
+Oxiplane's real path.
 
 ## What you can do
 
-Quill exposes four layers. This version ships three of them:
+Oxiplane exposes four layers. This version ships three of them:
 
 1. Curated tools. Reading: chats, folders, unread, history, search, chat
    details, members, contacts, files. Writing: send text, files, albums,
@@ -69,12 +69,12 @@ Quill exposes four layers. This version ships three of them:
 2. Events: `wait_for_message`, and the `quill://unread` resource, which you
    can subscribe to.
 3. Raw TDLib calls (`td_call`): any TDLib request, under the same grants.
-4. UI driver (click, type and look at Quill's window), under the same
+4. UI driver (click, type and look at Oxiplane's window), under the same
    grants, when the user turns it on.
 
 ## Grants
 
-The user decides what agents may use, per account, in Quill's settings:
+The user decides what agents may use, per account, in Oxiplane's settings:
 
 - By default: Saved Messages and bots (read and write), and channels the
   user owns (read).
@@ -85,7 +85,7 @@ The user decides what agents may use, per account, in Quill's settings:
 
 A chat that is not granted answers "Chat not granted". Then call
 `request_access` with the chat, the scope you need and one sentence on why:
-Quill shows the user a prompt and the call waits up to two minutes for the
+Oxiplane shows the user a prompt and the call waits up to two minutes for the
 answer. Ask for one thing per call, and do not ask again after a "no".
 Write tools need `read_write` on the chat.
 
@@ -181,18 +181,18 @@ Leave a reply for the user to check and send:
 ## Sending
 
 Everything you send goes out as the user, in their name. Sends wait until
-Telegram delivers them and return the final message id. Quill paces them:
+Telegram delivers them and return the final message id. Oxiplane paces them:
 messages to one chat are spaced out, a flood wait from Telegram pauses every
 agent send for the seconds it names, and at most five conversations a day may
 start with someone who never wrote to the user. Agents cannot spend Stars:
 chats that charge for messages refuse agent sends. Every write shows in the
-user's activity log in Quill, and if the user turned on "Confirm each send"
+user's activity log in Oxiplane, and if the user turned on "Confirm each send"
 each send, edit, delete, reaction and pin waits for their click. Edits,
 reactions, pins and the other changes are spaced out like sends.
 
 The bots default covers bots the user already talks to. A bot you just found
 by @username needs `request_access` with `read_write` before you write to it.
-`send_file` never sends files from Quill's own data folder. If the user turns
+`send_file` never sends files from Oxiplane's own data folder. If the user turns
 Agent access off while a write waits its turn, nothing goes out.
 
 ## Raw TDLib calls
@@ -203,7 +203,7 @@ request as JSON (the `@type` is the method; fields as in the
 
     td_call {"request": {"@type": "getChatPinnedMessage", "chat_id": -1001234567890}}
 
-- Quill checks the request against the pinned TDLib (1.8.72): an unknown method is
+- Oxiplane checks the request against the pinned TDLib (1.8.72): an unknown method is
   refused and fields the method doesn't have are dropped. Chat ids may be
   numbers or numeric strings.
 - Grants apply to every chat id in the request (`chat_id`, `from_chat_id`,
@@ -215,7 +215,7 @@ request as JSON (the `@type` is the method; fields as in the
   the grants, paced like other writes and covered by "Confirm each send".
   Sends (`sendMessage`, `sendMessageAlbum`, `forwardMessages`...) also wait
   for delivery and return final message ids.
-- Everything else asks the user to click Allow in Quill, once per call:
+- Everything else asks the user to click Allow in Oxiplane, once per call:
   changes that name no chat (the profile, folders, joining by link),
   stories and live streams (they post as the user), group calls by
   `group_call_id`, the account (ending other sessions, password, phone,
@@ -224,11 +224,11 @@ request as JSON (the `@type` is the method; fields as in the
   spend Stars, TON or money, a price in any field included. Pass `reason`;
   the user reads it next to the whole request. A request too long to show
   in full (over 6000 characters) is refused.
-- Never available: Quill's own plumbing (`setOption`, the sign-in flow,
+- Never available: Oxiplane's own plumbing (`setOption`, the sign-in flow,
   closing the client, logs, `openChat`), signing out (`logOut`) and
   deleting the account (`deleteAccount`), raw file access, `inputFileId` and `inputFileGenerated`
   (use `download_file`; upload with `inputFileLocal` or forward), the TON
-  wallet, `getCurrentState`, and uploads from Quill's data folder.
+  wallet, `getCurrentState`, and uploads from Oxiplane's data folder.
 - Answers leave out what you may not read: items from chats that aren't
   granted are dropped from lists, `…chat_ids` lists keep only granted
   chats, other chats' ids read 0, and a single object from such a chat
@@ -252,38 +252,38 @@ in a granted chat; read the resource again to see it.
 
 Every error says what to do next. The common ones:
 
-- "Agent access is off in Quill": ask the user to turn it on.
-- "Quill is not signed in": ask the user to sign in to Quill.
+- "Agent access is off in Oxiplane": ask the user to turn it on.
+- "Oxiplane is not signed in": ask the user to sign in to Oxiplane.
 - "Chat not granted": call `request_access`.
 - "Several chats match": pass the chat id from the list.
 - "rate limiting" or "slow down": wait the seconds named, then retry.
 - "granted for reading only": call `request_access` with `read_write`.
-- "declined this in Quill": the user said no; do not retry.
+- "declined this in Oxiplane": the user said no; do not retry.
 
 ## Rules
 
 Agents act as the user, under Telegram's Terms of Service. Do not use what
 you read to train or improve AI models, and do not export or index whole
-chats. Quill never marks messages read, hides online status or suppresses
+chats. Oxiplane never marks messages read, hides online status or suppresses
 typing for an agent.
 
 ## UI driver
 
 For what no chat tool does: a dialog, a picker, a panel, checking what the
 user sees. Settings are not among them: they stay with the user. Reading and sending messages stay with the chat tools,
-which are faster, work with the window hidden and go through Quill's
+which are faster, work with the window hidden and go through Oxiplane's
 grants, pacing and confirmations.
 
-The user turns it on separately: "Let agents drive Quill's window" in
+The user turns it on separately: "Let agents drive Oxiplane's window" in
 Settings > Agent access (off by default). `quill_status` shows
 `ui_driver {available, active, paused, stopped, resumes_when, window}`:
 `active` while you are driving, `paused` while the user has taken control,
 `stopped` after the user pressed Stop, and `resumes_when` says what lifts
 a pause or a Stop. `window` is `visible`, `hidden` (behind other windows,
 on another desktop, on a sleeping display), `minimised`, `not open`, or
-`not answering` (Quill did not answer in time, usually because it is busy;
+`not answering` (Oxiplane did not answer in time, usually because it is busy;
 retry in a moment) and null while the driver is off, paused or stopped.
-Quill's window draws nothing unless it is `visible`, so every UI tool then
+Oxiplane's window draws nothing unless it is `visible`, so every UI tool then
 answers at once that it is hidden, minimised or not open: ask the user to
 bring it back, and use the chat tools meanwhile. Windows and some Linux desktops keep drawing a
 covered window and report it `visible`.
@@ -317,7 +317,7 @@ after it (a dialog, a menu), so you usually do not need another
 `read_ui_tree` to see what happened. Ids stay the same while an element
 stays on screen; after the window changes a lot, read it again.
 
-Rules, all enforced by Quill:
+Rules, all enforced by Oxiplane:
 
 - The window follows your chat grants. The tree has the chat list's rows
   for chats you may read, and the open chat when it is granted: `read` to
@@ -326,16 +326,16 @@ Rules, all enforced by Quill:
   their own grant. An ungranted chat is not in the tree, and a key or
   click that would open one is refused, so a sequence stops there; the
   tool names the chat for `request_access`.
-- Some screens are never yours: Settings, Quill's requests to the user
+- Some screens are never yours: Settings, Oxiplane's requests to the user
   (including your own), sign-in, the passcode lock, log out, payments,
   Stars, gifts, Premium, passkeys and sessions. `read_ui_tree` then
-  answers "Quill is showing <that>; agents can't see or use it. Ask the
+  answers "Oxiplane is showing <that>; agents can't see or use it. Ask the
   user." and every input is refused. You cannot open one either: a key
   (`cmd-,`, the lock chord), a menu item or a click that would open
-  Settings, lock Quill, log out, switch accounts, answer a call or open a
+  Settings, lock Oxiplane, log out, switch accounts, answer a call or open a
   payment, Stars, Premium or a gift opens nothing, and the reply lists the
   refusal. Any other dialog of that kind your input opens is closed before
-  it shows, and the reply says "Quill closed a dialog".
+  it shows, and the reply says "Oxiplane closed a dialog".
 - Enter or Send in the message box of a granted chat sends through the
   same path as `send_message`: grants, pacing, "Confirm each send" and the
   activity log; the reply has `sent` or says why not, and the draft stays
@@ -345,13 +345,13 @@ Rules, all enforced by Quill:
   window you may use, types a line break as the chord that inserts one,
   and refuses a tab character; Enter and Space go only to such a text
   box. `press_keys` never types characters.
-- Keys that quit, close, hide, minimise, maximise or full-screen Quill
+- Keys that quit, close, hide, minimise, maximise or full-screen Oxiplane
   are never pressed (a shortcut the user rebound to one is refused by the
   action itself), the drawn title bar's buttons and drag area take no
   click, and
   neither are paste chords: the clipboard is the user's, and a paste reached any other
   way (a menu) reads it as empty. Type your own text with `type_text`.
-- Nothing leaves Quill: a link is not opened in the browser, a file is
+- Nothing leaves Oxiplane: a link is not opened in the browser, a file is
   not opened or revealed, mail is not composed, chats and accounts are
   not exported, and nothing that spends Stars or money runs (a paid
   search included). Give the user the link or the file name instead.
@@ -365,35 +365,35 @@ Rules, all enforced by Quill:
   of the window you may not see are a flat grey block; with "All other
   chats" on, only secret chats without their own grant are grey. A screen
   that is never yours gets no screenshot, just the same note as
-  `read_ui_tree`. Quill's own takeover glow and pill are not in it.
-- Screenshots are for operating Quill, not for archiving chats: at most
+  `read_ui_tree`. Oxiplane's own takeover glow and pill are not in it.
+- Screenshots are for operating Oxiplane, not for archiving chats: at most
   one a second and 20 a minute, each one is in the user's activity log,
   and over the limit the tool answers with how long to wait (an input
   tool still runs, without the image). Read messages with the chat
   tools.
-- While you drive, Quill shows it: a glow around the window, a ghost
+- While you drive, Oxiplane shows it: a glow around the window, a ghost
   cursor where you are about to click or type, and a pill at the top
   saying you are driving, with Stop. Each click glides the ghost there
   first, so a pointer step takes about a quarter of a second longer.
 - The user takes control by pressing Esc, clicking, scrolling, typing or
   moving the mouse in the window. The driver is then paused: every UI
-  tool answers "The user took control of Quill..." until the user picks
+  tool answers "The user took control of Oxiplane..." until the user picks
   "Let it continue". Wait, call `quill_status`, and drive again when
   `ui_driver.paused` is false. Do not retry in a loop; the chat tools
   still work meanwhile. Reconnecting does not lift the pause. Answering
-  your own confirm or request in Quill does not pause you.
+  your own confirm or request in Oxiplane does not pause you.
 - Stop in the pill refuses the command running and every one waiting,
   and the UI tools stay refused (`ui_driver.stopped` is true) until the
-  user turns "Let agents drive Quill's window" off and on or restarts
-  Quill; reconnecting does not lift it. Tell the user; do not drive
+  user turns "Let agents drive Oxiplane's window" off and on or restarts
+  Oxiplane; reconnecting does not lift it. Tell the user; do not drive
   again. Agent access itself stays on, so the chat tools still work.
 
 What it cannot reach: native menus (the macOS menu bar), file and folder
-pickers, the input method editor, and system dialogs. Quill's window must
+pickers, the input method editor, and system dialogs. Oxiplane's window must
 be open and visible so it draws frames; a hidden or minimised window
 answers "did not redraw". Bounds are in window pixels, not screen pixels.
 `focus` is reported only when the focused element itself carries a role.
-A screenshot is Quill's own rendering of its window, so it never shows
+A screenshot is Oxiplane's own rendering of its window, so it never shows
 other apps; text and images are drawn as on screen, but a renderer that
 cannot read its frame back (a Windows HDR display, for one) answers with
 an error instead of an image. `quill_status` says whether screenshots are

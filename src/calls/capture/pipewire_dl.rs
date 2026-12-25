@@ -401,7 +401,7 @@ impl PwStream {
             let props = (api.properties_new_string)(
                 c"media.type=Video media.category=Capture media.role=Screen".as_ptr(),
             );
-            self.stream = (api.stream_new)(self.core, c"Quill screen".as_ptr(), props);
+            self.stream = (api.stream_new)(self.core, c"Oxiplane screen".as_ptr(), props);
             if self.stream.is_null() {
                 return Err("Couldn't open the screen stream.".into());
             }

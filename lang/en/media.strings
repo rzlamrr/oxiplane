@@ -337,7 +337,7 @@
 "qll_media_couldnt_load_this_sticker_set" = "Couldn't load this sticker set.";
 "qll_media_couldnt_look_up_that_app" = "Couldn't look up that app.";
 "qll_media_couldnt_move_the_sticker" = "Couldn't move the sticker.";
-"qll_media_couldnt_open_quills_data_folder" = "Couldn't open Quill's data folder.";
+"qll_media_couldnt_open_quills_data_folder" = "Couldn't open Oxiplane's data folder.";
 "qll_media_couldnt_open_the_bots_chat" = "Couldn't open the bot's chat.";
 "qll_media_couldnt_open_the_mini_app" = "Couldn't open the mini app.";
 "qll_media_couldnt_open_the_users_chat" = "Couldn't open the user's chat.";
@@ -518,7 +518,7 @@
 "qll_media_noun_group" = "group";
 "qll_media_noun_user" = "user";
 "qll_media_not_downloaded_2" = "{kind_label} — not downloaded";
-"qll_media_not_supported_in_this_slice" = "{kind_label} isn't supported in Quill yet";
+"qll_media_not_supported_in_this_slice" = "{kind_label} isn't supported in Oxiplane yet";
 "qll_media_only_a_bot_can_open" = "Only a bot can open a mini app.";
 "qll_media_only_photos_and_videos_stories" = "Only photos and videos can be posted as stories.";
 "qll_media_open" = "Open";
@@ -573,7 +573,7 @@
 "qll_media_public_shares" = "Public shares";
 "qll_media_public_shares_2" = "Public shares ({forwards_total})";
 "qll_media_public_stories" = "Public stories";
-"qll_media_quill" = "Quill";
+"qll_media_quill" = "Oxiplane";
 "qll_media_quiz_explanation" = "Quiz explanation";
 "qll_media_quiz_explanation_optional_200_max" = "Quiz explanation (optional, 200 max)";
 "qll_media_react" = "React…";
@@ -716,7 +716,7 @@
 "qll_media_the_mini_app_window_couldnt" = "The mini app window couldn't start.";
 "qll_media_the_mini_app_window_couldnt_2" = "The mini app window couldn't create its web view.";
 "qll_media_the_mini_app_window_failed" = "The mini app window failed: {message}";
-"qll_media_the_mini_app_window_quill" = "The mini app window (quill-webview) is missing next to Quill.";
+"qll_media_the_mini_app_window_quill" = "The mini app window (quill-webview) is missing next to Oxiplane.";
 "qll_media_the_mini_app_window_quill_2" = "The mini app window (quill-webview) is missing.";
 "qll_media_the_photo_is_over_10" = "the photo is over 10 MB";
 "qll_media_the_story_is_not_downloaded" = "The story is not downloaded yet";
@@ -794,7 +794,7 @@
 "qll_media_album_story_tile" = "Story {story_id}";
 "qll_media_cover_choose" = "Choose video cover";
 "qll_media_cover_preview_loading" = "Reading the video…";
-"qll_media_cover_unreadable" = "Quill could not read this video, so the cover cannot be chosen.";
+"qll_media_cover_unreadable" = "Oxiplane could not read this video, so the cover cannot be chosen.";
 "qll_media_couldnt_load_the_emoji_set" = "Couldn't load the emoji set.";
 "qll_media_couldnt_load_the_bot_info" = "Couldn't load the bot's details.";
 

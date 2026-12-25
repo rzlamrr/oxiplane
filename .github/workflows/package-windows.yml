@@ -265,7 +265,7 @@ jobs:
           . scripts/windows-common.ps1
           $v = Invoke-QuillExe (Join-Path $dir 'quill.exe') @('--version')
           Write-Host $v
-          if ($v -notmatch '^Quill \d') { throw "unexpected --version output: $v" }
+          if ($v -notmatch '^Oxiplane \d') { throw "unexpected --version output: $v" }
           $info = Invoke-QuillExe (Join-Path $dir 'quill.exe') @('--build-info')
           if ($info -ne 'ui') { throw "unexpected --build-info output: $info" }
           $embedded = Invoke-QuillExe (Join-Path $dir 'quill.exe') @('--embedded-credentials')
@@ -315,7 +315,7 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y | Out-Null }
           . scripts/windows-common.ps1
           $pkg = (Resolve-Path dist/windows/quill-windows-x86_64).Path
-          $version = ((Invoke-QuillExe (Join-Path $pkg 'quill.exe') @('--version')) -replace '^Quill ', '').Trim()
+          $version = ((Invoke-QuillExe (Join-Path $pkg 'quill.exe') @('--version')) -replace '^Oxiplane ', '').Trim()
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "unexpected version '$version'" }
           & $iscc /Q "/DVersion=$version" "/DPackage=$pkg" "/DOutputDir=$((Resolve-Path dist/windows).Path)" packaging/windows/quill.iss
           if ($LASTEXITCODE -ne 0) { throw "iscc exited with $LASTEXITCODE" }
@@ -326,7 +326,7 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "setup exited with $($p.ExitCode)" }
           $app = Join-Path $env:LOCALAPPDATA 'Programs\Quill'
           $v = Invoke-QuillExe (Join-Path $app 'quill.exe') @('--version')
-          if ($v -ne "Quill $version") { throw "installed --version: $v" }
+          if ($v -ne "Oxiplane $version") { throw "installed --version: $v" }
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Quill_is1'
           $entry = Get-ItemProperty $key
           if ($entry.DisplayVersion -ne $version) { throw "uninstall entry version: $($entry.DisplayVersion)" }

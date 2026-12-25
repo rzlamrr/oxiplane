@@ -349,7 +349,7 @@ impl Tdlib for Account {
                 json!({"@type": "chats", "chat_ids": ids})
             }
             "getActiveSessions" => json!({"@type": "sessions", "sessions": [
-                {"api_id": 2040, "application_name": "Quill", "application_version": "2026.1",
+                {"api_id": 2040, "application_name": "Oxiplane", "application_version": "2026.1",
                     "device_model": "MacBook", "platform": "macOS", "system_version": "27",
                     "ip_address": "203.0.113.5", "location": "Testland",
                     "log_in_date": 1_690_000_000, "last_active_date": 1_700_000_000}]}),
@@ -547,7 +547,10 @@ fn a_full_export_follows_tdesktops_layout() {
         result["frequent_contacts"]["list"][1]["name"],
         "Saved messages"
     );
-    assert_eq!(result["sessions"]["list"][0]["application_name"], "Quill");
+    assert_eq!(
+        result["sessions"]["list"][0]["application_name"],
+        "Oxiplane"
+    );
     assert_eq!(
         result["web_sessions"]["list"][0]["bot_username"],
         "Helper Bot"

@@ -90,7 +90,7 @@ pub fn set_draft(args: &Value) -> Result<ToolOutput, ToolError> {
     )?;
     Ok(done(
         format!(
-            "{summary} in \"{}\". The user sends it from Quill.",
+            "{summary} in \"{}\". The user sends it from Oxiplane.",
             target.title
         ),
         json!({"chat": target.summary(), "draft": if cleared { Value::Null } else { Value::String(text) }}),
@@ -208,7 +208,7 @@ pub fn mute_chat(args: &Value) -> Result<ToolOutput, ToolError> {
             .cloned()
             .filter(Value::is_object)
             .ok_or_else(|| {
-                ToolError::new("Quill could not read this chat's notification settings. Retry.")
+                ToolError::new("Oxiplane could not read this chat's notification settings. Retry.")
             })?;
         with_mute(&mut settings, mute_for);
         Ok(

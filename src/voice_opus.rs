@@ -83,7 +83,7 @@ impl<W: Write> VoiceEncoder<W> {
         writer
             .write_packet(head, serial, PacketWriteEndInfo::EndPage, 0)
             .map_err(|err| err.to_string())?;
-        let vendor = b"Quill";
+        let vendor = b"Oxiplane";
         let mut tags = Vec::new();
         tags.extend_from_slice(b"OpusTags");
         tags.extend_from_slice(&(vendor.len() as u32).to_le_bytes());

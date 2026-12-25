@@ -192,7 +192,7 @@ struct CrashDetails<'a> {
 
 fn format_report(details: &CrashDetails<'_>) -> String {
     format!(
-        "Quill {version} panicked{outcome}.\n\
+        "Oxiplane {version} panicked{outcome}.\n\
          os: {os} ({arch})\n\
          time: {time} (unix seconds)\n\
          thread: {thread}\n\
@@ -203,7 +203,7 @@ fn format_report(details: &CrashDetails<'_>) -> String {
         version = crate::version::APP,
         outcome = match details.kind {
             ReportKind::Crash => "",
-            ReportKind::Caught => " (caught; Quill kept running)",
+            ReportKind::Caught => " (caught; Oxiplane kept running)",
         },
         os = std::env::consts::OS,
         arch = std::env::consts::ARCH,
@@ -470,7 +470,7 @@ fn format_unfinished_report(
                 String::new()
             };
             format!(
-                "TDLib reported a fatal error at {} (unix seconds) in Quill {}, then the process ended.{disk}",
+                "TDLib reported a fatal error at {} (unix seconds) in Oxiplane {}, then the process ended.{disk}",
                 fatal.unix_secs, fatal.version,
             )
         }
@@ -479,8 +479,8 @@ fn format_unfinished_report(
             .to_owned(),
     };
     format!(
-        "Quill closed without finishing.\n\
-         previous run: Quill {version}, pid {pid}, started {started} (unix seconds)\n\
+        "Oxiplane closed without finishing.\n\
+         previous run: Oxiplane {version}, pid {pid}, started {started} (unix seconds)\n\
          report dated: {unix_secs}\n\
          os: {os} ({arch})\n\
          \n\
@@ -764,7 +764,7 @@ mod tests {
             unix_secs: 1,
             backtrace: "",
         });
-        assert!(caught.contains("caught; Quill kept running"));
+        assert!(caught.contains("caught; Oxiplane kept running"));
     }
 
     #[test]

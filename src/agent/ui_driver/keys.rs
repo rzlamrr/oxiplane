@@ -182,9 +182,9 @@ pub fn parse_sequence(text: &str) -> Result<Vec<KeyChord>, String> {
 pub fn forbidden(chord: &KeyChord) -> Option<&'static str> {
     let primary = chord.cmd || chord.ctrl;
     match chord.key.as_str() {
-        "q" if primary => Some("quit Quill"),
+        "q" if primary => Some("quit Oxiplane"),
         "w" if primary => Some("close the window"),
-        "h" if chord.cmd && !chord.ctrl => Some("hide Quill"),
+        "h" if chord.cmd && !chord.ctrl => Some("hide Oxiplane"),
         "m" if chord.cmd && !chord.ctrl && !chord.shift => Some("minimise the window"),
         "f4" if chord.alt => Some("close the window"),
         "v" if primary => Some(PASTES),
@@ -195,7 +195,7 @@ pub fn forbidden(chord: &KeyChord) -> Option<&'static str> {
 
 /// What a paste chord would do; the clipboard is the user's, not the
 /// agent's (`type_text` types the agent's own text).
-const PASTES: &str = "paste the user's clipboard into Quill";
+const PASTES: &str = "paste the user's clipboard into Oxiplane";
 
 /// Whether the chord sends the message in the composer under `mode`
 /// (Telegram Desktop: Enter sends, or Ctrl/Cmd+Enter sends).
@@ -273,11 +273,11 @@ mod tests {
     fn quit_close_and_hide_are_forbidden() {
         assert_eq!(
             forbidden(&parse_chord("cmd-q").unwrap()),
-            Some("quit Quill")
+            Some("quit Oxiplane")
         );
         assert_eq!(
             forbidden(&parse_chord("ctrl-q").unwrap()),
-            Some("quit Quill")
+            Some("quit Oxiplane")
         );
         assert!(forbidden(&parse_chord("cmd-w").unwrap()).is_some());
         assert!(forbidden(&parse_chord("alt-f4").unwrap()).is_some());

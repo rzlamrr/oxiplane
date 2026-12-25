@@ -216,7 +216,7 @@ impl OffReason {
             OffReason::ContactsOff => "the contact list is not granted",
             OffReason::NothingWritable => "no chat is granted read_write",
             OffReason::RawCallsOff => "the user turned raw TDLib calls off",
-            OffReason::WindowControlOff => "the user has not let agents drive Quill's window",
+            OffReason::WindowControlOff => "the user has not let agents drive Oxiplane's window",
             OffReason::Paused => "the user took control of the window",
             OffReason::Stopped => "the user pressed Stop",
             OffReason::ScreenReader => "a screen reader is on",

@@ -113,7 +113,7 @@ mod tests {
             "quill",
             "a.b",
             "io.github.1quill",
-            "io..Quill",
+            "io..Oxiplane",
             "io.github.Qu ill",
         ] {
             assert_eq!(choose(Some(bad), true), DEFAULT, "{bad:?}");

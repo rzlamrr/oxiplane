@@ -422,7 +422,7 @@ fn an_unconfirmed_log_out_tells_the_user_to_restart_quill(cx: &mut TestAppContex
         assert!(app.background.wiping());
         assert_eq!(
             app.connection.status_note().to_string(),
-            "Restart Quill to finish logging out. Nothing connects until then."
+            "Restart Oxiplane to finish logging out. Nothing connects until then."
         );
     });
     let _ = std::fs::remove_dir_all(&root);
