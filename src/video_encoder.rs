@@ -53,7 +53,7 @@ pub fn h264_job(what: &str, args: &[String], pixels: u32) -> Result<EncodeJob, S
         })
         .ok_or_else(|| {
             format!(
-                "{what}: Quill needs an ffmpeg with an H.264 encoder, and the one found can't \
+                "{what}: Oxiplane needs an ffmpeg with an H.264 encoder, and the one found can't \
                  write H.264 (install ffmpeg with libx264, for example `brew install ffmpeg` or \
                  `sudo apt install ffmpeg`)."
             )

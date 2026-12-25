@@ -63,7 +63,7 @@ fn listed_chat(id: i64, title: &str, kind: &str) -> [String; 2] {
 fn apply_group(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
     let mut jsons: Vec<String> = listed_chat(
         PROFILE_GROUP,
-        "Quill Berlin",
+        "Oxiplane Berlin",
         &format!(
             r#"{{"@type":"chatTypeSupergroup","supergroup_id":{PROFILE_GROUP},"is_channel":false}}"#
         ),
@@ -74,7 +74,7 @@ fn apply_group(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
             r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{PROFILE_GROUP},"is_channel":false,"has_location":true,"usernames":{{"@type":"usernames","active_usernames":["quillberlin","quill_de","berlinquill"],"disabled_usernames":[],"editable_username":"quillberlin","collectible_usernames":[]}},"status":{{"@type":"chatMemberStatusMember"}},"member_count":1284}}}}"#
         ),
         format!(
-            r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{PROFILE_GROUP},"supergroup_full_info":{{"description":"Quill users in Berlin: meetups, tips and help.","member_count":1284,"location":{{"@type":"chatLocation","location":{{"latitude":52.5219,"longitude":13.4132}},"address":"Alexanderplatz, Berlin"}}}}}}"#
+            r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{PROFILE_GROUP},"supergroup_full_info":{{"description":"Oxiplane users in Berlin: meetups, tips and help.","member_count":1284,"location":{{"@type":"chatLocation","location":{{"latitude":52.5219,"longitude":13.4132}},"address":"Alexanderplatz, Berlin"}}}}}}"#
         ),
         format!(
             r#"{{"@type":"updateChatOnlineMemberCount","chat_id":{PROFILE_GROUP},"online_member_count":37}}"#
@@ -141,7 +141,7 @@ impl QuillApp {
             apply_group(session, &self.demo_ui.sink, &self.demo_ui.seq);
             let mut jsons: Vec<String> = listed_chat(
                 PROFILE_CHANNEL,
-                "Quill Releases",
+                "Oxiplane Releases",
                 &format!(
                     r#"{{"@type":"chatTypeSupergroup","supergroup_id":{PROFILE_CHANNEL},"is_channel":true}}"#
                 ),
@@ -152,7 +152,7 @@ impl QuillApp {
                     r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{PROFILE_CHANNEL},"is_channel":true,"usernames":{{"@type":"usernames","active_usernames":["quillreleases"],"disabled_usernames":[],"editable_username":"quillreleases","collectible_usernames":[]}},"status":{status},"member_count":20480}}}}"#
                 ),
                 format!(
-                    r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{PROFILE_CHANNEL},"supergroup_full_info":{{"description":"New Quill versions and what changed.","member_count":20480,"linked_chat_id":{PROFILE_GROUP},"can_send_gift":true}}}}"#
+                    r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{PROFILE_CHANNEL},"supergroup_full_info":{{"description":"New Oxiplane versions and what changed.","member_count":20480,"linked_chat_id":{PROFILE_GROUP},"can_send_gift":true}}}}"#
                 ),
             ]);
             apply_all(session, &self.demo_ui.sink, &self.demo_ui.seq, &jsons);

@@ -163,11 +163,11 @@ pub fn linux_launch_target(exe: &std::path::Path, appimage: Option<&str>) -> std
 /// so the shell groups the window with its launcher and icon.
 pub fn linux_desktop_entry(exe: &std::path::Path) -> String {
     format!(
-        "[Desktop Entry]\nType=Application\nName=Quill\n\
+        "[Desktop Entry]\nType=Application\nName=Oxiplane\n\
          Comment=Unofficial Telegram desktop client\n\
          Exec={exec} %u\nIcon=quill\nTerminal=false\nStartupNotify=true\nStartupWMClass={wm_class}\n\
          Categories=Network;Chat;\nMimeType={LINUX_SCHEME_MIME};\nActions=quit;\n\n\
-         [Desktop Action quit]\nName=Quit Quill\nExec={exec} --quit\nIcon=application-exit\n",
+         [Desktop Action quit]\nName=Quit Oxiplane\nExec={exec} --quit\nIcon=application-exit\n",
         exec = crate::autostart::desktop_exec(exe),
         wm_class = crate::desktop_app_id::DEFAULT,
     )
@@ -238,7 +238,9 @@ fn command_file_name(command: &str) -> String {
 /// Whether `command` launches a Quill build (any install path), so the
 /// registration is ours to refresh or remove.
 pub fn is_quill_command(command: &str) -> bool {
-    command_file_name(command).eq_ignore_ascii_case("quill.exe")
+    let file = command_file_name(command);
+    // A cargo build is still `quill.exe`; the installed app is `oxiplane.exe`.
+    file.eq_ignore_ascii_case("oxiplane.exe") || file.eq_ignore_ascii_case("quill.exe")
 }
 
 /// State from the current `open` command.
@@ -959,6 +961,7 @@ mod tests {
     fn windows_ownership_is_by_executable_name() {
         assert!(is_quill_command(r#""C:\old\Quill\quill.exe" -- "%1""#));
         assert!(is_quill_command(r#""D:\Apps\QUILL.EXE" -- "%1""#));
+        assert!(is_quill_command(r#""D:\Apps\oxiplane.exe" -- "%1""#));
         assert!(!is_quill_command(
             r#""C:\Telegram Desktop\Telegram.exe" -- "%1""#
         ));
@@ -1000,7 +1003,7 @@ mod tests {
 
     #[test]
     fn status_text_names_the_current_handler() {
-        assert!(status_text(Some(&LinkHandlerState::Ours)).contains("Quill is the default"));
+        assert!(status_text(Some(&LinkHandlerState::Ours)).contains("Oxiplane is the default"));
         assert!(
             status_text(Some(&LinkHandlerState::Other("Telegram".into()))).contains("Telegram")
         );
@@ -1042,8 +1045,9 @@ mod tests {
         // tdesktop's desktop entry offers "Quit Telegram" (`-quit`).
         assert!(plain.contains("Actions=quit;\n"));
         assert!(
-            plain
-                .contains("[Desktop Action quit]\nName=Quit Quill\nExec=/opt/quill/quill --quit\n")
+            plain.contains(
+                "[Desktop Action quit]\nName=Quit Oxiplane\nExec=/opt/quill/quill --quit\n"
+            )
         );
         assert!(plain.starts_with("[Desktop Entry]\nType=Application\n"));
         assert!(plain.contains("StartupNotify=true\n"));

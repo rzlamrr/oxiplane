@@ -148,11 +148,11 @@ fn the_admin_sees_the_server_hint_and_an_ended_stream_closes(cx: &mut TestAppCon
     let label = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, _| {
             let facts = app.group_call_stream_facts().expect("a stream");
-            super::stream_label(&facts, "Quill News")
+            super::stream_label(&facts, "Oxiplane News")
         })
     };
     assert!(
-        label(&app, &mut call).is_some_and(|text| text.contains("Quill News")),
+        label(&app, &mut call).is_some_and(|text| text.contains("Oxiplane News")),
         "a viewer reads that the channel is not broadcasting"
     );
     app.update(&mut call, |app, cx| {
@@ -978,14 +978,14 @@ fn nobody_broadcasting_shows_the_no_stream_text(cx: &mut TestAppContext) {
     frames(call);
     let text = app.update(call, |app, _| {
         let facts = app.group_call_stream_facts().expect("a stream");
-        super::stream_label(&facts, "Quill News")
+        super::stream_label(&facts, "Oxiplane News")
     });
     assert_eq!(
         text.as_deref(),
         Some(
             quill::lang::tr_with(
                 quill::lang::keys::GROUP_CALL_NO_STREAM,
-                &[("group", "Quill News")]
+                &[("group", "Oxiplane News")]
             )
             .as_str()
         )

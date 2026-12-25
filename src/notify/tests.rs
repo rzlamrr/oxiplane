@@ -309,7 +309,7 @@ fn linux_command_shape() {
     assert_eq!(
         cmd.args,
         vec![
-            "--app-name=Quill",
+            "--app-name=Oxiplane",
             "--wait",
             "--action=default=Open",
             "--action=reply=Reply",
@@ -521,7 +521,7 @@ fn a_notice_about_the_app_offers_no_reply_or_mark_as_read() {
     assert_eq!(
         args,
         vec![
-            "--app-name=Quill",
+            "--app-name=Oxiplane",
             "--wait",
             "--action=default=Open",
             "--",

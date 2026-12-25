@@ -240,7 +240,7 @@ pub(super) fn read_frame(window: &Window) -> Result<image::RgbaImage, String> {
 
 fn capture_failed(why: &str) -> String {
     format!(
-        "Quill could not capture its window ({why}). Use read_ui_tree; screenshots may not work on this system."
+        "Oxiplane could not capture its window ({why}). Use read_ui_tree; screenshots may not work on this system."
     )
 }
 

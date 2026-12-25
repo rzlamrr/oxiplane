@@ -354,11 +354,11 @@ fn apply_composer_bars(
         r#"{"@type":"updateChatPosition","chat_id":-2002,"position":{"@type":"chatPosition","list":{"@type":"chatListMain"},"order":"60","is_pinned":false}}"#.to_string(),
         r#"{"@type":"updateNewChat","chat":{"id":51,"title":"Mira Stone","type":{"@type":"chatTypePrivate","user_id":51},"unread_count":0}}"#.to_string(),
         r#"{"@type":"updateChatPosition","chat_id":51,"position":{"@type":"chatPosition","list":{"@type":"chatListMain"},"order":"55","is_pinned":false}}"#.to_string(),
-        r#"{"@type":"updateNewChat","chat":{"id":-1002000000001,"title":"Quill news","type":{"@type":"chatTypeSupergroup","supergroup_id":2000000001,"is_channel":true},"unread_count":0}}"#.to_string(),
+        r#"{"@type":"updateNewChat","chat":{"id":-1002000000001,"title":"Oxiplane news","type":{"@type":"chatTypeSupergroup","supergroup_id":2000000001,"is_channel":true},"unread_count":0}}"#.to_string(),
         r#"{"@type":"updateChatPosition","chat_id":-1002000000001,"position":{"@type":"chatPosition","list":{"@type":"chatListMain"},"order":"52","is_pinned":false}}"#.to_string(),
         r#"{"@type":"updateUser","user":{"id":61,"first_name":"GIF","usernames":{"@type":"usernames","active_usernames":["gifbot"],"disabled_usernames":[],"editable_username":"gifbot"},"type":{"@type":"userTypeBot","is_inline":true,"inline_query_placeholder":"Search GIFs"},"status":{"@type":"userStatusOffline","was_online":1}}}"#.to_string(),
         r#"{"@type":"updateSupergroup","supergroup":{"@type":"supergroup","id":2000000002,"status":{"@type":"chatMemberStatusAdministrator","can_be_edited":false,"rights":{"@type":"chatAdministratorRights","is_anonymous":true}}}}"#.to_string(),
-        r#"{"@type":"updateNewChat","chat":{"id":-1002000000002,"title":"Quill makers","type":{"@type":"chatTypeSupergroup","supergroup_id":2000000002,"is_channel":false},"unread_count":0}}"#.to_string(),
+        r#"{"@type":"updateNewChat","chat":{"id":-1002000000002,"title":"Oxiplane makers","type":{"@type":"chatTypeSupergroup","supergroup_id":2000000002,"is_channel":false},"unread_count":0}}"#.to_string(),
         r#"{"@type":"updateChatPosition","chat_id":-1002000000002,"position":{"@type":"chatPosition","list":{"@type":"chatListMain"},"order":"51","is_pinned":false}}"#.to_string(),
         message(10, -2002, 31, false, "Where should we go on Saturday?"),
         message(11, -2002, 1, true, "Saturday works, let's meet at 7"),
@@ -422,7 +422,7 @@ fn apply_placeholder_chats(
     jsons.extend(chat(72, "Storyteller", 47));
     jsons.extend([
         format!(
-            r#"{{"@type":"updateNewChat","chat":{{"id":{forum},"title":"Quill releases","type":{{"@type":"chatTypeSupergroup","supergroup_id":2000000003,"is_channel":false}},"unread_count":0}}}}"#
+            r#"{{"@type":"updateNewChat","chat":{{"id":{forum},"title":"Oxiplane releases","type":{{"@type":"chatTypeSupergroup","supergroup_id":2000000003,"is_channel":false}},"unread_count":0}}}}"#
         ),
         format!(
             r#"{{"@type":"updateChatPosition","chat_id":{forum},"position":{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"49","is_pinned":false}}}}"#

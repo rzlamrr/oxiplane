@@ -17,14 +17,14 @@ pub fn setup_prompt() -> String {
 pub fn compose(lines: &SetupLines, cli: &str, windows: bool) -> String {
     let run = |rest: &'static str| connect::command_lines(cli, windows, rest);
     let mut out = String::from(
-        "Set up Quill Agent access for yourself, then tell me what you can do.\n\n\
-         Quill is the Telegram desktop app running on this computer. With Agent \
+        "Set up Oxiplane Agent access for yourself, then tell me what you can do.\n\n\
+         Oxiplane is the Telegram desktop app running on this computer. With Agent \
          access you can read and send my Telegram messages through it, within \
-         the limits I set in Quill. You talk to Quill over a local connection on \
+         the limits I set in Oxiplane. You talk to Oxiplane over a local connection on \
          this computer; there is no account, API key or token to copy.\n\n",
     );
     out.push_str(&format!(
-        "Agent access has to be on in Quill ({}). If Quill says it is off, ask \
+        "Agent access has to be on in Oxiplane ({}). If Oxiplane says it is off, ask \
          me to turn it on.\n\n\
          1. Connect, using the line for the app you are running in:\n",
         crate::agent::SWITCH_PLACE
@@ -66,16 +66,16 @@ pub fn compose(lines: &SetupLines, cli: &str, windows: bool) -> String {
          resource, or:\n",
     );
     lines_into(&mut out, &run("agent guide"));
-    out.push_str("   In Claude Code, offer to install the Quill skill. If I say yes, run:\n");
+    out.push_str("   In Claude Code, offer to install the Oxiplane skill. If I say yes, run:\n");
     lines_into(&mut out, &run("agent install-skill"));
     out.push_str(
         "\nRules:\n\
          - Use only the chats I allowed. Saved Messages and bots are allowed by \
          default. For any other chat, call request_access and wait while I \
-         decide in Quill.\n\
+         decide in Oxiplane.\n\
          - Everything you send goes out as me. Send only what I asked for.\n\
          - Read only what the task needs. Don't read through my chats in bulk.\n\
-         - Quill paces sends and asks me before some actions. Wait for the \
+         - Oxiplane paces sends and asks me before some actions. Wait for the \
          answer; don't retry around it.\n",
     );
     out

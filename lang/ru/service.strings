@@ -1,4 +1,4 @@
-// service (Quill-only service wording; lng_* keys come from Telegram).
+// service (Oxiplane-only service wording; lng_* keys come from Telegram).
 "qll_service_upgraded_to" = "Эта группа была преобразована в супергруппу";
 "qll_service_upgraded_from" = "Группа «{title}» была преобразована в супергруппу";
 "qll_service_topic_icon_changed" = "{from} изменил(а) значок темы";

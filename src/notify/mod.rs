@@ -41,7 +41,7 @@ pub const GENERIC_BODY: &str = "You have a new message";
 
 /// Title of a toast that hides the chat (passcode lock, or a view that
 /// hides the name): tdesktop shows its app name there.
-pub const APP_TITLE: &str = "Quill";
+pub const APP_TITLE: &str = "Oxiplane";
 
 /// What a message notification reveals: tdesktop's
 /// `Core::Settings::NotifyView` ("Name" and "Text" in Settings >
@@ -757,7 +757,7 @@ fn linux_notify_send_command(
     // user picks it ("default" for a click on the body), which the caller
     // maps to a [`NotificationAction`].
     let mut args = vec![
-        "--app-name=Quill".to_string(),
+        "--app-name=Oxiplane".to_string(),
         "--wait".to_string(),
         "--action=default=Open".to_string(),
     ];

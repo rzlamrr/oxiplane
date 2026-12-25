@@ -95,7 +95,7 @@ pub(super) struct Facts {
 pub(super) fn judge(facts: &Facts) -> Result<(), Rejection> {
     let Some(running) = facts.running else {
         return Err(Rejection::Mismatch(
-            "the running copy of Quill is not signed".into(),
+            "the running copy of Oxiplane is not signed".into(),
         ));
     };
     if !facts.staged_valid {

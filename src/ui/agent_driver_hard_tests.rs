@@ -72,7 +72,7 @@ fn the_settings_and_lock_chords_open_nothing_for_an_agent(cx: &mut TestAppContex
     });
     let refusals = press(&app, vcx, &primary("l"));
     assert!(
-        refusals.iter().any(|r| r.contains("lock Quill")),
+        refusals.iter().any(|r| r.contains("lock Oxiplane")),
         "{refusals:?}"
     );
     assert!(!vcx.update(|_, cx| app.read(cx).account.passcode.is_locked()));
@@ -132,7 +132,7 @@ fn menu_routes_to_hard_surfaces_refuse_while_injecting(cx: &mut TestAppContext) 
         "open the passcode settings",
         "open the security settings",
         "open payments",
-        "lock Quill",
+        "lock Oxiplane",
     ] {
         assert!(
             refusals.iter().any(|r| r.contains(part)),
@@ -239,7 +239,9 @@ fn an_opener_without_a_guard_leaves_no_hard_dialog_for_an_agent(cx: &mut TestApp
         panic!("expected Done, got {reply:?}");
     };
     assert!(
-        refusals.iter().any(|r| r.contains("Quill closed a dialog")),
+        refusals
+            .iter()
+            .any(|r| r.contains("Oxiplane closed a dialog")),
         "{refusals:?}"
     );
     settle(vcx);

@@ -180,7 +180,7 @@
 "qll_av_profile" = "… Профиль";
 "qll_av_push_to_talk" = "Режим рации";
 "qll_av_quieter" = "Тише ({volume}%)";
-"qll_av_quill_cant_play_this_video" = "Quill не может воспроизвести это видео здесь.";
+"qll_av_quill_cant_play_this_video" = "Oxiplane не может воспроизвести это видео здесь.";
 "qll_av_raise_hand" = "Поднять руку";
 "qll_av_reading_the_video" = "Чтение видео…";
 "qll_av_recording" = " · Запись {record_duration}";
@@ -242,7 +242,7 @@
 "qll_av_the_audio_device_isnt_responding" = "Аудиоустройство не отвечает.";
 "qll_av_the_gif_leaves_the_album" = "GIF покинет альбом и отправится отдельно";
 "qll_av_this_audio_format_cant_be_played" = "Этот формат аудио нельзя воспроизвести.";
-"qll_av_this_isnt_a_video_quill" = "Это не видео, которое Quill может прочитать.";
+"qll_av_this_isnt_a_video_quill" = "Это не видео, которое Oxiplane может прочитать.";
 "qll_av_this_video_cant_be_played" = "Это видео нельзя воспроизвести.";
 "qll_av_this_video_cant_be_played_2" = "Это видео нельзя воспроизвести";
 "qll_av_this_video_cant_be_rotated" = "Это видео нельзя повернуть";

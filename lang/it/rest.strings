@@ -8,7 +8,7 @@
 "qll_rest_checking_the_gift_code" = "Controllo del codice regalo…";
 "qll_rest_connection_to_telegram_was_closed" = "La connessione a Telegram è stata chiusa";
 "qll_rest_could_not_log_out_e" = "Impossibile uscire: {e}";
-"qll_rest_restart_quill_to_finish_logging_out" = "Riavvia Quill per completare l'uscita. Fino ad allora non si connette nulla.";
+"qll_rest_restart_quill_to_finish_logging_out" = "Riavvia Oxiplane per completare l'uscita. Fino ad allora non si connette nulla.";
 "qll_rest_could_not_check_the_gift" = "Impossibile controllare il codice regalo";
 "qll_rest_could_not_look_up_the" = "Impossibile cercare la lingua";
 "qll_rest_could_not_use_the_gift" = "Impossibile usare il codice regalo";

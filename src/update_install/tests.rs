@@ -238,9 +238,9 @@ fn write_app(package: &Path, app: App, payload: &[u8]) {
     {
         macos::tests::write_bundle(package, app.version(), payload, |exe| {
             let (version, record) = match app {
-                App::New => ("Quill 999.0.0", true),
-                App::Old => ("Quill 0.0.1", true),
-                App::BadProbe => ("Quill 0.0.1", false),
+                App::New => ("Oxiplane 999.0.0", true),
+                App::Old => ("Oxiplane 0.0.1", true),
+                App::BadProbe => ("Oxiplane 0.0.1", false),
             };
             macos::tests::compile_app(exe, version, record);
         });

@@ -228,7 +228,7 @@ fn a_blocked_surface_gets_no_screenshot(cx: &mut TestAppContext) {
     });
     settle(vcx);
     let reply = drive_shot(&app, vcx, UiCommand::ReadTree, FULL);
-    assert!(refused(&reply, "Quill is showing Settings"), "{reply:?}");
+    assert!(refused(&reply, "Oxiplane is showing Settings"), "{reply:?}");
     let log = activity::recent(&AccountKey::primary());
     assert!(log.iter().all(|a| a.tool != "ui_screenshot"), "{log:?}");
     assert!(!vcx.update(|window, _| window.has_paint_filter()));

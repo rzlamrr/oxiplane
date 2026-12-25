@@ -9,7 +9,7 @@ use super::keys::{self, KeyChord};
 /// The refusal while "Let agents drive Quill's window" is off; `quill agent`
 /// maps it to its own exit code.
 pub const DRIVER_OFF: &str = concat!(
-    "Driving Quill's window is off. Ask the user to turn on \"Let agents drive Quill's window\" (Quill: ",
+    "Driving Oxiplane's window is off. Ask the user to turn on \"Let agents drive Oxiplane's window\" (Oxiplane: ",
     settings_place!(),
     "), then retry. The chat tools (list_chats, read_history, send_message...) work without it."
 );
@@ -20,7 +20,7 @@ pub fn switch_refusal() -> Option<String> {
     if !crate::agent::access::enabled() {
         return Some(
             concat!(
-                "Agent access is off in Quill. Ask the user to turn it on (Quill: ",
+                "Agent access is off in Oxiplane. Ask the user to turn it on (Oxiplane: ",
                 switch_place!(),
                 "), then retry."
             )
@@ -54,7 +54,7 @@ pub fn chord_refusal(chord: &KeyChord, focus_in_text: bool) -> Option<String> {
 
 /// `type_text` while no text box has the focus.
 pub fn no_text_focus() -> String {
-    "No text box has the focus in Quill's window, so nothing was typed. Click the box first (click_element), then type_text.".into()
+    "No text box has the focus in Oxiplane's window, so nothing was typed. Click the box first (click_element), then type_text.".into()
 }
 
 /// `type_text` with a tab character.
@@ -69,19 +69,19 @@ pub fn no_frame(window: WindowState) -> String {
         "The chat tools (list_chats, read_history, send_message...) work meanwhile.";
     match window {
         WindowState::Visible => {
-            "Quill's window did not redraw in time. Retry; if it keeps happening, ask the user to bring Quill's window to the front.".into()
+            "Oxiplane's window did not redraw in time. Retry; if it keeps happening, ask the user to bring Oxiplane's window to the front.".into()
         }
         WindowState::Hidden => format!(
-            "Quill's window is hidden (behind other windows, on another desktop or on a sleeping display), so it draws no frames and agents can't drive it. Ask the user to bring it to the front, then retry. {CHAT_TOOLS}"
+            "Oxiplane's window is hidden (behind other windows, on another desktop or on a sleeping display), so it draws no frames and agents can't drive it. Ask the user to bring it to the front, then retry. {CHAT_TOOLS}"
         ),
         WindowState::Minimised => format!(
-            "Quill's window is minimised, so it draws no frames and agents can't drive it. Ask the user to restore it, then retry. {CHAT_TOOLS}"
+            "Oxiplane's window is minimised, so it draws no frames and agents can't drive it. Ask the user to restore it, then retry. {CHAT_TOOLS}"
         ),
         WindowState::NotOpen => format!(
-            "Quill's window is not open, so there is nothing to drive. Ask the user to open it, then retry. {CHAT_TOOLS}"
+            "Oxiplane's window is not open, so there is nothing to drive. Ask the user to open it, then retry. {CHAT_TOOLS}"
         ),
         WindowState::NotAnswering => format!(
-            "Quill's window is not answering (it may be busy), so agents can't drive it now. Wait a moment and retry; if it keeps happening, ask the user to check Quill. {CHAT_TOOLS}"
+            "Oxiplane's window is not answering (it may be busy), so agents can't drive it now. Wait a moment and retry; if it keeps happening, ask the user to check Oxiplane. {CHAT_TOOLS}"
         ),
     }
 }
@@ -93,12 +93,12 @@ pub fn account_changed() -> String {
 
 /// The window closed before the command ran.
 pub fn window_closed() -> String {
-    "Quill's window closed before the command ran.".into()
+    "Oxiplane's window closed before the command ran.".into()
 }
 
 /// The tool stopped waiting before the UI could inject.
 pub fn cancelled() -> String {
-    "The tool stopped waiting before Quill's window could act, so nothing was sent.".into()
+    "The tool stopped waiting before Oxiplane's window could act, so nothing was sent.".into()
 }
 
 /// A node id that is not in the current tree.
@@ -126,13 +126,13 @@ pub fn point_outside(x: f32, y: f32, width: f32, height: f32) -> String {
 /// A point over something the agent may not use.
 pub fn point_outside_region(x: f32, y: f32) -> String {
     format!(
-        "The point ({x}, {y}) is not over a part of Quill's window agents may use (the chat list's granted rows and the open granted chat). Call read_ui_tree and click a node from it."
+        "The point ({x}, {y}) is not over a part of Oxiplane's window agents may use (the chat list's granted rows and the open granted chat). Call read_ui_tree and click a node from it."
     )
 }
 
 /// A key for a focused element that is not inside a part agents may use.
 pub fn focus_outside_region() -> String {
-    "The focused text box is not inside a part of Quill's window agents may use (the open granted chat and the chat list's granted rows), so the key was not pressed. Click a text box there first (click_element).".into()
+    "The focused text box is not inside a part of Oxiplane's window agents may use (the open granted chat and the chat list's granted rows), so the key was not pressed. Click a text box there first (click_element).".into()
 }
 
 /// A node whose rectangle is not inside the window.
@@ -142,7 +142,7 @@ pub fn node_off_screen(id: &str) -> String {
 
 /// The switches or the grants changed while a command ran.
 pub fn changed_mid_flight(what: &str) -> String {
-    format!("{what} changed in Quill while the command ran, so it stopped. Call the tool again.")
+    format!("{what} changed in Oxiplane while the command ran, so it stopped. Call the tool again.")
 }
 
 /// The user changed the chat grants while a command ran.

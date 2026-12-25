@@ -40,7 +40,7 @@ const CHANNEL: i64 = 71;
 const GROUP: i64 = 72;
 const BIO_USER: i64 = 74;
 const BIO: &str = "Bonjour à tous, je suis designer à Lyon et j'adore le café.";
-const CHANNEL_ABOUT: &str = "Release notes and tips for Quill. Read the changelog at https://example.com/changelog or write to news@example.com.";
+const CHANNEL_ABOUT: &str = "Release notes and tips for Oxiplane. Read the changelog at https://example.com/changelog or write to news@example.com.";
 const GROUP_ABOUT: &str =
     "Rules: https://example.com/rules. Join https://t.me/quillapp or ask @quill_app about #quill.";
 
@@ -69,7 +69,7 @@ fn apply_info_channel(session: &mut Session, sink: &Arc<MemorySink>, seq: &Atomi
     let dyn_sink: Arc<dyn DiagnosticSink> = sink.clone();
     let jsons = [
         format!(
-            r#"{{"@type":"updateNewChat","chat":{{"id":{CHANNEL},"title":"Quill News","type":{{"@type":"chatTypeSupergroup","supergroup_id":{CHANNEL},"is_channel":true}},"unread_count":0}}}}"#
+            r#"{{"@type":"updateNewChat","chat":{{"id":{CHANNEL},"title":"Oxiplane News","type":{{"@type":"chatTypeSupergroup","supergroup_id":{CHANNEL},"is_channel":true}},"unread_count":0}}}}"#
         ),
         format!(
             r#"{{"@type":"updateChatPosition","chat_id":{CHANNEL},"position":{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"80","is_pinned":false}}}}"#
@@ -102,7 +102,7 @@ fn apply_info_group(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU
     let dyn_sink: Arc<dyn DiagnosticSink> = sink.clone();
     let jsons = [
         format!(
-            r#"{{"@type":"updateNewChat","chat":{{"id":{GROUP},"title":"Quill Chat","type":{{"@type":"chatTypeSupergroup","supergroup_id":{GROUP},"is_channel":false}},"unread_count":0}}}}"#
+            r#"{{"@type":"updateNewChat","chat":{{"id":{GROUP},"title":"Oxiplane Chat","type":{{"@type":"chatTypeSupergroup","supergroup_id":{GROUP},"is_channel":false}},"unread_count":0}}}}"#
         ),
         format!(
             r#"{{"@type":"updateChatPosition","chat_id":{GROUP},"position":{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"80","is_pinned":false}}}}"#

@@ -20,7 +20,7 @@ pub const ASK_QUESTION_NOTE: &str = "Telegram Support is run by volunteers. They
 
 /// The Settings footer line, for example `Quill 2026.10.9`.
 pub fn version_line(version: &str) -> String {
-    format!("Quill {version}")
+    format!("Oxiplane {version}")
 }
 
 /// The footer line for the running build.
@@ -34,7 +34,7 @@ mod tests {
 
     #[test]
     fn footer_names_quill_and_the_version() {
-        assert_eq!(version_line("2026.10.9"), "Quill 2026.10.9");
+        assert_eq!(version_line("2026.10.9"), "Oxiplane 2026.10.9");
     }
 
     #[test]
@@ -46,6 +46,6 @@ mod tests {
 
     #[test]
     fn changelog_points_at_quill_releases() {
-        assert!(CHANGELOG_URL.contains("shinycake/quill"));
+        assert!(CHANGELOG_URL.contains("rzlamrr/oxiplane"));
     }
 }

@@ -296,17 +296,20 @@ fn kit_and_quill_menus_hand_over_on_a_right_press(cx: &mut TestAppContext) {
     // Kit to Quill.
     press(vcx, point(px(10.), px(10.)));
     press(vcx, point(px(610.), px(200.)));
-    assert!(quill_menu(vcx), "Quill's menu opened over the kit menu");
+    assert!(quill_menu(vcx), "Oxiplane's menu opened over the kit menu");
     picked.set(None);
     pick(vcx, point(px(40.), px(27.)));
     assert_eq!(picked.get(), None, "the kit menu closed");
-    assert!(!quill_menu(vcx), "that click outside closed Quill's menu");
+    assert!(
+        !quill_menu(vcx),
+        "that click outside closed Oxiplane's menu"
+    );
 
     // Quill to kit.
     press(vcx, point(px(610.), px(200.)));
     assert!(quill_menu(vcx));
     press(vcx, point(px(310.), px(10.)));
-    assert!(!quill_menu(vcx), "Quill's menu closed");
+    assert!(!quill_menu(vcx), "Oxiplane's menu closed");
     pick(vcx, point(px(340.), px(27.)));
     assert_eq!(picked.get(), Some(1), "and the kit menu opened at once");
 }
@@ -464,7 +467,7 @@ fn occluded_kit_context_menu_switches_on_single_right_click(cx: &mut TestAppCont
     press(vcx, point(px(610.), px(200.)));
     assert!(
         quill_menu(vcx),
-        "Quill's menu opened in one right-click over an occluded kit menu"
+        "Oxiplane's menu opened in one right-click over an occluded kit menu"
     );
     pick(vcx, point(px(40.), px(27.)));
     assert_eq!(picked.get(), None, "the occluded kit menu closed");
@@ -474,7 +477,7 @@ fn occluded_kit_context_menu_switches_on_single_right_click(cx: &mut TestAppCont
     press(vcx, point(px(610.), px(200.)));
     assert!(quill_menu(vcx));
     press(vcx, point(px(310.), px(10.)));
-    assert!(!quill_menu(vcx), "Quill's menu closed");
+    assert!(!quill_menu(vcx), "Oxiplane's menu closed");
     pick(vcx, point(px(340.), px(27.)));
     assert_eq!(
         picked.get(),

@@ -25,7 +25,7 @@
 "qll_notes_server_error" = "Telegram 那边出了问题。稍等一下再试。";
 "qll_notes_something_went_wrong" = "出了点问题。再试一次。";
 "qll_notes_text_too_long" = "消息太长（最多 {limit} 个字符）。";
-"qll_notes_agent_driving" = "刚才有智能体在操作 Quill，所以这条没发出去。智能体是通过自己的工具发消息的。";
+"qll_notes_agent_driving" = "刚才有智能体在操作 Oxiplane，所以这条没发出去。智能体是通过自己的工具发消息的。";
 "qll_notes_voice_note_not_sent_window_closed" = "语音消息没发出去：它的聊天窗口被关掉了。";
 "qll_notes_no_story_can_be_added" = "这些动态都没法加进相册。";
 "qll_notes_stories_skipped#other" = "跳过了 {count} 条没法加进相册的动态。";

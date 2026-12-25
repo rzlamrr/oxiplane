@@ -277,7 +277,7 @@ mod tests {
                 node(
                     "0",
                     "Window",
-                    "Quill",
+                    "Oxiplane",
                     [0.0, 0.0, 800.0, 600.0],
                     &["1", "2", "4"],
                 ),
@@ -378,7 +378,7 @@ mod tests {
         let tree = tree();
         let all: Vec<&UiNode> = tree.nodes.iter().collect();
         let text = tree.text_lines(&all, 4);
-        assert!(text.starts_with("0 Window \"Quill\" [0,0,800,600]\n  1 Button \"Search\""));
+        assert!(text.starts_with("0 Window \"Oxiplane\" [0,0,800,600]\n  1 Button \"Search\""));
         assert!(text.contains("    3 Label"));
         assert!(text.contains("1 more node"));
         let json = tree.to_json(&all, 3);

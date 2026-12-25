@@ -3,7 +3,7 @@
 //! count in front, then the account-wide total.
 #![deny(clippy::indexing_slicing)]
 
-const APP_NAME: &str = "Quill";
+const APP_NAME: &str = "Oxiplane";
 
 /// The chat shown in the window, if any.
 #[derive(Debug, Clone, Copy)]
@@ -71,8 +71,8 @@ mod tests {
 
     #[test]
     fn no_chat_is_the_app_name_with_the_total() {
-        assert_eq!(window_title(None, 0, None), "Quill");
-        assert_eq!(window_title(None, 7, None), "Quill (7)");
+        assert_eq!(window_title(None, 0, None), "Oxiplane");
+        assert_eq!(window_title(None, 7, None), "Oxiplane (7)");
     }
 
     #[test]
@@ -114,7 +114,7 @@ mod tests {
             window_title(chat("Ada\nLovelace\t", 0), 0, None),
             "Ada Lovelace"
         );
-        assert_eq!(window_title(None, 0, Some("\n")), "Quill");
+        assert_eq!(window_title(None, 0, Some("\n")), "Oxiplane");
     }
 
     #[test]

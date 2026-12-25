@@ -26,6 +26,6 @@
 "qll_oxi_confirm_gif" = "Send this GIF?";
 "qll_oxi_confirm_voice" = "Send this voice message?";
 "qll_oxi_confirm_round" = "Send this round video?";
-"qll_oxi_local_premium_notice" = "Local Premium is on. Quill shows Premium features, but Telegram still sees an account without a subscription.";
+"qll_oxi_local_premium_notice" = "Local Premium is on. Oxiplane shows Premium features, but Telegram still sees an account without a subscription.";
 "lng_send_button" = "Send";
 "lng_cancel" = "Cancel";

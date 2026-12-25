@@ -1,7 +1,7 @@
 """Make the alternative app icons (Settings > Appearance > App icon).
 
-Each variant recolours Quill's own icon: the blue tile takes a new hue and
-brightness, while the white feather (low saturation) stays as it is. Two
+Each variant recolours Oxiplane's own icon: the orange tile takes a new hue
+and brightness, while the white mark (low saturation) stays as it is. Two
 sizes per variant:
 
 - assets/icons/app/<id>.png        256 px, full bleed (Windows, Linux, tiles)
@@ -26,26 +26,26 @@ OUT = ICONS / "app"
 VARIANTS = {
     # Night blue with a faint glow, for dark docks and taskbars.
     "midnight": (222, 0.55, 0.40, 0.06),
-    # Warm orange to coral.
-    "sunset": (18, 1.0, 1.0, 0.0),
+    # Pink dusk; the Classic icon is already orange.
+    "sunset": (332, 0.9, 1.0, 0.0),
     # Teal green.
     "mint": (160, 0.9, 0.88, 0.0),
     # Purple.
     "violet": (268, 0.85, 0.92, 0.0),
 }
 
-# Below this saturation a pixel counts as the feather and keeps its colour;
+# Below this saturation a pixel counts as the mark and keeps its colour;
 # from SATURATED up it is fully recoloured, with a blend in between.
 GREY = 0.10
 SATURATED = 0.22
-# Brightness changes only from this saturation up, so the feather's faintly
-# blue shading is not darkened into grey patches.
+# Brightness changes only from this saturation up, so the mark's edges
+# are not darkened into grey patches.
 DARKEN_FROM = 0.20
 DARKEN_FULL = 0.40
 
-# The source icon's blue sits around this hue; each pixel keeps its offset
+# The source icon's orange sits around this hue; each pixel keeps its offset
 # from it, so the tile's gradient survives the recolour.
-SOURCE_HUE = 200
+SOURCE_HUE = 14
 
 
 def recolour(image, hue, sat_scale, val_scale, val_floor):

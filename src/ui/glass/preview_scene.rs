@@ -180,7 +180,7 @@ fn type_block(left: f32, top: f32, ink: Rgba) -> Div {
                 .text_size(px(54.))
                 .line_height(px(58.))
                 .font_weight(FontWeight::BLACK)
-                .child("Quill"),
+                .child("Oxiplane"),
         )
         .children(
             [

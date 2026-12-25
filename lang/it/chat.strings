@@ -190,7 +190,7 @@
 "qll_chat_forward_2" = "Inoltra {count}";
 "qll_chat_frequent_contacts" = "Contatti frequenti";
 "qll_chat_from" = "Da…";
-"qll_chat_get_latest_quill" = "Ottieni l’ultima versione di Quill";
+"qll_chat_get_latest_quill" = "Ottieni l’ultima versione di Oxiplane";
 "qll_chat_getting_link_info" = "Recupero informazioni sul link…";
 "qll_chat_gifs_closed" = "GIF chiuse";
 "qll_chat_global" = "Globale";
@@ -319,11 +319,11 @@
 "qll_chat_put_the_cursor_inside_a" = "Prima posiziona il cursore all’interno di un blocco di codice.";
 "qll_chat_widget_failed" = "Impossibile avviare questo widget.";
 "qll_chat_widgets_off_title" = "I widget sono disattivati";
-"qll_chat_widgets_off_text" = "Questo messaggio contiene un widget, un piccolo programma del bot. Quill non esegue i widget a meno che tu non li attivi.";
+"qll_chat_widgets_off_text" = "Questo messaggio contiene un widget, un piccolo programma del bot. Oxiplane non esegue i widget a meno che tu non li attivi.";
 "qll_chat_widgets_turn_on" = "Attiva i widget…";
 "qll_chat_widgets_warning_title" = "Eseguire i widget dei bot?";
-"qll_chat_widgets_warning_what" = "Un widget è un programma scritto da chi gestisce il bot. Attivando i widget, ogni widget di ogni chat potrà essere eseguito in Quill, su questo computer, per tutti i tuoi account.";
-"qll_chat_widgets_warning_risk" = "Quill esegue i widget in una sandbox, ma le sandbox hanno dei difetti. Sono già stati trovati e corretti difetti che permettevano a un widget di uscire dalla sandbox ed eseguire il proprio codice. Un altro difetto permetterebbe a un widget di leggere le tue chat, prendere il controllo del tuo account Telegram, rubare i tuoi file o installare malware, solo perché hai fatto scorrere la chat oltre quel messaggio.";
+"qll_chat_widgets_warning_what" = "Un widget è un programma scritto da chi gestisce il bot. Attivando i widget, ogni widget di ogni chat potrà essere eseguito in Oxiplane, su questo computer, per tutti i tuoi account.";
+"qll_chat_widgets_warning_risk" = "Oxiplane esegue i widget in una sandbox, ma le sandbox hanno dei difetti. Sono già stati trovati e corretti difetti che permettevano a un widget di uscire dalla sandbox ed eseguire il proprio codice. Un altro difetto permetterebbe a un widget di leggere le tue chat, prendere il controllo del tuo account Telegram, rubare i tuoi file o installare malware, solo perché hai fatto scorrere la chat oltre quel messaggio.";
 "qll_chat_widgets_warning_advice" = "Lascia i widget disattivati, a meno che tu non ti fidi di ogni bot e di ogni persona che può scriverti. Puoi disattivarli di nuovo in Impostazioni › Privacy e sicurezza.";
 "qll_chat_widgets_warning_understand" = "Capisco che un widget potrebbe prendere il controllo di questo computer e dei miei account";
 "qll_chat_widgets_warning_confirm" = "Attiva i widget";
@@ -333,7 +333,7 @@
 "qll_chat_quality_compressed" = "Compressa";
 "qll_chat_quality_hd" = "HD";
 "qll_chat_query" = "«{query}»";
-"qll_chat_quill_cannot_display_this_message" = "Quill non può mostrare questo messaggio. Una versione più recente potrebbe supportarlo.";
+"qll_chat_quill_cannot_display_this_message" = "Oxiplane non può mostrare questo messaggio. Una versione più recente potrebbe supportarlo.";
 "qll_chat_quote" = "Cita";
 "qll_chat_quote_reply" = "Cita e rispondi";
 "qll_chat_reacted" = "{reacted}/{seen} hanno reagito";
@@ -565,7 +565,7 @@
 
 // Threads, comments, seen/read rows and message-menu notes. The lng_* keys
 // are tdesktop's, so TDLib translates them into every language; the qll_*
-// keys are Quill-only and get a hand-written overlay.
+// keys are Oxiplane-only and get a hand-written overlay.
 "qll_chat_noforwards_info_chat" = "Copia e inoltro non sono permessi in questa chat.";
 "qll_chat_capture_block_unsupported" = "Qui non è possibile bloccare gli screenshot. I desktop Linux non permettono alle app di nascondere una finestra dalla cattura dello schermo, quindi tutto ciò che c’è in questa chat segreta può essere catturato su questo computer.";
 "qll_chat_link_app_broken" = "Questo link dell’app non è valido.";
@@ -580,7 +580,7 @@
 "qll_chat_link_invoice_broken" = "Questo link della fattura non è valido.";
 "qll_chat_link_language_broken" = "Questo link della lingua non è valido.";
 "qll_chat_link_live_stream_broken" = "Questo link della diretta streaming non è valido.";
-"qll_chat_link_not_supported" = "Questo link non è ancora supportato da Quill.";
+"qll_chat_link_not_supported" = "Questo link non è ancora supportato da Oxiplane.";
 "qll_chat_link_phone_broken" = "Questo link del numero di telefono non è valido.";
 "qll_chat_link_share_invalid" = "Questo link di condivisione non può essere usato.";
 "qll_chat_link_style_invalid" = "Questo stile è stato eliminato o il link non è valido.";
@@ -589,9 +589,9 @@
 "qll_chat_privacy_policy_link" = "L’Informativa sulla privacy di Telegram si trova su https://telegram.org/privacy.";
 "qll_chat_sign_in_code_already" = "Questo è un link di un codice di accesso. I codici si usano solo durante l’accesso e tu hai già effettuato l’accesso.";
 "qll_av_mic_error" = "Impossibile avviare il microfono: {raw}";
-"qll_av_mic_error_permission_linux" = "Quill non può usare il microfono: {raw}";
-"qll_av_mic_permission_macos" = "Quill non può usare il microfono. Consentilo in Impostazioni di Sistema → Privacy e sicurezza → Microfono.";
-"qll_av_mic_permission_windows" = "Quill non può usare il microfono. Consentilo in Impostazioni › Privacy e sicurezza › Microfono.";
+"qll_av_mic_error_permission_linux" = "Oxiplane non può usare il microfono: {raw}";
+"qll_av_mic_permission_macos" = "Oxiplane non può usare il microfono. Consentilo in Impostazioni di Sistema → Privacy e sicurezza → Microfono.";
+"qll_av_mic_permission_windows" = "Oxiplane non può usare il microfono. Consentilo in Impostazioni › Privacy e sicurezza › Microfono.";
 "qll_chat_encryption_key_note" = "Questa immagine e questo testo derivano dalla chiave di cifratura di questa chat segreta con {name}.\n\nSe appaiono uguali sul dispositivo di {name}, la cifratura end-to-end è garantita.";
 "qll_chat_quote_part_of_message" = "Cita parte del messaggio";
 "qll_chat_reply_to_message_from_chat" = "Risposta a un messaggio da {chat}";

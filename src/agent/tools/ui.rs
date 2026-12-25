@@ -32,15 +32,15 @@ const COMMAND_WAIT: Duration = Duration::from_secs(15);
 const DEFAULT_LIMIT: i64 = 300;
 const MAX_LIMIT: i64 = 3000;
 
-const SIDE_EFFECTS: &str = "Quill's window acts for real: opening or scrolling a chat marks it read, \
+const SIDE_EFFECTS: &str = "Oxiplane's window acts for real: opening or scrolling a chat marks it read, \
 typing in the message box saves a draft and shows the other side that you are typing.";
 
 pub(super) const TOOLS: &[Tool] = &[
     Tool {
         name: "read_ui_tree",
-        title: "Read Quill's window",
-        description: "Use to see what Quill's window shows: its elements as a tree (role, name, value, bounds in window \
-pixels, states, children), to find something to click or type into. Needs \"Let agents drive Quill's window\" on in Quill. \
+        title: "Read Oxiplane's window",
+        description: "Use to see what Oxiplane's window shows: its elements as a tree (role, name, value, bounds in window \
+pixels, states, children), to find something to click or type into. Needs \"Let agents drive Oxiplane's window\" on in Oxiplane. \
 The tree follows the chat grants: it has the chat list's granted rows and the open chat when it is granted; with \"All other chats\" on, \
 most of the window. Settings, agent prompts, payments and the lock screen are never shown: the reply says what is in the way. \
 Example input: {}, or {\"filter\": \"search\"}, or {\"role\": \"Button\", \"limit\": 100}. \
@@ -52,7 +52,7 @@ Output: window {width, height, scale}, focus (node id), nodes [{id, role, name, 
     },
     Tool {
         name: "click_element",
-        title: "Click in Quill's window",
+        title: "Click in Oxiplane's window",
         description: "Use to click an element from read_ui_tree (by node id) or a window point, inside the parts of the window \
 agents may use (the point must be over them). Pressing Send in the message box sends through the agent path (grants, pacing, \
 \"Confirm each send\", the activity log) and the reply says so; other sends, deletions, payments and settings changes are refused and listed under refusals. \
@@ -68,9 +68,9 @@ Output: {clicked {id, role, name}, focus {id, role, name}, added [nodes that app
     },
     Tool {
         name: "type_text",
-        title: "Type in Quill's window",
+        title: "Type in Oxiplane's window",
         description: "Use to type text into the focused text box (click it first; nothing is typed while a button or a list has the focus). \
-A line break is typed as the chord that inserts one in Quill's message box, never as a send; a tab character is refused. \
+A line break is typed as the chord that inserts one in Oxiplane's message box, never as a send; a tab character is refused. \
 Typing in the message box saves a draft and shows the other side that you are typing. \
 Add \"screenshot\": true for a picture of the window after typing. \
 Example input: {\"text\": \"hello\"}. Output: {typed (characters), focus {id, role, name, value}, refusals, screenshot}, plus a PNG image when asked.",
@@ -81,9 +81,9 @@ Example input: {\"text\": \"hello\"}. Output: {typed (characters), focus {id, ro
     },
     Tool {
         name: "press_keys",
-        title: "Press keys in Quill's window",
+        title: "Press keys in Oxiplane's window",
         description: "Use to press one or more key chords, GPUI style: modifiers ctrl, alt, shift, cmd (Ctrl on Linux and Windows), \
-joined with - or +, chords separated by spaces. Each chord is checked on its own: keys that quit or close Quill are refused, \
+joined with - or +, chords separated by spaces. Each chord is checked on its own: keys that quit or close Oxiplane are refused, \
 Enter and Space only go to a focused text box (Enter in the message box sends through the agent path), and a chord that \
 moves to an ungranted chat stops the sequence. Chords never type characters; use type_text for text. \
 Add \"screenshot\": true for a picture of the window after the keys. \
@@ -96,7 +96,7 @@ Output: {pressed [chords], focus {id, role, name}, added [nodes that appeared], 
     },
     Tool {
         name: "scroll_view",
-        title: "Scroll in Quill's window",
+        title: "Scroll in Oxiplane's window",
         description: "Use to scroll the element under a node or point by dx, dy pixels: dy > 0 scrolls down (shows what is below), \
 dy < 0 scrolls up. Scrolling a chat's history marks what comes into view as read. \
 Add \"screenshot\": true for a picture of the window after scrolling. \
@@ -109,7 +109,7 @@ Output: {scrolled {dx, dy}, focus, added, refusals, screenshot}, plus a PNG imag
     },
     Tool {
         name: "hover_element",
-        title: "Hover in Quill's window",
+        title: "Hover in Oxiplane's window",
         description: "Use to move the pointer over an element, for a tooltip or hover controls, then read_ui_tree to see them. \
 Add \"screenshot\": true to see the tooltip or hover state as a picture. \
 Example input: {\"target\": {\"node\": \"3f2a\"}}. Output: {hovered {id, role, name}, added [nodes that appeared], screenshot}, plus a PNG image when asked.",
@@ -120,7 +120,7 @@ Example input: {\"target\": {\"node\": \"3f2a\"}}. Output: {hovered {id, role, n
     },
     Tool {
         name: "open_menu",
-        title: "Open a context menu in Quill's window",
+        title: "Open a context menu in Oxiplane's window",
         description: "Use to right-click an element and get the menu that opens. Then click_element one of the menu nodes, or press_keys \
 {\"keys\": \"escape\"} to close it. Menu items that delete, report, block or leave are refused when clicked. \
 Add \"screenshot\": true for a picture of the open menu. \
@@ -217,13 +217,13 @@ fn target_only_schema() -> Value {
 pub(super) fn bridge_error(error: BridgeError) -> ToolError {
     match error {
         BridgeError::Busy => ToolError::new(
-            "Quill's window is busy with other agent commands. Wait a moment, then retry.",
+            "Oxiplane's window is busy with other agent commands. Wait a moment, then retry.",
         ),
         BridgeError::Timeout => ToolError::new(
-            "Quill's window did not answer within 15 seconds. Make sure Quill's window is open and not minimised, then retry.",
+            "Oxiplane's window did not answer within 15 seconds. Make sure Oxiplane's window is open and not minimised, then retry.",
         ),
         BridgeError::RanNoAnswer => ToolError::new(
-            "Quill's window ran this command but did not answer within 15 seconds, so the result is lost. Do NOT repeat it: call read_ui_tree to see what it did.",
+            "Oxiplane's window ran this command but did not answer within 15 seconds, so the result is lost. Do NOT repeat it: call read_ui_tree to see what it did.",
         ),
     }
 }
@@ -308,25 +308,25 @@ fn finish_ui_send(send: UiSend) -> Result<String, ToolError> {
     let ctx = Ctx::active()?;
     if ctx.account != send.account {
         return Err(ToolError::new(
-            "The message stays in Quill's message box: the window switched to another account before it could be sent. Ask the user to switch back and send it again.",
+            "The message stays in Oxiplane's message box: the window switched to another account before it could be sent. Ask the user to switch back and send it again.",
         ));
     }
     let me = my_user_id(&ctx)?;
     let target = granted(&ctx, send.chat_id, me)?.ok_or_else(|| {
         ToolError::new(format!(
-            "The message stays in Quill's message box: chat {} is not granted to agents. Call request_access {{\"chat\": {}, \"scope\": \"read_write\", \"reason\": ...}}.",
+            "The message stays in Oxiplane's message box: chat {} is not granted to agents. Call request_access {{\"chat\": {}, \"scope\": \"read_write\", \"reason\": ...}}.",
             send.chat_id, send.chat_id
         ))
     })?;
     if !target.scope.allows(Scope::ReadWrite) {
         return Err(ToolError::new(format!(
-            "The message stays in Quill's message box: \"{}\" is granted for reading only. Call request_access {{\"chat\": {}, \"scope\": \"read_write\", \"reason\": ...}}.",
+            "The message stays in Oxiplane's message box: \"{}\" is granted for reading only. Call request_access {{\"chat\": {}, \"scope\": \"read_write\", \"reason\": ...}}.",
             target.title, target.chat_id
         )));
     }
     if stranger_bot(&ctx, &target) {
         return Err(ToolError::new(format!(
-            "The message stays in Quill's message box: \"{}\" is a bot the user never wrote to. Ask the user to start it, or request_access for it.",
+            "The message stays in Oxiplane's message box: \"{}\" is a bot the user never wrote to. Ask the user to start it, or request_access for it.",
             target.title
         )));
     }
@@ -353,7 +353,7 @@ fn finish_ui_send(send: UiSend) -> Result<String, ToolError> {
         .and_then(Value::as_i64)
         .unwrap_or(0);
     let note = if cleared.is_err() {
-        " Quill's message box could not be cleared; it may still hold the text, so tell the user not to press Enter again."
+        " Oxiplane's message box could not be cleared; it may still hold the text, so tell the user not to press Enter again."
     } else {
         ""
     };
@@ -401,7 +401,7 @@ fn not_plain(request: &Value) -> Option<&'static str> {
 
 fn keep_draft(error: ToolError) -> ToolError {
     ToolError::new(format!(
-        "The message stays in Quill's message box, not sent. {}",
+        "The message stays in Oxiplane's message box, not sent. {}",
         error.0
     ))
 }
@@ -423,7 +423,7 @@ fn done_output(
     } = reply
     else {
         return Err(ToolError::new(
-            "Quill's window gave an unexpected answer. Retry.",
+            "Oxiplane's window gave an unexpected answer. Retry.",
         ));
     };
     let sent = ui_send.map(finish_ui_send).transpose()?;
@@ -476,12 +476,12 @@ pub fn read_ui_tree(args: &Value) -> Result<ToolOutput, ToolError> {
     let limit = super::int_arg(args, "limit", DEFAULT_LIMIT, 1, MAX_LIMIT)? as usize;
     let UiReply::Tree(tree) = run(UiCommand::ReadTree)? else {
         return Err(ToolError::new(
-            "Quill's window gave an unexpected answer. Retry.",
+            "Oxiplane's window gave an unexpected answer. Retry.",
         ));
     };
     let nodes = tree.filter(filter, role);
     let mut text = format!(
-        "Quill window {}x{} px (scale {}), {} elements{}. {SIDE_EFFECTS}\n",
+        "Oxiplane window {}x{} px (scale {}), {} elements{}. {SIDE_EFFECTS}\n",
         tree.width,
         tree.height,
         tree.scale,
@@ -750,12 +750,18 @@ mod tests {
             .err()
             .map(|e| e.0)
             .unwrap_or_default();
-        assert!(error.contains("Let agents drive Quill's window"), "{error}");
+        assert!(
+            error.contains("Let agents drive Oxiplane's window"),
+            "{error}"
+        );
         let error = click_element(&json!({"target": {"x": 1, "y": 1}}))
             .err()
             .map(|e| e.0)
             .unwrap_or_default();
-        assert!(error.contains("Let agents drive Quill's window"), "{error}");
+        assert!(
+            error.contains("Let agents drive Oxiplane's window"),
+            "{error}"
+        );
         crate::agent::access::set_enabled(false);
         let error = read_ui_tree(&json!({}))
             .err()

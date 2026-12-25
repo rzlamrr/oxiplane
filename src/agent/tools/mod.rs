@@ -53,7 +53,7 @@ impl From<TdError> for ToolError {
     fn from(error: TdError) -> Self {
         match error {
             TdError::Td { code: 401, .. } => ToolError::new(
-                "Quill is not signed in to Telegram yet. Ask the user to sign in to Quill, then retry.",
+                "Oxiplane is not signed in to Telegram yet. Ask the user to sign in to Oxiplane, then retry.",
             ),
             TdError::Td { code: 429, message } => ToolError::new(format!(
                 "Telegram is rate limiting this account ({message}). Wait the number of seconds it names, then retry."
@@ -62,10 +62,10 @@ impl From<TdError> for ToolError {
                 ToolError::new(format!("Telegram returned error {code}: {message}."))
             }
             TdError::Timeout => ToolError::new(
-                "Quill got no answer from Telegram within 30 seconds. Call quill_status to check the connection, then retry.",
+                "Oxiplane got no answer from Telegram within 30 seconds. Call quill_status to check the connection, then retry.",
             ),
             TdError::Send => ToolError::new(
-                "Quill could not pass the request to Telegram. Call quill_status, then retry.",
+                "Oxiplane could not pass the request to Telegram. Call quill_status, then retry.",
             ),
         }
     }
@@ -80,12 +80,12 @@ pub(crate) struct Ctx {
 impl Ctx {
     fn active() -> Result<Self, ToolError> {
         let root = crate::settings::safe_app_root().ok_or_else(|| {
-            ToolError::new("Quill has no data folder. Restart Quill, then retry.")
+            ToolError::new("Oxiplane has no data folder. Restart Oxiplane, then retry.")
         })?;
         let account = crate::settings::active_account(&root);
         let client = td::client_for(&account).ok_or_else(|| {
             ToolError::new(
-                "Quill has no connected account yet. Ask the user to open Quill and sign in, then retry.",
+                "Oxiplane has no connected account yet. Ask the user to open Oxiplane and sign in, then retry.",
             )
         })?;
         Ok(Self { account, client })
@@ -181,8 +181,8 @@ struct Tool {
 const READ_TOOLS: &[Tool] = &[
     Tool {
         name: "quill_status",
-        title: "Quill status",
-        description: "Start here. Shows whether Quill is signed in, which account agents act on, \
+        title: "Oxiplane status",
+        description: "Start here. Shows whether Oxiplane is signed in, which account agents act on, \
 which chats this agent may read or write (grants), and which tools work right now. \
 Example input: {}. Output: account (name, username, user_id), grants (defaults, all_chats, contacts, chats), tools, ui_driver.",
         schema: no_arguments,
@@ -326,7 +326,7 @@ Example input: {\"chat\": \"@some_bot\", \"timeout_seconds\": 60}. Output: messa
     Tool {
         name: "request_access",
         title: "Ask the user for access",
-        description: "Use when a tool says a chat or the contact list is not granted. Shows a prompt in Quill and waits up to \
+        description: "Use when a tool says a chat or the contact list is not granted. Shows a prompt in Oxiplane and waits up to \
 two minutes for the user's answer. Ask for one thing per call and say why. \
 Example input: {\"chat\": \"Ann Lee\", \"scope\": \"read\", \"reason\": \"To summarize what Ann sent this week.\"}, \
 or {\"contacts\": true, \"reason\": \"To find Ann's chat.\"}. Output: {granted, scope}.",
@@ -411,7 +411,7 @@ impl Drop for CallScope {
 
 /// What a write answers when Quill locked while it waited its turn: the
 /// check runs before anything goes out, so nothing did.
-pub(crate) const LOCKED_BEFORE_SENDING_MESSAGE: &str = "Quill was locked while this waited its turn, so nothing was sent or changed. Ask the user to unlock Quill, then retry.";
+pub(crate) const LOCKED_BEFORE_SENDING_MESSAGE: &str = "Oxiplane was locked while this waited its turn, so nothing was sent or changed. Ask the user to unlock Oxiplane, then retry.";
 
 /// What a write answers when the user changed which chats agents may use
 /// while it waited (at the confirm prompt or in the paced queue): the grant
@@ -440,7 +440,7 @@ pub(crate) fn still_allowed() -> Result<(), ToolError> {
     }
     if !crate::agent::access::enabled() || crate::agent::access::generation() != began.access {
         return Err(ToolError::new(
-            "Agent access was turned off in Quill, so nothing was sent or changed. Ask the user to turn it back on.",
+            "Agent access was turned off in Oxiplane, so nothing was sent or changed. Ask the user to turn it back on.",
         ));
     }
     if crate::agent::grants::generation() != began.grants {

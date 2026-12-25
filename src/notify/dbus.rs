@@ -13,7 +13,7 @@ pub const OBJECT_PATH: &str = "/org/freedesktop/Notifications";
 pub const INTERFACE: &str = "org.freedesktop.Notifications";
 
 /// The `app_name` argument of `Notify`.
-pub const APP_NAME: &str = "Quill";
+pub const APP_NAME: &str = "Oxiplane";
 
 /// The `desktop-entry` hint: the installed desktop file's id, so the daemon
 /// can show the app icon and group the notifications under the app.

@@ -276,14 +276,14 @@ pub(in crate::ui) fn app_menus_with(
     // The standard AppKit app menu: GPUI builds the menu bar from data, so
     // Services and the Hide commands exist only when listed here.
     #[cfg(target_os = "macos")]
-    menus.push(Menu::new("Quill").items([
+    menus.push(Menu::new("Oxiplane").items([
         MenuItem::action(tr(keys::Q_PREFS_SETTINGS), OpenSettings),
         MenuItem::action(tr(keys::Q_PREFS_LOCK_QUILL), LockApp),
         MenuItem::separator(),
         MenuItem::os_submenu(tr(keys::MAC_MENU_SERVICES), SystemMenuType::Services),
         MenuItem::separator(),
         MenuItem::action(
-            tr_with(keys::MAC_MENU_HIDE_TELEGRAM, &[("telegram", "Quill")]),
+            tr_with(keys::MAC_MENU_HIDE_TELEGRAM, &[("telegram", "Oxiplane")]),
             HideApp,
         ),
         MenuItem::action(tr(keys::MAC_MENU_HIDE_OTHERS), HideOtherApps),

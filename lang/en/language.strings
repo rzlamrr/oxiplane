@@ -34,5 +34,5 @@
 "qll_language_link_progress" = "Progress";
 "qll_language_link_status" = "Status";
 "qll_language_link_beta" = "Beta";
-"qll_language_link_about" = "Quill will switch its interface to {lang_name}. Strings that are not translated yet stay in English. You can switch back at any time in Settings → Language.";
-"qll_language_link_already" = "Quill already uses this language. You can pick another one at any time in Settings → Language.";
+"qll_language_link_about" = "Oxiplane will switch its interface to {lang_name}. Strings that are not translated yet stay in English. You can switch back at any time in Settings → Language.";
+"qll_language_link_already" = "Oxiplane already uses this language. You can pick another one at any time in Settings → Language.";

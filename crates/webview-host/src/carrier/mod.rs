@@ -155,7 +155,7 @@ pub fn run() {
                 .filter(|scope| scope.allows_navigation(url.expose()));
             let (Some(scope), Some(keys)) = (scope, BridgeKeys::random()) else {
                 emit(&CarrierEvent::Failed {
-                    failure: load_failed("the carrier's address is not one Quill accepts"),
+                    failure: load_failed("the carrier's address is not one Oxiplane accepts"),
                 });
                 return;
             };
@@ -203,7 +203,7 @@ fn host(
     let data_dir = data_dir.map(PathBuf::from);
 
     let Ok(window) = WindowBuilder::new()
-        .with_title("Quill web proxy")
+        .with_title("Oxiplane web proxy")
         .with_visible(false)
         .with_focused(false)
         .with_inner_size(tao::dpi::LogicalSize::new(480.0, 360.0))

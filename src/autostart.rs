@@ -137,7 +137,7 @@ fn xml_escape(text: &str) -> String {
 fn render_file(platform: Platform, exe: &Path) -> String {
     match platform {
         Platform::Linux => format!(
-            "[Desktop Entry]\nType=Application\nName=Quill\nExec={}\nTerminal=false\n",
+            "[Desktop Entry]\nType=Application\nName=Oxiplane\nExec={}\nTerminal=false\n",
             desktop_exec(exe)
         ),
         Platform::MacOs => format!(

@@ -11,5 +11,5 @@
 "qll_language_link_progress" = "進度";
 "qll_language_link_status" = "狀態";
 "qll_language_link_beta" = "測試版";
-"qll_language_link_about" = "Quill 的介面會切換成{lang_name}。還沒翻的部分會保持英文。你隨時可以在設定 › 語言裡切換回來。";
-"qll_language_link_already" = "Quill 已經在用這個語言了。你隨時可以在設定 › 語言裡換成別的。";
+"qll_language_link_about" = "Oxiplane 的介面會切換成{lang_name}。還沒翻的部分會保持英文。你隨時可以在設定 › 語言裡切換回來。";
+"qll_language_link_already" = "Oxiplane 已經在用這個語言了。你隨時可以在設定 › 語言裡換成別的。";

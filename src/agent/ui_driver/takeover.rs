@@ -683,12 +683,12 @@ pub fn refusal() -> Option<String> {
 }
 
 pub fn paused_refusal() -> String {
-    "The user took control of Quill, so the UI driver is paused. Wait, then call quill_status to see when you can drive again (ui_driver.paused turns false)."
+    "The user took control of Oxiplane, so the UI driver is paused. Wait, then call quill_status to see when you can drive again (ui_driver.paused turns false)."
         .into()
 }
 
 pub fn stopped_refusal() -> String {
-    "The user pressed Stop in Quill: don't drive its window again. Tell the user; the chat tools (list_chats, read_history, send_message...) still work. Reconnecting does not undo Stop; only the user can, in Quill's settings."
+    "The user pressed Stop in Oxiplane: don't drive its window again. Tell the user; the chat tools (list_chats, read_history, send_message...) still work. Reconnecting does not undo Stop; only the user can, in Oxiplane's settings."
         .into()
 }
 

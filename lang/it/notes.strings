@@ -25,7 +25,7 @@
 "qll_notes_server_error" = "Telegram ha avuto un problema. Riprova tra un momento.";
 "qll_notes_something_went_wrong" = "Qualcosa è andato storto. Riprova.";
 "qll_notes_text_too_long" = "Il messaggio è troppo lungo (massimo {limit} caratteri).";
-"qll_notes_agent_driving" = "Un agente stava controllando Quill, quindi non è stato inviato. Gli agenti scrivono con i propri strumenti.";
+"qll_notes_agent_driving" = "Un agente stava controllando Oxiplane, quindi non è stato inviato. Gli agenti scrivono con i propri strumenti.";
 "qll_notes_voice_note_not_sent_window_closed" = "Messaggio vocale non inviato: la finestra della chat è stata chiusa.";
 "qll_notes_no_story_can_be_added" = "Nessuna di queste storie può essere aggiunta a un album.";
 "qll_notes_stories_skipped#one" = "Saltata {count} storia che non può essere aggiunta agli album.";

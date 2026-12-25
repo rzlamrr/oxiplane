@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Refer to the app as Quill; use Telegram only for the service.
+# Refer to the app as Oxiplane; use Telegram only for the service.
 #
 # Fails when a non-comment line in src/ or crates/ (.rs) uses wording that
 # calls this app "Telegram" / "Telegram Desktop". Legitimate uses (naming the
@@ -71,7 +71,7 @@ done
 
 if [ $fail = 1 ]; then
   echo
-  echo "Refer to the app as Quill; use Telegram only for the service."
+  echo "Refer to the app as Oxiplane; use Telegram only for the service."
   echo "If a hit really means Telegram (the service, another app), add 'path|text' to $allow."
   exit 1
 fi

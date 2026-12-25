@@ -519,7 +519,7 @@ fn sessions_terminate_ok_triggers_authoritative_refetch() {
             .ingest(
                 copy_and_parse(
                     &format!(
-                        r#"{{"@type":"sessions","@extra":"{fetch_extra}","sessions":[{{"@type":"session","id":11,"is_current":true,"device_model":"Device 11","application_name":"Quill"}}]}}"#
+                        r#"{{"@type":"sessions","@extra":"{fetch_extra}","sessions":[{{"@type":"session","id":11,"is_current":true,"device_model":"Device 11","application_name":"Oxiplane"}}]}}"#
                     ),
                     &seq,
                     &dyn_sink,

@@ -11,12 +11,12 @@
 "qll_oxi_read_after_reply_about" = "Only matters while read receipts are off.";
 "qll_oxi_sec_kept" = "Deleted and edited messages";
 "qll_oxi_keep_deleted" = "Keep deleted messages";
-"qll_oxi_keep_deleted_about" = "Messages others delete stay in the chat, marked as deleted, until you quit Quill. Secret chats and messages with a timer are never kept.";
+"qll_oxi_keep_deleted_about" = "Messages others delete stay in the chat, marked as deleted, until you quit Oxiplane. Secret chats and messages with a timer are never kept.";
 "qll_oxi_keep_edits" = "Keep edit history";
-"qll_oxi_keep_edits_about" = "Right-click an edited message to see its earlier text. Kept until you quit Quill.";
+"qll_oxi_keep_edits_about" = "Right-click an edited message to see its earlier text. Kept until you quit Oxiplane.";
 "qll_oxi_sec_streamer" = "Streamer mode";
-"qll_oxi_streamer" = "Hide Quill from screen capture";
-"qll_oxi_streamer_about" = "Quill's windows don't show up in recordings, screenshots and screen sharing. Notifications shown by the system still do.";
+"qll_oxi_streamer" = "Hide Oxiplane from screen capture";
+"qll_oxi_streamer_about" = "Oxiplane's windows don't show up in recordings, screenshots and screen sharing. Notifications shown by the system still do.";
 "qll_oxi_streamer_unsupported" = "Linux doesn't let apps hide a window from screen capture, so this has no effect here.";
 "qll_oxi_deleted" = "deleted";
 "qll_oxi_edit_history" = "Edit History";

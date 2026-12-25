@@ -154,11 +154,11 @@ fn report_text(info: *const EXCEPTION_POINTERS) -> String {
         .map(|elapsed| elapsed.as_secs())
         .unwrap_or(0);
     format!(
-        "Quill closed because of a native crash.\n\
+        "Oxiplane closed because of a native crash.\n\
          exception code: {code:#010x}\n\
          exception address: {address:#x}\n\
          time: {now} (unix seconds)\n\
-         Quill {version}\n\
+         Oxiplane {version}\n\
          os: {os} ({arch})\n\
          pid: {pid}\n\
          started: {started} (unix seconds)\n\

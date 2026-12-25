@@ -322,7 +322,7 @@
 "qll_chat_forward_2" = "Forward {count}";
 "qll_chat_frequent_contacts" = "Frequent contacts";
 "qll_chat_from" = "From…";
-"qll_chat_get_latest_quill" = "Get latest Quill";
+"qll_chat_get_latest_quill" = "Get latest Oxiplane";
 "qll_chat_getting_link_info" = "Getting link info…";
 "qll_chat_gifs_closed" = "GIFs closed";
 "qll_chat_global" = "Global";
@@ -451,11 +451,11 @@
 "qll_chat_put_the_cursor_inside_a" = "Put the cursor inside a code block first.";
 "qll_chat_widget_failed" = "This widget couldn't start.";
 "qll_chat_widgets_off_title" = "Widgets are off";
-"qll_chat_widgets_off_text" = "This message has a widget, a small program from the bot. Quill doesn't run widgets unless you turn them on.";
+"qll_chat_widgets_off_text" = "This message has a widget, a small program from the bot. Oxiplane doesn't run widgets unless you turn them on.";
 "qll_chat_widgets_turn_on" = "Turn On Widgets…";
 "qll_chat_widgets_warning_title" = "Run widgets from bots?";
-"qll_chat_widgets_warning_what" = "A widget is a program written by whoever runs the bot. Turning widgets on lets every widget in every chat run inside Quill, on this computer, for all your accounts.";
-"qll_chat_widgets_warning_risk" = "Quill keeps widgets in a sandbox, but sandboxes have flaws. Flaws that let a widget break out and run its own code have already been found and fixed. One more would let a widget read your chats, take over your Telegram account, steal your files or install malware, just because you scrolled past it.";
+"qll_chat_widgets_warning_what" = "A widget is a program written by whoever runs the bot. Turning widgets on lets every widget in every chat run inside Oxiplane, on this computer, for all your accounts.";
+"qll_chat_widgets_warning_risk" = "Oxiplane keeps widgets in a sandbox, but sandboxes have flaws. Flaws that let a widget break out and run its own code have already been found and fixed. One more would let a widget read your chats, take over your Telegram account, steal your files or install malware, just because you scrolled past it.";
 "qll_chat_widgets_warning_advice" = "Leave widgets off unless you trust every bot and every person who can message you. You can turn them off again in Settings › Privacy and Security.";
 "qll_chat_widgets_warning_understand" = "I understand that a widget could take over this computer and my accounts";
 "qll_chat_widgets_warning_confirm" = "Turn On Widgets";
@@ -467,7 +467,7 @@
 "qll_chat_quality_compressed" = "Compressed";
 "qll_chat_quality_hd" = "HD";
 "qll_chat_query" = "“{query}”";
-"qll_chat_quill_cannot_display_this_message" = "Quill cannot display this message. A newer release may support it.";
+"qll_chat_quill_cannot_display_this_message" = "Oxiplane cannot display this message. A newer release may support it.";
 "qll_chat_quote" = "Quote";
 "qll_chat_quote_reply" = "Quote & Reply";
 "qll_chat_reacted" = "{reacted}/{seen} Reacted";
@@ -659,7 +659,7 @@
 "lng_context_view_profile" = "View profile";
 "lng_proxy_sponsor" = "Proxy sponsor";
 "lng_badge_psa_default" = "PSA";
-"lng_proxy_sponsor_about" = "This channel is shown by your proxy server.\nTo remove this channel from your chat list,\ndisable the proxy in Quill Settings.";
+"lng_proxy_sponsor_about" = "This channel is shown by your proxy server.\nTo remove this channel from your chat list,\ndisable the proxy in Oxiplane Settings.";
 "lng_about_psa_default" = "This message provides you with a public service announcement. To remove it from your chat list, right click it and select **Hide**.";
 "lng_context_hide_psa" = "Hide this announcement";
 "qll_chat_could_not_hide_the_announcement" = "Could not hide the announcement";
@@ -705,7 +705,7 @@
 
 // Threads, comments, seen/read rows and message-menu notes. The lng_* keys
 // are tdesktop's, so TDLib translates them into every language; the qll_*
-// keys are Quill-only and get a hand-written overlay.
+// keys are Oxiplane-only and get a hand-written overlay.
 "lng_comments_header#one" = "{count} comment";
 "lng_comments_header#other" = "{count} comments";
 "lng_comments_header_none" = "Comments";
@@ -761,7 +761,7 @@
 "qll_chat_link_invoice_broken" = "This invoice link is broken.";
 "qll_chat_link_language_broken" = "This language link is broken.";
 "qll_chat_link_live_stream_broken" = "This live stream link is broken.";
-"qll_chat_link_not_supported" = "This link isn't supported by Quill yet.";
+"qll_chat_link_not_supported" = "This link isn't supported by Oxiplane yet.";
 "qll_chat_link_phone_broken" = "This phone number link is broken.";
 "qll_chat_link_share_invalid" = "This share link can't be used.";
 "qll_chat_link_style_invalid" = "This style was deleted or the link is invalid.";
@@ -770,9 +770,9 @@
 "qll_chat_privacy_policy_link" = "The Telegram Privacy Policy is at https://telegram.org/privacy.";
 "qll_chat_sign_in_code_already" = "This is a sign-in code link. Codes are only used while signing in, and you are already signed in.";
 "qll_av_mic_error" = "Couldn't start the microphone: {raw}";
-"qll_av_mic_error_permission_linux" = "Quill can't use the microphone: {raw}";
-"qll_av_mic_permission_macos" = "Quill can't use the microphone. Allow it in System Settings → Privacy & Security → Microphone.";
-"qll_av_mic_permission_windows" = "Quill can't use the microphone. Allow it in Settings › Privacy & security › Microphone.";
+"qll_av_mic_error_permission_linux" = "Oxiplane can't use the microphone: {raw}";
+"qll_av_mic_permission_macos" = "Oxiplane can't use the microphone. Allow it in System Settings → Privacy & Security → Microphone.";
+"qll_av_mic_permission_windows" = "Oxiplane can't use the microphone. Allow it in Settings › Privacy & security › Microphone.";
 "qll_chat_encryption_key_note" = "This image and text were derived from the encryption key for this secret chat with {name}.\n\nIf they look the same on {name}'s device, end-to-end encryption is guaranteed.";
 "qll_chat_quote_part_of_message" = "Quote Part of Message";
 "qll_chat_reply_to_message_from_chat" = "Reply to a message from {chat}";

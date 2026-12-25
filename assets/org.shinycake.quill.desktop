@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Quill
+Name=Oxiplane
 Comment=Unofficial Telegram desktop client
 Exec=quill %u
 Icon=quill
@@ -12,6 +12,6 @@ MimeType=x-scheme-handler/tg;
 Actions=quit;
 
 [Desktop Action quit]
-Name=Quit Quill
+Name=Quit Oxiplane
 Exec=quill --quit
 Icon=application-exit

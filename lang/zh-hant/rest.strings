@@ -9,7 +9,7 @@
 "qll_rest_checking_the_gift_code" = "正在檢查禮物兌換碼…";
 "qll_rest_connection_to_telegram_was_closed" = "與 Telegram 的連線已中斷";
 "qll_rest_could_not_log_out_e" = "沒辦法登出：{e}";
-"qll_rest_restart_quill_to_finish_logging_out" = "重新啟動 Quill 就能完成登出。在那之前不會有任何連線。";
+"qll_rest_restart_quill_to_finish_logging_out" = "重新啟動 Oxiplane 就能完成登出。在那之前不會有任何連線。";
 "qll_rest_could_not_check_the_gift" = "禮物兌換碼查不了";
 "qll_rest_could_not_look_up_the" = "查不到這個語言";
 "qll_rest_could_not_use_the_gift" = "禮物兌換碼用不了";

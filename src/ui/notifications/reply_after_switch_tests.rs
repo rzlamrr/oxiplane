@@ -213,7 +213,7 @@ fn an_avatar_decode_is_held_and_queues_later_notifications(cx: &mut TestAppConte
     let photo = std::path::PathBuf::from("/definitely/not/a/photo.jpg");
     app.update_in(&mut vcx, |app, _, cx| {
         let note = |text: &str| {
-            quill::notify::OsNotification::about_app("Quill".to_string(), text.to_string())
+            quill::notify::OsNotification::about_app("Oxiplane".to_string(), text.to_string())
         };
         app.show_notification_with_photo(None, note("one"), Some(photo.clone()), None, false, cx);
         app.show_notification_with_photo(None, note("two"), Some(photo.clone()), None, false, cx);

@@ -99,7 +99,7 @@ pub fn decide_call_notify(input: &CallNotifyInput) -> Option<CallNotification> {
         "Incoming voice call"
     };
     let (title, body) = if input.locked {
-        ("Quill".to_string(), kind.to_string())
+        ("Oxiplane".to_string(), kind.to_string())
     } else {
         (input.caller.to_string(), kind.to_string())
     };
@@ -169,7 +169,7 @@ pub fn parse_call_notification_tag(tag: &str) -> Option<(&str, i32)> {
 /// The Linux command: `notify-send --wait` prints the picked action name.
 pub fn linux_call_command(notification: &CallNotification) -> NotificationCommand {
     let mut args = vec![
-        "--app-name=Quill".to_string(),
+        "--app-name=Oxiplane".to_string(),
         "--category=call.incoming".to_string(),
         "--urgency=critical".to_string(),
         "--wait".to_string(),
@@ -301,7 +301,7 @@ mod tests {
     #[test]
     fn a_locked_app_hides_the_caller_and_keeps_the_call_answerable() {
         let n = decide_call_notify(&input(false, None, true)).expect("notify");
-        assert_eq!(n.title, "Quill");
+        assert_eq!(n.title, "Oxiplane");
         assert!(!n.title.contains("Ada"));
         assert_eq!(call_buttons(&n).len(), 2);
         let command = linux_call_command(&n);

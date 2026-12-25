@@ -216,7 +216,7 @@ pub(crate) fn deep_link_error_text(flow: Option<&DeepLinkState>, code: i32) -> S
             ..
         }) if not_found => "This invite link is broken or has expired.".to_string(),
         Some(DeepLinkState::ResolvingInfo { .. }) if not_found => {
-            "This link isn't supported by Quill.".to_string()
+            "This link isn't supported by Oxiplane.".to_string()
         }
         _ => format!("Couldn't open the link (error {code})."),
     }

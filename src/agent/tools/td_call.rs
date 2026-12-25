@@ -30,7 +30,7 @@ pub(super) const TOOLS: &[Tool] = &[Tool {
 as the user and returns TDLib's answer. Grants apply to every chat id in the request: reads need read, changes to one chat need \
 read_write, and sends are paced like send_message and return final message ids. Changes that name no chat, anything touching the \
 account (sessions, password, phone, privacy, web logins, bot buttons) and anything that can spend Stars, TON or money wait for the \
-user to click Allow in Quill: pass reason. Raw file access and Quill's own options never run. Answers leave out chats the agent may \
+user to click Allow in Oxiplane: pass reason. Raw file access and Oxiplane's own options never run. Answers leave out chats the agent may \
 not read (lists count only what is left), phone numbers are removed, sponsored messages carry \"sponsored\": true. \
 Example input: {\"request\": {\"@type\": \"getChatPinnedMessage\", \"chat_id\": -1001234567890}}, or {\"request\": {\"@type\": \"setBio\", \
 \"bio\": \"Building things\"}, \"reason\": \"The user asked me to update their bio.\"}. Output: method, result (TDLib's answer object).",
@@ -48,7 +48,7 @@ fn schema() -> Value {
         "type": "object",
         "properties": {
             "request": {"type": "object", "description": "The TDLib request: an object with \"@type\" (the method) and its fields, as in the TDLib JSON interface."},
-            "reason": {"type": "string", "description": "One sentence for the user on why, shown when Quill must ask (account changes, changes that name no chat, anything that can spend money)."},
+            "reason": {"type": "string", "description": "One sentence for the user on why, shown when Oxiplane must ask (account changes, changes that name no chat, anything that can spend money)."},
         },
         "required": ["request"],
         "additionalProperties": false,
@@ -159,7 +159,7 @@ fn ask_user(
 ) -> Result<(), ToolError> {
     if reason.trim().is_empty() {
         return Err(ToolError::new(format!(
-            "{method} needs the user's click in Quill. Call td_call again with \"reason\": one sentence on why, which the user reads."
+            "{method} needs the user's click in Oxiplane. Call td_call again with \"reason\": one sentence on why, which the user reads."
         )));
     }
     let ask = Ask::Raw {
@@ -169,14 +169,14 @@ fn ask_user(
     };
     let (id, rx) = prompts::file(ctx.account.clone(), current_agent(), ask, reason.to_string())
         .ok_or_else(|| {
-            ToolError::new("Several requests are already waiting for the user in Quill. Wait for those answers, then retry.")
+            ToolError::new("Several requests are already waiting for the user in Oxiplane. Wait for those answers, then retry.")
         })?;
     match prompts::wait(id, &rx, ANSWER_WAIT) {
         Some(Decision::Allowed) => still_allowed(),
         Some(Decision::Denied) => {
             record(ctx, 0, "", "td_call", method, false, true);
             Err(ToolError::new(
-                "The user declined this in Quill. Do not retry it; ask the user what they want instead.",
+                "The user declined this in Oxiplane. Do not retry it; ask the user what they want instead.",
             ))
         }
         None => Err(ToolError::new(format!(
@@ -233,14 +233,14 @@ fn check_uploads(request: &Value) -> Result<(), ToolError> {
     local_paths(request, &mut paths);
     match paths.iter().find(|path| in_quill_data(Path::new(path))) {
         Some(path) => Err(ToolError::new(format!(
-            "{path} is inside Quill's own data folder; agents cannot upload files from there."
+            "{path} is inside Oxiplane's own data folder; agents cannot upload files from there."
         ))),
         None => Ok(()),
     }
 }
 
 /// What `td_call` answers while the user has turned raw TDLib calls off.
-pub const RAW_OFF_MESSAGE: &str = "The user turned off raw TDLib calls in Quill (Settings > Agent access > What agents can do). Use the other tools, or ask the user to turn raw calls back on.";
+pub const RAW_OFF_MESSAGE: &str = "The user turned off raw TDLib calls in Oxiplane (Settings > Agent access > What agents can do). Use the other tools, or ask the user to turn raw calls back on.";
 
 fn run(args: &Value) -> Result<ToolOutput, ToolError> {
     if !crate::agent::access::raw_calls() {
@@ -260,7 +260,7 @@ fn run(args: &Value) -> Result<ToolOutput, ToolError> {
     let entry = schema.functions.get(&method).ok_or_else(|| {
         let version = crate::pins::TDLIB_CMAKE_VERSION;
         ToolError::new(format!(
-            "TDLib has no method {method} (Quill is built with TDLib {version}). Check the name and case in the TDLib API reference."
+            "TDLib has no method {method} (Oxiplane is built with TDLib {version}). Check the name and case in the TDLib API reference."
         ))
     })?;
     let shape = Shape {

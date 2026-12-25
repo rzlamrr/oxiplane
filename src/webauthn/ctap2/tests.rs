@@ -38,7 +38,7 @@ fn creation() -> CreationOptions {
         rp_name: "Telegram".into(),
         user_id: vec![9, 8, 7],
         user_name: "+15550100".into(),
-        user_display_name: "Quill Test".into(),
+        user_display_name: "Oxiplane Test".into(),
         challenge: vec![1; 32],
         algorithms: vec![-257, -7],
         timeout_ms: 5_000,

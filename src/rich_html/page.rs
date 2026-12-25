@@ -11,7 +11,7 @@ use std::collections::HashMap;
 
 /// Names the saved page so it can be told apart from other HTML (tdesktop
 /// writes its own `RichExportGeneratorMarker`).
-pub const GENERATOR: &str = "Quill rich message export";
+pub const GENERATOR: &str = "Oxiplane rich message export";
 
 /// Text the page itself shows, in the interface language.
 #[derive(Debug, Clone, PartialEq, Eq)]

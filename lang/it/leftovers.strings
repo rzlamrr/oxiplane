@@ -2,8 +2,8 @@
 "qll_leftovers_1_message_selected" = "1 messaggio selezionato";
 "qll_leftovers_2_step_verification_password" = "Password della verifica in due passaggi";
 "qll_leftovers_account_limit_about" = "Fino a {limit} account; Telegram Premium su un account ne aggiunge uno in più (fino a {premium_limit}).";
-"qll_leftovers_allow_camera" = "Consenti a Quill di usare la fotocamera.";
-"qll_leftovers_allow_microphone" = "Consenti a Quill di usare il microfono.";
+"qll_leftovers_allow_camera" = "Consenti a Oxiplane di usare la fotocamera.";
+"qll_leftovers_allow_microphone" = "Consenti a Oxiplane di usare il microfono.";
 "qll_leftovers_also_pay_for_upgrade" = "Paga anche l'upgrade ({price})";
 "qll_leftovers_audio_start_failed" = "Impossibile avviare l'audio: {error}. La chiamata è attiva ma senza suono.";
 "qll_leftovers_call_connected_for" = "Connessi da {duration}";

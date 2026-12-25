@@ -325,7 +325,7 @@ jobs:
         run: |
           exe=dist/Quill.app/Contents/MacOS/quill
           "$exe" --version
-          [ -z "$WANT_VERSION" ] || test "$("$exe" --version)" = "Quill $WANT_VERSION"
+          [ -z "$WANT_VERSION" ] || test "$("$exe" --version)" = "Oxiplane $WANT_VERSION"
           test "$("$exe" --build-info)" = ui
           test "$("$exe" --release-asset-name)" = quill-macos-aarch64
           got="$("$exe" --embedded-credentials)"

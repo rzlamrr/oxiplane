@@ -185,7 +185,7 @@ fn fetch(url: &str, progress: &Progress) -> Result<Vec<u8>, DownloadError> {
         .new_agent();
     let mut response = agent
         .get(url)
-        .header("User-Agent", format!("Quill/{}", crate::version::APP))
+        .header("User-Agent", format!("Oxiplane/{}", crate::version::APP))
         .call()
         .map_err(|_| {
             DownloadError::from(

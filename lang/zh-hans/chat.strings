@@ -188,7 +188,7 @@
 "qll_chat_forward_2" = "转发 {count} 条";
 "qll_chat_frequent_contacts" = "常用联系人";
 "qll_chat_from" = "来自…";
-"qll_chat_get_latest_quill" = "获取最新版 Quill";
+"qll_chat_get_latest_quill" = "获取最新版 Oxiplane";
 "qll_chat_getting_link_info" = "正在获取链接信息…";
 "qll_chat_gifs_closed" = "已关闭 GIF";
 "qll_chat_global" = "全局";
@@ -316,11 +316,11 @@
 "qll_chat_put_the_cursor_inside_a" = "先把光标放进一个代码块里。";
 "qll_chat_widget_failed" = "这个小部件没能启动。";
 "qll_chat_widgets_off_title" = "小部件已关闭";
-"qll_chat_widgets_off_text" = "这条消息带一个小部件，也就是机器人给的一小段程序。除非你打开，Quill 不会运行小部件。";
+"qll_chat_widgets_off_text" = "这条消息带一个小部件，也就是机器人给的一小段程序。除非你打开，Oxiplane 不会运行小部件。";
 "qll_chat_widgets_turn_on" = "打开小部件…";
 "qll_chat_widgets_warning_title" = "要运行机器人给的小部件吗？";
-"qll_chat_widgets_warning_what" = "小部件是运营这个机器人的人写的程序。打开以后，每个聊天里的每个小部件都能在 Quill 里、在这台电脑上、在你所有账号下运行。";
-"qll_chat_widgets_warning_risk" = "Quill 把小部件关在沙箱里，但沙箱会有漏洞。能让人钻出去、跑自己代码的漏洞，以前就出现过，也已经修好了。要是再来一个，小部件只要被你在聊天里划过，就能读你的聊天、接管你的 Telegram 账号、偷走你的文件，或者装上恶意软件。";
+"qll_chat_widgets_warning_what" = "小部件是运营这个机器人的人写的程序。打开以后，每个聊天里的每个小部件都能在 Oxiplane 里、在这台电脑上、在你所有账号下运行。";
+"qll_chat_widgets_warning_risk" = "Oxiplane 把小部件关在沙箱里，但沙箱会有漏洞。能让人钻出去、跑自己代码的漏洞，以前就出现过，也已经修好了。要是再来一个，小部件只要被你在聊天里划过，就能读你的聊天、接管你的 Telegram 账号、偷走你的文件，或者装上恶意软件。";
 "qll_chat_widgets_warning_advice" = "除非你信任每一个机器人和每一个能给你发消息的人，否则就让小部件一直关着。你可以在设置 › 隐私和安全里再关掉。";
 "qll_chat_widgets_warning_understand" = "我明白小部件可能接管这台电脑和我的账号";
 "qll_chat_widgets_warning_confirm" = "打开小部件";
@@ -330,7 +330,7 @@
 "qll_chat_quality_compressed" = "压缩";
 "qll_chat_quality_hd" = "HD";
 "qll_chat_query" = "「{query}」";
-"qll_chat_quill_cannot_display_this_message" = "Quill 没法显示这条消息。更新的版本也许可以。";
+"qll_chat_quill_cannot_display_this_message" = "Oxiplane 没法显示这条消息。更新的版本也许可以。";
 "qll_chat_quote" = "引用";
 "qll_chat_quote_reply" = "引文与回复";
 "qll_chat_reacted" = "{reacted}/{seen} 人回应";
@@ -571,7 +571,7 @@
 "qll_chat_link_invoice_broken" = "这个账单链接已失效。";
 "qll_chat_link_language_broken" = "这个语言链接已失效。";
 "qll_chat_link_live_stream_broken" = "这个直播链接已失效。";
-"qll_chat_link_not_supported" = "Quill 还不支持这种链接。";
+"qll_chat_link_not_supported" = "Oxiplane 还不支持这种链接。";
 "qll_chat_link_phone_broken" = "这个电话号码链接已失效。";
 "qll_chat_link_share_invalid" = "这个分享链接用不了。";
 "qll_chat_link_style_invalid" = "这个风格已被删除，或者链接无效。";
@@ -580,9 +580,9 @@
 "qll_chat_privacy_policy_link" = "Telegram 隐私政策见 https://telegram.org/privacy。";
 "qll_chat_sign_in_code_already" = "这是登录验证码链接。验证码只在登录时用，而你已经登录了。";
 "qll_av_mic_error" = "麦克风没能启动：{raw}";
-"qll_av_mic_error_permission_linux" = "Quill 用不了麦克风：{raw}";
-"qll_av_mic_permission_macos" = "Quill 用不了麦克风。去系统设置 › 隐私与安全性 › 麦克风里允许一下。";
-"qll_av_mic_permission_windows" = "Quill 用不了麦克风。去设置 › 隐私和安全性 › 麦克风里允许一下。";
+"qll_av_mic_error_permission_linux" = "Oxiplane 用不了麦克风：{raw}";
+"qll_av_mic_permission_macos" = "Oxiplane 用不了麦克风。去系统设置 › 隐私与安全性 › 麦克风里允许一下。";
+"qll_av_mic_permission_windows" = "Oxiplane 用不了麦克风。去设置 › 隐私和安全性 › 麦克风里允许一下。";
 "qll_chat_encryption_key_note" = "这张图和这段文字都是从你和 {name} 这个私密聊天的加密密钥算出来的。\n\n如果它们在 {name} 的设备上看起来一样，就说明端到端加密靠得住。";
 "qll_chat_quote_part_of_message" = "引用消息的一部分";
 "qll_chat_reply_to_message_from_chat" = "回复 {chat} 里的一条消息";

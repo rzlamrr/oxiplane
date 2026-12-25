@@ -242,7 +242,7 @@ class Check(unittest.TestCase):
 
     QUILL = """#!/bin/sh
 case "$1" in
-  --version) echo "Quill 2026.1222.7500" ;;
+  --version) echo "Oxiplane 2026.1222.7500" ;;
   --build-info) echo ui ;;
   --embedded-credentials) echo embedded ;;
   --release-asset-name) echo quill-linux-x86_64 ;;
@@ -277,7 +277,7 @@ esac
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_another_version_fails(self):
-        self.assertIn("want 'Quill 2026.1222.7501'", self.check(version="2026.1222.7501").stderr)
+        self.assertIn("want 'Oxiplane 2026.1222.7501'", self.check(version="2026.1222.7501").stderr)
 
     def test_other_login_values_fail(self):
         self.assertIn("want none", self.check(credentials="none").stderr)

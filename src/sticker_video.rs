@@ -29,7 +29,7 @@ pub const CRF_LADDER: [u32; 6] = [28, 34, 40, 47, 55, 63];
 
 /// The toast when the source can't be read or the result won't fit
 /// (`lng_bad_video`, with the app's own name).
-pub const BAD_VIDEO_NOTE: &str = "Sorry, Quill can't process that type of video.";
+pub const BAD_VIDEO_NOTE: &str = "Sorry, Oxiplane can't process that type of video.";
 /// The "New Sticker" box's wait note while the sticker is encoded.
 pub const ENCODING_NOTE: &str = "Preparing the video…";
 /// The caption over the saved GIFs in the existing-sticker chooser.

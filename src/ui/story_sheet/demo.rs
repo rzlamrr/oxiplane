@@ -36,7 +36,7 @@ const HEBREW_CHANNEL: i64 = 9102;
 const GROUP: i64 = 9103;
 
 const CHATS: [&str; 3] = [
-    r#"{"@type":"updateNewChat","chat":{"id":9101,"title":"Quill Dev","type":{"@type":"chatTypeSupergroup","supergroup_id":9101,"is_channel":true},"unread_count":0}}"#,
+    r#"{"@type":"updateNewChat","chat":{"id":9101,"title":"Oxiplane Dev","type":{"@type":"chatTypeSupergroup","supergroup_id":9101,"is_channel":true},"unread_count":0}}"#,
     r#"{"@type":"updateNewChat","chat":{"id":9102,"title":"האריות השואגים של ציון 🚀","type":{"@type":"chatTypeSupergroup","supergroup_id":9102,"is_channel":true},"unread_count":0}}"#,
     r#"{"@type":"updateNewChat","chat":{"id":9103,"title":"מועדון המרק והסלט core","type":{"@type":"chatTypeSupergroup","supergroup_id":9103,"is_channel":false},"unread_count":0}}"#,
 ];

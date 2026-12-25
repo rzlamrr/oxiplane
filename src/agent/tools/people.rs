@@ -89,7 +89,7 @@ pub fn download_schema() -> Value {
         "properties": {
             "chat": chat_schema(),
             "message_id": {"type": "integer"},
-            "to": {"type": "string", "description": "An absolute folder (the file keeps its name, with (2) added if taken) or a new file path to copy the file to. Existing files are never overwritten. Without it you get the path in Quill's cache (read it, do not change it)."},
+            "to": {"type": "string", "description": "An absolute folder (the file keeps its name, with (2) added if taken) or a new file path to copy the file to. Existing files are never overwritten. Without it you get the path in Oxiplane's cache (read it, do not change it)."},
         },
         "required": ["chat", "message_id"],
         "additionalProperties": false,

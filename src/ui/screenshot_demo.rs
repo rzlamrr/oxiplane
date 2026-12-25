@@ -62,7 +62,7 @@ impl DemoSpec {
             setup: None,
             attachments: None,
             auth_inputs: false,
-            window_title: "Quill",
+            window_title: "Oxiplane",
             tray: false,
             ready_after_ms: 1500,
             linger_ms: 3500,

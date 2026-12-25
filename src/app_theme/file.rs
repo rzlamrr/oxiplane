@@ -41,7 +41,7 @@ impl ThemeFileError {
             Self::TooLarge => "That theme file is too large (the limit is 5 MB).".into(),
             Self::BadArchive => "That theme file could not be read.".into(),
             Self::BadPalette(why) => format!("That theme file has an error: {why}"),
-            Self::NothingToApply => "That theme file sets no colors Quill uses.".into(),
+            Self::NothingToApply => "That theme file sets no colors Oxiplane uses.".into(),
         }
     }
 }

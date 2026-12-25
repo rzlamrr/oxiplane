@@ -61,7 +61,7 @@ fn seed_chats(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
         ]
     };
     let mut jsons = Vec::new();
-    jsons.extend(chat(CHANNEL, "Quill Insiders", true, 640));
+    jsons.extend(chat(CHANNEL, "Oxiplane Insiders", true, 640));
     jsons.extend(chat(GROUP, "Bay Area Hikers", false, 412));
     apply(session, sink, seq, &jsons);
 }

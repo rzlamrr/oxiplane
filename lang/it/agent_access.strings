@@ -1,8 +1,8 @@
 // agent_access: Settings > Agent access (src/ui/settings_window/agent_access.rs, agent_grants.rs; the rest of the page is in agent_page.strings) and the agent request dialogs (src/ui/agent_dialogs.rs).
 "qll_agent_access" = "Accesso agenti";
-"qll_agent_access_about" = "Consenti agli agenti IA su questo computer, come Claude Code, di usare il tuo account Telegram tramite Quill. Possono connettersi solo le app in esecuzione con il tuo account utente, e Quill non invia mai i tuoi messaggi a un servizio IA.";
+"qll_agent_access_about" = "Consenti agli agenti IA su questo computer, come Claude Code, di usare il tuo account Telegram tramite Oxiplane. Possono connettersi solo le app in esecuzione con il tuo account utente, e Oxiplane non invia mai i tuoi messaggi a un servizio IA.";
 "qll_agent_access_allow" = "Consenti agenti";
-"qll_agent_access_switch_hint" = "Consenti alle app IA su questo computer di usare il tuo account Telegram tramite Quill. Disattivato per impostazione predefinita.";
+"qll_agent_access_switch_hint" = "Consenti alle app IA su questo computer di usare il tuo account Telegram tramite Oxiplane. Disattivato per impostazione predefinita.";
 "qll_agent_access_connect" = "Collega un agente";
 "qll_agent_access_claude_code" = "Claude Code";
 "qll_agent_access_claude_code_hint" = "Esegui questo comando in un terminale.";
@@ -50,15 +50,15 @@
 "qll_agent_request_deny" = "Non consentire";
 "qll_agent_request_allow" = "Consenti";
 "qll_agent_request_write_preview" = "Invierà:";
-"qll_agent_request_write_later" = "Quill lo chiede perché Conferma ogni invio è attivo. Puoi disattivarlo in Impostazioni, sotto Accesso agenti.";
+"qll_agent_request_write_later" = "Oxiplane lo chiede perché Conferma ogni invio è attivo. Puoi disattivarlo in Impostazioni, sotto Accesso agenti.";
 "qll_agent_request_raw" = "{agent} vuole eseguire {method}";
 "qll_agent_request_raw_account" = "Questo modifica il tuo account Telegram, il tuo profilo o il modo in cui accedi. Consenti solo se l'hai chiesto tu.";
 "qll_agent_request_raw_money" = "Questo può spendere stelle, TON o denaro dal tuo account. Consenti solo se l'hai chiesto tu.";
 "qll_agent_request_raw_preview" = "La richiesta:";
-"qll_agent_request_raw_later" = "Quill chiede sempre prima che un agente modifichi il tuo account o spenda denaro. Consenti vale solo per questa richiesta.";
+"qll_agent_request_raw_later" = "Oxiplane chiede sempre prima che un agente modifichi il tuo account o spenda denaro. Consenti vale solo per questa richiesta.";
 "qll_agent_confirm_sends" = "Conferma ogni invio";
 "qll_agent_confirm_sends_hint" = "Chiedi qui prima che un agente invii, inoltri, modifichi, elimini, reagisca o fissi. Bozze, segni di lettura, silenziamento, archiviazione e cartelle non chiedono mai.";
-"qll_agent_ui_driver" = "Lascia che gli agenti controllino la finestra di Quill";
+"qll_agent_ui_driver" = "Lascia che gli agenti controllino la finestra di Oxiplane";
 "qll_agent_ui_driver_hint" = "Gli agenti possono leggere la finestra, fare clic e scrivere al suo interno, solo nelle chat consentite qui sotto. Gli invii passano comunque dai controlli qui.";
 "qll_agent_connected_one" = "{agent} collegato";
 "qll_agent_connected_many" = "{count} agenti collegati";
@@ -100,7 +100,7 @@
 "qll_agent_tool_ui_send" = "Inviato dalla casella dei messaggi";
 "qll_agent_tool_ui_screenshot" = "Screenshot della finestra";
 "qll_agent_tool_td_call" = "Chiamata TDLib diretta";
-"qll_agent_activity_declined" = "rifiutata in Quill";
+"qll_agent_activity_declined" = "rifiutata in Oxiplane";
 "qll_agent_confirm_send_message" = "{agent} vuole inviare un messaggio in «{chat}»";
 "qll_agent_confirm_send_file" = "{agent} vuole inviare file in «{chat}»";
 "qll_agent_confirm_send_poll" = "{agent} vuole inviare un sondaggio in «{chat}»";
@@ -119,7 +119,7 @@
 "qll_agent_confirm_preview_reaction" = "Reazione:";
 "qll_agent_confirm_preview_message" = "Messaggio:";
 "qll_agent_activity_clear_hint" = "Elimina il registro di tutti gli account";
-"qll_agent_takeover_driving" = "{agent} sta controllando Quill";
+"qll_agent_takeover_driving" = "{agent} sta controllando Oxiplane";
 "qll_agent_takeover_stop" = "Ferma";
 "qll_agent_takeover_stop_hint" = "Ferma i clic e la scrittura dell'agente in questa finestra finché non disattivi e riattivi il controllo in Impostazioni. L'accesso agenti resta attivo.";
 "qll_agent_takeover_paused" = "In pausa";

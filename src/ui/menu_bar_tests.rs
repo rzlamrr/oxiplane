@@ -1404,8 +1404,8 @@ fn quill_main_window_menu_bar_navigation_and_shortcuts(cx: &mut TestAppContext) 
 
     vcx.simulate_keystrokes("down");
     draw_frames(&mut vcx);
-    let quit_item = find_a11y_node(&mut vcx, Role::MenuItem, Some("Quit Quill Ctrl+Q"))
-        .expect("Quit Quill item with shortcut");
+    let quit_item = find_a11y_node(&mut vcx, Role::MenuItem, Some("Quit Oxiplane Ctrl+Q"))
+        .expect("Quit Oxiplane item with shortcut");
     assert_eq!(quit_item.position_in_set, Some(1));
     assert_eq!(quit_item.keyboard_shortcut.as_deref(), Some("Ctrl+Q"));
     assert_eq!(a11y_focus(&mut vcx), Some(quit_item.id));

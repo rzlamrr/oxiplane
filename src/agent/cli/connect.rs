@@ -258,7 +258,7 @@ pub(super) fn run(global: &Global, args: &[String]) -> Result<Output, Failure> {
         return Err(Failure::new(
             Exit::LocalFile,
             format!(
-                "Quill is running from a temporary copy macOS made ({exe}), because it was opened from Downloads or a disk image. That path changes on every launch, so Quill won't put it in a config. Move Quill to /Applications, open it from there, then run this again."
+                "Oxiplane is running from a temporary copy macOS made ({exe}), because it was opened from Downloads or a disk image. That path changes on every launch, so Oxiplane won't put it in a config. Move Oxiplane to /Applications, open it from there, then run this again."
             ),
         ));
     }
@@ -302,7 +302,7 @@ pub(super) fn run(global: &Global, args: &[String]) -> Result<Output, Failure> {
         }
         text.push_str(&format!(
             "Or run `{} agent connect {} --yes` to add it for you; the old file is backed up first. \
-Then restart {} and turn on Agent access in Quill ({SWITCH_PLACE}).",
+Then restart {} and turn on Agent access in Oxiplane ({SWITCH_PLACE}).",
             cli_name(),
             app.arg_name(),
             app.label(),
@@ -313,7 +313,7 @@ Then restart {} and turn on Agent access in Quill ({SWITCH_PLACE}).",
         return Err(Failure::new(
             Exit::LocalFile,
             format!(
-                "Quill runs in a Flatpak sandbox and cannot edit {}'s settings. Run `{} agent connect {} --print` and add what it prints to {} yourself.",
+                "Oxiplane runs in a Flatpak sandbox and cannot edit {}'s settings. Run `{} agent connect {} --print` and add what it prints to {} yourself.",
                 app.label(),
                 exe,
                 app.arg_name(),
@@ -340,11 +340,15 @@ Then restart {} and turn on Agent access in Quill ({SWITCH_PLACE}).",
         })));
     }
     let mut text = match &outcome {
-        Merge::AlreadySet => format!("{} already has Quill in {}.", app.label(), path.display()),
+        Merge::AlreadySet => format!(
+            "{} already has Oxiplane in {}.",
+            app.label(),
+            path.display()
+        ),
         Merge::Written { replaced: true, .. } => {
-            format!("Replaced your Quill entry in {}.", path.display())
+            format!("Replaced your Oxiplane entry in {}.", path.display())
         }
-        Merge::Written { .. } => format!("Added Quill to {}.", path.display()),
+        Merge::Written { .. } => format!("Added Oxiplane to {}.", path.display()),
     };
     if let Some(backup) = &backup {
         text.push_str(&format!(" The old file is saved as {backup}."));
@@ -355,7 +359,7 @@ Then restart {} and turn on Agent access in Quill ({SWITCH_PLACE}).",
     }
     if matches!(outcome, Merge::Written { .. }) {
         text.push_str(&format!(
-            " Restart {} to load it, and turn on Agent access in Quill ({SWITCH_PLACE}).",
+            " Restart {} to load it, and turn on Agent access in Oxiplane ({SWITCH_PLACE}).",
             app.label()
         ));
     }
@@ -395,8 +399,8 @@ fn claude_code(global: &Global, exe: &str, print: bool) -> Output {
         return Output::Text(shown.join("\n"));
     }
     Output::Text(format!(
-        "Run this in a terminal to add Quill to Claude Code:\n\n  {}\n\n\
---scope user makes Quill available in every project. Then turn on Agent access in Quill \
+        "Run this in a terminal to add Oxiplane to Claude Code:\n\n  {}\n\n\
+--scope user makes Oxiplane available in every project. Then turn on Agent access in Oxiplane \
 ({SWITCH_PLACE}) and ask Claude to call quill_status.",
         shown.join("\n\n  ")
     ))
@@ -443,7 +447,7 @@ pub fn merge_into(path: &Path, entry: &Value) -> Result<Merge, Failure> {
             Ok(Value::Object(root)) => root,
             _ => {
                 return Err(local(format!(
-                    "{} is not a JSON object, so Quill left it alone. Fix it, or add the entry by hand (quill agent connect … --print).",
+                    "{} is not a JSON object, so Oxiplane left it alone. Fix it, or add the entry by hand (quill agent connect … --print).",
                     path.display()
                 )));
             }
@@ -454,7 +458,7 @@ pub fn merge_into(path: &Path, entry: &Value) -> Result<Merge, Failure> {
         .or_insert_with(|| Value::Object(Map::new()));
     let Some(servers) = servers.as_object_mut() else {
         return Err(local(format!(
-            "mcpServers in {} is not an object, so Quill left the file alone.",
+            "mcpServers in {} is not an object, so Oxiplane left the file alone.",
             path.display()
         )));
     };

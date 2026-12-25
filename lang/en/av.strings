@@ -284,7 +284,7 @@
 "qll_av_profile" = "… Profile";
 "qll_av_push_to_talk" = "Push-to-talk";
 "qll_av_quieter" = "Quieter ({volume}%)";
-"qll_av_quill_cant_play_this_video" = "Quill can't play this video here.";
+"qll_av_quill_cant_play_this_video" = "Oxiplane can't play this video here.";
 "qll_av_raise_hand" = "Raise Hand";
 "qll_av_reading_the_video" = "Reading the video…";
 "qll_av_recording" = " · Recording {record_duration}";
@@ -346,7 +346,7 @@
 "qll_av_the_audio_device_isnt_responding" = "The audio device isn't responding.";
 "qll_av_the_gif_leaves_the_album" = "The GIF leaves the album and goes out on its own";
 "qll_av_this_audio_format_cant_be_played" = "This audio format can't be played.";
-"qll_av_this_isnt_a_video_quill" = "This isn't a video Quill can read.";
+"qll_av_this_isnt_a_video_quill" = "This isn't a video Oxiplane can read.";
 "qll_av_this_video_cant_be_played" = "This video can't be played.";
 "qll_av_this_video_cant_be_played_2" = "This video can't be played";
 "qll_av_this_video_cant_be_rotated" = "This video can't be rotated";

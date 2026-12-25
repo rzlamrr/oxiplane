@@ -248,7 +248,7 @@ pub fn refuse_if_injecting(what: &str) -> bool {
         return false;
     }
     refuse(format!(
-        "Quill does not let agents {what} through the window. Use the agent tools, or ask the user."
+        "Oxiplane does not let agents {what} through the window. Use the agent tools, or ask the user."
     ));
     true
 }
@@ -285,13 +285,13 @@ impl HardSurface {
         match self {
             HardSurface::Settings => "open Settings",
             HardSurface::Setting => "change a setting",
-            HardSurface::Lock => "lock Quill",
+            HardSurface::Lock => "lock Oxiplane",
             HardSurface::Passcode => "open the passcode settings",
             HardSurface::Security => "open the security settings",
             HardSurface::Account => "log out or switch accounts",
             HardSurface::Payments => "open payments, Stars, Premium or gifts",
             HardSurface::Window => {
-                "quit Quill, or close, hide, minimise, maximise or full-screen its window"
+                "quit Oxiplane, or close, hide, minimise, maximise or full-screen its window"
             }
         }
     }
@@ -310,7 +310,7 @@ pub fn refuse_hard_if_injecting(surface: HardSurface) -> bool {
 /// have no guard of their own.
 pub fn refuse_hard_dialog() {
     refuse(
-        "Quill closed a dialog an agent's input opened: payments, Stars, gifts, Premium, accounts, security, exports and delete confirmations stay with the user. Use the agent tools, or ask the user.",
+        "Oxiplane closed a dialog an agent's input opened: payments, Stars, gifts, Premium, accounts, security, exports and delete confirmations stay with the user. Use the agent tools, or ask the user.",
     );
 }
 
@@ -324,7 +324,7 @@ pub fn refuse_clipboard_if_injecting() -> bool {
 /// background) resolved from an agent's step: none of them is an agent's.
 pub fn refuse_typed_link() {
     refuse(
-        "Quill does not let agents open that kind of link through the window (settings, proxies, folders, sticker sets, backgrounds). Ask the user.",
+        "Oxiplane does not let agents open that kind of link through the window (settings, proxies, folders, sticker sets, backgrounds). Ask the user.",
     );
 }
 
@@ -337,7 +337,7 @@ pub fn refuse_outside_if_injecting(what: &str) -> bool {
         return false;
     }
     refuse(format!(
-        "Quill did not {what} while an agent was driving the window: anything outside Quill (the browser, files, folders, other apps) stays with the user. Give the user the link or the file name instead."
+        "Oxiplane did not {what} while an agent was driving the window: anything outside Oxiplane (the browser, files, folders, other apps) stays with the user. Give the user the link or the file name instead."
     ));
     true
 }
@@ -477,11 +477,11 @@ pub fn screen_request(request: &str) -> Result<(), String> {
     };
     let reason = if !request_allowed(&method) {
         format!(
-            "Quill did not send {named} while an agent was driving the window: writes go through the agent tools (send_message, react, delete_messages, mark_read...) or the user."
+            "Oxiplane did not send {named} while an agent was driving the window: writes go through the agent tools (send_message, react, delete_messages, mark_read...) or the user."
         )
     } else if carries_money(&value) {
         format!(
-            "Quill did not send {named} while an agent was driving the window: it would spend Stars or money. Payments, paid searches and paid messages stay with the user."
+            "Oxiplane did not send {named} while an agent was driving the window: it would spend Stars or money. Payments, paid searches and paid messages stay with the user."
         )
     } else {
         return Ok(());

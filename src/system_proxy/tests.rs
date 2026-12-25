@@ -143,7 +143,7 @@ fn windows_server_string_forms() {
     assert_eq!(
         parse_windows_proxy_server("ftp=f:21"),
         None,
-        "only an FTP proxy is no proxy for Quill"
+        "only an FTP proxy is no proxy for Oxiplane"
     );
     assert_eq!(parse_windows_proxy_server(""), None);
 }

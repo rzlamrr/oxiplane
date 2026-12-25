@@ -144,7 +144,7 @@ mod tests {
                 ("New Group", false),
                 ("New Channel", false),
                 ("-", true),
-                ("Show Quill", false),
+                ("Show Oxiplane", false),
             ]
         );
         let ready_in_background = WindowMenuState {

@@ -70,7 +70,7 @@ fn main() -> ExitCode {
 fn fail(what: &str) -> ExitCode {
     let _ = writeln!(
         std::io::stderr().lock(),
-        "quill-cli {what}. It runs the Quill executable in its own folder; reinstall Quill if that is missing."
+        "quill-cli {what}. It runs the Oxiplane executable in its own folder; reinstall Oxiplane if that is missing."
     );
     ExitCode::from(CANNOT_RUN)
 }

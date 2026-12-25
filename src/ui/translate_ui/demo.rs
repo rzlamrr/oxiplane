@@ -139,7 +139,7 @@ impl QuillApp {
                         "message": {
                             "@type": "richMessage",
                             "blocks": [
-                                {"@type": "pageBlockSectionHeading", "size": 2, "text": {"@type": "richTextPlain", "text": "Запуск Quill 1.8.72"}},
+                                {"@type": "pageBlockSectionHeading", "size": 2, "text": {"@type": "richTextPlain", "text": "Запуск Oxiplane 1.8.72"}},
                                 {"@type": "pageBlockParagraph", "text": {"@type": "richTextPlain", "text": "Новый релиз добавляет стили ИИ, очистку расшифровки речи и перевод форматированных сообщений."}}
                             ],
                             "is_full": true
@@ -154,7 +154,7 @@ impl QuillApp {
             let en_rich = serde_json::json!({
                 "@type": "richMessage",
                 "blocks": [
-                    {"@type": "pageBlockSectionHeading", "size": 2, "text": {"@type": "richTextPlain", "text": "Quill 1.8.72 Release"}},
+                    {"@type": "pageBlockSectionHeading", "size": 2, "text": {"@type": "richTextPlain", "text": "Oxiplane 1.8.72 Release"}},
                     {"@type": "pageBlockParagraph", "text": {"@type": "richTextPlain", "text": "This release brings custom AI styles, speech transcript cleanup, and rich message translation with tone selection."}}
                 ],
                 "is_full": true

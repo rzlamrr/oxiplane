@@ -304,7 +304,7 @@ pub fn start_quill_demo(fonts: js_sys::Array, reduced_motion: bool) {
                     }
                 }
                 Err(error) => {
-                    log::error!("Quill WASM demo failed to open window: {error:#}");
+                    log::error!("Oxiplane WASM demo failed to open window: {error:#}");
                     post_to_parent("quill-demo-error", None, Some("Graphics unavailable"));
                 }
             }

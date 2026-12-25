@@ -239,7 +239,7 @@ pub fn send_file(args: &Value) -> Result<ToolOutput, ToolError> {
         }
         if in_quill_data(file) {
             return Err(ToolError::new(format!(
-                "{path} is inside Quill's own data folder (sign-in keys, the agent token, the message cache); agents cannot send files from there."
+                "{path} is inside Oxiplane's own data folder (sign-in keys, the agent token, the message cache); agents cannot send files from there."
             )));
         }
     }
@@ -430,7 +430,7 @@ pub fn send_sticker_schema() -> Value {
         "type": "object",
         "properties": {
             "chat": chat_schema(),
-            "emoji": {"type": "string", "description": "An emoji; Quill sends the user's first installed sticker for it."},
+            "emoji": {"type": "string", "description": "An emoji; Oxiplane sends the user's first installed sticker for it."},
             "reply_to": common::reply_schema(),
         },
         "required": ["chat", "emoji"],

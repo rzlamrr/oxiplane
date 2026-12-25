@@ -691,7 +691,7 @@ fn the_gate_goes_off_when_the_app_loses_focus_with_a_chat_window_open(cx: &mut T
     // Another app comes forward.
     VisualTestContext::from_window(chat_window, &vcx.cx).deactivate_window();
     vcx.run_until_parked();
-    assert!(!gate(&app, vcx), "no Quill window is active");
+    assert!(!gate(&app, vcx), "no Oxiplane window is active");
     for key in [ROUND, TILE] {
         let player = player(&app, vcx, key);
         assert!(

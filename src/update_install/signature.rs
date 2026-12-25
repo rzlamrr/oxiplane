@@ -10,14 +10,17 @@
 use base64::Engine as _;
 use std::io::Read;
 
-/// The public half of the release workflow's `UPDATE_SIGNING_KEY`.
-const RELEASE_KEY: &str = "mbSyw41GEifwnhD1cD08fqr5u6BFeCHMGm9OLdu+5a8=";
+/// The public half of the key Oxiplane's releases are signed with. There is
+/// none yet, and while it is `None` this app never installs an update.
+/// Never put Quill's key here: it would let a Quill release replace this app.
+/// See docs/decisions/oxiplane-branding.md.
+const RELEASE_KEY: Option<&str> = None;
 
 /// A signature file is one line of base64; anything bigger is not one.
 const MAX_SIGNATURE_BYTES: u64 = 1024;
 
 pub(super) const UNSIGNED: &str =
-    "The update is not signed by Quill's release key. Nothing was installed.";
+    "The update is not signed by Oxiplane's release key. Nothing was installed.";
 
 /// The signed text, also built by `scripts/release-sign-updates.sh`.
 pub(super) fn message(version: &str, asset_name: &str, sha256: &str) -> String {
@@ -55,7 +58,13 @@ fn trusted_key() -> String {
     {
         return key;
     }
-    RELEASE_KEY.to_string()
+    RELEASE_KEY.unwrap_or_default().to_string()
+}
+
+/// Whether an update could be trusted at all. Without a key every package
+/// would be refused after its download, so none is offered for install.
+pub(super) fn has_key() -> bool {
+    !trusted_key().is_empty()
 }
 
 /// Downloads `<asset url>.sig` and checks it signs the package the caller
@@ -66,7 +75,7 @@ pub(super) fn check(asset_url: &str, version: &str, sha256: &str) -> Result<(), 
     let agent = super::fetch::agent(source.https_only, source.redirects);
     let mut response = agent
         .get(&source.url)
-        .header("User-Agent", "Quill-updater")
+        .header("User-Agent", "Oxiplane-updater")
         .call()
         .map_err(|_| UNSIGNED)?;
     let mut signature = Vec::new();
@@ -152,21 +161,21 @@ mod tests {
             &sig
         ));
         assert!(!verifies(
-            RELEASE_KEY,
+            &trusted_key(),
             "1.0.0",
             "quill-windows-x86_64.zip",
             SHA,
             &sig
         ));
         assert!(!verifies(
-            RELEASE_KEY,
+            &trusted_key(),
             "1.0.0",
             "quill-windows-x86_64.zip",
             SHA,
             b"not base64!"
         ));
         assert!(!verifies(
-            RELEASE_KEY,
+            &trusted_key(),
             "1.0.0",
             "quill-windows-x86_64.zip",
             SHA,
@@ -174,26 +183,22 @@ mod tests {
         ));
     }
 
-    /// Made by `scripts/release-sign-updates.sh` with the real release key for
-    /// a 5-byte file ("hello") at version 0.0.1, which never updates anyone.
+    /// Made with Quill's real release key for a 5-byte file at version 0.0.1
+    /// (Quill's own test vector): Quill's signature is worth nothing here.
     #[test]
-    fn the_release_script_signature_verifies_with_the_release_key() {
+    fn a_quill_signature_is_never_trusted() {
+        const QUILL_KEY: &str = "mbSyw41GEifwnhD1cD08fqr5u6BFeCHMGm9OLdu+5a8=";
         let sha = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824";
         let sig = b"n/AxysKhqdMy2O7j6nQRvGaYbhZs0xuzyE5yS+lcCy1U1F+NYDTLNW+LNZwMN/9hV+n+j/vwG0fZXU77l/9wDQ==\n";
-        assert!(verifies(
-            RELEASE_KEY,
-            "0.0.1",
-            "quill-windows-x86_64.zip",
-            sha,
-            sig
-        ));
-        assert!(!verifies(
-            RELEASE_KEY,
-            "0.0.2",
-            "quill-windows-x86_64.zip",
-            sha,
-            sig
-        ));
+        let asset = "quill-windows-x86_64.zip";
+        assert!(verifies(QUILL_KEY, "0.0.1", asset, sha, sig));
+        assert_ne!(RELEASE_KEY, Some(QUILL_KEY));
+        assert!(!verifies(&trusted_key(), "0.0.1", asset, sha, sig));
+    }
+
+    #[test]
+    fn without_a_key_nothing_installs() {
+        assert_eq!(has_key(), RELEASE_KEY.is_some());
     }
 
     #[test]
