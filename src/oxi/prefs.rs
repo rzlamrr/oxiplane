@@ -166,6 +166,21 @@ mod tests {
         assert_eq!(OxiPrefs::from_bits(defaults.bits()), defaults);
     }
 
+    /// The core reads nothing from the streamer switch, so the tests beside
+    /// this one don't notice it.
+    #[test]
+    fn a_change_reaches_every_thread() {
+        let before = prefs();
+        set_prefs(OxiPrefs {
+            streamer: true,
+            ..before
+        });
+        let seen = std::thread::spawn(prefs).join();
+        set_prefs(before);
+        assert!(seen.is_ok_and(|seen| seen.streamer));
+        assert_eq!(prefs(), before);
+    }
+
     #[test]
     fn ghost_mode_is_the_master_switch() {
         let mut prefs = OxiPrefs::default();

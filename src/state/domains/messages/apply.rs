@@ -284,7 +284,17 @@ impl Session {
                 let topic_id = message.topic_id();
                 let thread_id = message.thread_id();
                 let direct_topic = message.extras.direct_messages_topic_id();
-                self.oxi.note_sent(chat_id, message.extras.topic);
+                // Telegram files a reply in a group under the thread it
+                // starts. It is a comment only where that thread is open.
+                let mut in_thread = false;
+                self.in_every_view(|session| {
+                    in_thread |= session.thread_for_chat(chat_id).is_some();
+                });
+                let read = message.extras.topic.filter(|topic| {
+                    in_thread
+                        || !matches!(topic, crate::telegram::envelope::MessageTopic::Thread(_))
+                });
+                self.oxi.note_sent(chat_id, read);
                 self.note_last_message_send_state(
                     chat_id,
                     old_message_id,
@@ -590,6 +600,7 @@ impl Session {
                 if let Some(chat_id) = pending.and_then(|pending| pending.chat_id) {
                     self.restore_kept_messages(chat_id);
                 }
+                self.restore_kept_in_threads();
             }
             MessagesPayload::Message(message) => {
                 if let Some(pending) = pending

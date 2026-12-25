@@ -461,10 +461,19 @@ pub fn change_on(
     ids: Vec<i64>,
 ) -> Result<Value, ToolError> {
     let turn = take_write_turn(ctx, target.chat_id)?;
-    let result = td::call(&ctx.client, request).map_err(write_error(ctx));
+    let result = call_write(ctx, request);
     settle_turn(turn, &result);
     log_on(ctx, target, tool, summary, result.is_ok(), ids);
     result
+}
+
+/// Send a write. The messages it deletes are the user's own deletions, which
+/// Quill keeps no copy of.
+pub fn call_write(ctx: &Ctx, request: Value) -> Result<Value, ToolError> {
+    crate::oxi::agent_deletes::noting(&ctx.account, request, |request| {
+        td::call(&ctx.client, request)
+    })
+    .map_err(write_error(ctx))
 }
 
 /// A TDLib error from a write on `ctx`'s account, as the agent's next

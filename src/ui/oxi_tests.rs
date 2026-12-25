@@ -161,6 +161,10 @@ fn an_edited_message_shows_its_earlier_text(cx: &mut TestAppContext) {
     assert!(!ui.has("menu-edit-history"), "never edited");
     ui.app.update(&mut ui.cx, |app, _| app.close_message_menu());
 
+    let first = ui.app.read_with(&ui.cx, |app, _| {
+        let message = app.session()?.loaded_message(CHAT, MESSAGE)?;
+        quill::oxi::kept::editable_text(&message.content)
+    });
     ui.someone_edits_it();
     ui.open_menu();
     ui.click("menu-edit-history");
@@ -173,6 +177,11 @@ fn an_edited_message_shows_its_earlier_text(cx: &mut TestAppContext) {
         .read_with(&ui.cx, |shell, _| shell.open_dialog.kind());
     assert_eq!(open, Some(DialogKind::EditHistory));
     assert!(ui.cx.debug_bounds("edit-history").is_some());
+    let texts: Vec<String> = ui.app.read_with(&ui.cx, |app, _| {
+        let entries = app.edit_history_entries();
+        entries.into_iter().map(|(_, text)| text).collect()
+    });
+    assert_eq!(texts, ["changed".to_string(), first.expect("a text")]);
 }
 
 #[gpui_kit::test]

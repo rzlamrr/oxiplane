@@ -514,8 +514,10 @@ impl Session {
             return;
         }
         self.note_conference_invite(&message, crate::local_time::now_unix());
-        self.oxi
-            .note_new(|| history_message(message.clone(), false));
+        if !self.is_secret_chat(message.chat_id) {
+            self.oxi
+                .note_new(|| history_message(message.clone(), false));
+        }
         if !message.is_outgoing {
             self.messages
                 .pending_bot_messages

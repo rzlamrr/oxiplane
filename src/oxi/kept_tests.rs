@@ -175,7 +175,13 @@ fn a_message_deleted_in_a_chat_nobody_opened_is_kept() {
 #[test]
 fn your_own_deletion_is_not_kept() {
     let mut keeper = Keeper::with_open_chat(OxiPrefs::default());
-    keeper.session.oxi.note_own_delete(ALICE, &[MessageId(59)]);
+    let request = keeper
+        .session
+        .request(RequestPurpose::DeleteMessages, Some(ALICE));
+    keeper
+        .session
+        .oxi
+        .note_own_delete(request, ALICE, &[MessageId(59)]);
     keeper.deleted(7, &[59], true);
     assert_eq!(keeper.rows(), [(58, false), (60, false)]);
     assert!(!keeper.session.oxi.is_kept(ALICE, MessageId(59)));
@@ -189,6 +195,102 @@ fn clearing_a_chat_yourself_keeps_nothing() {
         .request(RequestPurpose::DeleteChatHistory, Some(ALICE));
     keeper.deleted(7, &[58, 59, 60], true);
     assert_eq!(keeper.rows(), []);
+}
+
+#[test]
+fn a_refused_deletion_is_not_your_own() {
+    let mut keeper = Keeper::with_open_chat(OxiPrefs::default());
+    let request = keeper
+        .session
+        .request(RequestPurpose::DeleteMessages, Some(ALICE));
+    keeper
+        .session
+        .oxi
+        .note_own_delete(request, ALICE, &[MessageId(59)]);
+    keeper.apply(&format!(
+        r#"{{"@type":"error","@extra":"{}","code":400,"message":"MESSAGE_DELETE_FORBIDDEN"}}"#,
+        request.0
+    ));
+    keeper.deleted(7, &[59], true);
+    assert!(keeper.session.oxi.is_kept(ALICE, MessageId(59)));
+}
+
+#[test]
+fn clearing_a_chat_drops_what_was_kept_before() {
+    let mut keeper = Keeper::with_open_chat(OxiPrefs::default());
+    keeper.edited(59, "second");
+    keeper.deleted(7, &[59], true);
+    let request = keeper
+        .session
+        .request(RequestPurpose::DeleteChatHistory, Some(ALICE));
+    keeper.deleted(7, &[58, 60], true);
+    keeper.apply(&format!(r#"{{"@type":"ok","@extra":"{}"}}"#, request.0));
+    assert_eq!(keeper.rows(), []);
+    assert!(keeper.versions(59).is_empty());
+    keeper.load_page(&[]);
+    assert_eq!(keeper.rows(), [], "nothing comes back");
+}
+
+#[test]
+fn a_page_asked_for_before_the_deletion_does_not_unmark_it() {
+    let mut keeper = Keeper::with_open_chat(OxiPrefs::default());
+    keeper.deleted(7, &[59], true);
+    keeper.load_page(&[58, 59, 60]);
+    assert_eq!(keeper.rows(), [(58, false), (59, true), (60, false)]);
+}
+
+/// A comment thread of Alice's group (7) from message 58.
+fn open_thread(keeper: &mut Keeper) {
+    let mut history = TopicHistory::default();
+    history.mark_complete();
+    let request = keeper.session.begin_thread(ALICE, MessageId(58));
+    keeper.apply(&format!(
+        r#"{{"@type":"messageThreadInfo","@extra":"{}","chat_id":7,"message_thread_id":58,"reply_info":{{"@type":"messageReplyInfo","reply_count":2,"recent_replier_ids":[],"last_read_inbox_message_id":0,"last_read_outbox_message_id":0,"last_message_id":72}},"unread_message_count":0,"messages":[{}]}}"#,
+        request.0,
+        message(7, 58, "root", "")
+    ));
+    let thread = keeper.session.threads.thread.as_mut().unwrap();
+    thread.history = history;
+    for id in [70, 71, 72] {
+        thread.history.messages.insert(id, comment(id));
+    }
+}
+
+fn comment(id: i64) -> HistoryMessage {
+    let json = message(
+        7,
+        id,
+        &format!("c{id}"),
+        r#""topic_id":{"@type":"messageTopicThread","message_thread_id":58},"#,
+    );
+    let value: serde_json::Value = serde_json::from_str(&json).unwrap();
+    crate::state::history_message(
+        crate::telegram::envelope::parse_message(&value).unwrap(),
+        false,
+    )
+}
+
+#[test]
+fn a_comment_thread_keeps_deleted_comments_and_earlier_texts() {
+    let mut keeper = Keeper::with_chat(OxiPrefs::default());
+    open_thread(&mut keeper);
+    keeper.edited(71, "changed");
+    assert_eq!(keeper.versions(71), ["c71"], "loaded in the thread alone");
+
+    keeper.deleted(7, &[71], true);
+    let marked = |keeper: &Keeper| {
+        let thread = keeper.session.threads.thread.as_ref().unwrap();
+        thread
+            .history
+            .messages
+            .get(&71)
+            .map(HistoryMessage::is_deleted)
+    };
+    assert_eq!(marked(&keeper), Some(true));
+    let thread = keeper.session.threads.thread.as_mut().unwrap();
+    thread.history.messages.remove(&71);
+    keeper.session.restore_kept_in_threads();
+    assert_eq!(marked(&keeper), Some(true), "back after a reload");
 }
 
 #[test]
@@ -221,6 +323,10 @@ fn secret_chats_keep_neither_messages_nor_edits() {
         r#"{"@type":"chatTypeSecret","secret_chat_id":9,"user_id":7}"#,
     );
     keeper.arrives(-9, 61, "secret", "");
+    assert!(
+        keeper.session.oxi.recent.map.is_empty(),
+        "no copy of its text"
+    );
     keeper.apply(
         r#"{"@type":"updateMessageContent","chat_id":-9,"message_id":61,"new_content":{"@type":"messageText","text":{"@type":"formattedText","text":"changed","entities":[]}}}"#,
     );
@@ -259,7 +365,10 @@ fn every_earlier_text_is_kept_once() {
 
 #[test]
 fn an_edit_in_a_chat_nobody_opened_is_kept_too() {
-    let mut keeper = Keeper::with_chat(OxiPrefs::default());
+    let mut keeper = Keeper::with_chat(OxiPrefs {
+        keep_deleted: false,
+        ..OxiPrefs::default()
+    });
     keeper.arrives(7, 61, "first", "");
     keeper.edited(61, "second");
     keeper.edited(61, "third");
