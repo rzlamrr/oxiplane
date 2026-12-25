@@ -31,16 +31,18 @@ fn read_fill(muted: Hsla) -> Background {
     muted.opacity(0.55).into()
 }
 
-fn arc_points(center: Point<Pixels>, radius: f32, arc: &RingArc) -> Vec<Point<Pixels>> {
+/// The points of `arc` around an avatar `2 * half` wide: a circle's, or the
+/// rounded square's the avatar corners make.
+fn arc_points(center: Point<Pixels>, half: f32, arc: &RingArc) -> Vec<Point<Pixels>> {
+    let corner = f32::from(super::oxi_look::avatar_radius(px(2. * half)));
     let steps = ((arc.sweep / 4.).ceil() as usize).max(2);
     (0..=steps)
         .map(|step| {
             // Counter-clockwise from 3 o'clock; screen y points down.
             let angle = (arc.start + arc.sweep * step as f32 / steps as f32).to_radians();
-            point(
-                center.x + px(radius * angle.cos()),
-                center.y - px(radius * angle.sin()),
-            )
+            let (cos, sin) = (angle.cos(), angle.sin());
+            let reach = quill::oxi::look::rounded_edge_distance(half, corner, cos, sin);
+            point(center.x + px(reach * cos), center.y - px(reach * sin))
         })
         .collect()
 }
@@ -88,7 +90,7 @@ pub(super) fn with_story_ring_sized(
                     .top(px(-CUTOUT_PAD))
                     .left(px(-CUTOUT_PAD))
                     .size(px(size + 2. * CUTOUT_PAD))
-                    .rounded_full()
+                    .rounded(super::oxi_look::avatar_radius(px(size + 2. * CUTOUT_PAD)))
                     .bg(bg),
             )
         })

@@ -115,7 +115,11 @@ pub(super) fn chat_list_skeleton_row(
         .gap(px(m.row_gap))
         .px(px(m.row_inset))
         .h(px(m.row_base))
-        .child(Skeleton::new().size(px(m.avatar)).rounded_full())
+        .child(
+            Skeleton::new()
+                .size(px(m.avatar))
+                .rounded(crate::ui::oxi_look::avatar_radius(px(m.avatar))),
+        )
         .child(
             div()
                 .flex()
@@ -206,7 +210,7 @@ pub(super) fn saved_messages_avatar(size: f32) -> AnyElement {
     div()
         .size(px(size))
         .flex_none()
-        .rounded_full()
+        .rounded(crate::ui::oxi_look::avatar_radius(px(size)))
         .bg(accent())
         .flex()
         .items_center()

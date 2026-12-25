@@ -70,7 +70,10 @@ impl Render for CoverVideo {
         let frame = self.player.upgrade().map(|player| {
             video_frame(&player)
                 .object_fit(ObjectFit::Cover)
-                .corner_radii(Corners::all(px(COVER_SIZE / 2.)), self.behind.get())
+                .corner_radii(
+                    Corners::all(super::oxi_look::avatar_radius(px(COVER_SIZE))),
+                    self.behind.get(),
+                )
         });
         div().id("info-cover-video").size_full().children(frame)
     }

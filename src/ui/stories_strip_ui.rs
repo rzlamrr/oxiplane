@@ -863,7 +863,9 @@ impl QuillApp {
                                 .top(px(-1.5))
                                 .left(px(-1.5))
                                 .size(px(metrics::SMALL_PHOTO + 3.))
-                                .rounded_full()
+                                .rounded(super::oxi_look::avatar_radius(px(
+                                    metrics::SMALL_PHOTO + 3.
+                                )))
                                 .bg(cutout_bg),
                         )
                     })

@@ -75,6 +75,9 @@ impl QuillApp {
         if let Some(toggle) = self.keyboard_toggle_button(cx) {
             return Some(toggle);
         }
+        if !self.shows_composer_button(quill::oxi::look::ComposerButton::Commands) {
+            return None;
+        }
         let session = self.session()?;
         let chat_id = session.open_chat_id()?;
         let has_commands = session

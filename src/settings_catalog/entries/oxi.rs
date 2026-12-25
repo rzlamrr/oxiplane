@@ -38,4 +38,38 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.message_shots", P, keys::Q_OXI_TOOLS_SHOT)
         .section(keys::Q_OXI_TOOLS_SEC)
         .keywords(&["screenshot", "picture", "image"]),
+    Entry::new("oxi.bubble_radius", P, keys::Q_OXI_LOOK_BUBBLE_RADIUS)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGES)
+        .keywords(&["bubble", "radius", "rounded"]),
+    Entry::new("oxi.remove_tail", P, keys::Q_OXI_LOOK_REMOVE_TAIL)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGES)
+        .keywords(&["bubble", "tail"]),
+    Entry::new("oxi.avatar_corners", P, keys::Q_OXI_LOOK_AVATAR_CORNERS)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGES)
+        .keywords(&["avatar", "userpic", "radius", "square"]),
+    Entry::new("oxi.mono_font", P, keys::Q_OXI_LOOK_MONO_FONT)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGES)
+        .keywords(&["monospace", "typeface"]),
+    Entry::new("oxi.mark_icons", P, keys::Q_OXI_LOOK_MARK_ICONS)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGES)
+        .keywords(&["pencil", "trash"]),
+    Entry::new("oxi.edited_mark", P, keys::Q_OXI_LOOK_EDITED_MARK)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGES),
+    Entry::new("oxi.deleted_mark", P, keys::Q_OXI_LOOK_DELETED_MARK)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGES),
+    Entry::new("oxi.menu_tiles", P, keys::Q_OXI_LOOK_SEC_MENU)
+        .keywords(&["hide", "drawer", "tiles"]),
+    Entry::new("oxi.composer_buttons", P, keys::Q_OXI_LOOK_SEC_COMPOSER).keywords(&[
+        "hide",
+        "attach",
+        "emoji",
+        "microphone",
+        "composer",
+    ]),
+    Entry::new("oxi.menu_reactions", P, keys::MANAGE_PEER_REACTIONS)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["hide", "context menu"]),
+    Entry::new("oxi.menu_views", P, keys::Q_OXI_LOOK_VIEWS)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["hide", "seen", "context menu"]),
 ];

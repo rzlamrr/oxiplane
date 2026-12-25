@@ -40,8 +40,13 @@ impl QuillApp {
                 album_id,
                 messages,
                 chrome,
+                spot,
                 ..
             } => {
+                let look = BubbleLook {
+                    ends_run: !spot.next_same_sender,
+                    ..look
+                };
                 for message in messages {
                     self.tick_media_spoiler(message, cx);
                 }
@@ -246,6 +251,7 @@ impl QuillApp {
                     // grouping from the neighbouring rows.
                     BubbleLook {
                         joined_above: inputs.joined_above,
+                        ends_run: !inputs.spot.next_same_sender,
                         ..look
                     },
                     corner,

@@ -167,6 +167,10 @@ pub(crate) struct BubbleLook {
     /// (Telegram Desktop's grouping): its top corner on the avatar side is
     /// small.
     pub joined_above: bool,
+    /// The last bubble of its sender's run: the one with the tail.
+    pub ends_run: bool,
+    /// Radius of the bubble's free corners.
+    pub radius: Pixels,
     /// The chat's emoji theme: fill of outgoing bubbles.
     pub out_fill: Option<super::bubble_theme::OutgoingFill>,
     /// "Adaptive layout for wide screens" is in effect (`chat_wide`):
@@ -204,6 +208,8 @@ impl BubbleLook {
             plain: false,
             text: Hsla::from(rgb(0xffffff)),
             joined_above: false,
+            ends_run: true,
+            radius: px(15.),
             out_fill: None,
             wide: false,
             history: quill::bubble_layout::HistoryWidth::WIDE,
@@ -211,27 +217,20 @@ impl BubbleLook {
     }
 }
 
-/// Grouped corners: on the side facing the sender's avatar the bottom
-/// corner is small (the tail of the last bubble, the join of the others)
-/// and so is the top corner when the bubble continues the one above.
+/// The bubble's corners ([`super::oxi_look::bubble_corners`]).
 fn bubble_corners(
     content: component::bubble::BubbleContent,
-    right: bool,
-    look: BubbleLook,
+    corners: Corners<Pixels>,
+    plain: bool,
 ) -> component::bubble::BubbleContent {
-    if look.plain {
+    if plain {
         return content;
     }
-    let small = px(JOINED_RADIUS);
-    if right {
-        content
-            .when(look.joined_above, |this| this.rounded_tr(small))
-            .rounded_br(small)
-    } else {
-        content
-            .when(look.joined_above, |this| this.rounded_tl(small))
-            .rounded_bl(small)
-    }
+    content
+        .rounded_tl(corners.top_left)
+        .rounded_tr(corners.top_right)
+        .rounded_br(corners.bottom_right)
+        .rounded_bl(corners.bottom_left)
 }
 
 fn row(
@@ -496,12 +495,14 @@ fn message_bubble_with_quote(
     // Settings → Appearance: font size + bubble/plain style ride on top —
     // `look.text` overrides the text color; plain mode renders the kit
     // `Ghost` variant (no surface, padding, or border).
+    let corners =
+        super::oxi_look::bubble_corners(right, look.joined_above, look.ends_run, look.radius);
     // A theme with several outgoing colors: the bubble shows its slice of
     // the gradient laid over the message area.
     let gradient = look
         .out_fill
         .filter(|_| row.outgoing && !look.plain && !bubbleless)
-        .and_then(|fill| super::bubble_theme::gradient_layer(fill, look.joined_above));
+        .and_then(|fill| super::bubble_theme::gradient_layer(fill, corners));
     let bubble_content = component::bubble::BubbleContent::new()
         .relative()
         .children(gradient)
@@ -528,7 +529,7 @@ fn message_bubble_with_quote(
             Hsla::from(text_bright())
         })
         .when(rtl, |this| this.text_right())
-        .map(|this| bubble_corners(this, right, look))
+        .map(|this| bubble_corners(this, corners, look.plain))
         // Telegram Desktop names a group sender inside the bubble, on its
         // first line, in the sender's color. Bubble-less rows (stickers,
         // round videos, big emoji) keep the name above instead.
@@ -667,6 +668,7 @@ fn message_bubble_with_quote(
         message = message.avatar_slot(
             component::message::MessageAvatar::new()
                 .bg(gpui_kit::transparent_black())
+                .rounded(px(0.))
                 .child(avatar),
         );
     }

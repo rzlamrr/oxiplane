@@ -3,8 +3,8 @@
 //! `quill::chatlist_style`; this module only paints them.
 #![deny(clippy::indexing_slicing)]
 
-use super::message_text::MONO_FONT;
 use super::*;
+use crate::ui::oxi_look::mono_font;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
@@ -42,7 +42,7 @@ fn text_part(segment: String, style: &RunStyle) -> Div {
         el = el.line_through();
     }
     if style.code || style.pre {
-        el = el.font_family(MONO_FONT);
+        el = el.font_family(mono_font());
     }
     if style.spoiler {
         el = el.bg(fill_muted()).text_color(fill_muted()).rounded_sm();
@@ -176,7 +176,7 @@ pub(crate) fn chat_list_preview_line_layered(
                     });
                 }
                 if style.code || style.pre {
-                    mono.push((range.clone(), MONO_FONT.into()));
+                    mono.push((range.clone(), mono_font()));
                 }
                 if style.spoiler {
                     highlight.fade_out = Some(1.);

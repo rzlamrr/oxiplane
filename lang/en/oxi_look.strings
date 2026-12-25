@@ -1,0 +1,27 @@
+// Look options: fonts, corners, marks and hidden buttons.
+"qll_oxi_look_sec_messages" = "Messages and avatars";
+"qll_oxi_look_bubble_radius" = "Message corners";
+"qll_oxi_look_remove_tail" = "Round the last bubble too";
+"qll_oxi_look_remove_tail_about" = "The last of a sender's messages loses its small corner next to their picture.";
+"qll_oxi_look_avatar_corners" = "Profile picture corners";
+"qll_oxi_look_avatar_corners_about" = "From square to round.";
+"qll_oxi_look_square" = "Square";
+"qll_oxi_look_round" = "Round";
+"qll_oxi_look_mono_font" = "Code font";
+"qll_oxi_look_mono_font_about" = "The font of code in messages.";
+"qll_oxi_look_mark_icons" = "Show marks as icons";
+"qll_oxi_look_mark_icons_about" = "A pencil on edited messages and a trash can on deleted ones, instead of text.";
+"qll_oxi_look_edited_mark" = "Mark on edited messages";
+"qll_oxi_look_deleted_mark" = "Mark on deleted messages";
+"qll_oxi_look_mark_about" = "Up to 16 characters. Leave it empty for the default.";
+"qll_oxi_look_sec_menu" = "Main menu shows";
+"qll_oxi_look_sec_composer" = "Message box shows";
+"qll_oxi_look_attach" = "Attach";
+"qll_oxi_look_emoji" = "Emoji and stickers";
+"qll_oxi_look_formatting" = "Formatting";
+"qll_oxi_look_microphone" = "Voice and video recording";
+"qll_oxi_look_sec_message_menu" = "Message menu shows";
+"qll_oxi_look_views" = "Who viewed, and dates";
+"qll_oxi_look_always" = "Always";
+"qll_oxi_look_with_key" = "With Ctrl or Shift";
+"qll_oxi_look_with_key_mac" = "With Command or Shift";

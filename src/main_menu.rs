@@ -18,7 +18,10 @@ use crate::settings::{AutoNight, ThemeChoice};
 /// strip), New supergroup (tdesktop has only New Group; TDLib upgrades a
 /// group as it grows), New secret chat (a contact's profile menu, as in
 /// tdesktop) and New Community (a button in the Communities box).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
+)]
+#[serde(rename_all = "snake_case")]
 pub enum Entry {
     MyProfile,
     MyStories,

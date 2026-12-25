@@ -1,0 +1,197 @@
+//! The look options in the window (gpui-kit's test support needs the
+//! `demo-capture` feature).
+use super::{Mark, avatar_radius, bubble_corners, mark_width, mono_font, small_bottom};
+use crate::ui::app::QuillApp;
+use crate::ui::appearance::own_appearance_prefs;
+use crate::ui::demos::reaction_fixtures::seed_reaction_options;
+use crate::ui::keybindings::bind_keys;
+use crate::ui::menu_states::MessageMenuState;
+use crate::ui::screenshot_demo::ScreenshotDemo;
+use crate::ui::shell::QuillShell;
+use gpui_kit::component::Root;
+use gpui_kit::test::TestWindowExt;
+use gpui_kit::{
+    AppContext, ElementId, Entity, Modifiers, TestAppContext, VisualTestContext, point, px, size,
+};
+use quill::ids::{ChatId, MessageId};
+use quill::main_menu::Entry;
+use quill::oxi::look::{ComposerButton, LookOptions, MarkStyle, MenuVisibility, current, load};
+use quill::settings_catalog::Page;
+
+const CHAT: ChatId = crate::ui::message_menu_ui::origin_rows::TIMES_CHAT;
+const MESSAGE: MessageId = MessageId(71);
+
+struct Ui {
+    app: Entity<QuillApp>,
+    cx: VisualTestContext,
+}
+
+impl Ui {
+    fn new(cx: &mut TestAppContext) -> Self {
+        quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-look-ui"));
+        cx.update(gpui_kit::init);
+        cx.update(bind_keys);
+        let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
+        let slot_in = slot.clone();
+        // Tall enough for the whole Oxi page.
+        let handle = cx.open_window(size(px(1100.), px(2600.)), move |window, cx| {
+            let demo = ScreenshotDemo::named("ready-origin-menus");
+            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            *slot_in.borrow_mut() = Some(view.clone());
+            let shell = cx.new(|_| QuillShell::new(view));
+            Root::new(shell, window, cx)
+        });
+        let app = slot.borrow().clone().expect("app view");
+        let mut ui = Self {
+            app,
+            cx: VisualTestContext::from_window(handle.into(), cx),
+        };
+        ui.cx.update(|_, cx| cx.set_reduce_motion(true));
+        ui.app.update(&mut ui.cx, |app, cx| {
+            if let Some(session) = app.demo_session.as_mut() {
+                session.open_chat(CHAT);
+            }
+            cx.notify();
+        });
+        ui.frames();
+        ui
+    }
+
+    fn frames(&mut self) {
+        for _ in 0..2 {
+            self.cx.update(|window, cx| window.render_frame(cx));
+        }
+        self.cx.run_until_parked();
+    }
+
+    fn has(&mut self, id: impl Into<ElementId>) -> bool {
+        let id = id.into();
+        self.cx.update(|window, _| window.try_find(id).is_some())
+    }
+
+    fn click(&mut self, id: impl Into<ElementId>) {
+        let id = id.into();
+        self.cx.update(|window, cx| window.click(id, cx));
+        self.frames();
+    }
+
+    fn set(&mut self, change: impl FnOnce(&mut LookOptions)) {
+        self.app
+            .update(&mut self.cx, |app, cx| app.set_look(cx, change));
+        self.frames();
+    }
+
+    /// Open the message's menu with or without Shift held, say whether it
+    /// has the reactions, and close it.
+    fn menu_has_reactions(&mut self, modifiers: Modifiers) -> bool {
+        self.cx.simulate_modifiers_change(modifiers);
+        self.cx.update(|window, cx| {
+            self.app.update(cx, |app, cx| {
+                if let Some(session) = app.demo_session.as_mut() {
+                    seed_reaction_options(session, CHAT, MESSAGE);
+                }
+                let menu = MessageMenuState {
+                    chat_id: CHAT,
+                    message_id: MESSAGE,
+                    position: point(px(400.), px(300.)),
+                };
+                app.open_message_menu(menu, window, cx);
+            });
+        });
+        self.frames();
+        let shown = self.has("reaction-strip");
+        self.app
+            .update(&mut self.cx, |app, _| app.close_message_menu());
+        self.cx.simulate_modifiers_change(Modifiers::default());
+        self.frames();
+        shown
+    }
+}
+
+#[gpui_kit::test]
+fn hidden_message_box_buttons_go_and_come_back(cx: &mut TestAppContext) {
+    let _prefs = own_appearance_prefs("quill-look-composer");
+    let mut ui = Ui::new(cx);
+    assert!(ui.has("composer-emoji"));
+    ui.set(|look| look.show_button(ComposerButton::Emoji, false));
+    assert!(!ui.has("composer-emoji"));
+    assert!(ui.has("composer-attach"), "only the hidden one goes");
+    ui.set(|look| look.show_button(ComposerButton::Emoji, true));
+    assert!(ui.has("composer-emoji"));
+}
+
+#[gpui_kit::test]
+fn hidden_main_menu_tiles_go_and_settings_stays(cx: &mut TestAppContext) {
+    let _prefs = own_appearance_prefs("quill-look-menu");
+    let mut ui = Ui::new(cx);
+    ui.set(|look| {
+        look.show_entry(Entry::NewGroup, false);
+        look.hide_night_mode = true;
+    });
+    ui.click("main-menu");
+    let tile = |entry: Entry| ("main-menu-tile", entry as usize);
+    assert!(!ui.has(tile(Entry::NewGroup)));
+    assert!(!ui.has("main-menu-night-switch"));
+    assert!(ui.has(tile(Entry::NewChannel)));
+    assert!(ui.has(tile(Entry::Settings)));
+    assert!(ui.has("main-menu-ghost-switch"));
+}
+
+#[gpui_kit::test]
+fn reactions_can_wait_for_a_modifier(cx: &mut TestAppContext) {
+    let _prefs = own_appearance_prefs("quill-look-reactions");
+    let mut ui = Ui::new(cx);
+    let plain = Modifiers::default();
+    assert!(ui.menu_has_reactions(plain));
+    ui.set(|look| look.menu_reactions = MenuVisibility::WithModifier);
+    assert!(!ui.menu_has_reactions(plain));
+    assert!(ui.menu_has_reactions(Modifiers::shift()));
+    ui.set(|look| look.menu_reactions = MenuVisibility::Hidden);
+    assert!(!ui.menu_has_reactions(Modifiers::shift()));
+}
+
+#[gpui_kit::test]
+fn the_settings_page_changes_and_saves_the_look(cx: &mut TestAppContext) {
+    let _prefs = own_appearance_prefs("quill-look-page");
+    let mut ui = Ui::new(cx);
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.open_settings(Some(Page::Oxi), cx);
+    });
+    ui.frames();
+    ui.click("oxi.remove_tail");
+    ui.click("oxi.mark_icons");
+    ui.click(("oxi-menu-tile", 0usize));
+    ui.click(("oxi-composer-button", 0usize));
+    let saved = load(&QuillApp::appearance_paths());
+    assert_eq!(saved, *current());
+    assert!(saved.remove_bubble_tail);
+    assert_eq!(saved.mark_style, MarkStyle::Icon);
+    assert!(!saved.shows_entry(Entry::MyProfile));
+    assert!(!saved.shows_button(ComposerButton::Attach));
+}
+
+#[gpui_kit::test]
+fn shapes_and_marks_follow_the_options(cx: &mut TestAppContext) {
+    let _prefs = own_appearance_prefs("quill-look-shapes");
+    let mut ui = Ui::new(cx);
+    let default_width = mark_width(Mark::Deleted);
+    assert_eq!(avatar_radius(px(40.)), px(20.), "a circle");
+    assert!(small_bottom(true));
+
+    ui.set(|look| {
+        look.avatar_corners = 0;
+        look.remove_bubble_tail = true;
+        look.deleted_mark = "removed by its sender".into();
+        look.mono_font = "No Such Font".into();
+    });
+    assert_eq!(avatar_radius(px(40.)), px(0.));
+    let last = bubble_corners(false, false, true, px(12.));
+    assert_eq!(last.bottom_left, px(12.), "no tail");
+    let middle = bubble_corners(false, true, false, px(12.));
+    assert!(middle.bottom_left < px(12.), "joined to the next");
+    assert!(middle.top_left < px(12.), "joined to the one above");
+    assert_eq!(bubble_corners(true, true, false, px(2.)).top_right, px(2.));
+    assert!(mark_width(Mark::Deleted) > default_width);
+    assert_eq!(mark_width(Mark::Edited), default_width);
+    assert!(!mono_font().contains("No Such"), "not installed");
+}

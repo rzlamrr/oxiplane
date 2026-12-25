@@ -14,9 +14,9 @@
 use super::app::QuillApp;
 use super::entity_links::LinkPopup;
 use super::message_media::{MediaCorners, spoiler_surface};
-use super::message_text::MONO_FONT;
 use super::wallet_notice::notice_button;
 use super::*;
+use crate::ui::oxi_look::mono_font;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::*;
@@ -128,7 +128,7 @@ impl QuillApp {
             .child(
                 div()
                     .text_sm()
-                    .font_family(MONO_FONT)
+                    .font_family(mono_font())
                     .child(group_address(&address)),
             )
             .child(
@@ -417,7 +417,7 @@ pub(super) fn transfer_card(
                 div()
                     .w_full()
                     .text_xs()
-                    .font_family(MONO_FONT)
+                    .font_family(mono_font())
                     .font_semibold()
                     .text_center()
                     .text_color(accent())
@@ -431,7 +431,7 @@ pub(super) fn transfer_card(
                     .w_full()
                     // iOS: 10 pt monospace, six groups of four a line.
                     .text_size(px(10.))
-                    .font_family(MONO_FONT)
+                    .font_family(mono_font())
                     .text_center()
                     .text_color(muted)
                     .line_clamp(2)

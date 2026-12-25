@@ -110,7 +110,7 @@ fn action(entry: Entry) -> NavigationAction {
 }
 
 impl QuillApp {
-    fn main_menu_label(&self, entry: Entry) -> &'static str {
+    pub(in crate::ui) fn main_menu_label(&self, entry: Entry) -> &'static str {
         match entry {
             Entry::MyProfile => tr(keys::MENU_MY_PROFILE),
             Entry::MyStories => tr(keys::MENU_MY_STORIES),
@@ -136,8 +136,10 @@ impl QuillApp {
             self.appearance.archive_in_main_menu,
         );
         let query = self.main_menu.filter.read(cx).value().to_string();
+        let look = quill::oxi::look::current();
         entries(archive_in_menu)
             .into_iter()
+            .filter(|e| look.shows_entry(*e))
             .filter(|e| matches_filter(self.main_menu_label(*e), &query))
             .collect()
     }
@@ -264,6 +266,7 @@ impl QuillApp {
         } else {
             grid.into_any_element()
         };
+        let look = quill::oxi::look::current();
         div()
             .id("main-menu-panel")
             .flex()
@@ -278,9 +281,15 @@ impl QuillApp {
                     .cleanable(true),
             )
             .child(body)
-            .child(div().h_px().bg(cx.theme().border))
-            .child(self.night_mode_row(cx))
-            .child(self.ghost_mode_row(cx))
+            .when(look.shows_night_mode() || look.shows_ghost_mode(), |this| {
+                this.child(div().h_px().bg(cx.theme().border))
+            })
+            .when(look.shows_night_mode(), |this| {
+                this.child(self.night_mode_row(cx))
+            })
+            .when(look.shows_ghost_mode(), |this| {
+                this.child(self.ghost_mode_row(cx))
+            })
             .into_any_element()
     }
 
@@ -304,6 +313,7 @@ impl QuillApp {
         let glass = super::glass::lens(GlassRole::Highlight, cx);
         div()
             .id(("main-menu-tile", entry as usize))
+            .test_support()
             .relative()
             .flex()
             .flex_col()

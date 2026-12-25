@@ -53,7 +53,8 @@ impl QuillApp {
         let Some(session) = self.session() else {
             return false;
         };
-        if session.open_chat_id().is_none()
+        if !self.shows_composer_button(quill::oxi::look::ComposerButton::AiEditor)
+            || session.open_chat_id().is_none()
             || self.recording_active()
             || self.chat_ui.rich.editor_open()
         {
@@ -132,24 +133,28 @@ impl QuillApp {
     }
 
     /// The attach button with the AI button above it: tdesktop puts the AI
-    /// button at the top of the attach column of a grown field.
+    /// button at the top of the attach column of a grown field. `None` with
+    /// neither: the attach button can be hidden.
     pub(in crate::ui) fn ai_compose_attach_column(
         &self,
-        attach: AnyElement,
+        attach: Option<AnyElement>,
         cx: &mut Context<Self>,
-    ) -> AnyElement {
-        v_flex()
-            .self_stretch()
-            .items_center()
-            // A rich draft's discard button takes the AI button's place
-            // (tdesktop `updateDiscardRichDraftGeometry`).
-            .children(
-                self.rich_draft_discard_button(cx)
-                    .or_else(|| self.ai_compose_button(cx)),
-            )
-            .child(div().flex_1())
-            .child(attach)
-            .into_any_element()
+    ) -> Option<AnyElement> {
+        // A rich draft's discard button takes the AI button's place
+        // (tdesktop `updateDiscardRichDraftGeometry`).
+        let above = self
+            .rich_draft_discard_button(cx)
+            .map(IntoElement::into_any_element)
+            .or_else(|| self.ai_compose_button(cx));
+        (above.is_some() || attach.is_some()).then(|| {
+            v_flex()
+                .self_stretch()
+                .items_center()
+                .children(above)
+                .child(div().flex_1())
+                .children(attach)
+                .into_any_element()
+        })
     }
 }
 

@@ -382,7 +382,7 @@ fn stacked_avatars(
                 .top(px((PHOTO - side) / 2.))
                 .left(px(8. * ix as f32))
                 .size(px(side))
-                .rounded_full()
+                .rounded(super::oxi_look::avatar_radius(px(side)))
                 .border_2()
                 .border_color(ring)
                 .child(chat_avatar(name, photo.as_deref(), side - 4.)),
