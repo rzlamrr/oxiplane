@@ -112,6 +112,7 @@ impl QuillApp {
     /// Ask TDLib to translate what the box shows into its language (and tone
     /// for rich messages/drafts).
     pub(super) fn request_dialog_translation(&mut self, cx: &mut Context<Self>) {
+        self.sync_translate_provider();
         let Some(dialog) = self.screen.translate.dialog.as_mut() else {
             return;
         };
@@ -137,12 +138,12 @@ impl QuillApp {
                     )));
                 }
             }
-            TranslateSource::Selection { text, .. } => {
+            TranslateSource::Selection { chat_id, text } => {
                 if let Some(live) = self.live.as_mut() {
                     if let TranslateAsk::Job(old) = shown.ask {
                         live.driver.session.drop_text_translation(old);
                     }
-                    match live.driver.translate_selection(&text, to) {
+                    match live.driver.translate_selection(chat_id, &text, to) {
                         Ok(job) => shown.ask = TranslateAsk::Job(job),
                         Err(err) => {
                             shown.ask = TranslateAsk::Refused;
@@ -520,6 +521,7 @@ impl QuillApp {
         } else {
             None
         };
+        let external = self.preferences.translate.prefs.provider.is_external();
         let heading = self.translate_heading(to, copy_text, apply_rich, primary, cx);
         let tone_row = h_flex()
             .id("translate-rich-tones")
@@ -597,7 +599,8 @@ impl QuillApp {
             .child(original_row)
             .child(div().h(px(1.)).w_full().bg(border))
             .child(heading)
-            .child(tone_row)
+            // Tones are Telegram's; it also translates every draft.
+            .when(is_draft || !external, |body| body.child(tone_row))
             .child(result)
             .into_any_element()
     }

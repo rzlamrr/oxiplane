@@ -117,6 +117,8 @@ impl<S: JsonSender> ConnectDriver<S> {
         // Group calls: the "You are on mute" hint.
         changed |= self.tick_muted_speech_hint(now);
         self.watch_call_sound(now);
+        // Translations a provider other than Telegram answered.
+        changed |= self.external_translate_tick();
         if !self.flood_retries.is_empty() {
             let (due, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut self.flood_retries)
                 .into_iter()

@@ -75,6 +75,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             flood_retries: Vec::new(),
             flood_attempts: HashMap::new(),
             custom_emoji_hold: None,
+            external_translate: Default::default(),
             asked: Default::default(),
             last_request_sweep: None,
             system_proxy: Default::default(),
