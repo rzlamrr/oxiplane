@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- The Oxiplane icon: an O with a plane leaving it. tools/app-icons/make_icons.py makes every icon file from it. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9A5A"/><stop offset=".55" stop-color="#E2532B"/><stop offset="1" stop-color="#A62A16"/>
+    </linearGradient>
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <path d="M858 166 L452 428 L574 474 L618 594 Z" fill="#000" stroke="#000" stroke-width="112" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#tile)"/>
+  <circle cx="474" cy="562" r="246" fill="none" stroke="#fff" stroke-width="104" mask="url(#gap)"/>
+  <path d="M858 166 L452 428 L574 474 L618 594 Z" fill="#fff" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>
+</svg>
