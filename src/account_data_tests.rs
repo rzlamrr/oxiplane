@@ -100,6 +100,7 @@ fn fill(root: &Path, key: &AccountKey) {
         b"{\"rem-1\":\"/dl/file.pdf\"}",
     )
     .unwrap();
+    std::fs::write(paths.root.join("bot_chats.json"), b"{\"user_id\":77}").unwrap();
     std::fs::create_dir_all(webview_dir(root, account).join("bot-77")).unwrap();
     std::fs::create_dir_all(widget_dir(root, account)).unwrap();
 }
@@ -147,6 +148,9 @@ fn left_behind(root: &Path, key: &AccountKey) -> Vec<&'static str> {
     if crate::state::has_saved_documents(&paths.root) {
         left.push("saved documents");
     }
+    if crate::state::has_bot_chats(&paths.root) {
+        left.push("bot chats");
+    }
     if webview_dir(root, account).exists() {
         left.push("mini app storage");
     }
@@ -166,13 +170,13 @@ fn forgetting_an_account_drops_all_it_left_and_nothing_else() {
     let kept = AccountKey::new("account-932").unwrap();
     fill(&root, &gone);
     fill(&root, &kept);
-    assert_eq!(left_behind(&root, &gone).len(), 13, "the test filled all");
+    assert_eq!(left_behind(&root, &gone).len(), 14, "the test filled all");
     forget(&root, &gone);
     crate::settings::flush_deferred_writes();
     assert_eq!(left_behind(&root, &gone), Vec::<&str>::new());
     assert_eq!(
         left_behind(&root, &kept).len(),
-        13,
+        14,
         "another account's stay"
     );
     forget(&root, &kept);
@@ -235,7 +239,7 @@ fn a_new_user_in_a_reused_slot_inherits_nothing() {
         !claim_as(&root, &key, 100).dropped,
         "the same user again keeps it"
     );
-    assert_eq!(left_behind(&root, &key).len(), 13);
+    assert_eq!(left_behind(&root, &key).len(), 14);
     assert!(claim_as(&root, &key, 200).dropped, "another user");
     crate::settings::flush_deferred_writes();
     assert_eq!(left_behind(&root, &key), Vec::<&str>::new());
@@ -341,6 +345,7 @@ const DROPPED: &[&str] = &[
     "story_drafts.json",
     "story_privacy.json",
     "saved_documents.json",
+    "bot_chats.json",
 ];
 
 /// Every other file name production code reads or writes, and why a
@@ -529,7 +534,7 @@ fn a_resumed_session_without_an_owner_file_keeps_its_data() {
     let claimed = claim(&root, &key, 100, SignInOrigin::Resumed);
     assert!(!claimed.dropped);
     assert!(claimed.owner_error.is_none());
-    assert_eq!(left_behind(&root, &key).len(), 13, "nothing was dropped");
+    assert_eq!(left_behind(&root, &key).len(), 14, "nothing was dropped");
     assert!(owner.exists(), "the owner is written");
     assert!(!claim_as(&root, &key, 100).dropped, "now known");
     forget(&root, &key);

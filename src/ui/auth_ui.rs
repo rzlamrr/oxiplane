@@ -98,6 +98,7 @@ impl QuillApp {
             self.live.as_ref().map(|live| &live.driver.session.requests),
             self.screen.epoch,
         );
+        self.sync_bot_sign_in(&auth, window, cx);
         let ui = &self.screen.auth_ui;
         if !matches!(auth, AuthorizationState::WaitEmailAddress) {
             let email = ui.email_input.clone();

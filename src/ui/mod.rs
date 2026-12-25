@@ -183,6 +183,7 @@ mod settings_state;
 mod share_state;
 mod shortcut_pack;
 mod sign_in_exit;
+mod signin_bot;
 mod signin_clock;
 mod spell_state;
 mod start_files_state;

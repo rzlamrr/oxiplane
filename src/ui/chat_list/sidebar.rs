@@ -516,6 +516,11 @@ impl QuillApp {
                             this.open_folder_edit(folder_id, window, cx);
                         })),
                 )
+        } else if self.session().is_some_and(|s| s.is_bot_account()) {
+            // A bot starts no chats and has no contacts.
+            EmptyState::new(id, IconName::MessagesSquare)
+                .title(tr(keys::Q_CHATLIST_NO_CHATS_YET))
+                .hint(tr(keys::Q_CHATLIST_BOT_CHATS_APPEAR))
         } else {
             // tdesktop's empty account shows New Message, which opens the
             // contacts.

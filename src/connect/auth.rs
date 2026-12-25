@@ -7,14 +7,15 @@ use crate::state::{
 };
 use crate::telegram::envelope::{AuthorizationState, EmailResetState};
 use crate::telegram::requests::{
-    cancel_password_reset, cancel_recovery_email_address_verification, check_authentication_code,
-    check_authentication_email_code, check_authentication_password,
-    check_authentication_password_recovery_code, check_login_email_address_code,
-    check_password_recovery_code, check_phone_number_code, check_recovery_email_address_code,
-    get_countries, get_country_code, get_password_state, is_login_email_address_required,
-    recover_authentication_password, recover_password, request_authentication_password_recovery,
-    request_password_recovery, request_qr_code_authentication, resend_authentication_code,
-    resend_login_email_address_code, resend_phone_number_code, resend_recovery_email_address_code,
+    cancel_password_reset, cancel_recovery_email_address_verification,
+    check_authentication_bot_token, check_authentication_code, check_authentication_email_code,
+    check_authentication_password, check_authentication_password_recovery_code,
+    check_login_email_address_code, check_password_recovery_code, check_phone_number_code,
+    check_recovery_email_address_code, get_countries, get_country_code, get_password_state,
+    is_login_email_address_required, recover_authentication_password, recover_password,
+    request_authentication_password_recovery, request_password_recovery,
+    request_qr_code_authentication, resend_authentication_code, resend_login_email_address_code,
+    resend_phone_number_code, resend_recovery_email_address_code,
     reset_authentication_email_address, reset_password, send_phone_number_code,
     set_authentication_email_address, set_authentication_phone_number, set_login_email_address,
     set_password, set_recovery_email_address,
@@ -280,6 +281,22 @@ impl<S: JsonSender> ConnectDriver<S> {
         }
         self.login_request(RequestPurpose::RegisterUser, |id| {
             crate::telegram::requests::register_user(id, first, last, !notify_contacts)
+        })
+    }
+
+    /// Sign in as a bot with the token @BotFather gave out. TDLib takes it
+    /// only on the phone screen. The token rides the request JSON only:
+    /// never stored on the session, never in diagnostics.
+    pub fn submit_bot_token(&mut self, token: &str) -> Result<RequestId, ConnectSendError> {
+        let token = token.trim();
+        if !matches!(self.session.auth, AuthorizationState::WaitPhoneNumber)
+            || self.auth_submit_out()
+            || !crate::auth::is_bot_token(token)
+        {
+            return Err(ConnectSendError::InvalidRequest);
+        }
+        self.login_request(RequestPurpose::CheckAuthenticationBotToken, |id| {
+            check_authentication_bot_token(id, token)
         })
     }
 

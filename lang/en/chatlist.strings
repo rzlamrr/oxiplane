@@ -302,3 +302,4 @@
 "qll_chatlist_a11y_stories_unseen#other" = "{count} unseen";
 "qll_chatlist_a11y_story_unseen" = "unseen";
 "qll_chatlist_a11y_story_uploading" = "uploading";
+"qll_chatlist_bot_chats_appear" = "A chat appears here when someone writes to this bot";

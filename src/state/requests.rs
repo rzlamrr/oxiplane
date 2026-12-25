@@ -192,6 +192,7 @@ pub fn is_auth_submit(purpose: RequestPurpose) -> bool {
     matches!(
         purpose,
         RequestPurpose::SetPhoneNumber
+            | RequestPurpose::CheckAuthenticationBotToken
             | RequestPurpose::RegisterUser
             | RequestPurpose::SetAuthenticationEmail
             | RequestPurpose::CheckAuthenticationEmailCode
@@ -255,6 +256,13 @@ impl AuthRequestError {
             (RequestPurpose::SetPhoneNumber, ErrorClass::Invalid) => "phone not accepted",
             (RequestPurpose::SetPhoneNumber, ErrorClass::Flood) => {
                 "too many phone attempts — wait and try again"
+            }
+            (
+                RequestPurpose::CheckAuthenticationBotToken,
+                ErrorClass::Invalid | ErrorClass::Unauthorized,
+            ) => "this bot token is invalid or was revoked",
+            (RequestPurpose::CheckAuthenticationBotToken, ErrorClass::Flood) => {
+                "too many bot token attempts — wait and try again"
             }
             (RequestPurpose::SetAuthenticationEmail, ErrorClass::Invalid) => {
                 "email address not accepted"

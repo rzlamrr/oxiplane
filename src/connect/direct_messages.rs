@@ -4,7 +4,7 @@ use super::*;
 use crate::ids::{ChatId, MessageId, RequestId, TopicId};
 use crate::state::{DIRECT_TOPICS_PAGE, GroupsPurpose, RequestPurpose, ThreadsPurpose};
 use crate::telegram::requests::{
-    delete_direct_messages_chat_topic_history, get_chat_history, get_chat_member,
+    delete_direct_messages_chat_topic_history, get_chat_member,
     get_direct_messages_chat_topic_history, get_direct_messages_chat_topic_revenue,
     load_direct_messages_chat_topics, route_into_direct_topic,
     set_direct_messages_chat_topic_is_marked_as_unread,
@@ -13,7 +13,7 @@ use crate::telegram::requests::{
 
 impl<S: JsonSender> ConnectDriver<S> {
     pub(crate) fn main_history_request(
-        &self,
+        &mut self,
         extra: RequestId,
         chat_id: ChatId,
         from: MessageId,
@@ -24,7 +24,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             Some(topic) => {
                 get_direct_messages_chat_topic_history(extra, chat_id, topic, from, offset, limit)
             }
-            None => get_chat_history(extra, chat_id, from, offset, limit, false),
+            None => self.chat_history_request(extra, chat_id, from, offset, limit),
         }
     }
 

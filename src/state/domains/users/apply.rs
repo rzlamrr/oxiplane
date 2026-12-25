@@ -32,6 +32,7 @@ impl Session {
                     self.bots.bot_user_ids.remove(&user_id.0);
                     self.bots.bot_info.remove(&user_id.0);
                 }
+                self.note_bot_account();
             }
             UsersPayload::UpdateUserStatus {
                 user_id,

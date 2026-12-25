@@ -104,7 +104,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             && let Some(anchor) = history.unread_anchor()
         {
             let extra = self.session.request_history_around(chat_id, anchor);
-            if let Err(err) = self.sender.send_json(&self.main_history_request(
+            let request = self.main_history_request(
                 extra,
                 chat_id,
                 // A chat never read anchors at 0; TDLib reads 0 as
@@ -112,7 +112,8 @@ impl<S: JsonSender> ConnectDriver<S> {
                 MessageId(anchor.0.max(1)),
                 HISTORY_AROUND_OFFSET,
                 HISTORY_AROUND_LIMIT,
-            )) {
+            );
+            if let Err(err) = self.sender.send_json(&request) {
                 self.session.requests.take(extra);
                 self.first_page_not_sent(chat_id, &err);
                 return Err(err);
@@ -131,13 +132,8 @@ impl<S: JsonSender> ConnectDriver<S> {
         let extra = self
             .session
             .request_for_message(RequestPurpose::GetHistory, chat_id, from);
-        if let Err(err) = self.sender.send_json(&self.main_history_request(
-            extra,
-            chat_id,
-            from,
-            0,
-            HISTORY_PAGE_SIZE,
-        )) {
+        let request = self.main_history_request(extra, chat_id, from, 0, HISTORY_PAGE_SIZE);
+        if let Err(err) = self.sender.send_json(&request) {
             self.session.requests.take(extra);
             self.first_page_not_sent(chat_id, &err);
             return Err(err);
@@ -199,13 +195,14 @@ impl<S: JsonSender> ConnectDriver<S> {
                 .request_for_message(RequestPurpose::GetHistoryNewer, chat_id, from);
         // A negative offset returns `-offset` messages newer than `from`
         // plus `from` itself (schema `getChatHistory`).
-        if let Err(err) = self.sender.send_json(&self.main_history_request(
+        let request = self.main_history_request(
             extra,
             chat_id,
             from,
             -(HISTORY_PAGE_SIZE - 1),
             HISTORY_PAGE_SIZE,
-        )) {
+        );
+        if let Err(err) = self.sender.send_json(&request) {
             self.session.requests.take(extra);
             return Err(err);
         }

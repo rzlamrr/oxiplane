@@ -27,7 +27,8 @@ pub enum ListPaging {
     /// wait that was applied, which doubles per failure. The driver's tick
     /// asks again then (`ConnectDriver::chat_list_tick`).
     Retrying { at: Instant, wait: Duration },
-    /// `loadChats` answered 404: the list is fully loaded.
+    /// `loadChats` answered 404: the list is fully loaded. Or there is no
+    /// list to load ([`ListPaging::end`]).
     Exhausted,
 }
 
@@ -83,6 +84,12 @@ impl ListPaging {
         if self.waits_for(asked) {
             *self = Self::More;
         }
+    }
+
+    /// TDLib lists no chats to this account (a bot): no page goes out, and
+    /// one that did changes nothing.
+    pub fn end(&mut self) {
+        *self = Self::Exhausted;
     }
 
     /// The user left the list: a retry waiting out a failed page stops.

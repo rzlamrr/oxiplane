@@ -10,6 +10,8 @@ pub enum AuthPurpose {
     SetParameters,
     SetNetworkType,
     SetPhoneNumber,
+    /// `checkAuthenticationBotToken` from the bot login form.
+    CheckAuthenticationBotToken,
     CheckAuthenticationCode,
     SetAuthenticationEmail,
     RegisterUser,
@@ -74,6 +76,7 @@ flat_purposes!(Auth(AuthPurpose) {
     SetParameters,
     SetNetworkType,
     SetPhoneNumber,
+    CheckAuthenticationBotToken,
     CheckAuthenticationCode,
     SetAuthenticationEmail,
     RegisterUser,

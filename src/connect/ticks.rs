@@ -75,6 +75,8 @@ impl<S: JsonSender> ConnectDriver<S> {
         outcome.progress(self.view_metrics_tick(now_ms));
         let committed = self.paid_reaction_tick(now_ms);
         self.paid_trust_tick(now_ms);
+        self.pump_bot_account();
+        self.bot_account_tick(now_ms);
         // A live story's Stars too: the story may play on in
         // Picture-in-Picture, or in another account, with no viewer tick
         // to commit them; held, they would be dropped when it is left.

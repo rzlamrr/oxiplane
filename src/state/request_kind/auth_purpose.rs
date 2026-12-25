@@ -7,6 +7,7 @@ impl AuthPurpose {
     pub(crate) fn kind(&self) -> RequestKind {
         match self {
             Self::SetPhoneNumber
+            | Self::CheckAuthenticationBotToken
             | Self::CheckAuthenticationCode
             | Self::SetAuthenticationEmail
             | Self::RegisterUser
