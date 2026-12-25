@@ -35,8 +35,8 @@ impl QuillApp {
             let paths = Self::appearance_paths();
             quill::oxi::set_prefs(quill::oxi::prefs::load(&paths));
             quill::oxi::look::set(quill::oxi::look::load(&paths));
-            Self::install_tool_prefs();
         }
+        Self::install_tool_prefs();
     }
 
     /// The single funnel for the switches: change, persist, redraw every
