@@ -93,7 +93,7 @@ pub(in crate::ui) fn measure_rich_text(
         if run.style.pre {
             let code = run.text.trim_end_matches('\n');
             let mut mono = style.clone();
-            mono.font_family = MONO_FONT.into();
+            mono.font_family = crate::ui::oxi_look::mono_font();
             let inner = wrap - (BLOCK_INSET_X_REM + PRE_COPY_REM) * rem;
             let (lines, _) = shape_lines(code, font, &[mono.to_run(code.len())], inner, window);
             let language = run
@@ -215,8 +215,7 @@ fn shape_lines(
 #[cfg(test)]
 mod tests {
     use super::{
-        HashMap, MONO_FONT, SharedString, TextEntity, TextEntityKind, TextStyle, paragraph_runs,
-        paragraph_text, styled_runs,
+        HashMap, TextEntity, TextEntityKind, TextStyle, paragraph_runs, paragraph_text, styled_runs,
     };
     use gpui_kit::FontWeight;
 
@@ -256,10 +255,10 @@ mod tests {
     fn a_code_word_is_measured_in_the_monospace_font() {
         let runs = runs_of("code rest", TextEntityKind::Code);
         let first = runs.first().expect("a run");
-        assert_eq!(first.font.family, SharedString::from(MONO_FONT));
+        assert_eq!(first.font.family, crate::ui::oxi_look::mono_font());
         assert_ne!(
             runs.last().map(|run| run.font.family.clone()),
-            Some(SharedString::from(MONO_FONT))
+            Some(crate::ui::oxi_look::mono_font())
         );
     }
 }

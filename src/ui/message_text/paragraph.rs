@@ -153,7 +153,7 @@ pub(super) fn paragraph_text(
             }
             if style.code {
                 highlight.background_color = Some(fill_muted().into());
-                mono.push((range.clone(), MONO_FONT.into()));
+                mono.push((range.clone(), crate::ui::oxi_look::mono_font()));
             }
             // tdesktop hides spoiler text under drifting specks of its color;
             // a revealed run's specks fade out over the text.

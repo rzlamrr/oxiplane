@@ -20,6 +20,7 @@ mod log_out;
 mod nav;
 mod notifications;
 mod oxi;
+mod oxi_look;
 mod pages;
 mod privacy;
 pub(in crate::ui) mod rows;
@@ -215,6 +216,7 @@ impl QuillApp {
             // armed "Press a key": left armed, it ate the next key typed
             // anywhere and bound push-to-talk to it.
             Page::Appearance => self.leave_wallpaper_gallery(),
+            Page::Oxi => self.preferences.look = None,
             Page::System => self.preferences.link_handler_recheck = Default::default(),
             Page::Calls => {
                 self.call_boxes.mic_test = Default::default();
@@ -258,6 +260,9 @@ impl QuillApp {
         }
         if self.settings.page() == Some(Page::Language) {
             self.ensure_language_box(window, cx);
+        }
+        if self.settings.page() == Some(Page::Oxi) {
+            self.ensure_look_controls(window, cx);
         }
         if self.settings.page() == Some(Page::AgentAccess) && quill::agent::access::enabled() {
             self.ensure_agent_page(window, cx);
@@ -487,6 +492,8 @@ crate::ui::screenshot_demo::register_demos![
             ));
         }
     ),
+    crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-oxi")
+        .setup(|app, _, cx| app.demo_settings(Page::Oxi, cx)),
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-system")
         .setup(|app, _, cx| app.demo_settings(Page::System, cx)),
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-power")

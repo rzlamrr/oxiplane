@@ -762,7 +762,10 @@ impl UserpicFrame {
             .child(
                 video_frame(player)
                     .object_fit(ObjectFit::Cover)
-                    .corner_radii(Corners::all(px(size / 2.)), behind),
+                    .corner_radii(
+                        Corners::all(super::oxi_look::avatar_radius(px(size))),
+                        behind,
+                    ),
             )
             .into_any_element()
     }

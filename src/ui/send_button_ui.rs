@@ -44,7 +44,10 @@ impl QuillApp {
         send_button_kind(SendButtonInputs {
             editing: self.chat_ui.is_editing(),
             sendable,
-            can_record,
+            // Without the microphone the button is Send even over an empty
+            // field.
+            can_record: can_record
+                && self.shows_composer_button(quill::oxi::look::ComposerButton::Microphone),
             record_video: self.record_mode() == RecordMode::Video,
             scheduled: !matches!(
                 self.pending_send().scheduling,

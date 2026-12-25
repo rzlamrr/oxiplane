@@ -82,7 +82,7 @@ impl QuillApp {
                                 .flex_col()
                                 .items_end()
                                 .text_xs()
-                                .font_family(super::super::message_text::MONO_FONT)
+                                .font_family(crate::ui::oxi_look::mono_font())
                                 .px_2()
                                 .py_1()
                                 .rounded_md()

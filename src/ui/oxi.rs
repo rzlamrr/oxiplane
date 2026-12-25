@@ -26,9 +26,16 @@ impl QuillApp {
     /// on its own thread.
     pub(super) fn install_oxi_prefs() {
         #[cfg(test)]
-        quill::oxi::prefs::isolate_for_tests();
+        {
+            quill::oxi::prefs::isolate_for_tests();
+            quill::oxi::look::isolate_for_tests();
+        }
         #[cfg(not(test))]
-        quill::oxi::set_prefs(quill::oxi::prefs::load(&Self::appearance_paths()));
+        {
+            let paths = Self::appearance_paths();
+            quill::oxi::set_prefs(quill::oxi::prefs::load(&paths));
+            quill::oxi::look::set(quill::oxi::look::load(&paths));
+        }
     }
 
     /// The single funnel for the switches: change, persist, redraw every

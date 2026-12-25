@@ -127,7 +127,7 @@ pub(super) fn span_styler() -> TextSpanStyler {
             }
             ComposerTag::Code | ComposerTag::Pre(_) => {
                 highlight.background_color = Some(fill_muted().into());
-                style.font_family = Some(super::message_text::MONO_FONT.into());
+                style.font_family = Some(crate::ui::oxi_look::mono_font());
             }
             ComposerTag::Quote | ComposerTag::ExpandableQuote => {
                 highlight.background_color = Some(Hsla::from(accent_info()).opacity(0.12));

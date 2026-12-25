@@ -74,6 +74,9 @@ pub(super) struct OpenMenu {
     /// happens.
     pub(super) first_tab: Option<ReactionType>,
     pub(super) scope: MenuScope,
+    /// Opened with Ctrl or Shift held: the rows set to show only then show
+    /// (`oxi_look::MenuVisibility`).
+    pub(super) extended: bool,
     /// What the reaction strip's cells play and which one is selected.
     pub(super) strip: std::rc::Rc<super::reaction_strip::StripState>,
 }
@@ -116,6 +119,7 @@ impl ChatOverlay {
             reactions_reveal: std::cell::Cell::new(super::motion::RevealMotion::Settled),
             first_tab: None,
             scope: MenuScope::WholeAlbum,
+            extended: false,
             strip: Default::default(),
         });
     }
@@ -125,6 +129,11 @@ impl ChatOverlay {
         if self.is_open() {
             *self = Self::None;
         }
+    }
+
+    /// Whether the open menu was opened with the modifier held.
+    pub(super) fn extended(&self) -> bool {
+        self.open().is_some_and(|open| open.extended)
     }
 
     pub(super) fn page(&self) -> MessageMenuPage {

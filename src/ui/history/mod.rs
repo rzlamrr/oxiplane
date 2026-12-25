@@ -286,6 +286,7 @@ pub(super) fn album_history_row(
         .joined(
             quill::chat_wide::has_right_layout(first.is_outgoing, look.wide),
             look.joined_above,
+            look.ends_run,
         )
     };
     for (index, message) in messages.iter().enumerate() {

@@ -148,6 +148,10 @@ impl QuillApp {
                 reactions_expanded: false,
                 reactions_reveal: std::cell::Cell::new(super::motion::RevealMotion::Settled),
                 first_tab: None,
+                extended: {
+                    let held = window.modifiers();
+                    held.secondary(cx) || held.shift
+                },
                 strip: Default::default(),
                 // Over one album tile the menu is that message's alone.
                 scope: if self.history.tile_hits.at(menu.position).is_some() {

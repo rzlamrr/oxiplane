@@ -89,9 +89,12 @@ impl QuillApp {
         // reaction it allows.
         let page = self.message_ui.menu.page();
         let can_react = self.session().is_some_and(|s| s.can_react_to(&message));
-        let strip = (can_react && page == MessageMenuPage::Main)
-            .then(|| self.reaction_strip(chat_id, message_id, &message, cx))
-            .flatten();
+        let extended = self.message_ui.menu.extended();
+        let look = quill::oxi::look::current();
+        let strip =
+            (can_react && page == MessageMenuPage::Main && look.menu_reactions.shows(extended))
+                .then(|| self.reaction_strip(chat_id, message_id, &message, cx))
+                .flatten();
         // Telegram Desktop's message menu: left-aligned rows with an icon,
         // in its order (Reply, Edit, Pin, Copy Text, Copy Link, Forward,
         // Delete, Select). Items are collected with their position, then
@@ -855,7 +858,11 @@ impl QuillApp {
         if message.is_deleted() {
             rows = self.deleted_message_rows(chat_id, &message, cx);
         }
-        let mut audience_rows = self.menu_audience_rows(chat_id, &message, cx);
+        let mut audience_rows = if look.menu_views.shows(extended) {
+            self.menu_audience_rows(chat_id, &message, cx)
+        } else {
+            Vec::new()
+        };
         self.add_origin_rows(&mut audience_rows, chat_id, &message);
         audience_rows.extend(self.menu_author_row(chat_id, message_id, cx));
         if !audience_rows.is_empty() {

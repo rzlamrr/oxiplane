@@ -6,7 +6,8 @@
 
 use super::app::QuillApp;
 use super::message_media::{MediaCorners, spoiler_surface};
-use super::message_text::{MONO_FONT, format_unix_date_time};
+use super::message_text::format_unix_date_time;
+use super::oxi_look::mono_font;
 use super::wallet_notice::notice_button;
 use gpui_kit::component::button::*;
 use gpui_kit::component::description_list::DescriptionList;
@@ -68,7 +69,7 @@ pub(super) fn address_block(
         .child(
             div()
                 .text_sm()
-                .font_family(MONO_FONT)
+                .font_family(mono_font())
                 .debug_selector(move || id.to_string())
                 .child(group_address(address)),
         )
