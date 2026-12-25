@@ -278,7 +278,8 @@ impl QuillApp {
         let account = self
             .session()
             .map_or_else(quill::ids::AccountKey::primary, |s| s.account.clone());
-        let sent = self.live.as_mut().and_then(|live| {
+        let on_server = self.translate_flag_is_telegrams(chat_id);
+        let sent = self.live.as_mut().filter(|_| on_server).and_then(|live| {
             live.driver
                 .toggle_chat_is_translatable(chat_id, !hidden)
                 .ok()
@@ -366,6 +367,7 @@ impl QuillApp {
     /// is missing, follow a changed target language, stop when the bar is
     /// no longer offered). Returns whether anything changed.
     pub(in crate::ui) fn pump_translation(&mut self) -> bool {
+        self.sync_translate_provider();
         let refused = self.end_refused_hide();
         let summaries = self.pump_summaries();
         self.pump_translation_pass() || refused || summaries
@@ -569,7 +571,9 @@ impl QuillApp {
     /// (Premium), Do Not Translate.
     pub(in crate::ui) fn translate_settings_section(&self, cx: &mut Context<Self>) -> AnyElement {
         let prefs = &self.preferences.translate.prefs;
-        let premium = self.session().is_some_and(Session::is_premium);
+        // Entire chats need Premium only from Telegram's own translator.
+        let allowed =
+            prefs.provider.is_external() || self.session().is_some_and(Session::is_premium);
         let ui = self.translate_ui_language();
         let skip = prefs.skip(&ui);
         let skip_label: String = if skip.len() > 1 {
@@ -606,15 +610,15 @@ impl QuillApp {
         let chats = switch_row(
             "translate-chats",
             tr(keys::TRANSLATE_SETTINGS_CHAT),
-            Some(if premium {
+            Some(if allowed {
                 tr(keys::Q_TRANSLATE_CHATS_HINT)
             } else {
                 tr(keys::Q_TRANSLATE_CHATS_PREMIUM)
             }),
-            prefs.translate_chats && premium,
-            cx.listener(|this, &on, _, cx| {
+            prefs.translate_chats && allowed,
+            cx.listener(move |this, &on, _, cx| {
                 // tdesktop `ShowPremiumPreviewToBuy(RealTimeTranslation)`.
-                if !this.session().is_some_and(Session::is_premium) {
+                if !allowed {
                     this.open_premium_to_buy(
                         quill::premium_hub::PremiumFeature::RealTimeChatTranslation,
                         cx,
@@ -640,7 +644,8 @@ impl QuillApp {
             cx.listener(|this, _, window, cx| this.open_translate_to_setting(window, cx)),
             cx,
         );
-        let mut rows = vec![show, chats];
+        let provider = self.translate_provider_row(cx);
+        let mut rows = vec![provider, show, chats];
         if prefs.show_button {
             rows.push(to_row);
         }

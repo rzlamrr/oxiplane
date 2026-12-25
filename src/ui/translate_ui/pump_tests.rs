@@ -7,7 +7,7 @@ use gpui_kit::{AppContext, TestAppContext, VisualTestContext, px, size};
 use quill::ids::{ChatId, MessageId};
 use quill::wake::UPDATES;
 
-const CHANNEL: ChatId = ChatId(13);
+pub(super) const CHANNEL: ChatId = ChatId(13);
 const NEWEST_POST: MessageId = MessageId(208);
 
 #[gpui_kit::test]
@@ -53,7 +53,7 @@ fn a_picked_language_is_asked_for_by_the_pass_the_pick_wakes(cx: &mut TestAppCon
     );
 }
 
-fn new_app(cx: &mut TestAppContext) -> (gpui_kit::Entity<QuillApp>, VisualTestContext) {
+pub(super) fn new_app(cx: &mut TestAppContext) -> (gpui_kit::Entity<QuillApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();

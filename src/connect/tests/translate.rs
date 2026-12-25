@@ -471,3 +471,190 @@ fn translate_rich_message_draft_round_trips_and_guards_secret_chat() {
             .is_err()
     );
 }
+
+mod external {
+    //! A provider other than Telegram, answered from recorded responses.
+    use super::*;
+    use crate::translate::TranslationTone;
+    use crate::translate::external::http::{Http, HttpPost};
+    use crate::translate::external::queue::TranslateQueue;
+    use crate::translate::external::{ExternalError, TranslateProvider};
+    use std::sync::Mutex;
+
+    /// Google, "translating" every text to `<text>!`; keeps the bodies.
+    #[derive(Default)]
+    struct Shouting(Mutex<Vec<String>>);
+
+    impl Http for Shouting {
+        fn post(&self, request: &HttpPost) -> Result<Vec<u8>, ExternalError> {
+            self.0.lock().unwrap().push(request.body.clone());
+            let body: serde_json::Value = serde_json::from_str(&request.body).unwrap();
+            let texts: Vec<String> = body[0][0]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|text| format!("{}!", text.as_str().unwrap()))
+                .collect();
+            Ok(serde_json::json!([texts, []]).to_string().into_bytes())
+        }
+    }
+
+    fn with_google() -> (Harness, Arc<Shouting>) {
+        let mut h = Harness::new();
+        let http = Arc::new(Shouting::default());
+        *h.driver.external_translate_queue() = TranslateQueue::manual(http.clone());
+        assert!(h.driver.set_translate_provider(TranslateProvider::Google));
+        assert!(!h.driver.set_translate_provider(TranslateProvider::Google));
+        (h, http)
+    }
+
+    fn receive(h: &mut Harness, content: serde_json::Value) {
+        h.ingest(
+            &serde_json::json!({"@type": "updateNewMessage", "message": {
+                "id": 42, "chat_id": 7, "is_outgoing": false, "date": 1_700_000_000,
+                "content": content,
+            }})
+            .to_string(),
+        );
+    }
+
+    fn receive_text(h: &mut Harness, text: &str) {
+        receive(
+            h,
+            serde_json::json!({"@type": "messageText", "text":
+                {"@type": "formattedText", "text": text, "entities": []}}),
+        );
+    }
+
+    fn of_42(h: &Harness) -> Option<Translation> {
+        h.driver
+            .session
+            .message_translation(ChatId(7), MessageId(42), "en")
+            .cloned()
+    }
+
+    fn done(text: &str) -> Option<Translation> {
+        Some(Translation::Done {
+            text: text.into(),
+            entities: Vec::new(),
+        })
+    }
+
+    #[test]
+    fn a_message_goes_to_the_provider_and_not_to_telegram() {
+        let (mut h, http) = with_google();
+        receive_text(&mut h, "Hola");
+        let sent = h.sent_count();
+        for _ in 0..2 {
+            // The second ask finds the first still out.
+            h.driver
+                .translate_message(ChatId(7), MessageId(42), "en")
+                .expect("asked");
+        }
+        assert!(matches!(of_42(&h), Some(Translation::Pending { .. })));
+        assert!(!h.driver.external_translate_tick(), "nothing answered yet");
+        h.driver.external_translate_queue().work_off();
+        assert!(h.driver.external_translate_tick());
+        assert_eq!(of_42(&h), done("Hola!"));
+        assert_eq!(h.sent_count(), sent, "Telegram was asked for nothing");
+        assert_eq!(http.0.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_selection_is_translated_and_a_closed_box_sends_nothing() {
+        let (mut h, http) = with_google();
+        let kept = h.driver.translate_selection("uno", "en").expect("asked");
+        let closed = h.driver.translate_selection("dos", "en").expect("asked");
+        h.driver.session.drop_text_translation(closed);
+        h.driver.external_translate_tick();
+        h.driver.external_translate_queue().work_off();
+        h.driver.external_translate_tick();
+        assert_eq!(
+            h.driver.session.text_translation(kept).cloned(),
+            done("uno!")
+        );
+        assert_eq!(http.0.lock().unwrap().len(), 1);
+        assert!(h.driver.session.requests.get(closed).is_none());
+        assert!(h.driver.session.requests.get(kept).is_none());
+    }
+
+    #[test]
+    fn a_rich_message_keeps_its_blocks() {
+        let (mut h, _) = with_google();
+        let plain = |text: &str| serde_json::json!({"@type": "richTextPlain", "text": text});
+        receive(
+            &mut h,
+            serde_json::json!({"@type": "messageRichMessage", "message": {
+            "@type": "richMessage", "is_full": true, "is_rtl": false, "blocks": [
+                {"@type": "pageBlockTitle", "title": plain("Hola")},
+                {"@type": "pageBlockDivider"},
+                {"@type": "pageBlockParagraph", "text": plain("Mundo")},
+            ]}}),
+        );
+        let before = h
+            .driver
+            .session
+            .loaded_message(ChatId(7), MessageId(42))
+            .map(|message| message.content.clone());
+        let Some(crate::telegram::envelope::MessageContent::RichMessage(before)) = before else {
+            panic!("a rich message, got {before:?}");
+        };
+        h.driver
+            .translate_message_rich_message(ChatId(7), MessageId(42), "en", TranslationTone::Formal)
+            .expect("asked");
+        h.driver.external_translate_queue().work_off();
+        h.driver.external_translate_tick();
+        let Some(Translation::DoneRich(rich)) = of_42(&h) else {
+            panic!("a rich translation, got {:?}", of_42(&h));
+        };
+        assert_eq!(rich.blocks.len(), before.blocks.len());
+        assert_eq!(
+            rich.copy_text(),
+            before
+                .copy_text()
+                .replace("Hola", "Hola!")
+                .replace("Mundo", "Mundo!")
+        );
+    }
+
+    #[test]
+    fn an_edit_or_another_provider_drops_the_old_text() {
+        let (mut h, http) = with_google();
+        receive_text(&mut h, "Hola");
+        h.driver
+            .translate_message(ChatId(7), MessageId(42), "en")
+            .expect("asked");
+        h.ingest(&edited("Adios"));
+        h.driver.external_translate_tick();
+        h.driver.external_translate_queue().work_off();
+        assert!(http.0.lock().unwrap().is_empty(), "the old text stays here");
+
+        h.driver
+            .translate_message(ChatId(7), MessageId(42), "en")
+            .expect("asked again");
+        h.driver.external_translate_queue().work_off();
+        // The answer lands after the switch: it is not the new provider's.
+        assert!(h.driver.set_translate_provider(TranslateProvider::Telegram));
+        h.driver.external_translate_tick();
+        assert_eq!(of_42(&h), None);
+        h.driver
+            .translate_message(ChatId(7), MessageId(42), "en")
+            .expect("asked Telegram");
+        sent_request(&h.recorder, "translateMessageText");
+    }
+
+    #[test]
+    fn a_secret_chat_is_never_sent_to_a_provider() {
+        let (mut h, http) = with_google();
+        h.ingest(
+            r#"{"@type":"updateNewChat","chat":{"id":31,"title":"S","type":{"@type":"chatTypeSecret","secret_chat_id":3,"user_id":5},"unread_count":0}}"#,
+        );
+        assert!(
+            h.driver
+                .translate_message(ChatId(31), MessageId(42), "en")
+                .is_err()
+        );
+        h.driver.external_translate_queue().work_off();
+        assert!(http.0.lock().unwrap().is_empty());
+    }
+}

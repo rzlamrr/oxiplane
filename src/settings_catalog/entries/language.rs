@@ -12,6 +12,9 @@ pub(super) const ENTRIES: &[Entry] = &[
         "english",
         "change language",
     ]),
+    Entry::new("language.translate_provider", P, keys::Q_TRANSLATE_PROVIDER)
+        .section(keys::TRANSLATE_SETTINGS_SUBTITLE)
+        .keywords(&["translator", "google", "yandex", "microsoft"]),
     Entry::new(
         "language.translate_button",
         P,

@@ -268,6 +268,16 @@ impl Session {
         translate.revision += 1;
     }
 
+    /// Another provider translates from now on: every message is asked for
+    /// again, and answers still to come from the old one find nothing.
+    pub(crate) fn forget_all_message_translations(&mut self) {
+        let translate = &mut self.messages.translate;
+        if !translate.messages.is_empty() {
+            translate.messages.clear();
+            translate.revision += 1;
+        }
+    }
+
     /// The translation of a message into `to_language`, if asked for.
     pub fn message_translation(
         &self,

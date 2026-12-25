@@ -420,6 +420,9 @@ pub struct ConnectDriver<S: JsonSender> {
     /// A `getCustomEmojiStickers` rate limit that was not retried: no
     /// lookup goes out before this time (`flood_retry::absorb_flood`).
     pub(crate) custom_emoji_hold: Option<crate::clock::Instant>,
+    /// Translations asked of a provider other than Telegram
+    /// (`connect::translate_external`).
+    pub(crate) external_translate: super::translate_external::ExternalTranslate,
     /// The requests this driver has out, for senders with no stage of their own.
     pub(crate) asked: super::asked::Asked,
     /// R5: when the stale-request sweep last scanned the registry.

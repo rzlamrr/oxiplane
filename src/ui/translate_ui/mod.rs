@@ -253,8 +253,12 @@ impl QuillApp {
         let session = self.session()?;
         let prefs = &self.preferences.translate.prefs;
         let automatic = session.chat_auto_translate(chat_id);
-        if !tracking_enabled(prefs.translate_chats, session.is_premium(), automatic)
-            || !session.chat_is_translatable(chat_id)
+        if !tracking_enabled(
+            prefs.translate_chats,
+            session.is_premium(),
+            automatic,
+            prefs.provider,
+        ) || !self.chat_offers_translation(chat_id)
             || prefs.bar_hidden(&session.account, chat_id.0)
             || session
                 .chats
@@ -286,11 +290,15 @@ impl QuillApp {
         };
         let prefs = &self.preferences.translate.prefs;
         let hidden =
-            !session.chat_is_translatable(chat_id) || prefs.bar_hidden(&session.account, chat_id.0);
+            !self.chat_offers_translation(chat_id) || prefs.bar_hidden(&session.account, chat_id.0);
         let ui = self.translate_ui_language();
         hidden
-            && prefs.translate_chats
-            && session.is_premium()
+            && tracking_enabled(
+                prefs.translate_chats,
+                session.is_premium(),
+                false,
+                prefs.provider,
+            )
             && session.chat_translated_to(chat_id).is_none()
             && session
                 .chats
@@ -727,6 +735,7 @@ crate::ui::shell::register_dialogs! {
 
 mod demo;
 mod dialog_state;
+mod provider;
 mod pump_scan;
 mod rich_box;
 mod translate_bar_view;
@@ -740,3 +749,8 @@ mod pump_tests;
 #[cfg(feature = "demo-capture")]
 #[path = "rich_box_tests.rs"]
 mod rich_box_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+#[path = "provider_tests.rs"]
+mod provider_tests;
