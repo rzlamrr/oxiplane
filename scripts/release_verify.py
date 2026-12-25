@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check Quill release files against the release signing key.
+"""Check Oxiplane release files against the release signing key.
 
 Anyone with write access to the repository can replace, delete or add
-release files and move the "latest" flag, so nothing that ships Quill to
+release files and move the "latest" flag, so nothing that ships Oxiplane to
 users trusts a release by itself (docs/decisions/release-secrets.md).
 Every file on a release since signing began has `<file>.sig` beside it: an
 Ed25519 signature over "quill-update-v1\\n<version>\\n<name>\\n<sha256>\\n"
@@ -10,6 +10,7 @@ made by the release workflow. GitHub reports each file's SHA-256 (`digest`),
 so a signature is checked without downloading the file; a replaced file has
 a new digest and no longer matches.
 
+    release_verify.py public-key      print the configured signing key as base64
     release_verify.py pick            JSON of the newest published stable
                                       release whose files all verify
     release_verify.py check <tag> [name ...]
@@ -41,20 +42,36 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "shinycake/quill")
+REPO = os.environ.get("GITHUB_REPOSITORY", "rzlamrr/oxiplane")
 ROOT = Path(__file__).resolve().parent.parent
 # DER prefix of an Ed25519 SubjectPublicKeyInfo; the 32 key bytes follow.
 ED25519_SPKI = bytes.fromhex("302a300506032b6570032100")
 
 
-def release_key() -> bytes:
+def configured_key() -> bytes | None:
     src = (ROOT / "src/update_install/signature.rs").read_text(encoding="utf-8")
-    m = re.search(r'^const RELEASE_KEY: &str = "([A-Za-z0-9+/=]+)";$', src, re.M)
-    if not m:
-        sys.exit("release_verify: no RELEASE_KEY in signature.rs")
-    key = base64.b64decode(m[1])
-    if len(key) != 32:
-        sys.exit("release_verify: RELEASE_KEY is not 32 bytes")
+    matches = re.findall(
+        r'^const RELEASE_KEY: Option<&str> =\s*(None|Some\("[A-Za-z0-9+/=]+"\));$', src, re.M
+    )
+    if len(matches) != 1:
+        sys.exit("release_verify: missing or malformed RELEASE_KEY in signature.rs")
+    value, = matches
+    if value == "None":
+        return None
+    encoded = value.removeprefix('Some("').removesuffix('")')
+    try:
+        key = base64.b64decode(encoded, validate=True)
+    except ValueError:
+        sys.exit("release_verify: invalid base64 RELEASE_KEY")
+    if len(key) != 32 or base64.b64encode(key).decode() != encoded:
+        sys.exit("release_verify: expected a base64-encoded 32-byte RELEASE_KEY")
+    return key
+
+
+def release_key() -> bytes:
+    key = configured_key()
+    if key is None:
+        sys.exit("release_verify: Oxiplane has no release signing key configured")
     return key
 
 
@@ -87,7 +104,9 @@ def gh_json(path: str):
     if r.returncode != 0:
         sys.exit(f"release_verify: gh api {path}: {r.stderr.strip()}")
     pages = json.loads(r.stdout)
-    if pages and isinstance(pages[0], list):
+    if not isinstance(pages, list) or not pages:
+        sys.exit("release_verify: expected at least one API page")
+    if all(isinstance(page, list) for page in pages):
         return [item for page in pages for item in page]
     return pages[0] if len(pages) == 1 else pages
 
@@ -187,8 +206,11 @@ def legacy_lines(releases) -> list:
 def main(argv):
     if not argv:
         sys.exit(__doc__)
-    key = release_key()
     cmd = argv[0]
+    key = configured_key() if cmd == "audit" else release_key()
+    if cmd == "public-key":
+        print(base64.b64encode(key).decode())
+        return 0
     if cmd == "file" and len(argv) == 3:
         import hashlib
         path = Path(argv[2])
@@ -205,6 +227,16 @@ def main(argv):
             print(f"::error::{p}")
         return 1 if problems else 0
     releases = gh_json(f"repos/{REPO}/releases?per_page=100")
+    if not isinstance(releases, list) or any(
+        not isinstance(r, dict) or not isinstance(r.get("draft"), bool)
+        or not isinstance(r.get("prerelease"), bool)
+        or not isinstance(r.get("tag_name"), str) or not r["tag_name"].strip()
+        or not isinstance(r.get("assets"), list)
+        or any(not isinstance(a, dict) or not isinstance(a.get("name"), str) or not a["name"]
+               for a in r["assets"])
+        for r in releases
+    ):
+        sys.exit("release_verify: malformed release list")
     if cmd == "pick":
         r = pick(key, releases)
         print(json.dumps(r))
@@ -214,20 +246,27 @@ def main(argv):
         return 0
     if cmd == "audit":
         problems = []
-        if LEGACY.is_file():
-            known = set(LEGACY.read_text(encoding="utf-8").split("\n")) - {""}
-            now = set(legacy_lines(releases))
-            for line in sorted(now - known):
-                problems.append(f"unsigned release file not in the snapshot: {line}")
-            for line in sorted(known - now):
-                problems.append(f"unsigned release file changed or removed: {line}")
-        for r in stable(releases):
+        published = [r for r in releases if not r["draft"]]
+        if key is None and published:
+            sys.exit("release_verify: published releases exist without a configured RELEASE_KEY")
+        known = set(LEGACY.read_text(encoding="utf-8").splitlines()) - {""}
+        now = set(legacy_lines(published))
+        for line in sorted(now - known):
+            problems.append(f"unsigned release file not in the snapshot: {line}")
+        for line in sorted(known - now):
+            problems.append(f"unsigned release file changed or removed: {line}")
+        verified = []
+        for r in published:
             if signed(r):
-                problems += failures(key, r)
-        newest = pick(key, releases)
-        latest = gh_json(f"repos/{REPO}/releases/latest").get("tag_name")
-        if newest and latest != newest["tag_name"]:
-            problems.append(f"'latest' is {latest}, but the newest verified release is {newest['tag_name']}")
+                errors = failures(key, r)
+                problems.extend(errors)
+                if not errors:
+                    verified.append(r)
+        newest = max(stable(verified), key=lambda r: version_key(r["tag_name"]), default=None)
+        if newest:
+            latest = gh_json(f"repos/{REPO}/releases/latest").get("tag_name")
+            if latest != newest["tag_name"]:
+                problems.append(f"'latest' is {latest}, but the newest verified release is {newest['tag_name']}")
         for p in problems:
             print(f"::error::{p}")
         print(f"audit: {len(problems)} problem(s); newest verified release: {newest['tag_name'] if newest else 'none'}")

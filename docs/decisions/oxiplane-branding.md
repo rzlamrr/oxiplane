@@ -37,4 +37,10 @@ copyright notices stay, and About credits Quill and AyuGram.
   install itself, whatever the executable is called. To turn updates on,
   make an Ed25519 key, keep the private half as the release workflow's
   `UPDATE_SIGNING_KEY` and put the public half in `RELEASE_KEY`.
+- Before a signing key exists, the release guard accepts only a successful
+  GitHub response with no published releases. Drafts are ignored. Signing,
+  package selection and verification always require a configured key.
+  The unsigned release snapshot is empty because the emoji packs belong
+  to Quill. The guard verifies prereleases too, but checks GitHub's latest
+  pointer only when a stable signed release has passed verification.
 - The `tg:` link handler counts `oxiplane.exe` as ours, next to `quill.exe`.
