@@ -199,12 +199,15 @@ impl Session {
             self.service_text_for(chat_id, content, message.sender, message.is_outgoing)
                 .map(|text| text.plain())
         });
+        let filter = message.map(|message| self.preview_filter(message, service_preview.clone()));
         let chat = self
             .chats
             .entry(chat_id.0)
             .or_insert_with(|| placeholder_chat(chat_id));
-        chat.last =
-            message.map(|message| LastPreview::from_message(message, &chat.title, service_preview));
+        chat.last = message.map(|message| LastPreview {
+            filter,
+            ..LastPreview::from_message(message, &chat.title, service_preview)
+        });
     }
 }
 
@@ -248,6 +251,7 @@ impl LastPreview {
                 sender: message.sender,
                 send_state: message.send_state,
             },
+            filter: None,
         }
     }
 

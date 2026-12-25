@@ -357,6 +357,12 @@ impl Session {
                 sender,
                 action,
             } => {
+                // A hidden sender is never seen typing.
+                let action = if self.sender_hidden(chat_id, sender) {
+                    crate::telegram::envelope::ChatAction::Cancel
+                } else {
+                    action
+                };
                 let name = self.sender_first_name(sender);
                 self.chats
                     .entry(chat_id.0)
@@ -424,6 +430,7 @@ impl Session {
                     .entry(chat_id.0)
                     .or_insert_with(|| placeholder_chat(chat_id))
                     .blocked = blocked;
+                self.note_chat_blocked(chat_id, blocked);
             }
             // Slice CL3: `reportChat` result — surfaced as a status note
             // via the same drain as `chat_action_error`; a refusal or a

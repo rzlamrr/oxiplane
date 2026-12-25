@@ -331,11 +331,14 @@ impl QuillApp {
     /// Loaded, sent messages the chat's view draws (the open thread's,
     /// topic's or Saved view's own rows), in history order.
     pub(super) fn loaded_selectable_ids(&self, chat_id: ChatId) -> Vec<MessageId> {
+        let filters = self.session().filter(|s| s.filters.is_on());
         self.shown_history(chat_id)
             .map(|messages| {
                 messages
                     .values()
                     .filter(|m| m.can_pin())
+                    // What a message filter hides has no row to select.
+                    .filter(|m| !filters.is_some_and(|s| s.message_hidden(m, Some(messages))))
                     .map(|m| m.id)
                     .collect()
             })

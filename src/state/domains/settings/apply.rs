@@ -108,6 +108,7 @@ impl Session {
                     offset,
                 })) = pending.map(|p| p.purpose)
                 {
+                    self.note_blocked_page(&sender_ids);
                     self.settings.apply_blocked_page(
                         pending.map(|p| p.id),
                         offset,

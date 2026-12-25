@@ -400,6 +400,10 @@ const KEPT: &[(&str, &str)] = &[
     ("appearance_prefs.json", "app-wide"),
     ("oxi_options.json", "app-wide switches"),
     ("chat_prefs.json", "app-wide"),
+    (
+        "oxi_filters.json",
+        "app-wide message filters: the user wrote them for every account",
+    ),
     ("oxi_prefs.json", "app-wide switches"),
     ("oxi_message_tools.json", "app-wide switches"),
     ("spellcheck_languages.json", "app-wide"),

@@ -107,6 +107,8 @@ impl QuillApp {
         let entries = chat
             .map(|c| {
                 header_entries(&HeaderFacts {
+                    filters_on: session.is_some_and(|s| s.filters.is_on()),
+                    hidden_messages: self.hidden_messages_toggle(c.id),
                     kind: &c.kind,
                     is_self: private_user.is_some()
                         && private_user == session.and_then(|s| s.my_user_id),
@@ -251,6 +253,8 @@ impl QuillApp {
             HeaderEntry::SendMoney => self.show_wallet_notice(WalletSurface::SendMoney, cx),
             HeaderEntry::CloseSecretChat => self.open_close_secret_chat_confirm(chat_id, cx),
             HeaderEntry::AgentAccess => self.open_agent_access_for_chat(chat_id.0, cx),
+            HeaderEntry::MessageFilters => self.open_message_filters(Some(chat_id), cx),
+            HeaderEntry::HiddenMessages { .. } => self.toggle_hidden_messages(chat_id, cx),
             HeaderEntry::ClearHistory => self.open_clear_history_box(chat_id, window, cx),
             HeaderEntry::ExitChat(ExitEntry::Leave { .. }) => {
                 self.open_leave_chat_confirm(chat_id, cx)
@@ -295,6 +299,9 @@ fn entry_icon(entry: HeaderEntry, muted: bool, archived: bool) -> IconName {
         HeaderEntry::NewWindow => IconName::ExternalLink,
         HeaderEntry::AgentAccess => IconName::Bot,
         HeaderEntry::CloseSecretChat => IconName::Lock,
+        HeaderEntry::MessageFilters => IconName::ListFilter,
+        HeaderEntry::HiddenMessages { showing: true } => IconName::EyeOff,
+        HeaderEntry::HiddenMessages { showing: false } => IconName::Eye,
         HeaderEntry::ClearHistory => IconName::Eraser,
         HeaderEntry::ExitChat(ExitEntry::Leave { .. }) => IconName::LogOut,
         HeaderEntry::ExitChat(ExitEntry::DeleteChat | ExitEntry::DeleteAndLeave) => IconName::Trash,
@@ -358,6 +365,11 @@ fn entry_label(
         }
         HeaderEntry::ExitChat(ExitEntry::Leave { channel: true }) => {
             (tr(keys::PROFILE_LEAVE_CHANNEL), None)
+        }
+        HeaderEntry::MessageFilters => (tr(keys::Q_OXI_FILTERS_MENU), None),
+        HeaderEntry::HiddenMessages { showing: true } => (tr(keys::Q_OXI_FILTERS_HIDE_AGAIN), None),
+        HeaderEntry::HiddenMessages { showing: false } => {
+            (tr(keys::Q_OXI_FILTERS_SHOW_HIDDEN), None)
         }
         HeaderEntry::ExitChat(ExitEntry::Leave { channel: false }) => {
             (tr(keys::PROFILE_LEAVE_GROUP), None)

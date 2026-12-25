@@ -115,6 +115,7 @@ impl LastPreview {
             sender: String::new(),
             thumb: None,
             message,
+            filter: None,
         }
     }
 }
@@ -141,6 +142,9 @@ pub struct LastPreview {
     /// Identity, date and direction of `chat.last_message` for the row's
     /// timestamp and outgoing receipt.
     pub message: ChatLastMessage,
+    /// The message as message filters see it, and whether they hide it:
+    /// the accessors below then answer as for no text.
+    pub filter: Option<super::session_filters::PreviewFilter>,
 }
 
 /// A chat's place in the main or archive list: TDLib's order and whether it
@@ -431,13 +435,13 @@ impl ChatSummary {
 
     /// The sidebar preview text; empty for an empty chat.
     pub fn last_preview(&self) -> &str {
-        self.last.as_ref().map_or("", |last| last.text.as_str())
+        self.shown_last().map_or("", |last| last.text.as_str())
     }
 
     /// The media icon and entities of the preview.
     pub fn last_preview_style(&self) -> &ChatPreviewStyle {
         static NONE: std::sync::OnceLock<ChatPreviewStyle> = std::sync::OnceLock::new();
-        match &self.last {
+        match self.shown_last() {
             Some(last) => &last.style,
             None => NONE.get_or_init(ChatPreviewStyle::default),
         }
@@ -445,14 +449,14 @@ impl ChatSummary {
 
     /// The sender line of the 3-line row; empty for an empty chat.
     pub fn last_preview_sender(&self) -> &str {
-        self.last.as_ref().map_or("", |last| last.sender.as_str())
+        self.shown_last().map_or("", |last| last.sender.as_str())
     }
 
     /// The photo thumbnail shown before the preview text.
     pub fn last_preview_thumb(
         &self,
     ) -> Option<&std::sync::Arc<crate::telegram::envelope::MiniThumbnail>> {
-        self.last.as_ref().and_then(|last| last.thumb.as_ref())
+        self.shown_last().and_then(|last| last.thumb.as_ref())
     }
 
     /// Identity, date and direction of the last message.
@@ -869,6 +873,9 @@ impl ChatSummary {
         }
         if let Some(draft) = self.draft_preview() {
             return SidebarLine::Draft(draft);
+        }
+        if self.last_hidden() {
+            return SidebarLine::Text(String::new());
         }
         SidebarLine::Text(if !self.last_preview().is_empty() {
             self.last_preview().to_string()

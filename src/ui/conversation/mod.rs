@@ -498,8 +498,14 @@ impl QuillApp {
             Ok(Some(rows)) if rows.chat == chat_id && rows.view == view && !rows.ids.is_empty() => {
                 rows.ids.clone()
             }
+            // Every message here is hidden: there are no rows to see.
+            Ok(_) if self.history.rows.is_empty() => Vec::new(),
             _ => return,
         };
+        let ids = self.seen_with_hidden(chat_id, ids);
+        if ids.is_empty() {
+            return;
+        }
         let open = self
             .session()
             .and_then(|session| session.histories.get(&chat_id.0))

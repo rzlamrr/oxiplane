@@ -30,6 +30,7 @@ impl QuillApp {
             quill::oxi::prefs::isolate_for_tests();
             quill::oxi::look::isolate_for_tests();
             quill::oxi::options::isolate_for_tests();
+            quill::oxi::filters::engine::isolate_for_tests();
         }
         #[cfg(not(test))]
         {
@@ -37,6 +38,7 @@ impl QuillApp {
             quill::oxi::set_prefs(quill::oxi::prefs::load(&paths));
             quill::oxi::look::set(quill::oxi::look::load(&paths));
             quill::oxi::options::install(quill::oxi::options::load(&paths));
+            quill::oxi::filters::install(quill::oxi::filters::rules::load(&paths));
         }
         Self::install_tool_prefs();
     }

@@ -20,6 +20,7 @@ mod log_out;
 mod nav;
 mod notifications;
 mod oxi;
+mod oxi_filters;
 mod oxi_look;
 mod oxi_message_tools;
 mod oxi_options;

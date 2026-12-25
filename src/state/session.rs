@@ -70,6 +70,8 @@ pub struct Session {
     /// Messages: the menu, reports, links, AI drafts, limits, link previews, scheduling, forwarding, polls, drafts, sponsored rows, translation, export.
     /// Declared in `src/state/domains/messages/state.rs`.
     pub messages: Box<MessagesState>,
+    /// Message filters: the rules, who is blocked (`crate::oxi::filters`).
+    pub filters: Box<crate::oxi::filters::FilterState>,
     /// Files, downloads, the shared-media gallery, the media library and map thumbnails.
     /// Declared in `src/state/domains/media/state.rs`.
     pub media: Box<MediaState>,
