@@ -13,7 +13,7 @@ fn page(cx: &mut TestAppContext) -> VisualTestContext {
     quill::settings::use_isolated_app_root(root);
     let (app, mut vcx) = demo_app(cx);
     // Tall enough for the whole page.
-    vcx.simulate_resize(size(px(1200.), px(2400.)));
+    vcx.simulate_resize(size(px(1200.), px(4800.)));
     app.update(&mut vcx, |app, cx| {
         app.open_settings(Some(Page::Oxi), cx);
         cx.notify();
