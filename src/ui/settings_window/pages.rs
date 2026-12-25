@@ -61,6 +61,7 @@ impl QuillApp {
             Page::Account => self.account_page(cx),
             Page::Notifications => column.child(self.notifications_page(cx)),
             Page::Privacy => column.child(self.privacy_page(cx)),
+            Page::Oxi => column.child(self.oxi_page(cx)),
             Page::Devices => column.child(self.sessions_page(cx)),
             Page::AgentAccess => column.child(self.agent_access_page(cx)),
             Page::Chats => column

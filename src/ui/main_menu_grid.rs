@@ -280,6 +280,7 @@ impl QuillApp {
             .child(body)
             .child(div().h_px().bg(cx.theme().border))
             .child(self.night_mode_row(cx))
+            .child(self.ghost_mode_row(cx))
             .into_any_element()
     }
 
@@ -377,6 +378,36 @@ impl QuillApp {
                     .accessibility_label(label)
                     .on_click(cx.listener(|this, _: &bool, window, cx| {
                         this.navigate(NavigationAction::NightMode, window, cx);
+                    })),
+            )
+            .into_any_element()
+    }
+
+    /// Ghost mode is switched here too: whoever uses it turns it on and off
+    /// during the day.
+    fn ghost_mode_row(&self, cx: &mut Context<Self>) -> AnyElement {
+        let label = tr(keys::Q_OXI_GHOST);
+        let theme = cx.theme();
+        div()
+            .id("main-menu-ghost-mode")
+            .flex()
+            .items_center()
+            .gap_2()
+            .px_2()
+            .py_1()
+            .child(
+                Icon::new(IconName::EyeOff)
+                    .size(rems(1.))
+                    .text_color(theme.muted_foreground),
+            )
+            .child(div().flex_1().text_sm().child(label))
+            .child(
+                Switch::new("main-menu-ghost-switch")
+                    .checked(quill::oxi::prefs().ghost)
+                    .accessibility_label(label)
+                    .on_click(cx.listener(|this, on: &bool, _, cx| {
+                        let on = *on;
+                        this.set_oxi_prefs(cx, |prefs| prefs.ghost = on);
                     })),
             )
             .into_any_element()

@@ -455,6 +455,7 @@ impl Session {
             slot.content = content.clone();
         }
         self.note_conference_invite_content(chat_id, message_id, &content);
+        self.keep_edited_version(chat_id, message_id, &content);
         // An edit of the text drops its translations; a poll's votes keep
         // them (the content changes, the question does not).
         let mut same_text = false;
@@ -513,6 +514,8 @@ impl Session {
             return;
         }
         self.note_conference_invite(&message, crate::local_time::now_unix());
+        self.oxi
+            .note_new(|| history_message(message.clone(), false));
         if !message.is_outgoing {
             self.messages
                 .pending_bot_messages

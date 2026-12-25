@@ -86,6 +86,7 @@ pub(crate) fn open_pip_window(open: PipOpen, cx: &mut App) -> Task<Option<PipWin
         },
         move |window, cx| {
             place::configure(window);
+            crate::ui::capture_block::follow_streamer_mode(window, cx);
             let view = cx.new(|cx| {
                 VideoPip::new(
                     player,

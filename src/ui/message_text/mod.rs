@@ -321,6 +321,8 @@ pub(super) struct FooterMeta {
     pub(super) signature: Option<String>,
     /// "edited" before the time (`lng_edited`).
     pub(super) edited: bool,
+    /// "deleted" before the time: only this device still has the message.
+    pub(super) deleted: bool,
     /// The pin glyph of a pinned message.
     pub(super) pinned: bool,
     /// "imported" before the time (`lng_imported`).
@@ -342,7 +344,9 @@ pub(super) fn message_footer_meta(meta: &FooterMeta) -> Option<AnyElement> {
     }
     let tooltip = meta.tooltip.clone();
     let alpha = footer_alpha(meta.delivery.is_outgoing());
-    let label = if meta.imported {
+    let label = if meta.deleted {
+        Some(tr(keys::Q_OXI_DELETED))
+    } else if meta.imported {
         Some(tr(keys::IMPORTED))
     } else if meta.edited {
         Some(tr(keys::Q_MEDIA_EDITED))

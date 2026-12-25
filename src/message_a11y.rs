@@ -141,6 +141,9 @@ fn status_line(message: &HistoryMessage, context: &MessageA11yContext) -> String
         }
         .to_string(),
     );
+    if message.is_deleted() {
+        parts.push(tr(keys::Q_OXI_DELETED).to_string());
+    }
     if message.extras.edit_date > 0 {
         parts.push(tr(keys::Q_MEDIA_EDITED).to_string());
     }

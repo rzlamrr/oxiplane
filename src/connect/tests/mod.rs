@@ -53,6 +53,7 @@ mod forum_saved;
 mod forum_topic_list;
 mod forum_window;
 mod full_rich_load;
+mod ghost_mode;
 mod gift_export;
 mod gift_manage;
 mod gift_market;

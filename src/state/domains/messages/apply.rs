@@ -284,6 +284,7 @@ impl Session {
                 let topic_id = message.topic_id();
                 let thread_id = message.thread_id();
                 let direct_topic = message.extras.direct_messages_topic_id();
+                self.oxi.note_sent(chat_id, message.extras.topic);
                 self.note_last_message_send_state(
                     chat_id,
                     old_message_id,
@@ -528,6 +529,17 @@ impl Session {
                 self.messages
                     .scheduled_messages
                     .forget(chat_id, &message_ids);
+                // Rows kept after the deletion stay in the histories, marked.
+                let kept = if is_permanent {
+                    self.keep_deleted_messages(chat_id, &message_ids)
+                } else {
+                    Default::default()
+                };
+                let gone: Vec<MessageId> = message_ids
+                    .iter()
+                    .copied()
+                    .filter(|id| !kept.contains(id))
+                    .collect();
                 if !message_ids.is_empty() {
                     self.history_entry(chat_id)
                         .forget_deleted_latest(&message_ids);
@@ -539,6 +551,8 @@ impl Session {
                     if is_permanent {
                         self.forget_deleted_widget(chat_id, id);
                     }
+                }
+                for id in gone.iter().copied() {
                     // Permanent or "became inaccessible": either way the
                     // row must not come back from a stale page.
                     if let Some(history) = self.histories.get_mut(&chat_id.0) {
@@ -549,7 +563,7 @@ impl Session {
                 // `topic_histories`, so deletions must reach its rows too.
                 for ((topic_chat_id, _), topic) in self.threads.topic_histories.iter_mut() {
                     if *topic_chat_id == chat_id.0 {
-                        for id in &message_ids {
+                        for id in &gone {
                             topic.remove(*id, true);
                         }
                     }
@@ -559,8 +573,8 @@ impl Session {
                     if is_permanent {
                         session.miss_search_jump(chat_id, &message_ids);
                     }
-                    session.thread_remove(chat_id, &message_ids);
-                    session.saved_remove_messages(chat_id, &message_ids);
+                    session.thread_remove(chat_id, &gone);
+                    session.saved_remove_messages(chat_id, &gone);
                     session
                         .media
                         .shared_media
@@ -572,7 +586,10 @@ impl Session {
                 total_count,
             } => {
                 self.note_direct_topic_count(pending, total_count);
-                self.apply_messages(messages, pending, extra, seq)
+                self.apply_messages(messages, pending, extra, seq);
+                if let Some(chat_id) = pending.and_then(|pending| pending.chat_id) {
+                    self.restore_kept_messages(chat_id);
+                }
             }
             MessagesPayload::Message(message) => {
                 if let Some(pending) = pending

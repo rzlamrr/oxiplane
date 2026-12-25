@@ -51,6 +51,9 @@ pub struct MessageImportInfo {
 pub struct MessageExtras {
     /// `message.edit_date` (0 when never edited).
     pub edit_date: i32,
+    /// When the message was deleted on Telegram (unix seconds) while Quill
+    /// kept its copy (`crate::oxi::kept`); 0 for every other message.
+    pub deleted_at: i32,
     /// `message.via_bot_user_id` (0 when not sent through a bot).
     pub via_bot_user_id: i64,
     /// `message.import_info`.
@@ -804,6 +807,7 @@ pub(crate) fn parse_message_extras(value: &Value) -> MessageExtras {
             .and_then(Value::as_i64)
             .unwrap_or(0)
             .sat_i32(),
+        deleted_at: 0,
         via_bot_user_id: int53_or_zero(value.get("via_bot_user_id")),
         topic: parse_topic(value.get("topic_id")),
         effect_id: int64(value.get("effect_id")).unwrap_or(0).max(0),

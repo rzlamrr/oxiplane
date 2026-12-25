@@ -23,6 +23,7 @@ pub enum Page {
     Account,
     Notifications,
     Privacy,
+    Oxi,
     Devices,
     AgentAccess,
     Chats,
@@ -41,10 +42,11 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Page; 18] = [
+    pub const ALL: [Page; 19] = [
         Page::Account,
         Page::Notifications,
         Page::Privacy,
+        Page::Oxi,
         Page::Devices,
         Page::AgentAccess,
         Page::Chats,
@@ -68,6 +70,7 @@ impl Page {
             Page::Account => "account",
             Page::Notifications => "notifications",
             Page::Privacy => "privacy",
+            Page::Oxi => "oxi",
             Page::Devices => "devices",
             Page::AgentAccess => "agent_access",
             Page::Chats => "chats",
@@ -96,6 +99,7 @@ impl Page {
             Page::Account => keys::Q_SETTINGS_PAGE_ACCOUNT,
             Page::Notifications => keys::SETTINGS_SECTION_NOTIFY,
             Page::Privacy => keys::SETTINGS_SECTION_PRIVACY,
+            Page::Oxi => keys::Q_OXI_PAGE,
             Page::Devices => keys::Q_SETTINGS_PAGE_DEVICES,
             Page::AgentAccess => keys::Q_AGENT_ACCESS,
             Page::Chats => keys::Q_SETTINGS_PAGE_CHATS,

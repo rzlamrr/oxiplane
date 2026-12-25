@@ -59,6 +59,31 @@ impl<S: JsonSender> ConnectDriver<S> {
         Ok(sent)
     }
 
+    /// Ghost mode's "read after reply": the chats a message was just sent
+    /// to are read, a forum by the topic alone. Comment threads and channel
+    /// direct messages stay unread: reading them would read the whole chat.
+    pub(crate) fn read_replied_chats(&mut self) -> bool {
+        use crate::telegram::envelope::MessageTopic;
+        if !self.chats_path_active() {
+            return false;
+        }
+        let mut sent = false;
+        for (chat_id, topic) in self.session.oxi.take_replied() {
+            let read = match topic {
+                Some(MessageTopic::Forum(topic_id)) => {
+                    self.mark_forum_topic_read(chat_id, topic_id)
+                }
+                None => match self.session.mark_read_target(chat_id) {
+                    Some(id) => self.read_chat_inbox_till(chat_id, id),
+                    None => Ok(None),
+                },
+                Some(_) => Ok(None),
+            };
+            sent |= matches!(read, Ok(Some(_)));
+        }
+        sent
+    }
+
     /// `viewMessages` on `id` with `messageSourceChatList` and
     /// `force_read`: TDLib reads the chat's inbox up to that message and
     /// confirms with `updateChatReadInbox`. Kept apart from the open

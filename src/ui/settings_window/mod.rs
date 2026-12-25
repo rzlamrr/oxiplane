@@ -19,6 +19,7 @@ mod arrival;
 mod log_out;
 mod nav;
 mod notifications;
+mod oxi;
 mod pages;
 mod privacy;
 pub(in crate::ui) mod rows;

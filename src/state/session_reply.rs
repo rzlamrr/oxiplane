@@ -907,6 +907,12 @@ pub fn footer_tooltip(
             format_date(i64::from(message.extras.edit_date))
         ));
     }
+    if message.extras.deleted_at > 0 {
+        text.push_str(&format!(
+            "\nDeleted: {}",
+            format_date(i64::from(message.extras.deleted_at))
+        ));
+    }
     let original = message
         .forward_info
         .as_ref()

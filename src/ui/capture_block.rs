@@ -102,6 +102,38 @@ fn apply_native_sharing(_window: &Window, _blocked: bool) -> bool {
 pub(super) const CAPTURE_BLOCK_SUPPORTED: bool =
     cfg!(any(target_os = "macos", target_os = "windows"));
 
+/// Windows with nothing of a secret chat in them (calls, picture in
+/// picture, notifications): only streamer mode hides them.
+#[derive(Default)]
+struct StreamerWindows(Vec<AnyWindowHandle>);
+
+impl Global for StreamerWindows {}
+
+/// Call as such a window opens: it follows streamer mode from now on.
+pub(super) fn follow_streamer_mode(window: &Window, cx: &mut App) {
+    let handle = window.window_handle();
+    let open = cx.windows();
+    let followers = &mut cx.default_global::<StreamerWindows>().0;
+    followers.retain(|follower| open.contains(follower));
+    followers.push(handle);
+    if quill::oxi::prefs().streamer {
+        let _ = apply_sharing(window, true);
+    }
+}
+
+/// The switch was changed. The main window and chat windows, which also
+/// answer to secret chats, take it over as they draw.
+pub(super) fn streamer_mode_changed(cx: &mut App) {
+    let on = quill::oxi::prefs().streamer;
+    let followers = cx.default_global::<StreamerWindows>().0.clone();
+    // A window can't be updated while its own click is handled.
+    cx.defer(move |cx| {
+        for follower in followers {
+            let _ = follower.update(cx, |_, window, _| apply_sharing(window, on));
+        }
+    });
+}
+
 impl QuillApp {
     /// Whether the window whose state is in place shows a secret chat, or
     /// secret media in its viewer. A chat window applies it to itself
@@ -112,7 +144,7 @@ impl QuillApp {
             .state
             .current()
             .is_some_and(|item| self.chat_is_secret(item.chat_id.0));
-        should_block(self.open_chat_is_secret(), viewer_chat_secret)
+        quill::oxi::prefs().streamer || should_block(self.open_chat_is_secret(), viewer_chat_secret)
     }
 
     /// Called every main-window render; touches AppKit only when the

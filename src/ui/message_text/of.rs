@@ -15,6 +15,7 @@ impl FooterMeta {
             views,
             signature,
             edited: message.extras.edit_date > 0,
+            deleted: message.is_deleted(),
             pinned: message.is_pinned,
             imported: message.extras.import_info.is_some(),
             tooltip: quill::state::footer_tooltip(message, format_unix_date_time),
@@ -57,7 +58,7 @@ impl FooterMeta {
     /// extras that precede it.
     pub(in crate::ui) fn reserve(&self, base: Pixels) -> Pixels {
         let mut width = base;
-        if self.edited || self.imported {
+        if self.edited || self.imported || self.deleted {
             width += px(44.);
         }
         if self.pinned {
@@ -78,6 +79,7 @@ impl FooterMeta {
         self.views.is_none()
             && self.signature.is_none()
             && !self.edited
+            && !self.deleted
             && !self.pinned
             && !self.imported
             && self.effect.is_none()
@@ -134,6 +136,7 @@ mod tests {
             views: None,
             signature: None,
             edited: true,
+            deleted: false,
             pinned: false,
             imported: false,
             tooltip: Some("Sent".to_string()),
@@ -161,6 +164,7 @@ mod tests {
             views: None,
             signature: None,
             edited: false,
+            deleted: false,
             pinned: false,
             imported: false,
             tooltip: None,

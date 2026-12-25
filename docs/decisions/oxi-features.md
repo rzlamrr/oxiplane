@@ -1,0 +1,79 @@
+# Oxi features: ghost mode, kept messages, streamer mode
+
+The behavior follows AyuGram Desktop's options (`ayu/ayu_settings.h` in
+AyuGramDesktop). That client is GPLv3 and Quill is MIT, so the code here is
+Quill's own; nothing was copied.
+
+## Where it lives
+
+- `src/oxi/prefs.rs`: the switches, saved in `oxi_prefs.json`. One
+  process-wide set, for every account.
+- `src/oxi/kept.rs`: what one account keeps (`Session::oxi`).
+- `src/ui/oxi.rs`, `src/ui/settings_window/oxi.rs`: the Edit History box, the
+  menu of a deleted message and the Oxi page in Settings. Ghost mode is
+  also a switch under Night Mode in the main menu.
+
+## Adding another Oxi feature
+
+`OxiPrefs` is a set of on/off switches packed in one integer. A feature with a
+few switches of its own, or with text and lists, keeps its own struct, so that
+features do not share a line:
+
+1. `src/oxi/<feature>.rs`: a `#[serde(default)]` struct with its AyuGram
+   defaults, its own process-wide copy, and `load` and `save` over
+   `load_json_prefs` and `save_json_prefs` with the file `oxi_<feature>.json`.
+2. `QuillApp::install_oxi_prefs` (`src/ui/oxi.rs`) publishes it at startup.
+   In tests it stays at "off", so that Quill's own tests see plain Quill.
+3. `src/ui/settings_window/oxi_<feature>.rs`: one `group` of rows, added as one
+   `.child` at the end of `oxi_page`. `switch_row` draws a switch and
+   `setting_spot` lets search find it.
+4. `src/settings_catalog/entries/oxi.rs`: one `Entry` for each row, with the
+   same id as its row. Strings go to `lang/en/oxi_<feature>.strings`.
+
+## Ghost mode
+
+Off by default. Each status is held back where its request would be sent:
+
+| Hidden | Held back |
+| --- | --- |
+| Read receipts | `viewMessages` for rows on screen; `openMessageContent` for voice and video messages |
+| Story views | `openStory`, `closeStory` |
+| Online | the `online` option stays false |
+| Typing | `sendChatAction`; watching an animated emoji |
+
+- Messages that were not read stay due: the open chat is read when ghost mode
+  is turned off.
+- "Mark as read" in the chat list still reads. It is an explicit request.
+- With "Read the chat when you reply", a sent message reads its chat, or its
+  topic in a forum. Comment threads and channel direct messages are left
+  unread, as reading them would read the whole chat.
+- A message with a self-destruct timer still reports that it was opened.
+  Holding that back would keep media its sender meant to disappear.
+- Telegram shows an account online when it sends a message. TDLib gives no way
+  to undo that at once, so the page says so.
+- Telegram's API terms forbid hiding these statuses. The page says so too.
+
+## Kept messages
+
+On by default, as in AyuGram. TDLib removes a message from its database before
+it sends `updateDeleteMessages`, so Quill keeps its own copy: the loaded row,
+or one of the last 2,000 new messages for a chat that is not open.
+
+- A kept row stays in place with "deleted" in its footer, and returns when its
+  part of the history loads again. Its menu has only what works without
+  Telegram: copy, edit history, and removing the copy.
+- Never kept: your own deletions, secret chats, and messages with a
+  self-destruct or auto-delete timer.
+- Copies live in memory, at most 5,000 messages and 50 earlier texts each for
+  2,000 messages, and are gone when Quill quits. Saving them needs an encrypted
+  file per account, with a way to clear it.
+- Media that was not downloaded before the deletion may no longer load.
+- A comment thread that is closed and opened again does not get its kept rows
+  back. Chats and forum topics do.
+
+## Streamer mode
+
+Uses the capture block that secret chats already have (`capture_block.rs`), for
+the main window, chat windows, calls, picture in picture, the screen chooser
+and Quill's own notifications. Notifications drawn by the system are not
+covered. Linux has no such setting; the page says that it has no effect there.

@@ -89,6 +89,9 @@ impl<S: JsonSender> ConnectDriver<S> {
         if !self.chats_path_active() || emoji.is_empty() {
             return Err(ConnectSendError::InvalidRequest);
         }
+        if crate::oxi::hides(crate::oxi::Hide::Typing) {
+            return Ok(None);
+        }
         if !self
             .session
             .stickers
