@@ -23,7 +23,7 @@
 "qll_oauth_declining" = "Declining login request…";
 "qll_oauth_share_phone" = "Share phone number ({phone})";
 "qll_oauth_phone_not_set" = "Share phone number";
-"qll_oauth_ton_unsupported" = "Quill does not support TON Connect wallet access. You can sign in without connecting a wallet, or use an official Telegram app for wallet features.";
+"qll_oauth_ton_unsupported" = "Oxiplane does not support TON Connect wallet access. You can sign in without connecting a wallet, or use an official Telegram app for wallet features.";
 "qll_oauth_open_official_apps" = "Official Telegram apps";
 "qll_oauth_from_browser_hint" = "Requested for {domain}";
 "qll_oauth_unknown_bot" = "Bot #{id}";
@@ -32,4 +32,4 @@
 "qll_oauth_redirect_blocked" = "Login completed, but the return URL uses an unsupported scheme.";
 "qll_oauth_bot_label" = "App bot";
 "qll_oauth_as_user" = "Log in as {user}";
-"qll_oauth_outside_only" = "This Telegram Login link can only be opened from outside Quill.";
+"qll_oauth_outside_only" = "This Telegram Login link can only be opened from outside Oxiplane.";

@@ -12,7 +12,7 @@
 "qll_settings_page_shortcuts" = "Сочетания клавиш";
 "qll_settings_page_system" = "Система";
 "qll_settings_page_telegram" = "Telegram";
-"qll_settings_page_about" = "О Quill";
+"qll_settings_page_about" = "О Oxiplane";
 "qll_settings_page_advanced" = "Дополнительно";
 "qll_settings_about_sec_help" = "Помощь";
 "qll_settings_about_version" = "Версия";
@@ -87,9 +87,9 @@
 "qll_settings_search_hint" = "Введите запрос, чтобы найти любую настройку";
 "qll_settings_search_forget" = "Убрать из недавних";
 "qll_settings_omarchy" = "Omarchy";
-"qll_settings_omarchy_following" = "Quill следует вашей теме Omarchy и меняется вместе с ней. Чтобы остановить, выберите другую тему.";
-// The What's New window: every Quill release with its notes.
-"qll_whats_new_title" = "Что нового в Quill";
+"qll_settings_omarchy_following" = "Oxiplane следует вашей теме Omarchy и меняется вместе с ней. Чтобы остановить, выберите другую тему.";
+// The What's New window: every Oxiplane release with its notes.
+"qll_whats_new_title" = "Что нового в Oxiplane";
 "qll_whats_new_installed" = "Установлено";
 "qll_whats_new_available" = "Доступно";
 "qll_whats_new_beta" = "Бета";

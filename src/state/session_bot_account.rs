@@ -158,13 +158,28 @@ impl Session {
         offset: i32,
         limit: i32,
     ) -> Option<Vec<MessageId>> {
-        let own_numbering = self
-            .chats
-            .get(&chat_id.0)
-            .is_some_and(|chat| matches!(chat.kind, ChatKind::Supergroup { .. }));
-        let ids = self
-            .bot_seen()?
-            .page(chat_id, own_numbering, from, offset, limit);
+        let kind = self.chats.get(&chat_id.0).map(|chat| &chat.kind);
+        let supergroup = matches!(kind, Some(ChatKind::Supergroup { .. }));
+        // Private chats and basic groups share one run of ids per account:
+        // TDLib returns those of this chat, so a page walks the run down.
+        let shared = matches!(
+            kind,
+            Some(ChatKind::Private { .. } | ChatKind::BasicGroup { .. })
+        );
+        let limit = if shared { 100 } else { limit };
+        let older = offset >= 0;
+        // Previews and preloads neither move the walk nor pace it.
+        let paged = older && self.requests.purpose(request) == Some(RequestPurpose::GetHistory);
+        let seen = self.bot_seen_mut()?;
+        let from = if older {
+            seen.scan_from(chat_id, from)
+        } else {
+            from
+        };
+        let ids = seen.page(chat_id, supergroup || shared, from, offset, limit);
+        if paged {
+            seen.scan_asked(chat_id, request, &ids, unix_ms_now());
+        }
         self.note_bot_ask(request, ids.clone());
         Some(ids.into_iter().map(MessageId).collect())
     }

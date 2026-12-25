@@ -235,6 +235,15 @@ impl<S: JsonSender> ConnectDriver<S> {
         {
             return self.send_public_posts_search(trimmed);
         }
+        // TDLib refuses a bot every server search: match what is loaded.
+        if self.session.is_bot_account() {
+            self.session.apply_local_search_filter(trimmed);
+            let filters = &self.session.search.search.filters;
+            if !crate::search_tabs::SearchTab::of(filters).is_media() {
+                self.session.apply_local_message_search(trimmed);
+            }
+            return Ok(None);
+        }
         // The Apps tab lists bots the session already knows; nothing to
         // search for, so the query resolves at once.
         if !self
@@ -515,6 +524,11 @@ impl<S: JsonSender> ConnectDriver<S> {
     }
 
     fn request_recents(&mut self) -> Result<Option<SearchFlight>, ConnectSendError> {
+        // A bot has no Recent list on Telegram: it starts empty.
+        if self.session.is_bot_account() {
+            self.session.apply_local_search_filter("");
+            return Ok(None);
+        }
         // The frequent contacts ride along; their failure never blocks the
         // Recent list.
         let _ = self.fetch_top_chats();

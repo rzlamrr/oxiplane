@@ -528,7 +528,7 @@
 "qll_money_views_per_story" = "Visualizzazioni per storia";
 "qll_money_wallet_address" = "Indirizzo del wallet: {address}";
 "qll_money_wallet_address_2" = "Indirizzo del wallet";
-"qll_money_wallet_not_supported" = "Quill non supporta questa funzione. Usa le app ufficiali di Telegram.";
+"qll_money_wallet_not_supported" = "Oxiplane non supporta questa funzione. Usa le app ufficiali di Telegram.";
 "qll_money_warning" = "Attenzione";
 "qll_money_what_each_level_unlocks" = "Cosa sblocca ogni livello";
 "qll_money_what_is" = "Cos'è";

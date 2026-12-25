@@ -2,8 +2,8 @@
 "qll_leftovers_1_message_selected" = "1 сообщение выбрано";
 "qll_leftovers_2_step_verification_password" = "Пароль двухэтапной проверки";
 "qll_leftovers_account_limit_about" = "До {limit} аккаунтов; Telegram Premium на аккаунте добавляет ещё один (до {premium_limit}).";
-"qll_leftovers_allow_camera" = "Разрешить Quill использовать камеру.";
-"qll_leftovers_allow_microphone" = "Разрешить Quill использовать микрофон.";
+"qll_leftovers_allow_camera" = "Разрешить Oxiplane использовать камеру.";
+"qll_leftovers_allow_microphone" = "Разрешить Oxiplane использовать микрофон.";
 "qll_leftovers_also_pay_for_upgrade" = "Также оплатить обновление ({price})";
 "qll_leftovers_audio_start_failed" = "Не удалось запустить звук: {error}. Звонок установлен, но звука нет.";
 "qll_leftovers_call_connected_for" = "Соединение: {duration}";

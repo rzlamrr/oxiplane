@@ -36,7 +36,10 @@ pub(super) fn slot_tab(kind: FolderSlotKind) -> Option<FolderTab> {
     match kind {
         FolderSlotKind::All => Some(FolderTab::Main),
         FolderSlotKind::Folder(id) => Some(FolderTab::Folder(id)),
-        FolderSlotKind::Newsfeed | FolderSlotKind::Unread | FolderSlotKind::Archived => None,
+        FolderSlotKind::Newsfeed
+        | FolderSlotKind::Category(_)
+        | FolderSlotKind::Unread
+        | FolderSlotKind::Archived => None,
     }
 }
 

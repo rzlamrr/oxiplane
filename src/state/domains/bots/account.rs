@@ -110,6 +110,27 @@ enum Save {
     },
 }
 
+// Pacing, to stay clear of Telegram's flood limits: a screen asks for
+// older messages again as soon as an answer lands.
+/// Least time between two older pages of a chat.
+const PAGE_PAUSE_MS: u64 = 1_000;
+/// Empty windows walked before the longer rest.
+const SCAN_ROUNDS: u8 = 10;
+const SCAN_REST_MS: u64 = 30_000;
+
+/// Where a chat's walk down the message ids stands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Scan {
+    /// An older page went out as `request`, asking down to `floor`.
+    Asked {
+        request: RequestId,
+        floor: i64,
+        rounds: u8,
+    },
+    /// It held nothing of the chat: the next one starts below `floor`.
+    Empty { floor: i64, rounds: u8 },
+}
+
 /// A bot's remembered chats while its account runs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BotSeen {
@@ -120,6 +141,11 @@ pub struct BotSeen {
     /// The ids each history page asked for, by its request: the ones the
     /// answer leaves out are deleted.
     asked: HashMap<RequestId, Vec<i64>>,
+    scans: HashMap<ChatId, Scan>,
+    /// When each chat's next older page may go out.
+    not_before: HashMap<ChatId, u64>,
+    /// The chat whose older page was held back and is still wanted.
+    scan_next: Option<ChatId>,
 }
 
 impl BotSeen {
@@ -135,6 +161,9 @@ impl BotSeen {
             save: Save::Due { at_ms: 0 },
             top_wanted: VecDeque::new(),
             asked: HashMap::new(),
+            scans: HashMap::new(),
+            not_before: HashMap::new(),
+            scan_next: None,
         }
     }
 
@@ -150,7 +179,103 @@ impl BotSeen {
             save: Save::Written,
             top_wanted: chats.into_iter().map(|(_, id)| ChatId(id)).collect(),
             asked: HashMap::new(),
+            scans: HashMap::new(),
+            not_before: HashMap::new(),
+            scan_next: None,
         }
+    }
+
+    /// The number an older page from `from` starts at, past the windows
+    /// that held nothing.
+    pub(crate) fn scan_from(&self, chat_id: ChatId, from: MessageId) -> MessageId {
+        match self.scans.get(&chat_id) {
+            Some(Scan::Empty { floor, .. }) => {
+                let below = (floor - 1).max(1) * SERVER_ID;
+                MessageId(if from.0 == 0 {
+                    below
+                } else {
+                    from.0.min(below)
+                })
+            }
+            _ => from,
+        }
+    }
+
+    /// An older page went out asking for `ids`.
+    pub(crate) fn scan_asked(
+        &mut self,
+        chat_id: ChatId,
+        request: RequestId,
+        ids: &[i64],
+        now_ms: u64,
+    ) {
+        let Some(floor) = ids.iter().min().map(|id| id / SERVER_ID) else {
+            return;
+        };
+        let rounds = match self.scans.get(&chat_id) {
+            Some(Scan::Empty { rounds, .. }) => *rounds,
+            _ => 0,
+        };
+        self.scans.insert(
+            chat_id,
+            Scan::Asked {
+                request,
+                floor,
+                rounds,
+            },
+        );
+        self.not_before
+            .insert(chat_id, now_ms.saturating_add(PAGE_PAUSE_MS));
+    }
+
+    /// The older page held nothing older. True while there are lower ids
+    /// left, so the chat's history has not been read to its start.
+    pub(crate) fn scan_empty(&mut self, chat_id: ChatId, request: RequestId, now_ms: u64) -> bool {
+        let (floor, rounds) = match self.scans.get(&chat_id) {
+            Some(&Scan::Asked {
+                request: asked,
+                floor,
+                rounds,
+            }) if asked == request => (floor, rounds),
+            _ => return false,
+        };
+        if floor <= 1 {
+            self.scans.remove(&chat_id);
+            return false;
+        }
+        let mut rounds = rounds + 1;
+        if rounds >= SCAN_ROUNDS {
+            rounds = 0;
+            self.not_before
+                .insert(chat_id, now_ms.saturating_add(SCAN_REST_MS));
+        }
+        self.scan_next = Some(chat_id);
+        self.scans.insert(chat_id, Scan::Empty { floor, rounds });
+        true
+    }
+
+    /// The older page held something.
+    pub(crate) fn scan_done(&mut self, chat_id: ChatId) {
+        self.scans.remove(&chat_id);
+    }
+
+    /// Whether the chat's next older page is too early; a held one is
+    /// remembered and asked for when its time comes.
+    pub(crate) fn scan_waits(&mut self, chat_id: ChatId, now_ms: u64) -> bool {
+        let waits = self.not_before.get(&chat_id).is_some_and(|at| now_ms < *at);
+        if waits {
+            self.scan_next = Some(chat_id);
+        }
+        waits
+    }
+
+    /// The held page whose time came.
+    pub(crate) fn take_scan_due(&mut self, now_ms: u64) -> Option<ChatId> {
+        let chat_id = self.scan_next?;
+        if self.not_before.get(&chat_id).is_some_and(|at| now_ms < *at) {
+            return None;
+        }
+        self.scan_next.take()
     }
 
     fn changed(&mut self, now_ms: u64) {

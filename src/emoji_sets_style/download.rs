@@ -42,7 +42,7 @@ pub fn install_file(app_root: &Path, file: &Path) -> Result<EmojiSetId, String> 
     use super::catalog::MAX_PACK_BYTES;
     use super::pack::UnpackError;
 
-    const NOT_A_PACK: &str = "That file isn't a valid Quill emoji pack.";
+    const NOT_A_PACK: &str = "That file isn't a valid Oxiplane emoji pack.";
     let mut zip = Vec::new();
     std::fs::File::open(file)
         .and_then(|f| f.take(MAX_PACK_BYTES + 1).read_to_end(&mut zip))
@@ -103,7 +103,7 @@ fn fetch(url: &str, progress: &Progress) -> Result<Vec<u8>, DownloadError> {
         .new_agent();
     let mut response = agent
         .get(url)
-        .header("User-Agent", format!("Quill/{}", crate::version::APP))
+        .header("User-Agent", format!("Oxiplane/{}", crate::version::APP))
         .call()
         .map_err(|err| match err {
             ureq::Error::StatusCode(404) => {
@@ -190,7 +190,7 @@ mod tests {
         let file = root.join("emoji-set-noto.zip");
         let _ = std::fs::write(&file, b"renamed holiday photo");
         let err = install_file(&root, &file).unwrap_err();
-        assert!(err.contains("valid Quill emoji pack"));
+        assert!(err.contains("valid Oxiplane emoji pack"));
         assert!(install_file(&root, &root.join("missing.zip")).is_err());
         assert!(!set_dir(&root, EmojiSetId::Noto).exists());
         assert!(!set_dir(&root, EmojiSetId::Custom).exists());

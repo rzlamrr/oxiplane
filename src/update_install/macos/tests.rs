@@ -35,7 +35,7 @@ pub(crate) fn write_bundle_with_id(
             r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Quill</string>
+<key>CFBundleName</key><string>Oxiplane</string>
 <key>CFBundleIdentifier</key><string>{identifier}</string>
 <key>CFBundleVersion</key><string>{version}</string>
 <key>CFBundleShortVersionString</key><string>{version}</string>
@@ -283,7 +283,7 @@ fn the_release_zip_unpacks_to_one_bundle_or_not_at_all() {
     let root = scratch("unpack");
     let source = root.join("src/Quill.app");
     write_bundle(&source, "1.0.0", b"p", |exe| {
-        compile_app(exe, "Quill 1.0.0", false)
+        compile_app(exe, "Oxiplane 1.0.0", false)
     });
     let archive = root.join("quill.zip");
     let status = Command::new("/usr/bin/ditto")
@@ -320,11 +320,11 @@ fn verification_accepts_a_matching_bundle_and_refuses_a_changed_or_foreign_one()
     let root = scratch("verify");
     let running = root.join("Quill.app");
     write_bundle(&running, "1.0.0", b"old", |exe| {
-        compile_app(exe, "Quill 1.0.0", false)
+        compile_app(exe, "Oxiplane 1.0.0", false)
     });
     let staged = root.join(".quill-update-1.new");
     write_bundle(&staged, "2.0.0", b"new", |exe| {
-        compile_app(exe, "Quill 2.0.0", false)
+        compile_app(exe, "Oxiplane 2.0.0", false)
     });
     assert_eq!(verify(&running, &staged, "2.0.0"), Ok(()));
     assert!(
@@ -354,7 +354,7 @@ fn verification_accepts_a_matching_bundle_and_refuses_a_changed_or_foreign_one()
     // Another bundle identifier.
     let foreign = root.join(".quill-update-2.new");
     write_bundle_with_id(&foreign, "org.example.other", "2.0.0", b"new", |exe| {
-        compile_app(exe, "Quill 2.0.0", false)
+        compile_app(exe, "Oxiplane 2.0.0", false)
     });
     assert!(matches!(
         verify(&running, &foreign, "2.0.0"),
@@ -364,7 +364,7 @@ fn verification_accepts_a_matching_bundle_and_refuses_a_changed_or_foreign_one()
     // An unsigned running copy updates by hand.
     let unsigned = root.join("Unsigned.app");
     write_bundle(&unsigned, "1.0.0", b"old", |exe| {
-        compile_app(exe, "Quill 1.0.0", false)
+        compile_app(exe, "Oxiplane 1.0.0", false)
     });
     let status = Command::new("/usr/bin/codesign")
         .args(["--remove-signature"])
@@ -384,7 +384,7 @@ fn quarantine_is_removed_from_every_entry_and_the_signature_survives() {
     let root = scratch("quarantine");
     let bundle = root.join("Quill.app");
     write_bundle(&bundle, "1.0.0", b"p", |exe| {
-        compile_app(exe, "Quill 1.0.0", false)
+        compile_app(exe, "Oxiplane 1.0.0", false)
     });
     let payload = bundle.join("Contents/Resources/payload");
     for path in [&bundle, &payload] {
@@ -419,7 +419,7 @@ fn a_refused_bundle_keeps_its_quarantine_mark() {
     let root = scratch("quarantine-kept");
     let running = root.join("Quill.app");
     write_bundle(&running, "1.0.0", b"old", |exe| {
-        compile_app(exe, "Quill 1.0.0", false)
+        compile_app(exe, "Oxiplane 1.0.0", false)
     });
     let layout = Layout::of(&executable(&running)).unwrap();
     ensure_private_dir(&layout.stage_root).unwrap();
@@ -431,7 +431,7 @@ fn a_refused_bundle_keeps_its_quarantine_mark() {
     };
     let quarantine = |path: &Path| {
         let status = Command::new("/usr/bin/xattr")
-            .args(["-w", "com.apple.quarantine", "0083;00000000;Quill;"])
+            .args(["-w", "com.apple.quarantine", "0083;00000000;Oxiplane;"])
             .arg(path)
             .status()
             .unwrap();
@@ -450,7 +450,7 @@ fn a_refused_bundle_keeps_its_quarantine_mark() {
     // A tampered bundle fails verification and stays quarantined.
     let bad = layout.stage_root.join(".quill-update-1.new");
     write_bundle(&bad, "2.0.0", b"new", |exe| {
-        compile_app(exe, "Quill 2.0.0", false)
+        compile_app(exe, "Oxiplane 2.0.0", false)
     });
     fs::write(bad.join("Contents/Resources/payload"), b"evil").unwrap();
     quarantine(&bad);
@@ -464,7 +464,7 @@ fn a_refused_bundle_keeps_its_quarantine_mark() {
     // 5 s (so a quarantined bundle fails the probe and is refused as well).
     let good = layout.stage_root.join(".quill-update-2.new");
     write_bundle(&good, "2.0.0", b"new", |exe| {
-        compile_app(exe, "Quill 2.0.0", false)
+        compile_app(exe, "Oxiplane 2.0.0", false)
     });
     quarantine(&good.join("Contents/Resources/payload"));
     assert_eq!(accept_staged(&layout, &good, &release("2.0.0")), Ok(()));
@@ -481,7 +481,7 @@ fn only_the_strict_nested_check_catches_a_tampered_helper() {
     let root = scratch("nested");
     let bundle = root.join("Quill.app");
     write_bundle(&bundle, "1.0.0", b"x", |exe| {
-        compile_app(exe, "Quill 1.0.0", false)
+        compile_app(exe, "Oxiplane 1.0.0", false)
     });
     let helper = bundle.join("Contents/MacOS/quill-helper");
     compile_app(&helper, "Helper 7.7.7", false);
@@ -522,11 +522,11 @@ fn an_ad_hoc_signature_has_no_certificate_and_a_cdhash_requirement() {
     let root = scratch("adhoc-dr");
     let a = root.join("A.app");
     write_bundle(&a, "1.0.0", b"a", |exe| {
-        compile_app(exe, "Quill 1.0.0", false)
+        compile_app(exe, "Oxiplane 1.0.0", false)
     });
     let b = root.join("B.app");
     write_bundle(&b, "1.0.1", b"b", |exe| {
-        compile_app(exe, "Quill 1.0.1", false)
+        compile_app(exe, "Oxiplane 1.0.1", false)
     });
     let code_a = static_code(&a).unwrap();
     let info_a = SigningInfo::of(&code_a).unwrap();
@@ -568,7 +568,7 @@ fn a_certificate_signed_copy_pins_its_identity_for_real() {
     let root = scratch("cert");
     let running = root.join("Quill.app");
     write_bundle(&running, "1.0.0", b"old", |exe| {
-        compile_app(exe, "Quill 1.0.0", false)
+        compile_app(exe, "Oxiplane 1.0.0", false)
     });
     let sign_with = |bundle: &Path| {
         let status = Command::new("/usr/bin/codesign")
@@ -587,13 +587,13 @@ fn a_certificate_signed_copy_pins_its_identity_for_real() {
     // The same identity's new version installs; an ad-hoc one does not.
     let same = root.join(".quill-update-1.new");
     write_bundle(&same, "2.0.0", b"new", |exe| {
-        compile_app(exe, "Quill 2.0.0", false)
+        compile_app(exe, "Oxiplane 2.0.0", false)
     });
     sign_with(&same);
     assert_eq!(verify(&running, &same, "2.0.0"), Ok(()));
     let adhoc = root.join(".quill-update-2.new");
     write_bundle(&adhoc, "2.0.0", b"new", |exe| {
-        compile_app(exe, "Quill 2.0.0", false)
+        compile_app(exe, "Oxiplane 2.0.0", false)
     });
     assert!(matches!(
         verify(&running, &adhoc, "2.0.0"),

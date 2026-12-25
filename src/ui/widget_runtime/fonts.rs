@@ -559,17 +559,17 @@ mod tests {
         let (font, metrics) = fonts.create("sans-serif", 16.0, 400, false, "tnum=1");
         assert!(font > 0);
         assert!(metrics.ascent > 0.0 && metrics.descent > 0.0 && metrics.zero_width > 0.0);
-        let one = fonts.width(font, "Quill");
+        let one = fonts.width(font, "Oxiplane");
         assert!(one > 0.0);
-        assert!(fonts.width(font, "Quill Quill") > one);
+        assert!(fonts.width(font, "Oxiplane Oxiplane") > one);
         assert!(
             fonts
-                .shape(font, "Quill", 2.0, &mut GlyphBudget::frame())
+                .shape(font, "Oxiplane", 2.0, &mut GlyphBudget::frame())
                 .and_then(|shaped| shaped.outline)
                 .is_some()
         );
         fonts.delete(font);
-        assert_eq!(fonts.width(font, "Quill"), 0.0);
+        assert_eq!(fonts.width(font, "Oxiplane"), 0.0);
     }
 
     #[test]
@@ -590,7 +590,7 @@ mod tests {
         let shaped = fonts
             .shape(
                 font,
-                "\u{1F1FA}\u{1F1F8}\u{1F600} Quill",
+                "\u{1F1FA}\u{1F1F8}\u{1F600} Oxiplane",
                 1000.0,
                 &mut budget,
             )

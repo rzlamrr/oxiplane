@@ -246,7 +246,7 @@ pub(super) trait WindowActions: InteractiveElement + Sized {
             true
         });
         let el = on::<_, OpenHelp>(el, o, None, |app, _, _, cx| {
-            app.open_link("https://github.com/shinycake/quill", cx);
+            app.open_link("https://github.com/rzlamrr/oxiplane", cx);
             true
         });
         let el = on::<_, QuitApp>(el, o, scope, |app, _, _, cx| {

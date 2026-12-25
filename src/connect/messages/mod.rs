@@ -65,6 +65,14 @@ impl<S: JsonSender> ConnectDriver<S> {
         {
             return Ok(None);
         }
+        // A bot walks the message ids for its history: paced.
+        if self
+            .session
+            .bot_seen_mut()
+            .is_some_and(|seen| seen.scan_waits(chat_id, crate::state::unix_ms_now()))
+        {
+            return Ok(None);
+        }
         // A failed page (the first, or an older one on a window that holds
         // messages) waits for the explicit Retry row (`retry_history`) or a
         // scroll away from the edge, instead of re-sending on every render.

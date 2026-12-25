@@ -183,7 +183,7 @@ pub fn reserve() -> Result<Slot, String> {
 /// The refusal for a screenshot over the limits.
 pub fn rate_limited(wait_ms: u64) -> String {
     format!(
-        "Screenshots are limited to one a second and {PER_MINUTE} a minute: they are for operating Quill, not for copying chats. Try again in {:.1} s, or use read_ui_tree.",
+        "Screenshots are limited to one a second and {PER_MINUTE} a minute: they are for operating Oxiplane, not for copying chats. Try again in {:.1} s, or use read_ui_tree.",
         wait_ms as f64 / 1000.0
     )
 }
@@ -192,7 +192,7 @@ pub fn rate_limited(wait_ms: u64) -> String {
 /// the pointer at the root of the window, outside the row it came from,
 /// so the paint filter could not cut it with that row.
 pub fn dragging() -> String {
-    "The user is dragging something in Quill's window, so no screenshot was taken. Try again in a moment, or use read_ui_tree.".to_string()
+    "The user is dragging something in Oxiplane's window, so no screenshot was taken. Try again in a moment, or use read_ui_tree.".to_string()
 }
 
 /// Forget every screenshot taken (tests).

@@ -121,6 +121,36 @@ pub(super) enum ChatListFilter {
     /// community's chats (membership from the cached
     /// `communityFullInfo.chats` pack; see `community_mode`).
     Community(i64),
+    /// A bot account's built-in folders. TDLib refuses a bot
+    /// `createChatFolder`, so these filter the loaded list by chat type.
+    Category(ChatCategory),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ChatCategory {
+    Private,
+    Groups,
+    Channels,
+}
+
+impl ChatCategory {
+    pub(super) const ALL: [Self; 3] = [Self::Private, Self::Groups, Self::Channels];
+
+    pub(super) fn holds(self, kind: &quill::telegram::envelope::ChatKind) -> bool {
+        use quill::telegram::envelope::ChatKind;
+        match self {
+            Self::Private => matches!(kind, ChatKind::Private { .. }),
+            Self::Groups => matches!(
+                kind,
+                ChatKind::BasicGroup { .. }
+                    | ChatKind::Supergroup {
+                        is_channel: false,
+                        ..
+                    }
+            ),
+            Self::Channels => kind.is_channel(),
+        }
+    }
 }
 
 pub(super) fn pane_placeholder(

@@ -2,7 +2,7 @@
 //! one is selected. `folder_tabs` draws them, as a strip or as a column.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::ChatListFilter;
+use super::app::{ChatCategory, ChatListFilter};
 use super::folder_glyphs::folder_glyph;
 use gpui_kit::assets::IconName;
 use quill::lang::{keys, tr};
@@ -18,6 +18,8 @@ pub(in crate::ui) enum FolderSlotKind {
     All,
     Newsfeed,
     Folder(i32),
+    /// A bot account's built-in folder.
+    Category(ChatCategory),
     Unread,
     Archived,
 }
@@ -74,6 +76,26 @@ pub(in crate::ui) fn build_slots(
     slots
 }
 
+/// The PM, Groups and Channels slots of a bot account.
+pub(in crate::ui) fn category_slots() -> [FolderSlot; 3] {
+    ChatCategory::ALL.map(|category| {
+        let (name, glyph) = match category {
+            ChatCategory::Private => ("PM".to_string(), IconName::User),
+            ChatCategory::Groups => (tr(keys::FILTERS_TYPE_GROUPS).to_string(), IconName::Users),
+            ChatCategory::Channels => (
+                tr(keys::FILTERS_TYPE_CHANNELS).to_string(),
+                IconName::Megaphone,
+            ),
+        };
+        FolderSlot {
+            kind: FolderSlotKind::Category(category),
+            name,
+            glyph,
+            badge: None,
+        }
+    })
+}
+
 /// Which slot is selected for the current filter and folder tab.
 pub(in crate::ui) fn selected_slot(
     slots: &[FolderSlot],
@@ -83,6 +105,7 @@ pub(in crate::ui) fn selected_slot(
     let wanted = match (filter, folder_tab) {
         (ChatListFilter::Unread, _) => FolderSlotKind::Unread,
         (ChatListFilter::Archived, _) => FolderSlotKind::Archived,
+        (ChatListFilter::Category(category), _) => FolderSlotKind::Category(category),
         (_, Some(id)) => FolderSlotKind::Folder(id),
         _ => FolderSlotKind::All,
     };

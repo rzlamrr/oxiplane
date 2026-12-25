@@ -52,7 +52,7 @@ fn failure(id: &Value, is_tool: bool, message: &str) -> Value {
     }
 }
 
-const LINK_CLOSED: &str = "Quill closed the connection: it quit, or Agent access was turned off. Retry; Quill is started again if needed.";
+const LINK_CLOSED: &str = "Oxiplane closed the connection: it quit, or Agent access was turned off. Retry; Oxiplane is started again if needed.";
 
 /// Requests sent to Quill and not yet answered (id → the id and whether it is
 /// a tool call), or the link's end. One lock holds both, so a request cannot
@@ -158,7 +158,7 @@ fn initialize(id: &Value, params: &Value) -> Value {
         json!({
             "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": false}, "resources": {"subscribe": true}},
-            "serverInfo": {"name": "quill", "title": "Quill", "version": crate::version::APP},
+            "serverInfo": {"name": "quill", "title": "Oxiplane", "version": crate::version::APP},
             "instructions": super::guide::INSTRUCTIONS,
         }),
     )
@@ -339,7 +339,7 @@ fn forward(
                 &failure(
                     &waiting_id,
                     waiting_tool,
-                    "Lost the connection to Quill. Retry.",
+                    "Lost the connection to Oxiplane. Retry.",
                 ),
             );
         }
@@ -352,7 +352,7 @@ fn forward(
 
 fn open_link(out: &Out) -> Result<Link, String> {
     let root = crate::settings::safe_app_root()
-        .ok_or_else(|| "Quill's data folder is unavailable on this computer.".to_string())?;
+        .ok_or_else(|| "Oxiplane's data folder is unavailable on this computer.".to_string())?;
     let endpoint = Endpoint::for_root(&root);
     let stream = super::link::open(
         &root,

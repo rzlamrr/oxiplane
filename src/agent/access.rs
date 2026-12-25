@@ -165,10 +165,10 @@ fn save(change: impl FnOnce(&mut Stored)) {
 }
 
 /// What an agent reads while Quill is locked.
-pub const LOCKED_MESSAGE: &str = "Quill is locked. Nothing can be read or sent until the user unlocks Quill. Ask the user to unlock it, then retry.";
+pub const LOCKED_MESSAGE: &str = "Oxiplane is locked. Nothing can be read or sent until the user unlocks Oxiplane. Ask the user to unlock it, then retry.";
 
 /// What a write tool answers when Quill locked while it ran.
-pub const LOCKED_WHILE_RUNNING_MESSAGE: &str = "Quill was locked while this ran, so its result is withheld. It may have been done: once the user unlocks Quill, check before you retry.";
+pub const LOCKED_WHILE_RUNNING_MESSAGE: &str = "Oxiplane was locked while this ran, so its result is withheld. It may have been done: once the user unlocks Oxiplane, check before you retry.";
 
 /// Pause or resume every agent tool and resource for the passcode lock.
 pub fn set_paused_by_lock(locked: bool) {
@@ -222,7 +222,7 @@ pub fn set_enabled(on: bool) {
         super::prompts::deny_all();
         super::activity::allow_all_again();
         super::ui_driver::bridge::refuse_all(
-            "Agent access was turned off in Quill, so nothing was sent to its window.",
+            "Agent access was turned off in Oxiplane, so nothing was sent to its window.",
         );
     }
     crate::wake::AGENT.poke();
@@ -286,7 +286,7 @@ pub fn reset_token() {
     bump_generation();
     super::prompts::deny_all();
     super::ui_driver::bridge::refuse_all(
-        "The user reset the agent token in Quill, so nothing was sent to its window. Reconnect, then retry.",
+        "The user reset the agent token in Oxiplane, so nothing was sent to its window. Reconnect, then retry.",
     );
     crate::wake::AGENT.poke();
     publish_token();

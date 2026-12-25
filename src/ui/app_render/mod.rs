@@ -344,7 +344,7 @@ impl Render for QuillApp {
             }))
             .on_action(cx.listener(|this, _: &OpenHelp, _, cx| {
                 this.dismiss_menu_bar_if_active(cx);
-                this.open_link("https://github.com/shinycake/quill", cx);
+                this.open_link("https://github.com/rzlamrr/oxiplane", cx);
             }))
             .on_action(cx.listener(|this, _: &OpenShortcuts, _, cx| {
                 this.dismiss_menu_bar_if_active(cx);

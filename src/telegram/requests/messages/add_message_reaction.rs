@@ -44,6 +44,26 @@ pub fn remove_message_reaction(
     .to_string()
 }
 
+/// `setMessageReactions`: how a bot reacts; TDLib refuses it
+/// `addMessageReaction` and `removeMessageReaction`. `reaction` replaces
+/// what the bot had; `None` removes it.
+pub fn set_bot_reaction(
+    extra: RequestId,
+    chat_id: ChatId,
+    message_id: MessageId,
+    reaction: Option<Value>,
+) -> String {
+    json!({
+        "@type": "setMessageReactions",
+        "@extra": extra.as_extra(),
+        "chat_id": chat_id.0,
+        "message_id": message_id.0,
+        "reaction_types": reaction.into_iter().collect::<Vec<_>>(),
+        "is_big": false
+    })
+    .to_string()
+}
+
 /// `getCallbackQueryAnswer` (TDLib 1.8.67, `schema/td_api.tl:13138`).
 /// Pressing an `inlineKeyboardButtonTypeCallback` button: sends the callback
 /// query to the bot; TDLib returns `callbackQueryAnswer`. (Not

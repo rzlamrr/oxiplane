@@ -19,7 +19,15 @@ impl<S: JsonSender> ConnectDriver<S> {
             return Err(ConnectSendError::InvalidRequest);
         }
         let extra = self.session.request(RequestPurpose::SetName, None);
-        let json = set_name(extra, first_name, last_name);
+        // TDLib refuses a bot `setName`: it has one name, set as a bot's.
+        let json = match self.own_bot_id() {
+            Some(me) => crate::owned_bots::set_name_request(
+                &extra.0.to_string(),
+                me,
+                format!("{first_name} {last_name}").trim(),
+            ),
+            None => set_name(extra, first_name, last_name),
+        };
         self.send_json_request(extra, &json)
     }
 
@@ -29,8 +37,19 @@ impl<S: JsonSender> ConnectDriver<S> {
             return Err(ConnectSendError::InvalidRequest);
         }
         let extra = self.session.request(RequestPurpose::SetBio, None);
-        let json = set_bio(extra, bio);
+        // A bot's "about" is its short description; `setBio` is refused.
+        let json = match self.own_bot_id() {
+            Some(me) => crate::owned_bots::set_about_request(&extra.0.to_string(), me, bio),
+            None => set_bio(extra, bio),
+        };
         self.send_json_request(extra, &json)
+    }
+
+    /// The account's own id when the account is a bot.
+    fn own_bot_id(&self) -> Option<i64> {
+        self.session
+            .my_user_id
+            .filter(|_| self.session.is_bot_account())
     }
 
     /// A5: `setUsername` (schema 1.8.67, line 14830). Changes the

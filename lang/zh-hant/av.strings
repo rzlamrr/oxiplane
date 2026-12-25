@@ -178,7 +178,7 @@
 "qll_av_profile" = "… 個人資料";
 "qll_av_push_to_talk" = "隨按即說";
 "qll_av_quieter" = "調小聲（{volume}%）";
-"qll_av_quill_cant_play_this_video" = "Quill 沒辦法在這裡播放這部影片。";
+"qll_av_quill_cant_play_this_video" = "Oxiplane 沒辦法在這裡播放這部影片。";
 "qll_av_raise_hand" = "舉手";
 "qll_av_reading_the_video" = "正在讀取影片…";
 "qll_av_recording" = "· 錄製中 {record_duration}";
@@ -240,7 +240,7 @@
 "qll_av_the_audio_device_isnt_responding" = "音訊裝置沒有反應。";
 "qll_av_the_gif_leaves_the_album" = "GIF 會離開相簿，自己單獨送出去";
 "qll_av_this_audio_format_cant_be_played" = "這種音訊格式播不出來。";
-"qll_av_this_isnt_a_video_quill" = "這不是 Quill 讀得懂的影片。";
+"qll_av_this_isnt_a_video_quill" = "這不是 Oxiplane 讀得懂的影片。";
 "qll_av_this_video_cant_be_played" = "這部影片播不出來。";
 "qll_av_this_video_cant_be_played_2" = "這部影片播不出來";
 "qll_av_this_video_cant_be_rotated" = "這部影片轉不了";

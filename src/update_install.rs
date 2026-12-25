@@ -334,7 +334,7 @@ fn wait_with_timeout(child: &mut Child, limit: Duration) -> std::io::Result<Exit
 
 fn probe_binary(path: &Path, version: &str) -> std::io::Result<()> {
     for (arg, expected) in [
-        ("--version", format!("Quill {version}")),
+        ("--version", format!("Oxiplane {version}")),
         ("--build-info", "ui".to_string()),
     ] {
         let mut probe = Command::new(path)
@@ -405,6 +405,10 @@ static AVAILABILITY: std::sync::OnceLock<Result<(), Unavailable>> = std::sync::O
 /// (`finish_previous_update`) or by the first caller off the render path.
 fn availability() -> Result<(), Unavailable> {
     *AVAILABILITY.get_or_init(|| {
+        #[cfg(all(any(feature = "ui", test), not(target_arch = "wasm32")))]
+        if !signature::has_key() {
+            return Err(Unavailable::NotPackaged);
+        }
         let exe = std::env::current_exe()
             .and_then(fs::canonicalize)
             .map_err(|_| Unavailable::NotPackaged)?;
@@ -681,7 +685,7 @@ pub fn download_and_stage(
     }
     // macOS: the private update folder, created closed to everyone else.
     ensure_private_dir(&layout.stage_root).map_err(
-        |_| "Could not create the update folder beside Quill. Check folder permissions.",
+        |_| "Could not create the update folder beside Oxiplane. Check folder permissions.",
     )?;
     clear_interrupted_update(&target, &layout);
     let nanos = crate::clock::SystemTime::now()

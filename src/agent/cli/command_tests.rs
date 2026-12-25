@@ -113,9 +113,9 @@ fn path_lists_match_folders_with_or_without_a_trailing_slash() {
     let dir = Path::new("/home/ann/.local/bin");
     assert!(path_has("/usr/bin:/home/ann/.local/bin/", dir, false));
     assert!(!path_has("/usr/bin:/home/ann/.local/bin2", dir, false));
-    let win = Path::new(r"C:\Users\Ann\AppData\Local\Programs\Quill");
+    let win = Path::new(r"C:\Users\Ann\AppData\Local\Programs\Oxiplane");
     assert!(path_has(
-        r"%USERPROFILE%\bin;c:\users\ann\appdata\local\programs\quill\",
+        r"%USERPROFILE%\bin;c:\users\ann\appdata\local\programs\oxiplane\",
         win,
         true
     ));

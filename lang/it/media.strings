@@ -174,7 +174,7 @@
 "qll_media_couldnt_load_this_sticker_set" = "Impossibile caricare questo set di sticker.";
 "qll_media_couldnt_look_up_that_app" = "Impossibile trovare quell'app.";
 "qll_media_couldnt_move_the_sticker" = "Impossibile spostare lo sticker.";
-"qll_media_couldnt_open_quills_data_folder" = "Impossibile aprire la cartella dati di Quill.";
+"qll_media_couldnt_open_quills_data_folder" = "Impossibile aprire la cartella dati di Oxiplane.";
 "qll_media_couldnt_open_the_bots_chat" = "Impossibile aprire la chat del bot.";
 "qll_media_couldnt_open_the_mini_app" = "Impossibile aprire la mini app.";
 "qll_media_couldnt_open_the_users_chat" = "Impossibile aprire la chat dell'utente.";
@@ -354,7 +354,7 @@
 "qll_media_noun_group" = "gruppo";
 "qll_media_noun_user" = "utente";
 "qll_media_not_downloaded_2" = "{kind_label} — non scaricato";
-"qll_media_not_supported_in_this_slice" = "{kind_label} non è ancora supportato in Quill";
+"qll_media_not_supported_in_this_slice" = "{kind_label} non è ancora supportato in Oxiplane";
 "qll_media_only_a_bot_can_open" = "Solo un bot può aprire una mini app.";
 "qll_media_only_photos_and_videos_stories" = "Solo foto e video possono essere pubblicati come storie.";
 "qll_media_open" = "Apri";
@@ -409,7 +409,7 @@
 "qll_media_public_shares" = "Condivisioni pubbliche";
 "qll_media_public_shares_2" = "Condivisioni pubbliche ({forwards_total})";
 "qll_media_public_stories" = "Storie pubbliche";
-"qll_media_quill" = "Quill";
+"qll_media_quill" = "Oxiplane";
 "qll_media_quiz_explanation" = "Spiegazione del quiz";
 "qll_media_quiz_explanation_optional_200_max" = "Spiegazione del quiz (facoltativa, max 200)";
 "qll_media_react" = "Reagisci…";
@@ -551,7 +551,7 @@
 "qll_media_the_mini_app_window_couldnt" = "Impossibile avviare la finestra della mini app.";
 "qll_media_the_mini_app_window_couldnt_2" = "La finestra della mini app non è riuscita a creare la sua web view.";
 "qll_media_the_mini_app_window_failed" = "La finestra della mini app ha avuto un errore: {message}";
-"qll_media_the_mini_app_window_quill" = "La finestra della mini app (quill-webview) manca accanto a Quill.";
+"qll_media_the_mini_app_window_quill" = "La finestra della mini app (quill-webview) manca accanto a Oxiplane.";
 "qll_media_the_mini_app_window_quill_2" = "La finestra della mini app (quill-webview) manca.";
 "qll_media_the_photo_is_over_10" = "la foto supera i 10 MB";
 "qll_media_the_story_is_not_downloaded" = "La storia non è ancora stata scaricata";
@@ -621,7 +621,7 @@
 "qll_media_album_story_tile" = "Storia {story_id}";
 "qll_media_cover_choose" = "Scegli copertina del video";
 "qll_media_cover_preview_loading" = "Lettura del video…";
-"qll_media_cover_unreadable" = "Quill non è riuscito a leggere questo video, quindi non è possibile scegliere la copertina.";
+"qll_media_cover_unreadable" = "Oxiplane non è riuscito a leggere questo video, quindi non è possibile scegliere la copertina.";
 "qll_media_couldnt_load_the_emoji_set" = "Impossibile caricare il set di emoji.";
 "qll_media_couldnt_load_the_bot_info" = "Impossibile caricare i dettagli del bot.";
 

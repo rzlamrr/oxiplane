@@ -360,8 +360,8 @@ fn a_system_picker_shares_and_stops_without_the_chooser(cx: &mut TestAppContext)
 
 #[test]
 fn the_privacy_text_bolds_its_marked_words() {
-    let (plain, bold) = split_bold("Please allow **Screen Recording** for Quill.");
-    assert_eq!(plain, "Please allow Screen Recording for Quill.");
+    let (plain, bold) = split_bold("Please allow **Screen Recording** for Oxiplane.");
+    assert_eq!(plain, "Please allow Screen Recording for Oxiplane.");
     assert_eq!(bold, vec![std::ops::Range { start: 13, end: 29 }]);
     assert_eq!(split_bold("plain"), ("plain".to_string(), Vec::new()));
 }

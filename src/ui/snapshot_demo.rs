@@ -193,7 +193,7 @@ fn card(pal: &Palette) -> Div {
                 .top(px(68.0))
                 .text_size(px(30.0))
                 .text_color(pal.text)
-                .child("Quill \u{1F600}"),
+                .child("Oxiplane \u{1F600}"),
         )
         .child(
             div()

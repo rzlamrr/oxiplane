@@ -414,7 +414,7 @@ fn writable_probe_and_managed_paths() {
         r"C:\ProgramData\scoop\apps\quill\current"
     )));
     assert!(!distro_managed(Path::new(
-        r"C:\Users\me\AppData\Local\Quill"
+        r"C:\Users\me\AppData\Local\Oxiplane"
     )));
     assert!(!distro_managed(Path::new(r"D:\scoop-notes\quill")));
     fs::remove_dir_all(root).unwrap();

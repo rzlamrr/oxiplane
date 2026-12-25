@@ -3344,6 +3344,12 @@ impl Window {
             .and_then(|id| FocusHandle::for_id(id, &cx.focus_handles))
     }
 
+    /// QUILL: whether focus still names an element, even one whose handle
+    /// is gone ([`Window::focused`] is `None` for both that and a blur).
+    pub fn has_focus_id(&self) -> bool {
+        self.focus.is_some()
+    }
+
     /// While focus-lost listeners are being dispatched, returns the closest ancestor of the
     /// previously focused element that can still receive focus, making it a suitable target
     /// for focus restoration. Returns `None` at all other times, or when no such ancestor exists.

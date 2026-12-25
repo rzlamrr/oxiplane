@@ -263,7 +263,7 @@ pub fn confirm(ctx: &Ctx, target: &Target, kind: &str, preview: &str) -> Result<
     };
     let (id, rx) = prompts::file(ctx.account.clone(), current_agent(), ask, String::new())
         .ok_or_else(|| {
-            ToolError::new("Several requests are already waiting for the user in Quill. Wait for those answers, then retry.")
+            ToolError::new("Several requests are already waiting for the user in Oxiplane. Wait for those answers, then retry.")
         })?;
     match prompts::wait(id, &rx, ANSWER_WAIT) {
         // Up to two minutes went by: the lock, the switch and the grants
@@ -280,11 +280,11 @@ pub fn confirm(ctx: &Ctx, target: &Target, kind: &str, preview: &str) -> Result<
                 true,
             );
             Err(ToolError::new(
-                "The user declined this in Quill. Do not retry it; ask the user what they want instead.",
+                "The user declined this in Oxiplane. Do not retry it; ask the user what they want instead.",
             ))
         }
         None => Err(ToolError::new(format!(
-            "The user did not confirm within {} seconds (Quill asks before each write because \"Confirm each send\" is on). Tell the user, then retry.",
+            "The user did not confirm within {} seconds (Oxiplane asks before each write because \"Confirm each send\" is on). Tell the user, then retry.",
             ANSWER_WAIT.as_secs()
         ))),
     }
@@ -495,7 +495,7 @@ fn write_error_on(account: &AccountKey, error: TdError) -> ToolError {
             let seconds = pacing::flood_seconds(message).unwrap_or(60);
             pacing::flood(account, seconds);
             ToolError::new(format!(
-                "Telegram asked Quill to slow down. Agent sends are paused for {seconds} seconds; retry after that."
+                "Telegram asked Oxiplane to slow down. Agent sends are paused for {seconds} seconds; retry after that."
             ))
         }
         TdError::Td { ref message, .. } if is_paid_error(message) => paid_refusal(),
@@ -520,7 +520,7 @@ fn is_paid_error(message: &str) -> bool {
 
 fn paid_refusal() -> ToolError {
     ToolError::new(
-        "This chat charges Stars for each message, and agents cannot spend Stars. Ask the user to send it from Quill.",
+        "This chat charges Stars for each message, and agents cannot spend Stars. Ask the user to send it from Oxiplane.",
     )
 }
 
@@ -616,10 +616,10 @@ pub fn admit(ctx: &Ctx, target: &Target, count: u32) -> Result<pacing::Turn, Too
 fn refusal_error(refusal: Refusal) -> ToolError {
     match refusal {
         Refusal::Flood(seconds) => ToolError::new(format!(
-            "Telegram asked Quill to slow down. Agent sends are paused for {seconds} more seconds; retry after that."
+            "Telegram asked Oxiplane to slow down. Agent sends are paused for {seconds} more seconds; retry after that."
         )),
         Refusal::NewPeers => ToolError::new(
-            "Agents may start at most 5 new conversations a day (first messages to people who never wrote to the user). Ask the user to send this one from Quill.",
+            "Agents may start at most 5 new conversations a day (first messages to people who never wrote to the user). Ask the user to send this one from Oxiplane.",
         ),
         Refusal::Busy => {
             ToolError::new("Too many agent messages are waiting to go out. Retry in a minute.")
@@ -671,7 +671,7 @@ impl Batch {
         let waiting = self.still_sending();
         if waiting > 0 {
             text.push_str(&format!(
-                "{waiting} message(s) were still sending when Quill stopped waiting; their ids are temporary. Do not resend them; read the chat to see when they arrive.\n"
+                "{waiting} message(s) were still sending when Oxiplane stopped waiting; their ids are temporary. Do not resend them; read the chat to see when they arrive.\n"
             ));
         }
         text

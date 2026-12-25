@@ -7,7 +7,7 @@ const NEWEST: &str = "## Highlights
 
 - **A second layout, Floating.** The chat list, the bars and the side panels float as rounded cards over your chat wallpaper. Choose it in Settings › Appearance.
 - **Linux on arm64.** Linux packages now ship for arm64 machines next to x86_64.
-- **One-line installers for Linux and Windows.** Paste one command in a terminal or PowerShell to install Quill.
+- **One-line installers for Linux and Windows.** Paste one command in a terminal or PowerShell to install Oxiplane.
 - **Drop files on a chat in the list.** Drag files onto any chat row to send them there without opening it first.
 
 ## More new features
@@ -18,7 +18,7 @@ const NEWEST: &str = "## Highlights
 
 const OLDER: &str = "## Highlights
 
-- **Faster launch.** Quill connects before the window opens.
+- **Faster launch.** Oxiplane connects before the window opens.
 - **Lower idle memory.** Caches that sat unused are released.
 
 ## Fixes

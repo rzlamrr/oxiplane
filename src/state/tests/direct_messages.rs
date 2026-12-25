@@ -10,7 +10,7 @@ fn admin_session() -> (Session, Arc<MemorySink>, AtomicU64) {
     let seq = AtomicU64::new(0);
     for json in [
         format!(
-            r#"{{"@type":"updateNewChat","chat":{{"id":{DIRECT},"title":"Quill Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":82,"is_channel":false}},"unread_count":4,"permissions":{{"can_send_basic_messages":true}}}}}}"#
+            r#"{{"@type":"updateNewChat","chat":{{"id":{DIRECT},"title":"Oxiplane Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":82,"is_channel":false}},"unread_count":4,"permissions":{{"can_send_basic_messages":true}}}}}}"#
         ),
         r#"{"@type":"updateSupergroup","supergroup":{"@type":"supergroup","id":82,"is_channel":false,"is_direct_messages_group":true,"is_administered_direct_messages_group":true,"status":{"@type":"chatMemberStatusAdministrator","rights":{"@type":"chatAdministratorRights","can_manage_direct_messages":true}}}}"#.to_owned(),
         format!(

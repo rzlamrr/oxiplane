@@ -42,7 +42,7 @@ check_linux() {
   tar -C "$extract" -xzf "$dir/$tarball"
   quill="$extract/$name/quill"
   got="$(env -u LD_LIBRARY_PATH -u QUILL_TDJSON_PATH "$quill" --version)"
-  [ "$got" = "Quill $WANT_VERSION" ] || die "$tarball is '$got', want 'Quill $WANT_VERSION'"
+  [ "$got" = "Oxiplane $WANT_VERSION" ] || die "$tarball is '$got', want 'Oxiplane $WANT_VERSION'"
   [ "$("$quill" --build-info)" = ui ] || die "$tarball is not a UI build"
   got="$("$quill" --embedded-credentials)"
   echo "embedded credentials: $got"

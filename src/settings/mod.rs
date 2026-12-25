@@ -34,6 +34,9 @@ pub use settings_search::*;
 pub use video_pip::*;
 pub use window_save::*;
 
+/// The data folder keeps the name it had before the app was called Oxiplane:
+/// renaming it would sign everyone out and lose their settings.
+/// See docs/decisions/oxiplane-branding.md.
 #[cfg(not(debug_assertions))]
 pub const APP_DIR_NAME: &str = "Quill";
 /// A stray debug run gets a folder of its own, so it never opens real accounts.

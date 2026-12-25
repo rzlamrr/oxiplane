@@ -55,7 +55,7 @@ const _: () = assert!(
 );
 const _: () = assert!(
     CLOSED_HANGUP_GRACE.as_millis() < CLOSED_HELPER_DEADLINE.as_millis(),
-    "Quill would kill a closed helper before it can end itself"
+    "Oxiplane would kill a closed helper before it can end itself"
 );
 
 /// Longest binary message the page may post, decoded. TDLib coalesces at

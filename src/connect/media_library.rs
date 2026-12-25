@@ -289,9 +289,13 @@ impl<S: JsonSender> ConnectDriver<S> {
             RequestPurpose::AddMessageReaction
         };
         let extra = self.session.request(purpose, Some(chat_id));
-        match self.sender.send_json(&set_message_reaction(
-            extra, chat_id, message_id, value, !chosen,
-        )) {
+        let json = if self.session.is_bot_account() {
+            let reaction = (!chosen).then_some(value);
+            crate::telegram::requests::set_bot_reaction(extra, chat_id, message_id, reaction)
+        } else {
+            set_message_reaction(extra, chat_id, message_id, value, !chosen)
+        };
+        match self.sender.send_json(&json) {
             Ok(()) => {
                 self.session.set_own_reaction_for(
                     extra,

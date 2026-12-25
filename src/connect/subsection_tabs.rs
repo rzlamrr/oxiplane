@@ -121,11 +121,17 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// A topic whose TDLib state may have changed: its read position or
     /// settings (`updateForumTopic`), its info (`updateForumTopicInfo`, e.g.
     /// a new topic) or a new message in it. Checked before `apply`.
-    pub(crate) fn possible_topic_refresh(payload: &EnvelopePayload) -> Option<(ChatId, i32)> {
+    pub(crate) fn possible_topic_refresh(
+        &mut self,
+        payload: &EnvelopePayload,
+    ) -> Option<(ChatId, i32)> {
         match payload {
-            EnvelopePayload::Threads(ThreadsPayload::UpdateForumTopic(update)) => {
-                Some((ChatId(update.chat_id), update.forum_topic_id))
-            }
+            EnvelopePayload::Threads(ThreadsPayload::UpdateForumTopic(update)) => self
+                .session
+                .threads
+                .forum_topics
+                .note_update(update)
+                .then_some((ChatId(update.chat_id), update.forum_topic_id)),
             EnvelopePayload::Threads(ThreadsPayload::UpdateForumTopicInfo(info)) => {
                 Some((ChatId(info.chat_id), info.forum_topic_id))
             }

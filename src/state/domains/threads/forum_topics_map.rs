@@ -2,6 +2,7 @@
 //! as its topics change, so the badge reads one number per forum instead
 //! of walking every topic.
 use crate::state::fetch::Fetch;
+use crate::telegram::envelope::ForumTopicUpdate;
 use crate::state::*;
 use std::collections::HashSet;
 
@@ -16,6 +17,9 @@ pub struct ForumTopicsMap {
     /// Topics that changed while their `getForumTopic` was out: the answer
     /// may predate the change, so they are asked once more.
     owed: HashSet<(i64, i32)>,
+    /// The last `updateForumTopic` of each topic. TDLib sends one with
+    /// every `getForumTopic` answer, so a repeat must not ask again.
+    seen: HashMap<(i64, i32), ForumTopicUpdate>,
 }
 
 impl ForumTopicsMap {
@@ -134,12 +138,14 @@ impl ForumTopicsMap {
     /// Forget `chat_id`'s list, asked or not: the chat list asks again.
     pub fn remove(&mut self, chat_id: &i64) {
         self.owed.retain(|(chat, _)| chat != chat_id);
+        self.seen.retain(|(chat, _), _| chat != chat_id);
         self.unread.remove(chat_id);
         self.lists.remove(chat_id);
     }
 
     pub fn clear(&mut self) {
         self.owed.clear();
+        self.seen.clear();
         self.unread.clear();
         self.lists.clear();
     }
@@ -177,6 +183,13 @@ impl ForumTopicsMap {
                 .map(change)
         })
         .flatten()
+    }
+
+    /// Remember `update`; `true` when it says something the last one of
+    /// its topic did not.
+    pub fn note_update(&mut self, update: &ForumTopicUpdate) -> bool {
+        let key = (update.chat_id, update.forum_topic_id);
+        self.seen.insert(key, update.clone()).as_ref() != Some(update)
     }
 
     /// A topic changed while the ask for it was out.

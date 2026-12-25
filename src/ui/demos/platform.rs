@@ -41,7 +41,7 @@ const DEMO_NOTES: &str = "## What's new
 
 ### New
 
-- **Release notes read as formatted text** in Settings, with `code` and [links](https://github.com/shinycake/quill/releases).
+- **Release notes read as formatted text** in Settings, with `code` and [links](https://github.com/rzlamrr/oxiplane/releases).
 - Improved navigation and video playback.
 
 ### Fixes

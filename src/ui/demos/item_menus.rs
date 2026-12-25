@@ -115,7 +115,7 @@ fn apply_item_menus(
         r#"{"@type":"updateUser","user":{"id":32,"first_name":"Nora","last_name":"Vale","type":{"@type":"userTypeRegular"},"status":{"@type":"userStatusOffline","was_online":1}}}"#.to_string(),
         r#"{"@type":"updateNewChat","chat":{"id":-2003,"title":"Weekend plans","type":{"@type":"chatTypeBasicGroup","basic_group_id":2003},"unread_count":0}}"#.to_string(),
         r#"{"@type":"updateChatPosition","chat_id":-2003,"position":{"@type":"chatPosition","list":{"@type":"chatListMain"},"order":"60","is_pinned":false}}"#.to_string(),
-        r#"{"@type":"updateNewChat","chat":{"id":-1002000000002,"title":"Quill news","type":{"@type":"chatTypeSupergroup","supergroup_id":2000000002,"is_channel":true},"unread_count":0}}"#.to_string(),
+        r#"{"@type":"updateNewChat","chat":{"id":-1002000000002,"title":"Oxiplane news","type":{"@type":"chatTypeSupergroup","supergroup_id":2000000002,"is_channel":true},"unread_count":0}}"#.to_string(),
         r#"{"@type":"updateChatPosition","chat_id":-1002000000002,"position":{"@type":"chatPosition","list":{"@type":"chatListMain"},"order":"52","is_pinned":false}}"#.to_string(),
         message(20, -2003, &user(31), poll),
         message(21, -2003, &user(31), checklist),

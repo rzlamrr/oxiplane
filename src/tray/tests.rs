@@ -46,8 +46,8 @@ fn tray_menu_words_follow_the_toggles() {
         notifications: true,
         sounds: false,
     });
-    assert_eq!(texts.open, "Open Quill");
-    assert_eq!(texts.quit, "Quit Quill");
+    assert_eq!(texts.open, "Open Oxiplane");
+    assert_eq!(texts.quit, "Quit Oxiplane");
     assert_eq!(
         texts.toggles,
         Some(menu::ToggleTexts {
@@ -348,8 +348,8 @@ fn badge_caps_at_99_plus() {
 
 #[test]
 fn tooltip_names_the_unread_count() {
-    assert_eq!(tray_tooltip(0), "Quill");
-    assert_eq!(tray_tooltip(3), "Quill \u{2014} 3 unread");
+    assert_eq!(tray_tooltip(0), "Oxiplane");
+    assert_eq!(tray_tooltip(3), "Oxiplane \u{2014} 3 unread");
 }
 
 #[test]

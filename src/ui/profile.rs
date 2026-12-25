@@ -42,7 +42,7 @@ pub(super) fn apply_ready_profile_edit(
     let jsons = [
         r#"{"@type":"updateUser","user":{"id":777,"first_name":"Demo","last_name":"Viewer","usernames":{"@type":"usernames","active_usernames":["demoviewer","demoviewer_alt"],"disabled_usernames":["oldhandle"],"editable_username":"demoviewer","collectible_usernames":[]},"phone_number":"+15550131","profile_accent_color_id":3,"profile_background_custom_emoji_id":0,"type":{"@type":"userTypeRegular"}}}"#.to_string(),
         format!(
-            r#"{{"@type":"userFullInfo","@extra":"{}","bio":{{"@type":"formattedText","text":"Quill profile slice demo — bio, usernames and photo id are injected.","entities":[]}},"photo":{{"@type":"chatPhoto","id":555001,"sizes":[]}},"block_list":null,"birthdate":null,"bot_info":null}}"#,
+            r#"{{"@type":"userFullInfo","@extra":"{}","bio":{{"@type":"formattedText","text":"Oxiplane profile slice demo — bio, usernames and photo id are injected.","entities":[]}},"photo":{{"@type":"chatPhoto","id":555001,"sizes":[]}},"block_list":null,"birthdate":null,"bot_info":null}}"#,
             info_extra.0,
         ),
         // Slice A12: seed the accent palette so the dialog shows swatches.
@@ -142,8 +142,15 @@ impl QuillApp {
             .map(|u| {
                 let bio = self
                     .session()
-                    .and_then(|s| s.user_full_info(me))
-                    .map(|i| i.bio.clone())
+                    .and_then(|s| {
+                        if s.is_bot_account() {
+                            // A bot has no bio: its "about" is here.
+                            let info = s.bots.bot_info.get(&me)?.as_ref()?;
+                            Some(info.short_description.clone())
+                        } else {
+                            s.user_full_info(me).map(|i| i.bio.clone())
+                        }
+                    })
                     .unwrap_or_default();
                 (
                     u.first_name.clone(),

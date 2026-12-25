@@ -152,8 +152,8 @@ impl QuillApp {
     fn demo_new_channel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.demo_new_chat(
             NewChatKind::Channel,
-            "Quill Notes",
-            "Release notes and tips for every Quill build.",
+            "Oxiplane Notes",
+            "Release notes and tips for every Oxiplane build.",
             "screenshot demo — New Channel",
             window,
             cx,
@@ -168,7 +168,7 @@ impl QuillApp {
                 r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{NEW_CHANNEL},"is_channel":true,"status":{CREATOR},"member_count":1}}}}"#
             ),
             format!(
-                r#"{{"@type":"updateNewChat","chat":{{"id":{NEW_CHANNEL},"title":"Quill Notes","type":{{"@type":"chatTypeSupergroup","supergroup_id":{NEW_CHANNEL},"is_channel":true}},"unread_count":0,"can_be_deleted_for_all_users":true}}}}"#
+                r#"{{"@type":"updateNewChat","chat":{{"id":{NEW_CHANNEL},"title":"Oxiplane Notes","type":{{"@type":"chatTypeSupergroup","supergroup_id":{NEW_CHANNEL},"is_channel":true}},"unread_count":0,"can_be_deleted_for_all_users":true}}}}"#
             ),
         ]);
         if let Some(session) = self.demo_session.as_mut() {

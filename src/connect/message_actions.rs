@@ -7,9 +7,10 @@ use crate::state::fetch::Fetch;
 use crate::state::{RequestPurpose, UnreadJumpKind};
 use crate::telegram::requests::{
     add_message_reaction, get_link_preview, get_message_link, get_message_properties,
-    get_replied_message, get_web_page_instant_view, pin_chat_message, read_all_chat_markers,
-    remove_message_reaction, search_chat_messages, search_messages_filter_json, stop_live_location,
-    unpin_all_chat_messages, unpin_chat_message,
+    get_replied_message, get_web_page_instant_view, pin_chat_message, reaction_type_emoji,
+    read_all_chat_markers, remove_message_reaction, search_chat_messages,
+    search_messages_filter_json, set_bot_reaction, stop_live_location, unpin_all_chat_messages,
+    unpin_chat_message,
 };
 
 impl<S: JsonSender> ConnectDriver<S> {
@@ -149,7 +150,10 @@ impl<S: JsonSender> ConnectDriver<S> {
             RequestPurpose::AddMessageReaction
         };
         let extra = self.session.request(purpose, Some(chat_id));
-        let json = if remove {
+        let json = if self.session.is_bot_account() {
+            let reaction = (!remove).then(|| reaction_type_emoji(emoji));
+            set_bot_reaction(extra, chat_id, message_id, reaction)
+        } else if remove {
             remove_message_reaction(extra, chat_id, message_id, emoji)
         } else {
             add_message_reaction(extra, chat_id, message_id, emoji, false, true)

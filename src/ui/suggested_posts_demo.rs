@@ -61,7 +61,7 @@ pub(super) fn seed_with_role(sink: Arc<MemorySink>, admin: bool) -> Session {
         }
     };
     apply(&format!(
-        r#"{{"@type":"updateNewChat","chat":{{"id":{CHAT},"title":"Quill Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":{SUPERGROUP},"is_channel":false}},"unread_count":0}}}}"#
+        r#"{{"@type":"updateNewChat","chat":{{"id":{CHAT},"title":"Oxiplane Weekly","type":{{"@type":"chatTypeSupergroup","supergroup_id":{SUPERGROUP},"is_channel":false}},"unread_count":0}}}}"#
     ));
     apply(&format!(
         r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{SUPERGROUP},"is_channel":false,"is_direct_messages_group":true,"is_administered_direct_messages_group":{admin},"status":{{"@type":"chatMemberStatusMember"}}}}}}"#

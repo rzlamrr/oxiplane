@@ -265,7 +265,7 @@ pub(super) fn apply_ready_showcase(
         },
         Row {
             id: 54,
-            title: "Quill News",
+            title: "Oxiplane News",
             kind: "c",
             avatar: "av05.png",
             unread: 3,

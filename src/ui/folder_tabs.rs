@@ -74,7 +74,7 @@ fn folder_tab_menu_target(kind: FolderSlotKind) -> Option<FolderTabTarget> {
         FolderSlotKind::All => Some(FolderTabTarget::All),
         FolderSlotKind::Newsfeed => Some(FolderTabTarget::Newsfeed),
         FolderSlotKind::Folder(id) => Some(FolderTabTarget::Folder(id)),
-        FolderSlotKind::Unread | FolderSlotKind::Archived => None,
+        FolderSlotKind::Category(_) | FolderSlotKind::Unread | FolderSlotKind::Archived => None,
     }
 }
 
@@ -226,10 +226,12 @@ fn folder_tabs_more(
                 menu = menu.item(
                     PopupMenuItem::new(label.clone())
                         .checked(ix == selected)
-                        .on_click(move |_, _, cx| {
+                        .on_click(move |_, window, cx| {
                             if let Some(kind) = kind {
-                                let _ =
-                                    weak.update(cx, |this, cx| this.select_folder_slot(kind, cx));
+                                let _ = weak.update(cx, |this, cx| {
+                                    this.leave_search(window, cx);
+                                    this.select_folder_slot(kind, cx);
+                                });
                             }
                         }),
                 );
@@ -297,6 +299,7 @@ fn folder_rail_item(
             if this.sidebar_overlay_blocked(window, cx) {
                 return;
             }
+            this.leave_search(window, cx);
             this.select_folder_slot(kind, cx);
         }))
         .when_some(menu_target, |this, target| {
@@ -399,6 +402,14 @@ impl QuillApp {
             .unwrap_or_default();
         let main_position = self.session().map_or(0, |s| s.chat_list.main_list_position);
         let mut slots = build_slots(&folders, main_position, self.chat_list.view.filter());
+        if self.session().is_some_and(|s| s.is_bot_account()) {
+            let at = slots
+                .iter()
+                .position(|s| s.kind == FolderSlotKind::All)
+                .map_or(0, |pos| pos.saturating_add(1))
+                .min(slots.len());
+            slots.splice(at..at, super::folder_slots::category_slots());
+        }
         if self.newsfeed_tab_visible() {
             let insert_at = slots
                 .iter()
@@ -423,6 +434,7 @@ impl QuillApp {
                         session.chat_list.folder_unread_chats.get(&id).copied()
                     }
                     FolderSlotKind::Newsfeed
+                    | FolderSlotKind::Category(_)
                     | FolderSlotKind::Unread
                     | FolderSlotKind::Archived => None,
                 };
@@ -478,6 +490,12 @@ impl QuillApp {
             FolderSlotKind::Unread => {
                 self.close_newsfeed_view(cx);
                 self.set_chat_list_view(ChatListFilter::Unread, self.chat_list.view.folder());
+                self.notify_chat_list(cx);
+            }
+            FolderSlotKind::Category(category) => {
+                self.close_newsfeed_view(cx);
+                self.set_chat_list_view(ChatListFilter::Category(category), None);
+                self.chat_list.tab = super::chat_list_state::SidebarTab::Chats;
                 self.notify_chat_list(cx);
             }
             FolderSlotKind::Archived => {
@@ -677,6 +695,7 @@ impl QuillApp {
                             tab_count,
                             strip_width: f32::from(this.list_width()) as i32,
                         }));
+                        this.leave_search(window, cx);
                         this.select_folder_slot(kind, cx);
                     });
                 }

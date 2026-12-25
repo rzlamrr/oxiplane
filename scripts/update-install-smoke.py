@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix="quill-update-proof-") as root:
             "sha256": "",
         },
     }
-    data = f"#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'Quill 0.2.0'; elif [ \"$1\" = --build-info ]; then echo ui; else touch '{marker}'; fi\n".encode()
+    data = f"#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'Oxiplane 0.2.0'; elif [ \"$1\" = --build-info ]; then echo ui; else touch '{marker}'; fi\n".encode()
     for corrupt in [False, True]:
         shutil.copy2(binary, target)
         staged.write_bytes(data)

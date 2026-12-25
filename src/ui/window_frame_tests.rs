@@ -52,7 +52,7 @@ impl Render for BarView {
                     div()
                         .id("caption")
                         .debug_selector(|| "caption".into())
-                        .child("Quill"),
+                        .child("Oxiplane"),
                 )
                 .child(
                     div()

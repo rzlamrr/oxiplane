@@ -557,7 +557,7 @@ fn window_number(id: &SourceId) -> Option<u32> {
 
 fn denied() -> CaptureError {
     CaptureError::Permission(
-        "Quill needs screen recording access. Allow it in System Settings > Privacy & Security > Screen Recording."
+        "Oxiplane needs screen recording access. Allow it in System Settings > Privacy & Security > Screen Recording."
             .into(),
     )
 }

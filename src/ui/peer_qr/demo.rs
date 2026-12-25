@@ -92,7 +92,7 @@ pub(super) fn seed_peer_qr_session(sink: Arc<MemorySink>) -> Session {
         r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{GROUP_SUPERGROUP},"usernames":{{"@type":"usernames","active_usernames":["quillreaders"],"disabled_usernames":[],"editable_username":"quillreaders","collectible_usernames":[]}},"status":{{"@type":"chatMemberStatusCreator","is_anonymous":false,"is_member":true}},"member_count":42,"is_channel":false}}}}"#
     ));
     apply(&format!(
-        r#"{{"@type":"updateNewChat","chat":{{"id":{GROUP_CHAT},"title":"Quill Readers","type":{{"@type":"chatTypeSupergroup","supergroup_id":{GROUP_SUPERGROUP},"is_channel":false}},"unread_count":0,"permissions":{{"@type":"chatPermissions","can_change_info":true}}}}}}"#
+        r#"{{"@type":"updateNewChat","chat":{{"id":{GROUP_CHAT},"title":"Oxiplane Readers","type":{{"@type":"chatTypeSupergroup","supergroup_id":{GROUP_SUPERGROUP},"is_channel":false}},"unread_count":0,"permissions":{{"@type":"chatPermissions","can_change_info":true}}}}}}"#
     ));
     session.users_state.peer_qr.backdrops = Backdrops {
         list: BACKDROPS

@@ -7,7 +7,7 @@ use super::*;
 #[test]
 fn sessions_parse_current_other_and_password_pending() {
     let json = r#"{"@type":"sessions","inactive_session_ttl_days":180,"sessions":[
-{"@type":"session","id":11,"is_current":true,"is_password_pending":false,"is_unconfirmed":false,"can_accept_secret_chats":true,"can_accept_calls":true,"device_type":{"@type":"sessionDeviceTypeLinux"},"api_id":1,"application_name":"Quill","application_version":"0.1","is_official_application":false,"device_model":"Linux desktop","platform":"Linux","system_version":"6.8","log_in_date":1700000000,"last_active_date":1759000000,"ip_address":"1.2.3.4","location":"Austin, United States"},
+{"@type":"session","id":11,"is_current":true,"is_password_pending":false,"is_unconfirmed":false,"can_accept_secret_chats":true,"can_accept_calls":true,"device_type":{"@type":"sessionDeviceTypeLinux"},"api_id":1,"application_name":"Oxiplane","application_version":"0.1","is_official_application":false,"device_model":"Linux desktop","platform":"Linux","system_version":"6.8","log_in_date":1700000000,"last_active_date":1759000000,"ip_address":"1.2.3.4","location":"Austin, United States"},
 {"@type":"session","id":22,"is_current":false,"is_password_pending":false,"device_type":{"@type":"sessionDeviceTypeIphone"},"device_model":"iPhone","application_name":"Telegram iOS","application_version":"12.0","platform":"iOS","system_version":"18.0","last_active_date":1758900000,"ip_address":"5.6.7.8","location":"Tel Aviv, Israel"},
 {"@type":"session","id":33,"is_current":false,"is_password_pending":true,"device_model":"Unknown","application_name":"Telegram Desktop","application_version":"5.0","platform":"Windows","system_version":"11","last_active_date":1758800000,"ip_address":"9.9.9.9","location":""},
 {"@type":"bogus","id":44},
@@ -20,7 +20,7 @@ fn sessions_parse_current_other_and_password_pending() {
             let current = sessions.iter().find(|s| s.id == 11).expect("current");
             assert_eq!(current.kind, SessionKind::Current);
             assert_eq!(current.device_model, "Linux desktop");
-            assert_eq!(current.application_name, "Quill");
+            assert_eq!(current.application_name, "Oxiplane");
             assert_eq!(current.application_version, "0.1");
             assert_eq!(current.platform, "Linux");
             assert_eq!(current.system_version, "6.8");

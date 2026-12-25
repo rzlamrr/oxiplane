@@ -1,9 +1,9 @@
 // agent_access: Settings > Agent access (src/ui/settings_window/agent_access.rs, agent_grants.rs; the rest of the page is in agent_page.strings) and the agent request dialogs (src/ui/agent_dialogs.rs).
 // 简体中文 · zh-hans
 "qll_agent_access" = "智能体访问";
-"qll_agent_access_about" = "允许本机的 AI 智能体（例如 Claude Code）通过 Quill 使用你的 Telegram 账号。只有运行在你本人账户下的应用才能连接，Quill 本身从不把你的消息发给 AI 服务。";
+"qll_agent_access_about" = "允许本机的 AI 智能体（例如 Claude Code）通过 Oxiplane 使用你的 Telegram 账号。只有运行在你本人账户下的应用才能连接，Oxiplane 本身从不把你的消息发给 AI 服务。";
 "qll_agent_access_allow" = "允许智能体";
-"qll_agent_access_switch_hint" = "让本机的 AI 应用通过 Quill 使用你的 Telegram 账号。默认关闭。";
+"qll_agent_access_switch_hint" = "让本机的 AI 应用通过 Oxiplane 使用你的 Telegram 账号。默认关闭。";
 "qll_agent_access_connect" = "连接一个智能体";
 "qll_agent_access_claude_code" = "Claude Code";
 "qll_agent_access_claude_code_hint" = "在终端里运行这条命令。";
@@ -51,15 +51,15 @@
 "qll_agent_request_deny" = "不允许";
 "qll_agent_request_allow" = "允许";
 "qll_agent_request_write_preview" = "它将发送：";
-"qll_agent_request_write_later" = "Quill 会问，是因为「发送前确认」开着。可以在「设置 › 智能体访问」里关掉。";
+"qll_agent_request_write_later" = "Oxiplane 会问，是因为「发送前确认」开着。可以在「设置 › 智能体访问」里关掉。";
 "qll_agent_request_raw" = "{agent} 想执行 {method}";
 "qll_agent_request_raw_account" = "这会改动你的 Telegram 账号、资料或登录方式。只有在你确实要求过的情况下才允许。";
 "qll_agent_request_raw_money" = "这可能会花掉你账号里的星星、TON 或钱。只有在你确实要求过的情况下才允许。";
 "qll_agent_request_raw_preview" = "请求内容：";
-"qll_agent_request_raw_later" = "只要智能体要改账号或花钱，Quill 一律先问。这次允许只管这一条请求。";
+"qll_agent_request_raw_later" = "只要智能体要改账号或花钱，Oxiplane 一律先问。这次允许只管这一条请求。";
 "qll_agent_confirm_sends" = "发送前确认";
 "qll_agent_confirm_sends_hint" = "智能体发送、转发、编辑、删除、回应或置顶之前，都在这里先问你。草稿、标记已读、静音、归档和文件夹不问。";
-"qll_agent_ui_driver" = "允许智能体操作 Quill 窗口";
+"qll_agent_ui_driver" = "允许智能体操作 Oxiplane 窗口";
 "qll_agent_ui_driver_hint" = "智能体能读取窗口内容，并在窗口里点击和输入，但只限于下面允许的聊天。发送仍要过这里的检查。";
 "qll_agent_connected_one" = "{agent} 已连接";
 "qll_agent_connected_many" = "已连接 {count} 个智能体";
@@ -101,7 +101,7 @@
 "qll_agent_tool_ui_send" = "从输入框发出";
 "qll_agent_tool_ui_screenshot" = "截取窗口画面";
 "qll_agent_tool_td_call" = "原始 TDLib 调用";
-"qll_agent_activity_declined" = "在 Quill 里被拒绝";
+"qll_agent_activity_declined" = "在 Oxiplane 里被拒绝";
 "qll_agent_confirm_send_message" = "{agent} 想在「{chat}」里发消息";
 "qll_agent_confirm_send_file" = "{agent} 想在「{chat}」里发文件";
 "qll_agent_confirm_send_poll" = "{agent} 想在「{chat}」里发投票";
@@ -122,7 +122,7 @@
 "qll_agent_activity_clear_hint" = "清空所有账号的记录";
 "qll_agent_takeover_driving" = "{agent} 正在操作";
 "qll_agent_takeover_stop" = "停下";
-"qll_agent_takeover_stop_hint" = "暂停这个智能体在本窗口的点击和输入，直到你在设置里把「允许智能体操作 Quill 窗口」关掉再打开。智能体访问本身仍然开着。";
+"qll_agent_takeover_stop_hint" = "暂停这个智能体在本窗口的点击和输入，直到你在设置里把「允许智能体操作 Oxiplane 窗口」关掉再打开。智能体访问本身仍然开着。";
 "qll_agent_takeover_paused" = "已暂停";
 "qll_agent_takeover_paused_line" = "{agent} 会等你放行再继续";
 "qll_agent_takeover_continue" = "让它继续";

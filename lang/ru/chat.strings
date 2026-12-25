@@ -196,7 +196,7 @@
 "qll_chat_forward_2" = "Переслать {count}";
 "qll_chat_frequent_contacts" = "Частые контакты";
 "qll_chat_from" = "От…";
-"qll_chat_get_latest_quill" = "Скачать последнюю версию Quill";
+"qll_chat_get_latest_quill" = "Скачать последнюю версию Oxiplane";
 "qll_chat_getting_link_info" = "Получение информации о ссылке…";
 "qll_chat_gifs_closed" = "GIF закрыты";
 "qll_chat_global" = "Общие";
@@ -330,7 +330,7 @@
 "qll_chat_quality_compressed" = "Сжатое";
 "qll_chat_quality_hd" = "HD";
 "qll_chat_query" = "«{query}»";
-"qll_chat_quill_cannot_display_this_message" = "Quill не может отобразить это сообщение. Возможно, его поддержит более новая версия.";
+"qll_chat_quill_cannot_display_this_message" = "Oxiplane не может отобразить это сообщение. Возможно, его поддержит более новая версия.";
 "qll_chat_quote" = "Цитировать";
 "qll_chat_quote_reply" = "Цитировать и ответить";
 "qll_chat_reacted" = "{reacted}/{seen} отреагировали";
@@ -575,7 +575,7 @@
 "qll_chat_link_invoice_broken" = "Ссылка на счёт повреждена.";
 "qll_chat_link_language_broken" = "Ссылка на язык повреждена.";
 "qll_chat_link_live_stream_broken" = "Ссылка на трансляцию повреждена.";
-"qll_chat_link_not_supported" = "Quill пока не поддерживает эту ссылку.";
+"qll_chat_link_not_supported" = "Oxiplane пока не поддерживает эту ссылку.";
 "qll_chat_link_phone_broken" = "Ссылка на номер телефона повреждена.";
 "qll_chat_link_share_invalid" = "Эту ссылку для отправки нельзя использовать.";
 "qll_chat_link_style_invalid" = "Этот стиль удалён или ссылка недействительна.";
@@ -584,9 +584,9 @@
 "qll_chat_privacy_policy_link" = "Политика конфиденциальности Telegram: https://telegram.org/privacy.";
 "qll_chat_sign_in_code_already" = "Это ссылка с кодом входа. Коды используются только при входе, а вы уже вошли.";
 "qll_av_mic_error" = "Не удалось запустить микрофон: {raw}";
-"qll_av_mic_error_permission_linux" = "Quill не может использовать микрофон: {raw}";
-"qll_av_mic_permission_macos" = "Quill не может использовать микрофон. Разрешите доступ в «Системные настройки» → «Конфиденциальность и безопасность» → «Микрофон».";
-"qll_av_mic_permission_windows" = "Quill не может использовать микрофон. Разрешите доступ в «Параметры» › «Конфиденциальность и безопасность» › «Микрофон».";
+"qll_av_mic_error_permission_linux" = "Oxiplane не может использовать микрофон: {raw}";
+"qll_av_mic_permission_macos" = "Oxiplane не может использовать микрофон. Разрешите доступ в «Системные настройки» → «Конфиденциальность и безопасность» → «Микрофон».";
+"qll_av_mic_permission_windows" = "Oxiplane не может использовать микрофон. Разрешите доступ в «Параметры» › «Конфиденциальность и безопасность» › «Микрофон».";
 "qll_chat_encryption_key_note" = "Это изображение и текст получены из ключа шифрования секретного чата с {name}.\n\nЕсли на устройстве {name} они выглядят так же, сквозное шифрование гарантировано.";
 "qll_chat_quote_part_of_message" = "Цитировать часть сообщения";
 "qll_chat_reply_to_message_from_chat" = "Ответ на сообщение из «{chat}»";

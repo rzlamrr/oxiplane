@@ -133,7 +133,6 @@ qll_chatlist_phone_number
 qll_chatlist_premium
 qll_chatlist_read
 qll_chatlist_resend_code
-qll_chatlist_topics
 qll_emoji_status_selector
 qll_language_link_status
 qll_leftovers_muted

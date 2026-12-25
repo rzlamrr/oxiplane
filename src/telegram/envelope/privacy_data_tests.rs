@@ -6,7 +6,7 @@ use super::*;
 #[test]
 fn sessions_carry_the_inactive_ttl_and_detail_fields() {
     let json = r#"{"@type":"sessions","inactive_session_ttl_days":90,"sessions":[
-{"@type":"session","id":"11","is_current":true,"log_in_date":1700000000,"is_official_application":true,"application_name":"Quill","device_model":"Mac"}
+{"@type":"session","id":"11","is_current":true,"log_in_date":1700000000,"is_official_application":true,"application_name":"Oxiplane","device_model":"Mac"}
 ]}"#;
     match parse_envelope(json).unwrap().payload {
         EnvelopePayload::Settings(SettingsPayload::Sessions {

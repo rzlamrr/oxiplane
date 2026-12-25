@@ -50,7 +50,7 @@ pub fn call_tool(
 pub(super) fn no_data_folder() -> Failure {
     Failure::new(
         Exit::Token,
-        "Quill's data folder was not found, so there is no agent token to read. Open Quill once, then retry.",
+        "Oxiplane's data folder was not found, so there is no agent token to read. Open Oxiplane once, then retry.",
     )
 }
 
@@ -74,7 +74,7 @@ fn exchange(stream: &Stream, method: &str, params: Value) -> Result<Value, Failu
     let lost = || {
         Failure::new(
             Exit::Connection,
-            "Quill closed the connection: it quit, or Agent access was turned off. Retry.",
+            "Oxiplane closed the connection: it quit, or Agent access was turned off. Retry.",
         )
     };
     let line = json!({"jsonrpc": "2.0", "id": REQUEST_ID, "method": method, "params": params});
@@ -110,7 +110,7 @@ fn rpc_failure(error: &Value) -> Failure {
     let message = error
         .get("message")
         .and_then(Value::as_str)
-        .unwrap_or("Quill answered with an error. Retry.")
+        .unwrap_or("Oxiplane answered with an error. Retry.")
         .to_string();
     let exit = match error.get("code").and_then(Value::as_i64) {
         Some(code::ACCESS_OFF) => Exit::AccessOff,

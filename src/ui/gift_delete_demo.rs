@@ -73,7 +73,10 @@ fn seed_channels(session: &mut Session, sink: &Arc<MemorySink>) {
     use quill::telegram::envelope::ChannelMemberStatus;
     let dyn_sink: Arc<dyn DiagnosticSink> = sink.clone();
     let seq = std::sync::atomic::AtomicU64::new(session.last_seq);
-    for (id, title) in [(CHANNEL, "Quill news"), (ADMIN_CHANNEL, "Quill makers")] {
+    for (id, title) in [
+        (CHANNEL, "Oxiplane news"),
+        (ADMIN_CHANNEL, "Oxiplane makers"),
+    ] {
         let json = format!(
             r#"{{"@type":"updateNewChat","chat":{{"id":{id},"title":"{title}","type":{{"@type":"chatTypeSupergroup","supergroup_id":{},"is_channel":true}},"unread_count":0}}}}"#,
             -id - 1_000_000_000_000

@@ -69,7 +69,7 @@ fn apply_edit_box_chats(session: &mut Session, sink: &Arc<MemorySink>, seq: &Ato
                 r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{GROUP},"supergroup_full_info":{{"description":"Weekend hikes around the bay. Routes, carpools and photos.","member_count":5,"administrator_count":2}}}}"#
             ),
             format!(
-                r#"{{"@type":"updateNewChat","chat":{{"id":{CHANNEL},"title":"Quill Releases","type":{{"@type":"chatTypeSupergroup","supergroup_id":{CHANNEL},"is_channel":true}},"unread_count":0,"can_be_deleted_for_all_users":true}}}}"#
+                r#"{{"@type":"updateNewChat","chat":{{"id":{CHANNEL},"title":"Oxiplane Releases","type":{{"@type":"chatTypeSupergroup","supergroup_id":{CHANNEL},"is_channel":true}},"unread_count":0,"can_be_deleted_for_all_users":true}}}}"#
             ),
             position(CHANNEL),
             format!(
@@ -82,7 +82,7 @@ fn apply_edit_box_chats(session: &mut Session, sink: &Arc<MemorySink>, seq: &Ato
                 r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{CHANNEL},"is_channel":true,"status":{CREATOR},"member_count":1830,"sign_messages":true,"show_message_sender":false}}}}"#
             ),
             format!(
-                r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{CHANNEL},"supergroup_full_info":{{"description":"Release notes for every Quill build.","member_count":1830,"administrator_count":3,"banned_count":4}}}}"#
+                r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{CHANNEL},"supergroup_full_info":{{"description":"Release notes for every Oxiplane build.","member_count":1830,"administrator_count":3,"banned_count":4}}}}"#
             ),
             format!(
                 r#"{{"@type":"updateNewChat","chat":{{"id":{BASIC},"title":"Book club","type":{{"@type":"chatTypeBasicGroup","basic_group_id":{BASIC}}},"unread_count":0,"can_be_deleted_for_all_users":true}}}}"#

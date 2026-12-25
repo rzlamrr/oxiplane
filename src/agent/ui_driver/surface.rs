@@ -88,14 +88,14 @@ impl Surface {
 /// blocked.
 pub fn blocked_note(what: &str) -> String {
     format!(
-        "Quill is showing {what}; agents can't see or use it. Ask the user, or use the chat tools (list_chats, read_history, send_message...)."
+        "Oxiplane is showing {what}; agents can't see or use it. Ask the user, or use the chat tools (list_chats, read_history, send_message...)."
     )
 }
 
 /// The surface changed between two steps of one command.
 pub fn changed_refusal(expected: &Surface, now: &Surface) -> String {
     format!(
-        "Quill's window changed from {} to {} before the command finished, so nothing more was sent. Call read_ui_tree and go on from there.",
+        "Oxiplane's window changed from {} to {} before the command finished, so nothing more was sent. Call read_ui_tree and go on from there.",
         expected.describe(),
         now.describe()
     )
@@ -104,21 +104,21 @@ pub fn changed_refusal(expected: &Surface, now: &Surface) -> String {
 /// A click or key aimed inside a chat granted for reading only.
 pub fn read_only_chat(chat_id: i64) -> String {
     format!(
-        "The chat open in Quill's window ({chat_id}) is granted for reading only, so no clicks or keys go into it; the chat list still takes them. Call request_access {{\"chat\": {chat_id}, \"scope\": \"read_write\", \"reason\": ...}}, or open another chat from the list."
+        "The chat open in Oxiplane's window ({chat_id}) is granted for reading only, so no clicks or keys go into it; the chat list still takes them. Call request_access {{\"chat\": {chat_id}, \"scope\": \"read_write\", \"reason\": ...}}, or open another chat from the list."
     )
 }
 
 /// An ungranted chat was about to open through the window.
 pub fn ungranted_chat(chat_id: i64) -> String {
     format!(
-        "Chat {chat_id} is not granted to agents, so Quill did not open it. Call request_access {{\"chat\": {chat_id}, \"scope\": \"read\", \"reason\": ...}}, or ask the user."
+        "Chat {chat_id} is not granted to agents, so Oxiplane did not open it. Call request_access {{\"chat\": {chat_id}, \"scope\": \"read\", \"reason\": ...}}, or ask the user."
     )
 }
 
 /// A screen reader is on (`crate::screen_reader`): the driver stays out of
 /// its way.
 pub fn screen_reader_active() -> String {
-    "A screen reader is on, so agents do not drive Quill's window until the user turns it off. Use the chat tools, or ask the user.".to_string()
+    "A screen reader is on, so agents do not drive Oxiplane's window until the user turns it off. Use the chat tools, or ask the user.".to_string()
 }
 
 #[cfg(test)]

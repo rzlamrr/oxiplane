@@ -53,8 +53,10 @@ impl KeyboardHome {
         let home = self.handle.clone();
         self.watch = Some(cx.on_focus_lost(window, move |owner, window, cx| {
             // A window blurred on purpose has nothing focused: only a focus
-            // that names an element no longer drawn is moved.
-            if window.focused(cx).is_none() {
+            // that names an element no longer drawn is moved. That includes
+            // one whose handle went with it (a row scrolled away), or
+            // Escape reaches nothing until the next click.
+            if !window.has_focus_id() {
                 return;
             }
             let target = window

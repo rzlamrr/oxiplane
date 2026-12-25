@@ -13,9 +13,9 @@ if [[ -z "${QUILL_BIN:-}" ]]; then
   cargo build --features ui --release --locked --manifest-path "$ROOT/Cargo.toml"
 fi
 
-# Bundle version = the binary's own version (Cargo.toml), e.g. "Quill 0.2.0".
-VERSION="$("$BIN" --version | sed -n 's/^Quill \([0-9][0-9A-Za-z.+-]*\)$/\1/p')"
-[[ -n "$VERSION" ]] || { echo "error: $BIN --version did not print 'Quill <version>'" >&2; exit 1; }
+# Bundle version = the binary's own version (Cargo.toml), e.g. "Oxiplane 0.2.0".
+VERSION="$("$BIN" --version | sed -n 's/^Oxiplane \([0-9][0-9A-Za-z.+-]*\)$/\1/p')"
+[[ -n "$VERSION" ]] || { echo "error: $BIN --version did not print 'Oxiplane <version>'" >&2; exit 1; }
 
 rm -rf "$DIST"
 mkdir -p "$DIST/Contents/MacOS" "$DIST/Contents/Frameworks" "$DIST/Contents/Resources"

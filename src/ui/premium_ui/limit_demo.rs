@@ -39,7 +39,7 @@ pub(super) fn seed_premium_limits_session(sink: Arc<MemorySink>) -> Session {
     let dyn_sink: Arc<dyn DiagnosticSink> = sink.clone();
     let mut session = crate::ui::demo::seed_ready_chats_session(sink);
     let seq = AtomicU64::new(session.last_seq);
-    let channels = std::iter::once((SIMILAR_SOURCE_CHANNEL, "Quill News")).chain(SIMILAR);
+    let channels = std::iter::once((SIMILAR_SOURCE_CHANNEL, "Oxiplane News")).chain(SIMILAR);
     for (id, title) in channels {
         if let Some(owned) = copy_and_parse(&channel_json(id, title), &seq, &dyn_sink) {
             session.apply(owned);

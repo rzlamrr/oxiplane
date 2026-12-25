@@ -3,8 +3,8 @@
 "qll_leftovers_1_message_selected" = "已選取 1 則訊息";
 "qll_leftovers_2_step_verification_password" = "兩步驟驗證密碼";
 "qll_leftovers_account_limit_about" = "最多可以登入 {limit} 個帳號；某個帳號開通 Telegram Premium 後可以再多一個（最多 {premium_limit} 個）。";
-"qll_leftovers_allow_camera" = "允許 Quill 使用相機。";
-"qll_leftovers_allow_microphone" = "允許 Quill 使用麥克風。";
+"qll_leftovers_allow_camera" = "允許 Oxiplane 使用相機。";
+"qll_leftovers_allow_microphone" = "允許 Oxiplane 使用麥克風。";
 "qll_leftovers_also_pay_for_upgrade" = "另外支付升級費用（{price}）";
 "qll_leftovers_audio_start_failed" = "音訊沒能啟動：{error}。通話是接通了，但一點聲音都沒有。";
 "qll_leftovers_call_connected_for" = "已連接 {duration}";

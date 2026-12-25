@@ -834,7 +834,7 @@ impl QuillApp {
 super::shell::register_dialogs! {
     /// The message filters: lists, editor, import.
     MessageFilters => DialogSpec::new(
-        3953,
+        3954,
         |app| app.dialogs.message_filters.is_some(),
         QuillApp::build_message_filters_dialog,
     )

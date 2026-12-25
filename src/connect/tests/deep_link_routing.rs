@@ -142,7 +142,7 @@ fn failed_links_use_tdesktop_wording() {
     );
     assert_eq!(
         fail("tg://proxy?server=x&port=1", 404, "Not Found"),
-        "This link isn't supported by Quill."
+        "This link isn't supported by Oxiplane."
     );
     assert_eq!(
         fail("tg://resolve?domain=durov", 500, "Internal"),

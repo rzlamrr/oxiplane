@@ -18,13 +18,13 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 /// The shortcut's file name: the app's name, like tdesktop's `AppFile.lnk`.
-pub const LINK_NAME: &str = "Quill.lnk";
+pub const LINK_NAME: &str = "Oxiplane.lnk";
 /// The shortcut passes this before the files, so a file name that starts
 /// with a dash is not taken for a flag.
 pub const LINK_ARGUMENTS: &str = "--";
 /// The shortcut's comment (tdesktop writes the same note).
 pub const LINK_DESCRIPTION: &str =
-    "Quill send to link.\nYou can disable the send to menu item in Quill settings.";
+    "Oxiplane send to link.\nYou can disable the send to menu item in Oxiplane settings.";
 
 /// Whether this system has a "Send to" menu Quill can join.
 pub fn supported() -> bool {
@@ -170,7 +170,7 @@ mod tests {
     #[test]
     fn the_shortcut_is_named_after_the_app_inside_the_send_to_folder() {
         let dir = scratch("name");
-        assert_eq!(link_path(&dir), dir.join("Quill.lnk"));
+        assert_eq!(link_path(&dir), dir.join("Oxiplane.lnk"));
     }
 
     #[test]

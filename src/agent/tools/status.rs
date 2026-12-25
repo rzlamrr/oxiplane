@@ -41,7 +41,7 @@ pub fn run(_args: &Value) -> Result<ToolOutput, ToolError> {
     let tools = super::names();
     let grants = crate::agent::grants::for_account(&ctx.account);
     let access = crate::agent::summary::live(&ctx.account);
-    let mut text = format!("Quill {} is signed in as {name}", crate::version::APP);
+    let mut text = format!("Oxiplane {} is signed in as {name}", crate::version::APP);
     if let Some(username) = &username {
         text.push_str(&format!(" (@{username})"));
     }
@@ -59,16 +59,16 @@ pub fn run(_args: &Value) -> Result<ToolOutput, ToolError> {
     let screen_reader = access.window.state == WindowStatus::ScreenReader;
     text.push_str(if !ui_driver {
         concat!(
-            "UI driver: off. The user can turn on \"Let agents drive Quill's window\" in ",
+            "UI driver: off. The user can turn on \"Let agents drive Oxiplane's window\" in ",
             settings_place!(),
             ".\n"
         )
     } else if stopped {
-        "UI driver: stopped. The user pressed Stop in Quill; don't drive its window again. Reconnecting does not undo it; only the user can, in Quill's settings.\n"
+        "UI driver: stopped. The user pressed Stop in Oxiplane; don't drive its window again. Reconnecting does not undo it; only the user can, in Oxiplane's settings.\n"
     } else if screen_reader {
         "UI driver: held. A screen reader is on, so the UI tools refuse until the user turns it off; use the chat tools meanwhile.\n"
     } else if paused {
-        "UI driver: paused. The user took control of Quill's window and it stays paused, across reconnects, until they press \"Let it continue\" in Quill; wait, then check quill_status again.\n"
+        "UI driver: paused. The user took control of Oxiplane's window and it stays paused, across reconnects, until they press \"Let it continue\" in Oxiplane; wait, then check quill_status again.\n"
     } else {
         "UI driver: on (read_ui_tree, take_screenshot, click_element, type_text, press_keys, scroll_view, hover_element, open_menu). \
 Screenshots: one a second and 20 a minute, cut to your grants like the tree.\n"
@@ -77,10 +77,10 @@ Screenshots: one a second and 20 a minute, cut to your grants like the tree.\n"
     match window {
         Some(WindowState::Visible) | None => {}
         Some(WindowState::NotAnswering) => text.push_str(
-            "Quill's window is not answering (it may be busy): the UI tools may time out; retry in a moment.\n",
+            "Oxiplane's window is not answering (it may be busy): the UI tools may time out; retry in a moment.\n",
         ),
         Some(state) => text.push_str(&format!(
-            "Quill's window is {}: it draws no frames, so the UI tools answer that it did not redraw until the user brings it back.\n",
+            "Oxiplane's window is {}: it draws no frames, so the UI tools answer that it did not redraw until the user brings it back.\n",
             state.as_str()
         )),
     }
@@ -119,9 +119,9 @@ Screenshots: one a second and 20 a minute, cut to your grants like the tree.\n"
                 "window": window.map(WindowState::as_str),
                 // What lifts the hold; neither clears when the agent reconnects.
                 "resumes_when": if stopped {
-                    Value::from("the user turns \"Let agents drive Quill's window\" off and on, or restarts Quill")
+                    Value::from("the user turns \"Let agents drive Oxiplane's window\" off and on, or restarts Oxiplane")
                 } else if paused {
-                    Value::from("the user presses \"Let it continue\" in Quill")
+                    Value::from("the user presses \"Let it continue\" in Oxiplane")
                 } else if screen_reader {
                     Value::from("the user turns the screen reader off")
                 } else {

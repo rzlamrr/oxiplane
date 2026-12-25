@@ -26,7 +26,7 @@ pub const CHATS: &str = "lists/chats.html";
 const LIST_BASE: &str = "../";
 
 pub const ABOUT_EXPORT: &str = "This is the data you chose to export from your Telegram account \
-     with Quill. The settings for most of it are in Settings › Privacy & Security in Telegram's \
+     with Oxiplane. The settings for most of it are in Settings › Privacy & Security in Telegram's \
      mobile apps.";
 pub const ABOUT_CONTACTS: &str = "Phone contacts synced with your Telegram account. You can stop \
      syncing them, or delete the ones stored, in Settings › Privacy & Security on mobile devices.";

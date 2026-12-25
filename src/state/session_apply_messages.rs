@@ -142,7 +142,18 @@ impl Session {
                         self.upsert_message(message, false);
                     }
                 }
-                if reached_start {
+                // A bot's empty page may only be a gap in the ids.
+                let gap = match self.bot_seen_mut() {
+                    Some(seen) if reached_start => {
+                        seen.scan_empty(chat_id, pending.id, unix_ms_now())
+                    }
+                    Some(seen) => {
+                        seen.scan_done(chat_id);
+                        false
+                    }
+                    None => false,
+                };
+                if reached_start && !gap {
                     self.history_entry(chat_id).set_loaded_complete(true);
                 }
                 // R6: scrolling far back — drop the newest end of the

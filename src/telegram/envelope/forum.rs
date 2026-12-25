@@ -113,6 +113,7 @@ pub struct ForumTopicUpdate {
     pub forum_topic_id: i32,
     pub is_pinned: bool,
     pub last_read_inbox_message_id: i64,
+    pub last_read_outbox_message_id: i64,
     pub notification_settings: ChatNotificationSettings,
     pub unread_mention_count: i32,
     pub unread_reaction_count: i32,
@@ -165,6 +166,7 @@ pub(crate) fn parse_forum_topic_update(value: &Value) -> Option<ForumTopicUpdate
             .and_then(Value::as_bool)
             .unwrap_or(false),
         last_read_inbox_message_id: int53_or_zero(value.get("last_read_inbox_message_id")),
+        last_read_outbox_message_id: int53_or_zero(value.get("last_read_outbox_message_id")),
         notification_settings: parse_chat_notification_settings(value.get("notification_settings")),
         unread_mention_count: int53_or_zero(value.get("unread_mention_count")).sat_i32(),
         unread_reaction_count: int53_or_zero(value.get("unread_reaction_count")).sat_i32(),

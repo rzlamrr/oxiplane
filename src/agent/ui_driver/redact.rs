@@ -282,7 +282,7 @@ mod tests {
             root: "w".into(),
             focus: Some("settings".into()),
             nodes: vec![
-                node("w", "Quill", None, &["list", "chat", "settings"]),
+                node("w", "Oxiplane", None, &["list", "chat", "settings"]),
                 node(
                     "list",
                     "",
@@ -311,7 +311,7 @@ mod tests {
         UiTree {
             root: "w".into(),
             nodes: vec![
-                node("w", "Quill", None, &["list", "chat"]),
+                node("w", "Oxiplane", None, &["list", "chat"]),
                 node("list", "", Some(REGION_CHAT_LIST), &["results"]),
                 node(
                     "results",

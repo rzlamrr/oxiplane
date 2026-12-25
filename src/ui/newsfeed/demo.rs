@@ -87,7 +87,7 @@ fn seed_newsfeed_demo(sink: Arc<MemorySink>) -> Session {
         r#"{"@type":"updateNewChat","chat":{"id":-1001402,"title":"Interface Craft","type":{"@type":"chatTypeSupergroup","supergroup_id":1402,"is_channel":true},"unread_count":0}}"#,
         r#"{"@type":"updateSupergroup","supergroup":{"@type":"supergroup","id":1402,"usernames":{"@type":"usernames","active_usernames":["interface_craft"],"disabled_usernames":[],"editable_username":"interface_craft","collectible_usernames":[]},"is_channel":true,"is_hidden_from_chat_lists":false,"member_count":19500,"status":{"@type":"chatMemberStatusMember"}}}"#,
         r#"{"@type":"updateChatFolders","chat_folders":[{"@type":"chatFolderInfo","id":1,"name":{"@type":"chatFolderName","text":{"@type":"formattedText","text":"Tech","entities":[]},"animate_custom_emoji":false},"icon":{"@type":"chatFolderIcon","name":"Custom"},"color_id":-1,"is_shareable":false,"has_my_invite_links":false},{"@type":"chatFolderInfo","id":2,"name":{"@type":"chatFolderName","text":{"@type":"formattedText","text":"Design","entities":[]},"animate_custom_emoji":false},"icon":{"@type":"chatFolderIcon","name":"Palette"},"color_id":-1,"is_shareable":false,"has_my_invite_links":false}],"main_chat_list_position":0,"are_tags_enabled":false}"#,
-        r#"{"@type":"updateNewMessage","message":{"id":2001,"chat_id":13,"is_outgoing":false,"date":1790632100,"interaction_info":{"@type":"messageInteractionInfo","view_count":8420,"forward_count":41},"content":{"@type":"messageText","text":{"@type":"formattedText","text":"Quill 0.9 introduces smooth density transitions and anchored return navigation from any Newsfeed post right back to your reading spot.","entities":[]}}}}"#,
+        r#"{"@type":"updateNewMessage","message":{"id":2001,"chat_id":13,"is_outgoing":false,"date":1790632100,"interaction_info":{"@type":"messageInteractionInfo","view_count":8420,"forward_count":41},"content":{"@type":"messageText","text":{"@type":"formattedText","text":"Oxiplane 0.9 introduces smooth density transitions and anchored return navigation from any Newsfeed post right back to your reading spot.","entities":[]}}}}"#,
         r#"{"@type":"updateNewMessage","message":{"id":2002,"chat_id":13,"is_outgoing":false,"date":1790632200,"interaction_info":{"@type":"messageInteractionInfo","view_count":9150,"forward_count":63},"content":{"@type":"messageText","text":{"@type":"formattedText","text":"Inside the channel thread: every header pill, glass border, and compact button scales cleanly across desktop and narrow single-column windows.","entities":[]}}}}"#,
         r#"{"@type":"updateNewMessage","message":{"id":2003,"chat_id":13,"is_outgoing":false,"date":1790632300,"interaction_info":{"@type":"messageInteractionInfo","view_count":11200,"forward_count":92},"content":{"@type":"messageText","text":{"@type":"formattedText","text":"Follow-up notes: Escape closes open overlays first, then returns straight back to your preserved Newsfeed feed, search, and scroll position.","entities":[]}}}}"#,
     ];
@@ -96,7 +96,7 @@ fn seed_newsfeed_demo(sink: Arc<MemorySink>) -> Session {
     }
 
     if let Some(chat) = session.chats.get_mut(&TECH_CHANNEL) {
-        chat.title = "Quill Engineering".into();
+        chat.title = "Oxiplane Engineering".into();
     }
 
     session.newsfeed.availability.available = true;
@@ -144,7 +144,7 @@ fn seed_newsfeed_demo(sink: Arc<MemorySink>) -> Session {
             TECH_CHANNEL,
             2001,
             1790632100,
-            "Quill 0.9 introduces smooth density transitions and anchored return navigation from any Newsfeed post right back to your reading spot.",
+            "Oxiplane 0.9 introduces smooth density transitions and anchored return navigation from any Newsfeed post right back to your reading spot.",
             8420,
         ),
         parse_msg(RUST_CHANNEL, 3001, 1790632050, &long_post, 42100),

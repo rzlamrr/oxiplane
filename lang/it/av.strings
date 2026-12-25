@@ -178,7 +178,7 @@
 "qll_av_profile" = "… Profilo";
 "qll_av_push_to_talk" = "Premi per parlare";
 "qll_av_quieter" = "Più basso ({volume}%)";
-"qll_av_quill_cant_play_this_video" = "Quill non può riprodurre questo video qui.";
+"qll_av_quill_cant_play_this_video" = "Oxiplane non può riprodurre questo video qui.";
 "qll_av_raise_hand" = "Alza la mano";
 "qll_av_reading_the_video" = "Lettura del video…";
 "qll_av_recording" = " · Registrazione {record_duration}";
@@ -240,7 +240,7 @@
 "qll_av_the_audio_device_isnt_responding" = "Il dispositivo audio non risponde.";
 "qll_av_the_gif_leaves_the_album" = "La GIF esce dall’album e viene inviata da sola";
 "qll_av_this_audio_format_cant_be_played" = "Impossibile riprodurre questo formato audio.";
-"qll_av_this_isnt_a_video_quill" = "Questo non è un video che Quill può leggere.";
+"qll_av_this_isnt_a_video_quill" = "Questo non è un video che Oxiplane può leggere.";
 "qll_av_this_video_cant_be_played" = "Impossibile riprodurre questo video.";
 "qll_av_this_video_cant_be_played_2" = "Impossibile riprodurre questo video";
 "qll_av_this_video_cant_be_rotated" = "Impossibile ruotare questo video";

@@ -486,7 +486,7 @@ pub fn permission_settings_pane() -> Option<&'static str> {
 pub fn status_note(state: &HookState, limit: Option<&str>) -> String {
     const FALLBACK: &str = "Push-to-talk works while the voice chat window is in front.";
     match state {
-        HookState::NeedsPermission => "Quill does not have access to system wide keyboard input required for Push to Talk. Allow Input Monitoring for Quill in Privacy Settings, then check again. You may need to restart the app.".into(),
+        HookState::NeedsPermission => "Oxiplane does not have access to system wide keyboard input required for Push to Talk. Allow Input Monitoring for Oxiplane in Privacy Settings, then check again. You may need to restart the app.".into(),
         HookState::Unsupported(why) | HookState::Failed(why) => format!("{why} {FALLBACK}"),
         HookState::Active | HookState::Off => match limit {
             Some(limit) => format!("{limit} {FALLBACK}"),

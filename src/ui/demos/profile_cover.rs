@@ -123,7 +123,7 @@ pub(in crate::ui) fn apply_cover_fixture(
         COVER_ME,
         &format!(
             "{}{}",
-            r#""bio":{"@type":"formattedText","text":"Testing Quill.","entities":[]},"rating":{"@type":"userRating","level":3,"is_maximum_level_reached":false,"rating":420,"current_level_rating":300,"next_level_rating":800},"pending_rating":{"@type":"userRating","level":4,"is_maximum_level_reached":false,"rating":905,"current_level_rating":800,"next_level_rating":1500},"pending_rating_date":"#,
+            r#""bio":{"@type":"formattedText","text":"Testing Oxiplane.","entities":[]},"rating":{"@type":"userRating","level":3,"is_maximum_level_reached":false,"rating":420,"current_level_rating":300,"next_level_rating":800},"pending_rating":{"@type":"userRating","level":4,"is_maximum_level_reached":false,"rating":905,"current_level_rating":800,"next_level_rating":1500},"pending_rating_date":"#,
             quill::local_time::now_unix() + 3 * 86_400
         ),
     ));

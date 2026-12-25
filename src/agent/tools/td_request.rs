@@ -177,7 +177,7 @@ pub fn pin_uploads(value: &mut Value) -> Result<(), ToolError> {
             {
                 if super::write::send::in_quill_data(std::path::Path::new(path.as_str())) {
                     return Err(ToolError::new(format!(
-                        "{path} is inside Quill's own data folder (sign-in keys, the agent token, the message cache); agents cannot upload files from there."
+                        "{path} is inside Oxiplane's own data folder (sign-in keys, the agent token, the message cache); agents cannot upload files from there."
                     )));
                 }
                 if let Ok(resolved) = std::fs::canonicalize(path.as_str())

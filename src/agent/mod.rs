@@ -68,12 +68,12 @@ pub mod server;
 pub mod server {
     pub const HEADER: &str = "quill-agent 1";
     pub const OFF_MESSAGE: &str = concat!(
-        "Agent access is off in Quill. Ask the user to turn it on in Quill: ",
+        "Agent access is off in Oxiplane. Ask the user to turn it on in Oxiplane: ",
         switch_place!(),
         "."
     );
     pub const REVOKED_MESSAGE: &str = concat!(
-        "The user disconnected this agent in Quill. Don't reconnect; ask the user to press Allow again for it in Quill: ",
+        "The user disconnected this agent in Oxiplane. Don't reconnect; ask the user to press Allow again for it in Oxiplane: ",
         settings_place!(),
         "."
     );

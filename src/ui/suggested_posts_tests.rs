@@ -226,7 +226,7 @@ fn accepting_asks_for_the_terms_then_publishes(cx: &mut TestAppContext) {
             .accept()
             .map(|accept| accept.text.clone())
             .expect("the Accept Terms box");
-        assert!(text.starts_with("Do you want to publish this post to Quill Weekly?"));
+        assert!(text.starts_with("Do you want to publish this post to Oxiplane Weekly?"));
         assert!(text.contains("You will pay 750 Stars for publishing"));
         app.confirm_suggest_accept(cx);
         assert!(app.suggested_posts.accept().is_none());
@@ -392,7 +392,7 @@ fn declining_takes_a_reason(cx: &mut TestAppContext) {
         let decline = app.suggested_posts.decline().expect("the Decline box");
         assert_eq!(
             decline.text,
-            "Do you want to decline publishing this post to Quill Weekly?"
+            "Do you want to decline publishing this post to Oxiplane Weekly?"
         );
         let reason = decline.reason.clone();
         reason.update(cx, |input, cx| input.set_value("Not this week", window, cx));

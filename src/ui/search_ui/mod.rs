@@ -375,6 +375,14 @@ impl QuillApp {
         cx.notify();
     }
 
+    /// Picking a folder leaves the search, so the folder's chats show
+    /// (tdesktop does the same).
+    pub(in crate::ui) fn leave_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.search_is_open() {
+            self.close_search_ui(window, cx);
+        }
+    }
+
     pub(in crate::ui) fn close_search_ui(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut() {
             live.driver.close_search();

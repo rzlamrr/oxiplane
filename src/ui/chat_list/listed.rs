@@ -38,6 +38,9 @@ impl QuillApp {
                 &session.groups.community_full_infos,
             );
         }
+        if let ChatListFilter::Category(category) = filter {
+            chats.retain(|c| category.holds(&c.kind));
+        }
         if filter == ChatListFilter::Archived {
             chats.clear();
         }

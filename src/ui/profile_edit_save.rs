@@ -17,6 +17,9 @@ use quill::state::{Submit, SubmitView};
 /// TDLib's compiled default for `bio_length_max` (Premium raises it).
 pub(crate) const DEFAULT_BIO_LENGTH_MAX: usize = 70;
 
+/// Telegram's limit for a bot's short description.
+const BOT_ABOUT_LENGTH_MAX: usize = 120;
+
 /// The name and bio fields of the form, normalised the way they are sent.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct ProfileFields {
@@ -74,8 +77,13 @@ impl ProfileFields {
 impl QuillApp {
     /// The bio limit: TDLib's `bio_length_max` option.
     pub(super) fn profile_bio_limit(&self) -> usize {
-        self.session()
-            .map_or(DEFAULT_BIO_LENGTH_MAX, |s| s.users_state.bio_length_max)
+        self.session().map_or(DEFAULT_BIO_LENGTH_MAX, |s| {
+            if s.is_bot_account() {
+                BOT_ABOUT_LENGTH_MAX
+            } else {
+                s.users_state.bio_length_max
+            }
+        })
     }
 
     /// Whether Save has something to send (and may send it).

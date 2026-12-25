@@ -1,12 +1,12 @@
 # Oxiplane: a Telegram desktop client with extra controls
 
+<p align="center"><img src="assets/icons/hicolor/256x256/apps/quill.png" width="128" alt="The Oxiplane icon: an O with a plane leaving it"/></p>
+
 [![CI](https://github.com/rzlamrr/oxiplane/actions/workflows/ci.yml/badge.svg)](https://github.com/rzlamrr/oxiplane/actions/workflows/ci.yml)
 ![Rust 1.100](https://img.shields.io/badge/rust-1.100-orange)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 Oxiplane is a free, open-source Telegram desktop client for macOS, Windows and Linux, written in Rust. It is a fork of [Quill](https://github.com/shinycake/quill) that adds options in the style of [AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop): ghost mode, kept deleted messages, message filters and more.
-
-The rebrand is not finished: the app, its binary, its settings and the `QUILL_*` variables still use the Quill name.
 
 Oxiplane is unofficial and not affiliated with Telegram or the Quill maintainers. It is early software, so keep an official Telegram app installed ([full disclaimer](#disclaimer)).
 
@@ -27,7 +27,7 @@ Details and limits are in [ghost mode, kept messages and look](docs/decisions/ox
 
 ## Install
 
-Oxiplane has no releases or packages yet, so [build it from source](#build-from-source). Quill's install scripts and packages install Quill, not Oxiplane.
+Oxiplane has no releases or packages yet, so [build it from source](#build-from-source). The install scripts in this repository work once it has. Quill's own packages install Quill, not Oxiplane.
 
 The built-in update check looks at Oxiplane's releases, not Quill's. There are none yet, so it finds nothing, and in-app installation stays off until Oxiplane has its own release signing key. To update, pull the latest source and build again.
 
@@ -91,6 +91,10 @@ On Linux, building the UI also needs the GTK 3 and ALSA development packages (`l
 
 Toolchain: Rust 1.100.1, pinned in `rust-toolchain.toml` (also the minimum supported version). UI: gpui-kit 1.1.0 on the standalone gpui 0.3.0 crates. TDLib: 1.8.72 (commit `ba53e6ae`), pinned in `src/pins.rs`.
 
+## Name and data
+
+Some internal names are still Quill's: the crate, the built file (`quill`, `quill.exe`), the command line, the packaging scripts and the data folder. The data folder keeps its name on purpose, so nobody is signed out. [docs/decisions/oxiplane-branding.md](docs/decisions/oxiplane-branding.md) has the list and the reasons.
+
 ## Questions
 
 **Is Oxiplane an official Telegram app?** No. It's an independent open-source client that uses the public Telegram API.
@@ -113,7 +117,7 @@ Oxiplane is built on [Quill](https://github.com/shinycake/quill) by shinycake an
 
 ## License
 
-Oxiplane is released under the [MIT License](LICENSE). The packages also contain third-party components under their own licenses, among them TDLib (BSL-1.0), OpenSSL (Apache-2.0), FFmpeg (LGPL-2.1 or later; the Mac app ships only the libraries calls need), Telegram's tgcalls call engine (LGPL-3.0) and the ThorVG sticker renderer (MIT). [THIRD_PARTY.md](THIRD_PARTY.md) lists every component. The license texts are in [licenses/](licenses), and the licenses of the Rust crates are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). In the app, Settings → Appearance → About Quill → Open-source licenses opens the same list.
+Oxiplane is released under the [MIT License](LICENSE), with Quill's copyright notice. The packages also contain third-party components under their own licenses, among them TDLib (BSL-1.0), OpenSSL (Apache-2.0), FFmpeg (LGPL-2.1 or later; the Mac app ships only the libraries calls need), Telegram's tgcalls call engine (LGPL-3.0) and the ThorVG sticker renderer (MIT). [THIRD_PARTY.md](THIRD_PARTY.md) lists every component. The license texts are in [licenses/](licenses), and the licenses of the Rust crates are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). In the app, Settings → Appearance → About Oxiplane → Open-source licenses opens the same list.
 
 ## Contributing
 

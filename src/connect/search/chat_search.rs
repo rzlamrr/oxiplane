@@ -651,6 +651,11 @@ impl<S: JsonSender> ConnectDriver<S> {
         else {
             return Err(ConnectSendError::InvalidRequest);
         };
+        // TDLib refuses a bot `searchChatMessages`: match the loaded rows.
+        if self.session.is_bot_account() {
+            self.session.apply_local_chat_search_filter(trimmed);
+            return Ok(None);
+        }
         let (sender, media) = (
             self.session.search.chat_search.sender(),
             self.session.search.chat_search.media(),

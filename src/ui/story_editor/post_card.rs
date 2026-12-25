@@ -161,7 +161,7 @@ mod tests {
 
     fn card(text: &str, photo: Option<RgbaImage>) -> PostCard {
         PostCard {
-            channel: "Quill News".into(),
+            channel: "Oxiplane News".into(),
             text: text.into(),
             footer: "1.2K · 12:30".into(),
             photo,

@@ -136,7 +136,7 @@ pub fn premium_explainer(premium_day_count: i32) -> String {
         String::new()
     };
     format!(
-        "Telegram asks for a Premium subscription before this phone number can sign in.{grant} Quill can't take store payments. Sign in with a QR code from a phone where you're already signed in, or buy Premium in the official Telegram app for your phone."
+        "Telegram asks for a Premium subscription before this phone number can sign in.{grant} Oxiplane can't take store payments. Sign in with a QR code from a phone where you're already signed in, or buy Premium in the official Telegram app for your phone."
     )
 }
 
@@ -540,7 +540,7 @@ mod tests {
     fn premium_explainer_states_the_grant_and_never_offers_a_purchase() {
         let with_days = premium_explainer(365);
         assert!(with_days.contains("includes 365 days"));
-        assert!(with_days.contains("Quill can't take store payments"));
+        assert!(with_days.contains("Oxiplane can't take store payments"));
         assert!(with_days.contains("QR code"));
         assert!(!premium_explainer(0).contains("includes"));
     }

@@ -64,7 +64,7 @@ pub enum PasscodeError {
     AlreadyEnabled,
     #[error("No local passcode is set")]
     NotEnabled,
-    #[error("Unlock Quill first")]
+    #[error("Unlock Oxiplane first")]
     Locked,
     #[error("The passcode data is damaged")]
     Corrupt,

@@ -33,7 +33,7 @@ fn flags_app_meaning_phrases_outside_comments() {
     assert!(out.contains("Telegram will"), "{out}");
     assert!(out.contains("Telegram Desktop needs"), "{out}");
     assert!(!out.contains("Comment mentioning"), "{out}");
-    assert!(out.contains("Refer to the app as Quill"), "{out}");
+    assert!(out.contains("Refer to the app as Oxiplane"), "{out}");
 }
 
 #[test]

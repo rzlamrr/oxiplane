@@ -482,7 +482,7 @@ impl VoiceCapture {
 
     #[cfg(any(not(feature = "ui"), target_arch = "wasm32"))]
     pub fn start() -> Result<Self, String> {
-        Err("Recording needs the full Quill build.".into())
+        Err("Recording needs the full Oxiplane build.".into())
     }
 
     /// Screenshot / fixture bar. Does not open a microphone.

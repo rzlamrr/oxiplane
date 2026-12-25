@@ -192,7 +192,7 @@ fn sessions_answer_replaces_cache_for_matching_request() {
         &seq,
         &sink,
         &format!(
-            r#"{{"@type":"sessions","@extra":"{}","sessions":[{{"@type":"session","id":11,"is_current":true,"device_model":"Linux desktop","application_name":"Quill","application_version":"0.1","platform":"Linux","system_version":"6.8","last_active_date":1759000000,"ip_address":"1.2.3.4","location":"Austin, United States"}},{{"@type":"session","id":33,"is_current":false,"is_password_pending":true,"device_model":"Unknown","application_name":"Telegram Desktop","platform":"Windows","last_active_date":1758800000}}]}}"#,
+            r#"{{"@type":"sessions","@extra":"{}","sessions":[{{"@type":"session","id":11,"is_current":true,"device_model":"Linux desktop","application_name":"Oxiplane","application_version":"0.1","platform":"Linux","system_version":"6.8","last_active_date":1759000000,"ip_address":"1.2.3.4","location":"Austin, United States"}},{{"@type":"session","id":33,"is_current":false,"is_password_pending":true,"device_model":"Unknown","application_name":"Telegram Desktop","platform":"Windows","last_active_date":1758800000}}]}}"#,
             extra.0,
         ),
     );

@@ -188,7 +188,7 @@
 "qll_chat_forward_2" = "轉傳 {count} 則";
 "qll_chat_frequent_contacts" = "常用聯絡人";
 "qll_chat_from" = "從…";
-"qll_chat_get_latest_quill" = "取得最新版 Quill";
+"qll_chat_get_latest_quill" = "取得最新版 Oxiplane";
 "qll_chat_getting_link_info" = "正在取得連結資訊…";
 "qll_chat_gifs_closed" = "已關閉 GIF";
 "qll_chat_global" = "全域";
@@ -316,11 +316,11 @@
 "qll_chat_put_the_cursor_inside_a" = "請先把游標放進程式碼區塊裡。";
 "qll_chat_widget_failed" = "這個小工具啟動不了。";
 "qll_chat_widgets_off_title" = "小工具已關閉";
-"qll_chat_widgets_off_text" = "這則訊息帶有小工具，那是機器人寫的小程式。除非你開啟，否則 Quill 不會執行小工具。";
+"qll_chat_widgets_off_text" = "這則訊息帶有小工具，那是機器人寫的小程式。除非你開啟，否則 Oxiplane 不會執行小工具。";
 "qll_chat_widgets_turn_on" = "開啟小工具…";
 "qll_chat_widgets_warning_title" = "要執行機器人的小工具嗎？";
-"qll_chat_widgets_warning_what" = "小工具是機器人作者寫的程式。開啟之後，每個聊天裡的小工具都會在 Quill 裡、在這台電腦上執行，而且套用到你所有的帳號。";
-"qll_chat_widgets_warning_risk" = "Quill 把小工具關在沙箱裡，但沙箱還是有漏洞。能讓小工具逃出去、執行自己程式碼的漏洞，以前就出現過，也補好了。只要再有一個這種漏洞，你光是把它滑過去，小工具就能讀你的聊天、接管你的 Telegram 帳號、偷走你的檔案，或裝上惡意程式。";
+"qll_chat_widgets_warning_what" = "小工具是機器人作者寫的程式。開啟之後，每個聊天裡的小工具都會在 Oxiplane 裡、在這台電腦上執行，而且套用到你所有的帳號。";
+"qll_chat_widgets_warning_risk" = "Oxiplane 把小工具關在沙箱裡，但沙箱還是有漏洞。能讓小工具逃出去、執行自己程式碼的漏洞，以前就出現過，也補好了。只要再有一個這種漏洞，你光是把它滑過去，小工具就能讀你的聊天、接管你的 Telegram 帳號、偷走你的檔案，或裝上惡意程式。";
 "qll_chat_widgets_warning_advice" = "除非你信任每一個機器人、每一個能傳訊息給你的人，否則就讓小工具保持關閉。之後可以在設定 › 隱私與安全性裡再關掉。";
 "qll_chat_widgets_warning_understand" = "我明白小工具可能接管這台電腦和我的帳號";
 "qll_chat_widgets_warning_confirm" = "開啟小工具";
@@ -330,7 +330,7 @@
 "qll_chat_quality_compressed" = "壓縮";
 "qll_chat_quality_hd" = "HD";
 "qll_chat_query" = "「{query}」";
-"qll_chat_quill_cannot_display_this_message" = "Quill 沒辦法顯示這則訊息。更新版本或許就能看。";
+"qll_chat_quill_cannot_display_this_message" = "Oxiplane 沒辦法顯示這則訊息。更新版本或許就能看。";
 "qll_chat_quote" = "引用";
 "qll_chat_quote_reply" = "引用 & 回覆";
 "qll_chat_reacted" = "{reacted}/{seen} 已回應";
@@ -571,7 +571,7 @@
 "qll_chat_link_invoice_broken" = "這個帳單連結已失效。";
 "qll_chat_link_language_broken" = "這個語言連結已失效。";
 "qll_chat_link_live_stream_broken" = "這個直播連結已失效。";
-"qll_chat_link_not_supported" = "Quill 還不支援這種連結。";
+"qll_chat_link_not_supported" = "Oxiplane 還不支援這種連結。";
 "qll_chat_link_phone_broken" = "這個電話號碼連結已失效。";
 "qll_chat_link_share_invalid" = "這個分享連結不能用。";
 "qll_chat_link_style_invalid" = "此風格已被刪除或連結無效。";
@@ -580,9 +580,9 @@
 "qll_chat_privacy_policy_link" = "Telegram 的隱私政策在 https://telegram.org/privacy。";
 "qll_chat_sign_in_code_already" = "這是登入驗證碼連結。驗證碼只在登入時使用，而你已經登入了。";
 "qll_av_mic_error" = "沒辦法啟動麥克風：{raw}";
-"qll_av_mic_error_permission_linux" = "Quill 沒辦法使用麥克風：{raw}";
-"qll_av_mic_permission_macos" = "Quill 沒辦法使用麥克風。請到「系統設定」→「隱私權與安全性」→「麥克風」允許。";
-"qll_av_mic_permission_windows" = "Quill 沒辦法使用麥克風。請到「設定」›「隱私權與安全性」›「麥克風」允許。";
+"qll_av_mic_error_permission_linux" = "Oxiplane 沒辦法使用麥克風：{raw}";
+"qll_av_mic_permission_macos" = "Oxiplane 沒辦法使用麥克風。請到「系統設定」→「隱私權與安全性」→「麥克風」允許。";
+"qll_av_mic_permission_windows" = "Oxiplane 沒辦法使用麥克風。請到「設定」›「隱私權與安全性」›「麥克風」允許。";
 "qll_chat_encryption_key_note" = "這張圖片和這段文字，是從你和 {name} 這段秘密聊天的加密金鑰算出來的。\n\n如果它們在 {name} 的裝置上看起來一樣，就代表端對端加密有保障。";
 "qll_chat_quote_part_of_message" = "引用訊息的一部分";
 "qll_chat_reply_to_message_from_chat" = "回覆來自「{chat}」的訊息";

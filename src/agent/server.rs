@@ -32,13 +32,13 @@ const AUTH_TIMEOUT: Duration = Duration::from_secs(5);
 const IDLE_CHECK: Duration = Duration::from_secs(1);
 
 pub const OFF_MESSAGE: &str = concat!(
-    "Agent access is off in Quill. Ask the user to turn it on in Quill: ",
+    "Agent access is off in Oxiplane. Ask the user to turn it on in Oxiplane: ",
     switch_place!(),
     "."
 );
 /// The answer to an agent the user disconnected with Revoke.
 pub const REVOKED_MESSAGE: &str = concat!(
-    "The user disconnected this agent in Quill. Don't reconnect; ask the user to press Allow again for it in Quill: ",
+    "The user disconnected this agent in Oxiplane. Don't reconnect; ask the user to press Allow again for it in Oxiplane: ",
     settings_place!(),
     "."
 );
@@ -188,7 +188,7 @@ fn authenticate(stream: &Stream) -> Result<(Value, String), (Value, i64, &'stati
         return Err((
             id,
             code::UNAUTHORIZED,
-            "Wrong or stale token. Quill makes a new one on every launch; reconnect to read it again.",
+            "Wrong or stale token. Oxiplane makes a new one on every launch; reconnect to read it again.",
         ));
     }
     let agent = request
@@ -252,7 +252,7 @@ pub fn serve(connection: Connection) {
             &error_line(
                 &auth_id,
                 code::BUSY,
-                "Too many agents are connected to Quill. Close one and retry.",
+                "Too many agents are connected to Oxiplane. Close one and retry.",
             ),
         );
         return;
@@ -412,7 +412,11 @@ fn subscription<W: Write + Send + 'static>(
         });
         if started.is_err() {
             watching.finished(mine);
-            return error_line(id, code::INTERNAL, "Quill could not start watching. Retry.");
+            return error_line(
+                id,
+                code::INTERNAL,
+                "Oxiplane could not start watching. Retry.",
+            );
         }
     }
     result_line(id, json!({}))
@@ -477,7 +481,7 @@ impl<W: Write> Drop for Reply<W> {
                 error_line(
                     &self.id,
                     code::INTERNAL,
-                    "Quill hit an internal error answering this request. Retry, or try another tool.",
+                    "Oxiplane hit an internal error answering this request. Retry, or try another tool.",
                 )
             })
         };
@@ -595,7 +599,7 @@ fn answer(request: &Value, id: &Value, agent: &str, conn: u64) -> String {
         Some(other) => error_line(
             id,
             code::NO_METHOD,
-            &format!("Quill has no method {other}."),
+            &format!("Oxiplane has no method {other}."),
         ),
         None => error_line(id, code::INVALID, "Missing method."),
     }

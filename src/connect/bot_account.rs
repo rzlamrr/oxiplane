@@ -22,6 +22,11 @@ impl<S: JsonSender> ConnectDriver<S> {
             self.probe_unknown_account();
             return;
         }
+        // Its own profile text, held before the profile box opens (asked
+        // once).
+        if let Some(me) = self.session.my_user_id {
+            let _ = self.ensure_user_full_info(me);
+        }
         let purpose = RequestPurpose::Bots(BotsPurpose::GetBotChatTop);
         let requests = &self.session.requests;
         let out = requests
@@ -80,6 +85,15 @@ impl<S: JsonSender> ConnectDriver<S> {
             )
         {
             return;
+        }
+        // An older page held back for pacing, or the walk past an empty one.
+        if let Some(chat_id) = self
+            .session
+            .bot_seen_mut()
+            .and_then(|seen| seen.take_scan_due(now_ms))
+            && self.session.open_chat_id() == Some(chat_id)
+        {
+            let _ = self.fetch_history();
         }
         if let Some(chats) = self
             .session

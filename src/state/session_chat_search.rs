@@ -1,6 +1,41 @@
 //! In-chat search.
 use super::*;
 
+/// Messages a local search lists at most.
+const LOCAL_MESSAGE_HITS: usize = 50;
+
+/// Whether `message` holds `needle` (lowercase).
+fn message_matches(message: &HistoryMessage, needle: &str) -> bool {
+    // The preview is cut short: match a text in full.
+    match &message.content {
+        MessageContent::Text(text) => text.text.to_lowercase().contains(needle),
+        content => content.preview().to_lowercase().contains(needle),
+    }
+}
+
+/// A loaded message as a search hit.
+fn local_hit(message: &HistoryMessage) -> SearchMessageHit {
+    SearchMessageHit {
+        sender: message.sender,
+        chat_id: message.chat_id,
+        message_id: message.id,
+        preview: effective_preview(message),
+        is_outgoing: message.is_outgoing,
+        content: message.content.clone(),
+        author_signature: message.author_signature.clone(),
+        reply_to: message.reply_to.clone(),
+        forward_info: message.forward_info.clone(),
+        extras: message.extras.clone(),
+        interaction_info: message.interaction_info.clone(),
+        is_pinned: message.is_pinned,
+        media_album_id: message.media_album_id,
+        reply_markup: message.reply_markup.clone(),
+        self_destruct: message.self_destruct,
+        auto_delete: message.auto_delete,
+        date: message.date,
+    }
+}
+
 impl Session {
     /// Jump to a hit of the open view ([`Session::begin_jump_from`]).
     pub fn begin_chat_search_jump(&mut self, message_id: MessageId) -> ChatSearchJumpNeed {
@@ -29,26 +64,8 @@ impl Session {
                     .ordered()
                     .into_iter()
                     .rev()
-                    .filter(|message| message.content.preview().to_lowercase().contains(&needle))
-                    .map(|message| SearchMessageHit {
-                        sender: message.sender,
-                        chat_id: message.chat_id,
-                        message_id: message.id,
-                        preview: effective_preview(message),
-                        is_outgoing: message.is_outgoing,
-                        content: message.content.clone(),
-                        author_signature: message.author_signature.clone(),
-                        reply_to: message.reply_to.clone(),
-                        forward_info: message.forward_info.clone(),
-                        extras: message.extras.clone(),
-                        interaction_info: message.interaction_info.clone(),
-                        is_pinned: message.is_pinned,
-                        media_album_id: message.media_album_id,
-                        reply_markup: message.reply_markup.clone(),
-                        self_destruct: message.self_destruct,
-                        auto_delete: message.auto_delete,
-                        date: message.date,
-                    })
+                    .filter(|message| message_matches(message, &needle))
+                    .map(local_hit)
                     .collect()
             })
             .unwrap_or_default();
@@ -196,6 +213,7 @@ impl Session {
             .filter(|chat| {
                 needle.is_empty()
                     || chat.title.to_lowercase().contains(&needle)
+                    || self.username_matches(chat, &needle)
                     || (saved_match && self.is_saved_messages(chat.id))
             })
             .collect();
@@ -207,6 +225,39 @@ impl Session {
             result.insert(0, saved);
         }
         result
+    }
+
+    /// Whether `needle` (lowercase, `@` allowed) is in the username of a
+    /// private chat's user.
+    fn username_matches(&self, chat: &ChatSummary, needle: &str) -> bool {
+        let needle = needle.trim_start_matches('@');
+        let ChatKind::Private { user_id } = &chat.kind else {
+            return false;
+        };
+        !needle.is_empty()
+            && self
+                .users
+                .get(&user_id.0)
+                .is_some_and(|user| user.username.to_lowercase().contains(needle))
+    }
+
+    /// The messages section of a bot's search: the loaded messages of every
+    /// chat that hold `query`, newest first.
+    pub fn apply_local_message_search(&mut self, query: &str) {
+        let needle = query.trim().to_lowercase();
+        let mut found: Vec<&HistoryMessage> = self
+            .histories
+            .values()
+            .flat_map(|history| history.ordered())
+            .filter(|message| !needle.is_empty() && message_matches(message, &needle))
+            .collect();
+        found.sort_unstable_by_key(|message| std::cmp::Reverse((message.date, message.id.0)));
+        let hits = found
+            .into_iter()
+            .take(LOCAL_MESSAGE_HITS)
+            .map(local_hit)
+            .collect();
+        self.search.search.accept_messages(hits, false);
     }
 
     pub fn apply_local_search_filter(&mut self, query: &str) {
