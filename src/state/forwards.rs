@@ -13,6 +13,8 @@ pub const FORWARD_RESULTS_MAX: usize = 16;
 pub struct Forwards {
     flights: Vec<ForwardFlight>,
     results: VecDeque<ForwardResult>,
+    /// Forwards sent as new messages, still waiting for their files.
+    pub resends: crate::oxi::resend::Resends,
 }
 
 impl Forwards {
@@ -42,11 +44,13 @@ impl Forwards {
     pub fn clear(&mut self) {
         self.flights.clear();
         self.results.clear();
+        self.resends.clear();
     }
 
     /// The user is logging out: the flights will never be answered.
     pub fn forget_flights(&mut self) {
         self.flights.clear();
+        self.resends.clear();
     }
 
     pub(crate) fn push_result(&mut self, result: ForwardResult) {

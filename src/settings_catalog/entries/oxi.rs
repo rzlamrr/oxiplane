@@ -26,4 +26,16 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.streamer", P, keys::Q_OXI_STREAMER)
         .section(keys::Q_OXI_SEC_STREAMER)
         .keywords(&["obs", "record", "screenshot"]),
+    Entry::new("oxi.message_details", P, keys::Q_OXI_TOOLS_DETAILS)
+        .section(keys::Q_OXI_TOOLS_SEC)
+        .keywords(&["id", "info", "datacenter"]),
+    Entry::new("oxi.message_repeat", P, keys::Q_OXI_TOOLS_REPEAT)
+        .section(keys::Q_OXI_TOOLS_SEC)
+        .keywords(&["+1", "resend"]),
+    Entry::new("oxi.copy_protected", P, keys::Q_OXI_TOOLS_COPY)
+        .section(keys::Q_OXI_TOOLS_SEC)
+        .keywords(&["restricted", "protected", "noforwards"]),
+    Entry::new("oxi.message_shots", P, keys::Q_OXI_TOOLS_SHOT)
+        .section(keys::Q_OXI_TOOLS_SEC)
+        .keywords(&["screenshot", "picture", "image"]),
 ];

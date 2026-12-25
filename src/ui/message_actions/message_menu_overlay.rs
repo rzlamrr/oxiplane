@@ -855,6 +855,7 @@ impl QuillApp {
         if message.is_deleted() {
             rows = self.deleted_message_rows(chat_id, &message, cx);
         }
+        rows.extend(self.message_tool_rows(&message, &album, cx));
         let mut audience_rows = self.menu_audience_rows(chat_id, &message, cx);
         self.add_origin_rows(&mut audience_rows, chat_id, &message);
         audience_rows.extend(self.menu_author_row(chat_id, message_id, cx));
@@ -906,6 +907,7 @@ impl QuillApp {
                     "menu-back",
                     match sub {
                         MessageMenuPage::SaveTo => tr(keys::Q_CHAT_SAVE_TO),
+                        MessageMenuPage::Details => tr(keys::Q_OXI_DETAILS_TITLE),
                         MessageMenuPage::AddToSet { emoji } => {
                             quill::sticker_set_box::SetKind::of(emoji).add_to_set_label()
                         }
@@ -921,6 +923,7 @@ impl QuillApp {
                 )];
                 sub_rows.extend(match sub {
                     MessageMenuPage::SaveTo => self.menu_save_to_rows(chat_id, message_id, cx),
+                    MessageMenuPage::Details => self.menu_details_page(&message, cx),
                     MessageMenuPage::AddToSet { emoji } => {
                         self.menu_add_to_set_rows(chat_id, message_id, emoji, cx)
                     }

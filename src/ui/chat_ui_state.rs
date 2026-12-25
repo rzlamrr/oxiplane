@@ -163,6 +163,8 @@ pub(crate) struct ChatUi {
     pub(super) unread_seek: super::conversation::unread_jump::UnreadSeek,
     /// The message whose earlier texts the Edit History box shows.
     pub(super) edit_history: Option<(ChatId, MessageId)>,
+    /// The Message Shot box over the messages it pictures.
+    pub(super) message_shot: Option<super::message_tools::shot::MessageShot>,
     /// The copy menu of a phone number, card number or date.
     pub(super) link_popup: Option<super::entity_links::LinkPopup>,
     /// The address tooltip of the link under the pointer. It goes with the

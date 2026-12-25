@@ -7,11 +7,17 @@
 //! - [`prefs`]: the switches. One process-wide set, read by the driver and
 //!   the views wherever a request would go out.
 //! - [`kept`]: the messages kept per account, a field of `Session`.
+//! - [`details`], [`resend`], [`tools`]: the message tools and their switches
+//!   (docs/decisions/oxi-message-tools.md).
 #![deny(clippy::indexing_slicing)]
 
 pub(crate) mod agent_deletes;
+pub mod details;
 pub mod kept;
 pub mod prefs;
+pub mod remote_file_id;
+pub mod resend;
+pub mod tools;
 
 pub use kept::{EditVersion, OxiState};
 pub use prefs::{Hide, OxiPrefs, hides, prefs, set_prefs};
