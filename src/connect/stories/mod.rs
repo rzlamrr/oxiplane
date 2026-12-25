@@ -48,7 +48,9 @@ impl<S: JsonSender> ConnectDriver<S> {
             StoryListView::Main => RequestPurpose::LoadActiveStories,
             StoryListView::Archive => RequestPurpose::LoadHiddenStories,
         };
-        if !self.chats_path_active() || !self.session.stories.paging(list).may_load(Instant::now())
+        if crate::oxi::options::current().disable_stories
+            || !self.chats_path_active()
+            || !self.session.stories.paging(list).may_load(Instant::now())
         {
             return Ok(None);
         }
@@ -63,6 +65,16 @@ impl<S: JsonSender> ConnectDriver<S> {
                 Err(err)
             }
         }
+    }
+
+    /// An Oxi option stopped hiding stories: the lists it kept from
+    /// loading load now.
+    pub fn load_stories_shown_again(&mut self) {
+        for list in [StoryListView::Main, StoryListView::Archive] {
+            // A refused send leaves the page due for the next start.
+            let _ = self.maybe_load_active_stories(list);
+        }
+        self.refresh_story_trays();
     }
 
     /// Story lists waiting out a failed page go on once the wait is over.
@@ -81,8 +93,12 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// The response is `chatActiveStories`, handled like the update.
     /// Asks for the active stories of every chat the reducer queued
     /// (`StoriesState::tray_refresh`). Run by the ingest that queued them;
-    /// a chat whose send failed stays queued for the next ingest.
+    /// a chat whose send failed stays queued for the next ingest, and every
+    /// chat does while the Oxi option hides stories.
     pub fn refresh_story_trays(&mut self) {
+        if crate::oxi::options::current().disable_stories {
+            return;
+        }
         let chats: Vec<i64> = self.session.stories.tray_refresh.iter().copied().collect();
         for chat_id in chats {
             if self.get_chat_active_stories(ChatId(chat_id)).is_ok() {

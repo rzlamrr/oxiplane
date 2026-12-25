@@ -328,7 +328,7 @@ impl QuillApp {
         };
         let hub = &session.payments.hub;
         let subscribed =
-            hub.premium_state.data().is_some_and(|s| s.is_subscribed) || session.my_is_premium();
+            hub.premium_state.data().is_some_and(|s| s.is_subscribed) || session.has_paid_premium();
         let order = self.preview_features(feature);
         let mut body = div()
             .flex()

@@ -128,3 +128,28 @@ fn a_failed_page_resumes_on_the_tick_after_its_wait() {
         "one page at a time"
     );
 }
+
+#[test]
+fn hidden_stories_are_not_asked_for_until_they_show_again() {
+    use crate::oxi::options::SmallOptions;
+    let hidden = SmallOptions {
+        disable_stories: true,
+        ..SmallOptions::OFF
+    }
+    .pin();
+    let mut lists = Lists::ready();
+    assert_eq!(lists.pages(), []);
+    lists.driver.session.stories.tray_refresh.insert(7);
+    lists.driver.refresh_story_trays();
+    assert!(lists.driver.session.stories.tray_refresh.contains(&7));
+    drop(hidden);
+    lists.driver.load_stories_shown_again();
+    let asked: Vec<String> = lists.pages().into_iter().map(|(list, _)| list).collect();
+    assert_eq!(asked, ["storyListMain", "storyListArchive"]);
+    assert!(
+        lists.driver.session.stories.tray_refresh.is_empty(),
+        "the chat that waited is asked for"
+    );
+    lists.driver.load_stories_shown_again();
+    assert_eq!(lists.pages(), [], "one page at a time");
+}

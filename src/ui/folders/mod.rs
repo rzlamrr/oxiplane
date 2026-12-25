@@ -831,7 +831,7 @@ impl QuillApp {
         self.session().is_some_and(|s| {
             s.chat_list
                 .folder_limits
-                .folders_full(s.chat_list.chat_folders.len(), s.my_is_premium())
+                .folders_full(s.chat_list.chat_folders.len(), s.has_paid_premium())
         })
     }
 

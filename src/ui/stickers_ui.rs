@@ -147,7 +147,7 @@ impl QuillApp {
     }
 
     /// Whether the sticker or animated-emoji suggestion row shows.
-    fn suggestion_rows_shown(&self, cx: &Context<Self>) -> bool {
+    pub(super) fn suggestion_rows_shown(&self, cx: &Context<Self>) -> bool {
         self.sticker_suggestions_shown(cx)
             || self.session().is_some_and(|session| {
                 let emoji = &session.stickers.emoji;
@@ -169,7 +169,7 @@ impl QuillApp {
     /// `sendExistingDocument` clears the field when `stickersShown()`. Its
     /// field suggests only for a lone emoji; ours also suggests for a
     /// trailing one, so only that emoji goes.
-    fn clear_suggested_emoji(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn clear_suggested_emoji(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let text = self.composer.read(cx).value().to_string();
         let Some(emoji) = suggest_emoji_for(&text) else {
             return;

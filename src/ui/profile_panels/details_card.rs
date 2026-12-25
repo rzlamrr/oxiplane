@@ -251,6 +251,17 @@ impl QuillApp {
                 extra_copy: None,
             });
         }
+        if let Some(id) = quill::oxi::options::user_id_text(user_id) {
+            rows.push(DetailRow {
+                id: "info-peer-id",
+                value: id.clone(),
+                label: tr(keys::Q_OXI_PEER_ID).into(),
+                copy: Some(peer_id::copy_action(id)),
+                action: RowAction::None,
+                hint: false,
+                extra_copy: None,
+            });
+        }
         let mut business_rows = self.business_rows(user_id, cx);
         business_rows.extend(self.ton_wallet_profile_row(user_id, cx));
         if rows.is_empty() && business_rows.is_empty() {

@@ -138,7 +138,7 @@ pub(super) fn limit_toast_text(
         PremiumLimitKind::OwnedBots => match bots_limit_notice(
             session.premium_limit_in_force(kind),
             pair.premium_value,
-            session.my_is_premium(),
+            session.has_paid_premium(),
             session.premium_possible(),
         ) {
             BotsLimitNotice::Final { count } => LimitToastText {
@@ -231,7 +231,7 @@ impl QuillApp {
     /// and tdesktop tells a free account so (`Stickers::addSavedGif`).
     pub(in crate::ui) fn note_gif_replaced(&mut self, cx: &mut Context<Self>) {
         let full = self.session().is_some_and(|s| {
-            !s.my_is_premium()
+            !s.has_paid_premium()
                 && s.stickers.gifs.loaded()
                 && saved_list_full(
                     s.stickers.gifs.animations.len(),
@@ -248,7 +248,7 @@ impl QuillApp {
     pub(in crate::ui) fn note_faved_replaced(&mut self, file_id: FileId, cx: &mut Context<Self>) {
         let full = self.session().is_some_and(|s| {
             let favorites = &s.stickers.stickers.favorites;
-            !s.my_is_premium()
+            !s.has_paid_premium()
                 && !favorites.iter().any(|sticker| sticker.file_id == file_id)
                 && saved_list_full(
                     favorites.len(),
@@ -266,7 +266,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let session = self.session()?;
-        if session.my_is_premium() || !session.premium_possible() {
+        if session.has_paid_premium() || !session.premium_possible() {
             return None;
         }
         let ProfileChatsFetch::Loaded { ids: list, .. } = session

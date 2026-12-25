@@ -14,7 +14,7 @@ use std::collections::HashSet;
 
 impl<S: JsonSender> ConnectDriver<S> {
     fn my_user_is_premium(&self) -> bool {
-        self.session.my_is_premium()
+        self.session.has_paid_premium()
     }
 
     /// `setAccentColor`: name color and reply icon (0 = none). Telegram

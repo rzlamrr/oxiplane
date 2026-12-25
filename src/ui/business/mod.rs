@@ -204,7 +204,7 @@ impl QuillApp {
     }
 
     pub(super) fn business_premium(&self) -> bool {
-        self.session().is_some_and(|s| s.my_is_premium())
+        self.session().is_some_and(|s| s.has_paid_premium())
     }
 
     /// Show another screen, building its draft from the saved values.

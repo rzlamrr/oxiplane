@@ -72,7 +72,9 @@ impl<S: JsonSender> ConnectDriver<S> {
         if !self.chats_path_active() {
             return Err(ConnectSendError::InvalidRequest);
         }
-        if self.session.sticker_requires_premium(sticker.file_id) && !self.session.my_is_premium() {
+        if self.session.sticker_requires_premium(sticker.file_id)
+            && !self.session.has_paid_premium()
+        {
             return Err(ConnectSendError::InvalidRequest);
         }
         let can_post = self

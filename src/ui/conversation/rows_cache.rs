@@ -300,6 +300,11 @@ impl QuillApp {
         fact_checks.hash(&mut hasher);
         self.vanish_rows_hash().hash(&mut hasher);
         self.chat_wide().hash(&mut hasher);
+        // Seconds widen every row's time; local Premium puts the star on own
+        // rows.
+        let options = quill::oxi::options::current();
+        options.show_message_seconds.hash(&mut hasher);
+        options.local_premium.hash(&mut hasher);
         hasher.finish()
     }
 

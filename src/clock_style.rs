@@ -45,6 +45,17 @@ impl ClockStyle {
         }
     }
 
+    /// [`Self::format`] with seconds: `21:42:07` or `9:42:07 PM` (AyuGram
+    /// `formatMessageTime`).
+    pub fn format_seconds(self, time: &CivilTime) -> String {
+        let short = self.format(time);
+        let seconds = format!(":{:02}", time.second);
+        match short.split_once(' ') {
+            Some((clock, marker)) => format!("{clock}{seconds} {marker}"),
+            None => short + &seconds,
+        }
+    }
+
     /// The style in force right now.
     pub fn current() -> Self {
         if let Some(pinned) = PINNED.with(Cell::get) {

@@ -97,7 +97,7 @@ pub(super) fn tag_chip(text: String, color_id: i32) -> Div {
 
 impl QuillApp {
     fn is_premium(&self) -> bool {
-        self.session().is_some_and(|s| s.my_is_premium())
+        self.session().is_some_and(|s| s.has_paid_premium())
     }
 
     // ------------------------------------------------------------------

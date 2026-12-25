@@ -199,7 +199,7 @@ impl QuillApp {
     /// only a day is open; the others carry a lock and say why when chosen
     /// (tdesktop `FillPeriodMenu`, as the editor's period menu does).
     fn story_sheet_expiry(&self, cx: &mut Context<Self>) -> AnyElement {
-        let premium = self.session().is_some_and(|s| s.my_is_premium());
+        let premium = self.session().is_some_and(|s| s.has_paid_premium());
         let current = self.stories.composer.expiry;
         let busy = self.stories.composer.stage.busy();
         let selected = StoryExpiry::ALL

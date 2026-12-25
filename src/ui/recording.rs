@@ -415,7 +415,7 @@ impl QuillApp {
         let locked = self.session().is_some_and(|s| {
             quill::state::speech_trial_locked(
                 s.sync.speech_trial,
-                s.my_is_premium(),
+                s.has_paid_premium(),
                 quill::local_time::now_unix(),
             )
         });

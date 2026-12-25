@@ -6,6 +6,8 @@
 //!
 //! - [`prefs`]: the switches. One process-wide set, read by the driver and
 //!   the views wherever a request would go out.
+//! - [`options`]: the small options (peer IDs, seconds, questions before
+//!   sending, hidden stories, ads and similar channels, local Premium).
 //! - [`kept`]: the messages kept per account, a field of `Session`.
 //! - [`details`], [`resend`], [`tools`]: the message tools and their switches
 //!   (docs/decisions/oxi-message-tools.md).
@@ -14,6 +16,7 @@
 pub(crate) mod agent_deletes;
 pub mod details;
 pub mod kept;
+pub mod options;
 pub mod prefs;
 pub mod remote_file_id;
 pub mod resend;

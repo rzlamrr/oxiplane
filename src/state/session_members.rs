@@ -216,8 +216,24 @@ impl Session {
         .unwrap_or_default()
     }
 
-    /// TDLib's `is_premium` option when known, else the own user record.
+    /// Whether Quill looks like a Premium account's: a Premium account, or
+    /// any account with Oxi's local Premium. What Telegram would refuse
+    /// without a subscription asks [`Self::has_paid_premium`].
     pub fn my_is_premium(&self) -> bool {
+        crate::oxi::options::current().local_premium || self.has_paid_premium()
+    }
+
+    /// Whether `user` wears the Premium star: local Premium puts it on the
+    /// own account too (AyuGram `UserData::isPremium`).
+    pub fn wears_premium(&self, user: &ParsedUser) -> bool {
+        user.is_premium
+            || (Some(user.id) == self.my_user_id && crate::oxi::options::current().local_premium)
+    }
+
+    /// Whether the account has Premium on the server, whatever local
+    /// Premium shows: limits, ads and prices follow it. TDLib's `is_premium`
+    /// option when known, else the own user record.
+    pub fn has_paid_premium(&self) -> bool {
         self.payments.premium_option.unwrap_or_else(|| {
             self.my_user_id
                 .and_then(|me| self.users.get(&me))

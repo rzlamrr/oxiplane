@@ -136,9 +136,11 @@ impl Session {
             .contains(&chat_id.0)
     }
 
-    /// Whether the account has Telegram Premium (`is_premium` option).
+    /// Whether the account has Telegram Premium (`is_premium` option), or
+    /// Oxi's local Premium stands in for it.
     pub fn is_premium(&self) -> bool {
         self.payments.premium_option.unwrap_or(false)
+            || crate::oxi::options::current().local_premium
     }
 
     /// Register a translation and the TDLib request that serves it. Returns

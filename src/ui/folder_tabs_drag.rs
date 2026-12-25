@@ -133,7 +133,7 @@ impl QuillApp {
         let Some(session) = self.session() else {
             return;
         };
-        let premium = session.my_is_premium();
+        let premium = session.has_paid_premium();
         let Some(order) = session.chat_list.folder_order().moved(moved, onto, premium) else {
             return;
         };
@@ -150,7 +150,7 @@ impl QuillApp {
         let Some(session) = self.session() else {
             return;
         };
-        let premium = session.my_is_premium();
+        let premium = session.has_paid_premium();
         let current = session.chat_list.folder_order();
         let Some(order) = reorder_folder_slots(slots, from, to, &current, premium) else {
             return;

@@ -83,7 +83,7 @@ impl QuillApp {
                 )
                 .into_any_element();
         };
-        let premium = self.session().is_some_and(|s| s.my_is_premium());
+        let premium = self.session().is_some_and(|s| s.has_paid_premium());
         row.child(cancel)
             .child(
                 Button::new("chat-look-apply-me")

@@ -222,6 +222,17 @@ impl QuillApp {
         cx.notify();
     }
 
+    /// The Oxi option stopped hiding ads: the open tab asks for its own.
+    pub(super) fn load_newsfeed_ads(&mut self) {
+        let NewsfeedScreen::Open { tab } = self.newsfeed.screen else {
+            return;
+        };
+        if let Some(live) = self.live.as_mut() {
+            let for_you = tab == NewsfeedTab::ForYou;
+            let _ = live.driver.fetch_newsfeed_sponsored_messages(for_you);
+        }
+    }
+
     /// Refreshes the currently active Newsfeed tab.
     pub(super) fn refresh_newsfeed(&mut self, cx: &mut Context<Self>) {
         let NewsfeedScreen::Open { tab } = self.newsfeed.screen else {

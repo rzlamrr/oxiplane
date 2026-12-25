@@ -129,7 +129,7 @@ impl QuillApp {
             .and_then(|info| info.ratings.rating);
         let viewer = Viewer {
             is_self: session.and_then(|s| s.my_user_id) == Some(user.id),
-            am_premium: session.is_some_and(|s| s.is_premium()),
+            am_premium: session.is_some_and(|s| s.has_paid_premium()),
             premium_possible: session.is_none_or(|s| s.premium_possible()),
         };
         let when = shows_last_seen_button(user, viewer);

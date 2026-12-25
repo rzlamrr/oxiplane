@@ -271,7 +271,7 @@ impl QuillApp {
             && self.pickers.media_panel.reaction().is_some()
             && self
                 .session()
-                .is_some_and(|s| !s.my_is_premium() && s.premium_possible())
+                .is_some_and(|s| !s.has_paid_premium() && s.premium_possible())
     }
 
     /// The header's "Restore": the Premium dialog on reactions, the

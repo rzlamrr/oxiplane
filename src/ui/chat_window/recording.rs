@@ -42,7 +42,11 @@ impl QuillApp {
         let Some(origin) = self.recording.origin() else {
             return;
         };
-        let sent = self.in_window_scope(origin, cx, |app, cx| app.send_recording_here(window, cx));
+        let sent = self.in_window_scope(origin, cx, |app, cx| {
+            if !app.hold_recording_send(cx) {
+                app.send_recording_here(window, cx);
+            }
+        });
         if sent.is_none() {
             self.discard_recording_of_closed_window(cx);
         }
@@ -52,9 +56,9 @@ impl QuillApp {
     /// now through the window it was recorded in. GPUI does not draw a
     /// covered or minimized window, so this does not wait for a draw.
     pub(in crate::ui) fn send_recording_at_time_limit(&mut self, cx: &mut Context<Self>) {
-        // The user is being asked whether to discard it: their answer
-        // decides (`keep_recording` sends).
-        if self.recording.discard_confirming() {
+        // The user is being asked whether to discard or to send it: their
+        // answer decides (`keep_recording` sends).
+        if self.recording.discard_confirming() || self.recording.send_confirming() {
             return;
         }
         let Some(origin) = self.recording.origin() else {

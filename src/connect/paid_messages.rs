@@ -183,7 +183,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         }
         let is_contact = self.session.user(user_id).is_some_and(|u| u.is_contact);
         let now = unix_ms_now();
-        let premium = self.session.my_is_premium();
+        let premium = self.session.has_paid_premium();
         if is_contact
             || !self
                 .session

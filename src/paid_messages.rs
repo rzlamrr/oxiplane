@@ -829,11 +829,11 @@ impl crate::state::Session {
         send_gate(&GateFacts {
             is_self: Some(user_id) == self.my_user_id,
             is_bot: self.is_bot_user(user_id),
-            viewer_premium: self.my_is_premium(),
+            viewer_premium: self.has_paid_premium(),
             answer: self
                 .payments
                 .paid_messages
-                .gate_answer(user_id, self.my_is_premium()),
+                .gate_answer(user_id, self.has_paid_premium()),
         })
     }
 
@@ -853,7 +853,7 @@ impl crate::state::Session {
             Some(user) => match self
                 .payments
                 .paid_messages
-                .gate_answer(user, self.my_is_premium())
+                .gate_answer(user, self.has_paid_premium())
             {
                 Some(CanSend::HasPaidMessages { stars }) if stars > 0 => stars,
                 _ => 0,

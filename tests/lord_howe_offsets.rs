@@ -33,6 +33,7 @@ fn a_time_in_lord_howes_skipped_half_hour_lands_after_it() {
         day: 4,
         hour: 2,
         minute: 10,
+        second: 0,
         weekday: 6,
     };
     let picked = civil_to_unix_with(&ten_past_two, utc_offset_at, SWITCH - 86_400);

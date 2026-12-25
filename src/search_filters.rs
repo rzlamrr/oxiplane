@@ -402,6 +402,7 @@ pub fn day_number(year: i64, month: u8, day: u8) -> i64 {
         day,
         hour: 0,
         minute: 0,
+        second: 0,
         weekday: 0,
     }
     .day_number()

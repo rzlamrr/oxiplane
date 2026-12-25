@@ -188,7 +188,7 @@ impl QuillApp {
         };
         let hub = &session.payments.hub;
         let subscribed =
-            hub.premium_state.data().is_some_and(|s| s.is_subscribed) || session.my_is_premium();
+            hub.premium_state.data().is_some_and(|s| s.is_subscribed) || session.has_paid_premium();
         let state_text = hub
             .premium_state
             .data()
@@ -234,7 +234,18 @@ impl QuillApp {
                         (true, None) => tr(keys::Q_MONEY_THANK_YOU_FOR_SUBSCRIBING_TO).into(),
                         (false, _) => tr(keys::Q_MONEY_GO_BEYOND_THE_LIMITS_AND).into(),
                     },
-                )),
+                ))
+                .when(
+                    !subscribed && quill::oxi::options::current().local_premium,
+                    |this| {
+                        this.child(
+                            div()
+                                .text_sm()
+                                .text_center()
+                                .child(tr(keys::Q_OXI_LOCAL_PREMIUM_NOTICE)),
+                        )
+                    },
+                ),
         );
         if let Some(err) = hub.premium.error() {
             body = body.child(div().text_sm().child(err.to_string()));

@@ -281,7 +281,7 @@ impl QuillApp {
         let dimming = dialog.dimming.percent(cx);
         let changes = plan_changes(current_theme.as_deref(), own, &dialog, dimming);
         let boosted = self.is_boosted_look(chat_id);
-        let premium = self.session().is_some_and(|s| s.my_is_premium());
+        let premium = self.session().is_some_and(|s| s.has_paid_premium());
         // Boosted chats set the wallpaper for everyone, never for self only.
         let only_for_self = !boosted && !(both && premium);
         if dialog.stage.applying() {

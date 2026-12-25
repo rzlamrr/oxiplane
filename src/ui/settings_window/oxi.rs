@@ -114,6 +114,7 @@ impl QuillApp {
             .child(group(Some(tr(keys::Q_OXI_SEC_KEPT)), kept))
             .child(group(Some(tr(keys::Q_OXI_SEC_STREAMER)), [streamer]))
             .child(self.oxi_message_tools_group(cx))
+            .child(self.oxi_options_groups(cx))
     }
 
     fn oxi_row(&self, row: &Row, cx: &mut Context<Self>) -> AnyElement {

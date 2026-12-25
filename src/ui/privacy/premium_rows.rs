@@ -54,7 +54,7 @@ const VOICE_PREMIUM_REF: &str = "voice_restrictions_require_premium";
 
 impl QuillApp {
     pub(super) fn privacy_premium(&self) -> bool {
-        self.session().is_some_and(|s| s.my_is_premium())
+        self.session().is_some_and(|s| s.has_paid_premium())
     }
 
     pub(super) fn privacy_subscribe_row(

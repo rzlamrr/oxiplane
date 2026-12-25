@@ -362,7 +362,7 @@ impl Session {
         if self.messages.sponsored_report.target().is_none() {
             self.messages.sponsored_report = SponsoredReportFlow::Idle;
         }
-        if self.my_is_premium() {
+        if self.has_paid_premium() {
             return Some(true);
         }
         self.request_no_ads_preview(chat_id);
@@ -383,9 +383,13 @@ impl Session {
     /// hiding was confirmed and whose own full info is on its way. Derived,
     /// so an `updateUserFullInfo` that turns ads back on, or a Premium
     /// lapse, shows them again with nothing to reset. Without the own full
-    /// info the server decides (ads are asked for).
+    /// info the server decides (ads are asked for). An Oxi option hides
+    /// them on any account.
     pub fn sponsored_hidden(&self) -> bool {
-        let Some(me) = self.my_user_id.filter(|_| self.my_is_premium()) else {
+        if crate::oxi::options::current().disable_ads {
+            return true;
+        }
+        let Some(me) = self.my_user_id.filter(|_| self.has_paid_premium()) else {
             return false;
         };
         match self.users_state.user_full_infos.get(&me) {

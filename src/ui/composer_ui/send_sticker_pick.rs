@@ -1,6 +1,7 @@
 //! Methods moved out of `composer_ui.rs` to keep files under 1000 lines.
 
 use super::*;
+use crate::ui::send_confirm::{SendAsk, StickerPick};
 use crate::ui::status_note::StatusNote;
 use quill::lang::{keys, tr, tr_with};
 
@@ -27,6 +28,34 @@ impl QuillApp {
         if self.premium_sticker_blocked(file_id, cx) {
             return false;
         }
+        let pick = StickerPick {
+            file_id,
+            emoji,
+            width,
+            height,
+            thumb,
+        };
+        if quill::oxi::options::current().sticker_confirmation {
+            super::send_fly::forget_source();
+            self.ask_before_send(SendAsk::Sticker(pick), cx);
+            return false;
+        }
+        self.send_sticker_now(pick, cx)
+    }
+
+    /// Send a sticker to the open chat, past the question before it.
+    pub(in crate::ui) fn send_sticker_now(
+        &mut self,
+        pick: StickerPick,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let StickerPick {
+            file_id,
+            emoji,
+            width,
+            height,
+            thumb,
+        } = pick;
         let chat_id = self.session().and_then(|session| session.open_chat_id());
         let Some(chat_id) = chat_id else {
             return false;

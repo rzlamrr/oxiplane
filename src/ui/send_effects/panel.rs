@@ -145,7 +145,7 @@ impl QuillApp {
             return None;
         };
         let search = open.search().cloned()?;
-        let premium = session.my_is_premium();
+        let premium = session.has_paid_premium();
         let possible = session.premium_possible();
         let all = picker_lists(&session.stickers.effects, possible, None);
         let width = f32::from(column.size.width);

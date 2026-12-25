@@ -21,6 +21,7 @@ mod nav;
 mod notifications;
 mod oxi;
 mod oxi_message_tools;
+mod oxi_options;
 mod pages;
 mod privacy;
 pub(in crate::ui) mod rows;

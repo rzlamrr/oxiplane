@@ -308,11 +308,12 @@ impl<S: JsonSender> ConnectDriver<S> {
         if !self.chats_path_active() {
             return Err(ConnectSendError::InvalidRequest);
         }
-        if !self
-            .session
-            .newsfeed
-            .sponsored(for_recommendations)
-            .may_fetch()
+        if crate::oxi::options::current().disable_ads
+            || !self
+                .session
+                .newsfeed
+                .sponsored(for_recommendations)
+                .may_fetch()
         {
             return Ok(None);
         }

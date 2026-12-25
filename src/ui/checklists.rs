@@ -55,7 +55,7 @@ impl QuillApp {
             .open_chat_id()
             .and_then(|id| session.chats.get(&id.0))
             .is_some_and(|chat| {
-                chat.can_post() && can_create_checklist(chat, session.my_is_premium())
+                chat.can_post() && can_create_checklist(chat, session.has_paid_premium())
             })
     }
 
@@ -76,7 +76,7 @@ impl QuillApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self.session().is_some_and(|s| s.my_is_premium()) {
+        if !self.session().is_some_and(|s| s.has_paid_premium()) {
             self.checklist_premium_toast(keys::TODO_ADD_PREMIUM, window, cx);
             return;
         }
@@ -338,7 +338,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         if let Some(live) = self.live.as_mut() {
-            if !live.driver.session.my_is_premium() {
+            if !live.driver.session.has_paid_premium() {
                 self.checklist_premium_toast(keys::TODO_MARK_PREMIUM, window, cx);
                 return;
             }

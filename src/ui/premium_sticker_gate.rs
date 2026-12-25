@@ -18,7 +18,7 @@ impl QuillApp {
         let Some(session) = self.session() else {
             return false;
         };
-        if session.my_is_premium() || !session.sticker_requires_premium(file_id) {
+        if session.has_paid_premium() || !session.sticker_requires_premium(file_id) {
             return false;
         }
         let sticker = session.panel_sticker(file_id).cloned();

@@ -561,7 +561,7 @@ impl QuillApp {
         }
         let mut choices = options.all();
         if options.allow_custom_emoji
-            && let Some(s) = session.filter(|s| s.my_is_premium())
+            && let Some(s) = session.filter(|s| s.has_paid_premium())
         {
             for id in &s.settings.media_prefs.recent_custom_emoji_ids {
                 let choice = ReactionChoice::CustomEmoji(*id);
