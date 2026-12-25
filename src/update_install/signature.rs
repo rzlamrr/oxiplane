@@ -10,8 +10,10 @@
 use base64::Engine as _;
 use std::io::Read;
 
-/// The public half of the release workflow's `UPDATE_SIGNING_KEY`.
-const RELEASE_KEY: &str = "mbSyw41GEifwnhD1cD08fqr5u6BFeCHMGm9OLdu+5a8=";
+/// The public half of the release workflow's `UPDATE_SIGNING_KEY`. Empty
+/// until Oxiplane has a key of its own: nothing verifies against it, so no
+/// package installs itself. Upstream Quill's key must never be trusted here.
+const RELEASE_KEY: &str = "";
 
 /// A signature file is one line of base64; anything bigger is not one.
 const MAX_SIGNATURE_BYTES: u64 = 1024;
@@ -174,22 +176,32 @@ mod tests {
         ));
     }
 
-    /// Made by `scripts/release-sign-updates.sh` with the real release key for
-    /// a 5-byte file ("hello") at version 0.0.1, which never updates anyone.
+    /// Made by `scripts/release-sign-updates.sh` with upstream Quill's release
+    /// key for a 5-byte file ("hello") at version 0.0.1: it shows the script's
+    /// signed text matches [`message`], and that upstream's signature is not
+    /// accepted here.
     #[test]
-    fn the_release_script_signature_verifies_with_the_release_key() {
+    fn an_upstream_signature_matches_the_format_but_is_not_trusted() {
+        const UPSTREAM_KEY: &str = "mbSyw41GEifwnhD1cD08fqr5u6BFeCHMGm9OLdu+5a8=";
         let sha = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824";
         let sig = b"n/AxysKhqdMy2O7j6nQRvGaYbhZs0xuzyE5yS+lcCy1U1F+NYDTLNW+LNZwMN/9hV+n+j/vwG0fZXU77l/9wDQ==\n";
         assert!(verifies(
-            RELEASE_KEY,
+            UPSTREAM_KEY,
             "0.0.1",
             "quill-windows-x86_64.zip",
             sha,
             sig
         ));
         assert!(!verifies(
-            RELEASE_KEY,
+            UPSTREAM_KEY,
             "0.0.2",
+            "quill-windows-x86_64.zip",
+            sha,
+            sig
+        ));
+        assert!(!verifies(
+            RELEASE_KEY,
+            "0.0.1",
             "quill-windows-x86_64.zip",
             sha,
             sig

@@ -12,7 +12,7 @@ pub const FEATURES_URL: &str = "https://t.me/TelegramTips";
 /// Telegram's privacy policy.
 pub const PRIVACY_POLICY_URL: &str = "https://telegram.org/privacy";
 
-/// Where each Quill release's notes are published.
+/// Where each Oxiplane release's notes are published.
 pub const CHANGELOG_URL: &str = crate::updater::RELEASES_URL;
 
 /// tdesktop `lng_settings_ask_sure`.
@@ -45,7 +45,7 @@ mod tests {
     }
 
     #[test]
-    fn changelog_points_at_quill_releases() {
-        assert!(CHANGELOG_URL.contains("shinycake/quill"));
+    fn changelog_points_at_oxiplane_releases() {
+        assert!(CHANGELOG_URL.contains("rzlamrr/oxiplane"));
     }
 }

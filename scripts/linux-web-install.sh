@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install or update Quill on Linux from the latest GitHub release, for the
 # current user and without root:
-#   curl -fsSL https://raw.githubusercontent.com/shinycake/quill/main/scripts/linux-web-install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/rzlamrr/oxiplane/main/scripts/linux-web-install.sh | bash
 #
 # Downloads the release tarball for this machine's architecture, checks it
 # against the release's SHA256SUMS.txt, quits the copy it replaces if that
@@ -19,7 +19,7 @@ set -euo pipefail
 
 # Braces: piped into bash, nothing runs until the whole script has arrived.
 {
-REPO=shinycake/quill
+REPO=rzlamrr/oxiplane
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'quill install: %s\n' "$*" >&2; exit 1; }
@@ -62,7 +62,7 @@ else
   # The tag and its checksums come from the website, which only main can
   # deploy and which lists only releases whose signatures verify; GitHub's
   # "latest" release is not trusted (docs/decisions/release-secrets.md).
-  site="https://shinycake.github.io/quill/data"
+  site="https://rzlamrr.github.io/oxiplane/data"
   tag="${QUILL_VERSION:-}"
   if [ -z "$tag" ]; then
     tag="$(curl -fsSL "$site/release-tag.txt" | tr -d '[:space:]')" || die "couldn't fetch the current release"

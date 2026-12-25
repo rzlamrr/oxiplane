@@ -6,11 +6,11 @@ use serde::{Deserialize, Serialize};
 mod control;
 pub use control::UpdateControl;
 
-pub const RELEASES_URL: &str = "https://github.com/shinycake/quill/releases";
-pub const LATEST_API_URL: &str = "https://api.github.com/repos/shinycake/quill/releases/latest";
+pub const RELEASES_URL: &str = "https://github.com/rzlamrr/oxiplane/releases";
+pub const LATEST_API_URL: &str = "https://api.github.com/repos/rzlamrr/oxiplane/releases/latest";
 /// The releases list, newest first, pre-releases included (What's new reads
 /// it, a page at a time).
-pub const RELEASES_API_URL: &str = "https://api.github.com/repos/shinycake/quill/releases";
+pub const RELEASES_API_URL: &str = "https://api.github.com/repos/rzlamrr/oxiplane/releases";
 pub(crate) const MAX_RESPONSE_BYTES: u64 = 1_048_576;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -508,6 +508,25 @@ mod tests {
         assert_eq!(source.url, github);
         assert!(source.https_only);
         assert_eq!(source.redirects, 3);
+    }
+
+    #[test]
+    fn an_upstream_quill_release_is_never_accepted() {
+        for url in [RELEASES_URL, LATEST_API_URL, RELEASES_API_URL] {
+            assert!(url.contains("rzlamrr/oxiplane"), "{url}");
+        }
+        let upstream = "https://github.com/shinycake/quill/releases";
+        let asset = ReleaseAsset {
+            url: format!("{upstream}/download/v9.0.0/{}", update_asset_name()),
+            size: 120,
+            sha256: "a".repeat(64),
+        };
+        assert!(!valid_asset(&asset, "v9.0.0"));
+        let release = json!({"tag_name":"v9.0.0","html_url":format!("{upstream}/tag/v9.0.0"),"body":null,"draft":false,"prerelease":false});
+        assert!(matches!(
+            interpret_release(200, release.to_string().as_bytes(), "0.1.0"),
+            UpdateState::Failed(_)
+        ));
     }
 
     #[test]

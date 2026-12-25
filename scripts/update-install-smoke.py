@@ -21,9 +21,9 @@ with tempfile.TemporaryDirectory(prefix="quill-update-proof-") as root:
     release = {
         "version": "0.2.0",
         "notes": "Release notes preserved 😀\nSecond line",
-        "url": "https://github.com/shinycake/quill/releases/tag/v0.2.0",
+        "url": "https://github.com/rzlamrr/oxiplane/releases/tag/v0.2.0",
         "asset": {
-            "url": "https://github.com/shinycake/quill/releases/download/v0.2.0/" + asset_name,
+            "url": "https://github.com/rzlamrr/oxiplane/releases/download/v0.2.0/" + asset_name,
             "size": 0,
             "sha256": "",
         },

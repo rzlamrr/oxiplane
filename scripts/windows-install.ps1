@@ -1,6 +1,6 @@
 # Install or update Quill on Windows from the latest GitHub release, for the
 # current user and without administrator rights. In PowerShell:
-#   irm https://raw.githubusercontent.com/shinycake/quill/main/scripts/windows-install.ps1 | iex
+#   irm https://raw.githubusercontent.com/rzlamrr/oxiplane/main/scripts/windows-install.ps1 | iex
 #
 # Quill isn't signed with a paid code-signing certificate, so a copy downloaded
 # in a browser carries the "Mark of the Web" and SmartScreen stops its first
@@ -27,7 +27,7 @@ $ErrorActionPreference = 'Stop'
 # Invoke-WebRequest's progress bar slows downloads tenfold in PowerShell 5.1.
 $ProgressPreference = 'SilentlyContinue'
 
-$repo = 'shinycake/quill'
+$repo = 'rzlamrr/oxiplane'
 $name = 'quill-windows-x86_64'
 $asset = "$name.zip"
 $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Quill'
@@ -76,7 +76,7 @@ try {
         # The tag and its checksums come from the website, which only main can
         # deploy and which lists only releases whose signatures verify;
         # GitHub's "latest" release is not trusted (docs/decisions/release-secrets.md).
-        $site = 'https://shinycake.github.io/quill/data'
+        $site = 'https://rzlamrr.github.io/oxiplane/data'
         $tag = $env:QUILL_VERSION
         if (-not $tag) {
             try { $tag = (Get-Url "$site/release-tag.txt").Trim() } catch { Fail "couldn't fetch the current release ($($_.Exception.Message))" }

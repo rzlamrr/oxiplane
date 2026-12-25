@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install or update Quill on macOS from the latest GitHub release:
-#   curl -fsSL https://raw.githubusercontent.com/shinycake/quill/main/scripts/macos-install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/rzlamrr/oxiplane/main/scripts/macos-install.sh | bash
 #
 # Quill for Mac is signed with a Developer ID and notarized by Apple. The
 # script still clears the com.apple.quarantine attribute, in case something
@@ -17,7 +17,7 @@ set -euo pipefail
 
 # Braces: piped into bash, nothing runs until the whole script has arrived.
 {
-REPO=shinycake/quill
+REPO=rzlamrr/oxiplane
 ASSET=quill-macos-aarch64.zip
 
 say() { printf '%s\n' "$*"; }
@@ -47,7 +47,7 @@ else
   # The tag and its checksums come from the website, which only main can
   # deploy and which lists only releases whose signatures verify; GitHub's
   # "latest" release is not trusted (docs/decisions/release-secrets.md).
-  site="https://shinycake.github.io/quill/data"
+  site="https://rzlamrr.github.io/oxiplane/data"
   tag="${QUILL_VERSION:-}"
   if [ -z "$tag" ]; then
     tag="$(curl -fsSL "$site/release-tag.txt" | tr -d '[:space:]')" || die "couldn't fetch the current release"
