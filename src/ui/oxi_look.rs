@@ -199,17 +199,24 @@ const ICON_MARK_WIDTH: f32 = 20.;
 /// The gap between two parts of the footer (`gap_2`).
 const MARK_GAP: f32 = 8.;
 
+/// The most a character takes at the footer's 12px, by the widest interface
+/// fonts: more than an em for emoji and CJK.
+fn letter_width(c: char) -> f32 {
+    match c {
+        'W' | 'M' | 'm' | 'w' | '@' | '%' => 12.,
+        'a'..='z' | '0'..='9' | ' ' => 8.,
+        c if c.is_ascii() => 10.5,
+        _ => 15.,
+    }
+}
+
 /// Room the mark takes in a footer. The user's own text is reckoned by its
-/// characters: an em for wide ones (emoji, CJK), a wide Latin letter's share
-/// for the others, so the time does not run over the message.
+/// characters, so the time does not run over the message.
 pub(in crate::ui) fn mark_width(mark: Mark) -> Pixels {
     px(match (SHAPE.get().mark_style, mark.own_text()) {
         (MarkStyle::Icon, _) => ICON_MARK_WIDTH,
         (MarkStyle::Text, None) => DEFAULT_MARK_WIDTH,
-        (MarkStyle::Text, Some(text)) => {
-            let letters = text.chars().map(|c| if c.is_ascii() { 8. } else { 15. });
-            MARK_GAP + letters.sum::<f32>()
-        }
+        (MarkStyle::Text, Some(text)) => MARK_GAP + text.chars().map(letter_width).sum::<f32>(),
     })
 }
 
@@ -245,7 +252,9 @@ impl QuillApp {
         if same_sizes {
             cx.refresh_windows();
         } else {
-            self.appearance_layout_changed(cx);
+            // The controls sit in Settings, which the main window draws, and
+            // their events can arrive while another window's state is in place.
+            self.in_window_scope(None, cx, |app, cx| app.appearance_layout_changed(cx));
         }
         cx.notify();
     }

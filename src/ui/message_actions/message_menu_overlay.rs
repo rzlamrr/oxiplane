@@ -859,12 +859,11 @@ impl QuillApp {
             rows = self.deleted_message_rows(chat_id, &message, cx);
         }
         rows.extend(self.message_tool_rows(&message, &album, cx));
-        let mut audience_rows = if look.menu_views.shows(extended) {
-            self.menu_audience_rows(chat_id, &message, cx)
-        } else {
-            Vec::new()
-        };
-        self.add_origin_rows(&mut audience_rows, chat_id, &message);
+        let mut audience_rows = Vec::new();
+        if look.menu_views.shows(extended) {
+            audience_rows = self.menu_audience_rows(chat_id, &message, cx);
+            self.add_origin_rows(&mut audience_rows, chat_id, &message);
+        }
         audience_rows.extend(self.menu_author_row(chat_id, message_id, cx));
         if !audience_rows.is_empty() {
             rows.push(menu_separator(order::AUDIENCE - 1));
