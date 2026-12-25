@@ -310,6 +310,9 @@ fn open_prepared_client(
         .media
         .folder_saves
         .set_saved_by_remote(crate::state::load_saved_documents(&prepared.paths.root));
+    // A bot's chats, before TDLib says whose account this is.
+    session.bots.account =
+        crate::state::BotAccount::restored(crate::state::load_bot_chats(&prepared.paths.root));
     // `parity:data-proxy-web`: web proxy carriers run in the web view
     // helper next to Quill's executable, with this account's web view
     // files under its own folder.

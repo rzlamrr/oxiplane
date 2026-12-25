@@ -6,6 +6,9 @@ use crate::state::*;
 /// [`RequestPurpose::Bots`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BotsPurpose {
+    /// `getMessages` for the newest messages remembered of a chat, when the
+    /// account itself is a bot: its last message, for the chat list.
+    GetBotChatTop,
     /// `getUser` for a bot named in a group's `bot_commands` that the
     /// session does not know yet; the answer fills the `/` menu.
     GroupBotUser,

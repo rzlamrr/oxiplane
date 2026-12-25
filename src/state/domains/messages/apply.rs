@@ -270,6 +270,7 @@ impl Session {
             }
             MessagesPayload::UpdateNewMessage(message) => {
                 self.note_forum_topic_message(&message);
+                self.note_bot_message(&message);
                 self.apply_update_new_message(message);
             }
             MessagesPayload::UpdateMessageSendSucceeded {
@@ -301,6 +302,7 @@ impl Session {
                     message.id,
                     crate::telegram::envelope::MessageSendState::Sent,
                 );
+                self.note_bot_message(&message);
                 self.remember_files(&message.files);
                 self.stickers.effects.watch.renamed(
                     crate::ids::ChatMessage::new(chat_id, old_message_id),
@@ -551,6 +553,7 @@ impl Session {
                     .filter(|id| !kept.contains(id))
                     .collect();
                 if !message_ids.is_empty() {
+                    self.forget_bot_messages(chat_id, &message_ids);
                     self.history_entry(chat_id)
                         .forget_deleted_latest(&message_ids);
                     self.messages

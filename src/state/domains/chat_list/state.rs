@@ -231,6 +231,11 @@ impl ChatListState {
             .begin(request);
     }
 
+    /// The folder's list has no page to load ([`ListPaging::end`]).
+    pub(crate) fn folder_ended(&mut self, folder_id: i32) {
+        self.folder_paging.entry(folder_id).or_default().end();
+    }
+
     /// A folder's `loadChats` page went through.
     pub(crate) fn folder_page_ok(&mut self, folder_id: i32, request: Option<RequestId>) {
         if let Some(paging) = self.folder_paging.get_mut(&folder_id) {

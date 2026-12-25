@@ -5,6 +5,7 @@ mod account_hygiene;
 mod asked;
 mod auth;
 mod backgrounds;
+mod bot_account;
 mod bot_verification;
 mod bots;
 mod business_bot_bar;

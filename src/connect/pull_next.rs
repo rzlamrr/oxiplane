@@ -3,7 +3,6 @@ use super::*;
 use crate::ids::{ChatId, MessageId};
 use crate::state::fetch::Fetch;
 use crate::state::{HistoryPreload, RequestPurpose};
-use crate::telegram::requests::get_chat_history;
 
 impl<S: JsonSender> ConnectDriver<S> {
     /// tdesktop `Support::SendPreloadRequest` and `PreloadPinnedBar`: while
@@ -37,14 +36,14 @@ impl<S: JsonSender> ConnectDriver<S> {
                 .chat_list
                 .history_preloads
                 .insert(chat_id.0, HistoryPreload::Loading(extra));
-            if let Err(err) = self.sender.send_json(&get_chat_history(
+            let request = self.chat_history_request(
                 extra,
                 chat_id,
                 around,
                 offset,
                 crate::pull_next::PRELOAD_MESSAGES,
-                false,
-            )) {
+            );
+            if let Err(err) = self.sender.send_json(&request) {
                 self.session.requests.take(extra);
                 self.session.chat_list.history_preloads.remove(&chat_id.0);
                 return Err(err);

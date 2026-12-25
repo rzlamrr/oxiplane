@@ -37,6 +37,18 @@ pub fn get_chat_history(
 /// (schema 1.8.67, line 11519). Resolves a private channel/supergroup
 /// from a `tg://privatepost` deep link; the bare `chat` answer is
 /// picked up by the `DeepLinkResolve` path in `apply_update_new_chat`.
+/// `getMessages chat_id message_ids`: the messages by id, in the order
+/// asked, with null for one that is not found. An empty list answers empty.
+pub fn get_messages(extra: RequestId, chat_id: ChatId, message_ids: &[MessageId]) -> String {
+    json!({
+        "@type": "getMessages",
+        "@extra": extra.as_extra(),
+        "chat_id": chat_id.0,
+        "message_ids": message_ids.iter().map(|id| id.0).collect::<Vec<_>>(),
+    })
+    .to_string()
+}
+
 pub fn get_chat(extra: RequestId, chat_id: ChatId) -> String {
     json!({
         "@type": "getChat",

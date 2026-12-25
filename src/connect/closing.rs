@@ -89,6 +89,7 @@ pub(crate) fn begin_close<S: JsonSender>(driver: &mut ConnectDriver<S>) {
     }
     driver.flush_export_requests();
     if matches!(driver.session.auth, AuthorizationState::Ready) {
+        driver.bot_account_tick(u64::MAX);
         driver.hang_up_for_close();
         let _ = driver.set_online(false);
     }

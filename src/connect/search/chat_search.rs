@@ -894,13 +894,14 @@ impl<S: JsonSender> ConnectDriver<S> {
         chat_id: ChatId,
         message_id: MessageId,
     ) -> Result<Option<RequestId>, ConnectSendError> {
-        match self.sender.send_json(&self.main_history_request(
+        let request = self.main_history_request(
             extra,
             chat_id,
             message_id,
             HISTORY_AROUND_OFFSET,
             HISTORY_AROUND_LIMIT,
-        )) {
+        );
+        match self.sender.send_json(&request) {
             Ok(()) => Ok(Some(extra)),
             Err(err) => {
                 self.session.requests.take(extra);

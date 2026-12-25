@@ -799,6 +799,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         let _ = self.continue_gift_export();
         let _ = self.resume_disk_paused_found();
         self.note_storage_limits_seeded();
+        self.pump_bot_account();
         if view_after {
             self.sync_shown_views()?;
         }

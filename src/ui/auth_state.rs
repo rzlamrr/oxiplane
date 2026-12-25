@@ -31,6 +31,9 @@ pub(crate) struct AuthUi {
     pub(super) phone_input: Entity<TextareaState>,
     pub(super) code_input: Entity<TextareaState>,
     pub(super) password_input: Entity<InputState>,
+    /// The bot token form of the phone step, and its field.
+    pub(super) bot_sign_in: super::signin_bot::BotSignIn,
+    pub(super) bot_token_input: Entity<InputState>,
     /// Slice A10: recovery-code entry for 2FA password recovery. The code
     /// is never stored beyond the input widget — it is zeroized after
     /// submit (the A2 rule).
@@ -256,6 +259,8 @@ impl AuthUi {
         submit_on_enter!(&phone_input, window, cx, QuillApp::submit_phone);
         submit_on_enter!(&code_input, window, cx, QuillApp::submit_code);
         submit_on_enter!(&password_input, window, cx, QuillApp::submit_password);
+        let bot_token_input = super::signin_bot::token_input(window, cx);
+        submit_on_enter!(&bot_token_input, window, cx, QuillApp::submit_bot_token);
         auth_recovery::subscribe_recovery_input(&recovery_code_input, window, cx);
         let registration_first_input = cx.new(|cx| {
             TextareaState::new(window, cx)
@@ -280,6 +285,8 @@ impl AuthUi {
             phone_input,
             code_input,
             password_input,
+            bot_sign_in: Default::default(),
+            bot_token_input,
             recovery_code_input,
             terms_prompt: None,
             qr_login_cache: None,

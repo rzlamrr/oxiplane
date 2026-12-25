@@ -10,6 +10,9 @@ impl Session {
         _extra: Option<RequestId>,
         seq: u64,
     ) {
+        if self.apply_bot_messages(&messages, pending) {
+            return;
+        }
         // The pull to the next channel preloaded this chat's history: TDLib
         // now has it, the chat is not open, so nothing else changes.
         if let Some(pending) = pending
