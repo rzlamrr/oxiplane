@@ -10,6 +10,23 @@ use oxi::poll::PollClose;
 register_demos![DemoSpec::chat_list("ready-poll-settings").setup(OxiApp::demo_poll_settings)];
 
 impl OxiApp {
+    /// A person takes no poll: the demo's private chat is with a bot, the
+    /// one kind that does.
+    pub(in crate::ui) fn demo_take_polls(&mut self) {
+        let Some(session) = self.demo_session.as_mut() else {
+            return;
+        };
+        let peer = session
+            .open_chat_id()
+            .and_then(|chat| match session.chats.get(&chat.0)?.kind {
+                oxi::telegram::envelope::ChatKind::Private { user_id } => Some(user_id.0),
+                _ => None,
+            });
+        if let Some(peer) = peer {
+            session.assume_bot_user(peer);
+        }
+    }
+
     fn demo_poll_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let mode = std::env::var("OXI_DEMO_POLL").unwrap_or_default();
         let channel = mode == "channel";
@@ -22,6 +39,7 @@ impl OxiApp {
             }
             session.open_chat(oxi::ids::ChatId(chat));
         }
+        self.demo_take_polls();
         // The box is the chat's (`ChatUi`): the view takes the chat first.
         self.sync_chat_ui(cx);
         self.open_poll_dialog(window, cx);

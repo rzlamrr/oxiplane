@@ -396,7 +396,7 @@ impl OxiApp {
     /// `leads`: nothing stands before it in the row.
     pub(super) fn attach_menu_button(
         &self,
-        polls_allowed: bool,
+        polls_allowed: Option<bool>,
         leads: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
@@ -470,19 +470,22 @@ impl OxiApp {
                             }),
                     );
                 }
+                if let Some(allowed) = polls_allowed {
+                    menu = menu.item(
+                        PopupMenuItem::new(if allowed {
+                            tr(keys::POLLS_MENU_ITEM)
+                        } else {
+                            tr(keys::Q_CHAT_POLLS_ARE_RESTRICTED_HERE)
+                        })
+                        .icon(IconName::ChartBar)
+                        .disabled(!allowed)
+                        .on_click(move |_, window, cx| {
+                            let _ =
+                                poll_owner.update(cx, |this, cx| this.open_poll_dialog(window, cx));
+                        }),
+                    );
+                }
                 menu.item(
-                    PopupMenuItem::new(if polls_allowed {
-                        tr(keys::POLLS_MENU_ITEM)
-                    } else {
-                        tr(keys::Q_CHAT_POLLS_ARE_RESTRICTED_HERE)
-                    })
-                    .icon(IconName::ChartBar)
-                    .disabled(!polls_allowed)
-                    .on_click(move |_, window, cx| {
-                        let _ = poll_owner.update(cx, |this, cx| this.open_poll_dialog(window, cx));
-                    }),
-                )
-                .item(
                     PopupMenuItem::new(tr(keys::Q_CHAT_CONTACT))
                         .icon(IconName::User)
                         .on_click(move |_, window, cx| {

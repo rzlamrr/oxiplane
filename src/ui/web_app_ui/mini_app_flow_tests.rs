@@ -308,6 +308,8 @@ fn an_account_switch_closes_the_mini_app_and_what_waits(cx: &mut TestAppContext)
         let waiting = PendingOpen::Attach {
             chat_id: oxi::ids::ChatId(11),
             bot_id: BOT,
+            place: Default::default(),
+            reply: None,
         };
         let awaited = Awaited {
             request: oxi::ids::RequestId(3),

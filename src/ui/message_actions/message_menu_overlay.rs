@@ -508,7 +508,7 @@ impl OxiApp {
                 .extras
                 .fact_check
                 .as_ref()
-                .map(|check| check.text.clone())
+                .map(|check| oxi::composer::entities_to_markup(&check.text, &check.entities))
                 .unwrap_or_default();
             let label = oxi::message_menu::fact_check_label(!existing.is_empty());
             item!(

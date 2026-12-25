@@ -21,7 +21,6 @@ use oxi::diagnostics::{DiagnosticSink, MemorySink};
 use oxi::ids::{ChatId, MessageId};
 use oxi::lang::{keys, tr};
 use oxi::local_path::sandboxed_display_path;
-use oxi::poll::chat_allows_polls;
 use oxi::state::{
     ChatSearchJump, ChatSummary, HistoryMessage, InfoPanelTarget, OutboxReceiptView, Session,
 };

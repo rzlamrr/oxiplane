@@ -12,15 +12,14 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::date_picker::DatePicker;
 use gpui_kit::component::dialog::Dialog;
+use gpui_kit::component::input::Enter;
 use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::*;
 use oxi::ids::{ChatId, MessageId};
 use oxi::lang::{keys, tr, tr_with};
-use oxi::poll::{
-    POLL_OPTIONS_MAX, POLL_OPTIONS_MIN, PollClose, PollDraft, chat_allows_polls, voter_count_label,
-};
+use oxi::poll::{POLL_OPTIONS_MAX, POLL_OPTIONS_MIN, PollClose, PollDraft, voter_count_label};
 use oxi::state::{PollStatsFetch, PollVotersFetch};
 use oxi::telegram::envelope::{MessageContent, MessageSender};
 
@@ -508,19 +507,15 @@ impl OxiApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        // B4: defensive gate — the composer hides the Poll entry when
-        // `chatPermissions.can_send_polls` is false (schema 1.8.67 line
-        // 1070); this refuses a stale race (permissions changed after
-        // the entry rendered).
-        let polls_allowed = self
-            .session()
-            .and_then(|s| s.open_chat_id())
-            .is_none_or(|id| {
-                self.session()
-                    .and_then(|s| s.chats.get(&id.0))
-                    .is_none_or(|chat| chat_allows_polls(chat.permissions.as_ref()))
-            });
-        if !polls_allowed {
+        // The entries hide where a poll cannot go; this covers a bot's
+        // button and a rights change since the menu drew.
+        let takes_polls = self.session().is_none_or(|session| {
+            session
+                .open_chat_id()
+                .and_then(|id| session.chats.get(&id.0))
+                .is_none_or(|chat| session.chat_takes_polls(chat))
+        });
+        if !takes_polls {
             self.set_note(StatusNote::silent(tr(
                 keys::Q_MEDIA_POLLS_ARE_RESTRICTED_IN_THIS,
             )));
@@ -545,7 +540,54 @@ impl OxiApp {
     }
 
     pub(super) fn close_poll_dialog(&mut self, cx: &mut Context<Self>) {
-        self.chat_ui.poll_dialog = None;
+        let request = self
+            .chat_ui
+            .poll_dialog
+            .take()
+            .and_then(|dialog| dialog.send.request());
+        if let Some(request) = request {
+            // A poll already out still goes as the reply it was sent as.
+            self.chat_ui.set_reply(None);
+            if let Some(live) = self.live.as_mut() {
+                live.driver.session.acks.forget(request);
+            }
+        }
+        cx.notify();
+    }
+
+    /// Frame upkeep: TDLib answered the poll box's send. Sent, the box
+    /// closes; refused, it stays with everything typed and says so
+    /// (tdesktop `CreatePollBox::submitFailed`).
+    pub(in crate::ui) fn settle_poll_dialog(&mut self, cx: &mut Context<Self>) {
+        let Some(mut dialog) = self.chat_ui.poll_dialog.take() else {
+            return;
+        };
+        let request = dialog.send.request();
+        let answer = self
+            .live
+            .as_mut()
+            .and_then(|live| dialog.send.settle(&mut live.driver.session.acks));
+        // The Stars confirmation was cancelled: the box is back to editing,
+        // and nothing failed.
+        let cancelled = answer.is_some() && self.paid_send_cancelled(request);
+        match answer {
+            None => {
+                self.chat_ui.poll_dialog = Some(dialog);
+                return;
+            }
+            Some(oxi::state::Answer::Done) => {
+                self.chat_ui.set_reply(None);
+                if let Some((keyboard_chat, message_id)) = dialog.dismiss_keyboard_on_send {
+                    self.dismiss_custom_keyboard(keyboard_chat, message_id, cx);
+                }
+            }
+            Some(oxi::state::Answer::Failed(_)) => {
+                self.chat_ui.poll_dialog = Some(dialog);
+                if !cancelled {
+                    self.set_note(StatusNote::error(tr(keys::Q_MEDIA_COULD_NOT_SEND_POLL)));
+                }
+            }
+        }
         cx.notify();
     }
 
@@ -648,6 +690,15 @@ impl OxiApp {
     /// through the driver (same `sendMessage` path as the composer). The
     /// pending reply (if any) is attached like a normal send.
     pub(super) fn submit_poll_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Create again while this box's own poll is out is that one.
+        if self
+            .chat_ui
+            .poll_dialog
+            .as_ref()
+            .is_some_and(|dialog| dialog.send.request().is_some())
+        {
+            return;
+        }
         let close_max = self.poll_close_max_secs();
         let draft = match self.chat_ui.poll_dialog.as_ref() {
             Some(dialog) => PollDraft {
@@ -707,15 +758,10 @@ impl OxiApp {
         if let Some(live) = self.live.as_mut() {
             let result = live.driver.send_poll_draft(chat_id, &draft, reply_to);
             match result {
-                Ok(_) => {
-                    let keyboard = self
-                        .chat_ui
-                        .poll_dialog
-                        .take()
-                        .and_then(|dialog| dialog.dismiss_keyboard_on_send);
-                    self.chat_ui.set_reply(None);
-                    if let Some((keyboard_chat, message_id)) = keyboard {
-                        self.dismiss_custom_keyboard(keyboard_chat, message_id, cx);
+                Ok(request) => {
+                    live.driver.session.acks.expect(request);
+                    if let Some(dialog) = self.chat_ui.poll_dialog.as_mut() {
+                        dialog.send = super::dialogs::checklist::DialogSend::Sending { request };
                     }
                     self.set_note(StatusNote::silent(tr(keys::Q_MEDIA_SENDING_POLL)));
                 }
@@ -760,6 +806,11 @@ impl OxiApp {
         }
         // The box scrolls as a whole when the window is short.
         let mut panel = div()
+            .capture_action(cx.listener(|this, action: &Enter, window, cx| {
+                if !action.shift && !action.secondary && this.enter_to_next_field(window, cx) {
+                    cx.stop_propagation();
+                }
+            }))
             .id("poll-dialog-body")
             .flex()
             .flex_col()
@@ -873,6 +924,7 @@ impl OxiApp {
         if dialog.picker_open() {
             return None;
         }
+        let sending = dialog.send.request().is_some();
         let footer = div()
             .flex()
             .justify_end()
@@ -889,6 +941,7 @@ impl OxiApp {
                 Button::new("poll-create")
                     .label(tr(keys::POLLS_CREATE))
                     .primary()
+                    .loading(sending)
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.submit_poll_dialog(window, cx);
                     })),
