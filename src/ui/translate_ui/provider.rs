@@ -21,7 +21,7 @@ impl QuillApp {
     }
 
     /// Settings → Translation Provider. An open translate box asks the new
-    /// provider at once.
+    /// provider at once; the editor's draft is Telegram's either way.
     pub(in crate::ui) fn choose_translate_provider(
         &mut self,
         provider: TranslateProvider,
@@ -38,6 +38,7 @@ impl QuillApp {
             .dialog
             .as_mut()
             .and_then(TranslateDialog::current_box_mut)
+            .filter(|shown| !matches!(shown.source, TranslateSource::RichDraft { .. }))
         {
             shown.tone = TranslationTone::Neutral;
             self.request_dialog_translation(cx);

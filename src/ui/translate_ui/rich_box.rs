@@ -138,12 +138,12 @@ impl QuillApp {
                     )));
                 }
             }
-            TranslateSource::Selection { text, .. } => {
+            TranslateSource::Selection { chat_id, text } => {
                 if let Some(live) = self.live.as_mut() {
                     if let TranslateAsk::Job(old) = shown.ask {
                         live.driver.session.drop_text_translation(old);
                     }
-                    match live.driver.translate_selection(&text, to) {
+                    match live.driver.translate_selection(chat_id, &text, to) {
                         Ok(job) => shown.ask = TranslateAsk::Job(job),
                         Err(err) => {
                             shown.ask = TranslateAsk::Refused;

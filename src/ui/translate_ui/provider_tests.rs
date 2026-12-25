@@ -1,6 +1,8 @@
 //! Choosing a translation provider, against the translate demo.
 
+use super::dialog_state::{TranslateBox, TranslateStage};
 use super::pump_tests::{CHANNEL, new_app};
+use super::{RichMessageContent, TranslateSource, TranslationTone};
 use core::prelude::v1::test;
 use gpui_kit::TestAppContext;
 use quill::translate::external::TranslateProvider;
@@ -48,5 +50,51 @@ fn a_premium_account_keeps_telegrams_flag(cx: &mut TestAppContext) {
             .remove(&CHANNEL.0);
         assert!(app.translate_bar_model(CHANNEL).is_none());
         app.choose_translate_provider(TranslateProvider::Telegram, cx);
+    });
+}
+
+/// The editor's draft is translated by Telegram whatever is chosen, so its
+/// tone and its request stay.
+#[gpui_kit::test]
+fn a_drafts_tone_survives_another_provider(cx: &mut TestAppContext) {
+    let (app, mut vcx) = new_app(cx);
+    vcx.update(|window, cx| {
+        app.update(cx, |app, cx| {
+            app.set_translate_prefs(cx, |prefs| prefs.provider = TranslateProvider::Telegram);
+            for (source, kept) in [
+                (
+                    TranslateSource::RichDraft {
+                        chat_id: CHANNEL,
+                        rich: RichMessageContent {
+                            blocks: Vec::new(),
+                            is_full: true,
+                            quote_texts: Default::default(),
+                        },
+                    },
+                    TranslationTone::Formal,
+                ),
+                (
+                    TranslateSource::Selection {
+                        chat_id: CHANNEL,
+                        text: "hola".into(),
+                    },
+                    TranslationTone::Neutral,
+                ),
+            ] {
+                let mut shown = TranslateBox::new(source);
+                shown.tone = TranslationTone::Formal;
+                app.new_translate_dialog(TranslateStage::Box(shown), "en", window, cx);
+                app.choose_translate_provider(TranslateProvider::Google, cx);
+                let shown = app
+                    .translate
+                    .dialog
+                    .as_ref()
+                    .and_then(|dialog| dialog.current_box())
+                    .expect("the box");
+                assert_eq!(shown.tone, kept);
+                app.close_translate_dialog(cx);
+                app.choose_translate_provider(TranslateProvider::Telegram, cx);
+            }
+        });
     });
 }

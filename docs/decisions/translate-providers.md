@@ -18,11 +18,13 @@ the Rust here was written for Quill's own translation state.
   Hide is kept on this device.
 - **What is sent.** The text of a message only when it is translated (a
   click on Translate, or the bar turned on). Secret chats are refused, as
-  for Telegram. A queued text is dropped if its message is edited, its box
-  closes or the provider changes first.
+  for Telegram. A text is dropped if its message is edited, its box
+  closes or the provider changes before it is sent, also between tries and
+  between the parts of a long message.
 - **Formatting is lost**, as in AyuGram: providers take plain text. Links,
   mentions, hashtags and commands are found again in the translation. Rich
-  messages keep their blocks.
+  messages keep their blocks; one TDLib gave only a part of is loaded whole
+  first.
 - **Still Telegram's:** the rich editor's draft (composer markup, tones) and
   AI summaries.
 - **Endpoints** are the ones the providers' own web widget and apps use, with
