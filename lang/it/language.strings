@@ -1,4 +1,6 @@
 // Settings → Language (tdesktop boxes/language_box.cpp).
+"qll_translate_provider" = "Servizio di traduzione";
+"qll_translate_provider_about" = "I messaggi che traduci vengono inviati a {provider}.";
 "qll_translate_chats_hint" = "Offri di tradurre intere conversazioni con una barra sopra la chat.";
 "qll_language_beta_title" = "Beta";
 "qll_language_beta_about" = "Traduzioni su cui la community di Telegram sta ancora lavorando. Ciò che non è ancora tradotto resta in inglese.";

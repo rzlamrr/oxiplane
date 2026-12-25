@@ -649,6 +649,9 @@ pub struct TranslatePrefs {
     /// another chat in another account.
     #[serde(default)]
     pub hidden_other: Vec<(String, i64)>,
+    /// Who translates messages.
+    #[serde(default)]
+    pub provider: external::TranslateProvider,
 }
 
 fn default_true() -> bool {
@@ -664,6 +667,7 @@ impl Default for TranslatePrefs {
             skip_languages: Vec::new(),
             hidden_chats: Vec::new(),
             hidden_other: Vec::new(),
+            provider: Default::default(),
         }
     }
 }
@@ -923,9 +927,15 @@ pub fn replace_content_text(
 
 /// `TranslateTracker::setup`: the bar and the translated chat are tracked
 /// when "Translate Entire Chats" is on and the account has Premium or the
-/// channel translates automatically.
-pub fn tracking_enabled(translate_chats: bool, premium: bool, automatic: bool) -> bool {
-    translate_chats && (premium || automatic)
+/// channel translates automatically. An external provider takes nothing from
+/// Telegram, so it needs neither.
+pub fn tracking_enabled(
+    translate_chats: bool,
+    premium: bool,
+    automatic: bool,
+    provider: external::TranslateProvider,
+) -> bool {
+    translate_chats && (premium || automatic || provider.is_external())
 }
 
 /// The bar's label with the channel auto-translate wording
@@ -947,6 +957,7 @@ pub fn bar_label(translated: bool, to: &str) -> String {
 }
 
 pub mod about_menu;
+pub mod external;
 
 #[cfg(test)]
 mod tests;

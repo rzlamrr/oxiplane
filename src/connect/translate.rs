@@ -52,6 +52,11 @@ impl<S: JsonSender> ConnectDriver<S> {
             ) => return Ok(()),
             Some(Translation::Failed { .. }) | None => {}
         }
+        if self.translates_externally() {
+            return self
+                .ask_external_message(chat_id, message_id, to_language)
+                .map(drop);
+        }
         let extra = self.session.begin_translation(
             TranslateTarget::Message {
                 chat_id: chat_id.0,
@@ -82,6 +87,13 @@ impl<S: JsonSender> ConnectDriver<S> {
         if message_id.0 <= 0 {
             return Err(ConnectSendError::InvalidRequest);
         }
+        // Only Telegram's translator has tones.
+        let external = self.translates_externally();
+        let tone = if external {
+            TranslationTone::Neutral
+        } else {
+            tone
+        };
         self.translate_guard(chat_id, to_language)?;
         if tone == TranslationTone::Neutral {
             match self
@@ -95,6 +107,11 @@ impl<S: JsonSender> ConnectDriver<S> {
                 ) => return Ok(None),
                 Some(Translation::Failed { .. }) | None => {}
             }
+        }
+        if external {
+            return self
+                .ask_external_message(chat_id, message_id, to_language)
+                .map(Some);
         }
         let extra = self.session.begin_translation(
             TranslateTarget::RichMessage {
@@ -114,7 +131,9 @@ impl<S: JsonSender> ConnectDriver<S> {
     }
 
     /// Translate rich message blocks (`translateRichMessage`) into
-    /// `to_language` with `tone`. The returned `RequestId` reads the
+    /// `to_language` with `tone`. The editor's draft is composer markup and
+    /// its tones are Telegram's, so Telegram translates it whatever provider
+    /// is chosen for messages. The returned `RequestId` reads the
     /// `Translation::DoneRich` answer from `Session::text_translation`.
     pub fn translate_rich_message(
         &mut self,
@@ -147,6 +166,9 @@ impl<S: JsonSender> ConnectDriver<S> {
     ) -> Result<RequestId, ConnectSendError> {
         if !self.chats_path_active() || text.trim().is_empty() {
             return Err(ConnectSendError::InvalidRequest);
+        }
+        if self.translates_externally() {
+            return Ok(self.ask_external_text(text, to_language));
         }
         let extra = self
             .session

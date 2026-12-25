@@ -117,6 +117,7 @@ mod threads;
 mod ticks;
 mod ton_wallet;
 mod translate;
+mod translate_external;
 mod types;
 mod typing;
 mod view_metrics;

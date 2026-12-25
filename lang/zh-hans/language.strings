@@ -1,5 +1,7 @@
 // Settings → Language (tdesktop boxes/language_box.cpp).
 // 简体中文 · zh-hans（lng_* 键由 Telegram 语言包提供，这里只收 qll_*）
+"qll_translate_provider" = "翻译服务";
+"qll_translate_provider_about" = "你翻译的消息会发送给 {provider}。";
 "qll_translate_chats_hint" = "在聊天上方显示一条横栏，提议整段对话一起翻译。";
 "qll_language_beta_title" = "测试版";
 "qll_language_beta_about" = "Telegram 社区还在翻译中的语言包。还没翻的部分保持英文。";

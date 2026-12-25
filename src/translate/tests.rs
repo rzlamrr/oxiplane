@@ -257,10 +257,13 @@ fn translation_tone_and_rich_message_helpers() {
 
 #[test]
 fn auto_translate_tracks_without_premium() {
-    assert!(!tracking_enabled(true, false, false));
-    assert!(tracking_enabled(true, true, false));
-    assert!(tracking_enabled(true, false, true));
-    assert!(!tracking_enabled(false, true, true));
+    use super::external::TranslateProvider::{Google, Telegram};
+    assert!(!tracking_enabled(true, false, false, Telegram));
+    assert!(tracking_enabled(true, true, false, Telegram));
+    assert!(tracking_enabled(true, false, true, Telegram));
+    assert!(!tracking_enabled(false, true, true, Telegram));
+    assert!(tracking_enabled(true, false, false, Google));
+    assert!(!tracking_enabled(false, true, true, Google));
     assert_eq!(
         bar_label_for(true, "en", true, Some("es")),
         "View Original (Spanish)"
