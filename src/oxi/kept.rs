@@ -10,13 +10,15 @@
 //! with a self-destruct or auto-delete timer. Their sender (or you) chose
 //! that they disappear.
 use super::prefs;
-use crate::ids::{ChatId, MessageId};
-use crate::state::{HistoryMessage, RequestPurpose, Session};
+use crate::ids::{ChatId, MessageId, RequestId};
+use crate::state::{
+    HistoryMessage, PendingRequest, RequestPurpose, Session, ThreadsPurpose, TopicHistory,
+};
 use crate::telegram::envelope::{MessageContent, MessageTopic, effective_content};
-use std::collections::{BTreeMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 
-/// New messages remembered so that a deletion in a chat that is not loaded
-/// can still be kept.
+/// New messages remembered, over all chats, so that a deletion or an edit in
+/// a chat that is not loaded can still be kept.
 const RECENT_MAX: usize = 2_000;
 const KEPT_MAX: usize = 5_000;
 /// Messages whose earlier versions are kept, and versions of each.
@@ -60,6 +62,11 @@ impl<V> Bounded<V> {
         Some(value)
     }
 
+    fn remove_chat(&mut self, chat_id: ChatId) {
+        self.map.retain(|(chat, _), _| *chat != chat_id.0);
+        self.order.retain(|(chat, _)| *chat != chat_id.0);
+    }
+
     fn of_chat(&self, chat_id: ChatId) -> impl Iterator<Item = &V> {
         self.map
             .range((chat_id.0, i64::MIN)..=(chat_id.0, i64::MAX))
@@ -81,8 +88,8 @@ pub struct OxiState {
     recent: Bounded<HistoryMessage>,
     kept: Bounded<HistoryMessage>,
     edits: Bounded<Vec<EditVersion>>,
-    /// Messages this app asked TDLib to delete.
-    own_deletes: HashSet<Key>,
+    /// Messages this app asked TDLib to delete, by the request.
+    own_deletes: HashMap<Key, RequestId>,
     /// Chats (with the forum topic) a message was just sent to, to be read
     /// by the driver's next tick.
     replied: Vec<(ChatId, Option<MessageTopic>)>,
@@ -94,22 +101,33 @@ impl Default for OxiState {
             recent: Bounded::new(RECENT_MAX),
             kept: Bounded::new(KEPT_MAX),
             edits: Bounded::new(EDITED_MAX),
-            own_deletes: HashSet::new(),
+            own_deletes: HashMap::new(),
             replied: Vec::new(),
         }
     }
 }
 
 impl OxiState {
-    /// The user deletes these: their rows go as usual.
-    pub(crate) fn note_own_delete(&mut self, chat_id: ChatId, ids: &[MessageId]) {
+    /// `request` deletes these for the user: their rows go as usual.
+    pub(crate) fn note_own_delete(
+        &mut self,
+        request: RequestId,
+        chat_id: ChatId,
+        ids: &[MessageId],
+    ) {
         self.own_deletes
-            .extend(ids.iter().map(|id| (chat_id.0, id.0)));
+            .extend(ids.iter().map(|id| ((chat_id.0, id.0), request)));
+    }
+
+    /// `request` was not sent or was refused: what it named is still there.
+    pub(crate) fn own_delete_failed(&mut self, request: RequestId) {
+        self.own_deletes.retain(|_, asked| *asked != request);
     }
 
     /// A new message arrived; `row` is built only when it is remembered.
     pub(crate) fn note_new(&mut self, row: impl FnOnce() -> HistoryMessage) {
-        if !prefs().keep_deleted {
+        let prefs = prefs();
+        if !prefs.keep_deleted && !prefs.keep_edits {
             return;
         }
         let row = row();
@@ -124,6 +142,13 @@ impl OxiState {
             && prefs.read_after_reply
             && !self.replied.contains(&(chat_id, topic))
         {
+            self.replied.push((chat_id, topic));
+        }
+    }
+
+    /// A chat [`Self::take_replied`] gave that could not be read yet.
+    pub(crate) fn read_replied_later(&mut self, chat_id: ChatId, topic: Option<MessageTopic>) {
+        if !self.replied.contains(&(chat_id, topic)) {
             self.replied.push((chat_id, topic));
         }
     }
@@ -178,14 +203,36 @@ impl Session {
     /// The user's own request is what removes messages of this chat now.
     /// TDLib deletes locally first, so the update comes before the answer.
     fn clearing_chat(&self, chat_id: ChatId) -> bool {
-        [
-            RequestPurpose::DeleteChat,
-            RequestPurpose::DeleteChatHistory,
-            RequestPurpose::DeleteChatMessagesByDate,
-            RequestPurpose::DeleteChatMessagesBySender,
-        ]
-        .into_iter()
-        .any(|purpose| self.requests.has_purpose_for_chat(purpose, chat_id))
+        !self
+            .requests
+            .ids_for_chat_where(chat_id, |purpose| {
+                clears_whole_chat(purpose)
+                    || matches!(
+                        purpose,
+                        RequestPurpose::DeleteChatMessagesByDate
+                            | RequestPurpose::DeleteChatMessagesBySender
+                            | RequestPurpose::Threads(
+                                ThreadsPurpose::DeleteForumTopic { .. }
+                                    | ThreadsPurpose::DeleteSavedMessagesTopicHistory { .. }
+                                    | ThreadsPurpose::DeleteDirectMessagesChatTopicHistory { .. }
+                            )
+                    )
+            })
+            .is_empty()
+    }
+
+    /// The user cleared or deleted the chat: its kept copies go too.
+    pub(crate) fn kept_chat_cleared(&mut self, answered: &PendingRequest) {
+        let Some(chat_id) = answered
+            .chat_id
+            .filter(|_| clears_whole_chat(answered.purpose))
+        else {
+            return;
+        };
+        let kept: Vec<MessageId> = self.oxi.kept.of_chat(chat_id).map(|row| row.id).collect();
+        self.forget_kept_messages(chat_id, &kept);
+        self.oxi.recent.remove_chat(chat_id);
+        self.oxi.edits.remove_chat(chat_id);
     }
 
     /// `updateDeleteMessages` for good: keep what may be kept and mark it.
@@ -202,7 +249,8 @@ impl Session {
         for id in message_ids {
             let key = (chat_id.0, id.0);
             let recent = self.oxi.recent.remove(&key);
-            let own = self.oxi.own_deletes.remove(&key);
+            let own = self.oxi.own_deletes.remove(&key).is_some()
+                | super::agent_deletes::take(&self.account, chat_id, *id);
             if refused || own {
                 self.oxi.edits.remove(&key);
                 self.oxi.kept.remove(&key);
@@ -252,7 +300,10 @@ impl Session {
                 to_end: !history.stops_short_of(latest),
             };
             for row in &rows {
-                if window.covers(row.id) && !history.contains(row.id) {
+                if let Some(loaded) = history.messages.get_mut(&row.id.0) {
+                    // A page asked for before the deletion brought it back.
+                    loaded.extras.deleted_at = row.extras.deleted_at;
+                } else if window.covers(row.id) {
                     history.messages.insert(row.id.0, row.clone());
                 }
             }
@@ -261,21 +312,30 @@ impl Session {
             if *topic_chat != chat_id.0 {
                 continue;
             }
-            let window = Window {
-                oldest: topic.messages.keys().next().copied().map(MessageId),
-                newest: topic.messages.keys().next_back().copied().map(MessageId),
-                from_start: topic.loaded_complete(),
-                to_end: !topic.has_newer(),
-            };
-            for row in &rows {
-                if row.extras.topic == Some(MessageTopic::Forum(*topic_id))
-                    && window.covers(row.id)
-                    && !topic.messages.contains_key(&row.id.0)
-                {
-                    topic.messages.insert(row.id.0, row.clone());
-                }
-            }
+            restore_in(topic, &rows, |row| {
+                row.extras.topic == Some(MessageTopic::Forum(*topic_id))
+            });
         }
+    }
+
+    /// [`Self::restore_kept_messages`] for the comment thread each window
+    /// shows. Its pages are asked for in the chat it was opened from, so
+    /// this runs for whatever chat answered.
+    pub(crate) fn restore_kept_in_threads(&mut self) {
+        if self.oxi.kept.map.is_empty() {
+            return;
+        }
+        self.in_every_view(|session| {
+            let Some(thread) = session.threads.thread.as_mut() else {
+                return;
+            };
+            let in_thread = Some(MessageTopic::Thread(thread.thread_id));
+            let rows: Vec<HistoryMessage> =
+                session.oxi.kept.of_chat(thread.chat_id).cloned().collect();
+            restore_in(&mut thread.history, &rows, |row| {
+                row.extras.topic == in_thread
+            });
+        });
     }
 
     /// The user removes kept rows from this device. Returns the other ids,
@@ -357,6 +417,37 @@ impl Session {
             versions.remove(0);
         }
         self.oxi.edits.insert(key, versions);
+    }
+}
+
+/// Whether the user's request leaves nothing of the chat.
+fn clears_whole_chat(purpose: RequestPurpose) -> bool {
+    matches!(
+        purpose,
+        RequestPurpose::DeleteChat
+            | RequestPurpose::DeleteChatHistory
+            | RequestPurpose::RemoveChatFromList
+    )
+}
+
+/// Put the kept `rows` that `belongs` picks back into a topic or thread.
+fn restore_in(
+    topic: &mut TopicHistory,
+    rows: &[HistoryMessage],
+    belongs: impl Fn(&HistoryMessage) -> bool,
+) {
+    let window = Window {
+        oldest: topic.messages.keys().next().copied().map(MessageId),
+        newest: topic.messages.keys().next_back().copied().map(MessageId),
+        from_start: topic.loaded_complete(),
+        to_end: !topic.has_newer(),
+    };
+    for row in rows {
+        if let Some(loaded) = topic.messages.get_mut(&row.id.0) {
+            loaded.extras.deleted_at = row.extras.deleted_at;
+        } else if belongs(row) && window.covers(row.id) {
+            topic.messages.insert(row.id.0, row.clone());
+        }
     }
 }
 

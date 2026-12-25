@@ -117,19 +117,35 @@ pub(super) fn follow_streamer_mode(window: &Window, cx: &mut App) {
     followers.retain(|follower| open.contains(follower));
     followers.push(handle);
     if quill::oxi::prefs().streamer {
-        let _ = apply_sharing(window, true);
+        apply_streamer_mode(window, FRAMES_TO_TRY);
+    }
+}
+
+/// Frames a window that has no native handle yet is asked again for.
+const FRAMES_TO_TRY: u8 = 10;
+
+fn apply_streamer_mode(window: &Window, tries: u8) {
+    if apply_sharing(window, quill::oxi::prefs().streamer) {
+        return;
+    }
+    match tries.checked_sub(1) {
+        Some(left) => {
+            window.on_next_frame(move |window, _| apply_streamer_mode(window, left));
+        }
+        None => eprintln!("quill: the system refused to change a window's screen capture"),
     }
 }
 
 /// The switch was changed. The main window and chat windows, which also
 /// answer to secret chats, take it over as they draw.
 pub(super) fn streamer_mode_changed(cx: &mut App) {
-    let on = quill::oxi::prefs().streamer;
     let followers = cx.default_global::<StreamerWindows>().0.clone();
     // A window can't be updated while its own click is handled.
     cx.defer(move |cx| {
         for follower in followers {
-            let _ = follower.update(cx, |_, window, _| apply_sharing(window, on));
+            let _ = follower.update(cx, |_, window, _| {
+                apply_streamer_mode(window, FRAMES_TO_TRY)
+            });
         }
     });
 }

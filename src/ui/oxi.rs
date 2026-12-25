@@ -5,6 +5,7 @@
 
 use super::app::QuillApp;
 use super::message_menu_ui::{MenuRow, menu_row};
+use super::message_text::format_unix_date_time;
 use super::shell::{DialogKind, QuillShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::ActiveTheme;
@@ -139,6 +140,28 @@ impl QuillApp {
         cx.notify();
     }
 
+    /// The box's texts, newest first, each under when it was written.
+    fn edit_history_entries(&self) -> Vec<(SharedString, String)> {
+        let Some((chat_id, message_id)) = self.chat_ui.edit_history else {
+            return Vec::new();
+        };
+        let Some(session) = self.session() else {
+            return Vec::new();
+        };
+        let current = session
+            .loaded_message(chat_id, message_id)
+            .and_then(|message| editable_text(&message.content))
+            .map(|text| (tr(keys::Q_OXI_CURRENT_TEXT).into(), text));
+        let earlier = session.oxi.versions(chat_id, message_id).iter().rev();
+        current
+            .into_iter()
+            .chain(earlier.map(|version| {
+                let date = format_unix_date_time(i64::from(version.date));
+                (date.into(), version.text.clone())
+            }))
+            .collect()
+    }
+
     fn build_edit_history_dialog(
         app: &Entity<QuillApp>,
         shell: &Entity<QuillShell>,
@@ -150,22 +173,7 @@ impl QuillApp {
                 this.close_edit_history(cx);
             });
         app.update(cx, |this, cx| {
-            let mut entries: Vec<(SharedString, String)> = Vec::new();
-            if let Some((chat_id, message_id)) = this.chat_ui.edit_history
-                && let Some(session) = this.session()
-            {
-                let current = session
-                    .loaded_message(chat_id, message_id)
-                    .and_then(|message| editable_text(&message.content));
-                entries.extend(current.map(|text| (tr(keys::Q_OXI_CURRENT_TEXT).into(), text)));
-                entries.extend(session.oxi.versions(chat_id, message_id).iter().rev().map(
-                    |version| {
-                        let date =
-                            crate::ui::message_text::format_unix_date_time(i64::from(version.date));
-                        (date.into(), version.text.clone())
-                    },
-                ));
-            }
+            let entries = this.edit_history_entries();
             let muted = cx.theme().muted_foreground;
             let body = div()
                 .debug_selector(|| "edit-history".into())

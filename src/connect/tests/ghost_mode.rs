@@ -56,6 +56,21 @@ fn ghost_mode_sends_no_typing_status() {
 }
 
 #[test]
+fn turning_ghost_mode_on_takes_the_typing_status_back() {
+    let mut h = open_chat(OxiPrefs::default());
+    h.driver.sync_outgoing_typing("hello", false, 0).unwrap();
+    set_prefs(ghost());
+    h.driver.sync_outgoing_typing("hello", false, 1).unwrap();
+    h.driver.sync_outgoing_typing("hello", false, 2).unwrap();
+    let actions: Vec<_> = h
+        .sent("sendChatAction", ALICE)
+        .iter()
+        .map(|sent| sent["action"]["@type"].clone())
+        .collect();
+    assert_eq!(actions, ["chatActionTyping", "chatActionCancel"]);
+}
+
+#[test]
 fn ghost_mode_watches_stories_unseen() {
     let mut h = open_chat(ghost());
     assert_eq!(h.driver.open_story(ALICE, 5), Ok(None));
@@ -88,6 +103,38 @@ fn a_reply_reads_nothing_with_the_switch_off() {
         ..ghost()
     });
     sent_a_reply(&mut h);
+    assert!(!h.driver.read_replied_chats());
+    assert!(h.sent("viewMessages", ALICE).is_empty());
+}
+
+#[test]
+fn a_reply_waits_for_the_read_that_is_out() {
+    let mut h = open_chat(ghost());
+    sent_a_reply(&mut h);
+    assert!(h.driver.read_replied_chats());
+    let first = h.sent("viewMessages", ALICE)[0]["@extra"].clone();
+    sent_a_reply(&mut h);
+    assert!(!h.driver.read_replied_chats(), "one read at a time");
+    h.ingest(&format!(r#"{{"@type":"ok","@extra":{first}}}"#));
+    assert!(h.driver.read_replied_chats(), "and then the second reply's");
+}
+
+/// Telegram files every reply in a group under the thread it starts.
+#[test]
+fn only_a_reply_in_an_open_thread_leaves_the_chat_unread() {
+    let reply = r#"{"@type":"updateMessageSendSucceeded","message":{"@type":"message","id":61,"chat_id":7,"is_outgoing":true,"date":1700000000,"topic_id":{"@type":"messageTopicThread","message_thread_id":58},"content":{"@type":"messageText","text":{"@type":"formattedText","text":"m61","entities":[]}}},"old_message_id":-1}"#;
+    let mut h = open_chat(ghost());
+    h.ingest(reply);
+    assert!(h.driver.read_replied_chats(), "written in the chat itself");
+
+    let mut h = open_chat(ghost());
+    let request = h.driver.session.begin_thread(ALICE, MessageId(58));
+    h.ingest(&format!(
+        r#"{{"@type":"messageThreadInfo","@extra":"{}","chat_id":7,"message_thread_id":58,"reply_info":{{"@type":"messageReplyInfo","reply_count":1,"recent_replier_ids":[],"last_read_inbox_message_id":0,"last_read_outbox_message_id":0,"last_message_id":59}},"unread_message_count":0,"messages":[{}]}}"#,
+        request.0,
+        message_json(ALICE.0, 58, false)
+    ));
+    h.ingest(reply);
     assert!(!h.driver.read_replied_chats());
     assert!(h.sent("viewMessages", ALICE).is_empty());
 }

@@ -9,6 +9,7 @@
 //! - [`kept`]: the messages kept per account, a field of `Session`.
 #![deny(clippy::indexing_slicing)]
 
+pub(crate) mod agent_deletes;
 pub mod kept;
 pub mod prefs;
 

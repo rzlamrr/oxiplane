@@ -284,11 +284,14 @@ impl<S: JsonSender> ConnectDriver<S> {
                 let extra = self
                     .session
                     .request(RequestPurpose::DeleteMessages, Some(chat_id));
-                self.session.oxi.note_own_delete(chat_id, &[message_id]);
+                self.session
+                    .oxi
+                    .note_own_delete(extra, chat_id, &[message_id]);
                 self.send_json_request(
                     extra,
                     &delete_messages(extra, chat_id, &[message_id], revoke),
                 )
+                .inspect_err(|_| self.session.oxi.own_delete_failed(extra))
                 .map(Some)
             }
         }
