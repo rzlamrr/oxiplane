@@ -141,5 +141,7 @@ pub struct Session {
     /// Stories, the story tray, albums, archive, posting, viewers and close friends.
     /// Declared in `src/state/domains/stories/state.rs`.
     pub stories: Box<StoriesState>,
+    /// Messages kept after a deletion or an edit (`crate::oxi::kept`).
+    pub oxi: Box<crate::oxi::OxiState>,
     pub(crate) diagnostics: Arc<dyn DiagnosticSink>,
 }

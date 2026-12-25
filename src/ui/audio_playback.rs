@@ -829,7 +829,16 @@ impl QuillApp {
 
     pub(super) fn mark_voice_opened(&mut self, chat_id: ChatId, message_id: MessageId) {
         if let Some(live) = self.live.as_mut() {
-            let _ = live.driver.open_voice_content(chat_id, message_id);
+            // Ghost mode hides "listened", but never holds back the timer of
+            // a message meant to disappear.
+            let timed = live
+                .driver
+                .session
+                .loaded_message(chat_id, message_id)
+                .is_some_and(|message| message.self_destruct.is_some());
+            if timed || !quill::oxi::hides(quill::oxi::Hide::Read) {
+                let _ = live.driver.open_voice_content(chat_id, message_id);
+            }
             return;
         }
         let Some(session) = self.demo_session.as_mut() else {

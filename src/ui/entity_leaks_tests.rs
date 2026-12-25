@@ -659,6 +659,7 @@ fn leaving_a_settings_page_lets_go_of_what_it_made(cx: &mut TestAppContext) {
         Account,
         Notifications,
         Privacy,
+        Oxi,
         Devices,
         AgentAccess,
         Chats,

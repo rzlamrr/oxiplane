@@ -10,6 +10,15 @@ pub const SAVED_PAGE: i32 = 50;
 pub const SAVED_TOPICS_PAGE: i32 = 50;
 
 impl Session {
+    /// `loadSavedMessagesTopics` answered.
+    pub(crate) fn saved_topics_page_ok(&mut self, pending: Option<&PendingRequest>) {
+        if let Some(pending) = pending
+            && pending.purpose == RequestPurpose::LoadSavedMessagesTopics
+        {
+            self.threads.saved.page_answered(pending.id);
+        }
+    }
+
     /// `chat.view_as_topics` / `updateChatViewAsTopics`.
     pub fn set_chat_view_as_topics(&mut self, chat_id: i64, view_as_topics: bool) {
         self.threads

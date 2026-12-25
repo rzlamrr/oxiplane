@@ -61,6 +61,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         outcome.redraw(self.carrier_tick());
         outcome.progress(self.network_tick(network));
         outcome.progress(self.active_stories_tick(now));
+        outcome.progress(self.read_replied_chats());
         outcome.progress(self.chat_list_tick(now));
         outcome.progress(self.reaction_notice_tick(now));
         // Communities' full infos: their notification settings decide the

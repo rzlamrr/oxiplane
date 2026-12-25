@@ -1,0 +1,140 @@
+//! Ghost mode: what the driver holds back, and "read after reply".
+use super::chat_window::{ALICE, Harness, message_json};
+use crate::ids::MessageId;
+use crate::oxi::prefs::isolate_for_tests;
+use crate::oxi::{OxiPrefs, set_prefs};
+
+fn ghost() -> OxiPrefs {
+    OxiPrefs {
+        ghost: true,
+        ..OxiPrefs::default()
+    }
+}
+
+/// Alice's chat open with one page, under `prefs`.
+fn open_chat(prefs: OxiPrefs) -> Harness {
+    isolate_for_tests();
+    set_prefs(prefs);
+    let mut h = Harness::two_chats();
+    let page = h.driver.select_chat(ALICE).unwrap().unwrap();
+    h.answer(ALICE, page, &[58, 59, 60]);
+    h
+}
+
+fn sent_a_reply(h: &mut Harness) {
+    h.ingest(&format!(
+        r#"{{"@type":"updateMessageSendSucceeded","message":{},"old_message_id":-1}}"#,
+        message_json(ALICE.0, 61, true)
+    ));
+}
+
+#[test]
+fn ghost_mode_holds_read_receipts_back_until_it_is_off() {
+    let mut h = open_chat(ghost());
+    h.driver
+        .view_messages(ALICE, &[MessageId(59), MessageId(60)])
+        .unwrap();
+    assert!(h.sent("viewMessages", ALICE).is_empty());
+
+    set_prefs(OxiPrefs::default());
+    h.driver.maybe_view_open_messages().unwrap();
+    assert_eq!(h.sent("viewMessages", ALICE).len(), 1, "still due");
+}
+
+#[test]
+fn ghost_mode_sends_no_typing_status() {
+    let mut h = open_chat(ghost());
+    h.driver.sync_outgoing_typing("hello", false, 0).unwrap();
+    assert!(h.sent("sendChatAction", ALICE).is_empty());
+
+    set_prefs(OxiPrefs {
+        hide_typing: false,
+        ..ghost()
+    });
+    h.driver.sync_outgoing_typing("hello", false, 0).unwrap();
+    assert_eq!(h.sent("sendChatAction", ALICE).len(), 1);
+}
+
+#[test]
+fn turning_ghost_mode_on_takes_the_typing_status_back() {
+    let mut h = open_chat(OxiPrefs::default());
+    h.driver.sync_outgoing_typing("hello", false, 0).unwrap();
+    set_prefs(ghost());
+    h.driver.sync_outgoing_typing("hello", false, 1).unwrap();
+    h.driver.sync_outgoing_typing("hello", false, 2).unwrap();
+    let actions: Vec<_> = h
+        .sent("sendChatAction", ALICE)
+        .iter()
+        .map(|sent| sent["action"]["@type"].clone())
+        .collect();
+    assert_eq!(actions, ["chatActionTyping", "chatActionCancel"]);
+}
+
+#[test]
+fn ghost_mode_watches_stories_unseen() {
+    let mut h = open_chat(ghost());
+    assert_eq!(h.driver.open_story(ALICE, 5), Ok(None));
+    assert_eq!(h.driver.close_story(ALICE, 5), Ok(None));
+    assert!(h.recorder.snapshot().iter().all(|j| !j.contains("Story\"")));
+
+    set_prefs(OxiPrefs {
+        hide_story_views: false,
+        ..ghost()
+    });
+    assert!(h.driver.open_story(ALICE, 5).unwrap().is_some());
+}
+
+#[test]
+fn a_reply_reads_the_chat() {
+    let mut h = open_chat(ghost());
+    assert!(h.sent("viewMessages", ALICE).is_empty());
+    sent_a_reply(&mut h);
+    assert!(h.driver.read_replied_chats());
+    let viewed = h.sent("viewMessages", ALICE);
+    assert_eq!(viewed.len(), 1);
+    assert_eq!(viewed[0]["force_read"], true);
+    assert!(!h.driver.read_replied_chats(), "once per reply");
+}
+
+#[test]
+fn a_reply_reads_nothing_with_the_switch_off() {
+    let mut h = open_chat(OxiPrefs {
+        read_after_reply: false,
+        ..ghost()
+    });
+    sent_a_reply(&mut h);
+    assert!(!h.driver.read_replied_chats());
+    assert!(h.sent("viewMessages", ALICE).is_empty());
+}
+
+#[test]
+fn a_reply_waits_for_the_read_that_is_out() {
+    let mut h = open_chat(ghost());
+    sent_a_reply(&mut h);
+    assert!(h.driver.read_replied_chats());
+    let first = h.sent("viewMessages", ALICE)[0]["@extra"].clone();
+    sent_a_reply(&mut h);
+    assert!(!h.driver.read_replied_chats(), "one read at a time");
+    h.ingest(&format!(r#"{{"@type":"ok","@extra":{first}}}"#));
+    assert!(h.driver.read_replied_chats(), "and then the second reply's");
+}
+
+/// Telegram files every reply in a group under the thread it starts.
+#[test]
+fn only_a_reply_in_an_open_thread_leaves_the_chat_unread() {
+    let reply = r#"{"@type":"updateMessageSendSucceeded","message":{"@type":"message","id":61,"chat_id":7,"is_outgoing":true,"date":1700000000,"topic_id":{"@type":"messageTopicThread","message_thread_id":58},"content":{"@type":"messageText","text":{"@type":"formattedText","text":"m61","entities":[]}}},"old_message_id":-1}"#;
+    let mut h = open_chat(ghost());
+    h.ingest(reply);
+    assert!(h.driver.read_replied_chats(), "written in the chat itself");
+
+    let mut h = open_chat(ghost());
+    let request = h.driver.session.begin_thread(ALICE, MessageId(58));
+    h.ingest(&format!(
+        r#"{{"@type":"messageThreadInfo","@extra":"{}","chat_id":7,"message_thread_id":58,"reply_info":{{"@type":"messageReplyInfo","reply_count":1,"recent_replier_ids":[],"last_read_inbox_message_id":0,"last_read_outbox_message_id":0,"last_message_id":59}},"unread_message_count":0,"messages":[{}]}}"#,
+        request.0,
+        message_json(ALICE.0, 58, false)
+    ));
+    h.ingest(reply);
+    assert!(!h.driver.read_replied_chats());
+    assert!(h.sent("viewMessages", ALICE).is_empty());
+}

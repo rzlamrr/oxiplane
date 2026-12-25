@@ -530,6 +530,7 @@ mod onboarding;
 mod os_menus;
 mod os_open;
 mod ownership;
+mod oxi;
 mod paid_messages_channel;
 mod paid_messages_privacy;
 mod paid_messages_send;

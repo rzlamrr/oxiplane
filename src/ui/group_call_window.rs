@@ -169,6 +169,7 @@ impl QuillApp {
                         },
                         move |window, cx| {
                             window.activate_window();
+                            crate::ui::capture_block::follow_streamer_mode(window, cx);
                             let gone = weak.clone();
                             window.on_window_should_close(cx, move |_, cx| {
                                 let _ = weak.update(cx, |app, cx| {

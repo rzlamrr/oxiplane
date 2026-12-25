@@ -179,13 +179,19 @@ impl HistoryMessage {
     }
 
     pub fn can_react(&self) -> bool {
-        !self.pending() && self.id.0 > 0
+        !self.pending() && self.id.0 > 0 && !self.is_deleted()
+    }
+
+    /// Deleted on Telegram; this copy is only on this device
+    /// (`crate::oxi::kept`).
+    pub fn is_deleted(&self) -> bool {
+        self.extras.deleted_at > 0
     }
 
     /// Already-sent messages can be pinned/unpinned (live `messageProperties.can_be_pinned`
     /// stays out — same default as edit/forward/react).
     pub fn can_pin(&self) -> bool {
-        !self.pending() && self.id.0 > 0
+        !self.pending() && self.id.0 > 0 && !self.is_deleted()
     }
 
     pub fn emoji_reaction_chips(&self) -> Vec<&MessageReaction> {

@@ -13,6 +13,7 @@ mod devices;
 mod folders;
 mod language;
 mod notifications;
+mod oxi;
 mod power;
 mod privacy;
 mod shortcuts;
@@ -26,6 +27,7 @@ pub(super) fn of(page: Page) -> &'static [Entry] {
         Page::Account => account::ENTRIES,
         Page::Notifications => notifications::ENTRIES,
         Page::Privacy => privacy::ENTRIES,
+        Page::Oxi => oxi::ENTRIES,
         Page::Devices => devices::ENTRIES,
         Page::AgentAccess => agent_access::ENTRIES,
         Page::Chats => chats::ENTRIES,

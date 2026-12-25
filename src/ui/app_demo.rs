@@ -36,6 +36,7 @@ impl QuillApp {
         // Enter submits only in Enter mode; in CtrlEnter mode it inserts
         // a newline and Ctrl/Cmd+Enter sends.
         let chat_prefs = Self::load_chat_prefs();
+        Self::install_oxi_prefs();
         let demo_sink = Arc::new(MemorySink::new());
         let mut demo_session = None;
         let (live, status_note, auth_demo) = match demo {

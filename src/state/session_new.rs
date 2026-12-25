@@ -49,6 +49,7 @@ impl Session {
             my_user_id: None,
             users: HashMap::new(),
             stories: Box::new(StoriesState::new()),
+            oxi: Box::default(),
             diagnostics,
         }
     }

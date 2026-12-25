@@ -176,6 +176,7 @@ pub mod notify_prefs;
 pub mod notify_volume;
 pub mod oauth;
 pub mod owned_bots;
+pub mod oxi;
 pub mod paid_messages;
 pub mod paid_messages_guard;
 pub mod paid_reaction;

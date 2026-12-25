@@ -45,11 +45,15 @@ impl<S: JsonSender> ConnectDriver<S> {
         let extra = self
             .session
             .request(RequestPurpose::DeleteMessages, Some(confirm.chat_id));
+        self.session
+            .oxi
+            .note_own_delete(extra, confirm.chat_id, &[confirm.message_id]);
         let json = delete_messages(extra, confirm.chat_id, &[confirm.message_id], revoke);
         match self.sender.send_json(&json) {
             Ok(()) => Ok(extra),
             Err(err) => {
                 self.session.requests.take(extra);
+                self.session.oxi.own_delete_failed(extra);
                 Err(err)
             }
         }
@@ -103,11 +107,15 @@ impl<S: JsonSender> ConnectDriver<S> {
         let extra = self
             .session
             .request(RequestPurpose::DeleteMessages, Some(chat_id));
+        self.session
+            .oxi
+            .note_own_delete(extra, chat_id, message_ids);
         let json = delete_messages(extra, chat_id, message_ids, revoke && all_revocable);
         match self.sender.send_json(&json) {
             Ok(()) => Ok(extra),
             Err(err) => {
                 self.session.requests.take(extra);
+                self.session.oxi.own_delete_failed(extra);
                 Err(err)
             }
         }
@@ -153,7 +161,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             let Some(message) = self.session.loaded_message(draft.from_chat_id, *id) else {
                 return Err(ConnectSendError::InvalidRequest);
             };
-            if message.pending() || id.0 <= 0 {
+            if message.pending() || message.is_deleted() || id.0 <= 0 {
                 return Err(ConnectSendError::InvalidRequest);
             }
         }

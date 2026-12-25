@@ -851,6 +851,10 @@ impl QuillApp {
                     .into_any_element(),
             ));
         }
+        rows.extend(self.edit_history_row(chat_id, message_id, cx));
+        if message.is_deleted() {
+            rows = self.deleted_message_rows(chat_id, &message, cx);
+        }
         let mut audience_rows = self.menu_audience_rows(chat_id, &message, cx);
         self.add_origin_rows(&mut audience_rows, chat_id, &message);
         audience_rows.extend(self.menu_author_row(chat_id, message_id, cx));

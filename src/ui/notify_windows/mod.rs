@@ -377,6 +377,7 @@ impl QuillApp {
             // toasts) look up its per-window state in whichever window
             // they run for. Transparent, so the content's fade shows.
             move |window, cx| {
+                crate::ui::capture_block::follow_streamer_mode(window, cx);
                 cx.new(|cx| {
                     gpui_kit::component::Root::new(root, window, cx).bg(transparent_black())
                 })

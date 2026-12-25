@@ -637,6 +637,12 @@ impl QuillApp {
                     .is_none_or(|session| !session.message_deleted(chat_id, *id))
             })
             .collect();
+        // Kept copies of messages already deleted on Telegram go here only.
+        let ids = match (self.live.as_mut(), self.demo_session.as_deref_mut()) {
+            (Some(live), _) => live.driver.session.forget_kept_messages(chat_id, &ids),
+            (None, Some(session)) => session.forget_kept_messages(chat_id, &ids),
+            (None, None) => ids,
+        };
         let ids = ids.as_slice();
         let mut went_out = true;
         if !ids.is_empty() {

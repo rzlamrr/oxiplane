@@ -1,0 +1,215 @@
+//! Oxi features in the interface: changing the switches, the menu of a
+//! message deleted on Telegram, and the Edit History box. The page in
+//! Settings is `settings_window/oxi.rs`; the rules are `quill::oxi`.
+#![deny(clippy::indexing_slicing)]
+
+use super::app::QuillApp;
+use super::message_menu_ui::{MenuRow, menu_row};
+use super::message_text::format_unix_date_time;
+use super::shell::{DialogKind, QuillShell};
+use gpui_kit::assets::IconName;
+use gpui_kit::component::ActiveTheme;
+use gpui_kit::component::dialog::Dialog;
+use gpui_kit::*;
+use quill::ids::{ChatId, MessageId};
+use quill::lang::{keys, tr};
+use quill::message_menu::order;
+use quill::oxi::{OxiPrefs, kept::editable_text};
+use quill::state::HistoryMessage;
+use quill::telegram::envelope::effective_content;
+
+/// "Edit History" follows Copy Text's block, before Forward.
+const EDIT_HISTORY: u8 = order::COPY_POST_LINK + 1;
+
+impl QuillApp {
+    /// Startup: the saved switches take effect. Tests keep them off, each
+    /// on its own thread.
+    pub(super) fn install_oxi_prefs() {
+        #[cfg(test)]
+        quill::oxi::prefs::isolate_for_tests();
+        #[cfg(not(test))]
+        quill::oxi::set_prefs(quill::oxi::prefs::load(&Self::appearance_paths()));
+    }
+
+    /// The single funnel for the switches: change, persist, redraw every
+    /// window (streamer mode is applied as a window draws).
+    pub(super) fn set_oxi_prefs(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut OxiPrefs)) {
+        let before = quill::oxi::prefs();
+        let mut prefs = before;
+        f(&mut prefs);
+        quill::oxi::set_prefs(prefs);
+        quill::oxi::prefs::save(&Self::appearance_paths(), &prefs);
+        // Hidden or shown again at once, not at the next input.
+        self.sync_presence();
+        if prefs.streamer != before.streamer {
+            super::capture_block::streamer_mode_changed(cx);
+        }
+        cx.notify();
+        cx.refresh_windows();
+    }
+
+    /// The menu of a message that is only on this device: nothing Telegram
+    /// would have to answer.
+    pub(super) fn deleted_message_rows(
+        &self,
+        chat_id: ChatId,
+        message: &HistoryMessage,
+        cx: &mut Context<Self>,
+    ) -> Vec<MenuRow> {
+        let message_id = message.id;
+        let protected = self
+            .session()
+            .is_some_and(|session| session.chat_has_protected_content(chat_id));
+        let text = editable_text(effective_content(
+            &message.content,
+            message.ephemeral.as_ref(),
+        ))
+        .filter(|_| !protected);
+        let mut rows = Vec::new();
+        if let Some(text) = text {
+            rows.push(menu_row(
+                order::COPY_TEXT,
+                IconName::Copy,
+                "menu-copy",
+                tr(keys::Q_CHAT_COPY_TEXT),
+                false,
+                &self.frame.menu.items,
+                cx,
+                move |this, _, cx| {
+                    cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
+                    this.close_message_menu();
+                    cx.notify();
+                },
+            ));
+        }
+        rows.extend(self.edit_history_row(chat_id, message_id, cx));
+        rows.push(menu_row(
+            order::DELETE,
+            IconName::Trash,
+            "menu-remove-copy",
+            tr(keys::Q_OXI_REMOVE_COPY),
+            true,
+            &self.frame.menu.items,
+            cx,
+            move |this, _, cx| {
+                this.close_message_menu();
+                if let Some(session) = this.oxi_session_mut() {
+                    session.forget_kept_messages(chat_id, &[message_id]);
+                }
+                cx.notify();
+            },
+        ));
+        rows
+    }
+
+    /// "Edit History", for a message whose earlier text was kept.
+    pub(super) fn edit_history_row(
+        &self,
+        chat_id: ChatId,
+        message_id: MessageId,
+        cx: &mut Context<Self>,
+    ) -> Option<MenuRow> {
+        if self.session()?.oxi.versions(chat_id, message_id).is_empty() {
+            return None;
+        }
+        Some(menu_row(
+            EDIT_HISTORY,
+            IconName::Clock,
+            "menu-edit-history",
+            tr(keys::Q_OXI_EDIT_HISTORY),
+            false,
+            &self.frame.menu.items,
+            cx,
+            move |this, _, cx| {
+                this.close_message_menu();
+                this.chat_ui.edit_history = Some((chat_id, message_id));
+                cx.notify();
+            },
+        ))
+    }
+
+    fn oxi_session_mut(&mut self) -> Option<&mut quill::state::Session> {
+        match self.live.as_mut() {
+            Some(live) => Some(&mut live.driver.session),
+            None => self.demo_session.as_deref_mut(),
+        }
+    }
+
+    fn close_edit_history(&mut self, cx: &mut Context<Self>) {
+        self.chat_ui.edit_history = None;
+        cx.notify();
+    }
+
+    /// The box's texts, newest first, each under when it was written.
+    fn edit_history_entries(&self) -> Vec<(SharedString, String)> {
+        let Some((chat_id, message_id)) = self.chat_ui.edit_history else {
+            return Vec::new();
+        };
+        let Some(session) = self.session() else {
+            return Vec::new();
+        };
+        let current = session
+            .loaded_message(chat_id, message_id)
+            .and_then(|message| editable_text(&message.content))
+            .map(|text| (tr(keys::Q_OXI_CURRENT_TEXT).into(), text));
+        let earlier = session.oxi.versions(chat_id, message_id).iter().rev();
+        current
+            .into_iter()
+            .chain(earlier.map(|version| {
+                let date = format_unix_date_time(i64::from(version.date));
+                (date.into(), version.text.clone())
+            }))
+            .collect()
+    }
+
+    fn build_edit_history_dialog(
+        app: &Entity<QuillApp>,
+        shell: &Entity<QuillShell>,
+        dialog: Dialog,
+        cx: &mut App,
+    ) -> Dialog {
+        let on_close =
+            QuillShell::on_close_kind(app, shell, DialogKind::EditHistory, |this, _, cx| {
+                this.close_edit_history(cx);
+            });
+        app.update(cx, |this, cx| {
+            let entries = this.edit_history_entries();
+            let muted = cx.theme().muted_foreground;
+            let body = div()
+                .debug_selector(|| "edit-history".into())
+                .flex()
+                .flex_col()
+                .gap_4()
+                .children(entries.into_iter().map(|(when, text)| {
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_1()
+                        .child(div().text_xs().text_color(muted).child(when))
+                        .child(div().text_sm().child(text))
+                }));
+            dialog
+                .overlay(true)
+                .title(super::shell::dialog_title(tr(keys::Q_OXI_EDIT_HISTORY)))
+                .content(super::shell::one_shot_dialog_content(
+                    body.into_any_element(),
+                ))
+                .on_close(on_close)
+        })
+    }
+}
+
+super::shell::register_dialogs! {
+    EditHistory => DialogSpec::new(
+        3952,
+        |app| app.chat_ui.edit_history.is_some(),
+        QuillApp::build_edit_history_dialog,
+    )
+    .per_window()
+    .close(|app, _, cx| app.close_edit_history(cx)),
+}
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+#[path = "oxi_tests.rs"]
+mod tests;
