@@ -359,6 +359,10 @@ impl Session {
             return Some(self.story_reply_header(reply));
         }
         let (target_chat, original) = self.reply_original(message, reply);
+        // What a message filter hides is not quoted by its replies either.
+        if original.is_some_and(|original| self.message_hidden(original, None)) {
+            return None;
+        }
         let external = target_chat != message.chat_id;
         let fetched = self
             .messages

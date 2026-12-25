@@ -7278,6 +7278,7 @@ dependencies = [
  "dispatch2",
  "embed-resource",
  "encoding_rs",
+ "fancy-regex",
  "fast_image_resize",
  "flate2",
  "futures-channel",

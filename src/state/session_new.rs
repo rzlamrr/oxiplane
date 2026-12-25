@@ -21,6 +21,7 @@ impl Session {
             history_pruning: HistoryPruning::default(),
             revision: 0,
             messages: Box::new(MessagesState::new()),
+            filters: Default::default(),
             media: Box::new(MediaState::new()),
             stickers: Box::new(StickersState::new()),
             groups: Box::new(GroupsState::new()),

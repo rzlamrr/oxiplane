@@ -81,6 +81,8 @@ pub(crate) struct DialogUi {
     pub(super) business_hours: super::profile_business::BusinessHoursUi,
     /// The Disable Sharing box for this private chat.
     pub(super) disable_sharing: Option<quill::ids::ChatId>,
+    /// The message filters box (`ui/oxi_filters.rs`).
+    pub(super) message_filters: Option<super::oxi_filters::FiltersBox>,
     /// The Add-bot and Share-game boxes waiting for their request's answer.
     pub(super) box_send: super::bots_box_send::BoxSend,
 }
@@ -160,6 +162,7 @@ impl DialogUi {
             rating_comment_input,
             business_hours: Default::default(),
             disable_sharing: None,
+            message_filters: None,
         }
     }
 }

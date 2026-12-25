@@ -102,4 +102,15 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.ask_round", P, keys::Q_OXI_ASK_ROUND)
         .section(keys::Q_OXI_SEC_ASK)
         .keywords(&["confirm"]),
+    Entry::new("oxi.filters", P, keys::Q_OXI_FILTERS_ON)
+        .section(keys::Q_OXI_SEC_FILTERS)
+        .keywords(&["regex", "spam", "ads", "mute"]),
+    Entry::new("oxi.filters_in_chats", P, keys::Q_OXI_FILTERS_IN_CHATS)
+        .section(keys::Q_OXI_SEC_FILTERS),
+    Entry::new("oxi.filters_blocked", P, keys::Q_OXI_FILTERS_BLOCKED)
+        .section(keys::Q_OXI_SEC_FILTERS)
+        .keywords(&["shadow ban", "ignore"]),
+    Entry::new("oxi.filters_list", P, keys::Q_OXI_FILTERS_LIST)
+        .section(keys::Q_OXI_SEC_FILTERS)
+        .keywords(&["regular expression", "import", "export"]),
 ];

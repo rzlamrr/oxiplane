@@ -29,6 +29,7 @@ impl Session {
                     .and_then(|chat_id| self.private_chat_user_id(chat_id))
             });
             if let Some(user_id) = user_id {
+                self.note_user_blocked(user_id, blocked);
                 self.cache_profile_photo_files(&extras);
                 let photo_file_id = photo.map(|file| {
                     let id = file.id.0;

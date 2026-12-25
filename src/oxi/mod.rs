@@ -9,6 +9,7 @@
 //! - [`look`]: fonts, corners, marks and which buttons show.
 //! - [`options`]: the small options (peer IDs, seconds, questions before
 //!   sending, hidden stories, ads and similar channels, local Premium).
+//! - [`filters`]: messages hidden by the user's rules, a field of `Session`.
 //! - [`kept`]: the messages kept per account, a field of `Session`.
 //! - [`details`], [`resend`], [`tools`]: the message tools and their switches
 //!   (docs/decisions/oxi-message-tools.md).
@@ -16,6 +17,7 @@
 
 pub(crate) mod agent_deletes;
 pub mod details;
+pub mod filters;
 pub mod kept;
 pub mod look;
 pub mod options;

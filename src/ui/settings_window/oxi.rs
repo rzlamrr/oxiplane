@@ -116,6 +116,7 @@ impl QuillApp {
             .child(self.oxi_message_tools_group(cx))
             .children(self.oxi_look_groups(cx))
             .child(self.oxi_options_groups(cx))
+            .child(self.oxi_filters_group(cx))
     }
 
     fn oxi_row(&self, row: &Row, cx: &mut Context<Self>) -> AnyElement {

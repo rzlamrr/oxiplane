@@ -44,6 +44,12 @@ pub enum HeaderEntry {
     NewWindow,
     /// Quill: the Agent access page at this chat, while Agent access is on.
     AgentAccess,
+    /// The message filters that apply here, while filters are on.
+    MessageFilters,
+    /// Show the messages filters hide here (`false`), or hide them again.
+    HiddenMessages {
+        showing: bool,
+    },
     CloseSecretChat,
     ClearHistory,
     ExitChat(ExitEntry),
@@ -52,6 +58,10 @@ pub enum HeaderEntry {
 /// What the open chat looks like to the menu.
 #[derive(Debug, Clone, Copy)]
 pub struct HeaderFacts<'a> {
+    /// Message filters are on.
+    pub filters_on: bool,
+    /// Filters hide messages here; whether they show for now.
+    pub hidden_messages: Option<bool>,
     pub kind: &'a ChatKind,
     /// The private chat is the user's own (Saved Messages) chat.
     pub is_self: bool,
@@ -178,6 +188,12 @@ pub fn header_entries(facts: &HeaderFacts<'_>) -> Vec<HeaderEntry> {
     if facts.agent_access {
         out.push(HeaderEntry::AgentAccess);
     }
+    if facts.filters_on {
+        out.push(HeaderEntry::MessageFilters);
+    }
+    if let Some(showing) = facts.hidden_messages {
+        out.push(HeaderEntry::HiddenMessages { showing });
+    }
     if matches!(facts.kind, ChatKind::Secret { .. }) {
         out.push(HeaderEntry::CloseSecretChat);
     }
@@ -200,6 +216,8 @@ mod tests {
 
     fn facts(kind: &ChatKind) -> HeaderFacts<'_> {
         HeaderFacts {
+            filters_on: false,
+            hidden_messages: None,
             kind,
             is_self: false,
             is_bot: false,

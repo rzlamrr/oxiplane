@@ -361,6 +361,9 @@ impl super::app::QuillApp {
                 // app's value as it joins.
                 live.driver
                     .read_desktop_notifications(quill::settings::safe_app_root().as_deref());
+                live.driver
+                    .session
+                    .set_message_filters(quill::oxi::filters::current());
                 self.disk.seed(&mut live.driver);
                 self.put_on_screen(live);
             }
