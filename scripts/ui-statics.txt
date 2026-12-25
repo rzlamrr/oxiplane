@@ -96,3 +96,5 @@ src/ui/story_editor/paint.rs NEXT | a process-wide counter that only makes edito
 src/ui/reaction_strip.rs SERIAL | a process-wide counter that only tells one strip's play heads from another's; no window state
 src/ui/oxi_look.rs SHAPE | the corner and mark options of the whole app, set from oxi_look.json; no window state
 src/ui/oxi_look.rs TEXTS | the code font and own marks of the whole app, set from oxi_look.json; no window state
+src/ui/storage_holds.rs HELD | the cache files the process's video players have open, whichever window plays them; no window state
+src/ui/storage_holds.rs HANDED_OUT | the cache files handed to other apps, from any window, kept until Oxiplane quits; no window state

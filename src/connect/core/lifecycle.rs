@@ -79,6 +79,8 @@ impl<S: JsonSender> ConnectDriver<S> {
             external_translate: Default::default(),
             asked: Default::default(),
             last_request_sweep: None,
+            files_in_use: Vec::new(),
+            partial_shield: None,
             system_proxy: Default::default(),
             network_seen: None,
             carrier_host: None,

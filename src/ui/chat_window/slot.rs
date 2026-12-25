@@ -39,6 +39,7 @@ use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
 use oxi::ids::{ChatId, ChatMessage};
 use oxi::lang::{keys, tr};
+use oxi::media_viewer::MediaViewerItem;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -453,6 +454,23 @@ impl OxiApp {
                 slot.lock_field.clear();
             }
         }
+    }
+
+    /// What every window's media viewer and Picture-in-Picture show, the
+    /// one in place and each chat window slot's.
+    pub(in crate::ui) fn viewer_items_in_every_window(&self) -> Vec<MediaViewerItem> {
+        let of = |viewer: &ViewerUi| {
+            let current = viewer.state.current().cloned();
+            let pip = viewer.pip.as_ref().map(|link| link.item().clone());
+            current.into_iter().chain(pip)
+        };
+        let mut items: Vec<_> = of(&self.viewer).collect();
+        for slot in self.windows.slots() {
+            if let Ok(slot) = slot.try_borrow() {
+                items.extend(of(&slot.viewer));
+            }
+        }
+        items
     }
 
     /// Take the Picture-in-Picture links `pick` chooses from every
