@@ -98,6 +98,14 @@ impl QuillApp {
             .iter()
             .filter_map(|id| list.get(id).cloned())
             .collect();
+        if let Some(session) = self.session().filter(|s| s.filters.is_on()) {
+            // An album hides as one, so a change to one of its messages can
+            // reach rows outside the splice.
+            if changed.iter().any(|message| message.media_album_id != 0) {
+                return None;
+            }
+            changed.retain(|message| !session.message_hidden(message, Some(list)));
+        }
         if let Some(chat_id) = translated {
             self.apply_chat_translation(chat_id, &mut changed);
         }

@@ -48,8 +48,7 @@ impl Session {
             )
         {
             // Answered: a page the block or unblock replaced is asked again.
-            self.settings.block_note.settled(pending.id);
-            self.settings.block_change_landed(Some(pending.id));
+            self.block_list_answered(pending);
         }
         if let Some(request) = extra
             && matches!(
@@ -898,9 +897,8 @@ impl Session {
             && let RequestPurpose::Users(UsersPurpose::SetMessageSenderBlockList { block }) =
                 p.purpose
             && let Some(user_id) = p.user_id()
-            && let Some(info) = self.users_state.user_full_infos.get_mut(&user_id)
         {
-            info.blocked = block;
+            self.user_block_answered(user_id, block);
         }
         if pending.is_some_and(|p| is_auth_submit(p.purpose)) {
             self.auth_state.last_auth_error = None;

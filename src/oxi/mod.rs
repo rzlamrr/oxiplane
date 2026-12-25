@@ -6,10 +6,12 @@
 //!
 //! - [`prefs`]: the switches. One process-wide set, read by the driver and
 //!   the views wherever a request would go out.
+//! - [`filters`]: messages hidden by the user's rules, a field of `Session`.
 //! - [`kept`]: the messages kept per account, a field of `Session`.
 #![deny(clippy::indexing_slicing)]
 
 pub(crate) mod agent_deletes;
+pub mod filters;
 pub mod kept;
 pub mod prefs;
 

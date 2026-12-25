@@ -160,6 +160,9 @@ impl Session {
     /// title, no verified mute/read state) rather than guessing.
     pub(crate) fn notification_decision(&self, message: &ParsedMessage) -> Option<OsNotification> {
         let chat = self.chats.get(&message.chat_id.0)?;
+        if self.parsed_hidden(message) {
+            return None;
+        }
         let chat_muted = self.effective_muted(chat);
         // tdesktop `notificationHeader`: the sender in groups, never in a
         // private chat or for a post signed by the chat itself.

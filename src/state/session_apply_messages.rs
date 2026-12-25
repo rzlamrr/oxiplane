@@ -419,13 +419,15 @@ impl Session {
                 let content = effective_content(&message.content, message.ephemeral.as_ref());
                 let preview = content.preview();
                 let style = preview_style(content, &preview);
-                (preview, style)
+                (preview, style, content.clone())
             });
-            if let Some((preview, style)) = styled
-                && let Some(chat) = self.chats.get_mut(&chat_id.0)
-                && let Some(last) = chat.last.as_mut()
-            {
-                last.restyle(preview, style);
+            if let Some((preview, style, content)) = styled {
+                if let Some(chat) = self.chats.get_mut(&chat_id.0)
+                    && let Some(last) = chat.last.as_mut()
+                {
+                    last.restyle(preview, style);
+                }
+                self.refilter_edited_preview(chat_id, &content);
             }
         }
     }
@@ -494,6 +496,7 @@ impl Session {
                 .and_then(|chat| chat.last.as_mut())
         {
             last.restyle(preview, style);
+            self.refilter_edited_preview(chat_id, &content);
         }
     }
 

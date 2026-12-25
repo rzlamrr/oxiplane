@@ -852,6 +852,7 @@ impl QuillApp {
             ));
         }
         rows.extend(self.edit_history_row(chat_id, message_id, cx));
+        rows.extend(self.filter_menu_rows(chat_id, &message, cx));
         if message.is_deleted() {
             rows = self.deleted_message_rows(chat_id, &message, cx);
         }

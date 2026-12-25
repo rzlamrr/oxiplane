@@ -113,6 +113,7 @@ impl QuillApp {
             .child(group(Some(tr(keys::Q_OXI_SEC_GHOST)), ghost))
             .child(group(Some(tr(keys::Q_OXI_SEC_KEPT)), kept))
             .child(group(Some(tr(keys::Q_OXI_SEC_STREAMER)), [streamer]))
+            .child(self.oxi_filters_group(cx))
     }
 
     fn oxi_row(&self, row: &Row, cx: &mut Context<Self>) -> AnyElement {

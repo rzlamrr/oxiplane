@@ -112,6 +112,8 @@ fast_image_resize = { version = "6", optional = true }
 moxcms = { version = "0.8", optional = true }
 log = "0.4"
 qrcode = { version = "0.15", optional = true, default-features = false, features = ["image"] }
+# Message filters: look-around and back-references, as in filters written for ICU (already in the tree via syntect).
+fancy-regex = "0.16"
 rand = "0.10"
 # Window handles: macOS sharing type, Windows display affinity (capture blocking).
 raw-window-handle = { version = "0.6.2", optional = true }

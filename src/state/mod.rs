@@ -157,6 +157,7 @@ pub use session_group_manage::ManageRows;
 mod session_first_unread;
 mod session_history_window;
 pub use session_first_unread::FirstUnread;
+mod session_filters;
 mod session_links_boosts;
 mod session_members;
 mod session_message_menu;

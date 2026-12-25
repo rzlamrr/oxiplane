@@ -85,16 +85,31 @@ pub fn big_emoji_count_with_entities(
     (count > 0 && count <= 3).then_some(count)
 }
 
-pub fn big_emoji_count(text: &str) -> Option<usize> {
-    use std::collections::HashSet;
-    use std::sync::OnceLock;
-    use unicode_segmentation::UnicodeSegmentation;
-    static KNOWN: OnceLock<HashSet<String>> = OnceLock::new();
-    let known = KNOWN.get_or_init(|| {
+/// Every emoji of the catalog, without variation selectors.
+fn known_emoji() -> &'static std::collections::HashSet<String> {
+    static KNOWN: std::sync::OnceLock<std::collections::HashSet<String>> =
+        std::sync::OnceLock::new();
+    KNOWN.get_or_init(|| {
         catalog()
             .map(|entry| entry.emoji.replace('\u{fe0f}', ""))
             .collect()
-    });
+    })
+}
+
+/// Whether `text` is emoji and spaces only, however many.
+pub fn is_only_emoji(text: &str) -> bool {
+    use unicode_segmentation::UnicodeSegmentation;
+    let known = known_emoji();
+    !text.trim().is_empty()
+        && text
+            .graphemes(true)
+            .filter(|grapheme| !grapheme.chars().all(char::is_whitespace))
+            .all(|grapheme| known.contains(&grapheme.replace('\u{fe0f}', "")))
+}
+
+pub fn big_emoji_count(text: &str) -> Option<usize> {
+    use unicode_segmentation::UnicodeSegmentation;
+    let known = known_emoji();
     let mut count = 0;
     for grapheme in text.graphemes(true) {
         if grapheme.chars().all(char::is_whitespace) {

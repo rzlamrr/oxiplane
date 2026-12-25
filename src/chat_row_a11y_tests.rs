@@ -65,6 +65,7 @@ fn last_msg(
         },
         sender: String::new(),
         thumb: None,
+        filter: None,
         message: ChatLastMessage {
             id: MessageId(100),
             date: 1_790_631_720,

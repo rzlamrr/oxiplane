@@ -203,11 +203,34 @@ impl<S: JsonSender> ConnectDriver<S> {
 
     /// The first page again once a block or unblock that replaced a page in
     /// flight has landed (the list is `Outdated`).
-    pub(crate) fn refetch_blocked_senders(&mut self) -> Result<(), ConnectSendError> {
+    pub fn refetch_blocked_senders(&mut self) -> Result<(), ConnectSendError> {
         if self.session.settings.blocked_senders.is_outdated() {
             self.ask_blocked_page(0)?;
         }
-        Ok(())
+        self.load_blocked_for_filters()
+    }
+
+    /// "Hide messages from blocked users" needs the whole block list, page
+    /// by page. Each length is asked from once, so a page that fails or
+    /// brings nothing new ends it until the next start.
+    fn load_blocked_for_filters(&mut self) -> Result<(), ConnectSendError> {
+        let rules = self.session.filters.engine().rules();
+        let settings = &self.session.settings;
+        if !rules.enabled
+            || !rules.hide_from_blocked
+            || settings.blocked_senders.is_loading()
+            || !self.chats_path_active()
+        {
+            return Ok(());
+        }
+        let loaded = settings.blocked_ids().len();
+        let complete = settings.blocked_senders.data().is_some()
+            && loaded >= settings.blocked_total().max(0) as usize;
+        if complete || self.session.filters.block_pages_asked == Some(loaded) {
+            return Ok(());
+        }
+        self.session.filters.block_pages_asked = Some(loaded);
+        self.ask_blocked_page(loaded)
     }
 
     /// Slice S3: unblock a user (`setMessageSenderBlockList` with a null

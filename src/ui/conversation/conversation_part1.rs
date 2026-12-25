@@ -803,6 +803,10 @@ impl QuillApp {
                     cx,
                 );
                 self.history.rows_key = Some(key);
+                let list = match self.all_hidden_pane(cx) {
+                    Some(note) => pane(note),
+                    None => list,
+                };
                 let list = super::older_retry::with_older_retry(list, older, cx);
                 super::older_retry::with_newer_retry(list, newer, cx)
             },

@@ -390,6 +390,10 @@ const KEPT: &[(&str, &str)] = &[
     ("ton_wallet_prefs.json", "display currency only"),
     ("appearance_prefs.json", "app-wide"),
     ("chat_prefs.json", "app-wide"),
+    (
+        "oxi_filters.json",
+        "app-wide message filters: the user wrote them for every account",
+    ),
     ("oxi_prefs.json", "app-wide switches"),
     ("spellcheck_languages.json", "app-wide"),
     ("spellcheck_words.json", "app-wide dictionary"),

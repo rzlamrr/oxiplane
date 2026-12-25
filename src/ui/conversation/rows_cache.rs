@@ -35,6 +35,8 @@ pub(in crate::ui) struct HistoryRowsKey {
     highlight: Option<MessageId>,
     ui: u64,
     translate: u64,
+    /// What message filters hide (`FilterState::revision`).
+    filters: u64,
     today: i64,
 }
 
@@ -108,7 +110,14 @@ impl QuillApp {
             highlight,
             ui: self.history_rows_ui_hash(),
             translate: self.translate_revision(),
+            filters: self.session().map_or(0, |s| s.filters.revision()),
             today,
+        };
+        let list = source.messages;
+        let messages = || {
+            let mut messages = messages();
+            self.drop_hidden_messages(list, &mut messages);
+            messages
         };
         let input = match self.history.rows_key.as_ref() {
             Some(old) if *old == key => RowsInput::Keep,
@@ -118,6 +127,23 @@ impl QuillApp {
             _ => RowsInput::Build(messages()),
         };
         (key, input)
+    }
+
+    /// Leave out what the user's message filters hide. Rows that are not
+    /// messages of `list` (a notice, a thread's root post) stay.
+    fn drop_hidden_messages(
+        &self,
+        list: Option<&quill::state::HistoryMessages>,
+        messages: &mut Vec<HistoryMessage>,
+    ) {
+        if let Some(session) = self.session().filter(|s| s.filters.is_on())
+            && let Some(list) = list
+        {
+            messages.retain(|message| {
+                list.get(&message.id.0)
+                    .is_none_or(|own| !session.message_hidden(own, Some(list)))
+            });
+        }
     }
 
     /// Patch the rows when messages only changed in place and kept their
@@ -161,6 +187,14 @@ impl QuillApp {
         }
         let mut changed: Vec<HistoryMessage> =
             ids.iter().filter_map(|id| list.get(id).cloned()).collect();
+        // An edit can hide a message or its whole album.
+        if let Some(session) = self.session()
+            && changed
+                .iter()
+                .any(|message| session.message_hidden(message, Some(list)))
+        {
+            return None;
+        }
         if let Some(chat_id) = translated {
             self.apply_chat_translation(chat_id, &mut changed);
         }

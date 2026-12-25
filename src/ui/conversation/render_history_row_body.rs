@@ -394,6 +394,9 @@ impl QuillApp {
     /// The window stops short of the latest message and its end is near:
     /// load the next newer page (the driver dedupes in-flight requests).
     pub(in crate::ui) fn maybe_auto_load_newer(&mut self, cx: &mut Context<Self>) {
+        if self.filters_stop_paging() {
+            return;
+        }
         let in_thread = self.thread_active();
         if let Some(live) = self.live.as_mut()
             && (in_thread || live.driver.session.threads.thread.is_none())
@@ -558,6 +561,9 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn maybe_auto_load_older(&mut self, cx: &mut Context<Self>) {
+        if self.filters_stop_paging() {
+            return;
+        }
         if let Some(live) = self.live.as_mut() {
             // Phase 5.1: a topic view pages its own history.
             let result = if live.driver.session.threads.saved.tag_search.is_some() {
