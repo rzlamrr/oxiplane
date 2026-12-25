@@ -59,7 +59,7 @@ impl Session {
         } else {
             self.messages.draft_clears.push(ack);
         }
-        self.remember_files(&message.files);
+        self.remember_message_files(&message.files);
         self.messages
             .scheduled_messages
             .replace_id(old_message_id, message);
@@ -316,7 +316,7 @@ impl Session {
                     crate::telegram::envelope::MessageSendState::Sent,
                 );
                 self.note_bot_message(&message);
-                self.remember_files(&message.files);
+                self.remember_message_files(&message.files);
                 self.stickers.effects.watch.renamed(
                     crate::ids::ChatMessage::new(chat_id, old_message_id),
                     crate::ids::ChatMessage::new(chat_id, message.id),
@@ -380,7 +380,7 @@ impl Session {
                     ),
                 };
                 self.note_last_message_send_state(chat_id, old_message_id, message.id, failed);
-                self.remember_files(&message.files);
+                self.remember_message_files(&message.files);
                 self.stickers.effects.watch.renamed(
                     crate::ids::ChatMessage::new(chat_id, old_message_id),
                     crate::ids::ChatMessage::new(chat_id, message.id),
@@ -649,7 +649,7 @@ impl Session {
                         message_id,
                     }) = pending.purpose
                 {
-                    self.remember_files(&message.files);
+                    self.remember_message_files(&message.files);
                     self.groups
                         .stats
                         .accept_post(chat_id, message_id, pending.id, &message);
@@ -689,7 +689,7 @@ impl Session {
                     Some(RequestPurpose::EditMessage | RequestPurpose::EditMessageChecklist)
                 ) && message.scheduling_state.is_some()
                 {
-                    self.remember_files(&message.files);
+                    self.remember_message_files(&message.files);
                     self.messages.scheduled_messages.upsert(message);
                 } else if let Some(request) =
                     pending.filter(|p| p.purpose == RequestPurpose::SendMessage)

@@ -428,7 +428,28 @@ impl ChatUi {
     pub(super) fn edit_sending(&self) -> Option<oxi::ids::RequestId> {
         match self.edit_mode.as_ref()?.stage {
             EditStage::Sending { request, .. } => Some(request),
-            EditStage::Editing | EditStage::ConfirmingCancel | EditStage::Waiting { .. } => None,
+            EditStage::Editing
+            | EditStage::ConfirmingCancel
+            | EditStage::Waiting { .. }
+            | EditStage::Deleting { .. } => None,
+        }
+    }
+
+    /// The delete of the edited message that is out.
+    pub(super) fn edit_deleting(&self) -> Option<oxi::ids::RequestId> {
+        match self.edit_mode.as_ref()?.stage {
+            EditStage::Deleting { request } => Some(request),
+            EditStage::Editing
+            | EditStage::ConfirmingCancel
+            | EditStage::Waiting { .. }
+            | EditStage::Sending { .. } => None,
+        }
+    }
+
+    /// The edited message is being deleted as `request`.
+    pub(super) fn mark_edit_deleting(&mut self, request: oxi::ids::RequestId) {
+        if let Some(mode) = self.edit_mode.as_mut() {
+            mode.stage = EditStage::Deleting { request };
         }
     }
 
@@ -436,7 +457,10 @@ impl ChatUi {
     pub(super) fn sent_edit(&self) -> Option<&ComposerEdit> {
         match &self.edit_mode.as_ref()?.stage {
             EditStage::Sending { sent, .. } => Some(&sent.edit),
-            EditStage::Editing | EditStage::ConfirmingCancel | EditStage::Waiting { .. } => None,
+            EditStage::Editing
+            | EditStage::ConfirmingCancel
+            | EditStage::Waiting { .. }
+            | EditStage::Deleting { .. } => None,
         }
     }
 
@@ -444,7 +468,10 @@ impl ChatUi {
     pub(super) fn save_waits_for(&self) -> Option<&oxi::composer::RenderToken> {
         match &self.edit_mode.as_ref()?.stage {
             EditStage::Waiting { read, .. } => Some(read.token()),
-            EditStage::Editing | EditStage::ConfirmingCancel | EditStage::Sending { .. } => None,
+            EditStage::Editing
+            | EditStage::ConfirmingCancel
+            | EditStage::Sending { .. }
+            | EditStage::Deleting { .. } => None,
         }
     }
 
@@ -525,7 +552,7 @@ impl ChatUi {
         if let Some(mode) = self.edit_mode.as_mut()
             && matches!(
                 mode.stage,
-                EditStage::Sending { .. } | EditStage::Waiting { .. }
+                EditStage::Sending { .. } | EditStage::Waiting { .. } | EditStage::Deleting { .. }
             )
         {
             mode.stage = EditStage::Editing;
