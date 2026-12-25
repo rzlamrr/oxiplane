@@ -149,7 +149,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         task_id: i32,
     ) -> Result<RequestId, ConnectSendError> {
         let list = self.sent_checklist(chat_id, message_id)?;
-        if !self.session.my_is_premium() {
+        if !self.session.has_paid_premium() {
             return Err(ConnectSendError::InvalidRequest);
         }
         let (done, not_done) =
@@ -169,7 +169,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         texts: &[String],
     ) -> Result<RequestId, ConnectSendError> {
         let list = self.sent_checklist(chat_id, message_id)?;
-        if !self.session.my_is_premium() || !list.can_add_tasks {
+        if !self.session.has_paid_premium() || !list.can_add_tasks {
             return Err(ConnectSendError::InvalidRequest);
         }
         let tasks =
@@ -201,7 +201,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         let allowed = self.session.chats.get(&chat_id.0).is_some_and(|chat| {
             chat.can_post() && crate::checklist::can_create_checklist(chat, true)
         });
-        if !allowed || !self.session.my_is_premium() || self.topic_send_is_closed(chat_id) {
+        if !allowed || !self.session.has_paid_premium() || self.topic_send_is_closed(chat_id) {
             return Err(ConnectSendError::InvalidRequest);
         }
         let title = draft.title.trim().to_string();

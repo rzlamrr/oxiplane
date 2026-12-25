@@ -39,7 +39,7 @@ impl QuillApp {
     /// the Premium preview when the account has no Premium (tdesktop
     /// `MainMenu::chooseEmojiStatus`).
     pub(super) fn open_emoji_status_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.session().is_some_and(|s| s.my_is_premium()) {
+        if !self.session().is_some_and(|s| s.has_paid_premium()) {
             self.open_premium_at(quill::premium_hub::PremiumFeature::EmojiStatus, cx);
             return;
         }

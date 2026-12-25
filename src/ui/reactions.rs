@@ -286,7 +286,7 @@ impl QuillApp {
         let muted = cx.theme().muted_foreground;
         // Telegram Desktop offers custom emoji to Premium accounts only
         // (`reactions_settings_box.cpp`: `premium || !id.custom()`).
-        let premium = session.is_some_and(|s| s.my_is_premium());
+        let premium = session.is_some_and(|s| s.has_paid_premium());
         let mut strip = div()
             .flex()
             .flex_wrap()

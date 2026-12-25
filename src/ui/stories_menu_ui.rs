@@ -108,7 +108,7 @@ impl QuillApp {
             && !tray.stories.iter().any(|story| story.is_live);
         offered.then(|| {
             quill::story_stealth::StealthEntry::of(
-                session.my_is_premium(),
+                session.has_paid_premium(),
                 session.stories.stealth,
                 now_unix_secs(),
             )

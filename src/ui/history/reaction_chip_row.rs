@@ -376,7 +376,7 @@ impl QuillApp {
         tag: quill::telegram::envelope::ReactionType,
         cx: &mut Context<Self>,
     ) {
-        if self.session().is_some_and(|s| s.my_is_premium()) {
+        if self.session().is_some_and(|s| s.has_paid_premium()) {
             self.filter_saved_tag_ui(Some(tag), cx);
             cx.notify();
         } else {

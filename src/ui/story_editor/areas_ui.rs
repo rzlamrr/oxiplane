@@ -131,7 +131,7 @@ impl QuillApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self.session().is_some_and(|s| s.my_is_premium()) {
+        if !self.session().is_some_and(|s| s.has_paid_premium()) {
             self.set_note(StatusNote::info(tr_with(
                 keys::STORY_LINK_PREMIUM,
                 &[("link", tr(keys::STORY_PERIOD_PREMIUM_LINK))],

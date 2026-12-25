@@ -576,7 +576,7 @@ impl Session {
         message_id: MessageId,
         choice: &ReactionChoice,
     ) -> Option<PremiumFeature> {
-        if self.my_is_premium() {
+        if self.has_paid_premium() {
             return None;
         }
         let reactions = self

@@ -166,7 +166,7 @@ impl QuillApp {
         secs: i32,
         cx: &mut Context<Self>,
     ) {
-        let premium = self.session().is_some_and(|s| s.my_is_premium());
+        let premium = self.session().is_some_and(|s| s.has_paid_premium());
         self.close_media_panel(cx);
         match pick(id, secs, premium) {
             StatusPick::PremiumPreview => {

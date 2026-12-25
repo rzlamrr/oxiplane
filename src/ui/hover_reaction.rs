@@ -269,7 +269,7 @@ impl QuillApp {
         else {
             return Vec::new();
         };
-        let premium = session.my_is_premium();
+        let premium = session.has_paid_premium();
         let mut items: Vec<Item> = options
             .all()
             .into_iter()

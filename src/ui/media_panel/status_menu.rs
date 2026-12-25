@@ -15,7 +15,7 @@ use quill::lang::tr_with;
 impl QuillApp {
     /// The status item a custom emoji's menu shows: none without Premium.
     pub(in crate::ui) fn menu_status_action(&self, emoji: Option<i64>) -> Option<MenuStatusAction> {
-        let premium = self.session().is_some_and(|s| s.my_is_premium());
+        let premium = self.session().is_some_and(|s| s.has_paid_premium());
         menu_status_action(premium, self.current_status_id(), emoji?)
     }
 
