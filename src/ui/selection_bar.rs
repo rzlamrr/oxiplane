@@ -50,6 +50,9 @@ impl QuillApp {
             })
             .child(selection_delete_button(count, rounded, cx))
             .child(selection_copy_button(rounded, cx))
+            .when(self.selection_shootable(chat_id), |bar| {
+                bar.child(selection_shot_button(rounded, cx))
+            })
             .when(!self.selection_missing_files(chat_id).is_empty(), |bar| {
                 bar.child(selection_download_button(rounded, cx))
             })
@@ -118,6 +121,18 @@ fn selection_copy_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> 
         .tooltip(tr(keys::CONTEXT_COPY_SELECTED_ITEMS))
         .on_click(cx.listener(|this, _, _, cx| {
             this.copy_selection_text(cx);
+        }))
+        .into_any_element()
+}
+
+#[inline(never)]
+fn selection_shot_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> AnyElement {
+    Button::new("selection-shot")
+        .rounded(rounded)
+        .label(tr(keys::Q_OXI_SHOT_TITLE))
+        .ghost()
+        .on_click(cx.listener(|this, _, window, cx| {
+            this.open_message_shot(window, cx);
         }))
         .into_any_element()
 }

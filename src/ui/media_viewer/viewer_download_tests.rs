@@ -33,6 +33,7 @@ fn a_photo_with_only_its_small_size_local_downloads_the_largest(cx: &mut gpui_ki
             size: 100,
             expected_size: 100,
             remote_unique_id: String::new(),
+            datacenter: None,
             local: LocalFileState::from_parts(small_path.to_string_lossy(), true, false, true, 100),
         });
         let history = session.histories.get_mut(&11).expect("history");

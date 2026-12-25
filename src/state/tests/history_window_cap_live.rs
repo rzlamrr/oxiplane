@@ -14,6 +14,7 @@ fn file(id: i32) -> ParsedFile {
         size: 10,
         expected_size: 10,
         remote_unique_id: String::new(),
+        datacenter: None,
         local: LocalFileState::from_parts(String::new(), true, false, false, 0),
     }
 }

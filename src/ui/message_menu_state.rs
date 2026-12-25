@@ -24,6 +24,8 @@ pub(super) enum MessageMenuPage {
     /// Who saw / reacted to the message, on the "who reacted" tab
     /// (`None` = All).
     Audience { tab: Option<ReactionType> },
+    /// What the message carries: id, dates, file facts (`message_tools`).
+    Details,
     /// The page of the poll option the menu was opened over (tdesktop
     /// `FillPollOptionPage`).
     PollOption,

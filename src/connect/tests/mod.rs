@@ -91,6 +91,7 @@ mod member_moderation;
 mod message_effects;
 mod message_menu;
 mod message_ops;
+mod message_tools;
 mod messaging;
 mod network_ticks;
 mod new_chat;

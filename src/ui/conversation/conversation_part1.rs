@@ -349,6 +349,7 @@ impl QuillApp {
                 },
             )
             .children(self.forward_bar_slot(cx))
+            .children(self.resend_bar(cx))
             // Phase S2: inline-bot warning banner for secret chats.
             // Gated on the open chat still being one: a pending
             // alert from a previous chat never renders elsewhere.

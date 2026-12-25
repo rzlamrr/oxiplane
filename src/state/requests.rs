@@ -389,7 +389,12 @@ impl ForwardResult {
             1 => keys::SHARE_MESSAGE_TO_CHAT,
             _ => keys::SHARE_MESSAGES_TO_CHAT,
         };
-        tr_with(key, &tags).replace("**", "")
+        let mut label = tr_with(key, &tags).replace("**", "");
+        if self.forwarded_ids.len() < self.requested {
+            label.push(' ');
+            label.push_str(crate::lang::tr(keys::Q_OXI_RESEND_PARTLY));
+        }
+        label
     }
 }
 

@@ -1,0 +1,36 @@
+// Message tools: details, Repeat Message, copying what cannot be forwarded,
+// message screenshots.
+"qll_oxi_details_title" = "Details";
+"qll_oxi_details_shares" = "Shares";
+"qll_oxi_details_id" = "ID";
+"qll_oxi_details_edit_date" = "Edit Date";
+"qll_oxi_details_forward_date" = "Forward Date";
+"qll_oxi_details_file_size" = "File Size";
+"qll_oxi_details_mime" = "Mime Type";
+"qll_oxi_details_file_name" = "File Name";
+"qll_oxi_details_resolution" = "Resolution";
+"qll_oxi_details_bitrate" = "Bitrate";
+"qll_oxi_details_datacenter" = "Datacenter";
+"qll_oxi_details_pack_owner" = "Pack Owner";
+"qll_oxi_details_copied" = "Copied to clipboard.";
+"qll_oxi_repeat_message" = "Repeat Message";
+"qll_oxi_resend_loading" = "Loading media";
+"qll_oxi_resend_partly" = "Some messages couldn't be copied.";
+"qll_oxi_shot_title" = "Message Shot";
+"qll_oxi_shot_background" = "Show background";
+"qll_oxi_shot_date" = "Show date";
+"qll_oxi_shot_reactions" = "Show reactions";
+"qll_oxi_shot_header" = "Show header decorations";
+"qll_oxi_shot_spoilers" = "Reveal spoilers";
+"qll_oxi_shot_copied" = "Image copied to clipboard.";
+"qll_oxi_shot_saved" = "Image saved.";
+"qll_oxi_shot_failed" = "Couldn't make the picture.";
+"qll_oxi_tools_sec" = "Message tools";
+"qll_oxi_tools_details" = "Message details";
+"qll_oxi_tools_details_about" = "Adds Details to the message menu: ID, dates, file facts. Click a line to copy it.";
+"qll_oxi_tools_repeat" = "Repeat message";
+"qll_oxi_tools_repeat_about" = "Adds Repeat Message to the message menu: sends the message to the same chat again. Hold Shift to send it as your own.";
+"qll_oxi_tools_copy" = "Forward what can't be forwarded";
+"qll_oxi_tools_copy_about" = "Sends messages from protected chats, and kept deleted messages, again as your own. Media is downloaded and uploaded. Secret chats and messages with a timer stay closed.";
+"qll_oxi_tools_shot" = "Message shots";
+"qll_oxi_tools_shot_about" = "Adds a button to the selection bar that makes a picture of the selected messages.";

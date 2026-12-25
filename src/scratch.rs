@@ -170,7 +170,7 @@ pub fn process_dir(prefix: &str) -> PathBuf {
 
 /// Subfolders of the work root that the startup sweep empties of stale entries.
 #[cfg(not(any(test, feature = "test-support")))]
-const WORK_NAMES: [&str; 8] = [
+const WORK_NAMES: [&str; 9] = [
     "quill-send-photos",
     "quill-edits",
     "quill-video-edits",
@@ -179,6 +179,7 @@ const WORK_NAMES: [&str; 8] = [
     "quill-editor-sticker",
     "quill-story-editor",
     "quill-send-previews",
+    crate::oxi::resend::WORK_NAME,
 ];
 
 /// How old an entry must be before the sweep removes it. A send or edit
