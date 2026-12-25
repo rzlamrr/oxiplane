@@ -18,6 +18,8 @@ pub(crate) struct SettingsUi {
     pub(super) boxes: SettingsBox,
     /// The search field and its results.
     pub(super) search: super::settings_window::SettingsSearch,
+    /// The quick reaction picker on the Chats page.
+    pub(super) quick_reactions: super::quick_reaction_cells::QuickReactionCells,
     /// The setting search just landed on.
     pub(super) arrival: Option<super::settings_window::Arrival>,
     /// The part of the Oxi page on screen.
@@ -136,6 +138,7 @@ impl SettingsUi {
             nav: Default::default(),
             boxes: SettingsBox::None,
             search: Default::default(),
+            quick_reactions: Default::default(),
             arrival: None,
             oxi_part: Default::default(),
             page_scroll: ScrollHandle::new(),

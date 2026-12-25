@@ -674,7 +674,7 @@ impl OxiApp {
             .selected(selected)
             .accessibility_label(tr_with(keys::Q_PEOPLE_TAG, &[("name", &name.to_string())]));
         button = match glyph {
-            Some(glyph) => button.label(format!("{glyph} {name}")),
+            Some(glyph) => button.child(self.saved_tag_picture(&glyph, cx)).child(name),
             None => button.icon(IconName::Tag).label(name),
         };
         div()

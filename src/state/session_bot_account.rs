@@ -234,7 +234,7 @@ impl Session {
     fn apply_bot_top(&mut self, chat_id: ChatId, messages: &[ParsedMessage]) {
         match messages.iter().max_by_key(|message| message.id.0) {
             Some(message) => {
-                self.remember_files(&message.files);
+                self.remember_message_files(&message.files);
                 self.show_bot_last_message(message);
             }
             None => {
