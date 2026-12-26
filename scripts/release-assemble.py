@@ -66,9 +66,6 @@ PACKAGES = [
         "kind": "zip",
     },
 ]
-# Bare executables the in-app updater swaps in place (src/updater.rs
-# binary_asset_name: oxi-<os>-<arch>). Only the Linux package can self-update.
-UPDATE_BINARIES = {"linux-x86_64": "oxi-linux-x86_64", "linux-aarch64": "oxi-linux-aarch64"}
 
 INSTALL = """\
 ## Installing
@@ -185,7 +182,6 @@ def build(args: argparse.Namespace) -> None:
     info = {p.name: {"size": p.stat().st_size, "sha256": sha256(p)} for p in files}
 
     missing = [p["asset"] for p in PACKAGES if p["asset"] not in info]
-    missing += [n for n in UPDATE_BINARIES.values() if n not in info]
     if missing:
         sys.exit(f"release-assemble: missing assets: {', '.join(missing)}")
 
@@ -218,7 +214,6 @@ def build(args: argparse.Namespace) -> None:
             p["id"]: {"label": p["label"], "kind": p["kind"], **entry(p["asset"])}
             for p in PACKAGES
         },
-        "update_binaries": {k: entry(v) for k, v in UPDATE_BINARIES.items()},
         "symbols": [entry(n) for n in sorted(info) if n.endswith(("-symbols.tar.gz", "-symbols.zip"))],
         "sources": [
             entry(n) for n in sorted(info) if n.startswith("oxi-source-") or n == "LGPL-SOURCES.txt"
@@ -268,8 +263,7 @@ def build(args: argparse.Namespace) -> None:
 |---|---|---|
 {rows}
 
-`oxi-linux-x86_64` and `oxi-linux-aarch64` are the bare executables the in-app
-updater installs into an existing Linux package. `latest.json` is a machine-readable summary of this release.
+`latest.json` is a machine-readable summary of this release.
 
 {install}
 ## Telegram API credentials

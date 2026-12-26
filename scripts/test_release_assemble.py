@@ -32,7 +32,7 @@ class Channels(unittest.TestCase):
             root = Path(tmp)
             assets = root / "assets"
             assets.mkdir()
-            names = [p["asset"] for p in ra.PACKAGES] + list(ra.UPDATE_BINARIES.values())
+            names = [p["asset"] for p in ra.PACKAGES]
             for name in (*names, "LGPL-SOURCES.txt", "oxi-source-x.tar.xz", *extra):
                 (assets / name).write_bytes(b"x")
             changes = root / "changes.md"

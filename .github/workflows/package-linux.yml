@@ -290,19 +290,10 @@ jobs:
             --expect-encoder mpeg4 --expect-encoder aac --expect-encoder mjpeg --expect-encoder png
           grep -q "^Exec=$RUNNER_TEMP/prefix/opt/oxi/oxi" "$RUNNER_TEMP/prefix/share/applications/id.my.rzlamrr.oxi.desktop"
           grep -qx "Exec=$RUNNER_TEMP/prefix/opt/oxi/oxi --quit" "$RUNNER_TEMP/prefix/share/applications/id.my.rzlamrr.oxi.desktop"
-      # The in-app updater (src/updater.rs) downloads the bare executable named
-      # oxi-linux-<arch> and swaps it in place inside the package directory,
-      # so ship the packaged binary (RUNPATH $ORIGIN/lib) under that name.
-      - name: updater binary
-        run: |
-          mkdir -p dist/update
-          cp dist/linux/oxi-linux-${{ matrix.arch }}/oxi dist/update/oxi-linux-${{ matrix.arch }}
-          test "$(dist/update/oxi-linux-${{ matrix.arch }} --release-asset-name)" = oxi-linux-${{ matrix.arch }}
       - uses: actions/upload-artifact@v7
         with:
           name: oxi-linux-${{ matrix.arch }}-bundle
           path: |
             dist/linux/oxi-linux-${{ matrix.arch }}-bundle.tar.gz
             dist/linux/oxi-linux-${{ matrix.arch }}-bundle.tar.gz.sha256
-            dist/update/oxi-linux-${{ matrix.arch }}
           if-no-files-found: error

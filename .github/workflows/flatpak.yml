@@ -97,9 +97,9 @@ jobs:
           mkdir -p "$out"
           for arch in x86_64 aarch64; do
             name="oxi-linux-$arch-bundle.tar.gz"
-            (cd "$RUNNER_TEMP/linux-$arch/linux" && sha256sum -c "$name.sha256")
-            cp "$RUNNER_TEMP/linux-$arch/linux/$name" "$out/"
-            cat "$RUNNER_TEMP/linux-$arch/linux/$name.sha256" >> "$out/SHA256SUMS.txt"
+            (cd "$RUNNER_TEMP/linux-$arch" && sha256sum -c "$name.sha256")
+            cp "$RUNNER_TEMP/linux-$arch/$name" "$out/"
+            cat "$RUNNER_TEMP/linux-$arch/$name.sha256" >> "$out/SHA256SUMS.txt"
           done
 
       - name: Point the manifest at this release

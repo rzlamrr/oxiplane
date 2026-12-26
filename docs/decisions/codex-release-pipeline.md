@@ -137,7 +137,6 @@ upload. It finishes well before the Quill compile beside it.
 | `quill-macos-aarch64.zip` | `Quill.app` (macOS 14+, Apple Silicon), ad-hoc signed, zipped with `ditto` |
 | `quill-linux-x86_64-bundle.tar.gz` | relocatable Linux package with `install.sh` (unchanged layout) |
 | `quill-windows-x86_64.zip` | flat Windows folder (now without VC++ runtime / OpenSSL / zlib DLLs) |
-| `quill-linux-x86_64` | bare executable for the in-app updater |
 | `quill-source-*.tar.xz`, `LGPL-SOURCES.txt` | LGPL corresponding source + written offer |
 | `latest.json` | machine-readable manifest |
 | `SHA256SUMS.txt` | SHA-256 of every other asset |
@@ -146,6 +145,11 @@ Names carry no version, so `https://github.com/shinycake/quill/releases/latest/d
 is a stable link for the site.
 
 ### In-app updater compatibility (`src/updater.rs`, `src/update_install.rs`)
+
+Since 2026-12-26 releases carry no bare Linux executables: the updater
+downloads the whole package ([updates on all
+platforms](sweep-updater-all-platforms.md)). The rest of this section is
+history.
 
 The checker reads `releases/latest` (drafts and prereleases are invisible to
 it, so a draft never reaches users), compares the tag with `CARGO_PKG_VERSION`,
@@ -181,7 +185,6 @@ So:
     "linux-x86_64":   {"label", "kind": "tarball", ...},
     "windows-x86_64": {"label", "kind": "zip", ...}
   },
-  "update_binaries": {"linux-x86_64": {"asset", "url", "size", "sha256"}},
   "sources": [{"asset", "url", "size", "sha256"}, ...],
   "disclaimer": "..."
 }

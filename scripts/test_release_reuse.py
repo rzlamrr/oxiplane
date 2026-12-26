@@ -258,10 +258,8 @@ esac
         (package / "oxi").write_text(self.OXI, newline="\n")
         (package / "oxi").chmod(0o755)
         self.artifact = root / "artifact"
-        (self.artifact / "linux").mkdir(parents=True)
-        (self.artifact / "update").mkdir()
-        (self.artifact / "update" / "oxi-linux-x86_64").write_text(self.OXI, newline="\n")
-        tarball = self.artifact / "linux" / "oxi-linux-x86_64-bundle.tar.gz"
+        self.artifact.mkdir()
+        tarball = self.artifact / "oxi-linux-x86_64-bundle.tar.gz"
         with tarfile.open(tarball, "w:gz") as tar:
             tar.add(package, arcname="oxi-linux-x86_64")
         digest = hashlib.sha256(tarball.read_bytes()).hexdigest()
@@ -283,11 +281,11 @@ esac
         self.assertIn("want none", self.check(credentials="none").stderr)
 
     def test_an_extra_file_fails(self):
-        (self.artifact / "linux" / "extra").touch()
+        (self.artifact / "extra").touch()
         self.assertNotEqual(self.check().returncode, 0)
 
     def test_a_changed_tarball_fails(self):
-        with open(self.artifact / "linux" / "oxi-linux-x86_64-bundle.tar.gz", "ab") as f:
+        with open(self.artifact / "oxi-linux-x86_64-bundle.tar.gz", "ab") as f:
             f.write(b"x")
         self.assertIn("checksum", self.check().stderr)
 

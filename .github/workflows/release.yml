@@ -336,9 +336,8 @@ jobs:
         with:
           name: oxi-linux-${{ matrix.arch }}-bundle
           path: |
-            in/linux/oxi-linux-${{ matrix.arch }}-bundle.tar.gz
-            in/linux/oxi-linux-${{ matrix.arch }}-bundle.tar.gz.sha256
-            in/update/oxi-linux-${{ matrix.arch }}
+            in/oxi-linux-${{ matrix.arch }}-bundle.tar.gz
+            in/oxi-linux-${{ matrix.arch }}-bundle.tar.gz.sha256
           if-no-files-found: error
 
   reuse-windows:
@@ -463,16 +462,12 @@ jobs:
         run: |
           mkdir -p release-out
           # Check each package against the checksum its build job wrote.
-          for f in in/linux-x86_64/linux/oxi-linux-x86_64-bundle.tar.gz \
-                   in/linux-aarch64/linux/oxi-linux-aarch64-bundle.tar.gz \
+          for f in in/linux-x86_64/oxi-linux-x86_64-bundle.tar.gz \
+                   in/linux-aarch64/oxi-linux-aarch64-bundle.tar.gz \
                    in/windows/oxi-windows-x86_64.zip in/windows/oxi-windows-x86_64-setup.exe; do
             # The Windows .sha256 file has CRLF line endings.
             (cd "$(dirname "$f")" && tr -d '\r' < "$(basename "$f").sha256" | sha256sum -c -)
             cp "$f" release-out/
-          done
-          for arch in x86_64 aarch64; do
-            cp "in/linux-$arch/update/oxi-linux-$arch" release-out/
-            chmod 755 "release-out/oxi-linux-$arch"
           done
           cp in/sources/* release-out/
           if [ "$CHANNEL" = beta ]; then cp in/symbols/* release-out/; fi
@@ -522,8 +517,8 @@ jobs:
       # extra stops the release before anything is uploaded.
       - name: check the release file list
         run: |
-          expected=(LGPL-SOURCES.txt SHA256SUMS.txt latest.json oxi-linux-x86_64
-                    oxi-linux-x86_64-bundle.tar.gz oxi-linux-aarch64 oxi-linux-aarch64-bundle.tar.gz
+          expected=(LGPL-SOURCES.txt SHA256SUMS.txt latest.json
+                    oxi-linux-x86_64-bundle.tar.gz oxi-linux-aarch64-bundle.tar.gz
                     oxi-windows-x86_64.zip oxi-windows-x86_64-setup.exe)
           if [ "$CHANNEL" = beta ]; then
             expected+=(oxi-linux-x86_64-symbols.tar.gz oxi-linux-aarch64-symbols.tar.gz oxi-windows-x86_64-symbols.zip)

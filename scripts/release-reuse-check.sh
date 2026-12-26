@@ -35,9 +35,9 @@ check_linux() {
   dir="$(cd "$1" && pwd)"
   : "${WANT_VERSION:?}" "${WANT_CREDENTIALS:?}"
   name="oxi-linux-$arch"
-  tarball="linux/$name-bundle.tar.gz"
-  exact "$dir" "$tarball" "$tarball.sha256" "update/$name"
-  (cd "$dir/linux" && sha256sum -c "$name-bundle.tar.gz.sha256") || die "$tarball does not match its checksum"
+  tarball="$name-bundle.tar.gz"
+  exact "$dir" "$tarball" "$tarball.sha256"
+  (cd "$dir" && sha256sum -c "$tarball.sha256") || die "$tarball does not match its checksum"
   extract="$(mktemp -d)"
   tar -C "$extract" -xzf "$dir/$tarball"
   oxi="$extract/$name/oxi"
@@ -47,10 +47,7 @@ check_linux() {
   got="$("$oxi" --embedded-credentials)"
   echo "embedded credentials: $got"
   [ "$got" = "$WANT_CREDENTIALS" ] || die "$tarball: embedded credentials $got, want $WANT_CREDENTIALS"
-  # The updater downloads this one; it is the packaged binary under its asset name.
-  cmp -s "$oxi" "$dir/update/$name" || die "update/$name is not the packaged oxi"
-  chmod +x "$dir/update/$name"
-  [ "$("$dir/update/$name" --release-asset-name)" = "$name" ] || die "update/$name has the wrong asset name"
+  [ "$("$oxi" --release-asset-name)" = "$name" ] || die "$tarball has the wrong asset name"
   rm -rf "$extract"
 }
 
