@@ -41,6 +41,11 @@ After publishing a Canary, `release.yml` deletes the older ones and their tags
 tag lookup small and leaves room for Beta and Stable in What's New, which reads
 the newest 32 releases. It never touches a draft, a Beta or a Stable release.
 
+## Canary notes list commits
+
+They cover the commits since the previous Canary, so a push straight to `main`
+shows up. Beta and Stable list merged pull requests, below the curated notes.
+
 ## Windows
 
 File versions are four numbers, so `0.1.0-canary.7600` is `0.1.0.7600`,

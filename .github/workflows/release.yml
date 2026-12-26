@@ -472,10 +472,21 @@ jobs:
           cp in/sources/* release-out/
           if [ "$CHANNEL" = beta ]; then cp in/symbols/* release-out/; fi
           ls -l release-out
-      - name: generated changelog (merged PRs since the previous tag)
+      - name: generated changelog (since the previous tag)
         env:
           PREV: ${{ needs.prepare.outputs.previous }}
         run: |
+          # A Canary lists its commits: GitHub's notes list merged PRs only, and
+          # a push straight to main has none.
+          if [ "$CHANNEL" = canary ] && [ -n "$PREV" ]; then
+            {
+              git log --no-merges --format='* %s (%h)' "$PREV..$GITHUB_SHA"
+              echo
+              echo "**Full Changelog**: https://github.com/$GITHUB_REPOSITORY/compare/$PREV...$TAG"
+            } > changes.md
+            cat changes.md
+            exit 0
+          fi
           args=(-f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" -f configuration_file_path=.github/release.yml)
           [ -n "$PREV" ] && args+=(-f previous_tag_name="$PREV")
           gh api --method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" "${args[@]}" --jq .body > changes.md
