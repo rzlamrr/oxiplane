@@ -6,7 +6,7 @@
 //! `slideWrapDuration` 150 ms), and the bars here follow those.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::surface_reveal::{self, Attached, Presence, slide_open};
 use gpui_kit::*;
 
@@ -17,7 +17,7 @@ const FORWARD_BAR_GUESS: Pixels = px(110.);
 /// The composer column's `gap_2`.
 const COLUMN_GAP: Pixels = px(8.);
 
-impl QuillApp {
+impl OxiApp {
     /// The surface's scope: the open chat, so a bar never slides out of
     /// one chat into another.
     fn bar_scope(&self) -> u64 {
@@ -60,7 +60,7 @@ impl QuillApp {
             &self.frame.surfaces.edit_bar,
             self.chat_ui
                 .pending_edit()
-                .map(quill::composer::ComposerEdit::for_display),
+                .map(oxi::composer::ComposerEdit::for_display),
             cx,
         )?;
         let content = self

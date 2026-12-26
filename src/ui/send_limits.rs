@@ -1,16 +1,16 @@
 //! The viewer's own sending rights in the open chat: the sentence that
 //! replaces a group's composer when nothing can be sent, and the refusals
 //! for a single recording, attachment, sticker, GIF or poll
-//! (`quill::send_rights`).
+//! (`oxi::send_rights`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::composer::AttachmentKind;
-use quill::local_time::{civil_local, full_stamp, now_unix};
-use quill::send_rights::{SendKind, SendRights};
+use oxi::composer::AttachmentKind;
+use oxi::local_time::{civil_local, full_stamp, now_unix};
+use oxi::send_rights::{SendKind, SendRights};
 
 register_demos![
     // Demo chat A's user accepts no voice or video messages: the record
@@ -19,7 +19,7 @@ register_demos![
         "ready-voice-restricted",
         "screenshot demo — the user accepts no voice messages"
     )
-    .setup(QuillApp::demo_voice_restricted),
+    .setup(OxiApp::demo_voice_restricted),
 ];
 
 /// The user behind the demo's open private chat ("Demo chat A").
@@ -30,7 +30,7 @@ fn until_text(unix: i32) -> String {
     full_stamp(&civil_local(i64::from(unix)))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The open chat's rights, `None` without a chat.
     pub(in crate::ui) fn open_send_rights(&self) -> Option<SendRights> {
         let session = self.session()?;
@@ -68,7 +68,7 @@ impl QuillApp {
             .filter(|reply| reply.chat_id == chat_id)
             .map(|reply| reply.message_id);
         if session.direct_reply_locked(chat_id, replying) {
-            return Some(quill::lang::tr(quill::lang::keys::MONOFORUM_CHOOSE_TO_REPLY).to_string());
+            return Some(oxi::lang::tr(oxi::lang::keys::MONOFORUM_CHOOSE_TO_REPLY).to_string());
         }
         self.open_send_rights()?.composer_block(&until_text)
     }

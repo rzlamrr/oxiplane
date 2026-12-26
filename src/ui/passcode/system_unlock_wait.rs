@@ -6,7 +6,7 @@
 use super::*;
 use super::{JobFate, JobKind};
 
-impl QuillApp {
+impl OxiApp {
     /// Wait for the OS prompt's answer. The job holds the wait: typing the
     /// passcode instead (`submit_unlock`) drops it, and the OS prompt with it.
     pub(in crate::ui) fn spawn_system_unlock_wait(

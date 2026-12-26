@@ -13,8 +13,8 @@
 
 use super::chat_theme::bg_bubble_outgoing;
 use gpui_kit::*;
-use quill::telegram::envelope::ThemeSettings;
-use quill::wallpaper_raster::vertical_color_at;
+use oxi::telegram::envelope::ThemeSettings;
+use oxi::wallpaper_raster::vertical_color_at;
 use std::cell::Cell;
 
 thread_local! {
@@ -210,7 +210,7 @@ pub(crate) fn gradient_layer(fill: OutgoingFill, radii: Corners<Pixels>) -> Opti
 mod tests {
     use super::{OutgoingFill, area_for, slice_of};
     use gpui_kit::{Bounds, WindowId, point, px, size};
-    use quill::telegram::envelope::{BackgroundFill, ThemeSettings};
+    use oxi::telegram::envelope::{BackgroundFill, ThemeSettings};
 
     fn settings(fill: Option<BackgroundFill>, accent: Option<u32>) -> ThemeSettings {
         ThemeSettings {

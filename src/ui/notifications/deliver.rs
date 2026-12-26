@@ -1,13 +1,13 @@
 //! Handing out what the account on screen queued for the OS, from the poll
-//! (`QuillApp::poll_live`) or the main window's render.
+//! (`OxiApp::poll_live`) or the main window's render.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::audio::NotificationSound;
 use gpui_kit::*;
-use quill::locks::LockExt;
+use oxi::locks::LockExt;
 
-impl QuillApp {
+impl OxiApp {
     /// Hand out what the account on screen queued for the OS: withdrawn
     /// notifications, banners, sounds, the Dock bounce, the incoming-call
     /// toast and ringtone, and a settled tone upload. Each poll runs this, because a
@@ -24,7 +24,7 @@ impl QuillApp {
             if !picker_open {
                 live.driver.session.settings.forget_sound_previews();
             }
-            quill::notify_accounts::drain_on_screen(&mut live.driver.session)
+            oxi::notify_accounts::drain_on_screen(&mut live.driver.session)
         }) {
             self.hand_out_notifications(drain, window, cx);
         }
@@ -42,7 +42,7 @@ impl QuillApp {
     /// Show one drain of the account on screen (`deliver_notifications`).
     pub(in crate::ui) fn hand_out_notifications(
         &mut self,
-        drain: quill::notify_accounts::NotifyDrain,
+        drain: oxi::notify_accounts::NotifyDrain,
         window: Option<&mut Window>,
         cx: &mut Context<Self>,
     ) {
@@ -54,13 +54,13 @@ impl QuillApp {
         // tdesktop skips its own sound and the Dock bounce / taskbar flash
         // while the system is in Do Not Disturb; the OS banner is the OS's.
         // Only probe the OS when there is something to decide about.
-        let dnd = quill::notify_focus::needs_probe(drain.attention, drain.notifications.len())
-            && quill::notify_focus::dnd_active();
+        let dnd = oxi::notify_focus::needs_probe(drain.attention, drain.notifications.len())
+            && oxi::notify_focus::dnd_active();
         if drain.attention {
             self.request_message_attention(window, dnd, cx);
         }
         for queued in drain.notifications {
-            let plan = quill::notify_focus::plan_alert(quill::notify_focus::AlertInput {
+            let plan = oxi::notify_focus::plan_alert(oxi::notify_focus::AlertInput {
                 flash_enabled: false,
                 sound_wanted: queued.sound.is_some(),
                 dnd,
@@ -90,7 +90,7 @@ impl QuillApp {
     ) {
         #[cfg(test)]
         attention_asks::note();
-        let plan = quill::notify_focus::plan_alert(quill::notify_focus::AlertInput {
+        let plan = oxi::notify_focus::plan_alert(oxi::notify_focus::AlertInput {
             flash_enabled: true,
             sound_wanted: false,
             dnd,
@@ -112,7 +112,7 @@ impl QuillApp {
     /// caller user id, video)`.
     fn ringing_call(&self) -> Option<(i32, i64, bool)> {
         self.session()
-            .and_then(quill::notify_accounts::ringing_incoming_call)
+            .and_then(oxi::notify_accounts::ringing_incoming_call)
     }
 
     /// Picks on the incoming-call notification. Accepting must never act
@@ -131,7 +131,7 @@ impl QuillApp {
             let mut picks = queue.lock_or_recover();
             let mine = match &ringing {
                 Some((account, call_id)) => {
-                    quill::notify_call::take_call_picks(&mut picks, account, *call_id)
+                    oxi::notify_call::take_call_picks(&mut picks, account, *call_id)
                 }
                 None => Vec::new(),
             };
@@ -140,9 +140,9 @@ impl QuillApp {
         };
         for action in mine {
             match action {
-                quill::notify_call::CallNotificationAction::Accept => self.accept_incoming_call(cx),
-                quill::notify_call::CallNotificationAction::Decline => self.hang_up_call(cx),
-                quill::notify_call::CallNotificationAction::Open => {
+                oxi::notify_call::CallNotificationAction::Accept => self.accept_incoming_call(cx),
+                oxi::notify_call::CallNotificationAction::Decline => self.hang_up_call(cx),
+                oxi::notify_call::CallNotificationAction::Open => {
                     self.call_screen.wanted = crate::ui::calls_state::WindowWanted::Open;
                     cx.activate(true);
                     window.activate_window();
@@ -162,16 +162,16 @@ impl QuillApp {
         })
     }
 
-    /// Announce a new ringing call when no Quill window is in front, and
+    /// Announce a new ringing call when no Oxiplane window is in front, and
     /// withdraw the notification once the call stops ringing.
     fn announce_ringing_call(&mut self, cx: &mut Context<Self>) {
         let Some((call_id, user_id, is_video)) = self.ringing_call() else {
             // Not ringing any more: take the toast down (macOS and Windows;
             // a Linux `notify-send` toast expires on its own).
             if let Some((account, call_id)) = self.calls.notified.take()
-                && quill::notify::current_backend() == quill::notify::NotifyBackend::Native
+                && oxi::notify::current_backend() == oxi::notify::NotifyBackend::Native
             {
-                cx.dismiss_system_notification(&quill::notify_call::call_notification_tag(
+                cx.dismiss_system_notification(&oxi::notify_call::call_notification_tag(
                     &account.0, call_id,
                 ))
                 .detach();
@@ -181,7 +181,7 @@ impl QuillApp {
         let account = self.notification_account(None);
         let caller = self.call_peer_name(user_id);
         let Some(notification) =
-            quill::notify_call::decide_call_notify(&quill::notify_call::CallNotifyInput {
+            oxi::notify_call::decide_call_notify(&oxi::notify_call::CallNotifyInput {
                 call_id,
                 caller: &caller,
                 is_video,
@@ -205,9 +205,9 @@ impl QuillApp {
         // one ended between two polls) goes down before it is overwritten.
         if let Some((old_account, old_call)) = self.calls.notified.take()
             && (old_account != account || old_call != call_id)
-            && quill::notify::current_backend() == quill::notify::NotifyBackend::Native
+            && oxi::notify::current_backend() == oxi::notify::NotifyBackend::Native
         {
-            cx.dismiss_system_notification(&quill::notify_call::call_notification_tag(
+            cx.dismiss_system_notification(&oxi::notify_call::call_notification_tag(
                 &old_account.0,
                 old_call,
             ))

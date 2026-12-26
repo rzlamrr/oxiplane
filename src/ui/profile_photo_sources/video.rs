@@ -4,17 +4,17 @@
 //! group, keeps it for the Edit box's Save) with the cover as the main
 //! frame (`inputChatPhotoAnimation`). The editor is
 //! `ui::video_editor`, the limits and the ffmpeg line
-//! `quill::profile_photo_video`.
+//! `oxi::profile_photo_video`.
 
-use super::{ChosenPhoto, PhotoPreview, QuillApp, run_ffmpeg, work_dir};
+use super::{ChosenPhoto, PhotoPreview, OxiApp, run_ffmpeg, work_dir};
 use crate::ui::shell::DialogKind;
 use crate::ui::video_editor::EditorTarget;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::profile_photo_sources::ChatPhotoInput;
-use quill::profile_photo_video::{encode_args, main_frame_secs};
+use oxi::lang::{keys, tr};
+use oxi::profile_photo_sources::ChatPhotoInput;
+use oxi::profile_photo_video::{encode_args, main_frame_secs};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn choose_avatar_video(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let picker = cx.prompt_for_paths(PathPromptOptions {
             files: true,
@@ -59,12 +59,12 @@ impl QuillApp {
         if !editor.can_encode() {
             return false;
         }
-        let stamp = quill::clock::SystemTime::now()
-            .duration_since(quill::clock::UNIX_EPOCH)
+        let stamp = oxi::clock::SystemTime::now()
+            .duration_since(oxi::clock::UNIX_EPOCH)
             .map_or(0, |elapsed| elapsed.as_nanos());
         // Removed unless the profile photo request takes it, also when the
         // window or screen is gone before the encode ends.
-        let output = quill::scratch::OwnedFile::new(work_dir().join(format!("avatar-{stamp}.mp4")));
+        let output = oxi::scratch::OwnedFile::new(work_dir().join(format!("avatar-{stamp}.mp4")));
         let args = encode_args(&input, &output.path().to_string_lossy(), &edits, &info);
         let log = work_dir().join("encode.log");
         let worker = cx.background_spawn(async move { run_ffmpeg(&args, &log) });

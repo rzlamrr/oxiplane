@@ -1,8 +1,8 @@
-//! Quill as a WebAuthn client for Telegram passkeys
+//! Oxiplane as a WebAuthn client for Telegram passkeys
 //! (docs/decisions/passkeys-ceremony.md).
 //!
 //! TDLib hands over the WebAuthn options as JSON (`getPasskeyParameters`,
-//! `getAuthenticationPasskeyParameters`); Quill parses them the way Telegram
+//! `getAuthenticationPasskeyParameters`); Oxiplane parses them the way Telegram
 //! Desktop does (`options`), builds `clientDataJSON` itself, runs the
 //! ceremony with a USB security key over CTAP2 (`ctap2`, `ceremony`), with
 //! a phone over a QR code and Bluetooth on macOS and Linux (`hybrid`,
@@ -69,7 +69,7 @@ pub enum CeremonyError {
     Cancelled,
     /// No security key was found before the request timed out.
     NoDevice,
-    /// A key is plugged in but the OS does not let Quill open it (Linux
+    /// A key is plugged in but the OS does not let Oxiplane open it (Linux
     /// without the udev rule for security keys).
     AccessDenied,
     /// The key has no passkey for this account (sign-in).
@@ -86,13 +86,13 @@ pub enum CeremonyError {
 
 /// Whether this build can run a ceremony: a USB security key over CTAP2
 /// on macOS and Linux; on Windows, `webauthn.dll` with an API version
-/// Quill can use (looked up once, never panics).
+/// Oxiplane can use (looked up once, never panics).
 pub fn supported() -> bool {
     cfg!(any(target_os = "macos", target_os = "linux")) || system_dialog()
 }
 
 /// Whether ceremonies run in the system's own dialog (Windows Security
-/// through `webauthn.dll`) instead of Quill's sheets.
+/// through `webauthn.dll`) instead of Oxiplane's sheets.
 pub fn system_dialog() -> bool {
     #[cfg(windows)]
     {
@@ -104,7 +104,7 @@ pub fn system_dialog() -> bool {
     }
 }
 
-/// The native handle of the Quill window a system dialog opens over (an
+/// The native handle of the Oxiplane window a system dialog opens over (an
 /// `HWND` on Windows); 0 for none. Unused elsewhere.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ParentWindow(pub isize);
@@ -147,5 +147,5 @@ pub fn start_login(options: RequestOptions, parent: ParentWindow) -> Ceremony {
 /// One line in the log for a failed step (tdesktop `LOG(("Passkey Error:
 /// ..."))`). Never carries a PIN, a challenge or key material.
 pub fn log(line: &str) {
-    eprintln!("quill: passkey: {line}");
+    eprintln!("oxi: passkey: {line}");
 }

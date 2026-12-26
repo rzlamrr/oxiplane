@@ -1,6 +1,6 @@
 //! A launch waiting for an answer, with the window that asked for it.
 use super::PendingOpen;
-use quill::ids::{ChatId, RequestId};
+use oxi::ids::{ChatId, RequestId};
 
 /// A launch waiting for an answer, with the window that asked for it: the
 /// answer's notes and boxes show there, whatever flow started since (the

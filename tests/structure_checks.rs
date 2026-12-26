@@ -20,7 +20,7 @@ fn repo() -> PathBuf {
 fn scratch(name: &str) -> PathBuf {
     static N: AtomicUsize = AtomicUsize::new(0);
     let dir = std::env::temp_dir().join(format!(
-        "quill-structure-{name}-{}-{}",
+        "oxi-structure-{name}-{}-{}",
         std::process::id(),
         N.fetch_add(1, Ordering::SeqCst)
     ));

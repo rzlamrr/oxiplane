@@ -102,7 +102,7 @@ mod tests {
 
     #[test]
     fn a_choice_is_remembered_and_forgotten() {
-        let root = std::env::temp_dir().join(format!("quill-story-privacy-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oxi-story-privacy-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         assert_eq!(load(&root), SavedPrivacy::default());
         assert!(!saved(&root));

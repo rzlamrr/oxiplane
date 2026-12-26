@@ -79,7 +79,7 @@ mod tests {
 
     #[test]
     fn restore_stops_without_owner_credentials() {
-        let dir = std::env::temp_dir().join(format!("quill-restore-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-restore-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let store = MemorySecretStore::new();
@@ -90,7 +90,7 @@ mod tests {
 
     #[test]
     fn restore_does_not_mint_key_against_existing_db() {
-        let dir = std::env::temp_dir().join(format!("quill-restore-db-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-restore-db-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         fs::create_dir_all(&paths.tdlib_database).unwrap();

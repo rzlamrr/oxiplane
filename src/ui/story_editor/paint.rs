@@ -6,7 +6,7 @@
 
 use super::raster::{pixmap_to_rgba, rgba_to_pixmap, skia};
 use image::RgbaImage;
-use quill::story_scene::{LineItem, Rect, Rgba, SceneFile};
+use oxi::story_scene::{LineItem, Rect, Rgba, SceneFile};
 use tiny_skia::{
     BlendMode, LineCap, LineJoin, Mask, Paint, PathBuilder, Pixmap, PixmapPaint, Stroke, Transform,
 };

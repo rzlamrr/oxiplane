@@ -1,6 +1,6 @@
 use super::apply_demo_json;
 use crate::ui::demo::seed_ready_chats_session;
-use quill::diagnostics::MemorySink;
+use oxi::diagnostics::MemorySink;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 

@@ -9,14 +9,14 @@
 //! meanwhile, and Cancel keeps the recording.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::recording_state::CaptureFor;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::lang::{Key, keys, tr};
+use oxi::ids::FileId;
+use oxi::lang::{Key, keys, tr};
 
 /// tdesktop `boxWidth`.
 const BOX_WIDTH: f32 = 380.;
@@ -44,9 +44,9 @@ pub(super) enum SendAsk {
     Gif(GifPick),
 }
 
-type Answer = fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>);
+type Answer = fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>);
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn ask_before_send(&mut self, ask: SendAsk, cx: &mut Context<Self>) {
         self.chat_ui.send_ask = Some(ask);
         cx.notify();
@@ -81,7 +81,7 @@ impl QuillApp {
         if self.recording.purpose() != Some(CaptureFor::Message) {
             return false;
         }
-        let options = quill::oxi::options::current();
+        let options = oxi::oxi::options::current();
         let asks = if self.recording.video().is_some() {
             options.round_confirmation
         } else {
@@ -135,8 +135,8 @@ impl QuillApp {
     }
 
     fn build_send_pick_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -157,8 +157,8 @@ impl QuillApp {
     }
 
     fn build_send_recording_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -183,8 +183,8 @@ impl QuillApp {
 /// The question with Cancel and Send; Enter sends, Escape cancels.
 #[allow(clippy::too_many_arguments)]
 fn send_box(
-    app: &Entity<QuillApp>,
-    shell: &Entity<QuillShell>,
+    app: &Entity<OxiApp>,
+    shell: &Entity<OxiShell>,
     dialog: Dialog,
     kind: DialogKind,
     text: Key,
@@ -192,7 +192,7 @@ fn send_box(
     send: Answer,
     cx: &mut App,
 ) -> Dialog {
-    let on_close = QuillShell::on_close_kind(app, shell, kind, cancel);
+    let on_close = OxiShell::on_close_kind(app, shell, kind, cancel);
     let footer = app.update(cx, |_, cx| {
         // Send comes first, on the right: the box focuses its first control,
         // and Enter presses it.
@@ -233,7 +233,7 @@ crate::ui::shell::register_dialogs! {
     SendPick => DialogSpec::new(
         2942,
         |app| app.chat_ui.send_ask.is_some(),
-        QuillApp::build_send_pick_dialog,
+        OxiApp::build_send_pick_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.drop_send_ask(cx)),
@@ -241,7 +241,7 @@ crate::ui::shell::register_dialogs! {
     SendRecording => DialogSpec::new(
         91,
         |app| app.recording.send_confirming(),
-        QuillApp::build_send_recording_dialog,
+        OxiApp::build_send_recording_dialog,
     )
     .close(|app, _, cx| app.drop_recording_ask(cx)),
 }

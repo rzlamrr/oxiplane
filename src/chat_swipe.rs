@@ -130,7 +130,7 @@ impl SwipeLabel {
     }
 
     /// Label font size: 13 px, shrunk to fit the 60 px block
-    /// (`SwipeActionFont`, dialogs_quick_action.cpp:34, min 5; Quill keeps
+    /// (`SwipeActionFont`, dialogs_quick_action.cpp:34, min 5; Oxiplane keeps
     /// 8 px as the floor for legibility).
     pub fn font_px(self) -> f32 {
         // Average semibold glyph advance is about 0.56 em.

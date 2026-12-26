@@ -3,7 +3,7 @@
 
 While a chat window is drawn or handles input, its state (composer,
 history, viewer, pickers, message menu, share box, the session's view) is
-swapped into the shared `QuillApp` fields (`src/ui/chat_window/slot.rs`).
+swapped into the shared `OxiApp` fields (`src/ui/chat_window/slot.rs`).
 A timer, picker, subscription or background job that runs later finds
 whichever window's state is in place by then, so a plain `cx.spawn` /
 `cx.defer` whose closure reads or writes that state can land in the wrong
@@ -22,8 +22,8 @@ whose closure touches per-window state:
   (`live.driver.commit_debounced_chat_search()`, `send_voice_note()`):
   `ConnectDriver` and `Session` methods in src are followed the same way,
   so a driver call that only takes ids (`download_file(file_id)`) passes;
-- a `QuillApp` method that does any of these, directly or through other
-  `QuillApp` methods (matched by name, so a false hit is possible).
+- a `OxiApp` method that does any of these, directly or through other
+  `OxiApp` methods (matched by name, so a false hit is possible).
 
 Two helpers that finish as the main window are checked the same way
 (round 10): `run_off_ui_then`, whose `done` closure is written at the call
@@ -34,7 +34,7 @@ window). One that is the main window's by design says so with the marker.
 
 Fix one by starting the work with `spawn_scoped` / `spawn_scoped_in`
 (it finishes in the window it started in, and not at all once that window
-closed), `QuillApp::spawn_screen` / `spawn_screen_in` / `spawn_app` /
+closed), `OxiApp::spawn_screen` / `spawn_screen_in` / `spawn_app` /
 `spawn_app_in` (it belongs to no chat window), or by doing the window work
 inside `in_window_scope(window, ...)` in the closure (only what is outside
 that call is checked). Work that is really the app's, with no window state
@@ -47,7 +47,7 @@ continuation (`cx.spawn`, `spawn_in`, `cx.defer`, `defer_in`,
 `window.spawn`, `window.defer`, `on_next_frame`) acts for the account that
 was on screen when it started. One that reads or writes the account on
 screen (`live`, `demo_session`, `session()`, `session_mut()`, a field of
-`OnScreen`, or a `QuillApp` method that does) must start with
+`OnScreen`, or a `OxiApp` method that does) must start with
 `spawn_scoped*` / `spawn_screen*` / `defer_screen*`, or do that work inside
 `in_screen_scope(epoch, ...)` in the closure. A `spawn_app*` body (the
 app's own work, which runs whichever account is on screen) must not touch
@@ -163,7 +163,7 @@ SELF_CALL = re.compile(r"\bself\.([a-z_0-9]+)\s*\(")
 SELF_SESSION_CALL = re.compile(r"\bself\.session\.([a-z_0-9]+)\s*\(")
 DRIVER_CALL = re.compile(r"\.driver\.([a-z_0-9]+)\s*\(")
 DRIVER_SESSION_CALL = re.compile(r"\.driver\.session\.([a-z_0-9]+)\s*\(")
-APP_IMPL = re.compile(r"\bimpl\b[^{;]*?\bQuillApp\s*\{")
+APP_IMPL = re.compile(r"\bimpl\b[^{;]*?\bOxiApp\s*\{")
 SESSION_IMPL = re.compile(r"\bimpl\b[^{;]*?\bSession\s*\{")
 DRIVER_IMPL = re.compile(r"\bimpl\b[^{;]*?\bConnectDriver\b[^{;]*\{")
 METHOD = re.compile(r"\bfn\s+([a-z_0-9]+)\s*(<[^>]*>)?\s*\(\s*&(mut\s+)?self")
@@ -510,7 +510,7 @@ ROUTED_MARKER = re.compile(r"//\s*routed:\s*\S")
 
 
 def unrouted_opens(root: pathlib.Path, texts: dict) -> list[str]:
-    """A `QuillApp` method that opens a chat through the driver asks
+    """A `OxiApp` method that opens a chat through the driver asks
     `route_chat_open` first: a chat with a window of its own shows there,
     and what the open carries reaches that window. `// routed: <why>` in
     the method says why it needs no routing."""
@@ -634,7 +634,7 @@ def main() -> int:
         print("\n".join(unhosted_notes))
         print(
             f"\n{len(unhosted_notes)} toast(s) take their window past the Asker.\n"
-            "Set a note with QuillApp::set_note: it toasts in the window that asked\n"
+            "Set a note with OxiApp::set_note: it toasts in the window that asked\n"
             "(src/ui/chat_window/dialog_hosts.rs), as open_box does. A flow that runs\n"
             "away from its window carries it and sets the note under as_asked_by(window, ..).\n"
             "A toast that names its window for another reason says why with\n"
@@ -646,7 +646,7 @@ def main() -> int:
         print(
             f"\n{len(unraised)} main-frame queue write(s) leave a minimized or hidden main window\n"
             "behind: its frame never runs them. Bring it forward with\n"
-            "QuillApp::raise_main_window_later (src/ui/deep_links.rs) or hold_resolved_link.\n"
+            "OxiApp::raise_main_window_later (src/ui/deep_links.rs) or hold_resolved_link.\n"
         )
     unrouted = unrouted_opens(root, texts)
     if unrouted:
@@ -683,7 +683,7 @@ def main() -> int:
         print(
             f"\n{len(failures)} async call(s) in src/ui touch per-window state without a scope.\n"
             "Start them with spawn_scoped / spawn_scoped_in (the window that started the\n"
-            "work), QuillApp::spawn_screen / spawn_app (and _in; no chat window), do the\n"
+            "work), OxiApp::spawn_screen / spawn_app (and _in; no chat window), do the\n"
             "window work inside in_window_scope(window, ...) in the closure, or, when no\n"
             "window state is involved, add `// window-scope: <why>` on one of the three\n"
             "lines above the call. See src/ui/chat_window/scoped.rs and\n"

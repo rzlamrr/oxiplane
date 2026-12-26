@@ -6,22 +6,22 @@
 //! limits (`settings/sections/settings_local_storage.cpp`,
 //! `createLimitsSlider`). Here each is a kit `Slider` over the step index,
 //! `0..steps`, with a step of 1. The slider only chooses the position; the
-//! value shown next to it comes from the step list (`quill::limit_steps`).
+//! value shown next to it comes from the step list (`oxi::limit_steps`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::limit_steps::{CAP_STEPS, KEEP_STEPS, SIZE_STEPS};
-use quill::limit_steps::{keep_limit_at, size_limit_at};
+use oxi::limit_steps::{CAP_STEPS, KEEP_STEPS, SIZE_STEPS};
+use oxi::limit_steps::{keep_limit_at, size_limit_at};
 use std::collections::HashMap;
 
 /// Which step slider an event or a row belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(super) enum StepSlider {
     /// A size limit of the automatic media download box.
-    AutoDownloadLimit(quill::settings::AutoDownloadLimitGroup),
+    AutoDownloadLimit(oxi::settings::AutoDownloadLimitGroup),
     /// Local storage "Total size limit".
     StorageSize,
     /// Local storage "Clear files older than".
@@ -38,7 +38,7 @@ impl StepSlider {
             Self::StorageSize => SIZE_STEPS,
             Self::StorageKeep => KEEP_STEPS,
             // Step 0 is Off, then the fixed periods.
-            Self::AutoDelete => quill::auto_delete::TTL_CHOICES.len() + 1,
+            Self::AutoDelete => oxi::auto_delete::TTL_CHOICES.len() + 1,
         }
     }
 }
@@ -53,7 +53,7 @@ pub(crate) enum StorageDrag {
     #[default]
     Settled,
     Moved {
-        account: quill::ids::AccountKey,
+        account: oxi::ids::AccountKey,
         size: Option<i64>,
         keep: Option<i64>,
     },
@@ -61,8 +61,8 @@ pub(crate) enum StorageDrag {
     /// ends when all are answered (`settle_storage_sliders`), on the limits
     /// TDLib holds if one failed.
     Sent {
-        account: quill::ids::AccountKey,
-        requests: Vec<quill::ids::RequestId>,
+        account: oxi::ids::AccountKey,
+        requests: Vec<oxi::ids::RequestId>,
     },
 }
 
@@ -102,7 +102,7 @@ fn position(value: f32, steps: usize) -> usize {
     value.round().clamp(0.0, top as f32) as usize
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Create (or recreate) the slider for `key` on step `start`.
     pub(super) fn set_step_slider(
         &mut self,

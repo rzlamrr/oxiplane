@@ -1,5 +1,5 @@
 //! The secret-chat inline-bot warning's confirmation (TGX
-//! `TUTORIAL_INLINE_SEARCH_SECRECY`, which persists; Quill keeps it per
+//! `TUTORIAL_INLINE_SEARCH_SECRECY`, which persists; Oxiplane keeps it per
 //! account on screen, a documented divergence). One value for every window
 //! of the account: a chat window asks no more once the main window's box was
 //! confirmed. The pending ask itself is per chat (`ChatUi::bot_alert`).

@@ -1,4 +1,4 @@
-//! Explicit state machine and `QuillApp` wiring for the media viewer's live
+//! Explicit state machine and `OxiApp` wiring for the media viewer's live
 //! video seek preview thumbnail.
 //!
 //! Owned by `VideoControlsState` (per viewer window, per account). Replacing or
@@ -7,15 +7,15 @@
 //! and retires every cached [`OwnedImage`] from GPUI's GPU sprite atlas.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use crate::ui::owned_image::OwnedImage;
 use crate::ui::video_player::seek_thumb::{
     SeekThumbSource, SeekThumbWorker, ThumbDelivery, ThumbOutcome, ThumbReceiver, ThumbRequest,
 };
 use gpui_kit::{Context, RenderImage, Task};
-use quill::ids::{FileId, RequestId};
-use quill::media_viewer::MediaViewerItem;
-use quill::media_viewer::seek_preview::{PreviewBox, bucket_ms, fit_preview_box};
+use oxi::ids::{FileId, RequestId};
+use oxi::media_viewer::MediaViewerItem;
+use oxi::media_viewer::seek_preview::{PreviewBox, bucket_ms, fit_preview_box};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -344,7 +344,7 @@ impl SeekPreview {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Resolve the preview source for the currently open viewer video.
     fn viewer_seek_thumb_source(&self, item: &MediaViewerItem) -> Option<SeekThumbSource> {
         if item.loops() {
@@ -405,7 +405,7 @@ impl QuillApp {
         let Some(item) = self.viewer.state.current().cloned() else {
             return;
         };
-        if item.kind != quill::media_viewer::MediaViewerKind::Video || item.loops() {
+        if item.kind != oxi::media_viewer::MediaViewerKind::Video || item.loops() {
             return;
         }
         let source_key = self.viewer_preview_source_key(&item, scale_factor);
@@ -461,8 +461,8 @@ impl QuillApp {
                     turns: source_key.turns,
                 };
                 #[cfg(feature = "demo-capture")]
-                if std::env::var_os("QUILL_DEMO_CAPTURE").is_some()
-                    && std::env::var_os("QUILL_DEMO_REAL_PLAYER").is_none()
+                if std::env::var_os("OXI_DEMO_CAPTURE").is_some()
+                    && std::env::var_os("OXI_DEMO_REAL_PLAYER").is_none()
                 {
                     let outcome =
                         crate::ui::video_player::seek_thumb::decode_still_sync(&source, req);
@@ -809,7 +809,7 @@ mod tests {
         });
 
         // The worker unwinds with a request unanswered, dropping its sender.
-        let ended = quill::thread_guard::run_guarded(move || {
+        let ended = oxi::thread_guard::run_guarded(move || {
             let _tx = tx;
             panic!("thumbnail worker panic");
         });

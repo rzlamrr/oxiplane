@@ -4,7 +4,7 @@
 //! `InviteToChatButton` (see `docs/decisions/codex-bots-extras.md`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::bots_box_send::BoxKind;
 use super::dialogs::{AddBotStep, ChatStep, ProfileDialog};
 use super::groups::{ADMIN_RIGHT_LABELS, admin_right_get, admin_right_set};
@@ -19,10 +19,10 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::bot_invite::{BotFacts, ChatFacts, Invite, Plan, choices, invite_about, invite_label};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::{ChatAdminRights, ChatKind, ReplyMarkup};
+use oxi::bot_invite::{BotFacts, ChatFacts, Invite, Plan, choices, invite_about, invite_label};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::{ChatAdminRights, ChatKind, ReplyMarkup};
 
 /// What pressing the box's button did: the outcome of that one call, kept
 /// nowhere (the stage of a send is `begin_box_send`'s).
@@ -35,7 +35,7 @@ enum SubmitOutcome {
     Refused,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A digit key in an empty, focused composer presses the matching inline
     /// button of the chat's last message, when fast buttons mode is on for
     /// the bot (tdesktop `HistoryWidget::setupFastButtonMode`).
@@ -62,10 +62,10 @@ impl QuillApp {
         let Some(target) = session.fast_button_target(chat_id) else {
             return false;
         };
-        if !quill::fast_buttons::is_enabled(target.bot_id) {
+        if !oxi::fast_buttons::is_enabled(target.bot_id) {
             return false;
         }
-        let Some((row, col)) = quill::fast_buttons::locate(&target.row_lens, index) else {
+        let Some((row, col)) = oxi::fast_buttons::locate(&target.row_lens, index) else {
             return false;
         };
         let Some(message) = session.loaded_message(chat_id, target.message_id) else {
@@ -86,7 +86,7 @@ impl QuillApp {
             return false;
         }
         let game = match &message.content {
-            quill::telegram::envelope::MessageContent::Game(game) => Some(game.short_name.clone()),
+            oxi::telegram::envelope::MessageContent::Game(game) => Some(game.short_name.clone()),
             _ => None,
         };
         self.activate_inline_button(
@@ -189,7 +189,7 @@ impl QuillApp {
         if let Some(row) = self.bot_edit_row(user_id, cx) {
             column = column.child(row);
         }
-        let on = quill::fast_buttons::is_enabled(user_id);
+        let on = oxi::fast_buttons::is_enabled(user_id);
         column = column.child(
             div()
                 .flex()
@@ -216,7 +216,7 @@ impl QuillApp {
                         .checked(on)
                         .accessibility_label(tr(keys::Q_MEDIA_FAST_BUTTONS_MODE))
                         .on_click(cx.listener(move |this, &next: &bool, _, cx| {
-                            quill::fast_buttons::set_enabled(user_id, next);
+                            oxi::fast_buttons::set_enabled(user_id, next);
                             this.rebuild_rows_in_every_window(cx);
                             cx.notify();
                         })),
@@ -319,7 +319,7 @@ impl QuillApp {
         let mut then_start = None;
         let sent = match plan {
             Plan::Admin(_) => {
-                let rights = quill::bot_invite::mask_rights(rights, is_channel);
+                let rights = oxi::bot_invite::mask_rights(rights, is_channel);
                 if !start_parameter.is_empty() {
                     then_start = Some((bot_id, start_parameter.to_string()));
                 }
@@ -452,7 +452,7 @@ impl QuillApp {
                         row.title
                     )));
                     let mut grid = div().flex().flex_col().gap_1();
-                    for &index in quill::bot_invite::relevant_rights(is_channel) {
+                    for &index in oxi::bot_invite::relevant_rights(is_channel) {
                         let enabled = admin_right_get(&rights, index);
                         grid = grid.child(
                             Checkbox::new(format!("add-bot-right-{index}"))
@@ -586,7 +586,7 @@ impl QuillApp {
             let chat_id = row.chat_id;
             let row_invite = invite.clone();
             let requested = match &row.plan {
-                Plan::Admin(rights) => quill::bot_invite::mask_rights(*rights, row.is_channel),
+                Plan::Admin(rights) => oxi::bot_invite::mask_rights(*rights, row.is_channel),
                 Plan::Member => ChatAdminRights::default(),
             };
             body = body.child(
@@ -627,7 +627,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A `t.me/<bot>?game=<name>` link: pick the chat to send the game to
     /// (tdesktop `ShowShareGameBox`).
     pub(super) fn open_share_game_dialog(
@@ -665,7 +665,7 @@ impl QuillApp {
                     chat.kind,
                     ChatKind::Private { user_id } if session.my_user_id == Some(user_id.0)
                 );
-                quill::game_share::can_share_to(quill::game_share::Destination {
+                oxi::game_share::can_share_to(oxi::game_share::Destination {
                     is_self,
                     is_channel: chat.is_channel(),
                     can_post: chat.can_post(),
@@ -751,7 +751,7 @@ impl QuillApp {
                 .unwrap_or_default();
             let body = div()
                 .text_sm()
-                .child(quill::game_share::confirm_text(&title, is_private));
+                .child(oxi::game_share::confirm_text(&title, is_private));
             let send_name = game_short_name.clone();
             let back_name = game_short_name;
             let sending = self.box_sending();
@@ -849,20 +849,20 @@ impl QuillApp {
     pub(super) fn copy_game_link(
         &mut self,
         chat_id: ChatId,
-        message_id: quill::ids::MessageId,
+        message_id: oxi::ids::MessageId,
         cx: &mut Context<Self>,
     ) {
         let link = self.session().and_then(|session| {
             let message = session.loaded_message(chat_id, message_id)?;
-            let quill::telegram::envelope::MessageContent::Game(game) = &message.content else {
+            let oxi::telegram::envelope::MessageContent::Game(game) = &message.content else {
                 return None;
             };
             let user_id = match message.sender {
-                Some(quill::telegram::envelope::MessageSender::User { user_id }) => user_id,
+                Some(oxi::telegram::envelope::MessageSender::User { user_id }) => user_id,
                 _ => session.bot_user_id_for_chat(chat_id)?,
             };
             let username = session.user(user_id)?.username.clone();
-            quill::game_share::game_link(&username, &game.short_name)
+            oxi::game_share::game_link(&username, &game.short_name)
         });
         match link {
             Some(link) => {
@@ -881,10 +881,10 @@ impl QuillApp {
     pub(super) fn run_bot_link(
         &mut self,
         chat_id: ChatId,
-        action: &quill::state::DeepLinkAction,
+        action: &oxi::state::DeepLinkAction,
         cx: &mut Context<Self>,
     ) -> bool {
-        use quill::state::DeepLinkAction;
+        use oxi::state::DeepLinkAction;
         let Some(bot_id) = self
             .session()
             .and_then(|session| session.private_chat_user_id(chat_id))

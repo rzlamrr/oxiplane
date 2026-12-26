@@ -7,8 +7,8 @@ use super::*;
 use crate::ui::dialogs::poll::{DeadlineBox, PollPage};
 use crate::ui::scheduled::{new_date_time_picker, picked_unix};
 use crate::ui::wall_clock::WallClock;
-use quill::lang::{keys, tr};
-use quill::poll::{POLL_DEADLINE_MIN_SECS, POLL_DEFAULT_PERIOD_SECS, PollClose};
+use oxi::lang::{keys, tr};
+use oxi::poll::{POLL_DEADLINE_MIN_SECS, POLL_DEFAULT_PERIOD_SECS, PollClose};
 
 /// Where the picker starts: the chosen deadline while it is still ahead,
 /// else a day from now (or the chosen span).
@@ -29,7 +29,7 @@ pub(crate) fn deadline_choice(picked: i64, now: i64, max: i64) -> Option<i64> {
     Some(picked.min(now.saturating_add(max)))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Custom": open the deadline box on the current choice.
     pub(in crate::ui) fn open_poll_deadline_box(
         &mut self,
@@ -141,7 +141,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{deadline_choice, deadline_start};
-    use quill::poll::{POLL_DEFAULT_PERIOD_SECS, PollClose};
+    use oxi::poll::{POLL_DEFAULT_PERIOD_SECS, PollClose};
 
     #[test]
     fn the_picker_starts_where_the_choice_is() {

@@ -16,21 +16,21 @@
 //! replay their last frame.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::shell_layout::PanelPane;
 use super::video_player::{Purpose, VideoPlayer, WeakVideoPlayer, video_frame};
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::state::PhotoOwner;
-use quill::telegram::envelope::ChatPhotoAnimation;
+use oxi::ids::FileId;
+use oxi::state::PhotoOwner;
+use oxi::telegram::envelope::ChatPhotoAnimation;
 use std::cell::Cell;
 use std::rc::Rc;
 
 /// The cover avatar's side in points (user, group and channel panels).
 pub(super) const COVER_SIZE: f32 = 96.;
 
-/// The cover's player, if one plays (a `QuillApp` field).
+/// The cover's player, if one plays (a `OxiApp` field).
 #[derive(Default)]
 pub(super) struct VideoAvatarUi {
     cover: Cover,
@@ -91,7 +91,7 @@ impl VideoAvatarUi {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The main window went out of view (hidden to the tray, minimized, or
     /// locked) and will not render until it comes back: the cover player
     /// is dropped with its decoder, and the main window's userpic clips
@@ -114,7 +114,7 @@ impl QuillApp {
 
     /// Open, keep, pause or drop the cover player to match the state.
     /// Runs at the start of every main-window render; `active` is whether
-    /// a Quill window is in front.
+    /// a Oxiplane window is in front.
     pub(super) fn sync_video_avatar(&mut self, active: bool, scale: f32, cx: &mut Context<Self>) {
         if let Cover::Playing(clip) = &self.video_avatar.cover
             && clip.player.take_error().is_some()
@@ -151,7 +151,7 @@ impl QuillApp {
         }
     }
 
-    /// No Quill window is in front: the playing cover clip pauses now,
+    /// No Oxiplane window is in front: the playing cover clip pauses now,
     /// since the main window may be hidden and draw no frame to do it.
     pub(super) fn hold_video_avatar(&mut self, active: bool) {
         if active {
@@ -180,7 +180,7 @@ impl QuillApp {
                 .files
                 .get(&animation.file_id.0)?
                 .usable_path()
-                .and_then(|path| quill::local_path::sandboxed_display_path(path, &roots))
+                .and_then(|path| oxi::local_path::sandboxed_display_path(path, &roots))
         }) else {
             return Cover::None;
         };

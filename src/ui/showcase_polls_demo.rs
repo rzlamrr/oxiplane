@@ -1,4 +1,4 @@
-//! `QUILL_DEMO_SHOWCASE=poll-gallery`: every state of the poll bubble, in
+//! `OXI_DEMO_SHOWCASE=poll-gallery`: every state of the poll bubble, in
 //! Hebrew and English, appended to the showcase's group chat.
 #![deny(clippy::indexing_slicing)]
 
@@ -178,8 +178,8 @@ pub(super) fn poll_gallery(now: i64) -> Vec<String> {
             ..Default::default()
         },
     ];
-    // `QUILL_DEMO_POLLS=2,3`: only these, so a window can hold them.
-    let only = std::env::var("QUILL_DEMO_POLLS").unwrap_or_default();
+    // `OXI_DEMO_POLLS=2,3`: only these, so a window can hold them.
+    let only = std::env::var("OXI_DEMO_POLLS").unwrap_or_default();
     let only: Vec<usize> = only
         .split(',')
         .filter_map(|part| part.parse().ok())

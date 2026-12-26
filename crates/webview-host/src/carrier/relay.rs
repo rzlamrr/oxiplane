@@ -2,7 +2,7 @@
 //! view so it can be tested: what the bridge said, the deliveries waiting
 //! for the page, and the timers that decide a page failed.
 
-use quill_webview_protocol::carrier::{
+use oxi_webview_protocol::carrier::{
     CarrierFailure, MAX_PAGE_BINARY_BYTES, MAX_PAGE_TEXT_BYTES, MAX_PENDING_BYTES,
     MAX_PENDING_ITEMS, base64_len, is_base64,
 };

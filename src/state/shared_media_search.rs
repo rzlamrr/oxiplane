@@ -42,7 +42,7 @@ impl SharedMediaState {
     }
 
     /// Select `tab`. A search on the tab being left is dropped with its
-    /// results (tdesktop keeps the query per section; Quill starts every
+    /// results (tdesktop keeps the query per section; Oxiplane starts every
     /// visit with the plain list), and answers still on their way for it
     /// are discarded. Other tabs' requests are untouched.
     pub fn select_tab_dropping_search(&mut self, tab: SharedMediaTab) -> bool {

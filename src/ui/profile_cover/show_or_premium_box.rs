@@ -3,8 +3,8 @@
 //! seen box; the message menu's "show when" opens the read time box.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::app::OxiApp;
+use super::super::shell::{DialogKind, OxiShell};
 use super::super::status_note::StatusNote;
 use super::bold_marked;
 use gpui_kit::assets::IconName;
@@ -12,12 +12,12 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::RequestId;
-use quill::lang::{Key, keys, tr, tr_with};
-use quill::privacy::PrivacyRuleDetail;
-use quill::state::ReadDate;
-use quill::telegram::requests::PrivacyWho;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::ids::RequestId;
+use oxi::lang::{Key, keys, tr, tr_with};
+use oxi::privacy::PrivacyRuleDetail;
+use oxi::state::ReadDate;
+use oxi::telegram::requests::PrivacyWho;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -87,7 +87,7 @@ impl ShowOrPremium {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the box for `user_id`.
     pub(in crate::ui) fn open_show_or_premium(
         &mut self,
@@ -210,13 +210,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_show_or_premium_box(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ShowOrPremium, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ShowOrPremium, |this, _, cx| {
                 this.close_show_or_premium(cx)
             });
         let (open, name) = {
@@ -224,7 +224,7 @@ impl QuillApp {
             let open = app.profile_cover.show_or_premium;
             let name = open
                 .and_then(|open| app.session()?.user(open.user_id))
-                .map(|user| quill::lang::format::unmarked(&user.first_name))
+                .map(|user| oxi::lang::format::unmarked(&user.first_name))
                 .unwrap_or_default();
             (open, name)
         };

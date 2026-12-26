@@ -4,7 +4,7 @@
 //! it used to be a panel pushed in above the composer.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::pressable::PressableDiv;
 use crate::ui::status_note::StatusNote;
@@ -14,11 +14,11 @@ use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::Session;
-use quill::state::fetch::Fetch;
-use quill::telegram::envelope::MessageSender;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::Session;
+use oxi::state::fetch::Fetch;
+use oxi::telegram::envelope::MessageSender;
 use std::path::PathBuf;
 
 /// The menu's width; long names truncate.
@@ -34,7 +34,7 @@ fn sender_photo(session: &Session, sender: MessageSender) -> Option<PathBuf> {
     .map(PathBuf::from)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Composer button showing the current "send as" identity; only for
     /// chats where TDLib reports a selectable sender. A click opens the
     /// menu above it.
@@ -282,12 +282,12 @@ impl QuillApp {
 super::screenshot_demo::register_demos![
     // The send-as menu open over the composer: the current identity
     // ticked, a channel to switch to and a premium-only one locked.
-    super::screenshot_demo::DemoSpec::chat_list("ready-send-as").setup(QuillApp::demo_send_as),
+    super::screenshot_demo::DemoSpec::chat_list("ready-send-as").setup(OxiApp::demo_send_as),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_send_as(&mut self, _: &mut Window, cx: &mut Context<Self>) {
-        use quill::telegram::envelope::AvailableMessageSender;
+        use oxi::telegram::envelope::AvailableMessageSender;
         let chat = ChatId(12);
         if let Some(session) = self.demo_session.as_mut() {
             session.open_chat(chat);

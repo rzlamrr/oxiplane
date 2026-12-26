@@ -1,15 +1,15 @@
 //! The next send's attachments and options belong to the chat they were
 //! chosen in: every way of opening another chat shows that chat's own
-//! (docs/decisions/sweep-per-chat-composer.md). On a demo `QuillApp`
+//! (docs/decisions/sweep-per-chat-composer.md). On a demo `OxiApp`
 //! (gpui-kit's test support needs the `demo-capture` feature).
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::composer_sends::SendSlot;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::scheduled::{ScheduleTarget, picker_value};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
@@ -17,10 +17,10 @@ use gpui_kit::{
     AnyWindowHandle, AppContext, Context, Entity, Focusable, TestAppContext, VisualContext,
     VisualTestContext, Window, px, size,
 };
-use quill::composer::{AttachmentKind, ComposerAttachment, ComposerScheduling};
-use quill::ids::{AccountKey, ChatId, MessageId, RequestId};
-use quill::paid_messages::CanSend;
-use quill::telegram::requests::SelfDestructSend;
+use oxi::composer::{AttachmentKind, ComposerAttachment, ComposerScheduling};
+use oxi::ids::{AccountKey, ChatId, MessageId, RequestId};
+use oxi::paid_messages::CanSend;
+use oxi::telegram::requests::SelfDestructSend;
 use std::path::PathBuf;
 
 /// The demo's open chat (a private chat) and two more from its list.
@@ -30,21 +30,21 @@ const C: ChatId = ChatId(13);
 /// The one message in chat B.
 const B_LAST: MessageId = MessageId(40);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, cx| window.render_frame(cx));
     vcx.run_until_parked();
@@ -64,7 +64,7 @@ fn photo(name: &str) -> ComposerAttachment {
 
 /// In the open chat: a photo in the tray, a timer, caption above, a
 /// schedule, previews off and "send silently".
-fn choose_everything(app: &mut QuillApp) {
+fn choose_everything(app: &mut OxiApp) {
     app.update_pending_send(|send| {
         send.attachments.push(photo("a.jpg"));
         send.self_destruct = Some(SelfDestructSend::Timer(5));
@@ -77,7 +77,7 @@ fn choose_everything(app: &mut QuillApp) {
 }
 
 /// Nothing chosen in the open chat leaks into what it shows or sends.
-fn assert_nothing_chosen(app: &QuillApp, path: &str) {
+fn assert_nothing_chosen(app: &OxiApp, path: &str) {
     assert!(
         app.pending_attachments().is_empty(),
         "{path}: attachment leaked"
@@ -97,7 +97,7 @@ fn assert_nothing_chosen(app: &QuillApp, path: &str) {
     assert!(!options.disable_notification, "{path}: silent leaked");
 }
 
-fn open_chat(app: &QuillApp) -> Option<ChatId> {
+fn open_chat(app: &OxiApp) -> Option<ChatId> {
     app.session().and_then(|session| session.open_chat_id())
 }
 
@@ -129,7 +129,7 @@ fn a_chat_switch_shows_the_other_chats_choices_and_back_restores_them(cx: &mut T
     });
 }
 
-type OpenPath = fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>);
+type OpenPath = fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>);
 
 #[gpui_kit::test]
 fn every_way_of_opening_a_chat_shows_its_own_choices(cx: &mut TestAppContext) {
@@ -262,7 +262,7 @@ fn a_chat_window_keys_its_choices_by_chat_not_by_window(cx: &mut TestAppContext)
         // B's choice is stored under B, whichever window is drawing.
         let b = SendSlot {
             account: app.session().expect("demo").account.clone(),
-            draft: quill::composer::DraftTopic::Chat.key(B.0),
+            draft: oxi::composer::DraftTopic::Chat.key(B.0),
         };
         assert_eq!(app.composer_sends.get(&b).attachments.len(), 1);
     });
@@ -270,7 +270,7 @@ fn a_chat_window_keys_its_choices_by_chat_not_by_window(cx: &mut TestAppContext)
 
 /// Make the demo session another account: same chats, same chat ids, as
 /// when two accounts share a group or talk to the same user.
-fn become_account(app: &mut QuillApp, key: &AccountKey) {
+fn become_account(app: &mut OxiApp, key: &AccountKey) {
     app.demo_session.as_mut().expect("demo").account = key.clone();
 }
 
@@ -281,13 +281,13 @@ fn second_account() -> AccountKey {
 fn slot_of(account: &AccountKey, chat: ChatId) -> SendSlot {
     SendSlot {
         account: account.clone(),
-        draft: quill::composer::DraftTopic::Chat.key(chat.0),
+        draft: oxi::composer::DraftTopic::Chat.key(chat.0),
     }
 }
 
 /// A real picture file in a scratch directory (picked paths must exist).
 fn picture(name: &str) -> PathBuf {
-    let dir = quill::scratch::process_dir("quill-composer-sends");
+    let dir = oxi::scratch::process_dir("oxi-composer-sends");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(name);
     image::RgbaImage::from_pixel(8, 4, image::Rgba([1, 2, 3, 255]))
@@ -311,7 +311,7 @@ fn attachment_at(path: PathBuf, kind: AttachmentKind) -> ComposerAttachment {
     }
 }
 
-fn history_len(app: &QuillApp, chat: ChatId) -> usize {
+fn history_len(app: &OxiApp, chat: ChatId) -> usize {
     app.demo_session
         .as_ref()
         .and_then(|session| session.histories.get(&chat.0))
@@ -664,7 +664,7 @@ fn a_file_picker_answer_for_a_gone_account_or_chat_is_dropped(cx: &mut TestAppCo
 
 #[gpui_kit::test]
 fn the_choices_go_when_the_session_leaves_ready_without_a_logout(cx: &mut TestAppContext) {
-    use quill::telegram::envelope::AuthorizationState as Auth;
+    use oxi::telegram::envelope::AuthorizationState as Auth;
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.select_listed_chat(A, window, cx);
@@ -711,7 +711,7 @@ fn a_pending_check_for_another_chats_file_does_not_block_a_send_here(cx: &mut Te
 
 #[gpui_kit::test]
 fn a_session_closing_over_two_polls_ends_like_one_that_closed_at_once(cx: &mut TestAppContext) {
-    use quill::telegram::envelope::AuthorizationState as Auth;
+    use oxi::telegram::envelope::AuthorizationState as Auth;
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.select_listed_chat(A, window, cx);
@@ -732,7 +732,7 @@ fn a_session_closing_over_two_polls_ends_like_one_that_closed_at_once(cx: &mut T
 }
 
 /// Apply a TDLib update to the demo session.
-fn apply_json(app: &mut QuillApp, json: &str) {
+fn apply_json(app: &mut OxiApp, json: &str) {
     // Numbered after the seed's updates, which would drop it as old.
     let last = app
         .demo_session
@@ -741,8 +741,8 @@ fn apply_json(app: &mut QuillApp, json: &str) {
     app.demo_ui
         .seq
         .fetch_max(last, std::sync::atomic::Ordering::Relaxed);
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-    let owned = quill::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink)
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+    let owned = oxi::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink)
         .expect("a valid update");
     app.demo_session
         .as_mut()
@@ -752,7 +752,7 @@ fn apply_json(app: &mut QuillApp, json: &str) {
 
 /// A group where the viewer is a plain member under a 30 s slow mode,
 /// with no wait running yet.
-fn slow_group(app: &mut QuillApp) -> ChatId {
+fn slow_group(app: &mut OxiApp) -> ChatId {
     const ID: i64 = 7701;
     for json in [
         format!(
@@ -800,7 +800,7 @@ fn slow_mode_refuses_a_send_of_more_than_one_message_and_keeps_the_tray(cx: &mut
         assert_eq!(app.pending_attachments().len(), 11, "the tray stays");
         assert_eq!(
             app.connection.note().text(),
-            quill::lang::tr(quill::lang::keys::SLOWMODE_NO_MANY)
+            oxi::lang::tr(oxi::lang::keys::SLOWMODE_NO_MANY)
         );
         // One album is one message, which slow mode lets through.
         app.update_pending_attachments(|tray| tray.truncate(10));
@@ -819,17 +819,17 @@ fn a_background_accounts_failed_preparation_does_not_toast_the_screen(cx: &mut T
     app.update(&mut vcx, |app, cx| {
         let screen = app.session().expect("demo session").account.clone();
         let other = AccountKey(format!("{}-other", screen.0));
-        let finish = |app: &mut QuillApp, account: AccountKey, cx: &mut Context<QuillApp>| {
+        let finish = |app: &mut OxiApp, account: AccountKey, cx: &mut Context<OxiApp>| {
             let slot = SendSlot {
                 account,
-                draft: quill::composer::DraftTopic::Chat.key(A.0),
+                draft: oxi::composer::DraftTopic::Chat.key(A.0),
             };
             let job = app.composer_sends.prep.begin(slot.clone()).expect("a job");
             let origin = SendOrigin::new(slot, A, String::new(), &[]);
             app.finish_media_prep(
                 job,
                 origin,
-                Err(quill::composer::PrepareError::Unreadable),
+                Err(oxi::composer::PrepareError::Unreadable),
                 None,
                 cx,
             );
@@ -850,9 +850,9 @@ fn a_background_accounts_failed_preparation_does_not_toast_the_screen(cx: &mut T
 }
 
 /// A render in flight: its token, and the job a tray photo holds.
-fn rendering() -> (quill::composer::RenderToken, quill::composer::RenderJob) {
-    let token = quill::composer::RenderToken::new();
-    (token.clone(), quill::composer::RenderJob::new(token, ()))
+fn rendering() -> (oxi::composer::RenderToken, oxi::composer::RenderJob) {
+    let token = oxi::composer::RenderToken::new();
+    (token.clone(), oxi::composer::RenderJob::new(token, ()))
 }
 
 /// 09-003: a Send held for a photo edit goes with that render, and a tray
@@ -921,8 +921,8 @@ fn a_rendering_photo_owns_its_job() {
         }
     }
     let job = |flag: &Arc<AtomicBool>| {
-        quill::composer::RenderJob::new(
-            quill::composer::RenderToken::new(),
+        oxi::composer::RenderJob::new(
+            oxi::composer::RenderToken::new(),
             Cancelled(flag.clone()),
         )
     };
@@ -951,9 +951,9 @@ fn a_rendering_photo_owns_its_job() {
 fn forum_slot(topic: i32) -> SendSlot {
     SendSlot {
         account: AccountKey("a".into()),
-        draft: quill::composer::DraftKey {
+        draft: oxi::composer::DraftKey {
             chat_id: 7,
-            topic: quill::composer::DraftTopic::Forum(topic),
+            topic: oxi::composer::DraftTopic::Forum(topic),
         },
     }
 }
@@ -1001,9 +1001,9 @@ fn a_reply_from_the_main_composer_is_acked_under_another_topic() {
     let account = AccountKey("a".into());
     let main = SendSlot {
         account: account.clone(),
-        draft: quill::composer::DraftKey {
+        draft: oxi::composer::DraftKey {
             chat_id: 7,
-            topic: quill::composer::DraftTopic::Chat,
+            topic: oxi::composer::DraftTopic::Chat,
         },
     };
     let other_topic = forum_slot(2);
@@ -1286,21 +1286,21 @@ fn an_armed_clear_whose_answer_is_queued_is_not_pruned() {
         &slot,
         Some(DraftClear::of_text(chat, "hello").asked([request])),
     );
-    let mut session = quill::state::Session::new(
+    let mut session = oxi::state::Session::new(
         account.clone(),
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new()),
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new()),
     );
     // The answer was ingested: the request left the table, the answer waits.
     session
         .messages
         .sent_answers
-        .push(quill::state::SendAnswered {
+        .push(oxi::state::SendAnswered {
             request,
             chat_id: chat,
             message_id: MessageId(-5),
         });
     let prune = |sends: &mut crate::ui::composer_sends::ComposerSends,
-                 session: &quill::state::Session| {
+                 session: &oxi::state::Session| {
         sends.forget_lost_clears(
             &account,
             |_, _| true,

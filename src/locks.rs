@@ -3,7 +3,7 @@
 //!
 //! A `std::sync::Mutex` is poisoned when a thread panics while holding it,
 //! and every later `lock().expect(..)` then panics too, usually on the UI
-//! thread. Quill's locks guard plain data (queues, slots, caches, hooks)
+//! thread. Oxiplane's locks guard plain data (queues, slots, caches, hooks)
 //! that stays usable after a writer died halfway, so the guard is taken
 //! back with `PoisonError::into_inner`. The panic itself is already in the
 //! crash log (`crate::crash_log`).

@@ -1,10 +1,10 @@
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::*;
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 /// Which kind of track the shared in-process player is playing (Phase 4.6).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum PlaybackKind {
@@ -60,7 +60,7 @@ pub(crate) fn row_playback_controls(
     kind: &str,
     seek: &SeekBarView,
     accent: Hsla,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     div()
         .flex()
@@ -69,7 +69,7 @@ pub(crate) fn row_playback_controls(
         .child(
             super::message_media::inline_link(
                 SharedString::from(format!("{kind}-speed-{row_key}")),
-                QuillApp::speed_label(seek.speed),
+                OxiApp::speed_label(seek.speed),
                 accent,
             )
             .on_click(cx.listener(|this, _, _, cx| {

@@ -30,11 +30,11 @@ pub(crate) enum NoteClick {
     Reveal(PathBuf),
     /// Put back the emoji status a change replaced (tdesktop's "Emoji
     /// status set. Undo").
-    UndoEmojiStatus(quill::emoji_status_selector::StatusUndo),
+    UndoEmojiStatus(oxi::emoji_status_selector::StatusUndo),
     /// Open Settings on `page`, landed on the row `target` (a settings
     /// catalog id), from a link labeled `action_label` beside the text.
     OpenSetting {
-        page: quill::settings_catalog::Page,
+        page: oxi::settings_catalog::Page,
         target: &'static str,
         action_label: &'static str,
     },
@@ -122,7 +122,7 @@ impl StatusNote {
 #[cfg(test)]
 mod tests {
     use super::{NoteClick, NoteKind, StatusNote};
-    use quill::settings_catalog::Page;
+    use oxi::settings_catalog::Page;
     use std::time::Duration;
 
     #[test]

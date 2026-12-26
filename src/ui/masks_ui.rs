@@ -3,24 +3,24 @@
 //!
 //! tdesktop only offers masks where an image is edited: the story editor's
 //! sticker panel has a Masks tab, and its gear opens the same box as the
-//! sticker manager with just Masks and Archived tabs. Quill mirrors that in
+//! sticker manager with just Masks and Archived tabs. Oxiplane mirrors that in
 //! the photo editor's Stickers mode. A mask sticker is placed as a plain
 //! picture; neither app fits it to a face.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
 
 /// Mask thumbnails shown in the editor strip.
 const STRIP_LIMIT: usize = 24;
 
-impl QuillApp {
-    pub(super) fn masks_panel_mut(&mut self) -> Option<&mut quill::state::MasksPanel> {
+impl OxiApp {
+    pub(super) fn masks_panel_mut(&mut self) -> Option<&mut oxi::state::MasksPanel> {
         if let Some(live) = self.live.as_mut() {
             Some(&mut live.driver.session.stickers.masks)
         } else {
@@ -102,7 +102,7 @@ impl QuillApp {
             .collect();
         let empty_note = if panel.installed.error().is_some() {
             Some(tr(keys::Q_MISC_COULD_NOT_LOAD_MASKS))
-        } else if matches!(&panel.installed, quill::state::fetch::Fetch::Ready(sets) if sets.is_empty())
+        } else if matches!(&panel.installed, oxi::state::fetch::Fetch::Ready(sets) if sets.is_empty())
         {
             Some(tr(keys::Q_MISC_NO_MASKS_INSTALLED))
         } else {

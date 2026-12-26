@@ -16,7 +16,7 @@ fn unix_liveness_sees_self_and_not_a_missing_pid() {
 
 #[test]
 fn digest_file_is_lowercase_hex_sha256() {
-    let path = std::env::temp_dir().join(format!("quill-digest-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("oxi-digest-{}", std::process::id()));
     fs::write(&path, b"abc").unwrap();
     let digest = digest_file(&path).unwrap();
     let _ = fs::remove_file(&path);
@@ -211,7 +211,7 @@ impl Fixture {
 }
 
 /// Writes the fixture app `app` as the package at `package`. Linux: the
-/// `quill` script beside `lib/libtdjson.so`. macOS: a real bundle with a
+/// `oxi` script beside `lib/libtdjson.so`. macOS: a real bundle with a
 /// compiled executable, ad-hoc signed, so the signature chain runs for real.
 fn write_app(package: &Path, app: App, payload: &[u8]) {
     #[cfg(not(target_os = "macos"))]
@@ -228,7 +228,7 @@ fn write_app(package: &Path, app: App, payload: &[u8]) {
         // start with `ETXTBSY` ("Text file busy").
         let copied = Command::new("cp")
             .arg(script)
-            .arg(package.join("quill"))
+            .arg(package.join("oxi"))
             .status()
             .unwrap();
         assert!(copied.success());
@@ -247,21 +247,21 @@ fn write_app(package: &Path, app: App, payload: &[u8]) {
     }
 }
 
-/// An installed package `opt/quill` (`opt/Quill.app`) and a staged one
+/// An installed package `opt/oxi` (`opt/Oxiplane.app`) and a staged one
 /// beside it, as `download_and_stage` leaves them.
 fn bundle_fixture(tag: &str, old_app: App, new_app: App) -> Fixture {
     bundle_fixture_staged_as(tag, old_app, new_app, &staged_dir_name(1, 1))
 }
 
 fn bundle_fixture_staged_as(tag: &str, old_app: App, new_app: App, staged_name: &str) -> Fixture {
-    let root = std::env::temp_dir().join(format!("quill-apply-{tag}-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("oxi-apply-{tag}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(root.join("opt")).unwrap();
     let root = fs::canonicalize(root).unwrap();
     let install = if cfg!(target_os = "macos") {
-        root.join("opt/Quill.app")
+        root.join("opt/Oxiplane.app")
     } else {
-        root.join("opt/quill")
+        root.join("opt/oxi")
     };
     write_app(&install, old_app, b"old-td");
     let target = package_exe(&install);
@@ -271,7 +271,7 @@ fn bundle_fixture_staged_as(tag: &str, old_app: App, new_app: App, staged_name: 
     ensure_private_dir(&layout.stage_root).unwrap();
     let staged = layout.stage_root.join(staged_name);
     write_app(&staged, new_app, b"new-td");
-    let plan_path = layout.plans.join(".quill-update-1-999.0.0-1.json");
+    let plan_path = layout.plans.join(".oxi-update-1-999.0.0-1.json");
     let old_exe = fs::read(&target).unwrap();
     Fixture {
         root,
@@ -298,7 +298,7 @@ fn a_package_staged_under_the_old_folder_name_still_installs() {
         "bundle-old-name",
         App::Old,
         App::New,
-        ".quill-update-1-999.0.0-1.new",
+        ".oxi-update-1-999.0.0-1.new",
     );
     let (claim, plan) = fx.take(exited_pid(), &[]);
     apply_plan(claim, plan, fx.target.clone(), start_directly).unwrap();
@@ -403,11 +403,11 @@ fn a_tampered_package_fails_the_manifest_and_the_signature_check() {
 }
 
 #[test]
-fn a_handoff_refused_before_the_install_still_consumes_the_plan_and_restarts_quill() {
+fn a_handoff_refused_before_the_install_still_consumes_the_plan_and_restarts_oxi() {
     // The plan names another executable: refused before any waiting.
     let fx = bundle_fixture("bundle-foreign", App::Old, App::New);
     let (claim, mut plan) = fx.take(exited_pid(), &["--start-minimized"]);
-    plan.target = fx.root.join("elsewhere/quill");
+    plan.target = fx.root.join("elsewhere/oxi");
     assert!(apply_plan(claim, plan, fx.target.clone(), start_directly).is_err());
     assert_failed_and_old_version_restarted(&fx);
     fs::remove_dir_all(&fx.root).unwrap();
@@ -429,7 +429,7 @@ fn a_second_helper_on_the_same_plan_does_nothing() {
 }
 
 #[test]
-fn a_claim_the_helper_cannot_rename_still_ends_with_quill_started() {
+fn a_claim_the_helper_cannot_rename_still_ends_with_oxi_started() {
     let fx = bundle_fixture("bundle-busy", App::Old, App::New);
     let (claim, _) = fx.take(exited_pid(), &["--start-minimized"]);
     // Back to a `.claim` the launch handed over, then a rename that
@@ -455,7 +455,7 @@ fn staging_first_clears_what_an_interrupted_update_left() {
     let backup = fx.backup();
     fs::create_dir_all(&backup).unwrap();
     let layout = Layout::of(&fx.target).unwrap();
-    let archive = layout.stage_root.join(".quill-update-2-1.0.0-3.archive");
+    let archive = layout.stage_root.join(".oxi-update-2-1.0.0-3.archive");
     fs::write(&archive, b"x").unwrap();
     clear_interrupted_update(&fx.target, &layout);
     assert!(!backup.exists() && !fx.staged.exists() && !fx.plan_path.exists());
@@ -469,12 +469,12 @@ fn only_a_writable_unmanaged_package_can_self_update() {
     use std::os::unix::fs::PermissionsExt;
     let fx = bundle_fixture("bundle-installable", App::Old, App::New);
     // A bare binary outside the package layout (cargo build).
-    let bare = fx.root.join("quill");
+    let bare = fx.root.join("oxi");
     fs::write(&bare, b"x").unwrap();
     assert_eq!(installable(&bare), Err(Unavailable::NotPackaged));
     assert_eq!(installable(&fx.target), Ok(()));
     // A renamed executable is not our package layout.
-    let renamed = fx.target.with_file_name("quill-dev");
+    let renamed = fx.target.with_file_name("oxi-dev");
     fs::write(&renamed, b"x").unwrap();
     assert_eq!(installable(&renamed), Err(Unavailable::NotPackaged));
     fs::remove_file(&renamed).unwrap();
@@ -511,10 +511,10 @@ fn layout_of(fx: &Fixture) -> Layout {
 fn only_this_users_closed_files_and_folders_are_trusted() {
     use std::os::unix::fs::MetadataExt;
     use std::os::unix::fs::PermissionsExt;
-    let root = std::env::temp_dir().join(format!("quill-trusted-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("oxi-trusted-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
-    let file = root.join(".quill-update-1.json");
+    let file = root.join(".oxi-update-1.json");
     write_private(&file, b"{}").unwrap();
     assert!(trusted_file(&file));
     let me = fs::metadata(&file).unwrap().uid();
@@ -530,7 +530,7 @@ fn only_this_users_closed_files_and_folders_are_trusted() {
     fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
     assert!(trusted_file(&file));
     // A link is never a trusted file, whatever it points at.
-    let link = root.join(".quill-update-2.json");
+    let link = root.join(".oxi-update-2.json");
     std::os::unix::fs::symlink(&file, &link).unwrap();
     assert!(!trusted_file(&link));
     // Folders: this user's, closed to world writes (group write stays
@@ -547,7 +547,7 @@ fn only_this_users_closed_files_and_folders_are_trusted() {
     fs::set_permissions(&root, fs::Permissions::from_mode(0o755)).unwrap();
     assert!(!trusted_dir(&file));
     // A private folder is created closed, and one left open is refused.
-    let private = root.join(".quill-updates-test");
+    let private = root.join(".oxi-updates-test");
     ensure_private_dir(&private).unwrap();
     assert_eq!(fs::metadata(&private).unwrap().mode() & 0o777, 0o700);
     assert!(ensure_private_dir(&private).is_ok());
@@ -573,7 +573,7 @@ fn a_release_refused_as_signed_differently_is_not_downloaded_again() {
 
 #[test]
 fn the_update_receipt_is_read_once() {
-    let path = std::env::temp_dir().join(format!("quill-receipt-{}.json", std::process::id()));
+    let path = std::env::temp_dir().join(format!("oxi-receipt-{}.json", std::process::id()));
     let _ = fs::remove_file(&path);
     write_result(path.clone(), &release(), Outcome::Installed).unwrap();
     let first = take_receipt(&path).expect("the first start reads the receipt");
@@ -585,7 +585,7 @@ fn the_update_receipt_is_read_once() {
 
 #[test]
 fn a_receipt_that_fails_leaves_no_temp_file_so_the_next_one_lands() {
-    let dir = crate::scratch::process_dir("quill-receipt-retry");
+    let dir = crate::scratch::process_dir("oxi-receipt-retry");
     let path = dir.join("update-result.json");
     fs::create_dir_all(&path).unwrap();
     assert!(write_result(path.clone(), &release(), Outcome::Installed).is_err());

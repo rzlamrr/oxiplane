@@ -3,19 +3,19 @@
 //! `Data::DraftKey`), restore the slot's draft when it opens again.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::composer::{
+use oxi::composer::{
     ComposerReplyTo, DraftContent, DraftTopic, draft_text_to_store, same_draft_message,
 };
-use quill::connect::DraftSaveOutcome;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::rich::RichDraft;
-use quill::state::Session;
-use quill::telegram::SendReply;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::ChatDraft;
+use oxi::connect::DraftSaveOutcome;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::rich::RichDraft;
+use oxi::state::Session;
+use oxi::telegram::SendReply;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::ChatDraft;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::time::Duration;
@@ -27,7 +27,7 @@ pub(super) fn apply_ready_drafts(session: &mut Session, sink: &Arc<MemorySink>, 
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_chat_id(&self) -> Option<ChatId> {
         self.live
             .as_ref()
@@ -49,15 +49,15 @@ impl QuillApp {
     /// The conversation the view in place shows inside `chat_id`
     /// (`Session::open_topic_id`): the key, with the chat, of what the view
     /// opened for one forum topic, thread or Saved sublist.
-    pub(in crate::ui) fn open_topic_id(&self, chat_id: ChatId) -> quill::ids::TopicId {
-        self.session().map_or(quill::ids::TopicId::None, |session| {
+    pub(in crate::ui) fn open_topic_id(&self, chat_id: ChatId) -> oxi::ids::TopicId {
+        self.session().map_or(oxi::ids::TopicId::None, |session| {
             session.open_topic_id(chat_id)
         })
     }
 
     /// The full key of the conversation the view in place shows, `None`
     /// with no chat open.
-    pub(in crate::ui) fn open_conversation(&self) -> Option<quill::ids::ConversationKey> {
+    pub(in crate::ui) fn open_conversation(&self) -> Option<oxi::ids::ConversationKey> {
         let session = self.session()?;
         Some(session.open_conversation(session.open_chat_id()?))
     }
@@ -120,8 +120,8 @@ impl QuillApp {
         &self,
         cx: &Context<Self>,
     ) -> (DraftContent, Option<SendReply>, u64) {
-        let now_ms = quill::clock::SystemTime::now()
-            .duration_since(quill::clock::UNIX_EPOCH)
+        let now_ms = oxi::clock::SystemTime::now()
+            .duration_since(oxi::clock::UNIX_EPOCH)
             .map(|d| d.as_millis() as u64)
             .unwrap_or(0);
         let Some(chat_id) = self.open_chat_id() else {
@@ -245,8 +245,8 @@ impl QuillApp {
         delayed: bool,
         cx: &mut Context<Self>,
     ) {
-        let now_ms = quill::clock::SystemTime::now()
-            .duration_since(quill::clock::UNIX_EPOCH)
+        let now_ms = oxi::clock::SystemTime::now()
+            .duration_since(oxi::clock::UNIX_EPOCH)
             .map(|d| d.as_millis() as u64)
             .unwrap_or(0);
         if self.live.is_some() {
@@ -358,8 +358,8 @@ impl QuillApp {
             return;
         };
         let editing = self.screen.chat_ui.is_editing();
-        let now_ms = quill::clock::SystemTime::now()
-            .duration_since(quill::clock::UNIX_EPOCH)
+        let now_ms = oxi::clock::SystemTime::now()
+            .duration_since(oxi::clock::UNIX_EPOCH)
             .map(|d| d.as_millis() as u64)
             .unwrap_or(0);
         let _ = live.driver.sync_outgoing_typing(text, editing, now_ms);

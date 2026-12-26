@@ -7,10 +7,10 @@
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
-use quill::lang::{keys, tr};
-use quill::tone_upload::{ToneProblem, ToneUpload, check_file, display_name, problem_message};
+use oxi::lang::{keys, tr};
+use oxi::tone_upload::{ToneProblem, ToneUpload, check_file, display_name, problem_message};
 
-impl QuillApp {
+impl OxiApp {
     /// The picker's "Upload Sound" button, and the row of the file in
     /// flight above it.
     pub(super) fn tone_upload_footer(
@@ -129,7 +129,7 @@ impl QuillApp {
             let size = std::fs::metadata(path).map_or(0, |meta| meta.len());
             check_file(path, size, session.messages.tone_limits).map(|()| {
                 let request = session.request(
-                    quill::state::RequestPurpose::UploadSavedNotificationSound,
+                    oxi::state::RequestPurpose::UploadSavedNotificationSound,
                     None,
                 );
                 session.settings.tone_upload = ToneUpload::Uploading {

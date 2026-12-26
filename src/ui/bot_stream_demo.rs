@@ -1,18 +1,18 @@
 //! `ready-bot-stream`: a bot streams a reply into the open chat, draft by
 //! draft (`updatePendingMessage`), then sends the final message.
 //!
-//! With `QUILL_DEMO_STREAM_FRAMES=<dir>` the demo records the reply as
+//! With `OXI_DEMO_STREAM_FRAMES=<dir>` the demo records the reply as
 //! numbered PNG frames at 60 fps on a pinned clock, so the reveal can be
 //! watched frame by frame (`ffmpeg -framerate 60 -i frame-%03d.png`). Set
-//! `QUILL_DEMO_LINGER_MS` long enough for the recording; it writes `done`
+//! `OXI_DEMO_LINGER_MS` long enough for the recording; it writes `done`
 //! when it is over. Without it the stream plays on the wall clock.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::telegram::client::OwnedEnvelope;
-use quill::telegram::envelope::parse_envelope;
+use oxi::telegram::client::OwnedEnvelope;
+use oxi::telegram::envelope::parse_envelope;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
@@ -21,7 +21,7 @@ register_demos![
         "ready-bot-stream",
         "screenshot demo — a bot streaming its reply"
     )
-    .setup(QuillApp::demo_ready_bot_stream)
+    .setup(OxiApp::demo_ready_bot_stream)
     .timing(4500, 3500),
 ];
 
@@ -84,21 +84,21 @@ fn draft_json(chars: usize) -> String {
 }
 
 fn final_json() -> String {
-    let date = quill::state::unix_ms_now() / 1000;
+    let date = oxi::state::unix_ms_now() / 1000;
     format!(
         r#"{{"@type":"updateNewMessage","message":{{"id":{FINAL},"chat_id":{CHAT},"is_outgoing":false,"date":{date},"sender_id":{{"@type":"messageSenderUser","user_id":{CHAT}}},"content":{{"@type":"messageText","text":{{"@type":"formattedText","text":"{}","entities":[]}}}}}}}}"#,
         escape(REPLY)
     )
 }
 
-fn apply_json(app: &mut QuillApp, json: &str, cx: &mut Context<QuillApp>) {
+fn apply_json(app: &mut OxiApp, json: &str, cx: &mut Context<OxiApp>) {
     let Some(session) = app.demo_session.as_mut() else {
         return;
     };
     let Ok(envelope) = parse_envelope(json) else {
         return;
     };
-    let need = quill::state::redraw_need(session, &envelope);
+    let need = oxi::state::redraw_need(session, &envelope);
     let seq = session.last_seq + 1;
     session.apply(OwnedEnvelope {
         seq,
@@ -120,7 +120,7 @@ fn script() -> Vec<(u64, String)> {
     out
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_bot_stream(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -128,7 +128,7 @@ impl QuillApp {
         }
         let question = r#"{"@type":"updateNewMessage","message":{"id":303,"chat_id":21,"is_outgoing":true,"content":{"@type":"messageText","text":{"@type":"formattedText","text":"How should a chat app show a streamed reply?","entities":[]}}}}"#;
         apply_json(self, question, cx);
-        match std::env::var_os("QUILL_DEMO_STREAM_FRAMES") {
+        match std::env::var_os("OXI_DEMO_STREAM_FRAMES") {
             Some(dir) => record(std::path::PathBuf::from(dir), window, cx),
             None => play(window, cx),
         }
@@ -136,8 +136,8 @@ impl QuillApp {
 }
 
 /// The stream on the wall clock, starting once the window has drawn.
-fn play(window: &mut Window, cx: &mut Context<QuillApp>) {
-    QuillApp::spawn_app_in(window, cx, async move |app, cx| {
+fn play(window: &mut Window, cx: &mut Context<OxiApp>) {
+    OxiApp::spawn_app_in(window, cx, async move |app, cx| {
         cx.background_executor()
             .timer(Duration::from_millis(800))
             .await;
@@ -160,13 +160,13 @@ fn play(window: &mut Window, cx: &mut Context<QuillApp>) {
 
 /// The stream on a pinned clock, one PNG per 60 fps frame.
 #[cfg(feature = "demo-capture")]
-fn record(dir: std::path::PathBuf, window: &mut Window, cx: &mut Context<QuillApp>) {
+fn record(dir: std::path::PathBuf, window: &mut Window, cx: &mut Context<OxiApp>) {
     let _ = std::fs::create_dir_all(&dir);
-    QuillApp::spawn_app_in(window, cx, async move |app, cx| {
+    OxiApp::spawn_app_in(window, cx, async move |app, cx| {
         cx.background_executor()
             .timer(Duration::from_millis(800))
             .await;
-        let t0 = quill::clock::Instant::now();
+        let t0 = oxi::clock::Instant::now();
         let script = script();
         let end = script.last().map_or(0, |(at, _)| *at) + TAIL_MS;
         let mut next = 0usize;
@@ -195,7 +195,7 @@ fn record(dir: std::path::PathBuf, window: &mut Window, cx: &mut Context<QuillAp
                     .and_then(|image| image.save(&path).map_err(|err| err.to_string()))
             });
             if let Ok(Err(err)) = saved {
-                eprintln!("quill bot stream recording: frame {frame}: {err}");
+                eprintln!("oxi bot stream recording: frame {frame}: {err}");
             }
             frame += 1;
             time += FRAME_MS;
@@ -207,6 +207,6 @@ fn record(dir: std::path::PathBuf, window: &mut Window, cx: &mut Context<QuillAp
 }
 
 #[cfg(not(feature = "demo-capture"))]
-fn record(_: std::path::PathBuf, window: &mut Window, cx: &mut Context<QuillApp>) {
+fn record(_: std::path::PathBuf, window: &mut Window, cx: &mut Context<OxiApp>) {
     play(window, cx);
 }

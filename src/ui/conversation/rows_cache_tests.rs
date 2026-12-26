@@ -1,33 +1,33 @@
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::history_row::HistoryRow;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::state::OutboxReceiptView;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::OutboxReceiptView;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
-fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<OxiApp>, VisualTestContext) {
     // Default settings, not the saved window state (sidebar width) of the
     // app installed on this machine.
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-rows-cache-ui"));
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-rows-cache-ui"));
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     (app, vcx)
 }
@@ -39,13 +39,13 @@ fn frames(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn apply(app: &Entity<QuillApp>, cx: &mut VisualTestContext, updates: &[&str]) {
+fn apply(app: &Entity<OxiApp>, cx: &mut VisualTestContext, updates: &[&str]) {
     app.update(cx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let seq = AtomicU64::new(session.last_seq + 1);
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
         for json in updates {
-            let owned = quill::telegram::client::copy_and_parse(json, &seq, &sink)
+            let owned = oxi::telegram::client::copy_and_parse(json, &seq, &sink)
                 .unwrap_or_else(|| panic!("parses: {json}"));
             session.apply(owned);
         }
@@ -58,8 +58,8 @@ const GROUP: i64 = 31;
 
 #[gpui_kit::test]
 fn compact_spacing_remeasures_the_open_history_without_replacing_rows(cx: &mut TestAppContext) {
-    use quill::density::Density;
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-density-history");
+    use oxi::density::Density;
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-density-history");
     let (app, mut vcx) = new_app(cx, "ready-chats");
     open_group(&app, &mut vcx);
     let heights = |vcx: &mut VisualTestContext| {
@@ -93,7 +93,7 @@ fn compact_spacing_remeasures_the_open_history_without_replacing_rows(cx: &mut T
     }
 }
 
-fn open_group(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn open_group(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     apply(
         app,
         cx,
@@ -117,7 +117,7 @@ fn open_group(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
     frames(cx);
 }
 
-fn counts(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> (u64, u64) {
+fn counts(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> (u64, u64) {
     app.read_with(cx, |app, _| {
         (
             app.history.row_stats.rebuilds,
@@ -126,14 +126,14 @@ fn counts(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> (u64, u64) {
     })
 }
 
-fn single(app: &QuillApp, id: i64) -> Option<&crate::ui::history_row::HistoryRowInputs> {
+fn single(app: &OxiApp, id: i64) -> Option<&crate::ui::history_row::HistoryRowInputs> {
     app.history.rows.iter().find_map(|row| match row {
         HistoryRow::Single(inputs) if inputs.message.id == MessageId(id) => Some(inputs.as_ref()),
         _ => None,
     })
 }
 
-fn sender_name(app: &Entity<QuillApp>, cx: &mut VisualTestContext, id: i64) -> Option<String> {
+fn sender_name(app: &Entity<OxiApp>, cx: &mut VisualTestContext, id: i64) -> Option<String> {
     app.read_with(cx, |app, _| {
         single(app, id).and_then(|row| row.chrome.sender.as_ref().map(|s| s.name.clone()))
     })
@@ -180,7 +180,7 @@ fn a_read_receipt_patches_the_outgoing_row(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     open_group(&app, vcx);
-    let receipt = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let receipt = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| single(app, 203).map(|row| row.chrome.receipt))
     };
     assert_eq!(receipt(&app, vcx), Some(OutboxReceiptView::Sent));
@@ -208,7 +208,7 @@ fn an_edit_patches_only_its_row(cx: &mut TestAppContext) {
         ],
     );
     let text = app.read_with(vcx, |app, _| {
-        single(app, 202).map(|row| quill::state::effective_preview(&row.message))
+        single(app, 202).map(|row| oxi::state::effective_preview(&row.message))
     });
     assert_eq!(text.as_deref(), Some("Hi everyone."));
     assert_eq!(
@@ -271,7 +271,7 @@ fn voice_playback_keeps_the_rows_and_follows_the_position(cx: &mut TestAppContex
         panic!("the demo plays a voice note");
     };
     let before = counts(&app, vcx);
-    let shown = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let shown = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.history.rows.iter().find_map(|row| match row {
                 HistoryRow::Single(inputs) if inputs.message.id == playing => app
@@ -299,7 +299,7 @@ fn the_seek_slider_follows_a_position_tick_that_notifies_only_slices(cx: &mut Te
     let (app, mut vcx) = new_app(cx, "ready-voice-playing");
     let vcx = &mut vcx;
     frames(vcx);
-    let value = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let value = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, cx| {
             app.playback
                 .seek_slider()
@@ -340,7 +340,7 @@ fn a_thread_reuses_its_rows_until_a_reply_arrives(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-thread");
     let vcx = &mut vcx;
     frames(vcx);
-    let ids = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let ids = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.history
                 .rows
@@ -397,9 +397,9 @@ fn thread_rows_draw_no_reply_strip_for_comments_on_the_root(cx: &mut TestAppCont
 }
 
 fn tick_renders(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
-    tick: impl Fn(&mut QuillApp, &mut gpui_kit::Context<QuillApp>),
+    tick: impl Fn(&mut OxiApp, &mut gpui_kit::Context<OxiApp>),
 ) -> std::collections::BTreeMap<&'static str, u32> {
     let _ = crate::ui::frame_clock::take_slice_renders();
     app.update(cx, |app, cx| tick(app, cx));
@@ -429,9 +429,9 @@ fn timer_ticks_redraw_only_the_slice_that_shows_them(cx: &mut TestAppContext) {
 
 /// Where message `id`'s row and bubble were painted: (row height, bubble width).
 fn painted(id: i64) -> (f32, f32) {
-    let Some((row, Some(bubble))) = crate::ui::vanish::painted(quill::ids::ChatMessage::new(
+    let Some((row, Some(bubble))) = crate::ui::vanish::painted(oxi::ids::ChatMessage::new(
         ChatId(GROUP),
-        quill::ids::MessageId(id),
+        oxi::ids::MessageId(id),
     )) else {
         panic!("message {id} is painted with a bubble");
     };
@@ -445,7 +445,7 @@ fn photo_width(cx: &mut VisualTestContext, selector: &'static str) -> f32 {
     f32::from(bounds.size.width)
 }
 
-fn resize(app: &Entity<QuillApp>, cx: &mut VisualTestContext, width: f32, height: f32) {
+fn resize(app: &Entity<OxiApp>, cx: &mut VisualTestContext, width: f32, height: f32) {
     cx.simulate_resize(size(px(width), px(height)));
     // The width is measured at paint and applied on the next frame.
     frames(cx);
@@ -455,7 +455,7 @@ fn resize(app: &Entity<QuillApp>, cx: &mut VisualTestContext, width: f32, height
 
 #[gpui_kit::test]
 fn a_narrow_window_rewraps_the_bubbles_without_rebuilding_the_rows(cx: &mut TestAppContext) {
-    use quill::bubble_layout::HistoryWidth;
+    use oxi::bubble_layout::HistoryWidth;
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     open_group(&app, vcx);
@@ -469,7 +469,7 @@ fn a_narrow_window_rewraps_the_bubbles_without_rebuilding_the_rows(cx: &mut Test
             r#"{"@type":"updateChatReadInbox","chat_id":31,"last_read_inbox_message_id":205,"unread_count":0}"#,
         ],
     );
-    let width = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let width = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.history.measure.get().width())
     };
     assert_eq!(width(&app, vcx), HistoryWidth::WIDE);
@@ -481,7 +481,7 @@ fn a_narrow_window_rewraps_the_bubbles_without_rebuilding_the_rows(cx: &mut Test
     // which rebuilds the rows on purpose).
     resize(&app, vcx, 1150., 800.);
     let layout = app.read_with(vcx, |app, _| app.history.measure.get().layout());
-    assert_eq!(layout, quill::chat_wide::ChatLayout::Normal);
+    assert_eq!(layout, oxi::chat_wide::ChatLayout::Normal);
     assert_eq!(width(&app, vcx), HistoryWidth::WIDE);
     assert_eq!(painted(204), (wide_row, wide_bubble));
     assert_eq!(counts(&app, vcx).0, built);
@@ -517,10 +517,10 @@ fn a_narrow_window_rewraps_the_bubbles_without_rebuilding_the_rows(cx: &mut Test
 
 #[gpui_kit::test]
 fn an_unpainted_history_is_seeded_from_its_pane_until_the_probe_measures(cx: &mut TestAppContext) {
-    use quill::bubble_layout::HistoryWidth;
+    use oxi::bubble_layout::HistoryWidth;
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
-    let width = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let width = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.history.measure.get().width())
     };
     app.read_with(vcx, |app, _| {
@@ -541,7 +541,7 @@ fn an_unpainted_history_is_seeded_from_its_pane_until_the_probe_measures(cx: &mu
             .measure
             .set(crate::ui::history_anchor::HistoryMeasure::Measured {
                 width: HistoryWidth::WIDE,
-                layout: quill::chat_wide::ChatLayout::Normal,
+                layout: oxi::chat_wide::ChatLayout::Normal,
                 pane: gpui_kit::px(0.),
             });
         app.seed_history_width(380.);
@@ -562,7 +562,7 @@ fn a_change_of_sender_or_album_does_not_keep_the_place(cx: &mut TestAppContext) 
     };
     assert!(super::same_place(&old, &old), "an unchanged message stays");
     let mut other_sender = old.clone();
-    other_sender.sender = Some(quill::telegram::envelope::MessageSender::User { user_id: 9999 });
+    other_sender.sender = Some(oxi::telegram::envelope::MessageSender::User { user_id: 9999 });
     assert!(!super::same_place(&old, &other_sender), "sender moved");
     let mut other_album = old.clone();
     other_album.media_album_id = 77;

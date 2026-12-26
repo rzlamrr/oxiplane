@@ -4,14 +4,14 @@
 //! the unread-topic badge, and that only the jump chip is clickable on that
 //! line.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Bounds, Entity, Pixels, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -20,7 +20,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     // Another test on this thread may have left a zoom behind.
@@ -29,12 +29,12 @@ fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-forum-row-topics");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -55,7 +55,7 @@ fn click(vcx: &mut VisualTestContext, id: (&'static str, u64)) {
     frames(vcx);
 }
 
-fn opened(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (Option<ChatId>, Option<i32>) {
+fn opened(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (Option<ChatId>, Option<i32>) {
     app.update(vcx, |app, _| {
         app.session()
             .map(|s| (s.open_chat_id(), s.open_forum_topic()))
@@ -69,11 +69,11 @@ fn a_forum_row_is_three_lines_and_a_plain_row_keeps_its_height(cx: &mut TestAppC
     let vcx = &mut vcx;
     let forum = shown(vcx, ("chat-row", 71));
     let plain = shown(vcx, ("chat-row", 11));
-    let line = quill::chatlist_style::chat_row_height_px(false, 3, &quill::density::STANDARD);
+    let line = oxi::chatlist_style::chat_row_height_px(false, 3, &oxi::density::STANDARD);
     assert_eq!(f32::from(forum.size.height), line);
     assert_eq!(
         f32::from(plain.size.height),
-        quill::chatlist_style::chat_row_height_px(false, 2, &quill::density::STANDARD)
+        oxi::chatlist_style::chat_row_height_px(false, 2, &oxi::density::STANDARD)
     );
     // The topics line sits between the name and the message line.
     let titles = shown(vcx, ("forum-titles", 71));
@@ -84,7 +84,7 @@ fn a_forum_row_is_three_lines_and_a_plain_row_keeps_its_height(cx: &mut TestAppC
 }
 
 /// The height the chat list declared to its `VirtualList` for `chat`'s row.
-fn declared(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64) -> Pixels {
+fn declared(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: i64) -> Pixels {
     app.read_with(vcx, |app, _| {
         app.chat_list
             .items
@@ -99,7 +99,7 @@ fn declared(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64) -> P
 
 #[gpui_kit::test]
 fn compact_rows_keep_forum_controls_within_the_virtual_list_height(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-density-forum-row");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-density-forum-row");
     let (app, mut vcx) = open(cx);
     let standard = (
         shown(&mut vcx, ("chat-row", 71)).size.height,
@@ -107,7 +107,7 @@ fn compact_rows_keep_forum_controls_within_the_virtual_list_height(cx: &mut Test
     );
     app.update(&mut vcx, |app, cx| {
         app.set_appearance(cx, |appearance| {
-            appearance.density = quill::density::Density::Compact;
+            appearance.density = oxi::density::Density::Compact;
         });
     });
     frames(&mut vcx);
@@ -197,9 +197,9 @@ fn a_press_on_the_chip_still_starts_the_long_press_peek(cx: &mut TestAppContext)
 fn tests_never_resolve_the_real_app_root(cx: &mut TestAppContext) {
     let (_app, _vcx) = open(cx);
     let temp = std::env::temp_dir();
-    let root = quill::settings::safe_app_root().expect("an app root");
+    let root = oxi::settings::safe_app_root().expect("an app root");
     assert!(root.starts_with(&temp), "{root:?} is outside {temp:?}");
-    assert!(QuillApp::appearance_paths().root.starts_with(&temp));
+    assert!(OxiApp::appearance_paths().root.starts_with(&temp));
 }
 
 #[gpui_kit::test]

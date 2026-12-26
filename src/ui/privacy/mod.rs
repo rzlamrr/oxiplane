@@ -6,7 +6,7 @@
 //! round-trip untouched via `PrivacyRuleDetail::extra_rules`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::GroupConfirmAction;
 use super::dismiss_layer::DismissLayer;
 use crate::ui::scroll_load::{load_due, loading_row, scrolled_near_end, watch};
@@ -17,14 +17,14 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::lang::{keys, tr, tr_with};
-use quill::privacy::{PrivacyKeyState, PrivacyRuleDetail};
-use quill::state::fetch::Fetch;
-use quill::state::{ContactRow, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::requests::PrivacyWho;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::privacy::{PrivacyKeyState, PrivacyRuleDetail};
+use oxi::state::fetch::Fetch;
+use oxi::state::{ContactRow, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::requests::PrivacyWho;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -70,11 +70,11 @@ impl PrivacyExceptionKind {
         }
     }
 }
-impl QuillApp {
+impl OxiApp {
     /// Settings → Privacy, with nothing open over it, freshly fetched.
     pub(crate) fn open_privacy(&mut self, cx: &mut Context<Self>) {
         self.close_privacy_layers();
-        self.open_settings(Some(quill::settings_catalog::Page::Privacy), cx);
+        self.open_settings(Some(oxi::settings_catalog::Page::Privacy), cx);
         self.fetch_privacy();
         cx.notify();
     }
@@ -546,7 +546,7 @@ impl QuillApp {
         if let Some(live) = self.live.as_mut() {
             let result = {
                 live.driver
-                    .block_sender(user_id, quill::state::BlockOrigin::PrivacyPage)
+                    .block_sender(user_id, oxi::state::BlockOrigin::PrivacyPage)
             };
             if let Err(err) = result {
                 self.set_note(StatusNote::error(user_error_for(
@@ -556,7 +556,7 @@ impl QuillApp {
             }
         } else if let Some(demo) = self.demo_session.as_mut() {
             demo.settings
-                .block_change_sent(quill::ids::RequestId(0), user_id, true);
+                .block_change_sent(oxi::ids::RequestId(0), user_id, true);
         }
         cx.notify();
     }
@@ -575,7 +575,7 @@ impl QuillApp {
             }
         } else if let Some(demo) = self.demo_session.as_mut() {
             demo.settings
-                .block_change_sent(quill::ids::RequestId(0), user_id, false);
+                .block_change_sent(oxi::ids::RequestId(0), user_id, false);
         }
         cx.notify();
     }
@@ -826,9 +826,9 @@ pub(crate) fn apply_ready_privacy(session: &mut Session, sink: &Arc<MemorySink>,
     session.payments.premium_option = Some(true);
     session.users_state.user_full_infos.insert(
         60,
-        quill::state::UserFullInfoData {
-            extras: quill::telegram::envelope::UserProfileExtras {
-                gift_settings: Some(quill::privacy::GiftSettings {
+        oxi::state::UserFullInfoData {
+            extras: oxi::telegram::envelope::UserProfileExtras {
+                gift_settings: Some(oxi::privacy::GiftSettings {
                     show_gift_button: true,
                     limited_gifts: false,
                     ..Default::default()
@@ -838,8 +838,8 @@ pub(crate) fn apply_ready_privacy(session: &mut Session, sink: &Arc<MemorySink>,
             ..Default::default()
         },
     );
-    session.settings.privacy_data.new_chat = Some(quill::privacy::NewChatPrivacyState::Ready(
-        quill::privacy::NewChatPrivacy {
+    session.settings.privacy_data.new_chat = Some(oxi::privacy::NewChatPrivacyState::Ready(
+        oxi::privacy::NewChatPrivacy {
             allow_from_unknown: false,
             incoming_paid_message_star_count: 0,
         },
@@ -849,13 +849,13 @@ pub(crate) fn apply_ready_privacy(session: &mut Session, sink: &Arc<MemorySink>,
     session
         .chat_list
         .suggestions
-        .add_action(quill::chatlist_suggestions::ACTION_PASSWORD);
+        .add_action(oxi::chatlist_suggestions::ACTION_PASSWORD);
     session.settings.privacy_data.inactive_session_ttl =
-        quill::state::saves::Optimistic::Ready(180);
-    session.settings.read_date = quill::state::ReadDate::Known(true);
+        oxi::state::saves::Optimistic::Ready(180);
+    session.settings.read_date = oxi::state::ReadDate::Known(true);
     // box-host: demo
     session.chat_list.edit_archive_settings(Some(
-        quill::telegram::requests::ArchiveChatListSettings {
+        oxi::telegram::requests::ArchiveChatListSettings {
             archive_and_mute_new_chats_from_unknown_users: true,
             keep_unmuted_chats_archived: false,
             keep_chats_from_folders_archived: true,
@@ -863,7 +863,7 @@ pub(crate) fn apply_ready_privacy(session: &mut Session, sink: &Arc<MemorySink>,
     ));
     session.settings.blocked_senders = Fetch::Ready(vec![63]);
     session.settings.blocked_total = 1;
-    session.users_state.contacts = quill::state::fetch::Fetch::Ready(vec![61, 62, 63]);
+    session.users_state.contacts = oxi::state::fetch::Fetch::Ready(vec![61, 62, 63]);
 }
 /// Slice S3: the Privacy-screen row value for one rule key: the base
 /// choice, with the always/never exception counts when non-zero (TGX
@@ -890,8 +890,8 @@ pub(crate) fn privacy_key_value(session: &Session, key: PrivacySettingKey) -> St
 /// B13: the "Who can message me" row value (tdesktop Messages privacy).
 pub(crate) fn new_chat_privacy_value(session: &Session) -> String {
     let state = session.settings.privacy_data.new_chat.as_ref();
-    let Some(settings) = state.and_then(quill::privacy::NewChatPrivacyState::value) else {
-        return if matches!(state, Some(quill::privacy::NewChatPrivacyState::Failed)) {
+    let Some(settings) = state.and_then(oxi::privacy::NewChatPrivacyState::value) else {
+        return if matches!(state, Some(oxi::privacy::NewChatPrivacyState::Failed)) {
             tr(keys::Q_PREFS_COULDNT_LOAD).to_string()
         } else {
             tr(keys::Q_PREFS_LOADING).to_string()

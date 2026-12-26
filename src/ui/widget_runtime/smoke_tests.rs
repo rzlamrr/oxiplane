@@ -1,10 +1,10 @@
 //! Boots real widgets from widget-sandbox's compatibility corpus through
-//! the sandbox, the renderer and Quill's painter, on the test thread: no
+//! the sandbox, the renderer and Oxiplane's painter, on the test thread: no
 //! timers, it waits for the runtime's own "rendered" (or "dead") report.
 use super::backend::Resources;
 use super::ffi::{Native, Shared};
 use super::thread::{Canvas, paint_frame};
-use quill::message_widget::surface::{ContentSafeArea, SafeArea, Surface};
+use oxi::message_widget::surface::{ContentSafeArea, SafeArea, Surface};
 use serde_json::{Value, json};
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
@@ -128,7 +128,7 @@ fn a_refused_bundle_stops_the_widget() {
             "--exact",
             "ui::widget_runtime::smoke_tests::refused_bundle_child",
         ])
-        .env("QUILL_WIDGET_CRLF_BUNDLES", "1")
+        .env("OXI_WIDGET_CRLF_BUNDLES", "1")
         .output()
         .unwrap();
     let stdout = String::from_utf8_lossy(&status.stdout);

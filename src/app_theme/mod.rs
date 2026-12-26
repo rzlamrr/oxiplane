@@ -1,6 +1,6 @@
 //! App themes, after Telegram Desktop's (`window/themes/*`): the four
 //! built-in themes with their accent colours, custom themes stored as
-//! `.tdesktop-theme` files, and the palette Quill paints with.
+//! `.tdesktop-theme` files, and the palette Oxiplane paints with.
 //!
 //! Cloud themes (tdesktop `data_cloud_themes.cpp`, `account.getThemes`)
 //! are not here: TDLib has no API for them.
@@ -32,19 +32,19 @@ const OMARCHY_ID: &str = "omarchy";
 pub enum ThemeId {
     Builtin(BuiltinTheme),
     Custom(String),
-    /// Omarchy's current theme, followed while Quill runs on Omarchy.
+    /// Omarchy's current theme, followed while Oxiplane runs on Omarchy.
     Omarchy,
 }
 
 impl ThemeId {
-    /// The day default: Quill Light (what Quill always showed).
+    /// The day default: Oxiplane Light (what Oxiplane always showed).
     pub fn default_day() -> Self {
-        ThemeId::Builtin(BuiltinTheme::QuillLight)
+        ThemeId::Builtin(BuiltinTheme::OxiLight)
     }
 
-    /// The night default: Quill Dark.
+    /// The night default: Oxiplane Dark.
     pub fn default_night() -> Self {
-        ThemeId::Builtin(BuiltinTheme::QuillDark)
+        ThemeId::Builtin(BuiltinTheme::OxiDark)
     }
 
     pub fn builtin(&self) -> Option<BuiltinTheme> {

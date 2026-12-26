@@ -1,29 +1,29 @@
 //! Composer `#hashtag` and `:emoji` autocomplete popups (Telegram Desktop
 //! `FieldAutocomplete` hashtags / `Ui::Emoji::SuggestionsController`).
 //!
-//! The trigger rules and data live in `quill::suggest`; this file owns the
+//! The trigger rules and data live in `oxi::suggest`; this file owns the
 //! popup state, keyboard stepping, insertion and drawing. Keys are routed
 //! from `app_demo.rs` next to the `@` mention menu.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::emoji_bar::{BarOwner, EmojiBarUi};
 use crate::ui::glass::{GlassRole, GlassSurface as _};
 use crate::ui::menu_surface::{RowHighlight as _, menu_radius, menu_row_radius};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer_doc::ComposerTag;
-use quill::emoji::keyword_lookup::{
+use oxi::composer_doc::ComposerTag;
+use oxi::emoji::keyword_lookup::{
     keyword_emoji, normalize_query, prioritize_recent, push_unique, skip_exact_keyword,
 };
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::suggest::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::suggest::{
     EMOJI_LIMIT, RecentHashtags, SuggestKind, SuggestQuery, detect, emoji_name, search_emoji,
 };
-use quill::telegram::envelope::StickerItem;
-use quill::telegram::envelope_emoji::EmojiKeyword;
+use oxi::telegram::envelope::StickerItem;
+use oxi::telegram::envelope_emoji::EmojiKeyword;
 use std::time::Duration;
 
 /// Standard emoji one bar holds (its grid scrolls); a one-letter `:`
@@ -73,7 +73,7 @@ pub(super) struct Rows {
 
 /// Where the query at the caret is. Each stage is left when the field no
 /// longer holds its query (a key, a send, a clear, a draft or chat switch,
-/// an edit starting: [`QuillApp::refresh_suggest_menu`] checks the field
+/// an edit starting: [`OxiApp::refresh_suggest_menu`] checks the field
 /// every frame), on Esc, and on blur. The rows and their highlight live in
 /// the `Live` stage, so they cannot outlive the query they were built for.
 #[derive(Default)]
@@ -118,7 +118,7 @@ impl SuggestStage {
     }
 }
 
-/// Popup state kept on [`QuillApp`].
+/// Popup state kept on [`OxiApp`].
 #[derive(Default)]
 pub(super) struct SuggestUi {
     pub stage: SuggestStage,
@@ -279,7 +279,7 @@ pub(super) fn apply_suggestion(
     Some((out, caret))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The query the field holds at the caret now, before Esc and
     /// the typed-or-kept rule: none while the caret spans a selection, an
     /// `@` mention is being typed or a message is being edited.
@@ -486,7 +486,7 @@ impl QuillApp {
         if !range.is_empty() {
             return None;
         }
-        let replace = quill::emoji_replace::instant_replacement(
+        let replace = oxi::emoji_replace::instant_replacement(
             prev,
             text,
             range.start,
@@ -753,8 +753,8 @@ mod ui_tests;
 mod tests {
     #![allow(clippy::string_slice, reason = "test code slices known-good literals")]
     use super::{SuggestItem, apply_suggestion, step_selection, suggest_items};
-    use quill::suggest::{RecentHashtags, SuggestKind, detect};
-    use quill::telegram::envelope_emoji::EmojiKeyword;
+    use oxi::suggest::{RecentHashtags, SuggestKind, detect};
+    use oxi::telegram::envelope_emoji::EmojiKeyword;
 
     fn kw(emoji: &str, keyword: &str) -> EmojiKeyword {
         EmojiKeyword {

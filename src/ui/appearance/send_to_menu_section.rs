@@ -1,5 +1,5 @@
 //! General settings: the Windows "Send to" menu entry
-//! (`quill::send_to_menu`, tdesktop's "Place Telegram in \"Send to\" menu").
+//! (`oxi::send_to_menu`, tdesktop's "Place Telegram in \"Send to\" menu").
 //!
 //! The shell is read and written off the UI thread, once per stage: the
 //! switch shows what was read, then what the click asked for while the
@@ -8,7 +8,7 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// Where the Send To switch stands. Every stage has a way out: the read
 /// answers, the write answers (or fails and the truth is read again), and
@@ -83,14 +83,14 @@ impl SendToMenu {
     }
 }
 
-impl QuillApp {
-    /// The switch that puts Quill in Explorer's "Send to" menu; none where
+impl OxiApp {
+    /// The switch that puts Oxiplane in Explorer's "Send to" menu; none where
     /// there is no such menu (tdesktop shows the row on Windows only).
     pub(in crate::ui) fn general_send_to_section(
         &self,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        if !quill::send_to_menu::supported() {
+        if !oxi::send_to_menu::supported() {
             return None;
         }
         let state = &self.preferences.send_to;
@@ -103,11 +103,11 @@ impl QuillApp {
                 state,
                 SendToMenu::Unread | SendToMenu::Reading { .. }
             ))
-            .accessibility_label(tr(keys::Q_PREFS_PLACE_QUILL_IN_THE_SEND))
+            .accessibility_label(tr(keys::Q_PREFS_PLACE_OXI_IN_THE_SEND))
             .on_click(cx.listener(|this, &on, _, cx| this.click_send_to_menu(on, cx)));
         let row = self.appearance_toggle_section(
             cx,
-            tr(keys::Q_PREFS_PLACE_QUILL_IN_SEND_TO),
+            tr(keys::Q_PREFS_PLACE_OXI_IN_SEND_TO),
             tr(keys::Q_PREFS_RIGHT_CLICK_FILES_IN_EXPLORER),
             control.into_any_element(),
         );
@@ -123,7 +123,7 @@ impl QuillApp {
         // screen-scope: the Send To menu is the app's, not an account's.
         let read = cx.spawn(async move |this, cx| {
             let on = cx
-                .background_spawn(async move { quill::send_to_menu::is_enabled() })
+                .background_spawn(async move { oxi::send_to_menu::is_enabled() })
                 .await;
             let _ = this.update(cx, |this, cx| {
                 if matches!(this.preferences.send_to, SendToMenu::Reading { .. }) {
@@ -149,7 +149,7 @@ impl QuillApp {
         // screen-scope: the Send To menu is the app's; its failure note goes to whichever account is on screen.
         cx.spawn(async move |this, cx| {
             let result = cx
-                .background_spawn(async move { quill::send_to_menu::set_enabled(want) })
+                .background_spawn(async move { oxi::send_to_menu::set_enabled(want) })
                 .await;
             let _ = this.update(cx, |this, cx| {
                 let mut stage = std::mem::take(&mut this.preferences.send_to);

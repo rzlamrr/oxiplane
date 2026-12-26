@@ -2,19 +2,19 @@
 //! Telegram, no call): the demo channel (id 13) with a photo and a running
 //! RTMP stream that is connecting, playing (a picture sent at 30 fps
 //! through a live feed), or not broadcasting. The stream window opens beside the main window; capture
-//! it with `QUILL_DEMO_CAPTURE_WINDOWS=1`.
+//! it with `OXI_DEMO_CAPTURE_WINDOWS=1`.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::calls::demo_feed::{DemoFeed, demo_feed};
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::groups::apply_ready_channels;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::calls::engine::{GroupCallMode, StreamState};
-use quill::diagnostics::DiagnosticSink;
-use quill::state::{ActiveGroupCall, Session, VideoChatInfo};
-use quill::telegram::client::copy_and_parse;
+use oxi::calls::engine::{GroupCallMode, StreamState};
+use oxi::diagnostics::DiagnosticSink;
+use oxi::state::{ActiveGroupCall, Session, VideoChatInfo};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -28,20 +28,20 @@ register_demos![
         "ready-rtmp-connecting",
         "screenshot demo — live stream window, connecting"
     )
-    .setup(QuillApp::demo_rtmp_connecting),
+    .setup(OxiApp::demo_rtmp_connecting),
     DemoSpec::chats(
         "ready-rtmp-live",
         "screenshot demo — live stream window, playing"
     )
-    .setup(QuillApp::demo_rtmp_live),
+    .setup(OxiApp::demo_rtmp_live),
     DemoSpec::chats(
         "ready-rtmp-no-stream",
         "screenshot demo — live stream window, nobody broadcasting"
     )
-    .setup(QuillApp::demo_rtmp_no_stream),
+    .setup(OxiApp::demo_rtmp_no_stream),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_rtmp_connecting(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.demo_rtmp(StreamState::Joined, cx);
     }
@@ -65,8 +65,8 @@ impl QuillApp {
         }
         // The capture shows the controls, as with the mouse over the picture.
         self.group_call.stream.controls.show_now();
-        // `QUILL_DEMO_FULL=1`: the full-screen layout.
-        self.demo_ui.group_stage = std::env::var_os("QUILL_DEMO_FULL").is_some();
+        // `OXI_DEMO_FULL=1`: the full-screen layout.
+        self.demo_ui.group_stage = std::env::var_os("OXI_DEMO_FULL").is_some();
         cx.notify();
     }
 }
@@ -100,7 +100,7 @@ pub(in crate::ui) fn seed_rtmp_stream(
     session.calls.active_group_call = Some(ActiveGroupCall {
         is_rtmp_stream: true,
         is_joined: true,
-        media: quill::state::GroupMedia::Stream {
+        media: oxi::state::GroupMedia::Stream {
             mode: GroupCallMode::Rtmp,
             state: stream,
         },

@@ -7,9 +7,9 @@ fn a_dissolve_runs_and_ends_in_a_pane_without_rows(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     open_group(&app, vcx);
-    quill::power_saving::set(0);
-    quill::power_saving::set_force_all(false);
-    quill::power_saving::set_os_reduce_motion(false);
+    oxi::power_saving::set(0);
+    oxi::power_saving::set_force_all(false);
+    oxi::power_saving::set_os_reduce_motion(false);
     app.update(vcx, |app, _| {
         app.begin_vanish(ChatId(GROUP), &[MessageId(202)], Deletion::Local);
         app.paint_vanishing_for_test();
@@ -27,7 +27,7 @@ fn a_dissolve_runs_and_ends_in_a_pane_without_rows(cx: &mut TestAppContext) {
     // The chat is closed: this pane builds no rows.
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.open = quill::state::OpenView::of(None);
+            session.open = oxi::state::OpenView::of(None);
         }
         cx.notify();
     });
@@ -60,9 +60,9 @@ fn a_dissolve_is_its_own_chats(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     open_group(&app, vcx);
-    quill::power_saving::set(0);
-    quill::power_saving::set_force_all(false);
-    quill::power_saving::set_os_reduce_motion(false);
+    oxi::power_saving::set(0);
+    oxi::power_saving::set_force_all(false);
+    oxi::power_saving::set_os_reduce_motion(false);
     app.update(vcx, |app, _| {
         app.begin_vanish(ChatId(GROUP), &[MessageId(202)], Deletion::Local);
         app.paint_vanishing_for_test();
@@ -86,9 +86,9 @@ fn a_dissolve_is_its_own_chats(cx: &mut TestAppContext) {
 }
 
 fn dissolves_enabled() {
-    quill::power_saving::set(0);
-    quill::power_saving::set_force_all(false);
-    quill::power_saving::set_os_reduce_motion(false);
+    oxi::power_saving::set(0);
+    oxi::power_saving::set_force_all(false);
+    oxi::power_saving::set_os_reduce_motion(false);
 }
 
 /// A delete the server never answers (refused, offline) shows nothing, so
@@ -104,7 +104,7 @@ fn a_delete_still_waiting_asks_for_no_frames(cx: &mut TestAppContext) {
         app.paint_vanishing_for_test();
     });
     frames(vcx);
-    let demand = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let demand = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, cx| {
             app.frame.window_active.set(true);
             app.frame.animation_demand.set(0);
@@ -195,7 +195,7 @@ fn a_message_missing_from_the_rows_is_not_a_deleted_one(cx: &mut TestAppContext)
     dissolves_enabled();
     app.update(vcx, |app, _| {
         app.begin_vanish(ChatId(GROUP), &[MessageId(202)], Deletion::Local);
-        let mut rows: Vec<quill::state::HistoryMessage> = app
+        let mut rows: Vec<oxi::state::HistoryMessage> = app
             .session()
             .and_then(|s| s.histories.get(&GROUP))
             .map(|h| {
@@ -219,8 +219,8 @@ fn a_message_missing_from_the_rows_is_not_a_deleted_one(cx: &mut TestAppContext)
 /// message is still there, and no dust plays for it.
 #[gpui_kit::test]
 fn a_refused_delete_drops_its_ghost_and_an_answered_one_waits(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
-    use quill::state::{Answer, RequestAcks};
+    use oxi::ids::RequestId;
+    use oxi::state::{Answer, RequestAcks};
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     open_group(&app, vcx);
@@ -246,7 +246,7 @@ fn a_refused_delete_drops_its_ghost_and_an_answered_one_waits(cx: &mut TestAppCo
 /// ghost already there) leaves nothing in them.
 #[gpui_kit::test]
 fn a_delete_no_ghost_holds_registers_no_ack(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     open_group(&app, vcx);
@@ -262,12 +262,12 @@ fn a_delete_no_ghost_holds_registers_no_ack(cx: &mut TestAppContext) {
             !app.begin_vanish(ChatId(GROUP), &[MessageId(999)], sent),
             "not in the history"
         );
-        quill::power_saving::set_force_all(true);
+        oxi::power_saving::set_force_all(true);
         assert!(
             !app.begin_vanish(ChatId(GROUP), &[MessageId(203)], sent),
             "power saving: no effect, no ghost"
         );
-        quill::power_saving::set_force_all(false);
+        oxi::power_saving::set_force_all(false);
     });
 }
 
@@ -276,8 +276,8 @@ fn a_delete_no_ghost_holds_registers_no_ack(cx: &mut TestAppContext) {
 /// its request when the answer comes: neither leaves an ack behind.
 #[gpui_kit::test]
 fn a_ghost_that_ends_or_crumbles_leaves_no_ack(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
-    use quill::state::{Answer, RequestAcks};
+    use oxi::ids::RequestId;
+    use oxi::state::{Answer, RequestAcks};
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     open_group(&app, vcx);
@@ -318,8 +318,8 @@ fn a_ghost_that_ends_or_crumbles_leaves_no_ack(cx: &mut TestAppContext) {
 /// asks for no more, with no later poll to settle it.
 #[gpui_kit::test]
 fn frames_stop_after_the_crumble_of_a_delete_answered_while_waiting(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
-    use quill::state::{Answer, RequestAcks};
+    use oxi::ids::RequestId;
+    use oxi::state::{Answer, RequestAcks};
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     open_group(&app, vcx);
@@ -381,7 +381,7 @@ fn a_waiting_ghost_of_a_chat_not_shown_is_dropped_once_its_message_is_gone(
         app.paint_vanishing_for_test();
         // Another chat is shown (none here) when the deletion lands.
         if let Some(session) = app.demo_session.as_mut() {
-            session.open = quill::state::OpenView::of(None);
+            session.open = oxi::state::OpenView::of(None);
         }
     });
     apply(

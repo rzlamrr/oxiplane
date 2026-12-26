@@ -2,17 +2,17 @@
 //! keeps it open, a click outside closes it and reaches nothing behind, and
 //! a toast takes its own click. Over the screenshot demos; nothing reaches
 //! Telegram.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::ChatId;
-use quill::peer_qr::state::QrPanel;
+use oxi::ids::ChatId;
+use oxi::peer_qr::state::QrPanel;
 
-fn open_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     open_sized(cx, demo, 800.)
 }
 
@@ -20,19 +20,19 @@ fn open_sized(
     cx: &mut TestAppContext,
     demo: &'static str,
     height: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(height)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -61,8 +61,8 @@ fn click_outside(vcx: &mut VisualTestContext) {
     frames(vcx);
 }
 
-type Opener = fn(&mut QuillApp, &mut gpui_kit::Window, &mut gpui_kit::Context<QuillApp>);
-type IsOpen = fn(&QuillApp) -> bool;
+type Opener = fn(&mut OxiApp, &mut gpui_kit::Window, &mut gpui_kit::Context<OxiApp>);
+type IsOpen = fn(&OxiApp) -> bool;
 
 /// The centered panels that used to close on a click inside them.
 fn panels() -> Vec<(&'static str, &'static str, Opener, IsOpen)> {
@@ -89,7 +89,7 @@ fn panels() -> Vec<(&'static str, &'static str, Opener, IsOpen)> {
                 app.privacy
                     .layer
                     .open_editor(crate::ui::privacy::PrivacyEditorTarget::Rule(
-                        quill::telegram::requests_privacy::PrivacySettingKey::ShowStatus,
+                        oxi::telegram::requests_privacy::PrivacySettingKey::ShowStatus,
                     ));
             },
             |app| app.privacy.layer.editor().is_some(),
@@ -141,7 +141,7 @@ fn a_click_on_a_toast_over_the_viewer_leaves_the_viewer_open(cx: &mut TestAppCon
     );
 }
 
-fn qr_panel(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<QrPanel> {
+fn qr_panel(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<QrPanel> {
     app.read_with(vcx, |app, _| {
         app.peer_qr.open.as_ref().and_then(|open| open.state.panel)
     })
@@ -173,7 +173,7 @@ fn a_click_off_the_qr_panel_closes_only_the_panel(cx: &mut TestAppContext) {
 }
 
 /// The demo's main window and its call window.
-fn open_call(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, VisualTestContext) {
+fn open_call(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext, VisualTestContext) {
     let (app, mut main) = open_app(cx, "ready-video-call");
     app.update(&mut main, |app, cx| app.sync_call_window(cx));
     frames(&mut main);

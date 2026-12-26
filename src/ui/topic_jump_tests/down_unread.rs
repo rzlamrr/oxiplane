@@ -12,8 +12,8 @@ use gpui_kit::ElementId;
 use gpui_kit::test::TestWindowExt as _;
 
 fn label(unread: usize) -> String {
-    quill::lang::tr_with(
-        quill::lang::keys::Q_CHAT_JUMP_TO_BOTTOM,
+    oxi::lang::tr_with(
+        oxi::lang::keys::Q_CHAT_JUMP_TO_BOTTOM,
         &[("unread_count", &unread.to_string())],
     )
 }
@@ -288,7 +288,7 @@ fn a_topic_never_read(cx: &mut TestAppContext) {
     run.receive();
     assert_eq!(
         run.press(),
-        quill::lang::tr(quill::lang::keys::Q_CHAT_JUMP_TO_BOTTOM_2)
+        oxi::lang::tr(oxi::lang::keys::Q_CHAT_JUMP_TO_BOTTOM_2)
     );
     let newest = run.with(|server| server.newest());
     assert!(run.shown().on_screen.contains(&newest));
@@ -303,7 +303,7 @@ fn saved_messages_have_nothing_unread(cx: &mut TestAppContext) {
     }
     assert_eq!(
         run.press(),
-        quill::lang::tr(quill::lang::keys::Q_CHAT_JUMP_TO_BOTTOM_2)
+        oxi::lang::tr(oxi::lang::keys::Q_CHAT_JUMP_TO_BOTTOM_2)
     );
     let newest = run.with(|server| server.newest());
     assert!(run.shown().on_screen.contains(&newest));

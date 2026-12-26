@@ -3,29 +3,29 @@
 //! as a file (a file glyph and the format: `HEIC`, `PNG`, plus `HDR` when
 //! the file carries HDR data) and its name and size along the bottom. The
 //! thumbnail stands in until the file has loaded; a click opens the
-//! viewer. A file Quill can't decode keeps showing its thumbnail. Files
+//! viewer. A file Oxiplane can't decode keeps showing its thumbnail. Files
 //! without a thumbnail, or too big to open in the viewer, keep the file
-//! row (`quill::media_viewer::shows_as_photo`).
+//! row (`oxi::media_viewer::shows_as_photo`).
 
 use super::layout::{MediaDisc, download_fraction, media_disc};
 use super::*;
 use crate::ui::image_budget::{Fit, sized_media};
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::DocumentContent;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::DocumentContent;
 
 #[allow(clippy::too_many_arguments)]
 pub(in crate::ui) fn picture_file_attachment(
     row_id: u64,
     doc: &DocumentContent,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     (chat_id, message_id): (ChatId, MessageId),
     (frame_w, frame_h): (Pixels, Pixels),
     corners: MediaCorners,
     // The GIF looping in the row (`gif_clip`), for an `image/gif` file.
     gif: Option<crate::ui::gif_clip::GifPlay>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let file_id = doc.file_id;
     let file = files.get(&file_id.0);
@@ -78,7 +78,7 @@ pub(in crate::ui) fn picture_file_attachment(
     let hdr = full_path
         .as_deref()
         .is_some_and(|path| crate::ui::hdr_image::has_hdr(path, cx));
-    let format = quill::media_viewer::picture_format_label(doc);
+    let format = oxi::media_viewer::picture_format_label(doc);
     let still = full_path.as_ref().map(|path| {
         fill(img(sized_media(path, (frame_w, frame_h), dims, Fit::Cover)))
             .with_fallback(|| div().into_any_element())

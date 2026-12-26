@@ -1,42 +1,42 @@
-//! TON wallet, phase 1, on a demo `QuillApp`: transfer cards draw with the
+//! TON wallet, phase 1, on a demo `OxiApp`: transfer cards draw with the
 //! public comment or the hidden placeholder, a TON address opens the
 //! Copy Address / View in Explorer menu, and nothing is sent.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::envelope::{MessageContent, ServiceAction};
-use quill::text::LinkTarget;
-use quill::ton_wallet::{TonWalletTransfer, is_valid_ton_address};
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::envelope::{MessageContent, ServiceAction};
+use oxi::text::LinkTarget;
+use oxi::ton_wallet::{TonWalletTransfer, is_valid_ton_address};
 
 const OPEN: ChatId = ChatId(11);
 /// A checksummed address (flag 0x11, workchain 0, hash of 7s).
 const ADDRESS: &str = "EQAHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHB8Jh";
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     (app, vcx)
 }
 
 fn frames(vcx: &mut VisualTestContext) {
-    // QuillApp resets reduce-motion when it is built; dialog entrances run
+    // OxiApp resets reduce-motion when it is built; dialog entrances run
     // on the wall clock, so a click aimed at a mid-slide button misses
     // under load. At rest the layout is the same on every run.
     vcx.update(|_, cx| cx.set_reduce_motion(true));
@@ -52,7 +52,7 @@ fn find(vcx: &mut VisualTestContext, selector: String) -> bool {
 }
 
 /// Adds a transfer as the newest message of the open chat.
-fn add_transfer(app: &mut QuillApp, id: i64, comment: &str, encrypted: bool) {
+fn add_transfer(app: &mut OxiApp, id: i64, comment: &str, encrypted: bool) {
     let session = app.demo_session.as_mut().expect("demo session");
     session.open_chat(OPEN);
     let history = session.histories.get_mut(&OPEN.0).expect("open history");

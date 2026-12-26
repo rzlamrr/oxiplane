@@ -6,7 +6,7 @@
 //! screen of such an account shows a "Test Mode" label
 //! (`Intro::Widget::_testModeLabel`).
 //!
-//! Quill keeps the environment next to the account: an account directory
+//! Oxiplane keeps the environment next to the account: an account directory
 //! holding the marker file below connects with `use_test_dc` in
 //! `setTdlibParameters`. The marker lives with the TDLib database it
 //! belongs to, so the two environments never share a database.
@@ -171,7 +171,7 @@ mod tests {
     use crate::settings::{list_accounts, remove_account};
 
     fn temp_root(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("quill-testenv-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-testenv-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir

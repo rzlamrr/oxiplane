@@ -4,17 +4,17 @@
 //! info and topics rights, so those rows are locked).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::MemberTab;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::add_special::SpecialRole;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::{GroupsPurpose, MemberListFilter, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::add_special::SpecialRole;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::{GroupsPurpose, MemberListFilter, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -24,16 +24,16 @@ const ME: i64 = 777;
 
 register_demos![
     DemoSpec::chats("group-permissions", "screenshot demo — group permissions")
-        .setup(QuillApp::demo_group_permissions),
+        .setup(OxiApp::demo_group_permissions),
     DemoSpec::chats(
         "group-permissions-forum",
         "screenshot demo — forum permissions"
     )
-    .setup(QuillApp::demo_group_permissions_forum),
+    .setup(OxiApp::demo_group_permissions_forum),
     DemoSpec::chats("group-exceptions", "screenshot demo — group exceptions")
-        .setup(QuillApp::demo_group_exceptions),
+        .setup(OxiApp::demo_group_exceptions),
     DemoSpec::chats("group-add-exception", "screenshot demo — add exception")
-        .setup(QuillApp::demo_group_add_exception),
+        .setup(OxiApp::demo_group_add_exception),
 ];
 
 fn user(id: i64, first: &str, last: &str) -> String {
@@ -162,7 +162,7 @@ fn apply_group(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64, c
     session.open_chat(chat);
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_permissions_fixture(&mut self, chat_id: i64) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

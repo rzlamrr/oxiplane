@@ -4,11 +4,11 @@
 //! which only showed with a chat open and moved the messages down.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// tdesktop `boxWidth`.
 const BOX_WIDTH: f32 = 380.;
@@ -17,14 +17,14 @@ const WIDE_WIDTH: f32 = 420.;
 
 /// A dialog that shows `body` from the app on every frame.
 fn chat_setting_dialog(
-    app: &Entity<QuillApp>,
-    shell: &Entity<QuillShell>,
+    app: &Entity<OxiApp>,
+    shell: &Entity<OxiShell>,
     dialog: Dialog,
     (kind, width, title): (DialogKind, f32, String),
-    close: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>),
-    body: fn(&QuillApp, &mut Context<QuillApp>) -> AnyElement,
+    close: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>),
+    body: fn(&OxiApp, &mut Context<OxiApp>) -> AnyElement,
 ) -> Dialog {
-    let on_close = QuillShell::on_close_kind(app, shell, kind, close);
+    let on_close = OxiShell::on_close_kind(app, shell, kind, close);
     let body_app = app.clone();
     dialog
         .overlay(true)
@@ -36,7 +36,7 @@ fn chat_setting_dialog(
         .on_close(on_close)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The one closer of the auto-delete picker: its own close, Esc, a
     /// picked timer and leaving its chat all end here.
     pub(super) fn close_ttl_picker(&mut self) {
@@ -44,8 +44,8 @@ impl QuillApp {
     }
 
     fn build_mute_menu_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -61,8 +61,8 @@ impl QuillApp {
     }
 
     fn build_ttl_picker_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -81,8 +81,8 @@ impl QuillApp {
     }
 
     fn build_folder_menu_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         _cx: &mut App,
     ) -> Dialog {
@@ -106,14 +106,14 @@ crate::ui::shell::register_dialogs! {
     MuteMenu => DialogSpec::new(
         2932,
         |app| app.notify.mute_box().is_some(),
-        QuillApp::build_mute_menu_dialog,
+        OxiApp::build_mute_menu_dialog,
     )
     .close(|app, _, cx| app.close_mute_menu(cx)),
     /// The auto-delete timer (tdesktop `TTLBox`).
     TtlPicker => DialogSpec::new(
         2933,
         |app| app.notify.ttl_picker().is_some(),
-        QuillApp::build_ttl_picker_dialog,
+        OxiApp::build_ttl_picker_dialog,
     )
     .close(|app, _, cx| {
         app.close_ttl_picker();
@@ -123,7 +123,7 @@ crate::ui::shell::register_dialogs! {
     FolderMenu => DialogSpec::new(
         2934,
         |app| app.notify.folder_menu_chat().is_some(),
-        QuillApp::build_folder_menu_dialog,
+        OxiApp::build_folder_menu_dialog,
     )
     .close(|app, _, cx| app.close_folder_menu(cx)),
 }

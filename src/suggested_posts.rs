@@ -884,7 +884,7 @@ impl SuggestedPostPurpose {
     }
 }
 
-/// The toast for a refused request. Quill keeps only the error's class,
+/// The toast for a refused request. Oxiplane keeps only the error's class,
 /// never TDLib's text (it can carry private data), so the toast names
 /// what failed and the class.
 pub fn error_note(purpose: SuggestedPostPurpose, reason: &str) -> String {

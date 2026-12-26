@@ -3,7 +3,7 @@
 //!
 //! Telegram Desktop matches the link text against a list of regexes in
 //! `core/local_url_handlers.cpp` and hands anything it does not know to
-//! `getDeepLinkInfo` (`HandleUnknown`). Quill asks TDLib instead: the answer
+//! `getDeepLinkInfo` (`HandleUnknown`). Oxiplane asks TDLib instead: the answer
 //! is one `internalLinkType*` object, parsed here into [`InternalLink`], and
 //! [`route`] decides what the app does with it. Everything in this module is
 //! pure so every platform tests it without a network.
@@ -19,7 +19,7 @@ use serde_json::Value;
 mod link_info_text;
 pub use link_info_text::{gift_duration, gift_reason, language_progress};
 
-/// One `InternalLinkType` answer, reduced to the fields Quill acts on.
+/// One `InternalLinkType` answer, reduced to the fields Oxiplane acts on.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InternalLink {
     PublicChat {
@@ -189,11 +189,11 @@ pub enum SettingsTarget {
     Premium,
     /// Your own QR code box (`settingsSectionQrCode`, any subsection).
     QrCode,
-    /// "Privacy Policy": a web page, so Quill says where it is.
+    /// "Privacy Policy": a web page, so Oxiplane says where it is.
     PrivacyPolicy,
-    /// The language page: Quill ships English only.
+    /// The language page: Oxiplane ships English only.
     Language,
-    /// A page Quill has no screen for; the settings list opens instead.
+    /// A page Oxiplane has no screen for; the settings list opens instead.
     Unsupported,
 }
 
@@ -256,7 +256,7 @@ pub enum DeepLinkUi {
     Oauth {
         url: String,
     },
-    /// A web link Quill has no screen for: its page in the browser, as
+    /// A web link Oxiplane has no screen for: its page in the browser, as
     /// Telegram Desktop leaves a `t.me` link it cannot convert.
     Browser {
         url: String,
@@ -272,7 +272,7 @@ pub enum LinkRoute {
     Ui(DeepLinkUi),
     /// TDLib calls it unknown: ask `getDeepLinkInfo`, as tdesktop does.
     Unknown(String),
-    /// Quill has no screen yet: this text goes in a dialog.
+    /// Oxiplane has no screen yet: this text goes in a dialog.
     Message(String),
 }
 
@@ -787,7 +787,7 @@ pub fn route(link: &InternalLink, original: &str) -> LinkRoute {
             }
         }
         // `addtheme` links install a desktop theme file (`.tdesktop-theme`),
-        // which Quill's own light and dark themes do not use.
+        // which Oxiplane's own light and dark themes do not use.
         InternalLink::Theme => LinkRoute::Message(
             "Desktop theme links install Telegram Desktop theme files, which Oxiplane doesn't use. Pick colors in Appearance instead.".into(),
         ),
@@ -836,7 +836,7 @@ pub fn route(link: &InternalLink, original: &str) -> LinkRoute {
     }
 }
 
-/// A link Quill can't act on: a web link opens its page in the browser,
+/// A link Oxiplane can't act on: a web link opens its page in the browser,
 /// anything else (`tg:`) says so.
 pub fn unsupported(original: &str) -> LinkRoute {
     if crate::text::openable_http_url(original) {
@@ -848,7 +848,7 @@ pub fn unsupported(original: &str) -> LinkRoute {
     }
 }
 
-/// Whether `url` is one of Telegram's own links, which Quill opens itself
+/// Whether `url` is one of Telegram's own links, which Oxiplane opens itself
 /// (tdesktop `TryConvertUrlToLocal`): `tg:`, or `t.me`, `telegram.me`,
 /// `telegram.dog` and `<username>.t.me` on the web.
 pub fn is_telegram_link(url: &str) -> bool {

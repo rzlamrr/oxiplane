@@ -2,12 +2,12 @@
 //! story tray (tdesktop `Media::Stories::Sibling`,
 //! `media_stories_sibling.cpp`): the story each would open on, shrunk and
 //! dimmed, with the poster's photo and name over it, placed by
-//! [`quill::story_sibling_layout`]. A click opens that poster (`jumpFor`).
+//! [`oxi::story_sibling_layout`]. A click opens that poster (`jumpFor`).
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
 use crate::ui::chat_row::chat_avatar;
-use quill::story_sibling_layout::{SiblingLayout, sibling_layout};
+use oxi::story_sibling_layout::{SiblingLayout, sibling_layout};
 
 /// tdesktop `kSiblingUserpicSize`: the photo's size against the sibling.
 const SIBLING_PHOTO_SCALE: f32 = 0.3;
@@ -17,7 +17,7 @@ const SIBLING_FADE: f32 = 0.5;
 const SIBLING_FADE_OVER: f32 = 0.4;
 const SIBLING_GROUP: &str = "story-sibling";
 
-impl QuillApp {
+impl OxiApp {
     /// The neighbour's picture when it still has to be downloaded.
     pub(in crate::ui) fn story_sibling_picture_to_download(&self, delta: i32) -> Option<FileId> {
         let item = self.story_sibling_item(delta)?;

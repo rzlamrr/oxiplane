@@ -1,19 +1,19 @@
 //! The Oxi features in the window (gpui-kit's test support needs the
 //! `demo-capture` feature).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::capture_block::SHARING_APPLIED;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::oxi::{OxiPrefs, prefs, set_prefs};
-use quill::settings_catalog::Page;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::oxi::{OxiPrefs, prefs, set_prefs};
+use oxi::settings_catalog::Page;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -21,27 +21,27 @@ const CHAT: ChatId = crate::ui::message_menu_ui::origin_rows::TIMES_CHAT;
 const MESSAGE: MessageId = MessageId(71);
 
 struct Ui {
-    app: Entity<QuillApp>,
-    shell: Entity<QuillShell>,
+    app: Entity<OxiApp>,
+    shell: Entity<OxiShell>,
     cx: VisualTestContext,
 }
 
 impl Ui {
     /// The chat with message 71 open, the switches at their defaults.
     fn new(cx: &mut TestAppContext) -> Self {
-        let root = quill::scratch::process_dir("quill-oxi-ui");
+        let root = oxi::scratch::process_dir("oxi-oxi-ui");
         let _ = std::fs::create_dir_all(&root);
-        quill::settings::use_isolated_app_root(root);
+        oxi::settings::use_isolated_app_root(root);
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
             let demo = ScreenshotDemo::named("ready-origin-menus");
-            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             let focus = view.focus_handle(cx);
             window.focus(&focus, cx);
-            let shell = cx.new(|_| QuillShell::new(view.clone()));
+            let shell = cx.new(|_| OxiShell::new(view.clone()));
             *slot_in.borrow_mut() = Some((view, shell.clone()));
             Root::new(shell, window, cx)
         });
@@ -163,7 +163,7 @@ fn an_edited_message_shows_its_earlier_text(cx: &mut TestAppContext) {
 
     let first = ui.app.read_with(&ui.cx, |app, _| {
         let message = app.session()?.loaded_message(CHAT, MESSAGE)?;
-        quill::oxi::kept::editable_text(&message.content)
+        oxi::oxi::kept::editable_text(&message.content)
     });
     ui.someone_edits_it();
     ui.open_menu();
@@ -191,7 +191,7 @@ fn the_settings_page_switches_ghost_mode_and_saves_it(cx: &mut TestAppContext) {
     assert!(!prefs().ghost);
     ui.click("oxi.ghost");
     assert!(prefs().ghost);
-    let saved = quill::oxi::prefs::load(&QuillApp::appearance_paths());
+    let saved = oxi::oxi::prefs::load(&OxiApp::appearance_paths());
     assert!(saved.ghost, "kept for the next start");
 }
 

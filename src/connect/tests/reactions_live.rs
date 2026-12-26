@@ -580,7 +580,7 @@ fn a_custom_quick_reaction_has_its_sticker_asked_for() {
     assert_eq!(asked["custom_emoji_ids"], serde_json::json!(["901"]));
 }
 
-/// A reaction nobody had seen before Quill started comes with its message:
+/// A reaction nobody had seen before Oxiplane started comes with its message:
 /// its chip plays when it is first drawn (tdesktop
 /// `Element::animateUnreadReactions`), and no second copy of the message
 /// starts it over.

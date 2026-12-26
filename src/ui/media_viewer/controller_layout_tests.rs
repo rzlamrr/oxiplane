@@ -7,9 +7,9 @@ use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{
     Bounds, ElementId, Modifiers, MouseButton, Pixels, TestAppContext, point, px, size,
 };
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::media_viewer::current_quality;
-use quill::telegram::envelope::{MessageContent, VideoAlternative};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::media_viewer::current_quality;
+use oxi::telegram::envelope::{MessageContent, VideoAlternative};
 use std::sync::atomic::Ordering;
 
 /// The demo's clip in chat A.

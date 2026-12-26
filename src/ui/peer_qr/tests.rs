@@ -4,44 +4,44 @@
 //! only eligible peers get a box, and the clock only runs for a
 //! countdown.
 use super::demo::{BACKDROPS, FRIEND, GROUP_CHAT, ME};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, ClipboardItem, Entity, Modifiers, TestAppContext, VisualTestContext, px, size,
 };
-use quill::deep_link_types::{DeepLinkUi, SettingsTarget};
-use quill::peer_qr::appearance::SwatchKey;
-use quill::peer_qr::color::Rgb;
-use quill::peer_qr::free::{FreeCode, FreeMode};
-use quill::peer_qr::layout::{BOX_WIDTH, PANEL_MARGIN, SWATCH_SKIP, swatch_size};
-use quill::peer_qr::link::{UserLinkData, UserLinkFetch};
-use quill::peer_qr::state::{QrPanel, QrPeer, QrSubject, QrToast};
-use quill::privacy::{NewChatPrivacy, NewChatPrivacyState, PrivacyKeyState, PrivacyRuleDetail};
-use quill::settings_catalog::Page;
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::ChannelMemberStatus;
-use quill::telegram::requests::PrivacyWho;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::deep_link_types::{DeepLinkUi, SettingsTarget};
+use oxi::peer_qr::appearance::SwatchKey;
+use oxi::peer_qr::color::Rgb;
+use oxi::peer_qr::free::{FreeCode, FreeMode};
+use oxi::peer_qr::layout::{BOX_WIDTH, PANEL_MARGIN, SWATCH_SKIP, swatch_size};
+use oxi::peer_qr::link::{UserLinkData, UserLinkFetch};
+use oxi::peer_qr::state::{QrPanel, QrPeer, QrSubject, QrToast};
+use oxi::privacy::{NewChatPrivacy, NewChatPrivacyState, PrivacyKeyState, PrivacyRuleDetail};
+use oxi::settings_catalog::Page;
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::ChannelMemberStatus;
+use oxi::telegram::requests::PrivacyWho;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-peer-qr")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -75,7 +75,7 @@ fn click(vcx: &mut VisualTestContext, selector: &'static str) {
     frames(vcx);
 }
 
-fn subject(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<QrSubject> {
+fn subject(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<QrSubject> {
     app.read_with(vcx, |app, _| {
         app.peer_qr
             .open
@@ -84,7 +84,7 @@ fn subject(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<QrSubj
     })
 }
 
-fn toast(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<QrToast> {
+fn toast(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<QrToast> {
     app.read_with(vcx, |app, _| {
         app.peer_qr
             .open
@@ -93,7 +93,7 @@ fn toast(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<QrToast>
     })
 }
 
-fn close_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn close_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| app.close_qr_box(cx));
     frames(vcx);
     assert!(!shown(vcx, "peer-qr-box"));
@@ -161,10 +161,10 @@ fn an_emoji_toggles_in_and_out_of_the_pattern(cx: &mut TestAppContext) {
     frames(vcx);
     click(vcx, "peer-qr-emoji");
     click(vcx, "peer-qr-emoji-0");
-    let first = quill::emoji_catalog::catalog()
+    let first = oxi::emoji_catalog::catalog()
         .next()
         .map(|entry| entry.emoji.to_string());
-    let picks = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let picks = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.peer_qr
                 .open
@@ -273,7 +273,7 @@ fn an_invite_link_opens_a_titled_square_box(cx: &mut TestAppContext) {
     frames(vcx);
     close_box(&app, vcx);
     app.update(vcx, |app, cx| {
-        app.open_invite_link_qr("https://t.me/+quillreaders", cx)
+        app.open_invite_link_qr("https://t.me/+oxireaders", cx)
     });
     frames(vcx);
     assert!(shown(vcx, "peer-qr-box"));
@@ -281,11 +281,11 @@ fn an_invite_link_opens_a_titled_square_box(cx: &mut TestAppContext) {
     assert!(!shown(vcx, "peer-qr-colors"));
     app.read_with(vcx, |app, _| {
         let view = app.qr_view().expect("view");
-        assert_eq!(view.title, Some(quill::lang::keys::GROUP_INVITE_QR_TITLE));
+        assert_eq!(view.title, Some(oxi::lang::keys::GROUP_INVITE_QR_TITLE));
         assert_eq!(view.label, None);
         assert_eq!(
             view.shown.map(|shown| shown.link).as_deref(),
-            Some("https://t.me/+quillreaders")
+            Some("https://t.me/+oxireaders")
         );
     });
 }
@@ -301,7 +301,7 @@ fn only_yourself_and_public_peers_get_a_box(cx: &mut TestAppContext) {
         if let Some(session) = app.demo_session.as_mut() {
             session.users.insert(
                 nameless,
-                quill::telegram::envelope::ParsedUser {
+                oxi::telegram::envelope::ParsedUser {
                     id: nameless,
                     first_name: "Dana".into(),
                     ..Default::default()
@@ -400,7 +400,7 @@ fn a_failed_contact_link_is_shown_and_asked_again_on_reopen(cx: &mut TestAppCont
     frames(vcx);
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            let asked = quill::ids::RequestId(7);
+            let asked = oxi::ids::RequestId(7);
             session.users_state.peer_qr.contact_link = UserLinkFetch::Loading(asked);
             session
                 .users_state
@@ -430,7 +430,7 @@ fn the_clock_runs_only_while_a_countdown_shows(cx: &mut TestAppContext) {
     let (app, _, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
-    let running = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let running = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.peer_qr
                 .open
@@ -452,7 +452,7 @@ fn the_clock_runs_only_while_a_countdown_shows(cx: &mut TestAppContext) {
                 code: FreeCode {
                     link: UserLinkData {
                         url: "https://t.me/+free".into(),
-                        expires_at: quill::local_time::now_unix() - 1,
+                        expires_at: oxi::local_time::now_unix() - 1,
                     },
                     can_permanent: true,
                 },
@@ -474,7 +474,7 @@ fn the_clock_rests_in_the_background_and_runs_again_on_activation(cx: &mut TestA
     let (app, _, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
-    let running = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let running = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.peer_qr
                 .open
@@ -495,7 +495,7 @@ fn the_clock_rests_in_the_background_and_runs_again_on_activation(cx: &mut TestA
                 code: FreeCode {
                     link: UserLinkData {
                         url: "https://t.me/+free".into(),
-                        expires_at: quill::local_time::now_unix() + 3_600,
+                        expires_at: oxi::local_time::now_unix() + 3_600,
                     },
                     can_permanent: true,
                 },
@@ -521,7 +521,7 @@ fn the_clock_rests_in_the_background_and_runs_again_on_activation(cx: &mut TestA
 }
 
 /// A message price and a temporary free code, then the pill's menu.
-fn open_free_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_free_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.settings.privacy_data.new_chat =
@@ -535,7 +535,7 @@ fn open_free_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
                 code: FreeCode {
                     link: UserLinkData {
                         url: "https://t.me/+free".into(),
-                        expires_at: quill::local_time::now_unix() + 3_600,
+                        expires_at: oxi::local_time::now_unix() + 3_600,
                     },
                     can_permanent: true,
                 },
@@ -625,16 +625,16 @@ fn a_card_whose_chat_did_not_open_is_not_attached_later(cx: &mut TestAppContext)
     let (app, _, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
-    let card = std::env::temp_dir().join(format!("quill-qr-stale-{}.png", std::process::id()));
+    let card = std::env::temp_dir().join(format!("oxi-qr-stale-{}.png", std::process::id()));
     std::fs::write(&card, b"card").expect("a card file");
     // The shared card waits for chat 424242, but the next chat a link
     // opens is another one.
     app.update(vcx, |app, cx| {
-        app.peer_qr.pending_attach = Some((quill::ids::ChatId(424_242), card.clone()));
+        app.peer_qr.pending_attach = Some((oxi::ids::ChatId(424_242), card.clone()));
         app.links.resolved = Some(crate::ui::links_state::ResolvedLink::open(
             crate::ui::links_state::PendingOpen::user(
-                quill::ids::ChatId(GROUP_CHAT),
-                quill::state::DeepLinkAction::ShareDraft { text: "hi".into() },
+                oxi::ids::ChatId(GROUP_CHAT),
+                oxi::state::DeepLinkAction::ShareDraft { text: "hi".into() },
             ),
             None,
         ));
@@ -692,7 +692,7 @@ fn a_pick_in_another_share_chooser_leaves_the_box_open(cx: &mut TestAppContext) 
     let vcx = &mut vcx;
     frames(vcx);
     app.update(vcx, |app, cx| {
-        app.qr_share_chosen(quill::ids::ChatId(GROUP_CHAT), cx);
+        app.qr_share_chosen(oxi::ids::ChatId(GROUP_CHAT), cx);
         app.qr_share_cancelled(cx);
     });
     app.read_with(vcx, |app, _| {
@@ -708,12 +708,12 @@ fn leaving_the_screen_removes_a_waiting_share_card(cx: &mut TestAppContext) {
     let (app, _, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
-    let card = std::env::temp_dir().join(format!("quill-qr-farewell-{}.png", std::process::id()));
+    let card = std::env::temp_dir().join(format!("oxi-qr-farewell-{}.png", std::process::id()));
     std::fs::write(&card, b"card").expect("a card file");
     close_box(&app, vcx);
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
-            app.peer_qr.pending_attach = Some((quill::ids::ChatId(424_242), card.clone()));
+            app.peer_qr.pending_attach = Some((oxi::ids::ChatId(424_242), card.clone()));
             super::PeerQrUi::farewell(app, window, cx);
         })
     });
@@ -737,7 +737,7 @@ fn a_save_that_fails_after_the_box_closed_is_told(cx: &mut TestAppContext) {
             session
                 .users_state
                 .peer_qr
-                .fail_save(quill::ids::RequestId(1), "Too many requests".into());
+                .fail_save(oxi::ids::RequestId(1), "Too many requests".into());
         }
         app.drain_peer_qr(cx);
     });
@@ -749,7 +749,7 @@ fn a_save_that_fails_after_the_box_closed_is_told(cx: &mut TestAppContext) {
 #[test]
 fn a_closed_panel_settles_and_stops_being_shown() {
     use super::PanelMotion;
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
     let t0 = Instant::now();
     let motion = PanelMotion::Idle.changed(Some(QrPanel::Gifts), t0);
@@ -794,7 +794,7 @@ fn a_resize_replaces_the_gift_tiles(cx: &mut TestAppContext) {
     let (app, _, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let (center, edge) = (Rgb::hex(0xFF_0000), Rgb::hex(0x00_00FF));
-    let count = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let count = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.peer_qr.gift_art_tiles())
     };
     app.update(vcx, |app, cx| {

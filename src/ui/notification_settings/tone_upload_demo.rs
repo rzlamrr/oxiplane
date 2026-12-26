@@ -5,9 +5,9 @@
 use super::*;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
-use quill::state::RequestPurpose;
-use quill::telegram::client::copy_and_parse;
-use quill::tone_upload::ToneUpload;
+use oxi::state::RequestPurpose;
+use oxi::telegram::client::copy_and_parse;
+use oxi::tone_upload::ToneUpload;
 use std::sync::atomic::Ordering;
 
 register_demos![
@@ -15,7 +15,7 @@ register_demos![
         "ready-notify-upload-sound",
         "screenshot demo — sound picker with Upload Sound and a file uploading"
     )
-    .setup(QuillApp::demo_notify_upload_sound),
+    .setup(OxiApp::demo_notify_upload_sound),
 ];
 
 fn saved_sound(id: i64, title: &str, duration: i32) -> String {
@@ -24,7 +24,7 @@ fn saved_sound(id: i64, title: &str, duration: i32) -> String {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_notify_upload_sound(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let Some(chat_id) = self.demo_session.as_ref().map(|_| ChatId(11)) else {
             return;
@@ -39,13 +39,13 @@ impl QuillApp {
                 saved_sound(901, "Soft Bell", 2),
                 saved_sound(902, "Marimba", 4),
             );
-            let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+            let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                 self.demo_ui.sink.clone();
             if let Some(owned) = copy_and_parse(&json, &self.demo_ui.seq, &sink) {
                 session.apply(owned);
             }
             let request = session.request(
-                quill::state::RequestPurpose::UploadSavedNotificationSound,
+                oxi::state::RequestPurpose::UploadSavedNotificationSound,
                 None,
             );
             session.settings.tone_upload = ToneUpload::Uploading {

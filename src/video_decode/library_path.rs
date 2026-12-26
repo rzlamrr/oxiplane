@@ -11,7 +11,7 @@ pub(crate) fn library_candidates() -> Vec<PathBuf> {
         .and_then(|exe| exe_dir(&exe, cfg!(target_os = "macos")));
     candidates_from(
         dir.as_deref(),
-        std::env::var_os("QUILL_VIDEO_LIB").map(PathBuf::from),
+        std::env::var_os("OXI_VIDEO_LIB").map(PathBuf::from),
         cfg!(target_os = "macos"),
     )
 }
@@ -59,28 +59,28 @@ mod tests {
 
     #[test]
     fn a_mac_app_loads_only_the_library_inside_it() {
-        let dir = Path::new("/work/dist/Quill.app/Contents/MacOS");
+        let dir = Path::new("/work/dist/Oxiplane.app/Contents/MacOS");
         let found = candidates_from(Some(dir), Some("/elsewhere/lib.dylib".into()), true);
         let name = crate::video_decode::library_name();
         assert_eq!(
             found,
-            [PathBuf::from("/work/dist/Quill.app/Contents/Frameworks").join(name)]
+            [PathBuf::from("/work/dist/Oxiplane.app/Contents/Frameworks").join(name)]
         );
     }
 
     #[cfg(unix)]
     #[test]
     fn a_symlink_to_the_app_counts_as_inside_it() {
-        let root = crate::scratch::temp_work_dir("quill-library-path");
-        let inside = root.join("Quill.app/Contents/MacOS");
+        let root = crate::scratch::temp_work_dir("oxi-library-path");
+        let inside = root.join("Oxiplane.app/Contents/MacOS");
         std::fs::create_dir_all(&inside).expect("bundle");
-        std::fs::write(inside.join("quill"), b"").expect("executable");
-        let link = root.join("quill");
+        std::fs::write(inside.join("oxi"), b"").expect("executable");
+        let link = root.join("oxi");
         let _ = std::fs::remove_file(&link);
-        std::os::unix::fs::symlink(inside.join("quill"), &link).expect("link");
+        std::os::unix::fs::symlink(inside.join("oxi"), &link).expect("link");
         let dir = exe_dir(&link, true).expect("a directory");
         let found = candidates_from(Some(&dir), Some("/elsewhere/lib.dylib".into()), true);
-        let inside = std::fs::canonicalize(root.join("Quill.app/Contents")).expect("path");
+        let inside = std::fs::canonicalize(root.join("Oxiplane.app/Contents")).expect("path");
         assert_eq!(
             found,
             [inside

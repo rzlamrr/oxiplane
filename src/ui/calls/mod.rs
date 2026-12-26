@@ -1,9 +1,9 @@
 //! 1:1 call state + actions.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::calls_state::CallTick;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::status_note::StatusNote;
@@ -12,13 +12,13 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::engine::EngineError;
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn_with};
-use quill::settings::CallPrefs;
-use quill::state::{ActiveCall, Session};
-use quill::telegram::envelope::{
+use oxi::calls::engine::EngineError;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn_with};
+use oxi::settings::CallPrefs;
+use oxi::state::{ActiveCall, Session};
+use oxi::telegram::envelope::{
     CallDiscardReason, CallState, ChatKind, MessageContent, ParsedMessage, call_entry_label,
 };
 use std::time::Duration;
@@ -43,10 +43,10 @@ pub(super) fn call_message_peer(
     Some((user_id, name))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The camera and microphone picked in the call menu, read from the
     /// driver that owns the pick (demo mode has no device names: defaults).
-    pub(crate) fn capture_choice(&self) -> quill::capture_choice::CaptureChoice {
+    pub(crate) fn capture_choice(&self) -> oxi::capture_choice::CaptureChoice {
         self.live
             .as_ref()
             .map(|live| live.driver.capture_choice())
@@ -186,7 +186,7 @@ impl QuillApp {
     /// (driver contract). Demo: flips the flag only, no live
     /// Telegram.
     ///
-    /// Where Quill captures the screen itself, the button opens the
+    /// Where Oxiplane captures the screen itself, the button opens the
     /// chooser instead, sharing or not (tdesktop `calls_panel.cpp`); its
     /// Share Screen and Stop Sharing come back through
     /// [`Self::share_call_screen`].
@@ -242,14 +242,14 @@ impl QuillApp {
 
     pub(super) fn select_call_device(
         &mut self,
-        kind: quill::calls::engine::MediaDeviceKind,
+        kind: oxi::calls::engine::MediaDeviceKind,
         device_id: &str,
         cx: &mut Context<Self>,
     ) {
         if let Some(live) = self.live.as_mut() {
             // Phase C2e: camera selection goes to the driver, which
             // stores it and re-applies the camera on the active call.
-            if kind == quill::calls::engine::MediaDeviceKind::Camera {
+            if kind == oxi::calls::engine::MediaDeviceKind::Camera {
                 self.screen.connection.set_note_for(
                     &self.screen.windows,
                     match live.driver.select_call_camera(Some(device_id.to_string())) {
@@ -265,10 +265,10 @@ impl QuillApp {
             }
             let (microphone, speaker) = live.driver.selected_call_devices();
             let (microphone, speaker) = match kind {
-                quill::calls::engine::MediaDeviceKind::Microphone => {
+                oxi::calls::engine::MediaDeviceKind::Microphone => {
                     (Some(device_id.to_string()), speaker.map(str::to_owned))
                 }
-                quill::calls::engine::MediaDeviceKind::Speaker => {
+                oxi::calls::engine::MediaDeviceKind::Speaker => {
                     (microphone.map(str::to_owned), Some(device_id.to_string()))
                 }
                 _ => return,
@@ -285,13 +285,13 @@ impl QuillApp {
             );
         } else {
             match kind {
-                quill::calls::engine::MediaDeviceKind::Microphone => {
+                oxi::calls::engine::MediaDeviceKind::Microphone => {
                     self.demo_ui.selected_devices.0 = Some(device_id.into())
                 }
-                quill::calls::engine::MediaDeviceKind::Speaker => {
+                oxi::calls::engine::MediaDeviceKind::Speaker => {
                     self.demo_ui.selected_devices.1 = Some(device_id.into())
                 }
-                quill::calls::engine::MediaDeviceKind::Camera => {
+                oxi::calls::engine::MediaDeviceKind::Camera => {
                     self.demo_ui.selected_camera = Some(device_id.into())
                 }
                 _ => return,
@@ -365,7 +365,7 @@ impl QuillApp {
         else {
             return;
         };
-        summary.rating = quill::state::CallRating::Editing(quill::state::RatingDraft::new(rating));
+        summary.rating = oxi::state::CallRating::Editing(oxi::state::RatingDraft::new(rating));
         self.dialogs.rating_comment_input.update(cx, |input, cx| {
             input.set_value("", window, cx);
         });
@@ -373,7 +373,7 @@ impl QuillApp {
     }
 
     /// The draft of the summary shown, for the editor's edits.
-    fn shown_rating_draft_mut(&mut self) -> Option<&mut quill::state::RatingDraft> {
+    fn shown_rating_draft_mut(&mut self) -> Option<&mut oxi::state::RatingDraft> {
         self.session_mut()
             .and_then(|session| session.calls.summary.as_mut())
             .and_then(|summary| summary.rating.draft_mut())
@@ -437,7 +437,7 @@ impl QuillApp {
             if let Some(session) = self.demo_session.as_mut()
                 && let Some(summary) = session.calls.summary.as_mut()
             {
-                summary.rating = quill::state::CallRating::Rated;
+                summary.rating = oxi::state::CallRating::Rated;
             }
         }
         cx.notify();
@@ -457,7 +457,7 @@ impl QuillApp {
             .as_mut()
             .and_then(|session| session.calls.summary.as_mut())
         {
-            summary.debug_information = quill::state::CallUpload::Uploaded;
+            summary.debug_information = oxi::state::CallUpload::Uploaded;
             self.set_note(StatusNote::silent(tr(
                 keys::Q_OPS_DEMO_DIAGNOSTICS_UPLOAD_NO_LIVE,
             )));
@@ -481,7 +481,7 @@ impl QuillApp {
             .as_mut()
             .and_then(|session| session.calls.summary.as_mut())
         {
-            summary.log = quill::state::CallUpload::Uploaded;
+            summary.log = oxi::state::CallUpload::Uploaded;
             self.set_note(StatusNote::silent(tr(keys::Q_OPS_DEMO_CALL_LOG_UPLOAD_NO)));
         }
         cx.notify();
@@ -604,13 +604,13 @@ impl QuillApp {
     /// kit Phase 2 (redo): call confirm hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_call_confirm_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CallConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CallConfirm, |this, _, cx| {
                 this.cancel_pending_call(cx);
             });
         app.update(cx, |this, cx| {
@@ -697,23 +697,23 @@ impl QuillApp {
                     user_id,
                     is_outgoing: false,
                     is_video,
-                    progress: quill::state::CallProgress::Signaling(CallState::Pending {
+                    progress: oxi::state::CallProgress::Signaling(CallState::Pending {
                         is_created: false,
                         is_received: true,
                     }),
                     started_at: Instant::now(),
-                    action: quill::state::CallAction::Idle,
+                    action: oxi::state::CallAction::Idle,
                     transport: Default::default(),
                     signaling_queue: Vec::new(),
                     signaling_dropped: 0,
                     muted: false,
                     video: if is_video {
-                        quill::state::LocalVideo::Camera
+                        oxi::state::LocalVideo::Camera
                     } else {
-                        quill::state::LocalVideo::Off
+                        oxi::state::LocalVideo::Off
                     },
-                    remote_video: quill::calls::engine::RemoteVideoState::Inactive,
-                    remote_screen: quill::calls::engine::RemoteVideoState::Inactive,
+                    remote_video: oxi::calls::engine::RemoteVideoState::Inactive,
+                    remote_screen: oxi::calls::engine::RemoteVideoState::Inactive,
                     remote_audio_muted: false,
                     remote_battery_low: false,
                     signal_bars: None,
@@ -771,13 +771,13 @@ impl QuillApp {
     /// incoming call as busy — the same honest outcome the old
     /// auto-decline produced.
     pub(super) fn build_call_swap_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CallSwap, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CallSwap, |this, _, cx| {
                 this.decline_swap_call(cx);
             });
         app.update(cx, |this, cx| {
@@ -897,7 +897,7 @@ crate::ui::shell::register_dialogs! {
     CallConfirm => DialogSpec::new(
         1100,
         |app| app.call_boxes.confirm.is_some(),
-        QuillApp::build_call_confirm_dialog,
+        OxiApp::build_call_confirm_dialog,
     )
     .close(|app, _, cx| app.cancel_pending_call(cx)),
 
@@ -906,7 +906,7 @@ crate::ui::shell::register_dialogs! {
         // Swap prompt is call-urgent: same priority band as CallConfirm.
         1200,
         |app| app.session().is_some_and(|s| s.calls.second_call.prompt().is_some()),
-        QuillApp::build_call_swap_dialog,
+        OxiApp::build_call_swap_dialog,
     ),
 }
 

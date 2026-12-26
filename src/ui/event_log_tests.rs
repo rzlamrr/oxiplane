@@ -1,37 +1,37 @@
-//! Recent actions on a demo `QuillApp` with the `ready-event-log` fixture:
+//! Recent actions on a demo `OxiApp` with the `ready-event-log` fixture:
 //! the rows run oldest first with one day label per day, and the Filter box
 //! keeps its choices until Save and drops them on Cancel.
 #![cfg(feature = "demo-capture")]
 
 use crate::ui::admin_state::{EventLogAutoload, EventLogPoll};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::group_admin_settings::GroupSettingsView;
 use crate::ui::event_log_rows::LogBody;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::event_log_filter::FilterCategory;
-use quill::ids::ChatId;
-use quill::state::ChatEventLogFetch;
+use oxi::event_log_filter::FilterCategory;
+use oxi::ids::ChatId;
+use oxi::state::ChatEventLogFetch;
 
 const CHANNEL: ChatId = ChatId(13);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-event-log");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app view");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app view");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, cx| {
         for _ in 0..2 {
@@ -119,10 +119,10 @@ fn another_admins_links_close_with_the_group_settings_box(cx: &mut TestAppContex
         };
         session.groups.invite_pages.set_admin_links(
             CHANNEL.0,
-            quill::state::AdminLinksState {
+            oxi::state::AdminLinksState {
                 creator_user_id: 77,
-                active: quill::state::InviteLinkFetch::Loading(quill::ids::RequestId(1)),
-                revoked: quill::state::InviteLinkFetch::Loading(quill::ids::RequestId(2)),
+                active: oxi::state::InviteLinkFetch::Loading(oxi::ids::RequestId(1)),
+                revoked: oxi::state::InviteLinkFetch::Loading(oxi::ids::RequestId(2)),
             },
         );
         app.close_group_settings_dialog(cx);
@@ -147,14 +147,14 @@ fn the_box_for_another_chat_replaces_the_invite_pages(cx: &mut TestAppContext) {
         };
         session.groups.revoked_invite_links.insert(
             CHANNEL.0,
-            quill::state::InviteLinkFetch::Loading(quill::ids::RequestId(3)),
+            oxi::state::InviteLinkFetch::Loading(oxi::ids::RequestId(3)),
         );
         session.groups.invite_pages.set_admin_links(
             CHANNEL.0,
-            quill::state::AdminLinksState {
+            oxi::state::AdminLinksState {
                 creator_user_id: 77,
-                active: quill::state::InviteLinkFetch::Loading(quill::ids::RequestId(1)),
-                revoked: quill::state::InviteLinkFetch::Loading(quill::ids::RequestId(2)),
+                active: oxi::state::InviteLinkFetch::Loading(oxi::ids::RequestId(1)),
+                revoked: oxi::state::InviteLinkFetch::Loading(oxi::ids::RequestId(2)),
             },
         );
         // The same chat again keeps its pages.
@@ -182,7 +182,7 @@ fn the_search_box_follows_the_chat_whose_log_is_open(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let other = ChatId(CHANNEL.0 + 1);
     app.update_in(&mut vcx, |app, window, cx| {
-        let shown = |app: &QuillApp, cx: &gpui_kit::App| {
+        let shown = |app: &OxiApp, cx: &gpui_kit::App| {
             app.admin
                 .event_log_page
                 .as_ref()
@@ -268,7 +268,7 @@ fn the_poll_stops_while_the_window_is_inactive(cx: &mut TestAppContext) {
         app.event_log_page_for(CHANNEL).poll = crate::ui::admin_state::EventLogPoll::Running {
             _task: cx.spawn(async |_, _| {}),
         };
-        let running = |app: &QuillApp| {
+        let running = |app: &OxiApp| {
             app.admin.event_log_page.as_ref().is_some_and(|p| {
                 matches!(p.poll, crate::ui::admin_state::EventLogPoll::Running { .. })
             })

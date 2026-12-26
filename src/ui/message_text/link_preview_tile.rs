@@ -14,8 +14,8 @@
 use super::*;
 use crate::ui::wallpaper::{Wallpaper, background_wallpaper, paint_wallpaper};
 use crate::ui::wallpaper_cache::Slot;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::{
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::{
     BackgroundType, LinkPreview, LinkPreviewKind, PreviewTheme, PreviewWallpaper, format_size_text,
 };
 
@@ -56,7 +56,7 @@ pub(in crate::ui) fn wallpaper_box(wallpaper: &PreviewWallpaper) -> (f32, f32) {
 /// while a photo is still downloading.
 pub(in crate::ui) fn card_wallpaper(
     wallpaper: &PreviewWallpaper,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> Option<Wallpaper> {
     let background = &wallpaper.background;
@@ -122,7 +122,7 @@ fn empty_picture() -> AnyElement {
 fn wallpaper_picture(
     row_id: u64,
     wallpaper: &PreviewWallpaper,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> AnyElement {
     let (width, height) = wallpaper_box(wallpaper);
@@ -154,7 +154,7 @@ fn wallpaper_picture(
 fn theme_picture(
     row_id: u64,
     theme: &PreviewTheme,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> AnyElement {
     let frame = div()
@@ -206,8 +206,8 @@ fn theme_picture(
 pub(in crate::ui) fn style_emoji(
     row_id: u64,
     preview: &LinkPreview,
-    custom_emoji: Option<&quill::emoji::CustomEmojiStickers>,
-    files: &quill::state::FileMap,
+    custom_emoji: Option<&oxi::emoji::CustomEmojiStickers>,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
     font: Pixels,
 ) -> Option<AnyElement> {
@@ -256,7 +256,7 @@ pub(in crate::ui) fn style_emoji(
 pub(in crate::ui) fn picture(
     row_id: u64,
     preview: &LinkPreview,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> Option<AnyElement> {
     match &preview.kind {
@@ -271,7 +271,7 @@ pub(in crate::ui) fn picture(
 #[cfg(test)]
 mod tests {
     use super::{WALLPAPER_MAX_HEIGHT, WALLPAPER_MIN_HEIGHT, wallpaper_box};
-    use quill::telegram::envelope::{Background, BackgroundType, PreviewWallpaper};
+    use oxi::telegram::envelope::{Background, BackgroundType, PreviewWallpaper};
 
     fn wallpaper(has_document: bool, thumb: (i32, i32)) -> PreviewWallpaper {
         PreviewWallpaper {

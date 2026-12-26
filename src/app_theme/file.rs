@@ -8,8 +8,8 @@
 //! of `name: value;` pairs with `//` and `/* */` comments, where a value is
 //! `#rrggbb`, `#rrggbbaa` or the name of another key.
 //!
-//! Every pair is kept, in order, so a theme Quill imports and exports again
-//! keeps the keys Quill does not use.
+//! Every pair is kept, in order, so a theme Oxiplane imports and exports again
+//! keeps the keys Oxiplane does not use.
 
 use super::keys::PaletteKey;
 use super::palette::{Palette, ThemeBackground, hex_string, parse_hex};
@@ -30,7 +30,7 @@ pub enum ThemeFileError {
     BadArchive,
     /// The palette text is malformed (tdesktop refuses the whole theme).
     BadPalette(String),
-    /// No key Quill uses is set.
+    /// No key Oxiplane uses is set.
     NothingToApply,
 }
 
@@ -130,7 +130,7 @@ impl ThemeFile {
         None
     }
 
-    /// Whether the file sets at least one key Quill uses.
+    /// Whether the file sets at least one key Oxiplane uses.
     pub fn sets_known_keys(&self) -> bool {
         self.entries
             .iter()

@@ -1,11 +1,11 @@
 use super::dialog_state::TranslateAsk;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::wake::UPDATES;
+use oxi::ids::{ChatId, MessageId};
+use oxi::wake::UPDATES;
 
 pub(super) const CHANNEL: ChatId = ChatId(13);
 const NEWEST_POST: MessageId = MessageId(208);
@@ -17,8 +17,8 @@ fn a_picked_language_is_asked_for_by_the_pass_the_pick_wakes(cx: &mut TestAppCon
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chat-translate");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -53,14 +53,14 @@ fn a_picked_language_is_asked_for_by_the_pass_the_pick_wakes(cx: &mut TestAppCon
     );
 }
 
-pub(super) fn new_app(cx: &mut TestAppContext) -> (gpui_kit::Entity<QuillApp>, VisualTestContext) {
+pub(super) fn new_app(cx: &mut TestAppContext) -> (gpui_kit::Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chat-translate");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -92,7 +92,7 @@ fn the_offer_cache_keeps_an_entry_for_each_chat(cx: &mut TestAppContext) {
             let _ = app.translate_offer(*chat, &[]);
         }
         let holds =
-            |app: &QuillApp, chat: ChatId| app.translate.offer.borrow().contains_key(&chat.0);
+            |app: &OxiApp, chat: ChatId| app.translate.offer.borrow().contains_key(&chat.0);
         assert!(
             holds(app, chats[0]) && holds(app, chats[1]),
             "one entry each"
@@ -107,7 +107,7 @@ fn the_offer_cache_keeps_an_entry_for_each_chat(cx: &mut TestAppContext) {
 /// does not sit on the loading placeholder for good.
 #[gpui_kit::test]
 fn a_refused_selection_translation_shows_failed_not_loading(cx: &mut TestAppContext) {
-    use quill::state::Translation;
+    use oxi::state::Translation;
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.open_translate_selection(CHANNEL, "hola".into(), window, cx);
@@ -206,7 +206,7 @@ fn a_toast_leaves_with_its_own_timer(cx: &mut TestAppContext) {
 /// again, not on every pass and not never.
 #[gpui_kit::test]
 fn a_failed_translation_is_asked_again_when_the_chat_is_reopened(cx: &mut TestAppContext) {
-    use quill::state::Translation;
+    use oxi::state::Translation;
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.toggle_chat_translation(CHANNEL, cx);
@@ -220,7 +220,7 @@ fn a_failed_translation_is_asked_again_when_the_chat_is_reopened(cx: &mut TestAp
             .unwrap_or("en")
             .to_string()
     });
-    let failed = |app: &QuillApp| {
+    let failed = |app: &OxiApp| {
         matches!(
             app.session()
                 .and_then(|s| s.message_translation(CHANNEL, NEWEST_POST, &to)),
@@ -270,7 +270,7 @@ fn a_failed_translation_is_asked_again_when_the_chat_is_reopened(cx: &mut TestAp
 /// failed, so a failure is not stuck until the chat is closed.
 #[gpui_kit::test]
 fn turning_translation_on_again_asks_for_failed_messages(cx: &mut TestAppContext) {
-    use quill::state::Translation;
+    use oxi::state::Translation;
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.toggle_chat_translation(CHANNEL, cx);
@@ -310,7 +310,7 @@ fn turning_translation_on_again_asks_for_failed_messages(cx: &mut TestAppContext
 /// asked for again after the reconnect, with the chat open all along.
 #[gpui_kit::test]
 fn a_failure_out_of_attempts_is_asked_again_after_a_reconnect(cx: &mut TestAppContext) {
-    use quill::state::{TRANSLATE_PUMP_ATTEMPTS, Translation};
+    use oxi::state::{TRANSLATE_PUMP_ATTEMPTS, Translation};
     let (app, mut vcx) = new_app(cx);
     // The chat shows in Arabic. Set in memory and on the session: picking
     // it through the chooser would save the prefs files the other tests of
@@ -375,8 +375,8 @@ fn a_failure_out_of_attempts_is_asked_again_after_a_reconnect(cx: &mut TestAppCo
 /// the connection comes back, the pass asks again.
 #[gpui_kit::test]
 fn a_pending_ask_that_fails_is_asked_again_after_a_reconnect(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
-    use quill::state::{TRANSLATE_PUMP_ATTEMPTS, Translation};
+    use oxi::ids::RequestId;
+    use oxi::state::{TRANSLATE_PUMP_ATTEMPTS, Translation};
     let (app, mut vcx) = new_app(cx);
     // The chat shows in Arabic (set on the session: nothing saved to the
     // prefs files the other tests share).
@@ -438,10 +438,10 @@ fn a_pending_ask_that_fails_is_asked_again_after_a_reconnect(cx: &mut TestAppCon
 #[gpui_kit::test]
 fn a_refused_hide_ends_its_undo_toast_with_an_error_note(cx: &mut TestAppContext) {
     use super::HideStage;
-    use quill::ids::RequestId;
-    use quill::state::Answer;
+    use oxi::ids::RequestId;
+    use oxi::state::Answer;
     // The Hide as the driver sends it: a request in flight, awaited.
-    let hide_sent = |app: &mut QuillApp, cx: &mut gpui_kit::Context<QuillApp>| -> RequestId {
+    let hide_sent = |app: &mut OxiApp, cx: &mut gpui_kit::Context<OxiApp>| -> RequestId {
         app.show_translate_toast(
             CHANNEL,
             "hidden".into(),
@@ -453,7 +453,7 @@ fn a_refused_hide_ends_its_undo_toast_with_an_error_note(cx: &mut TestAppContext
             .session_mut()
             .map(|session| {
                 let request = session.request(
-                    quill::state::RequestPurpose::ToggleChatIsTranslatable,
+                    oxi::state::RequestPurpose::ToggleChatIsTranslatable,
                     Some(CHANNEL),
                 );
                 session.acks.expect(request);
@@ -463,7 +463,7 @@ fn a_refused_hide_ends_its_undo_toast_with_an_error_note(cx: &mut TestAppContext
         app.translate.hide = HideStage::Sent(request);
         request
     };
-    let failed = |app: &mut QuillApp, request: RequestId| {
+    let failed = |app: &mut OxiApp, request: RequestId| {
         if let Some(session) = app.session_mut() {
             // As the reducer answers it: out of flight, the answer settled.
             drop(session.requests.take(request));
@@ -487,7 +487,7 @@ fn a_refused_hide_ends_its_undo_toast_with_an_error_note(cx: &mut TestAppContext
         assert!(matches!(app.translate.hide, HideStage::Idle));
         assert_eq!(
             app.connection.note().text(),
-            quill::lang::tr(quill::lang::keys::Q_TRANSLATE_HIDE_FAILED)
+            oxi::lang::tr(oxi::lang::keys::Q_TRANSLATE_HIDE_FAILED)
         );
     });
     // A refusal that comes after the toast went still says so.
@@ -499,7 +499,7 @@ fn a_refused_hide_ends_its_undo_toast_with_an_error_note(cx: &mut TestAppContext
         assert!(app.pump_translation());
         assert_eq!(
             app.connection.note().text(),
-            quill::lang::tr(quill::lang::keys::Q_TRANSLATE_HIDE_FAILED)
+            oxi::lang::tr(oxi::lang::keys::Q_TRANSLATE_HIDE_FAILED)
         );
     });
     // An Undo forgets the wait: a later answer says nothing.
@@ -511,7 +511,7 @@ fn a_refused_hide_ends_its_undo_toast_with_an_error_note(cx: &mut TestAppContext
         assert!(!app.pump_translation());
         assert_ne!(
             app.connection.note().text(),
-            quill::lang::tr(quill::lang::keys::Q_TRANSLATE_HIDE_FAILED)
+            oxi::lang::tr(oxi::lang::keys::Q_TRANSLATE_HIDE_FAILED)
         );
     });
 }
@@ -522,14 +522,14 @@ fn a_refused_hide_ends_its_undo_toast_with_an_error_note(cx: &mut TestAppContext
 fn a_switch_forgets_the_hide_still_out(cx: &mut TestAppContext) {
     use super::HideStage;
     use crate::ui::on_screen::Farewell;
-    use quill::state::Answer;
+    use oxi::state::Answer;
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
         let request = app
             .session_mut()
             .map(|session| {
                 let request = session.request(
-                    quill::state::RequestPurpose::ToggleChatIsTranslatable,
+                    oxi::state::RequestPurpose::ToggleChatIsTranslatable,
                     Some(CHANNEL),
                 );
                 session.acks.expect(request);

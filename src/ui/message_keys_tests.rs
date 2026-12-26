@@ -5,7 +5,7 @@
 use super::message_rig_tests::*;
 use super::task_rig_tests::*;
 use gpui_kit::TestAppContext;
-use quill::ids::MessageId;
+use oxi::ids::MessageId;
 
 /// tdesktop `HistoryInner::keyPressEvent`: Delete or Backspace asks to
 /// delete the selected messages.

@@ -161,7 +161,7 @@ mod tests {
     fn data_urls_decode_base64_and_percent_forms() {
         assert_eq!(
             data_url("data:text/plain;base64,UXVpbGw="),
-            Some(("text/plain".into(), b"Quill".to_vec()))
+            Some(("text/plain".into(), b"Oxiplane".to_vec()))
         );
         assert_eq!(
             data_url("data:image/svg+xml,%3Csvg%3E"),

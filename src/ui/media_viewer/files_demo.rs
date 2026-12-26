@@ -4,14 +4,14 @@
 //! (`ready-hdr-files`, `ready-hdr-file-viewer`). Injected updates, no live
 //! Telegram.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::demo_media_allowlist;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::client::copy_and_parse;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
@@ -21,22 +21,22 @@ register_demos![
         "ready-image-files",
         "screenshot demo — pictures sent as files"
     )
-    .setup(QuillApp::demo_image_files),
+    .setup(OxiApp::demo_image_files),
     DemoSpec::chats(
         "ready-image-file-viewer",
         "screenshot demo — a HEIC file in the viewer"
     )
-    .setup(QuillApp::demo_image_file_viewer),
+    .setup(OxiApp::demo_image_file_viewer),
     DemoSpec::chats(
         "ready-hdr-files",
         "screenshot demo — an HDR picture sent as a file"
     )
-    .setup(QuillApp::demo_hdr_files),
+    .setup(OxiApp::demo_hdr_files),
     DemoSpec::chats(
         "ready-hdr-file-viewer",
         "screenshot demo — an HDR file in the viewer"
     )
-    .setup(QuillApp::demo_hdr_file_viewer),
+    .setup(OxiApp::demo_hdr_file_viewer),
 ];
 
 const CHAT: i64 = 11;
@@ -122,7 +122,7 @@ fn document_message(
     .to_string()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A downloaded HEIC with its thumbnail, one still on the server and a
     /// text file without a thumbnail.
     fn demo_image_files(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {

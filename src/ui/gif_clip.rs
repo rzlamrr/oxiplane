@@ -15,7 +15,7 @@
 
 use gpui_kit::RenderImage;
 use image::{AnimationDecoder, ImageDecoder, ImageResult, RgbaImage};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use smallvec::SmallVec;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
@@ -273,7 +273,7 @@ impl GifClip {
             .map_err(|err| GifError::Open(err.to_string()))?;
         let reader = std::io::BufReader::new(file);
         // A decoder panic on a damaged file costs this clip, not the app.
-        quill::thread_guard::run_guarded(|| Self::decode_from(reader, max_edge, cancel, started))
+        oxi::thread_guard::run_guarded(|| Self::decode_from(reader, max_edge, cancel, started))
             .unwrap_or_else(|| Err(GifError::Open("decoder panicked".into())))
     }
 
@@ -411,7 +411,7 @@ impl GifPlay {
     /// A screenshot capture shows the first picture, so it is the same
     /// every run.
     fn frozen() -> bool {
-        cfg!(feature = "demo-capture") && std::env::var_os("QUILL_DEMO_CAPTURE").is_some()
+        cfg!(feature = "demo-capture") && std::env::var_os("OXI_DEMO_CAPTURE").is_some()
     }
 
     /// The picture due now.

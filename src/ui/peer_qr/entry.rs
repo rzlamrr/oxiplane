@@ -3,15 +3,15 @@
 //! and proxy link QR spots.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::Sizable;
 use gpui_kit::component::button::*;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::peer_qr::link::eligible;
-use quill::peer_qr::state::{CustomQr, QrPeer, QrSubject};
-use quill::telegram::envelope::ChatKind;
+use oxi::lang::{Key, keys, tr};
+use oxi::peer_qr::link::eligible;
+use oxi::peer_qr::state::{CustomQr, QrPeer, QrSubject};
+use oxi::telegram::envelope::ChatKind;
 
 /// The small QR button at the end of a profile row (tdesktop
 /// `AddQrButton`). The row under it copies on click, so the click stops
@@ -33,7 +33,7 @@ pub(in crate::ui) fn qr_row_button(
         })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// tdesktop `DefaultShowFillPeerQrBoxCallback`: yourself, or anyone
     /// with a public username.
     pub(in crate::ui) fn qr_eligible(&self, peer: QrPeer) -> bool {

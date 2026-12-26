@@ -4,10 +4,10 @@
 //! Windows Hello, a security key or a phone, whichever the user picks.
 //!
 //! The DLL is loaded at run time (tdesktop's `SafeLoadLibrary` and
-//! `LOAD_SYMBOL`), from System32 only, so Quill starts on a Windows
+//! `LOAD_SYMBOL`), from System32 only, so Oxiplane starts on a Windows
 //! without it and the seam (`super::supported`) is simply off there. The
-//! blocking calls run on the ceremony's worker thread, with Quill's window
-//! as the dialog's parent; Cancel in Quill's dialog ends a call through
+//! blocking calls run on the ceremony's worker thread, with Oxiplane's window
+//! as the dialog's parent; Cancel in Oxiplane's dialog ends a call through
 //! `WebAuthNCancelCurrentOperation`. The pure parts (versions, options,
 //! error mapping) are `windows_plan`, tested on every OS.
 #![deny(clippy::indexing_slicing)]
@@ -82,7 +82,7 @@ struct Api {
     get_assertion: GetAssertion,
     free_assertion: FreeAssertion,
     /// Both exist from API version 1; without them Cancel only closes
-    /// Quill's dialog and the system dialog runs to its own end.
+    /// Oxiplane's dialog and the system dialog runs to its own end.
     cancellation: Option<(GetCancellationId, CancelCurrentOperation)>,
 }
 
@@ -93,7 +93,7 @@ fn loaded() -> Option<&'static Api> {
 }
 
 /// Whether `webauthn.dll` is there with every function tdesktop loads,
-/// and its API version is one Quill can talk to (tdesktop `Supported`).
+/// and its API version is one Oxiplane can talk to (tdesktop `Supported`).
 pub(super) fn available() -> bool {
     loaded().is_some()
 }
@@ -169,7 +169,7 @@ fn resolve() -> Option<Api> {
 }
 
 /// The cancellation of the call in flight, shared by the worker and
-/// Quill's Cancel button.
+/// Oxiplane's Cancel button.
 #[derive(Default)]
 enum Cancellation {
     /// No call is in flight.
@@ -213,7 +213,7 @@ fn end(slot: &CancelSlot) {
     }
 }
 
-/// Quill's Cancel: mark the ceremony cancelled and end the call in flight.
+/// Oxiplane's Cancel: mark the ceremony cancelled and end the call in flight.
 fn cancel(slot: &CancelSlot) {
     let id = match slot.lock() {
         Ok(mut state) => match std::mem::replace(&mut *state, Cancellation::Cancelled) {
@@ -239,7 +239,7 @@ fn raise(parent: ParentWindow) {
         return;
     }
     let hwnd = parent.0 as HWND;
-    // SAFETY: plain user32 calls on Quill's own live window handle.
+    // SAFETY: plain user32 calls on Oxiplane's own live window handle.
     unsafe {
         SetForegroundWindow(hwnd);
         SetFocus(hwnd);

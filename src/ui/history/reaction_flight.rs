@@ -5,14 +5,14 @@
 //! others gave too keeps its still emoji; then it plays.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::conversation::HistoryViewport;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, MessageId};
-use quill::power_saving;
-use quill::reaction_copies::parabola;
-use quill::state::ReactionChoice;
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, MessageId};
+use oxi::power_saving;
+use oxi::reaction_copies::parabola;
+use oxi::state::ReactionChoice;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -56,7 +56,7 @@ pub(crate) struct ReactionFlight {
     _aim: Rc<Task<()>>,
 }
 
-/// The cell pressed, for [`QuillApp::pick_reaction`] to fly from.
+/// The cell pressed, for [`OxiApp::pick_reaction`] to fly from.
 pub(in crate::ui) type PressedCell = Rc<Cell<Option<Point<Pixels>>>>;
 
 /// Over a cell that picks a reaction: notes where the cell is.
@@ -110,7 +110,7 @@ pub(super) fn landing_spot(
     .size_full()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Pick `choice` in the menu strip or the selector at `from`: an added
     /// reaction flies to its chip.
     pub(in crate::ui) fn pick_reaction(

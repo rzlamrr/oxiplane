@@ -366,7 +366,7 @@ mod tests {
             ),
         ];
         for (result, outcome) in cases {
-            assert_eq!(check_outcome(result, "quillchat", "other"), outcome);
+            assert_eq!(check_outcome(result, "oxichat", "other"), outcome);
         }
         assert_eq!(
             check_outcome(UsernameCheckResult::Occupied, "mine", "mine"),
@@ -376,13 +376,13 @@ mod tests {
 
     #[test]
     fn the_line_waits_for_the_answer_for_this_text() {
-        assert_eq!(link_status("quillchat", "", None), LinkLine::Pending);
+        assert_eq!(link_status("oxichat", "", None), LinkLine::Pending);
         assert_eq!(link_status("mylink", "mylink", None), LinkLine::Current);
         let taken = Some(CheckOutcome::Status(LinkLine::Problem(
             LinkProblem::Occupied,
         )));
         assert_eq!(
-            link_status("quillchat", "", taken),
+            link_status("oxichat", "", taken),
             LinkLine::Problem(LinkProblem::Occupied)
         );
         assert_eq!(
@@ -395,7 +395,7 @@ mod tests {
 
     #[test]
     fn unchanged_type_sends_nothing() {
-        let current = public("quillchat", &["quillchat", "quill"]);
+        let current = public("oxichat", &["oxichat", "oxi"]);
         assert!(plan_group_type_save(&current, &current, false).is_empty());
     }
 
@@ -411,7 +411,7 @@ mod tests {
 
     #[test]
     fn going_private_turns_the_links_off() {
-        let current = public("quillchat", &["quillchat", "collectible"]);
+        let current = public("oxichat", &["oxichat", "collectible"]);
         let wanted = GroupTypeData {
             public: false,
             ..current.clone()
@@ -445,9 +445,9 @@ mod tests {
 
     #[test]
     fn toggles_and_order_follow_tdesktop_stages() {
-        let current = public("quillchat", &["quillchat", "quill"]);
+        let current = public("oxichat", &["oxichat", "oxi"]);
         let wanted = GroupTypeData {
-            order: vec!["quill".into(), "quillchat".into()],
+            order: vec!["oxi".into(), "oxichat".into()],
             join_to_write: true,
             request_to_join: true,
             apply_to_invites: Some(true),
@@ -456,7 +456,7 @@ mod tests {
         assert_eq!(
             plan_group_type_save(&current, &wanted, false),
             vec![
-                GroupTypeEdit::ReorderUsernames(vec!["quill".into(), "quillchat".into()]),
+                GroupTypeEdit::ReorderUsernames(vec!["oxi".into(), "oxichat".into()]),
                 GroupTypeEdit::JoinToSend(true),
                 GroupTypeEdit::JoinByRequest {
                     enabled: true,

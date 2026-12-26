@@ -4,7 +4,7 @@
 //! "Pay in Stars" / "Pay in Grams". Only the last button spends anything.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::gift_manage_ui::hint;
 use super::gift_market_ui::{BoxView, collectible_tile};
 use crate::ui::status_note::StatusNote;
@@ -14,18 +14,18 @@ use gpui_kit::component::input::Textarea;
 use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::gift_market::{BuyStep, ResaleBuy, listing_price};
-use quill::lang::{keys, tr, tr_with};
-use quill::marketplace::GiftPrice;
-use quill::premium_hub::upgraded::Rarity;
+use oxi::gift_market::{BuyStep, ResaleBuy, listing_price};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::marketplace::GiftPrice;
+use oxi::premium_hub::upgraded::Rarity;
 
 /// "★1,250" / "12.50 Grams" in sentences and buttons.
 pub(super) fn price_text(price: GiftPrice) -> String {
     match price {
-        GiftPrice::Stars(n) => format!("\u{2605}{}", quill::premium_hub::group_digits(n)),
+        GiftPrice::Stars(n) => format!("\u{2605}{}", oxi::premium_hub::group_digits(n)),
         GiftPrice::TonCents(n) => format!(
             "{}.{:02} Grams",
-            quill::premium_hub::group_digits(n / 100),
+            oxi::premium_hub::group_digits(n / 100),
             n % 100
         ),
     }
@@ -58,7 +58,7 @@ pub(super) fn attribute_row(label: &'static str, name: &str, rarity: Rarity, cx:
         )
 }
 
-impl QuillApp {
+impl OxiApp {
     fn resale_buy_mut(&mut self) -> Option<&mut ResaleBuy> {
         self.gift_market_mut()
             .and_then(|market| market.buy.as_mut())
@@ -239,7 +239,7 @@ impl QuillApp {
                         keys::Q_LEFTOVERS_STARS_BALANCE_IS,
                         &[(
                             "amount",
-                            &(quill::premium_hub::group_digits(balance.stars)).to_string(),
+                            &(oxi::premium_hub::group_digits(balance.stars)).to_string(),
                         )],
                     )));
                 }

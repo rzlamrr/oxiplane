@@ -5,9 +5,9 @@
 //! tdesktop.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::pressable::PressableDiv;
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::shell::{DialogKind, OxiShell};
 use super::map::{MAP_COLLAPSED, MAP_HEIGHT};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -17,8 +17,8 @@ use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::location_picker::{AddressLine, HereState, Venue, VenueView};
+use oxi::lang::{keys, tr};
+use oxi::location_picker::{AddressLine, HereState, Venue, VenueView};
 
 /// tdesktop `pickLocationWindow` width and the list rows' height
 /// (`pickLocationRowHeight`).
@@ -36,7 +36,7 @@ fn venue_color(venue_type: &str) -> Hsla {
     oklch(0.64, 0.13, hue)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn location_search_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let input = cx.new(|cx| InputState::new(window, cx).placeholder(tr(keys::DLG_FILTER)));
         cx.subscribe_in(
@@ -156,7 +156,7 @@ impl QuillApp {
             .and_then(|session| session.location.picker())
             .map(|picker| picker.purpose())
         {
-            Some(quill::location_picker::PickerUse::Story { .. }) => tr(keys::STORIES_LOCATION_ADD),
+            Some(oxi::location_picker::PickerUse::Story { .. }) => tr(keys::STORIES_LOCATION_ADD),
             _ => tr(keys::MAPS_POINT_SEND),
         };
         let address = self
@@ -215,7 +215,7 @@ impl QuillApp {
         let icon = self.session().and_then(|session| {
             let file_id = session.location.icon_file(&venue.venue_type)?;
             let path = session.media.files.get(&file_id.0)?.usable_path()?;
-            quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+            oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
         });
         let selector = format!("location-venue-{}", venue.id);
         let picked = venue.clone();
@@ -391,13 +391,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_location_picker_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::LocationPicker, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::LocationPicker, |this, _, cx| {
                 this.close_location_picker(cx);
             });
         let body_of = app.downgrade();

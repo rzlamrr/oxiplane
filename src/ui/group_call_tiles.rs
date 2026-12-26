@@ -16,7 +16,7 @@
 //! `calls_group_viewport_raster.cpp` (paused tile).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::initials_avatar;
 use super::nested_click::SwallowPress;
 use super::video_player::controls::{LiveInput, LiveOverlayParts, PictureOverlay, PictureState};
@@ -27,11 +27,11 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{Icon, Sizable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::live_video::{LiveKey, LiveState};
-use quill::calls::tile_pin::{TileKey, stage_tile};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::ActiveGroupCall;
-use quill::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
+use oxi::calls::live_video::{LiveKey, LiveState};
+use oxi::calls::tile_pin::{TileKey, stage_tile};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::ActiveGroupCall;
+use oxi::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
 
 struct Tile {
     key: TileKey,
@@ -54,7 +54,7 @@ fn tile_row(key: TileKey) -> u64 {
         .wrapping_add(u64::from(key.screen))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The live player of one feed, made on first use; a new feed (a
     /// rejoin) gets a new player. `None` without a feed.
     pub(super) fn group_tile_player(&mut self, key: LiveKey, cx: &mut App) -> Option<VideoPlayer> {
@@ -341,7 +341,7 @@ fn call_streams(call: &ActiveGroupCall, key: LiveKey) -> bool {
     }
 }
 
-fn tile_view(tile: Tile, large: bool, cx: &mut Context<QuillApp>) -> AnyElement {
+fn tile_view(tile: Tile, large: bool, cx: &mut Context<OxiApp>) -> AnyElement {
     let key = tile.key;
     let pinned = large;
     let label = SharedString::from(format!(
@@ -446,8 +446,8 @@ fn stage_button(
     id: &'static str,
     label: &'static str,
     icon: IconName,
-    cx: &mut Context<QuillApp>,
-    on_click: impl Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>) + 'static,
+    cx: &mut Context<OxiApp>,
+    on_click: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
 ) -> impl IntoElement {
     div()
         .id(id)
@@ -470,7 +470,7 @@ fn stage_button(
 
 /// The full-screen stage: the pinned video on black, name bottom-left,
 /// unpin and leave-full-screen top-right (Esc also leaves).
-fn stage_view(tile: Tile, volume: Option<AnyElement>, cx: &mut Context<QuillApp>) -> AnyElement {
+fn stage_view(tile: Tile, volume: Option<AnyElement>, cx: &mut Context<OxiApp>) -> AnyElement {
     let key = tile.key;
     div()
         .id("group-call-stage")

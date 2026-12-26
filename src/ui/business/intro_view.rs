@@ -5,14 +5,14 @@
 //! the start page settings, or Premium without it.
 
 use super::View;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::business_start_page::added_line;
-use quill::lang::{keys, tr};
+use oxi::business_start_page::added_line;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// The start page of `user_id`, when the user set one. `None` keeps
     /// the plain greeting.
     pub(in crate::ui) fn business_start_page_intro(
@@ -94,7 +94,7 @@ impl QuillApp {
                                                 this.business_go(View::StartPage, window, cx);
                                             } else {
                                                 this.open_premium_at(
-                                                    quill::premium_hub::BusinessFeature::StartPage,
+                                                    oxi::premium_hub::BusinessFeature::StartPage,
                                                     cx,
                                                 );
                                             }

@@ -10,7 +10,7 @@
 //!   one window never hides or holds the same kind in another.
 //! - **A session-wide kind** (the default) has one flag for the account, so
 //!   it shows in one window: the one that asked for it last. Every open
-//!   names its window as it sets the flag ([`QuillApp::open_box`]: the
+//!   names its window as it sets the flag ([`OxiApp::open_box`]: the
 //!   window that asked, see [`Asker`]; [`ChatWindows::open_box_in`] for an
 //!   answer, with the window of the flow that asked, such as a link's
 //!   `flow_window`). Asked for again from another window while shown, it
@@ -20,13 +20,13 @@
 //!   an `open_box` (or a queued link) that runs where no window asked: the
 //!   poll loop, the main window's own upkeep and the toast drain. Those
 //!   carry the asking window with the request and open under
-//!   [`QuillApp::as_asked_by`].
+//!   [`OxiApp::as_asked_by`].
 //! - An open no path named (a reducer's answer nothing asked for) shows in
 //!   the window of the last press or key, and stays there once shown.
 //!   Pointer moves and scrolls do not count: they only put a window's state
 //!   in place.
 //! - A closing chat window closes its own boxes, with its state in place,
-//!   each with its own close (`QuillApp::close_window_boxes`): its
+//!   each with its own close (`OxiApp::close_window_boxes`): its
 //!   per-window flags and the session-wide boxes it hosts. A session-wide
 //!   one still set when the window went without a close (the platform
 //!   destroyed it) is closed by the main window's next sync. A kind with no
@@ -35,9 +35,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::ChatWindows;
-use crate::ui::app::QuillApp;
-use crate::ui::shell::{DialogKind, QuillShell};
-use quill::ids::{ChatId, RequestId};
+use crate::ui::app::OxiApp;
+use crate::ui::shell::{DialogKind, OxiShell};
+use oxi::ids::{ChatId, RequestId};
 use std::collections::HashMap;
 
 /// The window a session-wide box belongs to (`None`: the main window),
@@ -65,7 +65,7 @@ pub(in crate::ui) enum AskWaits {
     Demo,
     /// A live client's ask whose requests are not read yet. A box is asked
     /// for before the request whose answer opens it is sent
-    /// ([`QuillApp::open_box`]), so the requests are read by the next
+    /// ([`OxiApp::open_box`]), so the requests are read by the next
     /// dialog sync, when that request is out
     /// ([`ChatWindows::read_ask_waits`]). Until then it does not settle.
     Unread,
@@ -103,8 +103,8 @@ pub(in crate::ui) struct DialogHosts {
 }
 
 /// Who asks for what the code running now opens: a box
-/// ([`QuillApp::open_box`]), a link ([`QuillApp::queue_deep_link`]) or a
-/// toast ([`QuillApp::set_note`]).
+/// ([`OxiApp::open_box`]), a link ([`OxiApp::queue_deep_link`]) or a
+/// toast ([`OxiApp::set_note`]).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(in crate::ui) enum Asker {
     /// The window whose state is in place: input runs with the window of
@@ -112,16 +112,16 @@ pub(in crate::ui) enum Asker {
     /// work (`scoped`) with the window it started in. The default.
     InPlace,
     /// The window a flow that runs away from it carried (`None`: the main
-    /// window), while that part runs ([`QuillApp::as_asked_by`]).
+    /// window), while that part runs ([`OxiApp::as_asked_by`]).
     Window(Option<ChatId>),
     /// No window asked: the poll loop, the main window's own upkeep and
-    /// the toast drain ([`QuillApp::unasked`]). The window in place there
+    /// the toast drain ([`OxiApp::unasked`]). The window in place there
     /// is the main one whichever window the user acted in, so an open that
     /// did not carry its window shows in the window of the last press.
     Nobody,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The window that asked for what runs now (`None`: the main window),
     /// or `None` when no window did ([`Asker::Nobody`]).
     pub(in crate::ui) fn asking_window(&self) -> Option<Option<ChatId>> {
@@ -210,7 +210,7 @@ impl QuillApp {
 }
 
 impl ChatWindows {
-    /// [`QuillApp::asking_window`], for code that holds other parts of
+    /// [`OxiApp::asking_window`], for code that holds other parts of
     /// the app borrowed (a note set with the client in hand).
     ///
     /// A carried window that has closed since the flow started asks for
@@ -225,7 +225,7 @@ impl ChatWindows {
         }
     }
 
-    /// [`QuillApp::asking_window_or_last_press`].
+    /// [`OxiApp::asking_window_or_last_press`].
     pub(in crate::ui) fn asking_window_or_last_press(&self) -> Option<ChatId> {
         self.asking_window().unwrap_or(self.last_press)
     }
@@ -236,7 +236,7 @@ impl ChatWindows {
     }
 
     /// The window `window` (`None`: the main window) asks for the box
-    /// `kind`: [`QuillApp::open_box`] for an answer whose flow knows the
+    /// `kind`: [`OxiApp::open_box`] for an answer whose flow knows the
     /// window that asked. A per-window kind needs no ask: its flag is in
     /// the window's own state.
     pub(in crate::ui) fn open_box_in(
@@ -245,7 +245,7 @@ impl ChatWindows {
         window: Option<ChatId>,
         waits: AskWaits,
     ) {
-        if QuillShell::is_per_window(kind) {
+        if OxiShell::is_per_window(kind) {
             return;
         }
         // A window that closed asks for nothing.
@@ -292,7 +292,7 @@ impl ChatWindows {
     /// place: any window for a per-window kind, else the window that asked
     /// for it, or with no ask the window of the last press or key.
     pub(in crate::ui) fn dialog_may_show_in(&self, kind: DialogKind, host: Option<ChatId>) -> bool {
-        if QuillShell::is_per_window(kind) {
+        if OxiShell::is_per_window(kind) {
             return true;
         }
         if self.dialogs.left.contains(&kind) {
@@ -307,7 +307,7 @@ impl ChatWindows {
     /// `host` shows the session-wide box `kind` now: it stays there until
     /// its flag is clear or another window asks for it.
     pub(in crate::ui) fn dialog_opened_in(&mut self, kind: DialogKind, host: Option<ChatId>) {
-        if QuillShell::is_per_window(kind) {
+        if OxiShell::is_per_window(kind) {
             return;
         }
         self.dialogs.hosts.insert(kind, Host::Shown(host));

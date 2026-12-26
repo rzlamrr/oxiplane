@@ -1,29 +1,29 @@
-//! The trusted shell pages: served from the `quill` custom scheme, embedded
+//! The trusted shell pages: served from the `oxi` custom scheme, embedded
 //! in the binary. The window splits into the base chrome WebView
 //! ([`INDEX_URL`]: header, loading/error stage, bottom buttons, header toast)
 //! and a transparent overlay WebView ([`OVERLAY_URL`]: menu and popups,
 //! shown only while open). The bot page loads in its own sibling WebView so
 //! its origin and DOM remain isolated from the shell.
 
-pub const SCHEME: &str = "quill";
+pub const SCHEME: &str = "oxi";
 
 /// The shell's origin as the web view sees it. wry maps custom schemes to
 /// `https://<scheme>.<host>/` on Windows (WebView2 has no custom-scheme
 /// handler) and keeps `<scheme>://<host>/` elsewhere.
 #[cfg(target_os = "windows")]
-pub const ORIGIN: &str = "https://quill.localhost/";
+pub const ORIGIN: &str = "https://oxi.localhost/";
 #[cfg(not(target_os = "windows"))]
-pub const ORIGIN: &str = "quill://localhost/";
+pub const ORIGIN: &str = "oxi://localhost/";
 
 #[cfg(target_os = "windows")]
-pub const INDEX_URL: &str = "https://quill.localhost/index.html";
+pub const INDEX_URL: &str = "https://oxi.localhost/index.html";
 #[cfg(not(target_os = "windows"))]
-pub const INDEX_URL: &str = "quill://localhost/index.html";
+pub const INDEX_URL: &str = "oxi://localhost/index.html";
 
 #[cfg(target_os = "windows")]
-pub const OVERLAY_URL: &str = "https://quill.localhost/index.html?overlay=1";
+pub const OVERLAY_URL: &str = "https://oxi.localhost/index.html?overlay=1";
 #[cfg(not(target_os = "windows"))]
-pub const OVERLAY_URL: &str = "quill://localhost/index.html?overlay=1";
+pub const OVERLAY_URL: &str = "oxi://localhost/index.html?overlay=1";
 
 const INDEX_HTML: &str = include_str!("shell/index.html");
 const PAGE_CSS: &str = include_str!("shell/page.css");

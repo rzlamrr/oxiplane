@@ -1,7 +1,7 @@
 //! The decoded-picture memory all inline players share, and what counts
-//! against it: only pictures Quill decodes itself. The system's player
+//! against it: only pictures Oxiplane decodes itself. The system's player
 //! (macOS) decodes into buffers of its own, so its clips cost nothing and are
-//! never refused; a clip it can't decode goes to Quill's decoder and counts
+//! never refused; a clip it can't decode goes to Oxiplane's decoder and counts
 //! from then on.
 #![deny(clippy::indexing_slicing)]
 
@@ -25,15 +25,15 @@ pub(super) fn admits(held: usize, more: usize) -> bool {
 pub(super) enum Decoding {
     /// The system's player, into buffers of its own.
     System,
-    /// Quill's decoder, into pictures that count against the budget.
-    Quill,
+    /// Oxiplane's decoder, into pictures that count against the budget.
+    Oxiplane,
 }
 
 impl Decoding {
     /// What a clip not tried yet opens on.
     pub(super) fn of_new_clips() -> Self {
         if super::super::video_player::decodes_in_process() {
-            Self::Quill
+            Self::Oxiplane
         } else {
             Self::System
         }
@@ -44,13 +44,13 @@ impl Decoding {
     pub(super) fn bytes(self, decoded: usize) -> usize {
         match self {
             Self::System => 0,
-            Self::Quill => decoded,
+            Self::Oxiplane => decoded,
         }
     }
 }
 
 impl InlineVideos {
-    /// Count the clips Quill's decoder has taken over since the last count,
+    /// Count the clips Oxiplane's decoder has taken over since the last count,
     /// in the history and the panels. One that doesn't fit beside what is
     /// already counted sleeps (its last picture, or its still, shows) until
     /// there is room; one heard now is never cut short.
@@ -86,7 +86,7 @@ impl InlineVideos {
                     let Some(slot) = state.players.get_mut(&key) else {
                         continue;
                     };
-                    slot.source.decoding = Decoding::Quill;
+                    slot.source.decoding = Decoding::Oxiplane;
                     let more = slot.source.decoded_bytes;
                     if admits(held, more) || slot.audio.has_sound() {
                         slot.bytes = more;
@@ -161,7 +161,7 @@ mod tests {
     fn the_budget_counts_the_queue_the_inline_decoder_keeps() {
         // `OpenOptions::inline` keeps three pictures ahead of the one shown,
         // and a BGRA pool three idle buffers, which NV12 surfaces let go.
-        let queued = quill::video_decode::OpenOptions::inline(320).video_frames;
+        let queued = oxi::video_decode::OpenOptions::inline(320).video_frames;
         assert_eq!(queued, 3);
         let gif = InlineTile::media(crate::ui::message_media::MediaFrameKind::Gif, 1280, 720, 0);
         let idle = if cfg!(target_os = "macos") { 3 } else { 0 };

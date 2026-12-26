@@ -2,7 +2,7 @@
 //! one row per set the user created (tdesktop `AddAddToOwnedSetAction`).
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn menu_add_to_set_rows(
         &self,
         chat_id: ChatId,
@@ -15,11 +15,11 @@ impl QuillApp {
         };
         let message = session.loaded_message(chat_id, message_id);
         let Some(MessageContent::Sticker(sticker)) = message.map(|m| {
-            quill::telegram::envelope::effective_content(&m.content, m.ephemeral.as_ref())
+            oxi::telegram::envelope::effective_content(&m.content, m.ephemeral.as_ref())
         }) else {
             return Vec::new();
         };
-        let item = quill::telegram::envelope::StickerItem {
+        let item = oxi::telegram::envelope::StickerItem {
             custom_emoji_id: None,
             id: 0,
             set_id: sticker.set_id,
@@ -33,7 +33,7 @@ impl QuillApp {
             thumb_height: sticker.thumb_height,
             premium: sticker.premium,
         };
-        let kind = quill::sticker_set_box::SetKind::of(emoji);
+        let kind = oxi::sticker_set_box::SetKind::of(emoji);
         let mut rows = Vec::new();
         for (index, (set_id, title)) in session.owned_sticker_sets(emoji).into_iter().enumerate() {
             let item = item.clone();

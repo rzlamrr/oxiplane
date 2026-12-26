@@ -107,10 +107,10 @@ pub(crate) struct CallUi {
     pub(super) local_player: Option<VideoPlayer>,
     /// Accept / Decline / body picks on incoming-call notifications, each
     /// with the account whose call rang.
-    pub(super) notify_clicks: Arc<Mutex<Vec<quill::notify_call::CallPick>>>,
+    pub(super) notify_clicks: Arc<Mutex<Vec<oxi::notify_call::CallPick>>>,
     /// The incoming call last announced with a system notification, and
     /// the account it rang on (call ids are per account).
-    pub(super) notified: Option<(quill::ids::AccountKey, i32)>,
+    pub(super) notified: Option<(oxi::ids::AccountKey, i32)>,
     /// Phase C1: the call-duration 1s tick task (keeps the overlay's
     /// ringing/connected clock fresh). Mirrors `voice_tick`.
     pub(super) tick: CallTick,
@@ -149,9 +149,9 @@ pub(crate) struct CallScreen {
 /// switch, so they close here.
 impl super::on_screen::Farewell for CallScreen {
     fn farewell(
-        app: &mut super::app::QuillApp,
+        app: &mut super::app::OxiApp,
         _window: &mut Window,
-        cx: &mut Context<super::app::QuillApp>,
+        cx: &mut Context<super::app::OxiApp>,
     ) {
         app.close_screen_chooser(cx);
         app.screen_share.close_privacy();
@@ -182,9 +182,9 @@ pub(crate) struct CallBoxes {
     pub(super) conference_link: Option<String>,
     /// The window that pressed Call (`None`: the main window): a failure
     /// to start and the rating afterwards show there
-    /// (`QuillApp::call_card_window`). An answered call's card is the
+    /// (`OxiApp::call_card_window`). An answered call's card is the
     /// main window's.
-    pub(super) card_window: Option<quill::ids::ChatId>,
+    pub(super) card_window: Option<oxi::ids::ChatId>,
 }
 
 impl CallBoxes {
@@ -209,9 +209,9 @@ impl CallBoxes {
 /// back on switch-back.
 impl super::on_screen::Farewell for CallBoxes {
     fn farewell(
-        app: &mut super::app::QuillApp,
+        app: &mut super::app::OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<super::app::QuillApp>,
+        cx: &mut gpui_kit::Context<super::app::OxiApp>,
     ) {
         if app
             .session()

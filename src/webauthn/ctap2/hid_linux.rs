@@ -79,7 +79,7 @@ pub(super) fn open_all() -> Vec<Box<dyn HidDevice>> {
     }
 }
 
-/// The keys present, or the first one Quill may not open (no udev rule
+/// The keys present, or the first one Oxiplane may not open (no udev rule
 /// gives this user access to its `/dev/hidraw*`) when none else opened.
 pub(super) fn find() -> super::Found {
     let Ok(entries) = std::fs::read_dir("/sys/class/hidraw") else {

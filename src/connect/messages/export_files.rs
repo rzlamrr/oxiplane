@@ -98,7 +98,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         crate::json_access::set(
             &mut request,
             "@extra",
-            serde_json::json!({"quill_account_export": extra.as_extra()}),
+            serde_json::json!({"oxi_account_export": extra.as_extra()}),
         );
         if self.sender.send_json(&request.to_string()).is_err() {
             self.session.requests.take(extra);

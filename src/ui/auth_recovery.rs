@@ -1,5 +1,5 @@
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Input, InputContentType};
@@ -7,10 +7,10 @@ use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::should_send_on_enter;
-use quill::lang::{keys, tr};
-use quill::state::PasswordRecovery;
-use quill::telegram::envelope::AuthorizationState;
+use oxi::composer::should_send_on_enter;
+use oxi::lang::{keys, tr};
+use oxi::state::PasswordRecovery;
+use oxi::telegram::envelope::AuthorizationState;
 use zeroize::Zeroize;
 /// Slice A10: 2FA password recovery UI. "Forgot password?" on the auth
 /// password screen sends `requestAuthenticationPasswordRecovery` (the code
@@ -24,7 +24,7 @@ use zeroize::Zeroize;
 pub(crate) fn subscribe_recovery_input(
     input: &Entity<TextareaState>,
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) {
     cx.subscribe_in(
         input,
@@ -33,10 +33,10 @@ pub(crate) fn subscribe_recovery_input(
             if let InputEvent::PressEnter { secondary, shift } = event {
                 let marked = state.update(cx, |input, cx| input.marked_text_range(window, cx));
                 if should_send_on_enter(
-                    quill::composer::enter_event_from_kit(*shift, *secondary, marked),
+                    oxi::composer::enter_event_from_kit(*shift, *secondary, marked),
                     // Recovery-code form: Enter always submits (not a chat
                     // composer — the send-key setting does not apply).
-                    quill::composer::SendKeyMode::Enter,
+                    oxi::composer::SendKeyMode::Enter,
                 ) {
                     if this.recovery_code_verified() {
                         this.submit_recovery_code(window, cx);
@@ -50,7 +50,7 @@ pub(crate) fn subscribe_recovery_input(
     .detach();
 }
 
-impl QuillApp {
+impl OxiApp {
     fn password_recovery_stage(&self) -> PasswordRecovery {
         self.session()
             .map(|session| session.auth_state.password_recovery)

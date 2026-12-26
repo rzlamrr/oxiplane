@@ -2,7 +2,7 @@
 //! `group_call_panel.rs`): status line, mic icon and the per-member menu.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::app_theme::call_chrome;
 use super::dismiss_layer::DismissLayer;
 use super::frame_clock::trace_slice_render;
@@ -18,9 +18,9 @@ use gpui_kit::component::menu::{ContextMenuExt as _, DropdownMenu, PopupMenu, Po
 use gpui_kit::component::{Icon, Sizable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::ActiveGroupCall;
-use quill::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::ActiveGroupCall;
+use oxi::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
 
 /// A member's status line and its color (tdesktop's member row).
 /// `speaking` is tgcalls' levels, TDLib's flag, or your own level tap.
@@ -102,7 +102,7 @@ pub(super) fn member_look(
     (status, status_color, mic, mic_color)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn toggle_group_call_messages(&mut self, cx: &mut Context<Self>) {
         let Some(view) = self.call_view_mut() else {
             return;
@@ -144,7 +144,7 @@ impl QuillApp {
             .accessibility_label(tr(keys::PROFILE_ACTION_SHORT_MORE))
             .small()
             .dropdown_menu_with_anchor(Anchor::TopRight, move |mut menu, _, _| {
-                let item = |label: &str, action: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)| {
+                let item = |label: &str, action: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
                     let owner = owner.clone();
                     PopupMenuItem::new(label.to_string()).on_click(move |_, window, cx| {
                         let _ = owner.update(cx, |this, cx| action(this, window, cx));
@@ -301,7 +301,7 @@ impl QuillApp {
         call: &ActiveGroupCall,
         participant: &ParsedGroupCallParticipant,
         self_speaking: bool,
-        now: quill::clock::Instant,
+        now: oxi::clock::Instant,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         trace_slice_render("group-member-row");
@@ -312,10 +312,10 @@ impl QuillApp {
             }
             MessageSender::Chat { chat_id } => self
                 .session()
-                .and_then(|s| s.chat_photo_path(quill::ids::ChatId(*chat_id))),
+                .and_then(|s| s.chat_photo_path(oxi::ids::ChatId(*chat_id))),
         }
         .and_then(|path| {
-            quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+            oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
         });
         // tgcalls' levels (tdesktop's), else TDLib's flag and your own tap.
         let speaker = self.group_member_speaker(participant, now);

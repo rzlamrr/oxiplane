@@ -1,6 +1,6 @@
 //! Flags on Windows (docs/decisions/windows-flags.md): Windows' emoji font has
 //! no country or region flags, so DirectWrite alone shows two letters. Every
-//! flag in Quill's emoji list must shape to one color glyph, and the input
+//! flag in Oxiplane's emoji list must shape to one color glyph, and the input
 //! must edit it as one character.
 
 #![cfg(target_os = "windows")]
@@ -82,7 +82,7 @@ fn every_flag_is_one_color_glyph() {
     assert!(wrong.is_empty(), "{} flags: {wrong:?}", wrong.len());
 }
 
-/// Every font Quill draws text in, and both directions of text.
+/// Every font Oxiplane draws text in, and both directions of text.
 #[test]
 fn flags_stay_one_glyph_among_other_text() {
     let system = gpui_platform_windows::shaping_text_system().unwrap();

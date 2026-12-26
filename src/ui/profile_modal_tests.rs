@@ -2,43 +2,43 @@
 //! column it found: a chat change drops it without opening the column,
 //! and its close gives the column back (needs the `demo-capture` feature
 //! for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::MessageSender;
+use oxi::ids::ChatId;
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::MessageSender;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
 }
 
-fn info_panel(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<InfoPanelTarget> {
+fn info_panel(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<InfoPanelTarget> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|session| session.users_state.open_info_panel)
     })
 }
 
-fn open_modal(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_modal(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.open_avatar_profile(MessageSender::User { user_id: 11 }, window, cx);
         assert!(app.profile_modal_active(), "the modal shows");
@@ -149,7 +149,7 @@ fn leaving_the_account_gives_the_column_back(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     open_modal(&app, vcx);
     app.update_in(vcx, |app, window, cx| {
-        let other = quill::ids::AccountKey("other".into());
+        let other = oxi::ids::AccountKey("other".into());
         app.switch_account(&other, "", window, cx);
     });
     vcx.run_until_parked();
@@ -162,14 +162,14 @@ fn leaving_the_account_gives_the_column_back(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn the_photo_viewer_opens_above_the_modal(cx: &mut TestAppContext) {
     use crate::ui::demos::video_avatar::VIDEO_USER;
-    use quill::state::PhotoOwner;
+    use oxi::state::PhotoOwner;
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -179,14 +179,14 @@ fn the_photo_viewer_opens_above_the_modal(cx: &mut TestAppContext) {
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = gpui_kit::Focusable::focus_handle(view.read(cx), cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     let vcx = &mut vcx;
     vcx.run_until_parked();
-    let top = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let top = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.topmost_esc_layer().map(|layer| layer.name)
         })

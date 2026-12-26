@@ -4,11 +4,11 @@
 //! scheduled-messages button, and the second demo opens that list.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::atomic::Ordering;
 
 const CHAT: i64 = 31;
@@ -18,12 +18,12 @@ register_demos![
         "ready-scheduled-send",
         "screenshot demo — a scheduled send stays out of the chat's history"
     )
-    .setup(QuillApp::demo_scheduled_send),
+    .setup(OxiApp::demo_scheduled_send),
     DemoSpec::chats(
         "ready-scheduled-send-list",
         "screenshot demo — a scheduled send in the scheduled-messages list"
     )
-    .setup(QuillApp::demo_scheduled_send_list),
+    .setup(OxiApp::demo_scheduled_send_list),
 ];
 
 fn text_message(id: i64, outgoing: bool, date: i64, extra: &str, text: &str) -> String {
@@ -32,16 +32,16 @@ fn text_message(id: i64, outgoing: bool, date: i64, extra: &str, text: &str) -> 
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_scheduled_send(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         session.open_chat(ChatId(CHAT));
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         let scheduled = format!(
             r#""scheduling_state":{{"@type":"messageSchedulingStateSendAtDate","send_date":{}}},"#,
             now + 3 * 3600

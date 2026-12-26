@@ -1,6 +1,6 @@
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
-//! The kit `PopupMenu`'s submenu aim (Quill's patch in
+//! The kit `PopupMenu`'s submenu aim (Oxiplane's patch in
 //! `third_party/gpui-component`): on its way to an open submenu the pointer
 //! may cross a row that cannot be chosen, such as a disabled item. While the
 //! menu aims, that row must not take the selection and close the submenu.

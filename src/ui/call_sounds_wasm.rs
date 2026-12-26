@@ -1,6 +1,6 @@
 //! Wasm32 no-op stub for desktop call ringtones and sound cues.
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::audio::SharedOutput;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +43,6 @@ impl SoundMarks {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn sync_call_sounds(&mut self) {}
 }

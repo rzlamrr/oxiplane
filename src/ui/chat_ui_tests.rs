@@ -1,29 +1,29 @@
 //! What a view has open for its chat goes when it shows another chat, as
 //! one value (`ChatUi`), however the chat changed.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::entity_links::LinkPopup;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, point, px, size};
-use quill::composer::ComposerReplyTo;
-use quill::ids::{ChatId, MessageId};
-use quill::text::LinkTarget;
+use oxi::composer::ComposerReplyTo;
+use oxi::ids::{ChatId, MessageId};
+use oxi::text::LinkTarget;
 use std::rc::Rc;
 
 const CHAT: ChatId = ChatId(11);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -39,7 +39,7 @@ fn frames(vcx: &mut VisualTestContext) {
 }
 
 /// Another chat of the demo list than `CHAT`.
-fn other_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
+fn other_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ChatId {
     app.read_with(vcx, |app, _| {
         let session = app.session().expect("a demo session");
         session
@@ -52,7 +52,7 @@ fn other_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
     })
 }
 
-fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) {
+fn open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) {
     app.update_in(vcx, |app, window, cx| {
         app.select_listed_chat(chat, window, cx)
     });
@@ -60,7 +60,7 @@ fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) {
 }
 
 /// Open the three surfaces the old hand list missed, and a reply.
-fn open_chat_surfaces(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_chat_surfaces(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.chat_ui.rich.set_editor(true);
         app.chat_ui.send_as_open = true;
@@ -81,7 +81,7 @@ struct Shown {
     reply: bool,
 }
 
-fn shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Shown {
+fn shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Shown {
     app.read_with(vcx, |app, _| Shown {
         rich_editor: app.chat_ui.rich.editor_open(),
         send_as: app.chat_ui.send_as_open,
@@ -116,10 +116,10 @@ fn another_chat_drops_a_round_video_waiting_to_play(cx: &mut TestAppContext) {
     use crate::ui::play_intent::{PlayIntent, PlayTarget};
     let (app, mut vcx) = new_app(cx);
     let other = other_chat(&app, &mut vcx);
-    let park = |app: &gpui_kit::Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let park = |app: &gpui_kit::Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, _| {
             app.playback.intent = Some(PlayIntent {
-                file: quill::ids::FileId(9001),
+                file: oxi::ids::FileId(9001),
                 target: PlayTarget::Inline {
                     chat: CHAT,
                     message: MessageId(5),
@@ -214,7 +214,7 @@ fn a_chat_the_reducer_closed_does_not_keep_its_bars(cx: &mut TestAppContext) {
     open_chat_surfaces(&app, &mut vcx);
     app.update(&mut vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.open = quill::state::OpenView::of(None);
+            session.open = oxi::state::OpenView::of(None);
         }
         cx.notify();
     });
@@ -231,26 +231,26 @@ fn a_chat_the_reducer_closed_does_not_keep_its_bars(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn another_forum_topic_does_not_show_the_edit(cx: &mut TestAppContext) {
     use crate::ui::demos::composer::{FORUM_CHAT, RELEASES_TOPIC};
-    use quill::composer::{ComposerEdit, ComposerEditKind};
+    use oxi::composer::{ComposerEdit, ComposerEditKind};
     cx.update(gpui_kit::init);
     let slot = Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-composer-bars")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().expect("the app view");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
-    let select = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, topic: i32| {
+    let select = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, topic: i32| {
         app.update(vcx, |app, cx| {
             if let Some(session) = app.demo_session.as_mut() {
                 session.select_topic(FORUM_CHAT, topic);
@@ -403,20 +403,20 @@ fn another_chat_closes_the_poll_and_checklist_boxes(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_selection_made_in_one_topic_goes_with_it(cx: &mut TestAppContext) {
     use crate::ui::demos::composer::{FORUM_CHAT, RELEASES_TOPIC};
-    use quill::ids::TopicId;
+    use oxi::ids::TopicId;
     cx.update(gpui_kit::init);
     let slot = Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-composer-bars")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -460,21 +460,21 @@ fn a_selection_made_in_one_topic_goes_with_it(cx: &mut TestAppContext) {
 
 /// The forum demo, with the forum open in topic 1 and messages 20 and 21
 /// selected there.
-fn forum_with_selection(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn forum_with_selection(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     use crate::ui::demos::composer::FORUM_CHAT;
     cx.update(gpui_kit::init);
     let slot = Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-composer-bars")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -489,7 +489,7 @@ fn forum_with_selection(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTes
     (app, vcx)
 }
 
-fn select_forum_topic(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, topic: i32) {
+fn select_forum_topic(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, topic: i32) {
     use crate::ui::demos::composer::FORUM_CHAT;
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
@@ -538,9 +538,9 @@ fn a_forward_bar_into_the_selections_forum_is_no_selection_mode(cx: &mut TestApp
 #[gpui_kit::test]
 fn a_forward_answer_keeps_a_newer_selection(cx: &mut TestAppContext) {
     use crate::ui::demos::composer::{FORUM_CHAT, RELEASES_TOPIC};
-    use quill::ids::TopicId;
+    use oxi::ids::TopicId;
     let (app, mut vcx) = forum_with_selection(cx);
-    let answer = |topic: TopicId| quill::state::ForwardResult {
+    let answer = |topic: TopicId| oxi::state::ForwardResult {
         dest_chat_id: ChatId(12),
         dest_title: "B".into(),
         from_chat_id: FORUM_CHAT,
@@ -597,11 +597,11 @@ fn another_chat_drops_the_secret_inline_bot_alert(cx: &mut TestAppContext) {
 fn the_forward_result_banner_stays_with_its_source_chat(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let other = other_chat(&app, &mut vcx);
-    let answer = |from: ChatId| quill::state::ForwardResult {
+    let answer = |from: ChatId| oxi::state::ForwardResult {
         dest_chat_id: other,
         dest_title: "B".into(),
         from_chat_id: from,
-        from_topic: quill::ids::TopicId::None,
+        from_topic: oxi::ids::TopicId::None,
         requested: 1,
         forwarded_ids: vec![MessageId(1)],
     };
@@ -628,7 +628,7 @@ fn the_forward_result_banner_stays_with_its_source_chat(cx: &mut TestAppContext)
 /// pick and does not open (a tap, or an answer that lands while it waits).
 #[gpui_kit::test]
 fn an_answered_empty_send_as_list_opens_no_menu(cx: &mut TestAppContext) {
-    use quill::state::fetch::Fetch;
+    use oxi::state::fetch::Fetch;
     let (app, mut vcx) = new_app(cx);
     open(&app, &mut vcx, CHAT);
     app.update(&mut vcx, |app, cx| {
@@ -656,7 +656,7 @@ fn an_answered_empty_send_as_list_opens_no_menu(cx: &mut TestAppContext) {
 /// the edit that is still in place gets its own answer.
 #[gpui_kit::test]
 fn an_edit_image_decode_answers_only_its_own_edit(cx: &mut TestAppContext) {
-    use quill::composer::{ComposerEdit, ComposerEditKind};
+    use oxi::composer::{ComposerEdit, ComposerEditKind};
     let (app, mut vcx) = new_app(cx);
     let edit = || ComposerEdit {
         chat_id: CHAT,
@@ -669,7 +669,7 @@ fn an_edit_image_decode_answers_only_its_own_edit(cx: &mut TestAppContext) {
         own_preview_url: String::new(),
     };
     let answered = Rc::new(std::cell::Cell::new(0u32));
-    let decode = |app: &mut QuillApp, cx: &mut gpui_kit::Context<QuillApp>| {
+    let decode = |app: &mut OxiApp, cx: &mut gpui_kit::Context<OxiApp>| {
         let id = app.chat_ui.edit_id().expect("an edit");
         let seen = answered.clone();
         let task = app.decode_image_task(

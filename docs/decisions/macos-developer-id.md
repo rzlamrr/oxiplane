@@ -7,7 +7,7 @@ Idan joined the paid Apple Developer Program on 2026-11-03. The membership is on
 Every installed copy checks an update against its own designated requirement before installing it (`src/update_install/macos/codesign.rs`). Releases up to 2026.1102 carry the default requirement for an Apple Development signature, which pins the leaf certificate's common name:
 
 ```
-identifier "org.shinycake.quill" and anchor apple generic and certificate leaf[subject.CN] = "Apple Development: idanbirman@icloud.com (RXQM374ZF7)" and certificate 1[field.1.2.840.113635.100.6.2.1]
+identifier "id.my.rzlamrr.oxi" and anchor apple generic and certificate leaf[subject.CN] = "Apple Development: idanbirman@icloud.com (RXQM374ZF7)" and certificate 1[field.1.2.840.113635.100.6.2.1]
 ```
 
 A Developer ID build never satisfies it, so if the first Developer ID release shipped as-is, every installed copy would refuse it as "signed differently".
@@ -17,7 +17,7 @@ A Developer ID build never satisfies it, so if the first Developer ID release sh
 `scripts/macos-package-smoke.sh` signs the app with an explicit requirement that names the team instead of the certificate:
 
 ```
-identifier "org.shinycake.quill" and anchor apple generic and certificate leaf[subject.OU] = "<TEAM>" and (certificate leaf[field.1.2.840.113635.100.6.1.13] or certificate leaf[field.1.2.840.113635.100.6.1.12])
+identifier "id.my.rzlamrr.oxi" and anchor apple generic and certificate leaf[subject.OU] = "<TEAM>" and (certificate leaf[field.1.2.840.113635.100.6.1.13] or certificate leaf[field.1.2.840.113635.100.6.1.12])
 ```
 
 The team comes from the signing certificate. `6.1.13` marks a Developer ID Application leaf and `6.1.12` an Apple (Mac) Development leaf. Certificate signatures also get the hardened runtime and `assets/macos/Quill.entitlements` (camera, microphone, location), which notarization requires. The app and both helpers get the entitlements, and the dylibs get neither. Ad-hoc builds (CI, forks) are unchanged.

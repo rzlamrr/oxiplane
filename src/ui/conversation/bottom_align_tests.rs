@@ -1,23 +1,23 @@
 //! Bottom-aligned short chats and transitions to/from tall scrolled chats,
 //! verified through the real app, scroller and paint.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::conversation::HistoryViewport;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Bounds, Entity, ListOffset, Modifiers, Pixels, ScrollDelta, ScrollEvent,
     TestAppContext, TouchPhase, VisualTestContext, point, px, size,
 };
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::layout_style::LayoutStyle;
-use quill::state::SavedScroll;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::layout_style::LayoutStyle;
+use oxi::state::SavedScroll;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -36,19 +36,19 @@ fn open_demo(
     cx: &mut TestAppContext,
     layout: LayoutStyle,
     height: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(height)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, _| window.activate_window());
     if layout != LayoutStyle::Classic {
@@ -60,7 +60,7 @@ fn open_demo(
     (app, vcx)
 }
 
-fn apply(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, jsons: &[String]) {
+fn apply(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, jsons: &[String]) {
     app.update(vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
@@ -82,13 +82,13 @@ fn message_json(id: i64, date: i64, outgoing: bool, text: &str) -> String {
     )
 }
 
-fn viewport(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> HistoryViewport {
+fn viewport(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> HistoryViewport {
     app.read_with(vcx, |app, _| app.history.viewport.get())
         .expect("history painted")
 }
 
 fn row_bounds(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     id: i64,
 ) -> Option<Bounds<Pixels>> {
@@ -124,7 +124,7 @@ fn wheel(vcx: &mut VisualTestContext, at: gpui_kit::Point<Pixels>, dy: f32) {
 
 #[gpui_kit::test]
 fn short_chat_anchors_at_the_bottom_above_the_composer(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-bottom-align-short");
+    let _prefs = own_appearance_prefs("oxi-bottom-align-short");
     for layout in [LayoutStyle::Classic, LayoutStyle::Floating] {
         let (app, mut vcx) = open_demo(cx, layout, 700.);
         let vcx = &mut vcx;
@@ -190,7 +190,7 @@ fn short_chat_anchors_at_the_bottom_above_the_composer(cx: &mut TestAppContext) 
 
 #[gpui_kit::test]
 fn short_chat_grows_past_viewport_and_transitions_to_tail_following(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-bottom-align-grow");
+    let _prefs = own_appearance_prefs("oxi-bottom-align-grow");
     let (app, mut vcx) = open_demo(cx, LayoutStyle::Classic, 700.);
     let vcx = &mut vcx;
 
@@ -265,7 +265,7 @@ fn short_chat_grows_past_viewport_and_transitions_to_tail_following(cx: &mut Tes
 fn switching_away_and_back_keeps_short_chat_at_tail_and_restores_scrolled_tall_chat(
     cx: &mut TestAppContext,
 ) {
-    let _prefs = own_appearance_prefs("quill-bottom-align-switch");
+    let _prefs = own_appearance_prefs("oxi-bottom-align-switch");
     let (app, mut vcx) = open_demo(cx, LayoutStyle::Classic, 700.);
     let vcx = &mut vcx;
 
@@ -385,7 +385,7 @@ fn switching_away_and_back_keeps_short_chat_at_tail_and_restores_scrolled_tall_c
 
 #[gpui_kit::test]
 fn opening_at_unread_reply_and_target_message_offsets(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-bottom-align-jumps");
+    let _prefs = own_appearance_prefs("oxi-bottom-align-jumps");
     let (app, mut vcx) = open_demo(cx, LayoutStyle::Classic, 700.);
     let vcx = &mut vcx;
 
@@ -475,7 +475,7 @@ fn opening_at_unread_reply_and_target_message_offsets(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn prepending_older_messages_to_short_and_tall_chats_does_not_jump(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-bottom-align-prepend");
+    let _prefs = own_appearance_prefs("oxi-bottom-align-prepend");
     let (app, mut vcx) = open_demo(cx, LayoutStyle::Classic, 700.);
     let vcx = &mut vcx;
 

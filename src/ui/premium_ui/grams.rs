@@ -9,11 +9,11 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::sticker_tile;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_theme::success;
 use crate::ui::message_text::format_unix_date_time;
 use crate::ui::scroll_load::{loading_row, watch};
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -21,21 +21,21 @@ use gpui_kit::component::skeleton::Skeleton;
 use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::link_policy::{OpenDecision, open_decision};
-use quill::premium_hub::TxFilter;
-use quill::premium_hub::ton::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::link_policy::{OpenDecision, open_decision};
+use oxi::premium_hub::TxFilter;
+use oxi::premium_hub::ton::{
     GramsHub, PeerKey, TOPUP_URL, TonTx, TonTxKind, gram_amount_2dp, gram_balance,
     gram_balance_short, signed_gram_amount, usd_line,
 };
-use quill::state::Session;
-use quill::telegram::envelope::MessageSender;
-use quill::text::LinkTarget;
+use oxi::state::Session;
+use oxi::telegram::envelope::MessageSender;
+use oxi::text::LinkTarget;
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-/// The Gram sign Quill draws next to amounts (the Money page uses it too).
+/// The Gram sign Oxiplane draws next to amounts (the Money page uses it too).
 const GRAM: &str = "\u{1F48E}";
 /// Leading icon slot of a history row.
 const ROW_ICON: f32 = 36.;
@@ -45,7 +45,7 @@ crate::ui::shell::register_dialogs! {
     Grams => DialogSpec::new(
         3805,
         |app| app.session().is_some_and(|s| s.payments.hub.grams.is_open()),
-        QuillApp::build_grams_dialog,
+        OxiApp::build_grams_dialog,
     )
     .close(|app, _, cx| app.close_grams(cx)),
 }
@@ -125,7 +125,7 @@ fn fact_row(label: &str, value: String, cx: &App) -> Div {
         .child(div().font_medium().text_right().child(value))
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn grams_mut(&mut self) -> Option<&mut GramsHub> {
         if let Some(live) = self.live.as_mut() {
             Some(&mut live.driver.session.payments.hub.grams)
@@ -232,12 +232,12 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_grams_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, DialogKind::Grams, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Grams, |this, _, cx| {
             this.close_grams(cx);
         });
         app.update(cx, |this, cx| {
@@ -277,7 +277,7 @@ fn overview(
     session: &Session,
     grams: &GramsHub,
     roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let usd_per_gram = session.ton_wallet.ton_usd_rate;
     let balance = grams.balance_nano.unwrap_or(0);
@@ -368,7 +368,7 @@ fn history(
     session: &Session,
     grams: &GramsHub,
     roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     let mut col = div().flex().flex_col().gap_1().pt_3();
@@ -448,9 +448,9 @@ fn row_icon(session: &Session, tx: &TonTx, roots: &[PathBuf], side: f32) -> AnyE
     if let Some(peer) = tx.peer() {
         let photo = match peer {
             MessageSender::User { user_id } => session.user_photo_path(user_id),
-            MessageSender::Chat { chat_id } => session.chat_photo_path(quill::ids::ChatId(chat_id)),
+            MessageSender::Chat { chat_id } => session.chat_photo_path(oxi::ids::ChatId(chat_id)),
         }
-        .and_then(|path| quill::local_path::sandboxed_display_path(path, roots));
+        .and_then(|path| oxi::local_path::sandboxed_display_path(path, roots));
         return match peer_name(session, peer) {
             Some(name) => {
                 crate::ui::chat_row::chat_avatar(&name, photo.as_deref(), side).into_any_element()
@@ -499,7 +499,7 @@ fn tx_row(
     session: &Session,
     tx: &TonTx,
     roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let title = row_title(session, tx);
     let mut sub = Vec::new();
@@ -565,7 +565,7 @@ fn receipt(
     session: &Session,
     tx: &TonTx,
     roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let mut col = div()
         .flex()

@@ -7,8 +7,8 @@
 # control (window chrome and the kit tab strip's overflow button aside).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BINARY="${1:-$ROOT/target/debug/quill}"
-OUT="${2:-$(mktemp -d /tmp/quill-ax-evidence.XXXXXX)}"
+BINARY="${1:-$ROOT/target/debug/oxi}"
+OUT="${2:-$(mktemp -d /tmp/oxi-ax-evidence.XXXXXX)}"
 DEMO="${3:-ready-text-entities}"
 FLOWS="ready-chats-composer ready-typing ready-media ready-privacy ready-group-info-edit ready-profile-edit"
 if [[ "$DEMO" == flows ]]; then
@@ -21,7 +21,7 @@ case " ready-text-entities ready-marketplace-gift ready-unsupported-message read
 [[ "$(uname -s)" == Darwin ]]
 # Every accessibility read, action and screenshot targets the owned demo PID.
 mkdir -p "$OUT"
-TMP="$(mktemp -d /tmp/quill-ax-smoke.XXXXXX)"
+TMP="$(mktemp -d /tmp/oxi-ax-smoke.XXXXXX)"
 APP_PID=''
 cleanup() { if [[ -n "$APP_PID" ]]; then kill "$APP_PID" 2>/dev/null || true; fi; rm -rf "$TMP"; }
 trap cleanup EXIT
@@ -182,8 +182,8 @@ if " \(CommandLine.arguments[3]) ".contains(" \(flow) ") {
     precondition(!fresh.contains { name($0).hasPrefix("Buy for 25 Stars") }, "Old quote remained on reopen")
     print("PASS: native quote/price, comment editing, visibility, stale-gift refusal and fresh-dialog clearing")
 } else if CommandLine.arguments[2] == "ready-unsupported-message" {
-    precondition(before.contains { role($0) == "AXStaticText" && name($0) == "Quill cannot display this message. A newer release may support it." }, "Unsupported message card absent")
-    precondition(before.filter { role($0) == "AXButton" && name($0) == "Get latest Quill" }.count == 1, "Expected one release action, with none on expired media")
+    precondition(before.contains { role($0) == "AXStaticText" && name($0) == "Oxiplane cannot display this message. A newer release may support it." }, "Unsupported message card absent")
+    precondition(before.filter { role($0) == "AXButton" && name($0) == "Get latest Oxiplane" }.count == 1, "Expected one release action, with none on expired media")
     precondition(before.contains { role($0) == "AXStaticText" && name($0) == "This message has expired." }, "Expired-media notice absent")
     precondition(!before.contains { name($0).contains("messageFutureFeature") }, "Raw API constructor shown to user")
     print("PASS: unsupported card, accessible release action, expiry notice without update action and no raw API constructor")
@@ -217,12 +217,12 @@ let rows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? 
 if let row = rows.first(where: { ($0[kCGWindowOwnerPID as String] as? Int) == pid && ($0[kCGWindowLayer as String] as? Int) == 0 }), let id = row[kCGWindowNumber as String] as? Int { print("WINDOW_ID:\(id)") }
 SWIFT
 swiftc "$TMP/check.swift" -o "$TMP/check"
-rm -f "$OUT/.quill-ready-$DEMO"
+rm -f "$OUT/.oxi-ready-$DEMO"
 cd "$ROOT"
-QUILL_DEMO_LINGER_MS=10000 "$BINARY" --screenshot-demo "$DEMO" "$OUT" > "$OUT/app.log" 2>&1 &
+OXI_DEMO_LINGER_MS=10000 "$BINARY" --screenshot-demo "$DEMO" "$OUT" > "$OUT/app.log" 2>&1 &
 APP_PID=$!
-for _ in {1..40}; do [[ -f "$OUT/.quill-ready-$DEMO" ]] && break; sleep 0.1; done
-[[ -f "$OUT/.quill-ready-$DEMO" ]]
+for _ in {1..40}; do [[ -f "$OUT/.oxi-ready-$DEMO" ]] && break; sleep 0.1; done
+[[ -f "$OUT/.oxi-ready-$DEMO" ]]
 "$TMP/check" "$APP_PID" "$DEMO" "$FLOWS" > "$OUT/accessibility.log" 2>&1 || { tail -5 "$OUT/accessibility.log"; exit 1; }
 WINDOW_ID="$(sed -n 's/^WINDOW_ID://p' "$OUT/accessibility.log")"
 [[ -n "$WINDOW_ID" ]]

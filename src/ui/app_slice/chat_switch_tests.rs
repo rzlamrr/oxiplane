@@ -2,16 +2,16 @@
 //! (the run ending, another chat, no chat, Classic) leaves the stage idle.
 
 use super::{CHAT_SWITCH, arriving, leaving};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::layout_style::LayoutStyle;
+use oxi::ids::ChatId;
+use oxi::layout_style::LayoutStyle;
 use std::time::Duration;
 
 #[test]
@@ -24,8 +24,8 @@ fn the_new_chat_travels_two_hundred_points_over_the_old() {
     assert_eq!((end.1.translation.x, end.1.opacity), (px(0.), 1.));
 }
 
-fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-chat-switch"));
+fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-chat-switch"));
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
@@ -33,15 +33,15 @@ fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<QuillApp>, V
     let handle = cx.open_window(size(px(1200.), px(800.)), move |window, cx| {
         window.set_test_snapshots_supported(true);
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, cx| {
         app.set_appearance(cx, |appearance| appearance.layout = layout);
@@ -57,19 +57,19 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn chats(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<ChatId> {
+fn chats(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<ChatId> {
     app.read_with(vcx, |app, _| {
         let session = app.session().expect("demo session");
         session.chats.keys().map(|id| ChatId(*id)).collect()
     })
 }
 
-fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: Option<ChatId>) {
+fn open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: Option<ChatId>) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             match chat {
                 Some(chat) => session.open_chat(chat),
-                None => session.open = quill::state::OpenView::of(None),
+                None => session.open = oxi::state::OpenView::of(None),
             }
         }
         cx.notify();
@@ -78,7 +78,7 @@ fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: Option<ChatId
 }
 
 /// The chat the window is crossing into, if it is.
-fn crossing(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn crossing(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.read_with(vcx, |app, _| {
         app.slices.window.chat_switch.crossing().map(|(to, _)| to)
     })
@@ -86,7 +86,7 @@ fn crossing(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatI
 
 #[gpui_kit::test]
 fn floating_crosses_into_the_next_chat_and_settles(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-switch-settles");
+    let _prefs = own_appearance_prefs("oxi-chat-switch-settles");
     let (app, mut vcx) = new_app(cx, LayoutStyle::Floating);
     let vcx = &mut vcx;
     let ids = chats(&app, vcx);
@@ -120,7 +120,7 @@ fn held(vcx: &mut VisualTestContext) -> bool {
 
 #[gpui_kit::test]
 fn another_chat_or_none_ends_the_crossing(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-switch-exits");
+    let _prefs = own_appearance_prefs("oxi-chat-switch-exits");
     let (app, mut vcx) = new_app(cx, LayoutStyle::Floating);
     let vcx = &mut vcx;
     let ids = chats(&app, vcx);
@@ -144,11 +144,11 @@ fn another_chat_or_none_ends_the_crossing(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn with_animations_off_the_chat_appears(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-switch-off");
-    quill::power_saving::isolate_for_tests();
+    let _prefs = own_appearance_prefs("oxi-chat-switch-off");
+    oxi::power_saving::isolate_for_tests();
     let (app, mut vcx) = new_app(cx, LayoutStyle::Floating);
     let vcx = &mut vcx;
-    quill::power_saving::set_force_all(true);
+    oxi::power_saving::set_force_all(true);
     let ids = chats(&app, vcx);
     let (Some(a), Some(b)) = (ids.first().copied(), ids.get(1).copied()) else {
         panic!("the demo has two chats");
@@ -160,7 +160,7 @@ fn with_animations_off_the_chat_appears(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn with_reduced_motion_the_chat_appears(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-switch-reduced");
+    let _prefs = own_appearance_prefs("oxi-chat-switch-reduced");
     let (app, mut vcx) = new_app(cx, LayoutStyle::Floating);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(true));
@@ -175,7 +175,7 @@ fn with_reduced_motion_the_chat_appears(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn classic_cuts(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-switch-classic");
+    let _prefs = own_appearance_prefs("oxi-chat-switch-classic");
     let (app, mut vcx) = new_app(cx, LayoutStyle::Classic);
     let vcx = &mut vcx;
     let ids = chats(&app, vcx);

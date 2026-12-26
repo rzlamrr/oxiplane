@@ -1,19 +1,19 @@
 //! The bot profile's "Emoji Status" switch: shown for a bot with the access,
 //! kept after it is turned off, and absent for a bot without it.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::telegram::envelope::BotInfo;
+use oxi::telegram::envelope::BotInfo;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(900.), px(600.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
         Root::new(view, window, cx)
     });
@@ -21,7 +21,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
-fn seed_bot(app: &mut QuillApp, bot_id: i64, allowed: bool) {
+fn seed_bot(app: &mut OxiApp, bot_id: i64, allowed: bool) {
     let session = app.demo_session.as_mut().expect("demo session");
     session.bots.bot_info.insert(
         bot_id,
@@ -32,7 +32,7 @@ fn seed_bot(app: &mut QuillApp, bot_id: i64, allowed: bool) {
     );
 }
 
-fn flag(app: &QuillApp, bot_id: i64) -> bool {
+fn flag(app: &OxiApp, bot_id: i64) -> bool {
     app.demo_session.as_ref().unwrap().bots.bot_info[&bot_id]
         .as_ref()
         .unwrap()

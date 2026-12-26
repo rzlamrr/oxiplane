@@ -1,25 +1,25 @@
 //! UI tests for a Send in the "All" view of a bot whose users create
 //! threads, over the `ready-bot-threads` demo (threads 2 and 3 exist).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::telegram::envelope::MessageContent;
+use oxi::ids::ChatId;
+use oxi::telegram::envelope::MessageContent;
 
 const BOT: ChatId = ChatId(21);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -29,10 +29,10 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -45,7 +45,7 @@ fn frames(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn send(app: &Entity<QuillApp>, cx: &mut VisualTestContext, text: &str) {
+fn send(app: &Entity<OxiApp>, cx: &mut VisualTestContext, text: &str) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.composer.update(cx, |input, cx| {
@@ -57,7 +57,7 @@ fn send(app: &Entity<QuillApp>, cx: &mut VisualTestContext, text: &str) {
     frames(cx);
 }
 
-fn texts(messages: impl Iterator<Item = quill::state::HistoryMessage>) -> Vec<String> {
+fn texts(messages: impl Iterator<Item = oxi::state::HistoryMessage>) -> Vec<String> {
     messages
         .filter_map(|message| match message.content {
             MessageContent::Text(text) => Some(text.text),
@@ -139,7 +139,7 @@ fn a_lost_new_thread_request_gives_the_send_back(cx: &mut TestAppContext) {
         app.update(cx, |app, cx| {
             // A request the session never registered: nothing will answer it.
             app.chat_ui.bot_thread = BotThreadStart::Asked {
-                request: quill::ids::RequestId(9_999_999),
+                request: oxi::ids::RequestId(9_999_999),
                 text: "Plan a weekend in Lisbon".to_string(),
                 once: Default::default(),
             };
@@ -196,8 +196,8 @@ fn a_new_bot_thread_waits_while_a_recording_is_asked_about(cx: &mut TestAppConte
             // Recording by the time the thread's answer is taken.
             app.hold_capture(
                 crate::ui::recording_state::CaptureMedia::Voice(
-                    quill::voice::VoiceCapture::preview(
-                        std::env::temp_dir().join("quill-bot-thread.ogg"),
+                    oxi::voice::VoiceCapture::preview(
+                        std::env::temp_dir().join("oxi-bot-thread.ogg"),
                         3,
                         vec![4, 8],
                     ),

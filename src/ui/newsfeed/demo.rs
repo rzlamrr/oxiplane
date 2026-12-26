@@ -1,26 +1,26 @@
 //! Screenshot demo for Newsfeed UX polish (`ready-newsfeed`).
 //!
-//! `QUILL_DEMO_NEWSFEED` selects the initial state:
+//! `OXI_DEMO_NEWSFEED` selects the initial state:
 //! - `collapsed` (default): Newsfeed open in Collapsed mode.
 //! - `expanded`: Newsfeed open in Expanded mode.
 //! - `transition`: opens in Collapsed then toggles to Expanded (pair with
-//!   `QUILL_MOTION_HOLD_MS=100` to freeze mid-animation).
+//!   `OXI_MOTION_HOLD_MS=100` to freeze mid-animation).
 //! - `chat-back`: opens Newsfeed in Expanded mode, scrolls slightly, then
 //!   opens a channel post so the conversation header shows Back to Newsfeed.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::demo::seed_ready_chats_session;
 use super::super::newsfeed_state::NewsfeedTab;
 use super::super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::settings::NewsfeedViewMode;
-use quill::state::fetch::Fetch;
-use quill::state::{ChannelFeed, FeedCursor, NewsfeedAds, NewsfeedSponsored, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::settings::NewsfeedViewMode;
+use oxi::state::fetch::Fetch;
+use oxi::state::{ChannelFeed, FeedCursor, NewsfeedAds, NewsfeedSponsored, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{
     EnvelopePayload, MessageContent, NewsfeedInterestCategories, NewsfeedInterestCategory,
     NewsfeedItem, NewsfeedRecommendations, ParsedMessage, SponsoredMessage,
 };
@@ -33,14 +33,14 @@ register_demos![
         seed_newsfeed_demo,
         "screenshot demo — Newsfeed Collapsed/Expanded and Back to Newsfeed"
     )
-    .setup(QuillApp::demo_newsfeed)
+    .setup(OxiApp::demo_newsfeed)
     .timing(900, 3500),
     DemoSpec::ready(
         "ready-newsfeed-rtl",
         seed_newsfeed_rtl_demo,
         "screenshot demo — Newsfeed RTL/Bidi Collapsed and Expanded cards"
     )
-    .setup(QuillApp::demo_newsfeed)
+    .setup(OxiApp::demo_newsfeed)
     .timing(900, 3500)
 ];
 
@@ -61,7 +61,7 @@ fn parse_msg(chat_id: i64, id: i64, date: i32, text: &str, views: i32) -> Option
     let env = copy_and_parse(&json, &seq, &sink);
     if let Some(owned) = env
         && let EnvelopePayload::Messages(
-            quill::telegram::envelope::MessagesPayload::UpdateNewMessage(msg),
+            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(msg),
         ) = owned.envelope.payload
     {
         return Some(msg);
@@ -70,7 +70,7 @@ fn parse_msg(chat_id: i64, id: i64, date: i32, text: &str, views: i32) -> Option
 }
 
 fn apply_json(session: &mut Session, seq: &AtomicU64, json: &str) {
-    let sink: Arc<dyn DiagnosticSink> = Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: Arc<dyn DiagnosticSink> = Arc::new(oxi::diagnostics::MemorySink::new());
     if let Some(owned) = copy_and_parse(json, seq, &sink) {
         session.apply(owned);
     }
@@ -200,8 +200,8 @@ fn seed_newsfeed_demo(sink: Arc<MemorySink>) -> Session {
             message_id: 9501,
             is_recommended: false,
             can_be_reported: true,
-            content: quill::telegram::envelope::MessageContent::Text(
-                quill::telegram::envelope::TextContent {
+            content: oxi::telegram::envelope::MessageContent::Text(
+                oxi::telegram::envelope::TextContent {
                     text: "Build native desktop apps faster with GPU-accelerated rendering.".into(),
                     entities: Vec::new(),
                     link_preview: None,
@@ -209,7 +209,7 @@ fn seed_newsfeed_demo(sink: Arc<MemorySink>) -> Session {
                     animated: None,
                 },
             ),
-            sponsor: quill::telegram::envelope::AdvertisementSponsor {
+            sponsor: oxi::telegram::envelope::AdvertisementSponsor {
                 url: "https://example.com/demo".into(),
                 photo: None,
                 info: String::new(),
@@ -258,7 +258,7 @@ fn seed_newsfeed_rtl_demo(sink: Arc<MemorySink>) -> Session {
     let mut msgs = Vec::new();
     if let Some(owned) = copy_and_parse(&photo_json, &photo_seq, &photo_sink)
         && let EnvelopePayload::Messages(
-            quill::telegram::envelope::MessagesPayload::UpdateNewMessage(msg1),
+            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(msg1),
         ) = owned.envelope.payload
     {
         msgs.push(msg1);
@@ -274,15 +274,15 @@ fn seed_newsfeed_rtl_demo(sink: Arc<MemorySink>) -> Session {
             let bold_end = "כותרת ראשית".len();
             let quote_start = mixed_rich.find("ציטוט").unwrap_or(0);
             text.entities = vec![
-                quill::text::TextEntity {
+                oxi::text::TextEntity {
                     utf8_start: 0,
                     utf8_end: bold_end,
-                    kind: quill::text::TextEntityKind::Bold,
+                    kind: oxi::text::TextEntityKind::Bold,
                 },
-                quill::text::TextEntity {
+                oxi::text::TextEntity {
                     utf8_start: quote_start,
                     utf8_end: mixed_rich.len(),
-                    kind: quill::text::TextEntityKind::BlockQuote,
+                    kind: oxi::text::TextEntityKind::BlockQuote,
                 },
             ];
         }
@@ -322,8 +322,8 @@ fn seed_newsfeed_rtl_demo(sink: Arc<MemorySink>) -> Session {
             message_id: 9502,
             is_recommended: false,
             can_be_reported: true,
-            content: quill::telegram::envelope::MessageContent::Text(
-                quill::telegram::envelope::TextContent {
+            content: oxi::telegram::envelope::MessageContent::Text(
+                oxi::telegram::envelope::TextContent {
                     text: "Educational insights for informed decisions.".into(),
                     entities: Vec::new(),
                     link_preview: None,
@@ -331,7 +331,7 @@ fn seed_newsfeed_rtl_demo(sink: Arc<MemorySink>) -> Session {
                     animated: None,
                 },
             ),
-            sponsor: quill::telegram::envelope::AdvertisementSponsor {
+            sponsor: oxi::telegram::envelope::AdvertisementSponsor {
                 url: "https://example.com/ad".into(),
                 photo: None,
                 info: String::new(),
@@ -346,23 +346,23 @@ fn seed_newsfeed_rtl_demo(sink: Arc<MemorySink>) -> Session {
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_newsfeed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let variant = std::env::var("QUILL_DEMO_NEWSFEED").unwrap_or_else(|_| "collapsed".into());
+        let variant = std::env::var("OXI_DEMO_NEWSFEED").unwrap_or_else(|_| "collapsed".into());
         let glass_on =
-            std::env::var("QUILL_DEMO_GLASSINESS").is_ok_and(|v| !v.is_empty() && v != "off");
-        let left_rail = std::env::var("QUILL_DEMO_FOLDER_RAIL").as_deref() == Ok("left");
-        let compact = std::env::var("QUILL_DEMO_DENSITY").as_deref() == Ok("compact");
+            std::env::var("OXI_DEMO_GLASSINESS").is_ok_and(|v| !v.is_empty() && v != "off");
+        let left_rail = std::env::var("OXI_DEMO_FOLDER_RAIL").as_deref() == Ok("left");
+        let compact = std::env::var("OXI_DEMO_DENSITY").as_deref() == Ok("compact");
         if glass_on || left_rail || compact {
             self.set_appearance(cx, |a| {
                 if glass_on {
-                    a.material = quill::glass::Material::Glass;
+                    a.material = oxi::glass::Material::Glass;
                 }
                 if left_rail {
-                    a.folder_tabs_view = quill::folder_icons::FolderTabsView::Left;
+                    a.folder_tabs_view = oxi::folder_icons::FolderTabsView::Left;
                 }
                 if compact {
-                    a.density = quill::density::Density::Compact;
+                    a.density = oxi::density::Density::Compact;
                 }
             });
         }

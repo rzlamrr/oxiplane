@@ -6,10 +6,10 @@ use super::demo::{LEO, apply_video_story};
 use super::open_tests::{frames, open_app};
 use crate::ui::story_video_state::{StoryVideo, VIDEO_WAIT};
 use gpui_kit::TestAppContext;
-use quill::clock::Instant;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::story_viewer::StoryOpenScope;
+use oxi::clock::Instant;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::story_viewer::StoryOpenScope;
 use std::sync::Arc;
 use std::time::Duration;
 

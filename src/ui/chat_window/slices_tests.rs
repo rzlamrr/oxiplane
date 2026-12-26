@@ -7,7 +7,7 @@ use crate::ui::frame_clock::take_slice_renders;
 
 /// A chat window on the open chat, its stickers playing, and a context to
 /// type into it.
-fn opened(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, VisualTestContext) {
+fn opened(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext, VisualTestContext) {
     let (app, mut vcx) = open(cx);
     let chat = open_chat_window(&app, &mut vcx, OPEN, beside());
     for _ in 0..4 {
@@ -100,7 +100,7 @@ fn a_chat_window_that_lost_its_session_view_builds_no_history(cx: &mut TestAppCo
 }
 
 /// A chat window with stickers behind the active main window.
-fn held(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, AnyWindowHandle) {
+fn held(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext, AnyWindowHandle) {
     let (app, mut vcx) = open(cx);
     let under = open_chat_window(&app, &mut vcx, OPEN, inside());
     for _ in 0..4 {

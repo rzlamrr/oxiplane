@@ -3,17 +3,17 @@
 //! it, discards, and asks a non-Premium sender about its formatting. Over
 //! the `ready-chats` demo; nothing reaches Telegram.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::rich::RichDraft;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::rich::RichDraft;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -21,21 +21,21 @@ const OPEN: ChatId = ChatId(11);
 
 const RICH: &str = r#"{"@type":"draftMessage","reply_to":null,"date":1700000000,"content":{"@type":"draftMessageContentRichMessage","message":{"@type":"richMessage","is_rtl":false,"is_full":true,"blocks":[{"@type":"pageBlockSectionHeading","size":1,"text":{"@type":"richTextPlain","text":"Plan"}},{"@type":"pageBlockParagraph","text":{"@type":"richTextBold","text":{"@type":"richTextPlain","text":"ship it"}}}]}},"effect_id":"0","suggested_post_info":null}"#;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app view");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app view");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -64,7 +64,7 @@ fn click(vcx: &mut VisualTestContext, id: &'static str) {
 }
 
 /// The rich draft another client saved for the open chat.
-fn remote_rich_draft(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, premium: bool) {
+fn remote_rich_draft(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, premium: bool) {
     let json = format!(
         r#"{{"@type":"updateChatDraftMessage","chat_id":{},"draft_message":{RICH},"positions":[]}}"#,
         OPEN.0
@@ -82,11 +82,11 @@ fn remote_rich_draft(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, premiu
     frames(vcx);
 }
 
-fn composer_text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn composer_text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| app.composer.read(cx).value().to_string())
 }
 
-fn stored_rich(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<RichDraft> {
+fn stored_rich(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<RichDraft> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|session| session.draft_for(OPEN, Default::default()))
@@ -211,7 +211,7 @@ fn a_rich_draft_box_goes_with_its_chat(cx: &mut TestAppContext) {
     // "Send Without Formatting" is pressed on the box still shown.
     app.update(vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.open = quill::state::OpenView::of(Some(other));
+            session.open = oxi::state::OpenView::of(Some(other));
         }
         assert!(!app.chat_ui_is_current());
         let plain = app.take_rich_premium_choice();
@@ -254,6 +254,6 @@ fn the_rich_editor_shows_the_blocks_of_a_long_draft(cx: &mut TestAppContext) {
     assert!(shown(vcx, "rich-editor-close"));
     let text = app.read_with(vcx, |app, cx| app.composer.read(cx).value().to_string());
     assert_eq!(text, markup);
-    let blocks = quill::rich::preview_blocks(&text);
+    let blocks = oxi::rich::preview_blocks(&text);
     assert!(blocks.len() > 500, "{} blocks", blocks.len());
 }

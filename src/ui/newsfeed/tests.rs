@@ -8,23 +8,23 @@ use super::media::{clamp_collapsed_preview, select_photo_size, truncate_expanded
 use super::sidebar::followed_newsfeed_channels;
 use super::sponsored::{InterleavedSlot, MIN_POSTS_PER_TWO_SCREENS, interleave_sponsored};
 use super::transition::VIEW_MODE_TRANSITION_DURATION;
-use crate::ui::app::{ChatListFilter, QuillApp};
+use crate::ui::app::{ChatListFilter, OxiApp};
 use crate::ui::folder_extras::FolderTabTarget;
 use crate::ui::folder_tabs::FolderSlotKind;
 use crate::ui::newsfeed_state::{NewsfeedTab, NewsfeedUi};
 use crate::ui::on_screen::Farewell;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::status_note::NoteClick;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::FileId;
-use quill::settings::NewsfeedViewMode;
-use quill::settings_catalog::Page;
-use quill::state::fetch::Fetch;
-use quill::state::{ChannelFeed, FeedCursor, NewsfeedAds, RecommendedSearch};
-use quill::telegram::envelope::{
+use oxi::ids::FileId;
+use oxi::settings::NewsfeedViewMode;
+use oxi::settings_catalog::Page;
+use oxi::state::fetch::Fetch;
+use oxi::state::{ChannelFeed, FeedCursor, NewsfeedAds, RecommendedSearch};
+use oxi::telegram::envelope::{
     EnvelopePayload, NewsfeedInterestCategories, NewsfeedInterestCategory, NewsfeedItem,
     NewsfeedRecommendations, ParsedMessage, SponsoredMessage,
 };
@@ -35,20 +35,20 @@ fn new_app_sized(
     tag: &str,
     width: f32,
     height: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir(tag);
+) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir(tag);
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(crate::ui::bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -62,7 +62,7 @@ fn new_app_sized(
     (app, vcx)
 }
 
-fn new_app(cx: &mut TestAppContext, tag: &str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, tag: &str) -> (Entity<OxiApp>, VisualTestContext) {
     new_app_sized(cx, tag, 1100., 800.)
 }
 
@@ -74,17 +74,17 @@ fn frames(vcx: &mut VisualTestContext) {
 }
 
 fn sample_msg(chat_id: i64, id: i64, text: &str) -> ParsedMessage {
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = std::sync::atomic::AtomicU64::new(1);
     let date = 1_700_000_100 + id as i32;
     let json = format!(
         r#"{{"@type":"updateNewMessage","message":{{"id":{id},"chat_id":{chat_id},"date":{date},"is_outgoing":false,"content":{{"@type":"messageText","text":{{"@type":"formattedText","text":"{text}","entities":[]}}}}}}}}"#
     );
-    let env = quill::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse msg");
+    let env = oxi::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse msg");
     match env.envelope.payload {
         EnvelopePayload::Messages(
-            quill::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
+            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
         ) => message,
         other => panic!("unexpected payload: {other:?}"),
     }
@@ -96,10 +96,10 @@ fn sponsored_interleaving_honors_spacing_and_two_screen_minimum() {
         message_id: id,
         is_recommended: false,
         can_be_reported: true,
-        content: quill::telegram::envelope::MessageContent::Unsupported {
+        content: oxi::telegram::envelope::MessageContent::Unsupported {
             type_name: "text".into(),
         },
-        sponsor: quill::telegram::envelope::AdvertisementSponsor {
+        sponsor: oxi::telegram::envelope::AdvertisementSponsor {
             url: "https://example.com".into(),
             photo: None,
             info: String::new(),
@@ -133,7 +133,7 @@ fn sponsored_interleaving_honors_spacing_and_two_screen_minimum() {
 #[gpui_kit::test]
 fn newsfeed_tab_right_click_hide_leaves_view_and_deep_links_settings(cx: &mut TestAppContext) {
     crate::ui::app_render::pin_toasts_for_tests();
-    let (app, mut vcx) = new_app(cx, "quill-newsfeed-tab-hide");
+    let (app, mut vcx) = new_app(cx, "oxi-newsfeed-tab-hide");
     let vcx = &mut vcx;
     frames(vcx);
 
@@ -213,7 +213,7 @@ fn newsfeed_tab_right_click_hide_leaves_view_and_deep_links_settings(cx: &mut Te
 
 #[gpui_kit::test]
 fn newsfeed_tabs_search_interests_hide_channel_undo_and_premium_gate(cx: &mut TestAppContext) {
-    let (app, mut vcx) = new_app(cx, "quill-newsfeed-flow");
+    let (app, mut vcx) = new_app(cx, "oxi-newsfeed-flow");
     let vcx = &mut vcx;
     frames(vcx);
 
@@ -336,17 +336,17 @@ fn newsfeed_tabs_search_interests_hide_channel_undo_and_premium_gate(cx: &mut Te
 }
 
 fn sample_photo_msg(chat_id: i64, id: i64, caption: &str) -> ParsedMessage {
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = std::sync::atomic::AtomicU64::new(1);
     let date = 1_700_000_200 + id as i32;
     let json = format!(
         r#"{{"@type":"updateNewMessage","message":{{"id":{id},"chat_id":{chat_id},"date":{date},"is_outgoing":false,"content":{{"@type":"messagePhoto","photo":{{"@type":"photo","has_stickers":false,"sizes":[{{"@type":"photoSize","type":"m","width":320,"height":200,"photo":{{"@type":"file","id":{id},"size":0,"expected_size":0,"local":{{"@type":"localFile","path":"","can_be_downloaded":true,"can_be_deleted":false,"is_downloading_active":false,"is_downloading_completed":false,"download_offset":0,"downloaded_prefix_size":0,"downloaded_size":0}},"remote":{{"@type":"remoteFile","id":"r{id}","unique_id":"u{id}","is_uploading_active":false,"is_uploading_completed":true,"uploaded_size":0}}}}}}]}},"caption":{{"@type":"formattedText","text":"{caption}","entities":[]}},"show_caption_above_media":false,"has_spoiler":false,"is_secret":false}}}}}}"#
     );
-    let env = quill::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse photo");
+    let env = oxi::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse photo");
     match env.envelope.payload {
         EnvelopePayload::Messages(
-            quill::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
+            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
         ) => message,
         other => panic!("unexpected payload: {other:?}"),
     }
@@ -376,8 +376,8 @@ fn text_clamping_for_collapsed_and_expanded_modes() {
 fn newsfeed_toggle_collapsed_expanded_renders_posts_albums_ads_and_resets_more_on_farewell(
     cx: &mut TestAppContext,
 ) {
-    quill::power_saving::isolate_for_tests();
-    let (app, mut vcx) = new_app(cx, "quill-newsfeed-view-mode");
+    oxi::power_saving::isolate_for_tests();
+    let (app, mut vcx) = new_app(cx, "oxi-newsfeed-view-mode");
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(false));
     frames(vcx);
@@ -410,13 +410,13 @@ fn newsfeed_toggle_collapsed_expanded_renders_posts_albums_ads_and_resets_more_o
         app.open_newsfeed(cx);
         if let Some(session) = app.demo_session.as_mut() {
             session.newsfeed.sponsored_recommended =
-                quill::state::NewsfeedSponsored::Ready(NewsfeedAds {
+                oxi::state::NewsfeedSponsored::Ready(NewsfeedAds {
                     messages: vec![SponsoredMessage {
                         message_id: 901,
                         is_recommended: false,
                         can_be_reported: true,
-                        content: quill::telegram::envelope::MessageContent::Text(
-                            quill::telegram::envelope::TextContent {
+                        content: oxi::telegram::envelope::MessageContent::Text(
+                            oxi::telegram::envelope::TextContent {
                                 text: "Try our hosted build farm for Rust apps.".into(),
                                 entities: Vec::new(),
                                 link_preview: None,
@@ -424,7 +424,7 @@ fn newsfeed_toggle_collapsed_expanded_renders_posts_albums_ads_and_resets_more_o
                                 animated: None,
                             },
                         ),
-                        sponsor: quill::telegram::envelope::AdvertisementSponsor {
+                        sponsor: oxi::telegram::envelope::AdvertisementSponsor {
                             url: "https://example.com/sponsor".into(),
                             photo: None,
                             info: String::new(),
@@ -533,7 +533,7 @@ fn text_clamping_preserves_zwj_emoji_grapheme_clusters() {
 
 #[gpui_kit::test]
 fn newsfeed_narrow_one_column_shows_back_button_and_compact_controls(cx: &mut TestAppContext) {
-    let (app, mut vcx) = new_app_sized(cx, "quill-newsfeed-narrow", 540., 800.);
+    let (app, mut vcx) = new_app_sized(cx, "oxi-newsfeed-narrow", 540., 800.);
     let vcx = &mut vcx;
     frames(vcx);
 
@@ -597,13 +597,13 @@ fn newsfeed_narrow_one_column_shows_back_button_and_compact_controls(cx: &mut Te
     });
 }
 
-fn apply_test_update(session: &mut quill::state::Session, json: &str) {
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+fn apply_test_update(session: &mut oxi::state::Session, json: &str) {
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = std::sync::atomic::AtomicU64::new(1);
     let mut owned =
-        quill::telegram::client::copy_and_parse(json, &seq, &sink).expect("parse test update");
-    owned.seq = quill::telegram::client::LOCAL_ANSWER_SEQ;
+        oxi::telegram::client::copy_and_parse(json, &seq, &sink).expect("parse test update");
+    owned.seq = oxi::telegram::client::LOCAL_ANSWER_SEQ;
     session.apply(owned);
 }
 
@@ -611,7 +611,7 @@ fn apply_test_update(session: &mut quill::state::Session, json: &str) {
 fn newsfeed_visible_uncached_media_queues_downloads_once_and_clears_on_farewell(
     cx: &mut TestAppContext,
 ) {
-    let (app, mut vcx) = new_app(cx, "quill-newsfeed-media-dl");
+    let (app, mut vcx) = new_app(cx, "oxi-newsfeed-media-dl");
     let vcx = &mut vcx;
     frames(vcx);
 
@@ -623,7 +623,7 @@ fn newsfeed_visible_uncached_media_queues_downloads_once_and_clears_on_farewell(
             let uncached = sample_photo_msg(13, 821, "Uncached photo");
             let mut active = sample_photo_msg(13, 822, "Active download photo");
             apply_test_update(session, file_json);
-            active.id = quill::ids::MessageId(822);
+            active.id = oxi::ids::MessageId(822);
             session.newsfeed.recommended = Fetch::Ready(vec![NewsfeedRecommendations {
                 recommendation_id: 66,
                 items: vec![
@@ -671,7 +671,7 @@ fn newsfeed_visible_uncached_media_queues_downloads_once_and_clears_on_farewell(
 fn newsfeed_sidebar_channels_excludes_unfollowed_and_left_and_keeps_all_followed(
     cx: &mut TestAppContext,
 ) {
-    let (app, mut vcx) = new_app(cx, "quill-newsfeed-followed-channels");
+    let (app, mut vcx) = new_app(cx, "oxi-newsfeed-followed-channels");
     let vcx = &mut vcx;
     frames(vcx);
 
@@ -683,11 +683,11 @@ fn newsfeed_sidebar_channels_excludes_unfollowed_and_left_and_keeps_all_followed
 
         let mut add_channel = |chat_id: i64, sg_id: i64, title: &str, status_type: Option<&str>, hidden: bool| {
             let mut chat = template.clone();
-            chat.id = quill::ids::ChatId(chat_id);
+            chat.id = oxi::ids::ChatId(chat_id);
             chat.title = title.to_string();
             chat.main = None;
             chat.archive = None;
-            chat.kind = quill::telegram::envelope::ChatKind::Supergroup {
+            chat.kind = oxi::telegram::envelope::ChatKind::Supergroup {
                 supergroup_id: sg_id,
                 is_channel: true,
             };
@@ -732,16 +732,16 @@ fn newsfeed_sidebar_channels_excludes_unfollowed_and_left_and_keeps_all_followed
 #[gpui_kit::test]
 fn newsfeed_floating_glass_compact_and_left_rail_matrix(cx: &mut TestAppContext) {
     // Wide: Floating + Glass + Compact + Vertical Left folder rail.
-    let (app, mut vcx) = new_app_sized(cx, "quill-newsfeed-floating-matrix", 1280., 860.);
+    let (app, mut vcx) = new_app_sized(cx, "oxi-newsfeed-floating-matrix", 1280., 860.);
     let vcx = &mut vcx;
     frames(vcx);
 
     app.update(vcx, |app, cx| {
-        app.appearance.layout = quill::layout_style::LayoutStyle::Floating;
-        app.appearance.density = quill::density::Density::Compact;
+        app.appearance.layout = oxi::layout_style::LayoutStyle::Floating;
+        app.appearance.density = oxi::density::Density::Compact;
         app.appearance.glassiness =
-            quill::glass::GlassCoverage::Notch(quill::glass::Glassiness::Full);
-        app.appearance.folder_tabs_view = quill::folder_icons::FolderTabsView::Left;
+            oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
+        app.appearance.folder_tabs_view = oxi::folder_icons::FolderTabsView::Left;
         if let Some(session) = app.demo_session.as_mut() {
             session.newsfeed.availability.available = true;
             session.newsfeed.recommended = Fetch::Ready(vec![NewsfeedRecommendations {
@@ -777,18 +777,18 @@ fn newsfeed_floating_glass_compact_and_left_rail_matrix(cx: &mut TestAppContext)
     // with 6 folders and Interests open: neither Interests nor first post may
     // overlap the floating header card.
     let (drawer_app, mut drawer_vcx) =
-        new_app_sized(cx, "quill-newsfeed-floating-drawer", 820., 800.);
+        new_app_sized(cx, "oxi-newsfeed-floating-drawer", 820., 800.);
     let drawer_vcx = &mut drawer_vcx;
     frames(drawer_vcx);
     drawer_app.update(drawer_vcx, |app, cx| {
-        app.appearance.layout = quill::layout_style::LayoutStyle::Floating;
-        app.appearance.density = quill::density::Density::Compact;
+        app.appearance.layout = oxi::layout_style::LayoutStyle::Floating;
+        app.appearance.density = oxi::density::Density::Compact;
         app.appearance.glassiness =
-            quill::glass::GlassCoverage::Notch(quill::glass::Glassiness::Full);
+            oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
         if let Some(session) = app.demo_session.as_mut() {
             session.newsfeed.availability.available = true;
             session.chat_list.chat_folders = (1..=6)
-                .map(|id| quill::telegram::envelope::ChatFolderInfo {
+                .map(|id| oxi::telegram::envelope::ChatFolderInfo {
                     id,
                     name: format!("Folder {id}"),
                     icon_name: "Folder".into(),
@@ -858,14 +858,14 @@ fn newsfeed_floating_glass_compact_and_left_rail_matrix(cx: &mut TestAppContext)
 
     // One-column width (540px): Back button + compact controls render and Back exits Newsfeed.
     let (narrow_app, mut narrow_vcx) =
-        new_app_sized(cx, "quill-newsfeed-floating-narrow", 540., 800.);
+        new_app_sized(cx, "oxi-newsfeed-floating-narrow", 540., 800.);
     let narrow_vcx = &mut narrow_vcx;
     frames(narrow_vcx);
     narrow_app.update(narrow_vcx, |app, cx| {
-        app.appearance.layout = quill::layout_style::LayoutStyle::Floating;
-        app.appearance.density = quill::density::Density::Compact;
+        app.appearance.layout = oxi::layout_style::LayoutStyle::Floating;
+        app.appearance.density = oxi::density::Density::Compact;
         app.appearance.glassiness =
-            quill::glass::GlassCoverage::Notch(quill::glass::Glassiness::Full);
+            oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
         if let Some(session) = app.demo_session.as_mut() {
             session.newsfeed.availability.available = true;
             session.newsfeed.recommended = Fetch::Ready(vec![NewsfeedRecommendations {
@@ -922,14 +922,14 @@ fn download_dispatch_rolls_back_unsent_ids_on_error() {
 #[test]
 fn expanded_photo_size_picks_smallest_at_least_640_or_largest_fallback() {
     let make_size = |id: i32, type_name: &str, width: i32, height: i32| {
-        quill::telegram::envelope::PhotoSizeView {
+        oxi::telegram::envelope::PhotoSizeView {
             type_name: type_name.into(),
             width,
             height,
             file_id: FileId(id),
         }
     };
-    let multi = quill::telegram::envelope::PhotoContent {
+    let multi = oxi::telegram::envelope::PhotoContent {
         caption: String::new(),
         caption_entities: Vec::new(),
         show_caption_above_media: false,
@@ -952,7 +952,7 @@ fn expanded_photo_size_picks_smallest_at_least_640_or_largest_fallback() {
         Some(FileId(1))
     );
 
-    let small_only = quill::telegram::envelope::PhotoContent {
+    let small_only = oxi::telegram::envelope::PhotoContent {
         sizes: vec![make_size(4, "s", 160, 100), make_size(5, "m", 480, 300)],
         ..multi
     };

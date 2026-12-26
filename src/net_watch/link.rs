@@ -109,7 +109,7 @@ fn look_for_the_answer(gateway: IpAddr) {
     let Some(resolving) = RESOLVING.begin(gateway) else {
         return;
     };
-    let _ = crate::thread_guard::spawn_guarded("quill-net-neighbour", move || {
+    let _ = crate::thread_guard::spawn_guarded("oxi-net-neighbour", move || {
         let _resolving = resolving;
         look_until_answered(std::thread::sleep, || {
             super::network_changed();
@@ -399,7 +399,7 @@ mod backend {
         let Some(resolving) = RESOLVING.begin(gateway) else {
             return;
         };
-        let _ = crate::thread_guard::spawn_guarded("quill-net-neighbour", move || {
+        let _ = crate::thread_guard::spawn_guarded("oxi-net-neighbour", move || {
             // SAFETY: `row` is live and names the entry; a null source lets
             // Windows pick one. The call blocks until ARP or ND answers.
             let resolved =

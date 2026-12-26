@@ -1,7 +1,7 @@
 //! message media attachments: photo/video/voice/sticker/location/dice rendering.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::PressableDiv;
 use super::*;
 use gpui_kit::component::button::*;
@@ -9,13 +9,13 @@ use gpui_kit::component::progress::ProgressCircle;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::local_path::sandboxed_display_path;
-use quill::media_viewer::{MediaViewerItem, MediaViewerKind};
-use quill::state::Session;
-use quill::story_viewer::StoryViewerItem;
-use quill::telegram::envelope::{ParsedFile, SpeechRecognition};
-use quill::voice::{self, format_voice_duration};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::local_path::sandboxed_display_path;
+use oxi::media_viewer::{MediaViewerItem, MediaViewerKind};
+use oxi::state::Session;
+use oxi::story_viewer::StoryViewerItem;
+use oxi::telegram::envelope::{ParsedFile, SpeechRecognition};
+use oxi::voice::{self, format_voice_duration};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -71,8 +71,8 @@ use surfaces::{
 };
 
 pub(super) fn photo_display_path(
-    photo: &quill::telegram::envelope::PhotoContent,
-    files: &quill::state::FileMap,
+    photo: &oxi::telegram::envelope::PhotoContent,
+    files: &oxi::state::FileMap,
     roots: &[PathBuf],
 ) -> Option<PathBuf> {
     // Sharpest downloaded size first: the bubble frame is up to 360pt
@@ -103,11 +103,11 @@ pub(super) fn photo_display_path(
 
 /// Phase 4.5: resolve the current viewer item's visual — first local
 /// display candidate inside the media allowlist roots, same sandbox rule as
-/// history rows (`sandboxed_display_path`), or a saved copy Quill itself
+/// history rows (`sandboxed_display_path`), or a saved copy Oxiplane itself
 /// wrote to the user's download folder for `ImageFile`.
 pub(super) fn viewer_display_path(
     item: &MediaViewerItem,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     roots: &[PathBuf],
 ) -> Option<PathBuf> {
     item.display_file_ids.iter().find_map(|id| {
@@ -120,8 +120,8 @@ pub(super) fn viewer_display_path(
 
 pub(super) fn viewer_display_path_or_saved(
     item: &MediaViewerItem,
-    files: &quill::state::FileMap,
-    saves: Option<&quill::state::FolderSaves>,
+    files: &oxi::state::FileMap,
+    saves: Option<&oxi::state::FolderSaves>,
     roots: &[PathBuf],
 ) -> Option<PathBuf> {
     if item.kind == MediaViewerKind::ImageFile
@@ -143,8 +143,8 @@ pub(super) fn viewer_display_path_or_saved(
 
 pub(super) fn file_is_ready(
     file_id: FileId,
-    files: &quill::state::FileMap,
-    saves: Option<&quill::state::FolderSaves>,
+    files: &oxi::state::FileMap,
+    saves: Option<&oxi::state::FolderSaves>,
 ) -> bool {
     let file = files.get(&file_id.0);
     if file.and_then(|f| f.usable_path()).is_some() {
@@ -156,7 +156,7 @@ pub(super) fn file_is_ready(
 
 pub(super) fn story_viewer_display_path(
     item: &StoryViewerItem,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     roots: &[PathBuf],
 ) -> Option<PathBuf> {
     item.display_file_ids.iter().find_map(|id| {
@@ -169,8 +169,8 @@ pub(super) fn story_viewer_display_path(
 
 pub(super) fn file_is_downloading(
     file_id: FileId,
-    files: &quill::state::FileMap,
-    downloads: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloads: &oxi::state::DownloadIntents,
 ) -> bool {
     downloads.is_downloading(file_id.0, files)
 }

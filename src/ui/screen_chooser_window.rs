@@ -2,14 +2,14 @@
 //! shown by the stage that holds the task which opens it.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::screen_share_state::Chooser;
 use super::{ScreenChooserView, window_size};
 use crate::ui::frame_clock::follow_app;
 use gpui_kit::component::Root;
 use gpui_kit::*;
 
-impl QuillApp {
+impl OxiApp {
     /// Make the chooser's window once this update is over. The stage holds
     /// the task: a chooser closed meanwhile cancels it, and no window is made.
     pub(super) fn open_screen_chooser_window(&mut self, cx: &mut Context<Self>) -> Task<()> {

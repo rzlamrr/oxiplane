@@ -42,7 +42,7 @@ mod backend {
     /// Listens until the run loop ends; `subscribed` runs once the
     /// notifications are on, so a change before them is read again.
     pub(in crate::net_watch) fn watch(subscribed: fn()) {
-        let name = CFString::new("quill-net-watch");
+        let name = CFString::new("oxi-net-watch");
         // SAFETY: `name` outlives the call, null is the default allocator,
         // and a store with no context hands the callout a null `info`,
         // which `changed` ignores.
@@ -318,7 +318,7 @@ mod backend {
         Ok(handle)
     }
 
-    /// The callbacks run on system threads for as long as Quill does.
+    /// The callbacks run on system threads for as long as Oxiplane does.
     pub(in crate::net_watch) fn watch(subscribed: fn()) {
         std::mem::forget(subscribe(&NETWORK));
         subscribed();
@@ -335,7 +335,7 @@ mod backend {
 pub(super) use backend::{EVENTS_COVER_PROXY, watch};
 
 /// What `register` gives for each of `kinds`, leaving out and logging the
-/// ones it refuses: one refused notification must not leave Quill deaf to
+/// ones it refuses: one refused notification must not leave Oxiplane deaf to
 /// the others.
 #[cfg(any(windows, test))]
 fn keep_working<K: std::fmt::Debug, T>(
@@ -346,7 +346,7 @@ fn keep_working<K: std::fmt::Debug, T>(
         .into_iter()
         .filter_map(|kind| {
             register(&kind)
-                .inspect_err(|error| eprintln!("quill: no {kind:?} notifications: {error}"))
+                .inspect_err(|error| eprintln!("oxi: no {kind:?} notifications: {error}"))
                 .ok()
         })
         .collect()

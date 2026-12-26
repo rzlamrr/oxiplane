@@ -6,7 +6,7 @@
 #
 # Anyone with write access can replace a draft's files, and published
 # releases are immutable, so a swap made before publishing would stay. The
-# check: the draft's files must be exactly the workflow's `quill-release-<tag>`
+# check: the draft's files must be exactly the workflow's `oxi-release-<tag>`
 # artifact plus the two Flatpak bundles and their signatures, from a
 # release.yml run on main, each with the same SHA-256, each uploaded by
 # github-actions; then every file's signature must verify. Run it as the owner:
@@ -14,7 +14,7 @@
 set -euo pipefail
 TAG=${1:?usage: release-publish.sh <tag> [--check-only]}
 MODE=${2:-}
-REPO=${REPO:-shinycake/quill}
+REPO=${REPO:-rzlamrr/oxiplane}
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -24,14 +24,14 @@ sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum 
 [ "$(gh release view "$TAG" -R "$REPO" --json isDraft --jq .isDraft)" = true ] || die "$TAG is not a draft"
 
 # The newest artifact of that name made by release.yml on main.
-run=$(gh api "repos/$REPO/actions/artifacts?name=quill-release-$TAG&per_page=100" \
+run=$(gh api "repos/$REPO/actions/artifacts?name=oxi-release-$TAG&per_page=100" \
   --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main")] | sort_by(.created_at) | last | .workflow_run.id // empty')
-[ -n "$run" ] || die "no quill-release-$TAG artifact from a run on main"
+[ -n "$run" ] || die "no oxi-release-$TAG artifact from a run on main"
 path=$(gh api "repos/$REPO/actions/runs/$run" --jq '.path')
 [ "$path" = .github/workflows/release.yml ] || die "run $run is $path, not release.yml"
 
-gh run download "$run" -R "$REPO" -n "quill-release-$TAG" -D "$work/release"
-for name in quill-flatpak-x86_64 quill-flatpak-aarch64 quill-flatpak-signatures; do
+gh run download "$run" -R "$REPO" -n "oxi-release-$TAG" -D "$work/release"
+for name in oxi-flatpak-x86_64 oxi-flatpak-aarch64 oxi-flatpak-signatures; do
   gh run download "$run" -R "$REPO" -n "$name" -D "$work/release/release-out"
 done
 

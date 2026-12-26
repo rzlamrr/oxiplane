@@ -143,7 +143,7 @@ mod tests {
 
     #[test]
     fn a_stop_mid_copy_lands_within_one_chunk_and_leaves_no_part() {
-        let dir = crate::scratch::unique_dir("quill-export-copy");
+        let dir = crate::scratch::unique_dir("oxi-export-copy");
         let from = dir.join("video.mp4");
         fs::write(&from, vec![7u8; 3 * CHUNK + 1]).unwrap();
         let part = dir.join("copy.mp4.part");
@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     fn a_copy_that_runs_to_the_end_takes_the_final_name() {
-        let dir = crate::scratch::unique_dir("quill-export-copy-done");
+        let dir = crate::scratch::unique_dir("oxi-export-copy-done");
         let from = dir.join("video.mp4");
         let bytes: Vec<u8> = (0..2 * CHUNK + 5).map(|at| (at % 251) as u8).collect();
         fs::write(&from, &bytes).unwrap();
@@ -198,7 +198,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn windows_a_copy_onto_a_held_file_fails_and_keeps_that_file() {
-        let dir = crate::scratch::unique_dir("quill-export-copy-held");
+        let dir = crate::scratch::unique_dir("oxi-export-copy-held");
         let from = dir.join("video.mp4");
         fs::write(&from, vec![3u8; CHUNK + 9]).unwrap();
         let to = dir.join("copy.mp4");

@@ -7,7 +7,7 @@
 //! It fades in and out with `easeOutCirc` over 400 ms; until the icon and
 //! the animation are there, a spinner stands where the badge goes.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::chat_theme::{accent, bg_bubble_incoming, text_muted, text_primary};
 use super::super::message_effect_badge::{self as badge, BadgeIcon};
 use super::super::motion::ease_out_circ;
@@ -19,12 +19,12 @@ use super::{Preview, SendMenu, tracker};
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::{TestSupportExt, *};
-use quill::clock::Instant;
-use quill::lang::{keys, tr, tr_with};
-use quill::message_effects_picker::{
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::message_effects_picker::{
     PREVIEW_BUTTON, PREVIEW_SIDE, PREVIEW_TOGGLE_MS, can_send, preview_origin,
 };
-use quill::sticker_playback::player::PlayMode;
+use oxi::sticker_playback::player::PlayMode;
 use std::time::Duration;
 
 /// The sample bubble: wide enough that its left edge is off the card.
@@ -36,9 +36,9 @@ const FOOTER_GAP: f32 = 3.;
 /// The time's box in the footer's 12 px: "12:34", or "12:34 PM" in the
 /// 12-hour clock.
 fn time_width() -> f32 {
-    match quill::clock_style::ClockStyle::current() {
-        quill::clock_style::ClockStyle::Hour24 => 30.,
-        quill::clock_style::ClockStyle::Hour12 => 50.,
+    match oxi::clock_style::ClockStyle::current() {
+        oxi::clock_style::ClockStyle::Hour24 => 30.,
+        oxi::clock_style::ClockStyle::Hour12 => 50.,
     }
 }
 const FPS: u32 = 60;
@@ -55,7 +55,7 @@ fn progress(preview: &Preview, now: Instant) -> f32 {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The card for `preview`, `None` once it has faded out.
     pub(super) fn effect_card(
         &self,
@@ -247,8 +247,8 @@ fn sample_bubble(badge_cell: Div) -> AnyElement {
     let badge_center = (PREVIEW_SIDE / 2. - PREVIEW_SIDE / 3., PREVIEW_SIDE / 2.);
     let right = badge_center.0 + badge::CELL / 2. + FOOTER_GAP + time_width() + BUBBLE_PAD_X;
     let bottom = badge_center.1 + badge::CELL / 2. + BUBBLE_PAD_BOTTOM;
-    let time = quill::local_time::hhmm(&quill::local_time::civil_local(
-        quill::local_time::now_unix(),
+    let time = oxi::local_time::hhmm(&oxi::local_time::civil_local(
+        oxi::local_time::now_unix(),
     ));
     let reply_bg = Hsla::from(accent()).opacity(0.1);
     div()
@@ -325,7 +325,7 @@ fn sample_bubble(badge_cell: Div) -> AnyElement {
 
 /// "Send with Effect"; a right-click offers sending silently or on a
 /// schedule with it.
-fn send_button(effect_id: i64, cx: &mut Context<QuillApp>) -> AnyElement {
+fn send_button(effect_id: i64, cx: &mut Context<OxiApp>) -> AnyElement {
     let theme = cx.theme();
     let hover_bg = theme.accent;
     div()
@@ -359,7 +359,7 @@ fn send_button(effect_id: i64, cx: &mut Context<QuillApp>) -> AnyElement {
 
 /// "Subscribe to Telegram Premium to add this animated effect.", the link
 /// opening the Premium preview of effects.
-fn premium_offer(effect_id: i64, cx: &mut Context<QuillApp>) -> AnyElement {
+fn premium_offer(effect_id: i64, cx: &mut Context<OxiApp>) -> AnyElement {
     let link_text = tr(keys::SEND_AS_PREMIUM_REQUIRED_LINK);
     let text = tr_with(keys::EFFECT_PREMIUM, &[("link", link_text)]);
     let start = text.find(link_text).unwrap_or(0);
@@ -393,7 +393,7 @@ fn premium_offer(effect_id: i64, cx: &mut Context<QuillApp>) -> AnyElement {
                     let _ = owner.update(cx, |this, cx| {
                         this.close_send_menu(cx);
                         this.open_premium_at(
-                            quill::premium_hub::PremiumFeature::MessageEffects,
+                            oxi::premium_hub::PremiumFeature::MessageEffects,
                             cx,
                         );
                     });

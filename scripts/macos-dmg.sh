@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Package a signed (and, for releases, notarized and stapled) Quill.app as the
+# Package a signed (and, for releases, notarized and stapled) Oxiplane.app as the
 # drag-to-Applications disk image: a 660x400 window with the background from
 # assets/macos/dmg/, the app on the left and an Applications link on the right.
 #
-#   scripts/macos-dmg.sh dist/Quill.app dist/macos/quill-macos-aarch64.dmg
+#   scripts/macos-dmg.sh dist/Oxiplane.app dist/macos/oxi-macos-aarch64.dmg
 #
-# Signs the image with QUILL_CODESIGN_IDENTITY when set (package-macos.yml
+# Signs the image with OXI_CODESIGN_IDENTITY when set (package-macos.yml
 # notarizes and staples it after). Requires dmgbuild (pip install dmgbuild),
 # which writes the Finder layout without driving Finder, so it runs headless.
 # docs/decisions/distribution-channels.md
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP="${1:?usage: macos-dmg.sh Quill.app out.dmg}"
-OUT="${2:?usage: macos-dmg.sh Quill.app out.dmg}"
+APP="${1:?usage: macos-dmg.sh Oxiplane.app out.dmg}"
+OUT="${2:?usage: macos-dmg.sh Oxiplane.app out.dmg}"
 DMGBUILD="${DMGBUILD:-dmgbuild}"
 ART="$ROOT/assets/macos/dmg"
 
@@ -30,11 +30,11 @@ rm -f "$OUT"
 "$DMGBUILD" -s "$ART/settings.py" \
   -D app="$APP" \
   -D background="$work/background.tiff" \
-  -D volume_icon="$ROOT/assets/icons/Quill.icns" \
-  "Quill" "$OUT"
+  -D volume_icon="$ROOT/assets/icons/Oxiplane.icns" \
+  "Oxiplane" "$OUT"
 
-if [[ -n "${QUILL_CODESIGN_IDENTITY:-}" ]]; then
-  codesign --force --timestamp --sign "$QUILL_CODESIGN_IDENTITY" "$OUT"
+if [[ -n "${OXI_CODESIGN_IDENTITY:-}" ]]; then
+  codesign --force --timestamp --sign "$OXI_CODESIGN_IDENTITY" "$OUT"
   codesign --verify --verbose=2 "$OUT"
 fi
 hdiutil verify "$OUT" >/dev/null

@@ -1,12 +1,12 @@
 //! The box itself (tdesktop `FillPeerQrBox` `relayout` and
 //! `PeerQrSurface::paintEvent`): the backdrop, the emoji or gift
 //! pattern, the card, the round buttons, the pill, the open panel and the toast,
-//! laid out from [`quill::peer_qr::layout`] for the panel's progress.
+//! laid out from [`oxi::peer_qr::layout`] for the panel's progress.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::dismiss_layer::DismissLayer;
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::shell::{DialogKind, OxiShell};
 use super::card::{card, fit, hsla};
 use super::gift_view::{GiftArgs, gift_canvas};
 use super::pattern_view::{PatternArgs, pattern_canvas};
@@ -16,15 +16,15 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::peer_qr::color::Rgba;
-use quill::peer_qr::layout::{
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::peer_qr::color::Rgba;
+use oxi::peer_qr::layout::{
     BOX_WIDTH, BUTTON, BUTTON_SKIP, CARD_SKIP, CARD_WIDTH, ISLAND_BUTTON, PANEL_MARGIN, PILL_SKIP,
     box_layout, card_layout, placement_with,
 };
-use quill::peer_qr::pattern::Rect;
-use quill::peer_qr::state::{QrAction, QrPanel};
+use oxi::peer_qr::pattern::Rect;
+use oxi::peer_qr::state::{QrAction, QrPanel};
 
 /// Frames a second while something in the box moves.
 const FPS: u32 = 60;
@@ -62,18 +62,18 @@ pub(super) fn round_button(
         .accessibility_label(label)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn build_peer_qr_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, DialogKind::PeerQr, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::PeerQr, |this, _, cx| {
             this.close_qr_box(cx);
         });
         let edge = app.read(cx).qr_view().map(|view| view.appearance.edge);
-        let edge = hsla(edge.unwrap_or(quill::peer_qr::appearance::DEFAULT_EDGE));
+        let edge = hsla(edge.unwrap_or(oxi::peer_qr::appearance::DEFAULT_EDGE));
         let cancel_app = app.clone();
         let app = app.clone();
         dialog

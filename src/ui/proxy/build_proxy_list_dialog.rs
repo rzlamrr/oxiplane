@@ -2,22 +2,22 @@
 //! the same body as Settings → Connection.
 
 use super::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn close_proxy_list_box(&mut self, cx: &mut Context<Self>) {
         self.auth_ui.proxy_list_open = false;
         cx.notify();
     }
 
     pub(in crate::ui) fn build_proxy_list_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ProxyList, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ProxyList, |this, _, cx| {
                 this.close_proxy_list_box(cx);
             });
         app.update(cx, |this, cx| {

@@ -5,9 +5,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::Task;
-use quill::clock::Instant;
-use quill::state::AuthRequestError;
-use quill::telegram::envelope::{AuthorizationState, CodeDelivery, EmailResetState};
+use oxi::clock::Instant;
+use oxi::state::AuthRequestError;
+use oxi::telegram::envelope::{AuthorizationState, CodeDelivery, EmailResetState};
 
 fn seconds(since: Instant) -> i64 {
     i64::try_from(since.elapsed().as_secs()).unwrap_or(0)
@@ -169,8 +169,8 @@ mod tests {
 
     fn flood() -> AuthRequestError {
         AuthRequestError {
-            purpose: quill::state::RequestPurpose::SetPhoneNumber,
-            class: quill::telegram::envelope::ErrorClass::PhoneBanned,
+            purpose: oxi::state::RequestPurpose::SetPhoneNumber,
+            class: oxi::telegram::envelope::ErrorClass::PhoneBanned,
             flood_wait_secs: None,
         }
     }

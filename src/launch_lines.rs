@@ -22,7 +22,7 @@ use zeroize::Zeroizing;
 const FILE: &str = "launch-lines.bin";
 const MAGIC: &[u8; 4] = b"QLL1";
 const NONCE_LEN: usize = 24;
-const CONTEXT: &[u8] = b"quill-launch-lines-v1";
+const CONTEXT: &[u8] = b"oxi-launch-lines-v1";
 /// A sealed file larger than this is not read.
 const MAX_FILE: u64 = 4 << 20;
 
@@ -192,7 +192,7 @@ mod tests {
     use super::*;
 
     fn temp(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("quill-lines-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-lines-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }

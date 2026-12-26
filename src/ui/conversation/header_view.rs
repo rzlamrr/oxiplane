@@ -10,17 +10,17 @@ use super::*;
 pub(super) struct HeaderIdentity {
     pub(super) title: String,
     pub(super) verify_icon: Option<PathBuf>,
-    pub(super) badges: Vec<quill::peer_badge::TitleBadge>,
+    pub(super) badges: Vec<oxi::peer_badge::TitleBadge>,
     /// The chat whose emoji status the badges draw.
     pub(super) status_owner: i64,
     pub(super) status_line: Option<String>,
     pub(super) status_accent: bool,
-    pub(super) status_indicator: Option<quill::state::ActivityIndicator>,
+    pub(super) status_indicator: Option<oxi::state::ActivityIndicator>,
     /// The info panel a click on the block opens.
     pub(super) info_target: Option<InfoPanelTarget>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Avatar-less identity: the title with its badges over one status
     /// line; a click opens the chat's info when it has one.
     #[inline(never)]
@@ -56,7 +56,7 @@ impl QuillApp {
             )
             .children(badges.into_iter().map(|badge| {
                 let emoji = match badge {
-                    quill::peer_badge::TitleBadge::EmojiStatus(id) => self.status_glyph(
+                    oxi::peer_badge::TitleBadge::EmojiStatus(id) => self.status_glyph(
                         super::super::status_emoji::StatusSurface::Header,
                         status_owner,
                         id,
@@ -128,9 +128,9 @@ impl QuillApp {
                     c.kind,
                     ChatKind::BasicGroup { .. } | ChatKind::Supergroup { .. }
                 );
-                (kind_ok, quill::state::ChatCall::of(c.video_chat.as_ref()))
+                (kind_ok, oxi::state::ChatCall::of(c.video_chat.as_ref()))
             })
-            .unwrap_or((false, quill::state::ChatCall::None));
+            .unwrap_or((false, oxi::state::ChatCall::None));
         let voice_ok =
             voice_ok && thread_header.is_none() && self.chat_call_button_visible(chat_id);
         let view_in_chat = thread_header.is_some_and(|(_, _, comments)| *comments);
@@ -168,8 +168,8 @@ impl QuillApp {
 fn conversation_status_line(
     line: String,
     accent: bool,
-    indicator: Option<quill::state::ActivityIndicator>,
-    cx: &mut Context<QuillApp>,
+    indicator: Option<oxi::state::ActivityIndicator>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     div()
         .id("conversation-status")
@@ -198,7 +198,7 @@ fn conversation_status_line(
 }
 
 #[inline(never)]
-fn thread_view_in_chat_button(cx: &mut Context<QuillApp>) -> AnyElement {
+fn thread_view_in_chat_button(cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("thread-view-in-chat")
         .label(tr(keys::Q_CHAT_VIEW_IN_CHAT))
         .ghost()
@@ -211,7 +211,7 @@ fn thread_view_in_chat_button(cx: &mut Context<QuillApp>) -> AnyElement {
 }
 
 #[inline(never)]
-fn chat_call_button(user_id: i64, cx: &mut Context<QuillApp>) -> AnyElement {
+fn chat_call_button(user_id: i64, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("chat-call")
         .icon(IconName::Phone)
         .ghost()
@@ -224,7 +224,7 @@ fn chat_call_button(user_id: i64, cx: &mut Context<QuillApp>) -> AnyElement {
 }
 
 #[inline(never)]
-fn chat_find_button(open: bool, cx: &mut Context<QuillApp>) -> AnyElement {
+fn chat_find_button(open: bool, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("chat-find")
         .icon(if open { IconName::X } else { IconName::Search })
         .ghost()
@@ -245,7 +245,7 @@ fn chat_find_button(open: bool, cx: &mut Context<QuillApp>) -> AnyElement {
 }
 
 #[inline(never)]
-fn chat_info_toggle(target: InfoPanelTarget, open: bool, cx: &mut Context<QuillApp>) -> AnyElement {
+fn chat_info_toggle(target: InfoPanelTarget, open: bool, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("chat-info-toggle")
         .icon(IconName::PanelRight)
         .ghost()

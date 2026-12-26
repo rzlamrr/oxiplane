@@ -146,7 +146,7 @@ pub fn search_chats_on_server(extra: RequestId, query: &str, limit: i32) -> Stri
 
 /// `searchPublicPosts query:string offset:string limit:int32
 /// star_count:int53 = FoundPublicPosts;` (schema 1.8.67, line 11918).
-/// Quill only ever sends free searches (`star_count` 0); an exhausted free
+/// Oxiplane only ever sends free searches (`star_count` 0); an exhausted free
 /// quota is reported, never paid for silently.
 pub fn search_public_posts(extra: RequestId, query: &str, offset: &str, limit: i32) -> String {
     json!({

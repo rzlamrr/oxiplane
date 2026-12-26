@@ -1,16 +1,16 @@
 //! UI tests of chips showing photos or counts, on the same demo.
 
 use super::reaction_chip_tests::{bounds, only, open, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::ids::ChatId;
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::telegram::envelope::ChatKind;
 
 const CHAT: ChatId = ChatId(11);
 const COUNTS: i64 = 9_603;
 
 /// Give the message under the counts these reactions, in TDLib's order.
-fn react(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, reactions: &[(&str, i32, &[i64])]) {
+fn react(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, reactions: &[(&str, i32, &[i64])]) {
     let reactions: Vec<String> = reactions
         .iter()
         .map(|(emoji, count, senders)| {
@@ -29,8 +29,8 @@ fn react(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, reactions: &[(&str
         reactions.join(",")
     );
     app.update(vcx, |app, cx| {
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-        let update = quill::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let update = oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
             .expect("parses");
         app.demo_session.as_mut().expect("demo").apply(update);
         cx.notify();
@@ -46,7 +46,7 @@ fn a_private_chat_shows_photos_however_many(cx: &mut TestAppContext) {
         let session = app.demo_session.as_mut().expect("demo");
         if let Some(chat) = session.chats.get_mut(&CHAT.0) {
             chat.kind = ChatKind::Private {
-                user_id: quill::ids::UserId(11),
+                user_id: oxi::ids::UserId(11),
             };
         }
     });

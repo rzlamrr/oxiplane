@@ -3,11 +3,11 @@
 //! preview opens with that sticker first.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::ids::FileId;
+use oxi::ids::FileId;
 
-impl QuillApp {
+impl OxiApp {
     /// Whether `file_id` is a Premium sticker this account cannot send. If
     /// so, the preview is already on its way.
     pub(super) fn premium_sticker_blocked(

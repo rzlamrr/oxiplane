@@ -89,8 +89,8 @@
 "qll_agent_page_turn_on" = "開啟";
 "qll_agent_page_share_contacts" = "分享聯絡人";
 "qll_agent_page_choose_chats" = "選擇聊天";
-"qll_agent_page_tool_quill_status" = "查看 Oxiplane 的狀態";
-"qll_agent_page_tool_quill_status_hint" = "目前登入哪個帳號，以及智慧代理能碰到什麼。";
+"qll_agent_page_tool_oxi_status" = "查看 Oxiplane 的狀態";
+"qll_agent_page_tool_oxi_status_hint" = "目前登入哪個帳號，以及智慧代理能碰到什麼。";
 "qll_agent_page_tool_list_chats" = "列出聊天";
 "qll_agent_page_tool_list_chats_hint" = "你的聊天清單，只包含智慧代理能用的聊天。";
 "qll_agent_page_tool_list_folders" = "列出資料夾";
@@ -211,10 +211,10 @@
 "qll_agent_page_copy_prompt" = "複製提示詞";
 "qll_agent_command_title" = "終端機指令";
 "qll_agent_command_installed" = "已安裝。在任何終端機輸入 {command} agent --help。{path} 執行的是這個 Oxiplane。";
-"qll_agent_command_missing_admin" = "還沒安裝，所以終端機還找不到 quill。安裝會在 {path} 建立指向這個 Oxiplane 的連結，之後你和你的智慧代理在任何地方都能輸入 quill agent 和 quill mcp。macOS 會跟你要密碼。";
-"qll_agent_command_missing" = "還沒安裝，所以終端機還找不到 quill。安裝會在 {path} 建立指向這個 Oxiplane 的連結，之後你和你的智慧代理在任何地方都能輸入 quill agent 和 quill mcp。";
+"qll_agent_command_missing_admin" = "還沒安裝，所以終端機還找不到 oxi。安裝會在 {path} 建立指向這個 Oxiplane 的連結，之後你和你的智慧代理在任何地方都能輸入 oxi agent 和 oxi mcp。macOS 會跟你要密碼。";
+"qll_agent_command_missing" = "還沒安裝，所以終端機還找不到 oxi。安裝會在 {path} 建立指向這個 Oxiplane 的連結，之後你和你的智慧代理在任何地方都能輸入 oxi agent 和 oxi mcp。";
 "qll_agent_command_add_folder" = "你的 PATH 還沒包含 {folder}。請加進你的 shell 設定檔。";
-"qll_agent_command_missing_path" = "還沒安裝，所以終端機還找不到 quill-cli。安裝會把 Oxiplane 的資料夾加進你的 PATH，新開的終端機就能執行 quill-cli agent。";
+"qll_agent_command_missing_path" = "還沒安裝，所以終端機還找不到 oxi-cli。安裝會把 Oxiplane 的資料夾加進你的 PATH，新開的終端機就能執行 oxi-cli agent。";
 "qll_agent_command_stale" = "{path} 目前執行的還是另一份 Oxiplane（{runs}）。更新會把它指向這一份。";
 "qll_agent_command_taken" = "{path} 是別的程式，所以 Oxiplane 不會去動它。請用下面指令裡的完整路徑。";
 "qll_agent_command_flatpak" = "Oxiplane 跑在 Flatpak 裡，所以指令是 {command}。在終端機輸入 {command} agent --help。";
@@ -226,4 +226,4 @@
 "qll_agent_command_installing" = "安裝中…";
 "qll_agent_command_done" = "已安裝。開一個新的終端機，輸入 {command} agent --help。";
 "qll_agent_command_failed" = "指令裝不起來：{err}";
-"qll_agent_command_admin_prompt" = "Oxiplane 要把 quill 指令加進 /usr/local/bin。";
+"qll_agent_command_admin_prompt" = "Oxiplane 要把 oxi 指令加進 /usr/local/bin。";

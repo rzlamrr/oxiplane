@@ -6,9 +6,9 @@
 use super::native::{BackendDecoder, DecoderHealth, classify_outcome, pre_turn_max_px};
 use super::{SeekThumbSource, ThumbDelivery, ThumbOutcome, ThumbRequest, thumb_channel};
 use gpui_kit::RenderImage;
-use quill::ids::{FileId, RequestId};
-use quill::telegram::envelope::{LocalFileState, ParsedFile};
-use quill::video_stream::StreamBuffer;
+use oxi::ids::{FileId, RequestId};
+use oxi::telegram::envelope::{LocalFileState, ParsedFile};
+use oxi::video_stream::StreamBuffer;
 use std::future::Future;
 use std::path::PathBuf;
 use std::pin::pin;
@@ -101,10 +101,10 @@ fn proven_decoder_downgrades_later_failure_to_missed_not_unavailable() {
 #[test]
 fn a_real_decode_failure_after_a_frame_keeps_previews_alive() {
     #[cfg(not(target_os = "macos"))]
-    if !quill::video_decode::available() {
+    if !oxi::video_decode::available() {
         return;
     }
-    let dir = std::env::temp_dir().join(format!("quill-thumb-missed-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-thumb-missed-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let path = dir.join("clip.mp4");
     std::fs::copy(fixture("clip-h264-aac.mp4"), &path).expect("copy fixture");
@@ -140,7 +140,7 @@ fn a_real_decode_failure_after_a_frame_keeps_previews_alive() {
 fn rotated_fixture_decodes_upright_and_keeps_sharpness_on_odd_turns() {
     let path = fixture("clip-rotated.mp4");
     #[cfg(not(target_os = "macos"))]
-    if !quill::video_decode::available() {
+    if !oxi::video_decode::available() {
         return;
     }
     let mut decoder = BackendDecoder::new(SeekThumbSource::LocalFile(path));
@@ -186,7 +186,7 @@ fn rotated_fixture_decodes_upright_and_keeps_sharpness_on_odd_turns() {
 fn partial_stream_recovers_after_early_hover_and_never_wakes_downloader() {
     let path = fixture("clip-h264-aac.mp4");
     #[cfg(not(target_os = "macos"))]
-    if !quill::video_decode::available() {
+    if !oxi::video_decode::available() {
         return;
     }
     let total = std::fs::metadata(&path).expect("fixture metadata").len();
@@ -266,20 +266,20 @@ fn partial_stream_recovers_after_early_hover_and_never_wakes_downloader() {
 #[cfg(target_os = "macos")]
 #[test]
 fn a_downloading_av1_clip_gets_a_preview() {
-    if !quill::video_decode::available() {
+    if !oxi::video_decode::available() {
         return;
     }
     let path = fixture("clip-av1-aac.mp4");
     let total = std::fs::metadata(&path).expect("fixture").len();
-    let stream = quill::video_stream::StreamBuffer::new(quill::ids::FileId(1), total, "video/mp4");
+    let stream = oxi::video_stream::StreamBuffer::new(oxi::ids::FileId(1), total, "video/mp4");
     let prefix = total - 200;
-    stream.on_file_update(&quill::telegram::envelope::ParsedFile {
-        id: quill::ids::FileId(1),
+    stream.on_file_update(&oxi::telegram::envelope::ParsedFile {
+        id: oxi::ids::FileId(1),
         size: total as i64,
         expected_size: total as i64,
         remote_unique_id: "r".into(),
         datacenter: None,
-        local: quill::telegram::envelope::LocalFileState::from_parts(
+        local: oxi::telegram::envelope::LocalFileState::from_parts(
             path.to_str().expect("utf8 path"),
             true,
             true,

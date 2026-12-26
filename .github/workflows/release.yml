@@ -1,5 +1,5 @@
 name: release
-# Builds the three platform packages, the LGPL source archives, the release
+# Builds the Windows and Linux packages, the LGPL source archives, the release
 # notes and latest.json, then creates a DRAFT GitHub release.
 # docs/decisions/codex-release-pipeline.md
 #
@@ -12,7 +12,7 @@ name: release
 #
 # An `ahead` run builds what the next commit's release will need (version: that
 # day and this commit count plus one, login values embedded) and stops before
-# Mac signing, assembly and publishing: no tag, no draft, no signature. A later
+# assembly and publishing: no tag, no draft, no signature. A later
 # release or dry run reuses it when scripts/release-reuse.py confirms every
 # condition, and builds everything itself otherwise.
 #
@@ -20,17 +20,17 @@ name: release
 # commit being built, e.g. 2026.1009.1187 = committed 2026-10-09 (UTC), the
 # 1187th commit on main. It is valid semver, it only goes up, and the same
 # commit always gets the same version. The workflow stamps it into the
-# binaries (QUILL_RELEASE_VERSION, src/version.rs), so Cargo.toml never
+# binaries (OXI_RELEASE_VERSION, src/version.rs), so Cargo.toml never
 # changes. Pushing a vYEAR.MONTHDAY.COMMITS tag by hand also works.
 #
 # A beta is the same build with GitHub's pre-release flag. "Install beta
-# versions" in Quill's Advanced settings reads the releases list and takes the
+# versions" in Oxiplane's Advanced settings reads the releases list and takes the
 # newest published release; /releases/latest, the product page and everyone
 # without the switch only ever see stable releases.
 #
 # The release is ALWAYS created as a draft. Nothing here publishes it: the
 # owner reviews the draft and clicks Publish, which creates the tag and fires
-# release-published.yml (the site-refresh hook).
+# release-published.yml (the package publishing hook).
 #
 # Telegram credentials: releases compile the TELEGRAM_API_ID /
 # TELEGRAM_API_HASH secrets into the binaries (src/credentials.rs). Missing
@@ -174,7 +174,7 @@ jobs:
             echo "credentials=$credentials"
             echo "ahead=$ahead"
           } >> "$GITHUB_OUTPUT"
-          echo "Quill $version, tag v$version, credentials: $credentials, draft release: $publish, ahead: $ahead"
+          echo "Oxiplane $version, tag v$version, credentials: $credentials, draft release: $publish, ahead: $ahead"
       - name: release-reuse unit tests
         run: python3 -m unittest discover -s scripts -p 'test_release_reuse.py'
       # A pushed tag always builds everything.
@@ -219,23 +219,6 @@ jobs:
     # TELEGRAM_API_ID/HASH live in the `build-credentials` environment.
     secrets: inherit
 
-  macos:
-    name: macos
-    needs: [prepare, reuse-inputs]
-    # The signing and notarization secrets live in the `release` environment,
-    # which package-macos.yml's job uses; that job waits for the owner's
-    # approval. A called job only sees environment secrets with `inherit`.
-    uses: ./.github/workflows/package-macos.yml
-    with:
-      version: ${{ needs.prepare.outputs.version }}
-      embed_credentials: ${{ needs.prepare.outputs.embed == 'true' }}
-      test_calls: true
-      # An ahead run stops at the unsigned program and the native libraries; a
-      # reusing run already holds them and only packages.
-      build_only: ${{ needs.prepare.outputs.ahead == 'true' }}
-      prebuilt: ${{ needs.prepare.outputs.reuse_run != '' }}
-    secrets: inherit
-
   # Corresponding source for the shipped LGPL libraries (FFmpeg and the
   # tgcalls inside libquill_calls).
   sources:
@@ -250,14 +233,13 @@ jobs:
         run: bash scripts/release-lgpl-sources.sh dist/sources
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-lgpl-sources
+          name: oxi-lgpl-sources
           path: dist/sources/*
           if-no-files-found: error
 
   # A reusing run takes the ahead run's files and uploads them again as its
   # own, so the jobs after it and release-publish.sh find them where they
-  # always do. Outside reuse this job does nothing, but still succeeds: a
-  # skipped job here would skip `macos` too.
+  # always do. Outside reuse this job does nothing, but still succeeds.
   reuse-inputs:
     name: reuse-inputs
     needs: prepare
@@ -274,42 +256,21 @@ jobs:
       - uses: actions/download-artifact@v8
         if: env.REUSE_RUN != ''
         with:
-          name: quill-lgpl-sources
+          name: oxi-lgpl-sources
           path: in/sources
           run-id: ${{ env.REUSE_RUN }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v8
         if: env.REUSE_RUN != ''
         with:
-          name: quill-macos-exe
-          path: in/macos-exe
-          run-id: ${{ env.REUSE_RUN }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v8
-        if: env.REUSE_RUN != ''
-        with:
-          name: quill-macos-native
-          path: in/macos-native
-          run-id: ${{ env.REUSE_RUN }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v8
-        if: env.REUSE_RUN != ''
-        with:
-          name: quill-calls-macos-arm64
-          path: in/calls-macos
-          run-id: ${{ env.REUSE_RUN }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v8
-        if: env.REUSE_RUN != ''
-        with:
-          name: quill-flatpak-x86_64
+          name: oxi-flatpak-x86_64
           path: in/flatpak-x86_64
           run-id: ${{ env.REUSE_RUN }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v8
         if: env.REUSE_RUN != ''
         with:
-          name: quill-flatpak-aarch64
+          name: oxi-flatpak-aarch64
           path: in/flatpak-aarch64
           run-id: ${{ env.REUSE_RUN }}
           github-token: ${{ github.token }}
@@ -317,48 +278,25 @@ jobs:
         if: env.REUSE_RUN != ''
         run: |
           check=scripts/release-reuse-check.sh
-          bash $check files in/sources LGPL-SOURCES.txt 'quill-source-ffmpeg-*.tar.xz' 'quill-source-tgcalls-*.tar.xz' 'quill-source-dav1d-*.tar.xz'
-          bash $check files in/macos-exe quill quill-webview
-          bash $check files in/macos-native macos-native.tar
-          bash $check has in/calls-macos lib/libquill_calls.dylib share/SOURCES.txt
-          bash $check files in/flatpak-x86_64 quill-linux-x86_64.flatpak
-          bash $check files in/flatpak-aarch64 quill-linux-aarch64.flatpak
+          bash $check files in/sources LGPL-SOURCES.txt 'oxi-source-ffmpeg-*.tar.xz' 'oxi-source-tgcalls-*.tar.xz' 'oxi-source-dav1d-*.tar.xz'
+          bash $check files in/flatpak-x86_64 oxi-linux-x86_64.flatpak
+          bash $check files in/flatpak-aarch64 oxi-linux-aarch64.flatpak
       - uses: actions/upload-artifact@v7
         if: env.REUSE_RUN != ''
         with:
-          name: quill-lgpl-sources
+          name: oxi-lgpl-sources
           path: in/sources/*
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: env.REUSE_RUN != ''
         with:
-          name: quill-macos-exe
-          path: in/macos-exe/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: env.REUSE_RUN != ''
-        with:
-          name: quill-macos-native
-          path: in/macos-native/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: env.REUSE_RUN != ''
-        with:
-          name: quill-calls-macos-arm64
-          path: in/calls-macos/
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: env.REUSE_RUN != ''
-        with:
-          name: quill-flatpak-x86_64
+          name: oxi-flatpak-x86_64
           path: in/flatpak-x86_64/*
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: env.REUSE_RUN != ''
         with:
-          name: quill-flatpak-aarch64
+          name: oxi-flatpak-aarch64
           path: in/flatpak-aarch64/*
           if-no-files-found: error
 
@@ -379,7 +317,7 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v7
-      # What the packaged quill needs from the system to start (package-linux.yml).
+      # What the packaged oxi needs from the system to start (package-linux.yml).
       - name: apt dependencies
         run: |
           sudo apt-get update
@@ -391,7 +329,7 @@ jobs:
             libxcomposite1 libxdamage1 libxrandr2 libxtst6
       - uses: actions/download-artifact@v8
         with:
-          name: quill-linux-${{ matrix.arch }}-bundle
+          name: oxi-linux-${{ matrix.arch }}-bundle
           path: in
           run-id: ${{ needs.prepare.outputs.reuse_run }}
           github-token: ${{ github.token }}
@@ -402,11 +340,11 @@ jobs:
         run: bash scripts/release-reuse-check.sh linux in ${{ matrix.arch }}
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-linux-${{ matrix.arch }}-bundle
+          name: oxi-linux-${{ matrix.arch }}-bundle
           path: |
-            in/linux/quill-linux-${{ matrix.arch }}-bundle.tar.gz
-            in/linux/quill-linux-${{ matrix.arch }}-bundle.tar.gz.sha256
-            in/update/quill-linux-${{ matrix.arch }}
+            in/linux/oxi-linux-${{ matrix.arch }}-bundle.tar.gz
+            in/linux/oxi-linux-${{ matrix.arch }}-bundle.tar.gz.sha256
+            in/update/oxi-linux-${{ matrix.arch }}
           if-no-files-found: error
 
   reuse-windows:
@@ -422,7 +360,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: quill-windows-x86_64
+          name: oxi-windows-x86_64
           path: in
           run-id: ${{ needs.prepare.outputs.reuse_run }}
           github-token: ${{ github.token }}
@@ -434,23 +372,23 @@ jobs:
         run: scripts/release-reuse-check.ps1 -Dir in -Version $env:WANT_VERSION -Credentials $env:WANT_CREDENTIALS
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-windows-x86_64
+          name: oxi-windows-x86_64
           path: |
-            in/quill-windows-x86_64.zip
-            in/quill-windows-x86_64.zip.sha256
-            in/quill-windows-x86_64-setup.exe
-            in/quill-windows-x86_64-setup.exe.sha256
+            in/oxi-windows-x86_64.zip
+            in/oxi-windows-x86_64.zip.sha256
+            in/oxi-windows-x86_64-setup.exe
+            in/oxi-windows-x86_64-setup.exe.sha256
           if-no-files-found: error
 
   # The last job of an ahead run: its artifact is how a release knows this was
   # one, for which version and with which login setting.
   ahead-record:
     name: ahead-record
-    needs: [prepare, linux, windows, macos, sources, flatpak-build]
+    needs: [prepare, linux, windows, sources, flatpak-build]
     if: >-
       !cancelled() && needs.prepare.outputs.ahead == 'true'
       && needs.linux.result == 'success'
-      && needs.windows.result == 'success' && needs.macos.result == 'success'
+      && needs.windows.result == 'success'
       && needs.sources.result == 'success' && needs.flatpak-build.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -461,21 +399,21 @@ jobs:
       - name: write the record
         run: |
           printf '{"version":"%s","credentials":"%s","commit":"%s"}\n' "$VERSION" "$CREDENTIALS" "$GITHUB_SHA" > ahead.json
-          echo "Ahead run for Quill $VERSION, login values: $CREDENTIALS, commit $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
+          echo "Ahead run for Oxiplane $VERSION, login values: $CREDENTIALS, commit $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-ahead-${{ env.VERSION }}-${{ env.CREDENTIALS }}
+          name: oxi-ahead-${{ env.VERSION }}-${{ env.CREDENTIALS }}
           path: ahead.json
           if-no-files-found: error
 
   release:
     name: assemble release
-    needs: [prepare, linux, windows, macos, sources, reuse-inputs, reuse-linux, reuse-windows]
+    needs: [prepare, linux, windows, sources, reuse-inputs, reuse-linux, reuse-windows]
     # "skipped" counts only for the side reuse decided: the build jobs when an
     # ahead run is reused, the reuse jobs in a full build.
     if: >-
       !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.ahead != 'true'
-      && needs.macos.result == 'success' && needs.reuse-inputs.result == 'success'
+      && needs.reuse-inputs.result == 'success'
       && ((needs.prepare.outputs.reuse_run == ''
       && needs.linux.result == 'success'
       && needs.windows.result == 'success' && needs.sources.result == 'success'
@@ -505,23 +443,19 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v8
         with:
-          name: quill-macos-aarch64
-          path: in/macos
-      - uses: actions/download-artifact@v8
-        with:
-          name: quill-linux-x86_64-bundle
+          name: oxi-linux-x86_64-bundle
           path: in/linux-x86_64
       - uses: actions/download-artifact@v8
         with:
-          name: quill-linux-aarch64-bundle
+          name: oxi-linux-aarch64-bundle
           path: in/linux-aarch64
       - uses: actions/download-artifact@v8
         with:
-          name: quill-windows-x86_64
+          name: oxi-windows-x86_64
           path: in/windows
       - uses: actions/download-artifact@v8
         with:
-          name: quill-lgpl-sources
+          name: oxi-lgpl-sources
           path: in/sources
       # The release files go in release-out/, never the repo's own assets/
       # folder (icons, emoji, the .desktop file), which the checkout contains.
@@ -529,17 +463,16 @@ jobs:
         run: |
           mkdir -p release-out
           # Check each package against the checksum its build job wrote.
-          for f in in/macos/quill-macos-aarch64.zip in/macos/quill-macos-aarch64.dmg \
-                   in/linux-x86_64/linux/quill-linux-x86_64-bundle.tar.gz \
-                   in/linux-aarch64/linux/quill-linux-aarch64-bundle.tar.gz \
-                   in/windows/quill-windows-x86_64.zip in/windows/quill-windows-x86_64-setup.exe; do
+          for f in in/linux-x86_64/linux/oxi-linux-x86_64-bundle.tar.gz \
+                   in/linux-aarch64/linux/oxi-linux-aarch64-bundle.tar.gz \
+                   in/windows/oxi-windows-x86_64.zip in/windows/oxi-windows-x86_64-setup.exe; do
             # The Windows .sha256 file has CRLF line endings.
             (cd "$(dirname "$f")" && tr -d '\r' < "$(basename "$f").sha256" | sha256sum -c -)
             cp "$f" release-out/
           done
           for arch in x86_64 aarch64; do
-            cp "in/linux-$arch/update/quill-linux-$arch" release-out/
-            chmod 755 "release-out/quill-linux-$arch"
+            cp "in/linux-$arch/update/oxi-linux-$arch" release-out/
+            chmod 755 "release-out/oxi-linux-$arch"
           done
           cp in/sources/* release-out/
           ls -l release-out
@@ -570,13 +503,13 @@ jobs:
           [ -n "$PREV" ] && args+=(--previous-tag "$PREV")
           python3 -I scripts/release-assemble.py "${args[@]}"
           {
-            echo "## Quill $VERSION ($([ "$PUBLISH" = true ] && echo 'draft release' || echo 'dry run, no release'))"
+            echo "## Oxiplane $VERSION ($([ "$PUBLISH" = true ] && echo 'draft release' || echo 'dry run, no release'))"
             echo
             echo '| Asset | Size | SHA-256 |'
             echo '|---|---|---|'
             for f in release-out/*; do echo "| $(basename "$f") | $(stat -c %s "$f") | \`$(sha256sum "$f" | cut -d' ' -f1)\` |"; done
           } >> "$GITHUB_STEP_SUMMARY"
-      # Every release file gets <file>.sig. Quill installs an update only with
+      # Every release file gets <file>.sig. Oxiplane installs an update only with
       # a valid one (src/update_install/signature.rs), and the site, the
       # installers and the package workflows trust only signed files
       # (scripts/release_verify.py): release files can be replaced by anyone
@@ -595,10 +528,9 @@ jobs:
       # extra stops the release before anything is uploaded.
       - name: check the release file list
         run: |
-          expected=(LGPL-SOURCES.txt SHA256SUMS.txt latest.json quill-linux-x86_64
-                    quill-linux-x86_64-bundle.tar.gz quill-linux-aarch64 quill-linux-aarch64-bundle.tar.gz
-                    quill-macos-aarch64.zip quill-macos-aarch64.dmg
-                    quill-windows-x86_64.zip quill-windows-x86_64-setup.exe)
+          expected=(LGPL-SOURCES.txt SHA256SUMS.txt latest.json oxi-linux-x86_64
+                    oxi-linux-x86_64-bundle.tar.gz oxi-linux-aarch64 oxi-linux-aarch64-bundle.tar.gz
+                    oxi-windows-x86_64.zip oxi-windows-x86_64-setup.exe)
           signed=false
           compgen -G 'release-out/*.sig' >/dev/null && signed=true
           if [ "$signed" = true ]; then
@@ -613,10 +545,10 @@ jobs:
             name="$(basename "$entry")"
             if [ -d "$entry" ] || [ ! -f "$entry" ]; then
               extra+=("$name/")
-            elif [[ "$name" == quill-source-*.tar.xz ]]; then
+            elif [[ "$name" == oxi-source-*.tar.xz ]]; then
               sources=$((sources + 1))
               [ "$signed" = false ] || [ -f "$entry.sig" ] || extra+=("$name (unsigned)")
-            elif [ "$signed" = true ] && [[ "$name" == quill-source-*.tar.xz.sig ]]; then
+            elif [ "$signed" = true ] && [[ "$name" == oxi-source-*.tar.xz.sig ]]; then
               :
             elif ! printf '%s\n' "${expected[@]}" | grep -qxF "$name"; then
               extra+=("$name")
@@ -627,7 +559,7 @@ jobs:
           echo "release files OK: ${#expected[@]} + $sources source archives"
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-release-${{ needs.prepare.outputs.tag }}
+          name: oxi-release-${{ needs.prepare.outputs.tag }}
           path: |
             release-out/
             release-notes.md
@@ -644,10 +576,10 @@ jobs:
           verify=()
           [ "$GITHUB_REF_TYPE" = tag ] && verify=(--verify-tag)
           flags=()
-          title="Quill $VERSION"
+          title="Oxiplane $VERSION"
           if [ "$PRERELEASE" = true ]; then
             flags=(--prerelease)
-            title="Quill $VERSION (beta)"
+            title="Oxiplane $VERSION (beta)"
           fi
           gh release create "$TAG" --draft "${verify[@]}" "${flags[@]}" --target "$GITHUB_SHA" \
             --title "$title" --notes-file release-notes.md release-out/*
@@ -697,21 +629,21 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          pattern: quill-flatpak-*
+          pattern: oxi-flatpak-*
           merge-multiple: true
           path: bundles
       - name: Sign the bundles
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-        run: bash scripts/release-sign-updates.sh bundles "${TAG#v}" quill-linux-x86_64.flatpak quill-linux-aarch64.flatpak
+        run: bash scripts/release-sign-updates.sh bundles "${TAG#v}" oxi-linux-x86_64.flatpak oxi-linux-aarch64.flatpak
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-flatpak-signatures
+          name: oxi-flatpak-signatures
           path: bundles/*.sig
           if-no-files-found: error
       - name: Attach the bundles to the draft
         run: |
           [ "$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ] \
             || { echo "::error::$TAG is not a draft"; exit 1; }
-          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber bundles/quill-linux-x86_64.flatpak bundles/quill-linux-aarch64.flatpak \
-            bundles/quill-linux-x86_64.flatpak.sig bundles/quill-linux-aarch64.flatpak.sig
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber bundles/oxi-linux-x86_64.flatpak bundles/oxi-linux-aarch64.flatpak \
+            bundles/oxi-linux-x86_64.flatpak.sig bundles/oxi-linux-aarch64.flatpak.sig

@@ -3,7 +3,7 @@
 //! never ride along: Turn off sends an empty new password on purpose, and
 //! Change refuses one.
 
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// The three forms that end in one `setPassword`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

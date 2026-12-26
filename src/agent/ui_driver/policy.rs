@@ -6,7 +6,7 @@
 use super::bridge::WindowState;
 use super::keys::{self, KeyChord};
 
-/// The refusal while "Let agents drive Quill's window" is off; `quill agent`
+/// The refusal while "Let agents drive Oxiplane's window" is off; `oxi agent`
 /// maps it to its own exit code.
 pub const DRIVER_OFF: &str = concat!(
     "Driving Oxiplane's window is off. Ask the user to turn on \"Let agents drive Oxiplane's window\" (Oxiplane: ",
@@ -14,7 +14,7 @@ pub const DRIVER_OFF: &str = concat!(
     "), then retry. The chat tools (list_chats, read_history, send_message...) work without it."
 );
 
-/// The switches: Agent access, "Let agents drive Quill's window", the
+/// The switches: Agent access, "Let agents drive Oxiplane's window", the
 /// pause and Stop. `None` when the driver may run.
 pub fn switch_refusal() -> Option<String> {
     if !crate::agent::access::enabled() {
@@ -33,7 +33,7 @@ pub fn switch_refusal() -> Option<String> {
     super::takeover::refusal()
 }
 
-/// Why `chord` is not pressed: it leaves Quill, or it is Enter or Space
+/// Why `chord` is not pressed: it leaves Oxiplane, or it is Enter or Space
 /// while the focus is not a text box (they would activate a button or a
 /// menu item; agents click those instead).
 pub fn chord_refusal(chord: &KeyChord, focus_in_text: bool) -> Option<String> {
@@ -63,7 +63,7 @@ pub fn tab_in_text() -> String {
 }
 
 /// The window drew no new frame in time, worded for the state the window
-/// is in (`quill_status` reports the same value as `ui_driver.window`).
+/// is in (`oxi_status` reports the same value as `ui_driver.window`).
 pub fn no_frame(window: WindowState) -> String {
     const CHAT_TOOLS: &str =
         "The chat tools (list_chats, read_history, send_message...) work meanwhile.";

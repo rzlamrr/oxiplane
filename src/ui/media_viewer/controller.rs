@@ -1,5 +1,5 @@
 //! The viewer's side of the video controller (`video_player::controls`):
-//! building the panel and the states over the picture from `QuillApp`'s
+//! building the panel and the states over the picture from `OxiApp`'s
 //! state, and the Space-hold speed boost (tdesktop
 //! `OverlayWidget::handleKeyPress` / `handleKeyRelease`).
 #![deny(clippy::indexing_slicing)]
@@ -10,10 +10,10 @@ use crate::ui::video_player::controls::{
     ControllerActions, PANEL_WIDTH, PictureOverlay, PictureState, VideoController, speed_trigger,
 };
 use crate::ui::video_player::{PlayState, Transport};
-use quill::media_viewer::{BoostPress, BoostRelease, SPEED_BOOST_HOLD_MS, SPEED_BOOST_RATE};
+use oxi::media_viewer::{BoostPress, BoostRelease, SPEED_BOOST_HOLD_MS, SPEED_BOOST_RATE};
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     /// The controller panel for a video whose clip is local; `None` while
     /// it downloads or when it failed (the picture overlay says so).
     pub(super) fn viewer_video_controls(
@@ -21,7 +21,7 @@ impl QuillApp {
         item: &MediaViewerItem,
         row_id: u64,
         place: super::controller_drag::ControllerFrame,
-        safe: quill::media_viewer::ViewRect,
+        safe: oxi::media_viewer::ViewRect,
         docked: bool,
         window: &Window,
         cx: &mut Context<Self>,
@@ -54,10 +54,10 @@ impl QuillApp {
         self.sync_viewer_seek_preview_on_render(total, scale_factor, cx);
         let turns = self.viewer.reorient.orientation().turns;
         let preview_box =
-            quill::media_viewer::seek_preview::fit_preview_box(item.natural_size, turns);
+            oxi::media_viewer::seek_preview::fit_preview_box(item.natural_size, turns);
         let seek_preview_draw = self.viewer.controls.seek_preview.draw_snapshot(preview_box);
         let (dx, _dy) = self.viewer_controller_offset(place);
-        let clamp_bounds = quill::media_viewer::seek_preview::PreviewClampBounds {
+        let clamp_bounds = oxi::media_viewer::seek_preview::PreviewClampBounds {
             panel_left: place.home.x + dx,
             panel_width: place.home.w,
             safe_left: safe.x,
@@ -75,7 +75,7 @@ impl QuillApp {
         let narrow = place.home.w < PANEL_WIDTH.as_f32();
         let quality = self.viewer_quality_picker(item, row_id, narrow, cx);
         let view = cx.entity().downgrade();
-        let handler = |run: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)| {
+        let handler = |run: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
             let view = view.clone();
             Rc::new(move |window: &mut Window, cx: &mut App| {
                 let _ = view.update(cx, |this, cx| run(this, window, cx));
@@ -146,8 +146,8 @@ impl QuillApp {
         &mut self,
         item: &MediaViewerItem,
         row_id: u64,
-        files: &quill::state::FileMap,
-        downloading: &quill::state::DownloadIntents,
+        files: &oxi::state::FileMap,
+        downloading: &oxi::state::DownloadIntents,
         layered: bool,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {

@@ -151,7 +151,7 @@ fn load_from_disk() -> VolumeFile {
     };
     serde_json::from_slice::<VolumeFile>(&bytes).unwrap_or_else(|err| {
         eprintln!(
-            "quill: {} is unreadable ({err}); notification volumes were reset",
+            "oxi: {} is unreadable ({err}); notification volumes were reset",
             path.display()
         );
         VolumeFile::default()
@@ -211,7 +211,7 @@ pub fn persist() {
     }
     // A thread that cannot start leaves the volumes in memory; the next
     // change saves them all.
-    let _ = crate::thread_guard::spawn_guarded("quill-notify-volumes", || {
+    let _ = crate::thread_guard::spawn_guarded("oxi-notify-volumes", || {
         let _guard = WRITE_LOCK.lock();
         let Some(path) = volumes_path() else { return };
         let file = with_file(Clone::clone);

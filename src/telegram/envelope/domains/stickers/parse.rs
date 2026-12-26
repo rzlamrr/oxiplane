@@ -158,7 +158,7 @@ pub(crate) fn parse_stickers_payload(
                     files,
                 }))
             }
-            // An effect Quill cannot read is a failed answer, so the
+            // An effect Oxiplane cannot read is a failed answer, so the
             // request's id fails instead of staying asked for good.
             None => Err(ParseError::MissingField),
         },

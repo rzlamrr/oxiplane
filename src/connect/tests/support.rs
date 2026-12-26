@@ -33,7 +33,7 @@ pub(crate) fn test_credentials() -> TelegramCredentials {
 pub(crate) fn prepared_tmp(store: &MemorySecretStore) -> (std::path::PathBuf, PreparedConnect) {
     // A unique directory per call keeps parallel tests apart; it is removed
     // when the test process exits.
-    let dir = crate::scratch::unique_dir("quill-connect");
+    let dir = crate::scratch::unique_dir("oxi-connect");
     let prepared =
         prepare_connect(&dir, AccountKey::primary(), store, &test_credentials()).expect("prepare");
     (dir, prepared)

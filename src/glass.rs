@@ -209,14 +209,14 @@ impl GlassCoverage {
         }
     }
 
-    /// `QUILL_DEMO_GLASSINESS`, for demos and captures: a notch
+    /// `OXI_DEMO_GLASSINESS`, for demos and captures: a notch
     /// (`accents`, `media`, `overlays`, `full`) or groups joined by `+`
     /// (`overlays+full`, a mix). It wins over the stored coverage.
     pub fn with_demo_override(self) -> Self {
         static VALUE: std::sync::OnceLock<Option<GlassCoverage>> = std::sync::OnceLock::new();
         VALUE
             .get_or_init(|| {
-                std::env::var("QUILL_DEMO_GLASSINESS")
+                std::env::var("OXI_DEMO_GLASSINESS")
                     .ok()
                     .and_then(|value| Self::parse_demo(&value))
             })
@@ -256,7 +256,7 @@ pub enum SolidReason {
     /// The system's Reduce Transparency (macOS) or Transparency effects off
     /// (Windows).
     ReduceTransparency,
-    /// Quill's high-contrast theme, or the system's Increase Contrast.
+    /// Oxiplane's high-contrast theme, or the system's Increase Contrast.
     HighContrast,
     /// The battery saver or Low Power Mode with "Save Power on Low Battery"
     /// on, or the system running hot.
@@ -287,7 +287,7 @@ impl GlassLook {
     }
 }
 
-/// `QUILL_GLASS`, for demos and tests: `off` is the switch off, `on` the
+/// `OXI_GLASS`, for demos and tests: `off` is the switch off, `on` the
 /// switch on, `force` the switch on with the software-adapter row skipped
 /// (so CI can capture glass on lavapipe and WARP).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -309,7 +309,7 @@ impl GlassOverride {
 
     /// The override in the environment, if any.
     pub fn from_env() -> Option<Self> {
-        std::env::var("QUILL_GLASS")
+        std::env::var("OXI_GLASS")
             .ok()
             .and_then(|value| Self::parse(&value))
     }
@@ -323,13 +323,13 @@ pub struct Readings {
     pub reduce_transparency: bool,
     /// System Increase Contrast.
     pub increase_contrast: bool,
-    /// Quill's own high-contrast theme.
+    /// Oxiplane's own high-contrast theme.
     pub high_contrast_theme: bool,
     /// Every power-saving flag is forced (`battery_saving::forcing`).
     pub saving_power: bool,
     /// The window's GPU is a software rasterizer.
     pub software_adapter: bool,
-    /// System or Quill reduced motion.
+    /// System or Oxiplane reduced motion.
     pub reduce_motion: bool,
 }
 

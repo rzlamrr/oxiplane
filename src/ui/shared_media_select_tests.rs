@@ -1,32 +1,32 @@
 //! The gallery's multi-select in a real window (needs the `demo-capture`
 //! feature for gpui-kit's test support). Fixtures only: nothing here talks to
 //! Telegram, and no message is ever deleted.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demos::shared_media::photo_message;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::ids::MessageId;
-use quill::state::{SelectedMedia, SharedMediaTab};
-use quill::telegram::envelope::MessageActions;
+use oxi::ids::MessageId;
+use oxi::state::{SelectedMedia, SharedMediaTab};
+use oxi::telegram::envelope::MessageActions;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-shared-media")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -35,7 +35,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn show_photos(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn show_photos(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let messages = (0..4).map(|n| photo_message(1004 - n, n, "")).collect();
     app.update_in(vcx, |app, _, cx| {
         app.demo_fill_shared_media(SharedMediaTab::Media, messages, cx);
@@ -52,7 +52,7 @@ fn allowed(forward: bool, delete: bool) -> MessageActions {
     }
 }
 
-fn tick(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64, actions: MessageActions) {
+fn tick(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64, actions: MessageActions) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session
@@ -65,7 +65,7 @@ fn tick(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64, actions: M
     vcx.run_until_parked();
 }
 
-fn selected(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> Vec<i64> {
+fn selected(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> Vec<i64> {
     app.read_with(vcx, |app, _| {
         app.session()
             .map(|s| s.media.shared_media.selected_ids())

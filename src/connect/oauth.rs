@@ -1,7 +1,7 @@
 //! Telegram OAuth approval driver calls (`updateNewOauthRequest`, `getOauthLinkInfo`,
 //! `checkOauthRequestMatchCode`, `acceptOauthRequest`, `declineOauthRequest`).
 //!
-//! TON Connect policy: Quill never creates TON Connect sessions or wallet proofs.
+//! TON Connect policy: Oxiplane never creates TON Connect sessions or wallet proofs.
 //! `accept_oauth_request` hardcodes `ton_connect_connect_data: null`.
 
 use super::*;

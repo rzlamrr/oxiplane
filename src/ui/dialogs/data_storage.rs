@@ -3,15 +3,15 @@
 //! per-chat rows (`getStorageStatistics` with `chat_limit` 50) and "Clear
 //! cache" (`removeAllFilesFromDownloads`), and network usage.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::index_sliders::StepSlider;
 use super::super::*;
 use crate::ui::settings_window::rows::{detail_row, group};
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::data_settings::{AutoDownloadNetSettings, DataStoragePrefs};
-use quill::lang::{keys, tr, tr_with};
+use oxi::data_settings::{AutoDownloadNetSettings, DataStoragePrefs};
+use oxi::lang::{keys, tr, tr_with};
 /// Slice S4: bytes formatter that handles 0 and GB — the shared
 /// `format_bytes` returns "" for 0 and tops out at MB.
 pub(crate) fn format_storage_bytes(n: i64) -> String {
@@ -41,8 +41,8 @@ impl StorageScroll {
     }
 }
 
-impl QuillApp {
-    /// Settings on the storage list. The scroll waits on nothing Quill
+impl OxiApp {
+    /// Settings on the storage list. The scroll waits on nothing Oxiplane
     /// keeps: it is one callback of the main window's next frame, which
     /// runs when that window draws (however late) and goes with the window.
     pub(crate) fn open_local_storage(&mut self, cx: &mut Context<Self>) {
@@ -63,7 +63,7 @@ impl QuillApp {
     /// view state, clear the last "Cache cleared" note, and fire the
     /// storage + presets fetches (both guarded: once per session).
     pub(crate) fn open_data_storage(&mut self, cx: &mut Context<Self>) {
-        self.open_settings(Some(quill::settings_catalog::Page::DataStorage), cx);
+        self.open_settings(Some(oxi::settings_catalog::Page::DataStorage), cx);
         self.close_auto_download();
         self.forget_storage_sliders();
         self.settings.storage_confirm = None;
@@ -77,7 +77,7 @@ impl QuillApp {
             demo.settings.reset_storage_freed();
             if demo.settings.privacy_data.network.data().is_none() {
                 demo.settings.privacy_data.network =
-                    quill::state::fetch::Fetch::Ready(super::data_extra::demo_network_usage());
+                    oxi::state::fetch::Fetch::Ready(super::data_extra::demo_network_usage());
             }
         }
         cx.notify();
@@ -123,7 +123,7 @@ impl QuillApp {
         if let Some(session) = self.session_mut() {
             session.settings.data_storage_save.clear();
             if session.settings.storage_clear.failed().is_some() {
-                session.settings.storage_clear = quill::state::StorageClear::Idle;
+                session.settings.storage_clear = oxi::state::StorageClear::Idle;
             }
         }
     }

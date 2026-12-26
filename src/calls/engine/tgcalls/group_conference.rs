@@ -7,7 +7,7 @@ use super::Native;
 use super::group_callbacks::{GroupContext, context};
 use crate::calls::engine::{FrameCrypto, SsrcOwners};
 use crate::locks::LockExt;
-use quill_calls_sys::{
+use oxi_calls_sys::{
     Loader, qc_group, qc_group_e2e_frame, qc_group_e2e_result_fn, qc_group_media_channel,
 };
 use std::ffi::c_void;

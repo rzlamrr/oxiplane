@@ -3,10 +3,10 @@
 //! `showMediaMenu`; `history_view_add_poll_option.cpp`): a photo or video
 //! from a file, a sticker from the sticker panel, a link, and removing it
 //! again. tdesktop also offers a place when its map picker is available;
-//! Quill has no map picker, so that entry is not shown (tdesktop hides it
+//! Oxiplane has no map picker, so that entry is not shown (tdesktop hides it
 //! too when the picker is unavailable).
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::composer_field::emoji_token;
 use super::super::dialogs::{AttachMode, OptionAttach, OptionMediaSlot, PollPick, Preparing};
 use super::super::media_panel::PanelTab;
@@ -17,9 +17,9 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::{AttachmentKind, direct_media_kind_for};
-use quill::lang::{keys, tr, tr_with};
-use quill::poll::PollOptionInput;
+use oxi::composer::{AttachmentKind, direct_media_kind_for};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::poll::PollOptionInput;
 use std::path::PathBuf;
 
 /// TDLib: an `inputPhoto` photo is at most 10 MB.
@@ -42,7 +42,7 @@ impl AttachTarget {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn attach_ref(&self, target: AttachTarget) -> Option<&OptionAttach> {
         match target {
             AttachTarget::Row(index) => self
@@ -281,7 +281,7 @@ impl QuillApp {
                             ("name", &(file_name(path)).to_string()),
                             (
                                 "size",
-                                &(quill::voice::format_voice_duration(*duration)).to_string(),
+                                &(oxi::voice::format_voice_duration(*duration)).to_string(),
                             ),
                         ],
                     ),
@@ -389,10 +389,10 @@ impl QuillApp {
             let path = path.clone();
             async move {
                 match kind {
-                    AttachmentKind::Video => quill::video::probe_local_video(&path).map(|probe| {
+                    AttachmentKind::Video => oxi::video::probe_local_video(&path).map(|probe| {
                         // A frame to show while the clip is attached; the
                         // clip still goes without one if ffmpeg cannot.
-                        let frame = quill::video_edit::render_frame(&path, 0, 0, false).ok();
+                        let frame = oxi::video_edit::render_frame(&path, 0, 0, false).ok();
                         (
                             PollOptionInput::Video {
                                 path: path.to_string_lossy().into_owned(),
@@ -593,7 +593,7 @@ impl QuillApp {
     /// sticker. `true` when it was taken here (it is not sent).
     pub(in crate::ui) fn route_poll_option_sticker(
         &mut self,
-        file_id: quill::ids::FileId,
+        file_id: oxi::ids::FileId,
         emoji: &str,
         size: (i32, i32),
         cx: &mut Context<Self>,

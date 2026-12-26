@@ -1,6 +1,6 @@
 //! The reaction options a demo message menu starts with.
-use quill::ids::{ChatId, MessageId};
-use quill::state::{MessageReactionOptions, MessageReactionsState, ReactionChoice, Session};
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::{MessageReactionOptions, MessageReactionsState, ReactionChoice, Session};
 
 /// The reactions a demo message menu offers, as TDLib answers for a chat that
 /// allows every emoji: seven quick ones in the strip, the rest behind the

@@ -1,20 +1,20 @@
-//! The update timer and "Updated to Quill X".
-use crate::ui::app::QuillApp;
+//! The update timer and "Updated to Oxiplane X".
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::updater::{ReleaseInfo, UpdateState};
+use oxi::updater::{ReleaseInfo, UpdateState};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -32,7 +32,7 @@ fn release() -> ReleaseInfo {
 }
 
 /// Neither the 4-hour timer nor the Check button may replace "Updated to
-/// Quill X": the changelog is acknowledged by the user, not by a check.
+/// Oxiplane X": the changelog is acknowledged by the user, not by a check.
 #[gpui_kit::test]
 fn a_check_leaves_the_updated_notice_for_the_user(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
@@ -100,15 +100,15 @@ fn a_quit_that_never_lands_ends_in_install_failed(cx: &mut TestAppContext) {
 /// the release that fixes it.
 #[gpui_kit::test]
 fn the_timer_finds_a_newer_release_after_a_failed_download(cx: &mut TestAppContext) {
-    let _forced = quill::update_install::force_answers();
+    let _forced = oxi::update_install::force_answers();
     let (app, mut vcx) = new_app(cx);
     let newer = ReleaseInfo {
         version: "999.1.0".into(),
         ..release()
     };
-    quill::updater::force_latest_release(Some(newer));
-    quill::update_install::force_self_update_available(Some(Err(
-        quill::update_install::Unavailable::PackageManager,
+    oxi::updater::force_latest_release(Some(newer));
+    oxi::update_install::force_self_update_available(Some(Err(
+        oxi::update_install::Unavailable::PackageManager,
     )));
     app.update(&mut vcx, |app, cx| {
         app.preferences.update_state = UpdateState::DownloadFailed(release(), "checksum");
@@ -135,12 +135,12 @@ fn the_timer_finds_a_newer_release_after_a_failed_download(cx: &mut TestAppConte
 /// A recheck that fails offline keeps the failed download's release on offer.
 #[gpui_kit::test]
 fn a_failed_recheck_keeps_the_release_of_a_failed_download(cx: &mut TestAppContext) {
-    let _forced = quill::update_install::force_answers();
+    let _forced = oxi::update_install::force_answers();
     let (app, mut vcx) = new_app(cx);
-    quill::updater::force_latest_release(None);
-    quill::updater::force_check_failure(Some("offline"));
-    quill::update_install::force_self_update_available(Some(Err(
-        quill::update_install::Unavailable::PackageManager,
+    oxi::updater::force_latest_release(None);
+    oxi::updater::force_check_failure(Some("offline"));
+    oxi::update_install::force_self_update_available(Some(Err(
+        oxi::update_install::Unavailable::PackageManager,
     )));
     app.update(&mut vcx, |app, cx| {
         app.preferences.update_state = UpdateState::DownloadFailed(release(), "checksum");

@@ -1,5 +1,5 @@
 //! Screenshot demo: `ready-story-editor` opens the story editor on a
-//! showcase photo. With `QUILL_DEMO_STORY_EDITOR=paint` it is in Paint with
+//! showcase photo. With `OXI_DEMO_STORY_EDITOR=paint` it is in Paint with
 //! a framed text, a shape, a pen stroke and an emoji on the photo, enhanced
 //! a little; `text` is typing a new text; `shapes` has the shapes menu open;
 //! `video` opens a clip instead, in Paint, unlocked with its trim strip and
@@ -9,19 +9,19 @@
 
 use super::input::Pointer;
 use super::{Panel, StoryEditor, load_photo};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::demo_media_allowlist;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::story_scene::{ItemKind, Rgba, ShapeItem, ShapeKind, TextStyle};
+use oxi::clock::Instant;
+use oxi::story_scene::{ItemKind, Rgba, ShapeItem, ShapeKind, TextStyle};
 
 register_demos![
     DemoSpec::chats(
         "ready-story-editor",
         "screenshot demo — story editor on a picked photo"
     )
-    .setup(QuillApp::demo_story_editor),
+    .setup(OxiApp::demo_story_editor),
 ];
 
 fn at(x: f64, y: f64) -> Pointer {
@@ -33,9 +33,9 @@ fn at(x: f64, y: f64) -> Pointer {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_story_editor(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let variant = std::env::var("QUILL_DEMO_STORY_EDITOR").unwrap_or_default();
+        let variant = std::env::var("OXI_DEMO_STORY_EDITOR").unwrap_or_default();
         self.open_story_composer(window, cx);
         if variant == "video" {
             self.demo_story_video(cx);
@@ -63,8 +63,8 @@ impl QuillApp {
             "music" => {
                 editor.enter_paint();
                 editor.panel = Panel::Media;
-                self.stories.composer.music = quill::story_music::StoryMusicSlot::Picked(
-                    quill::story_music::StoryMusicPick {
+                self.stories.composer.music = oxi::story_music::StoryMusicSlot::Picked(
+                    oxi::story_music::StoryMusicPick {
                         path: "night-drive.mp3".into(),
                         title: "Night Drive".into(),
                         performer: "The Midnight Owls".into(),
@@ -83,7 +83,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_story_video(&mut self, cx: &mut Context<Self>) {
         let clip = demo_media_allowlist().join("demo-clip-12s.mp4");
         let Some(opened) = super::video::open_video(&clip) else {
@@ -169,7 +169,7 @@ fn nudge(editor: &mut StoryEditor, dx: f64, dy: f64) {
     }
 }
 
-fn move_item(editor: &mut StoryEditor, number: quill::story_scene::EntryNumber, dx: f64, dy: f64) {
+fn move_item(editor: &mut StoryEditor, number: oxi::story_scene::EntryNumber, dx: f64, dy: f64) {
     if let Some(item) = editor.scene.item(number) {
         let mut placement = item.placement;
         placement.x += dx;

@@ -1,5 +1,5 @@
 //! Settings › Appearance › Glass effects › Glassiness: a notched slider
-//! from a few touches of glass to everything (`quill::glass::Glassiness`).
+//! from a few touches of glass to everything (`oxi::glass::Glassiness`).
 //! Each notch adds one group of surfaces (`GlassRole::notch`); the names
 //! sit under the notches and a line says what the chosen one adds.
 //! Customize… unfolds a checkbox per group for a mix of one's own
@@ -9,7 +9,7 @@
 //! without it.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::QuillApp;
+use crate::ui::OxiApp;
 use gpui_kit::component::Sizable as _;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::checkbox::Checkbox;
@@ -17,8 +17,8 @@ use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::glass::{GlassCoverage, Glassiness};
-use quill::lang::{Key, keys, tr};
+use oxi::glass::{GlassCoverage, Glassiness};
+use oxi::lang::{Key, keys, tr};
 
 /// Whether the group checkboxes show under the slider.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,7 +72,7 @@ fn group_id(group: Glassiness) -> &'static str {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Build the slider on the prefs' coverage, unless it already shows it.
     /// Called as the Appearance page renders. A stored mix opens with the
     /// checkboxes unfolded, as they are what set it.

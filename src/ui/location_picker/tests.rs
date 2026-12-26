@@ -3,33 +3,33 @@
 //! zooms by button and wheel; the search narrows the venues; a pick
 //! sends and closes; Escape closes; a denied location says so.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, MouseButton, ScrollDelta, ScrollEvent, TestAppContext,
     VisualTestContext, point, px, size,
 };
-use quill::ids::ChatId;
-use quill::location_picker::{
+use oxi::ids::ChatId;
+use oxi::location_picker::{
     AddressLine, GeoOutcome, HereState, LocationPicker, LocationSharing, MapView, VenueView,
 };
 use std::time::Duration;
 
 const OPEN: ChatId = ChatId(11);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -67,12 +67,12 @@ fn click(vcx: &mut VisualTestContext, selector: &str) {
     frames(vcx);
 }
 
-fn dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
 fn picker<T>(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     read: impl FnOnce(&LocationPicker) -> T,
 ) -> Option<T> {
@@ -83,11 +83,11 @@ fn picker<T>(
     })
 }
 
-fn view(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> MapView {
+fn view(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> MapView {
     picker(app, vcx, |picker| picker.view()).expect("the picker is open")
 }
 
-fn venue_count(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
+fn venue_count(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> usize {
     picker(app, vcx, |picker| match picker.venues() {
         VenueView::Found(venues) => venues.len(),
         _ => 0,
@@ -95,7 +95,7 @@ fn venue_count(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
     .unwrap_or(0)
 }
 
-fn open_picker(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_picker(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.open_chat(OPEN);
@@ -252,7 +252,7 @@ fn the_search_narrows_the_venues_and_closing_it_brings_them_back(cx: &mut TestAp
 
 /// The search field is open exactly while the picker holds a query.
 fn field_agrees_with_picker(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     open: bool,
 ) -> bool {

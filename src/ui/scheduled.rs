@@ -7,13 +7,13 @@
 //! `docs/decisions/codex-scheduled-messages.md`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_sends::SendSlot;
 use super::danger_dark;
 use super::message_text::format_unix_date_time;
 use super::scheduled_box::ScheduledLoad;
 use super::shell::DialogKind;
-use super::shell::QuillShell;
+use super::shell::OxiShell;
 use super::wall_clock::WallClock;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -25,14 +25,14 @@ use gpui_kit::component::time_field::{HourCycle, TimePrecision};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::{ComposerEdit, ComposerScheduling};
-use quill::ids::MessageId;
-use quill::lang::{keys, tr, tr_with};
-use quill::schedule::{
+use oxi::composer::{ComposerEdit, ComposerScheduling};
+use oxi::ids::MessageId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::schedule::{
     MAX_SCHEDULE_SECS, MIN_SCHEDULE_SECS, ScheduleError, ScheduleKind, default_schedule_time,
     parse_picker_stamp, repeat_period_text, validate_send_date,
 };
-use quill::telegram::envelope::{
+use oxi::telegram::envelope::{
     ChatKind, MessageSchedulingState, MessageSendState, ParsedMessage, effective_content,
 };
 use std::cell::Cell;
@@ -117,10 +117,10 @@ pub(super) struct SchedulePicker {
 /// The test environment of Telegram adds two short repeat periods
 /// (`session->isTestMode()` in tdesktop).
 pub(super) fn using_test_dc() -> bool {
-    std::env::var("QUILL_USE_TEST_DC")
+    std::env::var("OXI_USE_TEST_DC")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
-        || quill::advanced::test_environment::active_is_test()
+        || oxi::advanced::test_environment::active_is_test()
 }
 
 /// `YYYY-MM-DDTHH:MM:00` of a unix time in the local zone, the shape
@@ -158,7 +158,7 @@ impl TimePicker {
         state: Entity<DatePickerState>,
         initial: i64,
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Self {
         if let Some(value) = picker_value(initial, cx) {
             state.update(cx, |state, cx| state.set_date_time(value, window, cx));
@@ -172,7 +172,7 @@ impl TimePicker {
 /// restrict-until picker of the member dialogs.
 pub(super) fn new_date_time_picker(
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     initial: i64,
     max_ahead_secs: i64,
 ) -> TimePicker {
@@ -210,7 +210,7 @@ pub(super) fn picked_unix(picker: &TimePicker, lead: i64, cx: &App) -> Option<i6
         .map(|civil| clock.resolve(&civil, picker.initial, lead))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Reminder wording in Saved Messages (the chat with yourself),
     /// schedule wording everywhere else (`SendMenu::Type::Reminder`).
     pub(super) fn schedule_kind(&self) -> ScheduleKind {
@@ -428,7 +428,7 @@ impl QuillApp {
             }
             ScheduleTarget::Share => {
                 self.submit_share(
-                    quill::share_box::ShareSend::Scheduled(scheduling),
+                    oxi::share_box::ShareSend::Scheduled(scheduling),
                     window,
                     cx,
                 );
@@ -582,13 +582,13 @@ impl QuillApp {
     /// via `window.open_dialog`. Esc / backdrop / ✕ clear state via
     /// `on_close`.
     pub(super) fn build_scheduled_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Scheduled, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Scheduled, |this, _, cx| {
                 this.close_scheduled_dialog();
                 cx.notify();
             });
@@ -619,7 +619,7 @@ impl QuillApp {
             .session()
             .and_then(|s| Some(s.scheduled_in(s.open_chat_id()?).map(|m| m.id).collect()))
             .unwrap_or_default();
-        quill::selection_pin::prune_selected(&mut selected, &existing);
+        oxi::selection_pin::prune_selected(&mut selected, &existing);
         selected
     }
 
@@ -630,7 +630,7 @@ impl QuillApp {
         if ids.is_empty() {
             return;
         }
-        let question = quill::selection_pin::send_now_question(ids.len());
+        let question = oxi::selection_pin::send_now_question(ids.len());
         let app = cx.entity().downgrade();
         window.open_alert_dialog(cx, move |alert, _, _| {
             let (app, ids) = (app.clone(), ids.clone());
@@ -660,7 +660,7 @@ impl QuillApp {
         if ids.is_empty() {
             return;
         }
-        let question = quill::selection_pin::delete_question(ids.len());
+        let question = oxi::selection_pin::delete_question(ids.len());
         let app = cx.entity().downgrade();
         window.open_alert_dialog(cx, move |alert, _, _| {
             let (app, ids) = (app.clone(), ids.clone());
@@ -925,7 +925,7 @@ crate::ui::shell::register_dialogs! {
     Scheduled => DialogSpec::new(
         300,
         |app| app.chat_ui.scheduled_box.is_open(),
-        QuillApp::build_scheduled_dialog,
+        OxiApp::build_scheduled_dialog,
     )
     .per_window()
     .close(|app, _, cx| {

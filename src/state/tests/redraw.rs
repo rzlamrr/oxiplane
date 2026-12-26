@@ -57,7 +57,7 @@ fn a_status_that_did_not_change_needs_nothing() {
     // Online again with a new expiry: the same `Online` status.
     let session = two_chats();
     assert_eq!(need(&session, &status(12, ONLINE)), RedrawNeed::Nothing);
-    // A user Quill never loaded is not drawn anywhere.
+    // A user Oxiplane never loaded is not drawn anywhere.
     assert_eq!(need(&session, &status(99, OFFLINE)), RedrawNeed::Nothing);
 }
 
@@ -191,7 +191,7 @@ fn file(id: i32, completed: bool) -> String {
     format!(
         r#"{{"@type":"updateFile","file":{{"@type":"file","id":{id},"size":24,"expected_size":24,"local":{{"@type":"localFile","path":"{path}","can_be_downloaded":true,"can_be_deleted":false,"is_downloading_active":{active},"is_downloading_completed":{completed},"download_offset":0,"downloaded_prefix_size":0,"downloaded_size":{size}}},"remote":{{"@type":"remoteFile","id":"r","unique_id":"u","is_uploading_active":false,"is_uploading_completed":true,"uploaded_size":24}}}}}}"#,
         path = if completed {
-            "/tmp/quill-redraw-test"
+            "/tmp/oxi-redraw-test"
         } else {
             ""
         },
@@ -251,7 +251,7 @@ fn errors_answering_our_requests_redraw_now() {
         id.0
     );
     assert_eq!(need(&session, &error), RedrawNeed::Now);
-    // So is an answer to a request Quill no longer tracks.
+    // So is an answer to a request Oxiplane no longer tracks.
     assert_eq!(
         need(&session, r#"{"@type":"ok","@extra":"424242"}"#),
         RedrawNeed::Now

@@ -34,7 +34,7 @@ impl HelperWriter {
 
     fn spawn_with_capacity(mut sink: impl Write + Send + 'static, capacity: usize) -> Self {
         let (queue, messages) = sync_channel::<Vec<u8>>(capacity);
-        let started = quill::thread_guard::spawn_guarded("quill-webview-writer", move || {
+        let started = oxi::thread_guard::spawn_guarded("oxi-webview-writer", move || {
             for message in messages {
                 if sink
                     .write_all(&message)
@@ -61,7 +61,7 @@ impl HelperWriter {
     }
 }
 
-pub(super) use quill_webview_protocol::lines::{Line, read_bounded_line};
+pub(super) use oxi_webview_protocol::lines::{Line, read_bounded_line};
 
 #[cfg(test)]
 mod tests {

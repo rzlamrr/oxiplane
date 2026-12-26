@@ -1,26 +1,26 @@
 //! Screenshot demo for the shared empty state: `ready-chat-list-empty`
-//! shows the chat list with nothing in it. `QUILL_DEMO_CHAT_LIST_EMPTY`
+//! shows the chat list with nothing in it. `OXI_DEMO_CHAT_LIST_EMPTY`
 //! picks which: `none` (default, no chats at all), `folder`, `unread`,
 //! `archive` or `community` (still loading).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::{ChatListFilter, QuillApp};
+use crate::ui::app::{ChatListFilter, OxiApp};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 
 register_demos![
     DemoSpec::chat_list("ready-chat-list-empty").setup(|app, _, _| app.demo_chat_list_empty())
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_chat_list_empty(&mut self) {
-        let kind = std::env::var("QUILL_DEMO_CHAT_LIST_EMPTY").unwrap_or_default();
+        let kind = std::env::var("OXI_DEMO_CHAT_LIST_EMPTY").unwrap_or_default();
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
-        session.chat_list.main_paging = quill::state::ListPaging::Exhausted;
+        session.chat_list.main_paging = oxi::state::ListPaging::Exhausted;
         match kind.as_str() {
             "folder" => {
-                session.chat_list.chat_folders = vec![quill::telegram::envelope::ChatFolderInfo {
+                session.chat_list.chat_folders = vec![oxi::telegram::envelope::ChatFolderInfo {
                     id: 9,
                     name: "Travel".into(),
                     icon_name: "Custom".into(),

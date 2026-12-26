@@ -3,13 +3,13 @@
 //! simulated pointer moves and the executor's manual clock.
 
 use super::context_menu_focus_tests::{new_app, open_chat_menu};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::menu_states::ChatMenuSubmenu;
 use gpui_kit::component::menu::SUBMENU_AIM_REST;
 use gpui_kit::{
     Bounds, Entity, Modifiers, Pixels, Point, Role, TestAppContext, VisualTestContext, point, px,
 };
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// The drawn rows of the menu's own column (the submenu's sit to its
 /// right), top to bottom.
@@ -33,13 +33,13 @@ fn menu_rows(vcx: &mut VisualTestContext) -> Vec<(String, Bounds<Pixels>)> {
     column
 }
 
-fn submenu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatMenuSubmenu> {
+fn submenu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatMenuSubmenu> {
     app.read_with(vcx, |app, _| {
         app.message_ui.menu.row().and_then(|menu| menu.submenu)
     })
 }
 
-fn holds(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn holds(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.frame.menu.items.aim.holds())
 }
 
@@ -51,7 +51,7 @@ fn move_to(vcx: &mut VisualTestContext, position: Point<Pixels>) {
 /// Opens the chat menu and the Mute submenu by pointing at its row's middle.
 /// Returns the Mute row and the row under it.
 fn point_at_mute(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> (Bounds<Pixels>, Bounds<Pixels>) {
     open_chat_menu(app, vcx);

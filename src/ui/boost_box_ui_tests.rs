@@ -1,30 +1,30 @@
 //! The boost box opens from session state, renders each phase and takes
 //! row clicks without boosting anything (needs the `demo-capture` feature
 //! for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::boost_box::{BoostBoxState, BoostDecision, BoostNotice, BoostPhase};
-use quill::telegram::envelope::{ParsedBoostSlot, ParsedBoostStatus};
+use oxi::boost_box::{BoostBoxState, BoostDecision, BoostNotice, BoostPhase};
+use oxi::telegram::envelope::{ParsedBoostSlot, ParsedBoostStatus};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -44,7 +44,7 @@ fn slot(id: i32, chat_id: i64, cooldown: i32) -> ParsedBoostSlot {
 }
 
 /// Open a box on the demo's first chat, with a status loaded.
-fn open_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> i64 {
+fn open_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> i64 {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let chat_id = *session.chats.keys().min().expect("a chat");
@@ -64,7 +64,7 @@ fn open_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> i64 {
     })
 }
 
-fn set_phase(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, decision: BoostDecision) {
+fn set_phase(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, decision: BoostDecision) {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         session
@@ -90,8 +90,8 @@ fn the_box_opens_from_session_state_and_every_phase_renders(cx: &mut TestAppCont
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         session.groups.boost_box.as_mut().expect("box open").phase =
-            quill::boost_box::BoostPhase::Working(quill::boost_box::BoostWork::Boosting {
-                request: quill::ids::RequestId(1),
+            oxi::boost_box::BoostPhase::Working(oxi::boost_box::BoostWork::Boosting {
+                request: oxi::ids::RequestId(1),
                 reassign: None,
             });
         cx.notify();
@@ -150,7 +150,7 @@ fn a_row_click_picks_a_boost_and_a_waiting_row_does_not(cx: &mut TestAppContext)
         assert_eq!(selected, &vec![1]);
         assert_eq!(
             state.note(),
-            Some(quill::boost_box::waiting_note(0).as_str())
+            Some(oxi::boost_box::waiting_note(0).as_str())
         );
     });
 }

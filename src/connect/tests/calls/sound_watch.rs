@@ -31,7 +31,7 @@ fn a_connected_call_without_sound_reopens_its_output_once() {
 }
 
 #[test]
-fn a_call_with_sound_stays_on_quills_output() {
+fn a_call_with_sound_stays_on_oxis_output() {
     let (dir, mut driver, handle) = connected_call();
     handle.set_call_sound(
         77,

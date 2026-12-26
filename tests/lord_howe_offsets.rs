@@ -2,8 +2,8 @@
 //! 15:30 UTC. Its own test binary, since it sets `TZ` for the process.
 #![cfg(unix)]
 
-use quill::local_time::{CivilTime, utc_offset_at};
-use quill::schedule::civil_to_unix_with;
+use oxi::local_time::{CivilTime, utc_offset_at};
+use oxi::schedule::civil_to_unix_with;
 
 /// 2026-10-03 15:30 UTC: Lord Howe's 02:00 +10:30 becomes 02:30 +11.
 const SWITCH: i64 = 1_791_041_400;

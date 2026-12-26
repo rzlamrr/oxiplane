@@ -1,29 +1,29 @@
 //! The UI of the account on screen, as one value.
 //!
-//! `QuillApp` draws for one account at a time. Everything that account has
+//! `OxiApp` draws for one account at a time. Everything that account has
 //! open (its chat list, history, composer, viewer, boxes, menus, the mini
 //! app) sits in [`OnScreen`], and an account switch replaces that value
-//! whole ([`QuillApp::replace_screen`]): nothing a box or a viewer held for
+//! whole ([`OxiApp::replace_screen`]): nothing a box or a viewer held for
 //! the old account can act for the new one, and no list of fields to clear
 //! has to be kept. Telegram Desktop does the same with one
 //! `SessionController` per account on screen. Design and the state of the
 //! migration: docs/decisions/account-scoped-ui-state.md.
 //!
 //! A feature struct (`ui/<feature>_state.rs`) is a field here unless it is
-//! the process's (then it is a field of `QuillApp`, listed in
+//! the process's (then it is a field of `OxiApp`, listed in
 //! `scripts/app-wide-state.txt`). Every field type implements [`Farewell`]:
 //! what that feature tells TDLib, disk or the OS through the *old* client
 //! before its state is dropped. Most say nothing.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::WindowExt;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::composer::should_send_on_enter;
-use quill::connect::LiveConnect;
-use quill::lang::{keys, tr};
-use quill::settings::ChatPrefs;
+use oxi::composer::should_send_on_enter;
+use oxi::connect::LiveConnect;
+use oxi::lang::{keys, tr};
+use oxi::settings::ChatPrefs;
 
 /// One account's turn on screen. Monotonic per process: A → B → A gives A a
 /// new epoch, so a continuation from its first turn (a box that is gone)
@@ -48,11 +48,11 @@ impl ScreenEpoch {
 /// the session and the recording at once); the forcing function is the
 /// `impl`, one per field type of [`OnScreen`].
 pub(crate) trait Farewell {
-    fn farewell(_app: &mut QuillApp, _window: &mut Window, _cx: &mut Context<QuillApp>) {}
+    fn farewell(_app: &mut OxiApp, _window: &mut Window, _cx: &mut Context<OxiApp>) {}
 }
 
 impl<T: Farewell> Farewell for Box<T> {
-    fn farewell(app: &mut QuillApp, window: &mut Window, cx: &mut Context<QuillApp>) {
+    fn farewell(app: &mut OxiApp, window: &mut Window, cx: &mut Context<OxiApp>) {
         T::farewell(app, window, cx);
     }
 }
@@ -61,7 +61,7 @@ impl<T: Farewell> Farewell for Box<T> {
 /// (`HistoryUi`'s farewell).
 impl Farewell for Entity<TextareaState> {}
 
-/// Declares one owner's state struct and the `QuillApp` method that runs
+/// Declares one owner's state struct and the `OxiApp` method that runs
 /// every field's goodbye in field order, with the arguments that method
 /// passes on (`=> (self, ...)`). One list: a field cannot be
 /// declared without its goodbye (its type implements the owner's trait),
@@ -93,7 +93,7 @@ macro_rules! on_screen_fields {
             pub(super) const FIELD_NAMES: &'static [&'static str] = &[$(stringify!($field)),+];
         }
 
-        impl QuillApp {
+        impl OxiApp {
             $(#[$fmeta])*
             pub(super) fn $farewell $params {
                 $( <$ty as $trait>::farewell $pass; )+
@@ -104,7 +104,7 @@ macro_rules! on_screen_fields {
 pub(in crate::ui) use on_screen_fields;
 
 /// The screen and its client. A client put on the screen
-/// (`QuillApp::put_on_screen`) must be replaced before it leaves; a client
+/// (`OxiApp::put_on_screen`) must be replaced before it leaves; a client
 /// that left with no window at hand (`screen_leaves_later`) leaves this
 /// screen's goodbyes and replacement still to run, and no client may be put
 /// on it before they have.
@@ -265,9 +265,9 @@ impl OnScreen {
         chat_prefs: &ChatPrefs,
         status_note: String,
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Self {
-        let composer = QuillApp::new_composer_field(chat_prefs.send_key_mode, window, cx);
+        let composer = OxiApp::new_composer_field(chat_prefs.send_key_mode, window, cx);
         let emoji_search_input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_MISC_SEARCH_EMOJI))
@@ -313,9 +313,9 @@ impl OnScreen {
                 if let InputEvent::PressEnter { secondary, shift } = event {
                     let marked = state.update(cx, |input, cx| input.marked_text_range(window, cx));
                     if should_send_on_enter(
-                        quill::composer::enter_event_from_kit(*shift, *secondary, marked),
+                        oxi::composer::enter_event_from_kit(*shift, *secondary, marked),
                         // Not a chat composer: the send-key setting does not apply.
-                        quill::composer::SendKeyMode::Enter,
+                        oxi::composer::SendKeyMode::Enter,
                     ) {
                         this.activate_first_search_result(window, cx);
                     }
@@ -323,12 +323,12 @@ impl OnScreen {
             },
         )
         .detach();
-        let chat_search_input = QuillApp::new_chat_search_field(window, cx);
-        let member_search_input = QuillApp::new_member_search_field(window, cx);
-        let forward_search_input = QuillApp::new_forward_search_field(window, cx);
+        let chat_search_input = OxiApp::new_chat_search_field(window, cx);
+        let member_search_input = OxiApp::new_member_search_field(window, cx);
+        let forward_search_input = OxiApp::new_forward_search_field(window, cx);
         let history = super::history_state::HistoryUi::new(cx);
         // The scroller notifies on every scroll: drives the floating date.
-        QuillApp::observe_history_scroll(&history, None, cx);
+        OxiApp::observe_history_scroll(&history, None, cx);
         let message_ui = super::message_state::MessageUi::new(window, cx);
         super::history_a11y::install(&message_ui.history_focus, window, cx);
         Self {
@@ -416,7 +416,7 @@ impl OnScreen {
 /// renders, and the app is its one owner. A `&mut` reached this way borrows
 /// the whole app, so an expression that also needs a disjoint app field
 /// spells `self.screen.<field>`.
-impl std::ops::Deref for QuillApp {
+impl std::ops::Deref for OxiApp {
     type Target = OnScreen;
 
     fn deref(&self) -> &OnScreen {
@@ -424,13 +424,13 @@ impl std::ops::Deref for QuillApp {
     }
 }
 
-impl std::ops::DerefMut for QuillApp {
+impl std::ops::DerefMut for OxiApp {
     fn deref_mut(&mut self) -> &mut OnScreen {
         &mut self.screen
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The screen the account on screen draws on now.
     pub(in crate::ui) fn screen_epoch(&self) -> ScreenEpoch {
         self.screen.epoch
@@ -456,7 +456,7 @@ impl QuillApp {
         self.twofa_forget_flow();
         // The side column slides out drawing the panels it last had, which
         // name the old account's users and chats.
-        self.frame.panels = super::panel_reveal::PanelReveal::new(quill::clock::Instant::now());
+        self.frame.panels = super::panel_reveal::PanelReveal::new(oxi::clock::Instant::now());
         cx.notify();
     }
 
@@ -546,8 +546,8 @@ impl QuillApp {
         );
         self.screen.client = ScreenClient::Filled;
         // The private media scratch is this account's from here on.
-        quill::local_path::set_media_cache_scope(&live.driver.session.account);
-        quill::telegram::name_accent::set_active_account(&live.driver.session.account);
+        oxi::local_path::set_media_cache_scope(&live.driver.session.account);
+        oxi::telegram::name_accent::set_active_account(&live.driver.session.account);
         self.live = Some(live);
     }
 }
@@ -560,7 +560,7 @@ impl QuillApp {
 /// the other card). tdesktop ties these to the session's window
 /// controller, which goes away with the session; here they are the
 /// screen's, which is replaced.
-impl QuillApp {
+impl OxiApp {
     /// End every surface bound to the account on screen. Runs while
     /// `self.live` is still that account's client, so what a surface tells
     /// TDLib on close (the mini app's `closeWebApp`, the story's

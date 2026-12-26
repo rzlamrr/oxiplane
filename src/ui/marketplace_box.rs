@@ -1,9 +1,9 @@
 //! The "Buy a collectible by name" box's own state: which chat it buys
 //! for, the privacy choice and the last error. The quote and the purchase
-//! live in the session (`quill::marketplace::GiftPurchase`).
+//! live in the session (`oxi::marketplace::GiftPurchase`).
 #![deny(clippy::indexing_slicing)]
 
-use quill::ids::{ChatId, RequestId};
+use oxi::ids::{ChatId, RequestId};
 
 /// What the box holds for one chat. The chat is fixed when the box opens:
 /// the Send Gift box's recipient, or the open chat from the menu. Never the
@@ -32,7 +32,7 @@ impl MarketplaceDraft {
     }
 
     /// Whether the session's purchase is the one this draft asked for.
-    pub(super) fn shows(&self, gift: &quill::marketplace::GiftPurchase) -> bool {
+    pub(super) fn shows(&self, gift: &oxi::marketplace::GiftPurchase) -> bool {
         self.asked == Some(gift.asked)
     }
 }
@@ -75,7 +75,7 @@ impl MarketplaceBox {
 
     /// Whether a reopen resumes the kept draft: the session's `purchase` is
     /// the one it asked for, in whatever stage it is.
-    pub(super) fn resumes(&self, purchase: Option<&quill::marketplace::GiftPurchase>) -> bool {
+    pub(super) fn resumes(&self, purchase: Option<&oxi::marketplace::GiftPurchase>) -> bool {
         match (self.draft(), purchase) {
             (Some(draft), Some(purchase)) => draft.shows(purchase),
             _ => false,
@@ -156,10 +156,10 @@ mod tests {
 
     #[test]
     fn a_fresh_draft_shows_no_purchase_of_an_earlier_box() {
-        use quill::marketplace::{GiftPurchase, GiftPurchaseStage};
+        use oxi::marketplace::{GiftPurchase, GiftPurchaseStage};
         let gift = |request| GiftPurchase {
             chat_id: ChatId(5),
-            recipient: quill::telegram::envelope::MessageSender::User { user_id: 5 },
+            recipient: oxi::telegram::envelope::MessageSender::User { user_id: 5 },
             recipient_name: "Ada".into(),
             requested_name: "PlushPepe-1".into(),
             asked: RequestId(request),
@@ -183,10 +183,10 @@ mod tests {
 
     #[test]
     fn a_failure_after_any_close_shows_on_reopen() {
-        use quill::marketplace::{GiftPurchase, GiftPurchaseStage};
+        use oxi::marketplace::{GiftPurchase, GiftPurchaseStage};
         let failed = |request| GiftPurchase {
             chat_id: ChatId(5),
-            recipient: quill::telegram::envelope::MessageSender::User { user_id: 5 },
+            recipient: oxi::telegram::envelope::MessageSender::User { user_id: 5 },
             recipient_name: "Ada".into(),
             requested_name: "PlushPepe-1".into(),
             asked: RequestId(request),

@@ -285,13 +285,13 @@ fn the_provider_pref_survives_unknown_values() {
     assert_eq!(saved, "microsoft");
 }
 
-/// The real endpoint, by hand: `QUILL_LIVE_TRANSLATE=google cargo test
+/// The real endpoint, by hand: `OXI_LIVE_TRANSLATE=google cargo test
 /// --features ui --lib live_provider -- --ignored --nocapture`.
 #[cfg(feature = "ui")]
 #[test]
 #[ignore = "asks the provider over the network"]
 fn live_provider_translates() {
-    let name = std::env::var("QUILL_LIVE_TRANSLATE").unwrap_or_default();
+    let name = std::env::var("OXI_LIVE_TRANSLATE").unwrap_or_default();
     let provider = TranslateProvider::parse(&name);
     let texts = texts(&["Good morning", "First line\n\nit's <b>5</b> & \"six\""]);
     for to in ["id", "zh-CN", "ru"] {

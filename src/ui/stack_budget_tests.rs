@@ -1,25 +1,25 @@
 //! Windows gives the main thread 1 MB of stack, and a debug build keeps
-//! several copies of `QuillApp` on it while the first window opens. A
-//! `Session` held by value in `QuillApp` (36 KB) once took the launch
+//! several copies of `OxiApp` on it while the first window opens. A
+//! `Session` held by value in `OxiApp` (36 KB) once took the launch
 //! past 1 MB, so the demo session is boxed, and so are `Session`'s large
 //! domains. These bounds catch the next large value held by value in
 //! either type: box it instead of raising the stack size. The first frame
 //! of the main window is bounded too: a render builder that grows past it
 //! goes in smaller functions (docs/decisions/main-thread-stack.md).
-use super::app::QuillApp;
-use quill::state::Session;
+use super::app::OxiApp;
+use oxi::state::Session;
 
 /// About 40 KB today.
-const QUILL_APP_MAX: usize = 48 * 1024;
+const OXI_APP_MAX: usize = 48 * 1024;
 /// About 3.5 KB today.
 const SESSION_MAX: usize = 8 * 1024;
 
 #[test]
-fn quill_app_stays_small_enough_for_the_main_thread() {
-    let size = std::mem::size_of::<QuillApp>();
+fn oxi_app_stays_small_enough_for_the_main_thread() {
+    let size = std::mem::size_of::<OxiApp>();
     assert!(
-        size <= QUILL_APP_MAX,
-        "QuillApp is {size} bytes (limit {QUILL_APP_MAX}): box the large new field"
+        size <= OXI_APP_MAX,
+        "OxiApp is {size} bytes (limit {OXI_APP_MAX}): box the large new field"
     );
 }
 
@@ -44,16 +44,16 @@ fn build_app() {
     use super::screenshot_demo::ScreenshotDemo;
     use gpui_kit::{AppContext, TestAppContext};
 
-    let root = quill::scratch::process_dir("quill-stack-budget");
+    let root = oxi::scratch::process_dir("oxi-stack-budget");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     let mut cx = TestAppContext::single();
     cx.update(gpui_kit::init);
     let demo = ScreenshotDemo::named("ready-chats");
     // An empty window, so this measures the build and not the first frame.
     let vcx = cx.add_empty_window();
     let app =
-        vcx.update(|window, cx| cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo))));
+        vcx.update(|window, cx| cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo))));
     drop(app);
     cx.quit();
 }
@@ -104,7 +104,7 @@ const FIRST_FRAME_DEMOS: [(&str, &str); 6] = [
 /// (docs/decisions/main-thread-stack.md).
 ///
 /// A stack overflow here aborts the whole test binary with no test name
-/// and no assertion message. If `cargo test --bin quill` dies with "has
+/// and no assertion message. If `cargo test --bin oxi` dies with "has
 /// overflowed its stack" on a `first-frame-<demo>` thread, a render builder
 /// on that demo's first frame grew: split it rather than raise this budget.
 #[cfg(feature = "demo-capture")]
@@ -115,20 +115,20 @@ const FIRST_FRAME_STACK_BUDGET: usize = 768 * 1024;
 #[cfg(feature = "demo-capture")]
 fn first_frame(kind: &'static str, selector: &'static str) {
     use super::screenshot_demo::ScreenshotDemo;
-    use super::shell::QuillShell;
+    use super::shell::OxiShell;
     use gpui_kit::component::Root;
     use gpui_kit::test::TestWindowExt;
     use gpui_kit::{AppContext, TestAppContext, VisualTestContext, px, size};
 
-    let root = quill::scratch::process_dir("quill-stack-budget");
+    let root = oxi::scratch::process_dir("oxi-stack-budget");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     let mut cx = TestAppContext::single();
     cx.update(gpui_kit::init);
     let demo = ScreenshotDemo::named(kind);
     let handle = cx.open_window(size(px(1200.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let mut vcx = VisualTestContext::from_window(handle.into(), &cx);

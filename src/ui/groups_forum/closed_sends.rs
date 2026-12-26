@@ -12,7 +12,7 @@ pub(in crate::ui) struct ClosedTopicSend {
     submit: Submit,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The manage dialog closed with `editor` in it: a send still out is
     /// kept until its answer.
     pub(super) fn keep_closed_topic_send(&mut self, editor: TopicEditor) {

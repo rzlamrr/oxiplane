@@ -1,7 +1,7 @@
 use super::{
     Face, PRE_BLOCK_CHROME, QUOTE_BLOCK_CHROME, line_widths, longest_with_extra, widest_pre_block,
 };
-use quill::text::{TextEntity, TextEntityKind, styled_runs};
+use oxi::text::{TextEntity, TextEntityKind, styled_runs};
 
 fn entity(text: &str, needle: &str, kind: TextEntityKind) -> TextEntity {
     let start = text.find(needle).expect("needle");

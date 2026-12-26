@@ -5,16 +5,16 @@
 //! handed from the GIF decoder to the player too.
 
 use super::{Script, calls, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::inline_players::Demand;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 use gpui_kit::{Modifiers, ScrollDelta, ScrollEvent, point};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::telegram::envelope::MessageContent;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::telegram::envelope::MessageContent;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -26,21 +26,21 @@ const MP4_GIF_FILE: i32 = 66;
 const LABELLED_GIF: (i64, i64) = (11, 651);
 const LABELLED_GIF_FILE: i32 = 67;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-video-inline")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -49,7 +49,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn settle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn settle(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for _ in 0..4 {
         app.update_in(vcx, |app, _, cx| app.notify_conversation(cx));
         vcx.update(|window, _| window.refresh());
@@ -59,7 +59,7 @@ fn settle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 
 /// Leave the chat and come back, so its history list picks up the
 /// messages injected meanwhile, and scroll to the newest of them.
-fn reopen_at_bottom(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn reopen_at_bottom(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let other = app
         .read_with(vcx, |app, _| {
             app.session()
@@ -99,7 +99,7 @@ fn queue_scripts(count: usize) -> Vec<Rc<RefCell<Script>>> {
 
 /// The demo chat with autoplay off for videos and GIFs, every inline
 /// player gone.
-fn autoplay_off(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn autoplay_off(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = new_app(cx);
     vcx.update(|window, _| window.activate_window());
     app.update_in(&mut vcx, |app, _, _| {
@@ -111,12 +111,12 @@ fn autoplay_off(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext
     (app, vcx)
 }
 
-fn set_local(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, file: i32, local: bool) {
+fn set_local(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, file: i32, local: bool) {
     app.update_in(vcx, |app, _, _| {
         let session = app.demo_session.as_mut().expect("the demo session");
         assert!(session.media.files.contains_key(&file), "the clip's file");
         session.media.files.update(file, |file| {
-            file.local = quill::telegram::envelope::LocalFileState::from_parts(
+            file.local = oxi::telegram::envelope::LocalFileState::from_parts(
                 file.local.path().to_string(),
                 file.local.can_be_downloaded(),
                 false,
@@ -128,12 +128,12 @@ fn set_local(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, file: i32, loc
 }
 
 /// What the poll loop does after a download lands.
-fn land(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn land(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, _, cx| app.resume_play_intent(cx));
     settle(app, vcx);
 }
 
-fn round_note(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> MessageContent {
+fn round_note(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> MessageContent {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|session| session.histories.get(&ROUND.0))
@@ -330,7 +330,7 @@ fn a_second_press_while_the_round_video_downloads_cancels_it(cx: &mut TestAppCon
     let MessageContent::VideoNote(note) = round_note(&app, vcx) else {
         panic!("message 611 is a round video");
     };
-    let press = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let press = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update_in(vcx, |app, _, cx| {
             app.play_video_note(ChatId(ROUND.0), MessageId(ROUND.1), &note, cx);
         });
@@ -363,7 +363,7 @@ fn one_press_on_a_voice_note_plays_it_once_downloaded(cx: &mut TestAppContext) {
         crate::ui::audio_playback::apply_ready_voice(session, &app.demo_ui.sink, &app.demo_ui.seq);
     });
     set_local(&app, vcx, VOICE_FILE, false);
-    let press = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let press = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update_in(vcx, |app, _, cx| {
             app.press_media(FileId(VOICE_FILE), cx, |app, cx| {
                 app.toggle_voice_playback(

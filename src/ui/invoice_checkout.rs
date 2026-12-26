@@ -8,24 +8,24 @@
 //! in the checkout.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_base::{Disableable, StyledExt};
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::gift_manage::PremiumGiftOption;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::payment_invoice::{
+use oxi::gift_manage::PremiumGiftOption;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::payment_invoice::{
     InputInvoice, giveaway_invoice, invoice_link_invoice, premium_gift_invoice,
     premium_gift_stars_invoice, stars_pack_invoice,
 };
-use quill::premium_hub::group_digits;
-use quill::state::Session;
-use quill::telegram::envelope::{PaymentFormData, PaymentFormTypeData};
+use oxi::premium_hub::group_digits;
+use oxi::state::Session;
+use oxi::telegram::envelope::{PaymentFormData, PaymentFormTypeData};
 
-impl QuillApp {
+impl OxiApp {
     /// The checkout dialog is on screen: it was opened, and its form is
     /// loading, loaded, or failed with a note to show.
     pub(super) fn payment_dialog_visible(&self) -> bool {
@@ -45,8 +45,8 @@ impl QuillApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Payments,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Payments,
         ) {
             return;
         }
@@ -181,7 +181,7 @@ impl QuillApp {
             .session()
             .map(|s| s.payments.giveaway.options.clone())
             .unwrap_or_default();
-        let note = match draft.validate(quill::local_time::now_unix() as i32) {
+        let note = match draft.validate(oxi::local_time::now_unix() as i32) {
             Err(error) => Some(error.text_for(&draft.limits)),
             Ok(()) => match giveaway_invoice(&draft, &options) {
                 Some(invoice) => {

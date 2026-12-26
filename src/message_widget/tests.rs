@@ -196,7 +196,7 @@ fn the_stop_streak_lives_in_the_stage_and_resets_when_it_runs() {
 }
 
 fn temp_dir(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("quill-widget-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-widget-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     dir
 }

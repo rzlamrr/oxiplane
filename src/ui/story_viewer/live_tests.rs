@@ -11,23 +11,23 @@ use super::live_state::{
     pin_label, pinned_comments, send_action,
 };
 use super::live_story::live_item;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Bounds, Entity, Modifiers, MouseButton, Pixels, TestAppContext, VisualTestContext,
     px, size,
 };
-use quill::calls::engine::StreamState;
-use quill::clock::Instant;
-use quill::ids::{ChatId, FileId};
-use quill::live_story::fallback_levels;
-use quill::state::LiveBursts;
-use quill::story_viewer::{LiveStoryCall, StoryViewerItem, StoryViewerKind};
-use quill::telegram::envelope::{
+use oxi::calls::engine::StreamState;
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, FileId};
+use oxi::live_story::fallback_levels;
+use oxi::state::LiveBursts;
+use oxi::story_viewer::{LiveStoryCall, StoryViewerItem, StoryViewerKind};
+use oxi::telegram::envelope::{
     MessageSender, ParsedGroupCallMessage, StickerFormat, StickerItem,
 };
 use std::time::Duration;
@@ -128,19 +128,19 @@ fn frames(vcx: &mut VisualTestContext) {
 }
 
 /// The main window on the demo's live story.
-fn open_live(cx: &mut TestAppContext, kind: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_live(cx: &mut TestAppContext, kind: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     hold_the_feed_clock(&app, &mut vcx);
@@ -155,7 +155,7 @@ fn open_live(cx: &mut TestAppContext, kind: &'static str) -> (Entity<QuillApp>, 
 /// test executor's timers are simulated, so only this clock is real: read
 /// it as the frame's own arrival time, and the picture plays until a test
 /// moves the clock.
-fn hold_the_feed_clock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn hold_the_feed_clock(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let arrived = app.read_with(vcx, |app, _| {
         let player = app.stories.live.player.as_ref()?;
         let (_, at) = player.live_sink()?.snapshot().latest?;
@@ -172,7 +172,7 @@ fn hold_the_feed_clock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 /// (`demo_live_story_stars`). The test executor does not wait for those
 /// threads, so on a busy machine the effects came late, even in the middle
 /// of a test. This waits for the workers themselves, not for time.
-fn settle_star_bursts(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn settle_star_bursts(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for _ in 0..8 {
         if app.read_with(vcx, |app, _| !app.stories.live.flying.is_empty()) {
             return;
@@ -223,7 +223,7 @@ fn a_star_tap_waits_under_the_toast_until_undo(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     assert!(find(vcx, "live-story-toast").is_none());
     click(vcx, "live-story-stars");
-    let stars = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let stars = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session()
                 .and_then(|s| s.stories.live.as_ref())
@@ -407,7 +407,7 @@ fn stars_past_the_balance_open_the_stars_top_up(cx: &mut TestAppContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.hub.balance =
-                Some(quill::premium_hub::StarAmount { stars: 3, nanos: 0 });
+                Some(oxi::premium_hub::StarAmount { stars: 3, nanos: 0 });
         }
         app.open_live_stars_box(StarsBoxMode::Reaction, 0, AfterStars::Nothing, cx);
     });
@@ -456,7 +456,7 @@ fn a_stale_top_up_never_sends_a_later_comment(cx: &mut TestAppContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.hub.balance =
-                Some(quill::premium_hub::StarAmount { stars: 3, nanos: 0 });
+                Some(oxi::premium_hub::StarAmount { stars: 3, nanos: 0 });
         }
         app.open_live_stars_box(StarsBoxMode::Comment, 20, AfterStars::SendComment, cx);
     });
@@ -524,7 +524,7 @@ fn a_story_that_ends_before_its_call_closes_the_viewer(cx: &mut TestAppContext) 
             if let Some((chat_id, story_id)) = watched
                 && let Some(story) = session.stories.stories.get_mut(&(chat_id.0, story_id))
             {
-                story.content = quill::telegram::envelope::StoryContentView::Unsupported;
+                story.content = oxi::telegram::envelope::StoryContentView::Unsupported;
             }
         }
         app.sync_live_story(cx);
@@ -547,7 +547,7 @@ fn a_live_story_plays_beside_a_one_to_one_call(cx: &mut TestAppContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             app.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-            let sink: Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+            let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
             crate::ui::calls::call_video_demo::seed_video_call(
                 session,
                 false,
@@ -584,7 +584,7 @@ fn the_toast_goes_once_the_stars_are_due(cx: &mut TestAppContext) {
     assert!(find(vcx, "live-story-toast").is_none());
 }
 
-fn set_commit_at(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, commit_at_ms: u64) {
+fn set_commit_at(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, commit_at_ms: u64) {
     app.update(vcx, |app, cx| {
         if let Some(pending) = app
             .demo_session
@@ -853,7 +853,7 @@ fn a_tinted_burst_is_made_off_thread_and_plays_for_effects_after_it(cx: &mut Tes
             file.0,
             std::sync::Arc::new(|edge| {
                 let len = (edge as usize).pow(2) * 4;
-                quill::sticker_playback::player::DecodedFrames {
+                oxi::sticker_playback::player::DecodedFrames {
                     frames: vec![vec![255; len]; 3],
                     fps: 30.,
                 }
@@ -909,7 +909,7 @@ fn burst_sticker(file: FileId) -> StickerItem {
 /// ends that wait (r2-05, 13-043).
 #[gpui_kit::test]
 fn a_join_waits_on_its_request_until_refused_or_seen(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, mut vcx) = open_live(cx, "ready-live-story");
     let vcx = &mut vcx;
     app.update(vcx, |app, _| {

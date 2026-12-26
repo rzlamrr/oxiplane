@@ -5,22 +5,22 @@
 //! composer that closes once Post is sent while the upload goes on in the
 //! stories strip (`story_upload_strip.rs`).
 //!
-//! The drafts are the account's (`quill::story_drafts`), read at first use
+//! The drafts are the account's (`oxi::story_drafts`), read at first use
 //! into [`StoryPosting`], which lives with the account's screen. Their
 //! files are copied off the UI thread; each save holds its task until it
 //! lands.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::shell::DialogKind;
 use super::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::settings::{AccountPaths, safe_app_root};
-use quill::state::UploadId;
-use quill::story_composer::{StoryExpiry, StoryMediaKind};
-use quill::story_drafts::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::settings::{AccountPaths, safe_app_root};
+use oxi::state::UploadId;
+use oxi::story_composer::{StoryExpiry, StoryMediaKind};
+use oxi::story_drafts::{
     DraftInput, DraftMedia, PendingSave, StoryDraft, StoryDrafts, delete_files, folder_in,
     store_media,
 };
@@ -140,13 +140,13 @@ fn expiry_of(period: i32) -> StoryExpiry {
 }
 
 fn now_millis() -> u64 {
-    quill::clock::SystemTime::now()
-        .duration_since(quill::clock::UNIX_EPOCH)
+    oxi::clock::SystemTime::now()
+        .duration_since(oxi::clock::UNIX_EPOCH)
         .map(|since| since.as_millis() as u64)
         .unwrap_or(1)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The account's own folder; `None` in a demo, which keeps nothing.
     pub(super) fn story_account_root(&self) -> Option<PathBuf> {
         if self.demo_session.is_some() {
@@ -338,7 +338,7 @@ impl QuillApp {
             && composer.repost_source().is_none()
             && composer.post_as().is_none();
         if own_new && let Some(root) = self.story_account_root() {
-            let saved = quill::story_privacy::load(&root);
+            let saved = oxi::story_privacy::load(&root);
             self.stories.composer.privacy = saved.privacy.into();
             self.stories.composer.selected_user_ids = saved.user_ids;
         }
@@ -504,16 +504,16 @@ impl QuillApp {
     /// draft it came from and, for the user's own, who it was for.
     pub(super) fn story_post_sent(
         &mut self,
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         cx: &mut Context<Self>,
     ) {
         let composer = &self.stories.composer;
         let draft = self.stories.posting.opened_draft(composer.id);
         let own = composer.post_as().is_none();
         let saved =
-            quill::story_privacy::SavedPrivacy::new(composer.privacy, &composer.selected_user_ids);
+            oxi::story_privacy::SavedPrivacy::new(composer.privacy, &composer.selected_user_ids);
         if own && let Some(root) = self.story_account_root() {
-            quill::story_privacy::save(&root, &saved);
+            oxi::story_privacy::save(&root, &saved);
         }
         if let (Some(draft), Some(session)) = (draft, self.session_mut()) {
             session.stories.uploads.set_draft(request, draft);

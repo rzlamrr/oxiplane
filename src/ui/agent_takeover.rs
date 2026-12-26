@@ -4,7 +4,7 @@
 //! the user took control, "Let it continue" and Stop.
 //!
 //! Everything is derived on each render from
-//! `quill::agent::ui_driver::takeover::snapshot`; the window keeps no copy
+//! `oxi::agent::ui_driver::takeover::snapshot`; the window keeps no copy
 //! of the phase. The layer is deferred above every popup and has no hitbox
 //! except the pill's, so clicks anywhere else land on what is underneath.
 //! It asks the frame clock for frames only while something moves (a fade,
@@ -20,15 +20,15 @@
 use super::agent_labels::agent_label;
 use super::agent_takeover_glow::{GLOW_FPS, SWEEP_FPS, glow_element, glow_frame, sweep_allowed};
 use super::agent_takeover_state::Wake;
-use super::app::QuillApp;
-use super::shell::QuillShell;
+use super::app::OxiApp;
+use super::shell::OxiShell;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::agent::ui_driver::guard;
-use quill::agent::ui_driver::takeover::{self, Action, Aim, Phase, RealInput};
-use quill::lang::{keys, tr, tr_with};
+use oxi::agent::ui_driver::guard;
+use oxi::agent::ui_driver::takeover::{self, Action, Aim, Phase, RealInput};
+use oxi::lang::{keys, tr, tr_with};
 use std::cell::Cell;
 use std::time::Duration;
 
@@ -86,9 +86,9 @@ pub(super) fn note_real_input(input: RealInput, window: &Window) {
     takeover::note_real_input(input, window.is_window_active(), on_controls);
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The takeover layer, or nothing when no agent drives. A screenshot's
-    /// frame leaves it out (`agent_driver_shot`): it is not Quill's UI.
+    /// frame leaves it out (`agent_driver_shot`): it is not Oxiplane's UI.
     pub(super) fn takeover_layer(
         &self,
         window: &Window,
@@ -99,7 +99,7 @@ impl QuillApp {
         // Only a prompt the user can see answers input: a pending request
         // hidden behind a higher dialog must not swallow a pause.
         let prompt =
-            QuillShell::open_dialog_name(self) == Some("AgentRequest") || self.agent_consent_open();
+            OxiShell::open_dialog_name(self) == Some("AgentRequest") || self.agent_consent_open();
         PROMPT.with(|open| open.set(prompt));
         if super::agent_driver_shot::capturing() {
             return None;
@@ -173,7 +173,7 @@ impl QuillApp {
             return;
         }
         let delay = Duration::from_millis(at.saturating_sub(now).saturating_add(5));
-        let task = QuillApp::spawn_app(cx, async move |app, cx| {
+        let task = OxiApp::spawn_app(cx, async move |app, cx| {
             cx.background_executor().timer(delay).await;
             let _ = app.update(cx, |app, cx| {
                 // This timer is done; a later one has replaced the stage.
@@ -295,7 +295,7 @@ impl QuillApp {
     }
 }
 
-fn stop_button(cx: &mut Context<QuillApp>) -> Button {
+fn stop_button(cx: &mut Context<OxiApp>) -> Button {
     Button::new("agent-takeover-stop")
         .label(tr(keys::Q_AGENT_TAKEOVER_STOP))
         .ghost()

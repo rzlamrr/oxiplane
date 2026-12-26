@@ -3,11 +3,11 @@
 //! (docs/decisions/tgcalls-engine.md), and live streams in broadcast
 //! mode, whose time and part requests the driver answers.
 //!
-//! The library has no audio devices, as Telegram Desktop builds it: Quill's
+//! The library has no audio devices, as Telegram Desktop builds it: Oxiplane's
 //! microphone capture pushes 10 ms frames in (the external frame sender),
 //! and the call's sound comes out to a `StreamPlayer`.
 use super::*;
-use quill_calls_sys::{Loader, qc_p2p, qc_video_capture};
+use oxi_calls_sys::{Loader, qc_p2p, qc_video_capture};
 use std::collections::HashMap;
 use std::ffi::{CStr, CString};
 use std::ptr::NonNull;
@@ -97,7 +97,7 @@ struct P2pCall {
     media: CallMediaConfig,
     muted: bool,
     camera: Option<Native<qc_video_capture>>,
-    /// The external source a screen share pushes into, owned by Quill: the
+    /// The external source a screen share pushes into, owned by Oxiplane: the
     /// gate borrows it, so it's freed only after the gate lets go.
     screen: Option<Native<qc_video_capture>>,
 }
@@ -110,7 +110,7 @@ pub struct TgcallsEngine {
     groups: HashMap<i32, group::GroupCall>,
     /// Instances still being made, off this thread.
     offers: group::GroupOffers,
-    /// The media viewer's volume, for the streams Quill plays.
+    /// The media viewer's volume, for the streams Oxiplane plays.
     stream_volume: f32,
     callback: Arc<CallbackShared>,
     /// Where this engine's calls end.
@@ -192,7 +192,7 @@ impl TgcallsEngine {
         match (wanted, call.camera) {
             (Some(device), Some(capture)) => {
                 let device = text("qc_video_capture_switch_camera", &device)?;
-                // SAFETY: `capture` is Quill's live reference.
+                // SAFETY: `capture` is Oxiplane's live reference.
                 unsafe { (api.qc_video_capture_switch_camera)(capture.as_ptr(), device.as_ptr()) };
             }
             (Some(device), None) => {
@@ -225,7 +225,7 @@ impl TgcallsEngine {
     }
 }
 
-/// Stops sending the camera and frees Quill's reference, as turning the
+/// Stops sending the camera and frees Oxiplane's reference, as turning the
 /// camera off does, so the next call can open the device without waiting
 /// for this one's destroy behind the reaper's backlog.
 fn stop_camera(api: &Loader, call: &mut P2pCall) {
@@ -234,7 +234,7 @@ fn stop_camera(api: &Loader, call: &mut P2pCall) {
         unsafe { (api.qc_p2p_set_video_capture)(handle.as_ptr(), std::ptr::null_mut()) };
     }
     if let Some(capture) = call.camera.take() {
-        // SAFETY: Quill's live reference; once the preview is cleared no
+        // SAFETY: Oxiplane's live reference; once the preview is cleared no
         // picture reaches the context, then the reference goes.
         unsafe {
             (api.qc_video_capture_set_preview)(capture.as_ptr(), None, std::ptr::null_mut());
@@ -243,12 +243,12 @@ fn stop_camera(api: &Loader, call: &mut P2pCall) {
     }
 }
 
-/// Stops screen pictures and drops Quill's reference to the share's source.
+/// Stops screen pictures and drops Oxiplane's reference to the share's source.
 /// The call must no longer send it (another source, NULL, or destroyed).
 fn release_screen(api: &Loader, call: &mut P2pCall) {
     call.gate.set_screen(None);
     if let Some(screen) = call.screen.take() {
-        // SAFETY: Quill's live reference; the gate no longer borrows it.
+        // SAFETY: Oxiplane's live reference; the gate no longer borrows it.
         unsafe { (api.qc_video_capture_free)(screen.as_ptr()) };
     }
 }
@@ -275,7 +275,7 @@ impl P2pCall {
         self.gate.close();
         old.sound.clear();
         if let Some(camera) = self.camera {
-            // SAFETY: Quill's live reference; the new context stays in the
+            // SAFETY: Oxiplane's live reference; the new context stays in the
             // call until the preview is cleared (`stop_camera`).
             unsafe {
                 (api.qc_video_capture_set_preview)(

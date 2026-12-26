@@ -4,18 +4,18 @@
 
 use super::pill_radius;
 use crate::ui::ai_compose_state::AiComposeView;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ai_compose::StyleChoice;
-use quill::lang::{keys, tr};
-use quill::translate::search_languages;
+use oxi::ai_compose::StyleChoice;
+use oxi::lang::{keys, tr};
+use oxi::translate::search_languages;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn ai_compose_languages_view(&self, cx: &mut Context<Self>) -> AnyElement {
         let Some(open) = self.ai_compose.open.as_ref() else {
             return div().into_any_element();

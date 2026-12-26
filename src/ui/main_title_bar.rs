@@ -1,10 +1,10 @@
-//! The main window's title bar: Quill's frame (`window_frame::FrameTitleBar`)
+//! The main window's title bar: Oxiplane's frame (`window_frame::FrameTitleBar`)
 //! with the caption, the update button, Search, and in the offline demos the
 //! auth-cycling button.
 #![deny(clippy::indexing_slicing)]
 #![cfg_attr(target_arch = "wasm32", allow(dead_code))]
 
-use super::app::{PaneMode, QuillApp};
+use super::app::{PaneMode, OxiApp};
 use super::window_frame::FrameTitleBar;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants};
@@ -12,11 +12,11 @@ use gpui_kit::component::menu::AppMenuBar;
 use gpui_kit::component::{ActiveTheme, Sizable, Size, StyledExt};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::layout_style::Look;
+use oxi::lang::{keys, tr};
+use oxi::layout_style::Look;
 
 /// `control` sizes the bar's buttons with the density
-/// (`QuillApp::control_size`); the bar's own height follows it through the
+/// (`OxiApp::control_size`); the bar's own height follows it through the
 /// kit theme (`Theme::title_bar_height`).
 pub(super) fn main_title_bar(
     mode: PaneMode,
@@ -26,7 +26,7 @@ pub(super) fn main_title_bar(
     menu_bar: Option<Entity<AppMenuBar>>,
     strip: Look,
     actions: super::chrome::frames::StripActions,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement {
     let title = "Oxiplane";
     let show_cycle = mode == PaneMode::Synthetic;
@@ -95,7 +95,7 @@ pub(super) fn menu_bar_peek_strip(
         strip,
     )
     .id("window-chrome-menu-peek")
-    .a11y_tag(quill::agent::ui_driver::redact::WINDOW_CHROME_CONTENT)
+    .a11y_tag(oxi::agent::ui_driver::redact::WINDOW_CHROME_CONTENT)
     .child(menu_bar)
 }
 
@@ -108,7 +108,7 @@ fn strip_buttons(
     show_cycle: bool,
     actions: super::chrome::frames::StripActions,
     control: Size,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Div {
     let button = actions.button_size(control);
     actions

@@ -1,7 +1,7 @@
 //! Agent requests to TDLib, kept apart from the UI's.
 //!
 //! An agent request goes to the live client of an account with an `@extra`
-//! of its own (`quill-agent:<n>`). The shared receive loop hands any
+//! of its own (`oxi-agent:<n>`). The shared receive loop hands any
 //! envelope carrying such an `@extra` to [`intercept`] before parsing, so the
 //! answer reaches the waiting agent thread and never the UI's session.
 
@@ -16,7 +16,7 @@ use std::sync::mpsc::{self, SyncSender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-const EXTRA_PREFIX: &str = "quill-agent:";
+const EXTRA_PREFIX: &str = "oxi-agent:";
 /// How long one agent request waits for TDLib.
 pub const CALL_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -211,20 +211,20 @@ mod tests {
             .get_or_insert_with(HashMap::new)
             .insert(9_000_001, (1, tx));
         assert!(intercept(
-            r#"{"@type":"ok","@extra":"quill-agent:9000001","@client_id":1}"#
+            r#"{"@type":"ok","@extra":"oxi-agent:9000001","@client_id":1}"#
         ));
         assert_eq!(
             rx.try_recv().ok(),
-            Some(json!({"@type":"ok","@extra":"quill-agent:9000001","@client_id":1}))
+            Some(json!({"@type":"ok","@extra":"oxi-agent:9000001","@client_id":1}))
         );
         // A late answer is still the agent's.
         assert!(intercept(
-            r#"{"@type":"ok","@extra":"quill-agent:9000002"}"#
+            r#"{"@type":"ok","@extra":"oxi-agent:9000002"}"#
         ));
         // The UI's numeric extras and message text that mentions the prefix pass.
         assert!(!intercept(r#"{"@type":"ok","@extra":17}"#));
         assert!(!intercept(
-            r#"{"@type":"updateNewMessage","message":{"content":{"text":{"text":"quill-agent:5"}}}}"#
+            r#"{"@type":"updateNewMessage","message":{"content":{"text":{"text":"oxi-agent:5"}}}}"#
         ));
     }
 

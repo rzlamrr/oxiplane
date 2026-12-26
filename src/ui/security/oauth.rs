@@ -1,13 +1,13 @@
 //! Telegram OAuth login approval modal (`DialogKind::OauthApproval`).
 //!
-//! Strict non-TON policy: Quill never offers TON Wallet / TON Connect binding.
+//! Strict non-TON policy: Oxiplane never offers TON Wallet / TON Connect binding.
 //! Requests asking for TON wallet access show an explicit unsupported notice and
 //! allow non-TON sign-in only (or link to official Telegram apps).
 #![deny(clippy::indexing_slicing)]
 
 use super::passkeys::once;
-use crate::ui::app::QuillApp;
-use crate::ui::shell::{DialogKind, QuillShell, dialog_title, scrollable_dialog_content};
+use crate::ui::app::OxiApp;
+use crate::ui::shell::{DialogKind, OxiShell, dialog_title, scrollable_dialog_content};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -16,14 +16,14 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::oauth::{OauthAction, OauthLinkInfo, OauthOutcome, OauthStage, validate_redirect_url};
-use quill::ton_wallet::OFFICIAL_APPS_URL;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::oauth::{OauthAction, OauthLinkInfo, OauthOutcome, OauthStage, validate_redirect_url};
+use oxi::ton_wallet::OFFICIAL_APPS_URL;
 
 /// Renders inline `**bold**` runs from translated `lng_url_auth_*` copy cleanly
 /// without leaving literal markdown asterisks or orphaned wrap punctuation.
 fn render_bold_text(text: &str, cx: &App) -> Div {
-    let (plain, bold) = quill::lang::format::split_bold(text);
+    let (plain, bold) = oxi::lang::format::split_bold(text);
     let style = HighlightStyle {
         font_weight: Some(FontWeight::SEMIBOLD),
         color: Some(cx.theme().foreground),
@@ -82,7 +82,7 @@ fn outcome_toast_text(domain: &str, phone_requested: bool, phone_shared: bool) -
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Entry point from `internalLinkTypeOauth` external deep links.
     pub(in crate::ui) fn open_oauth_url(&mut self, url: &str, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut()
@@ -191,13 +191,13 @@ impl QuillApp {
     }
 
     fn build_oauth_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::OauthApproval, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::OauthApproval, |this, _, cx| {
                 this.close_oauth_dialog();
                 cx.notify();
             });
@@ -418,7 +418,7 @@ impl QuillApp {
                         if let Some(live) = this.live.as_mut() {
                             let _ = live.driver.check_oauth_match_code(&value);
                         } else if let Some(demo) = this.demo_session.as_mut() {
-                            let req = quill::ids::RequestId(1);
+                            let req = oxi::ids::RequestId(1);
                             demo.auth_state
                                 .oauth
                                 .begin_check_match_code(value.clone(), req);
@@ -742,7 +742,7 @@ impl QuillApp {
                         if let Some(live) = this.live.as_mut() {
                             let _ = live.driver.accept_oauth_request();
                         } else if let Some(demo) = this.demo_session.as_mut() {
-                            let req = quill::ids::RequestId(2);
+                            let req = oxi::ids::RequestId(2);
                             demo.auth_state
                                 .oauth
                                 .begin_submit(OauthAction::Approve, req);
@@ -760,7 +760,7 @@ crate::ui::shell::register_dialogs! {
     OauthApproval => DialogSpec::new(
         2450,
         |app| app.session().is_some_and(|s| s.auth_state.oauth.is_open()),
-        QuillApp::build_oauth_dialog,
+        OxiApp::build_oauth_dialog,
     )
     .close(|app, _, cx| {
         app.close_oauth_dialog();

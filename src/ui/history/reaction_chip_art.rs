@@ -8,11 +8,11 @@ use super::reaction_flight::{ReactionFlight, landing_spot};
 use super::star_reaction::StarBurst;
 use super::*;
 use crate::ui::sticker_player::{HeadId, Part, StickerView, ViewAsk};
-use quill::ids::{ChatId, MessageId};
-use quill::power_saving;
-use quill::reaction_art::PlayMark;
-use quill::state::ReactionChoice;
-use quill::sticker_playback::player::{PlayMode, Rest};
+use oxi::ids::{ChatId, MessageId};
+use oxi::power_saving;
+use oxi::reaction_art::PlayMark;
+use oxi::state::ReactionChoice;
+use oxi::sticker_playback::player::{PlayMode, Rest};
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -61,8 +61,8 @@ pub(super) struct Playing {
 }
 
 impl Playing {
-    /// Whether no Quill window has focus; what bursts out of the chip then
-    /// ends. Asked of the platform: moving between two Quill windows is not
+    /// Whether no Oxiplane window has focus; what bursts out of the chip then
+    /// ends. Asked of the platform: moving between two Oxiplane windows is not
     /// losing focus.
     pub(super) fn stopped(&self, cx: &App) -> bool {
         let stopped = !crate::ui::frame_clock::focused(cx);
@@ -197,11 +197,11 @@ pub(super) fn burst(name: String, view: StickerView, playing: Option<Playing>) -
         )
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn reaction_chip_art(
         &self,
         message: &HistoryMessage,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> ReactionChipArt {
         let mut out = ReactionChipArt::default();
         let Some(session) = self.session() else {
@@ -404,7 +404,7 @@ impl QuillApp {
     }
 
     /// The first frame of `ask`'s sticker, kept for the session once drawn.
-    fn reaction_still(&self, ask: ViewAsk, cx: &mut Context<QuillApp>) -> Option<Arc<RenderImage>> {
+    fn reaction_still(&self, ask: ViewAsk, cx: &mut Context<OxiApp>) -> Option<Arc<RenderImage>> {
         let account = self.session()?.account.clone();
         let window = self.windows.scope;
         let key = (account, ask.file, ask.key(window).edge);
@@ -513,13 +513,13 @@ pub(super) fn chip_glyph(
     .children(copies)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// [`Self::reaction_chip_art`] for the album item whose reactions show
     /// under the album.
     pub(in crate::ui) fn album_reaction_chip_art(
         &self,
         messages: &[&HistoryMessage],
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> ReactionChipArt {
         super::reaction_chip_row::album_reactions_owner(messages)
             .map(|owner| self.reaction_chip_art(owner, cx))

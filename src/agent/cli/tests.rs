@@ -1,4 +1,4 @@
-//! `quill agent` without a running Quill: the registry-derived commands,
+//! `oxi agent` without a running Oxiplane: the registry-derived commands,
 //! flags, help and describe, install-skill and connect.
 
 use super::flags::{self, ALIASES, RESERVED};
@@ -56,7 +56,7 @@ fn every_example_parses_and_round_trips_through_the_flags() {
             .unwrap_or_else(|f| panic!("{}: {}", tool.name, f.message));
         assert_eq!(parsed, example, "{}: {args:?}", tool.name);
         assert!(!tool.output().is_empty(), "{}", tool.name);
-        assert!(flags::example_command(&tool).is_some_and(|c| c.starts_with("quill agent ")));
+        assert!(flags::example_command(&tool).is_some_and(|c| c.starts_with("oxi agent ")));
     }
 }
 
@@ -138,9 +138,9 @@ fn help_comes_from_the_registry() {
         assert!(help.contains(exit.meaning()), "{exit:?}");
     }
     let send = flags::tool_help(&tool("send"));
-    assert!(send.starts_with("quill agent send: "), "{send}");
+    assert!(send.starts_with("oxi agent send: "), "{send}");
     assert!(send.contains("--chat") && send.contains("--text"), "{send}");
-    assert!(send.contains("Example:\n  quill agent send "), "{send}");
+    assert!(send.contains("Example:\n  oxi agent send "), "{send}");
     assert!(
         send.contains("--chat <string|integer>\n      Required."),
         "{send}"
@@ -212,7 +212,7 @@ fn the_skill_is_an_agent_skill_and_agrees_with_the_exit_codes() {
     let [(name, skill_md), (guide_name, guide)] = skill::FILES;
     assert_eq!((name, guide_name), ("SKILL.md", "guide.md"));
     assert!(
-        skill_md.starts_with("---\nname: quill\ndescription: "),
+        skill_md.starts_with("---\nname: oxi\ndescription: "),
         "frontmatter"
     );
     assert!(skill_md.contains("](guide.md)"));
@@ -221,7 +221,7 @@ fn the_skill_is_an_agent_skill_and_agrees_with_the_exit_codes() {
         assert!(skill_md.contains(&row), "{row}");
     }
     assert!(
-        guide.contains("quill agent"),
+        guide.contains("oxi agent"),
         "the guide names the command line"
     );
     assert!(guide.contains("install-skill"));
@@ -229,7 +229,7 @@ fn the_skill_is_an_agent_skill_and_agrees_with_the_exit_codes() {
 
 #[test]
 fn install_skill_is_idempotent_and_keeps_edits_unless_forced() {
-    let dir = crate::scratch::process_dir("quill-skill-install").join("quill");
+    let dir = crate::scratch::process_dir("oxi-skill-install").join("oxi");
     let _ = std::fs::remove_dir_all(&dir);
     let report = skill::install(&dir, false).unwrap_or_else(|f| panic!("{}", f.message));
     assert_eq!(report.written, words(&["SKILL.md", "guide.md"]));
@@ -237,11 +237,11 @@ fn install_skill_is_idempotent_and_keeps_edits_unless_forced() {
     assert_eq!(again.unchanged.len(), 2);
     assert!(again.written.is_empty());
 
-    // A copy Quill wrote earlier (its hash is in the manifest) is updated.
-    let old = "---\nname: quill\ndescription: old\n---\n";
+    // A copy Oxiplane wrote earlier (its hash is in the manifest) is updated.
+    let old = "---\nname: oxi\ndescription: old\n---\n";
     let manifest = json!({"files": {"SKILL.md": sha_hex(old)}});
     std::fs::write(dir.join("SKILL.md"), old).unwrap_or_default();
-    std::fs::write(dir.join(".quill-skill.json"), manifest.to_string()).unwrap_or_default();
+    std::fs::write(dir.join(".oxi-skill.json"), manifest.to_string()).unwrap_or_default();
     let updated = skill::install(&dir, false).unwrap_or_else(|f| panic!("{}", f.message));
     assert_eq!(updated.updated, words(&["SKILL.md"]));
 
@@ -291,10 +291,10 @@ fn sha_hex(text: &str) -> String {
 
 #[test]
 fn connect_merges_into_the_config_and_keeps_a_backup() {
-    let dir = crate::scratch::process_dir("quill-agent-connect");
+    let dir = crate::scratch::process_dir("oxi-agent-connect");
     let path = dir.join("Claude").join("claude_desktop_config.json");
     let _ = std::fs::remove_dir_all(dir.join("Claude"));
-    let entry = connect::server_entry("/Applications/Quill.app/Contents/MacOS/quill");
+    let entry = connect::server_entry("/Applications/Oxiplane.app/Contents/MacOS/oxi");
 
     assert_eq!(
         connect::merge_into(&path, &entry).ok(),
@@ -305,13 +305,13 @@ fn connect_merges_into_the_config_and_keeps_a_backup() {
     );
     let written: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap_or_default())
         .unwrap_or_default();
-    assert_eq!(written["mcpServers"]["quill"], entry);
+    assert_eq!(written["mcpServers"]["oxi"], entry);
     assert_eq!(
         connect::merge_into(&path, &entry).ok(),
         Some(connect::Merge::AlreadySet)
     );
 
-    let theirs = json!({"theme": "dark", "mcpServers": {"other": {"command": "x"}, "quill": {"command": "old"}}});
+    let theirs = json!({"theme": "dark", "mcpServers": {"other": {"command": "x"}, "oxi": {"command": "old"}}});
     std::fs::write(&path, theirs.to_string()).unwrap_or_default();
     let merged = connect::merge_into(&path, &entry).unwrap_or_else(|f| panic!("{}", f.message));
     let connect::Merge::Written {
@@ -329,7 +329,7 @@ fn connect_merges_into_the_config_and_keeps_a_backup() {
         .unwrap_or_default();
     assert_eq!(written["theme"], "dark");
     assert_eq!(written["mcpServers"]["other"], json!({"command": "x"}));
-    assert_eq!(written["mcpServers"]["quill"], entry);
+    assert_eq!(written["mcpServers"]["oxi"], entry);
 
     std::fs::write(&path, "{not json").unwrap_or_default();
     let refused = connect::merge_into(&path, &entry).err().map(|f| f.exit);
@@ -344,12 +344,12 @@ fn connect_merges_into_the_config_and_keeps_a_backup() {
 
 #[test]
 fn connect_prints_the_setup_with_this_executable() {
-    let line = connect::claude_code_commands("/Applications/Quill.app/Contents/MacOS/quill", false);
+    let line = connect::claude_code_commands("/Applications/Oxiplane.app/Contents/MacOS/oxi", false);
     assert_eq!(
         line,
         vec![(
             "",
-            "claude mcp add --scope user quill -- /Applications/Quill.app/Contents/MacOS/quill mcp"
+            "claude mcp add --scope user oxi -- /Applications/Oxiplane.app/Contents/MacOS/oxi mcp"
                 .to_string()
         )]
     );
@@ -359,7 +359,7 @@ fn connect_prints_the_setup_with_this_executable() {
         panic!("printed");
     };
     let snippet: Value = serde_json::from_str(&text).unwrap_or_default();
-    assert_eq!(snippet["mcpServers"]["quill"]["args"], json!(["mcp"]));
+    assert_eq!(snippet["mcpServers"]["oxi"]["args"], json!(["mcp"]));
     assert!(connect::run(&global, &words(&["vim"])).is_err());
     for app in [connect::App::ClaudeDesktop, connect::App::Cursor] {
         assert!(app.config_file().is_some(), "{app:?}");

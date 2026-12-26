@@ -2,29 +2,29 @@
 //! the confirmation, and the "Protect your account" box
 //! (needs the `demo-capture` feature for gpui-kit's test support). Nothing
 //! reaches Telegram: the app has no connection.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-passkeys")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -35,7 +35,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, Vi
 
 /// The kit dialog that shows, once its open animation (executor clock time)
 /// has finished so clicks land where the controls are drawn.
-fn shown_dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn shown_dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     vcx.run_until_parked();
     vcx.executor()
         .advance_clock(std::time::Duration::from_millis(400));
@@ -43,7 +43,7 @@ fn shown_dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Opti
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
-fn passkey_ids(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<String> {
+fn passkey_ids(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<String> {
     app.read_with(vcx, |app, _| {
         app.session()
             .map(|s| {
@@ -130,7 +130,7 @@ fn learn_more_shows_the_box(cx: &mut TestAppContext) {
     assert_eq!(shown_dialog(&shell, vcx), Some(DialogKind::PasskeysAbout));
     vcx.update(|window, cx| {
         let create = window.find("passkeys-create");
-        let label = if quill::passkeys::webauthn_supported() {
+        let label = if oxi::passkeys::webauthn_supported() {
             "Create Passkey"
         } else {
             "Unsupported"
@@ -157,7 +157,7 @@ fn the_privacy_row_shows_the_count_and_opens_the_list(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, window, cx| {
         app.close_passkeys(cx);
         app.close_kit_dialog_if_done(DialogKind::Passkeys, window, cx);
-        app.open_settings(Some(quill::settings_catalog::Page::Privacy), cx);
+        app.open_settings(Some(oxi::settings_catalog::Page::Privacy), cx);
         cx.notify();
     });
     assert_eq!(shown_dialog(&shell, vcx), None);
@@ -178,18 +178,18 @@ fn the_privacy_row_without_passkeys_follows_webauthn(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, window, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             let passkeys = &mut session.settings.passkeys;
-            let ask = quill::ids::RequestId(0);
-            passkeys.list_asked(ask, quill::clock::Instant::now());
+            let ask = oxi::ids::RequestId(0);
+            passkeys.list_asked(ask, oxi::clock::Instant::now());
             passkeys.accept_list(ask, Vec::new());
         }
         app.close_passkeys(cx);
         app.close_kit_dialog_if_done(DialogKind::Passkeys, window, cx);
-        app.open_settings(Some(quill::settings_catalog::Page::Privacy), cx);
+        app.open_settings(Some(oxi::settings_catalog::Page::Privacy), cx);
         cx.notify();
     });
     assert_eq!(shown_dialog(&shell, vcx), None);
     // Shown while a passkey can be created (tdesktop `canRegister`).
-    let shown = quill::passkeys::webauthn_supported();
+    let shown = oxi::passkeys::webauthn_supported();
     vcx.update(|window, _| assert_eq!(window.try_find("setting-Passkeys").is_some(), shown));
 }
 
@@ -201,14 +201,14 @@ fn empty_passkeys_dialog_shows_empty_state_and_honest_unsupported_note(cx: &mut 
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             let passkeys = &mut session.settings.passkeys;
-            let ask = quill::ids::RequestId(0);
-            passkeys.list_asked(ask, quill::clock::Instant::now());
+            let ask = oxi::ids::RequestId(0);
+            passkeys.list_asked(ask, oxi::clock::Instant::now());
             passkeys.accept_list(ask, Vec::new());
         }
         cx.notify();
     });
     assert_eq!(shown_dialog(&shell, vcx), Some(DialogKind::Passkeys));
-    let can_reg = quill::passkeys::webauthn_supported();
+    let can_reg = oxi::passkeys::webauthn_supported();
     vcx.update(|window, _| {
         assert!(window.find("passkeys-empty-state").visible());
         assert_eq!(

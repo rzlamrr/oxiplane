@@ -66,7 +66,7 @@ mod tests {
 
     #[test]
     fn an_untaken_file_goes_with_its_owner() {
-        let dir = unique_dir("quill-owned-file");
+        let dir = unique_dir("oxi-owned-file");
         let path = dir.join("clip.mp4");
         std::fs::write(&path, b"clip").expect("write");
         drop(OwnedFile::new(path.clone()));
@@ -76,7 +76,7 @@ mod tests {
 
     #[test]
     fn a_kept_file_stays() {
-        let dir = unique_dir("quill-owned-file");
+        let dir = unique_dir("oxi-owned-file");
         let path = dir.join("shot.jpg");
         std::fs::write(&path, b"shot").expect("write");
         let file = OwnedFile::new(path.clone());
@@ -87,7 +87,7 @@ mod tests {
 
     #[test]
     fn a_file_made_in_its_own_folder_takes_the_folder() {
-        let dir = unique_dir("quill-owned-file");
+        let dir = unique_dir("oxi-owned-file");
         let folder = dir.join("zip-1");
         std::fs::create_dir_all(&folder).expect("folder");
         let path = folder.join("Photos.zip");
@@ -99,7 +99,7 @@ mod tests {
 
     #[test]
     fn a_file_never_written_drops_quietly() {
-        let dir = unique_dir("quill-owned-file");
+        let dir = unique_dir("oxi-owned-file");
         drop(OwnedFile::new(dir.join("never.jpg")));
         assert!(dir.is_dir());
     }

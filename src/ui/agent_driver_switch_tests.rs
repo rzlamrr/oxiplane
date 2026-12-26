@@ -4,15 +4,15 @@
 use super::tests::{click, grant, message_box, new_app, read_tree, settle, turn_on};
 use crate::ui::agent_state::TEST_LOCK;
 use gpui_kit::TestAppContext;
-use quill::agent::activity;
-use quill::agent::grants::Scope;
-use quill::agent::ui_driver::bridge::{self, Target, UiReply};
-use quill::agent::ui_driver::{policy, takeover};
-use quill::ids::AccountKey;
+use oxi::agent::activity;
+use oxi::agent::grants::Scope;
+use oxi::agent::ui_driver::bridge::{self, Target, UiReply};
+use oxi::agent::ui_driver::{policy, takeover};
+use oxi::ids::AccountKey;
 
 #[gpui_kit::test]
 fn a_switch_between_steps_stops_the_command(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();

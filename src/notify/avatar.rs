@@ -24,7 +24,7 @@ pub enum IconSweep {
 }
 
 pub fn icon_cache_dir() -> Option<PathBuf> {
-    directories::ProjectDirs::from("org", "shinycake", crate::settings::APP_DIR_NAME)
+    directories::ProjectDirs::from("id.my", "rzlamrr", crate::settings::APP_DIR_NAME)
         .map(|dirs| dirs.cache_dir().join("notify-avatars"))
 }
 
@@ -107,7 +107,7 @@ pub fn sweep_icons(dir: &Path, sweep: IconSweep) {
 
 fn sweep_in_background(sweep: IconSweep) {
     if let Some(dir) = icon_cache_dir() {
-        let _ = crate::thread_guard::spawn_guarded("quill-icon-sweep", move || {
+        let _ = crate::thread_guard::spawn_guarded("oxi-icon-sweep", move || {
             sweep_icons(&dir, sweep);
         });
     }
@@ -136,7 +136,7 @@ mod tests {
 
     #[test]
     fn a_sweep_takes_old_icons_and_nothing_else() {
-        let dir = std::env::temp_dir().join(format!("quill-icons-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-icons-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let now = SystemTime::now();
         let long_ago = now - ICON_MAX_AGE - Duration::from_secs(60);

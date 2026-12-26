@@ -7,7 +7,7 @@ use super::*;
 pub(super) fn custom_emoji_chip_glyph(
     id: i64,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> AnyElement {
     let size = super::reaction_chip_art::CUSTOM_SIDE;
@@ -41,11 +41,11 @@ pub(super) fn custom_emoji_chip_glyph(
 
 /// A reactor's avatar: name and (sandboxed) photo for a user or chat.
 pub(in crate::ui) fn reactor_avatar(
-    sender: &quill::telegram::envelope::MessageSender,
+    sender: &oxi::telegram::envelope::MessageSender,
     session: Option<&Session>,
     media_roots: &[PathBuf],
 ) -> (String, Option<PathBuf>) {
-    use quill::telegram::envelope::MessageSender;
+    use oxi::telegram::envelope::MessageSender;
     let Some(session) = session else {
         return (String::new(), None);
     };

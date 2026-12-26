@@ -6,21 +6,21 @@
 //! reaches Telegram: the app has no connection, so a confirmed create only
 //! records the join, and the tests play the server's part.
 use super::{CreateStep, GroupCallCreate};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::group_call_state::VideoChatCreate;
 use crate::ui::group_call_stream_layout::StreamJoinIntent;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::scheduled::picked_unix;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::component::{Root, WindowExt};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::calls::group_call_create::CreateKind;
-use quill::ids::{ChatId, RequestId};
-use quill::state::{ActiveGroupCall, VideoChatInfo};
-use quill::telegram::envelope::{ChannelMemberStatus, ChatKind, MessageSender};
+use oxi::calls::group_call_create::CreateKind;
+use oxi::ids::{ChatId, RequestId};
+use oxi::state::{ActiveGroupCall, VideoChatInfo};
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatKind, MessageSender};
 
 /// A channel of the "ready-channels" demo (the create demos use it too).
 const CHANNEL: i64 = 13;
@@ -33,7 +33,7 @@ const STORY_CALL: i32 = 4242;
 const ME: MessageSender = MessageSender::User { user_id: 1 };
 
 fn frames(vcx: &mut VisualTestContext) {
-    // QuillApp resets reduce-motion when it is built; dialog entrances run
+    // OxiApp resets reduce-motion when it is built; dialog entrances run
     // on the wall clock, so a click aimed at a mid-slide button misses
     // under load. At rest the layout is the same on every run.
     vcx.update(|_, cx| cx.set_reduce_motion(true));
@@ -43,30 +43,30 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext, kind: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, kind: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut main = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut main);
     (app, main)
 }
 
-fn open_main(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_main(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     open(cx, "ready-channels")
 }
 
 /// The viewer's own status in the channel, as `updateSupergroup` gives it.
-fn set_status(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, status: ChannelMemberStatus) {
+fn set_status(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, status: ChannelMemberStatus) {
     app.update(vcx, |app, cx| {
         let Some(session) = app.demo_session.as_mut() else {
             return;
@@ -90,11 +90,11 @@ fn set_status(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, status: Chann
     });
 }
 
-fn manager(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn manager(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     set_status(app, vcx, ChannelMemberStatus::Administrator);
 }
 
-fn begin(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, kind: CreateKind) {
+fn begin(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, kind: CreateKind) {
     app.update_in(vcx, |app, window, cx| {
         app.begin_group_call_create(ChatId(CHANNEL), kind, window, cx)
     });
@@ -109,13 +109,13 @@ fn click(vcx: &mut VisualTestContext, selector: &'static str) {
     frames(vcx);
 }
 
-fn flow_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn flow_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.group_call_boxes.start_dialog.is_some())
 }
 
 /// The join recorded for the channel's new call, and who it joins as.
 fn join_noted(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> Option<Option<MessageSender>> {
     app.read_with(vcx, |app, _| match app.group_call_screen.stream_wish() {
@@ -130,7 +130,7 @@ fn toasts(vcx: &mut VisualTestContext) -> usize {
 
 /// The server answered the create: the channel's new call is tracked,
 /// unjoined, as `getGroupCall` leaves it.
-fn track_new_call(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn track_new_call(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             if let Some(chat) = session.chats.get_mut(&CHANNEL) {
@@ -150,7 +150,7 @@ fn track_new_call(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 }
 
 fn new_call_joined_as(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> Option<Option<MessageSender>> {
     app.read_with(vcx, |app, _| {
@@ -163,7 +163,7 @@ fn new_call_joined_as(
 
 /// You are in (or joining) another chat's video chat; its window stays
 /// closed, the test is about this one.
-fn in_other_call(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, joined: bool) {
+fn in_other_call(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, joined: bool) {
     app.update(vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
             let mut call = ActiveGroupCall::fresh(OTHER_CALL);
@@ -184,7 +184,7 @@ fn in_other_call(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, joined: bo
     });
 }
 
-fn other_call_tracked(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn other_call_tracked(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.calls.active_group_call.as_ref())
@@ -196,11 +196,11 @@ fn other_call_tracked(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bo
 fn the_call_button_shows_for_managers_and_calls_nobody_is_in(cx: &mut TestAppContext) {
     let (app, mut main) = open_main(cx);
     set_status(&app, &mut main, ChannelMemberStatus::Member);
-    let visible = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let visible = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.chat_call_button_visible(ChatId(CHANNEL)))
     };
     assert!(!visible(&app, &mut main), "a subscriber, no call");
-    let set_call = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, people: bool| {
+    let set_call = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, people: bool| {
         app.update(vcx, |app, _| {
             if let Some(chat) = app
                 .demo_session
@@ -331,7 +331,7 @@ fn the_schedule_link_opens_the_schedule_box_on_the_next_hour(cx: &mut TestAppCon
                 ..
             }) => picked_unix(
                 &step.picker,
-                quill::calls::group_call_create::SCHEDULE_MIN_AHEAD_SECS,
+                oxi::calls::group_call_create::SCHEDULE_MIN_AHEAD_SECS,
                 cx,
             ),
             _ => None,
@@ -410,7 +410,7 @@ fn starting_while_in_another_call_asks_to_leave_it(cx: &mut TestAppContext) {
 
 /// A live story plays in its own slot (tdesktop `registerVideoStream`):
 /// it is not a call to leave.
-fn story_playing(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn story_playing(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
             session.calls.story_stream = Some(ActiveGroupCall {
@@ -422,7 +422,7 @@ fn story_playing(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     });
 }
 
-fn story_tracked(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn story_tracked(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.calls.story_stream.as_ref())
@@ -600,7 +600,7 @@ fn a_join_as_list_nobody_waits_for_is_dropped(cx: &mut TestAppContext) {
     app.update_in(&mut main, |app, _, _| {
         if let Some(session) = app.demo_session.as_deref_mut() {
             let mut asked =
-                quill::calls::group_call_create::CreateJoinAs::asking(CHANNEL, RequestId(9));
+                oxi::calls::group_call_create::CreateJoinAs::asking(CHANNEL, RequestId(9));
             asked.accept(Some(RequestId(9)), vec![ME]);
             session.calls.create_join_as = Some(asked);
         }
@@ -624,8 +624,8 @@ fn a_second_create_waits_for_the_first_one_in_flight(cx: &mut TestAppContext) {
             .as_mut()
             .map(|session| {
                 session.request(
-                    quill::state::RequestPurpose::Calls(
-                        quill::state::CallsPurpose::CreateVideoChat { chat_id: CHANNEL },
+                    oxi::state::RequestPurpose::Calls(
+                        oxi::state::CallsPurpose::CreateVideoChat { chat_id: CHANNEL },
                     ),
                     None,
                 )
@@ -656,9 +656,9 @@ fn a_second_create_waits_for_the_first_one_in_flight(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn an_empty_call_is_empty_and_its_button_says_join(cx: &mut TestAppContext) {
     use crate::ui::dialogs::rtmp_stream::voice_chat_button_label;
-    use quill::state::ChatCall;
+    use oxi::state::ChatCall;
     let (app, mut main) = open_main(cx);
-    let set_call = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, people: bool| {
+    let set_call = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, people: bool| {
         app.update(vcx, |app, cx| {
             if let Some(chat) = app
                 .demo_session

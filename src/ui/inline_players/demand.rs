@@ -4,7 +4,7 @@
 
 use super::windows::List;
 use super::{InlineVideos, Key, Slot, State};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use std::collections::HashMap;
 
 /// A clip asked to play by a click, whatever the autoplay settings.

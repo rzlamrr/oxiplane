@@ -1,7 +1,7 @@
 //! message menu overlay, copy/open URLs, pin banner, delete confirm.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::{ChatPreviewState, chat_preview_line};
 use super::context_menu_keys::{MenuKeyTarget, row_key, submenu_key};
 use super::message_menu_ui::{
@@ -17,18 +17,18 @@ use gpui_kit::component::skeleton::Skeleton;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::DeleteConfirm;
-use quill::connect::PREVIEW_HISTORY_LIMIT;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::message_menu::order;
-use quill::poll::can_stop_poll;
-use quill::state::effective_preview;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{ChatKind, MessageContent, PollType, effective_content};
+use oxi::composer::DeleteConfirm;
+use oxi::connect::PREVIEW_HISTORY_LIMIT;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::message_menu::order;
+use oxi::poll::can_stop_poll;
+use oxi::state::effective_preview;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{ChatKind, MessageContent, PollType, effective_content};
 use std::sync::Arc;
-impl QuillApp {
+impl OxiApp {
     /// "Stop sharing" on your own live location. The card flips to
     /// "Live location ended" when Telegram confirms with the new content.
     pub(super) fn stop_live_location(
@@ -118,7 +118,7 @@ pub(in crate::ui) fn confirm_hide_pinned(
     confirm(
         window,
         cx,
-        quill::selection_pin::HIDE_PINNED_QUESTION,
+        oxi::selection_pin::HIDE_PINNED_QUESTION,
         tr(keys::Q_CHAT_HIDE),
         move |cx| {
             let _ = app.update(cx, |this, cx| {
@@ -132,7 +132,7 @@ pub(in crate::ui) fn confirm_hide_pinned(
     );
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Context-menu row copying a game message's `t.me/<bot>?game=` link.
     pub(super) fn game_link_menu_row(
         &self,

@@ -822,7 +822,7 @@ impl MetalRenderer {
         if let Some(glass) = &glass {
             glass.commit_renders();
         }
-        // QUILL (glass effects): `QUILL_GPU_PROBE=1` prints each frame's GPU
+        // QUILL (glass effects): `OXI_GPU_PROBE=1` prints each frame's GPU
         // time and its lens count to stderr ("GLASSGPU main <ms> <lenses>"),
         // for the budget table in docs/decisions/glass-effects.md.
         let probe_lenses = gpu_probe_on().then_some(scene.lenses.len());
@@ -2930,9 +2930,9 @@ mod tests {
     }
 }
 
-/// QUILL (glass effects): whether `QUILL_GPU_PROBE` asks for per-frame GPU
+/// QUILL (glass effects): whether `OXI_GPU_PROBE` asks for per-frame GPU
 /// times. Read once.
 fn gpu_probe_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("QUILL_GPU_PROBE").is_ok_and(|value| value == "1"))
+    *ON.get_or_init(|| std::env::var("OXI_GPU_PROBE").is_ok_and(|value| value == "1"))
 }

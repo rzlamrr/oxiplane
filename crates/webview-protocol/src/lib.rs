@@ -1,4 +1,4 @@
-//! Wire types between Quill (the host) and `quill-webview`, the helper
+//! Wire types between Oxiplane (the host) and `oxi-webview`, the helper
 //! process that owns the system web view a Telegram mini app runs in.
 //!
 //! The two talk over the helper's stdin/stdout, one JSON object per line

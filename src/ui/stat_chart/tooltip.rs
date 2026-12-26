@@ -9,8 +9,8 @@ use crate::ui::chat_theme::text_muted;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::stat_chart::{ChartCurrency, StatChart, format_decimal, percentages, usd_label};
+use oxi::lang::{keys, tr};
+use oxi::stat_chart::{ChartCurrency, StatChart, format_decimal, percentages, usd_label};
 
 /// The tooltip body for `point`: each line's share too when `shares`,
 /// the chevron when `zoomable`. A revenue chart with a `currency_rate`
@@ -24,7 +24,7 @@ pub(super) fn body(
     zoomable: bool,
     currency_rate: f64,
 ) -> Div {
-    let offset = quill::local_time::utc_offset_at(quill::local_time::now_unix());
+    let offset = oxi::local_time::utc_offset_at(oxi::local_time::now_unix());
     let title = chart.point_title(point.index, offset);
     let raw: Vec<i64> = chart
         .lines

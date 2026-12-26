@@ -9,7 +9,7 @@ use crate::ui::widget_runtime::fonts;
 use cosmic_text::{
     Attrs, Buffer, CacheKey, CacheKeyFlags, Family, Metrics, Stretch, Style, Weight, Wrap,
 };
-use quill::story_scene::{Alignment, CANVAS_WIDTH, Rgba, TextItem, TextStyle, Typeface};
+use oxi::story_scene::{Alignment, CANVAS_WIDTH, Rgba, TextItem, TextStyle, Typeface};
 use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, PixmapPaint, Transform};
 
 /// Background padding around the text block, of the font size

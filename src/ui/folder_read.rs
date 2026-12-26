@@ -2,13 +2,13 @@
 //! read" for it (tdesktop `MarkAsReadMenu`, `readChatList`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::status_note::StatusNote;
 use super::user_error::user_error_for;
 use gpui_kit::Context;
-use quill::lang::keys;
+use oxi::lang::keys;
 
-impl QuillApp {
+impl OxiApp {
     /// Whether any chat of the folder (or any chat at all for `None`) is
     /// unread: the menu shows "Mark as read" only then (tdesktop
     /// `MarkAsReadMenu::AddChatListAction`).

@@ -1,5 +1,5 @@
 // Modified by the Quill project (2026) from gpui-pre-d3d11 0.3.16 (Apache-2.0):
-// `QUILL_TRACE_VIDEO` upload lines for large images; small images (<= 128 px) in
+// `OXI_TRACE_VIDEO` upload lines for large images; small images (<= 128 px) in
 // 512² textures; `DirectXAtlas::removals` for backdrop glass. See
 // third_party/gpui-renderer-d3d11/QUILL-CHANGES.md.
 use etagere::AtlasAllocator;
@@ -408,7 +408,7 @@ impl DirectXAtlasTexture {
             );
             return;
         }
-        // Quill: `QUILL_TRACE_VIDEO` times image uploads of 64 KiB and up
+        // Quill: `OXI_TRACE_VIDEO` times image uploads of 64 KiB and up
         // (video pictures drawn as images), against the NV12 path.
         let started = (crate::surface_support::trace_uploads() && expected >= 64 * 1024)
             .then(std::time::Instant::now);

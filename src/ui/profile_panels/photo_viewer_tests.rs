@@ -1,15 +1,15 @@
 //! A group's info panel avatar opens the photo viewer on the current
 //! photo, with the earlier photos after it.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demos::group_photos::PHOTO_GROUP;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::{TestQueryExt, TestWindowExt};
 use gpui_kit::{AppContext, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::state::{PhotoDelete, PhotoOwner};
+use oxi::ids::ChatId;
+use oxi::state::{PhotoDelete, PhotoOwner};
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -25,8 +25,8 @@ fn the_group_avatar_opens_its_photos_newest_first(cx: &mut TestAppContext) {
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-info-group-photos");
     let handle = cx.open_window(size(px(1200.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -90,7 +90,7 @@ fn the_group_avatar_opens_its_photos_newest_first(cx: &mut TestAppContext) {
         let photo = app.viewer.state.items().to_vec();
         app.close_media_viewer(cx);
         app.wait_for_profile_gallery(owner);
-        app.viewer.state = quill::media_viewer::MediaViewer::open(photo, 0);
+        app.viewer.state = oxi::media_viewer::MediaViewer::open(photo, 0);
         app.viewer.state.close();
         app.pump_profile_gallery(cx);
         (

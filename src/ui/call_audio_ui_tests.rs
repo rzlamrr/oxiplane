@@ -5,12 +5,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::calls::level_tap::LevelSource;
+use oxi::calls::level_tap::LevelSource;
 
 use super::MicTestRun;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 
 /// A microphone that counts how many times it is open.
 struct Microphone(Arc<AtomicUsize>, bool);
@@ -33,19 +33,19 @@ impl Drop for Microphone {
 
 fn settings_with_a_microphone(
     cx: &mut TestAppContext,
-) -> (Entity<QuillApp>, VisualTestContext, Arc<AtomicUsize>) {
+) -> (Entity<OxiApp>, VisualTestContext, Arc<AtomicUsize>) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("demo app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("demo app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     let open = Arc::new(AtomicUsize::new(0));
     let counted = open.clone();
@@ -58,7 +58,7 @@ fn settings_with_a_microphone(
     (app, vcx, open)
 }
 
-fn testing(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> bool {
+fn testing(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         matches!(
             app.call_boxes.mic_test,
@@ -98,7 +98,7 @@ fn stopping_the_test_while_the_microphone_opens_leaves_it_off(cx: &mut TestAppCo
 fn closing_settings_while_the_microphone_opens_leaves_it_off(cx: &mut TestAppContext) {
     let (app, mut vcx, open) = settings_with_a_microphone(cx);
     app.update(&mut vcx, |app, cx| {
-        app.open_settings(Some(quill::settings_catalog::Page::Calls), cx);
+        app.open_settings(Some(oxi::settings_catalog::Page::Calls), cx);
         app.toggle_mic_test(cx);
         app.close_settings();
     });

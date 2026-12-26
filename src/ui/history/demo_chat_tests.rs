@@ -1,15 +1,15 @@
 //! The ready-chats demo opened through the real app and window, shared by
 //! the history UI tests. Over the demo; nothing reaches Telegram.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -26,18 +26,18 @@ pub(in crate::ui) fn frames(vcx: &mut VisualTestContext) {
 pub(in crate::ui) fn open(
     cx: &mut TestAppContext,
     messages: usize,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
@@ -61,7 +61,7 @@ pub(in crate::ui) fn open(
     (app, vcx)
 }
 
-pub(in crate::ui) fn select(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) {
+pub(in crate::ui) fn select(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) {
     app.update_in(vcx, |app, window, cx| {
         app.select_listed_chat(chat, window, cx)
     });

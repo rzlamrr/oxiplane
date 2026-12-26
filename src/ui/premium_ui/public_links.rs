@@ -4,10 +4,10 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use quill::ids::ChatId;
-use quill::state::PublicChatsFetch;
+use oxi::ids::ChatId;
+use oxi::state::PublicChatsFetch;
 
-impl QuillApp {
+impl OxiApp {
     /// The list under the limit box's text; asks for it the first time.
     pub(super) fn public_links_list(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let fetch = self

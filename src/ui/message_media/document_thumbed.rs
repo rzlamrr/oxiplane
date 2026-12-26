@@ -8,7 +8,7 @@
 use super::document::DocOrigin;
 use super::*;
 use crate::ui::image_budget::{Fit, sized_media};
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// `msgFileThumbLayout.thumbSize`.
 const THUMB: f32 = 72.0;
@@ -20,16 +20,16 @@ const DISC: f32 = 44.0;
 #[allow(clippy::too_many_arguments)]
 pub(in crate::ui) fn thumbed_document_chip(
     row_id: u64,
-    doc: &quill::telegram::envelope::DocumentContent,
+    doc: &oxi::telegram::envelope::DocumentContent,
     outgoing: bool,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
-    saves: Option<&quill::state::FolderSaves>,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
+    saves: Option<&oxi::state::FolderSaves>,
     media_roots: &[PathBuf],
     origin: DocOrigin,
     room: crate::ui::history::bubble_width::BubbleRoom,
     can_preview: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let file_id = doc.file_id;
     let file = files.get(&file_id.0);
@@ -62,7 +62,7 @@ pub(in crate::ui) fn thumbed_document_chip(
     } else {
         tr(keys::MEDIA_DOWNLOAD)
     };
-    let open = move |this: &mut QuillApp, cx: &mut Context<QuillApp>| {
+    let open = move |this: &mut OxiApp, cx: &mut Context<OxiApp>| {
         if downloading_now {
             this.cancel_media_download(file_id, cx);
         } else if ready {
@@ -71,7 +71,7 @@ pub(in crate::ui) fn thumbed_document_chip(
             this.request_document_download(file_id, origin, cx);
         }
     };
-    let link_action = move |this: &mut QuillApp, cx: &mut Context<QuillApp>| {
+    let link_action = move |this: &mut OxiApp, cx: &mut Context<OxiApp>| {
         if downloading_now {
             this.cancel_media_download(file_id, cx);
         } else if ready {

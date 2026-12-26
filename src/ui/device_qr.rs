@@ -1,9 +1,9 @@
 //! A bundled native camera scanner. Its pipe never enters diagnostics; linking
 //! waits for a separate affirmative action in the account's Sessions dialog.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::io::Read;
 use std::process::{Child, Command, Stdio};
 use zeroize::Zeroizing;
@@ -21,11 +21,11 @@ impl DeviceQrScanner {
         }
         let exe = std::env::current_exe()
             .map_err(|_| tr(keys::Q_MISC_THE_CAMERA_SCANNER_IS_UNAVAILABLE))?;
-        let sibling = exe.with_file_name("quill-qr-scanner");
+        let sibling = exe.with_file_name("oxi-qr-scanner");
         let developer = exe
             .parent()
             .and_then(|p| p.parent())
-            .map(|p| p.join("qr-scanner/quill-qr-scanner"));
+            .map(|p| p.join("qr-scanner/oxi-qr-scanner"));
         let path = std::iter::once(sibling)
             .chain(developer)
             .find(|p| p.is_file())
@@ -55,7 +55,7 @@ impl DeviceQrScanner {
             return Some(ScanEvent::Failed);
         };
         if output.take(1501).read_to_string(&mut link).is_err()
-            || !quill::auth::is_device_login_qr(&link)
+            || !oxi::auth::is_device_login_qr(&link)
         {
             return Some(ScanEvent::Failed);
         }
@@ -106,7 +106,7 @@ impl DeviceLink {
         matches!(self, Self::Scanning(_))
     }
 
-    /// A scan or a consent is pending (`QuillApp::device_link_busy` adds the
+    /// A scan or a consent is pending (`OxiApp::device_link_busy` adds the
     /// link that is out).
     pub(super) fn is_busy(&self) -> bool {
         !matches!(self, Self::Idle { .. })
@@ -119,7 +119,7 @@ impl DeviceLink {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// No new link may start: a scan or a consent is pending, or a link is
     /// out with Telegram (or its result is not taken yet).
     pub(super) fn device_link_busy(&self) -> bool {
@@ -145,7 +145,7 @@ impl QuillApp {
             || !self.live.as_ref().is_some_and(|live| {
                 matches!(
                     live.driver.session.auth,
-                    quill::telegram::envelope::AuthorizationState::Ready
+                    oxi::telegram::envelope::AuthorizationState::Ready
                 )
             })
         {
@@ -161,7 +161,7 @@ impl QuillApp {
         if !self.live.as_ref().is_some_and(|live| {
             matches!(
                 live.driver.session.auth,
-                quill::telegram::envelope::AuthorizationState::Ready
+                oxi::telegram::envelope::AuthorizationState::Ready
             )
         }) {
             self.clear_device_qr();
@@ -173,17 +173,17 @@ impl QuillApp {
             .and_then(|live| live.driver.session.settings.device_login.take_result())
         {
             self.privacy.device_link = DeviceLink::failed(match linked {
-                quill::auth::DeviceLoginResult::Linked => tr(keys::Q_MISC_DEVICE_LINKED),
-                quill::auth::DeviceLoginResult::PasswordRequired => {
+                oxi::auth::DeviceLoginResult::Linked => tr(keys::Q_MISC_DEVICE_LINKED),
+                oxi::auth::DeviceLoginResult::PasswordRequired => {
                     tr(keys::Q_MISC_QR_CODE_ACCEPTED_ENTER_YOUR)
                 }
-                quill::auth::DeviceLoginResult::Failed => {
+                oxi::auth::DeviceLoginResult::Failed => {
                     tr(keys::Q_MISC_THE_DEVICE_COULDNT_BE_LINKED)
                 }
             });
             cx.notify();
         }
-        if self.settings.page() != Some(quill::settings_catalog::Page::Devices) {
+        if self.settings.page() != Some(oxi::settings_catalog::Page::Devices) {
             if self.privacy.device_link.is_scanning() || self.privacy.device_link.is_confirming() {
                 self.privacy.device_link = DeviceLink::default();
             }
@@ -212,7 +212,7 @@ impl QuillApp {
             || !self.live.as_ref().is_some_and(|live| {
                 matches!(
                     live.driver.session.auth,
-                    quill::telegram::envelope::AuthorizationState::Ready
+                    oxi::telegram::envelope::AuthorizationState::Ready
                 )
             })
         {
@@ -223,7 +223,7 @@ impl QuillApp {
             .and_then(|item| item.text())
             .map(|text| Zeroizing::new(text.trim().to_string()));
         match link {
-            Some(link) if quill::auth::is_device_login_qr(&link) => {
+            Some(link) if oxi::auth::is_device_login_qr(&link) => {
                 self.privacy.device_link = DeviceLink::Confirm(link);
             }
             _ => {

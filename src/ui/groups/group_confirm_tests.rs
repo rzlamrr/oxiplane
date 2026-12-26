@@ -4,18 +4,18 @@
 //! they press OK (sweep 09-050, 10-087, 10-068, 12-049).
 
 use super::dispatch_delete_or_leave;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::{ForumTopicAction, GroupConfirmAction};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::connect::{ConnectDriver, RecordingSender};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{AccountKey, ChatId, UserId};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::ChatKind;
+use oxi::connect::{ConnectDriver, RecordingSender};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{AccountKey, ChatId, UserId};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::ChatKind;
 use serde_json::Value;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
@@ -27,19 +27,19 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, Vec<i64>) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext, Vec<i64>) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     let chats = app.read_with(&vcx, |app, _| {
@@ -116,7 +116,7 @@ fn a_chat_windows_menus_use_its_own_chat(cx: &mut TestAppContext) {
     let (main, window_chat) = (ChatId(chats[0]), ChatId(chats[1]));
     app.update(&mut vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.open = quill::state::OpenView::of(Some(main));
+            session.open = oxi::state::OpenView::of(Some(main));
         }
         assert_eq!(app.viewed_chat(), Some(main));
         app.windows.scope = Some(window_chat);
@@ -134,16 +134,16 @@ fn recording_driver(
 ) -> (ConnectDriver<Arc<RecordingSender>>, Arc<RecordingSender>) {
     let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
     let recorder = Arc::new(RecordingSender::new());
-    let credentials = quill::credentials::TelegramCredentials {
+    let credentials = oxi::credentials::TelegramCredentials {
         api_id: 99,
         api_hash: "unit-test-hash-not-for-network".into(),
     };
-    let dir = quill::scratch::unique_dir("quill-group-confirm-test");
-    let store = quill::platform::MemorySecretStore::new();
+    let dir = oxi::scratch::unique_dir("oxi-group-confirm-test");
+    let store = oxi::platform::MemorySecretStore::new();
     let prepared =
-        quill::connect::prepare_connect(&dir, AccountKey::primary(), &store, &credentials)
+        oxi::connect::prepare_connect(&dir, AccountKey::primary(), &store, &credentials)
             .expect("prepare");
-    let session = quill::state::Session::new(AccountKey::primary(), sink.clone());
+    let session = oxi::state::Session::new(AccountKey::primary(), sink.clone());
     let mut driver = ConnectDriver::new(session, recorder.clone(), credentials, prepared);
     let seq = AtomicU64::new(0);
     for json in updates {
@@ -163,7 +163,7 @@ fn sent_json(recorder: &RecordingSender) -> Vec<Value> {
 }
 
 fn set_demo_chat(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     chat_id: ChatId,
     kind: ChatKind,
@@ -355,7 +355,7 @@ fn non_revocable_private_saved_bot_and_closed_secret_hide_checkbox(cx: &mut Test
         let session = app.demo_session.as_mut().expect("demo");
         session.users.insert(
             502,
-            quill::telegram::envelope::ParsedUser {
+            oxi::telegram::envelope::ParsedUser {
                 id: 502,
                 first_name: "Helper".into(),
                 is_bot: true,
@@ -380,22 +380,22 @@ fn non_revocable_private_saved_bot_and_closed_secret_hide_checkbox(cx: &mut Test
     // shows the checkbox unchecked by default, and toggles on click.
     for (state, only_for_self, tdlib_for_all) in [
         (
-            Some(quill::telegram::envelope::SecretChatState::Pending),
+            Some(oxi::telegram::envelope::SecretChatState::Pending),
             false,
             true,
         ),
         (
-            Some(quill::telegram::envelope::SecretChatState::Pending),
+            Some(oxi::telegram::envelope::SecretChatState::Pending),
             true,
             false,
         ),
         (
-            Some(quill::telegram::envelope::SecretChatState::Closed),
+            Some(oxi::telegram::envelope::SecretChatState::Closed),
             true,
             false,
         ),
         (
-            Some(quill::telegram::envelope::SecretChatState::Closed),
+            Some(oxi::telegram::envelope::SecretChatState::Closed),
             true,
             true,
         ),
@@ -443,14 +443,14 @@ fn non_revocable_private_saved_bot_and_closed_secret_hide_checkbox(cx: &mut Test
         if let Some(session) = app.demo_session.as_mut() {
             session.users.insert(
                 500,
-                quill::telegram::envelope::ParsedUser {
+                oxi::telegram::envelope::ParsedUser {
                     id: 500,
                     first_name: "Alice".into(),
                     ..Default::default()
                 },
             );
             if let Some(chat) = session.chats.get_mut(&chat_id.0) {
-                chat.secret_state = Some(quill::telegram::envelope::SecretChatState::Ready);
+                chat.secret_state = Some(oxi::telegram::envelope::SecretChatState::Ready);
             }
         }
         app.open_delete_chat_confirm(chat_id, cx);
@@ -579,7 +579,7 @@ fn basic_group_and_channel_creator_checkbox_switches_leave_to_delete(cx: &mut Te
         session
             .groups
             .supergroup_direct_messages
-            .insert(199, quill::suggested_posts::DirectMessagesRole::Member);
+            .insert(199, oxi::suggested_posts::DirectMessagesRole::Member);
         app.open_leave_chat_confirm(chat_id, cx);
     });
     frames(&mut vcx);
@@ -762,14 +762,14 @@ fn bulk_delete_checkbox_and_chat_and_account_switch_resets(cx: &mut TestAppConte
         if let Some(session) = app.demo_session.as_mut() {
             session.users.insert(
                 500,
-                quill::telegram::envelope::ParsedUser {
+                oxi::telegram::envelope::ParsedUser {
                     id: 500,
                     first_name: "Alice".into(),
                     ..Default::default()
                 },
             );
             if let Some(chat) = session.chats.get_mut(&first.0) {
-                chat.secret_state = Some(quill::telegram::envelope::SecretChatState::Ready);
+                chat.secret_state = Some(oxi::telegram::envelope::SecretChatState::Ready);
             }
         }
         app.chat_list.selected = [first.0].into_iter().collect();
@@ -792,7 +792,7 @@ fn bulk_delete_checkbox_and_chat_and_account_switch_resets(cx: &mut TestAppConte
     // Chat switch closes an open chat-scoped GroupConfirm dialog.
     app.update(&mut vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.open = quill::state::OpenView::of(Some(first));
+            session.open = oxi::state::OpenView::of(Some(first));
         }
         app.sync_chat_ui(cx);
         app.open_delete_chat_confirm(first, cx);
@@ -802,7 +802,7 @@ fn bulk_delete_checkbox_and_chat_and_account_switch_resets(cx: &mut TestAppConte
     assert!(app.read_with(&vcx, |app, _| app.admin.group_confirm_dialog.is_some()));
     app.update(&mut vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.open = quill::state::OpenView::of(Some(second));
+            session.open = oxi::state::OpenView::of(Some(second));
         }
         app.sync_chat_ui(cx);
     });
@@ -850,16 +850,16 @@ fn closed_secret_chat_hides_composer_updates_header_and_offers_delete_button(
         if let Some(session) = app.demo_session.as_mut() {
             session.users.insert(
                 500,
-                quill::telegram::envelope::ParsedUser {
+                oxi::telegram::envelope::ParsedUser {
                     id: 500,
                     first_name: "Alice".into(),
                     ..Default::default()
                 },
             );
             if let Some(chat) = session.chats.get_mut(&chat_id.0) {
-                chat.secret_state = Some(quill::telegram::envelope::SecretChatState::Pending);
+                chat.secret_state = Some(oxi::telegram::envelope::SecretChatState::Pending);
             }
-            session.open = quill::state::OpenView::of(Some(chat_id));
+            session.open = oxi::state::OpenView::of(Some(chat_id));
         }
         app.sync_chat_ui(cx);
         cx.notify();
@@ -907,7 +907,7 @@ fn closed_secret_chat_hides_composer_updates_header_and_offers_delete_button(
         (
             false,
             Some((
-                quill::lang::tr(quill::lang::keys::Q_OPS_SECRET_CHAT_CLOSED).to_string(),
+                oxi::lang::tr(oxi::lang::keys::Q_OPS_SECRET_CHAT_CLOSED).to_string(),
                 false,
             ))
         )

@@ -22,17 +22,17 @@
 //! past the fifth wait their turn (`may_start`, tdesktop `checkDelayed`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::frame_clock::TickDraw;
 use super::premium_sticker_effect;
 use super::sticker_player::{HeadId, Part, StickerView, ViewAsk};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::emoji_interaction::{EmojiEffect, MAX_PLAYS};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::state::Session;
-use quill::sticker_playback::player::{PlayMode, Rest};
-use quill::telegram::envelope::{MessageContent, StickerFormat};
+use oxi::clock::Instant;
+use oxi::emoji_interaction::{EmojiEffect, MAX_PLAYS};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::state::Session;
+use oxi::sticker_playback::player::{PlayMode, Rest};
+use oxi::telegram::envelope::{MessageContent, StickerFormat};
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -510,7 +510,7 @@ pub(super) fn tappable(
     block: Stateful<Div>,
     msg_key: (i64, u64),
     glyph: Option<f32>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let key = (msg_key.0, msg_key.1 as i64);
     block
@@ -625,7 +625,7 @@ fn message_emoji(session: &Session, effect: &EmojiEffect) -> String {
     text.unwrap_or_else(|| effect.sticker.emoji.clone())
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The history of the window being built is rebuilt: its lone emoji and
     /// effect badges are noted again as its rows paint. The notes of the
     /// chats other windows show stay.
@@ -873,8 +873,8 @@ impl QuillApp {
                 .session()
                 .map(|s| message_emoji(s, &effect))
                 .unwrap_or_else(|| effect.sticker.emoji.clone());
-            let now_ms = quill::clock::SystemTime::now()
-                .duration_since(quill::clock::UNIX_EPOCH)
+            let now_ms = oxi::clock::SystemTime::now()
+                .duration_since(oxi::clock::UNIX_EPOCH)
                 .map(|d| d.as_millis() as u64)
                 .unwrap_or(0);
             if let Some(live) = self.live.as_mut() {
@@ -892,7 +892,7 @@ mod tests {
         BADGE_GRACE, MAX_QUEUED, SHIFT_SHARE, START_WAIT, badge_within_grace, effect_origin,
         forget_account_notes, may_start, push_premium, shift_for, sticker_wait_over, with_active,
     };
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     #[test]
@@ -961,10 +961,10 @@ mod tests {
         assert!(!may_start(&[(ms(1500), ms(2000)); 5]));
     }
 
-    fn effect_in(chat: i64) -> quill::emoji_interaction::EmojiEffect {
-        use quill::ids::{ChatId, FileId, MessageId};
-        use quill::telegram::envelope::{StickerFormat, StickerItem};
-        quill::emoji_interaction::EmojiEffect {
+    fn effect_in(chat: i64) -> oxi::emoji_interaction::EmojiEffect {
+        use oxi::ids::{ChatId, FileId, MessageId};
+        use oxi::telegram::envelope::{StickerFormat, StickerItem};
+        oxi::emoji_interaction::EmojiEffect {
             chat_id: ChatId(chat),
             message_id: MessageId(1),
             sticker: StickerItem {

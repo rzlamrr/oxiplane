@@ -1,7 +1,7 @@
 //! Bot game cards: `messageGame` rendering, high-score panels, game sends.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_media::{MediaCorners, photo_attachment};
 use super::message_text::rich_text_line;
 use super::*;
@@ -9,10 +9,10 @@ use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::Session;
-use quill::telegram::envelope::GameContent;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::Session;
+use oxi::telegram::envelope::GameContent;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -26,15 +26,15 @@ pub(super) fn game_card(
     message_id: MessageId,
     game: &GameContent,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     revealed: &crate::ui::message_text::revealed::Revealed,
     font: Pixels,
     // The widest the card's photo may be: the bubble's room less the
     // card's own padding and border.
     width_max: i32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_id = message_id.0 as u64;
     let mut card = div()
@@ -125,7 +125,7 @@ fn game_scores_panel(
     chat_id: ChatId,
     message_id: MessageId,
     session: &Session,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let row_id = message_id.0 as u64;
     let scores = session.bots.game_scores.get(&(chat_id.0, message_id.0))?;
@@ -201,7 +201,7 @@ fn game_scores_panel(
     Some(panel.into_any_element())
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Slice bots-games: toggle the high-score panel; on open, fetch via
     /// `getGameHighScores` (schema 1.8.67, line 13174). `user_id` is the
     /// current user (the table range centers on them).

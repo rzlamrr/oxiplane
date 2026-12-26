@@ -4,18 +4,18 @@
 //! session, and the recorded requests are checked in the driver tests
 //! (`connect/tests/permissions_box.rs`).
 use super::GROUP;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::scheduled::picked_unix;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::add_special::SpecialConfirm;
-use quill::telegram::envelope::ChatPermissions;
+use oxi::add_special::SpecialConfirm;
+use oxi::telegram::envelope::ChatPermissions;
 
-fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
@@ -23,9 +23,9 @@ fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTest
     let demo = demo.to_string();
     let handle = cx.open_window(size(px(1200.), px(1000.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(&demo)))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(&demo)))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -62,7 +62,7 @@ fn settle_animation(vcx: &mut VisualTestContext) {
     }
 }
 
-fn saved(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatPermissions {
+fn saved(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ChatPermissions {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|session| session.chats.get(&GROUP))
@@ -99,7 +99,7 @@ fn a_media_permission_is_toggled_and_saved(cx: &mut TestAppContext) {
     app.read_with(vcx, |app, _| {
         assert!(app.admin.permissions_dialog.is_none());
         let session = app.session().expect("demo session");
-        assert_eq!(session.chat_slow_mode_delay(quill::ids::ChatId(GROUP)), 30);
+        assert_eq!(session.chat_slow_mode_delay(oxi::ids::ChatId(GROUP)), 30);
     });
 }
 
@@ -148,7 +148,7 @@ fn the_custom_end_opens_a_day_after_the_installed_clock(cx: &mut TestAppContext)
             .as_ref()
             .expect("the restrict box");
         assert_eq!(
-            picked_unix(&restrict.custom, quill::moderation::MIN_RESTRICT_SECS, cx),
+            picked_unix(&restrict.custom, oxi::moderation::MIN_RESTRICT_SECS, cx),
             Some(tomorrow)
         );
     });
@@ -157,7 +157,7 @@ fn the_custom_end_opens_a_day_after_the_installed_clock(cx: &mut TestAppContext)
 #[gpui_kit::test]
 fn a_ban_answer_closes_only_the_picker_that_sent_it(cx: &mut TestAppContext) {
     use crate::ui::dialogs::SpecialStage;
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, mut vcx) = new_app(cx, "group-add-exception");
     let vcx = &mut vcx;
     click(vcx, "add-special-1");
@@ -194,7 +194,7 @@ fn a_ban_answer_closes_only_the_picker_that_sent_it(cx: &mut TestAppContext) {
 fn a_kick_answer_closes_only_its_own_picker(cx: &mut TestAppContext) {
     use crate::ui::dialogs::SpecialStage;
     use crate::ui::group_moderation::{MemberChange, MemberChangeKind};
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, mut vcx) = new_app(cx, "group-add-exception");
     let vcx = &mut vcx;
     let kick = |request: u64| MemberChange {

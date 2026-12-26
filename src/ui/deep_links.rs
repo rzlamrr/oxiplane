@@ -1,27 +1,27 @@
 //! `t.me` / `tg:` deep-link handling (`parity:platform-deep-links`).
 //!
-//! `main.rs` stashes the launch link in `QuillApp::pending_deep_link`.
-//! [`QuillApp::pump_deep_link`] (called from `poll_live`, no window
+//! `main.rs` stashes the launch link in `OxiApp::pending_deep_link`.
+//! [`OxiApp::pump_deep_link`] (called from `poll_live`, no window
 //! needed) fires `getDeepLinkInfo` once auth is Ready and drives the
 //! driver-facing half of the flow; the chat open itself happens in
-//! render via [`QuillApp::open_deep_link_chat`], which has the `Window`
+//! render via [`OxiApp::open_deep_link_chat`], which has the `Window`
 //! (same take-once pattern as `StoryOpen::Waiting`).
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_window::AskWaits;
 use super::links_state::{PendingOpen, QueuedLink, ResolvedLink, ResolvedStep};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::agent::ui_driver::guard;
-use quill::ids::{ChatId, MessageId, RequestId};
-use quill::lang::{keys, tr};
-use quill::state::{DeepLinkAction, DeepLinkFlow, DeepLinkState, HistoryOpen};
-use quill::telegram::envelope::AuthorizationState;
+use oxi::agent::ui_driver::guard;
+use oxi::ids::{ChatId, MessageId, RequestId};
+use oxi::lang::{keys, tr};
+use oxi::state::{DeepLinkAction, DeepLinkFlow, DeepLinkState, HistoryOpen};
+use oxi::telegram::envelope::AuthorizationState;
 
 /// Whether one `pump_deep_link` step has something to show: a terminal
 /// state to consume, or an invite preview not on screen yet. No flow, a
@@ -43,7 +43,7 @@ fn chat_link_note(opened: bool) -> Option<StatusNote> {
     (!opened).then(|| StatusNote::error(tr(keys::Q_MISC_COULDNT_OPEN_THE_CHAT)))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Driver-facing half of the deep-link flow, run from `poll_live`.
     /// Fires `getDeepLinkInfo` once auth is Ready, then turns each
     /// terminal session state into the next step: follow-up request,
@@ -52,11 +52,11 @@ impl QuillApp {
         // A link that waited in the OS inbox behind the one a step took
         // comes in once the slot is free: the link pump sleeps instead of
         // polling for it, and this is where it is told.
-        if self.pending_deep_link.is_none() && quill::deep_link_inbox::has_pending_links() {
-            quill::wake::LINKS.poke();
+        if self.pending_deep_link.is_none() && oxi::deep_link_inbox::has_pending_links() {
+            oxi::wake::LINKS.poke();
         }
         self.pump_start_files(cx);
-        // A link that arrives while Quill is locked waits for the unlock,
+        // A link that arrives while Oxiplane is locked waits for the unlock,
         // as tdesktop's start links do (`checkStartUrls`): nothing it
         // opens may show over the lock. A linked media timestamp waits
         // too: its seek plays or opens media, so it stays pending (until
@@ -80,7 +80,7 @@ impl QuillApp {
         // Telegram can only get in through them.
         if let Some(queued) = self
             .pending_deep_link
-            .take_if(|queued| quill::proxy::parse_proxy_link(&queued.link).is_some())
+            .take_if(|queued| oxi::proxy::parse_proxy_link(&queued.link).is_some())
         {
             // Its box belongs to the window the link was clicked in, not
             // to the main window this poll runs in.
@@ -239,7 +239,7 @@ impl QuillApp {
                 self.cancel_inline_opening();
                 if from_agent {
                     guard::refuse_typed_link();
-                } else if matches!(ui, quill::deep_link_types::DeepLinkUi::Oauth { .. })
+                } else if matches!(ui, oxi::deep_link_types::DeepLinkUi::Oauth { .. })
                     && !from_outside
                 {
                     self.set_note(StatusNote::silent(tr(keys::Q_OAUTH_OUTSIDE_ONLY)));
@@ -299,7 +299,7 @@ impl QuillApp {
     /// of a typed link. Every window's frame asks (`per_window_upkeep`);
     /// it runs in [`Self::resolved_link_frame`]'s, so a link clicked in a
     /// chat window does not wait for a minimized main window. Held while
-    /// Quill is locked, then run at the first frame after the unlock.
+    /// Oxiplane is locked, then run at the first frame after the unlock.
     pub(super) fn run_resolved_deep_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.refused_while_locked() || self.links.resolved.is_none() {
             return;
@@ -335,7 +335,7 @@ impl QuillApp {
             window: self.asking_window().flatten(),
             by_agent: guard::injecting(),
         });
-        quill::wake::UPDATES.poke();
+        oxi::wake::UPDATES.poke();
     }
 
     /// Resolve `action` (a box's or toast's "open @username") as a flow of
@@ -356,11 +356,11 @@ impl QuillApp {
         Some(sent)
     }
 
-    /// A link from outside Quill (the OS, a second launch): whichever
+    /// A link from outside Oxiplane (the OS, a second launch): whichever
     /// account is on screen takes it, in the main window.
     pub(super) fn queue_outside_link(&mut self, link: String) {
         self.pending_deep_link = Some(QueuedLink::outside(link));
-        quill::wake::UPDATES.poke();
+        oxi::wake::UPDATES.poke();
     }
 
     /// Bring the main window forward at the end of this update, restoring
@@ -575,7 +575,7 @@ impl QuillApp {
             self.open_story_viewer(
                 chat_id,
                 *story_id,
-                quill::story_viewer::StoryOpenScope::Link,
+                oxi::story_viewer::StoryOpenScope::Link,
                 cx,
             );
         }
@@ -627,13 +627,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_deep_link_invite_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::DeepLinkInvite, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::DeepLinkInvite, |this, _, cx| {
                 this.cancel_deep_link_invite(cx);
             });
         app.update(cx, |this, cx| {
@@ -715,7 +715,7 @@ impl QuillApp {
     pub(in crate::ui) fn show_deep_link_info(
         &mut self,
         text: String,
-        window: Option<quill::ids::ChatId>,
+        window: Option<oxi::ids::ChatId>,
         cx: &mut Context<Self>,
     ) {
         let shown = self
@@ -734,13 +734,13 @@ impl QuillApp {
     /// kit `Dialog` for TDLib's deep-link info / error text, via
     /// `window.open_dialog` like every other dialog (`DialogKind::DeepLinkInfo`).
     pub(super) fn build_deep_link_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::DeepLinkInfo, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::DeepLinkInfo, |this, _, cx| {
                 this.message_ui.deep_link_info = None;
                 cx.notify();
             });
@@ -781,7 +781,7 @@ crate::ui::shell::register_dialogs! {
         // low-priority informational dialogs.
         2700,
         |app| app.message_ui.deep_link_info.is_some(),
-        QuillApp::build_deep_link_dialog,
+        OxiApp::build_deep_link_dialog,
     )
     .per_window()
     .close(|app, _, cx| {
@@ -792,7 +792,7 @@ crate::ui::shell::register_dialogs! {
     DeepLinkInvite => DialogSpec::new(
         2800,
         |app| app.links.invite_box.is_open(),
-        QuillApp::build_deep_link_invite_dialog,
+        OxiApp::build_deep_link_invite_dialog,
     )
     .close(|app, _, cx| app.cancel_deep_link_invite(cx)),
 }
@@ -801,11 +801,11 @@ crate::ui::shell::register_dialogs! {
 mod pump_tests {
     use super::QueuedLink;
     use super::deep_link_step_redraws;
-    use quill::ids::{AccountKey, RequestId};
-    use quill::state::DeepLinkState;
+    use oxi::ids::{AccountKey, RequestId};
+    use oxi::state::DeepLinkState;
 
     /// Round 15 (area B, finding 5): a link clicked in an account goes
-    /// with it; one from outside Quill waits for whichever account is on
+    /// with it; one from outside Oxiplane waits for whichever account is on
     /// screen.
     #[test]
     fn a_queued_link_is_followed_only_by_the_account_it_was_clicked_in() {

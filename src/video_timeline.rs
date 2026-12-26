@@ -474,7 +474,7 @@ const MIN_BITRATE: f64 = 600_000.0;
 const MAX_BITRATE: f64 = 6_800_000.0;
 /// `kRateControlFps`.
 const RATE_CONTROL_FPS: f64 = 60.0;
-/// The sound Quill's encoder writes (`-b:a 128k`).
+/// The sound Oxiplane's encoder writes (`-b:a 128k`).
 const AUDIO_BITRATE: f64 = 128_000.0;
 /// `kContainerBytes`, `kContainerBytesPerVideoFrame`,
 /// `kContainerBytesPerAudioFrame` (48 kHz, 1024 samples a frame).

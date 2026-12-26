@@ -7,7 +7,7 @@
 // page has no use for and an untrusted page could abuse: native dialogs,
 // printing, WebRTC (which a content policy does not cover), WebTransport
 // and WebAssembly (as Telegram Desktop's web proxy view does), and service
-// workers (which the content policy also refuses). Every engine Quill
+// workers (which the content policy also refuses). Every engine Oxiplane
 // runs on injects this script into every frame, a new frame's first
 // empty document included; the live tests check frames reached by
 // element, index, name of a nested frame and after a load. The bridge

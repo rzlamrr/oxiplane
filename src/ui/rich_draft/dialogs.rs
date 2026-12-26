@@ -4,16 +4,16 @@
 //! (`ShowRichMessagesPremiumToast`).
 
 use crate::ui::ai_compose::marked_link;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::composer_sends::SendOnce;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::premium_hub::PremiumFeature;
+use oxi::lang::{keys, tr};
+use oxi::premium_hub::PremiumFeature;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -22,7 +22,7 @@ const BOX_WIDTH: f32 = 320.;
 /// tdesktop `ivEditorPremiumChoiceIconCircle`.
 const ICON_CIRCLE: f32 = 64.;
 
-impl QuillApp {
+impl OxiApp {
     fn close_rich_discard_confirm(&mut self, cx: &mut Context<Self>) {
         if self.chat_ui.rich.discarding() {
             self.chat_ui.rich.dismiss();
@@ -72,13 +72,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_rich_discard_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::RichDraftDiscard, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::RichDraftDiscard, |this, _, cx| {
                 this.close_rich_discard_confirm(cx);
             });
         app.update(cx, |_, cx| {
@@ -128,13 +128,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_rich_premium_choice_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::RichPremiumChoice, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::RichPremiumChoice, |this, _, cx| {
                 this.close_rich_premium_choice(cx);
             });
         app.update(cx, |_, cx| {
@@ -261,7 +261,7 @@ crate::ui::shell::register_dialogs! {
     RichDraftDiscard => DialogSpec::new(
         7626,
         |app| app.chat_ui.rich.discarding(),
-        QuillApp::build_rich_discard_dialog,
+        OxiApp::build_rich_discard_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_rich_discard_confirm(cx)),
@@ -269,7 +269,7 @@ crate::ui::shell::register_dialogs! {
     RichPremiumChoice => DialogSpec::new(
         7627,
         |app| app.chat_ui.rich.choice().is_some(),
-        QuillApp::build_rich_premium_choice_dialog,
+        OxiApp::build_rich_premium_choice_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_rich_premium_choice(cx)),

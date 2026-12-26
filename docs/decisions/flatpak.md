@@ -6,9 +6,9 @@ the GNOME runtime with `--device=all`, `--system-talk-name=org.bluez`, and
 talk names for notifications, Mutter's idle monitor and the tray watcher.
 
 ## Shape
-- **App id `io.github.shinycake.Quill`.** A reverse-DNS id on a domain the
+- **App id `id.my.rzlamrr.oxi`.** A reverse-DNS id on a domain the
   developer controls; the GitHub account `shinycake` proves this one. Outside Flatpak the
-  desktop id stays `org.shinycake.quill`, so existing tarball installs keep
+  desktop id stays `id.my.rzlamrr.oxi`, so existing tarball installs keep
   their launcher, `tg:` registration and pinned docks.
 - **Repackaged release tarball, not a source build.** The manifest unpacks
   `quill-linux-<arch>-bundle.tar.gz` (the same files CI already checks with
@@ -53,7 +53,7 @@ untested).
 - The window app_id, notification `desktop-entry`, launcher badge URI, GeoClue
   `DesktopId` and tray id use `$FLATPAK_ID` (checked for Flatpak's id rules,
   only when `/.flatpak-info` exists). The exported desktop file keeps
-  `StartupWMClass=org.shinycake.quill`, so builds from before this change also
+  `StartupWMClass=id.my.rzlamrr.oxi`, so builds from before this change also
   group with their launcher.
 - "Open Telegram links with Quill" says to pick the app in the desktop
   settings: Flatpak exports the desktop file with `x-scheme-handler/tg`, and
@@ -62,7 +62,7 @@ untested).
   folder is not one the session reads. The Background portal's autostart
   request is the follow-up.
 - Agent access setup lines and `quill agent describe` name the launcher
-  Flatpak exports (`<installation>/exports/bin/io.github.shinycake.Quill`)
+  Flatpak exports (`<installation>/exports/bin/id.my.rzlamrr.oxi`)
   instead of `/app/...`. `agent connect claude-desktop|cursor --yes` and
   `install-skill` without `--dir` refuse with a pointer to `--print`, because
   they cannot write outside the sandbox.

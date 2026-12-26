@@ -5,7 +5,7 @@
 //! validation, and the auto-switch ("proxy rotation") state machine.
 //!
 //! TDLib stores the proxy list itself (it survives restarts and is usable
-//! before authorization), so Quill persists only its two client-side
+//! before authorization), so Oxiplane persists only its two client-side
 //! rotation preferences ([`ProxyPrefs`]). Everything here is pure: the
 //! driver (`connect/proxy.rs`) sends requests, the reducer
 //! (`state/session_proxy.rs`) applies answers.

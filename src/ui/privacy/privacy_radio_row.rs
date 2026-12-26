@@ -6,9 +6,9 @@ use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::assets::IconName;
 use gpui_kit::prelude::FluentBuilder as _;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Slice S3: one Everybody / My contacts / Nobody radio row.
     pub(in crate::ui) fn privacy_radio_row(
         &self,
@@ -191,7 +191,7 @@ impl QuillApp {
                 )));
             }
         } else if let Some(demo) = self.demo_session.as_mut() {
-            demo.settings.read_date = quill::state::ReadDate::Known(next);
+            demo.settings.read_date = oxi::state::ReadDate::Known(next);
         }
         cx.notify();
     }
@@ -511,8 +511,8 @@ impl QuillApp {
                     .filter(|chat| {
                         matches!(
                             chat.kind,
-                            quill::telegram::envelope::ChatKind::BasicGroup { .. }
-                                | quill::telegram::envelope::ChatKind::Supergroup {
+                            oxi::telegram::envelope::ChatKind::BasicGroup { .. }
+                                | oxi::telegram::envelope::ChatKind::Supergroup {
                                     is_channel: false,
                                     ..
                                 }

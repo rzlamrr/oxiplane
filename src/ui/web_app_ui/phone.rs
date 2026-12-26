@@ -8,9 +8,9 @@
 //! The popup is the web view helper's native one, so it shows over the app.
 
 use super::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, RequestId};
-use quill::telegram::requests::ContactShare;
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, RequestId};
+use oxi::telegram::requests::ContactShare;
 
 /// How long unblocking the bot may take before the share fails.
 const UNBLOCK_TIMEOUT: Duration = Duration::from_secs(15);
@@ -101,7 +101,7 @@ fn phone_popup() -> Popup {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// `web_app_request_phone`: ask first.
     pub(super) fn request_mini_app_phone(&mut self, cx: &mut Context<Self>) {
         let idle = self
@@ -254,7 +254,7 @@ impl QuillApp {
                 .session
                 .acks
                 .take(request)
-                .map(|answer| matches!(answer, quill::state::Answer::Done)),
+                .map(|answer| matches!(answer, oxi::state::Answer::Done)),
             _ => None,
         };
         match flow.step(Instant::now(), unblocked, sent) {
@@ -269,8 +269,8 @@ impl QuillApp {
 mod tests {
     // No `super::*`: the kit's glob brings its own `test` attribute.
     use super::{PhoneFlow, PhoneStep, SEND_TIMEOUT, UNBLOCK_TIMEOUT};
-    use quill::clock::Instant;
-    use quill::ids::RequestId;
+    use oxi::clock::Instant;
+    use oxi::ids::RequestId;
 
     #[test]
     fn unblocking_sends_once_the_unblock_is_answered() {

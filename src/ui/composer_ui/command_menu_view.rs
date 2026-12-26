@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::menu_surface::RowHighlight as _;
-use quill::composer::commands_with_username;
+use oxi::composer::commands_with_username;
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 3.3: the `/` command menu popup above the composer.
     /// Bot-specific commands first, then the global (`getCommands`)
     /// section when both exist. A bot's rows carry its userpic, and in a
@@ -67,7 +67,7 @@ impl QuillApp {
                         .child(tr(keys::Q_CHAT_GLOBAL)),
                 );
             }
-            if item.quick_reply == Some(quill::quick_replies::EDIT_ROW) {
+            if item.quick_reply == Some(oxi::quick_replies::EDIT_ROW) {
                 list = list.child(
                     div()
                         .id(("command-menu-item", index as u64))
@@ -111,7 +111,7 @@ impl QuillApp {
                     .session()
                     .and_then(|s| s.user_photo_path(bot.user_id))
                     .and_then(|path| {
-                        quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+                        oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
                     });
                 crate::ui::message_text::kit_avatar_element(&bot.name, photo.as_deref(), px(28.))
             });

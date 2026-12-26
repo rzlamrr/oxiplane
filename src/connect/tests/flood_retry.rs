@@ -142,7 +142,7 @@ fn rate_limited_history_page_is_retried_after_the_wait() {
 fn a_due_flood_retry_is_a_known_deadline_for_the_poll_sleep() {
     let mut h = Harness::new();
     let now = Instant::now();
-    let now_ms = quill_now_ms();
+    let now_ms = oxi_now_ms();
     assert_eq!(h.driver.next_deadline(now, now_ms), None);
     let extra = h.open_history();
     h.flood(extra, "Too Many Requests: retry after 2");
@@ -156,7 +156,7 @@ fn a_due_flood_retry_is_a_known_deadline_for_the_poll_sleep() {
     assert_eq!(later, Some(Duration::ZERO), "already due");
 }
 
-fn quill_now_ms() -> u64 {
+fn oxi_now_ms() -> u64 {
     crate::state::unix_ms_now()
 }
 
@@ -427,7 +427,7 @@ fn a_long_custom_emoji_rate_limit_holds_lookups_instead_of_giving_up() {
         let now = Instant::now();
         h.driver.request_tick(now + Duration::from_secs(300));
         assert!(h.driver.lookup_custom_emoji(&[41]).unwrap().is_none());
-        assert!(h.driver.next_deadline(now, quill_now_ms()).is_some());
+        assert!(h.driver.next_deadline(now, oxi_now_ms()).is_some());
         h.driver.request_tick(now + Duration::from_secs(700));
     }
     assert!(h.driver.session.custom_emoji_needs_resolving(41));

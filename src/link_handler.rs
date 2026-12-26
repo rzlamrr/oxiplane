@@ -1,7 +1,7 @@
 //! Opt-in default handler for `tg:` links (Settings > "Open Telegram links
-//! with Quill").
+//! with Oxiplane").
 //!
-//! Quill never claims the scheme on its own: a user who also runs Telegram
+//! Oxiplane never claims the scheme on its own: a user who also runs Telegram
 //! Desktop keeps their links. The Settings control calls [`make_default`],
 //! and [`state`] tells the UI what the OS currently does.
 //!
@@ -10,16 +10,16 @@
 //!   `URLForApplicationToOpenURL` to read the current handler. There is no
 //!   API to hand the scheme back to another app, so the UI offers a
 //!   "Make default" button instead of a switch.
-//! * Linux: `xdg-mime default org.shinycake.quill.desktop x-scheme-handler/tg` and
+//! * Linux: `xdg-mime default id.my.rzlamrr.oxi.desktop x-scheme-handler/tg` and
 //!   `xdg-mime query default x-scheme-handler/tg`. `xdg-mime` only accepts a
 //!   desktop file that exists, so a build that was never installed (an
 //!   unpacked tarball, an AppImage) first gets a per-user
-//!   `~/.local/share/applications/org.shinycake.quill.desktop`, written atomically like the
+//!   `~/.local/share/applications/id.my.rzlamrr.oxi.desktop`, written atomically like the
 //!   autostart entry. An installed or packaged entry is left alone. Turning
 //!   off restores nothing: xdg has no "previous" handler.
 //! * Windows: per-user keys under `HKCU\Software\Classes\tg`, like
 //!   tdesktop's `psRegisterCustomScheme`. Turning off removes only a
-//!   registration whose command launches a Quill executable.
+//!   registration whose command launches a Oxiplane executable.
 //!
 //! Everything that decides something (parsing, the entry table, the
 //! ownership rule) is pure so every platform tests it.
@@ -37,7 +37,7 @@ use std::time::Duration;
 /// Who handles `tg:` links right now.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LinkHandlerState {
-    /// This Quill (or another Quill build on Windows) is the handler.
+    /// This Oxiplane (or another Oxiplane build on Windows) is the handler.
     Ours,
     /// Another application, by display name.
     Other(String),
@@ -98,13 +98,13 @@ pub fn turn_off_note() -> &'static str {
 
 /// The desktop file `xdg-mime` is told about (outside Flatpak, see
 /// [`crate::desktop_app_id`]).
-pub const LINUX_DESKTOP_FILE: &str = "org.shinycake.quill.desktop";
+pub const LINUX_DESKTOP_FILE: &str = "id.my.rzlamrr.oxi.desktop";
 /// The name older installs used; still counts as ours.
-const LEGACY_LINUX_DESKTOP_FILE: &str = "quill.desktop";
+const LEGACY_LINUX_DESKTOP_FILE: &str = "oxi.desktop";
 /// The MIME type xdg uses for the `tg` scheme.
 pub const LINUX_SCHEME_MIME: &str = "x-scheme-handler/tg";
 
-/// Arguments of the command that makes Quill the default.
+/// Arguments of the command that makes Oxiplane the default.
 pub fn linux_set_args() -> [&'static str; 3] {
     ["default", LINUX_DESKTOP_FILE, LINUX_SCHEME_MIME]
 }
@@ -126,7 +126,7 @@ pub fn parse_xdg_default(output: &str) -> LinkHandlerState {
     }
 }
 
-/// Where `xdg-mime` looks for `quill.desktop`: `$XDG_DATA_HOME` (default
+/// Where `xdg-mime` looks for `oxi.desktop`: `$XDG_DATA_HOME` (default
 /// `~/.local/share`) then each of `$XDG_DATA_DIRS` (default
 /// `/usr/local/share:/usr/share`), each with an `applications` folder.
 pub fn linux_application_dirs(
@@ -158,14 +158,14 @@ pub fn linux_launch_target(exe: &std::path::Path, appimage: Option<&str>) -> std
     }
 }
 
-/// Content of the per-user `quill.desktop` that makes Quill selectable for
+/// Content of the per-user `oxi.desktop` that makes Oxiplane selectable for
 /// `tg:` links. `%u` receives the link; `StartupWMClass` is the window app_id
 /// so the shell groups the window with its launcher and icon.
 pub fn linux_desktop_entry(exe: &std::path::Path) -> String {
     format!(
         "[Desktop Entry]\nType=Application\nName=Oxiplane\n\
          Comment=Unofficial Telegram desktop client\n\
-         Exec={exec} %u\nIcon=quill\nTerminal=false\nStartupNotify=true\nStartupWMClass={wm_class}\n\
+         Exec={exec} %u\nIcon=oxi\nTerminal=false\nStartupNotify=true\nStartupWMClass={wm_class}\n\
          Categories=Network;Chat;\nMimeType={LINUX_SCHEME_MIME};\nActions=quit;\n\n\
          [Desktop Action quit]\nName=Quit Oxiplane\nExec={exec} --quit\nIcon=application-exit\n",
         exec = crate::autostart::desktop_exec(exe),
@@ -173,7 +173,7 @@ pub fn linux_desktop_entry(exe: &std::path::Path) -> String {
     )
 }
 
-/// Makes sure `xdg-mime` has a `quill.desktop` to point at. Returns the
+/// Makes sure `xdg-mime` has a `oxi.desktop` to point at. Returns the
 /// file written, or `None` when one already exists in `app_dirs` (a package
 /// or `linux-install.sh` put it there) and is left untouched. The first
 /// directory is the per-user one that gets the new file.
@@ -235,19 +235,19 @@ fn command_file_name(command: &str) -> String {
         .to_string()
 }
 
-/// Whether `command` launches a Quill build (any install path), so the
+/// Whether `command` launches a Oxiplane build (any install path), so the
 /// registration is ours to refresh or remove.
-pub fn is_quill_command(command: &str) -> bool {
+pub fn is_oxi_command(command: &str) -> bool {
     let file = command_file_name(command);
-    // A cargo build is still `quill.exe`; the installed app is `oxiplane.exe`.
-    file.eq_ignore_ascii_case("oxiplane.exe") || file.eq_ignore_ascii_case("quill.exe")
+    // Also recognize installs named `oxiplane.exe`.
+    file.eq_ignore_ascii_case("oxiplane.exe") || file.eq_ignore_ascii_case("oxi.exe")
 }
 
 /// State from the current `open` command.
 pub fn windows_state(existing_command: Option<&str>) -> LinkHandlerState {
     match existing_command.map(str::trim) {
         None | Some("") => LinkHandlerState::Unset,
-        Some(command) if is_quill_command(command) => LinkHandlerState::Ours,
+        Some(command) if is_oxi_command(command) => LinkHandlerState::Ours,
         Some(command) => {
             let file = command_file_name(command);
             let name = file.trim_suffix(".exe");
@@ -262,7 +262,7 @@ pub fn windows_state(existing_command: Option<&str>) -> LinkHandlerState {
 
 // ---- macOS ---------------------------------------------------------------
 
-/// The `.app` bundle that contains `exe` (`Quill.app/Contents/MacOS/quill`),
+/// The `.app` bundle that contains `exe` (`Oxiplane.app/Contents/MacOS/oxi`),
 /// or `None` for an unbundled binary such as `cargo run`.
 #[cfg(any(test, target_os = "macos"))]
 pub fn app_bundle_of_exe(exe: &Path) -> Option<PathBuf> {
@@ -321,7 +321,7 @@ mod macos_impl {
         // `state()` afterwards, so the handler only logs a failure.
         let done = RcBlock::new(|error: *mut NSError| {
             if !error.is_null() {
-                eprintln!("quill: could not set the tg: handler");
+                eprintln!("oxi: could not set the tg: handler");
             }
         });
         NSWorkspace::sharedWorkspace()
@@ -360,7 +360,7 @@ mod windows_impl {
         Ok(())
     }
 
-    /// Removes the registration only when it is a Quill's.
+    /// Removes the registration only when it is a Oxiplane's.
     pub fn release() -> io::Result<()> {
         if state() == LinkHandlerState::Ours {
             winreg::delete_tree(&format!("{CLASSES}tg"))?;
@@ -381,7 +381,7 @@ fn run_xdg_mime(args: &[&str]) -> Result<String, String> {
         if crate::child_timeout::is_timeout(&e) {
             tr(keys::Q_PREFS_DEFAULT_APP_NO_ANSWER).to_string()
         } else {
-            eprintln!("quill: xdg-mime is not available: {e}");
+            eprintln!("oxi: xdg-mime is not available: {e}");
             tr(keys::Q_PREFS_DEFAULT_APP_XDG_MISSING).to_string()
         }
     })?;
@@ -389,7 +389,7 @@ fn run_xdg_mime(args: &[&str]) -> Result<String, String> {
         Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     } else {
         eprintln!(
-            "quill: xdg-mime failed: {}",
+            "oxi: xdg-mime failed: {}",
             String::from_utf8_lossy(&out.stderr).trim()
         );
         Err(tr(keys::Q_PREFS_DEFAULT_APP_TOOL_FAILED).to_string())
@@ -735,7 +735,7 @@ fn platform_make_default() -> Result<(), String> {
 #[cfg(windows)]
 fn platform_make_default() -> Result<(), String> {
     windows_impl::make_default().map_err(|e| {
-        eprintln!("quill: could not register the tg: handler: {e}");
+        eprintln!("oxi: could not register the tg: handler: {e}");
         tr(keys::Q_PREFS_DEFAULT_APP_COULD_NOT_REGISTER).to_string()
     })
 }
@@ -760,12 +760,12 @@ fn platform_make_default() -> Result<(), String> {
         env("XDG_DATA_DIRS").as_deref(),
     );
     let exe = std::env::current_exe().map_err(|e| {
-        eprintln!("quill: could not find the executable: {e}");
-        tr(keys::Q_PREFS_DEFAULT_APP_COULD_NOT_FIND_QUILL).to_string()
+        eprintln!("oxi: could not find the executable: {e}");
+        tr(keys::Q_PREFS_DEFAULT_APP_COULD_NOT_FIND_OXI).to_string()
     })?;
     let target = linux_launch_target(&exe, env("APPIMAGE").as_deref());
     ensure_linux_desktop_entry(&dirs, &target).map_err(|e| {
-        eprintln!("quill: could not write the desktop entry: {e}");
+        eprintln!("oxi: could not write the desktop entry: {e}");
         tr(keys::Q_PREFS_DEFAULT_APP_COULD_NOT_WRITE_ENTRY).to_string()
     })?;
     run_xdg_mime(&linux_set_args()).map(|_| ())
@@ -776,19 +776,19 @@ fn platform_make_default() -> Result<(), String> {
     Err(tr(keys::Q_PREFS_DEFAULT_APP_NOT_AVAILABLE).to_string())
 }
 
-/// Makes Quill the default `tg:` handler (user-initiated only).
+/// Makes Oxiplane the default `tg:` handler (user-initiated only).
 pub fn make_default() -> Result<(), String> {
     let result = platform_make_default();
     invalidate();
     result
 }
 
-/// Removes Quill's own registration where the OS allows it (Windows); a
+/// Removes Oxiplane's own registration where the OS allows it (Windows); a
 /// no-op elsewhere because there is no previous handler to restore.
 pub fn release() -> Result<(), String> {
     #[cfg(windows)]
     let result = windows_impl::release().map_err(|e| {
-        eprintln!("quill: could not remove the registration: {e}");
+        eprintln!("oxi: could not remove the registration: {e}");
         tr(keys::Q_PREFS_DEFAULT_APP_COULD_NOT_REMOVE).to_string()
     });
     #[cfg(not(windows))]
@@ -801,7 +801,7 @@ pub fn release() -> Result<(), String> {
 mod tests {
     use super::{
         LinkHandlerState, WINDOWS_COMMAND_KEY, app_bundle_of_exe, ensure_linux_desktop_entry,
-        is_quill_command, linux_application_dirs, linux_desktop_entry, linux_launch_target,
+        is_oxi_command, linux_application_dirs, linux_desktop_entry, linux_launch_target,
         linux_query_args, linux_set_args, macos_state, parse_xdg_default, status_text,
         windows_scheme_entries, windows_state,
     };
@@ -908,11 +908,11 @@ mod tests {
     #[test]
     fn xdg_output_maps_to_state() {
         assert_eq!(
-            parse_xdg_default("org.shinycake.quill.desktop\n"),
+            parse_xdg_default("id.my.rzlamrr.oxi.desktop\n"),
             LinkHandlerState::Ours
         );
         // Older installs registered the previous file name.
-        assert_eq!(parse_xdg_default("quill.desktop\n"), LinkHandlerState::Ours);
+        assert_eq!(parse_xdg_default("oxi.desktop\n"), LinkHandlerState::Ours);
         assert_eq!(parse_xdg_default("\n"), LinkHandlerState::Unset);
         assert_eq!(parse_xdg_default(""), LinkHandlerState::Unset);
         assert_eq!(
@@ -927,7 +927,7 @@ mod tests {
             linux_set_args(),
             [
                 "default",
-                "org.shinycake.quill.desktop",
+                "id.my.rzlamrr.oxi.desktop",
                 "x-scheme-handler/tg"
             ]
         );
@@ -939,12 +939,12 @@ mod tests {
 
     #[test]
     fn entries_launch_the_exe_with_the_link_after_a_separator() {
-        let entries = windows_scheme_entries(r"C:\Apps\Quill\quill.exe");
+        let entries = windows_scheme_entries(r"C:\Apps\Oxiplane\oxi.exe");
         let command = entries
             .iter()
             .find(|(key, _, _)| key == WINDOWS_COMMAND_KEY)
             .unwrap();
-        assert_eq!(command.2, r#""C:\Apps\Quill\quill.exe" -- "%1""#);
+        assert_eq!(command.2, r#""C:\Apps\Oxiplane\oxi.exe" -- "%1""#);
         assert!(
             entries
                 .iter()
@@ -954,22 +954,22 @@ mod tests {
             .iter()
             .find(|(k, _, _)| k == "tg\\DefaultIcon")
             .unwrap();
-        assert_eq!(icon.2, r#""C:\Apps\Quill\quill.exe",0"#);
+        assert_eq!(icon.2, r#""C:\Apps\Oxiplane\oxi.exe",0"#);
     }
 
     #[test]
     fn windows_ownership_is_by_executable_name() {
-        assert!(is_quill_command(r#""C:\old\Quill\quill.exe" -- "%1""#));
-        assert!(is_quill_command(r#""D:\Apps\QUILL.EXE" -- "%1""#));
-        assert!(is_quill_command(r#""D:\Apps\oxiplane.exe" -- "%1""#));
-        assert!(!is_quill_command(
+        assert!(is_oxi_command(r#""C:\old\Oxiplane\oxi.exe" -- "%1""#));
+        assert!(is_oxi_command(r#""D:\Apps\OXI.EXE" -- "%1""#));
+        assert!(is_oxi_command(r#""D:\Apps\oxiplane.exe" -- "%1""#));
+        assert!(!is_oxi_command(
             r#""C:\Telegram Desktop\Telegram.exe" -- "%1""#
         ));
-        assert!(!is_quill_command(r#""C:\Tools\quill-helper.exe" "%1""#));
+        assert!(!is_oxi_command(r#""C:\Tools\oxi-helper.exe" "%1""#));
         assert_eq!(windows_state(None), LinkHandlerState::Unset);
         assert_eq!(windows_state(Some("  ")), LinkHandlerState::Unset);
         assert_eq!(
-            windows_state(Some(r#""C:\Apps\Quill\quill.exe" -- "%1""#)),
+            windows_state(Some(r#""C:\Apps\Oxiplane\oxi.exe" -- "%1""#)),
             LinkHandlerState::Ours
         );
         assert_eq!(
@@ -980,13 +980,13 @@ mod tests {
 
     #[test]
     fn macos_state_compares_bundles() {
-        let ours = Path::new("/Applications/Quill.app");
+        let ours = Path::new("/Applications/Oxiplane.app");
         assert_eq!(
-            app_bundle_of_exe(Path::new("/Applications/Quill.app/Contents/MacOS/quill")),
+            app_bundle_of_exe(Path::new("/Applications/Oxiplane.app/Contents/MacOS/oxi")),
             Some(ours.to_path_buf())
         );
         assert_eq!(
-            app_bundle_of_exe(Path::new("/tmp/target/debug/quill")),
+            app_bundle_of_exe(Path::new("/tmp/target/debug/oxi")),
             None
         );
         assert_eq!(macos_state(Some(ours), Some(ours)), LinkHandlerState::Ours);
@@ -1039,29 +1039,29 @@ mod tests {
 
     #[test]
     fn desktop_entry_advertises_the_scheme_and_quotes_the_path() {
-        let plain = linux_desktop_entry(Path::new("/opt/quill/quill"));
-        assert!(plain.contains("Exec=/opt/quill/quill %u\n"));
+        let plain = linux_desktop_entry(Path::new("/opt/oxi/oxi"));
+        assert!(plain.contains("Exec=/opt/oxi/oxi %u\n"));
         assert!(plain.contains("MimeType=x-scheme-handler/tg;\n"));
         // tdesktop's desktop entry offers "Quit Telegram" (`-quit`).
         assert!(plain.contains("Actions=quit;\n"));
         assert!(
             plain.contains(
-                "[Desktop Action quit]\nName=Quit Oxiplane\nExec=/opt/quill/quill --quit\n"
+                "[Desktop Action quit]\nName=Quit Oxiplane\nExec=/opt/oxi/oxi --quit\n"
             )
         );
         assert!(plain.starts_with("[Desktop Entry]\nType=Application\n"));
         assert!(plain.contains("StartupNotify=true\n"));
-        assert!(plain.contains("StartupWMClass=org.shinycake.quill\n"));
-        let spaced = linux_desktop_entry(Path::new("/home/a b/Quill/quill"));
-        assert!(spaced.contains("Exec=\"/home/a b/Quill/quill\" %u\n"));
+        assert!(plain.contains("StartupWMClass=id.my.rzlamrr.oxi\n"));
+        let spaced = linux_desktop_entry(Path::new("/home/a b/Oxiplane/oxi"));
+        assert!(spaced.contains("Exec=\"/home/a b/Oxiplane/oxi\" %u\n"));
     }
 
     #[test]
     fn appimage_path_wins_over_the_mounted_binary() {
-        let exe = Path::new("/tmp/.mount_Quill/usr/bin/quill");
+        let exe = Path::new("/tmp/.mount_Oxiplane/usr/bin/oxi");
         assert_eq!(
-            linux_launch_target(exe, Some("/home/a/Quill.AppImage")),
-            Path::new("/home/a/Quill.AppImage")
+            linux_launch_target(exe, Some("/home/a/Oxiplane.AppImage")),
+            Path::new("/home/a/Oxiplane.AppImage")
         );
         assert_eq!(linux_launch_target(exe, Some(" ")), exe);
         assert_eq!(linux_launch_target(exe, None), exe);
@@ -1069,7 +1069,7 @@ mod tests {
 
     fn temp_dir(name: &str) -> std::path::PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("quill-link-handler-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-link-handler-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -1080,11 +1080,11 @@ mod tests {
         let root = temp_dir("write");
         let user = root.join("home/applications");
         let system = root.join("sys/applications");
-        let exe = Path::new("/opt/quill/quill");
+        let exe = Path::new("/opt/oxi/oxi");
         let written = ensure_linux_desktop_entry(&[user.clone(), system], exe)
             .unwrap()
             .expect("written");
-        assert_eq!(written, user.join("org.shinycake.quill.desktop"));
+        assert_eq!(written, user.join("id.my.rzlamrr.oxi.desktop"));
         let content = std::fs::read_to_string(&written).unwrap();
         assert_eq!(content, linux_desktop_entry(exe));
         // No temp file is left next to it.
@@ -1092,7 +1092,7 @@ mod tests {
             .unwrap()
             .map(|e| e.unwrap().file_name())
             .collect();
-        assert_eq!(names, ["org.shinycake.quill.desktop"]);
+        assert_eq!(names, ["id.my.rzlamrr.oxi.desktop"]);
         let _ = std::fs::remove_dir_all(&root);
     }
 
@@ -1102,8 +1102,8 @@ mod tests {
         let user = root.join("home/applications");
         let system = root.join("sys/applications");
         std::fs::create_dir_all(&system).unwrap();
-        std::fs::write(system.join("org.shinycake.quill.desktop"), "packaged").unwrap();
-        let out = ensure_linux_desktop_entry(&[user.clone(), system], Path::new("/x/quill"));
+        std::fs::write(system.join("id.my.rzlamrr.oxi.desktop"), "packaged").unwrap();
+        let out = ensure_linux_desktop_entry(&[user.clone(), system], Path::new("/x/oxi"));
         assert_eq!(out.unwrap(), None);
         assert!(!user.exists());
         let _ = std::fs::remove_dir_all(&root);
@@ -1114,7 +1114,7 @@ mod tests {
 mod packaged_entry_tests {
     use super::LINUX_DESKTOP_FILE;
 
-    const SHIPPED: &str = include_str!("../assets/org.shinycake.quill.desktop");
+    const SHIPPED: &str = include_str!("../assets/id.my.rzlamrr.oxi.desktop");
 
     /// The window app_id (src/main.rs, chat_window/view.rs) must equal the
     /// desktop file id and StartupWMClass or GNOME/KDE cannot group the

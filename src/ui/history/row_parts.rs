@@ -3,25 +3,25 @@
 //! and the comments or replies bar under it.
 
 use super::*;
-use quill::lang::{keys, tr_with};
+use oxi::lang::{keys, tr_with};
 
 /// The headers that open the bubble of `message`: "via @bot", "Forwarded
 /// from" and the reply quote, top to bottom; `None` without any.
 #[allow(clippy::too_many_arguments)]
 pub(in crate::ui) fn row_header(
     message: &HistoryMessage,
-    reply_header: Option<quill::state::ReplyHeader>,
-    forward_header: Option<quill::state::ForwardHeader>,
+    reply_header: Option<oxi::state::ReplyHeader>,
+    forward_header: Option<oxi::state::ForwardHeader>,
     via_bot: Option<String>,
     on_fill: bool,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let quote = reply_header.map(|header| {
-        let thumb = QuillApp::reply_thumb_path(&header, files, media_roots);
-        let pattern = QuillApp::reply_pattern_path(&header, session, files, media_roots);
+        let thumb = OxiApp::reply_thumb_path(&header, files, media_roots);
+        let pattern = OxiApp::reply_pattern_path(&header, session, files, media_roots);
         reply_header_strip(message.id, header, thumb, pattern, on_fill, cx)
     });
     let has_forward = forward_header.is_some();
@@ -68,7 +68,7 @@ pub(super) fn row_footer_meta(
     message: &HistoryMessage,
     receipt: OutboxReceiptView,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> FooterMeta {
     let views = message
@@ -100,7 +100,7 @@ pub(super) fn is_channel(session: Option<&Session>, chat_id: ChatId) -> bool {
         .is_some_and(|chat| {
             matches!(
                 chat.kind,
-                quill::telegram::envelope::ChatKind::Supergroup {
+                oxi::telegram::envelope::ChatKind::Supergroup {
                     is_channel: true,
                     ..
                 }
@@ -115,7 +115,7 @@ pub(super) fn row_reply_bar(
     message: &HistoryMessage,
     session: Option<&Session>,
     media_roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let info = message
         .interaction_info
@@ -130,8 +130,8 @@ pub(super) fn row_reply_bar(
         .is_some_and(|chat| {
             matches!(
                 chat.kind,
-                quill::telegram::envelope::ChatKind::BasicGroup { .. }
-                    | quill::telegram::envelope::ChatKind::Supergroup {
+                oxi::telegram::envelope::ChatKind::BasicGroup { .. }
+                    | oxi::telegram::envelope::ChatKind::Supergroup {
                         is_channel: false,
                         ..
                     }

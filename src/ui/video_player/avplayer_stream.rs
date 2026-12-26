@@ -1,5 +1,5 @@
 //! `AVAssetResourceLoaderDelegate` for progressive streaming into macOS
-//! `AVPlayer` from [`quill::video_stream::StreamBuffer`].
+//! `AVPlayer` from [`oxi::video_stream::StreamBuffer`].
 #![deny(clippy::indexing_slicing)]
 
 use dispatch2::DispatchQueue;
@@ -10,8 +10,8 @@ use objc2_av_foundation::{
     AVAssetResourceLoader, AVAssetResourceLoaderDelegate, AVAssetResourceLoadingRequest, AVURLAsset,
 };
 use objc2_foundation::{NSData, NSError, NSObject, NSObjectProtocol, NSString, NSURL};
-use quill::locks::lock_or_recover;
-use quill::video_stream::{StreamBuffer, StreamReadOutcome};
+use oxi::locks::lock_or_recover;
+use oxi::video_stream::{StreamBuffer, StreamReadOutcome};
 use std::sync::{Arc, Mutex};
 
 const MAX_CHUNK_BYTES: usize = 256 * 1024;
@@ -91,7 +91,7 @@ fn fulfill_one(stream: &StreamBuffer, request: &AVAssetResourceLoadingRequest) -
                 }
                 StreamReadOutcome::Err(_) => {
                     let err = NSError::errorWithDomain_code_userInfo(
-                        &NSString::from_str("QuillStreamError"),
+                        &NSString::from_str("OxiStreamError"),
                         -1,
                         None,
                     );
@@ -107,7 +107,7 @@ fn fulfill_one(stream: &StreamBuffer, request: &AVAssetResourceLoadingRequest) -
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "QuillStreamResourceLoaderDelegate"]
+    #[name = "OxiStreamResourceLoaderDelegate"]
     #[ivars = Arc<Mutex<LoaderState>>]
     struct ResourceLoaderDelegate;
 
@@ -120,7 +120,7 @@ define_class!(
             _resource_loader: &AVAssetResourceLoader,
             loading_request: &AVAssetResourceLoadingRequest,
         ) -> bool {
-            quill::thread_guard::ffi_boundary(false, || {
+            oxi::thread_guard::ffi_boundary(false, || {
                 let mut state = lock_or_recover(self.ivars());
                 if !fulfill_one(&state.stream, loading_request) {
                     state.pending.push(loading_request.retain());
@@ -135,7 +135,7 @@ define_class!(
             _resource_loader: &AVAssetResourceLoader,
             loading_request: &AVAssetResourceLoadingRequest,
         ) {
-            quill::thread_guard::ffi_boundary((), || {
+            oxi::thread_guard::ffi_boundary((), || {
                 let mut state = lock_or_recover(self.ivars());
                 state
                     .pending
@@ -174,7 +174,7 @@ impl StreamResourceLoader {
         } else {
             "mp4"
         };
-        let url_str = format!("quill-stream://file/{}.{ext}", stream.file_id().0);
+        let url_str = format!("oxi-stream://file/{}.{ext}", stream.file_id().0);
         let url = NSURL::URLWithString(&NSString::from_str(&url_str))
             .unwrap_or_else(|| NSURL::fileURLWithPath(&NSString::from_str("/dev/null")));
         // SAFETY: `AVURLAsset::URLAssetWithURL_options` is safe on any thread.

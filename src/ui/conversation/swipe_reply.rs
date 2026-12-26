@@ -2,7 +2,7 @@
 //! left, starts a reply. The press belongs to the gesture: any release ends
 //! it, on the row or off it, and so does a change of chat.
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 
 /// How far left of the press a release must land to count as a swipe.
 const SWIPE_DISTANCE: Pixels = px(24.);

@@ -10,13 +10,13 @@
 //! dragged row slides into its slot the same way and the final order is
 //! saved (`setPinnedChats`). Pure timing/geometry; the UI passes `now`.
 //!
-//! Quill departs from tdesktop to make the drag readable: the reorder
+//! Oxiplane departs from tdesktop to make the drag readable: the reorder
 //! starts as soon as the press becomes a drag (tdesktop waits 30px with no
 //! feedback), the row lifts off the list and stays inside the pinned block,
 //! and its slot shows where it will land.
 //!
 //! tdesktop does not animate anything else in the chat list: a chat moving
-//! up because of a new message jumps (no `_rowsAnimation` exists), so Quill
+//! up because of a new message jumps (no `_rowsAnimation` exists), so Oxiplane
 //! does not invent one.
 #![deny(clippy::indexing_slicing)]
 

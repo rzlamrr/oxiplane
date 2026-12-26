@@ -6,7 +6,7 @@
 //!
 //! A GPU that stops working mid-session on Linux ends the app through a
 //! normal quit instead, and the alert follows once the quit has finished.
-//! On Windows Quill first tries once to draw again, keeping the app
+//! On Windows Oxiplane first tries once to draw again, keeping the app
 //! ([`device_loss`]).
 #![deny(clippy::indexing_slicing)]
 
@@ -23,8 +23,8 @@ pub(crate) use device_loss::{recover_after_gpu_loss, reopen_main_window};
 #[cfg(target_os = "linux")]
 use gpui_kit::ForegroundExecutor;
 use gpui_kit::Platform;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
 use std::cell::Cell;
 use std::rc::Rc;
 #[cfg(target_os = "linux")]
@@ -38,18 +38,18 @@ use std::time::Duration;
 )]
 pub(crate) fn window_failed(error: &dyn std::fmt::Display) -> ! {
     let detail = error.to_string();
-    eprintln!("quill: could not open a window: {detail}");
+    eprintln!("oxi: could not open a window: {detail}");
     let (message, summary) = alert_detail(&detail);
     #[cfg(target_os = "linux")]
     eprintln!("\n{message}");
     // A missing driver is not a crash: the next launch shows no
     // "closed unexpectedly" notice for this run.
-    if let Some(root) = quill::settings::safe_app_root() {
-        quill::crash_log::mark_clean_exit(&root);
+    if let Some(root) = oxi::settings::safe_app_root() {
+        oxi::crash_log::mark_clean_exit(&root);
     }
     log::logger().flush();
-    show_alert(tr(keys::Q_MISC_QUILL_COULD_NOT_OPEN_A), &message, &summary);
-    quill::telegram::hub::set_exit_status(1);
+    show_alert(tr(keys::Q_MISC_OXI_COULD_NOT_OPEN_A), &message, &summary);
+    oxi::telegram::hub::set_exit_status(1);
     std::process::exit(1)
 }
 
@@ -90,7 +90,7 @@ thread_local! {
 #[cfg_attr(target_os = "macos", allow(dead_code))]
 const QUIT_GRACE: Duration = Duration::from_secs(10);
 
-/// Whether Quill or the system asked to quit or restart: a window closing
+/// Whether Oxiplane or the system asked to quit or restart: a window closing
 /// from now on is part of that, not a window the renderer gave up on. The
 /// stage ends when the app refuses the quit ([`note_quit_refused`]) or the
 /// quit does not finish within [`QUIT_GRACE`]; one that is allowed ends the
@@ -162,10 +162,10 @@ fn gpu_gone(detail: &str) {
 /// working mid-session, if one did.
 pub(crate) fn report_gpu_gone() {
     if let Some(detail) = GPU_GONE.take() {
-        eprintln!("quill: the GPU stopped working: {detail}");
+        eprintln!("oxi: the GPU stopped working: {detail}");
         show_alert(
             tr(keys::Q_MISC_GPU_STOPPED_WORKING),
-            &quill::lang::tr_with(
+            &oxi::lang::tr_with(
                 keys::Q_MISC_GPU_STOPPED_WORKING_DETAIL,
                 &[("detail", &detail)],
             ),
@@ -192,8 +192,8 @@ fn alert_detail(detail: &str) -> (String, String) {
     #[cfg(target_os = "linux")]
     if is_vulkan_failure(detail) {
         return (
-            quill::lang::tr_with(
-                keys::Q_MISC_QUILL_COULD_NOT_OPEN_A_GPU,
+            oxi::lang::tr_with(
+                keys::Q_MISC_OXI_COULD_NOT_OPEN_A_GPU,
                 &[("detail", detail)],
             ),
             tr(keys::Q_MISC_VULKAN_SUMMARY_GPU).to_owned(),
@@ -237,7 +237,7 @@ fn show_alert(title: &str, detail: &str, _summary: &str) {
     };
     let wide = |text: &str| -> Vec<u16> { text.encode_utf16().chain(std::iter::once(0)).collect() };
     let text = wide(&format!("{title}.\n\n{detail}"));
-    let caption = wide(tr(keys::Q_MISC_QUILL));
+    let caption = wide(tr(keys::Q_MISC_OXI));
     // SAFETY: both buffers are NUL-terminated UTF-16 that outlive the call,
     // and a null owner window is allowed; MessageBoxW only reads them.
     unsafe {
@@ -261,7 +261,7 @@ fn show_alert(title: &str, detail: &str, summary: &str) {
         .args([
             "--error",
             "--no-markup",
-            tr(keys::Q_MISC_TITLE_QUILL),
+            tr(keys::Q_MISC_TITLE_OXI),
             "--text",
         ])
         .arg(&text)
@@ -274,7 +274,7 @@ fn show_alert(title: &str, detail: &str, summary: &str) {
         return;
     }
     let kdialog = Command::new("kdialog")
-        .args(["--title", tr(keys::Q_MISC_QUILL), "--error"])
+        .args(["--title", tr(keys::Q_MISC_OXI), "--error"])
         .arg(&text)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -284,14 +284,14 @@ fn show_alert(title: &str, detail: &str, summary: &str) {
     }
     #[cfg(target_os = "linux")]
     if let Err(error) = notify(title, summary) {
-        eprintln!("quill: could not show a notification either: {error}");
+        eprintln!("oxi: could not show a notification either: {error}");
     }
 }
 
 /// A critical desktop notification that stays until dismissed.
 #[cfg(target_os = "linux")]
 fn notify(title: &str, detail: &str) -> zbus::Result<()> {
-    use quill::notify::dbus::{APP_NAME, BUS_NAME, INTERFACE, OBJECT_PATH, desktop_entry};
+    use oxi::notify::dbus::{APP_NAME, BUS_NAME, INTERFACE, OBJECT_PATH, desktop_entry};
     use std::collections::HashMap;
     use zbus::zvariant::Value;
     const CRITICAL: u8 = 2;

@@ -84,11 +84,11 @@ impl ChatListUi {
         online: bool,
         badge: bool,
         animate: bool,
-        now: quill::clock::Instant,
-    ) -> quill::row_fx::RowFx {
+        now: oxi::clock::Instant,
+    ) -> oxi::row_fx::RowFx {
         match self.row_fx.try_borrow_mut() {
             Ok(mut fx) => fx.observe(chat, online, badge, animate, now),
-            Err(_) => quill::row_fx::RowFx {
+            Err(_) => oxi::row_fx::RowFx {
                 online: f32::from(u8::from(online)),
                 badge: f32::from(u8::from(badge)),
                 animating: false,

@@ -1,7 +1,7 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 /// Phase C3a: voice-chat title rename dialog (`setVideoChatTitle`,
 /// schema 1.8.67, line 14312). Created when the dialog opens with the
 /// current title pre-filled.
@@ -10,7 +10,7 @@ pub struct GroupCallTitleDialog {
 }
 
 impl GroupCallTitleDialog {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<QuillApp>, current: &str) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<OxiApp>, current: &str) -> Self {
         let title_input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_AV_VOICE_CHAT_TITLE))

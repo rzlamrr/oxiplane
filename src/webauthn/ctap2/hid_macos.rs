@@ -153,7 +153,7 @@ unsafe impl Send for IoKitDevice {}
 
 impl IoKitDevice {
     fn open(device: IOHIDDeviceRef, report_len: usize) -> Option<Self> {
-        let mode = cf_string(c"org.quill.passkey.hid");
+        let mode = cf_string(c"org.oxi.passkey.hid");
         if mode.is_null() {
             return None;
         }

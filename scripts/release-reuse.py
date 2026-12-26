@@ -30,21 +30,18 @@ WORKFLOW = ".github/workflows/release.yml"
 NOTES = "release-notes/"
 # What the release run takes from the ahead run.
 REQUIRED = (
-    "quill-linux-x86_64-bundle",
-    "quill-linux-aarch64-bundle",
-    "quill-windows-x86_64",
-    "quill-lgpl-sources",
-    "quill-macos-exe",
-    "quill-macos-native",
-    "quill-calls-macos-arm64",
-    "quill-flatpak-x86_64",
-    "quill-flatpak-aarch64",
+    "oxi-linux-x86_64-bundle",
+    "oxi-linux-aarch64-bundle",
+    "oxi-windows-x86_64",
+    "oxi-lgpl-sources",
+    "oxi-flatpak-x86_64",
+    "oxi-flatpak-aarch64",
 )
 
 
 def marker(version: str, credentials: str) -> str:
     """The artifact only a finished `ahead` run uploads (job ahead-record)."""
-    return f"quill-ahead-{version}-{credentials}"
+    return f"oxi-ahead-{version}-{credentials}"
 
 
 def refusals(run, artifacts, *, repo, branch, version, credentials, release, is_ancestor, changed) -> list[str]:
@@ -75,7 +72,7 @@ def refusals(run, artifacts, *, repo, branch, version, credentials, release, is_
     for artifact in artifacts:
         by_name.setdefault(artifact.get("name"), []).append(artifact)
     wanted = marker(version, credentials)
-    records = sorted(n for n in by_name if str(n).startswith("quill-ahead-"))
+    records = sorted(n for n in by_name if str(n).startswith("oxi-ahead-"))
     if not records:
         why.append("it was not an ahead run")
     elif records != [wanted]:

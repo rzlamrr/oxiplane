@@ -16,10 +16,10 @@
 use super::tests::{Harness, OPEN, OTHER, new_app};
 use crate::ui::links_state::ResolvedStep;
 use crate::ui::recording_state::CaptureFor;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AnyWindowHandle, AppContext as _, Entity, TestAppContext};
-use quill::deep_link_types::{DeepLinkUi, SettingsTarget};
+use oxi::deep_link_types::{DeepLinkUi, SettingsTarget};
 
 fn draw(window: AnyWindowHandle, cx: &mut TestAppContext) {
     cx.update_window(window, |_, window, cx| window.render_frame(cx))
@@ -34,7 +34,7 @@ fn draw_both(h: &Harness, chat_window: AnyWindowHandle, cx: &mut TestAppContext)
     }
 }
 
-fn chat_window_shell(h: &Harness, cx: &mut TestAppContext) -> Entity<QuillShell> {
+fn chat_window_shell(h: &Harness, cx: &mut TestAppContext) -> Entity<OxiShell> {
     let view = h
         .app
         .read_with(cx, |app, _| app.windows.view_for(OTHER))
@@ -42,7 +42,7 @@ fn chat_window_shell(h: &Harness, cx: &mut TestAppContext) -> Entity<QuillShell>
     view.read_with(cx, |view, _| view.shell.clone())
 }
 
-fn shown(shell: &Entity<QuillShell>, cx: &mut TestAppContext) -> Option<DialogKind> {
+fn shown(shell: &Entity<OxiShell>, cx: &mut TestAppContext) -> Option<DialogKind> {
     shell.read_with(cx, |shell, _| shell.open_dialog.kind())
 }
 
@@ -76,7 +76,7 @@ fn a_queued_link_takes_the_asking_window_not_the_pointers(cx: &mut TestAppContex
     h.app.update(cx, |app, _| {
         app.note_window_pointer(Some(OTHER));
         app.as_asked_by(None, |app| app.queue_deep_link("https://t.me/os".into()));
-        let queued = |app: &crate::ui::app::QuillApp| {
+        let queued = |app: &crate::ui::app::OxiApp| {
             app.pending_deep_link
                 .as_ref()
                 .map(|q| (q.link.clone(), q.window))
@@ -216,7 +216,7 @@ fn a_resolved_link_runs_in_the_frame_it_belongs_to(cx: &mut TestAppContext) {
         app.hold_resolved_link(
             ResolvedStep::Open(crate::ui::links_state::PendingOpen::user(
                 OPEN,
-                quill::state::DeepLinkAction::ShareDraft { text: "hi".into() },
+                oxi::state::DeepLinkAction::ShareDraft { text: "hi".into() },
             )),
             Some(OTHER),
             cx,
@@ -229,7 +229,7 @@ fn a_resolved_link_runs_in_the_frame_it_belongs_to(cx: &mut TestAppContext) {
         app.hold_resolved_link(
             ResolvedStep::Open(crate::ui::links_state::PendingOpen::user(
                 OTHER,
-                quill::state::DeepLinkAction::ShareDraft { text: "hi".into() },
+                oxi::state::DeepLinkAction::ShareDraft { text: "hi".into() },
             )),
             Some(OTHER),
             cx,
@@ -280,7 +280,7 @@ fn the_folder_limit_box_follows_the_box_that_hit_it(cx: &mut TestAppContext) {
             session
                 .chat_list
                 .folder_limit_hits
-                .push_back((quill::folder_limits::FolderLimitKind::Folders, None));
+                .push_back((oxi::folder_limits::FolderLimitKind::Folders, None));
         }
         app.unasked(|app| assert!(app.drain_folder_limit(cx)));
     });
@@ -299,8 +299,8 @@ fn the_no_ads_preview_opens_in_the_window_of_the_ad(cx: &mut TestAppContext) {
     h.app.update(cx, |app, _| {
         app.set_window_scope(None);
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.hub.promo_request = Some(quill::premium_hub::PromoRequest {
-                feature: quill::premium_hub::PremiumFeature::DisabledAds.into(),
+            session.payments.hub.promo_request = Some(oxi::premium_hub::PromoRequest {
+                feature: oxi::premium_hub::PremiumFeature::DisabledAds.into(),
                 chat_id: OTHER,
             });
         }
@@ -350,9 +350,9 @@ fn the_custom_emoji_card_shows_where_the_emoji_was_tapped(cx: &mut TestAppContex
     let _chat_window = h.open_in_new_window(OTHER, cx);
     h.app.update(cx, |app, cx| {
         app.set_window_scope(Some(OTHER));
-        app.note_custom_emoji_tap(77, quill::ids::RequestId(1));
+        app.note_custom_emoji_tap(77, oxi::ids::RequestId(1));
         if let Some(session) = app.demo_session.as_mut() {
-            session.accept_custom_emoji_preview(quill::ids::RequestId(1), 77, 5, "Pack".into());
+            session.accept_custom_emoji_preview(oxi::ids::RequestId(1), 77, 5, "Pack".into());
         }
         assert!(app.custom_emoji_card(cx).is_some(), "the window of the tap");
         app.set_window_scope(None);
@@ -366,9 +366,9 @@ fn the_custom_emoji_card_shows_where_the_emoji_was_tapped(cx: &mut TestAppContex
 fn tapping_the_same_custom_emoji_again_restarts_the_card_timer(cx: &mut TestAppContext) {
     let h = new_app(cx);
     h.app.update(cx, |app, cx| {
-        app.note_custom_emoji_tap(77, quill::ids::RequestId(1));
+        app.note_custom_emoji_tap(77, oxi::ids::RequestId(1));
         if let Some(session) = app.demo_session.as_mut() {
-            session.accept_custom_emoji_preview(quill::ids::RequestId(1), 77, 5, "Pack".into());
+            session.accept_custom_emoji_preview(oxi::ids::RequestId(1), 77, 5, "Pack".into());
         }
         assert!(app.custom_emoji_card(cx).is_some());
     });
@@ -400,7 +400,7 @@ fn tapping_the_same_custom_emoji_again_restarts_the_card_timer(cx: &mut TestAppC
 /// lookup ends the tap instead of leaving it waiting.
 #[gpui_kit::test]
 fn a_custom_emoji_card_waits_for_its_own_request_and_a_refusal_ends_it(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let h = new_app(cx);
     h.app.update(cx, |app, cx| {
         app.note_custom_emoji_tap(77, RequestId(2));
@@ -533,7 +533,7 @@ fn each_window_keeps_its_own_gif_section(cx: &mut TestAppContext) {
     let h = new_app(cx);
     let _chat_window = h.open_in_new_window(OTHER, cx);
     h.app.update(cx, |app, cx| {
-        let searching = |app: &crate::ui::app::QuillApp| {
+        let searching = |app: &crate::ui::app::OxiApp| {
             app.session().and_then(|s| {
                 let gifs = &s.stickers.gifs;
                 gifs.search_mode().then(|| gifs.search_query().to_string())
@@ -586,13 +586,13 @@ fn a_gif_tab_shows_its_section_without_a_press(cx: &mut TestAppContext) {
     let h = new_app(cx);
     let _chat_window = h.open_in_new_window(OTHER, cx);
     h.app.update(cx, |app, cx| {
-        let searching = |app: &crate::ui::app::QuillApp| {
+        let searching = |app: &crate::ui::app::OxiApp| {
             app.session().and_then(|s| {
                 let gifs = &s.stickers.gifs;
                 gifs.search_mode().then(|| gifs.search_query().to_string())
             })
         };
-        let shown_found = |app: &crate::ui::app::QuillApp| {
+        let shown_found = |app: &crate::ui::app::OxiApp| {
             app.session()
                 .is_some_and(|s| matches!(app.gif_shown(&s.stickers.gifs), GifShown::Found(_)))
         };
@@ -638,7 +638,7 @@ fn window_where_finds_the_window_showing_a_chat(cx: &mut TestAppContext) {
         assert_eq!(found, Some((Some(OTHER), chat_window)));
         let found = app.window_where(cx, |app| app.open_chat_id() == Some(OPEN));
         assert_eq!(found.map(|(scope, _)| scope), Some(None));
-        let found = app.window_where(cx, |app| app.open_chat_id() == Some(quill::ids::ChatId(-1)));
+        let found = app.window_where(cx, |app| app.open_chat_id() == Some(oxi::ids::ChatId(-1)));
         assert_eq!(found, None);
         assert_eq!(app.windows.scope, None, "the scope in place is put back");
     });
@@ -682,7 +682,7 @@ fn a_screen_task_asks_nobody_and_a_window_task_its_window(cx: &mut TestAppContex
 #[gpui_kit::test]
 fn a_qr_share_opens_the_chooser_in_the_window_that_pressed(cx: &mut TestAppContext) {
     // `ready-peer-qr`: the own QR box can share; Maya's chat is 502.
-    let maya = quill::ids::ChatId(502);
+    let maya = oxi::ids::ChatId(502);
     let h = super::tests::new_demo_app(cx, "ready-peer-qr");
     let chat_window = h.open_in_new_window(maya, cx);
     let app = h.app.clone();
@@ -776,7 +776,7 @@ fn closing_the_panel_drops_the_gif_typing_pause(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_gif_ask_settles_when_its_own_request_ends(cx: &mut TestAppContext) {
     use crate::ui::gifs_ui::{AskRound, GifTab, GifWanted};
-    use quill::state::RequestPurpose;
+    use oxi::state::RequestPurpose;
     let h = new_app(cx);
     h.app.update(cx, |app, cx| {
         let Some(request) = app
@@ -882,7 +882,7 @@ fn an_asked_gif_tab_whose_answer_was_replaced_asks_again(cx: &mut TestAppContext
     let h = new_app(cx);
     let _chat_window = h.open_in_new_window(OTHER, cx);
     h.app.update(cx, |app, cx| {
-        let searching = |app: &crate::ui::app::QuillApp| {
+        let searching = |app: &crate::ui::app::OxiApp| {
             app.session().and_then(|s| {
                 let gifs = &s.stickers.gifs;
                 gifs.search_mode().then(|| gifs.search_query().to_string())
@@ -922,7 +922,7 @@ fn a_spent_gif_ask_waits_for_a_press(cx: &mut TestAppContext) {
     let h = new_app(cx);
     let _chat_window = h.open_in_new_window(OTHER, cx);
     h.app.update(cx, |app, cx| {
-        let searching = |app: &crate::ui::app::QuillApp| {
+        let searching = |app: &crate::ui::app::OxiApp| {
             app.session().and_then(|s| {
                 let gifs = &s.stickers.gifs;
                 gifs.search_mode().then(|| gifs.search_query().to_string())
@@ -970,8 +970,8 @@ fn a_spent_gif_ask_shows_a_line_not_a_blank_tab(cx: &mut TestAppContext) {
         assert!(matches!(app.gif_shown(&panel), GifShown::Missing));
         assert_eq!(
             app.gif_status_text(&panel, GifShown::Missing),
-            Some(quill::lang::tr(
-                quill::lang::keys::Q_MISC_COULD_NOT_UPDATE_GIFS_TRY
+            Some(oxi::lang::tr(
+                oxi::lang::keys::Q_MISC_COULD_NOT_UPDATE_GIFS_TRY
             ))
         );
         app.pickers.gif_tab = GifTab::Asked {

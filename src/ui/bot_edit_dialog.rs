@@ -1,12 +1,12 @@
 //! Edit screen of a bot the viewer owns (Telegram Desktop's group-style
 //! edit box, `boxes/peers/edit_peer_info_box.cpp`, bot branch): photo, name
 //! and about text, then rows that open @BotFather for the intro, the
-//! commands and the settings. Rules and requests: `quill::owned_bots`.
+//! commands and the settings. Rules and requests: `oxi::owned_bots`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::action_row;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -14,9 +14,9 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Input, InputState, Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::owned_bots::{self, ABOUT_MAX, ManagerScreen, NAME_MAX};
-use quill::state::DeepLinkAction;
+use oxi::lang::{keys, tr};
+use oxi::owned_bots::{self, ABOUT_MAX, ManagerScreen, NAME_MAX};
+use oxi::state::DeepLinkAction;
 use std::cell::Cell;
 use std::path::Path;
 use std::rc::Rc;
@@ -33,7 +33,7 @@ enum EditStage {
     /// The fields are empty until the texts arrive; Save is off. `asked`
     /// is the two requests that load them: only that load fills the fields.
     Loading {
-        asked: (quill::ids::RequestId, quill::ids::RequestId),
+        asked: (oxi::ids::RequestId, oxi::ids::RequestId),
     },
     /// The fields hold the server's texts. `check` is what the last Save
     /// press found before anything was sent.
@@ -74,7 +74,7 @@ fn is_photo_file(path: &Path) -> bool {
         .is_some_and(|e| matches!(e.as_str(), "jpg" | "jpeg" | "png" | "webp"))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The profile row for a bot the viewer owns (`userTypeBot.can_be_edited`).
     pub(super) fn bot_edit_row(&self, bot_id: i64, cx: &mut Context<Self>) -> Option<AnyElement> {
         let user = self.session()?.user(bot_id)?;
@@ -116,7 +116,7 @@ impl QuillApp {
         let _ = live.driver.ensure_earn_app_config();
         let _ = live
             .driver
-            .fetch_earn_balances(quill::earn::EarnPeer::User(bot_id), true, true);
+            .fetch_earn_balances(oxi::earn::EarnPeer::User(bot_id), true, true);
         let name = cx.new(|cx| {
             InputState::new(window, cx)
                 .placeholder(tr(keys::DLG_NEW_BOT_NAME))
@@ -282,12 +282,12 @@ impl QuillApp {
     }
 
     pub(super) fn build_bot_edit_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, DialogKind::BotEdit, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::BotEdit, |this, _, cx| {
             this.close_bot_edit(cx);
         });
         app.update(cx, |this, cx| {
@@ -494,7 +494,7 @@ crate::ui::shell::register_dialogs! {
     BotEdit => DialogSpec::new(
         5420,
         |app| app.dialogs.bot_edit_dialog.is_some(),
-        QuillApp::build_bot_edit_dialog,
+        OxiApp::build_bot_edit_dialog,
     )
     .close(|app, _, cx| app.close_bot_edit(cx)),
 }

@@ -1,14 +1,14 @@
 //! The sound picker's "Upload Sound" against a demo window (needs the
 //! `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::notification_settings::SoundPickerTarget;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::tone_upload::ToneUpload;
+use oxi::ids::ChatId;
+use oxi::tone_upload::ToneUpload;
 
 const BUTTON: &str = "notif-sound-list-upload";
 const PENDING: &str = "notif-sound-list-pending-radio";
@@ -20,14 +20,14 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-notify-upload-sound");
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -44,20 +44,20 @@ fn present(vcx: &mut VisualTestContext, id: &'static str) -> bool {
 }
 
 fn tone_file(name: &str, size: usize) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("quill-tone-ui-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-tone-ui-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let path = dir.join(name);
     std::fs::write(&path, vec![0u8; size]).expect("temp file");
     path
 }
 
-fn upload_state(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ToneUpload> {
+fn upload_state(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ToneUpload> {
     app.update(vcx, |app, _| {
         app.session().map(|s| s.settings.tone_upload.clone())
     })
 }
 
-fn idle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn idle(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.settings.tone_upload = ToneUpload::Idle;

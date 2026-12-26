@@ -310,7 +310,7 @@ fn wallet_request_builders_only_build_read_only_methods() {
 
 #[test]
 fn wallet_prefs_round_trip() {
-    let dir = std::env::temp_dir().join(format!("quill-ton-prefs-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-ton-prefs-{}", std::process::id()));
     let paths = crate::settings::AccountPaths::for_root(&dir, &crate::ids::AccountKey::primary());
     assert_eq!(load_prefs(&paths), WalletPrefs::default());
     let prefs = WalletPrefs {

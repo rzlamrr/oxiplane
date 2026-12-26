@@ -1,6 +1,6 @@
 //! The poll's drains: answers that landed in the session and now show or
 //! start something (a box, a viewer, a browser page, the clipboard, a status
-//! note). The poll runs them only while Quill is unlocked; while locked they
+//! note). The poll runs them only while Oxiplane is unlocked; while locked they
 //! stay where they landed and run at the first pass after the unlock
 //! (docs/decisions/lock-is-a-render-state.md, "What runs while locked").
 //! A step added here waits for the unlock by itself; one added to
@@ -8,13 +8,13 @@
 //! (`scripts/lock_surfaces.py`).
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Each window in `failed` gets "Couldn't jump to that date" in its own
     /// toast host. True when a note was set.
     pub(crate) fn say_date_jumps_failed(&mut self, failed: Vec<Option<ChatId>>) -> bool {
@@ -57,7 +57,7 @@ impl QuillApp {
             cx.write_to_clipboard(ClipboardItem::new_string(answer.link));
             // Telegram Desktop `CopyPostLink`: a public link says so; a
             // private one warns that only members can open it.
-            self.set_note(StatusNote::info(quill::message_menu::link_copied_note(
+            self.set_note(StatusNote::info(oxi::message_menu::link_copied_note(
                 answer.is_public,
             )));
             progressed = true;
@@ -255,7 +255,7 @@ impl QuillApp {
             .as_mut()
             .map(|live| std::mem::take(&mut live.driver.session.bots.callback_answers))
             .unwrap_or_default();
-        for quill::state::CallbackAnswer { answer, chat } in callback_answers {
+        for oxi::state::CallbackAnswer { answer, chat } in callback_answers {
             // A URL in it opens as a link clicked where the button was.
             let asker = chat.and_then(|chat| self.window_showing(chat));
             self.as_asked_by(asker, |this| this.present_callback_answer(answer, cx));
@@ -318,8 +318,8 @@ impl QuillApp {
             .unwrap_or_default();
         for notice in notices {
             self.set_note(match notice.kind {
-                quill::state::NoticeKind::Info => StatusNote::info(notice.text),
-                quill::state::NoticeKind::Error => StatusNote::error(notice.text),
+                oxi::state::NoticeKind::Info => StatusNote::info(notice.text),
+                oxi::state::NoticeKind::Error => StatusNote::error(notice.text),
             });
             progressed = true;
         }
@@ -362,7 +362,7 @@ impl QuillApp {
             .and_then(|live| live.driver.session.take_logout_refusal())
         {
             self.set_note(StatusNote::error(crate::ui::user_error::user_error_for(
-                quill::lang::keys::Q_NOTES_FAILED_LOG_OUT,
+                oxi::lang::keys::Q_NOTES_FAILED_LOG_OUT,
                 &err,
             )));
             progressed = true;

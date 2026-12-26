@@ -3,16 +3,16 @@
 //! before it opens (`OpenPollOptionLinkBox`), a place opens on the map and a
 //! sticker shows its pack.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::entity_links::OpenLinkConfirm;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::link_policy::{OpenDecision, open_decision};
-use quill::media_viewer::poll_option_viewer_item;
-use quill::telegram::envelope::{MessageContent, PollOptionMedia};
-use quill::text::LinkTarget;
+use oxi::ids::{ChatId, MessageId};
+use oxi::link_policy::{OpenDecision, open_decision};
+use oxi::media_viewer::poll_option_viewer_item;
+use oxi::telegram::envelope::{MessageContent, PollOptionMedia};
+use oxi::text::LinkTarget;
 
-impl QuillApp {
+impl OxiApp {
     /// The media of option `index` of the poll in `message_id`, as the
     /// session has it now.
     fn poll_option_media(

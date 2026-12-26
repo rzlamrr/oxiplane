@@ -4,7 +4,7 @@
 //!
 //! tdesktop shows its viewer in a window of its own, maximized to the
 //! screen's available area (`OverlayWidget::updateGeometry`), so its
-//! controller is never under the taskbar. Quill draws the viewer inside
+//! controller is never under the taskbar. Oxiplane draws the viewer inside
 //! the window it was opened from, which may reach under the Dock; the
 //! chrome keeps to the part of the window the screen leaves visible.
 

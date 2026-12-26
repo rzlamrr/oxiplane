@@ -10,7 +10,7 @@
 //! input) keeps keys the history has no claim on.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{ChatListFilter, PaneMode, QuillApp};
+use super::app::{ChatListFilter, PaneMode, OxiApp};
 use super::chat_row::ChatListItem;
 use super::chat_ui_state::A11yFocus;
 use super::folder_tabs::{FOLDER_RAIL_CONTEXT, FOLDER_TABS_CONTEXT};
@@ -19,7 +19,7 @@ use super::menu_states::ChatMenuState;
 use super::stories_strip_ui::STORY_TRAY_CONTEXT;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 
 /// What a Cmd/Ctrl+Up / Down press does to the reply target.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -140,7 +140,7 @@ pub(in crate::ui) enum HistoryKey {
     Bottom,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Shortcuts are off while a dialog, viewer, active menu bar, or the lock screen
     /// owns the window, and before the account is signed in.
     pub(super) fn shortcut_blocked(&self, window: &mut Window, cx: &mut Context<Self>) -> bool {
@@ -542,7 +542,7 @@ impl QuillApp {
         }
         let ids = self.loaded_selectable_ids(chat_id);
         let old = self.chat_ui.focus.row().filter(|id| ids.contains(id));
-        let Some(new) = quill::selection_pin::step_focus(&ids, old, older) else {
+        let Some(new) = oxi::selection_pin::step_focus(&ids, old, older) else {
             return false;
         };
         if extend {
@@ -552,7 +552,7 @@ impl QuillApp {
                 .or(old)
                 .unwrap_or(new);
             let (select, deselect) =
-                quill::selection_pin::range_delta(&ids, anchor, old.unwrap_or(anchor), new);
+                oxi::selection_pin::range_delta(&ids, anchor, old.unwrap_or(anchor), new);
             let mut keep = vec![anchor];
             keep.extend(select);
             self.add_to_selection(chat_id, keep);
@@ -681,7 +681,7 @@ impl QuillApp {
             .folder_order()
             .tabs()
             .into_iter()
-            .map(quill::folder_order::FolderTab::folder_id)
+            .map(oxi::folder_order::FolderTab::folder_id)
             .collect();
         let Some(target) = near_folder(&tabs, self.chat_list.view.folder(), forward) else {
             return false;
@@ -753,7 +753,7 @@ mod tests {
         PageTarget, ReplyNav, composer_consumes_page_key, near_folder, page_down_target,
         page_up_target, reply_nav, visible_pinned,
     };
-    use quill::ids::ChatId;
+    use oxi::ids::ChatId;
 
     #[test]
     fn up_without_a_reply_starts_at_the_newest_message() {

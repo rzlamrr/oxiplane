@@ -1,7 +1,7 @@
-//! macOS screen capture through ScreenCaptureKit (macOS 14+, Quill's
+//! macOS screen capture through ScreenCaptureKit (macOS 14+, Oxiplane's
 //! minimum):
 //! - `SCShareableContent` lists the displays and on-screen windows (no
-//!   desktop, menu bar or tiny windows, none of Quill's own).
+//!   desktop, menu bar or tiny windows, none of Oxiplane's own).
 //! - `SCScreenshotManager` takes one thumbnail per source, as tdesktop's
 //!   chooser shows one captured frame per source.
 //! - An `SCStream` delivers NV12 (`420v`) frames at the call's size and
@@ -71,7 +71,7 @@ impl ScreenBackend for MacScreen {
         if crate::agent::ui_driver::guard::refuse_outside_if_injecting("open System Settings") {
             return None;
         }
-        // Asking first adds Quill to the Screen Recording list, so the
+        // Asking first adds Oxiplane to the Screen Recording list, so the
         // switch is there when the settings open.
         let _ = CGRequestScreenCaptureAccess();
         Some("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
@@ -183,7 +183,7 @@ impl ScreenBackend for MacScreen {
                 Some(protocol_delegate),
             )
         };
-        let queue = DispatchQueue::new("app.quill.screen-capture", None);
+        let queue = DispatchQueue::new("app.oxi.screen-capture", None);
         // SAFETY: a serial queue owned by `MacCapture` for the stream's life.
         unsafe {
             stream.addStreamOutput_type_sampleHandlerQueue_error(
@@ -211,7 +211,7 @@ impl ScreenBackend for MacScreen {
         if let Err(err) = started {
             // A start that answered late (or with an error) may still be
             // running: stop it, or the system keeps capturing, with its
-            // recording indicator on, for a share Quill reports as failed.
+            // recording indicator on, for a share Oxiplane reports as failed.
             shared.stopped.store(true, Ordering::Release);
             // SAFETY: stopping a stream that may have started; no handler
             // needed.
@@ -362,7 +362,7 @@ impl WindowMonitor {
         shared: Arc<StreamShared>,
     ) -> std::io::Result<Self> {
         let (stop, stopped) = mpsc::channel::<()>();
-        crate::thread_guard::spawn_guarded("quill-screen-pause", move || {
+        crate::thread_guard::spawn_guarded("oxi-screen-pause", move || {
             let mut visibility = ShareVisibility::default();
             while let Err(mpsc::RecvTimeoutError::Timeout) = stopped.recv_timeout(PAUSE_POLL) {
                 if shared.stopped.load(Ordering::Acquire) {
@@ -420,7 +420,7 @@ fn window_state(window: u32) -> WindowState {
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "QuillScreenStreamOutput"]
+    #[name = "OxiScreenStreamOutput"]
     #[ivars = Arc<StreamShared>]
     struct StreamOutput;
 
@@ -524,7 +524,7 @@ fn pixel_size(filter: &SCContentFilter, max: (u32, u32)) -> (u32, u32) {
 }
 
 /// Windows worth sharing: normal level, at least 100 x 100, on screen,
-/// not Quill's own.
+/// not Oxiplane's own.
 ///
 /// # Safety
 /// `window` must be a live `SCWindow`.

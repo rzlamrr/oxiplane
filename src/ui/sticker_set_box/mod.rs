@@ -8,8 +8,8 @@
 //! Decision: docs/decisions/sticker-set-creator.md.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -19,13 +19,13 @@ use gpui_kit::component::menu::{ContextMenuExt, DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{TestSupportExt, *};
-use quill::ids::FileId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{SetChange, SetChangeStage, StickerSetViewStage};
-use quill::sticker_set_box::{
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{SetChange, SetChangeStage, StickerSetViewStage};
+use oxi::sticker_set_box::{
     ARCHIVED_NOTE, SetKind, can_archive, copied_note, has_add_cell, set_link, share_label,
 };
-use quill::telegram::envelope::StickerItem;
+use oxi::telegram::envelope::StickerItem;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -66,7 +66,7 @@ impl Render for StickerCellDrag {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The box opens in this window for `set_id` (`None` until the set is
     /// known, as for "Attached Stickers"). The session holds one viewed
     /// set and one editing state, so a box open in another window closes
@@ -383,13 +383,13 @@ impl QuillApp {
 
     /// The sticker set dialog: its stickers, and Add/Remove.
     pub(super) fn build_sticker_set_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StickerSet, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StickerSet, |this, _, cx| {
                 this.close_sticker_set_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -580,7 +580,7 @@ impl QuillApp {
 /// photo editor is not: the editor ("Create a New Sticker", "Adapt from a
 /// Sticker") paints inside the app, under any kit dialog, so the box steps
 /// aside until the editor is done or cancelled.
-pub(super) fn sticker_box_shown(app: &QuillApp) -> bool {
+pub(super) fn sticker_box_shown(app: &OxiApp) -> bool {
     app.sticker_set_open() && app.viewer.photo_editor.is_none()
 }
 
@@ -589,7 +589,7 @@ crate::ui::shell::register_dialogs! {
     StickerSet => DialogSpec::new(
         5700,
         sticker_box_shown,
-        QuillApp::build_sticker_set_dialog,
+        OxiApp::build_sticker_set_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_sticker_set_dialog(cx)),

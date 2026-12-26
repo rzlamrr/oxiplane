@@ -5,9 +5,9 @@
 //! there, the keyboard and range selections pick the whole album.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -75,7 +75,7 @@ impl TileHits {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The selectable messages of the album `id` belongs to in the view's
     /// history (ascending), or just `id` when it is in none.
     pub(super) fn album_of(&self, chat: ChatId, id: MessageId) -> Vec<MessageId> {
@@ -143,7 +143,7 @@ impl QuillApp {
             .filter(|draft| draft.is_from(chat, topic))
             .map(|draft| draft.message_ids)
             .unwrap_or_default();
-        let next = quill::selection_pin::toggle_group(&selected, &group);
+        let next = oxi::selection_pin::toggle_group(&selected, &group);
         self.set_selection(chat, next, cx);
     }
 

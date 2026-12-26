@@ -1,6 +1,6 @@
 #![deny(clippy::indexing_slicing)]
-use quill::ids::MessageId;
-use quill::state::{HistoryMessage, OutboxReceiptView};
+use oxi::ids::MessageId;
+use oxi::state::{HistoryMessage, OutboxReceiptView};
 use std::path::PathBuf;
 /// kit Phase 3: everything `session_history_row` needs for one message,
 /// snapshotted when the rows are built so the `MessageScroller` renderer
@@ -49,8 +49,8 @@ pub(crate) struct RowChrome {
     /// `None` where the sender can't be identified (groups) or the row is
     /// outgoing — never invented.
     pub(crate) sender_avatar: Option<(String, Option<PathBuf>)>,
-    pub(crate) reply_header: Option<quill::state::ReplyHeader>,
-    pub(crate) forward_header: Option<quill::state::ForwardHeader>,
+    pub(crate) reply_header: Option<oxi::state::ReplyHeader>,
+    pub(crate) forward_header: Option<oxi::state::ForwardHeader>,
     pub(crate) via_bot: Option<String>,
 }
 
@@ -89,13 +89,13 @@ pub(crate) struct RowCacheStats {
 }
 
 impl RowCacheStats {
-    pub(crate) fn note_built(&mut self, started: quill::clock::Instant) {
+    pub(crate) fn note_built(&mut self, started: oxi::clock::Instant) {
         self.rebuilds += 1;
         super::frame_clock::trace_history_rows("rebuilds", 1);
         super::frame_clock::trace_history_rows("rebuild us", micros(started));
     }
 
-    pub(crate) fn note_spliced(&mut self, rows: usize, started: quill::clock::Instant) {
+    pub(crate) fn note_spliced(&mut self, rows: usize, started: oxi::clock::Instant) {
         self.splices += 1;
         self.rows_spliced += rows as u64;
         super::frame_clock::trace_history_rows("splices", 1);
@@ -103,7 +103,7 @@ impl RowCacheStats {
         super::frame_clock::trace_history_rows("splice us", micros(started));
     }
 
-    pub(crate) fn note_patched(&mut self, rows: usize, started: quill::clock::Instant) {
+    pub(crate) fn note_patched(&mut self, rows: usize, started: oxi::clock::Instant) {
         self.rows_patched += rows as u64;
         super::frame_clock::trace_history_rows("chrome passes", 1);
         super::frame_clock::trace_history_rows("chrome us", micros(started));
@@ -111,7 +111,7 @@ impl RowCacheStats {
     }
 }
 
-fn micros(started: quill::clock::Instant) -> usize {
+fn micros(started: oxi::clock::Instant) -> usize {
     usize::try_from(started.elapsed().as_micros()).unwrap_or(usize::MAX)
 }
 

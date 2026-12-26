@@ -1,4 +1,4 @@
-//! The Edit box rows Quill has beyond tdesktop's list (hidden members,
+//! The Edit box rows Oxiplane has beyond tdesktop's list (hidden members,
 //! anti-spam, topic management, the supergroup and broadcast upgrades,
 //! ownership transfer), then the group's sticker and emoji packs and
 //! Delete, which close tdesktop's list.
@@ -6,17 +6,17 @@
 
 use super::manage::{management_row, management_toggle_row};
 use crate::ui::GroupConfirmAction;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::{GroupSettingsAction, GroupSettingsView};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName as I;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{Submit, SubmitView};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{Submit, SubmitView};
+use oxi::telegram::envelope::ChatKind;
 
 /// A pack change this box sent, until its request is answered (or fails).
 #[derive(Clone, Copy, Default)]
@@ -65,7 +65,7 @@ impl PackChanges {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether one of this box's pack changes is still out.
     fn pack_change_busy(&self) -> bool {
         let Some(session) = self.session() else {
@@ -77,7 +77,7 @@ impl QuillApp {
             .is_some_and(|edit| edit.packs.busy(|id| session.requests.get(id).is_some()))
     }
 
-    pub(super) fn quill_manage_rows(
+    pub(super) fn oxi_manage_rows(
         &self,
         chat_id: ChatId,
         is_channel: bool,
@@ -175,7 +175,7 @@ impl QuillApp {
                     cx,
                 ))
                 .child(super::manage::divider_text(
-                    quill::admin_extras::broadcast_about(),
+                    oxi::admin_extras::broadcast_about(),
                     cx,
                 ));
         }
@@ -357,7 +357,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The Upgrade of the confirm page: the request goes out and the page
     /// waits for its answer (`settle_group_upgrade`), or says why it could
     /// not go out.
@@ -431,7 +431,7 @@ impl QuillApp {
 #[cfg(feature = "demo-capture")]
 mod tests {
     use super::PackChanges;
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
 
     #[test]
     fn pack_buttons_wait_for_this_boxes_request_only() {

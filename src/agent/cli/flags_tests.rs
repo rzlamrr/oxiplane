@@ -148,16 +148,16 @@ fn help_after_call_tool_is_that_tools_help() {
     let Ok(Output::Text(text)) = help else {
         panic!("help text");
     };
-    assert!(text.starts_with("quill agent read: "), "{text}");
+    assert!(text.starts_with("oxi agent read: "), "{text}");
     let Ok(Output::Text(text)) = super::dispatch(&global, &words(&["call"])) else {
         panic!("help text");
     };
-    assert!(text.starts_with("quill agent call "), "{text}");
+    assert!(text.starts_with("oxi agent call "), "{text}");
 }
 
 #[test]
 fn no_images_folder_is_made_without_images() {
-    let dir = crate::scratch::process_dir("quill-agent-no-images").join("shots");
+    let dir = crate::scratch::process_dir("oxi-agent-no-images").join("shots");
     let _ = std::fs::remove_dir_all(&dir);
     let global = super::Global {
         images: Some(dir.display().to_string()),

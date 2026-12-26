@@ -1,4 +1,4 @@
-//! Performance fixture: `QUILL_DEMO_UPDATE_STREAM=<updates per second>`
+//! Performance fixture: `OXI_DEMO_UPDATE_STREAM=<updates per second>`
 //! feeds a screenshot demo a steady stream of synthetic TDLib updates,
 //! through the real reducer and the poll loop's redraw policy, so the
 //! idle cost of a signed-in account (contacts going on and offline,
@@ -6,23 +6,23 @@
 //! be measured on a fixture.
 //!
 //! The mix repeats every eight updates: a contact goes offline, someone
-//! starts typing in another chat, an update Quill does not parse, the
+//! starts typing in another chat, an update Oxiplane does not parse, the
 //! contact comes back online, the typing stops, the unread totals change,
 //! an automatic download progresses, another chat is read elsewhere.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::telegram::client::OwnedEnvelope;
-use quill::telegram::envelope::{ChatKind, MessageSender, parse_envelope};
+use oxi::ids::ChatId;
+use oxi::telegram::client::OwnedEnvelope;
+use oxi::telegram::envelope::{ChatKind, MessageSender, parse_envelope};
 use std::time::Duration;
 
 /// File id the stream reports automatic download progress for.
 const STREAM_FILE_ID: i32 = 990_001;
 
 pub(super) fn update_stream_rate() -> Option<u32> {
-    std::env::var("QUILL_DEMO_UPDATE_STREAM")
+    std::env::var("OXI_DEMO_UPDATE_STREAM")
         .ok()?
         .trim()
         .parse::<u32>()
@@ -30,7 +30,7 @@ pub(super) fn update_stream_rate() -> Option<u32> {
         .filter(|rate| *rate > 0)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn spawn_demo_update_stream(&mut self, rate: u32, cx: &mut Context<Self>) {
         // screen-scope: the demo update stream feeds the one demo session, which never switches accounts.
         Self::spawn_app(cx, async move |this, cx| {
@@ -86,7 +86,7 @@ impl QuillApp {
             .map(|(id, _)| *id)
             .find(|id| *id != private_chat)
             .unwrap_or(private_chat);
-        session.begin_download(quill::ids::FileId(STREAM_FILE_ID));
+        session.begin_download(oxi::ids::FileId(STREAM_FILE_ID));
         let json = match step % 8 {
             0 => format!(
                 r#"{{"@type":"updateUserStatus","user_id":{user},"status":{{"@type":"userStatusOffline","was_online":{step}}}}}"#
@@ -114,14 +114,14 @@ impl QuillApp {
     }
 }
 
-fn apply_json(app: &mut QuillApp, json: &str, cx: &mut Context<QuillApp>) {
+fn apply_json(app: &mut OxiApp, json: &str, cx: &mut Context<OxiApp>) {
     let Some(session) = app.demo_session.as_mut() else {
         return;
     };
     let Ok(envelope) = parse_envelope(json) else {
         return;
     };
-    let need = quill::state::redraw_need(session, &envelope);
+    let need = oxi::state::redraw_need(session, &envelope);
     let seq = app.demo_ui.next_seq(session.last_seq);
     session.apply(OwnedEnvelope {
         seq,
@@ -131,17 +131,17 @@ fn apply_json(app: &mut QuillApp, json: &str, cx: &mut Context<QuillApp>) {
     app.redraw_polled(need, false, cx);
 }
 
-/// `QUILL_DEMO_STREAM_OPEN=1`: every other update of the stream goes to
+/// `OXI_DEMO_STREAM_OPEN=1`: every other update of the stream goes to
 /// the open chat, a busy chat: a new message, a reaction on the newest,
 /// and now and then the message above the newest deleted.
 fn stream_into_open_chat() -> bool {
-    std::env::var_os("QUILL_DEMO_STREAM_OPEN").is_some_and(|value| value == "1")
+    std::env::var_os("OXI_DEMO_STREAM_OPEN").is_some_and(|value| value == "1")
 }
 
 /// Text of the messages the stream posts.
 const STREAM_TEXT: &str = "Stream message";
 
-fn open_chat_update(session: &quill::state::Session, chat: ChatId, step: u64) -> Option<String> {
+fn open_chat_update(session: &oxi::state::Session, chat: ChatId, step: u64) -> Option<String> {
     let history = session.histories.get(&chat.0)?;
     let mut newest = history.messages.values().rev();
     let last = newest.next()?;
@@ -168,7 +168,7 @@ fn open_chat_update(session: &quill::state::Session, chat: ChatId, step: u64) ->
                             r#""sender_id":{{"@type":"messageSenderChat","chat_id":{chat_id}}},"#
                         ),
                     });
-            let date = quill::local_time::now_unix();
+            let date = oxi::local_time::now_unix();
             format!(
                 r#"{{"@type":"updateNewMessage","message":{{"id":{},"chat_id":{chat_id},{sender}"is_outgoing":{outgoing},"date":{date},"content":{{"@type":"messageText","text":{{"@type":"formattedText","text":"{STREAM_TEXT} {step}","entities":[]}}}}}}}}"#,
                 last.id.0 + 1
@@ -182,7 +182,7 @@ fn open_chat_update(session: &quill::state::Session, chat: ChatId, step: u64) ->
         _ => {
             // Only a message the stream posted, never the demo's own.
             let above = newest.next()?;
-            let posted = quill::state::effective_preview(above).starts_with(STREAM_TEXT);
+            let posted = oxi::state::effective_preview(above).starts_with(STREAM_TEXT);
             if !posted {
                 return None;
             }

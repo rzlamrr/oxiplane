@@ -1,4 +1,4 @@
-//! The chat window's body, built by `QuillApp` with the window's slot in
+//! The chat window's body, built by `OxiApp` with the window's slot in
 //! place: the forum topic column when the chat is a forum, the
 //! conversation (header, history, compose field) and the overlays that
 //! belong to it (message menu, reaction selector, link popups, media
@@ -7,16 +7,16 @@
 //! `SeparateType::Chat`; a `Forum` window shows the topic list where the
 //! chat list was).
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use crate::ui::dismiss_layer::DismissLayer;
 use gpui_kit::TestSupportExt;
 
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::state::ForumColumn;
+use oxi::ids::ChatId;
+use oxi::state::ForumColumn;
 
-impl QuillApp {
+impl OxiApp {
     /// The window's content for `chat_id`. Runs with the window's slot
     /// swapped in (`open_chat` is `chat_id` there), so the shared
     /// conversation, composer and overlay code serves the window.

@@ -1,19 +1,19 @@
 //! The moderation boxes close when TDLib answers the request they sent,
 //! and stay, with the reason, when it refuses.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::AdminDialog;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use gpui_kit::{TestAppContext, WindowHandle};
-use quill::ids::ChatId;
-use quill::state::{RequestPurpose, Submit};
+use oxi::ids::ChatId;
+use oxi::state::{RequestPurpose, Submit};
 
 const CHAT: ChatId = ChatId(11);
 
-fn window(cx: &mut TestAppContext) -> WindowHandle<QuillApp> {
+fn window(cx: &mut TestAppContext) -> WindowHandle<OxiApp> {
     cx.update(gpui_kit::init);
     cx.add_window(|window, cx| {
-        QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+        OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
     })
 }
 

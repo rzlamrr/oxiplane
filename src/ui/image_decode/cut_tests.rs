@@ -159,7 +159,7 @@ fn an_item_past_the_end_is_a_cut_file() {
 #[test]
 fn a_cut_hdr_fixture_is_seen_from_its_path() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/hdr");
-    let dir = quill::scratch::process_dir("quill-cut-hdr-paths");
+    let dir = oxi::scratch::process_dir("oxi-cut-hdr-paths");
     std::fs::create_dir_all(&dir).unwrap();
     for name in ["pq.heic", "pq.jxl", "gainmap.heic", "sdr.heic"] {
         assert!(!file_cut_short(&fixtures.join(name)), "{name}: whole");

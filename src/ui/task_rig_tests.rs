@@ -3,22 +3,22 @@
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::recording_state::{CaptureFor, CaptureMedia};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::connect::{LiveConnect, prepare_connect};
-use quill::credentials::TelegramCredentials;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{AccountKey, ChatId, FileId};
-use quill::platform::MemorySecretStore;
-use quill::telegram::client::{OwnedEnvelope, copy_and_parse};
-use quill::telegram::envelope::{MessageContent, StickerFormat, StickerItem};
-use quill::voice::VoiceCapture;
+use oxi::connect::{LiveConnect, prepare_connect};
+use oxi::credentials::TelegramCredentials;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{AccountKey, ChatId, FileId};
+use oxi::platform::MemorySecretStore;
+use oxi::telegram::client::{OwnedEnvelope, copy_and_parse};
+use oxi::telegram::envelope::{MessageContent, StickerFormat, StickerItem};
+use oxi::voice::VoiceCapture;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
@@ -34,28 +34,28 @@ pub(super) const EMOJI: &str = "\u{1fae0}";
 pub(super) fn window_with(
     cx: &mut TestAppContext,
     demo: &'static str,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1200.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, _| window.activate_window());
     frames(&mut vcx);
     (app, vcx)
 }
 
-pub(super) fn demo_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+pub(super) fn demo_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = window_with(cx, "ready-chats");
     app.update_in(&mut vcx, |app, window, cx| {
         app.select_listed_chat(CHAT, window, cx)
@@ -71,26 +71,26 @@ pub(super) fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-pub(super) fn focus_field(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn focus_field(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.composer.update(cx, |input, cx| input.focus(window, cx));
     });
 }
 
-pub(super) fn typed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &str) {
+pub(super) fn typed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, text: &str) {
     focus_field(app, vcx);
     vcx.simulate_input(text);
     frames(vcx);
 }
 
-pub(super) fn field(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+pub(super) fn field(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| app.composer.read(cx).value().to_string())
 }
 
 /// A voice message being recorded in the open chat (no microphone).
-pub(super) fn record(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn record(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
-        let path = std::env::temp_dir().join("quill-pickers-audit.ogg");
+        let path = std::env::temp_dir().join("oxi-pickers-audit.ogg");
         app.hold_capture(
             CaptureMedia::Voice(VoiceCapture::preview(path, 42, vec![4, 8, 12])),
             CaptureFor::Message,
@@ -101,7 +101,7 @@ pub(super) fn record(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 }
 
 /// The captions of the voice messages in the open demo chat.
-pub(super) fn voice_captions(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<String> {
+pub(super) fn voice_captions(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<String> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|session| session.histories.get(&CHAT.0))
@@ -119,7 +119,7 @@ pub(super) fn voice_captions(app: &Entity<QuillApp>, vcx: &mut VisualTestContext
     })
 }
 
-pub(super) fn edit_last(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn edit_last(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         let edit = app
             .session()
@@ -158,7 +158,7 @@ pub(super) const CHANNEL: ChatId = ChatId(-1_000_018);
 pub(super) const BOT_CHAT: ChatId = ChatId(71);
 
 pub(super) struct Live {
-    pub(super) app: Entity<QuillApp>,
+    pub(super) app: Entity<OxiApp>,
     pub(super) vcx: VisualTestContext,
     answers: std::sync::mpsc::Sender<OwnedEnvelope>,
     seq: AtomicU64,
@@ -177,7 +177,7 @@ impl Live {
     pub(super) fn new(cx: &mut TestAppContext) -> Self {
         let (app, mut vcx) = window_with(cx, "ready-chats");
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
-        let dir = quill::scratch::unique_dir("quill-pickers-audit");
+        let dir = oxi::scratch::unique_dir("oxi-pickers-audit");
         let credentials = TelegramCredentials {
             api_id: 99,
             api_hash: "unit-test-hash-not-for-network".into(),

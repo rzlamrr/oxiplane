@@ -1,26 +1,26 @@
 //! The page behind the menu's "N Seen" row: the people who saw or reacted.
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// The page behind the "N Seen" row: reactors with their reaction and
     /// time, then viewers with theirs.
     pub(in crate::ui) fn menu_audience_page(
         &self,
         chat_id: ChatId,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         cx: &mut Context<Self>,
     ) -> Vec<MenuRow> {
         let Some(session) = self.session() else {
             return Vec::new();
         };
         let message_id = message.id;
-        let kind = seen_kind(quill::telegram::envelope::effective_content(
+        let kind = seen_kind(oxi::telegram::envelope::effective_content(
             &message.content,
             message.ephemeral.as_ref(),
         ));
-        let now = quill::local_time::civil_local(quill::local_time::now_unix());
+        let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
         let roots = self.media_display_roots();
         let Some(audience) = session
             .messages
@@ -53,7 +53,7 @@ impl QuillApp {
                 name
             };
             let when_label = (when > 0)
-                .then(|| read_date_label(&quill::local_time::civil_local(i64::from(when)), &now));
+                .then(|| read_date_label(&oxi::local_time::civil_local(i64::from(when)), &now));
             let row_hover = cx.theme().accent;
             (
                 10,
@@ -221,7 +221,7 @@ impl QuillApp {
             None => Some(&audience.reactions),
             Some(reaction) => audience
                 .filtered
-                .get(&quill::state::reaction_filter_key(reaction)),
+                .get(&oxi::state::reaction_filter_key(reaction)),
         };
         if let Some(page) = tab_state.and_then(|state| state.ready())
             && !page.reactions.is_empty()

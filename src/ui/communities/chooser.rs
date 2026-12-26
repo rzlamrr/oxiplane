@@ -5,15 +5,15 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Input, InputEvent};
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
-use quill::new_chat::{NewChatKind, NewChatStep};
-use quill::state::{ProfileChatsFetch, ProfileChatsKind};
+use oxi::new_chat::{NewChatKind, NewChatStep};
+use oxi::state::{ProfileChatsFetch, ProfileChatsKind};
 
 /// How the chooser's lists stand, computed from the session's fetches on
 /// each draw (nothing stores it): still loading, or why one failed (its
@@ -37,7 +37,7 @@ pub(crate) struct Candidate {
     pub(crate) title: String,
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_choose_community_chat(
         &mut self,
         community_id: i64,
@@ -187,12 +187,12 @@ impl QuillApp {
     }
 
     fn build_community_choose_chat_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(
+        let on_close = OxiShell::on_close_kind(
             app,
             shell,
             DialogKind::CommunityChooseChat,
@@ -347,12 +347,12 @@ impl QuillApp {
 
     /// `MessageGroupOwnerBox`.
     fn build_community_hidden_chat_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(
+        let on_close = OxiShell::on_close_kind(
             app,
             shell,
             DialogKind::CommunityHiddenChat,
@@ -458,14 +458,14 @@ crate::ui::shell::register_dialogs! {
     CommunityChooseChat => DialogSpec::new(
         5415,
         |app| matches!(app.admin.community.flow.open, Some(CommunityBox::ChooseChat { .. })),
-        QuillApp::build_community_choose_chat_dialog,
+        OxiApp::build_community_choose_chat_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
     /// A hidden suggested chat and its owner.
     CommunityHiddenChat => DialogSpec::new(
         5416,
         |app| matches!(app.admin.community.flow.open, Some(CommunityBox::HiddenChat { .. })),
-        QuillApp::build_community_hidden_chat_dialog,
+        OxiApp::build_community_hidden_chat_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
 }

@@ -1,17 +1,17 @@
 //! Each wallet surface opens the shared notice; its button opens the official apps page.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::{MessageContent, ServiceAction};
-use quill::text::LinkTarget;
-use quill::ton_wallet::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::{MessageContent, ServiceAction};
+use oxi::text::LinkTarget;
+use oxi::ton_wallet::{
     OwnWallet, ProfileAddress, TonConnectRequest, TonConnectRequestState, TonWalletTransfer,
     TxKind, WalletNft, WalletSurface, WalletTx,
 };
@@ -22,15 +22,15 @@ const ADDRESS: &str = "EQAHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHB8Jh";
 fn new_app(
     cx: &mut TestAppContext,
     demo: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -59,13 +59,13 @@ fn click(vcx: &mut VisualTestContext, selector: &str) {
     frames(vcx);
 }
 
-fn notice(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<WalletSurface> {
+fn notice(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<WalletSurface> {
     app.read_with(vcx, |app, _| {
         app.session().and_then(|s| s.ton_wallet.notice)
     })
 }
 
-fn dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
@@ -87,11 +87,11 @@ fn transfer(id: &str, encrypted: bool) -> WalletTx {
     }
 }
 
-fn seed_wallet(app: &mut QuillApp, with_wallet: bool) {
+fn seed_wallet(app: &mut OxiApp, with_wallet: bool) {
     let session = app.demo_session.as_mut().expect("demo session");
     let wallet = &mut session.ton_wallet;
     wallet.set_can_use(true);
-    wallet.own = quill::state::fetch::Fetch::Ready(OwnWallet {
+    wallet.own = oxi::state::fetch::Fetch::Ready(OwnWallet {
         address: if with_wallet {
             ADDRESS.into()
         } else {
@@ -104,7 +104,7 @@ fn seed_wallet(app: &mut QuillApp, with_wallet: bool) {
 }
 
 /// What the open Money page shows: a transfer and an NFT.
-fn seed_money_lists(app: &mut QuillApp) {
+fn seed_money_lists(app: &mut OxiApp) {
     let Some(money) = app
         .demo_session
         .as_mut()
@@ -126,7 +126,7 @@ fn seed_money_lists(app: &mut QuillApp) {
     );
 }
 
-fn add_service(app: &mut QuillApp, id: i64, action: ServiceAction) {
+fn add_service(app: &mut OxiApp, id: i64, action: ServiceAction) {
     let session = app.demo_session.as_mut().expect("demo session");
     session.open_chat(OPEN);
     let history = session.histories.get_mut(&OPEN.0).expect("open history");
@@ -163,7 +163,7 @@ fn the_button_opens_the_official_apps_page_and_ok_opens_nothing(cx: &mut TestApp
     assert_eq!(notice(&app, vcx), None);
     assert_eq!(dialog(&shell, vcx), None);
     assert_eq!(
-        quill::platform::os_opened_last(),
+        oxi::platform::os_opened_last(),
         None,
         "OK never opens the browser"
     );
@@ -174,7 +174,7 @@ fn the_button_opens_the_official_apps_page_and_ok_opens_nothing(cx: &mut TestApp
     frames(vcx);
     click(vcx, "wallet-notice-open");
     assert_eq!(
-        quill::platform::os_opened_last().as_deref(),
+        oxi::platform::os_opened_last().as_deref(),
         Some("https://telegram.org/apps")
     );
     assert_eq!(notice(&app, vcx), None);
@@ -233,7 +233,7 @@ fn details_open_the_notice_for_send_and_encrypted_comments(cx: &mut TestAppConte
         seed_wallet(app, true);
         app.open_money(cx);
         seed_money_lists(app);
-        app.set_money_tab(quill::ton_wallet::MoneyTab::Transactions, cx);
+        app.set_money_tab(oxi::ton_wallet::MoneyTab::Transactions, cx);
         app.select_wallet_tx(transfer("t1", true), cx);
     });
     frames(vcx);
@@ -260,7 +260,7 @@ fn the_first_grams_hint_send_opens_the_notice(cx: &mut TestAppContext) {
         app.open_money(cx);
         seed_money_lists(app);
         if let Some(wallet) = app.ton_wallet_mut() {
-            wallet.money.get_or_insert_default().detail = quill::ton_wallet::MoneyDetail::Tx {
+            wallet.money.get_or_insert_default().detail = oxi::ton_wallet::MoneyDetail::Tx {
                 tx: Box::new(transfer("t1", true)),
                 hint: true,
             };
@@ -354,7 +354,7 @@ fn a_profile_shows_send_money_and_the_card_balance(cx: &mut TestAppContext) {
         let session = app.demo_session.as_mut().unwrap();
         session.users.insert(
             user_id,
-            quill::telegram::envelope::ParsedUser {
+            oxi::telegram::envelope::ParsedUser {
                 id: user_id,
                 first_name: "Dana".into(),
                 last_name: "Cole".into(),
@@ -446,9 +446,9 @@ fn a_bot_profile_has_no_send_money(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, window, cx| {
         let session = app.demo_session.as_mut().unwrap();
         let json = r#"{"@type":"updateUser","user":{"id":4243,"first_name":"Helper","type":{"@type":"userTypeBot"}}}"#;
-        let envelope = quill::telegram::envelope::parse_envelope(json).unwrap();
+        let envelope = oxi::telegram::envelope::parse_envelope(json).unwrap();
         let seq = session.last_seq + 1;
-        session.apply(quill::telegram::OwnedEnvelope {
+        session.apply(oxi::telegram::OwnedEnvelope {
             seq,
             client_id: None,
             envelope,

@@ -5,13 +5,13 @@
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Bounds, Entity, Pixels, TestAppContext, VisualTestContext, px, size};
-use quill::density::{COMPACT, Density, STANDARD};
+use oxi::density::{COMPACT, Density, STANDARD};
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -22,18 +22,18 @@ fn frames(vcx: &mut VisualTestContext) {
 
 /// The Dev Forum's topic list, at a width that keeps the topic column
 /// beside the conversation.
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-forum-topics");
     let handle = cx.open_window(size(px(1280.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -52,7 +52,7 @@ fn absent(vcx: &mut VisualTestContext, id: (&'static str, u64)) -> bool {
 }
 
 /// Topic 3 has three unread messages and the longest name.
-fn assert_row_layout(vcx: &mut VisualTestContext, metrics: &quill::density::DensityMetrics) {
+fn assert_row_layout(vcx: &mut VisualTestContext, metrics: &oxi::density::DensityMetrics) {
     let row = shown(vcx, ("forum-topic-row", 3));
     let next = shown(vcx, ("forum-topic-row", 2));
     let name = shown(vcx, ("forum-topic-name", 3));
@@ -79,7 +79,7 @@ fn assert_row_layout(vcx: &mut VisualTestContext, metrics: &quill::density::Dens
 
 #[gpui_kit::test]
 fn topic_rows_take_the_chat_row_shape_at_each_density(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-density-forum-topics");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-density-forum-topics");
     let (app, mut vcx) = open(cx);
     assert_row_layout(&mut vcx, &STANDARD);
 

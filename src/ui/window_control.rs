@@ -3,7 +3,7 @@
 //! (docs/decisions/codex-gpui-window-controls.md).
 //!
 //! GPUI's `PlatformWindow` trait lives in the `gpui` crate from the
-//! registry, which Quill does not vendor, so these are not trait methods.
+//! registry, which Oxiplane does not vendor, so these are not trait methods.
 //! They work on the native handle every GPUI window hands out through
 //! `raw-window-handle`:
 //!
@@ -50,15 +50,15 @@ pub(crate) fn backend(window: &Window) -> Backend {
     }
 }
 
-/// How this window leaves the screen while Quill keeps running: hidden by
+/// How this window leaves the screen while Oxiplane keeps running: hidden by
 /// [`set_visible`] where it can be, parked where it cannot.
-pub(crate) fn away(window: &Window) -> quill::tray::WindowAway {
+pub(crate) fn away(window: &Window) -> oxi::tray::WindowAway {
     backend_away(backend(window))
 }
 
 /// Pure half of [`away`].
-pub(crate) fn backend_away(backend: Backend) -> quill::tray::WindowAway {
-    use quill::tray::WindowAway;
+pub(crate) fn backend_away(backend: Backend) -> oxi::tray::WindowAway {
+    use oxi::tray::WindowAway;
     match backend {
         Backend::Windows | Backend::X11 | Backend::MacOS => WindowAway::Hide,
         Backend::Wayland => WindowAway::Park,
@@ -680,7 +680,7 @@ pub(super) fn when_window_goes(window: &Window, cx: &App, gone: impl FnOnce(&mut
 #[cfg(test)]
 mod tests {
     use super::{Backend, backend_away, net_wm_state_data, net_wm_state_property};
-    use quill::tray::WindowAway;
+    use oxi::tray::WindowAway;
 
     #[test]
     fn wayland_is_the_backend_that_cannot_hide_so_it_parks() {

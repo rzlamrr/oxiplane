@@ -50,7 +50,7 @@ fn ensure_worker() -> bool {
     if worker.as_ref().is_some_and(|handle| !handle.is_finished()) {
         return true;
     }
-    *worker = crate::thread_guard::spawn_guarded("quill-app-icon", || {
+    *worker = crate::thread_guard::spawn_guarded("oxi-app-icon", || {
         loop {
             let (window, artwork) = ICON_SLOT.take();
             let _ = set_icon(window, &artwork);

@@ -8,7 +8,7 @@ sizes per variant:
 - assets/icons/app/<id>-macos.png  512 px, macOS grid with its margin (Dock)
 
 The Classic icon is not written here: the app reads it from
-assets/icons/hicolor/256x256/apps/quill.png and quill-1024-macos.png.
+assets/icons/hicolor/256x256/apps/oxi.png and quill-1024-macos.png.
 
 Run from the repository root:  python tools/app-icons/make_variants.py
 """

@@ -9,10 +9,10 @@
 //! viewer's rights allow it.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::{GroupSettingsAction, GroupSettingsDialog, GroupSettingsView};
 use super::pressable::action_row;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -21,14 +21,14 @@ use gpui_kit::component::dialog::DialogContent;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::group_manage::{custom_reactions_allowed, custom_reactions_over_level};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn_with};
-use quill::state::{DiscussionControl, ProfileChatsFetch, ProfileChatsKind, Session, SubmitView};
-use quill::telegram::envelope::{ChatAvailableReactions, ChatKind, ReactionType};
+use oxi::group_manage::{custom_reactions_allowed, custom_reactions_over_level};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn_with};
+use oxi::state::{DiscussionControl, ProfileChatsFetch, ProfileChatsKind, Session, SubmitView};
+use oxi::telegram::envelope::{ChatAvailableReactions, ChatKind, ReactionType};
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     fn is_channel_chat(&self, chat_id: ChatId) -> bool {
         self.session()
             .and_then(|s| s.chats.get(&chat_id.0))
@@ -873,13 +873,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_group_settings_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GroupSettings, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GroupSettings, |this, _, cx| {
                 this.close_group_settings_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -930,7 +930,7 @@ crate::ui::shell::register_dialogs! {
     GroupSettings => DialogSpec::new(
         4900,
         |app| app.admin.group_settings_dialog.is_some(),
-        QuillApp::build_group_settings_dialog,
+        OxiApp::build_group_settings_dialog,
     )
     .close(|app, _, cx| app.close_group_settings_dialog(cx)),
 }

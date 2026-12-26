@@ -4,11 +4,11 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::rows::{group, link_row};
-use super::{QuillApp, SubPage};
+use super::{OxiApp, SubPage};
 use crate::ui::navigation::NavigationAction as Nav;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::settings_catalog::Page;
+use oxi::lang::{keys, tr};
+use oxi::settings_catalog::Page;
 
 /// Older settings sections, each a block with its own heading, stacked on
 /// one outlined surface.
@@ -37,7 +37,7 @@ pub(super) fn sub_title(sub: SubPage) -> &'static str {
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A row that runs a navigation action (most open a box).
     pub(super) fn nav_row(
         &self,
@@ -132,9 +132,9 @@ impl QuillApp {
             }
             Page::Power => column.children(cards([self.appearance_power_section(cx)])),
             Page::System => {
-                let tray_ready = quill::tray::tray_available();
+                let tray_ready = oxi::tray::tray_available();
                 let tray_options = self.tray_options(tray_ready);
-                let tray = quill::tray::tray_setting_switches(
+                let tray = oxi::tray::tray_setting_switches(
                     tray_ready,
                     self.appearance.work_mode.has_tray(),
                 );
@@ -174,7 +174,7 @@ impl QuillApp {
                 column
                     .children(cards(system))
                     .children(cards(
-                        self.window_behavior_sections(quill::tray::tray_available(), cx),
+                        self.window_behavior_sections(oxi::tray::tray_available(), cx),
                     ))
                     .children(cards([self.update_settings_section(cx)]))
             }

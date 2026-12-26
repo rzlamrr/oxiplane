@@ -48,7 +48,7 @@ drawn. It claims exactly this, and no more:
    have waited must ask the lock itself. In the production code under
    src/agent/: every function that takes a paced queue turn
    (`pacing::take_turn(`) must call `still_allowed()` after it (that
-   check refuses once Quill locked, Agent access went off or the grants
+   check refuses once Oxiplane locked, Agent access went off or the grants
    changed since the call began), so must every write tool that waits
    for the user's click (`prompts::wait(` under src/agent/tools/write/
    and in src/agent/tools/td_call.rs), and every
@@ -261,14 +261,14 @@ def agent_problems(files):
             if turn != -1 and "still_allowed()" not in body[turn:]:
                 out.append(
                     f"{path}::{name}: a write that waited its queue turn must call "
-                    f"`still_allowed()` after `pacing::take_turn(`, which refuses once Quill locked"
+                    f"`still_allowed()` after `pacing::take_turn(`, which refuses once Oxiplane locked"
                 )
             if path.startswith(WRITE_PROMPTS):
                 wait = body.find("prompts::wait(")
                 if wait != -1 and "still_allowed()" not in body[wait:]:
                     out.append(
                         f"{path}::{name}: a write the user allowed after a wait must call "
-                        f"`still_allowed()` after `prompts::wait(`, which refuses once Quill "
+                        f"`still_allowed()` after `prompts::wait(`, which refuses once Oxiplane "
                         f"locked or the grants changed"
                     )
             if name == "copy_new":

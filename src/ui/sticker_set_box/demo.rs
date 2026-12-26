@@ -3,7 +3,7 @@
 use super::*;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
-use quill::state::{StickerSetView, StickerSetViewStage};
+use oxi::state::{StickerSetView, StickerSetViewStage};
 
 register_demos![
     // An owned set open in the box: six stickers, the "+" cell, "Edit
@@ -12,10 +12,10 @@ register_demos![
         "ready-sticker-set-owned",
         "screenshot demo — an owned sticker set open in the set box"
     )
-    .setup(QuillApp::demo_owned_sticker_set),
+    .setup(OxiApp::demo_owned_sticker_set),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_owned_sticker_set(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui
@@ -26,7 +26,7 @@ impl QuillApp {
                 &self.demo_ui.sink,
                 &self.demo_ui.seq,
             );
-            let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+            let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                 self.demo_ui.sink.clone();
             let thumb = crate::ui::demo::demo_thumb_png_path();
             let Some(template) = session
@@ -48,15 +48,15 @@ impl QuillApp {
                     crate::ui::demo::demo_file_json(id, &thumb, true)
                 );
                 if let Some(owned) =
-                    quill::telegram::client::copy_and_parse(&json, &self.demo_ui.seq, &sink)
+                    oxi::telegram::client::copy_and_parse(&json, &self.demo_ui.seq, &sink)
                 {
                     session.apply(owned);
                 }
                 let mut item = template.clone();
                 item.id = i64::from(id);
-                item.file_id = quill::ids::FileId(id);
+                item.file_id = oxi::ids::FileId(id);
                 item.thumb_file_id = None;
-                item.format = quill::telegram::envelope::StickerFormat::Webp;
+                item.format = oxi::telegram::envelope::StickerFormat::Webp;
                 item.emoji = (*emoji).into();
                 item.set_id = 78;
                 stickers.push(item);
@@ -66,10 +66,10 @@ impl QuillApp {
                 .stickers
                 .stickers
                 .sets
-                .push(quill::telegram::envelope::StickerSetInfo {
+                .push(oxi::telegram::envelope::StickerSetInfo {
                     id: 78,
                     title: "My doodles".into(),
-                    name: "my_doodles_by_quill".into(),
+                    name: "my_doodles_by_oxi".into(),
                     size: stickers.len() as i32,
                     is_installed: true,
                     is_official: false,
@@ -78,10 +78,10 @@ impl QuillApp {
                     cover_files: Vec::new(),
                     is_viewed: true,
                 });
-            let mut view = StickerSetView::loading(78, quill::ids::RequestId(1));
+            let mut view = StickerSetView::loading(78, oxi::ids::RequestId(1));
             view.stage = StickerSetViewStage::Ready {
                 title: "My doodles".into(),
-                name: "my_doodles_by_quill".into(),
+                name: "my_doodles_by_oxi".into(),
                 installed: true,
                 is_emoji: false,
                 is_owned: true,
@@ -90,9 +90,9 @@ impl QuillApp {
             session.stickers.sticker_set_view = Some(view);
         }
         self.sticker_box.host = super::state::SetBoxHost::In(self.windows.scope);
-        // `QUILL_DEMO_STICKER_BOX=<state>` opens one of the editing states
+        // `OXI_DEMO_STICKER_BOX=<state>` opens one of the editing states
         // for its screenshot: reorder, rename, delete, create, editor, video, panel.
-        match std::env::var("QUILL_DEMO_STICKER_BOX").as_deref() {
+        match std::env::var("OXI_DEMO_STICKER_BOX").as_deref() {
             Ok("reorder") => self.sticker_box.editing.begin_reordering(),
             Ok("rename") => {
                 self.sticker_box.rename_input.update(_cx, |input, cx| {
@@ -121,7 +121,7 @@ impl QuillApp {
                         set_id: 78,
                         kind: SetKind::Stickers,
                         path: std::path::PathBuf::from(crate::ui::demo::demo_thumb_png_path()),
-                        format: quill::telegram::envelope::StickerFormat::Webp,
+                        format: oxi::telegram::envelope::StickerFormat::Webp,
                         preview: Some(std::path::PathBuf::from(
                             crate::ui::demo::demo_thumb_png_path(),
                         )),
@@ -144,7 +144,7 @@ impl QuillApp {
             // The video editor on a generated clip for the set (needs
             // ffmpeg; without it the editor shows its wait note).
             Ok("video") => {
-                let clip = std::env::temp_dir().join("quill-demo-sticker-clip.mp4");
+                let clip = std::env::temp_dir().join("oxi-demo-sticker-clip.mp4");
                 let args: Vec<String> = [
                     "-y",
                     "-f",
@@ -160,8 +160,8 @@ impl QuillApp {
                 .into_iter()
                 .chain([clip.to_string_lossy().into_owned()])
                 .collect();
-                if let Ok(job) = quill::video_encoder::h264_job("The demo clip", &args, 640 * 360) {
-                    let _ = quill::video_encoder::quiet_command_for(&job.program)
+                if let Ok(job) = oxi::video_encoder::h264_job("The demo clip", &args, 640 * 360) {
+                    let _ = oxi::video_encoder::quiet_command_for(&job.program)
                         .args(&job.args)
                         .output();
                 }

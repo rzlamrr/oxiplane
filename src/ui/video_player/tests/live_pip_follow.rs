@@ -11,16 +11,16 @@ use super::live_pip::{
     stream_player,
 };
 use super::pip::{new_app, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::calls::demo_feed::DemoFeed;
 use crate::ui::video_player::{VideoPlayer, shows_feed};
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext, WindowId};
-use quill::calls::engine::StreamState;
-use quill::calls::live_video::convert::gradient_frame;
-use quill::calls::live_video::{LiveEnd, LiveFrame, LiveRotation, LiveSink};
-use quill::clock::Instant;
-use quill::state::{GroupCallRejoin, MAX_GROUP_CALL_REJOIN_ATTEMPTS};
+use oxi::calls::engine::StreamState;
+use oxi::calls::live_video::convert::gradient_frame;
+use oxi::calls::live_video::{LiveEnd, LiveFrame, LiveRotation, LiveSink};
+use oxi::clock::Instant;
+use oxi::state::{GroupCallRejoin, MAX_GROUP_CALL_REJOIN_ATTEMPTS};
 use std::time::Duration;
 
 /// A hand-fed feed with one picture.
@@ -41,7 +41,7 @@ fn feed_with_picture() -> DemoFeed {
 }
 
 /// The PiP's own player.
-fn pip_player(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<VideoPlayer> {
+fn pip_player(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<VideoPlayer> {
     app.read_with(vcx, |app, cx| {
         let view = app
             .group_call
@@ -55,7 +55,7 @@ fn pip_player(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<Vid
     })
 }
 
-fn pip_window_id(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<WindowId> {
+fn pip_window_id(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<WindowId> {
     app.read_with(vcx, |app, _| {
         let link = app.group_call.live_pip.as_ref()?;
         link.window.window().map(|window| window.window.window_id())
@@ -64,7 +64,7 @@ fn pip_window_id(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<
 
 /// The rejoin's leave: the stream's feed ends as left, and no new one is
 /// there yet. Returns the old feed (kept, so its drop changes nothing).
-fn leave_stream_feed(app: &Entity<QuillApp>, main: &mut VisualTestContext) -> DemoFeed {
+fn leave_stream_feed(app: &Entity<OxiApp>, main: &mut VisualTestContext) -> DemoFeed {
     let old = app.update_in(main, |app, _, cx| {
         cx.notify();
         app.group_call.stream.demo_feed.take()
@@ -75,7 +75,7 @@ fn leave_stream_feed(app: &Entity<QuillApp>, main: &mut VisualTestContext) -> De
 }
 
 /// The rejoin's connect: a new feed with a picture. Returns its sink.
-fn connect_stream_feed(app: &Entity<QuillApp>, main: &mut VisualTestContext) -> LiveSink {
+fn connect_stream_feed(app: &Entity<OxiApp>, main: &mut VisualTestContext) -> LiveSink {
     let next = feed_with_picture();
     let sink = next.sink.clone();
     app.update_in(main, |app, _, cx| {
@@ -239,7 +239,7 @@ fn enlarge_after_a_swap_hands_back_the_new_player(cx: &mut TestAppContext) {
 
 /// The live story's feed is swapped: the old one is left, a new one with
 /// a picture takes its place. Returns the old feed and the new sink.
-fn swap_story_feed(app: &Entity<QuillApp>, main: &mut VisualTestContext) -> (DemoFeed, LiveSink) {
+fn swap_story_feed(app: &Entity<OxiApp>, main: &mut VisualTestContext) -> (DemoFeed, LiveSink) {
     let next = feed_with_picture();
     let sink = next.sink.clone();
     let old = app.update_in(main, |app, _, cx| {
@@ -251,7 +251,7 @@ fn swap_story_feed(app: &Entity<QuillApp>, main: &mut VisualTestContext) -> (Dem
     (old, sink)
 }
 
-fn story_player(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<VideoPlayer> {
+fn story_player(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<VideoPlayer> {
     app.read_with(vcx, |app, _| app.stories.live.player.clone())
 }
 
@@ -317,7 +317,7 @@ fn a_story_pip_follows_a_feed_swap_and_enlarges_with_it(cx: &mut TestAppContext)
 
 /// Set the tracked call's rejoin state as TDLib's update, the driver's
 /// rejoin (`rejoin_group_call`) and its failure (`calls/error.rs`) do.
-fn set_rejoin_state(app: &Entity<QuillApp>, main: &mut VisualTestContext, rejoin: GroupCallRejoin) {
+fn set_rejoin_state(app: &Entity<OxiApp>, main: &mut VisualTestContext, rejoin: GroupCallRejoin) {
     app.update_in(main, |app, _, cx| {
         if let Some(call) = app
             .demo_session
@@ -349,7 +349,7 @@ fn the_pip_waits_while_rejoins_are_left_and_closes_once_they_are_spent(cx: &mut 
         &app,
         main,
         GroupCallRejoin::InFlight {
-            request: quill::ids::RequestId(1),
+            request: oxi::ids::RequestId(1),
             attempt: MAX_GROUP_CALL_REJOIN_ATTEMPTS,
         },
     );

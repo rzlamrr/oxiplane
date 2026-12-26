@@ -3,7 +3,7 @@
 
 use super::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 /// What a right-press was over, for the message menu that opens in the same
 /// event. The press owns its end: the task that drops it is held here, so a
@@ -15,8 +15,8 @@ pub(crate) enum RightPress {
     None,
     Pressed {
         position: Point<Pixels>,
-        link: Option<quill::text::LinkTarget>,
-        item: Option<quill::composer::ReplyItem>,
+        link: Option<oxi::text::LinkTarget>,
+        item: Option<oxi::composer::ReplyItem>,
         _end: Task<()>,
     },
 }
@@ -55,9 +55,9 @@ pub(crate) struct MessageUi {
     pub(super) revealed: super::message_text::revealed::Revealed,
     /// B1: one-time custom keyboards the user already tapped
     /// (`(chat_id, message_id)`), hidden locally after use.
-    pub(super) dismissed_keyboards: std::collections::HashSet<quill::ids::ChatMessage>,
+    pub(super) dismissed_keyboards: std::collections::HashSet<oxi::ids::ChatMessage>,
     /// Keyboards the user hid with the composer's keyboard button.
-    pub(super) collapsed_keyboards: std::collections::HashSet<quill::ids::ChatMessage>,
+    pub(super) collapsed_keyboards: std::collections::HashSet<oxi::ids::ChatMessage>,
     /// A bot request button's share dialog (`DialogKind::RequestShare`).
     pub(super) request_share: Option<super::request_share::RequestShare>,
     /// "About These Ads" box (`DialogKind::SponsoredAbout`) is open.
@@ -83,7 +83,7 @@ pub(crate) struct MessageUi {
 }
 
 impl MessageUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         Self {
             menu: Default::default(),
             menu_ui: super::message_menu_ui::MessageMenuUi::new(window, cx),
@@ -116,9 +116,9 @@ impl MessageUi {
 /// so it does not come back over the restored screen.
 impl super::on_screen::Farewell for MessageUi {
     fn farewell(
-        app: &mut super::app::QuillApp,
+        app: &mut super::app::OxiApp,
         window: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<super::app::QuillApp>,
+        cx: &mut gpui_kit::Context<super::app::OxiApp>,
     ) {
         super::emoji_effect::forget_account_notes();
         if app

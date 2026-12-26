@@ -2,14 +2,14 @@
 //! channel with its text, a proxy sponsor channel (both channels the account
 //! has not joined), and a bot with an empty history, as TDLib sends them.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::lang::PackValue;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::ChannelMemberStatus;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::lang::PackValue;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::ChannelMemberStatus;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -18,12 +18,12 @@ register_demos![
         "ready-promoted-chats",
         "screenshot demo — chat list: promoted chats"
     )
-    .setup(QuillApp::demo_promoted_chats),
+    .setup(OxiApp::demo_promoted_chats),
     DemoSpec::chats(
         "ready-promoted-chat-about",
         "screenshot demo — an opened promoted chat with its one-time box"
     )
-    .setup(QuillApp::demo_promoted_chat_about),
+    .setup(OxiApp::demo_promoted_chat_about),
 ];
 
 const BOT: &str = r#"{"@type":"updateUser","user":{"id":93,"first_name":"Helper","type":{"@type":"userTypeBot"}}}"#;
@@ -40,12 +40,12 @@ fn position(id: i64, order: i64, source: &str) -> String {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_promoted_chat_about(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.demo_promoted_chats(window, cx);
         if let Some(session) = self.demo_session.as_mut() {
-            session.restore_psa_about(Default::default(), quill::clock::Instant::now());
-            session.open_chat(quill::ids::ChatId(91));
+            session.restore_psa_about(Default::default(), oxi::clock::Instant::now());
+            session.open_chat(oxi::ids::ChatId(91));
         }
     }
 
@@ -85,7 +85,7 @@ impl QuillApp {
         }
         let labels = &mut session.chat_list.psa_labels;
         let plan = labels.plan("en", ["covid"]);
-        let request = quill::ids::RequestId(1);
+        let request = oxi::ids::RequestId(1);
         labels.begin(&plan, request);
         labels.store(
             Some(request),

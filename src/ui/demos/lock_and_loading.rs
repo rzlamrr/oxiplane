@@ -1,21 +1,21 @@
 //! Screenshot demos for round 15 of the state-machine review (area C): a
 //! second call ringing in under the lock, and a Business screen opened
 //! before the account's full info arrived.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::business::View;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::quick_replies::{QuickRepliesUpdate, QuickReplyShortcut};
-use quill::state::{ActiveCall, SecondCall};
-use quill::telegram::envelope::CallState;
+use oxi::quick_replies::{QuickRepliesUpdate, QuickReplyShortcut};
+use oxi::state::{ActiveCall, SecondCall};
+use oxi::telegram::envelope::CallState;
 
 register_demos![
-    DemoSpec::chat_list("ready-lock-swap-call").setup(QuillApp::demo_lock_swap_call),
-    DemoSpec::chat_list("ready-business-loading").setup(QuillApp::demo_business_loading),
+    DemoSpec::chat_list("ready-lock-swap-call").setup(OxiApp::demo_lock_swap_call),
+    DemoSpec::chat_list("ready-business-loading").setup(OxiApp::demo_business_loading),
 ];
 
-impl QuillApp {
-    /// `ready-lock-swap-call`: Quill locked during a call while a second
+impl OxiApp {
+    /// `ready-lock-swap-call`: Oxiplane locked during a call while a second
     /// call rings in; the lock screen shows its Decline and End & Answer.
     fn demo_lock_swap_call(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
@@ -39,12 +39,12 @@ impl QuillApp {
     }
 
     /// `ready-business-loading`: the Greeting screen opened before the own
-    /// account's full info arrived. `QUILL_DEMO_BUSINESS_INFO=landed`: the
+    /// account's full info arrived. `OXI_DEMO_BUSINESS_INFO=landed`: the
     /// info lands and the next frame fills the screen in with the saved
     /// settings (`business_info_upkeep`). `=failed`: the info's request
     /// failed; the screen shows the error and Retry.
     fn demo_business_loading(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let info = std::env::var("QUILL_DEMO_BUSINESS_INFO").unwrap_or_default();
+        let info = std::env::var("OXI_DEMO_BUSINESS_INFO").unwrap_or_default();
         let landed = info == "landed";
         if let Some(session) = self.demo_session.as_mut() {
             session.payments.premium_option = Some(true);
@@ -61,17 +61,17 @@ impl QuillApp {
             && let Some(session) = self.demo_session.as_mut()
         {
             session.settings.business.own_info_error =
-                Some(quill::lang::tr(quill::lang::keys::Q_NOTES_NO_CONNECTION).to_string());
+                Some(oxi::lang::tr(oxi::lang::keys::Q_NOTES_NO_CONNECTION).to_string());
         }
         if landed && let Some(session) = self.demo_session.as_mut() {
             session.users_state.user_full_infos.insert(
                 777,
-                quill::state::UserFullInfoData {
-                    extras: quill::telegram::envelope::UserProfileExtras {
-                        business: Some(quill::business_info::BusinessInfo {
-                            greeting: Some(quill::business_settings::GreetingSettings {
+                oxi::state::UserFullInfoData {
+                    extras: oxi::telegram::envelope::UserProfileExtras {
+                        business: Some(oxi::business_info::BusinessInfo {
+                            greeting: Some(oxi::business_settings::GreetingSettings {
                                 shortcut_id: 2,
-                                recipients: quill::business_settings::BusinessRecipients::everyone(
+                                recipients: oxi::business_settings::BusinessRecipients::everyone(
                                 ),
                                 inactivity_days: 7,
                             }),

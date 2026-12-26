@@ -5,7 +5,7 @@
 //! data root, next to `file_prefs.json`.
 //!
 //! The other "Desktop notifications" options (use native notifications,
-//! screen corner, count, display, respect Focus mode) drive Quill's own
+//! screen corner, count, display, respect Focus mode) drive Oxiplane's own
 //! notification windows where those are used (`crate::notify::custom`,
 //! `docs/decisions/notification-windows-system-proxy.md`).
 #![deny(clippy::indexing_slicing)]

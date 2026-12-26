@@ -10,9 +10,9 @@ use super::*;
 use crate::ui::glass::{GlassRole, GlassSurface as _};
 use crate::ui::pressable::PressableDiv;
 use crate::ui::video_player::controls::{hide_cursor, panel_background};
-use quill::album_pin::AlbumPin;
-use quill::lang::{keys, tr};
-use quill::media_viewer::ViewerTtl;
+use oxi::album_pin::AlbumPin;
+use oxi::lang::{keys, tr};
+use oxi::media_viewer::ViewerTtl;
 
 /// The full screen scrim's height: the controller and a band above it.
 const FULLSCREEN_SCRIM: f32 = 160.0;
@@ -36,7 +36,7 @@ pub(super) struct ChromeFacts {
     pub(super) header: Option<String>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The chrome's elements, positioned in a window-sized panel.
     pub(super) fn viewer_chrome(
         &mut self,
@@ -151,7 +151,7 @@ impl QuillApp {
         let lane = lane_width(safe.w);
         self.viewer
             .extra
-            .set_strip_lane_waking(lane, &quill::wake::UPDATES);
+            .set_strip_lane_waking(lane, &oxi::wake::UPDATES);
         let group_thumbs = self.viewer_group_thumbs(safe.w, cx);
         // An expanded caption stops short of the top bar with the strip
         // under it too.

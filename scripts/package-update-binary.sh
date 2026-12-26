@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Prepare the standalone binary asset expected by GitHub release checks.
 set -euo pipefail
-BIN="${1:-target/release/quill}"
+BIN="${1:-target/release/oxi}"
 OUT="${2:-dist/update}"
 NAME="$("$BIN" --release-asset-name)"
 [[ "$("$BIN" --build-info)" == ui ]]
-[[ "$NAME" =~ ^quill-(macos|linux)-(aarch64|x86_64)$ ]]
+[[ "$NAME" =~ ^oxi-(macos|linux)-(aarch64|x86_64)$ ]]
 "$BIN" --version
 mkdir -p "$OUT"
 cp "$BIN" "$OUT/$NAME"

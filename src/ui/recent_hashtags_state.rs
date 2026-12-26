@@ -2,10 +2,10 @@
 //! shared by every window's composer and kept in that account's own
 //! folder, as tdesktop keeps them per account (`Storage::Account`).
 
-use super::app::QuillApp;
-use quill::ids::{AccountKey, OwnedBy};
-use quill::settings::{AccountPaths, safe_app_root};
-use quill::suggest::RecentHashtags;
+use super::app::OxiApp;
+use oxi::ids::{AccountKey, OwnedBy};
+use oxi::settings::{AccountPaths, safe_app_root};
+use oxi::suggest::RecentHashtags;
 
 #[derive(Default)]
 pub(crate) struct RecentHashtagsUi {
@@ -38,7 +38,7 @@ fn account_paths(account: &AccountKey) -> Option<AccountPaths> {
     safe_app_root().map(|root| AccountPaths::for_root(&root, account))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The account on screen's recent hashtags, read from its folder the
     /// first time. `None` with no account on screen.
     pub(super) fn recent_hashtags(&mut self) -> Option<&RecentHashtags> {
@@ -46,7 +46,7 @@ impl QuillApp {
         let list = self.screen.recent_hashtags.list.for_owner(&account);
         if list.is_none() {
             let loaded = account_paths(&account)
-                .map(|paths| quill::settings::load_recent_hashtags(&paths))
+                .map(|paths| oxi::settings::load_recent_hashtags(&paths))
                 .unwrap_or_default();
             *list = Some(loaded);
         }
@@ -70,7 +70,7 @@ impl QuillApp {
             return;
         }
         if let Some(paths) = account_paths(&account) {
-            quill::settings::save_recent_hashtags(&paths, list);
+            oxi::settings::save_recent_hashtags(&paths, list);
         }
     }
 }

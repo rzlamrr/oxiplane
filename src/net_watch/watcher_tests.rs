@@ -26,7 +26,7 @@ mod linux {
     use std::os::unix::process::CommandExt;
     use std::process::Command;
 
-    const CHILD: &str = "QUILL_NET_WATCH_IN_NAMESPACE";
+    const CHILD: &str = "OXI_NET_WATCH_IN_NAMESPACE";
 
     #[test]
     #[ignore = "needs user namespaces; CI turns them on and runs it"]
@@ -147,7 +147,7 @@ mod linux {
         let socket = netlink::open(0).unwrap();
         // A bridge with no ports: a link with a neighbour table, which
         // loopback has not, and no way out of the namespace.
-        let link = add_bridge(&socket, c"quill0");
+        let link = add_bridge(&socket, c"oxi0");
         let ip = |last| Ipv4Addr::new(192, 0, 2, last);
         add_address(&socket, link, ip(2));
         // The main table says .1; a rule sends Telegram's range to .9, as a

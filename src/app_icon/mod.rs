@@ -1,5 +1,5 @@
 //! The app icon (Settings › Appearance › App icon), like Telegram for
-//! macOS's alternative icons: Quill's own icon, one of its recoloured
+//! macOS's alternative icons: Oxiplane's own icon, one of its recoloured
 //! variants, or a picture the person chose, shown on the taskbar, the Dock
 //! and the window frame.
 //!
@@ -7,11 +7,11 @@
 //! custom picture's file in `app_icon_custom`, see [`custom`]), and one
 //! step, [`apply`], that shows it on every platform that allows a running
 //! app to change its icon:
-//! - Windows: the Quill windows' class icon (so windows opened later get
+//! - Windows: the Oxiplane windows' class icon (so windows opened later get
 //!   it too) and `WM_SETICON` on each open window, which is what the
 //!   taskbar and Alt-Tab show. A pinned taskbar button keeps the icon of
-//!   its shortcut until Quill runs.
-//! - macOS: `NSApplication.applicationIconImage`, the Dock icon while Quill
+//!   its shortcut until Oxiplane runs.
+//! - macOS: `NSApplication.applicationIconImage`, the Dock icon while Oxiplane
 //!   runs; the bundle's icon is shown again for Classic. It lasts only as
 //!   long as the process, so it is applied at every launch.
 //! - Linux on X11: the `_NET_WM_ICON` property of the main window. Wayland
@@ -52,7 +52,7 @@ pub enum AppIcon {
 }
 
 impl AppIcon {
-    /// The icons Quill ships, in the order Settings shows them (the Custom
+    /// The icons Oxiplane ships, in the order Settings shows them (the Custom
     /// tile comes after them).
     pub const BUILT_IN: [AppIcon; 5] = [
         AppIcon::Classic,
@@ -103,7 +103,7 @@ impl AppIcon {
     pub fn png(self) -> Option<&'static [u8]> {
         match self {
             AppIcon::Classic => Some(include_bytes!(
-                "../../assets/icons/hicolor/256x256/apps/quill.png"
+                "../../assets/icons/hicolor/256x256/apps/oxi.png"
             )),
             AppIcon::Midnight => Some(include_bytes!("../../assets/icons/app/midnight.png")),
             AppIcon::Sunset => Some(include_bytes!("../../assets/icons/app/sunset.png")),
@@ -237,9 +237,9 @@ impl Artwork {
     }
 }
 
-/// `QUILL_TRACE_STATUS=1`: print icon changes (same switch as the badge).
+/// `OXI_TRACE_STATUS=1`: print icon changes (same switch as the badge).
 fn trace(line: &str) {
-    if std::env::var_os("QUILL_TRACE_STATUS").is_some() {
+    if std::env::var_os("OXI_TRACE_STATUS").is_some() {
         eprintln!("{line}");
     }
 }
@@ -279,7 +279,7 @@ pub fn apply(artwork: Artwork) {
 
 /// Show `artwork` as the tray's full-color icon (Windows and Linux; the
 /// monochrome glyph and the macOS menu bar keep their own). Classic, or a
-/// picture that does not decode, is Quill's logo.
+/// picture that does not decode, is Oxiplane's logo.
 #[cfg(feature = "ui")]
 pub fn apply_tray(artwork: &Artwork) {
     let rgba = match artwork.is_built_in_icon() {

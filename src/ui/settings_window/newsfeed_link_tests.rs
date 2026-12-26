@@ -1,29 +1,29 @@
 //! Hiding Newsfeed the first time: a toast says it comes back in Settings,
 //! and its link opens Settings landed on the switch.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::status_note::NoteClick;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::settings_catalog::Page;
+use oxi::settings_catalog::Page;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-settings-newsfeed-link");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-settings-newsfeed-link");
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(crate::ui::bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -39,7 +39,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn hint_toast_up(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn hint_toast_up(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.connection
             .toasts

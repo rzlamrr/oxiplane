@@ -4,12 +4,12 @@ use crate::ui::scheduled::TimePicker;
 use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::component::time_field::TimeFieldState;
 use gpui_kit::*;
-use quill::business_bots::BotRights;
-use quill::business_hours_edit::Interval;
-use quill::business_info::{BusinessLocation, OpeningHours};
-use quill::business_settings::{AwaySettings, BusinessChats, BusinessRecipients, GreetingSettings};
-use quill::business_start_page::StartPage;
-use quill::telegram::envelope::StickerItem;
+use oxi::business_bots::BotRights;
+use oxi::business_hours_edit::Interval;
+use oxi::business_info::{BusinessLocation, OpeningHours};
+use oxi::business_settings::{AwaySettings, BusinessChats, BusinessRecipients, GreetingSettings};
+use oxi::business_start_page::StartPage;
+use oxi::telegram::envelope::StickerItem;
 
 /// Which screen of the dialog is showing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,9 +36,9 @@ pub(crate) enum View {
 impl View {
     /// Whether this screen draws a refusal of `area` (the hub draws all of
     /// them: a save refused after the screen was left shows there).
-    pub(crate) fn shows(self, area: quill::state::BusinessArea) -> bool {
-        use quill::business_settings::BusinessSettingKind as Kind;
-        use quill::state::BusinessArea as Area;
+    pub(crate) fn shows(self, area: oxi::state::BusinessArea) -> bool {
+        use oxi::business_settings::BusinessSettingKind as Kind;
+        use oxi::state::BusinessArea as Area;
         matches!(
             (self, area),
             (View::Hub, _)
@@ -85,15 +85,15 @@ pub(crate) enum MessageKind {
 impl MessageKind {
     pub(super) fn shortcut(self) -> &'static str {
         match self {
-            Self::Greeting => quill::business_settings::GREETING_SHORTCUT,
-            Self::Away => quill::business_settings::AWAY_SHORTCUT,
+            Self::Greeting => oxi::business_settings::GREETING_SHORTCUT,
+            Self::Away => oxi::business_settings::AWAY_SHORTCUT,
         }
     }
 
-    pub(super) fn setting(self) -> quill::business_settings::BusinessSettingKind {
+    pub(super) fn setting(self) -> oxi::business_settings::BusinessSettingKind {
         match self {
-            Self::Greeting => quill::business_settings::BusinessSettingKind::Greeting,
-            Self::Away => quill::business_settings::BusinessSettingKind::Away,
+            Self::Greeting => oxi::business_settings::BusinessSettingKind::Greeting,
+            Self::Away => oxi::business_settings::BusinessSettingKind::Away,
         }
     }
 }
@@ -188,7 +188,7 @@ pub(crate) struct StartPageDraft {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum LinkSave {
     Editing,
-    Saving(quill::ids::RequestId),
+    Saving(oxi::ids::RequestId),
 }
 
 pub(crate) struct LinkEditDraft {
@@ -247,7 +247,7 @@ pub(crate) struct ChatbotDraft {
     /// (recipients made valid): leaving saves only when the draft differs
     /// from it, never from the server's bot now. `None` until reported,
     /// and when none is connected.
-    pub(super) base: Option<quill::business_bots::ConnectedBot>,
+    pub(super) base: Option<oxi::business_bots::ConnectedBot>,
     pub(super) username: Entity<InputState>,
     /// The username field's change events; they end with the draft.
     pub(super) _typing: Subscription,

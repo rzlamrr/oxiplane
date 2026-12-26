@@ -3,9 +3,9 @@
 //! in extended-range mode for it.
 
 use super::HdrPixels;
-use crate::ui::QuillApp;
+use crate::ui::OxiApp;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -259,7 +259,7 @@ fn run(path: &Path, long_edge: u32, can_show: bool) -> Outcome {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The current picture file drawn with its HDR highlights, once the
     /// background decode has made a frame; `None` draws the SDR picture.
     /// `fit` is the media box in logical pixels.

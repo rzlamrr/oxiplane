@@ -4,9 +4,9 @@
 //! opened, and keeping save, copy and forward away from the media.
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::media_viewer::{ViewerTtl, viewer_ttl};
-use quill::state::unix_ms_now;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::media_viewer::{ViewerTtl, viewer_ttl};
+use oxi::state::unix_ms_now;
 use std::f32::consts::{FRAC_PI_2, TAU};
 
 /// `ttlMediaBadgeSize`, `ttlMediaBadgeLine` (tdesktop `ttl_media.style`).
@@ -19,9 +19,9 @@ const BADGE_BG: f32 = 0x56 as f32 / 255.;
 /// Redraw rate of the shrinking ring.
 const RING_FPS: u32 = 15;
 
-impl QuillApp {
+impl OxiApp {
     /// The self-destruct timer of the open item, when it has one.
-    fn viewer_message_timer(&self) -> Option<quill::telegram::envelope::MessageSelfDestruct> {
+    fn viewer_message_timer(&self) -> Option<oxi::telegram::envelope::MessageSelfDestruct> {
         if self.viewer.state.source().is_profile() {
             return None;
         }
@@ -36,8 +36,8 @@ impl QuillApp {
         self.viewer_message_timer().is_some_and(|sd| {
             matches!(
                 sd.kind,
-                quill::telegram::envelope::SelfDestructKind::Timer { .. }
-                    | quill::telegram::envelope::SelfDestructKind::Immediately
+                oxi::telegram::envelope::SelfDestructKind::Timer { .. }
+                    | oxi::telegram::envelope::SelfDestructKind::Immediately
             )
         })
     }
@@ -47,7 +47,7 @@ impl QuillApp {
         self.viewer_message_timer().is_some_and(|sd| {
             matches!(
                 sd.kind,
-                quill::telegram::envelope::SelfDestructKind::Immediately
+                oxi::telegram::envelope::SelfDestructKind::Immediately
             )
         })
     }
@@ -155,11 +155,11 @@ impl QuillApp {
                     keys::MEDIAVIEW_TTL_IN,
                     &[(
                         "time",
-                        &(quill::media_viewer::seconds_tiny(left)).to_string(),
+                        &(oxi::media_viewer::seconds_tiny(left)).to_string(),
                     )],
                 ))
                 .child(ring)
-                .child(quill::media_viewer::seconds_tiny(left))
+                .child(oxi::media_viewer::seconds_tiny(left))
                 .into_any_element(),
         )
     }

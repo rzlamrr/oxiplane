@@ -3,8 +3,8 @@
 //! `addlist` link (tdesktop `ui/chatlist_box` / `boxes/filters`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
@@ -15,9 +15,9 @@ use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::state::Session;
-use quill::telegram::envelope::ChatFolderInviteLink;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::state::Session;
+use oxi::telegram::envelope::ChatFolderInviteLink;
 
 /// Link names are 0–32 characters (`createChatFolderInviteLink`).
 const LINK_NAME_MAX: usize = 32;
@@ -27,7 +27,7 @@ const COPIED_MARK: std::time::Duration = std::time::Duration::from_secs(2);
 /// Whether the folder's rules allow a link (tdesktop
 /// `GoodForExportFilterLink`): only pinned and always-included chats may
 /// make up a shared folder, so any type rule or excluded chat forbids it.
-pub(crate) fn folder_can_be_shared(spec: &quill::telegram::envelope::ChatFolderSpec) -> bool {
+pub(crate) fn folder_can_be_shared(spec: &oxi::telegram::envelope::ChatFolderSpec) -> bool {
     spec.excluded_chat_ids.is_empty()
         && !spec.include_contacts
         && !spec.include_non_contacts
@@ -81,7 +81,7 @@ pub(super) fn chat_title(session: Option<&Session>, chat_id: i64) -> String {
         .unwrap_or_else(|| tr(keys::Q_CHATLIST_CHAT_2).to_string())
 }
 
-impl QuillApp {
+impl OxiApp {
     fn session_mut_any(&mut self) -> Option<&mut Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
@@ -173,7 +173,7 @@ impl QuillApp {
                     .links_full(count, s.has_paid_premium())
             });
             if full {
-                self.show_folder_limit(quill::folder_limits::FolderLimitKind::InviteLinks, cx);
+                self.show_folder_limit(oxi::folder_limits::FolderLimitKind::InviteLinks, cx);
                 return;
             }
         }
@@ -414,10 +414,10 @@ impl QuillApp {
         };
         if let Some(dialog) = self.folders.share.as_mut() {
             let next = match answer {
-                quill::state::DialogAnswer::Failed(line) => LinkOp::Failed(line),
+                oxi::state::DialogAnswer::Failed(line) => LinkOp::Failed(line),
                 // The limit box is up; no line on top of it.
-                quill::state::DialogAnswer::LimitHit => LinkOp::Idle,
-                quill::state::DialogAnswer::Done | quill::state::DialogAnswer::Checked(_) => {
+                oxi::state::DialogAnswer::LimitHit => LinkOp::Idle,
+                oxi::state::DialogAnswer::Done | oxi::state::DialogAnswer::Checked(_) => {
                     if matches!(dialog.view, FolderShareView::Edit { .. }) {
                         dialog.view = FolderShareView::list();
                     }
@@ -487,13 +487,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_folder_share_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::FolderShare, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::FolderShare, |this, _, cx| {
                 this.close_folder_share(cx);
             });
         app.update(cx, |this, cx| {
@@ -935,14 +935,14 @@ crate::ui::shell::register_dialogs! {
     FolderShare => DialogSpec::new(
         1900,
         |app| app.folders.share.is_some(),
-        QuillApp::build_folder_share_dialog,
+        OxiApp::build_folder_share_dialog,
     )
     .close(|app, _, cx| app.close_folder_share(cx)),
 
     FolderInvite => DialogSpec::new(
         2000,
         |app| app.folders.invite.is_some(),
-        QuillApp::build_folder_invite_dialog,
+        OxiApp::build_folder_invite_dialog,
     )
     .close(|app, _, cx| app.close_folder_invite(cx)),
 }
@@ -955,7 +955,7 @@ mod invite;
 #[cfg(test)]
 mod tests {
     use super::{chats_count_label, folder_can_be_shared, short_link};
-    use quill::telegram::envelope::ChatFolderSpec;
+    use oxi::telegram::envelope::ChatFolderSpec;
 
     #[test]
     fn only_plain_folders_can_be_shared() {

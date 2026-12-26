@@ -7,9 +7,9 @@
 
 use super::chat_list_state::ChatOverlay;
 use super::menu_states::MessageMenuState;
-use quill::composer::ReplyItem;
-use quill::telegram::envelope::ReactionType;
-use quill::text::LinkTarget;
+use oxi::composer::ReplyItem;
+use oxi::telegram::envelope::ReactionType;
+use oxi::text::LinkTarget;
 
 /// Which page of the message menu is showing.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -198,10 +198,10 @@ impl ChatOverlay {
     }
 
     pub(super) fn expand_reactions(&mut self) {
-        self.expand_reactions_animated(false, quill::clock::Instant::now());
+        self.expand_reactions_animated(false, oxi::clock::Instant::now());
     }
 
-    pub(super) fn expand_reactions_animated(&mut self, animate: bool, now: quill::clock::Instant) {
+    pub(super) fn expand_reactions_animated(&mut self, animate: bool, now: oxi::clock::Instant) {
         if let Some(open) = self.open_mut() {
             open.reactions_expanded = true;
             let mut reveal = open.reactions_reveal.get();
@@ -220,7 +220,7 @@ impl ChatOverlay {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quill::ids::{ChatId, MessageId};
+    use oxi::ids::{ChatId, MessageId};
 
     fn at() -> MessageMenuState {
         MessageMenuState {

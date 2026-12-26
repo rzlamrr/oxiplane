@@ -4,16 +4,16 @@
 //! and `edit_peer_invite_link.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{civil_local, day_label, now_unix};
-use quill::state::{InviteLinkCountsFetch, InviteLinkFetch, InviteLinkMembersState, PageStage};
-use quill::telegram::envelope::StarSubscriptionPricing;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{civil_local, day_label, now_unix};
+use oxi::state::{InviteLinkCountsFetch, InviteLinkFetch, InviteLinkMembersState, PageStage};
+use oxi::telegram::envelope::StarSubscriptionPricing;
 
 /// "250 Stars / month" for a subscription link's pricing.
 pub(crate) fn subscription_price_label(pricing: &StarSubscriptionPricing) -> String {
@@ -69,7 +69,7 @@ pub(crate) fn joined_label(date: i32, via_folder: bool) -> String {
     format!("joined {}", day_label(&at, &now))
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn invite_block_title(&self, text: &str, cx: &mut Context<Self>) -> Div {
         div()
             .text_xs()
@@ -530,7 +530,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{invite_link_count_label, joined_label, subscription_price_label};
-    use quill::telegram::envelope::StarSubscriptionPricing;
+    use oxi::telegram::envelope::StarSubscriptionPricing;
 
     #[test]
     fn count_labels_pluralise_and_append_revoked() {

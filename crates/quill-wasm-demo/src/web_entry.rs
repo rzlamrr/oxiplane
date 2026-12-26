@@ -1,11 +1,11 @@
-//! Browser entrypoint (`start_quill_demo`), single-threaded `WebPlatform`
+//! Browser entrypoint (`start_oxi_demo`), single-threaded `WebPlatform`
 //! bootstrap, and `DemoTourState` runner with immediate user handover and
 //! `postMessage` bridge to the parent landing page.
 
-use crate::quill_assets::QuillAssets;
+use crate::oxi_assets::OxiAssets;
 use crate::tour::{DemoTourState, IDLE_RESUME_MS, TourStep, TourTick};
-use crate::ui::QuillApp;
-use crate::ui::wasm_demo_hooks::QuillShell;
+use crate::ui::OxiApp;
+use crate::ui::wasm_demo_hooks::OxiShell;
 use gpui::{AnyWindowHandle, AppContext, Context, Entity, Task, Window, WindowOptions};
 use gpui_kit::component::Root;
 use gpui_platform_web::WebPlatform;
@@ -54,10 +54,10 @@ fn post_to_parent(kind: &str, auto: Option<bool>, caption: Option<&str>) {
     let _ = parent.post_message(&obj, "*");
 }
 
-/// Applies one scripted tour beat to the live `QuillApp` entity.
+/// Applies one scripted tour beat to the live `OxiApp` entity.
 fn apply_tour_step(
     step: TourStep,
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     window: &mut Window,
     cx: &mut gpui::App,
 ) {
@@ -79,7 +79,7 @@ fn apply_tour_step(
 /// Owns the scheduled tour timer task so dropping the controller cancels it.
 struct TourController {
     state: Rc<Cell<DemoTourState>>,
-    app: Entity<QuillApp>,
+    app: Entity<OxiApp>,
     window_handle: AnyWindowHandle,
     scheduled: Option<Task<()>>,
 }
@@ -87,7 +87,7 @@ struct TourController {
 impl TourController {
     fn new(
         state: Rc<Cell<DemoTourState>>,
-        app: Entity<QuillApp>,
+        app: Entity<OxiApp>,
         window_handle: AnyWindowHandle,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -134,7 +134,7 @@ impl TourController {
             let _ = self.window_handle.update(cx, |_, window, cx| {
                 apply_tour_step(step, &app, window, cx);
             });
-            post_to_parent("quill-tour-status", Some(true), Some(step.caption()));
+            post_to_parent("oxi-tour-status", Some(true), Some(step.caption()));
         }
         self.arm_next(cx);
     }
@@ -145,7 +145,7 @@ impl TourController {
         state.on_user_input(now_ms());
         self.state.set(state);
         if was_auto {
-            post_to_parent("quill-tour-status", Some(false), Some("Interactive"));
+            post_to_parent("oxi-tour-status", Some(false), Some("Interactive"));
         }
         self.arm_next(cx);
     }
@@ -155,7 +155,7 @@ impl TourController {
         state.pause_by_user();
         self.state.set(state);
         self.scheduled = None;
-        post_to_parent("quill-tour-status", Some(false), Some("Paused"));
+        post_to_parent("oxi-tour-status", Some(false), Some("Paused"));
         cx.notify();
     }
 
@@ -168,7 +168,7 @@ impl TourController {
             let _ = self.window_handle.update(cx, |_, window, cx| {
                 apply_tour_step(step, &app, window, cx);
             });
-            post_to_parent("quill-tour-status", Some(true), Some(step.caption()));
+            post_to_parent("oxi-tour-status", Some(true), Some(step.caption()));
         }
         self.arm_next(cx);
     }
@@ -182,7 +182,7 @@ impl TourController {
             DemoTourState::PausedByUser { .. } => "Paused",
             DemoTourState::UserActive { .. } | DemoTourState::PausedReducedMotion => "Interactive",
         };
-        post_to_parent("quill-tour-status", Some(state.is_auto()), Some(caption));
+        post_to_parent("oxi-tour-status", Some(state.is_auto()), Some(caption));
         self.arm_next(cx);
     }
 }
@@ -217,15 +217,15 @@ fn install_browser_listeners(controller: Entity<TourController>, async_cx: gpui:
                 return;
             };
             match kind.as_str() {
-                "quill-tour-pause" => {
+                "oxi-tour-pause" => {
                     let _ =
                         cx_msg.update_entity(&controller_msg, |ctrl, cx| ctrl.pause_by_user(cx));
                 }
-                "quill-tour-resume" => {
+                "oxi-tour-resume" => {
                     let _ =
                         cx_msg.update_entity(&controller_msg, |ctrl, cx| ctrl.resume_by_user(cx));
                 }
-                "quill-reduced-motion" => {
+                "oxi-reduced-motion" => {
                     let reduced = js_sys::Reflect::get(&data, &JsValue::from_str("reduced"))
                         .ok()
                         .and_then(|v| v.as_bool())
@@ -242,14 +242,14 @@ fn install_browser_listeners(controller: Entity<TourController>, async_cx: gpui:
     msg_closure.forget();
 }
 
-/// Boots Quill's real GPUI UI on the browser canvas (single-threaded
+/// Boots Oxiplane's real GPUI UI on the browser canvas (single-threaded
 /// `WebPlatform`, WebGPU with automatic WebGL2 fallback) using offline
 /// synthetic demo data.
 #[wasm_bindgen]
-pub fn start_quill_demo(fonts: js_sys::Array, reduced_motion: bool) {
+pub fn start_oxi_demo(fonts: js_sys::Array, reduced_motion: bool) {
     console_error_panic_hook::set_once();
     gpui_platform_web::init_logging();
-    quill::settings::use_isolated_app_root(std::path::PathBuf::from("/wasm-demo"));
+    oxi::settings::use_isolated_app_root(std::path::PathBuf::from("/wasm-demo"));
 
     let mut font_buffers: Vec<Cow<'static, [u8]>> = Vec::new();
     for value in fonts.iter() {
@@ -260,7 +260,7 @@ pub fn start_quill_demo(fonts: js_sys::Array, reduced_motion: bool) {
 
     let platform = Rc::new(WebPlatform::new(false));
     gpui::Application::with_platform(platform)
-        .with_assets(QuillAssets)
+        .with_assets(OxiAssets)
         .run(move |cx| {
             if !font_buffers.is_empty() {
                 let _ = cx.text_system().add_fonts(font_buffers);
@@ -268,18 +268,18 @@ pub fn start_quill_demo(fonts: js_sys::Array, reduced_motion: bool) {
             gpui_kit::init(cx);
             crate::ui::bind_keys(cx);
 
-            let app_slot: Rc<Cell<Option<Entity<QuillApp>>>> = Rc::new(Cell::new(None));
+            let app_slot: Rc<Cell<Option<Entity<OxiApp>>>> = Rc::new(Cell::new(None));
             let app_slot_in = app_slot.clone();
 
             let opened = cx.open_window_sync(WindowOptions::default(), move |window, cx| {
                 let demo = crate::ui::wasm_demo_hooks::demo_spec();
                 let view = cx.new(|cx| {
-                    let mut app = QuillApp::new_with_demo(window, cx, None, demo);
+                    let mut app = OxiApp::new_with_demo(window, cx, None, demo);
                     app.setup_wasm_website_demo(cx);
                     app
                 });
                 app_slot_in.set(Some(view.clone()));
-                let shell = cx.new(|_| QuillShell::new(view));
+                let shell = cx.new(|_| OxiShell::new(view));
                 cx.new(|cx| Root::new(shell, window, cx))
             });
 
@@ -293,7 +293,7 @@ pub fn start_quill_demo(fonts: js_sys::Array, reduced_motion: bool) {
                         });
                         install_browser_listeners(controller, cx.to_async());
                         post_to_parent(
-                            "quill-demo-ready",
+                            "oxi-demo-ready",
                             Some(tour_state.get().is_auto()),
                             Some(if tour_state.get().is_auto() {
                                 TourStep::WelcomeChat.caption()
@@ -305,7 +305,7 @@ pub fn start_quill_demo(fonts: js_sys::Array, reduced_motion: bool) {
                 }
                 Err(error) => {
                     log::error!("Oxiplane WASM demo failed to open window: {error:#}");
-                    post_to_parent("quill-demo-error", None, Some("Graphics unavailable"));
+                    post_to_parent("oxi-demo-error", None, Some("Graphics unavailable"));
                 }
             }
         });

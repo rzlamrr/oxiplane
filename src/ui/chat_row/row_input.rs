@@ -3,11 +3,11 @@
 use super::super::userpic_videos::UserpicFrame;
 use super::*;
 use gpui_kit::assets::IconName;
-use quill::chatlist_style::ChatListRowStyle;
-use quill::peer_badge::TitleBadge;
-use quill::row_fx::RowFx;
-use quill::state::ChatSummary;
-use quill::story_ring::StoryRing;
+use oxi::chatlist_style::ChatListRowStyle;
+use oxi::peer_badge::TitleBadge;
+use oxi::row_fx::RowFx;
+use oxi::state::ChatSummary;
+use oxi::story_ring::StoryRing;
 
 /// Everything a chat-list row shows, gathered by the list.
 pub(in crate::ui) struct ChatRowInput<'a> {
@@ -74,14 +74,14 @@ pub(in crate::ui) struct ChatRowInput<'a> {
     pub(in crate::ui) video: Option<UserpicFrame>,
     /// A promoted chat's badge ("Proxy sponsor", "PSA") in place of the date,
     /// and the announcement text in place of the preview.
-    pub(in crate::ui) promotion: Option<quill::promotion::RowBadge>,
+    pub(in crate::ui) promotion: Option<oxi::promotion::RowBadge>,
     pub(in crate::ui) muted_fg: Hsla,
     /// The fill of a row that is not selected: the list's, or none on a
-    /// glass card (`QuillApp::list_row_fill`).
+    /// glass card (`OxiApp::list_row_fill`).
     pub(in crate::ui) rest_fill: Hsla,
-    /// The row's corners (`QuillApp::list_row_corners`).
+    /// The row's corners (`OxiApp::list_row_corners`).
     pub(in crate::ui) corners: Pixels,
-    /// The open row's glass on a glass card (`QuillApp::list_row_glass`),
+    /// The open row's glass on a glass card (`OxiApp::list_row_glass`),
     /// in place of its fill. The row under the pointer keeps the plain
     /// hover fill, so the two stay apart.
     pub(in crate::ui) glass: Option<LensStyle>,

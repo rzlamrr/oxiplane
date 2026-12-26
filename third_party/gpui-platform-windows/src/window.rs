@@ -363,7 +363,7 @@ impl WindowsWindowInner {
     /// closely. `keep_running`: the platform has its own reason to keep
     /// frames coming.
     pub(crate) fn frames_after_draw(&self, keep_running: bool) {
-        // The kill switch (`QUILL_IDLE_FRAMES=0`) asks for every frame.
+        // The kill switch (`OXI_IDLE_FRAMES=0`) asks for every frame.
         let frame = Frame {
             drew: self.state.frame_drew.take(),
             asked: self.state.frame_asked.take() || keep_running || !idle_frames_enabled(),

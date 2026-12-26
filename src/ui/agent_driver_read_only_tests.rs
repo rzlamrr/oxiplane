@@ -5,14 +5,14 @@ use super::tests::{
 };
 use crate::ui::agent_state::TEST_LOCK;
 use gpui_kit::TestAppContext;
-use quill::agent::activity;
-use quill::agent::grants::Scope;
-use quill::agent::ui_driver::bridge::{Target, UiReply};
-use quill::agent::ui_driver::redact::chat_of_tag;
+use oxi::agent::activity;
+use oxi::agent::grants::Scope;
+use oxi::agent::ui_driver::bridge::{Target, UiReply};
+use oxi::agent::ui_driver::redact::chat_of_tag;
 
 #[gpui_kit::test]
 fn the_chat_list_takes_clicks_while_a_read_only_chat_is_open(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();

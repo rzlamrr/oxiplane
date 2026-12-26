@@ -1,18 +1,18 @@
 //! The Location screen (tdesktop `settings_location.cpp`). tdesktop picks
-//! the map point with a map widget that needs Telegram's map tokens; Quill
+//! the map point with a map widget that needs Telegram's map tokens; Oxiplane
 //! has no map picker, so it edits the address and can keep or drop a point
 //! set on another device, with tdesktop's fallback note for the map.
 
 use super::{Leave, LocationDraft};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::business_info::{BusinessInfo, BusinessLocation};
-use quill::business_settings::{ADDRESS_MAX, location_to_save};
-use quill::lang::{keys, tr};
+use oxi::business_info::{BusinessInfo, BusinessLocation};
+use oxi::business_settings::{ADDRESS_MAX, location_to_save};
+use oxi::lang::{keys, tr};
 
 fn about() -> &'static str {
     tr(keys::LOCATION_ABOUT)
@@ -21,7 +21,7 @@ fn map_fallback() -> &'static str {
     tr(keys::LOCATION_FALLBACK)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn new_location_draft(
         saved: &BusinessInfo,
         window: &mut Window,

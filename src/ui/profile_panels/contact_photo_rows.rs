@@ -3,12 +3,12 @@
 //! not from the profile's action list.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::pressable::action_row;
 use crate::ui::shell::DialogKind;
 use gpui_kit::assets::IconName;
 use gpui_kit::*;
-use quill::profile_forms::PersonalPhotoMode;
+use oxi::profile_forms::PersonalPhotoMode;
 
 /// The box the rows sit in. A pick from the Add contact box closes it
 /// first; the Edit contact box is replaced by the photo step itself.
@@ -18,7 +18,7 @@ pub(in crate::ui) enum PhotoRowsHost {
     AddContact,
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn contact_photo_rows(
         &self,
         user_id: i64,

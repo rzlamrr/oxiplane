@@ -7,8 +7,8 @@
 //! and the ready plan is deleted. The helper share-locks the claim as well,
 //! while the launch that started it still holds its lock, and renames it to
 //! `<stamp>.applying` (of two helpers only one wins the rename). The helper
-//! deletes the claim, still locked, right before it starts Quill, on every
-//! path, so the Quill it starts never finds it.
+//! deletes the claim, still locked, right before it starts Oxiplane, on every
+//! path, so the Oxiplane it starts never finds it.
 //!
 //! A lock dies with its process. A start that finds a claim nobody has
 //! locked knows its launch and its helper are gone: the claim is stale, and
@@ -199,7 +199,7 @@ pub(super) enum Refused {
     /// Not taken over for another reason (a file kept busy past the retries,
     /// say by a virus scanner). The claim, when it could be opened, is still
     /// at its old path; nobody else can have it, so this helper ends the
-    /// attempt and starts Quill.
+    /// attempt and starts Oxiplane.
     Failed(Option<Claim>, io::Error),
 }
 
@@ -226,7 +226,7 @@ pub(super) fn take_over_with(
         }
         Err(error) => {
             // A claim no helper renamed is nobody's; a fresh one would make
-            // the Quill started next wait for its 30 s grace.
+            // the Oxiplane started next wait for its 30 s grace.
             let _ = super::swap::retry(|| fs::remove_file(path));
             return Err(Refused::Failed(None, error));
         }
@@ -314,7 +314,7 @@ mod tests {
 
     fn plan() -> InstallPlan {
         InstallPlan {
-            target: PathBuf::from("quill"),
+            target: PathBuf::from("oxi"),
             staged: PathBuf::from("staged"),
             parent: 1,
             release: ReleaseInfo {
@@ -330,7 +330,7 @@ mod tests {
     }
 
     fn ready(tag: &str) -> PathBuf {
-        let dir = crate::scratch::process_dir(&format!("quill-claim-{tag}"));
+        let dir = crate::scratch::process_dir(&format!("oxi-claim-{tag}"));
         let path = dir.join(format!("{TEMP_PREFIX}1-999.0.0-{tag}.json"));
         fs::write(&path, serde_json::to_vec(&plan()).unwrap()).unwrap();
         path

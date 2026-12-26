@@ -1,14 +1,14 @@
-//! The built-in themes: Quill's own light and dark palettes (the
+//! The built-in themes: Oxiplane's own light and dark palettes (the
 //! defaults), and Telegram Desktop's four embedded themes
 //! (`window_themes_embedded.cpp` `EmbeddedThemes`, `DefaultAccentColors`)
-//! with their palettes for the keys Quill uses (resolved from
+//! with their palettes for the keys Oxiplane uses (resolved from
 //! `lib_ui/ui/colors.palette` and the bundled `day-blue`, `night` and
 //! `night-green` `.tdesktop-theme` files) and the accent colorizer
 //! (`ColorizerFrom`).
 //!
-//! Quill Light and Quill Dark are drawn by Quill's own token pairs. Their
-//! palette here describes them: it colors the kit's own parts (Quill Dark;
-//! Quill Light keeps the kit's but for the chat list), the preview tiles,
+//! Oxiplane Light and Oxiplane Dark are drawn by Oxiplane's own token pairs. Their
+//! palette here describes them: it colors the kit's own parts (Oxiplane Dark;
+//! Oxiplane Light keeps the kit's but for the chat list), the preview tiles,
 //! and the starting point of "Create new theme".
 
 use super::keys::PaletteKey;
@@ -16,13 +16,13 @@ use super::palette::{Palette, ThemeBackground};
 use crate::lang::{keys, tr};
 use crate::theme_colorize::Colorizer;
 
-/// One of the built-in themes. After Quill's two, the names are tdesktop's:
+/// One of the built-in themes. After Oxiplane's two, the names are tdesktop's:
 /// "Classic" is its default palette, "Day" is `day-blue`, "Tinted" is
 /// `night` and "Night" is `night-green`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum BuiltinTheme {
-    QuillLight,
-    QuillDark,
+    OxiLight,
+    OxiDark,
     Classic,
     Day,
     Tinted,
@@ -30,10 +30,10 @@ pub enum BuiltinTheme {
 }
 
 impl BuiltinTheme {
-    /// Quill's two first, then tdesktop's settings order.
+    /// Oxiplane's two first, then tdesktop's settings order.
     pub const ALL: [BuiltinTheme; 6] = [
-        BuiltinTheme::QuillLight,
-        BuiltinTheme::QuillDark,
+        BuiltinTheme::OxiLight,
+        BuiltinTheme::OxiDark,
         BuiltinTheme::Classic,
         BuiltinTheme::Day,
         BuiltinTheme::Tinted,
@@ -42,8 +42,8 @@ impl BuiltinTheme {
 
     pub fn name(self) -> &'static str {
         match self {
-            BuiltinTheme::QuillLight => tr(keys::Q_MISC_THEME_QUILL_LIGHT),
-            BuiltinTheme::QuillDark => tr(keys::Q_MISC_THEME_QUILL_DARK),
+            BuiltinTheme::OxiLight => tr(keys::Q_MISC_THEME_OXI_LIGHT),
+            BuiltinTheme::OxiDark => tr(keys::Q_MISC_THEME_OXI_DARK),
             BuiltinTheme::Classic => tr(keys::Q_MISC_THEME_CLASSIC),
             BuiltinTheme::Day => tr(keys::Q_MISC_THEME_DAY),
             BuiltinTheme::Tinted => tr(keys::Q_MISC_THEME_TINTED),
@@ -54,8 +54,8 @@ impl BuiltinTheme {
     /// The id stored in the appearance prefs.
     pub fn id(self) -> &'static str {
         match self {
-            BuiltinTheme::QuillLight => "quill_light",
-            BuiltinTheme::QuillDark => "quill_dark",
+            BuiltinTheme::OxiLight => "oxi_light",
+            BuiltinTheme::OxiDark => "oxi_dark",
             BuiltinTheme::Classic => "classic",
             BuiltinTheme::Day => "day",
             BuiltinTheme::Tinted => "tinted",
@@ -70,20 +70,20 @@ impl BuiltinTheme {
     pub fn is_dark(self) -> bool {
         matches!(
             self,
-            BuiltinTheme::QuillDark | BuiltinTheme::Tinted | BuiltinTheme::Night
+            BuiltinTheme::OxiDark | BuiltinTheme::Tinted | BuiltinTheme::Night
         )
     }
 
-    /// Quill's own palettes: drawn by its token pairs, not by a palette.
-    pub fn is_quill(self) -> bool {
-        matches!(self, BuiltinTheme::QuillLight | BuiltinTheme::QuillDark)
+    /// Oxiplane's own palettes: drawn by its token pairs, not by a palette.
+    pub fn is_oxi(self) -> bool {
+        matches!(self, BuiltinTheme::OxiLight | BuiltinTheme::OxiDark)
     }
 
     /// The colour the palette is drawn around (`EmbeddedScheme::accentColor`).
     pub fn accent(self) -> u32 {
         match self {
-            BuiltinTheme::QuillLight => 0x0969da,
-            BuiltinTheme::QuillDark => 0x1f6feb,
+            BuiltinTheme::OxiLight => 0x0969da,
+            BuiltinTheme::OxiDark => 0x1f6feb,
             BuiltinTheme::Classic | BuiltinTheme::Day => 0x40a7e3,
             BuiltinTheme::Tinted => 0x5288c1,
             BuiltinTheme::Night => 0x3fc1b0,
@@ -91,10 +91,10 @@ impl BuiltinTheme {
     }
 
     /// The accent circles after the theme's own (`DefaultAccentColors`;
-    /// Quill's own presets for its two themes).
+    /// Oxiplane's own presets for its two themes).
     pub fn accent_choices(self) -> &'static [u32] {
         match self {
-            BuiltinTheme::QuillLight | BuiltinTheme::QuillDark => &[
+            BuiltinTheme::OxiLight | BuiltinTheme::OxiDark => &[
                 0x2f81f7, 0x3fb950, 0x8957e5, 0xf778ba, 0xd29922, 0x39c5cf, 0xf85149,
             ],
             BuiltinTheme::Classic | BuiltinTheme::Day => &[
@@ -113,8 +113,8 @@ impl BuiltinTheme {
     /// background, outgoing bubble, incoming bubble.
     pub fn preview(self) -> [u32; 3] {
         match self {
-            BuiltinTheme::QuillLight => [0xf3f5f8, 0x3d78b8, 0xeaeef2],
-            BuiltinTheme::QuillDark => [0x0e1621, 0x2b5278, 0x182533],
+            BuiltinTheme::OxiLight => [0xf3f5f8, 0x3d78b8, 0xeaeef2],
+            BuiltinTheme::OxiDark => [0x0e1621, 0x2b5278, 0x182533],
             BuiltinTheme::Classic => [0x9bd494, 0xeaffdc, 0xffffff],
             BuiltinTheme::Day => [0x7ec4ea, 0xd7f0ff, 0xffffff],
             BuiltinTheme::Tinted => [0x485761, 0x5ca7d4, 0x6b808d],
@@ -122,13 +122,13 @@ impl BuiltinTheme {
         }
     }
 
-    /// The theme's chat background: none for Quill's (the window shows
+    /// The theme's chat background: none for Oxiplane's (the window shows
     /// through, as before), the default Telegram wallpaper's colours for
     /// Classic (`WallPaper::ConstructDefault`, without its pattern), and
     /// the one-pixel `background.png` of the others.
     pub fn background(self) -> Option<ThemeBackground> {
         Some(match self {
-            BuiltinTheme::QuillLight | BuiltinTheme::QuillDark => return None,
+            BuiltinTheme::OxiLight | BuiltinTheme::OxiDark => return None,
             BuiltinTheme::Classic => {
                 ThemeBackground::Gradient(vec![0xdbddbb, 0x6ba587, 0xd5d88d, 0x88b884])
             }
@@ -141,8 +141,8 @@ impl BuiltinTheme {
     /// The theme's own palette, before any accent.
     pub fn palette(self) -> Palette {
         let colors = match self {
-            BuiltinTheme::QuillLight => QUILL_LIGHT,
-            BuiltinTheme::QuillDark => QUILL_DARK,
+            BuiltinTheme::OxiLight => OXI_LIGHT,
+            BuiltinTheme::OxiDark => OXI_DARK,
             BuiltinTheme::Classic => CLASSIC,
             BuiltinTheme::Day => DAY,
             BuiltinTheme::Tinted => TINTED,
@@ -153,12 +153,12 @@ impl BuiltinTheme {
 
     /// The palette recoloured to `accent` (0xRRGGBB) the way tdesktop
     /// colorizes an embedded theme; `None` or the theme's own accent keep
-    /// it as it is. Quill's accent only re-points the primary fills (the
+    /// it as it is. Oxiplane's accent only re-points the primary fills (the
     /// kit's primary colours), as it always has.
     pub fn palette_with_accent(self, accent: Option<u32>) -> Palette {
         let mut palette = self.palette();
         match accent {
-            Some(accent) if self.is_quill() => {
+            Some(accent) if self.is_oxi() => {
                 for key in [PaletteKey::WindowBgActive, PaletteKey::ActiveButtonBg] {
                     palette.set(key, (accent << 8) | 0xff);
                 }
@@ -174,16 +174,16 @@ impl BuiltinTheme {
     }
 }
 
-// In `PaletteKey::ALL` order (0xRRGGBBAA). Quill's two: its token pairs
+// In `PaletteKey::ALL` order (0xRRGGBBAA). Oxiplane's two: its token pairs
 // (`ui/chat_theme.rs`) for the token each key stands for.
-const QUILL_LIGHT: [u32; PaletteKey::COUNT] = [
+const OXI_LIGHT: [u32; PaletteKey::COUNT] = [
     0xffffffff, 0x24292fff, 0x1f2328ff, 0x59636eff, 0xeaeef2ff, 0xd0d7deff, 0x0969daff, 0xffffffff,
     0x0969daff, 0x0969daff, 0x0860caff, 0xffffffff, 0xd1242cff, 0xcf222eff, 0xffffffff, 0xd0d7deff,
     0xd0d7deff, 0x6e7781ff, 0xf6f8faff, 0xd0d7deff, 0x00000053, 0xf6f8faff, 0xf3f5f8ff, 0x6e7681ff,
     0xeaeef2ff, 0x3d78b8ff, 0xffffffff,
 ];
 
-const QUILL_DARK: [u32; PaletteKey::COUNT] = [
+const OXI_DARK: [u32; PaletteKey::COUNT] = [
     0x0e1621ff, 0xc9d1d9ff, 0xffffffff, 0x7f91a4ff, 0x232e3cff, 0x2b3947ff, 0x1f6febff, 0xffffffff,
     0x58a6ffff, 0x1f6febff, 0x388bfdff, 0xffffffff, 0xf85149ff, 0xff7b72ff, 0x17212bff, 0x22303eff,
     0x2b3947ff, 0x8a9badff, 0x17212bff, 0x4a5a6bff, 0xffffff53, 0x17212bff, 0x17212bff, 0x56697cff,

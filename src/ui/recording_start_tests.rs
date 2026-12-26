@@ -4,30 +4,30 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::voice::VoiceCapture;
+use oxi::ids::ChatId;
+use oxi::voice::VoiceCapture;
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::recording_state::CaptureFor;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 
 const CHAT: ChatId = ChatId(11);
 
-fn open_chat(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_chat(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("demo app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("demo app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.select_listed_chat(CHAT, window, cx);
@@ -37,20 +37,20 @@ fn open_chat(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn fake_microphone(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Arc<AtomicUsize> {
+fn fake_microphone(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Arc<AtomicUsize> {
     let opens = Arc::new(AtomicUsize::new(0));
     let counted = opens.clone();
     app.update(vcx, |app, _| {
         app.recording.open_voice = Arc::new(move || {
             counted.fetch_add(1, Ordering::SeqCst);
-            let path = std::env::temp_dir().join("quill-voice-start-test.ogg");
+            let path = std::env::temp_dir().join("oxi-voice-start-test.ogg");
             Ok(VoiceCapture::preview(path, 1, vec![4]))
         });
     });
     opens
 }
 
-fn start(app: &Entity<QuillApp>, purpose: CaptureFor, vcx: &mut VisualTestContext) {
+fn start(app: &Entity<OxiApp>, purpose: CaptureFor, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| app.start_voice_capture(purpose, cx));
 }
 
@@ -153,12 +153,12 @@ fn a_cancelled_start_that_failed_says_nothing(cx: &mut TestAppContext) {
 /// the chat id is the old account's, so nothing goes out on the new one.
 #[gpui_kit::test]
 fn a_recording_finished_after_a_switch_is_not_sent(cx: &mut TestAppContext) {
-    use quill::lang::{keys, tr};
+    use oxi::lang::{keys, tr};
     let (app, mut vcx) = open_chat(cx);
     fake_microphone(&app, &mut vcx);
     start(&app, CaptureFor::Message, &mut vcx);
     vcx.run_until_parked();
-    let count = |app: &QuillApp| {
+    let count = |app: &OxiApp| {
         app.session()
             .and_then(|session| session.histories.get(&CHAT.0))
             .map_or(0, |history| history.messages.len())
@@ -185,18 +185,18 @@ fn a_recording_finished_after_a_switch_is_not_sent(cx: &mut TestAppContext) {
 /// from its own chat with the poster.
 #[gpui_kit::test]
 fn a_story_reply_finished_after_a_switch_is_not_sent(cx: &mut TestAppContext) {
-    use quill::lang::{keys, tr};
+    use oxi::lang::{keys, tr};
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-story-viewer");
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("demo app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("demo app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     vcx.update(|window, cx| window.render_frame(cx));

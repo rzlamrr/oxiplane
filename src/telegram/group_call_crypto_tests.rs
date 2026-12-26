@@ -106,12 +106,12 @@ fn an_error_or_a_failed_send_drops_the_frame() {
 fn frame_answers_are_taken_and_ui_envelopes_pass() {
     // An answer whose media thread already gave up is still taken.
     assert!(intercept(
-        r#"{"@type":"data","data":"AQI=","@extra":"quill-e2e:18446744073709551615"}"#
+        r#"{"@type":"data","data":"AQI=","@extra":"oxi-e2e:18446744073709551615"}"#
     ));
     assert!(!intercept(r#"{"@type":"ok","@extra":17}"#));
-    assert!(!intercept(r#"{"@type":"ok","@extra":"quill-agent:5"}"#));
+    assert!(!intercept(r#"{"@type":"ok","@extra":"oxi-agent:5"}"#));
     assert!(!intercept(
-        r#"{"@type":"updateNewMessage","message":{"content":{"text":{"text":"quill-e2e:5"}}}}"#
+        r#"{"@type":"updateNewMessage","message":{"content":{"text":{"text":"oxi-e2e:5"}}}}"#
     ));
 }
 

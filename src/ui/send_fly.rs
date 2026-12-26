@@ -18,13 +18,13 @@
 //! never rebuild the history (the slice stays cached).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, FileId};
-use quill::power_saving;
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::StickerContent;
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, FileId};
+use oxi::power_saving;
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::StickerContent;
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::time::Duration;
@@ -299,7 +299,7 @@ enum Step {
     },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A sticker was sent from the panel: start its flight, unless motion
     /// is reduced or message effects are off.
     pub(super) fn arm_send_fly(&mut self, chat_id: ChatId, file: FileId, cx: &mut Context<Self>) {
@@ -332,8 +332,8 @@ impl QuillApp {
             point(px(fitted.cx - fitted.w / 2.), px(fitted.cy - fitted.h / 2.)),
             size(px(fitted.w), px(fitted.h)),
         );
-        let since = quill::clock::SystemTime::now()
-            .duration_since(quill::clock::UNIX_EPOCH)
+        let since = oxi::clock::SystemTime::now()
+            .duration_since(oxi::clock::UNIX_EPOCH)
             .map_or(0, |elapsed| elapsed.as_secs() as i64);
         TARGET.with(|target| target.set(None));
         FLIGHT.set(Flight::Waiting(Fly {
@@ -451,7 +451,7 @@ pub(super) fn window_closed(closed: ChatId) {
     }
 }
 
-/// The account on screen leaves, or Quill locks: nothing flies on, and the
+/// The account on screen leaves, or Oxiplane locks: nothing flies on, and the
 /// sticker it hides is shown. The flight belongs to the screen, and the lock
 /// screen draws no overlay to end it.
 pub(super) fn end_flight() {

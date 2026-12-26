@@ -7,17 +7,17 @@
 //! forward bar.
 
 use crate::ui::HistoryRow;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, MouseButton, Point, TestAppContext, VisualTestContext, point,
     px, size,
 };
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 use std::time::Duration;
 
 fn frames(vcx: &mut VisualTestContext) {
@@ -27,7 +27,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext, demo: &str, width: f32) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, demo: &str, width: f32) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -35,18 +35,18 @@ fn open(cx: &mut TestAppContext, demo: &str, width: f32) -> (Entity<QuillApp>, V
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(width), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
 }
 
-fn selected(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn selected(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     open(cx, "ready-selection", 1100.)
 }
 
@@ -66,7 +66,7 @@ fn banner(vcx: &mut VisualTestContext) -> bool {
     vcx.update(|window, _| window.try_find("forward-drag-banner").is_some())
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.update(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()))
 }
 
@@ -77,7 +77,7 @@ fn dragging(vcx: &mut VisualTestContext) -> bool {
 /// A point on the row of `id` that is not on its bubble (the empty side near
 /// the bottom), where the selection overlay takes the press.
 fn message_centre(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     id: MessageId,
 ) -> Point<gpui_kit::Pixels> {
@@ -101,7 +101,7 @@ fn message_centre(
 
 /// Presses on the selected message and moves to `to` in steps.
 fn lift_and_move(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     press: MessageId,
     to: Point<gpui_kit::Pixels>,
@@ -191,12 +191,12 @@ fn a_drop_on_a_channel_the_user_cannot_post_in_changes_nothing(cx: &mut TestAppC
     let vcx = &mut vcx;
     app.update(vcx, |app, _| {
         if let Some(summary) = app.demo_session.as_mut().and_then(|s| s.chats.get_mut(&13)) {
-            summary.kind = quill::telegram::envelope::ChatKind::Supergroup {
+            summary.kind = oxi::telegram::envelope::ChatKind::Supergroup {
                 supergroup_id: 4242,
                 is_channel: true,
             };
             summary
-                .assume_member_status(Some(quill::telegram::envelope::ChannelMemberStatus::Member));
+                .assume_member_status(Some(oxi::telegram::envelope::ChannelMemberStatus::Member));
         }
     });
     frames(vcx);
@@ -295,7 +295,7 @@ fn an_unforwardable_member_keeps_the_selection_from_lifting(cx: &mut TestAppCont
             .and_then(|s| s.histories.get_mut(&11))
             .and_then(|h| h.messages.get_mut(&102))
         {
-            message.send = quill::state::SendState::Unconfirmed;
+            message.send = oxi::state::SendState::Unconfirmed;
         }
     });
     frames(vcx);
@@ -324,7 +324,7 @@ fn a_drop_on_a_forum_row_asks_for_a_topic_and_opens_nothing(cx: &mut TestAppCont
     let vcx = &mut vcx;
     app.update(vcx, |app, _| {
         if let Some(summary) = app.demo_session.as_mut().and_then(|s| s.chats.get_mut(&13)) {
-            summary.kind = quill::telegram::envelope::ChatKind::Supergroup {
+            summary.kind = oxi::telegram::envelope::ChatKind::Supergroup {
                 supergroup_id: 4242,
                 is_channel: false,
             };
@@ -349,9 +349,9 @@ fn a_drop_on_a_secret_chat_is_refused(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     app.update(vcx, |app, _| {
         if let Some(summary) = app.demo_session.as_mut().and_then(|s| s.chats.get_mut(&13)) {
-            summary.kind = quill::telegram::envelope::ChatKind::Secret {
+            summary.kind = oxi::telegram::envelope::ChatKind::Secret {
                 secret_chat_id: 9,
-                user_id: quill::ids::UserId(9),
+                user_id: oxi::ids::UserId(9),
             };
         }
     });
@@ -386,7 +386,7 @@ fn a_drop_on_the_same_chat_puts_the_forward_bar_in_it(cx: &mut TestAppContext) {
 fn a_one_column_window_ignores_a_forward_drag_over_a_row(cx: &mut TestAppContext) {
     let (app, mut vcx) = open(cx, "ready-selection", 600.);
     let drag =
-        quill::forward_drag::ForwardDrag::begin(ChatId(11), MessageId(101), &[], false, |_| true)
+        oxi::forward_drag::ForwardDrag::begin(ChatId(11), MessageId(101), &[], false, |_| true)
             .ok();
     app.update_in(&mut vcx, |app, window, cx| {
         if let Some(drag) = drag.as_ref() {

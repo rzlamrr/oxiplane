@@ -3,8 +3,8 @@
 //!
 //! The mode is off by default. The `withdebug` file next to the app data
 //! keeps it across launches, and `--debug` on the command line forces it for
-//! one run (tdesktop's `-debug`). While it is on, Quill writes its own debug
-//! lines to `logs/quill-debug.log` and points TDLib's native log at
+//! one run (tdesktop's `-debug`). While it is on, Oxiplane writes its own debug
+//! lines to `logs/oxi-debug.log` and points TDLib's native log at
 //! `logs/tdlib.log`; normally the native stream is emptied so nothing leaves
 //! TDLib (`TdJson::secure_native_logging`).
 
@@ -20,8 +20,8 @@ pub const FLAG_FILE: &str = "withdebug";
 pub const DEBUG_TDLIB_VERBOSITY: i32 = 4;
 /// TDLib rotates its own log at this size.
 const TDLIB_LOG_MAX_BYTES: u64 = 64 * 1024 * 1024;
-/// Quill's log is moved to `.old` past this size.
-const QUILL_LOG_MAX_BYTES: u64 = 16 * 1024 * 1024;
+/// Oxiplane's log is moved to `.old` past this size.
+const OXI_LOG_MAX_BYTES: u64 = 16 * 1024 * 1024;
 const ALWAYS_ON_LOG_MAX_BYTES: u64 = 1024 * 1024;
 
 static ENABLED: OnceLock<AtomicBool> = OnceLock::new();
@@ -58,8 +58,8 @@ pub fn log_dir(root: &Path) -> PathBuf {
     root.join("logs")
 }
 
-pub fn quill_log_path(root: &Path) -> PathBuf {
-    log_dir(root).join("quill-debug.log")
+pub fn oxi_log_path(root: &Path) -> PathBuf {
+    log_dir(root).join("oxi-debug.log")
 }
 
 /// The always-on call log: connection steps, whether the other side's
@@ -143,7 +143,7 @@ pub fn stop_tdlib_log(
 pub enum DebugLog {
     Off,
     On,
-    /// TDLib refused the change. Turning on: Quill's own log runs but
+    /// TDLib refused the change. Turning on: Oxiplane's own log runs but
     /// TDLib's stream stayed closed. Turning off: TDLib's stream may still
     /// be writing, so the mode stays on until it can be closed.
     TdlibRefused {
@@ -153,7 +153,7 @@ pub enum DebugLog {
 }
 
 impl DebugLog {
-    /// Whether Quill's debug logs run in this state.
+    /// Whether Oxiplane's debug logs run in this state.
     pub fn flag(&self) -> bool {
         !matches!(self, Self::Off)
     }
@@ -170,7 +170,7 @@ pub fn switch(on_now: bool, tdlib: impl FnOnce(bool) -> Result<(), String>) -> D
     }
 }
 
-/// `DEBUG_LOG`: one line in Quill's debug log while the mode is on.
+/// `DEBUG_LOG`: one line in Oxiplane's debug log while the mode is on.
 pub fn debug_log(message: &str) {
     if !enabled() {
         return;
@@ -178,7 +178,7 @@ pub fn debug_log(message: &str) {
     let Some(root) = crate::settings::safe_app_root() else {
         return;
     };
-    append_line(&quill_log_path(&root), message, QUILL_LOG_MAX_BYTES);
+    append_line(&oxi_log_path(&root), message, OXI_LOG_MAX_BYTES);
 }
 
 /// One line in the call log, whether or not the debug mode is on, and in
@@ -221,7 +221,7 @@ fn append_line(path: &Path, message: &str, max_bytes: u64) {
 }
 
 /// The confirm text of the `debugmode` code (tdesktop wording, plus where
-/// the files go because Quill keeps them in its data folder).
+/// the files go because Oxiplane keeps them in its data folder).
 pub fn confirm_text(currently_on: bool) -> &'static str {
     if currently_on {
         "Do you want to disable DEBUG logs?"
@@ -255,7 +255,7 @@ mod tests {
     use super::*;
 
     fn temp_dir(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("quill-debug-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-debug-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -276,9 +276,9 @@ mod tests {
 
     #[test]
     fn the_debug_argument_forces_the_mode() {
-        assert!(forced_by_args(["quill", "--debug"]));
-        assert!(!forced_by_args(["quill", "--debugger"]));
-        assert!(!forced_by_args(["quill"]));
+        assert!(forced_by_args(["oxi", "--debug"]));
+        assert!(!forced_by_args(["oxi", "--debugger"]));
+        assert!(!forced_by_args(["oxi"]));
     }
 
     #[test]
@@ -297,9 +297,9 @@ mod tests {
 
     /// The real TDLib: the file stream takes the debug level, writes the log
     /// and goes back to the closed stream. No network and no account. Run with
-    /// `QUILL_TDJSON_PATH=<libtdjson> cargo test --lib tdlib_writes_its_log -- --ignored`.
+    /// `OXI_TDJSON_PATH=<libtdjson> cargo test --lib tdlib_writes_its_log -- --ignored`.
     #[test]
-    #[ignore = "needs libtdjson (QUILL_TDJSON_PATH)"]
+    #[ignore = "needs libtdjson (OXI_TDJSON_PATH)"]
     fn tdlib_writes_its_log_while_the_mode_is_on() {
         let Ok(api) = crate::telegram::ffi::TdJson::load_default() else {
             eprintln!("libtdjson not found; skipped");
@@ -346,9 +346,9 @@ mod tests {
     #[test]
     fn log_lines_append_and_rotate() {
         let dir = temp_dir("lines");
-        let path = quill_log_path(&dir);
-        append_line(&path, "first", QUILL_LOG_MAX_BYTES);
-        append_line(&path, "second", QUILL_LOG_MAX_BYTES);
+        let path = oxi_log_path(&dir);
+        append_line(&path, "first", OXI_LOG_MAX_BYTES);
+        append_line(&path, "second", OXI_LOG_MAX_BYTES);
         let text = std::fs::read_to_string(&path).unwrap();
         assert_eq!(text.lines().count(), 2);
         assert!(text.lines().next().unwrap().ends_with("] first"));

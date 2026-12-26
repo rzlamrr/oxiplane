@@ -1,10 +1,10 @@
 //! Agent access, "Window control" and "Confirmations": the switch that lets
-//! agents drive Quill's window, what they see while they do, its state now
+//! agents drive Oxiplane's window, what they see while they do, its state now
 //! and the "Takeover effect"; then "Confirm each send". Read from the
-//! access summary and `quill::agent::access` on each render.
+//! access summary and `oxi::agent::access` on each render.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::agent_access::action_row;
 use super::rows::{group, switch_row};
 use crate::ui::agent_labels::agent_label;
@@ -13,9 +13,9 @@ use gpui_kit::component::tag::Tag;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::access::{self, TakeoverEffect};
-use quill::agent::summary::{AccessSummary, Fix, WindowState, WindowView};
-use quill::lang::{keys, tr, tr_with};
+use oxi::agent::access::{self, TakeoverEffect};
+use oxi::agent::summary::{AccessSummary, Fix, WindowState, WindowView};
+use oxi::lang::{keys, tr, tr_with};
 
 /// The "Takeover effect" choices, in order.
 const EFFECTS: [(TakeoverEffect, &str); 3] = [
@@ -40,7 +40,7 @@ fn effect_hint(effect: TakeoverEffect) -> &'static str {
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn agent_window_section(
         &self,
         summary: &AccessSummary,
@@ -210,7 +210,7 @@ impl QuillApp {
 /// "Takeover effect": how the glow moves while an agent drives, as one
 /// segmented control, with what the chosen one does under it. The setter
 /// refuses the driver's own clicks (`guard::refuse_if_injecting`).
-fn takeover_effect_row(cx: &mut Context<QuillApp>) -> AnyElement {
+fn takeover_effect_row(cx: &mut Context<OxiApp>) -> AnyElement {
     let current = access::takeover_effect();
     let segments = EFFECTS.iter().map(|&(effect, name)| {
         Button::new(SharedString::from(format!("agent-takeover-effect-{name}")))

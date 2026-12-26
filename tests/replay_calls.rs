@@ -1,7 +1,7 @@
 //! Call signaling replay tests.
 //! Split from `tests/replay.rs` — pure code motion.
 mod replay_common;
-use quill::state::CallsPurpose;
+use oxi::state::CallsPurpose;
 use replay_common::*;
 
 /// Phase C1: the full call-signaling lifecycle through the reducer —
@@ -11,10 +11,10 @@ use replay_common::*;
 /// failed `createCall` surfaces `call_error`.
 #[test]
 fn replay_call_signaling_lifecycle() {
-    use quill::telegram::envelope::CallState;
+    use oxi::telegram::envelope::CallState;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
 
@@ -105,9 +105,9 @@ fn replay_call_signaling_lifecycle() {
     assert!(summary.rating.is_open());
     assert_eq!(
         summary.debug_information,
-        quill::state::CallUpload::NotNeeded
+        oxi::state::CallUpload::NotNeeded
     );
-    assert_eq!(summary.log, quill::state::CallUpload::NotNeeded);
+    assert_eq!(summary.log, oxi::state::CallUpload::NotNeeded);
 
     // A rejected `createCall` surfaces the error (TDLib's message text
     // is never stored — it can contain secrets).
@@ -201,10 +201,10 @@ fn replay_call_signaling_lifecycle() {
 /// with `is_video: true`.
 #[test]
 fn replay_video_call_signaling() {
-    use quill::telegram::envelope::CallState;
+    use oxi::telegram::envelope::CallState;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
 
@@ -312,10 +312,10 @@ fn replay_video_call_signaling() {
 /// the `joinVideoChat` payload is stored, never consumed.
 #[test]
 fn replay_group_call_signaling() {
-    use quill::telegram::envelope::MessageSender;
+    use oxi::telegram::envelope::MessageSender;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
 
@@ -358,7 +358,7 @@ fn replay_group_call_signaling() {
     // The call exists but isn't joined yet: the person's own
     // `getGroupCall` answer is what opens the tracker.
     let req_id = session.requests.register(
-        quill::ids::AccountGeneration(1),
+        oxi::ids::AccountGeneration(1),
         RequestPurpose::Calls(CallsPurpose::GetGroupCall { group_call_id: 555 }),
         None,
         None,
@@ -589,14 +589,14 @@ fn replay_group_call_signaling() {
 #[test]
 fn replay_get_group_call_bare_response_populates_tracker() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
 
     // Register the in-flight `getGroupCall` exactly like the driver's
     // `fetch_group_call` does: sent, and the call the person asked for.
     let req_id = session.requests.register(
-        quill::ids::AccountGeneration(1),
+        oxi::ids::AccountGeneration(1),
         RequestPurpose::Calls(CallsPurpose::GetGroupCall { group_call_id: 555 }),
         None,
         None,

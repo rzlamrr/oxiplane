@@ -1,6 +1,6 @@
 //! `ready-gift-transfer`: the transfer picker of one of the user's
 //! collectibles over the ready chat list (injected, no live Telegram;
-//! nothing can be transferred or exported). `QUILL_DEMO_GIFT_TRANSFER`
+//! nothing can be transferred or exported). `OXI_DEMO_GIFT_TRANSFER`
 //! picks the step: `picker` (default, export still locked), `locked`,
 //! `confirm`, `probing`, `password`, `peer`, `open-chat` (the open chat's
 //! user listed first), `wallet` (unlocked, wallet on: "Move to My Wallet")
@@ -8,16 +8,16 @@
 //! `gift_transfer_tests.rs` drive the same demo.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::gift_market_demo::{ME, listing, seed_gift_market_session};
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::MemorySink;
-use quill::gift_manage::{ExportState, GiftFlow, ProbeOutcome, TransferPicker};
-use quill::local_time::now_unix;
-use quill::premium_hub::parse_received_gift;
-use quill::state::Session;
-use quill::telegram::envelope::MessageSender;
+use oxi::diagnostics::MemorySink;
+use oxi::gift_manage::{ExportState, GiftFlow, ProbeOutcome, TransferPicker};
+use oxi::local_time::now_unix;
+use oxi::premium_hub::parse_received_gift;
+use oxi::state::Session;
+use oxi::telegram::envelope::MessageSender;
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -27,7 +27,7 @@ register_demos![
         seed_gift_transfer_session,
         "screenshot demo — gift transfer picker and Fragment export steps (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_gift_transfer),
+    .setup(OxiApp::demo_gift_transfer),
 ];
 
 /// The received gift the demo transfers.
@@ -37,9 +37,9 @@ pub(super) const CONTACTS: [i64; 4] = [502, 503, 504, 505];
 /// Five days and a bit until the export unlocks.
 const LOCKED_FOR: i64 = 5 * 86_400 + 600;
 
-/// The step `QUILL_DEMO_GIFT_TRANSFER` asks for.
+/// The step `OXI_DEMO_GIFT_TRANSFER` asks for.
 fn demo_mode() -> String {
-    std::env::var("QUILL_DEMO_GIFT_TRANSFER").unwrap_or_default()
+    std::env::var("OXI_DEMO_GIFT_TRANSFER").unwrap_or_default()
 }
 
 /// The export opens now for the steps after "Send via Blockchain".
@@ -80,7 +80,7 @@ pub(super) fn seed_gift_transfer_session(sink: Arc<MemorySink>) -> Session {
     let mut session = seed_gift_market_session(sink);
     let mode = demo_mode();
     let now = now_unix();
-    session.users_state.contacts = quill::state::fetch::Fetch::Ready(CONTACTS.to_vec());
+    session.users_state.contacts = oxi::state::fetch::Fetch::Ready(CONTACTS.to_vec());
     session.ton_wallet.set_can_use(mode == "wallet");
     let hub = &mut session.payments.hub;
     hub.received.open();
@@ -92,16 +92,16 @@ pub(super) fn seed_gift_transfer_session(sink: Arc<MemorySink>) -> Session {
     .into_iter()
     .collect();
     hub.received.total = 1;
-    hub.received.page = quill::premium_hub::page_stage::PageStage::Ready;
+    hub.received.page = oxi::premium_hub::page_stage::PageStage::Ready;
     hub.received.view.select(Some(DEMO_GIFT.into()));
     // The chat with Maya is open: her row comes first.
     if mode == "open-chat" {
-        session.open_chat(quill::ids::ChatId(502));
+        session.open_chat(oxi::ids::ChatId(502));
     }
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_gift_transfer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let mode = demo_mode();
         self.open_gift_transfer(DEMO_GIFT, window, cx);
@@ -113,14 +113,14 @@ impl QuillApp {
             "locked" | "confirm" => picker.tap_export(export),
             "password" => {
                 picker.tap_export(export);
-                let probe = quill::ids::RequestId(0);
+                let probe = oxi::ids::RequestId(0);
                 picker.open_fragment(probe);
                 picker.probe_failed(Some(probe), ProbeOutcome::Other, Some(true));
             }
             // The password-less probe after "Open Fragment" is out.
             "probing" => {
                 picker.tap_export(export);
-                picker.open_fragment(quill::ids::RequestId(0));
+                picker.open_fragment(oxi::ids::RequestId(0));
             }
             "peer" => picker.choose(502, "Maya Chen"),
             _ => {}

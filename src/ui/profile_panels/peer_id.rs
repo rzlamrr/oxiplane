@@ -12,7 +12,7 @@ pub(super) fn copy_action(id: String) -> CopyAction {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The ID of a group's or channel's profile, in a card of its own like
     /// the link's; `None` while ids are hidden.
     pub(in crate::ui) fn chat_id_card(
@@ -21,7 +21,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let kind = &self.session()?.chats.get(&chat_id.0)?.kind;
-        let id = quill::oxi::options::peer_id_text(chat_id, kind)?;
+        let id = oxi::oxi::options::peer_id_text(chat_id, kind)?;
         let label = tr(keys::Q_OXI_PEER_ID);
         let hover = cx.theme().secondary;
         let owner = cx.entity().downgrade();

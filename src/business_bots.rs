@@ -226,7 +226,7 @@ pub fn bot_recipients_to_json(recipients: &BusinessRecipients) -> Value {
 /// tdesktop's exclude-picker save for a bot: in "Only Selected Chats" only
 /// chats can be excluded (no types), and an excluded chat leaves the
 /// included list. tdesktop also empties the included list there, which
-/// would make exclusions in that mode impossible; Quill keeps it.
+/// would make exclusions in that mode impossible; Oxiplane keeps it.
 pub fn bot_set_excluded(recipients: &mut BusinessRecipients, mut value: BusinessChats) {
     if recipients.all_but_excluded {
         recipients.set_excluded(value);

@@ -6,44 +6,44 @@
 //! and comes back. Also: a story paused while its clip opens stays paused.
 
 use super::{Script, Scripted, calls, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::take_video_targets;
 use crate::ui::inline_players::RELEASE_AFTER;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::video_player::{PlayState, VideoPlayer};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 use gpui_kit::{Bounds, Pixels, Point};
 use gpui_kit::{Modifiers, ScrollDelta, ScrollEvent, point};
-use quill::clock::Instant;
-use quill::ids::ChatId;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
 use std::cell::RefCell;
 use std::rc::Rc;
 
 const TILE: (i64, i64) = (11, 204);
 const ROUND: (i64, i64) = (11, 611);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     new_app_sized(cx, 900.)
 }
 
-fn new_app_sized(cx: &mut TestAppContext, height: f32) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app_sized(cx: &mut TestAppContext, height: f32) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(height)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-video-inline")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -164,7 +164,7 @@ fn a_clips_layer_builds_no_hitboxes(cx: &mut TestAppContext) {
 }
 
 /// Re-render the conversation (a history pass) `times` times.
-fn history_passes(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, times: usize) {
+fn history_passes(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, times: usize) {
     for _ in 0..times {
         app.update_in(vcx, |app, _, cx| app.notify_conversation(cx));
         vcx.run_until_parked();
@@ -186,7 +186,7 @@ fn scroll_at(vcx: &mut VisualTestContext, at: Point<Pixels>, dy: f32) {
 }
 
 /// Scroll by `dy` until the round video plays in view.
-fn scroll_until_playing(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, dy: f32) {
+fn scroll_until_playing(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, dy: f32) {
     let mut steps = 0;
     while round_state(app, vcx) != Some((false, true)) {
         steps += 1;
@@ -201,7 +201,7 @@ fn scroll_until_playing(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, dy:
 
 /// The round video's player: whether there is one, whether it is held
 /// off screen, and whether play is asked of it.
-fn round_state(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(bool, bool)> {
+fn round_state(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<(bool, bool)> {
     app.read_with(vcx, |app, _| {
         let videos = &app.players.inline_videos;
         videos
@@ -376,7 +376,7 @@ fn only_a_shown_jump_button_covers_the_clips(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     vcx.update(|window, _| window.activate_window());
     settle(vcx);
-    let occluders = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let occluders = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.slices.conversation_occluders())
     };
     scroll(vcx, 20.);
@@ -397,7 +397,7 @@ fn only_a_shown_jump_button_covers_the_clips(cx: &mut TestAppContext) {
             .expect("messages");
         let chat = session.chats.get_mut(&TILE.0).expect("the chat");
         chat.unread_count = 2;
-        chat.last_read_inbox_message_id = quill::ids::MessageId(read);
+        chat.last_read_inbox_message_id = oxi::ids::MessageId(read);
         app.notify_conversation(cx);
     });
     vcx.executor()
@@ -416,11 +416,11 @@ fn only_a_shown_jump_button_covers_the_clips(cx: &mut TestAppContext) {
     );
 }
 
-fn viewer_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn viewer_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.viewer.state.is_open())
 }
 
-fn scrolled_up(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn scrolled_up(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, cx| {
         app.history.scroller.read(cx).is_scrolled_up()
     })
@@ -442,7 +442,7 @@ fn scroll_clip_under(vcx: &mut VisualTestContext, at: Point<Pixels>) -> Bounds<P
     }
 }
 
-fn jump_button(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Bounds<Pixels> {
+fn jump_button(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Bounds<Pixels> {
     let covered = app.read_with(vcx, |app, _| app.slices.conversation_occluders());
     let [button] = covered.as_slice() else {
         panic!("the jump button shows: {covered:?}");
@@ -478,7 +478,7 @@ fn the_jump_button_over_a_clip_takes_the_click(cx: &mut TestAppContext) {
         }
         let chat = session.chats.get_mut(&TILE.0).expect("the chat");
         chat.unread_count = 2;
-        chat.last_read_inbox_message_id = quill::ids::MessageId(read);
+        chat.last_read_inbox_message_id = oxi::ids::MessageId(read);
         app.notify_conversation(cx);
     });
     // At the top of the chat the clip sits highest; the button stays at

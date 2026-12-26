@@ -1,18 +1,18 @@
 //! screenshot demo seeds + apply_demo_* mutations.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::notifications::notification_settings_json;
 use gpui_kit::*;
-use quill::composer::{
+use oxi::composer::{
     AttachmentKind, ComposerAttachment, ComposerEdit, ComposerReplyTo, ForwardDraft,
 };
-use quill::data_settings::StorageChatStats;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{AccountKey, ChatId, FileId, MessageId};
-use quill::state::{RequestPurpose, Session, effective_preview};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{
+use oxi::data_settings::StorageChatStats;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{AccountKey, ChatId, FileId, MessageId};
+use oxi::state::{RequestPurpose, Session, effective_preview};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{
     ChatFolderInfo, ChatFolderSpec, ChatNotificationSettings, ConnectionState, MessageContent,
     ParsedSession, ParsedWebsite, SessionKind, StickerFormat, StickerItem, StorageFileTypeStats,
     StorageStats,
@@ -265,14 +265,14 @@ pub(super) fn seed_ready_downloads_session(sink: Arc<MemorySink>) -> Session {
     // Completed document 25 → lands in the recent list.
     apply(&mut session, &document(204, 25, "report.pdf", 460_800));
     session.begin_download(FileId(25));
-    session.begin_user_download(quill::ids::FileId(25));
+    session.begin_user_download(oxi::ids::FileId(25));
     apply(
         &mut session,
         &file_update(25, 460_800, 460_800, false, "/tmp/report.pdf"),
     );
     // Active document 24 (the Media seed's notes.txt): 42% progress.
     session.begin_download(FileId(24));
-    session.begin_user_download(quill::ids::FileId(24));
+    session.begin_user_download(oxi::ids::FileId(24));
     apply(&mut session, &file_update(24, 24, 10, true, ""));
     // Paused document 27 → "paused" state + Resume toggle on the chip and
     // the manager row (slice media-downloads-pause).
@@ -281,7 +281,7 @@ pub(super) fn seed_ready_downloads_session(sink: Arc<MemorySink>) -> Session {
         &document(206, 27, "big-video.mp4", 100_000_000),
     );
     session.begin_download(FileId(27));
-    session.begin_user_download(quill::ids::FileId(27));
+    session.begin_user_download(oxi::ids::FileId(27));
     apply(
         &mut session,
         &file_update(27, 100_000_000, 30_000_000, true, ""),
@@ -306,7 +306,7 @@ pub(super) fn seed_ready_downloads_session(sink: Arc<MemorySink>) -> Session {
     session
         .media
         .downloads
-        .end_as(26, quill::state::DownloadOrigin::User);
+        .end_as(26, oxi::state::DownloadOrigin::User);
     session
 }
 
@@ -323,9 +323,9 @@ pub(super) enum DemoSeed {
     SendMedia,
 }
 
-/// `QUILL_DEMO_STRESS=<chats>,<messages>` (both optional counts).
+/// `OXI_DEMO_STRESS=<chats>,<messages>` (both optional counts).
 pub(super) fn demo_stress_size() -> Option<(usize, usize)> {
-    let value = std::env::var("QUILL_DEMO_STRESS").ok()?;
+    let value = std::env::var("OXI_DEMO_STRESS").ok()?;
     let (chats, messages) = value.split_once(',').unwrap_or((value.as_str(), "0"));
     Some((
         chats.trim().parse().ok()?,
@@ -333,7 +333,7 @@ pub(super) fn demo_stress_size() -> Option<(usize, usize)> {
     ))
 }
 
-/// Animated content `QUILL_DEMO_HISTORY_ANIM` adds to the open chat.
+/// Animated content `OXI_DEMO_HISTORY_ANIM` adds to the open chat.
 /// In the order they're added (the newest last, at the bottom).
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub(super) enum HistoryAnim {
@@ -356,7 +356,7 @@ pub(super) enum HistoryAnim {
 }
 
 pub(super) fn demo_history_anim() -> Vec<HistoryAnim> {
-    let Ok(value) = std::env::var("QUILL_DEMO_HISTORY_ANIM") else {
+    let Ok(value) = std::env::var("OXI_DEMO_HISTORY_ANIM") else {
         return Vec::new();
     };
     let all = [
@@ -517,26 +517,26 @@ fn history_anim_fixture(wanted: &[HistoryAnim]) -> Vec<String> {
     out
 }
 
-/// The first animated sticker message `QUILL_DEMO_HISTORY_ANIM=all` adds.
+/// The first animated sticker message `OXI_DEMO_HISTORY_ANIM=all` adds.
 pub(super) const HISTORY_ANIM_STICKER: i64 = 90_003;
 
-/// Whether `QUILL_DEMO_HISTORY_ANIM` lists `token` (`panel`, `menu`,
+/// Whether `OXI_DEMO_HISTORY_ANIM` lists `token` (`panel`, `menu`,
 /// `select`: something over the animated history).
 pub(super) fn demo_history_extra(token: &str) -> bool {
-    std::env::var("QUILL_DEMO_HISTORY_ANIM")
+    std::env::var("OXI_DEMO_HISTORY_ANIM")
         .is_ok_and(|value| value.split(',').any(|item| item.trim() == token))
 }
 
-/// `QUILL_DEMO_STRESS_AVATARS=<dir>`: a directory of stress-chat photos.
+/// `OXI_DEMO_STRESS_AVATARS=<dir>`: a directory of stress-chat photos.
 pub(super) fn demo_stress_avatar_dir() -> Option<PathBuf> {
-    std::env::var_os("QUILL_DEMO_STRESS_AVATARS").map(PathBuf::from)
+    std::env::var_os("OXI_DEMO_STRESS_AVATARS").map(PathBuf::from)
 }
 
-/// `QUILL_DEMO_STRESS_PHOTOS=<dir>`: a directory of `photo-<i>.jpg` files
+/// `OXI_DEMO_STRESS_PHOTOS=<dir>`: a directory of `photo-<i>.jpg` files
 /// (any size, e.g. 2560 px) that become photo messages at the bottom of the
 /// open chat, one per file, for profiling media-heavy history.
 pub(super) fn demo_stress_photo_dir() -> Option<PathBuf> {
-    std::env::var_os("QUILL_DEMO_STRESS_PHOTOS").map(PathBuf::from)
+    std::env::var_os("OXI_DEMO_STRESS_PHOTOS").map(PathBuf::from)
 }
 
 /// One photo message per `photo-<i>.jpg`, `i` from 0 until a file is missing.
@@ -568,7 +568,7 @@ fn stress_fixture(chats: usize, messages: usize) -> Vec<String> {
     for i in 0..chats {
         let id = 10_000 + i as i64;
         let file_id = 50_000 + i as i64;
-        // `QUILL_DEMO_STRESS_AVATARS=<dir>`: chat `i`'s photo is
+        // `OXI_DEMO_STRESS_AVATARS=<dir>`: chat `i`'s photo is
         // `<dir>/avatar-<i>.jpg` (distinct files, as real avatars are).
         let avatar = demo_stress_avatar(i);
         let (avatar_path, avatar_done) = match &avatar {
@@ -654,7 +654,7 @@ pub(super) fn seed_demo_session(sink: Arc<MemorySink>, kind: DemoSeed) -> Sessio
         r#"{"@type":"updateNewMessage","message":{"id":40,"chat_id":12,"is_outgoing":false,"date":1790632080,"content":{"@type":"messageText","text":{"@type":"formattedText","text":"Later.","entities":[]}}}}"#
             .to_string(),
     ];
-    // Performance fixture: `QUILL_DEMO_STRESS=<chats>,<messages>` adds that
+    // Performance fixture: `OXI_DEMO_STRESS=<chats>,<messages>` adds that
     // many chats (each with an avatar file) and that many formatted
     // messages in the open chat, for profiling realistic volumes.
     let mut stress: Vec<String> = match (kind, demo_stress_size()) {
@@ -819,9 +819,9 @@ pub(super) fn demo_file_json(id: i32, path: &str, completed: bool) -> String {
 /// screenshot demo — the current device, two other sessions, and one
 /// incomplete login attempt (injected, no live Telegram).
 pub(super) fn demo_sessions() -> Vec<ParsedSession> {
-    use quill::telegram::envelope::SessionDevice;
-    let now = quill::clock::SystemTime::now()
-        .duration_since(quill::clock::UNIX_EPOCH)
+    use oxi::telegram::envelope::SessionDevice;
+    let now = oxi::clock::SystemTime::now()
+        .duration_since(oxi::clock::UNIX_EPOCH)
         .map(|d| d.as_secs() as i32)
         .unwrap_or(0);
     vec![
@@ -900,7 +900,7 @@ pub(super) fn demo_sessions() -> Vec<ParsedSession> {
     ]
 }
 
-impl QuillApp {}
+impl OxiApp {}
 
 mod demo_websites;
 #[allow(unused_imports)]

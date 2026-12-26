@@ -8,7 +8,7 @@ use super::transition::{
     VIEW_MODE_TRANSITION_DURATION, compute_anchor_scroll_offset, ease_out_cubic,
     predict_scroll_delta_above_anchor,
 };
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::newsfeed_state::{
     NewsfeedItemKey, NewsfeedScrollAnchor, NewsfeedTab, NewsfeedUi, ViewModeTransition,
@@ -16,21 +16,21 @@ use crate::ui::newsfeed_state::{
 };
 use crate::ui::on_screen::Farewell;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Bounds, Entity, TestAppContext, VisualTestContext, point, px, size};
-use quill::folder_icons::FolderTabsView;
-use quill::glass::{GlassCoverage, GlassGroups, Glassiness, Material};
-use quill::ids::{ChatId, MessageId};
-use quill::layout_style::LayoutStyle;
-use quill::settings::{AutoNight, NewsfeedViewMode, ThemeChoice};
-use quill::state::fetch::Fetch;
-use quill::state::{ChannelFeed, FeedCursor, RecommendedSearch};
-use quill::telegram::envelope::{
+use oxi::folder_icons::FolderTabsView;
+use oxi::glass::{GlassCoverage, GlassGroups, Glassiness, Material};
+use oxi::ids::{ChatId, MessageId};
+use oxi::layout_style::LayoutStyle;
+use oxi::settings::{AutoNight, NewsfeedViewMode, ThemeChoice};
+use oxi::state::fetch::Fetch;
+use oxi::state::{ChannelFeed, FeedCursor, RecommendedSearch};
+use oxi::telegram::envelope::{
     ChatFolderInfo, EnvelopePayload, NewsfeedItem, NewsfeedRecommendations, ParsedMessage,
 };
-use quill::telegram::requests::NewsfeedMediaType;
+use oxi::telegram::requests::NewsfeedMediaType;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
@@ -39,20 +39,20 @@ fn new_app_sized(
     tag: &str,
     width: f32,
     height: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir(tag);
+) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir(tag);
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(crate::ui::bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -73,19 +73,19 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn apply_json(session: &mut quill::state::Session, json: &str) {
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+fn apply_json(session: &mut oxi::state::Session, json: &str) {
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = std::sync::atomic::AtomicU64::new(session.last_seq.saturating_add(1));
-    if let Some(mut owned) = quill::telegram::client::copy_and_parse(json, &seq, &sink) {
-        owned.seq = quill::telegram::client::LOCAL_ANSWER_SEQ;
+    if let Some(mut owned) = oxi::telegram::client::copy_and_parse(json, &seq, &sink) {
+        owned.seq = oxi::telegram::client::LOCAL_ANSWER_SEQ;
         session.apply(owned);
     }
 }
 
 fn sample_msg(chat_id: i64, id: i64, text: &str) -> ParsedMessage {
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = std::sync::atomic::AtomicU64::new(1);
     let date = 1_700_000_500 + id as i32;
     let escaped = text
@@ -95,16 +95,16 @@ fn sample_msg(chat_id: i64, id: i64, text: &str) -> ParsedMessage {
     let json = format!(
         r#"{{"@type":"updateNewMessage","message":{{"id":{id},"chat_id":{chat_id},"date":{date},"is_outgoing":false,"content":{{"@type":"messageText","text":{{"@type":"formattedText","text":"{escaped}","entities":[]}}}}}}}}"#
     );
-    let env = quill::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse msg");
+    let env = oxi::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse msg");
     match env.envelope.payload {
         EnvelopePayload::Messages(
-            quill::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
+            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
         ) => message,
         other => panic!("unexpected payload: {other:?}"),
     }
 }
 
-fn seed_rich_newsfeed(app: &mut QuillApp, post_count: usize) {
+fn seed_rich_newsfeed(app: &mut OxiApp, post_count: usize) {
     let Some(session) = app.demo_session.as_mut() else {
         panic!("demo session");
     };
@@ -352,9 +352,9 @@ fn anchor_selection_and_scroll_reconciliation_math() {
 fn newsfeed_view_mode_animation_interpolates_height_preserves_anchor_and_honors_reduced_motion(
     cx: &mut TestAppContext,
 ) {
-    quill::power_saving::isolate_for_tests();
-    let _prefs = own_appearance_prefs("quill-newsfeed-anim-anchor");
-    let (app, mut vcx) = new_app_sized(cx, "quill-newsfeed-anim-anchor", 1100., 800.);
+    oxi::power_saving::isolate_for_tests();
+    let _prefs = own_appearance_prefs("oxi-newsfeed-anim-anchor");
+    let (app, mut vcx) = new_app_sized(cx, "oxi-newsfeed-anim-anchor", 1100., 800.);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(false));
     frames(vcx);
@@ -493,21 +493,21 @@ fn newsfeed_view_mode_animation_interpolates_height_preserves_anchor_and_honors_
 
     // Also verify power-saving forced animations off skips animation.
     vcx.update(|_, cx| cx.set_reduce_motion(false));
-    quill::power_saving::set_force_all(true);
+    oxi::power_saving::set_force_all(true);
     vcx.update(|window, cx| window.click("newsfeed-view-mode-toggle", cx));
     app.read_with(vcx, |app, _| {
         assert!(!app.newsfeed.view_transition.is_animating());
     });
-    quill::power_saving::set_force_all(false);
+    oxi::power_saving::set_force_all(false);
 }
 
 #[gpui_kit::test]
 fn newsfeed_return_point_restores_folder_view_mode_search_and_scroll_across_all_entry_paths(
     cx: &mut TestAppContext,
 ) {
-    quill::power_saving::isolate_for_tests();
-    let _prefs = own_appearance_prefs("quill-newsfeed-return-paths");
-    let (app, mut vcx) = new_app_sized(cx, "quill-newsfeed-return-paths", 1200., 820.);
+    oxi::power_saving::isolate_for_tests();
+    let _prefs = own_appearance_prefs("oxi-newsfeed-return-paths");
+    let (app, mut vcx) = new_app_sized(cx, "oxi-newsfeed-return-paths", 1200., 820.);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(true));
     frames(vcx);
@@ -652,9 +652,9 @@ fn newsfeed_return_point_restores_folder_view_mode_search_and_scroll_across_all_
 
 #[gpui_kit::test]
 fn newsfeed_return_escape_precedence_and_stale_clearing(cx: &mut TestAppContext) {
-    quill::power_saving::isolate_for_tests();
-    let _prefs = own_appearance_prefs("quill-newsfeed-esc-stale");
-    let (app, mut vcx) = new_app_sized(cx, "quill-newsfeed-esc-stale", 1200., 800.);
+    oxi::power_saving::isolate_for_tests();
+    let _prefs = own_appearance_prefs("oxi-newsfeed-esc-stale");
+    let (app, mut vcx) = new_app_sized(cx, "oxi-newsfeed-esc-stale", 1200., 800.);
     let vcx = &mut vcx;
     frames(vcx);
 
@@ -688,7 +688,7 @@ fn newsfeed_return_escape_precedence_and_stale_clearing(cx: &mut TestAppContext)
     // before the subsequent Escape returns cleanly to Newsfeed.
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
-            app.open_info_panel_target(quill::state::InfoPanelTarget::Supergroup(13), window, cx);
+            app.open_info_panel_target(oxi::state::InfoPanelTarget::Supergroup(13), window, cx);
         });
     });
     frames(vcx);
@@ -773,12 +773,12 @@ fn newsfeed_return_escape_precedence_and_stale_clearing(cx: &mut TestAppContext)
 
 #[gpui_kit::test]
 fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
-    quill::power_saving::isolate_for_tests();
-    let _prefs = own_appearance_prefs("quill-newsfeed-ux-matrix");
+    oxi::power_saving::isolate_for_tests();
+    let _prefs = own_appearance_prefs("oxi-newsfeed-ux-matrix");
 
     // 1. Wide Classic + Standard + Top folder strip + Light
     let (classic_app, mut classic_vcx) =
-        new_app_sized(cx, "quill-newsfeed-matrix-classic", 1280., 860.);
+        new_app_sized(cx, "oxi-newsfeed-matrix-classic", 1280., 860.);
     let classic_vcx = &mut classic_vcx;
     classic_vcx.update(|window, cx| {
         crate::ui::chat_theme::set_theme_mode(
@@ -794,7 +794,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
             a.theme = ThemeChoice::Light;
             a.auto_night = AutoNight::Off;
             a.layout = LayoutStyle::Classic;
-            a.density = quill::density::Density::Standard;
+            a.density = oxi::density::Density::Standard;
             a.material = Material::Solid;
             a.glassiness = GlassCoverage::Custom(GlassGroups::default());
             a.folder_tabs_view = FolderTabsView::Top;
@@ -822,7 +822,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
 
     // 2. Wide Floating + Glass Full + Compact + Left folder rail + Dark
     let (float_app, mut float_vcx) =
-        new_app_sized(cx, "quill-newsfeed-matrix-floating", 1280., 860.);
+        new_app_sized(cx, "oxi-newsfeed-matrix-floating", 1280., 860.);
     let float_vcx = &mut float_vcx;
     float_vcx.update(|window, cx| {
         crate::ui::chat_theme::set_theme_mode(
@@ -838,7 +838,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
             a.theme = ThemeChoice::Dark;
             a.auto_night = AutoNight::Off;
             a.layout = LayoutStyle::Floating;
-            a.density = quill::density::Density::Compact;
+            a.density = oxi::density::Density::Compact;
             a.material = Material::Glass;
             a.glassiness = GlassCoverage::Notch(Glassiness::Full);
             a.folder_tabs_view = FolderTabsView::Left;
@@ -895,7 +895,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
     // 3. Narrow one-column Floating + Glass Full + Compact (540px, Dark)
     //    followed by Classic + Glass Off + Standard + Light on the same narrow window.
     let (narrow_app, mut narrow_vcx) =
-        new_app_sized(cx, "quill-newsfeed-matrix-narrow", 540., 800.);
+        new_app_sized(cx, "oxi-newsfeed-matrix-narrow", 540., 800.);
     let narrow_vcx = &mut narrow_vcx;
     narrow_vcx.update(|window, cx| {
         crate::ui::chat_theme::set_theme_mode(
@@ -911,7 +911,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
             a.theme = ThemeChoice::Dark;
             a.auto_night = AutoNight::Off;
             a.layout = LayoutStyle::Floating;
-            a.density = quill::density::Density::Compact;
+            a.density = oxi::density::Density::Compact;
             a.material = Material::Glass;
             a.glassiness = GlassCoverage::Notch(Glassiness::Full);
         });
@@ -949,7 +949,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
                 a.theme = ThemeChoice::Light;
                 a.auto_night = AutoNight::Off;
                 a.layout = LayoutStyle::Classic;
-                a.density = quill::density::Density::Standard;
+                a.density = oxi::density::Density::Standard;
                 a.material = Material::Solid;
                 a.glassiness = GlassCoverage::Custom(GlassGroups::default());
             });
@@ -978,7 +978,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
 
     // 4. Medium drawer-band Floating + Glass Full + Compact + Dark (820px)
     let (drawer_app, mut drawer_vcx) =
-        new_app_sized(cx, "quill-newsfeed-matrix-drawer", 820., 800.);
+        new_app_sized(cx, "oxi-newsfeed-matrix-drawer", 820., 800.);
     let drawer_vcx = &mut drawer_vcx;
     drawer_vcx.update(|window, cx| {
         crate::ui::chat_theme::set_theme_mode(
@@ -994,7 +994,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
             a.theme = ThemeChoice::Dark;
             a.auto_night = AutoNight::Off;
             a.layout = LayoutStyle::Floating;
-            a.density = quill::density::Density::Compact;
+            a.density = oxi::density::Density::Compact;
             a.material = Material::Glass;
             a.glassiness = GlassCoverage::Notch(Glassiness::Full);
         });

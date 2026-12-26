@@ -2,7 +2,7 @@
 //! tdesktop's `SendMenu::FillSendMenu` and `AttachSendMenuEffect`
 //! (`menu/menu_send.cpp`).
 //!
-//! A right-click on Send opens the menu (Quill's send options, the kit
+//! A right-click on Send opens the menu (Oxiplane's send options, the kit
 //! popup menu as before). In a chat with a user, with something to send,
 //! a strip of the account's reaction effects sits above it, headed "Add an
 //! animated effect"; its last cell expands it into the full list (search,
@@ -13,7 +13,7 @@
 //! the card elsewhere hides it; a right-click on its button offers sending
 //! silently or on a schedule with the effect.
 //!
-//! The lists and the geometry are `quill::message_effects_picker`; the
+//! The lists and the geometry are `oxi::message_effects_picker`; the
 //! effects themselves come from `getMessageEffect` (`load_effect_picker`).
 #![deny(clippy::indexing_slicing)]
 
@@ -25,15 +25,15 @@ mod strip;
 #[cfg(feature = "demo-capture")]
 mod tests;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::message_effects_picker::picker_offered;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::message_effects_picker::picker_offered;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -237,7 +237,7 @@ impl SendMenu {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Right-click on Send: open the options menu at `position`, with the
     /// effect picker when the chat and the composer allow it.
     pub(super) fn open_send_menu(
@@ -257,7 +257,7 @@ impl QuillApp {
             let _ = live.driver.load_effect_picker();
         }
         let reaction_effects = self.session().map_or(0, |session| {
-            quill::message_effects_picker::picker_lists(
+            oxi::message_effects_picker::picker_lists(
                 &session.stickers.effects,
                 session.premium_possible(),
                 None,
@@ -270,7 +270,7 @@ impl QuillApp {
         // its builder must not read it (the #747 crash).
         let state = self.send_options_state();
         let menu = PopupMenu::build(window, cx, move |menu, _, _| {
-            QuillApp::send_options_menu(owner.clone(), state, menu)
+            OxiApp::send_options_menu(owner.clone(), state, menu)
         });
         // The menu is its window's: its events act on that window's state.
         let dismiss = cx.subscribe_in(&menu, window, |this, _, _: &DismissEvent, window, cx| {
@@ -471,7 +471,7 @@ impl QuillApp {
         let menu = PopupMenu::build(window, cx, move |menu, _, _| {
             // Saved Messages takes reminders, never silent sends
             // (`Type::Reminder`).
-            let menu = if kind == quill::schedule::ScheduleKind::Reminder {
+            let menu = if kind == oxi::schedule::ScheduleKind::Reminder {
                 menu
             } else {
                 let silent = silent.clone();
@@ -586,8 +586,8 @@ impl QuillApp {
 
 /// A listener that runs `f` on the app, for menu items built away from it.
 fn owner_action(
-    cx: &mut Context<QuillApp>,
-    f: impl Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>) + 'static,
+    cx: &mut Context<OxiApp>,
+    f: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
 ) -> Rc<dyn Fn(&mut Window, &mut App)> {
     let owner = cx.entity().downgrade();
     let f = Rc::new(f);

@@ -5,7 +5,7 @@
 //! filtering, and interests live in `sidebar.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::chrome::bars::BarLine;
 use super::super::newsfeed_state::{
     CompactInterestsDrawer, InlineInterestsCard, NewsfeedTab, ViewModeTransition,
@@ -18,17 +18,17 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::settings::NewsfeedViewMode;
-use quill::state::fetch::Fetch;
-use quill::state::{FeedEdge, FeedPage, RecommendedSearch};
-use quill::telegram::envelope::{
+use oxi::lang::{keys, tr};
+use oxi::settings::NewsfeedViewMode;
+use oxi::state::fetch::Fetch;
+use oxi::state::{FeedEdge, FeedPage, RecommendedSearch};
+use oxi::telegram::envelope::{
     NewsfeedItem, NewsfeedRecommendation, ParsedMessage, SponsoredMessage,
 };
 
 const READING_COLUMN_MAX_WIDTH: f32 = 720.0;
 
-impl QuillApp {
+impl OxiApp {
     fn compact_interests_panel_slot(
         &self,
         sidebar_hidden: bool,
@@ -612,7 +612,7 @@ impl QuillApp {
         let recommended = self.session().map(|s| &s.newsfeed.recommended);
         let ads = self
             .session()
-            .filter(|_| !quill::oxi::options::current().disable_ads)
+            .filter(|_| !oxi::oxi::options::current().disable_ads)
             .and_then(|s| s.newsfeed.sponsored(true).ads())
             .cloned();
 
@@ -792,7 +792,7 @@ impl QuillApp {
             .cloned();
         let ads = self
             .session()
-            .filter(|_| !quill::oxi::options::current().disable_ads)
+            .filter(|_| !oxi::oxi::options::current().disable_ads)
             .and_then(|s| s.newsfeed.sponsored(false).ads())
             .cloned();
 

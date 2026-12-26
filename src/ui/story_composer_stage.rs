@@ -3,14 +3,14 @@
 //! or another call's answer.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::Context;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr};
-use quill::state::StoryManageOutcome;
-use quill::story_composer::ComposerStage;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr};
+use oxi::state::StoryManageOutcome;
+use oxi::story_composer::ComposerStage;
 
-impl QuillApp {
+impl OxiApp {
     /// The panel that sent management call `request` shows why it failed
     /// under its story, even when another call took the status slot since
     /// (`StoryManageState::failure` keeps each call's own answer).

@@ -7,7 +7,7 @@
 
 use std::time::Duration;
 
-use quill::connect::OUTGOING_TYPING_INTERVAL_MS;
+use oxi::connect::OUTGOING_TYPING_INTERVAL_MS;
 
 /// The server drops a chat action after a few seconds, so a recording sends
 /// it again this long after the last send.

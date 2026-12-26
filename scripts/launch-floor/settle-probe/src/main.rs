@@ -1,13 +1,13 @@
 //! settle-probe direct|settle LIBRARY
 //!
-//! Loads LIBRARY on a worker thread the way Quill's early-connect worker
+//! Loads LIBRARY on a worker thread the way Oxiplane's early-connect worker
 //! loads TDLib, without (`direct`) or with (`settle`) `first_load::settle`
 //! first, while the main thread takes the dynamic loader's lock once a
 //! millisecond, as AppKit's start-up does. Prints how long the worker's two
 //! steps took and the longest the main thread was held.
 //!
 //! The wait only shows when the system has forgotten LIBRARY and LIBRARY is
-//! inside a notarized bundle: point it at a release Quill.app's
+//! inside a notarized bundle: point it at a release Oxiplane.app's
 //! `Contents/Frameworks/libtdjson.dylib` after
 //! `python3 -c 'import runpy; runpy.run_path("scripts/launch-bench.py")["recycle"]()'`,
 //! and sign the program with the same team's identity and `--options runtime`
@@ -37,7 +37,7 @@ fn main() {
         let loaded = unsafe { libloading::Library::new(&library) };
         let opened = start.elapsed().saturating_sub(settled);
         LOADED.store(true, Ordering::SeqCst);
-        // Never unloaded, as in Quill.
+        // Never unloaded, as in Oxiplane.
         std::mem::forget(loaded);
         (settled, opened)
     });

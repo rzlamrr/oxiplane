@@ -5,15 +5,15 @@
 //! `web_app_request_emoji_status_access` (`web_app_ui/emoji_status.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::OfAccount;
-use quill::lang::{keys, tr};
+use oxi::ids::OfAccount;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// The section, or `None` when the bot has no access to show. Like
     /// tdesktop, the section stays once shown (the profile is not rebuilt
     /// when the switch goes off), so the access can be given again.

@@ -3,7 +3,7 @@
 use super::geolocation::{PromptGate, channel};
 use super::{LOCATE_TIMEOUT, poll_answer_unless};
 use gpui_kit::TestAppContext;
-use quill::location_picker::GeoOutcome;
+use oxi::location_picker::GeoOutcome;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;

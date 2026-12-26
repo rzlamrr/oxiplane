@@ -21,9 +21,9 @@ pub enum Density {
 }
 
 impl Density {
-    /// The sizes this density draws with in Quill's own row scale.
+    /// The sizes this density draws with in Oxiplane's own row scale.
     pub fn metrics(self) -> &'static DensityMetrics {
-        self.metrics_in(RowScale::Quill)
+        self.metrics_in(RowScale::Oxiplane)
     }
 
     /// The sizes this density draws with in a layout's row scale: Web K's
@@ -31,7 +31,7 @@ impl Density {
     /// its own (docs/decisions/floating-layout.md).
     pub fn metrics_in(self, rows: RowScale) -> &'static DensityMetrics {
         match (self, rows) {
-            (Density::Standard, RowScale::Quill) => &STANDARD,
+            (Density::Standard, RowScale::Oxiplane) => &STANDARD,
             (Density::Standard, RowScale::WebK) => &STANDARD_WEBK,
             (Density::Compact, _) => &COMPACT,
         }

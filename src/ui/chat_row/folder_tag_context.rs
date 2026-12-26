@@ -8,19 +8,19 @@ use std::rc::Rc;
 /// render (with the item list it belongs to) and shared by its rows.
 #[derive(Default)]
 pub(in crate::ui) struct FolderTagContext {
-    /// `(id, chip text, colour)` of the folders (`quill::folder_limits::tag_names`).
+    /// `(id, chip text, colour)` of the folders (`oxi::folder_limits::tag_names`).
     pub(in crate::ui) names: Vec<(i32, String, i32)>,
     /// Tags are on (`are_folder_tags_enabled`).
     pub(in crate::ui) show: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The folder chip names plus whether tags are on.
     pub(in crate::ui) fn folder_tag_context(&self) -> Rc<FolderTagContext> {
         Rc::new(
             self.session()
                 .map_or_else(Default::default, |s| FolderTagContext {
-                    names: quill::folder_limits::tag_names(&s.chat_list.chat_folders),
+                    names: oxi::folder_limits::tag_names(&s.chat_list.chat_folders),
                     show: s.chat_list.are_folder_tags_enabled,
                 }),
         )
@@ -44,7 +44,7 @@ impl QuillApp {
             Some(ChatListItem::ArchiveBar) => self.archive_bar_element(selecting, pos_in_set, cx),
             Some(ChatListItem::StoryStrip) => div()
                 .w_full()
-                .h(px(quill::stories_strip::FULL_HEIGHT))
+                .h(px(oxi::stories_strip::FULL_HEIGHT))
                 .into_any_element(),
             Some(ChatListItem::Community {
                 community_id,
@@ -109,7 +109,7 @@ impl QuillApp {
                     online,
                     has_badge,
                     active,
-                    quill::clock::Instant::now(),
+                    oxi::clock::Instant::now(),
                 );
                 let forum = forum.map(|forum| {
                     let icons: Vec<i64> = forum
@@ -173,12 +173,12 @@ impl QuillApp {
                 );
                 // Swipe action for this row (none while selecting).
                 let swipe_label = if selecting {
-                    quill::chat_swipe::SwipeLabel::Disabled
+                    oxi::chat_swipe::SwipeLabel::Disabled
                 } else {
                     self.chat_swipe_label(chat)
                 };
                 let pin_drag = self.chat_list.pin.view().map(|(_, view)| {
-                    let now = quill::clock::Instant::now();
+                    let now = oxi::clock::Instant::now();
                     (view.offset(chat.id.0, now), view.lift(chat.id.0, now))
                 });
                 let row = session_chat_row(
@@ -231,7 +231,7 @@ impl QuillApp {
                         story_ring,
                         video,
                         promotion: self.session().and_then(|s| {
-                            let promotion = quill::promotion::top_promotion(s, chat)?;
+                            let promotion = oxi::promotion::top_promotion(s, chat)?;
                             Some(s.chat_list.psa_labels.row(promotion))
                         }),
                         muted_fg,

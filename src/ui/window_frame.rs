@@ -1,8 +1,8 @@
 //! "Use system window frame" (tdesktop Settings > Advanced, Linux and
 //! Windows only): the operating system draws the window's title bar and
-//! caption buttons instead of Quill's own bar.
+//! caption buttons instead of Oxiplane's own bar.
 //!
-//! Off (tdesktop's default) is Quill's frame: the kit `TitleBar` with its
+//! Off (tdesktop's default) is Oxiplane's frame: the kit `TitleBar` with its
 //! own drag area and, on Linux, its own minimize/maximize/close buttons under
 //! client-side decorations. On, the window asks for server-side decorations
 //! (Linux) or shows the system title bar (Windows), and the bar below the
@@ -16,8 +16,8 @@ use crate::ui::chrome::frames::title_strip;
 use gpui_kit::component::{ActiveTheme, TITLE_BAR_HEIGHT, TitleBar};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::ui_driver::redact::{WINDOW_CHROME, WINDOW_CHROME_CONTENT};
-use quill::layout_style::Look;
+use oxi::agent::ui_driver::redact::{WINDOW_CHROME, WINDOW_CHROME_CONTENT};
+use oxi::layout_style::Look;
 use smallvec::SmallVec;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -175,7 +175,7 @@ mod platform {
 
 /// The frame a new window is created with, from the saved choice (set with
 /// [`set_native`] before the first window opens). Linux defaults to
-/// client-side decorations: Quill's frame is the default, as in tdesktop, and
+/// client-side decorations: Oxiplane's frame is the default, as in tdesktop, and
 /// the kit `TitleBar` draws its caption buttons only then.
 pub(crate) fn window_decorations() -> Option<WindowDecorations> {
     cfg!(target_os = "linux").then(|| {
@@ -187,7 +187,7 @@ pub(crate) fn window_decorations() -> Option<WindowDecorations> {
     })
 }
 
-/// How often GPUI draws a Quill window that asks for frames while another
+/// How often GPUI draws a Oxiplane window that asks for frames while another
 /// window has focus (`WindowOptions::inactive_frame_interval`, for the main
 /// and chat windows). GPUI's default, 33,333 µs, is almost exactly two
 /// 60 Hz vsyncs. With the pacer before gpui-pre 0.3.11, a frame two vsyncs
@@ -222,7 +222,7 @@ pub(crate) fn window_options(title: &str) -> WindowOptions {
 }
 
 /// `TitlebarOptions::appears_transparent` for a new window: false asks
-/// Windows for the system title bar. macOS and Quill's own frame hide it.
+/// Windows for the system title bar. macOS and Oxiplane's own frame hide it.
 pub(crate) fn titlebar_hidden() -> bool {
     !use_native()
 }
@@ -240,7 +240,7 @@ pub(crate) fn traffic_light_inset(window: &Window) -> Pixels {
     }
 }
 
-/// The bar above the window content: the kit `TitleBar` with Quill's own
+/// The bar above the window content: the kit `TitleBar` with Oxiplane's own
 /// frame, or, with the system frame, a slim action row that drops the caption
 /// and the caption buttons (the OS draws both) and the drag area.
 ///
@@ -266,11 +266,11 @@ impl FrameTitleBar {
             children: SmallVec::new(),
             on_close_window: None,
             native: None,
-            strip: quill::layout_style::CLASSIC.look,
+            strip: oxi::layout_style::CLASSIC.look,
         }
     }
 
-    /// The window's title strip, from its chrome (`QuillApp::look`).
+    /// The window's title strip, from its chrome (`OxiApp::look`).
     pub(crate) fn strip(mut self, strip: Look) -> Self {
         self.strip = strip;
         self
@@ -283,7 +283,7 @@ impl FrameTitleBar {
         self
     }
 
-    /// The window title, shown only in Quill's own bar.
+    /// The window title, shown only in Oxiplane's own bar.
     pub(crate) fn caption(mut self, caption: impl IntoElement) -> Self {
         self.caption = Some(caption.into_any_element());
         self
@@ -296,7 +296,7 @@ impl FrameTitleBar {
         self
     }
 
-    /// The close button of Quill's own bar (Linux).
+    /// The close button of Oxiplane's own bar (Linux).
     pub(crate) fn on_close_window(
         mut self,
         f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
@@ -390,8 +390,8 @@ impl RenderOnce for FrameTitleBar {
                 title_strip(TitleBar::new(), self.strip)
                     .when_some(on_close, |bar, close| {
                         bar.on_close_window(move |event, window, cx| {
-                            if !quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-                                quill::agent::ui_driver::guard::HardSurface::Window,
+                            if !oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+                                oxi::agent::ui_driver::guard::HardSurface::Window,
                             ) {
                                 close(event, window, cx);
                             }

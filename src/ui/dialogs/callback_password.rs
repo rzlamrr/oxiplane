@@ -1,8 +1,8 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::InputState;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
 /// B1: password prompt for an `inlineKeyboardButtonTypeCallbackWithPassword`
 /// button press (TDLib 1.8.67, `schema/td_api.tl:3789`). Submits the entered
 /// Slice A2: which form the two-step verification overlay shows.
@@ -35,7 +35,7 @@ pub struct CallbackPasswordDialog {
 impl CallbackPasswordDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         chat_id: ChatId,
         message_id: MessageId,
         data: Vec<u8>,

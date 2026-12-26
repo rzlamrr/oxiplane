@@ -103,7 +103,7 @@ pub(in crate::ui) fn landing_error(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Bring the open history to `goal`: scroll its row to the top now,
     /// and correct after each paint. `false` when the rows don't hold it.
     pub(in crate::ui) fn start_landing(

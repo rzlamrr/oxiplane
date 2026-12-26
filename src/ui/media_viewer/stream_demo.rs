@@ -2,14 +2,14 @@
 //! opens the media viewer on a `supports_streaming: true` video before full
 //! download completes, showing buffered ranges on the scrubber.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_media_allowlist, demo_thumb_png_path, seed_ready_media_session};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::client::copy_and_parse;
 use serde_json::json;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -29,16 +29,16 @@ const STREAM_THUMB_FILE: i32 = 2950;
 const STREAM_CLIP_FILE: i32 = 2951;
 
 fn seed_streaming_video(
-    session: &mut quill::state::Session,
+    session: &mut oxi::state::Session,
     sink: &Arc<dyn DiagnosticSink>,
     seq: &AtomicU64,
 ) {
-    let fixture = std::env::var("QUILL_DEMO_STREAM_CLIP")
+    let fixture = std::env::var("OXI_DEMO_STREAM_CLIP")
         .ok()
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| demo_media_allowlist().join("demo-clip.mp4"));
     let size = std::fs::metadata(&fixture).map_or(1_000_000i64, |m| m.len() as i64);
-    let pct = std::env::var("QUILL_DEMO_STREAM_PREFIX_PCT")
+    let pct = std::env::var("OXI_DEMO_STREAM_PREFIX_PCT")
         .ok()
         .and_then(|v| v.parse::<i64>().ok())
         .map_or(45, |p| p.clamp(1, 99));
@@ -144,7 +144,7 @@ fn seed_streaming_video(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_video_streaming(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -152,7 +152,7 @@ impl QuillApp {
             seed_streaming_video(session, &sink, &self.demo_ui.seq);
         }
         self.open_media_viewer(ChatId(CHAT), MessageId(STREAM_MSG), cx);
-        let hover = std::env::var("QUILL_DEMO_HOVER_FRACTION")
+        let hover = std::env::var("OXI_DEMO_HOVER_FRACTION")
             .ok()
             .and_then(|v| v.parse::<f32>().ok())
             .map_or(0.45, |f| f.clamp(0.0, 1.0));

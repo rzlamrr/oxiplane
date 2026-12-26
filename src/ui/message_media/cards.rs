@@ -1,7 +1,7 @@
 //! Contact cards and dice.
 
 use super::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// What the viewer knows about a shared contact's Telegram account, which
 /// picks the card's buttons (tdesktop `HistoryView::Contact`).
@@ -53,13 +53,13 @@ impl ContactCardState {
 /// gate anyway. The vCard is kept in the model but not rendered.
 pub(in crate::ui) fn contact_row(
     row_id: u64,
-    contact: &quill::telegram::envelope::ContactContent,
+    contact: &oxi::telegram::envelope::ContactContent,
     state: ContactCardState,
     photo: Option<PathBuf>,
     // The bubble's room: the msgMaxWidth cap (or a narrow history's), with
     // no bubble padding to leave out in the plain look.
     room: crate::ui::history::bubble_width::BubbleRoom,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let name = contact.display_name();
     let shown = if name.is_empty() {
@@ -121,7 +121,7 @@ pub(in crate::ui) fn contact_row(
             .on_click(cx.listener(move |this, _, window, cx| {
                 if state == ContactCardState::Known {
                     this.open_avatar_profile(
-                        quill::telegram::envelope::MessageSender::User { user_id },
+                        oxi::telegram::envelope::MessageSender::User { user_id },
                         window,
                         cx,
                     );

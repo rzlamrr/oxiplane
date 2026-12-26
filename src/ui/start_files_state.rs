@@ -1,12 +1,12 @@
 //! Files that arrived from outside the window (the Windows "Send to" menu,
-//! `quill <file>`) and are waiting for the user to pick a chat.
+//! `oxi <file>`) and are waiting for the user to pick a chat.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::composer::{SendKeyMode, should_send_on_enter};
-use quill::lang::{keys, tr};
+use oxi::composer::{SendKeyMode, should_send_on_enter};
+use oxi::lang::{keys, tr};
 use std::path::PathBuf;
 
 /// The "Forward to…" chooser (tdesktop `MainWidget::handleStartFiles`):
@@ -65,7 +65,7 @@ pub(crate) struct StartFilesUi {
 }
 
 impl StartFilesUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let search = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_MISC_SEARCH_CHATS))
@@ -85,7 +85,7 @@ impl StartFilesUi {
                         let marked =
                             state.update(cx, |input, cx| input.marked_text_range(window, cx));
                         if should_send_on_enter(
-                            quill::composer::enter_event_from_kit(*shift, *secondary, marked),
+                            oxi::composer::enter_event_from_kit(*shift, *secondary, marked),
                             SendKeyMode::Enter,
                         ) {
                             this.choose_first_start_files_chat(window, cx);

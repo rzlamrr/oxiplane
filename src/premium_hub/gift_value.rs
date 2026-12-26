@@ -219,7 +219,7 @@ pub fn row_value(collectible: &super::upgraded::Collectible) -> Option<String> {
 }
 
 /// tdesktop `FormatValuePrice`: "~" when approximate, then the amount
-/// with the currency sign in front ("$1,234.50"; Quill's fiat formatter,
+/// with the currency sign in front ("$1,234.50"; Oxiplane's fiat formatter,
 /// two decimals for most currencies).
 pub fn format_value_price(amount: i64, currency: &str, approximately: bool) -> String {
     let exponent = crate::telegram::envelope::currency_exponent(currency);

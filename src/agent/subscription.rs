@@ -1,4 +1,4 @@
-//! One connection's `quill://unread` subscription: whether a watcher thread
+//! One connection's `oxi://unread` subscription: whether a watcher thread
 //! runs for it, and which one. A watcher runs only while the subscription
 //! holds its own token, so an unsubscribe followed by a subscribe retires
 //! the old watcher instead of running two, and the connection ending
@@ -46,7 +46,7 @@ impl Subscription {
     /// Unsubscribe, or the connection ended: every watcher stops.
     pub(super) fn stop(&self) {
         *crate::locks::lock_or_recover(&self.0) = Stage::None;
-        // A watcher parked while Quill is locked or signed out ends now.
+        // A watcher parked while Oxiplane is locked or signed out ends now.
         crate::agent::events::wake_waiters();
     }
 

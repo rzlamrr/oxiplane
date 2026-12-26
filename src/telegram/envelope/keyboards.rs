@@ -186,7 +186,7 @@ pub struct RequestChatSpec {
 
 /// B1: `LoginUrlInfo` (TDLib 1.8.67, `schema/td_api.tl:3862` /
 /// `:3869`) — the `getLoginUrlInfo` answer for a login-URL button press.
-/// `Failed` is Quill's own synthesis (not a TDLib constructor): on error
+/// `Failed` is Oxiplane's own synthesis (not a TDLib constructor): on error
 /// the button degrades to an ordinary URL button, per the `getLoginUrl`
 /// schema doc comment.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -6,33 +6,33 @@
 #![cfg(feature = "demo-capture")]
 #![allow(clippy::unwrap_used, reason = "test code")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::FileId;
-use quill::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::ids::FileId;
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
 
 const EMOJI: &str = "\u{1fae0}";
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -66,17 +66,17 @@ fn sticker(id: i64) -> StickerItem {
 
 /// What TDLib's `searchStickers` and `getAnimatedEmoji` answers leave
 /// for the typed emoji.
-fn hold_suggestions(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn hold_suggestions(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             let stickers = &mut session.stickers.stickers;
-            stickers.suggest_for = quill::state::SuggestFor::Asked {
+            stickers.suggest_for = oxi::state::SuggestFor::Asked {
                 emoji: EMOJI.into(),
-                request: quill::ids::RequestId(0),
+                request: oxi::ids::RequestId(0),
             };
             stickers.suggestions = vec![sticker(1), sticker(2)];
             let emoji = &mut session.stickers.emoji;
-            emoji.animated = quill::emoji::AnimatedSuggestion::Ready {
+            emoji.animated = oxi::emoji::AnimatedSuggestion::Ready {
                 emoji: EMOJI.into(),
                 sticker: Some(sticker(3)),
             };
@@ -87,7 +87,7 @@ fn hold_suggestions(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 }
 
 /// Which suggestion rows the composer shows: (stickers, animated emoji).
-fn shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (bool, bool) {
+fn shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (bool, bool) {
     app.update(vcx, |app, cx| {
         (
             app.sticker_suggestions_row(cx).is_some(),
@@ -146,19 +146,19 @@ fn escape_closes_the_suggestions_until_the_text_changes(cx: &mut TestAppContext)
     assert_eq!(shown(&app, vcx), (true, true));
 }
 
-fn composer_text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn composer_text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| app.composer.read(cx).value().to_string())
 }
 
 /// Click the suggested sticker the way its cell does.
-fn send_suggested(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn send_suggested(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| app.send_sticker_cell(&sticker(1), window, cx));
     });
     frames(vcx);
 }
 
-fn type_in_composer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &str) {
+fn type_in_composer(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, text: &str) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.composer.update(cx, |input, cx| input.focus(window, cx));
@@ -188,7 +188,7 @@ fn sending_the_animated_emoji_clears_its_emoji(cx: &mut TestAppContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             let emoji = &mut session.stickers.emoji;
-            emoji.animated = quill::emoji::AnimatedSuggestion::Ready {
+            emoji.animated = oxi::emoji::AnimatedSuggestion::Ready {
                 emoji: EMOJI.into(),
                 sticker: Some(sticker(3)),
             };

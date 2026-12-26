@@ -3,7 +3,7 @@
 #![cfg(feature = "demo-capture")]
 
 use super::task_rig_tests::*;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::media_panel::PanelTab;
 use gpui_kit::{Entity, Modifiers, TestAppContext, VisualTestContext};
 
@@ -39,10 +39,10 @@ fn the_emoji_button_does_not_throw_a_recording_away(cx: &mut TestAppContext) {
 fn the_discard_answer_decides_the_chat_switch(cx: &mut TestAppContext) {
     let (app, mut vcx) = demo_app(cx);
     let vcx = &mut vcx;
-    let open = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let open = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.open_chat_id())
     };
-    let ask = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let ask = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         record(app, vcx);
         app.update_in(vcx, |app, window, cx| {
             app.select_listed_chat(OTHER, window, cx)
@@ -120,11 +120,11 @@ fn the_time_limit_does_not_send_what_the_user_is_discarding(cx: &mut TestAppCont
 use super::forum_rig_tests::act;
 use super::topic_jump_tests::{FORUM, Forum, OLD_PHOTO, PHOTOS, TALK};
 use gpui_kit::test::TestWindowExt as _;
-use quill::ids::{AccountKey, ChatId, MessageId, TopicId};
+use oxi::ids::{AccountKey, ChatId, MessageId, TopicId};
 use serde_json::{Value, json};
 
 /// The recording goes on and the box asks about it, with nothing moved.
-pub(super) fn assert_asks(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn assert_asks(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     frames(vcx);
     assert!(
         app.read_with(vcx, |app, _| app.recording_active()),
@@ -141,19 +141,19 @@ pub(super) fn click(vcx: &mut VisualTestContext, id: &'static str) {
     frames(vcx);
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.read_with(vcx, |app, _| app.open_chat_id())
 }
 
 /// A private chat of the demo other than the open one, and its user.
-fn another_private_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (ChatId, i64) {
+fn another_private_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (ChatId, i64) {
     app.read_with(vcx, |app, _| {
         let session = app.session().expect("session");
         let mut chats: Vec<_> = session
             .chats
             .values()
             .filter_map(|chat| match chat.kind {
-                quill::telegram::envelope::ChatKind::Private { user_id } => {
+                oxi::telegram::envelope::ChatKind::Private { user_id } => {
                     Some((chat.id, user_id.0))
                 }
                 _ => None,
@@ -203,7 +203,7 @@ fn recording_in_a_topic(cx: &mut TestAppContext) -> Forum {
 /// `go` asks before it leaves "Talk".
 fn leaving_talk_asks(
     cx: &mut TestAppContext,
-    go: impl FnOnce(&mut QuillApp, &mut gpui_kit::Window, &mut gpui_kit::Context<QuillApp>),
+    go: impl FnOnce(&mut OxiApp, &mut gpui_kit::Window, &mut gpui_kit::Context<OxiApp>),
 ) -> Forum {
     let mut forum = recording_in_a_topic(cx);
     act(&mut forum, go);
@@ -354,7 +354,7 @@ fn comments_resolving_during_a_recording_ask(cx: &mut TestAppContext) {
 /// Whatever the view shows by then, the message goes where it was begun.
 fn the_recording_goes_to_its_own_topic(cx: &mut TestAppContext, at_limit: bool) {
     let mut forum = recording_in_a_topic(cx);
-    let _ = std::fs::write(std::env::temp_dir().join("quill-pickers-audit.ogg"), b"x");
+    let _ = std::fs::write(std::env::temp_dir().join("oxi-pickers-audit.ogg"), b"x");
     // A move nothing asked about (the driver's own).
     act(&mut forum, |app, _, _| {
         if let Some(live) = app.live.as_mut() {
@@ -393,9 +393,9 @@ fn the_time_limit_sends_to_the_topic_the_recording_began_in(cx: &mut TestAppCont
 /// then "Discard".
 fn asked_then_discarded(
     cx: &mut TestAppContext,
-    go: impl FnOnce(&mut QuillApp, &mut gpui_kit::Window, &mut gpui_kit::Context<QuillApp>),
-    before: impl Fn(&QuillApp, &gpui_kit::App),
-    after: impl Fn(&QuillApp, &gpui_kit::App),
+    go: impl FnOnce(&mut OxiApp, &mut gpui_kit::Window, &mut gpui_kit::Context<OxiApp>),
+    before: impl Fn(&OxiApp, &gpui_kit::App),
+    after: impl Fn(&OxiApp, &gpui_kit::App),
 ) {
     let (app, mut vcx) = demo_app(cx);
     let vcx = &mut vcx;
@@ -447,7 +447,7 @@ fn a_bot_command_from_a_profile_waits_with_its_chat(cx: &mut TestAppContext) {
     let (app, mut vcx) = demo_app(cx);
     let vcx = &mut vcx;
     let (chat, user) = another_private_chat(&app, vcx);
-    let commands = |app: &QuillApp, chat: ChatId| {
+    let commands = |app: &OxiApp, chat: ChatId| {
         app.session()
             .and_then(|session| session.histories.get(&chat.0))
             .map_or(0, |history| {
@@ -488,7 +488,7 @@ fn restarting_a_bot_waits_with_its_chat(cx: &mut TestAppContext) {
             chat.blocked = true;
         }
     });
-    let blocked = move |app: &QuillApp| {
+    let blocked = move |app: &OxiApp| {
         app.session()
             .and_then(|session| session.chats.get(&chat.0))
             .is_some_and(|chat| chat.blocked)
@@ -552,7 +552,7 @@ fn a_chat_picked_for_files_from_outside_asks(cx: &mut TestAppContext) {
     let (app, mut vcx) = demo_app(cx);
     let vcx = &mut vcx;
     record(&app, vcx);
-    let file = std::env::temp_dir().join("quill-recording-leave.txt");
+    let file = std::env::temp_dir().join("oxi-recording-leave.txt");
     let _ = std::fs::write(&file, b"x");
     app.update_in(vcx, |app, window, cx| {
         app.begin_start_files(vec![file.clone()], cx);
@@ -593,7 +593,7 @@ fn a_notification_click_asks(cx: &mut TestAppContext) {
     asked_then_discarded(
         cx,
         |app, window, cx| {
-            app.run_notification_action(OTHER, quill::notify::NotificationAction::Open, window, cx)
+            app.run_notification_action(OTHER, oxi::notify::NotificationAction::Open, window, cx)
         },
         |_, _| {},
         |app, _| assert_eq!(app.open_chat_id(), Some(OTHER)),
@@ -633,7 +633,7 @@ fn the_share_boxs_continue_in_chat_asks(cx: &mut TestAppContext) {
     asked_then_discarded(
         cx,
         |app, window, cx| {
-            let draft = quill::composer::ForwardDraft::from_message(
+            let draft = oxi::composer::ForwardDraft::from_message(
                 CHAT,
                 TopicId::None,
                 MessageId(1),

@@ -3,7 +3,7 @@
 use super::send_bot_command::{MenuSendOutcome, MenuSendStage, MenuToken};
 use super::*;
 use crate::ui::composer_sends::SendOnce;
-use quill::composer::{commands_with_username, complete_command_at};
+use oxi::composer::{commands_with_username, complete_command_at};
 use std::ops::Range;
 
 /// The bot command list above the composer. Telegram Desktop opens the same
@@ -55,7 +55,7 @@ enum PickSource {
     Button,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The `/command` token before the caret: its byte range (from the `/`
     /// to the caret) and the text typed after the `/`. tdesktop opens the
     /// menu only for a command at the start of the field, and not over a
@@ -80,7 +80,7 @@ impl QuillApp {
         let text = self.composer.read(cx).value();
         // Bots slice: the `@bot` inline trigger owns the composer start —
         // the `/` menu never competes with the inline-results dropdown.
-        let inline_active = quill::composer::inline_query_trigger(&text).is_some();
+        let inline_active = oxi::composer::inline_query_trigger(&text).is_some();
         // tdesktop turns command autocomplete off while a message is edited.
         let triggered =
             self.command_trigger(cx).is_some() && !inline_active && !self.chat_ui.is_editing();
@@ -131,7 +131,7 @@ impl QuillApp {
             usize::from(
                 items
                     .first()
-                    .is_some_and(|i| i.quick_reply == Some(quill::quick_replies::EDIT_ROW)),
+                    .is_some_and(|i| i.quick_reply == Some(oxi::quick_replies::EDIT_ROW)),
             )
         });
         self.chat_ui.command_menu.select(first);
@@ -237,7 +237,7 @@ impl QuillApp {
         if filtered.is_empty() {
             return None;
         }
-        Some((prefix, quill::quick_replies::with_edit_row(filtered)))
+        Some((prefix, oxi::quick_replies::with_edit_row(filtered)))
     }
 
     /// Enter with the menu open sends the highlighted command at once
@@ -285,8 +285,8 @@ impl QuillApp {
             return false;
         };
         match item.quick_reply {
-            Some(quill::quick_replies::EDIT_ROW) => {
-                self.send_quick_reply_row(quill::quick_replies::EDIT_ROW, window, cx)
+            Some(oxi::quick_replies::EDIT_ROW) => {
+                self.send_quick_reply_row(oxi::quick_replies::EDIT_ROW, window, cx)
             }
             _ => self.insert_command_menu_index(index, window, cx),
         }
@@ -411,7 +411,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The pick's source and the prefix that decides `/command@bot`.
     /// A picked command is on its way: its token leaves the field (the text
     /// after the caret stays, tdesktop keeps `getTextWithTagsPart(cursor)`,

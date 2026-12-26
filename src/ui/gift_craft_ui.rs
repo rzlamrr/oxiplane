@@ -7,7 +7,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::gift_market_state::{CraftStage, MarketBox};
 use super::gift_market_ui::{BoxView, collectible_tile, feature_row, two_line_button};
 use super::gift_resale_buy::attribute_row;
@@ -20,16 +20,16 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::gift_market::{
+use oxi::clock::Instant;
+use oxi::gift_market::{
     CRAFT_SLOTS, CraftGate, CraftGift, CraftResult, CraftRun, CraftSession, GiftMarketState,
     attribute_chances, craft_colors, craft_failed_text, format_percent, shows_craftable_link,
 };
-use quill::ids::RequestId;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{civil_local, hhmm, now_unix, short_month_name};
-use quill::premium_hub::ReceivedGift;
-use quill::telegram::envelope::StickerContent;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{civil_local, hhmm, now_unix, short_month_name};
+use oxi::premium_hub::ReceivedGift;
+use oxi::telegram::envelope::StickerContent;
 
 /// The forge runs at least this long, like tdesktop's animation.
 pub(super) const FORGE_SECONDS: f32 = 3.;
@@ -141,7 +141,7 @@ fn craft_panel(count: usize) -> Div {
         ))
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn craft_session(&self) -> Option<&CraftSession> {
         self.session()
             .and_then(|s| s.payments.gift_market.craft.as_ref())

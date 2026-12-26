@@ -22,7 +22,7 @@ pub(crate) struct FrameUi {
     /// clock tick (0: nothing animated rendered); see `frame_clock`.
     pub(super) animation_demand: std::cell::Cell<u32>,
     /// What asked for the next tick: cached slices by entity id, `None`
-    /// for `QuillApp` itself (see `frame_clock`).
+    /// for `OxiApp` itself (see `frame_clock`).
     pub(super) animation_targets: std::cell::RefCell<std::collections::HashSet<Option<EntityId>>>,
     /// The next tick's targets that need no draw while nothing they show
     /// changes (`request_app_tick_unless`).
@@ -36,8 +36,8 @@ pub(crate) struct FrameUi {
     /// window while no main or chat window is): the next tick moves the
     /// window views alone.
     pub(super) own_window_tick: std::cell::Cell<bool>,
-    /// Whether a Quill window is active, the main one or a chat window
-    /// (`QuillApp::follow_windows`): like tdesktop (`isGifPausedAtLeastFor`
+    /// Whether a Oxiplane window is active, the main one or a chat window
+    /// (`OxiApp::follow_windows`): like tdesktop (`isGifPausedAtLeastFor`
     /// → `!widget()->isActive()`), animated stickers and emoji hold still
     /// while none is. One cell: `frame_clock::AppGate` holds this same
     /// cell for the readers that only have a window (the clips' frame
@@ -55,11 +55,11 @@ pub(crate) struct FrameUi {
     /// The title last handed to the platform window (`window_chrome`).
     pub(super) window_title_shown: std::cell::RefCell<String>,
     /// Unread badge memo for the title (`tray::badge_cache`).
-    pub(super) title_badge: std::cell::RefCell<quill::tray::badge_cache::BadgeCache>,
+    pub(super) title_badge: std::cell::RefCell<oxi::tray::badge_cache::BadgeCache>,
     /// `media_display_roots`, computed once per frame (rows ask for it
     /// one by one, and it touches the file system).
     pub(super) media_roots_frame: std::cell::Cell<Option<std::rc::Rc<[PathBuf]>>>,
-    /// The main window's last frame `QuillApp::main_frame_starts` ran for.
+    /// The main window's last frame `OxiApp::main_frame_starts` ran for.
     pub(super) frame_started: std::cell::Cell<u64>,
     /// The chat or call window's view being drawn: animated content asks
     /// ticks for it, not for the app. Not `windows.scope`, which input in a
@@ -74,10 +74,10 @@ pub(crate) struct FrameUi {
     /// content grid (`frame_clock::ClockTiming`).
     pub(super) clock_timing: std::cell::Cell<Option<super::frame_clock::ClockTiming>>,
     /// The main window's refresh period as its display reports it, as of
-    /// its last frame (`QuillApp::note_frame_timing`).
+    /// its last frame (`OxiApp::note_frame_timing`).
     pub(super) main_refresh: std::cell::Cell<Option<std::time::Duration>>,
     /// What the main window's animation layers drew since their ticks
-    /// (`QuillApp::note_layer_drawn`).
+    /// (`OxiApp::note_layer_drawn`).
     pub(super) layers_drawn: std::cell::RefCell<super::layer_draws::LayerDraws>,
     /// History motion: new-message reveal and selection-mode fades. The
     /// window's in place: a chat window swaps in its own (`slot`).
@@ -151,8 +151,8 @@ impl FrameUi {
         self.window_state_save = StateSaveTimer::Idle;
     }
 
-    pub(super) fn new(cx: &mut Context<QuillApp>) -> Self {
-        let stored = quill::settings::load_window_state();
+    pub(super) fn new(cx: &mut Context<OxiApp>) -> Self {
+        let stored = oxi::settings::load_window_state();
         Self {
             animation_demand: Default::default(),
             animation_targets: Default::default(),
@@ -175,17 +175,17 @@ impl FrameUi {
             layers_drawn: Default::default(),
             motion: Default::default(),
             sidebar_width: px(
-                stored.map_or(quill::settings::DEFAULT_SIDEBAR_WIDTH, |state| {
+                stored.map_or(oxi::settings::DEFAULT_SIDEBAR_WIDTH, |state| {
                     state.sidebar_width
                 }),
             ),
             sidebar: super::sidebar_reveal::SidebarReveal::new(
                 stored.is_some_and(|state| state.sidebar_hidden),
-                quill::clock::Instant::now(),
+                oxi::clock::Instant::now(),
             ),
             focus_drawer: cx.focus_handle(),
-            panels: super::panel_reveal::PanelReveal::new(quill::clock::Instant::now()),
-            surfaces: super::surface_reveal::Surfaces::new(quill::clock::Instant::now()),
+            panels: super::panel_reveal::PanelReveal::new(oxi::clock::Instant::now()),
+            surfaces: super::surface_reveal::Surfaces::new(oxi::clock::Instant::now()),
             main_width: px(0.),
             window_state_save: StateSaveTimer::Idle,
             capture_blocked: false,

@@ -5,7 +5,7 @@
 use super::forum_rig_tests::*;
 use crate::ui::topic_jump_tests::Forum;
 use gpui_kit::TestAppContext;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use serde_json::{Value, json};
 
 /// A scheduled message Telegram refused does not read as one that
@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 #[gpui_kit::test]
 fn a_refused_scheduled_message_does_not_look_scheduled(cx: &mut TestAppContext) {
     use crate::ui::scheduled::scheduled_message_label;
-    use quill::schedule::ScheduleKind;
+    use oxi::schedule::ScheduleKind;
     let mut forum = Forum::new(cx);
     chat(&mut forum, CLUB, false, "Club");
     status(&mut forum, CLUB, false, member());

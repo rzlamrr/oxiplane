@@ -10,7 +10,7 @@
 //!   inside the standard bot profile opening the existing widget consent dialog.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::profile_modal::MODAL_WIDTH;
 use crate::ui::shell_layout::INFO_PANEL_WIDTH;
 use crate::ui::widget_bubble::{
@@ -26,16 +26,16 @@ use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::message_widget::storage;
-use quill::message_widget::surface::{
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::message_widget::storage;
+use oxi::message_widget::surface::{
     ContentSafeArea, PAGE_MAX_HEIGHT, SafeArea, Surface, WidgetViewer, bot_profile_context_json,
 };
-use quill::message_widget::{Lifecycle, MIN_HEIGHT, PLACEHOLDER_HEIGHT, WidgetKey};
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::BotProfileWidget;
+use oxi::message_widget::{Lifecycle, MIN_HEIGHT, PLACEHOLDER_HEIGHT, WidgetKey};
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::BotProfileWidget;
 use std::sync::Arc;
 
 /// Default viewport height (CSS px) passed to `Surface::Profile` before the
@@ -48,7 +48,7 @@ const HEADER_SAFE_TOP: f64 = 44.0;
 /// `contentSafeArea.bottom` while `!is_bot_started`.
 const START_BAR_SAFE_BOTTOM: f64 = 56.0;
 
-impl QuillApp {
+impl OxiApp {
     /// Eligible bot profile widget for `bot_user_id`: the user must be an
     /// unrestricted bot whose `botInfo.profile_widget` carries non-empty HTML.
     pub(in crate::ui) fn bot_profile_widget(&self, bot_user_id: i64) -> Option<&BotProfileWidget> {

@@ -1,15 +1,15 @@
 //! Screenshot demos: the action rows of a bot's and a channel's info panel.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::bots::apply_ready_bot_chat;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::{InfoPanelTarget, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::{InfoPanelTarget, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -18,14 +18,14 @@ register_demos![
     // link, its info panel open: Bot Help, Bot Settings, Bot Privacy
     // Policy, Report and Stop and block bot.
     DemoSpec::chats("ready-info-bot", "screenshot demo — bot info panel actions")
-        .setup(QuillApp::demo_info_bot),
+        .setup(OxiApp::demo_info_bot),
     // A public channel the viewer has not joined, info panel open: Join
     // Channel and Report.
     DemoSpec::chats(
         "ready-info-channel-left",
         "screenshot demo — channel info panel, not joined"
     )
-    .setup(QuillApp::demo_info_channel_left),
+    .setup(OxiApp::demo_info_channel_left),
 ];
 
 const BOT: i64 = 21;
@@ -40,7 +40,7 @@ fn apply_all(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64, jso
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_info_bot(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

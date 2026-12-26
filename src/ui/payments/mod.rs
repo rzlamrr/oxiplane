@@ -1,10 +1,10 @@
 //! buy buttons, payment dialogs, login-URL confirms.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::country_box::CountryHost;
 use super::message_text::format_unix_date_time;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -14,16 +14,16 @@ use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{LoginUrlRequest, Session};
-use quill::telegram::envelope::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{LoginUrlRequest, Session};
+use oxi::telegram::envelope::{
     LoginUrlInfo, PaymentFormData, PaymentFormTypeData, StarSubscriptionData,
     StarSubscriptionPricing, StarSubscriptionTypeData, format_payment_price, price_parts_total,
 };
-use quill::telegram::requests::{input_credentials_new, input_credentials_saved};
+use oxi::telegram::requests::{input_credentials_new, input_credentials_saved};
 
-impl QuillApp {
+impl OxiApp {
     /// Slice P1: create the checkout dialog inputs, prefilling the order
     /// fields from the form's `saved_order_info` (schema:4720) when present.
     pub(super) fn open_payment_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -67,7 +67,7 @@ impl QuillApp {
     /// show a web view. Another invoice's checkout stays open.
     pub(super) fn open_payment_verification(
         &mut self,
-        step: &quill::state::PaymentVerification,
+        step: &oxi::state::PaymentVerification,
         cx: &mut Context<Self>,
     ) {
         // The poll drains the step: the page is the checkout's, so a
@@ -96,7 +96,7 @@ impl QuillApp {
     pub(super) fn close_payment_receipt(&mut self, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut() {
             // box-host: closing the receipt, nothing to host
-            live.driver.session.payments.receipt = quill::state::ReceiptStage::Closed;
+            live.driver.session.payments.receipt = oxi::state::ReceiptStage::Closed;
         }
         cx.notify();
     }
@@ -109,9 +109,9 @@ impl QuillApp {
         mut body: Div,
         form: &PaymentFormData,
         dialog: &PaymentDialog,
-        invoice: &quill::telegram::envelope::InvoiceForm,
-        additional_options: &[quill::telegram::envelope::PaymentOption],
-        saved_credentials: &[quill::telegram::envelope::SavedCredential],
+        invoice: &oxi::telegram::envelope::InvoiceForm,
+        additional_options: &[oxi::telegram::envelope::PaymentOption],
+        saved_credentials: &[oxi::telegram::envelope::SavedCredential],
         session: &Session,
         cx: &mut Context<Self>,
     ) -> Div {
@@ -430,7 +430,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         let sent = self.live.as_mut().map(|live| {
-            live.driver.session.payments.receipt = quill::state::ReceiptStage::Closed;
+            live.driver.session.payments.receipt = oxi::state::ReceiptStage::Closed;
             live.driver.fetch_payment_receipt(chat_id, message_id)
         });
         if !matches!(sent, Some(Ok(_))) {
@@ -569,7 +569,7 @@ impl QuillApp {
         request: Option<LoginUrlRequest>,
         cx: &mut Context<Self>,
     ) {
-        use quill::agent::ui_driver::guard;
+        use oxi::agent::ui_driver::guard;
         let from_agent = request.as_ref().is_some_and(|request| request.from_agent);
         if guard::with_injecting(from_agent, || {
             guard::refuse_if_injecting("sign in to sites with a bot's login button")
@@ -644,7 +644,7 @@ fn subscription_row(
     chat_titles: &std::collections::HashMap<i64, String>,
     mutating: bool,
     confirming: Option<&str>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement {
     let title = match &sub.sub_type {
         // `starSubscriptionTypeBot` carries its own title (schema:1246);
@@ -663,8 +663,8 @@ fn subscription_row(
                 StarSubscriptionTypeData::Unknown => tr(keys::Q_MONEY_SUBSCRIPTION).to_string(),
             }),
     };
-    let now = quill::clock::SystemTime::now()
-        .duration_since(quill::clock::UNIX_EPOCH)
+    let now = oxi::clock::SystemTime::now()
+        .duration_since(oxi::clock::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
         .unwrap_or(0);
     let expired = (sub.expiration_date as i64) <= now;
@@ -810,14 +810,14 @@ crate::ui::shell::register_dialogs! {
     PaymentForm => DialogSpec::new(
         3500,
         |app| app.payment_dialog_visible(),
-        QuillApp::build_payment_dialog,
+        OxiApp::build_payment_dialog,
     )
     .close(|app, _, cx| app.close_payment_dialog(cx)),
 
     PaymentReceipt => DialogSpec::new(
         3600,
         |app| app.session().is_some_and(|s| s.payments.receipt.is_open()),
-        QuillApp::build_payment_receipt_dialog,
+        OxiApp::build_payment_receipt_dialog,
     )
 
     .close(|app, _, cx| app.close_payment_receipt(cx)),
@@ -827,7 +827,7 @@ crate::ui::shell::register_dialogs! {
     Subscriptions => DialogSpec::new(
         3700,
         |app| app.session().is_some_and(|s| s.payments.subscriptions.is_open()),
-        QuillApp::build_subscriptions_dialog,
+        OxiApp::build_subscriptions_dialog,
     )
     .close(|app, _, cx| app.close_subscriptions(cx)),
 }

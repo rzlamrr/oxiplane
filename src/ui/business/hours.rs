@@ -2,7 +2,7 @@
 //! (tdesktop `settings_working_hours.cpp`).
 
 use super::{DayRow, HoursDraft, Leave, View};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Input;
@@ -11,14 +11,14 @@ use gpui_kit::component::time_field::{TimeField, TimeFieldState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::business_hours_edit::{
+use oxi::business_hours_edit::{
     self as edit, DAY, Interval, WEEKDAYS, day_from_clock, day_summary, extract_day,
     next_added_interval, replace_day,
 };
-use quill::business_info::{BusinessInfo, OpeningHours};
-use quill::business_settings::{TimeZone, closest_time_zone};
-use quill::lang::{keys, tr};
-use quill::local_time::{now_unix, utc_offset_at};
+use oxi::business_info::{BusinessInfo, OpeningHours};
+use oxi::business_settings::{TimeZone, closest_time_zone};
+use oxi::lang::{keys, tr};
+use oxi::local_time::{now_unix, utc_offset_at};
 
 fn about() -> &'static str {
     tr(keys::HOURS_ABOUT)
@@ -29,7 +29,7 @@ fn day_about() -> &'static str {
 
 fn time_field(
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     minute: i32,
 ) -> Entity<TimeFieldState> {
     let state = cx.new(|cx| TimeFieldState::new(window, cx));
@@ -54,7 +54,7 @@ fn field_minute(state: &Entity<TimeFieldState>, cx: &App) -> i32 {
     hour * 60 + minute
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn new_hours_draft(saved: &BusinessInfo) -> HoursDraft {
         let saved = saved.opening_hours.clone();
         HoursDraft {

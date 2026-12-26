@@ -11,8 +11,8 @@ use crate::ui::video_player::{
     Backend, ErrorKind, PlayState, PlayerError, Present, Pulled, Purpose, VideoPlayer,
 };
 use gpui_kit::TestAppContext;
-use quill::clock::Instant;
-use quill::video_decode::{FailureCause, failure_cause, no_decoder_error};
+use oxi::clock::Instant;
+use oxi::video_decode::{FailureCause, failure_cause, no_decoder_error};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -243,9 +243,9 @@ mod mac {
     use objc2::MainThreadMarker;
     use objc2::rc::Retained;
     use objc2_av_foundation::AVURLAsset;
-    use quill::ids::FileId;
-    use quill::telegram::envelope::{LocalFileState, ParsedFile};
-    use quill::video_stream::StreamBuffer;
+    use oxi::ids::FileId;
+    use oxi::telegram::envelope::{LocalFileState, ParsedFile};
+    use oxi::video_stream::StreamBuffer;
     use std::path::{Path, PathBuf};
     use std::sync::mpsc;
 
@@ -300,7 +300,7 @@ mod mac {
     /// `false` where the AV1 path has nothing to prove: no decoder built, or
     /// a Mac that decodes AV1 itself (M3 and later).
     fn av1_needs_the_decoder() -> bool {
-        quill::video_decode::available()
+        oxi::video_decode::available()
             && undecodable_video(&asset_of(&fixture("clip-av1-aac.mp4"))).is_some()
     }
 

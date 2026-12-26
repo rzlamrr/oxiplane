@@ -1,9 +1,9 @@
-//! What Quill keeps for one Telegram account outside TDLib's database, and
+//! What Oxiplane keeps for one Telegram account outside TDLib's database, and
 //! the one place that drops it when the account logs out or is removed.
 //!
 //! tdesktop's `Storage::Account::reset` (run by `Main::Account::loggedOut`)
 //! wipes every per-account key: drafts, recent hashtags, trusted peers,
-//! settings, web view storage. Quill's stores are spread over the account
+//! settings, web view storage. Oxiplane's stores are spread over the account
 //! folder (`accounts/<key>/`) and app-wide files keyed by the account, and
 //! account keys are reused: a log-out leaves the slot under the same key,
 //! and `add_account` hands out the lowest free `account-<n>` again. So
@@ -44,7 +44,7 @@ const WEBVIEW_SALT: &str = "store-salt.key";
 
 /// 16 bytes (as hex) naming the WebKit data store of one bot of one
 /// account. WKWebView keeps that store under `~/Library/WebKit`, outside
-/// Quill's folder, so deleting [`webview_dir`] cannot drop it. The id
+/// Oxiplane's folder, so deleting [`webview_dir`] cannot drop it. The id
 /// mixes in a random salt kept in that folder instead: [`forget`] deletes
 /// the salt with the folder, so whoever signs in next under the same key
 /// gets new stores. When the salt can't be saved, a fresh one per call
@@ -54,7 +54,7 @@ pub fn webview_store_id(app_root: Option<&Path>, account: &str, bot_id: i64) -> 
     let salt = app_root
         .and_then(|root| webview_salt(&webview_dir(root, account)))
         .unwrap_or_else(new_salt);
-    let digest = Sha256::digest(format!("quill-webview/{salt}/{account}/{bot_id}").as_bytes());
+    let digest = Sha256::digest(format!("oxi-webview/{salt}/{account}/{bot_id}").as_bytes());
     hex(digest.iter().take(16))
 }
 
@@ -95,7 +95,7 @@ pub fn widget_dir(app_root: &Path, account: &str) -> PathBuf {
     app_root.join("widgets").join(account)
 }
 
-/// `key`'s account logged out or was removed: drop everything Quill kept
+/// `key`'s account logged out or was removed: drop everything Oxiplane kept
 /// for it outside TDLib's database, so nobody who signs in next under the
 /// same key inherits it. Safe to run more than once.
 pub fn forget(app_root: &Path, key: &AccountKey) {
@@ -139,7 +139,7 @@ pub fn forget_after_helper(
     // under the same key, whose folder carries another salt.
     let owner = saved_salt(&dir);
     let spawned = std::thread::Builder::new()
-        .name("quill-webview-forget".into())
+        .name("oxi-webview-forget".into())
         .spawn(move || {
             let _ = helper_gone.recv();
             remove_webview_dir_of(&later, owner.as_deref());

@@ -109,7 +109,7 @@ pub fn bottom_bar(facts: &BarFacts) -> Option<BottomBar> {
 }
 
 impl BottomBar {
-    /// Button text. Sentence case, as the rest of Quill's copy.
+    /// Button text. Sentence case, as the rest of Oxiplane's copy.
     pub fn label(self) -> &'static str {
         match self {
             BottomBar::Unblock { restart: true } => tr(keys::Q_CHAT_BOTTOM_RESTART),

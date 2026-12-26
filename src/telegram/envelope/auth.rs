@@ -212,7 +212,7 @@ pub enum EmailResetState {
 pub enum AuthorizationState {
     WaitTdlibParameters,
     WaitPhoneNumber,
-    /// `authorizationStateWaitPremiumPurchase`. Quill cannot take an
+    /// `authorizationStateWaitPremiumPurchase`. Oxiplane cannot take an
     /// in-store purchase, so only what the explainer shows is kept.
     WaitPremiumPurchase {
         premium_day_count: i32,
@@ -243,7 +243,7 @@ pub enum AuthorizationState {
     Closing,
     Closed,
     Unknown(String),
-    /// Quill's own state, never sent by TDLib: this client cannot start.
+    /// Oxiplane's own state, never sent by TDLib: this client cannot start.
     StartupFailed(crate::auth::StartupFailure),
 }
 

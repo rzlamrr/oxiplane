@@ -1,6 +1,6 @@
 //! Where the `tray-icon` handle (macOS and Windows) stands between syncs:
 //! not made yet, failing to be made, shown, or taken down for good as
-//! Quill quits. Generic over the handle so the steps are tested without a
+//! Oxiplane quits. Generic over the handle so the steps are tested without a
 //! real tray.
 
 /// The tray handle's stage.
@@ -11,7 +11,7 @@ pub enum TraySlot<T> {
     /// one succeeds or the icon is turned off.
     Failing,
     Shown(T),
-    /// Quill is quitting: a sync during the quit's cleanup must not put the
+    /// Oxiplane is quitting: a sync during the quit's cleanup must not put the
     /// icon back.
     Removed,
 }

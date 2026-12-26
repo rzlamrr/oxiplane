@@ -2,7 +2,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use quill::ids::{ChatId, RequestId};
+use oxi::ids::{ChatId, RequestId};
 
 /// A chat a link resolved to, with what to do there, waiting for render
 /// to open it. Who asked travels with it, so a later open cannot inherit
@@ -10,18 +10,18 @@ use quill::ids::{ChatId, RequestId};
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct PendingOpen {
     pub(super) chat_id: ChatId,
-    pub(super) action: quill::state::DeepLinkAction,
+    pub(super) action: oxi::state::DeepLinkAction,
     /// An agent's step queued the link: render re-checks the open as part
     /// of that step.
     pub(super) from_agent: bool,
     /// The deep-link flow's follow-up request that resolved the chat; `None`
     /// for an open that no flow resolved.
-    pub(super) flow: Option<quill::ids::RequestId>,
+    pub(super) flow: Option<oxi::ids::RequestId>,
 }
 
 impl PendingOpen {
     /// An open the user asked for.
-    pub(super) fn user(chat_id: ChatId, action: quill::state::DeepLinkAction) -> Self {
+    pub(super) fn user(chat_id: ChatId, action: oxi::state::DeepLinkAction) -> Self {
         Self {
             chat_id,
             action,
@@ -31,16 +31,16 @@ impl PendingOpen {
     }
 }
 
-/// A link waiting for the deep-link pump (`QuillApp::pending_deep_link`),
+/// A link waiting for the deep-link pump (`OxiApp::pending_deep_link`),
 /// with who queued it. One value, so a later link replaces its origin too.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct QueuedLink {
     pub(super) link: String,
-    /// The account it was clicked in (`None`: from outside Quill, the
+    /// The account it was clicked in (`None`: from outside Oxiplane, the
     /// launch argument or the OS, which whichever account is on screen
     /// takes). A link clicked in an account's chat names that account's
     /// chats and bots: another account never follows it.
-    pub(super) account: Option<quill::ids::AccountKey>,
+    pub(super) account: Option<oxi::ids::AccountKey>,
     /// The chat window it was clicked in, or whose request it answers
     /// (`None`: the main window).
     pub(super) window: Option<ChatId>,
@@ -50,7 +50,7 @@ pub(crate) struct QueuedLink {
 }
 
 impl QueuedLink {
-    /// A link from outside Quill: the launch argument, the OS, a second
+    /// A link from outside Oxiplane: the launch argument, the OS, a second
     /// launch.
     pub(crate) fn outside(link: String) -> Self {
         Self {
@@ -61,13 +61,13 @@ impl QueuedLink {
         }
     }
 
-    /// True iff queued from outside Quill (`account: None`).
+    /// True iff queued from outside Oxiplane (`account: None`).
     pub(super) fn is_outside(&self) -> bool {
         self.account.is_none()
     }
 
     /// Whether the account on screen (`None`: none yet) may follow it.
-    pub(super) fn for_screen(&self, on_screen: Option<&quill::ids::AccountKey>) -> bool {
+    pub(super) fn for_screen(&self, on_screen: Option<&oxi::ids::AccountKey>) -> bool {
         match (&self.account, on_screen) {
             (None, _) => true,
             (Some(asked), Some(on_screen)) => asked == on_screen,
@@ -82,7 +82,7 @@ pub(super) enum ResolvedStep {
     /// render (which owns the `Window`) to open it.
     Open(PendingOpen),
     /// A typed link that needs the `Window` (`deep_link_routes`).
-    Ui(quill::deep_link_types::DeepLinkUi),
+    Ui(oxi::deep_link_types::DeepLinkUi),
 }
 
 /// A resolved link waiting for render, with the chat window it was clicked
@@ -103,7 +103,7 @@ impl ResolvedLink {
         }
     }
 
-    pub(super) fn ui(ui: quill::deep_link_types::DeepLinkUi, window: Option<ChatId>) -> Self {
+    pub(super) fn ui(ui: oxi::deep_link_types::DeepLinkUi, window: Option<ChatId>) -> Self {
         Self {
             window,
             step: ResolvedStep::Ui(ui),
@@ -169,9 +169,9 @@ pub(crate) struct LinkUi {
 /// account: without a close it would come back on switch-back.
 impl crate::ui::on_screen::Farewell for LinkUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         if app
             .session()

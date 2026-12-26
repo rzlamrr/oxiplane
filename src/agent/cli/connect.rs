@@ -1,5 +1,5 @@
-//! `quill agent connect <app>`: how to add Quill to an MCP app, with this
-//! Quill's real path, and with `--yes` the config written for the user
+//! `oxi agent connect <app>`: how to add Oxiplane to an MCP app, with this
+//! Oxiplane's real path, and with `--yes` the config written for the user
 //! (merged into what is there, after a backup).
 
 use super::{Exit, Failure, Global, Output, files};
@@ -79,7 +79,7 @@ pub enum StoreInstall {
     /// Only the Store copy's config folder exists.
     Only,
     /// A config also exists at this %APPDATA% path, which the Store copy
-    /// does not read; Quill leaves it alone.
+    /// does not read; Oxiplane leaves it alone.
     AlsoPlain(PathBuf),
 }
 
@@ -143,7 +143,7 @@ fn store_config(packages: &Path) -> Option<PathBuf> {
 fn executable() -> String {
     crate::agent::link::shown_executable()
         .map(|path| path.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "quill".to_string())
+        .unwrap_or_else(|| "oxi".to_string())
 }
 
 /// A copy macOS runs from a randomized read-only mount (App Translocation)
@@ -153,10 +153,10 @@ pub fn translocated(exe: &str) -> bool {
     exe.contains("/AppTranslocation/")
 }
 
-/// How to run `quill agent` on this system, for the next-step hints: on
+/// How to run `oxi agent` on this system, for the next-step hints: on
 /// Windows the console helper, which waits and passes the exit code on.
 fn cli_name() -> &'static str {
-    if cfg!(windows) { "quill-cli" } else { "quill" }
+    if cfg!(windows) { "oxi-cli" } else { "oxi" }
 }
 
 /// Quote `word` for a POSIX shell.
@@ -229,7 +229,7 @@ pub fn shell_lines(
 /// The `claude mcp add` line for `exe`.
 pub fn claude_code_commands(exe: &str, windows: bool) -> Vec<(&'static str, String)> {
     shell_lines(exe, windows, |quoted| {
-        format!("claude mcp add --scope user quill -- {quoted} mcp")
+        format!("claude mcp add --scope user oxi -- {quoted} mcp")
     })
 }
 
@@ -266,7 +266,7 @@ pub(super) fn run(global: &Global, args: &[String]) -> Result<Output, Failure> {
         return Ok(claude_code(global, &exe, print));
     }
     let entry = server_entry(&exe);
-    let snippet = json!({"mcpServers": {"quill": entry}});
+    let snippet = json!({"mcpServers": {"oxi": entry}});
     let config = app.config_file().ok_or_else(|| {
         Failure::new(
             Exit::LocalFile,
@@ -401,7 +401,7 @@ fn claude_code(global: &Global, exe: &str, print: bool) -> Output {
     Output::Text(format!(
         "Run this in a terminal to add Oxiplane to Claude Code:\n\n  {}\n\n\
 --scope user makes Oxiplane available in every project. Then turn on Agent access in Oxiplane \
-({SWITCH_PLACE}) and ask Claude to call quill_status.",
+({SWITCH_PLACE}) and ask Claude to call oxi_status.",
         shown.join("\n\n  ")
     ))
 }
@@ -414,7 +414,7 @@ fn usage(got: &str) -> Failure {
     };
     Failure::new(
         Exit::Usage,
-        format!("{what}: quill agent connect claude-code|claude-desktop|cursor [--print] [--yes]."),
+        format!("{what}: oxi agent connect claude-code|claude-desktop|cursor [--print] [--yes]."),
     )
 }
 
@@ -422,14 +422,14 @@ fn usage(got: &str) -> Failure {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Merge {
     AlreadySet,
-    /// `replaced` when a different `mcpServers.quill` was there before.
+    /// `replaced` when a different `mcpServers.oxi` was there before.
     Written {
         backup: Option<PathBuf>,
         replaced: bool,
     },
 }
 
-/// Put `entry` at `mcpServers.quill` in the JSON file at `path`, keeping
+/// Put `entry` at `mcpServers.oxi` in the JSON file at `path`, keeping
 /// everything else and its key order. A file that is not a JSON object is
 /// left alone. A symlinked config stays a link: the file it points to is
 /// rewritten, with its permissions, beside a backup that has them too.
@@ -447,7 +447,7 @@ pub fn merge_into(path: &Path, entry: &Value) -> Result<Merge, Failure> {
             Ok(Value::Object(root)) => root,
             _ => {
                 return Err(local(format!(
-                    "{} is not a JSON object, so Oxiplane left it alone. Fix it, or add the entry by hand (quill agent connect … --print).",
+                    "{} is not a JSON object, so Oxiplane left it alone. Fix it, or add the entry by hand (oxi agent connect … --print).",
                     path.display()
                 )));
             }
@@ -462,10 +462,10 @@ pub fn merge_into(path: &Path, entry: &Value) -> Result<Merge, Failure> {
             path.display()
         )));
     };
-    if servers.get("quill") == Some(entry) {
+    if servers.get("oxi") == Some(entry) {
         return Ok(Merge::AlreadySet);
     }
-    let replaced = servers.insert("quill".into(), entry.clone()).is_some();
+    let replaced = servers.insert("oxi".into(), entry.clone()).is_some();
     if let Some(parent) = target.parent() {
         std::fs::create_dir_all(parent)
             .map_err(|e| local(format!("Could not create {} ({e}).", parent.display())))?;
@@ -479,7 +479,7 @@ pub fn merge_into(path: &Path, entry: &Value) -> Result<Merge, Failure> {
                 .unwrap_or_default();
             let named = |n: u32| {
                 let mut name = target.as_os_str().to_owned();
-                name.push(format!(".quill-backup-{stamp}"));
+                name.push(format!(".oxi-backup-{stamp}"));
                 if n > 1 {
                     name.push(format!("-{n}"));
                 }

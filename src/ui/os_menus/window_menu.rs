@@ -2,7 +2,7 @@
 //! `Platform::Manager::buildWindowMenu` (`platform/mac/global_menu_mac.mm`):
 //!
 //! Toggle Full Screen (⌃⌘F) / — / Contacts, Add Contact / — / New Group,
-//! New Channel / — / Show Quill.
+//! New Channel / — / Show Oxiplane.
 //!
 //! tdesktop disables Contacts, Add Contact, New Group and New Channel while
 //! no account is signed in or the passcode lock is on, and "Show Telegram"
@@ -16,7 +16,7 @@ use super::{
 };
 use crate::ui::actions::ToggleFullscreen;
 use gpui_kit::{Action, MenuItem};
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// What the Window menu's enabled items depend on.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -48,7 +48,7 @@ impl WindowCommand {
             Self::AddContact => tr(keys::Q_MISC_ADD_CONTACT),
             Self::NewGroup => tr(keys::Q_MISC_NEW_GROUP),
             Self::NewChannel => tr(keys::Q_MISC_NEW_CHANNEL),
-            Self::ShowMain => tr(keys::Q_MISC_SHOW_QUILL),
+            Self::ShowMain => tr(keys::Q_MISC_SHOW_OXI),
         }
     }
 

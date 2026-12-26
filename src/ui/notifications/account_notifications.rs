@@ -3,9 +3,9 @@
 //! own chat pictures and its own notification sounds.
 
 use super::*;
-use quill::ids::AccountKey;
+use oxi::ids::AccountKey;
 
-impl QuillApp {
+impl OxiApp {
     /// Show one notification a background account queued. Locked: no
     /// sender or text, as for the account on screen.
     pub(in crate::ui) fn show_background_notification(

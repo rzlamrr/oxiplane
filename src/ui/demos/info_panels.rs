@@ -1,14 +1,14 @@
 //! Screenshot demos: the info panel of a verified channel.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::{InfoPanelTarget, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::{InfoPanelTarget, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -19,21 +19,21 @@ register_demos![
         "ready-info-channel",
         "screenshot demo — verified channel info panel"
     )
-    .setup(QuillApp::demo_info_channel),
+    .setup(OxiApp::demo_info_channel),
     // A public group whose description names an outside site, a t.me link
     // and a username: only the Telegram link and the mention stay links.
     DemoSpec::chats(
         "ready-info-group",
         "screenshot demo — group info panel, external links stripped"
     )
-    .setup(QuillApp::demo_info_group),
+    .setup(OxiApp::demo_info_group),
     // A user whose bio is in French, info panel open: right-click the bio
     // for Copy Text and Translate.
     DemoSpec::chats(
         "ready-info-user-bio",
         "screenshot demo — user info panel with a French bio"
     )
-    .setup(QuillApp::demo_info_user_bio),
+    .setup(OxiApp::demo_info_user_bio),
 ];
 
 const CHANNEL: i64 = 71;
@@ -42,11 +42,11 @@ const BIO_USER: i64 = 74;
 const BIO: &str = "Bonjour à tous, je suis designer à Lyon et j'adore le café.";
 const CHANNEL_ABOUT: &str = "Release notes and tips for Oxiplane. Read the changelog at https://example.com/changelog or write to news@example.com.";
 const GROUP_ABOUT: &str =
-    "Rules: https://example.com/rules. Join https://t.me/quillapp or ask @quill_app about #quill.";
+    "Rules: https://example.com/rules. Join https://t.me/oxiapp or ask @oxi_app about #oxi.";
 
 /// What TDLib's `getTextEntities` answers for `text`, built by hand: the
 /// offline demo has no `libtdjson` to ask.
-fn fixture_entities(text: &str, spans: &[(&str, &str)]) -> Vec<quill::text::TextEntity> {
+fn fixture_entities(text: &str, spans: &[(&str, &str)]) -> Vec<oxi::text::TextEntity> {
     let entities: Vec<String> = spans
         .iter()
         .filter_map(|(needle, kind)| {
@@ -62,7 +62,7 @@ fn fixture_entities(text: &str, spans: &[(&str, &str)]) -> Vec<quill::text::Text
         r#"{{"@type":"textEntities","entities":[{}]}}"#,
         entities.join(",")
     );
-    quill::text::about::entities_from_response(text, &answer)
+    oxi::text::about::entities_from_response(text, &answer)
 }
 
 fn apply_info_channel(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
@@ -75,7 +75,7 @@ fn apply_info_channel(session: &mut Session, sink: &Arc<MemorySink>, seq: &Atomi
             r#"{{"@type":"updateChatPosition","chat_id":{CHANNEL},"position":{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"80","is_pinned":false}}}}"#
         ),
         format!(
-            r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{CHANNEL},"is_channel":true,"usernames":{{"@type":"usernames","active_usernames":["quillnews"],"disabled_usernames":[],"editable_username":"quillnews","collectible_usernames":[]}},"status":{{"@type":"chatMemberStatusMember"}},"member_count":12345,"verification_status":{{"@type":"verificationStatus","is_verified":true,"is_scam":false,"is_fake":false,"bot_verification_icon_custom_emoji_id":"0"}}}}}}"#
+            r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{CHANNEL},"is_channel":true,"usernames":{{"@type":"usernames","active_usernames":["oxinews"],"disabled_usernames":[],"editable_username":"oxinews","collectible_usernames":[]}},"status":{{"@type":"chatMemberStatusMember"}},"member_count":12345,"verification_status":{{"@type":"verificationStatus","is_verified":true,"is_scam":false,"is_fake":false,"bot_verification_icon_custom_emoji_id":"0"}}}}}}"#
         ),
         format!(
             r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{CHANNEL},"supergroup_full_info":{{"description":"{CHANNEL_ABOUT}","member_count":12345}}}}"#
@@ -125,15 +125,15 @@ fn apply_info_group(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU
             GROUP_ABOUT,
             &[
                 ("https://example.com/rules", "textEntityTypeUrl"),
-                ("https://t.me/quillapp", "textEntityTypeUrl"),
-                ("@quill_app", "textEntityTypeMention"),
-                ("#quill", "textEntityTypeHashtag"),
+                ("https://t.me/oxiapp", "textEntityTypeUrl"),
+                ("@oxi_app", "textEntityTypeMention"),
+                ("#oxi", "textEntityTypeHashtag"),
             ],
         );
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_info_channel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

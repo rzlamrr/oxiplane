@@ -4,9 +4,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::calls::live_video::convert::rgba_to_i420;
-use quill::calls::live_video::{LiveEnd, LiveFrame, LiveRotation, LiveSink, LiveSource};
-use quill::clock::Instant;
+use oxi::calls::live_video::convert::rgba_to_i420;
+use oxi::calls::live_video::{LiveEnd, LiveFrame, LiveRotation, LiveSink, LiveSource};
+use oxi::clock::Instant;
 use std::sync::Arc;
 use std::time::Duration;
 

@@ -112,8 +112,8 @@ pub struct UiRequest {
     pub shot: Option<ShotOptions>,
 }
 
-/// Whether Quill's main window can draw the frames the driver waits for, as
-/// the UI reads it from the window (`QuillApp::driver_window_state`).
+/// Whether Oxiplane's main window can draw the frames the driver waits for, as
+/// the UI reads it from the window (`OxiApp::driver_window_state`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum WindowState {
     /// At least part of it is on screen.
@@ -133,7 +133,7 @@ pub enum WindowState {
 }
 
 impl WindowState {
-    /// The value `quill_status` reports.
+    /// The value `oxi_status` reports.
     pub fn as_str(self) -> &'static str {
         match self {
             WindowState::Visible => "visible",

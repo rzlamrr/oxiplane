@@ -7,10 +7,10 @@
 //! place. The details views are in `ton_wallet_details.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::success;
 use super::message_text::format_unix_date_time;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::wallet_notice::notice_button;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -21,14 +21,14 @@ use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::Session;
-use quill::ton_wallet::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::Session;
+use oxi::ton_wallet::{
     MoneyTab, TonWalletState, WalletNft, WalletSurface, WalletTx, fiat, format_gram_amount_with,
     own,
 };
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn ton_wallet_mut(&mut self) -> Option<&mut TonWalletState> {
         if let Some(live) = self.live.as_mut() {
             Some(&mut live.driver.session.ton_wallet)
@@ -113,8 +113,8 @@ impl QuillApp {
             && let Some(money) = wallet.money.as_mut()
         {
             money.detail = match address {
-                Some(address) => quill::ton_wallet::MoneyDetail::Nft(address),
-                None => quill::ton_wallet::MoneyDetail::Overview,
+                Some(address) => oxi::ton_wallet::MoneyDetail::Nft(address),
+                None => oxi::ton_wallet::MoneyDetail::Overview,
             };
         }
         cx.notify();
@@ -124,7 +124,7 @@ impl QuillApp {
         if let Some(wallet) = self.ton_wallet_mut()
             && let Some(money) = wallet.money.as_mut()
         {
-            money.detail = quill::ton_wallet::MoneyDetail::Overview;
+            money.detail = oxi::ton_wallet::MoneyDetail::Overview;
         }
         cx.notify();
     }
@@ -135,7 +135,7 @@ impl QuillApp {
             let _ = live.driver.dismiss_first_transfer_hint();
         } else if let Some(session) = self.demo_session.as_mut() {
             if let Some(money) = session.ton_wallet.money.as_mut()
-                && let quill::ton_wallet::MoneyDetail::Tx { hint, .. } = &mut money.detail
+                && let oxi::ton_wallet::MoneyDetail::Tx { hint, .. } = &mut money.detail
             {
                 *hint = false;
             }
@@ -143,7 +143,7 @@ impl QuillApp {
                 .chat_list
                 .suggestions
                 .actions
-                .remove(quill::ton_wallet::FIRST_TRANSFER_HINT);
+                .remove(oxi::ton_wallet::FIRST_TRANSFER_HINT);
         }
         cx.notify();
     }
@@ -196,12 +196,12 @@ impl QuillApp {
     }
 
     pub(super) fn build_money_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, DialogKind::Money, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Money, |this, _, cx| {
             this.close_money(cx);
         });
         app.update(cx, |this, cx| {
@@ -213,7 +213,7 @@ impl QuillApp {
                 return dialog.on_close(on_close);
             };
             let money = session.ton_wallet.money_page();
-            use quill::ton_wallet::MoneyDetail;
+            use oxi::ton_wallet::MoneyDetail;
             let body = match &money.detail {
                 MoneyDetail::Tx { hint: true, .. } => {
                     super::ton_wallet_details::first_grams_hint(&session.ton_wallet, cx)
@@ -252,7 +252,7 @@ fn settings_balance(nanos: i64) -> String {
 fn overview(
     session: &Session,
     roots: &[std::path::PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let wallet = &session.ton_wallet;
     let money = wallet.money_page();
@@ -470,7 +470,7 @@ fn overview(
 
 /// "Currency" with the chosen code; the menu lists the currencies the
 /// rates cover (iOS `Wallet.Currency`).
-fn currency_row(wallet: &TonWalletState, cx: &mut Context<QuillApp>) -> AnyElement {
+fn currency_row(wallet: &TonWalletState, cx: &mut Context<OxiApp>) -> AnyElement {
     let current = wallet.currency().to_string();
     let codes = fiat::available_currencies(wallet.rates());
     let owner = cx.entity().downgrade();
@@ -524,7 +524,7 @@ pub(super) fn tx_title(session: &Session, tx: &WalletTx) -> String {
     own::counterparty(&tx.peer_address, &tx.peer_domain)
 }
 
-fn tx_row(session: &Session, ix: usize, tx: &WalletTx, cx: &mut Context<QuillApp>) -> AnyElement {
+fn tx_row(session: &Session, ix: usize, tx: &WalletTx, cx: &mut Context<OxiApp>) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     let title = tx_title(session, tx);
     let subtitle = tx.subtitle();
@@ -577,7 +577,7 @@ fn nft_row(
     ix: usize,
     nft: &WalletNft,
     roots: &[std::path::PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     let address = nft.address.clone();
@@ -625,7 +625,7 @@ crate::ui::shell::register_dialogs! {
     Money => DialogSpec::new(
         3810,
         |app| app.session().is_some_and(|s| s.ton_wallet.can_use && s.ton_wallet.money_open()),
-        QuillApp::build_money_dialog,
+        OxiApp::build_money_dialog,
     )
     .close(|app, _, cx| app.close_money(cx)),
 }

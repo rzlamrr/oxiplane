@@ -9,9 +9,9 @@ use crate::ui::scroll_load::{load_due, loading_row, scrolled_near_end};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::assets::IconName;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Redial from an ended call's own screen (the call window's Redial,
     /// the end card's Call again): the end screen goes and the call is
     /// placed at once. tdesktop's panel redials with no box
@@ -134,7 +134,7 @@ impl QuillApp {
                         .child(tr(keys::Q_OPS_RECENT_CALLS)),
                 )
                 .when(
-                    quill::chatlist_calls::can_clear(entries.len(), clearing),
+                    oxi::chatlist_calls::can_clear(entries.len(), clearing),
                     |this| {
                         this.child(
                             Button::new("calls-clear-all")
@@ -185,15 +185,15 @@ impl QuillApp {
                     .child(tr(keys::Q_OPS_NO_RECENT_CALLS)),
             );
         } else {
-            let now = quill::local_time::civil_local(quill::local_time::now_unix());
+            let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
             let keys: Vec<_> = entries
                 .iter()
                 .map(|entry| {
-                    let day = quill::local_time::civil_local(i64::from(entry.date)).day_number();
+                    let day = oxi::local_time::civil_local(i64::from(entry.date)).day_number();
                     (entry.chat_id, call_kind(entry), day)
                 })
                 .collect();
-            for run in quill::chatlist_calls::call_runs(&keys) {
+            for run in oxi::chatlist_calls::call_runs(&keys) {
                 if let Some(entry) = entries.get(run.start) {
                     list = list.child(self.recent_call_row(entry, run.len(), &now, cx));
                 }
@@ -238,7 +238,7 @@ impl QuillApp {
         &self,
         entry: &ParsedMessage,
         count: usize,
-        now: &quill::local_time::CivilTime,
+        now: &oxi::local_time::CivilTime,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let (label, is_video) = match &entry.content {
@@ -269,12 +269,12 @@ impl QuillApp {
         // tdesktop's call row: userpic, name, an arrow for the direction
         // (red when missed) before the date, and a phone or camera button
         // that calls back (`Calls::BoxController::Row`).
-        let when = quill::local_time::civil_local(i64::from(entry.date));
+        let when = oxi::local_time::civil_local(i64::from(entry.date));
         // The full date for screen readers; the row shows the chat list's
         // short stamp beside the name.
-        let spoken = quill::chatlist_calls::call_status(&when, now);
-        let stamp = quill::local_time::chat_list_stamp(&when, now);
-        let status = quill::chatlist_calls::grouped_status(count, label.clone());
+        let spoken = oxi::chatlist_calls::call_status(&when, now);
+        let stamp = oxi::local_time::chat_list_stamp(&when, now);
+        let status = oxi::chatlist_calls::grouped_status(count, label.clone());
         let (arrow, arrow_color) = if missed {
             (IconName::ArrowDownLeft, Hsla::from(danger_soft()))
         } else if entry.is_outgoing {
@@ -286,7 +286,7 @@ impl QuillApp {
             .session()
             .and_then(|s| s.chat_photo_path(entry.chat_id))
             .and_then(|path| {
-                quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+                oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
             });
         let chat_id = entry.chat_id;
         div()

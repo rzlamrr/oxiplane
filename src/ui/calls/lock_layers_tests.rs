@@ -1,23 +1,23 @@
 //! The lock closes the call boxes it hides, so none comes back at the unlock.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::group_call_state::CallBox;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn open_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-chats");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
@@ -30,7 +30,7 @@ fn the_lock_closes_the_invite_and_share_boxes(cx: &mut TestAppContext) {
         let Some(session) = app.demo_session.as_mut() else {
             panic!("the demo has a session");
         };
-        session.calls.active_group_call = Some(quill::state::ActiveGroupCall::fresh(1));
+        session.calls.active_group_call = Some(oxi::state::ActiveGroupCall::fresh(1));
     });
     for open in [
         CallBox::Invite,

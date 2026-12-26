@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A box that holds a `Submit` must have it settled.
 
-`quill::state::Submit` is the stage of a box's Save: `Sending` leaves on
+`oxi::state::Submit` is the stage of a box's Save: `Sending` leaves on
 TDLib's answer (the box closes) or on its error (the box stays with the
 reason). Nothing leaves it unless a `settle_*` function reads it, so a box
 that sets `Submit::sent(..)` and has no settle call would show Save busy

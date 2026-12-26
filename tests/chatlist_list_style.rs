@@ -13,20 +13,20 @@
     reason = "integration test code is exempt (docs/contributing/panic-safety.md)"
 )]
 
-use quill::chatlist_style::{
+use oxi::chatlist_style::{
     ChatListRowStyle, ChatPreviewStyle, PREVIEW_LINES_DEFAULT, chat_row_height_px,
     clamp_preview_lines, clip_entities, preview_sender_name, preview_style,
 };
-use quill::density::{COMPACT, Density, STANDARD};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::AccountKey;
-use quill::settings::{
+use oxi::density::{COMPACT, Density, STANDARD};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::AccountKey;
+use oxi::settings::{
     AccountPaths, AppearancePrefs, load_appearance_prefs, save_appearance_prefs,
 };
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::MessageContent;
-use quill::text::{TextEntity, TextEntityKind};
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::MessageContent;
+use oxi::text::{TextEntity, TextEntityKind};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -44,7 +44,7 @@ fn apply(session: &mut Session, seq: &AtomicU64, sink: &Arc<MemorySink>, json: &
 
 fn prefs_dir(name: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "quill-chatlist-style-{name}-{}",
+        "oxi-chatlist-style-{name}-{}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&dir);
@@ -103,7 +103,7 @@ fn row_style_clamps_preview_lines() {
             true,
             true,
             Density::Standard,
-            &quill::layout_style::CLASSIC
+            &oxi::layout_style::CLASSIC
         )
         .preview_lines,
         2
@@ -114,7 +114,7 @@ fn row_style_clamps_preview_lines() {
             false,
             false,
             Density::Standard,
-            &quill::layout_style::CLASSIC
+            &oxi::layout_style::CLASSIC
         )
         .preview_lines,
         3
@@ -125,7 +125,7 @@ fn row_style_clamps_preview_lines() {
             true,
             true,
             Density::Standard,
-            &quill::layout_style::CLASSIC
+            &oxi::layout_style::CLASSIC
         )
         .preview_lines,
         3
@@ -216,7 +216,7 @@ fn clip_entities_keeps_and_truncates_in_range() {
 
 #[test]
 fn preview_style_for_text_keeps_icon_empty_and_entities() {
-    let content = MessageContent::Text(quill::telegram::envelope::TextContent {
+    let content = MessageContent::Text(oxi::telegram::envelope::TextContent {
         text: "hello bold world".to_string(),
         entities: vec![TextEntity {
             utf8_start: 6,

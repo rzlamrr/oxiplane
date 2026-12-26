@@ -1,8 +1,8 @@
 //! What agents can reach right now, worked out once from live state.
 //!
-//! The Agent access page, `quill_status` and `quill://grants` all render
+//! The Agent access page, `oxi_status` and `oxi://grants` all render
 //! from [`AccessSummary`], so they can never disagree. [`summarize`] is a
-//! pure function of [`Inputs`]; [`live`] gathers the inputs from Quill's
+//! pure function of [`Inputs`]; [`live`] gathers the inputs from Oxiplane's
 //! switches, the grants, the connected agents, the takeover and the tool
 //! registry.
 
@@ -140,7 +140,7 @@ pub enum WindowState {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Window {
-    /// "Let agents drive Quill's window".
+    /// "Let agents drive Oxiplane's window".
     pub switch: bool,
     pub view: WindowView,
     pub state: WindowState,
@@ -251,7 +251,7 @@ pub struct Tool {
     pub state: ToolState,
 }
 
-/// Something Quill always asks the user about.
+/// Something Oxiplane always asks the user about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AskKind {
     /// Reaching a chat or the contacts that aren't granted.
@@ -577,7 +577,7 @@ pub fn summarize(inputs: &Inputs) -> AccessSummary {
     summary
 }
 
-/// The summary for `account` as Quill stands now.
+/// The summary for `account` as Oxiplane stands now.
 pub fn live(account: &AccountKey) -> AccessSummary {
     summarize(&live_inputs(account))
 }
@@ -633,7 +633,7 @@ impl WindowState {
 }
 
 impl AccessSummary {
-    /// The summary as agents read it (`quill_status`, `quill://grants`).
+    /// The summary as agents read it (`oxi_status`, `oxi://grants`).
     pub fn describe(&self) -> Value {
         let tools: Vec<Value> = self
             .tools

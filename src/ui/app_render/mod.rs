@@ -1,4 +1,4 @@
-//! impl Render for QuillApp (root view composition).
+//! impl Render for OxiApp (root view composition).
 #![deny(clippy::indexing_slicing)]
 
 use super::actions::{
@@ -8,7 +8,7 @@ use super::actions::{
     ShowAccount, ShowChatMenu, ShowChatPreview, StoryTogglePause, SubmitCode, SubmitPassword,
     SubmitPhone, ToggleFullscreen, ToggleSidebar, ToggleTheme, ZoomWindow,
 };
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::command_shortcuts::CommandActions;
 #[cfg(not(target_arch = "wasm32"))]
 use super::main_title_bar::{main_title_bar, menu_bar_peek_strip};
@@ -18,16 +18,16 @@ use gpui_kit::component::alert::Alert;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::ui_driver::guard::{self, HardSurface};
-use quill::auth::{AuthAction, view_for};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::{ConnectionIndicator, connection_indicator};
-impl QuillApp {
+use oxi::agent::ui_driver::guard::{self, HardSurface};
+use oxi::auth::{AuthAction, view_for};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::{ConnectionIndicator, connection_indicator};
+impl OxiApp {
     fn update_banner_slot(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let open = matches!(
             self.preferences.update_state,
-            quill::updater::UpdateState::Installed(_, quill::updater::ChangelogBanner::Shown)
+            oxi::updater::UpdateState::Installed(_, oxi::updater::ChangelogBanner::Shown)
         );
         let now = super::surface_reveal::now_in(cx);
         let animate = super::surface_reveal::animate(cx);
@@ -112,7 +112,7 @@ impl QuillApp {
 
     /// What each frame of the main window starts with, whether it renders
     /// the app or only redraws the animation layers. The first call of a
-    /// frame counts: `QuillApp` renders ahead of the layers.
+    /// frame counts: `OxiApp` renders ahead of the layers.
     pub(super) fn main_frame_starts(
         &mut self,
         window: &mut Window,
@@ -138,13 +138,13 @@ impl QuillApp {
     }
 }
 
-impl Render for QuillApp {
+impl Render for OxiApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // The main window draws with its own view state in place; what was
         // there (a chat window's, when this draw interrupts its input) is
         // restored once the root is built, and around its layout and paint
         // (`WindowScope`).
-        quill::startup_trace::mark("first_render");
+        oxi::startup_trace::mark("first_render");
         super::frame_clock::trace_slice_render("app");
         let outer_scope = self.windows.scope;
         self.set_window_scope(None);
@@ -186,7 +186,7 @@ impl Render for QuillApp {
         // nor an unlocked app.
         self.check_video_pip(cx);
         self.inline_videos_frame_start(history_drawn, window, cx);
-        // Animations run while any Quill window is in front, a chat
+        // Animations run while any Oxiplane window is in front, a chat
         // window's included; the main window's own hold still while the
         // active chat window hides it whole (`chat_window::cover`).
         let main_active = window.is_window_active() || super::frame_clock::assume_active();
@@ -310,9 +310,9 @@ impl Render for QuillApp {
                     return;
                 }
                 this.dismiss_menu_bar_if_active(cx);
-                if quill::tray::minimize_hides_main_window(
+                if oxi::tray::minimize_hides_main_window(
                     this.run_in_background(),
-                    quill::tray::tray_available(),
+                    oxi::tray::tray_available(),
                     cfg!(target_os = "macos"),
                 ) {
                     crate::ui::link_inbox::hide_main_window(window, cx);
@@ -348,7 +348,7 @@ impl Render for QuillApp {
             }))
             .on_action(cx.listener(|this, _: &OpenShortcuts, _, cx| {
                 this.dismiss_menu_bar_if_active(cx);
-                this.open_settings(Some(quill::settings_catalog::Page::Shortcuts), cx);
+                this.open_settings(Some(oxi::settings_catalog::Page::Shortcuts), cx);
                 cx.notify();
             }))
             .on_action(cx.listener(|this, _: &NextChat, window, cx| {
@@ -523,7 +523,7 @@ impl Render for QuillApp {
                 },
             )
             // Screenshot demos keep their caption as a fixed footer line
-            // (`QUILL_DEMO_HIDE_STATUS=1` hides it, for recordings). The
+            // (`OXI_DEMO_HIDE_STATUS=1` hides it, for recordings). The
             // embedded WASM website demo hides it so the UI fills 100% of the
             // laptop viewport height.
             .when(self.show_demo_status_line(), |this| {
@@ -722,13 +722,13 @@ impl Render for QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn show_demo_status_line(&self) -> bool {
         !cfg!(target_arch = "wasm32")
             && self.live.is_none()
             && !self.connection.status_note().is_empty()
             && !self.demo_pins_toast()
-            && std::env::var_os("QUILL_DEMO_HIDE_STATUS").is_none()
+            && std::env::var_os("OXI_DEMO_HIDE_STATUS").is_none()
     }
 
     #[cfg(not(target_arch = "wasm32"))]

@@ -1,23 +1,23 @@
 //! The hidden options tdesktop runs from typed codes
 //! (`settings/settings_codes.cpp`): `debugmode`, `viewlogs`, `testmode` and
 //! `numberbuttons`. tdesktop reads the keys on the Settings list and on the
-//! settings page of the sign-in screen; Quill reads them on the Settings list
+//! settings page of the sign-in screen; Oxiplane reads them on the Settings list
 //! and on the sign-in screen itself.
 #![deny(clippy::indexing_slicing)]
 
 use super::advanced_state::DebugConfirm;
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::advanced::codes::Code;
-use quill::advanced::{debug_mode, experimental, test_environment};
-use quill::lang::{keys, tr, tr_with};
-use quill::settings::{active_account, list_accounts, safe_app_root};
-use quill::telegram::envelope::AuthorizationState;
+use oxi::advanced::codes::Code;
+use oxi::advanced::{debug_mode, experimental, test_environment};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::settings::{active_account, list_accounts, safe_app_root};
+use oxi::telegram::envelope::AuthorizationState;
 
 /// Where the typed keys are being read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,7 +26,7 @@ enum CodeScreen {
     Settings,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A key was pressed anywhere in the window. Plain typed characters on
     /// the sign-in screen or the Settings list feed the code buffer.
     pub(super) fn feed_secret_code(
@@ -120,7 +120,7 @@ impl QuillApp {
         let Some(root) = safe_app_root() else {
             return;
         };
-        let path = debug_mode::quill_log_path(&root);
+        let path = debug_mode::oxi_log_path(&root);
         let _ = std::fs::create_dir_all(debug_mode::log_dir(&root));
         let _ = std::fs::OpenOptions::new()
             .create(true)
@@ -206,7 +206,7 @@ impl QuillApp {
     /// tdesktop restarts.
     pub(super) fn switch_debug_mode(&mut self, cx: &mut Context<Self>) {
         let root = safe_app_root();
-        let api = quill::telegram::hub::TdHub::shared_api();
+        let api = oxi::telegram::hub::TdHub::shared_api();
         let was_on = debug_mode::enabled();
         if was_on {
             debug_mode::debug_log(tr(keys::Q_OPS_DEBUG_LOGS_STOPPED));
@@ -242,13 +242,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_debug_mode_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::DebugModeConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::DebugModeConfirm, |this, _, cx| {
                 this.preferences.advanced.debug_confirm.close();
                 cx.notify();
             });
@@ -305,7 +305,7 @@ crate::ui::shell::register_dialogs! {
     DebugModeConfirm => DialogSpec::new(
         1050,
         |app| app.preferences.advanced.debug_confirm != DebugConfirm::Closed,
-        QuillApp::build_debug_mode_dialog,
+        OxiApp::build_debug_mode_dialog,
     )
     .close(|app, _, cx| { app.preferences.advanced.debug_confirm.close(); cx.notify(); }),
 }

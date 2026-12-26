@@ -1,8 +1,8 @@
 //! welcome messages.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::dialogs::welcome::WelcomeEdit;
 use crate::ui::status_note::StatusNote;
@@ -11,14 +11,14 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::fetch::Fetch;
-use quill::state::{RequestRegistry, Submit, SubmitView};
-use quill::telegram::envelope::ParsedWelcomeMessage;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::fetch::Fetch;
+use oxi::state::{RequestRegistry, Submit, SubmitView};
+use oxi::telegram::envelope::ParsedWelcomeMessage;
 use std::cell::Cell;
 use std::rc::Rc;
-impl QuillApp {
+impl OxiApp {
     /// Slice G2: open the welcome-message editor and load the pack.
     pub(super) fn open_welcome_dialog(
         &mut self,
@@ -282,12 +282,12 @@ impl QuillApp {
     /// `Dialog` via `window.open_dialog`. Esc / backdrop / ✕ clear state
     /// via `on_close`.
     pub(super) fn build_welcome_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, DialogKind::Welcome, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Welcome, |this, _, cx| {
             this.close_welcome_dialog(cx);
         });
         app.update(cx, |this, cx| {
@@ -534,7 +534,7 @@ crate::ui::shell::register_dialogs! {
     Welcome => DialogSpec::new(
         5800,
         |app| app.admin.welcome_dialog.is_some(),
-        QuillApp::build_welcome_dialog,
+        OxiApp::build_welcome_dialog,
     )
     .close(|app, _, cx| app.close_welcome_dialog(cx)),
 }

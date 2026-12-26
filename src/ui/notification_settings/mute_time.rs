@@ -6,8 +6,8 @@
 
 use super::*;
 use gpui_kit::component::input::{InputState, MaskPattern, NumberInput};
-use quill::lang::{keys, trn};
-use quill::mute_menu::{CustomMute, MAX_DAYS, MAX_HOURS, MAX_MINUTES};
+use oxi::lang::{keys, trn};
+use oxi::mute_menu::{CustomMute, MAX_DAYS, MAX_HOURS, MAX_MINUTES};
 
 /// The three fields of the custom duration.
 pub(in crate::ui) struct MuteTimeInputs {
@@ -24,7 +24,7 @@ fn field(
     start: u32,
     max: u32,
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Entity<InputState> {
     let input = cx.new(|cx| {
         InputState::new(window, cx)
@@ -54,7 +54,7 @@ impl MuteTimeInputs {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Put the fields on the default once a window can be reached. Every
     /// opening of the Mute panel starts there, not at the last duration
     /// typed. Openers have no window in hand, so this runs after the

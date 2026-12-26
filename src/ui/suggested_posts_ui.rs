@@ -6,7 +6,7 @@
 //! `suggested_posts_decide.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::suggested_posts_state::{BalanceFor, SuggestTarget};
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::status_note::StatusNote;
@@ -15,16 +15,16 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::SendOptions;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::Session;
-use quill::suggested_posts::{
+use oxi::composer::SendOptions;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::Session;
+use oxi::suggested_posts::{
     BarLine, DirectMessagesRole, SuggestBar, SuggestTerms, SuggestedPostFailure,
     SuggestedPostPurpose, SuggestedPrice, bar_both_tail, bar_dated, bar_priced_tail, bar_prompt,
     time_value,
 };
-use quill::telegram::envelope::MessageSender;
+use oxi::telegram::envelope::MessageSender;
 
 /// The first name of a sender, as tdesktop's `shortName()`; a chat's
 /// title.
@@ -82,7 +82,7 @@ pub(super) fn price_amount(price: SuggestedPrice, size: f32, cx: &App) -> AnyEle
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The session to change: the live driver's, or the demo's.
     pub(super) fn suggest_session_mut(&mut self) -> Option<&mut Session> {
         match self.live.as_mut() {
@@ -295,7 +295,7 @@ impl QuillApp {
         let Some((text, terms)) = self.session().and_then(|session| {
             let message = session.loaded_message(chat_id, message_id)?;
             let terms = message.extras.suggested_post?.terms();
-            let (text, _) = quill::suggested_posts::edit_source(&message.content)?;
+            let (text, _) = oxi::suggested_posts::edit_source(&message.content)?;
             Some((text, terms))
         }) else {
             return;
@@ -331,7 +331,7 @@ impl QuillApp {
 
             let is_media = session
                 .loaded_message(chat_id, message_id)
-                .and_then(|message| quill::suggested_posts::edit_source(&message.content))
+                .and_then(|message| oxi::suggested_posts::edit_source(&message.content))
                 .is_some_and(|(_, media)| media);
             Some((message_id, bar.terms, is_media))
         }) else {
@@ -367,7 +367,7 @@ impl QuillApp {
     /// A suggested post's history row with the terms block above it.
     pub(in crate::ui) fn with_suggested_post_block(
         &self,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         row: impl IntoElement,
         cx: &mut Context<Self>,
     ) -> AnyElement {
@@ -409,7 +409,7 @@ impl QuillApp {
         }
     }
 
-    /// TDLib refused a payment with `BALANCE_TOO_LOW` (the balance Quill
+    /// TDLib refused a payment with `BALANCE_TOO_LOW` (the balance Oxiplane
     /// knew was stale or missing): ask for a top-up as the local check
     /// would have.
     fn ask_after_balance_error(&mut self, purpose: SuggestedPostPurpose, cx: &mut Context<Self>) {

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Owned synthetic UI only: no camera access, account or real device login.
 set -euo pipefail
-BIN="${1:-target/debug/quill}"
-TMP="$(mktemp -d /tmp/quill-device-link.XXXXXX)"
+BIN="${1:-target/debug/oxi}"
+TMP="$(mktemp -d /tmp/oxi-device-link.XXXXXX)"
 PID=''
 cleanup() { if [[ -n "$PID" ]]; then kill "$PID" 2>/dev/null || true; fi; rm -rf "$TMP"; }
 trap cleanup EXIT
@@ -30,7 +30,7 @@ precondition(after.contains{name($0)=="Link device with camera"})
 print("PASS: native confirmation, token privacy and cancellation; camera/account unused")
 SWIFT
 swiftc "$TMP/check.swift" -o "$TMP/check"
-QUILL_DEMO_DEVICE_LINK=1 QUILL_DEMO_LINGER_MS=30000 "$BIN" --screenshot-demo ready-sessions "$TMP" > "$TMP/app.log" 2>&1 &
+OXI_DEMO_DEVICE_LINK=1 OXI_DEMO_LINGER_MS=30000 "$BIN" --screenshot-demo ready-sessions "$TMP" > "$TMP/app.log" 2>&1 &
 PID=$!
-for _ in {1..100}; do [[ -f "$TMP/.quill-ready-ready-sessions" ]] && break; sleep 0.1; done
+for _ in {1..100}; do [[ -f "$TMP/.oxi-ready-ready-sessions" ]] && break; sleep 0.1; done
 "$TMP/check" "$PID"

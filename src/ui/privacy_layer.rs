@@ -5,8 +5,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::privacy::{PrivacyEditorTarget, PrivacyExceptionKind};
-use quill::privacy::PrivacyRuleDetail;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::privacy::PrivacyRuleDetail;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 
 /// The picker over an exceptions list.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

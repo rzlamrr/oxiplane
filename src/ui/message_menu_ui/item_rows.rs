@@ -5,12 +5,12 @@
 //! `AddReplyToMessageAction`, `FillPollOptionPage`, the contact branch of
 //! `FillContextMenu`, `MakeMessageAuthorAction`).
 use super::*;
-use quill::composer::reply_item::{item_text, option_menu};
-use quill::composer::{ComposerReplyTo, ReplyItem};
-use quill::state::PollOptionMenu;
-use quill::telegram::envelope::MessageSender;
+use oxi::composer::reply_item::{item_text, option_menu};
+use oxi::composer::{ComposerReplyTo, ReplyItem};
+use oxi::state::PollOptionMenu;
+use oxi::telegram::envelope::MessageSender;
 
-impl QuillApp {
+impl OxiApp {
     /// Remember a right-press on a checklist task or poll option; the
     /// message menu picks it up if it opens at this very point.
     pub(in crate::ui) fn note_right_clicked_item(
@@ -34,7 +34,7 @@ impl QuillApp {
         &self,
         chat_id: ChatId,
         message_id: MessageId,
-    ) -> Option<quill::telegram::envelope::PollOptionProperties> {
+    ) -> Option<oxi::telegram::envelope::PollOptionProperties> {
         let ReplyItem::PollOption(option_id) = &self.message_ui.menu.item() else {
             return None;
         };
@@ -104,7 +104,7 @@ impl QuillApp {
         &self,
         chat_id: ChatId,
         message_id: MessageId,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         can_reply: bool,
         cx: &mut Context<Self>,
     ) -> Vec<MenuRow> {
@@ -121,7 +121,7 @@ impl QuillApp {
         };
         let properties = self.option_properties(chat_id, message_id);
         let menu = option_menu(true, can_reply, properties);
-        if quill::poll::can_retract_vote(&poll.poll) && message.id.0 > 0 && !message.pending() {
+        if oxi::poll::can_retract_vote(&poll.poll) && message.id.0 > 0 && !message.pending() {
             rows.push(menu_row(
                 1,
                 IconName::Undo2,
@@ -224,13 +224,13 @@ impl QuillApp {
                     },
                 ));
                 if option.addition_date > 0 {
-                    let now = quill::local_time::civil_local(quill::local_time::now_unix());
-                    let date = quill::local_time::civil_local(i64::from(option.addition_date));
+                    let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
+                    let date = oxi::local_time::civil_local(i64::from(option.addition_date));
                     rows.push(info_row(
                         8,
                         "menu-option-added-date",
                         None,
-                        quill::message_menu::read_date_label(&date, &now),
+                        oxi::message_menu::read_date_label(&date, &now),
                     ));
                 }
             }
@@ -266,7 +266,7 @@ impl QuillApp {
         &self,
         row_order: u8,
         id: &'static str,
-        label: quill::lang::Key,
+        label: oxi::lang::Key,
         chat_id: ChatId,
         message_id: MessageId,
         item: ReplyItem,
@@ -362,8 +362,8 @@ impl QuillApp {
 
 mod demo_facts {
     use super::*;
-    use quill::state::{Audience, MessageAudience, PollOptionMenu, Session};
-    use quill::telegram::envelope::{MessageActions, PollOptionProperties};
+    use oxi::state::{Audience, MessageAudience, PollOptionMenu, Session};
+    use oxi::telegram::envelope::{MessageActions, PollOptionProperties};
     pub(in crate::ui) const GROUP: ChatId = ChatId(-2003);
     pub(in crate::ui) const CHANNEL: ChatId = ChatId(-1002000000002);
     pub(in crate::ui) const POLL: MessageId = MessageId(20);
@@ -395,7 +395,7 @@ mod demo_facts {
                 chat_id: GROUP,
                 message_id: POLL,
                 option_id: "b".into(),
-                properties: quill::state::fetch::Fetch::Ready(PollOptionProperties {
+                properties: oxi::state::fetch::Fetch::Ready(PollOptionProperties {
                     can_be_deleted: true,
                     can_get_link: true,
                     can_be_replied: true,

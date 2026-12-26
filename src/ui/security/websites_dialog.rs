@@ -2,17 +2,17 @@
 
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     /// kit Phase 2 (redo): connected websites hosted in a kit `Dialog`
     /// via `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_websites_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Websites, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Websites, |this, _, cx| {
                 this.close_websites(cx);
             });
         app.update(cx, |this, cx| {

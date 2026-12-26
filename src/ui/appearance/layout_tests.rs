@@ -3,16 +3,16 @@
 //! Classic whatever was chosen.
 
 use super::tile_selector;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::layout_style::{CLASSIC, Chrome, FLOATING, LayoutStyle};
-use quill::settings_catalog::Page;
+use oxi::layout_style::{CLASSIC, Chrome, FLOATING, LayoutStyle};
+use oxi::settings_catalog::Page;
 
 /// A tile is a radio's content, found by its debug selector.
 fn click_tile(vcx: &mut VisualTestContext, style: LayoutStyle) {
@@ -20,8 +20,8 @@ fn click_tile(vcx: &mut VisualTestContext, style: LayoutStyle) {
     vcx.simulate_click(bounds.center(), gpui_kit::Modifiers::default());
 }
 
-fn new_app(cx: &mut TestAppContext, width: f32) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-layout-ui"));
+fn new_app(cx: &mut TestAppContext, width: f32) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-layout-ui"));
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -30,12 +30,12 @@ fn new_app(cx: &mut TestAppContext, width: f32) -> (Entity<QuillApp>, VisualTest
     let demo = ScreenshotDemo::named("ready-chats");
     // Tall enough for the Appearance page down to the layout row.
     let handle = cx.open_window(size(px(width), px(1900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -48,13 +48,13 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn chrome(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Chrome {
+fn chrome(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Chrome {
     app.read_with(vcx, |app, _| app.chrome())
 }
 
 #[gpui_kit::test]
 fn the_picker_saves_the_layout_and_the_window_follows_it(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-layout-picker");
+    let _prefs = own_appearance_prefs("oxi-layout-picker");
     let (app, mut vcx) = new_app(cx, 1200.);
     let vcx = &mut vcx;
     assert_eq!(chrome(&app, vcx), Chrome::CLASSIC);
@@ -63,18 +63,18 @@ fn the_picker_saves_the_layout_and_the_window_follows_it(cx: &mut TestAppContext
     frames(vcx);
     click_tile(vcx, LayoutStyle::Floating);
     frames(vcx);
-    assert_eq!(QuillApp::load_appearance().layout, LayoutStyle::Floating);
+    assert_eq!(OxiApp::load_appearance().layout, LayoutStyle::Floating);
     assert_eq!(chrome(&app, vcx).metrics, &FLOATING);
 
     click_tile(vcx, LayoutStyle::Classic);
     frames(vcx);
-    assert_eq!(QuillApp::load_appearance().layout, LayoutStyle::Classic);
+    assert_eq!(OxiApp::load_appearance().layout, LayoutStyle::Classic);
     assert_eq!(chrome(&app, vcx), Chrome::CLASSIC);
 }
 
 #[gpui_kit::test]
 fn a_window_of_600_or_under_draws_classic_with_floating_chosen(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-layout-narrow");
+    let _prefs = own_appearance_prefs("oxi-layout-narrow");
     let (app, mut vcx) = new_app(cx, 600.);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -84,7 +84,7 @@ fn a_window_of_600_or_under_draws_classic_with_floating_chosen(cx: &mut TestAppC
     assert_eq!(chrome(&app, vcx), Chrome::CLASSIC);
 
     // Each window answers from its own width: the cell the render wrote.
-    let metrics = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let metrics = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, _| app.chrome_metrics())
     };
     app.update(vcx, |app, _| app.slices.window.width.set(px(1200.)));
@@ -93,13 +93,13 @@ fn a_window_of_600_or_under_draws_classic_with_floating_chosen(cx: &mut TestAppC
     assert_eq!(metrics(&app, vcx), &FLOATING);
     app.update(vcx, |app, _| app.slices.window.width.set(px(600.)));
     assert_eq!(metrics(&app, vcx), &CLASSIC);
-    // Rows follow the window too: Quill's at 600, Web K's from 601.
-    let rows = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    // Rows follow the window too: Oxiplane's at 600, Web K's from 601.
+    let rows = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, _| app.row_density().row_base)
     };
-    assert_eq!(rows(&app, vcx), quill::density::STANDARD.row_base);
+    assert_eq!(rows(&app, vcx), oxi::density::STANDARD.row_base);
     app.update(vcx, |app, _| app.slices.window.width.set(px(601.)));
-    assert_eq!(rows(&app, vcx), quill::density::STANDARD_WEBK.row_base);
+    assert_eq!(rows(&app, vcx), oxi::density::STANDARD_WEBK.row_base);
 }
 
 /// A layout change goes through the step that lays the open lists out
@@ -107,8 +107,8 @@ fn a_window_of_600_or_under_draws_classic_with_floating_chosen(cx: &mut TestAppC
 #[test]
 fn the_layout_is_a_row_layout_setting() {
     use crate::ui::appearance::density::RowLayout;
-    let classic = quill::settings::AppearancePrefs::default();
-    let floating = quill::settings::AppearancePrefs {
+    let classic = oxi::settings::AppearancePrefs::default();
+    let floating = oxi::settings::AppearancePrefs {
         layout: LayoutStyle::Floating,
         ..classic.clone()
     };
@@ -120,7 +120,7 @@ fn the_layout_is_a_row_layout_setting() {
 /// none. No state of its own.
 #[gpui_kit::test]
 fn floating_without_a_wallpaper_offers_one(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-layout-offer");
+    let _prefs = own_appearance_prefs("oxi-layout-offer");
     let (app, mut vcx) = new_app(cx, 1200.);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| app.open_settings(Some(Page::Appearance), cx));
@@ -141,8 +141,8 @@ fn floating_without_a_wallpaper_offers_one(cx: &mut TestAppContext) {
     vcx.update(|window, cx| window.click("layout-wallpaper-use", cx));
     frames(vcx);
     assert_eq!(
-        QuillApp::load_appearance().wallpaper,
-        quill::settings::WallpaperSource::Telegram
+        OxiApp::load_appearance().wallpaper,
+        oxi::settings::WallpaperSource::Telegram
     );
     assert!(
         vcx.debug_bounds("layout-wallpaper-offer").is_none(),
@@ -153,7 +153,7 @@ fn floating_without_a_wallpaper_offers_one(cx: &mut TestAppContext) {
     // and Classic, it stays hidden.
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |a| {
-            a.wallpaper = quill::settings::WallpaperSource::Theme
+            a.wallpaper = oxi::settings::WallpaperSource::Theme
         });
     });
     frames(vcx);
@@ -167,9 +167,9 @@ fn floating_without_a_wallpaper_offers_one(cx: &mut TestAppContext) {
 /// forces power saving, the shadow back once it stops.
 #[gpui_kit::test]
 fn battery_saving_flattens_floating(cx: &mut TestAppContext) {
-    use quill::layout_style::Elevation;
-    quill::power_saving::isolate_for_tests();
-    let _prefs = own_appearance_prefs("quill-layout-battery");
+    use oxi::layout_style::Elevation;
+    oxi::power_saving::isolate_for_tests();
+    let _prefs = own_appearance_prefs("oxi-layout-battery");
     let (app, mut vcx) = new_app(cx, 1200.);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -182,14 +182,14 @@ fn battery_saving_flattens_floating(cx: &mut TestAppContext) {
 
     // The watcher refreshes the windows on a change; the next frame
     // resolves the chrome again.
-    quill::battery_saving::set_state(Some(true));
+    oxi::battery_saving::set_state(Some(true));
     vcx.update(|_, cx| cx.refresh_windows());
     frames(vcx);
     let saving = chrome(&app, vcx);
     assert_eq!(saving.metrics, &FLOATING);
     assert_eq!(saving.elevation, Elevation::Flat);
 
-    quill::battery_saving::set_state(Some(false));
+    oxi::battery_saving::set_state(Some(false));
     vcx.update(|_, cx| cx.refresh_windows());
     frames(vcx);
     assert_eq!(chrome(&app, vcx), roomy);
@@ -197,7 +197,7 @@ fn battery_saving_flattens_floating(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn custom_ui_scale_slider_applies_and_persists_intermediate_steps(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-scale-slider");
+    let _prefs = own_appearance_prefs("oxi-scale-slider");
     let (app, mut vcx) = new_app(cx, 1200.);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| app.open_settings(Some(Page::Appearance), cx));
@@ -224,17 +224,17 @@ fn custom_ui_scale_slider_applies_and_persists_intermediate_steps(cx: &mut TestA
     app.read_with(vcx, |app, _| {
         assert_eq!(app.appearance.interface_scale_pct, 120);
     });
-    assert_eq!(QuillApp::load_appearance().interface_scale_pct, 120);
+    assert_eq!(OxiApp::load_appearance().interface_scale_pct, 120);
 }
 
 #[gpui_kit::test]
 fn disable_chat_wallpaper_toggle_clears_wallpaper_across_modes(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-disable-wallpaper");
+    let _prefs = own_appearance_prefs("oxi-disable-wallpaper");
     let (app, mut vcx) = new_app(cx, 1200.);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |a| {
-            a.wallpaper = quill::settings::WallpaperSource::Color(0x112233);
+            a.wallpaper = oxi::settings::WallpaperSource::Color(0x112233);
         });
     });
     frames(vcx);
@@ -243,15 +243,15 @@ fn disable_chat_wallpaper_toggle_clears_wallpaper_across_modes(cx: &mut TestAppC
     });
 
     for (dark, layout, material) in [
-        (false, LayoutStyle::Classic, quill::glass::Material::Solid),
-        (true, LayoutStyle::Floating, quill::glass::Material::Glass),
+        (false, LayoutStyle::Classic, oxi::glass::Material::Solid),
+        (true, LayoutStyle::Floating, oxi::glass::Material::Glass),
     ] {
         app.update(vcx, |app, cx| {
             app.set_appearance(cx, |a| {
                 a.theme = if dark {
-                    quill::settings::ThemeChoice::Dark
+                    oxi::settings::ThemeChoice::Dark
                 } else {
-                    quill::settings::ThemeChoice::Light
+                    oxi::settings::ThemeChoice::Light
                 };
                 a.layout = layout;
                 a.material = material;
@@ -266,7 +266,7 @@ fn disable_chat_wallpaper_toggle_clears_wallpaper_across_modes(cx: &mut TestAppC
             );
         });
     }
-    assert!(QuillApp::load_appearance().disable_chat_wallpaper);
+    assert!(OxiApp::load_appearance().disable_chat_wallpaper);
 
     // Explicitly selecting a wallpaper swatch re-enables wallpapers.
     app.update(vcx, |app, cx| app.open_settings(Some(Page::Appearance), cx));
@@ -277,21 +277,21 @@ fn disable_chat_wallpaper_toggle_clears_wallpaper_across_modes(cx: &mut TestAppC
         assert!(!app.appearance.disable_chat_wallpaper);
         assert_eq!(
             app.appearance.wallpaper,
-            quill::settings::WallpaperSource::Color(0x17212b)
+            oxi::settings::WallpaperSource::Color(0x17212b)
         );
         assert!(app.chat_look(None, cx).wallpaper.is_some());
     });
-    assert!(!QuillApp::load_appearance().disable_chat_wallpaper);
+    assert!(!OxiApp::load_appearance().disable_chat_wallpaper);
 
     // Settings search finds the disable chat wallpapers entry.
-    let ctx = quill::settings_catalog::SearchContext {
-        text: &quill::lang::tr,
-        english: &quill::lang::english,
-        platform: quill::settings_catalog::Platforms::current(),
+    let ctx = oxi::settings_catalog::SearchContext {
+        text: &oxi::lang::tr,
+        english: &oxi::lang::english,
+        platform: oxi::settings_catalog::Platforms::current(),
         recent: &[],
         agent_access: false,
     };
-    let hits = quill::settings_catalog::search("Disable chat wallpapers", &ctx);
+    let hits = oxi::settings_catalog::search("Disable chat wallpapers", &ctx);
     assert!(
         hits.iter()
             .any(|hit| hit.target.id() == "appearance.disable_chat_wallpaper"),

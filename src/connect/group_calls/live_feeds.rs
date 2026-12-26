@@ -43,7 +43,7 @@ pub(crate) fn live_frame_hook(feeds: LiveFeeds) -> LiveFrameCallback {
 
 /// Whether `call` has the video `key` names on: your camera, or a
 /// participant's camera or screen (yours from when you start sharing,
-/// for Quill's own preview). Streams have their own feeder.
+/// for Oxiplane's own preview). Streams have their own feeder.
 pub(crate) fn call_has_video(call: &ActiveGroupCall, key: LiveKey) -> bool {
     match key {
         LiveKey::Stream { .. } | LiveKey::Call { .. } => false,
@@ -322,7 +322,7 @@ impl<S: JsonSender> ConnectDriver<S> {
     }
 
     /// Push a frame into `key`'s feed, making it while the tracked call
-    /// has that video on (your own screen preview, which Quill captures
+    /// has that video on (your own screen preview, which Oxiplane captures
     /// itself).
     pub(crate) fn push_live_frame(&self, key: LiveKey, frame: LiveFrame) {
         if let Some(source) = self.feed_source(key) {

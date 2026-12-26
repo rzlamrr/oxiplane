@@ -1,14 +1,14 @@
 //! Bot verification marks: the verifying bot's custom emoji before a name
 //! (Telegram Desktop `PeerBadge::drawVerified`, scaled to 0.88 of the emoji
 //! size) and the description line on a verified profile
-//! (`DetailsFiller::addBotVerify`). Facts and rules: `quill::bot_verification`.
+//! (`DetailsFiller::addBotVerify`). Facts and rules: `oxi::bot_verification`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::state::ChatSummary;
+use oxi::state::ChatSummary;
 use std::path::PathBuf;
 
 /// `emojiSize` (18) times `kBotVerifiedScale` (0.88), rounded.
@@ -25,7 +25,7 @@ pub(super) fn bot_verify_icon(path: PathBuf) -> AnyElement {
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The icon file for a chat's verifying bot, once the emoji has
     /// downloaded; nothing before that (the title just starts earlier).
     pub(super) fn bot_verify_icon_path(&self, chat: &ChatSummary) -> Option<PathBuf> {

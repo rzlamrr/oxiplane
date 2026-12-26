@@ -8,15 +8,15 @@ use crate::ui::video_editor_stage::EditorStage;
 use core::prelude::v1::test;
 use gpui_kit::component::Root;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext, px, size};
-use quill::video_timeline::{CropArea, CropGrab};
+use oxi::video_timeline::{CropArea, CropGrab};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(900.), px(600.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
         Root::new(view, window, cx)
     });
@@ -24,7 +24,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
-fn hold(app: &mut QuillApp, cx: &mut Context<QuillApp>, drag: Drag) {
+fn hold(app: &mut OxiApp, cx: &mut Context<OxiApp>, drag: Drag) {
     let probe = cx.background_spawn(async {});
     let mut motion = EditorMotion::default();
     // The crop grid is shown while the picture is pressed.
@@ -43,7 +43,7 @@ fn hold(app: &mut QuillApp, cx: &mut Context<QuillApp>, drag: Drag) {
     });
 }
 
-fn state(app: &QuillApp) -> Option<(bool, f32)> {
+fn state(app: &OxiApp) -> Option<(bool, f32)> {
     let editor = app.composer_ui.send_box.video_editor.as_ref()?;
     Some((
         matches!(editor.motion.drag, Drag::Idle),

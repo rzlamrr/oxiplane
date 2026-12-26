@@ -6,11 +6,11 @@
 use super::*;
 use crate::ui::dialogs::ContactSave;
 use crate::ui::status_note::StatusNote;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr};
-use quill::state::SaveOutcome;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr};
+use oxi::state::SaveOutcome;
 
-impl QuillApp {
+impl OxiApp {
     /// The box's request went out. With a box open it waits, saving, for
     /// the answer and the caller keeps it open (`false`); with nothing to
     /// wait for (no request, no box) the toast shows now and the caller

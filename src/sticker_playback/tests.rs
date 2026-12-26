@@ -34,7 +34,7 @@ fn stickers_animate_with_transparent_backgrounds() {
 #[ignore = "requires ffmpeg; run scripts/sticker-fixtures.py first"]
 fn video_stickers_animate_with_transparent_backgrounds() {
     let cancelled = AtomicBool::new(false);
-    let cache = std::env::temp_dir().join(format!("quill-webm-sticker-{}", std::process::id()));
+    let cache = std::env::temp_dir().join(format!("oxi-webm-sticker-{}", std::process::id()));
     let child = std::sync::Arc::new(crate::video::Extraction::default());
     let webm = decode_webm_sized(
         &fixtures().join("demo-sticker.webm"),
@@ -178,7 +178,7 @@ fn fixture_text(json: &str) -> PathBuf {
     use std::sync::atomic::AtomicUsize;
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let path = std::env::temp_dir().join(format!(
-        "quill-sticker-{}-{}.tgs",
+        "oxi-sticker-{}-{}.tgs",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::SeqCst)
     ));

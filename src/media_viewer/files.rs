@@ -66,7 +66,7 @@ pub fn opens_as_picture(file_name: &str, mime_type: &str) -> bool {
 pub const READ_BYTES_LIMIT: i64 = 64 * 1024 * 1024;
 
 /// Picture files up to this size download on their own where photos do
-/// (they show as a photo in the chat). A Quill choice: tdesktop has no
+/// (they show as a photo in the chat). A Oxiplane choice: tdesktop has no
 /// photo-like file to apply it to.
 pub const PICTURE_FILE_AUTO_DOWNLOAD_MAX: i64 = 10 * 1024 * 1024;
 

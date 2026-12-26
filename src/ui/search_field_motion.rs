@@ -10,7 +10,7 @@
 
 use crate::ui::motion::{Glide, ease_out_cubic};
 use gpui_kit::Pixels;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -73,7 +73,7 @@ fn follow(cell: &Cell<Option<Glide>>, on: bool, animate: bool, now: Instant) -> 
 mod tests {
     use super::FieldMotion;
     use crate::ui::motion::ease_out_cubic;
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     #[test]

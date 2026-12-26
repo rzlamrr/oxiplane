@@ -1,7 +1,7 @@
 //! The value axis of a statistics chart: a domain whose even steps all
 //! read as round numbers. tdesktop (`chart_rulers_data.cpp`) splits the
 //! shown values' own minimum and maximum into five steps, which gives
-//! rulers like 11,437; Quill rounds the ends out so every ruler reads
+//! rulers like 11,437; Oxiplane rounds the ends out so every ruler reads
 //! cleanly, with the same six rulers.
 
 /// The step multipliers a ruler step can take, times a power of ten.

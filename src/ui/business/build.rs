@@ -2,8 +2,8 @@
 //! frame of every screen.
 
 use super::View;
-use crate::ui::app::QuillApp;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::app::OxiApp;
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -12,8 +12,8 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::premium_hub::BusinessFeature;
+use oxi::lang::{keys, tr};
+use oxi::premium_hub::BusinessFeature;
 
 /// The icon of a hub row.
 fn icon_of(feature: BusinessFeature) -> IconName {
@@ -40,7 +40,7 @@ fn title_of(view: View, include: bool, link_edit_is_new: bool) -> String {
         View::Greeting => tr(keys::Q_OPS_GREETING_MESSAGE).into(),
         View::Away => tr(keys::Q_OPS_AWAY_MESSAGE).into(),
         View::Hours => tr(keys::Q_OPS_BUSINESS_HOURS).into(),
-        View::Day(day) => quill::business_hours_edit::WEEKDAYS
+        View::Day(day) => oxi::business_hours_edit::WEEKDAYS
             .get(day.min(6))
             .copied()
             .unwrap_or_default()
@@ -58,7 +58,7 @@ fn title_of(view: View, include: bool, link_edit_is_new: bool) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// tdesktop's "Ads in Channels" section, for Premium accounts.
     fn business_ads_section(&self, cx: &mut Context<Self>) -> Div {
         let muted = cx.theme().muted_foreground;
@@ -248,8 +248,8 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_business_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -257,7 +257,7 @@ impl QuillApp {
         // (the kit already closed the dialog, so a problem is reported in
         // the status line).
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Business, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Business, |this, window, cx| {
                 this.close_business_saving(false, window, cx);
             });
         app.update(cx, |this, cx| {

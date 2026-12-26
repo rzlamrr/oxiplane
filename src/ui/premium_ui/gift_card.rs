@@ -17,10 +17,10 @@ fn card_parties(action: &ServiceAction) -> (Option<MessageSender>, Option<Messag
 
 /// The card of a gift/giveaway service message, if it has one.
 pub(in crate::ui) fn gift_card_of(
-    content: &quill::telegram::envelope::MessageContent,
+    content: &oxi::telegram::envelope::MessageContent,
 ) -> Option<(&ServiceAction, &GiftCard)> {
     match content {
-        quill::telegram::envelope::MessageContent::Action(action) => match action.as_ref() {
+        oxi::telegram::envelope::MessageContent::Action(action) => match action.as_ref() {
             ServiceAction::WithCard { action, card } => Some((action.as_ref(), card.as_ref())),
             _ => None,
         },
@@ -34,9 +34,9 @@ pub(in crate::ui) fn gift_card_element(
     inner: &ServiceAction,
     card: &GiftCard,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     let on_backdrop = card.backdrop.is_some();
@@ -128,7 +128,7 @@ crate::ui::shell::register_dialogs! {
     Stars => DialogSpec::new(
         3800,
         |app| app.session().is_some_and(|s| s.payments.hub.stars.is_open()),
-        QuillApp::build_stars_dialog,
+        OxiApp::build_stars_dialog,
     )
     .close(|app, _, cx| app.close_stars(cx)),
 
@@ -136,7 +136,7 @@ crate::ui::shell::register_dialogs! {
     ReceivedGifts => DialogSpec::new(
         3900,
         |app| app.session().is_some_and(|s| s.payments.hub.received.is_open()),
-        QuillApp::build_gifts_dialog,
+        OxiApp::build_gifts_dialog,
     )
     .close(|app, _, cx| app.close_gifts(cx)),
 
@@ -144,7 +144,7 @@ crate::ui::shell::register_dialogs! {
     PremiumFeatures => DialogSpec::new(
         4000,
         |app| app.session().is_some_and(|s| s.payments.hub.premium_open()),
-        QuillApp::build_premium_dialog,
+        OxiApp::build_premium_dialog,
     )
     .close(|app, _, cx| app.close_premium(cx)),
 }

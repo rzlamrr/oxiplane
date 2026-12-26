@@ -5,8 +5,8 @@
 //! (`boxes/connection_box.cpp`); the data lives in TDLib, so everything
 //! here is a view over `Session::proxy` plus driver calls.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -18,16 +18,16 @@ use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::proxy::ProxyKind;
-use quill::lang::{keys, tr, tr_with};
-use quill::proxy::{
+use oxi::calls::proxy::ProxyKind;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::proxy::{
     AUTO_SWITCH_TIMEOUTS, PingStatus, ProxyDraft, ProxyEntry, ProxyIssue, ProxyMode, kind_label,
     parse_proxy_link, proxy_link_from_text,
 };
-use quill::telegram::envelope::ConnectionState;
+use oxi::telegram::envelope::ConnectionState;
 use std::rc::Rc;
 
-/// All proxy-related UI state, in one field of [`QuillApp`].
+/// All proxy-related UI state, in one field of [`OxiApp`].
 #[derive(Default)]
 pub(crate) struct ProxyUi {
     pub(crate) editor: Option<ProxyEditor>,
@@ -66,10 +66,10 @@ pub(crate) struct ProxyEditor {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ProxySave {
     Editing,
-    Saving(quill::ids::RequestId),
+    Saving(oxi::ids::RequestId),
 }
 
-/// Editor validation message (tdesktop highlights the bad field; Quill
+/// Editor validation message (tdesktop highlights the bad field; Oxiplane
 /// says what is wrong in one line).
 pub(crate) fn editor_issue_message(kind: ProxyKind, issue: ProxyIssue) -> String {
     match (issue, kind) {
@@ -82,7 +82,7 @@ pub(crate) fn editor_issue_message(kind: ProxyKind, issue: ProxyIssue) -> String
 
 fn input(
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     placeholder: &'static str,
     value: &str,
     masked: bool,
@@ -97,7 +97,7 @@ fn input(
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Settings → Connection, with the proxy list freshly fetched. The
     /// sign-in screen draws no Settings window, so there the list opens
     /// as a box over it.
@@ -106,7 +106,7 @@ impl QuillApp {
             self.auth_ui.proxy_list_open = true;
             self.open_box(DialogKind::ProxyList);
         } else {
-            self.open_settings(Some(quill::settings_catalog::Page::Connection), cx);
+            self.open_settings(Some(oxi::settings_catalog::Page::Connection), cx);
         }
         self.fetch_proxy_list();
         cx.notify();
@@ -129,7 +129,7 @@ impl QuillApp {
     /// Run a driver call; demo sessions have no driver, so say so.
     fn proxy_driver<R>(
         &mut self,
-        f: impl FnOnce(&mut quill::connect::ConnectDriver<quill::connect::LiveSender>) -> R,
+        f: impl FnOnce(&mut oxi::connect::ConnectDriver<oxi::connect::LiveSender>) -> R,
     ) -> Option<R> {
         match self.live.as_mut() {
             Some(live) => Some(f(&mut live.driver)),
@@ -262,13 +262,13 @@ impl QuillApp {
             .saves
             .take_outcome(request, &session.requests);
         match outcome {
-            quill::state::SaveOutcome::Saving => {}
-            quill::state::SaveOutcome::Saved => {
+            oxi::state::SaveOutcome::Saving => {}
+            oxi::state::SaveOutcome::Saved => {
                 self.settings.proxy.editor = None;
                 self.close_kit_dialog_if_done(DialogKind::ProxyEdit, window, cx);
                 cx.notify();
             }
-            quill::state::SaveOutcome::Failed(_) | quill::state::SaveOutcome::Unknown => {
+            oxi::state::SaveOutcome::Failed(_) | oxi::state::SaveOutcome::Unknown => {
                 if let Some(editor) = self.settings.proxy.editor.as_mut() {
                     editor.save = ProxySave::Editing;
                     editor.error = Some(tr(keys::Q_PREFS_COULDNT_SAVE_THE_PROXY_TRY).into());
@@ -550,7 +550,7 @@ impl QuillApp {
 
     /// The proxy state that holds the link box: the live session's, or the
     /// demo's.
-    fn link_box_state_mut(&mut self) -> Option<&mut quill::proxy::ProxyState> {
+    fn link_box_state_mut(&mut self) -> Option<&mut oxi::proxy::ProxyState> {
         self.session_mut().map(|s| &mut s.settings.proxy)
     }
 
@@ -857,7 +857,7 @@ impl QuillApp {
             for entry in state.entries() {
                 let ping = state.pings.get(&entry.id).copied();
                 let web = (entry.proxy.kind == ProxyKind::Web).then(|| {
-                    quill::proxy_web::WebRowView::for_entry(
+                    oxi::proxy_web::WebRowView::for_entry(
                         entry.is_enabled,
                         connected,
                         state.carriers.failed_for(entry.id) || !state.can_enable(entry.proxy.kind),
@@ -940,7 +940,7 @@ crate::ui::shell::register_dialogs! {
         // The edit / link boxes open over the list, so they rank first.
         3000,
         |app| app.settings.proxy.editor.is_some(),
-        QuillApp::build_proxy_edit_dialog,
+        OxiApp::build_proxy_edit_dialog,
     )
     .close(|app, _, cx| app.close_proxy_editor(cx)),
 
@@ -949,14 +949,14 @@ crate::ui::shell::register_dialogs! {
     ProxyList => DialogSpec::new(
         3200,
         |app| app.proxy_list_box_shown(),
-        QuillApp::build_proxy_list_dialog,
+        OxiApp::build_proxy_list_dialog,
     )
     .close(|app, _, cx| app.close_proxy_list_box(cx)),
 
     ProxyLink => DialogSpec::new(
         3100,
         |app| app.session().is_some_and(|s| s.settings.proxy.link.is_open()),
-        QuillApp::build_proxy_link_dialog,
+        OxiApp::build_proxy_link_dialog,
     )
     .close(|app, _, cx| app.close_proxy_link(cx)),
 }
@@ -977,8 +977,8 @@ mod web_ui_tests;
 mod tests {
     use super::editor_issue_message;
     use super::proxy_row::{row_subtitle, row_title};
-    use quill::calls::proxy::ProxyKind;
-    use quill::proxy::{PingStatus, ProxyDraft, ProxyEntry, ProxyIssue};
+    use oxi::calls::proxy::ProxyKind;
+    use oxi::proxy::{PingStatus, ProxyDraft, ProxyEntry, ProxyIssue};
 
     fn entry() -> ProxyEntry {
         let mut proxy = ProxyDraft::empty(ProxyKind::Mtproto);
@@ -1005,7 +1005,7 @@ mod tests {
         assert_eq!(
             row_subtitle(
                 &e,
-                Some(PingStatus::Checking(quill::ids::RequestId(1))),
+                Some(PingStatus::Checking(oxi::ids::RequestId(1))),
                 None
             ),
             "MTPROTO · checking…"

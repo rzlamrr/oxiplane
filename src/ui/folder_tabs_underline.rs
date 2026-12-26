@@ -9,7 +9,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::Cell;
 use std::rc::Rc;
 

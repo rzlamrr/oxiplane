@@ -5,9 +5,9 @@ use super::ban::{BanStart, BanStep, ban_start, ban_step};
 use super::info::{ChatSection, chat_section};
 use super::requests::UNDO_DURATION;
 use super::{CommunitiesUi, CommunityBox};
-use quill::clock::Instant;
-use quill::state::fetch::Fetch;
-use quill::telegram::envelope::{CommunityMemberChats, ParsedCommunityChat};
+use oxi::clock::Instant;
+use oxi::state::fetch::Fetch;
+use oxi::telegram::envelope::{CommunityMemberChats, ParsedCommunityChat};
 use std::time::Duration;
 
 fn member_chats(owned: &[i64]) -> CommunityMemberChats {
@@ -27,7 +27,7 @@ fn a_ban_waits_for_the_member_chats_then_warns_only_about_owned_ones() {
     assert_eq!(
         ban_step(&Fetch::Loading {
             stale: None,
-            request: quill::ids::RequestId(1)
+            request: oxi::ids::RequestId(1)
         }),
         BanStep::Wait
     );
@@ -127,8 +127,8 @@ fn replacing_the_requests_list_hands_back_its_waiting_answer() {
 
 #[test]
 fn a_ban_waits_only_for_an_ask_that_will_answer() {
-    use quill::connect::ConnectSendError;
-    use quill::ids::RequestId;
+    use oxi::connect::ConnectSendError;
+    use oxi::ids::RequestId;
     assert!(matches!(
         ban_start(Ok(Some(RequestId(9))), None),
         BanStart::Wait(RequestId(9))
@@ -196,11 +196,11 @@ fn ungroup_sends_one_toggle_and_a_second_press_sends_nothing() {
         "a second press while it is out sends nothing"
     );
 
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = std::sync::atomic::AtomicU64::new(1000);
-    let ingest = |driver: &mut quill::connect::ConnectDriver<_>, json: &str| {
-        if let Some(parsed) = quill::telegram::client::copy_and_parse(json, &seq, &sink) {
+    let ingest = |driver: &mut oxi::connect::ConnectDriver<_>, json: &str| {
+        if let Some(parsed) = oxi::telegram::client::copy_and_parse(json, &seq, &sink) {
             let _ = driver.ingest(parsed);
         }
     };

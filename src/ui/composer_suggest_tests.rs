@@ -2,33 +2,33 @@
 //! answers landing, keys. Over the `ready-chats` demo with the keyword
 //! answers put in the session by hand; nothing reaches Telegram.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::RequestId;
-use quill::suggest::SuggestKind;
-use quill::telegram::envelope_emoji::EmojiKeyword;
+use oxi::ids::RequestId;
+use oxi::suggest::SuggestKind;
+use oxi::telegram::envelope_emoji::EmojiKeyword;
 use std::time::Duration;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, cx| {
         for _ in 0..2 {
@@ -45,7 +45,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 }
 
 /// TDLib answering `searchEmojis` for `query`.
-fn answer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, query: &str, hits: &[(&str, &str)]) {
+fn answer(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, query: &str, hits: &[(&str, &str)]) {
     app.update(vcx, |app, _| {
         let lookups = &mut app
             .demo_session
@@ -71,7 +71,7 @@ fn answer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, query: &str, hits
 }
 
 fn shown(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> Option<(SuggestKind, Vec<String>, Option<usize>)> {
     app.read_with(vcx, |app, _| {
@@ -86,7 +86,7 @@ fn shown(
     })
 }
 
-fn text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| app.composer.read(cx).value().to_string())
 }
 

@@ -6,7 +6,7 @@
 //! held; releasing it mutes again after the configured delay, and pressing
 //! again inside that delay keeps the microphone open.
 //!
-//! Quill listens to the key in its own windows only (no global hook on any
+//! Oxiplane listens to the key in its own windows only (no global hook on any
 //! platform yet), so the state machine is fed key events by the UI and told
 //! the time explicitly; it never reads a clock.
 

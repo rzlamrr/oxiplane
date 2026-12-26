@@ -1,5 +1,5 @@
 //! Trackpad swipes over the history, the chat list and the forum column,
-//! the UI half (`quill::section_swipe`; tdesktop
+//! the UI half (`oxi::section_swipe`; tdesktop
 //! `HistoryInner::setupSwipeReplyAndBack`, `Dialogs::Widget::setupSwipeBack`
 //! and `Ui::Controls::SetupSwipeBack`).
 //!
@@ -9,7 +9,7 @@
 //! they change the folder, leave the archive or open the main menu.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{ChatListFilter, QuillApp};
+use super::app::{ChatListFilter, OxiApp};
 use super::chat_list_state::SidebarTab;
 use super::chat_row::ChatListItem;
 use super::history_state::ForumPeek;
@@ -19,11 +19,11 @@ use super::*;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::chat_swipe::{Phase, SwipeAction};
-use quill::clock::Instant;
-use quill::ids::{ChatId, MessageId};
-use quill::section_swipe::{Direction, Look, Offer, SectionSwipe, Shown};
-use quill::state::ForumColumn;
+use oxi::chat_swipe::{Phase, SwipeAction};
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, MessageId};
+use oxi::section_swipe::{Direction, Look, Offer, SectionSwipe, Shown};
+use oxi::state::ForumColumn;
 
 /// tdesktop's 150 px `swipeBackSize` box less a quarter on each side.
 const CIRCLE: f32 = 75.;
@@ -107,7 +107,7 @@ fn arrow(target: SwipeTarget) -> Option<Offer<SwipeTarget>> {
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     fn swipe_ui(&self, surface: SwipeSurface) -> &SwipeUi {
         match surface {
             SwipeSurface::History => &self.chat_ui.section_swipe,
@@ -465,7 +465,7 @@ impl QuillApp {
             .folder_order()
             .tabs()
             .into_iter()
-            .map(quill::folder_order::FolderTab::folder_id)
+            .map(oxi::folder_order::FolderTab::folder_id)
             .collect();
         near_folder(&tabs, self.chat_list.view.folder(), forward)
     }

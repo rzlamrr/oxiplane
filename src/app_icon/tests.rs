@@ -5,7 +5,7 @@ use crate::settings::{
 };
 
 fn temp_dir(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("quill-app-icon-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-app-icon-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     dir
 }

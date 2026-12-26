@@ -6,7 +6,7 @@ use crate::state::fetch::Fetch;
 use crate::state::*;
 use crate::telegram::envelope::{LanguagePackInfoData, LanguagePayload};
 
-/// TDLib's name for Telegram Desktop's strings; Quill's `lng_*` keys are
+/// TDLib's name for Telegram Desktop's strings; Oxiplane's `lng_*` keys are
 /// those strings.
 pub const LOCALIZATION_TARGET: &str = "tdesktop";
 

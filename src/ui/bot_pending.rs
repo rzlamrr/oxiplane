@@ -1,16 +1,16 @@
 //! Streaming bot reply display, using existing text and rich-block renderers.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::BotStopStage;
-use quill::state::unix_ms_now;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::BotStopStage;
+use oxi::state::unix_ms_now;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn pending_bot_reply(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         super::bot_stream::open_chat_draft(self.session()?)?;
         self.pending_bot_reply_body(cx)

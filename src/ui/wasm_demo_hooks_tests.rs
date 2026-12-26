@@ -6,19 +6,19 @@
 //! reply replay, and loop reset.
 
 use super::{DEMO_REPLY_MESSAGE_ID, DEMO_REPLY_TEXT, demo_spec};
-use crate::ui::app::{ChatListFilter, QuillApp};
+use crate::ui::app::{ChatListFilter, OxiApp};
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::chat_list_state::SidebarTab;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::showcase_demo::{HIKERS, HIKERS_PHOTO_MESSAGE, MAYA};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::density::Density;
-use quill::glass::Material;
-use quill::ids::{ChatId, MessageId};
-use quill::layout_style::LayoutStyle;
-use quill::settings::{AutoNight, NewsfeedViewMode, ThemeChoice};
+use oxi::density::Density;
+use oxi::glass::Material;
+use oxi::ids::{ChatId, MessageId};
+use oxi::layout_style::LayoutStyle;
+use oxi::settings::{AutoNight, NewsfeedViewMode, ThemeChoice};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -29,23 +29,23 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext, prefix: &str) -> (impl Drop, Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, prefix: &str) -> (impl Drop, Entity<OxiApp>, VisualTestContext) {
     let prefs = own_appearance_prefs(prefix);
     cx.update(gpui_kit::init);
-    let slot: Rc<Cell<Option<Entity<QuillApp>>>> = Rc::new(Cell::new(None));
+    let slot: Rc<Cell<Option<Entity<OxiApp>>>> = Rc::new(Cell::new(None));
     let slot_in = slot.clone();
     let demo = demo_spec();
     let handle = cx.open_window(size(px(1100.), px(660.)), move |window, cx| {
         let view = cx.new(|cx| {
-            let mut app = QuillApp::new_with_demo(window, cx, None, demo);
+            let mut app = OxiApp::new_with_demo(window, cx, None, demo);
             app.setup_wasm_website_demo(cx);
             app
         });
         slot_in.set(Some(view.clone()));
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app = slot.take().expect("QuillApp entity was created");
+    let app = slot.take().expect("OxiApp entity was created");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (prefs, app, vcx)
@@ -53,7 +53,7 @@ fn open(cx: &mut TestAppContext, prefix: &str) -> (impl Drop, Entity<QuillApp>, 
 
 #[gpui_kit::test]
 fn setup_defaults_to_dark_floating_glass_with_coherent_hikers_chat(cx: &mut TestAppContext) {
-    let (_prefs, app, vcx) = open(cx, "quill-wasm-demo-setup");
+    let (_prefs, app, vcx) = open(cx, "oxi-wasm-demo-setup");
     app.read_with(&vcx, |app, _| {
         assert_eq!(app.appearance.theme, ThemeChoice::Dark);
         assert_eq!(app.appearance.auto_night, AutoNight::Off);
@@ -72,7 +72,7 @@ fn setup_defaults_to_dark_floating_glass_with_coherent_hikers_chat(cx: &mut Test
 
 #[gpui_kit::test]
 fn tour_cleans_user_sidebar_chaos_clears_header_and_resets_loop(cx: &mut TestAppContext) {
-    let (_prefs, app, mut vcx) = open(cx, "quill-wasm-demo-tour-loop");
+    let (_prefs, app, mut vcx) = open(cx, "oxi-wasm-demo-tour-loop");
 
     // Simulate a visitor who opened Contacts/Unread/Search right before the tour resumes.
     app.update_in(&mut vcx, |app, window, cx| {

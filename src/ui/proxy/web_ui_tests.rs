@@ -1,31 +1,31 @@
 //! The proxy form with the WEB type: the type radios offer it, the address
 //! field replaces the host and port, and saving validates the address and
 //! the secret (needs the `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::calls::proxy::ProxyKind;
+use oxi::calls::proxy::ProxyKind;
 
 const SECRET: &str = "8561944064fc730cbfa4473562d8ec59";
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -34,7 +34,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, Vi
     (app, shell, vcx)
 }
 
-fn fill(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, address: &str, secret: &str) {
+fn fill(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, address: &str, secret: &str) {
     app.update_in(vcx, |app, window, cx| {
         let Some(editor) = app.settings.proxy.editor.as_mut() else {
             return;
@@ -72,7 +72,7 @@ fn the_form_offers_web_and_rejects_a_bad_address_or_secret(cx: &mut TestAppConte
     });
 
     // A fake-TLS secret is not supported by web proxies.
-    let fake_tls = quill::proxy::synthetic_fake_tls_secret();
+    let fake_tls = oxi::proxy::synthetic_fake_tls_secret();
     fill(&app, vcx, "proxy.example.com", &fake_tls);
     app.update_in(vcx, |app, _, cx| app.save_proxy_editor(cx));
     app.read_with(vcx, |app, _| {

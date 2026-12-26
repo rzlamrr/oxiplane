@@ -1,11 +1,11 @@
 //! Screenshot demo: the stickers manager box over the settings, with sets
 //! in every tab.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::state::{Session, StickerTab};
-use quill::telegram::envelope::{StickerFormat, StickerItem, StickerSetInfo};
+use oxi::state::{Session, StickerTab};
+use oxi::telegram::envelope::{StickerFormat, StickerItem, StickerSetInfo};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -16,12 +16,12 @@ register_demos![
         "ready-stickers-manager",
         "screenshot demo — the stickers manager box"
     )
-    .setup(QuillApp::demo_stickers_manager),
+    .setup(OxiApp::demo_stickers_manager),
     DemoSpec::chats(
         "ready-masks-manager",
         "screenshot demo — the masks manager box"
     )
-    .setup(QuillApp::demo_masks_manager),
+    .setup(OxiApp::demo_masks_manager),
 ];
 
 /// A set whose cover is the demo picture `cover_file`.
@@ -29,7 +29,7 @@ fn demo_set(
     session: &mut Session,
     template: &StickerItem,
     seq: &AtomicU64,
-    sink: &Arc<dyn quill::diagnostics::DiagnosticSink>,
+    sink: &Arc<dyn oxi::diagnostics::DiagnosticSink>,
     id: i64,
     title: &str,
     size: i32,
@@ -42,13 +42,13 @@ fn demo_set(
         r#"{{"@type":"updateFile","file":{}}}"#,
         crate::ui::demo::demo_file_json(file_id, &crate::ui::demo::demo_thumb_png_path(), true)
     );
-    if let Some(owned) = quill::telegram::client::copy_and_parse(&json, seq, sink) {
+    if let Some(owned) = oxi::telegram::client::copy_and_parse(&json, seq, sink) {
         session.apply(owned);
     }
     let mut cover = template.clone();
     cover.id = i64::from(file_id);
     cover.set_id = id;
-    cover.file_id = quill::ids::FileId(file_id);
+    cover.file_id = oxi::ids::FileId(file_id);
     cover.thumb_file_id = None;
     cover.format = StickerFormat::Webp;
     cover.emoji = emoji.into();
@@ -66,7 +66,7 @@ fn demo_set(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_masks_manager(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.demo_stickers_manager(window, cx);
         let Some(session) = self.demo_session.as_mut() else {
@@ -74,10 +74,10 @@ impl QuillApp {
         };
         let stickers = &mut session.stickers;
         stickers.stickers.open = false;
-        stickers.masks.installed = quill::state::fetch::Fetch::Ready(
+        stickers.masks.installed = oxi::state::fetch::Fetch::Ready(
             stickers.stickers.sets.iter().take(3).cloned().collect(),
         );
-        stickers.masks.archived = quill::state::fetch::Fetch::Ready(quill::state::ArchivedMasks {
+        stickers.masks.archived = oxi::state::fetch::Fetch::Ready(oxi::state::ArchivedMasks {
             sets: stickers
                 .stickers
                 .archived
@@ -113,7 +113,7 @@ impl QuillApp {
         else {
             return;
         };
-        let sink: Arc<dyn quill::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
+        let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         let seq = &self.demo_ui.seq;
         let mut make =
             |id: i64, title: &str, size: i32, emoji: &str, installed: bool, viewed: bool| {
@@ -139,10 +139,10 @@ impl QuillApp {
         let stickers = &mut session.stickers.stickers;
         stickers.sets = installed;
         stickers.lists.installed.succeed(());
-        stickers.trending = quill::state::TrendingSets {
+        stickers.trending = oxi::state::TrendingSets {
             sets: trending,
             is_premium: false,
-            page: quill::state::TrendingPage::End,
+            page: oxi::state::TrendingPage::End,
         };
         stickers.archived.sets = archived;
         stickers.open = true;

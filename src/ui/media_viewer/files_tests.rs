@@ -1,30 +1,30 @@
 //! A downloaded HEIC sent as a file opens in the viewer, which pages over
 //! the chat's files and shows a card for a file that is not a picture
 //! (needs the `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::media_viewer::MediaViewerKind;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::media_viewer::MediaViewerKind;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-image-files")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -33,7 +33,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn card_shown(app: &QuillApp) -> bool {
+fn card_shown(app: &OxiApp) -> bool {
     let session = app.session().expect("demo session");
     let item = app.viewer.state.current().expect("an item").clone();
     app.viewer_file_card(&item, &session.media.files, &session.media.downloads)

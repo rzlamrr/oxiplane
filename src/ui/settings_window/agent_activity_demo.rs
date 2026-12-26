@@ -1,18 +1,18 @@
 //! `ready-settings-agent-activity`: the Agent access page with confirmation
 //! on, two agents connected and a log of what they did (fake rows, demo
-//! only). `QUILL_DEMO_AGENT=empty` shows the empty state.
+//! only). `OXI_DEMO_AGENT=empty` shows the empty state.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use gpui_kit::*;
-use quill::agent::activity::{self, Action};
+use oxi::agent::activity::{self, Action};
 
-fn demo_activity(app: &mut QuillApp, _: &mut Window, cx: &mut Context<QuillApp>) {
-    quill::fast_buttons::set_persistence(false);
-    quill::agent::access::set_enabled(true);
-    quill::agent::access::set_confirm_sends(true);
-    quill::agent::access::set_ui_driver(true);
-    let empty = std::env::var("QUILL_DEMO_AGENT").is_ok_and(|mode| mode == "empty");
+fn demo_activity(app: &mut OxiApp, _: &mut Window, cx: &mut Context<OxiApp>) {
+    oxi::fast_buttons::set_persistence(false);
+    oxi::agent::access::set_enabled(true);
+    oxi::agent::access::set_confirm_sends(true);
+    oxi::agent::access::set_ui_driver(true);
+    let empty = std::env::var("OXI_DEMO_AGENT").is_ok_and(|mode| mode == "empty");
     let account = crate::ui::agent_state::active_account();
     if !empty {
         let guards: Vec<_> = ["Claude Code", "Cursor"]
@@ -21,12 +21,12 @@ fn demo_activity(app: &mut QuillApp, _: &mut Window, cx: &mut Context<QuillApp>)
             .collect();
         for (guard, tools) in guards.iter().zip([
             &[
-                "quill_status",
+                "oxi_status",
                 "list_unread",
                 "read_history",
                 "send_message",
             ][..],
-            &["quill_status", "read_ui_tree", "click_element"][..],
+            &["oxi_status", "read_ui_tree", "click_element"][..],
         ]) {
             for tool in tools {
                 activity::note_tool(guard.id(), tool);
@@ -103,7 +103,7 @@ fn demo_activity(app: &mut QuillApp, _: &mut Window, cx: &mut Context<QuillApp>)
             });
         }
     }
-    app.open_settings(Some(quill::settings_catalog::Page::AgentAccess), cx);
+    app.open_settings(Some(oxi::settings_catalog::Page::AgentAccess), cx);
     super::agent_page::demo_scroll_from_env(app);
 }
 

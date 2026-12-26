@@ -57,7 +57,7 @@ pub enum ThemeChoice {
 }
 
 /// Auto-night mode (TGX `NIGHT_MODE_*`, `Settings.java:460-464`). `Auto`
-/// (ambient-light sensor) has no desktop equivalent, so Quill offers
+/// (ambient-light sensor) has no desktop equivalent, so Oxiplane offers
 /// Off / System (OS appearance) / Scheduled (local-time window).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -167,7 +167,7 @@ pub struct AppearancePrefs {
     pub night_start_minutes: u16,
     #[serde(default = "default_night_end")]
     pub night_end_minutes: u16,
-    /// Accent color of Quill Light and Quill Dark as 0xRRGGBB; 0 = their
+    /// Accent color of Oxiplane Light and Oxiplane Dark as 0xRRGGBB; 0 = their
     /// default accent. tdesktop's themes use `theme_accents`.
     #[serde(default)]
     pub accent_rgb: u32,
@@ -220,7 +220,7 @@ pub struct AppearancePrefs {
     /// tdesktop `adaptiveForWide` ("Adaptive layout for wide screens"):
     /// in a chat at least `chat_wide::ADAPTIVE_CHAT_WIDE_WIDTH` wide, every
     /// message sits on the left in one column. tdesktop turns it on by
-    /// default; Quill keeps it off so its default look is unchanged.
+    /// default; Oxiplane keeps it off so its default look is unchanged.
     #[serde(default)]
     pub adaptive_for_wide: bool,
     /// On Omarchy, take Omarchy's current theme and follow its switches.
@@ -243,7 +243,7 @@ pub struct AppearancePrefs {
         deserialize_with = "crate::layout_style::LayoutStyle::deserialize_or_classic"
     )]
     pub layout: crate::layout_style::LayoutStyle,
-    /// Appearance → App icon (`crate::app_icon`): Quill's icon or one of
+    /// Appearance → App icon (`crate::app_icon`): Oxiplane's icon or one of
     /// its variants. Classic for a value this build does not know, so the
     /// rest of the file still loads.
     #[serde(
@@ -319,7 +319,7 @@ pub struct AppearancePrefs {
     /// tdesktop `startMinimized`: open hidden in the tray.
     #[serde(default)]
     pub start_in_tray: bool,
-    /// tdesktop `CloseBehavior`: whether closing the window keeps Quill
+    /// tdesktop `CloseBehavior`: whether closing the window keeps Oxiplane
     /// running in the tray (the default on Windows) or quits. Saved as
     /// `close_behavior` next to the older `minimize_to_tray` switch.
     #[serde(flatten)]
@@ -435,11 +435,11 @@ impl AppearancePrefs {
         }
     }
 
-    /// The accent chosen for a built-in theme (0xRRGGBB): Quill's themes
+    /// The accent chosen for a built-in theme (0xRRGGBB): Oxiplane's themes
     /// keep the single `accent_rgb` they always had; tdesktop's each have
     /// their own entry.
     pub fn accent_for(&self, theme: crate::app_theme::BuiltinTheme) -> Option<u32> {
-        if theme.is_quill() {
+        if theme.is_oxi() {
             return (self.accent_rgb != 0).then_some(self.accent_rgb);
         }
         self.theme_accents.get(theme.id()).copied()
@@ -589,7 +589,7 @@ mod tests {
     /// missing file falls back to defaults (never an error).
     #[test]
     fn appearance_prefs_roundtrip_and_defaults() {
-        let dir = std::env::temp_dir().join(format!("quill-appearance-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-appearance-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
 
@@ -726,7 +726,7 @@ mod tests {
     #[test]
     fn appearance_prefs_corrupt_file_falls_back() {
         let dir =
-            std::env::temp_dir().join(format!("quill-appearance-corrupt-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-appearance-corrupt-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         fs::create_dir_all(&paths.root).unwrap();
@@ -779,7 +779,7 @@ mod tests {
     #[test]
     fn appearance_prefs_load_sanitizes_out_of_range() {
         let dir =
-            std::env::temp_dir().join(format!("quill-appearance-sanitize-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-appearance-sanitize-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         fs::create_dir_all(&paths.root).unwrap();
@@ -861,14 +861,14 @@ mod theme_choice_tests {
             serde_json::from_str(r#"{"theme":"dark","accent_rgb":3108855}"#).unwrap();
         assert_eq!(
             old.theme_for(false),
-            &ThemeId::Builtin(BuiltinTheme::QuillLight)
+            &ThemeId::Builtin(BuiltinTheme::OxiLight)
         );
         assert_eq!(
             old.theme_for(true),
-            &ThemeId::Builtin(BuiltinTheme::QuillDark)
+            &ThemeId::Builtin(BuiltinTheme::OxiDark)
         );
-        // The old accent stays on Quill's themes only.
-        assert_eq!(old.accent_for(BuiltinTheme::QuillDark), Some(0x2f6ff7));
+        // The old accent stays on Oxiplane's themes only.
+        assert_eq!(old.accent_for(BuiltinTheme::OxiDark), Some(0x2f6ff7));
         assert_eq!(old.accent_for(BuiltinTheme::Night), None);
         let mut prefs = old;
         prefs.theme_accents.insert("night".into(), 0xca7896);

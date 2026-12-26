@@ -8,7 +8,7 @@ use super::pill_radius;
 use super::style_notices::text_toast;
 use crate::ui::actions::AiComposeApply;
 use crate::ui::ai_compose_state::AiComposeView;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -18,10 +18,10 @@ use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ai_compose::{StyleChoice, TextCompositionStyle, prefs, style_link};
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr, tr_with};
-use quill::settings_catalog::Page;
+use oxi::ai_compose::{StyleChoice, TextCompositionStyle, prefs, style_link};
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::settings_catalog::Page;
 
 /// The apply hotkey as the app shows chords (`⌘⇧A`), or `None` while
 /// the action has no binding (tdesktop `AiApplyShortcutText`).
@@ -41,7 +41,7 @@ fn bound_to(account: Option<&AccountKey>, name: &str) -> bool {
     account.is_some_and(|account| prefs::current().bound_style(account) == Some(name))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether `name` is bound to the shortcut of the account on screen.
     pub(super) fn ai_style_bound(&self, name: &str) -> bool {
         bound_to(self.current_account().as_ref(), name)
@@ -55,7 +55,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The pills (tdesktop `LabeledEmojiScrollTabs`) and "Create" last.
     pub(super) fn ai_compose_style_row(
         &self,
@@ -251,11 +251,11 @@ impl QuillApp {
 
 fn ai_style_menu(
     mut menu: PopupMenu,
-    owner: &WeakEntity<QuillApp>,
+    owner: &WeakEntity<OxiApp>,
     style: &TextCompositionStyle,
     cx: &App,
 ) -> PopupMenu {
-    let act = |f: fn(&mut QuillApp, &TextCompositionStyle, &mut Window, &mut Context<QuillApp>)| {
+    let act = |f: fn(&mut OxiApp, &TextCompositionStyle, &mut Window, &mut Context<OxiApp>)| {
         let owner = owner.clone();
         let style = style.clone();
         move |_: &ClickEvent, window: &mut Window, cx: &mut App| {

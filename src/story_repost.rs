@@ -7,7 +7,7 @@ use crate::telegram::envelope::StoryOriginView;
 /// The result of pressing "Reposted from ...".
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RepostPress {
-    /// Open the original story. Quill fetches it first when it is not
+    /// Open the original story. Oxiplane fetches it first when it is not
     /// cached yet (tdesktop resolves it while showing the repost); if the
     /// answer says it is gone, `if_gone` runs instead.
     OpenStory {

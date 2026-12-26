@@ -2,9 +2,9 @@
 //! (the video controller is `controller.rs`).
 
 use super::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Parity slice 5: zoom controls share a row with the video
     /// transport — − / % / + / Reset, then Play/Pause + elapsed/total.
     pub(super) fn viewer_zoom_controls(

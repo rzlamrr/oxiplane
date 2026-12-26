@@ -1,15 +1,15 @@
 //! The New Link / Edit Link box (tdesktop `EditInviteLinkBox`): the
 //! monthly fee of a channel link, "Limit by time period" and "Limit by
 //! number of users" with their presets and Custom values, admin approval
-//! and the link name. The rules live in `quill::invite_link_form`; this
+//! and the link name. The rules live in `oxi::invite_link_form`; this
 //! module holds the fields, opens the Custom boxes and sends the request.
 #![deny(clippy::indexing_slicing)]
 
 mod custom;
 mod sections;
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::scheduled::TimePicker;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -17,14 +17,14 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::invite_link_form::{
+use oxi::ids::ChatId;
+use oxi::invite_link_form::{
     ChatFacts, InviteLinkForm, InviteLinkRequest, NAME_MAX, STARS_MAX_DEFAULT, stars_amount,
 };
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::now_unix;
-use quill::state::{Submit, SubmitView};
-use quill::telegram::envelope::ParsedChatInviteLink;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::now_unix;
+use oxi::state::{Submit, SubmitView};
+use oxi::telegram::envelope::ParsedChatInviteLink;
 
 /// The open box: its choices and its two text fields.
 pub(crate) struct InviteLinkBox {
@@ -45,7 +45,7 @@ pub(crate) enum CustomBox {
     Limit { input: Entity<InputState> },
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(crate) fn invite_link_box(&self) -> Option<&InviteLinkBox> {
         self.admin.invite_link_box.as_ref()
     }
@@ -279,13 +279,13 @@ impl QuillApp {
     }
 
     fn build_invite_link_box_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::InviteLinkBox, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::InviteLinkBox, |this, _, cx| {
                 this.close_invite_link_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -375,7 +375,7 @@ crate::ui::shell::register_dialogs! {
     InviteLinkBox => DialogSpec::new(
         4870,
         |app| app.invite_link_box_open(),
-        QuillApp::build_invite_link_box_dialog,
+        OxiApp::build_invite_link_box_dialog,
     )
     .close(|app, _, cx| app.close_invite_link_box(cx)),
 }

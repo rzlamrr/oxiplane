@@ -4,34 +4,34 @@
 //! root is a temp directory.
 use super::Spot;
 use crate::ui::agent_state::{TEST_LOCK, reset_for_test, visible_summary};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::agent::grants::{self, Scope};
-use quill::agent::summary::{Claim, Section};
-use quill::agent::ui_driver::guard;
-use quill::agent::{access, activity};
-use quill::ids::AccountKey;
-use quill::settings_catalog::Page;
+use oxi::agent::grants::{self, Scope};
+use oxi::agent::summary::{Claim, Section};
+use oxi::agent::ui_driver::guard;
+use oxi::agent::{access, activity};
+use oxi::ids::AccountKey;
+use oxi::settings_catalog::Page;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-agent-page-ui");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-agent-page-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
-    quill::fast_buttons::set_persistence(false);
+    oxi::settings::use_isolated_app_root(root);
+    oxi::fast_buttons::set_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -57,7 +57,7 @@ fn settle(vcx: &mut VisualTestContext) {
 }
 
 /// The page, open with access on, default grants and an empty log.
-fn open_page(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn open_page(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     let (app, shell, mut vcx) = new_app(cx);
     reset_for_test(&AccountKey::primary());
     app.update(&mut vcx, |app, cx| {
@@ -68,7 +68,7 @@ fn open_page(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, 
     (app, shell, vcx)
 }
 
-fn scroll_to(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, section: Section) {
+fn scroll_to(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, section: Section) {
     app.update(vcx, |app, cx| {
         app.agent_ui.page.scroll_to = Some(Spot::Section(section));
         cx.notify();
@@ -83,7 +83,7 @@ fn shown(vcx: &mut VisualTestContext, id: &str) -> bool {
 }
 
 /// Scrolls the page so element `id` sits near the top of the window.
-fn bring_into_view(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: &str) {
+fn bring_into_view(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: &str) {
     let id = gpui_kit::SharedString::from(id.to_string());
     let top = vcx
         .update(|window, _| window.try_find(id.clone()).map(|it| it.bounds().origin.y))
@@ -97,13 +97,13 @@ fn bring_into_view(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: &str
     settle(vcx);
 }
 
-fn page_offset(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> f32 {
+fn page_offset(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> f32 {
     app.read_with(vcx, |app, _| f32::from(app.agent_ui.page.scroll.offset().y))
 }
 
 #[gpui_kit::test]
 fn a_summary_line_scrolls_to_its_section(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, _shell, mut vcx) = open_page(cx);
     let vcx = &mut vcx;
     let summary = visible_summary(&AccountKey::primary());
@@ -128,7 +128,7 @@ fn a_summary_line_scrolls_to_its_section(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn tool_rows_follow_the_raw_switch_and_a_row_button_shares_contacts(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, _shell, mut vcx) = open_page(cx);
     let vcx = &mut vcx;
     scroll_to(&app, vcx, Section::Tools);
@@ -162,7 +162,7 @@ fn tool_rows_follow_the_raw_switch_and_a_row_button_shares_contacts(cx: &mut Tes
 
 #[gpui_kit::test]
 fn reset_token_asks_first_and_cancel_keeps_the_token(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, shell, mut vcx) = open_page(cx);
     let vcx = &mut vcx;
     scroll_to(&app, vcx, Section::Connection);
@@ -196,7 +196,7 @@ fn reset_token_asks_first_and_cancel_keeps_the_token(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn revoke_disconnects_an_agent_until_allow_again(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, _shell, mut vcx) = open_page(cx);
     let vcx = &mut vcx;
     let presence = activity::connect("claude-code");
@@ -221,7 +221,7 @@ fn revoke_disconnects_an_agent_until_allow_again(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn the_chat_menu_entry_opens_the_page_at_that_chat(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, _shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let account = AccountKey::primary();
@@ -266,7 +266,7 @@ fn the_chat_menu_entry_opens_the_page_at_that_chat(cx: &mut TestAppContext) {
 
 #[test]
 fn every_tool_has_a_plain_name() {
-    for tool in quill::agent::tools::registry() {
+    for tool in oxi::agent::tools::registry() {
         assert!(
             !super::super::agent_tools::tool_name(tool.name).is_empty(),
             "{} has no name on the page",
@@ -278,8 +278,8 @@ fn every_tool_has_a_plain_name() {
 #[test]
 fn an_ask_that_cant_come_up_says_why_in_its_own_words() {
     use super::super::agent_tools::ask_unreachable;
-    use quill::agent::summary::OffReason;
-    use quill::lang::{keys, tr};
+    use oxi::agent::summary::OffReason;
+    use oxi::lang::{keys, tr};
     // "Each send" with nothing writable must not blame raw requests.
     assert_eq!(
         ask_unreachable(OffReason::NothingWritable),
@@ -299,7 +299,7 @@ fn an_ask_that_cant_come_up_says_why_in_its_own_words() {
 /// though their number is the same.
 #[gpui_kit::test]
 fn the_chat_picker_fingerprint_follows_a_rename(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, _shell, mut vcx) = new_app(cx);
     app.update(&mut vcx, |app, _| {
         let Some(session) = app.session_mut() else {

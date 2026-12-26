@@ -1,14 +1,14 @@
 //! What GPUI's `SystemNotification` cannot carry, per platform: the sender
 //! picture and the inline reply field going out, the typed text coming back.
 //!
-//! macOS and Windows: the Quill patch in `third_party/gpui-platform-{macos,windows}`
+//! macOS and Windows: the Oxiplane patch in `third_party/gpui-platform-{macos,windows}`
 //! (`notification_extras`) registers both under the notification's tag right
 //! before `show_system_notification`, and parks the typed text under the tag
 //! before the response arrives. Linux: `linux_dbus` keeps the typed text per
 //! account and chat itself. Everywhere else the functions are no-ops, so the callers stay
 //! free of `cfg`.
 
-use quill::ids::{AccountKey, ChatId};
+use oxi::ids::{AccountKey, ChatId};
 use std::path::Path;
 
 #[cfg(target_os = "macos")]
@@ -39,8 +39,8 @@ pub(in crate::ui) fn register(
             photo: photo.map(Path::to_path_buf),
             text_input: inline_reply.map(|action_id| backend::TextInputAction {
                 action_id: action_id.to_string(),
-                placeholder: quill::notify::INLINE_REPLY_PLACEHOLDER.to_string(),
-                send_label: quill::notify::INLINE_REPLY_SEND.to_string(),
+                placeholder: oxi::notify::INLINE_REPLY_PLACEHOLDER.to_string(),
+                send_label: oxi::notify::INLINE_REPLY_SEND.to_string(),
             }),
         },
     );
@@ -80,7 +80,7 @@ pub(in crate::ui) fn take_reply_text(
 /// taken first by [`take_reply_text`].
 #[cfg(test)]
 pub(in crate::ui) mod test_texts {
-    use quill::ids::{AccountKey, ChatId};
+    use oxi::ids::{AccountKey, ChatId};
     use std::cell::RefCell;
     use std::collections::HashMap;
 

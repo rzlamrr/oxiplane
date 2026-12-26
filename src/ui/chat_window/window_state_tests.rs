@@ -3,33 +3,33 @@
 //! middle-click autoscroll in a chat window.
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AnyWindowHandle, AppContext, Entity, Focusable, Modifiers, MouseButton, TestAppContext,
     VisualTestContext, point, px, size,
 };
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use std::time::Duration;
 
 /// The demo's open chat and the chat shown in its own window.
 const OPEN: ChatId = ChatId(11);
 const OTHER: ChatId = ChatId(12);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, AnyWindowHandle, AnyWindowHandle) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, AnyWindowHandle, AnyWindowHandle) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -66,7 +66,7 @@ fn every_window_runs_with_its_own_state_in_place(cx: &mut TestAppContext) {
 }
 
 fn type_in(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     window: AnyWindowHandle,
     scope: Option<ChatId>,
     text: &'static str,
@@ -84,7 +84,7 @@ fn type_in(
     .expect("the window");
 }
 
-fn underlined(app: &Entity<QuillApp>, scope: Option<ChatId>, cx: &mut TestAppContext) -> String {
+fn underlined(app: &Entity<OxiApp>, scope: Option<ChatId>, cx: &mut TestAppContext) -> String {
     app.update(cx, |app, cx| {
         app.in_window_scope(scope, cx, |app, _| {
             let spelling = &app.composer_ui.spelling;
@@ -106,7 +106,7 @@ fn each_windows_composer_keeps_its_own_spelling(cx: &mut TestAppContext) {
     let (app, main, chat_window) = new_app(cx);
     app.update(cx, |app, _| {
         app.chat_prefs.spellcheck_enabled = true;
-        app.spell.checker = std::sync::Arc::new(quill::spellcheck::SpellChecker::wordlist());
+        app.spell.checker = std::sync::Arc::new(oxi::spellcheck::SpellChecker::wordlist());
     });
     type_in(&app, main, None, "qzxvb", cx);
     cx.executor().advance_clock(Duration::from_secs(1));
@@ -136,7 +136,7 @@ fn turning_spell_check_on_checks_every_windows_draft(cx: &mut TestAppContext) {
     let (app, main, chat_window) = new_app(cx);
     app.update(cx, |app, _| {
         app.chat_prefs.spellcheck_enabled = false;
-        app.spell.checker = std::sync::Arc::new(quill::spellcheck::SpellChecker::wordlist());
+        app.spell.checker = std::sync::Arc::new(oxi::spellcheck::SpellChecker::wordlist());
     });
     type_in(&app, main, None, "qzxvb", cx);
     type_in(&app, chat_window, Some(OTHER), "vbqzx", cx);
@@ -155,7 +155,7 @@ fn turning_spell_check_on_checks_every_windows_draft(cx: &mut TestAppContext) {
     assert_eq!(underlined(&app, Some(OTHER), cx), "vbqzx");
 }
 
-fn autoscrolling(app: &Entity<QuillApp>, cx: &mut TestAppContext) -> bool {
+fn autoscrolling(app: &Entity<OxiApp>, cx: &mut TestAppContext) -> bool {
     app.update(cx, |app, cx| {
         app.in_window_scope(Some(OTHER), cx, |app, _| app.autoscroll_active())
     })
@@ -271,7 +271,7 @@ fn the_report_box_follows_the_session_flow_and_leaves_the_sticker_box(cx: &mut T
                 crate::ui::sticker_set_box::state::SetBoxHost::In(app.windows.scope);
             app.open_message_report(OTHER, Vec::new(), cx);
         });
-        let shown_in = |app: &mut QuillApp, cx: &mut gpui_kit::Context<QuillApp>, w| {
+        let shown_in = |app: &mut OxiApp, cx: &mut gpui_kit::Context<OxiApp>, w| {
             app.in_window_scope(w, cx, |app, _| {
                 let flow = app
                     .session()
@@ -319,10 +319,10 @@ fn a_set_video_pick_goes_with_its_window(cx: &mut TestAppContext) {
                 pending: PendingVideo {
                     pick: PickExisting {
                         set_id: 78,
-                        kind: quill::sticker_set_box::SetKind::Stickers,
+                        kind: oxi::sticker_set_box::SetKind::Stickers,
                         adapt: false,
                     },
-                    file_id: quill::ids::FileId(9_001),
+                    file_id: oxi::ids::FileId(9_001),
                     file: PickedFile::Video,
                     emoji: None,
                     window: Some(OTHER),

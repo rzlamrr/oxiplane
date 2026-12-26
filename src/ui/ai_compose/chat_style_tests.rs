@@ -6,13 +6,13 @@ use super::chat_style::parse_style_query;
 use super::tests::{frames, open_main};
 use crate::ui::ai_compose::AutoRewriteStage;
 use crate::ui::ai_compose_state::{AiComposeView, PreviewStage};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::shell::DialogKind;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Entity, VisualTestContext};
-use quill::ai_compose::{AiBoxError, AiComposeMode, AiResult, TextCompositionParameters};
-use quill::ids::{ChatId, MessageId, RequestId};
-use quill::state::{TranscriptFixStage, TranscriptView};
+use oxi::ai_compose::{AiBoxError, AiComposeMode, AiResult, TextCompositionParameters};
+use oxi::ids::{ChatId, MessageId, RequestId};
+use oxi::state::{TranscriptFixStage, TranscriptView};
 use serde_json::json;
 
 fn shown(vcx: &mut VisualTestContext, id: impl Into<gpui_kit::ElementId>) -> bool {
@@ -32,7 +32,7 @@ fn click_control(vcx: &mut VisualTestContext, id: &'static str) {
     frames(vcx);
 }
 
-fn close_ai(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn close_ai(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.close_ai_compose(cx);
         app.close_kit_dialog_if_done(DialogKind::AiCompose, window, cx);
@@ -40,15 +40,15 @@ fn close_ai(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     frames(vcx);
 }
 
-fn inject_json(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, value: serde_json::Value) {
+fn inject_json(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, value: serde_json::Value) {
     let raw = value.to_string();
     app.update(vcx, |app, cx| {
         let last = app.demo_session.as_ref().map_or(0, |s| s.last_seq);
         app.demo_ui
             .seq
             .fetch_max(last, std::sync::atomic::Ordering::Relaxed);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-        let owned = quill::telegram::client::copy_and_parse(&raw, &app.demo_ui.seq, &sink)
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let owned = oxi::telegram::client::copy_and_parse(&raw, &app.demo_ui.seq, &sink)
             .expect("valid test TDLib update");
         if let Some(session) = app.demo_session.as_mut() {
             session.apply(owned);
@@ -272,7 +272,7 @@ fn find_style_typing_enables_search_button_and_submits(cx: &mut gpui_kit::TestAp
     });
     assert_eq!(initially_disabled, Some(true));
 
-    // Typing without a manual QuillApp::cx.notify() relies on style_search's
+    // Typing without a manual OxiApp::cx.notify() relies on style_search's
     // InputEvent::Change subscription to re-render and enable Search.
     main.simulate_keystrokes("pirate");
     frames(&mut main);

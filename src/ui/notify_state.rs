@@ -1,13 +1,13 @@
 //! Notifications as the account on screen sees them: the mute, sound and
 //! auto-delete menus, the defaults boxes and their sliders. Delivery (OS
-//! clicks, sounds, Quill's notification windows) is the app's
+//! clicks, sounds, Oxiplane's notification windows) is the app's
 //! (`notify_delivery_state`).
 #![deny(clippy::indexing_slicing)]
 
 use super::notification_settings::SoundPickerTarget;
 use super::*;
-use quill::ids::ChatId;
-use quill::telegram::envelope::NotificationSettingsScope;
+use oxi::ids::ChatId;
+use oxi::telegram::envelope::NotificationSettingsScope;
 
 /// The part of the Mute panel that is expanded below the presets: one at a
 /// time.

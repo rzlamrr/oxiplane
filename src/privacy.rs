@@ -49,7 +49,7 @@ impl PrivacyRule {
 /// never-allow exception user lists. Rules that are neither the base
 /// choice nor user exceptions (chat-member exceptions, premium/bots
 /// rules) are kept verbatim in `extra_rules` and passed through on every
-/// recompose — the Quill UI only edits user exceptions.
+/// recompose — the Oxiplane UI only edits user exceptions.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PrivacyRuleDetail {
     pub who: Option<PrivacyWho>,

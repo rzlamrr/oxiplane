@@ -3,7 +3,7 @@
 //! spacing, plus display/click/report wiring.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::chat_row::chat_avatar;
 use super::super::chat_theme::{accent_strong, text_on_fill};
 use super::super::newsfeed_state::{NewsfeedItemKey, NewsfeedReportSheet};
@@ -18,11 +18,11 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::settings::NewsfeedViewMode;
-use quill::state::NewsfeedAds;
-use quill::state::fetch::Fetch;
-use quill::telegram::envelope::{ReportSponsoredResult, SponsoredMessage};
+use oxi::lang::{keys, tr};
+use oxi::settings::NewsfeedViewMode;
+use oxi::state::NewsfeedAds;
+use oxi::state::fetch::Fetch;
+use oxi::telegram::envelope::{ReportSponsoredResult, SponsoredMessage};
 
 /// One entry in the interleaved Newsfeed list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -79,7 +79,7 @@ pub(super) fn interleave_sponsored(
     out
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Marks a Newsfeed sponsored message as viewed once per Newsfeed session.
     pub(super) fn mark_newsfeed_sponsored_viewed(&mut self, message_id: i64) {
         if let Some(live) = self.live.as_mut() {
@@ -128,11 +128,11 @@ impl QuillApp {
                     Fetch::Ready(ReportSponsoredResult::OptionRequired {
                         title: tr(keys::Q_NEWSFEED_REPORT_AD_TITLE).into(),
                         options: vec![
-                            quill::telegram::envelope::ReportOption {
+                            oxi::telegram::envelope::ReportOption {
                                 id: "spam".into(),
                                 text: "Spam".into(),
                             },
-                            quill::telegram::envelope::ReportOption {
+                            oxi::telegram::envelope::ReportOption {
                                 id: "misleading".into(),
                                 text: "Misleading".into(),
                             },

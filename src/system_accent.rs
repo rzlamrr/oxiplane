@@ -3,7 +3,7 @@
 //! - macOS: `NSColor.controlAccentColor`, converted to sRGB.
 //! - Windows: `DwmGetColorizationColor`, the colour behind title bars and
 //!   the Settings accent. The WinRT `UISettings` accent would need a COM
-//!   projection that Quill does not otherwise link.
+//!   projection that Oxiplane does not otherwise link.
 //! - Linux: the freedesktop portal's `org.freedesktop.appearance`
 //!   `accent-color` (read through `gdbus`), then GNOME's
 //!   `org.gnome.desktop.interface accent-color` name through `gsettings`

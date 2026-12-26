@@ -42,7 +42,7 @@ pub enum CardField {
     Zip,
 }
 
-/// A provider Quill can send a card to itself (tdesktop's native
+/// A provider Oxiplane can send a card to itself (tdesktop's native
 /// methods). Any other provider shows its own web form.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NativeProvider {

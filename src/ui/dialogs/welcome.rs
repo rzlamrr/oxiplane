@@ -1,8 +1,8 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
 /// Slice G2: chat welcome-message editor (info panel → "Welcome
 /// message", admins with `can_send_welcome_messages` only).
 /// `new_input` feeds `addChatWelcomeMessage`; `edit` +
@@ -17,7 +17,7 @@ pub struct WelcomeDialog {
     pub(crate) edit: WelcomeEdit,
     pub(crate) edit_input: Entity<TextareaState>,
     /// The last Add: the typed text goes on its answer, stays on its error.
-    pub(crate) add: quill::state::Submit,
+    pub(crate) add: oxi::state::Submit,
 }
 
 /// The inline edit of one welcome message. A row whose Save is out can
@@ -29,7 +29,7 @@ pub(crate) enum WelcomeEdit {
     Idle,
     Row {
         welcome_id: i32,
-        save: quill::state::Submit,
+        save: oxi::state::Submit,
     },
 }
 
@@ -51,7 +51,7 @@ impl WelcomeEdit {
     }
 
     /// The open row's Save, if it is being edited.
-    pub(crate) fn save(&self) -> Option<&quill::state::Submit> {
+    pub(crate) fn save(&self) -> Option<&oxi::state::Submit> {
         match self {
             Self::Row { save, .. } => Some(save),
             Self::Idle => None,
@@ -59,7 +59,7 @@ impl WelcomeEdit {
     }
 
     /// Cancel on the open row. Refused (`false`) while its Save is out.
-    pub(crate) fn cancel(&mut self, requests: Option<&quill::state::RequestRegistry>) -> bool {
+    pub(crate) fn cancel(&mut self, requests: Option<&oxi::state::RequestRegistry>) -> bool {
         if self.is_saving(requests) {
             return false;
         }
@@ -72,7 +72,7 @@ impl WelcomeEdit {
     pub(crate) fn open(
         &mut self,
         welcome_id: i32,
-        requests: Option<&quill::state::RequestRegistry>,
+        requests: Option<&oxi::state::RequestRegistry>,
     ) -> bool {
         if self.is_saving(requests) {
             return false;
@@ -82,13 +82,13 @@ impl WelcomeEdit {
     }
 
     /// Whether the open row's Save is out on `requests`.
-    pub(crate) fn is_saving(&self, requests: Option<&quill::state::RequestRegistry>) -> bool {
+    pub(crate) fn is_saving(&self, requests: Option<&oxi::state::RequestRegistry>) -> bool {
         self.save().is_some_and(|save| save.is_sending(requests))
     }
 }
 
 impl WelcomeDialog {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<QuillApp>, chat_id: ChatId) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<OxiApp>, chat_id: ChatId) -> Self {
         let new_input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_OPS_NEW_WELCOME_MESSAGE))
@@ -114,7 +114,7 @@ impl WelcomeDialog {
 #[cfg(test)]
 mod tests {
     use super::WelcomeEdit;
-    use quill::state::{RequestPurpose, RequestRegistry, Submit};
+    use oxi::state::{RequestPurpose, RequestRegistry, Submit};
 
     /// 10-071: Cancel and Edit on another row leave a Save that is out
     /// alone; once it answered they work again.
@@ -122,7 +122,7 @@ mod tests {
     fn a_row_whose_save_is_out_is_neither_cancelled_nor_swapped() {
         let mut registry = RequestRegistry::default();
         let id = registry.register(
-            quill::ids::AccountGeneration::default(),
+            oxi::ids::AccountGeneration::default(),
             RequestPurpose::SetChatTitle,
             None,
             None,

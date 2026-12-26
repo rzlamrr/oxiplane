@@ -5,13 +5,13 @@
 //! next page arrives.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_list_state::SidebarTab;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::state::RequestPurpose;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::state::RequestPurpose;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -20,12 +20,12 @@ register_demos![
         "ready-calls-history",
         "screenshot demo — call history loading more"
     )
-    .setup(QuillApp::demo_calls_history),
+    .setup(OxiApp::demo_calls_history),
     DemoSpec::chats(
         "ready-calls-active",
         "screenshot demo — active group calls above recent calls"
     )
-    .setup(QuillApp::demo_calls_active),
+    .setup(OxiApp::demo_calls_active),
 ];
 
 /// Two running calls with their chats: a live stream (61, "Design live",
@@ -40,7 +40,7 @@ const ACTIVE_CALLS: [&str; 6] = [
     r#"{"@type":"updateGroupCall","group_call":{"@type":"groupCall","id":62,"title":"Team standup","is_active":true,"is_video_chat":false,"is_joined":false,"is_rtmp_stream":false,"participant_count":4}}"#,
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_calls_history(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.demo_calls_tab(false, cx);
     }
@@ -98,14 +98,14 @@ impl QuillApp {
 
 #[cfg(test)]
 mod tests {
-    use super::QuillApp;
+    use super::OxiApp;
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use gpui_kit::component::Root;
     use gpui_kit::test::TestWindowExt;
     use gpui_kit::{AppContext, TestAppContext, VisualTestContext, px, size};
-    use quill::ids::ChatId;
-    use quill::state::GroupCallKind;
+    use oxi::ids::ChatId;
+    use oxi::state::GroupCallKind;
 
     /// The screenshot cannot be taken on every platform, so the fixture is
     /// checked here: both running calls reach the session and the Calls tab
@@ -116,14 +116,14 @@ mod tests {
         cx.update(crate::ui::keybindings::bind_keys);
         let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(
+                OxiApp::new_with_demo(
                     window,
                     cx,
                     None,
                     Some(ScreenshotDemo::named("ready-calls-active")),
                 )
             });
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
         let mut vcx = VisualTestContext::from_window(handle.into(), cx);
@@ -138,7 +138,7 @@ mod tests {
                 .read(cx)
                 .view()
                 .clone()
-                .downcast::<QuillShell>()
+                .downcast::<OxiShell>()
                 .expect("the shell is the root view");
             shell.read(cx).app.clone()
         });

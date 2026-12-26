@@ -11,28 +11,28 @@ use gpui_kit::{
     AppContext, Entity, Focusable, IntoElement, ParentElement, TestAppContext, VisualTestContext,
     px, size,
 };
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 
 const CHAT: ChatId = ChatId(11);
 
-fn open_chat(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_chat(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("demo app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("demo app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.select_listed_chat(CHAT, window, cx);
@@ -46,7 +46,7 @@ fn frame(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn lock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn lock(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.account.passcode.enabled = true;
         app.lock_by_passcode(cx);
@@ -54,7 +54,7 @@ fn lock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     frame(vcx);
 }
 
-fn unlock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn unlock(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| app.set_locked(false, cx));
     frame(vcx);
 }
@@ -126,7 +126,7 @@ fn the_main_window_draws_only_the_lock_screen(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_key_capture_does_not_take_the_passcodes_first_key(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_chat(cx);
-    let ptt_key = |app: &QuillApp| {
+    let ptt_key = |app: &OxiApp| {
         app.session()
             .map(|s| s.calls.prefs.push_to_talk.key.clone())
             .unwrap_or_default()

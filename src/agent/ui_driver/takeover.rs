@@ -1,11 +1,11 @@
-//! The takeover state: what Quill's window shows while an agent drives it
+//! The takeover state: what Oxiplane's window shows while an agent drives it
 //! (`docs/decisions/agent-access.md`, phase 5 step 2).
 //!
 //! One process-wide record of facts ([`Facts`]: the drive session, the
 //! pause, Stop) and one pure function, [`phase`], that turns the facts, the
 //! switches and who is connected into what the window shows: [`Phase::Idle`],
 //! [`Phase::Driving`], [`Phase::Paused`] or [`Phase::FadingOut`]. The UI,
-//! the driver's refusals and `quill_status` all read [`current`]; nothing
+//! the driver's refusals and `oxi_status` all read [`current`]; nothing
 //! keeps a second copy. Facts change only at events (a command, an aimed
 //! step, real input, Esc, the pill's buttons, a disconnect seen by
 //! [`observe`]); time does the rest.
@@ -147,7 +147,7 @@ pub enum Hold {
     /// so what moves on screen can hold still at that moment.
     Paused { reason: PauseReason, since_ms: u64 },
     /// The user pressed Stop: UI commands are refused until the driving
-    /// switch (or Agent access) goes off, or Quill restarts. A reconnect
+    /// switch (or Agent access) goes off, or Oxiplane restarts. A reconnect
     /// does not clear it.
     Stopped,
 }
@@ -187,7 +187,7 @@ pub struct Facts {
 pub struct Live {
     /// At least one agent is connected.
     pub connected: bool,
-    /// Agent access and "Let agents drive Quill's window" are on.
+    /// Agent access and "Let agents drive Oxiplane's window" are on.
     pub allowed: bool,
 }
 
@@ -297,7 +297,7 @@ pub fn phase(facts: &Facts, live: Live, now: u64) -> Phase {
 /// Record what [`Live`] says. With no agent connected or the switches off,
 /// a running session ends now (and fades). Only the switches going off
 /// forget the pause and Stop: an agent that disconnects and reconnects
-/// (it may kill its `quill mcp` and start another) finds both where the
+/// (it may kill its `oxi mcp` and start another) finds both where the
 /// user left them. A pause seen again with an agent connected brings its
 /// pill back, fading in, so the user can let it continue. The pill names
 /// no agent then: the one connected may not be the one the user paused.
@@ -683,7 +683,7 @@ pub fn refusal() -> Option<String> {
 }
 
 pub fn paused_refusal() -> String {
-    "The user took control of Oxiplane, so the UI driver is paused. Wait, then call quill_status to see when you can drive again (ui_driver.paused turns false)."
+    "The user took control of Oxiplane, so the UI driver is paused. Wait, then call oxi_status to see when you can drive again (ui_driver.paused turns false)."
         .into()
 }
 

@@ -40,7 +40,7 @@
 //! docs/decisions/anim-frame-coalesce.md.
 #![deny(clippy::indexing_slicing)]
 
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::RefCell;
 use std::time::Duration;
 

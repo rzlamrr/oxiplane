@@ -3,25 +3,25 @@
 //! cross-fades and scales over 120 ms when the state changes, and which
 //! shows the remaining slow-mode time as "m:ss" instead of an icon.
 //!
-//! The state choice and the timeline live in `quill::send_button` (unit
+//! The state choice and the timeline live in `oxi::send_button` (unit
 //! tested); this file only draws them. The fade is driven by a timestamp and
 //! `request_animation_tick`, which stops asking once the fade has settled,
 //! so an idle composer causes no redraws.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::recording::RecordMode;
 use crate::ui::composer_sends::SendOnce;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{TestSupportExt, *};
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::send_button::{
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::send_button::{
     SendButtonInputs, SendButtonKind, SendMorph, format_slowmode, morph_layers, send_button_kind,
 };
-use quill::send_rights::SendKind;
+use oxi::send_rights::SendKind;
 use std::sync::OnceLock;
 
 /// Diameter of the round button.
@@ -38,7 +38,7 @@ fn now_ms() -> u64 {
     START.get_or_init(Instant::now).elapsed().as_millis() as u64
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What the button should be right now.
     pub(super) fn send_button_kind_now(&self, can_record: bool, sendable: bool) -> SendButtonKind {
         send_button_kind(SendButtonInputs {
@@ -47,11 +47,11 @@ impl QuillApp {
             // Without the microphone the button is Send even over an empty
             // field.
             can_record: can_record
-                && self.shows_composer_button(quill::oxi::look::ComposerButton::Microphone),
+                && self.shows_composer_button(oxi::oxi::look::ComposerButton::Microphone),
             record_video: self.record_mode() == RecordMode::Video,
             scheduled: !matches!(
                 self.pending_send().scheduling,
-                quill::composer::ComposerScheduling::None
+                oxi::composer::ComposerScheduling::None
             ),
             slow_mode_wait: self.slow_mode_wait_secs(),
         })

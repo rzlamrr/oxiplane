@@ -3,14 +3,14 @@
 //! and a second one for its presentation (the shared screen) while you
 //! share it.
 //!
-//! The library has no devices: Quill's microphone is pushed in through
+//! The library has no devices: Oxiplane's microphone is pushed in through
 //! the external frame sender, its screen through the presentation's
 //! external source, and the call's sound comes out to a `StreamPlayer`.
 use super::group_callbacks::{GroupContext, on_local_video};
 use super::group_config::{RTMP_ENDPOINT, join_mode, requested_video_json, unified_min_quality};
 use super::*;
 use crate::locks::LockExt;
-use quill_calls_sys::{QC_GROUP_MODE_BROADCAST, QC_GROUP_MODE_RTC, qc_group, qc_video_capture};
+use oxi_calls_sys::{QC_GROUP_MODE_BROADCAST, QC_GROUP_MODE_RTC, qc_group, qc_video_capture};
 use std::collections::HashSet;
 use std::ffi::CString;
 
@@ -72,7 +72,7 @@ struct Presentation {
     /// What the instance's callbacks read; outlives `qc_group_destroy`.
     context: Arc<GroupContext>,
     handle: Native<qc_group>,
-    /// The external screencast source Quill's screen capture feeds.
+    /// The external screencast source Oxiplane's screen capture feeds.
     screen: Native<qc_video_capture>,
     stage: PresentationStage,
 }
@@ -113,7 +113,7 @@ fn create_instance(
     } else {
         (0, false)
     };
-    let native_config = quill_calls_sys::qc_group_config::from_parts(
+    let native_config = oxi_calls_sys::qc_group_config::from_parts(
         config,
         weights.as_deref(),
         dred_loss,
@@ -190,7 +190,7 @@ fn apply_answer(api: &Loader, handle: Native<qc_group>, answer: &CString, mode: 
     }
 }
 
-/// Stops sending the camera and frees Quill's reference, as turning the
+/// Stops sending the camera and frees Oxiplane's reference, as turning the
 /// camera off does, so the next join can open the device without waiting
 /// for this instance's destroy behind the reaper's backlog.
 fn stop_camera(api: &Loader, call: &mut GroupCall) {
@@ -199,7 +199,7 @@ fn stop_camera(api: &Loader, call: &mut GroupCall) {
         unsafe { (api.qc_group_set_video_capture)(call.handle.as_ptr(), std::ptr::null_mut()) };
     }
     if let Some(capture) = call.camera.take() {
-        // SAFETY: Quill's live reference; once the preview is cleared no
+        // SAFETY: Oxiplane's live reference; once the preview is cleared no
         // picture reaches the context, then the reference goes.
         unsafe {
             (api.qc_video_capture_set_preview)(capture.as_ptr(), None, std::ptr::null_mut());
@@ -226,7 +226,7 @@ impl Presentation {
 
     fn destroy(self, api: &Loader) {
         // SAFETY: the presentation's live handle, destroyed once and never
-        // from its own callback; then Quill's reference to its screen
+        // from its own callback; then Oxiplane's reference to its screen
         // source, which the gate no longer borrows. The context stays alive
         // until both return.
         unsafe {
@@ -451,7 +451,7 @@ impl TgcallsEngine {
         match (wanted, call.camera) {
             (Some(device), Some(capture)) => {
                 let device = text("qc_video_capture_switch_camera", &device)?;
-                // SAFETY: `capture` is Quill's live reference.
+                // SAFETY: `capture` is Oxiplane's live reference.
                 unsafe { (api.qc_video_capture_switch_camera)(capture.as_ptr(), device.as_ptr()) };
                 Ok(())
             }
@@ -818,7 +818,7 @@ impl TgcallsEngine {
             .map(|audio| audio.health())
     }
 
-    /// There is no device output inside the library: reopen Quill's.
+    /// There is no device output inside the library: reopen Oxiplane's.
     pub(super) fn reopen_group_sound(&mut self, group_call_id: i32) -> Result<(), EngineError> {
         self.open_group_sound(group_call_id)
     }

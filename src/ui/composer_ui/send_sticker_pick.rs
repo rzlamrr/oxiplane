@@ -3,9 +3,9 @@
 use super::*;
 use crate::ui::send_confirm::{SendAsk, StickerPick};
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Send a picked sticker. True when it went to the open chat.
     pub(in crate::ui) fn send_sticker_pick(
         &mut self,
@@ -35,7 +35,7 @@ impl QuillApp {
             height,
             thumb,
         };
-        if quill::oxi::options::current().sticker_confirmation {
+        if oxi::oxi::options::current().sticker_confirmation {
             super::send_fly::forget_source();
             self.ask_before_send(SendAsk::Sticker(pick), cx);
             return false;
@@ -64,14 +64,14 @@ impl QuillApp {
         if self.slow_mode_blocked(chat_id, cx) {
             return false;
         }
-        if self.deny_send(quill::send_rights::SendKind::Stickers, cx) {
+        if self.deny_send(oxi::send_rights::SendKind::Stickers, cx) {
             return false;
         }
         let reply = self.send_reply_for(chat_id, cx);
         let sent = if let Some(live) = self.live.as_mut() {
             let result = live.driver.send_sticker(
                 chat_id,
-                quill::telegram::requests::StickerSend {
+                oxi::telegram::requests::StickerSend {
                     file_id,
                     emoji: &emoji,
                     width,
@@ -123,8 +123,8 @@ impl QuillApp {
             self.chat_ui.edit_sending().is_some() || self.chat_ui.save_waits_for().is_some();
         let kind = match edit.kind {
             _ if saving => tr(keys::Q_CHAT_SAVING_EDIT),
-            quill::composer::ComposerEditKind::Text => tr(keys::Q_CHAT_EDITING_MESSAGE),
-            quill::composer::ComposerEditKind::Caption => tr(keys::Q_CHAT_EDITING_CAPTION),
+            oxi::composer::ComposerEditKind::Text => tr(keys::Q_CHAT_EDITING_MESSAGE),
+            oxi::composer::ComposerEditKind::Caption => tr(keys::Q_CHAT_EDITING_CAPTION),
         };
         // An edited photo or video shows its small preview, as tdesktop's
         // field header does.
@@ -167,7 +167,7 @@ impl QuillApp {
                     this.close_edit_bar(window, cx);
                 })),
             Some(self.bar_clicks(
-                quill::composer::BarKind::Edit,
+                oxi::composer::BarKind::Edit,
                 (!edit.scheduled).then_some(edit.message_id),
                 cx,
             )),
@@ -270,12 +270,12 @@ impl QuillApp {
     /// MED4b: TGX `LinkPreview.hasMedia` — the chip's size toggle needs
     /// *some* media to resize (photo, embedded player, album strip).
     pub(in crate::ui) fn preview_has_media(
-        preview: &quill::telegram::envelope::LinkPreview,
+        preview: &oxi::telegram::envelope::LinkPreview,
     ) -> bool {
         preview.photo.is_some()
             || !matches!(
                 preview.kind,
-                quill::telegram::envelope::LinkPreviewKind::Plain
+                oxi::telegram::envelope::LinkPreviewKind::Plain
             )
     }
 
@@ -323,7 +323,7 @@ impl QuillApp {
         size_toggle: Option<(bool, &'static str)>,
     ) -> gpui_kit::component::menu::PopupMenu {
         fn apply(
-            owner: &WeakEntity<QuillApp>,
+            owner: &WeakEntity<OxiApp>,
             cx: &mut App,
             note: Option<&'static str>,
             change: impl FnOnce(&mut LinkPreviewChoice),
@@ -433,7 +433,7 @@ impl QuillApp {
         let editing_text = self
             .chat_ui
             .pending_edit()
-            .is_some_and(|edit| matches!(edit.kind, quill::composer::ComposerEditKind::Text));
+            .is_some_and(|edit| matches!(edit.kind, oxi::composer::ComposerEditKind::Text));
         if !self.pending_attachments().is_empty() || (self.chat_ui.is_editing() && !editing_text) {
             return None;
         }
@@ -447,13 +447,13 @@ impl QuillApp {
         let stored = self
             .session()
             .and_then(|s| s.messages.composer_previews.get(&first).cloned());
-        let fetched: Option<quill::telegram::envelope::LinkPreview> =
+        let fetched: Option<oxi::telegram::envelope::LinkPreview> =
             stored.as_ref().and_then(|p| p.preview().cloned());
         let preview_line: Option<String> = match &stored {
             // Loaded: title/description (TGX `LinkPreview.getForcedTitle`
             // falls back site → title the same way).
             Some(s) => match &s.fetch {
-                quill::state::LinkPreviewFetch::Loaded(p) => {
+                oxi::state::LinkPreviewFetch::Loaded(p) => {
                     let title = if p.title.is_empty() {
                         p.site_name.clone()
                     } else {
@@ -478,16 +478,16 @@ impl QuillApp {
                 }
                 // TDLib 404: "no link info" (TGX
                 // `LinkPreview.isNotFound`) — honest, never a fake card.
-                quill::state::LinkPreviewFetch::NotFound => {
+                oxi::state::LinkPreviewFetch::NotFound => {
                     Some(tr(keys::Q_CHAT_NO_PREVIEW_FOR_THIS_LINK).to_string())
                 }
                 // A transient failure is not "no preview": it says so, and
                 // the URL typed again asks again.
-                quill::state::LinkPreviewFetch::Failed => {
+                oxi::state::LinkPreviewFetch::Failed => {
                     Some(tr(keys::Q_CHAT_COULDNT_LOAD_LINK_PREVIEW).to_string())
                 }
                 // Request in flight.
-                quill::state::LinkPreviewFetch::Asked(_) => {
+                oxi::state::LinkPreviewFetch::Asked(_) => {
                     Some(tr(keys::Q_CHAT_GETTING_LINK_INFO).to_string())
                 }
             },
@@ -504,7 +504,7 @@ impl QuillApp {
                 let large = choice.media.effective_large(p.show_large_media);
                 let noun = if matches!(
                     p.kind,
-                    quill::telegram::envelope::LinkPreviewKind::EmbeddedPlayer { .. }
+                    oxi::telegram::envelope::LinkPreviewKind::EmbeddedPlayer { .. }
                 ) {
                     tr(keys::Q_CHAT_VIDEO)
                 } else {
@@ -591,11 +591,11 @@ impl QuillApp {
         let replacement = edit.media_edit.replacement.as_ref()?;
         // A picture that can only go as a file has no choice to offer.
         let forced =
-            !replacement.as_file && replacement.kind == quill::composer::EditMediaKind::Document;
+            !replacement.as_file && replacement.kind == oxi::composer::EditMediaKind::Document;
         let as_file_toggle = edit.can_toggle_as_file(replacement) && !forced;
         let spoiler_toggle = matches!(
             replacement.kind,
-            quill::composer::EditMediaKind::Photo | quill::composer::EditMediaKind::Video
+            oxi::composer::EditMediaKind::Photo | oxi::composer::EditMediaKind::Video
         );
         let spoiler = replacement.spoiler;
         let as_file = replacement.as_file;
@@ -675,7 +675,7 @@ impl QuillApp {
         let editing_caption = self
             .chat_ui
             .pending_edit()
-            .is_some_and(|edit| matches!(edit.kind, quill::composer::ComposerEditKind::Caption));
+            .is_some_and(|edit| matches!(edit.kind, oxi::composer::ComposerEditKind::Caption));
         if self.pending_attachments().is_empty() && !editing_caption {
             return None;
         }
@@ -758,10 +758,10 @@ impl QuillApp {
             .and_then(|m| m.sender)
             .and_then(|sender| self.session().map(|s| (s, sender)))
             .and_then(|(session, sender)| match sender {
-                quill::telegram::envelope::MessageSender::User { user_id } => {
+                oxi::telegram::envelope::MessageSender::User { user_id } => {
                     session.user(user_id).map(|u| u.display_name())
                 }
-                quill::telegram::envelope::MessageSender::Chat { chat_id } => {
+                oxi::telegram::envelope::MessageSender::Chat { chat_id } => {
                     session.chats.get(&chat_id).map(|c| c.title.clone())
                 }
             });
@@ -773,11 +773,11 @@ impl QuillApp {
                     .map(|chat| chat.title.clone())
             })
             .flatten();
-        let title = quill::reply_options::reply_bar_title(sender.as_deref(), from_chat.as_deref());
+        let title = oxi::reply_options::reply_bar_title(sender.as_deref(), from_chat.as_deref());
         // A reply to one checklist task or poll option shows its text.
         let item_line = message.as_ref().and_then(|m| {
-            quill::composer::reply_item::item_text(
-                quill::telegram::envelope::effective_content(&m.content, m.ephemeral.as_ref()),
+            oxi::composer::reply_item::item_text(
+                oxi::telegram::envelope::effective_content(&m.content, m.ephemeral.as_ref()),
                 &self
                     .session()
                     .map_or_else(|| reply.item.clone(), |s| reply.effective_item(s)),
@@ -812,7 +812,7 @@ impl QuillApp {
                     ))
                     .into_any_element()
             }
-            (None, Some(quill::telegram::envelope::MessageContent::Text(text))) => {
+            (None, Some(oxi::telegram::envelope::MessageContent::Text(text))) => {
                 let emoji = self.custom_emoji_images(
                     &text.entities,
                     super::sticker_player::EmojiSide(14.),
@@ -835,7 +835,7 @@ impl QuillApp {
                 // in the history (tdesktop `Reply` state text).
                 let line = message
                     .as_ref()
-                    .map(quill::state::effective_preview)
+                    .map(oxi::state::effective_preview)
                     .unwrap_or_else(|| tr(keys::PROFILE_LOADING).to_string());
                 div()
                     .text_sm()

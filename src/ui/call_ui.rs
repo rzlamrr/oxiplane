@@ -1,7 +1,7 @@
 //! 1:1 call overlay rendering.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::initials_avatar;
 use super::*;
 use gpui_kit::component::button::*;
@@ -9,10 +9,10 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{ActiveCall, CallRating, CallSummary, CallUpload};
-use quill::telegram::envelope::CallState;
-impl QuillApp {
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{ActiveCall, CallRating, CallSummary, CallUpload};
+use oxi::telegram::envelope::CallState;
+impl OxiApp {
     /// Phase C1: call overlay — incoming / outgoing / active / ended
     /// call UI above everything else. **Signaling only**: when a call
     /// would need media, the card says so honestly (audio transport is
@@ -51,7 +51,7 @@ impl QuillApp {
     /// user may not look at for hours.
     /// A call that came in reached no chat window that pressed Call: its
     /// card is the main window's, whatever window pressed Call before.
-    pub(super) fn call_card_window(&self) -> Option<quill::ids::ChatId> {
+    pub(super) fn call_card_window(&self) -> Option<oxi::ids::ChatId> {
         let calls = self.session().map(|session| &session.calls);
         let incoming = calls.is_some_and(|calls| {
             calls
@@ -182,7 +182,7 @@ impl QuillApp {
             }
             CallState::ExchangingKeys => (tr(keys::GROUP_CALL_CONNECTING).to_string(), None),
             CallState::Ready(_) => {
-                use quill::calls::engine::TransportState;
+                use oxi::calls::engine::TransportState;
                 let status = match call.transport.state() {
                     Some(TransportState::Connected) if call.muted => {
                         tr(keys::Q_OPS_MUTED_MICROPHONE_OFF).to_string()
@@ -350,7 +350,7 @@ impl QuillApp {
                 .as_ref()
                 .is_some_and(|live| !live.driver.has_call_engine());
             let (devices, selected): (
-                Vec<quill::calls::engine::MediaDevice>,
+                Vec<oxi::calls::engine::MediaDevice>,
                 (Option<String>, Option<String>),
             ) = if let Some(live) = self.live.as_ref() {
                 let (microphone, speaker) = live.driver.selected_call_devices();
@@ -382,12 +382,12 @@ impl QuillApp {
                 let mut pickers = div().w_full().flex().flex_col().gap_1();
                 for (kind, label, selected) in [
                     (
-                        quill::calls::engine::MediaDeviceKind::Microphone,
+                        oxi::calls::engine::MediaDeviceKind::Microphone,
                         tr(keys::SETTINGS_CALL_SECTION_INPUT),
                         selected.0.as_deref(),
                     ),
                     (
-                        quill::calls::engine::MediaDeviceKind::Speaker,
+                        oxi::calls::engine::MediaDeviceKind::Speaker,
                         tr(keys::Q_OPS_SPEAKER),
                         selected.1.as_deref(),
                     ),
@@ -437,7 +437,7 @@ impl QuillApp {
                     let camera_choices: Vec<(String, String)> = devices
                         .iter()
                         .filter(|device| {
-                            device.kind == quill::calls::engine::MediaDeviceKind::Camera
+                            device.kind == oxi::calls::engine::MediaDeviceKind::Camera
                         })
                         .map(|device| (device.id.clone(), device.name.clone()))
                         .collect();
@@ -465,7 +465,7 @@ impl QuillApp {
                                 .on_click(cx.listener(move |this, &ix: &usize, _, cx| {
                                     if let Some(choice) = camera_choices.get(ix) {
                                         this.select_call_device(
-                                            quill::calls::engine::MediaDeviceKind::Camera,
+                                            oxi::calls::engine::MediaDeviceKind::Camera,
                                             &choice.0,
                                             cx,
                                         );
@@ -762,7 +762,7 @@ impl QuillApp {
     /// an optional comment. Nothing leaves the machine until Submit.
     pub(super) fn rating_detail_editor(
         &self,
-        detail: &quill::state::RatingDraft,
+        detail: &oxi::state::RatingDraft,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let mut stars = div().flex().gap_2();

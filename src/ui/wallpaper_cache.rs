@@ -17,7 +17,7 @@
 //! - Images stay under a byte budget; evicted ones are retired from the
 //!   sprite atlas through `image_budget`. Painting a ready image does no
 //!   pixel work and allocates no pixels.
-//! - Once Quill is idle, [`release_unshown`] drops the images no area
+//! - Once Oxiplane is idle, [`release_unshown`] drops the images no area
 //!   shows any more: each window size a resize went through (a full
 //!   history picture each), a wallpaper since turned or changed, a closed
 //!   dialog's thumbnails, a closed chat window's history.
@@ -28,8 +28,8 @@ use super::wallpaper::Wallpaper;
 use super::wallpaper_board::{Board, Job};
 use super::wallpaper_source::{Picture, Rendered, Sources};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::locks::LockExt;
+use oxi::clock::Instant;
+use oxi::locks::LockExt;
 use smallvec::SmallVec;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -133,7 +133,7 @@ static SHARED: OnceLock<Shared> = OnceLock::new();
 
 fn shared() -> &'static Shared {
     SHARED.get_or_init(|| {
-        let threaded = quill::thread_guard::spawn_guarded("quill-wallpaper", worker).is_ok();
+        let threaded = oxi::thread_guard::spawn_guarded("oxi-wallpaper", worker).is_ok();
         Shared {
             board: Mutex::new(Board::default()),
             wake: Condvar::new(),
@@ -150,7 +150,7 @@ thread_local! {
 /// One render where a panic is a wallpaper that cannot be drawn (`None`),
 /// on the worker and on the inline fallback alike.
 fn render_guarded(render: impl FnOnce() -> Option<Rendered>) -> Option<Rendered> {
-    quill::thread_guard::ffi_boundary(None, render)
+    oxi::thread_guard::ffi_boundary(None, render)
 }
 
 fn worker() {
@@ -193,7 +193,7 @@ fn worker() {
         // Screenshot demos can hold every render, to capture what an area
         // shows while its picture is still being made.
         #[cfg(feature = "demo-capture")]
-        if std::env::var_os("QUILL_DEMO_WALLPAPER_HOLD").is_some() {
+        if std::env::var_os("OXI_DEMO_WALLPAPER_HOLD").is_some() {
             continue;
         }
         // A render that panics (a malformed photo or pattern) is a wallpaper
@@ -446,7 +446,7 @@ fn evict_key(key: u64) {
     });
 }
 
-/// Quill went idle: drop the pictures no area shows any more (they render
+/// Oxiplane went idle: drop the pictures no area shows any more (they render
 /// again if asked for). Runs between frames, so they leave every window's
 /// atlas now; one a crossfade still holds is retired instead. Also release
 /// any remaining CPU pixel buffers on kept composites and ask the worker thread
@@ -533,7 +533,7 @@ fn settle(
         && previous.key != shown.key
         && previous.identity == shown.identity
         && previous.area == shown.area
-        && !quill::power_saving::reduce_motion_now()
+        && !oxi::power_saving::reduce_motion_now()
         && let Some(from) = cache.peek(previous.key, shown.window)
     {
         FADES.with(|f| {
@@ -669,7 +669,7 @@ fn lookup(
         keep,
     };
     // `made`: the picture is new, which is activity for the idle trim
-    // (`release_unshown`); one more frame lets `QuillApp::render`
+    // (`release_unshown`); one more frame lets `OxiApp::render`
     // schedule it.
     let ready = |cache: &mut Cache, composite: Option<Composite>, made: bool| {
         if made {
@@ -905,7 +905,7 @@ mod tests {
     use crate::ui::wallpaper::Wallpaper;
     use crate::ui::wallpaper_board::{Board, Job};
     use gpui_kit::{RenderImage, WindowId};
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::sync::Arc;
     use std::time::Duration;
 
@@ -977,7 +977,7 @@ mod tests {
     fn a_wallpaper_whose_file_gave_nothing_is_tried_again_after_the_wait() {
         let now = Instant::now();
         let photo = Wallpaper::Image {
-            path: "/nonexistent/quill-photo.jpg".into(),
+            path: "/nonexistent/oxi-photo.jpg".into(),
             blurred: false,
             tiled: false,
         };
@@ -1236,7 +1236,7 @@ mod tests {
         settle(&mut cache, 2, shown(11, CHAT), None);
         let main = settle(&mut cache, 1, shown(20, MAIN), None);
         let chat = settle(&mut cache, 2, shown(21, CHAT), None);
-        if quill::power_saving::reduce_motion_now() {
+        if oxi::power_saving::reduce_motion_now() {
             return;
         }
         assert!(main.1 && chat.1, "both windows start a fade");

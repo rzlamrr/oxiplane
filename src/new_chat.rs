@@ -19,7 +19,7 @@ use crate::premium_hub::group_digits;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NewChatKind {
     Group,
-    /// A supergroup made straight away (Quill's "New supergroup").
+    /// A supergroup made straight away (Oxiplane's "New supergroup").
     Megagroup,
     Channel,
 }

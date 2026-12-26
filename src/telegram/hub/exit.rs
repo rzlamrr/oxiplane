@@ -3,11 +3,11 @@
 //! `exit` runs TDLib's static destructors, and TDLib aborts if a client it
 //! still serves runs on its workers then. A quit that ran past
 //! `QUIT_CLOSE_DEADLINE` (a large database flush, a stalled network, several
-//! accounts) reaches `exit` like that, and on macOS the abort shows "Quill
+//! accounts) reaches `exit` like that, and on macOS the abort shows "Oxiplane
 //! quit unexpectedly" for a quit the user asked for. So the exit hook ends
 //! the process with `_exit` while any client made here is not confirmed
 //! Closed. TDLib's SQLite and binlog are crash-safe, so this leaves the files
-//! no worse than the abort did. Quill's own quit work runs in `on_app_quit`,
+//! no worse than the abort did. Oxiplane's own quit work runs in `on_app_quit`,
 //! before `exit`.
 
 use super::{EXIT_STOP_WAIT, SHARED};
@@ -124,7 +124,7 @@ extern "C" fn stop_shared_at_exit() {
     });
 }
 
-/// `_exit` skips every `atexit` hook registered before this one. Quill's
+/// `_exit` skips every `atexit` hook registered before this one. Oxiplane's
 /// call reaper registers at quit, so it has run already; the scratch
 /// directories may have registered first, so they go here.
 fn leave_without_teardown() {

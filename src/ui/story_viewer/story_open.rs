@@ -2,8 +2,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::open::PendingStoryOpen;
-use quill::ids::RequestId;
-use quill::story_viewer::StoryViewer;
+use oxi::ids::RequestId;
+use oxi::story_viewer::StoryViewer;
 use std::ops::{Deref, DerefMut};
 
 /// The story viewer and the open waiting for its `getStory` answer, as one
@@ -107,7 +107,7 @@ impl DerefMut for StoryOpen {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quill::story_viewer::StoryOpenScope;
+    use oxi::story_viewer::StoryOpenScope;
 
     fn open(story_id: i32) -> PendingStoryOpen {
         PendingStoryOpen {

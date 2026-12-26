@@ -3,7 +3,7 @@
 //! and Compact layouts.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::newsfeed_state::{
     NewsfeedReturnPoint, NewsfeedSavedSearch, NewsfeedScreen, PendingNewsfeedScroll,
     ViewModeTransition,
@@ -13,11 +13,11 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::density::ControlSize;
-use quill::lang::{keys, tr};
-use quill::state::RecommendedSearch;
+use oxi::density::ControlSize;
+use oxi::lang::{keys, tr};
+use oxi::state::RecommendedSearch;
 
-impl QuillApp {
+impl OxiApp {
     /// Captures the exact active Newsfeed feed, folder, search query/results,
     /// view mode, expanded posts, and reading scroll anchor before navigating to
     /// a channel or post.

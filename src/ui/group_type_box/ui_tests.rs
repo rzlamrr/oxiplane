@@ -3,16 +3,16 @@
 //! choice back to the Edit box.
 
 use super::demo::{PUBLIC_GROUP, TAKEN};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::group_type::{LinkLine, LinkProblem};
-use quill::ids::ChatId;
-use quill::telegram::envelope::UsernameCheckResult;
+use oxi::group_type::{LinkLine, LinkProblem};
+use oxi::ids::ChatId;
+use oxi::telegram::envelope::UsernameCheckResult;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -24,15 +24,15 @@ fn frames(vcx: &mut VisualTestContext) {
 fn open_demo(
     cx: &mut TestAppContext,
     name: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(name);
     let handle = cx.open_window(size(px(1200.), px(1000.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -42,7 +42,7 @@ fn open_demo(
     (app, shell, vcx)
 }
 
-fn status(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<LinkLine> {
+fn status(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<LinkLine> {
     app.read_with(vcx, |app, cx| app.group_type_link_status(cx))
 }
 
@@ -102,7 +102,7 @@ fn a_taken_link_shows_the_error_and_blocks_save(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_usernames_refusal_does_not_come_back_when_the_box_reopens(cx: &mut TestAppContext) {
-    use quill::state::UsernameToggleError;
+    use oxi::state::UsernameToggleError;
     let (app, _shell, mut vcx) = open_demo(cx, "ready-group-type-box");
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {

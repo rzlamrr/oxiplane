@@ -2,15 +2,15 @@
 //! the "Terminate old sessions" period and renaming this device.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn set_session_ttl(&mut self, days: i32, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut() {
             if let Err(err) = live.driver.set_inactive_session_ttl(days) {
@@ -21,7 +21,7 @@ impl QuillApp {
             }
         } else if let Some(demo) = self.demo_session.as_mut() {
             demo.settings.privacy_data.inactive_session_ttl =
-                quill::state::saves::Optimistic::Ready(days);
+                oxi::state::saves::Optimistic::Ready(days);
         }
         cx.notify();
     }
@@ -70,8 +70,8 @@ impl QuillApp {
 
     pub(super) fn save_device_name(&mut self, cx: &mut Context<Self>) {
         let raw = self.privacy.extra.rename_input.read(cx).value().to_string();
-        let prefs = quill::settings::DevicePrefs {
-            custom_device_model: quill::settings::clean_device_model(&raw),
+        let prefs = oxi::settings::DevicePrefs {
+            custom_device_model: oxi::settings::clean_device_model(&raw),
         };
         if let Some(live) = self.live.as_mut() {
             live.driver.session.settings.device_prefs = prefs;

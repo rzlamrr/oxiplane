@@ -1,30 +1,30 @@
 //! The forward panel follows tdesktop's share box: Enter toggles the first
 //! match and Send exists only while a chat is ticked (needs the
 //! `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::composer::ForwardDraft;
-use quill::ids::{ChatId, MessageId};
+use oxi::composer::ForwardDraft;
+use oxi::ids::{ChatId, MessageId};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -50,7 +50,7 @@ fn enter_toggles_the_first_match_and_does_not_send(cx: &mut TestAppContext) {
             (ChatId(*chat), MessageId(id))
         };
         app.share.forward =
-            ForwardDraft::from_message(first, quill::ids::TopicId::None, message, false).map_or(
+            ForwardDraft::from_message(first, oxi::ids::TopicId::None, message, false).map_or(
                 crate::ui::forward_stage::ForwardStage::None,
                 crate::ui::forward_stage::ForwardStage::Selecting,
             );
@@ -86,7 +86,7 @@ fn the_share_boxs_text_and_ticks_go_with_the_box(cx: &mut TestAppContext) {
             (ChatId(*chat), MessageId(id))
         };
         app.share.forward =
-            ForwardDraft::from_message(chat, quill::ids::TopicId::None, message, false).map_or(
+            ForwardDraft::from_message(chat, oxi::ids::TopicId::None, message, false).map_or(
                 crate::ui::forward_stage::ForwardStage::None,
                 crate::ui::forward_stage::ForwardStage::Selecting,
             );
@@ -158,7 +158,7 @@ fn forward_picker_shows_archived_chats_and_preserves_ticks_across_folders_and_se
             (ChatId(*chat), MessageId(id))
         };
         app.share.forward =
-            ForwardDraft::from_message(chat, quill::ids::TopicId::None, message, false).map_or(
+            ForwardDraft::from_message(chat, oxi::ids::TopicId::None, message, false).map_or(
                 crate::ui::forward_stage::ForwardStage::None,
                 crate::ui::forward_stage::ForwardStage::Selecting,
             );
@@ -224,7 +224,7 @@ fn deleted_active_folder_falls_back_to_all_destinations(cx: &mut TestAppContext)
             (ChatId(*chat), MessageId(id))
         };
         app.share.forward =
-            ForwardDraft::from_message(chat, quill::ids::TopicId::None, message, false).map_or(
+            ForwardDraft::from_message(chat, oxi::ids::TopicId::None, message, false).map_or(
                 crate::ui::forward_stage::ForwardStage::None,
                 crate::ui::forward_stage::ForwardStage::Selecting,
             );

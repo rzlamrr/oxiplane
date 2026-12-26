@@ -26,7 +26,7 @@ pub(crate) struct SearchUi {
     pub(super) top_scroll: ScrollHandle,
     /// When the top-people strip last expanded or collapsed (its
     /// animation runs from here).
-    pub(super) top_toggled_at: std::cell::Cell<Option<quill::clock::Instant>>,
+    pub(super) top_toggled_at: std::cell::Cell<Option<oxi::clock::Instant>>,
     /// A press on the top-people strip: where the pointer and the scroll
     /// started, and whether it has become a drag.
     pub(super) top_drag: std::cell::Cell<Option<TopDrag>>,
@@ -83,9 +83,9 @@ impl SearchUi {
 /// come back after switching accounts and back.
 impl super::on_screen::Farewell for SearchUi {
     fn farewell(
-        app: &mut super::app::QuillApp,
+        app: &mut super::app::OxiApp,
         _window: &mut Window,
-        _cx: &mut Context<super::app::QuillApp>,
+        _cx: &mut Context<super::app::OxiApp>,
     ) {
         // The in-chat bar closes with the screen, and its typed query
         // waiting out the quiet window goes with it: back on this account

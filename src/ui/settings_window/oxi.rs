@@ -1,12 +1,12 @@
 //! The Oxi page: ghost mode, kept messages and streamer mode.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::rows::{group, switch_row};
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::oxi::OxiPrefs;
+use oxi::lang::{Key, keys, tr};
+use oxi::oxi::OxiPrefs;
 
 /// One switch of the page: its catalog id, its words and its setting.
 struct Row {
@@ -91,7 +91,7 @@ const STREAMER: Row = Row {
     set: |prefs, on| prefs.streamer = on,
 };
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn oxi_page(&self, cx: &mut Context<Self>) -> Div {
         let mut ghost: Vec<AnyElement> = GHOST.iter().map(|row| self.oxi_row(row, cx)).collect();
         ghost.push(
@@ -126,7 +126,7 @@ impl QuillApp {
             id,
             tr(row.title),
             row.about.map(tr),
-            (row.get)(&quill::oxi::prefs()),
+            (row.get)(&oxi::oxi::prefs()),
             cx.listener(move |this, &on: &bool, _, cx| {
                 this.set_oxi_prefs(cx, |prefs| set(prefs, on));
             }),

@@ -4,7 +4,7 @@
 //! The limit is the app config's `reactions_user_max_premium` or
 //! `reactions_user_max_default` (tdesktop `SentReactionsLimit`,
 //! `data/data_message_reactions.cpp`). TDLib keeps the options of the same
-//! name internal, so Quill reads them from `getApplicationConfig`; until that
+//! name internal, so Oxiplane reads them from `getApplicationConfig`; until that
 //! answer arrives there is no limit to trim to and TDLib's own update does it.
 #![deny(clippy::indexing_slicing)]
 

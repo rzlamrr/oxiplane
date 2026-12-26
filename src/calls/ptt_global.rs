@@ -477,7 +477,7 @@ pub fn permission_granted() -> bool {
 }
 
 /// The system settings pane where the permission is granted (macOS
-/// only), for the UI to open (`QuillApp::open_system_settings`).
+/// only), for the UI to open (`OxiApp::open_system_settings`).
 pub fn permission_settings_pane() -> Option<&'static str> {
     platform::permission_settings_pane()
 }

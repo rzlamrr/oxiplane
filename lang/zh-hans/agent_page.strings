@@ -89,8 +89,8 @@
 "qll_agent_page_turn_on" = "打开";
 "qll_agent_page_share_contacts" = "分享联系人";
 "qll_agent_page_choose_chats" = "选择聊天";
-"qll_agent_page_tool_quill_status" = "查看 Oxiplane 状态";
-"qll_agent_page_tool_quill_status_hint" = "现在登录的是哪个账号，以及智能体能碰到什么。";
+"qll_agent_page_tool_oxi_status" = "查看 Oxiplane 状态";
+"qll_agent_page_tool_oxi_status_hint" = "现在登录的是哪个账号，以及智能体能碰到什么。";
 "qll_agent_page_tool_list_chats" = "列出聊天";
 "qll_agent_page_tool_list_chats_hint" = "你的聊天列表，只限智能体能用的那些。";
 "qll_agent_page_tool_list_folders" = "列出文件夹";
@@ -211,10 +211,10 @@
 "qll_agent_page_copy_prompt" = "复制提示词";
 "qll_agent_command_title" = "终端命令";
 "qll_agent_command_installed" = "已安装。在任意终端里输入 {command} agent --help。{path} 跑的就是这个 Oxiplane。";
-"qll_agent_command_missing_admin" = "还没安装，终端里还找不到 quill。安装会在 {path} 加一个指向这个 Oxiplane 的链接，这样你和智能体在任何目录都能输入 quill agent 和 quill mcp。macOS 会要你的密码。";
-"qll_agent_command_missing" = "还没安装，终端里还找不到 quill。安装会在 {path} 加一个指向这个 Oxiplane 的链接，这样你和智能体在任何目录都能输入 quill agent 和 quill mcp。";
+"qll_agent_command_missing_admin" = "还没安装，终端里还找不到 oxi。安装会在 {path} 加一个指向这个 Oxiplane 的链接，这样你和智能体在任何目录都能输入 oxi agent 和 oxi mcp。macOS 会要你的密码。";
+"qll_agent_command_missing" = "还没安装，终端里还找不到 oxi。安装会在 {path} 加一个指向这个 Oxiplane 的链接，这样你和智能体在任何目录都能输入 oxi agent 和 oxi mcp。";
 "qll_agent_command_add_folder" = "你的 PATH 里还没有 {folder}。把它加到 shell 的配置文件里。";
-"qll_agent_command_missing_path" = "还没安装，终端里还找不到 quill-cli。安装会把 Oxiplane 的文件夹加到你的 PATH 里，这样新开的终端就能运行 quill-cli agent。";
+"qll_agent_command_missing_path" = "还没安装，终端里还找不到 oxi-cli。安装会把 Oxiplane 的文件夹加到你的 PATH 里，这样新开的终端就能运行 oxi-cli agent。";
 "qll_agent_command_stale" = "{path} 跑的还是另一份 Oxiplane（{runs}）。更新会把它指向这一个。";
 "qll_agent_command_taken" = "{path} 是别的程序，Oxiplane 就不动它了。下面的命令请用完整路径。";
 "qll_agent_command_flatpak" = "Oxiplane 跑在 Flatpak 里，所以命令是 {command}。在终端里输入 {command} agent --help。";
@@ -226,4 +226,4 @@
 "qll_agent_command_installing" = "安装中…";
 "qll_agent_command_done" = "已安装。打开一个新终端，输入 {command} agent --help。";
 "qll_agent_command_failed" = "没法安装命令：{err}";
-"qll_agent_command_admin_prompt" = "Oxiplane 想往 /usr/local/bin 里加 quill 命令。";
+"qll_agent_command_admin_prompt" = "Oxiplane 想往 /usr/local/bin 里加 oxi 命令。";

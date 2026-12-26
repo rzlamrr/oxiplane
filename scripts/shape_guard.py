@@ -213,7 +213,7 @@ def source(root="."):
             yield rel, strip_tests(blank(raw[rel]))
 
 
-# `app_demo.rs` builds the real app (`QuillApp::new_with_demo`), demo or not:
+# `app_demo.rs` builds the real app (`OxiApp::new_with_demo`), demo or not:
 # its timers and observers are the app's, so it is checked like any file.
 _RUNS_THE_APP = ("src/ui/app_demo.rs",)
 

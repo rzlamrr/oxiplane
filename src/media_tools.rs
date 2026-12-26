@@ -1,7 +1,7 @@
 //! Locating the external media tools (`ffmpeg`, `ffprobe`).
 //!
 //! The Windows zip and the Linux tarball ship LGPL builds of both next to the
-//! app (docs/decisions/sweep-ffmpeg-tools-bundled.md); those win, so Quill's
+//! app (docs/decisions/sweep-ffmpeg-tools-bundled.md); those win, so Oxiplane's
 //! video editor, photo downscale and camera work on a machine that has no
 //! ffmpeg. Otherwise the search follows `PATH`, then the package-manager
 //! folders: an app opened from Finder or the Dock inherits launchd's minimal
@@ -47,7 +47,7 @@ pub fn warm_up() {
 }
 
 fn spawn_warm_up() {
-    let _ = crate::thread_guard::spawn_guarded("quill-media-tools", || {
+    let _ = crate::thread_guard::spawn_guarded("oxi-media-tools", || {
         for name in ["ffmpeg", "ffprobe"] {
             let _ = candidates(name);
         }
@@ -304,7 +304,7 @@ pub fn spawn_capture(
     command.spawn()
 }
 
-/// Make the child answer SIGINT whatever Quill's own disposition is: an
+/// Make the child answer SIGINT whatever Oxiplane's own disposition is: an
 /// ignored signal stays ignored across exec, and a stop that ffmpeg never
 /// sees only ends in the kill fallback with a dropped file.
 #[cfg(unix)]
@@ -469,7 +469,7 @@ mod tests {
     #[test]
     fn finds_the_first_executable_and_skips_plain_files() {
         use std::os::unix::fs::PermissionsExt;
-        let root = std::env::temp_dir().join(format!("quill-media-tools-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oxi-media-tools-{}", std::process::id()));
         let (plain, tool) = (root.join("plain"), root.join("tool"));
         std::fs::create_dir_all(&plain).unwrap();
         std::fs::create_dir_all(&tool).unwrap();
@@ -498,7 +498,7 @@ mod tests {
     }
 
     fn scratch(tag: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("quill-tools-{tag}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oxi-tools-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         root
@@ -554,16 +554,16 @@ mod tests {
         let root = scratch("missing");
         assert!(find_all("ffmpeg", Some(&root), [root.join("nope")], |_| true).is_empty());
         assert_eq!(
-            resolve("quill-no-such-media-tool"),
-            PathBuf::from("quill-no-such-media-tool")
+            resolve("oxi-no-such-media-tool"),
+            PathBuf::from("oxi-no-such-media-tool")
         );
-        assert!(!is_installed("quill-no-such-media-tool"));
+        assert!(!is_installed("oxi-no-such-media-tool"));
         let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]
     fn a_not_found_answer_is_not_cached_so_a_later_install_is_seen() {
-        let name = "quill-uncached-media-tool";
+        let name = "oxi-uncached-media-tool";
         assert!(candidates(name).is_empty());
         let cached = RESOLVED.lock().is_ok_and(|cache| cache.contains_key(name));
         assert!(!cached);
@@ -607,7 +607,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn consent_store_value_is_read_in_process() {
-        let subkey = format!(r"Software\Quill\Tests\consent-{}", std::process::id());
+        let subkey = format!(r"Software\Oxiplane\Tests\consent-{}", std::process::id());
         let missing = format!(r"{subkey}\Missing");
         let keys = [subkey.clone(), missing];
         assert!(!any_key_denies(&keys));
@@ -620,7 +620,7 @@ mod tests {
 
     #[test]
     fn capture_failure_explains_permission_and_skips_format_noise() {
-        let dir = std::env::temp_dir().join(format!("quill-capture-log-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-capture-log-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let log = dir.join("capture.log");
         std::fs::write(

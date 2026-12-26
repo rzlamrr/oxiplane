@@ -2,12 +2,12 @@
 //! in the main window, which draws it.
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AnyWindowHandle, AppContext, Entity, TestAppContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -16,14 +16,14 @@ pub(super) const OTHER: ChatId = ChatId(12);
 pub(super) fn new_app(
     cx: &mut TestAppContext,
     demo: &'static str,
-) -> (Entity<QuillApp>, AnyWindowHandle) {
+) -> (Entity<OxiApp>, AnyWindowHandle) {
     cx.update(gpui_kit::init);
     let slot = Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -34,7 +34,7 @@ pub(super) fn new_app(
 }
 
 pub(super) fn open_chat_window(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     main: AnyWindowHandle,
     cx: &mut TestAppContext,
 ) {
@@ -76,7 +76,7 @@ fn a_decoded_picture_lands_in_the_window_that_asked(cx: &mut TestAppContext) {
     let seen = landed.clone();
     app.update(cx, |app, cx| {
         app.in_window_scope(Some(OTHER), cx, |app, cx| {
-            let path = std::path::PathBuf::from("/nonexistent/quill-test.png");
+            let path = std::path::PathBuf::from("/nonexistent/oxi-test.png");
             app.decode_image_then(path, move |app, _, _| seen.set(Some(app.windows.scope)), cx);
         })
     });
@@ -90,7 +90,7 @@ fn a_decoded_picture_lands_in_the_window_that_asked(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_parked_viewer_clip_or_gif_belongs_to_its_window(cx: &mut TestAppContext) {
     use crate::ui::play_intent::{PlayIntent, PlayTarget};
-    use quill::ids::{FileId, MessageId};
+    use oxi::ids::{FileId, MessageId};
     let (app, main) = new_app(cx, "ready-chats");
     open_chat_window(&app, main, cx);
     for target in [
@@ -121,8 +121,8 @@ fn a_parked_viewer_clip_or_gif_belongs_to_its_window(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_secret_chats_window_blocks_capture_of_itself(cx: &mut TestAppContext) {
     use gpui_kit::test::TestWindowExt;
-    use quill::ids::UserId;
-    use quill::telegram::envelope::ChatKind;
+    use oxi::ids::UserId;
+    use oxi::telegram::envelope::ChatKind;
     let (app, main) = new_app(cx, "ready-chats");
     app.update(cx, |app, _| {
         let chat = app
@@ -168,7 +168,7 @@ fn a_secret_chats_window_blocks_capture_of_itself(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_gif_plays_in_its_window_and_stops_when_the_window_closes(cx: &mut TestAppContext) {
     use crate::ui::playback_state::{ChatMessage, PlayingGif};
-    use quill::ids::MessageId;
+    use oxi::ids::MessageId;
     let (app, main) = new_app(cx, "ready-chats");
     open_chat_window(&app, main, cx);
     let message = MessageId(40);

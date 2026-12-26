@@ -3,18 +3,18 @@
 //! payments. Each rule row opens its editor over the page.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::rows::{group, link_row};
 use crate::ui::navigation::NavigationAction as Nav;
 use crate::ui::privacy::{PrivacyEditorTarget, new_chat_privacy_value, privacy_key_value};
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::settings_catalog::Page;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::lang::{keys, tr};
+use oxi::settings_catalog::Page;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 
-impl QuillApp {
+impl OxiApp {
     /// A password typed in the Privacy page's check card stays only while
     /// that page is on screen: leaving the page or closing Settings empties
     /// the field, as the 2FA box empties its own on close (`close_twofa`).

@@ -20,7 +20,7 @@ type Wake = Box<dyn FnOnce() + Send>;
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "QuillItemOpenObserver"]
+    #[name = "OxiItemOpenObserver"]
     #[ivars = Mutex<Option<Wake>>]
     struct Observer;
 
@@ -35,7 +35,7 @@ define_class!(
             _change: Option<&NSDictionary<NSString, AnyObject>>,
             _context: *mut c_void,
         ) {
-            quill::thread_guard::ffi_boundary((), || {
+            oxi::thread_guard::ffi_boundary((), || {
                 let Some(item) = object.and_then(|object| object.downcast_ref::<AVPlayerItem>())
                 else {
                     return;

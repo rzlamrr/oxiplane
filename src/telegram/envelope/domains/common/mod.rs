@@ -12,7 +12,7 @@ use serde_json::Value;
 pub enum CommonPayload {
     AccountExport(Value),
     /// MED4: `updateOption` (TDLib 1.8.67, `schema/td_api.tl:10926`).
-    /// Only the options Quill reads are kept; everything else is still a
+    /// Only the options Oxiplane reads are kept; everything else is still a
     /// parsed-but-ignored update (never an error).
     UpdateOption {
         name: String,

@@ -67,7 +67,7 @@ impl RichDraft {
     }
 
     /// `inputRichMessage` for `draftMessageContentInputRichMessage`. `None`
-    /// when a block has no input form (media, buttons or a block Quill
+    /// when a block has no input form (media, buttons or a block Oxiplane
     /// does not read, from a draft another app saved): sending or saving
     /// it would drop that block.
     pub fn input(&self) -> Option<Value> {

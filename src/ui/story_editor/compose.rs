@@ -8,7 +8,7 @@ use super::StoryEditor;
 use super::enhance::apply_edits;
 use super::raster::{Assets, content, draw_placed, pixmap_to_rgba, rgba_to_pixmap, skia};
 use image::RgbaImage;
-use quill::story_scene::{Background, CANVAS_HEIGHT, CANVAS_WIDTH, Item, MediaEdits, Rect};
+use oxi::story_scene::{Background, CANVAS_HEIGHT, CANVAS_WIDTH, Item, MediaEdits, Rect};
 use std::sync::Arc;
 use tiny_skia::{
     FilterQuality, GradientStop, LinearGradient, Paint, Pixmap, PixmapPaint, Point, SpreadMode,

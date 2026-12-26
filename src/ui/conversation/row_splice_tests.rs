@@ -57,7 +57,7 @@ const MESSAGES: i64 = 120;
 /// The first unread message is the one after this.
 const READ_UP_TO: i64 = 89;
 
-fn mixed_group(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn mixed_group(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     open_group(app, cx);
     app.update(cx, |app, _| app.history.follow_revision_in_tests = true);
     let updates: Vec<String> = (0..MESSAGES).map(new_message).collect();
@@ -77,7 +77,7 @@ fn mixed_group(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
 }
 
 /// Everything a row shows, apart from its chrome generation.
-fn facts(app: &QuillApp) -> Vec<String> {
+fn facts(app: &OxiApp) -> Vec<String> {
     app.history
         .rows
         .iter()
@@ -124,7 +124,7 @@ enum Expect {
 
 type Stats = crate::ui::history_row::RowCacheStats;
 
-fn stats(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Stats {
+fn stats(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Stats {
     app.read_with(cx, |app, _| app.history.row_stats)
 }
 
@@ -132,7 +132,7 @@ fn stats(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Stats {
 /// again) and equal the rows a full build makes, and that the scroller
 /// lists every row.
 fn check(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
     name: &str,
     updates: &[&str],
@@ -145,10 +145,10 @@ fn check(
 
 /// Like `check`, for a change made straight on the session.
 fn check_after(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
     name: &str,
-    change: impl FnOnce(&mut quill::state::Session),
+    change: impl FnOnce(&mut oxi::state::Session),
     expect: Expect,
 ) {
     let before = stats(app, cx);
@@ -163,7 +163,7 @@ fn check_after(
 }
 
 fn compare_with_full_build(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
     name: &str,
     before: Stats,
@@ -222,7 +222,7 @@ fn text_message(id: i64, sender: Option<i64>, date: i64, extra: &str) -> String 
     )
 }
 
-fn row_expanded(app: &QuillApp, n: i64) -> Option<bool> {
+fn row_expanded(app: &OxiApp, n: i64) -> Option<bool> {
     app.history.rows.iter().find_map(|row| match row {
         HistoryRow::Single(row) if row.message.id == MessageId(id(n)) => {
             Some(row.fact_check_expanded)
@@ -239,7 +239,7 @@ fn a_fact_check_expands_per_chat_view(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     mixed_group(&app, vcx);
-    let toggle = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64| {
+    let toggle = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: i64| {
         app.update(vcx, |app, cx| {
             app.toggle_fact_check(ChatId(chat), MessageId(id(100)), cx)
         });
@@ -477,7 +477,7 @@ fn changes_far_apart_build_the_rows_whole(cx: &mut TestAppContext) {
 }
 
 /// The main history's messages, oldest first.
-fn main_messages(session: &quill::state::Session) -> Vec<quill::state::HistoryMessage> {
+fn main_messages(session: &oxi::state::Session) -> Vec<oxi::state::HistoryMessage> {
     session
         .histories
         .get(&GROUP)
@@ -485,14 +485,14 @@ fn main_messages(session: &quill::state::Session) -> Vec<quill::state::HistoryMe
         .unwrap_or_default()
 }
 
-fn top_message(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<(MessageId, f32)> {
+fn top_message(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<(MessageId, f32)> {
     app.read_with(cx, |app, cx| {
         let (ix, offset) = app.history.scroller.read(cx).top_anchor()?;
         Some((app.history.rows.get(ix)?.first_id()?, offset))
     })
 }
 
-fn following_tail(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> bool {
+fn following_tail(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> bool {
     app.read_with(cx, |app, cx| {
         app.history.scroller.read(cx).is_following_tail()
     })
@@ -517,7 +517,7 @@ fn a_replaced_history_builds_the_rows_whole(cx: &mut TestAppContext) {
                 .take(5)
                 .collect();
             if let Some(history) = session.histories.get_mut(&GROUP) {
-                history.messages = quill::state::HistoryMessages::default();
+                history.messages = oxi::state::HistoryMessages::default();
                 for message in kept {
                     history.messages.insert(message.id.0, message);
                 }
@@ -535,9 +535,9 @@ fn a_crumbling_message_makes_the_rows_build_whole(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     mixed_group(&app, vcx);
     // The dissolve must really start: chat effects on, motion not reduced.
-    quill::power_saving::set(0);
-    quill::power_saving::set_force_all(false);
-    quill::power_saving::set_os_reduce_motion(false);
+    oxi::power_saving::set(0);
+    oxi::power_saving::set_force_all(false);
+    oxi::power_saving::set_os_reduce_motion(false);
     app.update(vcx, |app, _| {
         app.begin_vanish(ChatId(GROUP), &[MessageId(id(5))], Deletion::Local);
     });
@@ -567,7 +567,7 @@ fn a_crumbling_message_makes_the_rows_build_whole(cx: &mut TestAppContext) {
     );
     // Revision taken just before that one message: only the vanish guard
     // can decline. With the dissolve gone the same call splices.
-    let splice_since = |app: &QuillApp| {
+    let splice_since = |app: &OxiApp| {
         let history = app.session()?.histories.get(&GROUP)?;
         Some(
             app.row_splice(
@@ -600,10 +600,10 @@ fn a_dissolve_keeps_the_rows_key_until_it_moves_on(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     mixed_group(&app, vcx);
-    quill::power_saving::set(0);
-    quill::power_saving::set_force_all(false);
-    quill::power_saving::set_os_reduce_motion(false);
-    let key = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    oxi::power_saving::set(0);
+    oxi::power_saving::set_force_all(false);
+    oxi::power_saving::set_os_reduce_motion(false);
+    let key = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.pin_vanish_now();
             app.vanish_rows_hash()
@@ -623,7 +623,7 @@ fn a_dissolve_keeps_the_rows_key_until_it_moves_on(cx: &mut TestAppContext) {
     );
     // Put the animation at the moment under test before each stretch of
     // frames.
-    let frames_at = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, secs: f32| {
+    let frames_at = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, secs: f32| {
         app.update(vcx, |app, _| app.set_vanishing_clock(secs));
         let builds = stats(app, vcx).rebuilds;
         let first = key(app, vcx);
@@ -665,9 +665,9 @@ fn only_the_closing_gap_is_remeasured_by_list_index(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     mixed_group(&app, vcx);
-    quill::power_saving::set(0);
-    quill::power_saving::set_force_all(false);
-    quill::power_saving::set_os_reduce_motion(false);
+    oxi::power_saving::set(0);
+    oxi::power_saving::set_force_all(false);
+    oxi::power_saving::set_os_reduce_motion(false);
     app.update(vcx, |app, _| {
         app.begin_vanish(ChatId(GROUP), &[MessageId(id(5))], Deletion::Local);
         app.paint_vanishing_for_test();
@@ -679,7 +679,7 @@ fn only_the_closing_gap_is_remeasured_by_list_index(cx: &mut TestAppContext) {
         &[&delete(&[5])],
         Expect::Build,
     );
-    let closing = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, secs: f32| {
+    let closing = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, secs: f32| {
         app.update(vcx, |app, _| app.set_vanishing_clock(secs));
         app.update(vcx, |_, cx| cx.notify());
         frames(vcx);
@@ -709,9 +709,9 @@ fn two_reads_in_one_round_see_the_same_phase(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     mixed_group(&app, vcx);
-    quill::power_saving::set(0);
-    quill::power_saving::set_force_all(false);
-    quill::power_saving::set_os_reduce_motion(false);
+    oxi::power_saving::set(0);
+    oxi::power_saving::set_force_all(false);
+    oxi::power_saving::set_os_reduce_motion(false);
     app.update(vcx, |app, _| {
         app.begin_vanish(ChatId(GROUP), &[MessageId(id(5))], Deletion::Local);
         app.paint_vanishing_for_test();
@@ -865,7 +865,7 @@ fn a_splice_keeps_following_the_tail(cx: &mut TestAppContext) {
 }
 
 fn live_past_the_end(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     from: i64,
     count: i64,
@@ -881,16 +881,16 @@ fn live_past_the_end(
     from + count
 }
 
-fn room_below_the_cap(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> i64 {
+fn room_below_the_cap(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> i64 {
     let loaded = app.read_with(vcx, |app, _| {
         app.demo_session
             .as_ref()
             .map_or(0, |session| session.histories[&GROUP].messages.len())
     });
-    (quill::state::HISTORY_WINDOW_CAP - loaded) as i64
+    (oxi::state::HISTORY_WINDOW_CAP - loaded) as i64
 }
 
-fn row_count(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (usize, usize) {
+fn row_count(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (usize, usize) {
     app.read_with(vcx, |app, cx| {
         (
             app.history.rows.len(),
@@ -972,8 +972,8 @@ fn more_changes_than_a_patch_holds_build_the_rows_whole(cx: &mut TestAppContext)
 
 /// The open chat's first messages as a `TopicHistory`, for the topic and
 /// saved paths, which take the same splice route with their own source.
-fn topic_copy(session: &quill::state::Session) -> quill::state::TopicHistory {
-    let mut history = quill::state::TopicHistory::default();
+fn topic_copy(session: &oxi::state::Session) -> oxi::state::TopicHistory {
+    let mut history = oxi::state::TopicHistory::default();
     for message in main_messages(session).into_iter().take(60) {
         history.messages.insert(message.id.0, message);
     }
@@ -981,14 +981,14 @@ fn topic_copy(session: &quill::state::Session) -> quill::state::TopicHistory {
 }
 
 /// A message like `like`, at `id`, half a minute after it.
-fn sibling(like: &quill::state::HistoryMessage, id: i64) -> quill::state::HistoryMessage {
+fn sibling(like: &oxi::state::HistoryMessage, id: i64) -> oxi::state::HistoryMessage {
     let mut message = like.clone();
     message.id = MessageId(id);
     message.date += 30;
     message
 }
 
-fn land_next_to_20(messages: Option<&mut quill::state::HistoryMessages>) {
+fn land_next_to_20(messages: Option<&mut oxi::state::HistoryMessages>) {
     if let Some(messages) = messages
         && let Some(like) = messages.get(&id(20)).cloned()
     {
@@ -997,8 +997,8 @@ fn land_next_to_20(messages: Option<&mut quill::state::HistoryMessages>) {
 }
 
 fn sublist_messages(
-    session: &mut quill::state::Session,
-) -> Option<&mut quill::state::HistoryMessages> {
+    session: &mut oxi::state::Session,
+) -> Option<&mut oxi::state::HistoryMessages> {
     let sublist = session.threads.saved.sublist.as_mut()?;
     Some(&mut sublist.history.messages)
 }
@@ -1006,8 +1006,8 @@ fn sublist_messages(
 const TOPIC: i32 = 7;
 
 fn topic_messages(
-    session: &mut quill::state::Session,
-) -> Option<&mut quill::state::HistoryMessages> {
+    session: &mut oxi::state::Session,
+) -> Option<&mut oxi::state::HistoryMessages> {
     let history = session.threads.topic_histories.get_mut(&(GROUP, TOPIC))?;
     Some(&mut history.messages)
 }
@@ -1017,9 +1017,9 @@ fn the_saved_sublist_splices_like_the_open_chat(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     mixed_group(&app, vcx);
-    let open_sublist = |session: &mut quill::state::Session, topic_id: i64| {
+    let open_sublist = |session: &mut oxi::state::Session, topic_id: i64| {
         let history = topic_copy(session);
-        session.threads.saved.sublist = Some(quill::state::SavedSublistView { topic_id, history });
+        session.threads.saved.sublist = Some(oxi::state::SavedSublistView { topic_id, history });
     };
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {

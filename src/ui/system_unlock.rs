@@ -6,7 +6,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use futures_channel::oneshot::{Receiver, channel};
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 #[cfg(target_os = "macos")]
 mod mac {
@@ -185,11 +185,11 @@ pub fn authenticate(reason: &str) -> Prompt {
 #[cfg(test)]
 mod tests {
     use super::label_for;
-    use quill::lang::{PackValue, Snapshot};
+    use oxi::lang::{PackValue, Snapshot};
 
     #[test]
     fn the_label_follows_a_language_change() {
-        quill::lang::isolate_thread();
+        oxi::lang::isolate_thread();
         assert_eq!(label_for(false), "Unlock with System Password");
         let mut pack = Snapshot::new("pt-br", "pt", false);
         pack.layer([
@@ -202,10 +202,10 @@ mod tests {
                 &PackValue::Ordinary("Touch ID".into()),
             ),
         ]);
-        quill::lang::install(Some(pack));
+        oxi::lang::install(Some(pack));
         assert_eq!(label_for(false), "Senha do sistema");
         assert_eq!(label_for(true), "Touch ID");
-        quill::lang::install(None);
+        oxi::lang::install(None);
         assert_eq!(label_for(false), "Unlock with System Password");
     }
 }

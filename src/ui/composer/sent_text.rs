@@ -4,13 +4,13 @@
 //! - [`SentText`]: what a rich send took out of the field, kept until TDLib
 //!   answers so a refusal (a flood wait, a lapsed Premium, a closed chat)
 //!   gives it back. tdesktop clears the field as the send starts and so
-//!   does Quill; a send that never became a message must not lose what was
+//!   does Oxiplane; a send that never became a message must not lose what was
 //!   typed.
 //! - [`AiAsk`]: the draft an AI action (Fix, Rewrite) was asked about, so
 //!   its answer replaces that draft only while the field still holds it.
 use super::super::composer_sends::SendSlot;
 use super::*;
-use quill::ids::{ChatId, RequestId};
+use oxi::ids::{ChatId, RequestId};
 
 /// One chat view's last rich send and where it stands.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -69,7 +69,7 @@ pub(in crate::ui) enum AiAsk {
 /// answer is queued for the poll pass that notes it (`finish_successful_sends`;
 /// a background account's stay queued until it is back on screen). A queued
 /// answer is not a lost request: its ack still has to find the clear.
-pub(in crate::ui) fn request_waits(session: &quill::state::Session, request: RequestId) -> bool {
+pub(in crate::ui) fn request_waits(session: &oxi::state::Session, request: RequestId) -> bool {
     session.requests.get(request).is_some()
         || session
             .messages
@@ -78,7 +78,7 @@ pub(in crate::ui) fn request_waits(session: &quill::state::Session, request: Req
             .any(|answer| answer.request == request)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The rich send `request` took `markup` out of the field. A newer
     /// send replaces an older one (its answer no longer restores anything).
     pub(super) fn remember_sent_text(&mut self, request: RequestId, markup: String) {
@@ -171,7 +171,7 @@ impl QuillApp {
             .composer_sends
             .take_left_sends(&account, |request| live.driver.session.acks.take(request));
         for (send, answer) in answered {
-            if matches!(answer, quill::state::Answer::Done) {
+            if matches!(answer, oxi::state::Answer::Done) {
                 continue;
             }
             // The refused send never became a message: the ack of a later
@@ -183,7 +183,7 @@ impl QuillApp {
             self.save_chat_draft(
                 chat_id,
                 send.slot.draft.topic,
-                quill::composer::DraftContent::Text(send.markup),
+                oxi::composer::DraftContent::Text(send.markup),
                 None,
                 false,
                 cx,
@@ -211,7 +211,7 @@ impl QuillApp {
     /// TDLib answered the rich send `settle_sent_text` waits on.
     pub(in crate::ui) fn apply_sent_text_answer(
         &mut self,
-        answer: &quill::state::Answer,
+        answer: &oxi::state::Answer,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -220,7 +220,7 @@ impl QuillApp {
             SentText::Sent { markup, .. } => (markup, true),
             SentText::InlinePick { markup, .. } => (markup, false),
         };
-        if matches!(answer, quill::state::Answer::Done) {
+        if matches!(answer, oxi::state::Answer::Done) {
             return;
         }
         // The refused send never became a message, so its draft stays: the

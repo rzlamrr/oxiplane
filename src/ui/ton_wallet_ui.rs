@@ -1,17 +1,17 @@
 //! TON wallet surfaces in chats: the TON address menu, the transfer card
 //! under a wallet-transfer service line, the "Review request" button and
 //! the profile's wallet-address row. The data and wording live in
-//! `quill::ton_wallet`. Quill shows and reads, it never acts: Send Money,
+//! `oxi::ton_wallet`. Oxiplane shows and reads, it never acts: Send Money,
 //! decrypting a comment and reviewing a TON Connect request open the shared
 //! "not supported" notice (`wallet_notice.rs`) while the wallet is on for
 //! the account. Telegram Desktop has a real wallet (`SourceFiles/wallet/`)
-//! that Quill deliberately does not build; the layout follows the official
+//! that Oxiplane deliberately does not build; the layout follows the official
 //! iOS app (`ChatControllerOpenTonAddressContextMenu`,
 //! `ChatMessageTransferBubbleContentNode`). A card click opens the
 //! transaction on the Money page (`ton_wallet_money.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::entity_links::LinkPopup;
 use super::message_media::{MediaCorners, spoiler_surface};
 use super::wallet_notice::notice_button;
@@ -22,11 +22,11 @@ use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{HistoryMessage, Session};
-use quill::telegram::envelope::{MessageContent, ServiceAction};
-use quill::text::LinkTarget;
-use quill::ton_wallet::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{HistoryMessage, Session};
+use oxi::telegram::envelope::{MessageContent, ServiceAction};
+use oxi::text::LinkTarget;
+use oxi::ton_wallet::{
     SERVICE_NOTIFICATIONS_CHAT_ID, TonConnectRequestState, TonWalletTransfer, WalletSurface,
     explorer_url, format_gram_amount_with, group_address, signed_gram_amount,
 };
@@ -39,7 +39,7 @@ const ENCRYPTED_COMMENT_WIDTH: f32 = 120.0;
 const RECEIVED_RIBBON: u32 = 0x42b0ff;
 const SENT_RIBBON: u32 = 0x00cf00;
 
-impl QuillApp {
+impl OxiApp {
     /// A click on a TON address opens its menu (the iOS app's tap and long
     /// press both open it), and asks once for the app-config explorer.
     pub(super) fn open_ton_address_menu(&mut self, link: LinkTarget, window: &Window) {
@@ -72,7 +72,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The wallet address on a user's profile, from
     /// `getUserTonWalletAddresses`: tap copies it, right-click offers Copy
     /// Address and View in Explorer. Nothing shows while the wallet option
@@ -213,9 +213,9 @@ impl QuillApp {
 pub(super) fn explorer_menu_row(
     id: &'static str,
     address: String,
-    on_open: impl Fn(&mut QuillApp) + 'static,
+    on_open: impl Fn(&mut OxiApp) + 'static,
     key_target: Option<(&super::context_menu_keys::ContextMenuItems, u32)>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_hover = cx.theme().accent;
     let row = div()
@@ -252,9 +252,9 @@ pub(super) fn explorer_menu_row(
 /// The "Send Money" row of a TON address menu; it opens the shared notice.
 pub(super) fn send_money_menu_row(
     id: &'static str,
-    on_open: impl Fn(&mut QuillApp) + 'static,
+    on_open: impl Fn(&mut OxiApp) + 'static,
     key_target: Option<(&super::context_menu_keys::ContextMenuItems, u32)>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_hover = cx.theme().accent;
     let label = tr(keys::WALLET_PROFILE_SEND_MONEY);
@@ -306,7 +306,7 @@ pub(super) fn connect_review_button(
     row_id: u64,
     content: &MessageContent,
     session: Option<&Session>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     if !session.is_some_and(|session| session.ton_wallet.can_use) {
         return None;
@@ -332,13 +332,13 @@ pub(super) fn connect_review_button(
 /// The card under the "Dana sent you 5 Grams" line: the direction ribbon,
 /// the signed amount, the other side's name and its address in groups of
 /// four, then the public comment, or a hidden placeholder when the comment
-/// is encrypted (Quill never holds the keys to read it).
+/// is encrypted (Oxiplane never holds the keys to read it).
 pub(super) fn transfer_card(
     row_id: u64,
     message: &HistoryMessage,
     transfer: &TonWalletTransfer,
     session: Option<&Session>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let received = transfer.is_received();
     let amount = signed_gram_amount(transfer.amount, received);

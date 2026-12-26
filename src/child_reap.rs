@@ -41,7 +41,7 @@ fn reap_after_with(child: Child, grace: Duration, done: Option<SyncSender<()>>) 
     let slot = Arc::new(Mutex::new(Some((child, done))));
     let worker = slot.clone();
     let spawned = std::thread::Builder::new()
-        .name("quill-child-reap".into())
+        .name("oxi-child-reap".into())
         .spawn(move || {
             let held = worker.lock().ok().and_then(|mut slot| slot.take());
             if let Some((child, done)) = held {
@@ -69,14 +69,14 @@ fn reap_after_with(child: Child, grace: Duration, done: Option<SyncSender<()>>) 
 }
 
 /// Collect `child` once it exits by itself, so it does not stay behind as a
-/// zombie until Quill quits. Never kills: whatever `open` or `xdg-open`
+/// zombie until Oxiplane quits. Never kills: whatever `open` or `xdg-open`
 /// started may stay in the foreground.
 pub fn wait_in_background(child: Child) -> Receiver<()> {
     poll_parked();
     let (done, notice) = sync_channel(1);
     let slot = Arc::new(Mutex::new(Some((child, done))));
     let worker = slot.clone();
-    let spawned = crate::thread_guard::spawn_guarded("quill-child-wait", move || {
+    let spawned = crate::thread_guard::spawn_guarded("oxi-child-wait", move || {
         let held = worker.lock().ok().and_then(|mut slot| slot.take());
         if let Some((mut child, done)) = held {
             let _ = child.wait();

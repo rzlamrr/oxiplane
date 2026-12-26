@@ -8,16 +8,16 @@ use super::events::media_type_of;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::lang::{keys, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::state::Session;
-use quill::telegram::envelope::{
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::Session;
+use oxi::telegram::envelope::{
     MessageContent, MiniThumbnail, ParsedMessage, PhotoContent, PhotoSizeView, SponsoredMessage,
     format_duration,
 };
-use quill::telegram::requests::NewsfeedMediaType;
-use quill::text::TextEntity;
+use oxi::telegram::requests::NewsfeedMediaType;
+use oxi::text::TextEntity;
 use std::path::PathBuf;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -510,7 +510,7 @@ pub(super) fn format_newsfeed_time(unix_secs: i32) -> String {
     if unix_secs <= 0 {
         return String::new();
     }
-    let civil = quill::local_time::civil_local(unix_secs as i64);
+    let civil = oxi::local_time::civil_local(unix_secs as i64);
     format!("{:02}:{:02}", civil.hour, civil.minute)
 }
 

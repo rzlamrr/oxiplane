@@ -9,7 +9,7 @@
 //! FFmpeg must be on the loader path (LD_LIBRARY_PATH / DYLD_LIBRARY_PATH,
 //! or PATH or beside the DLL on Windows).
 
-use quill_calls_sys::*;
+use oxi_calls_sys::*;
 use std::ffi::{CStr, CString, c_void};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};

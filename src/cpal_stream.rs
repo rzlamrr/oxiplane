@@ -1,4 +1,4 @@
-//! Helpers shared by every cpal stream Quill opens: the call microphone
+//! Helpers shared by every cpal stream Oxiplane opens: the call microphone
 //! (`calls::capture::mic_cpal`), the voice-note microphone (`voice_input`),
 //! system audio loopback (`calls::capture::system_audio_cpal`) and the
 //! rodio playback output (`ui::audio`).

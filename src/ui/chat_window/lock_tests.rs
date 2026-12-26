@@ -1,31 +1,31 @@
-//! Locking Quill with a chat window open: each window shows the lock
+//! Locking Oxiplane with a chat window open: each window shows the lock
 //! screen with a field of its own, and the windows go idle.
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AnyWindowHandle, AppContext, Entity, Focusable, TestAppContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 const OTHER: ChatId = ChatId(12);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, AnyWindowHandle) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, AnyWindowHandle) {
     new_app_on(cx, "ready-chats")
 }
 
-fn new_app_on(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, AnyWindowHandle) {
+fn new_app_on(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, AnyWindowHandle) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -36,7 +36,7 @@ fn new_app_on(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>,
 }
 
 fn open_chat_window(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     main: AnyWindowHandle,
     cx: &mut TestAppContext,
 ) -> AnyWindowHandle {
@@ -51,7 +51,7 @@ fn open_chat_window(
         .expect("the chat window opened")
 }
 
-fn lock(app: &Entity<QuillApp>, cx: &mut TestAppContext) {
+fn lock(app: &Entity<OxiApp>, cx: &mut TestAppContext) {
     app.update(cx, |app, cx| {
         app.set_window_scope(None);
         app.account.passcode.enabled = true;
@@ -59,7 +59,7 @@ fn lock(app: &Entity<QuillApp>, cx: &mut TestAppContext) {
     });
 }
 
-fn typed(app: &Entity<QuillApp>, scope: Option<ChatId>, cx: &mut TestAppContext) -> String {
+fn typed(app: &Entity<OxiApp>, scope: Option<ChatId>, cx: &mut TestAppContext) -> String {
     app.update(cx, |app, cx| {
         app.in_window_scope(scope, cx, |app, cx| {
             app.account.passcode.lock.input.read(cx).value().to_string()
@@ -117,7 +117,7 @@ fn each_window_types_into_its_own_lock_field(cx: &mut TestAppContext) {
 }
 
 fn type_into(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     window: AnyWindowHandle,
     scope: Option<ChatId>,
     text: &'static str,
@@ -149,8 +149,8 @@ fn a_wrong_passcode_empties_the_field_it_was_typed_in(cx: &mut TestAppContext) {
         app.update(cx, |app, cx| {
             app.in_window_of(window, cx, |app, window, cx| {
                 app.run_passcode_job(
-                    || Err(quill::passcode::PasscodeError::Wrong),
-                    QuillApp::unlock_answered,
+                    || Err(oxi::passcode::PasscodeError::Wrong),
+                    OxiApp::unlock_answered,
                     window,
                     cx,
                 );
@@ -204,7 +204,7 @@ fn locking_closes_a_chat_windows_media_viewer(cx: &mut TestAppContext) {
     let _chat_window = open_chat_window(&app, main, cx);
     let opened = app.update(cx, |app, cx| {
         app.in_window_scope(Some(OTHER), cx, |app, cx| {
-            app.open_media_viewer(ChatId(11), quill::ids::MessageId(204), cx);
+            app.open_media_viewer(ChatId(11), oxi::ids::MessageId(204), cx);
             app.viewer.state.is_open()
         })
     });
@@ -230,7 +230,7 @@ fn a_system_unlock_answered_after_its_window_closed_ends_the_wait(cx: &mut TestA
     cx.update_window(chat_window, |_, window, cx| {
         app.update(cx, |app, cx| {
             app.in_window_scope(Some(OTHER), cx, |app, cx| {
-                let master = quill::passcode::MasterKey::from_bytes([7; 32]);
+                let master = oxi::passcode::MasterKey::from_bytes([7; 32]);
                 app.spawn_system_unlock_wait(
                     crate::ui::system_unlock::Prompt::without_prompt(receiver),
                     master,
@@ -314,7 +314,7 @@ fn an_unlock_intent_runs_as_its_window_and_only_for_its_account(cx: &mut TestApp
             second.borrow_mut().push(app.asking_window_or_last_press())
         });
         if let Some(session) = app.demo_session.as_deref_mut() {
-            session.account = quill::ids::AccountKey::new("account-2").expect("a key");
+            session.account = oxi::ids::AccountKey::new("account-2").expect("a key");
         }
     });
     cx.update_window(main, |_, window, cx| {
@@ -338,8 +338,8 @@ fn a_passcode_job_answer_lands_when_its_window_closed(cx: &mut TestAppContext) {
         app.update(cx, |app, cx| {
             app.in_window_of(window, cx, |app, window, cx| {
                 app.run_passcode_job(
-                    || -> Result<(), quill::passcode::PasscodeError> { Ok(()) },
-                    QuillApp::unlock_answered,
+                    || -> Result<(), oxi::passcode::PasscodeError> { Ok(()) },
+                    OxiApp::unlock_answered,
                     window,
                     cx,
                 );

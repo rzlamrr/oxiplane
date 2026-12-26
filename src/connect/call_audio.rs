@@ -7,7 +7,7 @@
 //! The level comes from the call's own microphone stream
 //! (`call_capture`), so nothing opens the device twice. Without that
 //! stream the tap opens the default input device itself. tdesktop's remote levels
-//! come from tgcalls per ssrc; Quill has no such signal, so other
+//! come from tgcalls per ssrc; Oxiplane has no such signal, so other
 //! participants' speaking state stays TDLib's `is_speaking`.
 
 use super::*;
@@ -234,7 +234,7 @@ impl CallAudio {
     fn open_on_worker(&self) -> Receiver<Opened> {
         let (answer, opened) = mpsc::channel();
         let open = self.open_microphone.clone();
-        let _ = spawn_guarded("quill-level-tap-open", move || {
+        let _ = spawn_guarded("oxi-level-tap-open", move || {
             let _ = answer.send(open());
             crate::wake::UPDATES.poke();
         });

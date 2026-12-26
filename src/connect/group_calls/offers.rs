@@ -161,7 +161,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         if let Some(engine) = self.call_engine.as_deref_mut()
             && let Err(err) = engine.set_group_playback(id, output.as_deref(), muted)
         {
-            eprintln!("quill: group call output device not set: {err}");
+            eprintln!("oxi: group call output device not set: {err}");
         }
     }
 

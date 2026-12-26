@@ -2,11 +2,11 @@
 # Owned demo only: verify native floating level and the shared playback controls.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BINARY="${1:-$ROOT/target/debug/quill}"
-OUT="${2:-$(mktemp -d /tmp/quill-pip-evidence.XXXXXX)}"
+BINARY="${1:-$ROOT/target/debug/oxi}"
+OUT="${2:-$(mktemp -d /tmp/oxi-pip-evidence.XXXXXX)}"
 [[ "$(uname -s)" == Darwin ]]
 mkdir -p "$OUT"
-TMP="$(mktemp -d /tmp/quill-pip-check.XXXXXX)"
+TMP="$(mktemp -d /tmp/oxi-pip-check.XXXXXX)"
 APP_PID=''
 cleanup() { if [[ -n "$APP_PID" ]]; then kill "$APP_PID" 2>/dev/null || true; fi; rm -rf "$TMP"; }
 trap cleanup EXIT
@@ -62,10 +62,10 @@ print("PASS: native always-on-top level, advancing video, pause/resume and retur
 SWIFT
 swiftc "$TMP/check.swift" -o "$TMP/check"
 cd "$ROOT"
-rm -f "$OUT/.quill-ready-ready-video-pip"
-QUILL_DEMO_LINGER_MS=20000 "$BINARY" --screenshot-demo ready-video-pip "$OUT" > "$OUT/app.log" 2>&1 &
+rm -f "$OUT/.oxi-ready-ready-video-pip"
+OXI_DEMO_LINGER_MS=20000 "$BINARY" --screenshot-demo ready-video-pip "$OUT" > "$OUT/app.log" 2>&1 &
 APP_PID=$!
-for _ in {1..100}; do [[ -f "$OUT/.quill-ready-ready-video-pip" ]] && break; sleep 0.1; done
-[[ -f "$OUT/.quill-ready-ready-video-pip" ]]
+for _ in {1..100}; do [[ -f "$OUT/.oxi-ready-ready-video-pip" ]] && break; sleep 0.1; done
+[[ -f "$OUT/.oxi-ready-ready-video-pip" ]]
 "$TMP/check" "$APP_PID" "$OUT" > "$OUT/check.log" 2>&1
 cat "$OUT/check.log"

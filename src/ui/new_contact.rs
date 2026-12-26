@@ -7,9 +7,9 @@
 //! "Add {name} to contacts" box stays in `contacts.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::contacts::{AddContactDialog, AddContactStage};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::button::*;
@@ -17,8 +17,8 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::NewContactOutcome;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::NewContactOutcome;
 
 /// tdesktop `IsValidPhone` (`boxes/add_contact_box.cpp`): eight or more
 /// digits, or one of the test numbers.
@@ -45,7 +45,7 @@ pub(crate) fn not_joined_text(name: &str) -> String {
     tr_with(keys::CONTACT_NOT_JOINED, &[("name", name)])
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Window > Add Contact: an empty New Contact box, first name focused.
     pub(super) fn open_new_contact_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let dialog = AddContactDialog::new(window, cx, 0, "", "", "");
@@ -166,13 +166,13 @@ impl QuillApp {
 
     /// The New Contact box, hosted like the other kit dialogs.
     pub(super) fn build_new_contact_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::AddContact, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::AddContact, |this, _, cx| {
                 this.close_add_contact_dialog(cx);
             });
         app.update(cx, |this, cx| {

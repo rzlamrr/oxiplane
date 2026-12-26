@@ -78,7 +78,7 @@ pub struct CallNotifyInput<'a> {
     pub call_id: i32,
     pub caller: &'a str,
     pub is_video: bool,
-    /// One of Quill's windows is the active one.
+    /// One of Oxiplane's windows is the active one.
     pub app_active: bool,
     /// The call that was notified last, if any.
     pub last_notified: Option<i32>,
@@ -87,7 +87,7 @@ pub struct CallNotifyInput<'a> {
 }
 
 /// Whether a ringing incoming call gets a system notification: only while
-/// no Quill window is active (the call window already shows it otherwise),
+/// no Oxiplane window is active (the call window already shows it otherwise),
 /// and once per call. A locked app hides the caller's name.
 pub fn decide_call_notify(input: &CallNotifyInput) -> Option<CallNotification> {
     if input.app_active || input.last_notified == Some(input.call_id) {

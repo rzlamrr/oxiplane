@@ -3,17 +3,17 @@
 //! `ui/story_sheet/`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::StoryPostState;
-use quill::story_composer::{ComposerStage, StoryComposer, StoryMedia};
-use quill::telegram::envelope::CanPostStoryResult;
-use quill::telegram::requests::input_story_content;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::StoryPostState;
+use oxi::story_composer::{ComposerStage, StoryComposer, StoryMedia};
+use oxi::telegram::envelope::CanPostStoryResult;
+use oxi::telegram::requests::input_story_content;
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 9.3: open the story composer (tray "+" tile). Resets the
     /// server-side round-trip state so a reopened composer doesn't show
     /// the previous post's outcome. Phase 9.5: also fetches

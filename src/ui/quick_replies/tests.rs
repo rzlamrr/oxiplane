@@ -1,31 +1,31 @@
 //! UI integration tests for the Quick Replies dialog against the demo
-//! `QuillApp` (gpui-kit's test support needs the `demo-capture` feature).
+//! `OxiApp` (gpui-kit's test support needs the `demo-capture` feature).
 use super::View;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::quick_replies::{NAME_TAKEN_LINE, QuickRepliesUpdate, QuickReplyShortcut};
+use oxi::quick_replies::{NAME_TAKEN_LINE, QuickRepliesUpdate, QuickReplyShortcut};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     for _ in 0..2 {
         vcx.update(|window, cx| window.render_frame(cx));
@@ -34,7 +34,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn seed(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn seed(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, _| {
         let session = app.demo_session.as_mut().expect("demo session");
         for (id, name, count) in [(1, "hours", 2), (2, "hello", 1)] {
@@ -50,7 +50,7 @@ fn seed(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
     });
 }
 
-fn open(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn open(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| app.open_quick_replies(window, cx));
     });
@@ -60,7 +60,7 @@ fn open(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn view(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> View {
+fn view(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> View {
     app.read_with(cx, |app, _| {
         app.dialogs
             .quick_replies_dialog
@@ -71,7 +71,7 @@ fn view(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> View {
     })
 }
 
-fn error(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<String> {
+fn error(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<String> {
     app.read_with(cx, |app, _| {
         app.dialogs
             .quick_replies_dialog
@@ -83,7 +83,7 @@ fn error(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<String> {
     })
 }
 
-fn type_name(app: &Entity<QuillApp>, cx: &mut VisualTestContext, name: &str) {
+fn type_name(app: &Entity<OxiApp>, cx: &mut VisualTestContext, name: &str) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             let input = app
@@ -100,14 +100,14 @@ fn type_name(app: &Entity<QuillApp>, cx: &mut VisualTestContext, name: &str) {
     });
 }
 
-fn submit_name(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn submit_name(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| app.submit_quick_reply_name(window, cx));
     });
     cx.run_until_parked();
 }
 
-fn go(app: &Entity<QuillApp>, cx: &mut VisualTestContext, view: View) {
+fn go(app: &Entity<OxiApp>, cx: &mut VisualTestContext, view: View) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| app.quick_replies_go(view, window, cx));
     });
@@ -230,7 +230,7 @@ fn opening_the_box_clears_the_last_refusal_and_retries_a_failed_load(cx: &mut Te
         state.error = Some("Quick replies: FLOOD_WAIT".into());
         state.messages.insert(
             1,
-            quill::state::fetch::Fetch::Failed {
+            oxi::state::fetch::Fetch::Failed {
                 error: "FLOOD_WAIT".into(),
                 stale: None,
             },
@@ -261,7 +261,7 @@ fn the_poll_lives_in_its_stage_and_leaving_the_stage_ends_it(cx: &mut TestAppCon
             id: Some(1),
         },
     );
-    let start = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let start = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 let poll = app.quick_replies_poll(window, cx);
@@ -288,14 +288,14 @@ fn the_poll_lives_in_its_stage_and_leaving_the_stage_ends_it(cx: &mut TestAppCon
 }
 
 /// Open a private chat with a person and type `/` in the composer.
-fn type_slash(app: &Entity<QuillApp>, cx: &mut VisualTestContext, text: &str) {
+fn type_slash(app: &Entity<OxiApp>, cx: &mut VisualTestContext, text: &str) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             let session = app.demo_session.as_mut().expect("demo session");
             let chat = session.open_chat_id().expect("open chat");
-            let user_id = quill::ids::UserId(chat.0);
+            let user_id = oxi::ids::UserId(chat.0);
             session.chats.get_mut(&chat.0).unwrap().kind =
-                quill::telegram::envelope::ChatKind::Private { user_id };
+                oxi::telegram::envelope::ChatKind::Private { user_id };
             app.composer.update(cx, |input, cx| {
                 input.set_value(text.to_string(), window, cx);
                 input.set_selected_range(text.len()..text.len(), cx);
@@ -318,7 +318,7 @@ fn the_slash_list_starts_below_the_edit_row_and_tab_inserts(cx: &mut TestAppCont
             app.chat_ui.command_menu.selected(),
         )
     });
-    assert_eq!(items[0].quick_reply, Some(quill::quick_replies::EDIT_ROW));
+    assert_eq!(items[0].quick_reply, Some(oxi::quick_replies::EDIT_ROW));
     assert_eq!(items[1].command, "hello");
     assert_eq!(selected, 1);
 
@@ -412,7 +412,7 @@ fn the_poll_reads_the_answer_after_the_pass_applied_it(cx: &mut TestAppContext) 
         })
     });
     vcx.run_until_parked();
-    let waiting = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let waiting = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.dialogs
                 .quick_replies_dialog
@@ -421,7 +421,7 @@ fn the_poll_reads_the_answer_after_the_pass_applied_it(cx: &mut TestAppContext) 
         })
     };
     // The receive thread pokes first; the pass has not applied anything.
-    quill::wake::UPDATES.poke();
+    oxi::wake::UPDATES.poke();
     vcx.run_until_parked();
     app.update(vcx, |app, _| {
         let session = app.demo_session.as_mut().expect("demo session");
@@ -432,7 +432,7 @@ fn the_poll_reads_the_answer_after_the_pass_applied_it(cx: &mut TestAppContext) 
         }));
     });
     // Applied, then the pass pokes: the poll reads the shortcut's id.
-    quill::wake::APPLIED.poke();
+    oxi::wake::APPLIED.poke();
     vcx.run_until_parked();
     assert!(
         !waiting(&app, vcx),
@@ -483,8 +483,8 @@ fn the_delete_question_is_dropped_by_another_action(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn an_account_switch_closes_the_box_and_forgets_its_save(cx: &mut TestAppContext) {
     use crate::ui::on_screen::Farewell;
-    use quill::ids::RequestId;
-    use quill::state::Answer;
+    use oxi::ids::RequestId;
+    use oxi::state::Answer;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     seed(&app, vcx);

@@ -3,15 +3,15 @@
 //! pane; stacked it is a small row over the choices.
 #![deny(clippy::indexing_slicing)]
 
-use super::{MEDIA_INSET, QuillApp};
+use super::{MEDIA_INSET, OxiApp};
 use gpui_kit::Size;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::story_composer::StoryMediaKind;
+use oxi::lang::{keys, tr};
+use oxi::story_composer::StoryMediaKind;
 
 /// The stacked sheet's preview.
 const ROW_PREVIEW: Size<Pixels> = Size {
@@ -19,7 +19,7 @@ const ROW_PREVIEW: Size<Pixels> = Size {
     height: px(160.),
 };
 
-impl QuillApp {
+impl OxiApp {
     /// The leading pane: the preview at `frame`, its buttons under it.
     pub(super) fn story_sheet_media_pane(
         &self,

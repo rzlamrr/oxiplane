@@ -1,5 +1,5 @@
 //! What a platform text system's `layout_line` must do with right-to-left and
-//! mixed-direction text, written once and checked against every backend Quill
+//! mixed-direction text, written once and checked against every backend Oxiplane
 //! ships: CoreText on macOS, DirectWrite on Windows and cosmic-text on Linux
 //! (`tests/backends.rs`), plus GPUI's stand-in text system that the input and
 //! composer tests run on.

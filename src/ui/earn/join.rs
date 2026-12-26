@@ -9,8 +9,8 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{ContextMenuExt, DropdownMenu, PopupMenuItem};
 use gpui_kit::component::spinner::Spinner;
-use quill::earn::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::earn::*;
+use oxi::lang::{keys, tr, tr_with};
 
 /// How many screens ahead of the end the next page loads (tdesktop
 /// `PeerListContent`'s `PreloadHeightsCount`).
@@ -61,7 +61,7 @@ fn commission_badge(permille: i32, cx: &App) -> Div {
         .child(format_commission(permille))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A program row: the bot's photo (with the link badge when joined),
     /// the name and "20% · 1 year".
     pub(super) fn program_row(

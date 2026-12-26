@@ -1,4 +1,4 @@
-//! Omarchy's current theme as a Quill palette. Omarchy writes the theme
+//! Omarchy's current theme as a Oxiplane palette. Omarchy writes the theme
 //! it shows to `~/.local/state/omarchy/current/theme/colors.toml` (flat
 //! `key = "#rrggbb"` lines plus `mode`) and bumps `theme.generation` on
 //! every switch. Older Omarchy kept the theme in
@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 
 /// Overrides where to look (tests, screenshot demos): a directory laid out
 /// like `~/.local/state/omarchy/current`.
-pub const STATE_DIR_ENV: &str = "QUILL_OMARCHY_STATE";
+pub const STATE_DIR_ENV: &str = "OXI_OMARCHY_STATE";
 
 /// Omarchy's current-theme directory: the state one when it has a theme,
 /// else the legacy config one. `None` off Omarchy.
@@ -141,7 +141,7 @@ impl OmarchyTheme {
         keys.iter().find_map(|k| self.get(k)).unwrap_or(fallback)
     }
 
-    /// Every Quill palette key from the theme's colours. Surfaces nobody
+    /// Every Oxiplane palette key from the theme's colours. Surfaces nobody
     /// named are mixed from the background and foreground, the way
     /// Omarchy's own templates derive them.
     pub fn palette(&self) -> Palette {
@@ -320,7 +320,7 @@ foreground = "#4c4f69"
     }
 
     #[test]
-    fn legacy_alacritty_files_still_theme_quill() {
+    fn legacy_alacritty_files_still_theme_oxi() {
         let text = r##"
 [colors.primary]
 background = '#1a1b26'

@@ -3,7 +3,7 @@
 //! `media/media_video_encode.cpp`, `RunWebmSticker`): a WEBM sticker or a
 //! GIF is trimmed to at most three seconds, cropped to a square, and encoded
 //! again as VP9 with alpha at the set's side, under the size the server
-//! accepts. Quill drives the same external `ffmpeg` the video editor already
+//! accepts. Oxiplane drives the same external `ffmpeg` the video editor already
 //! uses; the numbers and the command lines live here so they are unit
 //! tested. The dialog is `ui/video_editor_set.rs`.
 #![deny(clippy::indexing_slicing)]
@@ -228,7 +228,7 @@ pub struct EncodedSticker {
 }
 
 fn work_dir() -> PathBuf {
-    crate::scratch::temp_work_dir("quill-sticker-video")
+    crate::scratch::temp_work_dir("oxi-sticker-video")
 }
 
 fn stamp() -> u128 {
@@ -253,7 +253,7 @@ pub fn encode_sticker(
             crate::media_tools::ffmpeg_missing_message("Video stickers"),
         ));
     }
-    // The ffmpeg Quill ships has no VP9 encoder (libvpx); one on PATH may.
+    // The ffmpeg Oxiplane ships has no VP9 encoder (libvpx); one on PATH may.
     let Some(program) = crate::video_encoder::program_with_encoder("libvpx-vp9") else {
         return Err(EncodeError::FfmpegMissing(
             "Video stickers need an ffmpeg that can write VP9 (libvpx), and the one found can't. \
@@ -480,7 +480,7 @@ mod tests {
         if !crate::media_tools::is_installed("ffmpeg") || !has_vp9_encoder() {
             return;
         }
-        let dir = std::env::temp_dir().join(format!("quill-sticker-video-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-sticker-video-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let clip = dir.join("source.mp4");
         let mut make_clip = crate::media_tools::command("ffmpeg");

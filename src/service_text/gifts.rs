@@ -169,7 +169,7 @@ pub(super) fn render_upgraded_gift(
 
 /// `messageUpgradedGiftOnChainPurchaseOffer` (TDLib 1.8.71): the offer's
 /// line by who made it, then its outcome. No action goes with it: an
-/// on-chain offer is answered with TON, which Quill never moves.
+/// on-chain offer is answered with TON, which Oxiplane never moves.
 pub(super) fn render_on_chain_offer(
     name: &str,
     price: &Money,

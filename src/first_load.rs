@@ -57,11 +57,11 @@ mod macos {
     use std::os::unix::ffi::OsStrExt;
     use std::path::{Path, PathBuf};
 
-    /// The header and load commands of every library Quill bundles fit in
+    /// The header and load commands of every library Oxiplane bundles fit in
     /// this many bytes (TDLib's take 2 KB).
     const HEAD: u64 = 64 * 1024;
     /// More libraries than any bundle has: a link cycle ends at `done`, and
-    /// this bounds a directory that is not Quill's.
+    /// this bounds a directory that is not Oxiplane's.
     const MOST: usize = 64;
 
     /// `library` after the libraries it links to, each once.
@@ -220,7 +220,7 @@ mod macos {
         #[test]
         fn settling_a_package_skips_what_is_missing_or_not_code() {
             let folder = std::env::temp_dir()
-                .join(format!("quill-first-load-package-{}", std::process::id()));
+                .join(format!("oxi-first-load-package-{}", std::process::id()));
             std::fs::create_dir_all(folder.join("Contents/Resources")).expect("folder");
             std::fs::write(folder.join("Contents/Info.plist"), b"<?xml").expect("write");
             std::fs::write(folder.join("Contents/Resources/empty"), b"").expect("write");
@@ -247,7 +247,7 @@ mod macos {
         #[test]
         fn settling_a_missing_or_plain_file_is_harmless() {
             let folder =
-                std::env::temp_dir().join(format!("quill-first-load-{}", std::process::id()));
+                std::env::temp_dir().join(format!("oxi-first-load-{}", std::process::id()));
             std::fs::create_dir_all(&folder).expect("folder");
             settle_tree(&folder.join("missing.dylib"), &mut Vec::new());
             let plain = folder.join("plain.dylib");

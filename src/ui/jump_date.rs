@@ -5,18 +5,18 @@
 //! that day's first message (`getChatMessageByDate`).
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
-use super::{DialogKind, QuillShell};
+use super::OxiApp;
+use super::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{now_unix, short_weekday_name};
-use quill::search_filters::{SearchMediaKind, YearMonth, day_number, local_day_number};
-use quill::state::CalendarMode;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{now_unix, short_weekday_name};
+use oxi::search_filters::{SearchMediaKind, YearMonth, day_number, local_day_number};
+use oxi::state::CalendarMode;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -33,7 +33,7 @@ fn weekday_headers() -> [&'static str; 7] {
     [0, 1, 2, 3, 4, 5, 6].map(short_weekday_name)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_jump_date_ui(&mut self, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut() {
             if live.driver.open_history_calendar().is_err() {
@@ -124,13 +124,13 @@ impl QuillApp {
     }
 
     pub(crate) fn build_jump_date_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::JumpToDate, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::JumpToDate, |this, _, cx| {
                 this.close_jump_date_ui(cx);
             });
         app.update(cx, |this, cx| {
@@ -390,7 +390,7 @@ crate::ui::shell::register_dialogs! {
         // priority.
         7100,
         |app| app.session().is_some_and(|s| s.search.history_calendar.is_some()),
-        QuillApp::build_jump_date_dialog,
+        OxiApp::build_jump_date_dialog,
     )
     .close(|app, _, cx| app.close_jump_date_ui(cx)),
 }

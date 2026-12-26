@@ -8,7 +8,7 @@
 //!
 //! The video element asks for its next frame on the view it is drawn in
 //! (`video_player::video_frame`), so a new picture redraws the layer and
-//! `QuillApp` around it while both slices and the chat replay their last
+//! `OxiApp` around it while both slices and the chat replay their last
 //! frame. The chrome redraws when the player's transport changes, at most
 //! every 100 ms while it plays (the time labels and seek bar). Chat
 //! windows draw the viewer inline instead (`ViewerPart::Inline`).
@@ -40,7 +40,7 @@ pub(super) struct ViewerGeometry {
     pub(super) pan: (f32, f32),
     /// The part of the window the Dock, taskbar or panels leave visible;
     /// the chrome keeps to it.
-    pub(super) safe: quill::media_viewer::ViewRect,
+    pub(super) safe: oxi::media_viewer::ViewRect,
     /// The caption rides on top of the dragged controller.
     pub(super) caption_docked: bool,
     /// The video controller's home spot and the area it may be dragged in.
@@ -133,7 +133,7 @@ impl Render for ViewerVideoLayer {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// How far up from the window's bottom edge the open viewer's caption
     /// and controls reach, as the frame lays them out (0 with no viewer
     /// item). Overlays that float over the viewer (the status toast) clear it.
@@ -210,7 +210,7 @@ impl QuillApp {
         } else {
             0.0
         };
-        let drag_area = quill::media_viewer::ViewRect::new(
+        let drag_area = oxi::media_viewer::ViewRect::new(
             safe.x,
             safe.y + docked_h,
             safe.w,
@@ -229,7 +229,7 @@ impl QuillApp {
             }
         });
         let media = natural
-            .map(|natural| quill::media_viewer::fit_within(natural, fit))
+            .map(|natural| oxi::media_viewer::fit_within(natural, fit))
             .unwrap_or(fit);
         let levels = natural.and_then(|natural| ZoomLevels::new(natural, fit));
         if media != self.viewer.frame || levels != self.viewer.zoom.levels {

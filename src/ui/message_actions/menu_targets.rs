@@ -5,7 +5,7 @@
 
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     /// Frame upkeep, every window: a menu whose message or chat the session
     /// no longer holds is closed. The message menu is each window's own
     /// (the slot in place); the chat-row and top-person menus are the main

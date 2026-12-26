@@ -20,7 +20,7 @@
 //! Elsewhere calls cannot share a screen.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::group_call_panel::{MEMBER_MUTED_ICON, MEMBERS_BG, MEMBERS_BG_OVER};
 use super::screen_share_state::{
     Chooser, ChooserSource, ChooserTarget, DemoShare, OpenChooser, ScreenFor,
@@ -31,12 +31,12 @@ use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::capture::screen::{
+use oxi::calls::capture::screen::{
     SYSTEM_PICKER_SOURCE, ScreenAccess, ScreenBackend, ScreenSource, SourceId, SourceKind,
     SourceLabel, Thumbnail, native_backend, source_labels,
 };
-use quill::lang::format::split_bold;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::format::split_bold;
+use oxi::lang::{keys, tr, tr_with};
 use smallvec::SmallVec;
 use std::sync::Arc;
 
@@ -133,7 +133,7 @@ fn thumbnail_image(thumbnail: Thumbnail) -> Option<Arc<RenderImage>> {
     ]))))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The screen backend the chooser lists from: the injected one (demos,
     /// tests) or, when the driver captures the screen itself, the OS one.
     pub(super) fn screen_backend(&self) -> Option<Arc<dyn ScreenBackend>> {
@@ -299,7 +299,7 @@ impl QuillApp {
     /// the chooser), otherwise the window opens.
     fn screen_chooser_listed(
         &mut self,
-        sources: Result<Vec<ScreenSource>, quill::calls::capture::CaptureError>,
+        sources: Result<Vec<ScreenSource>, oxi::calls::capture::CaptureError>,
         backend: Arc<dyn ScreenBackend>,
         cx: &mut Context<Self>,
     ) -> bool {
@@ -662,7 +662,7 @@ impl QuillApp {
             .into_any_element()
     }
 
-    /// The box over a call window when Quill may not record the screen.
+    /// The box over a call window when Oxiplane may not record the screen.
     /// `group` picks the voice chat window or the 1:1 call window.
     pub(super) fn screen_privacy_overlay(
         &self,
@@ -791,7 +791,7 @@ fn source_view(
     index: usize,
     entry: &ChooserSource,
     chosen: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let id = entry.source.id.clone();
     let picture = entry.thumbnail.clone().map(|image| {
@@ -899,7 +899,7 @@ async fn load_thumbnails(
 
 /// The chooser window's view: the app builds its content.
 pub(in crate::ui) struct ScreenChooserView {
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     _observe: Subscription,
 }
 

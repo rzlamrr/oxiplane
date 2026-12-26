@@ -1,10 +1,10 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use crate::ui::scheduled::TimePicker;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::poll::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::poll::{
     DraftOption, POLL_DEFAULT_PERIOD_SECS, POLL_OPTIONS_MIN, PollClose, PollDraft, PollOptionInput,
 };
 
@@ -127,8 +127,8 @@ pub(crate) enum QuizLock {
 
 impl QuizLock {
     /// What a request-poll button asks for.
-    pub(crate) fn from_button(request: quill::telegram::envelope::PollRequest) -> Self {
-        use quill::telegram::envelope::PollRequest;
+    pub(crate) fn from_button(request: oxi::telegram::envelope::PollRequest) -> Self {
+        use oxi::telegram::envelope::PollRequest;
         match request {
             PollRequest::QuizOnly => Self::Quiz,
             PollRequest::RegularOnly => Self::Regular,
@@ -381,12 +381,12 @@ impl PollDialog {
     /// who voted shown, several answers, adding options and shuffling on.
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         in_channel: bool,
         lock: QuizLock,
         dismiss_keyboard_on_send: Option<(ChatId, MessageId)>,
     ) -> Self {
-        let mut textarea = |cx: &mut Context<QuillApp>, placeholder: &str, rows: (usize, usize)| {
+        let mut textarea = |cx: &mut Context<OxiApp>, placeholder: &str, rows: (usize, usize)| {
             cx.new(|cx| {
                 TextareaState::new(window, cx)
                     .placeholder(placeholder)

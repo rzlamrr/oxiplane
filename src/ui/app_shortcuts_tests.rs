@@ -5,18 +5,18 @@
 //! key's action along the focused element's path; a focus left on Settings
 //! after it closed cut every root shortcut off, ⌘, included.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     Action, AppContext, Entity, Focusable, Modifiers, TestAppContext, VisualTestContext, point, px,
     size,
 };
-use quill::layout_style::LayoutStyle;
+use oxi::layout_style::LayoutStyle;
 
 /// ⌘, on macOS, Ctrl+, elsewhere.
 const SETTINGS_CHORD: &str = if cfg!(target_os = "macos") {
@@ -33,8 +33,8 @@ fn frames(vcx: &mut VisualTestContext) {
 }
 
 /// The main window over the chat-list fixture, focused as `main.rs` does.
-fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-app-shortcuts"));
+fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-app-shortcuts"));
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -42,14 +42,14 @@ fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<QuillApp>, V
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1200.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, cx| {
         app.set_appearance(cx, |appearance| appearance.layout = layout);
@@ -58,7 +58,7 @@ fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<QuillApp>, V
     (app, vcx)
 }
 
-/// The app-wide shortcuts: Quill's bindings with no key context.
+/// The app-wide shortcuts: Oxiplane's bindings with no key context.
 fn app_wide_actions(vcx: &mut VisualTestContext) -> Vec<Box<dyn Action>> {
     vcx.update(|_, cx| {
         let keymap = cx.key_bindings();
@@ -67,7 +67,7 @@ fn app_wide_actions(vcx: &mut VisualTestContext) -> Vec<Box<dyn Action>> {
         for binding in keymap.bindings() {
             let name = binding.action().name();
             if binding.predicate().is_none()
-                && name.starts_with("quill_ui::")
+                && name.starts_with("oxi_ui::")
                 && !actions.iter().any(|action| action.name() == name)
             {
                 actions.push(binding.action().boxed_clone());
@@ -88,14 +88,14 @@ fn reachable(vcx: &mut VisualTestContext, actions: &[Box<dyn Action>]) -> Vec<&'
     })
 }
 
-fn settings_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn settings_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.settings.open())
 }
 
-fn first_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> quill::ids::ChatId {
+fn first_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> oxi::ids::ChatId {
     app.update_in(vcx, |app, _, _| {
         let session = app.demo_session.as_ref().expect("demo session");
-        quill::ids::ChatId(*session.chats.keys().min().expect("a chat"))
+        oxi::ids::ChatId(*session.chats.keys().min().expect("a chat"))
     })
 }
 
@@ -110,7 +110,7 @@ fn settings_closed_after_a_click(
     let vcx = &mut vcx;
     let actions = app_wide_actions(vcx);
     let before = reachable(vcx, &actions);
-    assert!(before.contains(&"quill_ui::OpenSettings"), "{before:?}");
+    assert!(before.contains(&"oxi_ui::OpenSettings"), "{before:?}");
 
     vcx.simulate_keystrokes(SETTINGS_CHORD);
     frames(vcx);
@@ -133,7 +133,7 @@ fn settings_closed_after_a_click(
 
 #[gpui_kit::test]
 fn shortcuts_survive_settings_closing_in_classic(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-shortcuts-classic");
+    let _prefs = own_appearance_prefs("oxi-shortcuts-classic");
     settings_closed_after_a_click(LayoutStyle::Classic, cx);
 }
 
@@ -141,7 +141,7 @@ fn shortcuts_survive_settings_closing_in_classic(cx: &mut TestAppContext) {
 /// Floating too, through the same Settings round trip.
 #[gpui_kit::test]
 fn floating_reaches_the_shortcuts_classic_does(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-shortcuts-floating");
+    let _prefs = own_appearance_prefs("oxi-shortcuts-floating");
     let classic = settings_closed_after_a_click(LayoutStyle::Classic, cx);
     let floating = settings_closed_after_a_click(LayoutStyle::Floating, cx);
     assert_eq!(floating, classic);
@@ -151,7 +151,7 @@ fn floating_reaches_the_shortcuts_classic_does(cx: &mut TestAppContext) {
 /// it: Escape closes Settings, and the composer has the keyboard again.
 #[gpui_kit::test]
 fn settings_over_the_composer_takes_the_keyboard(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-shortcuts-composer");
+    let _prefs = own_appearance_prefs("oxi-shortcuts-composer");
     let (app, mut vcx) = new_app(cx, LayoutStyle::Floating);
     let vcx = &mut vcx;
     let chat = first_chat(&app, vcx);

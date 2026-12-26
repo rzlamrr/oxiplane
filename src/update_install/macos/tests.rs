@@ -12,7 +12,7 @@ pub(crate) fn write_bundle(
 ) {
     write_bundle_with_id(
         bundle,
-        "org.shinycake.quill.updater-test",
+        "id.my.rzlamrr.oxi.updater-test",
         version,
         payload,
         compile,
@@ -40,7 +40,7 @@ pub(crate) fn write_bundle_with_id(
 <key>CFBundleVersion</key><string>{version}</string>
 <key>CFBundleShortVersionString</key><string>{version}</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleExecutable</key><string>quill</string>
+<key>CFBundleExecutable</key><string>oxi</string>
 </dict></plist>
 "#
         ),
@@ -87,7 +87,7 @@ int main(int argc, char **argv) {{
     if (!out) return 1;
     for (int i = 1; i < argc; i++) fprintf(out, "%s%s", i > 1 ? " " : "", argv[i]);
     fputc('\n', out);
-    const char *env = getenv("QUILL_TEST_ENV");
+    const char *env = getenv("OXI_TEST_ENV");
     if (env && argc > 1 && strcmp(argv[argc - 1], "--record-env") == 0) fprintf(out, "env=%s\n", env);
     fclose(out);
     return 0;
@@ -110,7 +110,7 @@ int main(int argc, char **argv) {{
 
 fn scratch(tag: &str) -> PathBuf {
     let root =
-        std::env::temp_dir().join(format!("quill-macos-update-{tag}-{}", std::process::id()));
+        std::env::temp_dir().join(format!("oxi-macos-update-{tag}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
     fs::canonicalize(root).unwrap()
@@ -224,36 +224,36 @@ fn the_most_useful_location_reason_wins() {
 #[test]
 fn translocated_and_cask_paths_are_recognised() {
     assert!(translocated(Path::new(
-        "/private/var/folders/x1/T/AppTranslocation/1F2E-3D/d/Quill.app/Contents/MacOS/quill"
+        "/private/var/folders/x1/T/AppTranslocation/1F2E-3D/d/Oxiplane.app/Contents/MacOS/oxi"
     )));
     assert!(!translocated(Path::new(
-        "/Applications/Quill.app/Contents/MacOS/quill"
+        "/Applications/Oxiplane.app/Contents/MacOS/oxi"
     )));
     assert!(homebrew_cask(Path::new(
-        "/opt/homebrew/Caskroom/quill/1.0/Quill.app/Contents/MacOS/quill"
+        "/opt/homebrew/Caskroom/oxi/1.0/Oxiplane.app/Contents/MacOS/oxi"
     )));
     assert!(homebrew_cask(Path::new(
-        "/usr/local/Caskroom/quill/1.0/Quill.app"
+        "/usr/local/Caskroom/oxi/1.0/Oxiplane.app"
     )));
     assert!(!homebrew_cask(Path::new(
-        "/Applications/Quill.app/Contents/MacOS/quill"
+        "/Applications/Oxiplane.app/Contents/MacOS/oxi"
     )));
     assert!(!homebrew_cask(Path::new(
-        "/Users/me/Applications/Quill.app"
+        "/Users/me/Applications/Oxiplane.app"
     )));
 }
 
 #[test]
 fn hdiutil_mount_points_are_read_from_its_plist() {
     let plist = r#"<plist><dict><key>images</key><array><dict>
-<key>image-path</key><string>/Users/me/Downloads/Quill.dmg</string>
+<key>image-path</key><string>/Users/me/Downloads/Oxiplane.dmg</string>
 <key>system-entities</key><array>
 <dict><key>dev-entry</key><string>/dev/disk5</string></dict>
-<dict><key>dev-entry</key><string>/dev/disk5s1</string><key>mount-point</key><string>/Volumes/Quill &amp; Co</string></dict>
+<dict><key>dev-entry</key><string>/dev/disk5s1</string><key>mount-point</key><string>/Volumes/Oxiplane &amp; Co</string></dict>
 </array></dict></array></dict></plist>"#;
     assert_eq!(
         mounted_images(plist),
-        vec![PathBuf::from("/Volumes/Quill & Co")]
+        vec![PathBuf::from("/Volumes/Oxiplane & Co")]
     );
     assert!(mounted_images("<plist><dict></dict></plist>").is_empty());
 }
@@ -261,18 +261,18 @@ fn hdiutil_mount_points_are_read_from_its_plist() {
 #[test]
 fn the_bundle_is_found_from_its_executable() {
     let root = scratch("layout");
-    let bundle = root.join("Quill.app");
+    let bundle = root.join("Oxiplane.app");
     fs::create_dir_all(bundle.join("Contents/MacOS")).unwrap();
-    let exe = bundle.join("Contents/MacOS/quill");
+    let exe = bundle.join("Contents/MacOS/oxi");
     fs::write(&exe, b"x").unwrap();
     assert_eq!(bundle_of(&exe), None, "no Info.plist yet");
     fs::write(bundle.join("Contents/Info.plist"), b"<plist/>").unwrap();
     assert_eq!(bundle_of(&exe), Some(bundle.clone()));
     assert_eq!(
-        bundle_of(&bundle.join("Contents/MacOS/quill-webview")),
+        bundle_of(&bundle.join("Contents/MacOS/oxi-webview")),
         None
     );
-    assert_eq!(bundle_of(&root.join("quill")), None);
+    assert_eq!(bundle_of(&root.join("oxi")), None);
     assert!(!read_only_volume(&root));
     assert_eq!(check_location(&exe, &bundle), Ok(()));
     fs::remove_dir_all(root).unwrap();
@@ -281,11 +281,11 @@ fn the_bundle_is_found_from_its_executable() {
 #[test]
 fn the_release_zip_unpacks_to_one_bundle_or_not_at_all() {
     let root = scratch("unpack");
-    let source = root.join("src/Quill.app");
+    let source = root.join("src/Oxiplane.app");
     write_bundle(&source, "1.0.0", b"p", |exe| {
         compile_app(exe, "Oxiplane 1.0.0", false)
     });
-    let archive = root.join("quill.zip");
+    let archive = root.join("oxi.zip");
     let status = Command::new("/usr/bin/ditto")
         .args(["-c", "-k", "--sequesterRsrc", "--keepParent"])
         .arg(&source)
@@ -293,7 +293,7 @@ fn the_release_zip_unpacks_to_one_bundle_or_not_at_all() {
         .status()
         .unwrap();
     assert!(status.success());
-    let staged = root.join(".quill-update-1.new");
+    let staged = root.join(".oxi-update-1.new");
     unpack(&archive, &staged).unwrap();
     assert!(executable(&staged).is_file());
     assert!(!staged.with_extension("unpack").exists());
@@ -309,7 +309,7 @@ fn the_release_zip_unpacks_to_one_bundle_or_not_at_all() {
         .status()
         .unwrap();
     assert!(status.success());
-    let other = root.join(".quill-update-2.new");
+    let other = root.join(".oxi-update-2.new");
     assert!(unpack(&two, &other).is_err());
     assert!(!other.exists() && !other.with_extension("unpack").exists());
     fs::remove_dir_all(root).unwrap();
@@ -318,11 +318,11 @@ fn the_release_zip_unpacks_to_one_bundle_or_not_at_all() {
 #[test]
 fn verification_accepts_a_matching_bundle_and_refuses_a_changed_or_foreign_one() {
     let root = scratch("verify");
-    let running = root.join("Quill.app");
+    let running = root.join("Oxiplane.app");
     write_bundle(&running, "1.0.0", b"old", |exe| {
         compile_app(exe, "Oxiplane 1.0.0", false)
     });
-    let staged = root.join(".quill-update-1.new");
+    let staged = root.join(".oxi-update-1.new");
     write_bundle(&staged, "2.0.0", b"new", |exe| {
         compile_app(exe, "Oxiplane 2.0.0", false)
     });
@@ -352,7 +352,7 @@ fn verification_accepts_a_matching_bundle_and_refuses_a_changed_or_foreign_one()
     assert_eq!(verify(&running, &staged, "2.0.0"), Ok(()));
 
     // Another bundle identifier.
-    let foreign = root.join(".quill-update-2.new");
+    let foreign = root.join(".oxi-update-2.new");
     write_bundle_with_id(&foreign, "org.example.other", "2.0.0", b"new", |exe| {
         compile_app(exe, "Oxiplane 2.0.0", false)
     });
@@ -382,7 +382,7 @@ fn verification_accepts_a_matching_bundle_and_refuses_a_changed_or_foreign_one()
 #[test]
 fn quarantine_is_removed_from_every_entry_and_the_signature_survives() {
     let root = scratch("quarantine");
-    let bundle = root.join("Quill.app");
+    let bundle = root.join("Oxiplane.app");
     write_bundle(&bundle, "1.0.0", b"p", |exe| {
         compile_app(exe, "Oxiplane 1.0.0", false)
     });
@@ -417,7 +417,7 @@ fn quarantine_is_removed_from_every_entry_and_the_signature_survives() {
 fn a_refused_bundle_keeps_its_quarantine_mark() {
     use super::super::{Layout, accept_staged, ensure_private_dir};
     let root = scratch("quarantine-kept");
-    let running = root.join("Quill.app");
+    let running = root.join("Oxiplane.app");
     write_bundle(&running, "1.0.0", b"old", |exe| {
         compile_app(exe, "Oxiplane 1.0.0", false)
     });
@@ -448,7 +448,7 @@ fn a_refused_bundle_keeps_its_quarantine_mark() {
             .success()
     };
     // A tampered bundle fails verification and stays quarantined.
-    let bad = layout.stage_root.join(".quill-update-1.new");
+    let bad = layout.stage_root.join(".oxi-update-1.new");
     write_bundle(&bad, "2.0.0", b"new", |exe| {
         compile_app(exe, "Oxiplane 2.0.0", false)
     });
@@ -462,7 +462,7 @@ fn a_refused_bundle_keeps_its_quarantine_mark() {
     // running the executable of a quarantined bundle makes Gatekeeper assess
     // the bundle first, which on this host does not return within the probe's
     // 5 s (so a quarantined bundle fails the probe and is refused as well).
-    let good = layout.stage_root.join(".quill-update-2.new");
+    let good = layout.stage_root.join(".oxi-update-2.new");
     write_bundle(&good, "2.0.0", b"new", |exe| {
         compile_app(exe, "Oxiplane 2.0.0", false)
     });
@@ -479,16 +479,16 @@ fn only_the_strict_nested_check_catches_a_tampered_helper() {
     // it, untouched: only `kSecCSCheckNestedCode` validates the helper itself.
     use super::codesign::{STRICT, check, identifier_requirement, static_code};
     let root = scratch("nested");
-    let bundle = root.join("Quill.app");
+    let bundle = root.join("Oxiplane.app");
     write_bundle(&bundle, "1.0.0", b"x", |exe| {
         compile_app(exe, "Oxiplane 1.0.0", false)
     });
-    let helper = bundle.join("Contents/MacOS/quill-helper");
+    let helper = bundle.join("Contents/MacOS/oxi-helper");
     compile_app(&helper, "Helper 7.7.7", false);
     sign(&bundle);
     // A static-code object remembers its verdict, so each check gets a new
     // one, as `verify` does.
-    let requirement = identifier_requirement("org.shinycake.quill.updater-test").unwrap();
+    let requirement = identifier_requirement("id.my.rzlamrr.oxi.updater-test").unwrap();
     assert_eq!(
         check(&static_code(&bundle).unwrap(), STRICT, Some(&requirement)),
         Ok(())
@@ -540,10 +540,10 @@ fn an_ad_hoc_signature_has_no_certificate_and_a_cdhash_requirement() {
 }
 
 /// A code-signing identity on this Mac, when `security` lists one and the
-/// test is allowed to use it (`QUILL_TEST_CODESIGN_IDENTITY`, or the first
+/// test is allowed to use it (`OXI_TEST_CODESIGN_IDENTITY`, or the first
 /// Apple Development identity). CI runners have none: the test is skipped.
 fn local_identity() -> Option<String> {
-    if let Ok(name) = std::env::var("QUILL_TEST_CODESIGN_IDENTITY") {
+    if let Ok(name) = std::env::var("OXI_TEST_CODESIGN_IDENTITY") {
         return Some(name);
     }
     let output = Command::new("/usr/bin/security")
@@ -566,7 +566,7 @@ fn a_certificate_signed_copy_pins_its_identity_for_real() {
     };
     use super::codesign::{SigningInfo, signer, static_code};
     let root = scratch("cert");
-    let running = root.join("Quill.app");
+    let running = root.join("Oxiplane.app");
     write_bundle(&running, "1.0.0", b"old", |exe| {
         compile_app(exe, "Oxiplane 1.0.0", false)
     });
@@ -585,13 +585,13 @@ fn a_certificate_signed_copy_pins_its_identity_for_real() {
     assert!(info.certificate_count() > 0);
     assert_eq!(signer(&code, &info), Some(Signer::Certificate));
     // The same identity's new version installs; an ad-hoc one does not.
-    let same = root.join(".quill-update-1.new");
+    let same = root.join(".oxi-update-1.new");
     write_bundle(&same, "2.0.0", b"new", |exe| {
         compile_app(exe, "Oxiplane 2.0.0", false)
     });
     sign_with(&same);
     assert_eq!(verify(&running, &same, "2.0.0"), Ok(()));
-    let adhoc = root.join(".quill-update-2.new");
+    let adhoc = root.join(".oxi-update-2.new");
     write_bundle(&adhoc, "2.0.0", b"new", |exe| {
         compile_app(exe, "Oxiplane 2.0.0", false)
     });

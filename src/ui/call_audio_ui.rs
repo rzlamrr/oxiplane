@@ -2,21 +2,21 @@
 //! Calls (tdesktop `settings_calls.cpp` + `Ui::LevelMeter`) and your own
 //! level for the voice chat window (read from the driver's level tap,
 //! `connect::call_audio`). The rules and numbers are in
-//! `quill::calls::audio_level`.
+//! `oxi::calls::audio_level`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::{ActiveTheme, Sizable};
 use gpui_kit::*;
-use quill::calls::audio_level::{
+use oxi::calls::audio_level::{
     LevelAnimation, METER_HEIGHT, METER_LINE_COUNT, METER_LINE_SPACING, METER_LINE_WIDTH,
     MIC_TEST_ANIMATION_MS, MIC_TEST_UPDATE_MS, meter_lit_lines, peak_from_level,
 };
-use quill::calls::level_tap::{LevelSource, LevelTap};
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
+use oxi::calls::level_tap::{LevelSource, LevelTap};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
 use std::cell::Cell;
 use std::sync::Arc;
 use std::time::Duration;
@@ -98,7 +98,7 @@ impl MicTest {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The "Test microphone" row for Settings > Calls: a button, and the
     /// meter while the test runs.
     pub(super) fn mic_test_section(&self, cx: &mut Context<Self>) -> AnyElement {

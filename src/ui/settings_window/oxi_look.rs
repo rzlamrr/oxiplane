@@ -1,8 +1,8 @@
 //! The Oxi page's look options: corners, the font of code, marks, and
-//! which buttons show. The options are `quill::oxi::look`.
+//! which buttons show. The options are `oxi::oxi::look`.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::rows::{group, switch_row};
 use crate::ui::oxi_look::{LookControls, bubble_radius};
 use gpui_kit::component::checkbox::Checkbox;
@@ -13,8 +13,8 @@ use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::oxi::look::{
+use oxi::lang::{Key, keys, tr};
+use oxi::oxi::look::{
     AVATAR_CORNERS_MAX, BUBBLE_RADIUS_MAX, ComposerButton, HIDEABLE_MENU_ENTRIES, LookOptions,
     MarkStyle, MenuVisibility, current,
 };
@@ -76,7 +76,7 @@ fn block(
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Build the page's controls, and a slider again when its value changed
     /// elsewhere ("Default"). Called as the page renders.
     pub(super) fn ensure_look_controls(&mut self, window: &mut Window, cx: &mut Context<Self>) {

@@ -132,7 +132,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         }
     }
 
-    /// The one place Quill spends Stars: a public-posts search for the
+    /// The one place Oxiplane spends Stars: a public-posts search for the
     /// price TDLib reported, once the free searches are gone. Only the
     /// user's explicit confirmation reaches it, and it refuses unless the
     /// open query is a plain one whose free search was refused.

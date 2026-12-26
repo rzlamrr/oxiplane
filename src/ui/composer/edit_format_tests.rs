@@ -2,10 +2,10 @@
 //! window over a live driver whose `tdjson` only records, so the request
 //! checked is the one TDLib would get. Needs the `demo-capture` feature.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::topic_jump_tests::Forum;
 use gpui_kit::{Context, Focusable, Window};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use serde_json::{Value, json};
 
 pub(super) const ALICE: i64 = 5001;
@@ -114,7 +114,7 @@ impl Chat {
 
     pub(super) fn act(
         &mut self,
-        act: impl FnOnce(&mut QuillApp, &mut Window, &mut Context<QuillApp>),
+        act: impl FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>),
     ) {
         self.0.app.update_in(&mut self.0.vcx, |app, window, cx| {
             act(app, window, cx);
@@ -426,19 +426,19 @@ fn a_scheduled_message_keeps_its_formatting(cx: &mut gpui_kit::TestAppContext) {
 }
 
 fn scheduled(
-    id: quill::ids::MessageId,
-    content: quill::telegram::envelope::MessageContent,
-) -> quill::telegram::envelope::ParsedMessage {
+    id: oxi::ids::MessageId,
+    content: oxi::telegram::envelope::MessageContent,
+) -> oxi::telegram::envelope::ParsedMessage {
     let raw = json!({"@type": "updateNewMessage", "message": {"@type": "message",
         "id": id.0, "chat_id": ALICE, "is_outgoing": true, "date": 0,
         "content": {"@type": "messageText", "text": formatted("x", &[])}}});
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = std::sync::atomic::AtomicU64::new(0);
     let parsed =
-        quill::telegram::client::copy_and_parse(&raw.to_string(), &seq, &sink).expect("parses");
-    let quill::telegram::envelope::EnvelopePayload::Messages(
-        quill::telegram::envelope::MessagesPayload::UpdateNewMessage(mut message),
+        oxi::telegram::client::copy_and_parse(&raw.to_string(), &seq, &sink).expect("parses");
+    let oxi::telegram::envelope::EnvelopePayload::Messages(
+        oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(mut message),
     ) = parsed.envelope.payload
     else {
         panic!("a new message");
@@ -519,7 +519,7 @@ fn a_change_of_formatting_alone_counts(cx: &mut gpui_kit::TestAppContext) {
         chat.act(|app, window, cx| {
             app.composer
                 .update(cx, |input, cx| input.set_selected_range(2..6, cx));
-            app.toggle_composer_tag(quill::composer_doc::ComposerTag::Bold, window, cx);
+            app.toggle_composer_tag(oxi::composer_doc::ComposerTag::Bold, window, cx);
             // Enter is pressed with a caret, not over the selection.
             app.composer.update(cx, |input, cx| {
                 let end = input.value().len();
@@ -590,7 +590,7 @@ fn the_length_limit_counts_the_shown_text(cx: &mut gpui_kit::TestAppContext) {
 
 #[gpui_kit::test]
 fn replacing_the_media_keeps_the_captions_formatting(cx: &mut gpui_kit::TestAppContext) {
-    let dir = quill::scratch::unique_dir("quill-edit-format");
+    let dir = oxi::scratch::unique_dir("oxi-edit-format");
     std::fs::create_dir_all(&dir).expect("scratch");
     let path = dir.join("new.png");
     image::RgbImage::new(8, 8).save(&path).expect("a picture");
@@ -799,7 +799,7 @@ fn a_new_cover_keeps_the_caption_formatting(cx: &mut gpui_kit::TestAppContext) {
         "first_name": "Alice", "last_name": "", "type": {"@type": "userTypeBot"}}}),
     );
     chat.edit();
-    let dir = quill::scratch::unique_dir("quill-edit-cover");
+    let dir = oxi::scratch::unique_dir("oxi-edit-cover");
     let cover = dir.join("cover.png");
     image::RgbImage::new(32, 24)
         .save(&cover)

@@ -1,17 +1,17 @@
 //! Screenshot demo: messages of only emoji drawn as stickers (injected, no
 //! live Telegram). An incoming lone emoji (`messageAnimatedEmoji`, the demo
 //! hand), the same emoji sent with a skin tone, and messages of two and
-//! three custom emoji. `QUILL_DEMO_EMOJI_TONE=<0-6>` picks the outgoing
+//! three custom emoji. `OXI_DEMO_EMOJI_TONE=<0-6>` picks the outgoing
 //! one's `fitzpatrick_type` (4 by default).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::ids::FileId;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
 use std::sync::atomic::Ordering;
 
 register_demos![
@@ -19,7 +19,7 @@ register_demos![
         "ready-animated-emoji",
         "screenshot demo — lone emoji and custom emoji drawn as stickers"
     )
-    .setup(QuillApp::demo_animated_emoji)
+    .setup(OxiApp::demo_animated_emoji)
     .timing(900, 3000)
 ];
 
@@ -89,15 +89,15 @@ pub(super) fn custom_sticker(id: i64) -> StickerItem {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_animated_emoji(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
-        let tone = std::env::var("QUILL_DEMO_EMOJI_TONE")
+        let tone = std::env::var("OXI_DEMO_EMOJI_TONE")
             .ok()
             .and_then(|tone| tone.parse::<i32>().ok())
             .unwrap_or(4);

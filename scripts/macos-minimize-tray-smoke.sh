@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# PID-based native check; a signed-in Quill instance can remain open.
+# PID-based native check; a signed-in Oxiplane instance can remain open.
 set -euo pipefail
-TMP="$(mktemp -d /tmp/quill-tray-check.XXXXXX)"
+TMP="$(mktemp -d /tmp/oxi-tray-check.XXXXXX)"
 PID=''
 cleanup() { if [[ -n "$PID" ]]; then kill "$PID" 2>/dev/null || true; fi; cat "$TMP/app.log" 2>/dev/null || true; rm -rf "$TMP"; }
 trap cleanup EXIT
@@ -34,7 +34,7 @@ func key(_ code: CGKeyCode) {
 }
 func tray(_ label: String) {
     // This fixture has a unique bundle name, so System Events cannot
-    // canonicalize its PID reference to the user's other Quill instance.
+    // canonicalize its PID reference to the user's other Oxiplane instance.
     let command = Process(); command.executableURL = URL(fileURLWithPath:"/usr/bin/osascript")
     command.arguments = ["-e", "tell application \"System Events\"", "-e", "tell (first process whose unix id is \(pid))", "-e", "click menu bar item 1 of menu bar 2", "-e", "click menu item \"\(label)\" of menu 1 of menu bar item 1 of menu bar 2", "-e", "end tell", "-e", "end tell"]
     try! command.run(); command.waitUntilExit(); precondition(command.terminationStatus == 0)
@@ -48,39 +48,39 @@ func button(_ subrole: String) {
 precondition(windows().count == 1)
 key(46)
 precondition(running.isHidden, "Cmd-M did not hide to tray")
-tray("Open Quill")
+tray("Open Oxiplane")
 precondition(!running.isHidden && windows().count == 1, "Tray did not restore retained window")
 button(kAXMinimizeButtonSubrole)
 precondition(running.isHidden, "Native minimize did not hide to tray")
-tray("Open Quill")
+tray("Open Oxiplane")
 key(13)
 precondition(running.isHidden, "Cmd-W did not hide to tray")
-tray("Open Quill")
+tray("Open Oxiplane")
 button(kAXCloseButtonSubrole)
 precondition(running.isHidden, "Native close did not hide to tray")
-tray("Quit Quill")
+tray("Quit Oxiplane")
 precondition(running.isTerminated, "Tray Quit did not terminate owned demo")
 print("PASS: Cmd-M, native minimize, tray restore, retained window, Cmd-W, native close, Quit")
 SWIFT
 swiftc "$TMP/check.swift" -o "$TMP/check"
 mkdir -p "$TMP/TrayProof.app/Contents/MacOS"
-cp "${1:-target/debug/quill}" "$TMP/TrayProof.app/Contents/MacOS/quill-tray-proof"
+cp "${1:-target/debug/oxi}" "$TMP/TrayProof.app/Contents/MacOS/oxi-tray-proof"
 cat > "$TMP/TrayProof.app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>org.shinycake.quill.tray-proof</string>
-<key>CFBundleName</key><string>Quill Tray Proof</string>
-<key>CFBundleExecutable</key><string>quill-tray-proof</string>
+<key>CFBundleIdentifier</key><string>id.my.rzlamrr.oxi.tray-proof</string>
+<key>CFBundleName</key><string>Oxiplane Tray Proof</string>
+<key>CFBundleExecutable</key><string>oxi-tray-proof</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 </dict></plist>
 PLIST
 codesign --force --sign - "$TMP/TrayProof.app" >/dev/null 2>&1
-QUILL_DEMO_LINGER_MS=60000 "$TMP/TrayProof.app/Contents/MacOS/quill-tray-proof" --screenshot-demo ready-tray-behavior "$TMP/demo" > "$TMP/app.log" 2>&1 &
+OXI_DEMO_LINGER_MS=60000 "$TMP/TrayProof.app/Contents/MacOS/oxi-tray-proof" --screenshot-demo ready-tray-behavior "$TMP/demo" > "$TMP/app.log" 2>&1 &
 PID=$!
 for _ in {1..100}; do
-    [[ -f "$TMP/demo/.quill-ready-ready-tray-behavior" ]] && break
+    [[ -f "$TMP/demo/.oxi-ready-ready-tray-behavior" ]] && break
     sleep 0.1
 done
-[[ -f "$TMP/demo/.quill-ready-ready-tray-behavior" ]]
+[[ -f "$TMP/demo/.oxi-ready-ready-tray-behavior" ]]
 "$TMP/check" "$PID"

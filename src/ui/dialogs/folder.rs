@@ -1,11 +1,11 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::folder_picker::PickerMode;
-use quill::folders::FolderEditor;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::{ChatFolderInviteLinkInfo, ChatFolderSpec};
+use oxi::folder_picker::PickerMode;
+use oxi::folders::FolderEditor;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::{ChatFolderInviteLinkInfo, ChatFolderSpec};
 use std::collections::HashSet;
 /// Where the folder editor's form stands: an edited folder is fetched first
 /// (Save would send a blank spec over the real folder), a failed fetch
@@ -78,7 +78,7 @@ pub struct FolderEditorDialog {
 impl FolderEditorDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         folder_id: Option<i32>,
         load: FolderLoad,
     ) -> Self {
@@ -117,7 +117,7 @@ impl FolderEditorDialog {
         &mut self,
         spec: &ChatFolderSpec,
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) {
         self.editor = FolderEditor::from_spec(spec);
         self.base = spec.clone();
@@ -165,7 +165,7 @@ pub struct LinkForm {
 impl LinkForm {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         name: String,
         selected: HashSet<i64>,
     ) -> Self {

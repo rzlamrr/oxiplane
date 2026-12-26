@@ -319,7 +319,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         true
     }
 
-    /// Sends a comment (Quill's field markup) with the Stars the viewer
+    /// Sends a comment (Oxiplane's field markup) with the Stars the viewer
     /// chose (0 on your own live story). Line feeds become spaces; only the
     /// entities a comment may carry go out (`comment_text`); an empty
     /// comment is refused.

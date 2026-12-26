@@ -6,12 +6,12 @@ use super::*;
 use crate::ui::playback_state::SeekSite;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::spinner::Spinner;
-use quill::ai_compose::AiBoxError;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{TranscriptFixStage, TranscriptView};
+use oxi::ai_compose::AiBoxError;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{TranscriptFixStage, TranscriptView};
 
 /// Round video note. tdesktop paints `history/view/media` round video as a
-/// circle (JPEG thumb, duration, play). Quill uses the same ffmpeg frames as
+/// circle (JPEG thumb, duration, play). Oxiplane uses the same ffmpeg frames as
 /// `messageVideo`, clipped to a circle. Diameter on screen is fixed; schema
 /// `length` is the sender's pixel size, shown when the file is not local yet.
 /// MED2: the transcription row under a voice/video note. When TDLib has
@@ -28,7 +28,7 @@ pub(in crate::ui) fn transcription_row(
     // The row already carries a [`transcribe_button`]: nothing to offer
     // until there is text or an error.
     inline_button: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row = message_id.0 as u64;
     let nothing_yet = match transcription {
@@ -225,7 +225,7 @@ pub(in crate::ui) fn transcription_row(
                                 .hover(|style| style.underline())
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.open_premium_at(
-                                        quill::premium_hub::PremiumFeature::TextComposition,
+                                        oxi::premium_hub::PremiumFeature::TextComposition,
                                         cx,
                                     );
                                 }))
@@ -324,7 +324,7 @@ fn transcribe_button(
     message_id: MessageId,
     pending: bool,
     outgoing: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let accent = bubble_accent(outgoing, cx);
     let fill = if outgoing {
@@ -417,16 +417,16 @@ pub(in crate::ui) fn voice_note_row(
     message_id: MessageId,
     outgoing: bool,
     is_secret: bool,
-    note: &quill::telegram::envelope::VoiceNoteContent,
+    note: &oxi::telegram::envelope::VoiceNoteContent,
     transcript_fix: Option<&TranscriptFixStage>,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     seek: &SeekBarView,
     // The bubble's room (plain bubbles have no padding to take off the
     // row's width) and the time footer's width, 0 when hidden.
     room: crate::ui::history::bubble_width::BubbleRoom,
     info_width: i32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let file_id = note.file_id;
     let downloading_now = file_is_downloading(file_id, files, downloading);
@@ -536,7 +536,7 @@ pub(in crate::ui) fn voice_note_row(
                                 slider,
                                 ScrubberFace::Waveform(bars),
                                 accent,
-                                QuillApp::seek_hover_handler(SeekSite::Row, cx),
+                                OxiApp::seek_hover_handler(SeekSite::Row, cx),
                             )
                             .progress(progress)
                             .hover(seek.hover)
@@ -583,15 +583,15 @@ pub(in crate::ui) fn voice_note_row(
 }
 
 pub(in crate::ui) fn audio_row(
-    message: &quill::state::HistoryMessage,
-    audio: &quill::telegram::envelope::AudioContent,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    message: &oxi::state::HistoryMessage,
+    audio: &oxi::telegram::envelope::AudioContent,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     seek: &SeekBarView,
     // The bubble's room: no bubble padding to leave out in the plain look.
     room: crate::ui::history::bubble_width::BubbleRoom,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let (chat_id, message_id, outgoing) = (message.chat_id, message.id, message.is_outgoing);
     let file_id = audio.file_id;
@@ -718,7 +718,7 @@ pub(in crate::ui) fn audio_row(
                     slider,
                     ScrubberFace::Line,
                     accent,
-                    QuillApp::seek_hover_handler(SeekSite::Row, cx),
+                    OxiApp::seek_hover_handler(SeekSite::Row, cx),
                 )
                 .progress(seek.fraction() as f32)
                 .hover(seek.hover)

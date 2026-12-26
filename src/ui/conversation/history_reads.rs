@@ -4,8 +4,8 @@
 
 use crate::ui::history_state::SeenRows;
 use gpui_kit::{Bounds, Pixels};
-use quill::ids::{ChatId, MessageId};
-use quill::state::HistoryViewId;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::HistoryViewId;
 
 /// Turn the rows painted this frame into the messages the reader saw: a
 /// row counts once its bottom edge is inside the viewport (tdesktop

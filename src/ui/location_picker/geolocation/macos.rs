@@ -5,7 +5,7 @@
 //!
 //! macOS denies location to an app without `NSLocationUsageDescription`
 //! in its Info.plist, so a bare binary reads as "unavailable" without
-//! asking; Quill.app has the key (`scripts/macos-package-smoke.sh`).
+//! asking; Oxiplane.app has the key (`scripts/macos-package-smoke.sh`).
 
 use super::join_address;
 use super::{Answer, Receiver, channel};
@@ -22,7 +22,7 @@ use objc2_core_location::{CLGeocoder, CLPlacemark};
 use objc2_foundation::{
     MainThreadMarker, NSArray, NSBundle, NSError, NSLocale, NSObject, NSObjectProtocol, ns_string,
 };
-use quill::location_picker::{GeoOutcome, GeoPoint};
+use oxi::location_picker::{GeoOutcome, GeoPoint};
 use std::cell::RefCell;
 use std::sync::Arc;
 
@@ -53,7 +53,7 @@ impl Ivars {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "QuillLocationDelegate"]
+    #[name = "OxiLocationDelegate"]
     #[ivars = Ivars]
     struct Delegate;
 
@@ -62,7 +62,7 @@ define_class!(
     unsafe impl CLLocationManagerDelegate for Delegate {
         #[unsafe(method(locationManagerDidChangeAuthorization:))]
         fn did_change_authorization(&self, manager: &CLLocationManager) {
-            quill::thread_guard::ffi_boundary((), || self.authorization_changed(manager));
+            oxi::thread_guard::ffi_boundary((), || self.authorization_changed(manager));
         }
 
         #[unsafe(method(locationManager:didUpdateLocations:))]
@@ -71,7 +71,7 @@ define_class!(
             manager: &CLLocationManager,
             locations: &NSArray<CLLocation>,
         ) {
-            quill::thread_guard::ffi_boundary((), || {
+            oxi::thread_guard::ffi_boundary((), || {
                 let Some(location) = locations.lastObject() else {
                     return;
                 };
@@ -88,7 +88,7 @@ define_class!(
 
         #[unsafe(method(locationManager:didFailWithError:))]
         fn did_fail(&self, manager: &CLLocationManager, error: &NSError) {
-            quill::thread_guard::ffi_boundary((), || {
+            oxi::thread_guard::ffi_boundary((), || {
                 // tdesktop keeps waiting through kCLErrorLocationUnknown:
                 // CoreLocation goes on trying after it.
                 let code = error.code();
@@ -237,11 +237,11 @@ fn stop(old: Running) {
 }
 
 /// `CLGeocoder` is deprecated for MapKit's `MKReverseGeocodingRequest`,
-/// which needs macOS 26; Quill runs on 14.
+/// which needs macOS 26; Oxiplane runs on 14.
 #[allow(deprecated)]
 pub(super) fn reverse_geocode(
     point: GeoPoint,
-) -> Option<Receiver<Option<quill::location_picker::GeoAddress>>> {
+) -> Option<Receiver<Option<oxi::location_picker::GeoAddress>>> {
     let (answer, receiver) = channel();
     // SAFETY: CLGeocoder's designated initializer.
     let geocoder = unsafe { CLGeocoder::init(CLGeocoder::alloc()) };
@@ -256,7 +256,7 @@ pub(super) fn reverse_geocode(
     let pending = RefCell::new(Some((answer, geocoder.clone())));
     let done = RcBlock::new(
         move |placemarks: *mut NSArray<CLPlacemark>, _: *mut NSError| {
-            quill::thread_guard::ffi_boundary((), || {
+            oxi::thread_guard::ffi_boundary((), || {
                 // SAFETY: CoreLocation passes a valid array or null.
                 let first = unsafe { placemarks.as_ref() }.and_then(|list| list.firstObject());
                 let address = first.and_then(|place| {
@@ -275,7 +275,7 @@ pub(super) fn reverse_geocode(
                             text(place.locality()),
                         )
                     };
-                    name.map(|name| quill::location_picker::GeoAddress {
+                    name.map(|name| oxi::location_picker::GeoAddress {
                         name,
                         country_iso2: country_iso2.unwrap_or_default().to_ascii_uppercase(),
                         city: city.unwrap_or_default(),

@@ -94,7 +94,7 @@ pub(super) const IDLE_RETRY_MAX_MS: u64 = 120_000;
 impl IdleCache {
     /// Idle time at `now_ms` (same clock as `taken_ms`), extrapolated from
     /// the last sample. `None` until a sample exists and while sampling
-    /// fails, so readers fall back to input to Quill's own windows.
+    /// fails, so readers fall back to input to Oxiplane's own windows.
     pub(super) fn read(self, now_ms: u64) -> Option<u64> {
         match self {
             Self::Sample { ms, taken_ms } => {
@@ -324,7 +324,7 @@ mod sampler {
         }
         // The lock is held across the spawn: the thread's first look at the
         // reads waits until its handle is in the stage.
-        let spawned = crate::thread_guard::spawn_guarded("quill-idle", || {
+        let spawned = crate::thread_guard::spawn_guarded("oxi-idle", || {
             let env = SessionEnv::detect();
             let candidates = candidate_backends(env);
             let mut sources = Sources::open(env);

@@ -1,12 +1,12 @@
 //! Agent access, "What agents can do" and "Always asks you": every tool
 //! from the MCP registry with its live state, grouped Read, Write, Raw
-//! TDLib calls and Window control, then what Quill always asks about and
+//! TDLib calls and Window control, then what Oxiplane always asks about and
 //! what no agent can do. States, reasons and fixes come from the access
-//! summary; a group has a switch only where Quill has one (raw calls,
+//! summary; a group has a switch only where Oxiplane has one (raw calls,
 //! window control).
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::agent_access::action_row;
 use super::agent_page::Spot;
 use super::rows::{group, switch_row};
@@ -15,12 +15,12 @@ use gpui_kit::component::tag::Tag;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::access;
-use quill::agent::summary::{
+use oxi::agent::access;
+use oxi::agent::summary::{
     AccessSummary, AskKind, Asks, Fix, NEVER, Never, OffReason, Section, Tool, ToolState,
 };
-use quill::agent::tools::ToolGroup;
-use quill::lang::{Key, keys, tr};
+use oxi::agent::tools::ToolGroup;
+use oxi::lang::{Key, keys, tr};
 
 /// A tool's name as people read it: `list_chats` is "List chats".
 pub(super) fn tool_name(tool: &str) -> &'static str {
@@ -34,9 +34,9 @@ fn tool_hint(tool: &str) -> &'static str {
 /// Each tool's plain name and one line, by registry name.
 const TOOL_WORDS: [(&str, Key, Key); 37] = [
     (
-        "quill_status",
-        keys::Q_AGENT_PAGE_TOOL_QUILL_STATUS,
-        keys::Q_AGENT_PAGE_TOOL_QUILL_STATUS_HINT,
+        "oxi_status",
+        keys::Q_AGENT_PAGE_TOOL_OXI_STATUS,
+        keys::Q_AGENT_PAGE_TOOL_OXI_STATUS_HINT,
     ),
     (
         "list_chats",
@@ -360,7 +360,7 @@ fn never_words(never: Never) -> (&'static str, &'static str) {
     (tr(title), tr(hint))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// One group per kind of tool, each tool with its state.
     pub(super) fn agent_tools_section(
         &self,
@@ -499,7 +499,7 @@ impl QuillApp {
 
     /// The button next to an off tool: the one change that turns it on.
     pub(super) fn apply_agent_fix(&mut self, fix: Fix, cx: &mut Context<Self>) {
-        use quill::agent::ui_driver::takeover;
+        use oxi::agent::ui_driver::takeover;
         match fix {
             Fix::TurnOnAccess => access::set_enabled(true),
             Fix::TurnOnContacts => self.set_agent_contacts(true, cx),

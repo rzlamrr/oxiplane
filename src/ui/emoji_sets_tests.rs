@@ -2,15 +2,15 @@
 //! previews and nothing to press to load, search or retry; tabs, search as
 //! you type, remove with confirmation and opening a pack.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::component::input::InputEvent;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::emoji::EmojiSetTab;
+use oxi::emoji::EmojiSetTab;
 use std::time::Duration;
 
 fn frames(vcx: &mut VisualTestContext) {
@@ -20,15 +20,15 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-emoji-packs");
     let handle = cx.open_window(size(px(1200.), px(1000.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -44,7 +44,7 @@ fn has(vcx: &mut VisualTestContext, id: String) -> bool {
     vcx.update(|window, _| window.try_find(id).is_some())
 }
 
-fn tab(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> EmojiSetTab {
+fn tab(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> EmojiSetTab {
     app.read_with(vcx, |app, _| {
         app.demo_session.as_ref().expect("demo").stickers.emoji.tab
     })

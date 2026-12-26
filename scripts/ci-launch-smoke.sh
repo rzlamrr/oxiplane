@@ -5,12 +5,12 @@
 # or a blank picture. The first kind also gets an idle check
 # (docs/decisions/sweep-idle-heartbeat.md): the main thread's wakeups over 10 s
 # of an idle window, failing above IDLE_MAX_MAIN_PER_S, with the same count
-# under QUILL_IDLE_FRAMES=0 (frame sources never park) printed for contrast.
-# Usage: ci-launch-smoke.sh <quill-binary> <out-dir> [kind...]
+# under OXI_IDLE_FRAMES=0 (frame sources never park) printed for contrast.
+# Usage: ci-launch-smoke.sh <oxi-binary> <out-dir> [kind...]
 set -euo pipefail
 
-bin=${1:?usage: ci-launch-smoke.sh <quill-binary> <out-dir> [kind...]}
-out=${2:?usage: ci-launch-smoke.sh <quill-binary> <out-dir> [kind...]}
+bin=${1:?usage: ci-launch-smoke.sh <oxi-binary> <out-dir> [kind...]}
+out=${2:?usage: ci-launch-smoke.sh <oxi-binary> <out-dir> [kind...]}
 shift 2
 kinds=("$@")
 [ "${#kinds[@]}" -gt 0 ] || kinds=(ready-chats ready-chats-composer ready-chat-list-search)
@@ -53,14 +53,14 @@ idle_kind=${kinds[0]}
 launch() {
   local kind=$1 linger=$2 log=$3
   shift 3
-  rm -f "$out/.quill-ready-$kind"
-  env DISPLAY="$display" QUILL_DEMO_LINGER_MS="$linger" QUILL_REDUCED_MOTION=1 \
-    QUILL_DEMO_WINDOW_SIZE=1200x740 "$@" \
+  rm -f "$out/.oxi-ready-$kind"
+  env DISPLAY="$display" OXI_DEMO_LINGER_MS="$linger" OXI_REDUCED_MOTION=1 \
+    OXI_DEMO_WINDOW_SIZE=1200x740 "$@" \
     "$bin" --screenshot-demo "$kind" "$out" >"$log" 2>&1 &
   app=$!
   ready=0
   for _ in $(seq 1 180); do
-    if [ -f "$out/.quill-ready-$kind" ]; then ready=1; break; fi
+    if [ -f "$out/.oxi-ready-$kind" ]; then ready=1; break; fi
     kill -0 "$app" 2>/dev/null || break
     sleep 1
   done
@@ -111,8 +111,8 @@ for kind in "${kinds[@]}"; do
 done
 
 # Contrast for the idle check: the same window with parking off.
-echo "::group::idle contrast: $idle_kind with QUILL_IDLE_FRAMES=0"
-launch "$idle_kind" 16000 "$out/$idle_kind-idle-off.log" QUILL_IDLE_FRAMES=0
+echo "::group::idle contrast: $idle_kind with OXI_IDLE_FRAMES=0"
+launch "$idle_kind" 16000 "$out/$idle_kind-idle-off.log" OXI_IDLE_FRAMES=0
 if [ "$ready" = 1 ]; then
   sleep 3
   python3 -I "$here/ci-idle-wakeups.py" "$app" --seconds 10 \

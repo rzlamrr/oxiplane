@@ -5,38 +5,38 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::super::profile_photo_sources::PhotoTarget;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::groups::apply_ready_group_manage;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::{InviteLinkFetch, InviteLinkList, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::ParsedBoostStatus;
-use quill::telegram::envelope::{ParsedBoostFeatures, ParsedBoostLevelFeatures};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::{InviteLinkFetch, InviteLinkList, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::ParsedBoostStatus;
+use oxi::telegram::envelope::{ParsedBoostFeatures, ParsedBoostLevelFeatures};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 register_demos![
     DemoSpec::chats("ready-group-edit-box", "screenshot demo — group Edit box")
-        .setup(QuillApp::demo_group_edit_box),
+        .setup(OxiApp::demo_group_edit_box),
     DemoSpec::chats(
         "ready-channel-edit-box",
         "screenshot demo — channel Edit box"
     )
-    .setup(QuillApp::demo_channel_edit_box),
+    .setup(OxiApp::demo_channel_edit_box),
     DemoSpec::chats(
         "ready-basic-group-edit-box",
         "screenshot demo — basic group Edit box"
     )
-    .setup(QuillApp::demo_basic_group_edit_box),
+    .setup(OxiApp::demo_basic_group_edit_box),
     DemoSpec::chats(
         "ready-group-photo-crop",
         "screenshot demo — group photo crop"
     )
-    .setup(QuillApp::demo_group_photo_crop),
+    .setup(OxiApp::demo_group_photo_crop),
 ];
 
 const GROUP: i64 = 61;
@@ -143,7 +143,7 @@ fn demo_picture() -> image::RgbaImage {
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     fn seed_edit_box(&mut self) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -173,25 +173,25 @@ impl QuillApp {
         self.demo_edit_box(CHANNEL, "screenshot demo — channel Edit box", window, cx);
     }
 
-    /// `QUILL_DEMO_GROUP_EDIT_FAILED=settings`: the upgrade a save asked
+    /// `OXI_DEMO_GROUP_EDIT_FAILED=settings`: the upgrade a save asked
     /// for was refused, so the box shows why under the form.
     fn demo_basic_group_edit_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.demo_edit_box(BASIC, "screenshot demo — basic group Edit box", window, cx);
-        let failed = std::env::var("QUILL_DEMO_GROUP_EDIT_FAILED").unwrap_or_default();
+        let failed = std::env::var("OXI_DEMO_GROUP_EDIT_FAILED").unwrap_or_default();
         if failed == "settings"
             && let Some(session) = self.demo_session.as_mut()
         {
             session.groups.info_edit_errors.insert(
                 BASIC,
-                vec![quill::state::GroupInfoEditError {
-                    request: quill::ids::RequestId(1),
-                    field: quill::state::GroupInfoField::Settings,
+                vec![oxi::state::GroupInfoEditError {
+                    request: oxi::ids::RequestId(1),
+                    field: oxi::state::GroupInfoField::Settings,
                     reason: "CHAT_NOT_MODIFIED".into(),
                 }],
             );
             // A Save went out as that request, and it was answered.
             if let Some(edit) = self.group_edit_box_mut() {
-                edit.saving = super::SaveStage::Saving(vec![quill::ids::RequestId(1)]);
+                edit.saving = super::SaveStage::Saving(vec![oxi::ids::RequestId(1)]);
             }
         }
     }

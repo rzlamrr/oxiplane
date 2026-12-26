@@ -9,7 +9,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::layout::{MESSAGE_GAP, MOSAIC_WIDTH, TrayLayout, message_tiles};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::composer_sends::TrayItem;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -20,9 +20,9 @@ use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use gpui_kit::{black, white};
-use quill::album::{AlbumRect, layout_bounds};
-use quill::composer::{AttachmentKind, ComposerAttachment, is_gif_path, session_allows_cover};
-use quill::lang::{keys, tr, tr_with};
+use oxi::album::{AlbumRect, layout_bounds};
+use oxi::composer::{AttachmentKind, ComposerAttachment, is_gif_path, session_allows_cover};
+use oxi::lang::{keys, tr, tr_with};
 
 /// Rounding of a tile; a mosaic's tiles share it.
 const TILE_RADIUS: f32 = 8.;
@@ -76,7 +76,7 @@ impl TileControls {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     #[inline(never)]
     pub(super) fn send_card_media(
         &self,
@@ -178,7 +178,7 @@ impl QuillApp {
             || reads.previews.is_reading(&attachment.path);
         let picture = match attachment.kind {
             AttachmentKind::Photo
-                if !quill::composer::photo_needs_jpeg(attachment.photo_file()) =>
+                if !oxi::composer::photo_needs_jpeg(attachment.photo_file()) =>
             {
                 Some(attachment.photo_file().to_path_buf())
             }
@@ -200,7 +200,7 @@ impl QuillApp {
         } else {
             let duration = preview
                 .and_then(|preview| preview.duration)
-                .map(quill::voice::format_voice_duration);
+                .map(oxi::voice::format_voice_duration);
             match (attachment.extras.cover.is_some(), duration) {
                 (true, Some(duration)) => Some(format!("{} · {duration}", tr(keys::Q_OPS_COVER))),
                 (true, None) => Some(tr(keys::Q_OPS_COVER).to_string()),
@@ -606,7 +606,7 @@ impl QuillApp {
             .as_ref()
             .map(|thumb| thumb.path.clone())
             .or_else(|| {
-                (quill::composer::direct_media_kind_for(&attachment.path)
+                (oxi::composer::direct_media_kind_for(&attachment.path)
                     == Some(AttachmentKind::Photo))
                 .then(|| attachment.path.clone())
             });
@@ -718,7 +718,7 @@ impl QuillApp {
             .map(str::to_uppercase);
         let size = size
             .and_then(|bytes| i64::try_from(bytes).ok())
-            .map(quill::telegram::envelope::format_size_text);
+            .map(oxi::telegram::envelope::format_size_text);
         [extension, size]
             .into_iter()
             .flatten()
@@ -840,7 +840,7 @@ fn tile_menu(
     mut menu: PopupMenu,
     item: TrayItem,
     actions: &[TileAction],
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
 ) -> PopupMenu {
     for action in actions {
         let owner = owner.clone();
@@ -890,7 +890,7 @@ fn cover_items(
     menu: PopupMenu,
     item: TrayItem,
     chosen: bool,
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
 ) -> PopupMenu {
     let edit = owner.clone();
     let edit_item = item.clone();

@@ -18,7 +18,7 @@ says why it needs neither on the line or one of the three above:
 
 A resolve started from src/ui goes through the same seam (round 18 B
 #8): `driver.resolve_deep_link(` is called only in src/ui/deep_links.rs,
-by `QuillApp::resolve_deep_link_here`, which names the asking window as
+by `OxiApp::resolve_deep_link_here`, which names the asking window as
 the flow's window so the resolved chat opens there and the main window
 comes forward for it. A bare call left the flow with no window: the chat
 opened in a minimized main window, behind the window that asked.

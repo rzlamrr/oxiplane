@@ -5,10 +5,10 @@
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::checkbox::Checkbox;
-use quill::clear_history::{DeleteByDatePlan, date_range_timestamps, delete_by_date_plan};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{civil_at, month_name};
-use quill::state::ChatSummary;
+use oxi::clear_history::{DeleteByDatePlan, date_range_timestamps, delete_by_date_plan};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{civil_at, month_name};
+use oxi::state::ChatSummary;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -18,7 +18,7 @@ pub(in crate::ui) fn format_day_number(day_number: i64) -> String {
     format!("{} {} {}", date.day, month_name(date.month), date.year)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether "Clear History by Date…" is offered for `chat`.
     pub(in crate::ui) fn delete_by_date_plan_for(
         &self,

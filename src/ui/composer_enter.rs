@@ -2,11 +2,11 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::{Context, Focusable as _, Keystroke, Window};
-use quill::composer::SendKeyMode;
+use oxi::composer::SendKeyMode;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 
-impl QuillApp {
+impl OxiApp {
     /// `true` when this Enter was taken before the focused message field
     /// saw it:
     ///

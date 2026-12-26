@@ -182,7 +182,7 @@ mod tests {
 
     fn tmp_root(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "quill-app-prefs-{tag}-{}-{:?}",
+            "oxi-app-prefs-{tag}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

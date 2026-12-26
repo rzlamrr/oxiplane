@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read actual VoiceOver output across Quill's main flows. VoiceOver must be
+# Read actual VoiceOver output across Oxiplane's main flows. VoiceOver must be
 # on, with "Allow VoiceOver to be controlled with AppleScript" turned on in
 # VoiceOver Utility > General. Each flow opens a demo fixture, walks the
 # VoiceOver cursor through it (into groups and out again) and passes when
@@ -7,7 +7,7 @@
 # spoken is kept in voiceover-phrases.txt for review.
 #   scripts/macos-voiceover-smoke.sh [binary] [flow ...]
 set -euo pipefail
-BIN="${1:-target/debug/quill}"
+BIN="${1:-target/debug/oxi}"
 shift || true
 [[ "$("$BIN" --build-info)" == ui ]]
 pgrep -x VoiceOver >/dev/null || { echo 'Enable VoiceOver and finish its setup before this spoken-output check.' >&2; exit 2; }
@@ -25,8 +25,8 @@ FLOWS=(
 )
 WANT=("$@")
 WANT+=("")
-TMP="$(mktemp -d /tmp/quill-voiceover-check.XXXXXX)"
-OUT="${QUILL_VOICEOVER_LOG:-voiceover-phrases.txt}"
+TMP="$(mktemp -d /tmp/oxi-voiceover-check.XXXXXX)"
+OUT="${OXI_VOICEOVER_LOG:-voiceover-phrases.txt}"
 PID=''
 cleanup() {
   [[ -z "$PID" ]] || kill "$PID" 2>/dev/null || true
@@ -47,9 +47,9 @@ for entry in "${FLOWS[@]}"; do
   flow="${parts[0]}"
   if [[ ${#WANT[@]} -gt 1 && " ${WANT[*]} " != *" $flow "* ]]; then continue; fi
   phrases=("${parts[@]:1}")
-  QUILL_DEMO_LINGER_MS=90000 "$BIN" --screenshot-demo "$flow" "$TMP/$flow" > "$TMP/$flow.log" 2>&1 &
+  OXI_DEMO_LINGER_MS=90000 "$BIN" --screenshot-demo "$flow" "$TMP/$flow" > "$TMP/$flow.log" 2>&1 &
   PID=$!
-  for _ in {1..150}; do [[ -f "$TMP/$flow/.quill-ready-$flow" ]] && break; sleep 0.1; done
+  for _ in {1..150}; do [[ -f "$TMP/$flow/.oxi-ready-$flow" ]] && break; sleep 0.1; done
   "$TMP/activate" "$PID"
   vo 'tell vo cursor to move to first item'
   heard=()

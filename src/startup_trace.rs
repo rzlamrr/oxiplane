@@ -1,4 +1,4 @@
-//! Launch milestones for timing startup. With `QUILL_STARTUP_TRACE=<path>`
+//! Launch milestones for timing startup. With `OXI_STARTUP_TRACE=<path>`
 //! set, the first time each milestone is reached appends
 //! `<label> <unix time in µs>` to `<path>`; a launch harness compares those
 //! against the moment it started the process. Unset, `mark` is one atomic
@@ -20,7 +20,7 @@ static TRACE: OnceLock<Option<Mutex<Trace>>> = OnceLock::new();
 fn trace() -> Option<&'static Mutex<Trace>> {
     TRACE
         .get_or_init(|| {
-            let path = std::env::var_os("QUILL_STARTUP_TRACE")?;
+            let path = std::env::var_os("OXI_STARTUP_TRACE")?;
             let file = std::fs::OpenOptions::new()
                 .create(true)
                 .append(true)

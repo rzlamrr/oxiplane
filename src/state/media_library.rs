@@ -149,7 +149,7 @@ pub struct MessageReactionOptions {
 
 /// Where one message's reaction options stand. tdesktop reads them from its
 /// local cache and skips the strip when there are none (`AttachSelectorToMenu`,
-/// `reactions.recent.empty()`); Quill asks TDLib, so the wait and a failed or
+/// `reactions.recent.empty()`); Oxiplane asks TDLib, so the wait and a failed or
 /// empty answer are states of their own. A message with no entry in the
 /// [`MessageReactionBook`] was not asked for.
 #[derive(Debug, Clone, PartialEq, Eq)]

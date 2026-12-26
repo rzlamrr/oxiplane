@@ -13,7 +13,7 @@
 //! brings it back.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::call_panel_backdrop::connecting_arc;
 use super::call_panel_button::{ButtonLook, call_button};
 use super::call_panel_devices::{self as devices, DeviceMenuTarget};
@@ -27,9 +27,9 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::{ActiveTheme, Icon, Sizable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::engine::TransportState;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::CallState;
+use oxi::calls::engine::TransportState;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::CallState;
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -150,7 +150,7 @@ pub(super) fn call_status(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What the call window shows now, or `None` when there's no call
     /// (and no ended call still lingering).
     pub(super) fn call_snapshot(&mut self) -> Option<CallSnap> {
@@ -167,7 +167,7 @@ impl QuillApp {
             .map(|u| u.display_name())
             .unwrap_or_else(|| tr(keys::Q_OPS_TELEGRAM_USER).into());
         let photo = session.user_photo_path(user_id).and_then(|path| {
-            quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+            oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
         });
         let Some(call) = call else {
             let summary = summary?;
@@ -226,7 +226,7 @@ impl QuillApp {
             muted: call.muted,
             camera_on: call.camera_on(),
             screen_sharing: call.screen_sharing(),
-            can_share_screen: ready && quill::calls::capture::screen::can_share(),
+            can_share_screen: ready && oxi::calls::capture::screen::can_share(),
             emojis: call
                 .ready_params()
                 .map(|r| r.emojis.clone())
@@ -359,9 +359,9 @@ impl QuillApp {
 
 /// The call the window shows: its id is the account's own, so the account
 /// is part of it.
-pub(super) type ShownCall = (quill::ids::AccountKey, i32);
+pub(super) type ShownCall = (oxi::ids::AccountKey, i32);
 
-impl QuillApp {
+impl OxiApp {
     /// The call the call window shows, with its account.
     pub(super) fn shown_call(&self) -> Option<ShownCall> {
         let id = self.call_window_target().id()?;
@@ -371,7 +371,7 @@ impl QuillApp {
 
 /// The call window's panel: everything over the pictures.
 pub(crate) struct CallPanel {
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     _observe: Subscription,
     /// The window stays above the others (tdesktop "pin on top").
     pinned_on_top: bool,
@@ -383,7 +383,7 @@ pub(crate) struct CallPanel {
 }
 
 impl CallPanel {
-    pub(crate) fn new(owner: &Entity<QuillApp>, cx: &mut Context<Self>) -> Self {
+    pub(crate) fn new(owner: &Entity<OxiApp>, cx: &mut Context<Self>) -> Self {
         Self {
             owner: owner.downgrade(),
             _observe: follow_app(owner, cx),
@@ -393,11 +393,11 @@ impl CallPanel {
     }
 }
 
-/// `QUILL_DEMO_DEVICES=1` (demo-capture only): the call window opens with
+/// `OXI_DEMO_DEVICES=1` (demo-capture only): the call window opens with
 /// the audio device menu showing.
-fn demo_devices_menu(app: &QuillApp) -> Option<(ShownCall, DeviceMenuTarget)> {
+fn demo_devices_menu(app: &OxiApp) -> Option<(ShownCall, DeviceMenuTarget)> {
     #[cfg(feature = "demo-capture")]
-    if std::env::var_os("QUILL_DEMO_DEVICES").is_some() {
+    if std::env::var_os("OXI_DEMO_DEVICES").is_some() {
         return Some((app.shown_call()?, DeviceMenuTarget::Audio));
     }
     let _ = app;
@@ -415,7 +415,7 @@ impl Render for CallPanel {
             return div().size_full().into_any_element();
         };
         let app = self.owner.clone();
-        let act = move |f: fn(&mut QuillApp, &mut Context<QuillApp>)| {
+        let act = move |f: fn(&mut OxiApp, &mut Context<OxiApp>)| {
             let app = app.clone();
             move |cx: &mut App| {
                 let _ = app.update(cx, f);
@@ -478,7 +478,7 @@ impl Render for CallPanel {
                     } else {
                         ButtonLook::Active
                     },
-                    act(QuillApp::toggle_call_camera),
+                    act(OxiApp::toggle_call_camera),
                 )
                 .into_any_element(),
                 call_button(
@@ -486,7 +486,7 @@ impl Render for CallPanel {
                     IconName::Phone,
                     tr(keys::CALL_DECLINE),
                     ButtonLook::Hangup,
-                    act(QuillApp::hang_up_call),
+                    act(OxiApp::hang_up_call),
                 )
                 .into_any_element(),
                 call_button(
@@ -494,7 +494,7 @@ impl Render for CallPanel {
                     IconName::Phone,
                     tr(keys::CALL_ACCEPT),
                     ButtonLook::Answer,
-                    act(QuillApp::accept_incoming_call),
+                    act(OxiApp::accept_incoming_call),
                 )
                 .into_any_element(),
             ],
@@ -517,7 +517,7 @@ impl Render for CallPanel {
                         } else {
                             ButtonLook::Active
                         },
-                        act(QuillApp::toggle_call_camera),
+                        act(OxiApp::toggle_call_camera),
                     )
                     .into_any_element(),
                 ];
@@ -539,7 +539,7 @@ impl Render for CallPanel {
                             } else {
                                 ButtonLook::Active
                             },
-                            act(QuillApp::toggle_call_screen_share),
+                            act(OxiApp::toggle_call_screen_share),
                         )
                         .into_any_element(),
                     );
@@ -562,7 +562,7 @@ impl Render for CallPanel {
                         } else {
                             ButtonLook::Plain
                         },
-                        act(QuillApp::toggle_call_mute),
+                        act(OxiApp::toggle_call_mute),
                     )
                     .into_any_element(),
                 );
@@ -580,7 +580,7 @@ impl Render for CallPanel {
                             IconName::UserPlus,
                             tr(keys::CALL_ADD_PEOPLE),
                             ButtonLook::Plain,
-                            act(QuillApp::open_call_add_people),
+                            act(OxiApp::open_call_add_people),
                         )
                         .into_any_element(),
                     );
@@ -591,7 +591,7 @@ impl Render for CallPanel {
                         IconName::Phone,
                         tr(keys::CALL_END_CALL),
                         ButtonLook::Hangup,
-                        act(QuillApp::hang_up_call),
+                        act(OxiApp::hang_up_call),
                     )
                     .into_any_element(),
                 );
@@ -606,7 +606,7 @@ impl Render for CallPanel {
                         IconName::Close,
                         tr(keys::CALL_CANCEL),
                         ButtonLook::Active,
-                        act(QuillApp::dismiss_call_summary),
+                        act(OxiApp::dismiss_call_summary),
                     )
                     .into_any_element(),
                     call_button(
@@ -629,7 +629,7 @@ impl Render for CallPanel {
                     IconName::Phone,
                     tr(keys::CALL_DECLINE),
                     ButtonLook::Hangup,
-                    act(QuillApp::decline_conference_invite),
+                    act(OxiApp::decline_conference_invite),
                 )
                 .into_any_element(),
                 call_button(
@@ -637,7 +637,7 @@ impl Render for CallPanel {
                     IconName::Phone,
                     tr(keys::GROUP_CALL_JOIN),
                     ButtonLook::Answer,
-                    act(QuillApp::accept_conference_invite),
+                    act(OxiApp::accept_conference_invite),
                 )
                 .into_any_element(),
             ],
@@ -652,7 +652,7 @@ impl Render for CallPanel {
             // (tdesktop `callConnectingRadial`).
             .when(snap.status.connecting(), |this| {
                 let ring = div().absolute().inset(px(-8.));
-                if quill::power_saving::on(quill::power_saving::Flag::Calls) {
+                if oxi::power_saving::on(oxi::power_saving::Flag::Calls) {
                     // Battery and animations: the arc holds still.
                     this.child(ring.child(connecting_arc(0.)))
                 } else {

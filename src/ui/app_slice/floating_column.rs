@@ -4,7 +4,7 @@
 //! header slice comes after the history's animation layer, so the pills
 //! cover animated rows without an occluder, as the composer already does.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::conversation::ConversationPart;
 use super::slice_elements::MeasureHeight;
 use super::{SliceParts, full};
@@ -12,7 +12,7 @@ use crate::ui::chrome::frame::{ConversationFrame, Pills};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 
-impl QuillApp {
+impl OxiApp {
     /// `column` with the history filling it and the two pills over it.
     /// `history` and `composer` are the stacked column's boxes.
     pub(super) fn floating_column(

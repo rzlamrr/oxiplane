@@ -413,7 +413,7 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// (`PollDraft::validate`). Quiz drafts send `inputPollTypeQuiz`
     /// (schema line 488); quiz mode forces no revoting (Telegram X
     /// `CreatePollController` does the same on quiz toggle) and
-    /// single-answer (Quill's own stricter choice; TGX allows
+    /// single-answer (Oxiplane's own stricter choice; TGX allows
     /// multi-correct quizzes).
     pub fn send_poll_draft(
         &mut self,

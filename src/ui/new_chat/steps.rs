@@ -3,7 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::NewChatDialog;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::group_edit_box::photo::PHOTO_PX;
 use crate::ui::profile_photo_sources::PhotoTarget;
 use crate::ui::shell::{DialogKind, dialog_heading};
@@ -16,11 +16,11 @@ use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::select::Select;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::group_info_edit::DESCRIPTION_MAX;
-use quill::ids::ChatId;
-use quill::lang::{Key, keys, tr, tr_with};
-use quill::new_chat::{CreateFailure, NewChatKind, NewChatStep, NewChatView, members_counter};
-use quill::telegram::envelope::ChatKind;
+use oxi::group_info_edit::DESCRIPTION_MAX;
+use oxi::ids::ChatId;
+use oxi::lang::{Key, keys, tr, tr_with};
+use oxi::new_chat::{CreateFailure, NewChatKind, NewChatStep, NewChatView, members_counter};
+use oxi::telegram::envelope::ChatKind;
 
 /// The dialog's name for the kind.
 fn kind_title(kind: NewChatKind) -> Key {
@@ -43,7 +43,7 @@ fn failure_text(failure: CreateFailure, reason: &str) -> Option<String> {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn new_chat_title(&self, view: &NewChatView, cx: &mut Context<Self>) -> AnyElement {
         let Some(dialog) = self.new_chat_dialog() else {
             return div().into_any_element();
@@ -107,7 +107,7 @@ impl QuillApp {
     /// have (tdesktop `addTopButton(st::infoTopBarMenu)`).
     fn new_chat_menu(&self, dialog: &NewChatDialog, cx: &mut Context<Self>) -> AnyElement {
         let secs = self.new_chat_auto_delete(dialog);
-        let value = (secs > 0).then(|| quill::auto_delete::format_ttl(secs));
+        let value = (secs > 0).then(|| oxi::auto_delete::format_ttl(secs));
         let owner = cx.entity().downgrade();
         Button::new("new-chat-menu")
             .icon(IconName::EllipsisVertical)
@@ -154,7 +154,7 @@ impl QuillApp {
             |id: &'static str,
              label: Key,
              cx: &mut Context<Self>,
-             action: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)| {
+             action: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
                 Button::new(id)
                     .label(tr(label))
                     .ghost()
@@ -168,7 +168,7 @@ impl QuillApp {
              label: Key,
              disabled: bool,
              cx: &mut Context<Self>,
-             action: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)| {
+             action: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
                 Button::new(id)
                     .label(tr(label))
                     .primary()
@@ -208,7 +208,7 @@ impl QuillApp {
                         keys::CANCEL,
                         cx,
                         |this, _, cx| {
-                            this.set_new_chat_stage(quill::new_chat::NewChatStage::Info, cx)
+                            this.set_new_chat_stage(oxi::new_chat::NewChatStage::Info, cx)
                         },
                     ))
                     .child(primary(
@@ -224,14 +224,14 @@ impl QuillApp {
                     "new-chat-members-cancel",
                     keys::CANCEL,
                     cx,
-                    |this, _, cx| this.set_new_chat_stage(quill::new_chat::NewChatStage::Info, cx),
+                    |this, _, cx| this.set_new_chat_stage(oxi::new_chat::NewChatStage::Info, cx),
                 ))
                 .child(primary(
                     "new-chat-create",
                     keys::CREATE_GROUP_CREATE,
                     false,
                     cx,
-                    |this, _, cx| this.send_new_chat(quill::new_chat::NewChatBack::Members, cx),
+                    |this, _, cx| this.send_new_chat(oxi::new_chat::NewChatBack::Members, cx),
                 )),
             NewChatStep::Type(_) => row
                 .child(ghost(

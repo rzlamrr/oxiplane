@@ -5,9 +5,9 @@ use crate::ui::status_note::{NoteClick, StatusNote};
 use gpui_kit::component::color_picker::ColorSelect;
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::switch::Switch;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-/// The re-reads of the link handler after "Make Quill the default", while
+/// The re-reads of the link handler after "Make Oxiplane the default", while
 /// the system's confirmation is awaited. The task is owned here: another
 /// click replaces it, leaving the System page (or closing Settings) drops
 /// it, and it ends by itself after the last re-read.
@@ -62,7 +62,7 @@ impl RenderOnce for AccentSelect {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The custom accent field's state, showing the old single
     /// `accent_rgb` when there is one (else empty, with its placeholder).
     /// A committed color is limited like tdesktop's
@@ -106,7 +106,7 @@ impl QuillApp {
 
     /// Keep the Interface scale slider synced with `self.appearance.interface_scale_pct`.
     pub(in crate::ui) fn sync_scale_slider(&mut self, cx: &mut Context<Self>) {
-        let current = quill::settings::clamp_interface_scale(self.appearance.interface_scale_pct);
+        let current = oxi::settings::clamp_interface_scale(self.appearance.interface_scale_pct);
         if self
             .preferences
             .scale_slider
@@ -117,14 +117,14 @@ impl QuillApp {
         }
         let slider = cx.new(|_| {
             SliderState::new()
-                .min(f32::from(quill::settings::INTERFACE_SCALE_MIN))
-                .max(f32::from(quill::settings::INTERFACE_SCALE_MAX))
+                .min(f32::from(oxi::settings::INTERFACE_SCALE_MIN))
+                .max(f32::from(oxi::settings::INTERFACE_SCALE_MAX))
                 .step(1.0)
                 .default_value(f32::from(current))
         });
         cx.subscribe(&slider, |this, _, event: &SliderEvent, cx| {
             let (SliderEvent::Change(value) | SliderEvent::Release(value)) = event;
-            let pct = quill::settings::clamp_interface_scale(value.end().round() as u16);
+            let pct = oxi::settings::clamp_interface_scale(value.end().round() as u16);
             if let Some((last, _)) = this.preferences.scale_slider.as_mut() {
                 *last = pct;
             }
@@ -139,7 +139,7 @@ impl QuillApp {
     /// "Interface scale" (Settings > Appearance). Zooms whole windows via
     /// `ui::interface_zoom` (75–300% in 1% steps), applied live.
     pub(in crate::ui) fn appearance_scale_section(&self, cx: &mut Context<Self>) -> AnyElement {
-        let current = quill::settings::clamp_interface_scale(self.appearance.interface_scale_pct);
+        let current = oxi::settings::clamp_interface_scale(self.appearance.interface_scale_pct);
         let mut body = div().flex().flex_col().gap_2();
         if let Some((_, slider)) = self.preferences.scale_slider.as_ref() {
             body = body.child(
@@ -204,7 +204,7 @@ impl QuillApp {
                 cx,
                 |this, cx| {
                     this.set_appearance(cx, |a| {
-                        a.wallpaper = quill::settings::WallpaperSource::Theme;
+                        a.wallpaper = oxi::settings::WallpaperSource::Theme;
                         a.disable_chat_wallpaper = false;
                     })
                 },
@@ -218,7 +218,7 @@ impl QuillApp {
                 cx,
                 move |this, cx| {
                     this.set_appearance(cx, |a| {
-                        a.wallpaper = quill::settings::WallpaperSource::Color(color);
+                        a.wallpaper = oxi::settings::WallpaperSource::Color(color);
                         a.disable_chat_wallpaper = false;
                     })
                 },
@@ -453,7 +453,7 @@ impl QuillApp {
             self.set_note(
                 StatusNote::info(tr(keys::Q_PREFS_NEWSFEED_HIDDEN_HINT)).with_click(
                     NoteClick::OpenSetting {
-                        page: quill::settings_catalog::Page::Appearance,
+                        page: oxi::settings_catalog::Page::Appearance,
                         target: "appearance.show_newsfeed",
                         action_label: tr(keys::SUGGEST_HIDE_NEW_TO_SETTINGS),
                     },
@@ -466,7 +466,7 @@ impl QuillApp {
     /// tdesktop's "Chat list quick action" (Settings > Chats): what a
     /// horizontal trackpad swipe on a chat row does. Disabled by default.
     pub(super) fn appearance_swipe_action_section(&self, cx: &mut Context<Self>) -> AnyElement {
-        use quill::chat_swipe::SwipeAction;
+        use oxi::chat_swipe::SwipeAction;
         let current = self.appearance.swipe_action;
         let selected = SwipeAction::ALL.iter().position(|a| *a == current);
         let control = RadioGroup::vertical("appearance-swipe-action")
@@ -494,17 +494,17 @@ impl QuillApp {
 
     /// Send-key mode section (parity:settings-enter-send,
     /// parity:settings-ctrlenter-send): which keystroke sends a chat
-    /// message. Lives in the Appearance dialog — Quill has no separate
+    /// message. Lives in the Appearance dialog — Oxiplane has no separate
     /// Chat Settings screen yet.
     /// `parity:platform-autostart` — "Launch at login" switch. OS-level
     /// (XDG Autostart on Linux, LaunchAgents on macOS); unsupported
     /// platforms render an explanatory line instead of the switch.
     pub(in crate::ui) fn general_autostart_section(&self, cx: &mut Context<Self>) -> AnyElement {
-        if !quill::autostart::supported() {
+        if !oxi::autostart::supported() {
             let note = self.appearance_section(
                 cx,
                 tr(keys::Q_PREFS_LAUNCH_AT_LOGIN),
-                if quill::desktop_app_id::in_flatpak() {
+                if oxi::desktop_app_id::in_flatpak() {
                     tr(keys::Q_PREFS_AUTOSTART_FLATPAK)
                 } else {
                     tr(keys::Q_PREFS_AUTOSTART_IS_NOT_AVAILABLE_ON)
@@ -513,12 +513,12 @@ impl QuillApp {
             );
             return self.setting_spot(&["system.launch_at_login"], note, cx);
         }
-        let on = quill::autostart::is_enabled();
+        let on = oxi::autostart::is_enabled();
         let control = Switch::new("general-autostart-switch")
             .checked(on)
-            .accessibility_label(tr(keys::Q_PREFS_LAUNCH_QUILL_AT_LOGIN))
+            .accessibility_label(tr(keys::Q_PREFS_LAUNCH_OXI_AT_LOGIN))
             .on_click(cx.listener(|this, &on, _, cx| {
-                if let Err(err) = quill::autostart::set_enabled(on) {
+                if let Err(err) = oxi::autostart::set_enabled(on) {
                     this.set_note(StatusNote::error(err.to_string()));
                 }
                 cx.notify();
@@ -526,7 +526,7 @@ impl QuillApp {
         let row = self.appearance_toggle_section(
             cx,
             tr(keys::Q_PREFS_LAUNCH_AT_LOGIN),
-            tr(keys::Q_PREFS_START_QUILL_AUTOMATICALLY_WHEN_YOU),
+            tr(keys::Q_PREFS_START_OXI_AUTOMATICALLY_WHEN_YOU),
             control.into_any_element(),
         );
         self.setting_spot(&["system.launch_at_login"], row, cx)
@@ -540,7 +540,7 @@ impl QuillApp {
                 cx.background_executor()
                     .timer(std::time::Duration::from_secs(wait))
                     .await;
-                quill::link_handler::read_now();
+                oxi::link_handler::read_now();
                 let Ok(()) = this.update(cx, |_, cx| cx.notify()) else {
                     return;
                 };
@@ -557,7 +557,7 @@ impl QuillApp {
     fn repaint_when_link_handler_read(&mut self, cx: &mut Context<Self>) {
         let (landed, wait) = futures_channel::oneshot::channel::<()>();
         // One watcher at a time; none when no read runs.
-        if !quill::link_handler::wake_when_read(move || {
+        if !oxi::link_handler::wake_when_read(move || {
             let _ = landed.send(());
         }) {
             return;
@@ -572,15 +572,15 @@ impl QuillApp {
         }));
     }
 
-    /// "Open Telegram links with Quill": opt-in default handler for `tg:`
-    /// links (`quill::link_handler`). Quill never claims it on its own.
+    /// "Open Telegram links with Oxiplane": opt-in default handler for `tg:`
+    /// links (`oxi::link_handler`). Oxiplane never claims it on its own.
     /// Windows/Linux get a switch; macOS cannot hand the scheme back to
     /// another app, so it gets a one-way "Make default" button.
     pub(in crate::ui) fn general_link_handler_section(
         &mut self,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        use quill::link_handler::{self, ControlKind, LinkHandlerState};
+        use oxi::link_handler::{self, ControlKind, LinkHandlerState};
         let state = link_handler::state();
         self.repaint_when_link_handler_read(cx);
         let ours = state == Some(LinkHandlerState::Ours);
@@ -599,10 +599,10 @@ impl QuillApp {
         let control: AnyElement = match link_handler::control_kind() {
             ControlKind::Button if ours => div()
                 .text_sm()
-                .child(tr(keys::Q_PREFS_QUILL_IS_THE_DEFAULT))
+                .child(tr(keys::Q_PREFS_OXI_IS_THE_DEFAULT))
                 .into_any_element(),
             ControlKind::Button => Button::new("general-link-handler-button")
-                .label(tr(keys::Q_PREFS_MAKE_QUILL_THE_DEFAULT))
+                .label(tr(keys::Q_PREFS_MAKE_OXI_THE_DEFAULT))
                 .disabled(unavailable)
                 .on_click(cx.listener(|this, _, _, cx| {
                     if let Err(err) = link_handler::make_default() {
@@ -617,7 +617,7 @@ impl QuillApp {
             ControlKind::Switch => Switch::new("general-link-handler-switch")
                 .checked(ours)
                 .disabled(unavailable)
-                .accessibility_label(tr(keys::Q_PREFS_OPEN_TELEGRAM_LINKS_WITH_QUILL))
+                .accessibility_label(tr(keys::Q_PREFS_OPEN_TELEGRAM_LINKS_WITH_OXI))
                 .on_click(cx.listener(|this, &on, _, cx| {
                     let result = if on {
                         link_handler::make_default()
@@ -633,7 +633,7 @@ impl QuillApp {
         };
         let row = self.appearance_toggle_section(
             cx,
-            tr(keys::Q_PREFS_OPEN_TELEGRAM_LINKS_WITH_QUILL),
+            tr(keys::Q_PREFS_OPEN_TELEGRAM_LINKS_WITH_OXI),
             &hint,
             control,
         );
@@ -641,7 +641,7 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn appearance_send_key_section(&self, cx: &mut Context<Self>) -> AnyElement {
-        use quill::composer::SendKeyMode;
+        use oxi::composer::SendKeyMode;
         let current = self.chat_prefs.send_key_mode;
         let control = RadioGroup::horizontal("appearance-send-key")
             .selected_index(Some(if current == SendKeyMode::Enter { 0 } else { 1 }))
@@ -672,7 +672,7 @@ impl QuillApp {
 
     /// parity:platform-spellcheck: the spellcheck toggle (same row
     /// pattern as `appearance_switch_row`, but wired to ChatPrefs), plus
-    /// tdesktop's spell-checker language list where Quill owns the
+    /// tdesktop's spell-checker language list where Oxiplane owns the
     /// dictionaries (Hunspell on Linux, ISpellChecker languages on
     /// Windows; macOS lets the system pick).
     pub(in crate::ui) fn appearance_spellcheck_section(
@@ -849,7 +849,7 @@ impl QuillApp {
                         this.sync_suggest_menu(false, cx);
                     })),
             );
-        // Quill's own: soft highlights on words that have an emoji
+        // Oxiplane's own: soft highlights on words that have an emoji
         // (`emoji_words`), part of the suggestions so it follows them.
         let highlight = div()
             .flex()

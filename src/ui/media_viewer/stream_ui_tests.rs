@@ -1,11 +1,11 @@
 //! GPUI UI tests for progressive video streaming in the media viewer.
 use super::navigation::wheel_ui_tests::new_app;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::media_viewer::{ViewerVideoStart, decide_viewer_video_start_with_stream};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::media_viewer::{ViewerVideoStart, decide_viewer_video_start_with_stream};
 use std::sync::Arc;
 
 fn seed_video_message(
-    app: &gpui_kit::Entity<crate::ui::app::QuillApp>,
+    app: &gpui_kit::Entity<crate::ui::app::OxiApp>,
     cx: &mut gpui_kit::VisualTestContext,
     msg_id: i64,
     file_id: i32,
@@ -73,8 +73,8 @@ fn seed_video_message(
 
     app.update(cx, |app, _cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            let sink: Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-            let parsed = quill::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
+            let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+            let parsed = oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
                 .expect("parse messageVideo");
             session.apply(parsed);
         }
@@ -141,8 +141,8 @@ fn streamable_video_opens_stream_and_cancels_on_close(cx: &mut gpui_kit::TestApp
         })
         .to_string();
         if let Some(session) = app.demo_session.as_mut() {
-            let sink: Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-            let parsed = quill::telegram::client::copy_and_parse(&update, &app.demo_ui.seq, &sink)
+            let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+            let parsed = oxi::telegram::client::copy_and_parse(&update, &app.demo_ui.seq, &sink)
                 .expect("parse updateFile");
             session.apply(parsed);
         }

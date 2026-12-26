@@ -1,16 +1,16 @@
 //! Passkeys in Privacy and Security (tdesktop `settings_passkeys.cpp` and
 //! the Passkeys row of `settings_privacy_security.cpp`): the row, the list
 //! with each passkey's menu, the delete confirmation and the "Protect your
-//! account" box. Rules and requests: `quill::passkeys`.
+//! account" box. Rules and requests: `oxi::passkeys`.
 //!
 //! The three surfaces are separate kit dialogs. The confirmation and the
 //! box win over the list by priority, so closing one shows the list again,
 //! the way a tdesktop box closes back to its section.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_theme::danger;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::TestSupportExt;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -19,16 +19,16 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::local_time::{civil_local, now_unix};
-use quill::passkeys::{Passkey, PasskeysState, RowTarget, delete_question};
-use quill::power_saving;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::local_time::{civil_local, now_unix};
+use oxi::passkeys::{Passkey, PasskeysState, RowTarget, delete_question};
+use oxi::power_saving;
 
-const TITLE: quill::lang::Key = keys::SETTINGS_PASSKEYS_TITLE;
-const ABOUT: quill::lang::Key = keys::SETTINGS_PASSKEYS_ABOUT;
-const BUTTON_ABOUT: quill::lang::Key = keys::Q_PREFS_YOUR_PASSKEY_IS_STORED_SECURELY;
+const TITLE: oxi::lang::Key = keys::SETTINGS_PASSKEYS_TITLE;
+const ABOUT: oxi::lang::Key = keys::SETTINGS_PASSKEYS_ABOUT;
+const BUTTON_ABOUT: oxi::lang::Key = keys::Q_PREFS_YOUR_PASSKEY_IS_STORED_SECURELY;
 const ICON_SIZE: f32 = 32.;
 
 /// Which passkey surface is on top.
@@ -211,7 +211,7 @@ impl PasskeysUi {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn passkeys_state(&self) -> Option<&PasskeysState> {
         self.session().map(|s| &s.settings.passkeys)
     }
@@ -296,7 +296,7 @@ impl QuillApp {
         cx.notify();
     }
 
-    fn live_or_demo_session_mut(&mut self) -> Option<&mut quill::state::Session> {
+    fn live_or_demo_session_mut(&mut self) -> Option<&mut oxi::state::Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
             None => self.demo_session.as_deref_mut(),
@@ -317,7 +317,7 @@ impl QuillApp {
             passkeys.finish_remove(&id);
             let list = passkeys.passkeys().to_vec();
             let demo_ask = RequestId(0);
-            passkeys.list_asked(demo_ask, quill::clock::Instant::now());
+            passkeys.list_asked(demo_ask, oxi::clock::Instant::now());
             passkeys.accept_list(demo_ask, list);
         }
         cx.notify();
@@ -443,13 +443,13 @@ impl QuillApp {
     }
 
     fn build_passkeys_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Passkeys, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Passkeys, |this, _, cx| {
                 this.close_passkeys(cx);
             });
         app.update(cx, |this, cx| {
@@ -560,13 +560,13 @@ impl QuillApp {
     }
 
     fn build_passkey_delete_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PasskeyDelete, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PasskeyDelete, |this, _, cx| {
                 this.dismiss_delete_passkey(cx);
             });
         app.update(cx, |this, cx| {
@@ -626,13 +626,13 @@ impl QuillApp {
     }
 
     fn build_passkeys_about_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PasskeysAbout, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PasskeysAbout, |this, _, cx| {
                 this.privacy.passkeys.close_about();
                 cx.notify();
             });
@@ -831,7 +831,7 @@ crate::ui::shell::register_dialogs! {
         610,
         // Closes once the server confirmed the removal.
         |app| app.passkey_confirm().is_some(),
-        QuillApp::build_passkey_delete_dialog,
+        OxiApp::build_passkey_delete_dialog,
     )
     .close(|app, _, cx| app.dismiss_delete_passkey(cx)),
 
@@ -839,7 +839,7 @@ crate::ui::shell::register_dialogs! {
     PasskeysAbout => DialogSpec::new(
         620,
         |app| app.privacy.passkeys.about_open(),
-        QuillApp::build_passkeys_about_dialog,
+        OxiApp::build_passkeys_about_dialog,
     )
     .close(|app, _, cx| {
             app.privacy.passkeys.close_about();
@@ -850,14 +850,14 @@ crate::ui::shell::register_dialogs! {
     Passkeys => DialogSpec::new(
         630,
         |app| app.privacy.passkeys.list_open(),
-        QuillApp::build_passkeys_dialog,
+        OxiApp::build_passkeys_dialog,
     )
     .close(|app, _, cx| app.close_passkeys(cx)),
 }
 
 crate::ui::screenshot_demo::register_demos![
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-passkeys")
-        .setup(QuillApp::demo_passkeys),
+        .setup(OxiApp::demo_passkeys),
 ];
 
 /// Two passkeys for the demo: one used yesterday with an app icon id the
@@ -882,30 +882,30 @@ pub(in crate::ui) fn demo_passkeys_list() -> Vec<Passkey> {
     ]
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The demo account's passkeys, allowed by the (demo) app config.
     pub(in crate::ui) fn seed_demo_passkeys(&mut self) {
         if let Some(session) = self.demo_session.as_mut() {
             let passkeys = &mut session.settings.passkeys;
             passkeys.display_allowed = true;
             let demo_ask = RequestId(0);
-            passkeys.list_asked(demo_ask, quill::clock::Instant::now());
+            passkeys.list_asked(demo_ask, oxi::clock::Instant::now());
             passkeys.accept_list(demo_ask, demo_passkeys_list());
         }
     }
 
-    /// `ready-passkeys`: the list, or with `QUILL_DEMO_PASSKEYS` set to
+    /// `ready-passkeys`: the list, or with `OXI_DEMO_PASSKEYS` set to
     /// `privacy`, `about` or `delete`, the Privacy and Security screen,
     /// the "Protect your account" box or the delete confirmation.
     fn demo_passkeys(&mut self, _: &mut Window, cx: &mut Context<Self>) {
         self.apply_demo_matrix_env(cx);
         self.seed_demo_passkeys();
-        match std::env::var("QUILL_DEMO_PASSKEYS")
+        match std::env::var("OXI_DEMO_PASSKEYS")
             .unwrap_or_default()
             .as_str()
         {
             "privacy" => {
-                self.open_settings(Some(quill::settings_catalog::Page::Privacy), cx);
+                self.open_settings(Some(oxi::settings_catalog::Page::Privacy), cx);
             }
             "about" => {
                 self.open_passkeys(cx);

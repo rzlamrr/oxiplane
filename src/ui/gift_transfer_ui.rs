@@ -15,23 +15,23 @@
 //! (`set_value` also drops the field's undo history); it is never stored.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::gift_manage_ui::{hint, stars};
 use super::gift_transfer_view::{StageView, stage_view};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::notification::Notification;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::gift_manage::{
+use oxi::gift_manage::{
     GiftEvent, ProbeOutcome, TransferPicker, TransferStage, fragment_gift_url,
 };
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::now_unix;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::now_unix;
 use std::cell::Cell;
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     /// "Transfer" on one of the user's collectibles.
     pub(super) fn open_gift_transfer(
         &mut self,
@@ -53,7 +53,7 @@ impl QuillApp {
             let _ = live.driver.fetch_contacts();
         }
         if let Some(manage) = self.gift_manage_mut() {
-            manage.flow = Some(quill::gift_manage::GiftFlow::Transfer(picker));
+            manage.flow = Some(oxi::gift_manage::GiftFlow::Transfer(picker));
         }
         self.open_box(crate::ui::shell::DialogKind::GiftTransfer);
         cx.notify();
@@ -133,8 +133,8 @@ impl QuillApp {
         });
         let to_wallet = self.session().is_some_and(|s| s.ton_wallet.can_use);
         if let Some(state) = state {
-            if to_wallet && state == quill::gift_manage::ExportState::Ready {
-                self.show_wallet_notice(quill::ton_wallet::WalletSurface::GiftToWallet, cx);
+            if to_wallet && state == oxi::gift_manage::ExportState::Ready {
+                self.show_wallet_notice(oxi::ton_wallet::WalletSurface::GiftToWallet, cx);
             } else {
                 self.edit_transfer(cx, |picker| picker.tap_export(state));
             }
@@ -162,7 +162,7 @@ impl QuillApp {
             }
             // The demo has no connection: straight to the password box.
             None => self.edit_transfer_to_password(cx, |picker| {
-                let probe = quill::ids::RequestId(0);
+                let probe = oxi::ids::RequestId(0);
                 picker.open_fragment(probe);
                 picker.probe_failed(Some(probe), ProbeOutcome::Other, None);
             }),
@@ -315,15 +315,15 @@ impl QuillApp {
     }
 
     pub(super) fn build_gift_transfer_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         // Escape or the close button on a step goes back to the list;
         // on the list it closes the picker.
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GiftTransfer, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GiftTransfer, |this, window, cx| {
                 let on_list = this
                     .session()
                     .and_then(|s| s.payments.gifts_manage.transfer())
@@ -388,7 +388,7 @@ crate::ui::shell::register_dialogs! {
                 s.payments.hub.received.is_open() && s.payments.gifts_manage.transfer().is_some()
             })
         },
-        QuillApp::build_gift_transfer_dialog,
+        OxiApp::build_gift_transfer_dialog,
     )
     .close(|app, window, cx| app.close_gift_transfer(window, cx)),
 }

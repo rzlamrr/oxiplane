@@ -2,7 +2,7 @@
 //! `webauthn/cable_box.cpp`):
 //!
 //! - Choose: the register or login title, the about line, the QR code on
-//!   a white card with the Quill mark in its centre, "Keep Bluetooth
+//!   a white card with the Oxiplane mark in its centre, "Keep Bluetooth
 //!   on…", the "Use a security key" pill and "Insert and touch your
 //!   security key." Without Bluetooth the about line says so and the QR
 //!   and its hint are left out.
@@ -15,7 +15,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::{CeremonyMode, CeremonySheet, CeremonyView};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::owned_image::OwnedImage;
 use crate::ui::shell::DialogKind;
 use gpui_kit::TestSupportExt;
@@ -23,7 +23,7 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
+use oxi::lang::{Key, keys, tr};
 use smallvec::SmallVec;
 use std::sync::{Arc, OnceLock};
 
@@ -36,7 +36,7 @@ const QR_CENTER: f32 = 64.;
 /// Image pixels per logical pixel, so the modules stay sharp on HiDPI.
 const QR_SCALE: u32 = 3;
 
-static LOGO_PNG: &[u8] = include_bytes!("../../../assets/icons/hicolor/128x128/apps/quill.png");
+static LOGO_PNG: &[u8] = include_bytes!("../../../assets/icons/hicolor/128x128/apps/oxi.png");
 
 /// The rendered QR code and its side in logical pixels.
 pub(super) struct CableQr {
@@ -148,7 +148,7 @@ fn hint(id: &'static str, key: Key, cx: &App) -> impl IntoElement {
         .child(tr(key))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The title and body of a phone sheet; `None` for the key sheets.
     pub(super) fn cable_sheet(
         &mut self,
@@ -239,7 +239,7 @@ impl QuillApp {
 
 /// The one bottom button of the phone and error sheets (tdesktop: a
 /// full-width light button, Close on the error, Cancel otherwise).
-pub(super) fn bottom_button(view: CeremonyView, cx: &mut Context<QuillApp>) -> Option<Button> {
+pub(super) fn bottom_button(view: CeremonyView, cx: &mut Context<OxiApp>) -> Option<Button> {
     let (id, label) = match view {
         CeremonyView::Sheet(CeremonySheet::Error(_)) => ("passkey-ceremony-close", keys::CLOSE),
         CeremonyView::Sheet(CeremonySheet::Choose { .. } | CeremonySheet::Continue)

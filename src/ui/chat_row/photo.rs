@@ -36,7 +36,7 @@ impl PhotoShape {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The outline of `chat_id`'s photo.
     pub(in crate::ui) fn chat_photo_shape(&self, chat_id: ChatId) -> PhotoShape {
         self.session()

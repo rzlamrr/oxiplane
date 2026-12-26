@@ -18,7 +18,7 @@ pub const CHANGELOG_URL: &str = crate::updater::RELEASES_URL;
 /// tdesktop `lng_settings_ask_sure`.
 pub const ASK_QUESTION_NOTE: &str = "Telegram Support is run by volunteers. They answer as fast as they can, but it may take a while.\n\nThe Telegram FAQ has troubleshooting tips and answers to most questions, so it is worth a look first.";
 
-/// The Settings footer line, for example `Quill 2026.10.9`.
+/// The Settings footer line, for example `Oxiplane 2026.10.9`.
 pub fn version_line(version: &str) -> String {
     format!("Oxiplane {version}")
 }
@@ -33,7 +33,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn footer_names_quill_and_the_version() {
+    fn footer_names_oxi_and_the_version() {
         assert_eq!(version_line("2026.10.9"), "Oxiplane 2026.10.9");
     }
 

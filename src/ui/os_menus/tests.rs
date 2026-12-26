@@ -6,25 +6,25 @@ use super::{
     DockEntry, DockOpenAccount, DockToggleNotifications, Registry, WindowMenuAddContact,
     WindowMenuNewGroup, dock_entries, register_actions,
 };
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::contacts::AddContactStage;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::AccountKey;
+use oxi::ids::AccountKey;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -134,7 +134,7 @@ fn a_second_create_keeps_the_import_in_flight(cx: &mut TestAppContext) {
         let dialog = app.dialogs.add_contact_dialog.as_mut().unwrap();
         let (first, phone) = (dialog.first_name_input.clone(), dialog.phone_input.clone());
         dialog.stage = AddContactStage::Importing {
-            request: quill::ids::RequestId(41),
+            request: oxi::ids::RequestId(41),
             name: "Ada".into(),
         };
         first.update(cx, |input, cx| input.set_value("Ada", window, cx));
@@ -146,7 +146,7 @@ fn a_second_create_keeps_the_import_in_flight(cx: &mut TestAppContext) {
         assert_eq!(
             dialog.stage,
             AddContactStage::Importing {
-                request: quill::ids::RequestId(41),
+                request: oxi::ids::RequestId(41),
                 name: "Ada".into()
             }
         );

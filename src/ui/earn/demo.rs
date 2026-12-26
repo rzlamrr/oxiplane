@@ -2,10 +2,10 @@
 //! Telegram).
 
 use super::fixture::*;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::earn::{EarnPanel, EarnPeer, EarnScreen};
+use oxi::earn::{EarnPanel, EarnPeer, EarnScreen};
 use std::sync::atomic::Ordering;
 
 register_demos![
@@ -13,52 +13,52 @@ register_demos![
         "ready-earn-monetization",
         "screenshot demo — channel Monetization page"
     )
-    .setup(QuillApp::demo_earn_monetization),
+    .setup(OxiApp::demo_earn_monetization),
     DemoSpec::chats(
         "ready-earn-monetization-end",
         "screenshot demo — channel Monetization page, scrolled to the balances"
     )
-    .setup(QuillApp::demo_earn_monetization_end),
+    .setup(OxiApp::demo_earn_monetization_end),
     DemoSpec::chats(
         "ready-earn-learn",
         "screenshot demo — Monetization learn box"
     )
-    .setup(QuillApp::demo_earn_learn),
+    .setup(OxiApp::demo_earn_learn),
     DemoSpec::chats(
         "ready-earn-bot-stars",
         "screenshot demo — bot Stars Balance page"
     )
-    .setup(QuillApp::demo_earn_bot_stars),
+    .setup(OxiApp::demo_earn_bot_stars),
     DemoSpec::chats(
         "ready-earn-affiliate-join",
         "screenshot demo — affiliate programs page"
     )
-    .setup(QuillApp::demo_earn_affiliate_join),
+    .setup(OxiApp::demo_earn_affiliate_join),
     DemoSpec::chats(
         "ready-earn-join-box",
         "screenshot demo — join an affiliate program"
     )
-    .setup(QuillApp::demo_earn_join_box),
+    .setup(OxiApp::demo_earn_join_box),
     DemoSpec::chats(
         "ready-earn-link-box",
         "screenshot demo — affiliate referral link"
     )
-    .setup(QuillApp::demo_earn_link_box),
+    .setup(OxiApp::demo_earn_link_box),
     DemoSpec::chats(
         "ready-earn-affiliate-setup",
         "screenshot demo — bot affiliate program setup"
     )
-    .setup(QuillApp::demo_earn_affiliate_setup),
+    .setup(OxiApp::demo_earn_affiliate_setup),
 ];
 
-impl QuillApp {
+impl OxiApp {
     /// Run a fixture on the demo session with the envelope sequence it
     /// continues.
     fn demo_earn_seed(
         &mut self,
         seed: impl FnOnce(
-            &mut quill::state::Session,
-            &std::sync::Arc<quill::diagnostics::MemorySink>,
+            &mut oxi::state::Session,
+            &std::sync::Arc<oxi::diagnostics::MemorySink>,
             &std::sync::atomic::AtomicU64,
         ),
     ) {

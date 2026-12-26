@@ -1,9 +1,9 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::payment_card::NewCredentials;
-use quill::telegram::envelope::{AddressData, OrderInfoData, PaymentFormData, PaymentFormTypeData};
+use oxi::lang::{keys, tr};
+use oxi::payment_card::NewCredentials;
+use oxi::telegram::envelope::{AddressData, OrderInfoData, PaymentFormData, PaymentFormTypeData};
 /// Slice P1: the payment checkout dialog. The text inputs mirror the
 /// `orderInfo` fields the invoice needs (`need_name` / `need_phone_number`
 /// / `need_email_address` / `need_shipping_address`, schema:4655); only
@@ -148,8 +148,8 @@ pub(crate) struct NewCard {
 }
 
 impl PaymentDialog {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
-        let mut input = |cx: &mut Context<QuillApp>, placeholder: &str| {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
+        let mut input = |cx: &mut Context<OxiApp>, placeholder: &str| {
             cx.new(|cx| {
                 TextareaState::new(window, cx)
                     .placeholder(placeholder)
@@ -186,7 +186,7 @@ impl PaymentDialog {
         &mut self,
         form: &PaymentFormData,
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) {
         if !self.awaiting_form() {
             return;
@@ -211,7 +211,7 @@ impl PaymentDialog {
 
     /// Prefill the order fields from the form's `saved_order_info`
     /// (schema:4720) so returning buyers don't retype.
-    fn prefill(&mut self, order: &OrderInfoData, window: &mut Window, cx: &mut Context<QuillApp>) {
+    fn prefill(&mut self, order: &OrderInfoData, window: &mut Window, cx: &mut Context<OxiApp>) {
         let mut set = |input: &Entity<TextareaState>, value: &str| {
             if !value.is_empty() {
                 input.update(cx, |input, cx| input.set_value(value, window, cx));
@@ -282,7 +282,7 @@ impl PaymentDialog {
 #[cfg(feature = "demo-capture")]
 mod tests {
     use super::{NewCard, PaymentCredentialChoice, PaymentMethod};
-    use quill::payment_card::NewCredentials;
+    use oxi::payment_card::NewCredentials;
 
     fn card() -> NewCard {
         NewCard {

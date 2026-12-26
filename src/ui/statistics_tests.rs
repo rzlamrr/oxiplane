@@ -5,17 +5,17 @@
 use super::fixture::{
     ZOOM_TOKEN, seed_channel_statistics, seed_message_statistics, seed_zoomed_day,
 };
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Bounds, Entity, Modifiers, Pixels, TestAppContext, VisualTestContext, point, px,
     size,
 };
-use quill::state::{InfoPanelTarget, StatsPage};
+use oxi::state::{InfoPanelTarget, StatsPage};
 
 const CHANNEL: i64 = 13;
 
@@ -26,7 +26,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_statistics(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_statistics(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
@@ -34,7 +34,7 @@ fn open_statistics(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestCont
     // Tall enough that the whole panel is on screen.
     let handle = cx.open_window(size(px(1200.), px(5000.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -42,10 +42,10 @@ fn open_statistics(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestCont
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     app.update_in(&mut vcx, |app, window, cx| {
@@ -171,13 +171,13 @@ fn export_builds_the_page_workbook(cx: &mut TestAppContext) {
         assert!(names.contains(&"Notifications"));
         assert!(!names.contains(&"New followers by source"));
         assert!(name.ends_with(".xlsx"));
-        assert!(!quill::stat_chart::serialize_workbook(&sheets).is_empty());
+        assert!(!oxi::stat_chart::serialize_workbook(&sheets).is_empty());
         seed_message_statistics(session, CHANNEL, CHANNEL);
         // The reactions graph is still loading: no workbook that lacks it.
         assert!(crate::ui::statistics_export::page_workbook(session, CHANNEL).is_none());
         // A failed request is never re-asked by the page, so it must not
         // hold the export back: the workbook comes without that sheet.
-        let key = quill::state::GraphKey {
+        let key = oxi::state::GraphKey {
             chat_id: CHANNEL,
             token: "message-reactions".into(),
             x: 0,
@@ -186,13 +186,13 @@ fn export_builds_the_page_workbook(cx: &mut TestAppContext) {
             .groups
             .stats
             .graphs
-            .insert(key.clone(), quill::state::GraphFetch::Failed("boom".into()));
+            .insert(key.clone(), oxi::state::GraphFetch::Failed("boom".into()));
         let (sheets, _) =
             crate::ui::statistics_export::page_workbook(session, CHANNEL).expect("failed graph");
         assert!(!sheets.iter().any(|s| s.name == "Reactions"));
         session.groups.stats.graphs.insert(
             key,
-            quill::state::GraphFetch::Loaded(quill::telegram::envelope::StatisticalGraph::Error {
+            oxi::state::GraphFetch::Loaded(oxi::telegram::envelope::StatisticalGraph::Error {
                 error_message: String::new(),
             }),
         );
@@ -208,7 +208,7 @@ fn export_builds_the_page_workbook(cx: &mut TestAppContext) {
         session
             .groups
             .stats
-            .set_page(CHANNEL, quill::state::StatsPage::Message(9));
+            .set_page(CHANNEL, oxi::state::StatsPage::Message(9));
         assert!(crate::ui::statistics_export::page_workbook(session, CHANNEL).is_none());
     });
 }
@@ -279,7 +279,7 @@ fn a_recent_post_opens_its_statistics_and_back_returns(cx: &mut TestAppContext) 
 /// graphs' JSON, so their parsed charts (cached by buffer address) hit.
 #[gpui_kit::test]
 fn a_redraw_shares_the_loaded_statistics(cx: &mut TestAppContext) {
-    use quill::state::ChatStatisticsFetch;
+    use oxi::state::ChatStatisticsFetch;
     let (app, vcx) = open_statistics(cx);
     app.read_with(&vcx, |app, _| {
         let held = &app.session().expect("session").groups.chat_statistics;
@@ -296,7 +296,7 @@ fn a_redraw_shares_the_loaded_statistics(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_graph_that_failed_to_load_shows_its_reason_and_retry(cx: &mut TestAppContext) {
-    use quill::state::{GraphFetch, GraphKey};
+    use oxi::state::{GraphFetch, GraphKey};
     let (app, mut vcx) = open_statistics(cx);
     let vcx = &mut vcx;
     assert!(vcx.update(|window, _| window.try_find("stat-graph-retry-stats-13-mute").is_none()));

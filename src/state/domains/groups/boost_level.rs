@@ -1,5 +1,5 @@
 //! `supergroup.boost_level` updates: when a channel's level moves, whatever
-//! boost status Quill cached for it (level, boost count, next-level goal)
+//! boost status Oxiplane cached for it (level, boost count, next-level goal)
 //! is out of date.
 
 use crate::state::fetch::Fetch;

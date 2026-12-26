@@ -2,9 +2,9 @@
 //! shows the server's localized error or a short sentence, never a struct
 //! dump; the raw error goes to the debug log instead.
 
-use quill::connect::ConnectSendError;
-use quill::lang::{Key, keys, tr, tr_with, trn_with};
-use quill::telegram::envelope::{ErrorClass, TdError};
+use oxi::connect::ConnectSendError;
+use oxi::lang::{Key, keys, tr, tr_with, trn_with};
+use oxi::telegram::envelope::{ErrorClass, TdError};
 
 /// An error a screen can describe to the user.
 pub(crate) trait UserError: std::fmt::Debug {
@@ -41,9 +41,9 @@ impl UserError for ConnectSendError {
     }
 }
 
-impl UserError for quill::composer::PrepareError {
+impl UserError for oxi::composer::PrepareError {
     fn user_text(&self) -> String {
-        use quill::composer::PrepareError;
+        use oxi::composer::PrepareError;
         match self {
             PrepareError::Video => tr(keys::Q_CHAT_COULD_NOT_READ_VIDEO_DURATION),
             PrepareError::VideoNote => tr(keys::Q_CHAT_VIDEO_NOTE_MUST_BE_A),
@@ -92,7 +92,7 @@ impl UserError for TdError {
 
 /// The sentence for `err`, with the raw error written to the debug log.
 pub(crate) fn user_error(err: &impl UserError) -> String {
-    quill::advanced::debug_mode::debug_log(&format!("error shown to the user: {err:?}"));
+    oxi::advanced::debug_mode::debug_log(&format!("error shown to the user: {err:?}"));
     err.user_text()
 }
 
@@ -110,7 +110,7 @@ pub(crate) fn user_error_doing(what: &str, err: &impl UserError) -> String {
 }
 
 fn failed_action(sentence: String, err: &impl UserError) -> String {
-    quill::advanced::debug_mode::debug_log(&format!("error shown to the user: {err:?}"));
+    oxi::advanced::debug_mode::debug_log(&format!("error shown to the user: {err:?}"));
     if err.is_generic() {
         sentence
     } else {
@@ -121,9 +121,9 @@ fn failed_action(sentence: String, err: &impl UserError) -> String {
 #[cfg(test)]
 mod tests {
     use super::UserError;
-    use quill::connect::ConnectSendError;
-    use quill::lang::{keys, tr};
-    use quill::telegram::envelope::TdError;
+    use oxi::connect::ConnectSendError;
+    use oxi::lang::{keys, tr};
+    use oxi::telegram::envelope::TdError;
 
     #[test]
     fn send_errors_become_plain_sentences() {

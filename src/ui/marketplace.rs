@@ -1,17 +1,17 @@
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::MessageSender;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::MessageSender;
 
-impl QuillApp {
+impl OxiApp {
     /// Open "Buy a collectible by name" for `chat`, the chat it buys for
     /// until it closes (`PaymentUi::marketplace`).
     pub(super) fn open_marketplace_for(
@@ -135,12 +135,12 @@ impl QuillApp {
     }
     pub(super) fn build_marketplace_dialog(
         app: &Entity<Self>,
-        shell: &Entity<QuillShell>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Marketplace, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Marketplace, |this, _, cx| {
                 this.close_marketplace_box();
                 cx.notify();
             });
@@ -343,7 +343,7 @@ crate::ui::shell::register_dialogs! {
     Marketplace => DialogSpec::new(
         4100,
         |app| app.payments.marketplace.is_open(),
-        QuillApp::build_marketplace_dialog,
+        OxiApp::build_marketplace_dialog,
     )
     .close(|app, _, cx| { app.close_marketplace_box(); cx.notify(); }),
 }

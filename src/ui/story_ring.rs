@@ -1,13 +1,13 @@
 //! Story ring around a chat-list avatar (tdesktop
 //! `Dialogs::Row::PaintCornerBadgeFrame`, `dialogs/dialogs_row.cpp:520-580`).
-//! Geometry lives in `quill::story_ring`; this paints it.
+//! Geometry lives in `oxi::story_ring`; this paints it.
 #![deny(clippy::indexing_slicing)]
 
 use super::chat_theme::accent_strong;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::story_ring::{READ_WIDTH, RingArc, StoryRing, UNREAD_WIDTH, arcs};
-use quill::story_upload_ring::{RingFrame, RingInk};
+use oxi::story_ring::{READ_WIDTH, RingArc, StoryRing, UNREAD_WIDTH, arcs};
+use oxi::story_upload_ring::{RingFrame, RingInk};
 
 /// Unread arcs: the accent, lighter towards the top right
 /// (`Ui::UnreadStoryOutlineGradient` runs top-right to bottom-left).
@@ -41,7 +41,7 @@ fn arc_points(center: Point<Pixels>, half: f32, arc: &RingArc) -> Vec<Point<Pixe
             // Counter-clockwise from 3 o'clock; screen y points down.
             let angle = (arc.start + arc.sweep * step as f32 / steps as f32).to_radians();
             let (cos, sin) = (angle.cos(), angle.sin());
-            let reach = quill::oxi::look::rounded_edge_distance(half, corner, cos, sin);
+            let reach = oxi::oxi::look::rounded_edge_distance(half, corner, cos, sin);
             point(center.x + px(reach * cos), center.y - px(reach * sin))
         })
         .collect()

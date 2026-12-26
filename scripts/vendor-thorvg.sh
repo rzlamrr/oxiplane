@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copy the part of ThorVG that Quill builds (CPU engine, Lottie loader without
-# expressions, raw loader, C API; loaders live under src/modules since v1.1.4) into third_party/thorvg/, apply Quill's patch,
+# Copy the part of ThorVG that Oxiplane builds (CPU engine, Lottie loader without
+# expressions, raw loader, C API; loaders live under src/modules since v1.1.4) into third_party/thorvg/, apply Oxiplane's patch,
 # and record the tag and commit in third_party/thorvg/VERSION. build.rs compiles
 # it with `cc`.
 #

@@ -1,13 +1,13 @@
 //! End-to-end GPUI UI and permutation-matrix tests for TDLib parity slice #1.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::chat_theme::set_theme_mode;
 use crate::ui::dialogs::ProfileDialog;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::reactions::apply_ready_reactions;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::tdlib_parity_slice1_demo::{
     PARITY_CHANNEL_CHAT, PARITY_CHECKLIST_CHAT, PARITY_CHECKLIST_MSG, PARITY_DL_ACTIVE,
     PARITY_DL_DONE, PARITY_DL_PAUSED, PARITY_FORUM_CHAT, PARITY_FORUM_TOPIC, PARITY_PRIVATE_CHAT,
@@ -16,17 +16,17 @@ use crate::ui::tdlib_parity_slice1_demo::{
 use gpui_kit::component::{Root, ThemeMode};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, point, px, size};
-use quill::composer::DraftTopic;
-use quill::density::Density;
-use quill::folder_icons::FolderTabsView;
-use quill::glass::{GlassCoverage, Glassiness, Material};
-use quill::ids::MessageId;
-use quill::layout_style::LayoutStyle;
-use quill::local_time::now_unix;
-use quill::profile_tab::ProfileTab;
-use quill::search_filters::local_day_number;
-use quill::state::{CalendarMode, DownloadClearScope, InfoPanelTarget, Session};
-use quill::telegram::envelope::ChatKind;
+use oxi::composer::DraftTopic;
+use oxi::density::Density;
+use oxi::folder_icons::FolderTabsView;
+use oxi::glass::{GlassCoverage, Glassiness, Material};
+use oxi::ids::MessageId;
+use oxi::layout_style::LayoutStyle;
+use oxi::local_time::now_unix;
+use oxi::profile_tab::ProfileTab;
+use oxi::search_filters::local_day_number;
+use oxi::state::{CalendarMode, DownloadClearScope, InfoPanelTarget, Session};
+use oxi::telegram::envelope::ChatKind;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -108,19 +108,19 @@ fn open_app_failed() -> bool {
 fn open_app(
     cx: &mut TestAppContext,
     tag: &'static str,
-) -> Option<(Entity<QuillApp>, Entity<QuillShell>, VisualTestContext)> {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir(tag));
+) -> Option<(Entity<OxiApp>, Entity<OxiShell>, VisualTestContext)> {
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir(tag));
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
-    let app_slot: Rc<Cell<Option<Entity<QuillApp>>>> = Rc::new(Cell::new(None));
-    let shell_slot: Rc<Cell<Option<Entity<QuillShell>>>> = Rc::new(Cell::new(None));
+    let app_slot: Rc<Cell<Option<Entity<OxiApp>>>> = Rc::new(Cell::new(None));
+    let shell_slot: Rc<Cell<Option<Entity<OxiShell>>>> = Rc::new(Cell::new(None));
     let app_out = app_slot.clone();
     let shell_out = shell_slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1200.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         app_out.set(Some(view));
         shell_out.set(Some(shell.clone()));
         Root::new(shell, window, cx)
@@ -139,7 +139,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn apply_variant(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, v: MatrixVariant) {
+fn apply_variant(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, v: MatrixVariant) {
     vcx.simulate_resize(size(px(v.width), px(v.height)));
     app.update_in(vcx, |app, window, cx| {
         set_theme_mode(v.theme, Some(window), cx);
@@ -158,9 +158,9 @@ fn apply_variant(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, v: MatrixV
 }
 
 fn with_demo_session(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
-    f: impl FnOnce(&QuillApp, &mut Session),
+    f: impl FnOnce(&OxiApp, &mut Session),
 ) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(mut session) = app.demo_session.take() {
@@ -191,7 +191,7 @@ fn assert_debug_present(vcx: &mut VisualTestContext, selector: &'static str, var
 fn checklist_edit_matrix_and_preserves_completion(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("parity-checklist-edit");
     let Some((app, shell, mut vcx)) = open_app(cx, "parity-checklist-edit") else {
-        assert!(open_app_failed(), "open_app must initialize QuillApp");
+        assert!(open_app_failed(), "open_app must initialize OxiApp");
         return;
     };
     let vcx = &mut vcx;
@@ -243,7 +243,7 @@ fn checklist_edit_matrix_and_preserves_completion(cx: &mut TestAppContext) {
 fn downloads_queue_controls_matrix_and_actions(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("parity-downloads-controls");
     let Some((app, _shell, mut vcx)) = open_app(cx, "parity-downloads-controls") else {
-        assert!(open_app_failed(), "open_app must initialize QuillApp");
+        assert!(open_app_failed(), "open_app must initialize OxiApp");
         return;
     };
     let vcx = &mut vcx;
@@ -307,7 +307,7 @@ fn downloads_queue_controls_matrix_and_actions(cx: &mut TestAppContext) {
 fn clear_all_drafts_matrix_and_secret_exclusion(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("parity-clear-drafts");
     let Some((app, _shell, mut vcx)) = open_app(cx, "parity-clear-drafts") else {
-        assert!(open_app_failed(), "open_app must initialize QuillApp");
+        assert!(open_app_failed(), "open_app must initialize OxiApp");
         return;
     };
     let vcx = &mut vcx;
@@ -361,7 +361,7 @@ fn clear_all_drafts_matrix_and_secret_exclusion(cx: &mut TestAppContext) {
 fn clear_recent_reactions_matrix_and_clearing(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("parity-clear-reactions");
     let Some((app, _shell, mut vcx)) = open_app(cx, "parity-clear-reactions") else {
-        assert!(open_app_failed(), "open_app must initialize QuillApp");
+        assert!(open_app_failed(), "open_app must initialize OxiApp");
         return;
     };
     let vcx = &mut vcx;
@@ -381,7 +381,7 @@ fn clear_recent_reactions_matrix_and_clearing(cx: &mut TestAppContext) {
             {
                 opts.recent = ["❤", "👍", "🔥"]
                     .into_iter()
-                    .map(|e| quill::state::ReactionChoice::Emoji(e.to_string()))
+                    .map(|e| oxi::state::ReactionChoice::Emoji(e.to_string()))
                     .collect();
             }
             app.demo_session = Some(session);
@@ -422,7 +422,7 @@ fn clear_recent_reactions_matrix_and_clearing(cx: &mut TestAppContext) {
 fn forum_topic_notifications_matrix_and_reset(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("parity-topic-notify");
     let Some((app, shell, mut vcx)) = open_app(cx, "parity-topic-notify") else {
-        assert!(open_app_failed(), "open_app must initialize QuillApp");
+        assert!(open_app_failed(), "open_app must initialize OxiApp");
         return;
     };
     let vcx = &mut vcx;
@@ -492,7 +492,7 @@ fn forum_topic_notifications_matrix_and_reset(cx: &mut TestAppContext) {
 fn suggest_user_birthday_matrix_and_eligibility(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("parity-suggest-birthday");
     let Some((app, _shell, mut vcx)) = open_app(cx, "parity-suggest-birthday") else {
-        assert!(open_app_failed(), "open_app must initialize QuillApp");
+        assert!(open_app_failed(), "open_app must initialize OxiApp");
         return;
     };
     let vcx = &mut vcx;
@@ -551,7 +551,7 @@ fn suggest_user_birthday_matrix_and_eligibility(cx: &mut TestAppContext) {
 fn channel_main_profile_tab_matrix_and_update(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("parity-channel-main-tab");
     let Some((app, shell, mut vcx)) = open_app(cx, "parity-channel-main-tab") else {
-        assert!(open_app_failed(), "open_app must initialize QuillApp");
+        assert!(open_app_failed(), "open_app must initialize OxiApp");
         return;
     };
     let vcx = &mut vcx;
@@ -606,7 +606,7 @@ fn channel_main_profile_tab_matrix_and_update(cx: &mut TestAppContext) {
 fn secret_chat_search_matrix(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("parity-secret-search");
     let Some((app, _shell, mut vcx)) = open_app(cx, "parity-secret-search") else {
-        assert!(open_app_failed(), "open_app must initialize QuillApp");
+        assert!(open_app_failed(), "open_app must initialize OxiApp");
         return;
     };
     let vcx = &mut vcx;
@@ -647,7 +647,7 @@ fn secret_chat_search_matrix(cx: &mut TestAppContext) {
 fn delete_by_date_matrix_and_chat_type_gating(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("parity-delete-by-date");
     let Some((app, _shell, mut vcx)) = open_app(cx, "parity-delete-by-date") else {
-        assert!(open_app_failed(), "open_app must initialize QuillApp");
+        assert!(open_app_failed(), "open_app must initialize OxiApp");
         return;
     };
     let vcx = &mut vcx;

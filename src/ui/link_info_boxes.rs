@@ -8,8 +8,8 @@
 //! of it is translated, and an Apply Language button that switches the
 //! interface the same way Settings → Language does.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_base::{Disableable, StyledExt};
@@ -18,10 +18,10 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::deep_link_types::{gift_duration, gift_reason, language_progress};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{GiftCodeLookup, LanguageLinkLookup, Session};
-use quill::telegram::envelope::MessageSender;
+use oxi::deep_link_types::{gift_duration, gift_reason, language_progress};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{GiftCodeLookup, LanguageLinkLookup, Session};
+use oxi::telegram::envelope::MessageSender;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -89,10 +89,10 @@ pub(super) fn finish_tracked(
 /// cards and for a code TDLib did not share.
 pub(super) fn gift_code_open_button(
     row_id: u64,
-    card: &quill::telegram::envelope::GiftCard,
-    cx: &mut Context<QuillApp>,
+    card: &oxi::telegram::envelope::GiftCard,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
-    if card.kind != quill::telegram::envelope::GiftCardKind::GiftCode || card.gift_code.0.is_empty()
+    if card.kind != oxi::telegram::envelope::GiftCardKind::GiftCode || card.gift_code.0.is_empty()
     {
         return None;
     }
@@ -109,7 +109,7 @@ pub(super) fn gift_code_open_button(
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     fn link_info_session_mut(&mut self) -> Option<&mut Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
@@ -260,7 +260,7 @@ impl QuillApp {
         if info.creation_date > 0 {
             body = body.child(info_row(
                 tr(keys::GIFT_LINK_LABEL_DATE),
-                quill::local_time::full_stamp(&quill::local_time::civil_local(info.creation_date)),
+                oxi::local_time::full_stamp(&oxi::local_time::civil_local(info.creation_date)),
             ));
         }
         if used {
@@ -269,7 +269,7 @@ impl QuillApp {
                     keys::GIFT_LINK_USED_FOOTER,
                     &[(
                         "date",
-                        &(quill::local_time::full_stamp(&quill::local_time::civil_local(
+                        &(oxi::local_time::full_stamp(&oxi::local_time::civil_local(
                             info.use_date,
                         )))
                         .to_string(),
@@ -298,13 +298,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_gift_code_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GiftCodeLink, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GiftCodeLink, |this, _, cx| {
                 this.close_gift_code_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -424,13 +424,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_language_link_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::LanguageLink, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::LanguageLink, |this, _, cx| {
                 this.close_language_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -445,7 +445,7 @@ impl QuillApp {
                     )))
                     .on_close(on_close.clone());
             };
-            let current = quill::lang::current_pack_id();
+            let current = oxi::lang::current_pack_id();
             let body = Self::language_body(&lookup, &current);
             let can_apply = lookup
                 .info()
@@ -494,7 +494,7 @@ crate::ui::shell::register_dialogs! {
     GiftCodeLink => DialogSpec::new(
         2910,
         |app| app.session().is_some_and(|s| s.payments.gift_code.is_some()),
-        QuillApp::build_gift_code_dialog,
+        OxiApp::build_gift_code_dialog,
     )
     .close(|app, _, cx| app.close_gift_code_box(cx)),
 
@@ -502,7 +502,7 @@ crate::ui::shell::register_dialogs! {
     LanguageLink => DialogSpec::new(
         2920,
         |app| app.session().is_some_and(|s| s.settings.language_link.is_some()),
-        QuillApp::build_language_link_dialog,
+        OxiApp::build_language_link_dialog,
     )
     .close(|app, _, cx| app.close_language_box(cx)),
 }

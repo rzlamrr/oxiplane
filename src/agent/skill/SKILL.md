@@ -1,5 +1,5 @@
 ---
-name: quill
+name: oxi
 description: Read and send the user's Telegram messages through Oxiplane, the desktop Telegram client running on this computer. Use when the user asks about their Telegram chats, unread messages, saved links, groups, channels or bots, or wants a message sent, a reply drafted or a chat searched, and Oxiplane's Agent access is on.
 ---
 
@@ -12,7 +12,7 @@ to Oxiplane. Nothing goes to any server except the Telegram traffic Oxiplane wou
 make anyway.
 
 The full reference is [guide.md](guide.md), next to this file. It is the
-same text as Oxiplane's `quill://guide` resource. Read it before you use a
+same text as Oxiplane's `oxi://guide` resource. Read it before you use a
 tool for the first time in a session.
 
 ## Setup
@@ -20,41 +20,41 @@ tool for the first time in a session.
 Agent access is off by default. The user turns it on in Oxiplane under
 Settings > Advanced > Agent access. You can't turn it on yourself.
 
-If you have Oxiplane's MCP tools (`quill_status`, `list_chats` and so on), use
+If you have Oxiplane's MCP tools (`oxi_status`, `list_chats` and so on), use
 them. If not, use the command line, which reaches the same tools in the
 same running Oxiplane:
 
-    quill agent status
-    quill agent --help
+    oxi agent status
+    oxi agent --help
 
-`quill` is Oxiplane's own executable. If `quill` is "command not found",
-the `quill` command isn't installed: run Oxiplane by its full path, and offer
+`oxi` is Oxiplane's own executable. If `oxi` is "command not found",
+the `oxi` command isn't installed: run Oxiplane by its full path, and offer
 the user `<full path> agent install-command` (or Settings > Agent access >
-Terminal command > Install), which puts `quill` on their PATH. The
+Terminal command > Install), which puts `oxi` on their PATH. The
 installers put the executable here:
 
-- macOS: `/Applications/Quill.app/Contents/MacOS/quill`
-- Windows: `%LOCALAPPDATA%\Programs\Quill\quill.exe` (run `quill-cli.exe`
+- macOS: `/Applications/Oxiplane.app/Contents/MacOS/oxi`
+- Windows: `%LOCALAPPDATA%\Programs\Oxiplane\oxi.exe` (run `oxi-cli.exe`
   beside it)
-- Linux: `~/.local/bin/quill`
+- Linux: `~/.local/bin/oxi`
 
-On Windows, run the command line through `quill-cli.exe` in the same
-folder (`quill-cli agent status`). It waits for the answer and passes the
-exit code on. `quill.exe` is a windowed program, so a terminal doesn't
+On Windows, run the command line through `oxi-cli.exe` in the same
+folder (`oxi-cli agent status`). It waits for the answer and passes the
+exit code on. `oxi.exe` is a windowed program, so a terminal doesn't
 wait for it and `%ERRORLEVEL%` never gets its code.
 
-`quill agent connect claude-code --print` prints the path of the copy you
+`oxi agent connect claude-code --print` prints the path of the copy you
 ran. To add Oxiplane as an MCP server instead, the user runs:
 
-    quill agent connect claude-code      # prints the `claude mcp add` line
-    quill agent connect claude-desktop   # shows or writes (--yes) the config
-    quill agent connect cursor
+    oxi agent connect claude-code      # prints the `claude mcp add` line
+    oxi agent connect claude-desktop   # shows or writes (--yes) the config
+    oxi agent connect cursor
 
 ## Start here
 
-Call `quill_status` (`quill agent status`). It shows the signed-in account,
+Call `oxi_status` (`oxi agent status`). It shows the signed-in account,
 the chats you may use and with what scope, and the tools that work right
-now. `quill agent describe` prints every tool's input schema, an example
+now. `oxi agent describe` prints every tool's input schema, an example
 and the output shape as JSON.
 
 ## Grants
@@ -119,35 +119,35 @@ link or the chat's title.
 
 Catch up on what's new:
 
-    quill agent unread
+    oxi agent unread
     # MCP: list_unread {}
 
 Find a chat and read it:
 
-    quill agent chats --query design
-    quill agent messages --chat -1001234567890 --limit 30
+    oxi agent chats --query design
+    oxi agent messages --chat -1001234567890 --limit 30
 
 Find a link the user saved:
 
-    quill agent search --chat saved --query github
-    quill agent message --chat saved --message-id 4194304
+    oxi agent search --chat saved --query github
+    oxi agent message --chat saved --message-id 4194304
 
 Message a bot and wait for its answer:
 
-    quill agent send --chat @some_bot --text /start
-    quill agent wait --chat @some_bot --timeout-seconds 60
+    oxi agent send --chat @some_bot --text /start
+    oxi agent wait --chat @some_bot --timeout-seconds 60
 
 Leave a reply for the user to check and send:
 
-    quill agent set_draft --chat "Ann Lee" --text "Sounds good, see you at 6"
+    oxi agent set_draft --chat "Ann Lee" --text "Sounds good, see you at 6"
 
 Any tool, from a script, with JSON in and out:
 
-    quill agent call read_history --json '{"chat": "saved", "limit": 10}'
+    oxi agent call read_history --json '{"chat": "saved", "limit": 10}'
 
 ## Errors
 
-Every error says what to do next. `quill agent` also exits with a code that
+Every error says what to do next. `oxi agent` also exits with a code that
 tells scripts what went wrong (`--json` prints `{"error": {"kind",
 "exit_code", "message"}}`):
 
@@ -155,7 +155,7 @@ tells scripts what went wrong (`--json` prints `{"error": {"kind",
 | --- | --- | --- |
 | 0 | ok | Done. |
 | 1 | tool_error | Read the message: "Chat not granted" means `request_access`, "declined this in Oxiplane" means the user said no. |
-| 2 | usage | Fix the command; `quill agent help <command>`. |
+| 2 | usage | Fix the command; `oxi agent help <command>`. |
 | 3 | not_running | Ask the user to open Oxiplane, or pass `--start`. |
 | 4 | access_off | Ask the user to turn on Agent access in Oxiplane. |
 | 5 | token | Oxiplane has no token yet or refused it, its data folder wasn't found, or it's another user's Oxiplane. Retry; if it keeps failing, ask the user to restart Oxiplane. |

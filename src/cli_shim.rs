@@ -1,11 +1,11 @@
-//! `quill-cli`: runs the Quill executable next to it with the same
+//! `oxi-cli`: runs the Oxiplane executable next to it with the same
 //! arguments, waits for it, copies its output and exits with its code.
 //!
-//! On Windows, release builds of quill.exe use the GUI subsystem (no console
-//! window when Quill opens), so cmd and PowerShell don't wait for it: its
+//! On Windows, release builds of oxi.exe use the GUI subsystem (no console
+//! window when Oxiplane opens), so cmd and PowerShell don't wait for it: its
 //! output lands after the next prompt and %ERRORLEVEL% never gets its exit
-//! code. quill-cli.exe is a console program, so the terminal waits for it,
-//! and `quill-cli agent status` behaves like any command-line tool. The
+//! code. oxi-cli.exe is a console program, so the terminal waits for it,
+//! and `oxi-cli agent status` behaves like any command-line tool. The
 //! output comes through pipes, which a GUI program writes to normally.
 //!
 //! It uses only std, so it stays small and doesn't link the app.
@@ -14,13 +14,13 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 
-/// The exit code when Quill's executable can't be run (`quill agent`'s
+/// The exit code when Oxiplane's executable can't be run (`oxi agent`'s
 /// "local file" code).
 const CANNOT_RUN: u8 = 8;
 
-/// The Quill executable beside `shim`.
+/// The Oxiplane executable beside `shim`.
 fn sibling(shim: &Path) -> PathBuf {
-    shim.with_file_name(if cfg!(windows) { "quill.exe" } else { "quill" })
+    shim.with_file_name(if cfg!(windows) { "oxi.exe" } else { "oxi" })
 }
 
 /// Copy `from` to `to` until it closes; a closed `to` just stops the copy.
@@ -30,11 +30,11 @@ fn pump(mut from: impl std::io::Read, mut to: impl Write) {
 }
 
 fn main() -> ExitCode {
-    let quill = match std::env::current_exe() {
+    let oxi = match std::env::current_exe() {
         Ok(shim) => sibling(&shim),
         Err(e) => return fail(&format!("could not find its own path ({e})")),
     };
-    let child = Command::new(&quill)
+    let child = Command::new(&oxi)
         .args(std::env::args_os().skip(1))
         .stdin(Stdio::inherit())
         .stdout(Stdio::piped())
@@ -42,7 +42,7 @@ fn main() -> ExitCode {
         .spawn();
     let mut child = match child {
         Ok(child) => child,
-        Err(e) => return fail(&format!("could not run {} ({e})", quill.display())),
+        Err(e) => return fail(&format!("could not run {} ({e})", oxi.display())),
     };
     let out = child
         .stdout
@@ -63,14 +63,14 @@ fn main() -> ExitCode {
                 .and_then(|code| u8::try_from(code).ok())
                 .unwrap_or(1),
         ),
-        Err(e) => fail(&format!("lost {} ({e})", quill.display())),
+        Err(e) => fail(&format!("lost {} ({e})", oxi.display())),
     }
 }
 
 fn fail(what: &str) -> ExitCode {
     let _ = writeln!(
         std::io::stderr().lock(),
-        "quill-cli {what}. It runs the Oxiplane executable in its own folder; reinstall Oxiplane if that is missing."
+        "oxi-cli {what}. It runs the Oxiplane executable in its own folder; reinstall Oxiplane if that is missing."
     );
     ExitCode::from(CANNOT_RUN)
 }
@@ -81,9 +81,9 @@ mod tests {
     use std::path::Path;
 
     #[test]
-    fn runs_the_quill_beside_it() {
-        let quill = sibling(Path::new("/opt/Quill/quill-cli"));
-        let want = if cfg!(windows) { "quill.exe" } else { "quill" };
-        assert_eq!(quill, Path::new("/opt/Quill").join(want));
+    fn runs_the_oxi_beside_it() {
+        let oxi = sibling(Path::new("/opt/Oxiplane/oxi-cli"));
+        let want = if cfg!(windows) { "oxi.exe" } else { "oxi" };
+        assert_eq!(oxi, Path::new("/opt/Oxiplane").join(want));
     }
 }

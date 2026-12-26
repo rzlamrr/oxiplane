@@ -2,7 +2,7 @@
 //! `playEffectOnRead`).
 //!
 //! A message sent with an effect plays it over the chat when its badge first
-//! shows while the effect has not played (`quill::message_effect_watch`:
+//! shows while the effect has not played (`oxi::message_effect_watch`:
 //! an incoming message that was unread when it arrived, or one sent from
 //! here), and again whenever the badge is clicked. Each window plays the
 //! effects of the chat it shows, over its own history. The first kind is
@@ -16,16 +16,16 @@
 //! effects there.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_effect_badge::{self as badge, Key};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::emoji_interaction::EmojiEffect;
-use quill::ids::{ChatId, MessageId};
-use quill::message_effects::{EffectAnimation, MessageEffect};
-use quill::power_saving::{self, Flag};
-use quill::state::Session;
-use quill::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::clock::Instant;
+use oxi::emoji_interaction::EmojiEffect;
+use oxi::ids::{ChatId, MessageId};
+use oxi::message_effects::{EffectAnimation, MessageEffect};
+use oxi::power_saving::{self, Flag};
+use oxi::state::Session;
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
 use std::cell::RefCell;
 use std::time::Duration;
 
@@ -80,7 +80,7 @@ fn playable(effect: &MessageEffect) -> Option<EffectAnimation> {
         .filter(|animation| matches!(animation.format, StickerFormat::Tgs | StickerFormat::Webm))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The chats some window shows now (main window and chat windows). The
     /// effect bookkeeping of any other chat goes.
     pub(super) fn chats_on_screen(&self) -> Vec<i64> {
@@ -130,9 +130,9 @@ impl QuillApp {
                         .stickers
                         .effects
                         .watch
-                        .mark_watched(quill::ids::ChatMessage::new(
-                            quill::ids::ChatId(key.0),
-                            quill::ids::MessageId(key.1),
+                        .mark_watched(oxi::ids::ChatMessage::new(
+                            oxi::ids::ChatId(key.0),
+                            oxi::ids::MessageId(key.1),
                         ))
                 })
                 .collect(),
@@ -228,7 +228,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::playable;
-    use quill::message_effects::{EffectKind, MessageEffect};
+    use oxi::message_effects::{EffectKind, MessageEffect};
 
     #[test]
     fn an_effect_without_an_animation_cannot_play() {

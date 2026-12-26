@@ -20,7 +20,7 @@ fn session(endpoint: &Endpoint, lines: &[String]) -> Vec<Value> {
         .unwrap_or_else(|e| panic!("write: {e}"));
     let mut reader = BufReader::new(&stream);
     let mut answers = Vec::new();
-    // One answer per request (the auth answer included), or until Quill hangs up.
+    // One answer per request (the auth answer included), or until Oxiplane hangs up.
     for _ in 0..lines.len().max(1) {
         let mut line = String::new();
         if reader.read_line(&mut line).unwrap_or(0) == 0 {
@@ -40,7 +40,7 @@ fn agents_need_the_switch_and_this_launchs_token() {
     // Taken first: listening publishes the token, which another socket
     // test may be counting on.
     let _guard = crate::locks::lock_or_recover(&access::TEST_LOCK);
-    let root = crate::scratch::process_dir("quill-agent-socket");
+    let root = crate::scratch::process_dir("oxi-agent-socket");
     let endpoint = Endpoint::for_root(&root);
     assert_eq!(
         acquire(&endpoint, &[], |_| ()).ok(),
@@ -85,14 +85,14 @@ fn agents_need_the_switch_and_this_launchs_token() {
         &[
             auth(&token),
             json!({"jsonrpc": "2.0", "id": 2, "method": "ping"}).to_string(),
-            json!({"jsonrpc": "2.0", "id": 3, "method": "resources/read", "params": {"uri": "quill://guide"}}).to_string(),
+            json!({"jsonrpc": "2.0", "id": 3, "method": "resources/read", "params": {"uri": "oxi://guide"}}).to_string(),
             json!({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "nope"}}).to_string(),
-            json!({"jsonrpc": "2.0", "id": 5, "method": "resources/subscribe", "params": {"uri": "quill://unread"}}).to_string(),
-            json!({"jsonrpc": "2.0", "id": 6, "method": "resources/subscribe", "params": {"uri": "quill://guide"}}).to_string(),
+            json!({"jsonrpc": "2.0", "id": 5, "method": "resources/subscribe", "params": {"uri": "oxi://unread"}}).to_string(),
+            json!({"jsonrpc": "2.0", "id": 6, "method": "resources/subscribe", "params": {"uri": "oxi://guide"}}).to_string(),
         ],
     );
     assert_eq!(answers[0]["id"], "a");
-    assert!(answers[0]["result"]["quill_version"].is_string());
+    assert!(answers[0]["result"]["oxi_version"].is_string());
     let by_id = |id: i64| {
         answers
             .iter()
@@ -105,13 +105,13 @@ fn agents_need_the_switch_and_this_launchs_token() {
         by_id(3)["result"]["contents"][0]["text"]
             .as_str()
             .unwrap_or_default()
-            .contains("quill_status")
+            .contains("oxi_status")
     );
     assert_eq!(by_id(4)["result"]["isError"], true);
     assert_eq!(
         by_id(5)["result"],
         json!({}),
-        "quill://unread can be watched"
+        "oxi://unread can be watched"
     );
     assert!(
         by_id(6)["error"]["message"]
@@ -131,7 +131,7 @@ fn agents_need_the_switch_and_this_launchs_token() {
     let mut reader = BufReader::new(&stream);
     let mut line = String::new();
     let _ = reader.read_line(&mut line);
-    assert!(line.contains("quill_version"), "{line}");
+    assert!(line.contains("oxi_version"), "{line}");
     let _ = writer.write_all(&vec![b'x'; super::MAX_LINE_BYTES + 2]);
     line.clear();
     assert_eq!(
@@ -165,18 +165,18 @@ fn turn_it_on_messages_point_at_the_advanced_switch() {
     assert!(super::OFF_MESSAGE.contains(place), "{}", super::OFF_MESSAGE);
     assert!(
         super::OFF_MESSAGE.starts_with("Agent access is off"),
-        "quill agent maps this prefix to its exit code"
+        "oxi agent maps this prefix to its exit code"
     );
     assert!(
         crate::agent::cli::Exit::AccessOff.meaning().contains(place),
-        "quill agent help"
+        "oxi agent help"
     );
 }
 
-/// Locked, every resource but the guide is refused: `quill://grants` names
-/// the granted chats, and `quill_status` (the same object) is refused too.
+/// Locked, every resource but the guide is refused: `oxi://grants` names
+/// the granted chats, and `oxi_status` (the same object) is refused too.
 #[test]
-fn a_locked_quill_reads_out_only_the_guide() {
+fn a_locked_oxi_reads_out_only_the_guide() {
     let _guard = crate::locks::lock_or_recover(&access::TEST_LOCK);
     let read = |uri: &str| {
         let request = json!({"method": "resources/read", "params": {"uri": uri}});
@@ -187,7 +187,7 @@ fn a_locked_quill_reads_out_only_the_guide() {
     for uri in [
         crate::agent::guide::GRANTS_URI,
         crate::agent::guide::UNREAD_URI,
-        "quill://nothing",
+        "oxi://nothing",
     ] {
         let answer = read(uri);
         assert_eq!(

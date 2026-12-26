@@ -275,7 +275,7 @@ pub fn extract_hashtags(text: &str) -> Vec<String> {
 // ------------------------------------------------------------------- emoji
 
 /// Popular shortcodes the Unicode names do not cover (`:smile:` is not a
-/// prefix of "smiling face"). Quill's own short list; tdesktop ships a
+/// prefix of "smiling face"). Oxiplane's own short list; tdesktop ships a
 /// full shortcode table.
 const ALIASES: &[(&str, &str)] = &[
     ("😄", "smile"),

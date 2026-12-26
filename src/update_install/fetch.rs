@@ -13,7 +13,7 @@ use std::time::Duration;
 const STALL_LIMIT: Duration = Duration::from_secs(60);
 const CONNECT_LIMIT: Duration = Duration::from_secs(30);
 
-const PARTIAL_PREFIX: &str = ".quill-partial-";
+const PARTIAL_PREFIX: &str = ".oxi-partial-";
 
 const FAILED: &str = "Download failed. Check your connection and retry.";
 /// The UI held the download ([`DownloadProgress::hold`]); never shown.

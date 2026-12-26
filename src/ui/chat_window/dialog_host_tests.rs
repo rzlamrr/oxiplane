@@ -5,7 +5,7 @@
 #![cfg(feature = "demo-capture")]
 
 use super::tests::{Harness, OPEN, OTHER, new_app};
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AnyWindowHandle, AppContext as _, Entity, TestAppContext};
 
@@ -15,7 +15,7 @@ fn draw(window: AnyWindowHandle, cx: &mut TestAppContext) {
     cx.run_until_parked();
 }
 
-fn chat_window_shell(h: &Harness, cx: &mut TestAppContext) -> Entity<QuillShell> {
+fn chat_window_shell(h: &Harness, cx: &mut TestAppContext) -> Entity<OxiShell> {
     let view = h
         .app
         .read_with(cx, |app, _| app.windows.view_for(OTHER))
@@ -23,7 +23,7 @@ fn chat_window_shell(h: &Harness, cx: &mut TestAppContext) -> Entity<QuillShell>
     view.read_with(cx, |view, _| view.shell.clone())
 }
 
-fn shown(shell: &Entity<QuillShell>, cx: &mut TestAppContext) -> Option<DialogKind> {
+fn shown(shell: &Entity<OxiShell>, cx: &mut TestAppContext) -> Option<DialogKind> {
     shell.read_with(cx, |shell, _| shell.open_dialog.kind())
 }
 
@@ -283,12 +283,12 @@ fn a_failed_date_lookup_toasts_in_the_window_that_asked(cx: &mut TestAppContext)
 #[gpui_kit::test]
 fn a_chat_windows_video_chat_start_goes_on_in_its_own_frames(cx: &mut TestAppContext) {
     use crate::ui::dialogs::group_call_create::{CreateStep, GroupCallCreate};
-    use quill::calls::group_call_create::{CreateJoinAs, CreateKind};
-    use quill::ids::RequestId;
+    use oxi::calls::group_call_create::{CreateJoinAs, CreateKind};
+    use oxi::ids::RequestId;
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
     let request = RequestId(77);
-    let waiting = |app: &crate::ui::app::QuillApp| {
+    let waiting = |app: &crate::ui::app::OxiApp| {
         matches!(
             app.group_call_boxes
                 .start_dialog
@@ -329,7 +329,7 @@ fn a_chat_windows_video_chat_start_goes_on_in_its_own_frames(cx: &mut TestAppCon
 /// frame, not behind it in the main window.
 #[gpui_kit::test]
 fn a_premium_limit_toast_shows_in_the_window_that_hit_it(cx: &mut TestAppContext) {
-    use quill::premium_limits::PremiumLimitKind;
+    use oxi::premium_limits::PremiumLimitKind;
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
     let toasts = |window: AnyWindowHandle, cx: &mut TestAppContext| {
@@ -395,7 +395,7 @@ fn an_account_notice_is_freed_by_its_windows_close_not_dismissed(cx: &mut TestAp
 #[test]
 fn an_ask_settles_with_its_own_requests_only() {
     use super::AskWaits;
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (first, second, later) = (RequestId(1), RequestId(2), RequestId(9));
     let waits = AskWaits::Requests(vec![first, second]);
     assert!(!waits.settled(|id| id == first), "one of its own is out");
@@ -417,11 +417,11 @@ fn an_ask_settles_with_its_own_requests_only() {
 #[gpui_kit::test]
 fn an_ask_made_before_its_request_waits_for_that_request(cx: &mut TestAppContext) {
     use super::AskWaits;
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let h = new_app(cx);
     let sent_after = RequestId(41);
     h.app.update(cx, |app, _| {
-        let waits_of = |app: &crate::ui::app::QuillApp| {
+        let waits_of = |app: &crate::ui::app::OxiApp| {
             app.windows
                 .asked_dialogs()
                 .into_iter()
@@ -451,8 +451,8 @@ fn an_ask_made_before_its_request_waits_for_that_request(cx: &mut TestAppContext
 #[gpui_kit::test]
 fn closing_a_chat_window_forgets_the_acks_of_its_bar_work(cx: &mut TestAppContext) {
     use crate::ui::bar_report::{BarKind, BarWork};
-    use quill::ids::RequestId;
-    use quill::state::Answer;
+    use oxi::ids::RequestId;
+    use oxi::state::Answer;
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
     let request = RequestId(4_000_001);

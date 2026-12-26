@@ -1,27 +1,27 @@
 //! A switch replaces the account on screen whole: one of each surface kind
 //! goes, the epoch moves, and nothing comes back on the way back.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::{Root, WindowExt};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, point, px, size};
-use quill::composer::DeleteConfirm;
-use quill::ids::{AccountKey, ChatId, MessageId};
+use oxi::composer::DeleteConfirm;
+use oxi::ids::{AccountKey, ChatId, MessageId};
 use std::cell::Cell;
 use std::rc::Rc;
 
 const CHAT: ChatId = ChatId(11);
 
-fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -36,7 +36,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn switch(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, to: &str) {
+fn switch(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, to: &str) {
     app.update_in(vcx, |app, window, cx| {
         app.switch_account(&AccountKey(to.into()), "", window, cx);
     });
@@ -57,7 +57,7 @@ struct Surfaces {
     player_chat: Option<ChatId>,
 }
 
-fn surfaces(app: &QuillApp) -> Surfaces {
+fn surfaces(app: &OxiApp) -> Surfaces {
     Surfaces {
         rich_editor: app.chat_ui.rich.editor_open(),
         context_menu: app.message_ui.menu.archive().is_some(),
@@ -78,7 +78,7 @@ fn assert_clear(s: &Surfaces) {
 /// player bar. One dialog only: the shell shows one at a time, and a second
 /// (the story composer, say) would close the first. Nothing the session
 /// holds (the search's `open`): that follows the account, not the screen.
-fn open_everything(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_everything(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let message_id = app.read_with(vcx, |app, _| {
         let history = app.session().and_then(|s| s.histories.get(&CHAT.0));
         *history
@@ -140,7 +140,7 @@ fn a_switch_replaces_every_surface_and_nothing_comes_back(cx: &mut TestAppContex
             let _ = wait.await;
             seen.set(Some(
                 this.update(cx, |app, _| {
-                    *app.stories.composer = quill::story_composer::StoryComposer::open()
+                    *app.stories.composer = oxi::story_composer::StoryComposer::open()
                 })
                 .is_ok(),
             ));
@@ -154,7 +154,7 @@ fn a_switch_replaces_every_surface_and_nothing_comes_back(cx: &mut TestAppContex
     assert!(!dialog_up(&mut vcx));
     let second = app.read_with(&vcx, |app, _| {
         assert_clear(&surfaces(app));
-        assert!(QuillShell::open_dialog_names(app).is_empty());
+        assert!(OxiShell::open_dialog_names(app).is_empty());
         assert!(!app.context_menu_open());
         app.screen_epoch()
     });
@@ -184,7 +184,7 @@ fn a_switch_replaces_every_surface_and_nothing_comes_back(cx: &mut TestAppContex
 /// composer is empty.
 #[gpui_kit::test]
 fn the_chat_leave_saves_the_draft_through_the_old_client(cx: &mut TestAppContext) {
-    use quill::composer::DraftTopic;
+    use oxi::composer::DraftTopic;
     let (app, mut vcx) = new_app(cx, "ready-chats");
     app.update_in(&mut vcx, |app, window, cx| {
         app.select_listed_chat(CHAT, window, cx);
@@ -234,7 +234,7 @@ fn a_field_no_list_named_goes_too(cx: &mut TestAppContext) {
 /// does not pop up on the switch back.
 #[gpui_kit::test]
 fn a_switch_ends_the_link_flow_the_account_was_running(cx: &mut TestAppContext) {
-    use quill::state::DeepLinkState;
+    use oxi::state::DeepLinkState;
     let (app, mut vcx) = new_app(cx, "ready-chats");
     frames(&mut vcx);
     app.update(&mut vcx, |app, _| {
@@ -246,7 +246,7 @@ fn a_switch_ends_the_link_flow_the_account_was_running(cx: &mut TestAppContext) 
                 member_count: 12,
                 creates_join_request: false,
                 is_channel: false,
-                request: quill::ids::RequestId(3),
+                request: oxi::ids::RequestId(3),
             },
             true,
         );
@@ -272,13 +272,13 @@ fn a_switch_ends_the_link_flow_the_account_was_running(cx: &mut TestAppContext) 
 /// that never comes.
 #[gpui_kit::test]
 fn the_search_farewell_closes_a_chat_search_still_typing(cx: &mut TestAppContext) {
-    use quill::state::SearchStateView;
+    use oxi::state::SearchStateView;
     let (app, mut vcx) = new_app(cx, "ready-chats");
     frames(&mut vcx);
     app.update(&mut vcx, |app, _| {
         let session = app.demo_session.as_mut().expect("a demo session");
         let search = &mut session.search.chat_search;
-        search.open_for(quill::ids::ChatId(11));
+        search.open_for(oxi::ids::ChatId(11));
         search.begin_query("hello");
         assert_eq!(
             search.status(),

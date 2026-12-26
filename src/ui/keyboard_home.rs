@@ -1,4 +1,4 @@
-//! Every Quill window keeps the keyboard where its shortcuts reach.
+//! Every Oxiplane window keeps the keyboard where its shortcuts reach.
 //!
 //! GPUI runs a key's action, and decides whether a menu item is enabled,
 //! along the path from the focused element up to the window root. When the
@@ -78,7 +78,7 @@ impl KeyboardHome {
 }
 
 /// Whether `handle` is drawn this frame inside the element that binds the
-/// window's actions: every Quill window root binds Settings.
+/// window's actions: every Oxiplane window root binds Settings.
 pub(in crate::ui) fn reaches_actions(handle: &FocusHandle, window: &Window, cx: &App) -> bool {
     window.is_action_available_in(&OpenSettings, handle, cx)
 }

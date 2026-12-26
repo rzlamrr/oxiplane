@@ -1,8 +1,8 @@
 use super::TextLimitNote;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
@@ -16,25 +16,25 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats-composer");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
 }
 
-fn fill(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &str) {
+fn fill(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, text: &str) {
     app.update_in(vcx, |app, window, cx| {
         app.set_composer_markup(text, window, cx);
         app.composer.update(cx, |input, cx| {
@@ -45,13 +45,13 @@ fn fill(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &str) {
     frames(vcx);
 }
 
-fn note(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, editing: bool) -> TextLimitNote {
+fn note(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, editing: bool) -> TextLimitNote {
     app.update(vcx, |app, cx| app.text_limit_note(editing, cx));
     vcx.run_until_parked();
     app.update(vcx, |app, cx| app.text_limit_note(editing, cx))
 }
 
-fn shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update(vcx, |app, cx| app.text_limit_bar(cx).is_some())
 }
 
@@ -83,7 +83,7 @@ fn a_long_text_shows_no_count_until_its_own_count_returns(cx: &mut TestAppContex
     let text = "12:00:01 [INFO] [worker-3] a request came in\n".repeat(1_000);
     fill(&app, vcx, &text);
     assert!(matches!(note(&app, vcx, false), TextLimitNote::Parts(_)));
-    let count = quill::text_split::split_markup_text(&format!("{text}y"), LIMIT).len();
+    let count = oxi::text_split::split_markup_text(&format!("{text}y"), LIMIT).len();
     app.update_in(vcx, |app, window, cx| {
         let end = app.composer.read(cx).text().len();
         app.replace_composer_text(end..end, "y", window, cx);
@@ -100,7 +100,7 @@ fn another_text_in_the_field_never_shows_the_last_count(cx: &mut TestAppContext)
     fill(&app, vcx, &first);
     let first_count = note(&app, vcx, false);
     let second = "another chat holds another draft\n".repeat(3_000);
-    let second_count = quill::text_split::split_markup_text(&second, LIMIT).len();
+    let second_count = oxi::text_split::split_markup_text(&second, LIMIT).len();
     app.update_in(vcx, |app, window, cx| {
         app.set_composer_markup(&second, window, cx);
         assert_eq!(app.text_limit_note(false, cx), TextLimitNote::Counting);
@@ -126,7 +126,7 @@ fn a_big_paste_counts_as_it_will_be_sent(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     let text = "12:00:01 [INFO] [worker-3] a request came in\n".repeat(1_000);
-    let parts = quill::text_split::split_markup_text(&text, LIMIT).len();
+    let parts = oxi::text_split::split_markup_text(&text, LIMIT).len();
     assert!(parts > 5);
     fill(&app, vcx, &text);
     assert_eq!(note(&app, vcx, false), TextLimitNote::Parts(parts));

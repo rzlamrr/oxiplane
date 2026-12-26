@@ -1,6 +1,6 @@
 //! The main window brought back on a Mac and Quit with no key window (needs
 //! the `demo-capture` feature for gpui-kit's test support). Which
-//! close hides on which platform: `quill::tray`'s tests. The test platform
+//! close hides on which platform: `oxi::tray`'s tests. The test platform
 //! has no `NSWindow` to hide, so whether a window is hidden comes in by
 //! hand here.
 use super::{
@@ -8,24 +8,24 @@ use super::{
     raise_main_window_if, take_hide_after_full_screen,
 };
 use crate::ui::actions::QuitApp;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
-fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-link-inbox");
+fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-link-inbox");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -59,8 +59,8 @@ fn close_main_window(vcx: &mut VisualTestContext) {
     vcx.deactivate_window();
 }
 
-/// macOS reports Quill active, with the main window hidden.
-fn come_forward(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+/// macOS reports Oxiplane active, with the main window hidden.
+fn come_forward(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let view = app.downgrade();
     vcx.cx
         .update(|cx| main_window_on_activation(&view, |_| true, cx));
@@ -86,7 +86,7 @@ fn a_reopened_main_window_is_not_raised_after_a_plain_minimize(cx: &mut TestAppC
 }
 
 #[gpui_kit::test]
-fn quill_coming_forward_raises_the_closed_main_window(cx: &mut TestAppContext) {
+fn oxi_coming_forward_raises_the_closed_main_window(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-privacy");
     let vcx = &mut vcx;
     close_main_window(vcx);
@@ -146,7 +146,7 @@ fn raising_the_window_cancels_the_full_screen_poll(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn quill_coming_forward_during_the_full_screen_wait_undoes_the_close(cx: &mut TestAppContext) {
+fn oxi_coming_forward_during_the_full_screen_wait_undoes_the_close(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-privacy");
     let vcx = &mut vcx;
     close_in_full_screen(vcx);
@@ -183,7 +183,7 @@ fn a_chat_window_coming_forward_leaves_the_full_screen_wait_running(cx: &mut Tes
 }
 
 #[gpui_kit::test]
-fn a_main_window_the_user_did_not_close_stays_hidden_when_quill_comes_forward(
+fn a_main_window_the_user_did_not_close_stays_hidden_when_oxi_comes_forward(
     cx: &mut TestAppContext,
 ) {
     let (app, mut vcx) = new_app(cx, "ready-privacy");
@@ -195,7 +195,7 @@ fn a_main_window_the_user_did_not_close_stays_hidden_when_quill_comes_forward(
 }
 
 #[gpui_kit::test]
-fn a_chat_window_keeps_the_main_window_closed_when_quill_comes_forward(cx: &mut TestAppContext) {
+fn a_chat_window_keeps_the_main_window_closed_when_oxi_comes_forward(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     vcx.run_until_parked();
@@ -209,7 +209,7 @@ fn a_chat_window_keeps_the_main_window_closed_when_quill_comes_forward(cx: &mut 
 }
 
 #[gpui_kit::test]
-fn a_call_takes_the_focus_when_quill_comes_forward(cx: &mut TestAppContext) {
+fn a_call_takes_the_focus_when_oxi_comes_forward(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-video-call");
     let vcx = &mut vcx;
     vcx.run_until_parked();
@@ -243,10 +243,10 @@ fn quit_with_the_main_window_closed_asks_during_an_export(cx: &mut TestAppContex
     let main = vcx.window_handle();
     let weak = app.downgrade();
     vcx.update(|_, cx| crate::ui::os_menus::register_actions(main, weak, cx));
-    let dir = quill::scratch::process_dir("quill-link-inbox-export");
+    let dir = oxi::scratch::process_dir("oxi-link-inbox-export");
     let _ = std::fs::create_dir_all(&dir);
-    let settings = quill::export::ExportSettings::new(16, "Export Chat".into(), dir.clone());
-    let Ok(export) = quill::export::ChatExport::start(settings, dir.clone(), None) else {
+    let settings = oxi::export::ExportSettings::new(16, "Export Chat".into(), dir.clone());
+    let Ok(export) = oxi::export::ChatExport::start(settings, dir.clone(), None) else {
         panic!("the export did not start");
     };
     app.update(vcx, |app, _| {
@@ -274,8 +274,8 @@ fn quit_with_the_main_window_closed_asks_during_an_export(cx: &mut TestAppContex
 
 #[gpui_kit::test]
 fn a_launch_that_pokes_while_the_inbox_works_ends_the_next_sleep(cx: &mut TestAppContext) {
-    static SIGNAL: quill::wake::Signal = quill::wake::Signal::new();
-    static UI: quill::single_instance::Heartbeat = quill::single_instance::Heartbeat::new();
+    static SIGNAL: oxi::wake::Signal = oxi::wake::Signal::new();
+    static UI: oxi::single_instance::Heartbeat = oxi::single_instance::Heartbeat::new();
     let turns = std::rc::Rc::new(std::cell::Cell::new(0));
     let counted = turns.clone();
     cx.update(|cx| {
@@ -301,8 +301,8 @@ fn a_launch_that_pokes_while_the_inbox_works_ends_the_next_sleep(cx: &mut TestAp
 
 #[gpui_kit::test]
 fn a_launch_that_pokes_before_the_inbox_first_runs_is_answered_at_once(cx: &mut TestAppContext) {
-    static SIGNAL: quill::wake::Signal = quill::wake::Signal::new();
-    static UI: quill::single_instance::Heartbeat = quill::single_instance::Heartbeat::new();
+    static SIGNAL: oxi::wake::Signal = oxi::wake::Signal::new();
+    static UI: oxi::single_instance::Heartbeat = oxi::single_instance::Heartbeat::new();
     let turns = std::rc::Rc::new(std::cell::Cell::new(0));
     let counted = turns.clone();
     cx.update(|cx| {
@@ -315,7 +315,7 @@ fn a_launch_that_pokes_before_the_inbox_first_runs_is_answered_at_once(cx: &mut 
         })
         .detach();
     });
-    // A double-click on the app icon while Quill starts: the second launch
+    // A double-click on the app icon while Oxiplane starts: the second launch
     // queues its activation and pokes before the inbox task has run.
     SIGNAL.poke();
     cx.run_until_parked();
@@ -342,7 +342,7 @@ fn a_bare_relaunch_raises_the_current_main_window_after_replacement(cx: &mut Tes
         let app = app.clone();
         move |window, cx| {
             note_main_window(window, cx);
-            let shell = cx.new(|_| QuillShell::new(app));
+            let shell = cx.new(|_| OxiShell::new(app));
             Root::new(shell, window, cx)
         }
     });
@@ -352,7 +352,7 @@ fn a_bare_relaunch_raises_the_current_main_window_after_replacement(cx: &mut Tes
     second.run_until_parked();
     assert!(!second.update(|window, _| window.is_window_active()));
 
-    quill::deep_link_inbox::handle_forwarded_launch_with_token(&[], Some("relaunch-tok".into()));
+    oxi::deep_link_inbox::handle_forwarded_launch_with_token(&[], Some("relaunch-tok".into()));
     second.run_until_parked();
     assert!(
         second.update(|window, _| window.is_window_active()),

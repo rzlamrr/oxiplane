@@ -10,10 +10,10 @@
 //! the "for sale on Telegram / Fragment" links.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::entity_links::OpenLinkConfirm;
 use super::premium_ui::sticker_tile;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::description_list::DescriptionList;
@@ -23,16 +23,16 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::link_policy::{OpenDecision, open_decision};
-use quill::premium_hub::gift_value::{
+use oxi::lang::{keys, tr};
+use oxi::link_policy::{OpenDecision, open_decision};
+use oxi::premium_hub::gift_value::{
     Availability, GiftValueLookup, GiftValueStage, Platform, ValueRow, about_text, availability,
     format_value_price, fragment_link, row_value, table_rows,
 };
-use quill::premium_hub::upgraded::Collectible;
-use quill::state::Session;
-use quill::telegram::envelope::StickerContent;
-use quill::text::LinkTarget;
+use oxi::premium_hub::upgraded::Collectible;
+use oxi::state::Session;
+use oxi::telegram::envelope::StickerContent;
+use oxi::text::LinkTarget;
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -49,7 +49,7 @@ const STICKER: f32 = 96.;
 pub(super) fn gift_value_row(
     session: &Session,
     gift: &Collectible,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let value = row_value(gift)?;
     let lookup = session
@@ -135,7 +135,7 @@ fn with_bold(text: String, bold: &str) -> StyledText {
     StyledText::new(text).with_highlights(highlights)
 }
 
-impl QuillApp {
+impl OxiApp {
     fn gift_value_mut(&mut self) -> Option<&mut Option<GiftValueLookup>> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session.payments.hub.gift_value),
@@ -163,8 +163,8 @@ impl QuillApp {
                         }
                         _ => {
                             *slot = Some(GiftValueLookup {
-                                stage: GiftValueStage::Failed(quill::lang::tr_with(
-                                    quill::lang::keys::Q_GIFT_VALUE_COULDNT_LOAD,
+                                stage: GiftValueStage::Failed(oxi::lang::tr_with(
+                                    oxi::lang::keys::Q_GIFT_VALUE_COULDNT_LOAD,
                                     &[("reason", "not connected")],
                                 )),
                                 ..lookup
@@ -275,13 +275,13 @@ impl QuillApp {
     }
 
     fn build_gift_value_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GiftValue, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GiftValue, |this, _, cx| {
                 this.close_gift_value(cx);
             });
         app.update(cx, |this, cx| {
@@ -446,7 +446,7 @@ fn availability_button(
     sticker: Option<&StickerContent>,
     session: &Session,
     roots: &[PathBuf],
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     color: Hsla,
 ) -> Div {
     let (id, platform) = match link.platform {
@@ -521,7 +521,7 @@ crate::ui::shell::register_dialogs! {
                     .is_some_and(|lookup| lookup.is_open())
             })
         },
-        QuillApp::build_gift_value_dialog,
+        OxiApp::build_gift_value_dialog,
     )
     .close(|app, _, cx| app.close_gift_value(cx)),
 }

@@ -5,11 +5,11 @@
 //! the sticker and hands it to the "New Sticker" box.
 use super::state::{PendingVideo, PickExisting, PickedFile};
 use super::*;
-use quill::ids::FileId;
-use quill::telegram::envelope::AnimationItem;
+use oxi::ids::FileId;
+use oxi::telegram::envelope::AnimationItem;
 use std::path::PathBuf;
 
-impl QuillApp {
+impl OxiApp {
     /// A downloaded file's path, when the sandbox lets the UI show it.
     pub(super) fn local_media_path(&self, file_id: FileId) -> Option<String> {
         let roots = self.media_display_roots();
@@ -20,7 +20,7 @@ impl QuillApp {
             .get(&file_id.0)?
             .usable_path()
             .map(str::to_string)?;
-        quill::local_path::sandboxed_display_path(&path, &roots)
+        oxi::local_path::sandboxed_display_path(&path, &roots)
             .map(|path| path.to_string_lossy().into_owned())
     }
 

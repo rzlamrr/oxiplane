@@ -1,17 +1,17 @@
 //! GPUI UI tests for the group video chat kebab menu, default muted join,
 //! and leave/end confirmation box (needs `demo-capture` for test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, PlatformInput,
     TestAppContext, VisualTestContext, point, px, size,
 };
-use quill::state::ActiveGroupCall;
-use quill::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
+use oxi::state::ActiveGroupCall;
+use oxi::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -46,14 +46,14 @@ fn open_group_call(
     cx: &mut TestAppContext,
     can_be_managed: bool,
     joined: bool,
-) -> (Entity<QuillApp>, VisualTestContext, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -61,10 +61,10 @@ fn open_group_call(
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut main = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut main);
     app.update_in(&mut main, |app, _, cx| {

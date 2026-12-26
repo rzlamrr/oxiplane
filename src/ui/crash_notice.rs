@@ -1,11 +1,11 @@
-//! The one-time "Quill closed unexpectedly last time" notice, and the
+//! The one-time "Oxiplane closed unexpectedly last time" notice, and the
 //! clean-exit marker that keeps it from showing after a normal quit
 //! (tdesktop's `tdata/working` file and its "Last time Telegram Desktop
-//! crashed" window, `core/crash_report_window.cpp`). Quill shows a
+//! crashed" window, `core/crash_report_window.cpp`). Oxiplane shows a
 //! notification instead of a separate window: the report stays on this
 //! computer, and "Show log" opens the folder it is in.
 //!
-//! The notice waits until the main window is active: when Quill starts
+//! The notice waits until the main window is active: when Oxiplane starts
 //! hidden in the tray, it shows the first time the window is opened, and
 //! the crash counts as seen only then.
 #![deny(clippy::indexing_slicing)]
@@ -14,8 +14,8 @@ use gpui_kit::component::WindowExt;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::notification::Notification;
 use gpui_kit::{App, AppContext as _, Window};
-use quill::crash_log::PendingCrash;
-use quill::lang::{keys, tr};
+use oxi::crash_log::PendingCrash;
+use oxi::lang::{keys, tr};
 use std::path::{Path, PathBuf};
 
 /// Call once while the main window is built: arms the clean-exit marker and
@@ -23,16 +23,16 @@ use std::path::{Path, PathBuf};
 ///
 /// The crash to report is picked here, once: the newest report from before
 /// this run. A report written later (a panic on a thread no guard covers,
-/// while Quill keeps running) never becomes this notice.
+/// while Oxiplane keeps running) never becomes this notice.
 pub(crate) fn install(window: &Window, cx: &mut App) {
     watch_clean_exit(cx);
-    let Some(root) = quill::settings::safe_app_root() else {
+    let Some(root) = oxi::settings::safe_app_root() else {
         return;
     };
     // `ui_main` already called `begin_run_with_native_handlers`: a previous
     // run that left its `running` file (killed, native fault) is a crash
     // report by now, which the lookup below finds.
-    let Some(crash) = quill::crash_log::pending_crash(&root) else {
+    let Some(crash) = oxi::crash_log::pending_crash(&root) else {
         return;
     };
     window.defer(cx, move |window, cx| {
@@ -47,8 +47,8 @@ pub(crate) fn install(window: &Window, cx: &mut App) {
 /// keeps its notice for the next launch (`crash_log::mark_clean_exit`).
 fn watch_clean_exit(cx: &mut App) {
     cx.on_app_quit(|_| {
-        if let Some(root) = quill::settings::safe_app_root() {
-            quill::crash_log::mark_clean_exit(&root);
+        if let Some(root) = oxi::settings::safe_app_root() {
+            oxi::crash_log::mark_clean_exit(&root);
         }
         async {}
     })
@@ -56,7 +56,7 @@ fn watch_clean_exit(cx: &mut App) {
 }
 
 /// Show the notice for `crash` now if the window is active, else the first
-/// time it becomes active (Quill started hidden in the tray).
+/// time it becomes active (Oxiplane started hidden in the tray).
 fn show_once_visible(root: PathBuf, crash: PendingCrash, window: &mut Window, cx: &mut App) {
     if window.is_window_active() {
         show_crash(&root, &crash, window, cx);
@@ -104,7 +104,7 @@ impl NoticeGate {
 /// shown once. Runs outside any update of the window's root view (the kit's
 /// notification layer is read by the root).
 fn show_crash(root: &Path, crash: &PendingCrash, window: &mut Window, cx: &mut App) {
-    quill::crash_log::acknowledge(root, crash);
+    oxi::crash_log::acknowledge(root, crash);
     window.push_notification(notice(crash), cx);
 }
 
@@ -112,7 +112,7 @@ fn notice(crash: &PendingCrash) -> Notification {
     let report = crash.path.clone();
     Notification::new()
         .id::<CrashNotice>()
-        .title(tr(keys::Q_MISC_QUILL_CLOSED_UNEXPECTEDLY_LAST_TIME))
+        .title(tr(keys::Q_MISC_OXI_CLOSED_UNEXPECTEDLY_LAST_TIME))
         .message(tr(if crash.disk_full {
             keys::Q_DISK_FULL_LAST_TIME
         } else {
@@ -136,7 +136,7 @@ struct CrashNotice;
 #[cfg(test)]
 mod gate_tests {
     use super::NoticeGate;
-    use quill::crash_log::PendingCrash;
+    use oxi::crash_log::PendingCrash;
     use std::path::PathBuf;
 
     fn waiting() -> NoticeGate {
@@ -181,46 +181,46 @@ mod tests {
 
     #[gpui_kit::test]
     fn a_pending_crash_shows_the_notice_once(cx: &mut TestAppContext) {
-        let root = std::env::temp_dir().join(format!("quill-crash-notice-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oxi-crash-notice-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let logs = quill::crash_log::log_dir(&root);
-        quill::crash_log::write_crash_file(&logs, 3_000, "report", 3).unwrap();
+        let logs = oxi::crash_log::log_dir(&root);
+        oxi::crash_log::write_crash_file(&logs, 3_000, "report", 3).unwrap();
 
         cx.update(gpui_kit::init);
         let handle = cx.open_window(size(px(800.), px(500.)), |window, cx| {
             Root::new(cx.new(|_| Blank), window, cx)
         });
         let mut vcx = VisualTestContext::from_window(handle.into(), cx);
-        let crash = quill::crash_log::pending_crash(&root).unwrap();
+        let crash = oxi::crash_log::pending_crash(&root).unwrap();
         vcx.update(|window, cx| show_crash(&root, &crash, window, cx));
         vcx.run_until_parked();
         vcx.update(|window, cx| {
             window.render_frame(cx);
             assert!(window.try_find("crash-notice-show-log").is_some());
         });
-        assert_eq!(quill::crash_log::pending_crash(&root), None, "shown once");
+        assert_eq!(oxi::crash_log::pending_crash(&root), None, "shown once");
         let _ = std::fs::remove_dir_all(&root);
     }
 
     #[gpui_kit::test]
     fn show_log_says_so_when_the_folder_fails_to_open_late(cx: &mut TestAppContext) {
         let root =
-            std::env::temp_dir().join(format!("quill-crash-notice-late-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-crash-notice-late-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let logs = quill::crash_log::log_dir(&root);
-        quill::crash_log::write_crash_file(&logs, 3_000, "report", 3).unwrap();
+        let logs = oxi::crash_log::log_dir(&root);
+        oxi::crash_log::write_crash_file(&logs, 3_000, "report", 3).unwrap();
 
         cx.update(gpui_kit::init);
         let handle = cx.open_window(size(px(800.), px(500.)), |window, cx| {
             Root::new(cx.new(|_| Blank), window, cx)
         });
         let mut vcx = VisualTestContext::from_window(handle.into(), cx);
-        let crash = quill::crash_log::pending_crash(&root).unwrap();
+        let crash = oxi::crash_log::pending_crash(&root).unwrap();
         vcx.update(|window, cx| show_crash(&root, &crash, window, cx));
         vcx.run_until_parked();
         vcx.update(|window, cx| window.render_frame(cx));
         let (answer, answered) = futures_channel::oneshot::channel();
-        quill::platform::script_next_os_open(quill::platform::OsOpen::Pending(answered));
+        oxi::platform::script_next_os_open(oxi::platform::OsOpen::Pending(answered));
         vcx.update(|window, cx| window.click("crash-notice-show-log", cx));
         vcx.run_until_parked();
         let shown =
@@ -235,10 +235,10 @@ mod tests {
     #[gpui_kit::test]
     fn a_hidden_window_waits_for_its_first_activation(cx: &mut TestAppContext) {
         let root =
-            std::env::temp_dir().join(format!("quill-crash-notice-tray-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-crash-notice-tray-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let logs = quill::crash_log::log_dir(&root);
-        quill::crash_log::write_crash_file(&logs, 3_000, "report", 3).unwrap();
+        let logs = oxi::crash_log::log_dir(&root);
+        oxi::crash_log::write_crash_file(&logs, 3_000, "report", 3).unwrap();
 
         cx.update(gpui_kit::init);
         let handle = cx.open_window(size(px(800.), px(500.)), |window, cx| {
@@ -247,7 +247,7 @@ mod tests {
         let mut vcx = VisualTestContext::from_window(handle.into(), cx);
         vcx.deactivate_window();
         let armed = root.clone();
-        let crash = quill::crash_log::pending_crash(&root).unwrap();
+        let crash = oxi::crash_log::pending_crash(&root).unwrap();
         vcx.update(move |window, cx| show_once_visible(armed, crash, window, cx));
         vcx.run_until_parked();
         vcx.update(|window, cx| {
@@ -255,7 +255,7 @@ mod tests {
             assert!(window.try_find("crash-notice-show-log").is_none());
         });
         assert!(
-            quill::crash_log::pending_crash(&root).is_some(),
+            oxi::crash_log::pending_crash(&root).is_some(),
             "not seen while hidden"
         );
 
@@ -265,7 +265,7 @@ mod tests {
             window.render_frame(cx);
             assert!(window.try_find("crash-notice-show-log").is_some());
         });
-        assert_eq!(quill::crash_log::pending_crash(&root), None);
+        assert_eq!(oxi::crash_log::pending_crash(&root), None);
         let _ = std::fs::remove_dir_all(&root);
     }
 }

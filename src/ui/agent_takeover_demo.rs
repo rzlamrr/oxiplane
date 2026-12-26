@@ -5,22 +5,22 @@
 //!   sweep's light along the top edge.
 //! - `ready-agent-steady`: driving, faded in and the click's pulse over:
 //!   only the sweep asks for frames (for measuring its cost).
-//! - `ready-agent-still`: the same while Quill saves power (Power Saving's
+//! - `ready-agent-still`: the same while Oxiplane saves power (Power Saving's
 //!   interface animations): the still border, no sweep, no frames.
 //! - `ready-agent-glide`: the ghost halfway from that row to the message box.
 //! - `ready-agent-typing`: the keyboard badge at the message box's caret.
 //! - `ready-agent-paused`: the user took control.
 //!
-//! `QUILL_DEMO_THEME` picks the theme. `QUILL_DEMO_TAKEOVER_FRAMES=<dir>`
+//! `OXI_DEMO_THEME` picks the theme. `OXI_DEMO_TAKEOVER_FRAMES=<dir>`
 //! (demo-capture builds) makes
 //! `ready-agent-driving` record a scripted session instead, one PNG per
 //! tick of the sweep (`SWEEP_FPS`) (`frame-000.png`...), to assemble into a clip.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::agent::ui_driver::takeover::{self, Aim, PauseReason};
-use quill::agent::{access, activity};
+use oxi::agent::ui_driver::takeover::{self, Aim, PauseReason};
+use oxi::agent::{access, activity};
 
 /// Where the session starts on the pinned clock.
 const T0: u64 = 10_000;
@@ -35,7 +35,7 @@ fn at(ms: u64) {
 
 /// Access and the driver on, one agent connected, a session started.
 fn start_session() {
-    quill::fast_buttons::set_persistence(false);
+    oxi::fast_buttons::set_persistence(false);
     access::set_enabled(true);
     access::set_ui_driver(true);
     // The demo window lives until the process ends.
@@ -45,9 +45,9 @@ fn start_session() {
 }
 
 /// The ghost clicked the row at 500 ms; held 130 ms into the press pulse.
-fn demo_driving(_: &mut QuillApp, window: &mut Window, cx: &mut Context<QuillApp>) {
+fn demo_driving(_: &mut OxiApp, window: &mut Window, cx: &mut Context<OxiApp>) {
     start_session();
-    if let Some(dir) = std::env::var_os("QUILL_DEMO_TAKEOVER_FRAMES") {
+    if let Some(dir) = std::env::var_os("OXI_DEMO_TAKEOVER_FRAMES") {
         record(std::path::PathBuf::from(dir), window, cx);
         return;
     }
@@ -60,7 +60,7 @@ fn demo_driving(_: &mut QuillApp, window: &mut Window, cx: &mut Context<QuillApp
 
 /// Driving with nothing in motion (faded in, the click's pulse over): what
 /// a steady takeover costs per glow look.
-fn demo_steady(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
+fn demo_steady(_: &mut OxiApp, _: &mut Window, _: &mut Context<OxiApp>) {
     start_session();
     at(500);
     takeover::note_aim(Aim::Click, ROW);
@@ -71,14 +71,14 @@ fn demo_steady(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
 
 /// [`demo_steady`] with Power Saving's interface animations on, set in the
 /// appearance prefs so a later `apply_appearance` (the demo theme) keeps it.
-fn demo_still(app: &mut QuillApp, window: &mut Window, cx: &mut Context<QuillApp>) {
-    use quill::power_saving::{Flag, with_flag};
+fn demo_still(app: &mut OxiApp, window: &mut Window, cx: &mut Context<OxiApp>) {
+    use oxi::power_saving::{Flag, with_flag};
     app.appearance.power_saving = with_flag(app.appearance.power_saving, Flag::Animations, true);
     app.apply_appearance(cx);
     demo_steady(app, window, cx);
 }
 
-fn demo_glide(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
+fn demo_glide(_: &mut OxiApp, _: &mut Window, _: &mut Context<OxiApp>) {
     start_session();
     at(500);
     takeover::note_aim(Aim::Click, ROW);
@@ -87,7 +87,7 @@ fn demo_glide(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
     at(2000 + takeover::GLIDE.as_millis() as u64 * 2 / 5);
 }
 
-fn demo_paused(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
+fn demo_paused(_: &mut OxiApp, _: &mut Window, _: &mut Context<OxiApp>) {
     start_session();
     at(500);
     takeover::note_aim(Aim::Click, ROW);
@@ -97,7 +97,7 @@ fn demo_paused(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
 
 /// Typing in the message box: the badge goes where the caret is once the
 /// box has the focus and a frame laid it out.
-fn demo_typing(app: &mut QuillApp, window: &mut Window, cx: &mut Context<QuillApp>) {
+fn demo_typing(app: &mut OxiApp, window: &mut Window, cx: &mut Context<OxiApp>) {
     start_session();
     app.composer.update(cx, |input, cx| {
         input.set_value("Lunch at noon works for me", window, cx);
@@ -105,7 +105,7 @@ fn demo_typing(app: &mut QuillApp, window: &mut Window, cx: &mut Context<QuillAp
         let end = input.value().len();
         input.set_selected_range(end..end, cx);
     });
-    QuillApp::spawn_app_in(window, cx, async move |app, cx| {
+    OxiApp::spawn_app_in(window, cx, async move |app, cx| {
         cx.background_executor()
             .timer(std::time::Duration::from_millis(600))
             .await;
@@ -150,9 +150,9 @@ const RECORD_END_MS: u64 = 6000;
 const FRAME_MS: u64 = 1000 / super::agent_takeover_glow::SWEEP_FPS as u64;
 
 #[cfg(feature = "demo-capture")]
-fn record(dir: std::path::PathBuf, window: &mut Window, cx: &mut Context<QuillApp>) {
+fn record(dir: std::path::PathBuf, window: &mut Window, cx: &mut Context<OxiApp>) {
     let _ = std::fs::create_dir_all(&dir);
-    QuillApp::spawn_app_in(window, cx, async move |_app, cx| {
+    OxiApp::spawn_app_in(window, cx, async move |_app, cx| {
         // Let the window open and draw before the first frame.
         cx.background_executor()
             .timer(std::time::Duration::from_millis(800))
@@ -184,7 +184,7 @@ fn record(dir: std::path::PathBuf, window: &mut Window, cx: &mut Context<QuillAp
                     .and_then(|image| image.save(&path).map_err(|err| err.to_string()))
             });
             if let Ok(Err(err)) = saved {
-                eprintln!("quill takeover recording: frame {frame}: {err}");
+                eprintln!("oxi takeover recording: frame {frame}: {err}");
             }
             frame += 1;
             time += FRAME_MS;
@@ -195,7 +195,7 @@ fn record(dir: std::path::PathBuf, window: &mut Window, cx: &mut Context<QuillAp
 }
 
 #[cfg(not(feature = "demo-capture"))]
-fn record(_: std::path::PathBuf, _: &mut Window, _: &mut Context<QuillApp>) {}
+fn record(_: std::path::PathBuf, _: &mut Window, _: &mut Context<OxiApp>) {}
 
 crate::ui::screenshot_demo::register_demos![
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-agent-driving").setup(demo_driving),

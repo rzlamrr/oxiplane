@@ -6,11 +6,11 @@
 //! app's voice speed: the next play with sound starts at it.
 
 use super::{Script, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::round_speed::SPEED_PILL;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::video_player::VideoPlayer;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
@@ -26,21 +26,21 @@ const ROUND: (i64, i64) = (11, 611);
 const PILL: (&str, usize) = (SPEED_PILL, 0);
 const SLOW_ROW: (&str, usize) = (SPEED_PILL, 5);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-video-inline")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -60,7 +60,7 @@ type Scripts = Vec<Rc<RefCell<Script>>>;
 
 /// The chat with the round video, both clips playing muted in view, and
 /// the backends its clips may take.
-fn open_chat(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, Scripts) {
+fn open_chat(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext, Scripts) {
     let scripts: Scripts = (0..8)
         .map(|_| {
             Rc::new(RefCell::new(Script {
@@ -79,7 +79,7 @@ fn open_chat(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, S
     (app, vcx, scripts)
 }
 
-fn round_player(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> VideoPlayer {
+fn round_player(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> VideoPlayer {
     app.read_with(vcx, |app, _| app.players.inline_videos.player(ROUND))
         .expect("the round video's player")
 }
@@ -108,7 +108,7 @@ fn dial_open(vcx: &mut VisualTestContext) -> bool {
 
 /// The app's speed, the round video's rate, whether it is heard (playing
 /// with sound, not paused), held by a seek drag, and the viewer's state.
-fn heard(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (f64, f64, bool, bool, bool) {
+fn heard(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (f64, f64, bool, bool, bool) {
     let rate = round_player(app, vcx).transport().rate;
     app.read_with(vcx, |app, _| {
         let videos = &app.players.inline_videos;

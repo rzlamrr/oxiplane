@@ -3,7 +3,7 @@
 //! helper's stdin comes back on its stdout, where the test reads the popups
 //! and bridge replies.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::web_app_ui::helper_pipe::HelperWriter;
 use crate::ui::web_app_ui::invoice::InvoiceWatch;
@@ -12,22 +12,22 @@ use crate::ui::web_app_ui::{
 };
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::web_app::bridge::WebAppEvent;
-use quill::web_app::{LaunchSource, WebAppLaunch};
-use quill_webview_protocol::{HostCommand, ShellEvent, decode};
+use oxi::web_app::bridge::WebAppEvent;
+use oxi::web_app::{LaunchSource, WebAppLaunch};
+use oxi_webview_protocol::{HostCommand, ShellEvent, decode};
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 
 const BOT: i64 = 900;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(900.), px(600.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
         Root::new(view, window, cx)
     });
@@ -35,7 +35,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
-fn open_window(app: &mut QuillApp, cx: &mut gpui_kit::App) -> mpsc::Receiver<HostCommand> {
+fn open_window(app: &mut OxiApp, cx: &mut gpui_kit::App) -> mpsc::Receiver<HostCommand> {
     let mut child = Command::new("cat")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -94,14 +94,14 @@ fn reply(received: &mpsc::Receiver<HostCommand>) -> (String, serde_json::Value) 
     }
 }
 
-fn prompt(received: &mpsc::Receiver<HostCommand>) -> quill_webview_protocol::Popup {
+fn prompt(received: &mpsc::Receiver<HostCommand>) -> oxi_webview_protocol::Popup {
     match next(received) {
         HostCommand::ShowPopup { popup } => popup,
         other => panic!("expected a prompt, got {other:?}"),
     }
 }
 
-fn answer(app: &mut QuillApp, id: &str, button: &str, cx: &mut gpui_kit::Context<QuillApp>) {
+fn answer(app: &mut OxiApp, id: &str, button: &str, cx: &mut gpui_kit::Context<OxiApp>) {
     app.handle_shell_event(
         ShellEvent::PopupClosed {
             id: id.into(),
@@ -248,24 +248,24 @@ fn a_paid_checkout_reports_paid_and_closes(cx: &mut TestAppContext) {
         // The checkout shows the watched invoice: a payment of another
         // invoice would not be reported here.
         let payments = &mut app.demo_session.as_mut().unwrap().payments;
-        let checkout = quill::state::Checkout::new(
-            quill::telegram::envelope::PaymentFormData {
+        let checkout = oxi::state::Checkout::new(
+            oxi::telegram::envelope::PaymentFormData {
                 id: 1,
-                form_type: quill::telegram::envelope::PaymentFormTypeData::Stars { star_count: 50 },
+                form_type: oxi::telegram::envelope::PaymentFormTypeData::Stars { star_count: 50 },
                 seller_bot_user_id: 900,
                 product_title: "Pack".into(),
                 product_description: String::new(),
             },
-            quill::state::PaymentRequest {
-                invoice: quill::payment_invoice::InputInvoice::Name("abc".into()),
+            oxi::state::PaymentRequest {
+                invoice: oxi::payment_invoice::InputInvoice::Name("abc".into()),
             },
         );
-        payments.checkout = quill::state::CheckoutForm::Paid(checkout);
+        payments.checkout = oxi::state::CheckoutForm::Paid(checkout);
         // The verdict is what the payments state recorded when the answer
         // was applied.
         payments.record_outcome(
-            &quill::payment_invoice::InputInvoice::Name("abc".into()),
-            quill::state::PaymentVerdict::Paid,
+            &oxi::payment_invoice::InputInvoice::Name("abc".into()),
+            oxi::state::PaymentVerdict::Paid,
         );
         app.poll_invoice(cx);
         let (event, data) = reply(&received);
@@ -286,8 +286,8 @@ fn a_payment_refused_between_polls_reports_failed(cx: &mut TestAppContext) {
         app.open_payment_dialog(window, cx);
         app.mini_apps.window.as_mut().unwrap().invoice = Some(InvoiceWatch::new("abc"));
         app.demo_session.as_mut().unwrap().payments.record_outcome(
-            &quill::payment_invoice::InputInvoice::Name("abc".into()),
-            quill::state::PaymentVerdict::Refused,
+            &oxi::payment_invoice::InputInvoice::Name("abc".into()),
+            oxi::state::PaymentVerdict::Refused,
         );
         app.close_payment_dialog(cx);
         app.poll_invoice(cx);
@@ -306,18 +306,18 @@ fn an_account_switch_closes_the_mini_app_and_what_waits(cx: &mut TestAppContext)
     app.update_in(&mut vcx, |app, window, cx| {
         let received = open_window(app, cx);
         let waiting = PendingOpen::Attach {
-            chat_id: quill::ids::ChatId(11),
+            chat_id: oxi::ids::ChatId(11),
             bot_id: BOT,
         };
         let awaited = Awaited {
-            request: quill::ids::RequestId(3),
+            request: oxi::ids::RequestId(3),
             then: waiting,
             window: None,
         };
         app.mini_apps.flow.add(awaited);
         app.ensure_mini_app_poll(cx);
 
-        app.switch_account(&quill::ids::AccountKey("other".into()), "", window, cx);
+        app.switch_account(&oxi::ids::AccountKey("other".into()), "", window, cx);
 
         assert!(app.mini_apps.window.is_none(), "the window closed");
         assert!(matches!(next(&received), HostCommand::Close));
@@ -338,7 +338,7 @@ fn a_popup_replaced_by_another_is_answered(cx: &mut TestAppContext) {
         app.handle_web_app_event(WebAppEvent::RequestPhone, cx);
         prompt(&received);
         app.with_window(|window| window.closing_confirmation = true);
-        let close = quill_webview_protocol::HelperEvent::Shell {
+        let close = oxi_webview_protocol::HelperEvent::Shell {
             event: ShellEvent::Close { force: false },
         };
         app.handle_helper_event(close, cx);
@@ -365,22 +365,22 @@ fn a_popup_replaced_by_another_is_answered(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn the_open_app_keeps_the_window_its_flow_started_in(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
-    let window = Some(quill::ids::ChatId(12));
+    let window = Some(oxi::ids::ChatId(12));
     app.update_in(&mut vcx, |app, main, cx| {
-        app.open_chat_in_new_window(quill::ids::ChatId(12), main, cx)
+        app.open_chat_in_new_window(oxi::ids::ChatId(12), main, cx)
     });
     vcx.run_until_parked();
     app.update(&mut vcx, |app, cx| {
         let _received = open_window(app, cx);
         assert_eq!(app.mini_app_window(), None);
-        app.with_window(|window| window.launch_window = Some(quill::ids::ChatId(12)));
+        app.with_window(|window| window.launch_window = Some(oxi::ids::ChatId(12)));
         assert_eq!(app.mini_app_window(), window);
         // A mini-app link started from another window does not move it.
-        app.as_asked_by(Some(quill::ids::ChatId(13)), |app| {
+        app.as_asked_by(Some(oxi::ids::ChatId(13)), |app| {
             app.ensure_mini_app_poll(cx)
         });
         assert_eq!(app.mini_app_window(), window, "the app's own window");
-        app.mini_app_window_closed(quill::ids::ChatId(12));
+        app.mini_app_window_closed(oxi::ids::ChatId(12));
         assert_eq!(app.mini_app_window(), None, "its window closed");
     });
 }
@@ -392,13 +392,13 @@ fn the_open_app_keeps_the_window_its_flow_started_in(cx: &mut TestAppContext) {
 fn a_launch_takes_the_window_it_was_pressed_in(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, main, cx| {
-        app.open_chat_in_new_window(quill::ids::ChatId(12), main, cx)
+        app.open_chat_in_new_window(oxi::ids::ChatId(12), main, cx)
     });
     vcx.run_until_parked();
     app.update(&mut vcx, |app, _| {
         assert_eq!(app.launch_window(), None, "the main window");
-        let pressed = app.as_asked_by(Some(quill::ids::ChatId(12)), |app| app.launch_window());
-        assert_eq!(pressed, Some(quill::ids::ChatId(12)));
+        let pressed = app.as_asked_by(Some(oxi::ids::ChatId(12)), |app| app.launch_window());
+        assert_eq!(pressed, Some(oxi::ids::ChatId(12)));
     });
 }
 
@@ -408,12 +408,12 @@ fn a_launch_takes_the_window_it_was_pressed_in(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_write_access_answer_must_be_for_the_request_the_window_waits_on(cx: &mut TestAppContext) {
     use crate::ui::web_app_ui::launch_flow::WriteAccess;
-    use quill::ids::RequestId;
-    use quill::state::{WriteAccessResult, WriteAnswer};
+    use oxi::ids::RequestId;
+    use oxi::state::{WriteAccessResult, WriteAnswer};
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, _, cx| {
         let received = open_window(app, cx);
-        let state = |app: &QuillApp| app.mini_apps.window.as_ref().map(|w| w.write_access);
+        let state = |app: &OxiApp| app.mini_apps.window.as_ref().map(|w| w.write_access);
         app.with_window(|w| w.write_access = WriteAccess::Checking(RequestId(5)));
         // Another request's answer, and another bot's: dropped.
         let other = WriteAnswer::new(RequestId(6), BOT, WriteAccessResult::Denied);
@@ -450,12 +450,12 @@ fn a_write_access_answer_must_be_for_the_request_the_window_waits_on(cx: &mut Te
 #[gpui_kit::test]
 fn a_lost_write_access_request_answers_no(cx: &mut TestAppContext) {
     use crate::ui::web_app_ui::launch_flow::WriteAccess;
-    use quill::ids::RequestId;
-    use quill::state::{BotsPurpose, RequestPurpose};
+    use oxi::ids::RequestId;
+    use oxi::state::{BotsPurpose, RequestPurpose};
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, _, cx| {
         let received = open_window(app, cx);
-        let state = |app: &QuillApp| app.mini_apps.window.as_ref().map(|w| w.write_access);
+        let state = |app: &OxiApp| app.mini_apps.window.as_ref().map(|w| w.write_access);
         let out = app
             .demo_session
             .as_mut()
@@ -493,7 +493,7 @@ fn a_lost_data_send_ends_with_an_error(cx: &mut TestAppContext) {
         // a reconnect leaves it.
         app.mini_apps
             .data_sends
-            .push(quill::ids::RequestId(987_654));
+            .push(oxi::ids::RequestId(987_654));
         assert!(
             !app.poll_mini_apps(cx),
             "the poll has nothing left to wait for"
@@ -501,7 +501,7 @@ fn a_lost_data_send_ends_with_an_error(cx: &mut TestAppContext) {
         assert!(app.mini_apps.data_sends.is_empty());
         assert_eq!(
             app.connection.note().text(),
-            quill::lang::tr(quill::lang::keys::Q_MEDIA_COULDNT_SEND_THE_APPS_DATA)
+            oxi::lang::tr(oxi::lang::keys::Q_MEDIA_COULDNT_SEND_THE_APPS_DATA)
         );
     });
 }

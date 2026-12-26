@@ -3,34 +3,34 @@
 //! keyword answers put in the session by hand; nothing reaches Telegram.
 
 use crate::ui::actions::{EmojiWordBlock, EmojiWordSuggest};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::emoji_words_ui::{BAR_GRACE, BarAim};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::RequestId;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope_emoji::EmojiKeyword;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope_emoji::EmojiKeyword;
 use std::time::Duration;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, cx| {
         for _ in 0..2 {
@@ -59,7 +59,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 }
 
 /// TDLib answering `searchEmojis` for each word.
-fn answer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, words: &[(&str, &[&str])]) {
+fn answer(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, words: &[(&str, &[&str])]) {
     app.update(vcx, |app, _| {
         let lookups = &mut app
             .demo_session
@@ -90,7 +90,7 @@ fn frame(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn lit(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<String> {
+fn lit(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<String> {
     app.read_with(vcx, |app, _| {
         app.composer_ui
             .emoji_words
@@ -101,7 +101,7 @@ fn lit(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<String> {
     })
 }
 
-fn text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| app.composer.read(cx).value().to_string())
 }
 
@@ -152,14 +152,14 @@ fn a_hovered_word_offers_its_emoji_and_becomes_one(cx: &mut TestAppContext) {
     assert_eq!(caret, len..len);
 }
 
-fn hovered_word(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<String> {
+fn hovered_word(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<String> {
     app.read_with(vcx, |app, _| {
         let hovered = app.composer_ui.emoji_words.hovered();
         hovered.map(|(h, _)| h.normalized.clone())
     })
 }
 
-fn aim(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, aim: BarAim) {
+fn aim(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, aim: BarAim) {
     app.update(vcx, |app, cx| app.aim_word_bar(aim, cx));
 }
 
@@ -197,7 +197,7 @@ fn the_bar_moves_to_a_word_only_once_the_pointer_rests_on_it(cx: &mut TestAppCon
     vcx.simulate_input("we got pizza and cake for the party later tonight with friends ");
     frame(vcx);
     app.update(vcx, |app, _| app.hover_highlight(0));
-    let word = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, index: usize| {
+    let word = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, index: usize| {
         app.read_with(vcx, |app, _| {
             app.composer_ui.emoji_words.highlights[index].clone()
         })
@@ -421,7 +421,7 @@ fn turning_suggestions_off_from_the_menu_says_where_to_turn_them_on(cx: &mut Tes
 #[gpui_kit::test]
 fn suggest_emoji_settles_by_its_own_request(cx: &mut TestAppContext) {
     use crate::ui::emoji_words_ui::WordBar;
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -461,7 +461,7 @@ fn suggest_emoji_settles_by_its_own_request(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn suggest_emoji_says_so_when_the_lookup_fails(cx: &mut TestAppContext) {
     use crate::ui::emoji_words_ui::WordBar;
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {

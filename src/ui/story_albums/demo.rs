@@ -4,19 +4,19 @@
 //! demo clip by the real frame path.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::groups::apply_ready_channels;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::story_page::{AlbumView, StoryPage};
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::state::unix_ms_now;
-use quill::story_album_picker::AlbumPickerTarget;
-use quill::story_page::{ArchivedStories, ChatPageStories};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope_story::ParsedStoryAlbum;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::state::unix_ms_now;
+use oxi::story_album_picker::AlbumPickerTarget;
+use oxi::story_page::{ArchivedStories, ChatPageStories};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope_story::ParsedStoryAlbum;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -31,12 +31,12 @@ register_demos![
         "ready-story-album-picker",
         "screenshot demo — the story album picker over eight stories, two ticked beyond the album"
     )
-    .setup(QuillApp::demo_story_album_picker),
+    .setup(OxiApp::demo_story_album_picker),
     DemoSpec::chats(
         "ready-story-cover-strip",
         "screenshot demo — a video story's cover picker: preview over the frame strip"
     )
-    .setup(QuillApp::demo_story_cover_strip)
+    .setup(OxiApp::demo_story_cover_strip)
     .timing(4500, 6500),
 ];
 
@@ -46,7 +46,7 @@ fn story_json(id: i32, posted: i32, content: String) -> String {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Stories 1 to 8: six photos, then two videos.
     fn demo_album_stories(&mut self) -> Vec<i32> {
         let Some(session) = self.demo_session.as_mut() else {
@@ -154,7 +154,7 @@ impl QuillApp {
         let Some(session) = self.demo_session.as_ref() else {
             return;
         };
-        let items = quill::story_viewer::collect_found_story_items(
+        let items = oxi::story_viewer::collect_found_story_items(
             &[(CHANNEL, 7)],
             &session.stories.stories,
         );

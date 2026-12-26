@@ -1,22 +1,22 @@
 //! The dialogs of Agent access: the request an agent files with
 //! `request_access`, the consent for "All other chats" in Settings, and
 //! "Reset the agent token?". The request is derived from
-//! `quill::agent::prompts::current`, the consent and the reset
+//! `oxi::agent::prompts::current`, the consent and the reset
 //! from `AgentUi::shown`.
 #![deny(clippy::indexing_slicing)]
 
 use super::agent_state::{AgentBox, AllChatsConsent, is_secret_chat_id};
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::alert::Alert;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::grants::Scope;
-use quill::agent::prompts::{Ask, Prompt, Risk};
-use quill::lang::{keys, tr, tr_with};
+use oxi::agent::grants::Scope;
+use oxi::agent::prompts::{Ask, Prompt, Risk};
+use oxi::lang::{keys, tr, tr_with};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -105,7 +105,7 @@ fn footer_row() -> Div {
     div().flex().justify_end().gap_2()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A request from an agent is waiting for the active account.
     pub(super) fn agent_request_open(&self) -> bool {
         self.agent_request().is_some()
@@ -113,12 +113,12 @@ impl QuillApp {
 
     /// The consent for "All other chats" is open (never with access off).
     pub(super) fn agent_consent_open(&self) -> bool {
-        self.agent_ui.consent().is_some() && quill::agent::access::enabled()
+        self.agent_ui.consent().is_some() && oxi::agent::access::enabled()
     }
 
     /// "Reset the agent token?" is open (never with access off).
     fn agent_reset_open(&self) -> bool {
-        self.agent_ui.reset_open() && quill::agent::access::enabled()
+        self.agent_ui.reset_open() && oxi::agent::access::enabled()
     }
 
     /// The master switch was turned off: the consent and the token reset
@@ -132,8 +132,8 @@ impl QuillApp {
     }
 
     pub(super) fn build_agent_request_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -142,7 +142,7 @@ impl QuillApp {
         };
         let on_close = {
             let prompt = prompt.clone();
-            QuillShell::on_close_kind(app, shell, DialogKind::AgentRequest, move |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::AgentRequest, move |this, _, cx| {
                 this.answer_agent_request(&prompt, false, cx);
             })
         };
@@ -282,7 +282,7 @@ impl QuillApp {
         body = body.child(div().text_xs().text_color(muted).child(tr(later)));
         let title = request_title(&prompt);
         let footer = app.update(cx, |_, cx| {
-            let answer = |allow: bool, prompt: Prompt, shell: Entity<QuillShell>| {
+            let answer = |allow: bool, prompt: Prompt, shell: Entity<OxiShell>| {
                 cx.listener(move |this, _, window, cx| {
                     this.answer_agent_request(&prompt, allow, cx);
                     // The next request, if any, gets a dialog of its own.
@@ -313,8 +313,8 @@ impl QuillApp {
     }
 
     pub(super) fn build_agent_consent_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -324,7 +324,7 @@ impl QuillApp {
             .consent()
             .map_or(Scope::Read, |AllChatsConsent { scope, .. }| *scope);
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::AgentConsent, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::AgentConsent, |this, _, cx| {
                 this.cancel_all_chats(cx);
             });
         let muted = cx.theme().muted_foreground;
@@ -382,13 +382,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_agent_reset_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::AgentResetToken, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::AgentResetToken, |this, _, cx| {
                 this.agent_ui.close_reset();
                 cx.notify();
             });
@@ -434,14 +434,14 @@ crate::ui::shell::register_dialogs! {
     AgentRequest => DialogSpec::new(
         1055,
         |app| app.agent_request_open(),
-        QuillApp::build_agent_request_dialog,
+        OxiApp::build_agent_request_dialog,
     ),
 
     /// Settings: the user is about to give agents all chats.
     AgentConsent => DialogSpec::new(
         1056,
         |app| app.agent_consent_open(),
-        QuillApp::build_agent_consent_dialog,
+        OxiApp::build_agent_consent_dialog,
     )
     .close(|app, _, cx| app.cancel_all_chats(cx)),
 
@@ -449,7 +449,7 @@ crate::ui::shell::register_dialogs! {
     AgentResetToken => DialogSpec::new(
         1057,
         |app| app.agent_reset_open(),
-        QuillApp::build_agent_reset_dialog,
+        OxiApp::build_agent_reset_dialog,
     )
     .close(|app, _, cx| {
         app.agent_ui.close_reset();

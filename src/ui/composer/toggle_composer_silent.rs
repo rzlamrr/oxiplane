@@ -3,20 +3,20 @@
 use super::*;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-/// See [`QuillApp::send_options_state`].
+/// See [`OxiApp::send_options_state`].
 #[derive(Clone, Copy)]
 pub(in crate::ui) struct SendOptionsState {
     silent: bool,
     preview_off: bool,
     scheduled: bool,
-    kind: quill::schedule::ScheduleKind,
+    kind: oxi::schedule::ScheduleKind,
     pub(in crate::ui) has_ai_chat_style: bool,
     pub(in crate::ui) ai_compose_available: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Slice parity:platform-offline-errors — use the submitted schedule,
     /// before the composer resets its one-shot scheduling choice.
     pub(in crate::ui) fn send_started_note(
@@ -28,7 +28,7 @@ impl QuillApp {
             .live
             .as_ref()
             .is_some_and(|live| live.driver.session.is_offline());
-        let note = quill::composer::send_started_note(offline, scheduling, online_note);
+        let note = oxi::composer::send_started_note(offline, scheduling, online_note);
         if offline {
             StatusNote::info(note)
         } else {
@@ -550,10 +550,10 @@ impl QuillApp {
         cx: &mut Context<Self>,
         working_note: &str,
         send: impl FnOnce(
-            &mut quill::connect::LiveConnect,
+            &mut oxi::connect::LiveConnect,
             ChatId,
             &str,
-        ) -> Result<quill::ids::RequestId, quill::connect::ConnectSendError>,
+        ) -> Result<oxi::ids::RequestId, oxi::connect::ConnectSendError>,
     ) {
         let text = self.composer_markup(cx);
         if text.trim().is_empty() {
@@ -672,7 +672,7 @@ impl QuillApp {
                         cx,
                         tr(keys::Q_CHAT_AI_FIXING_THE_BLOCKS),
                         |live, chat_id, text| {
-                            let blocks = quill::rich::preview_blocks(text);
+                            let blocks = oxi::rich::preview_blocks(text);
                             live.driver.fix_rich_message_with_ai(chat_id, &blocks)
                         },
                     );
@@ -687,7 +687,7 @@ impl QuillApp {
                         cx,
                         tr(keys::Q_CHAT_AI_REWRITING_THE_BLOCKS),
                         |live, chat_id, text| {
-                            let blocks = quill::rich::preview_blocks(text);
+                            let blocks = oxi::rich::preview_blocks(text);
                             live.driver.compose_rich_message_with_ai(chat_id, &blocks)
                         },
                     );
@@ -704,7 +704,7 @@ impl QuillApp {
                                 cx,
                                 tr(keys::Q_AI_COMPOSE_AI_CLEANING_SPEECH),
                                 |live, chat_id, text| {
-                                    let blocks = quill::rich::preview_blocks(text);
+                                    let blocks = oxi::rich::preview_blocks(text);
                                     live.driver
                                         .fix_recognized_rich_message_with_ai(chat_id, &blocks)
                                 },
@@ -763,13 +763,13 @@ impl QuillApp {
         let Some(position) = self.active_position_secs() else {
             return;
         };
-        let timecode = quill::message_menu::timecode_text(position);
+        let timecode = oxi::message_menu::timecode_text(position);
         self.begin_reply_from_message(chat_id, message_id, window, cx);
         self.composer.update(cx, |input, cx| {
             let value = input.value().to_string();
             let cursor = input.selected_range().start.min(value.len());
             let before = value.get(..cursor).unwrap_or(&value);
-            let insertion = quill::message_menu::timecode_insertion(before, &timecode);
+            let insertion = oxi::message_menu::timecode_insertion(before, &timecode);
             input.insert(insertion, window, cx);
         });
     }
@@ -846,7 +846,7 @@ impl QuillApp {
 pub(in crate::ui) fn option_chip(
     id: &'static str,
     label: String,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Stateful<Div> {
     div()
         .id(id)

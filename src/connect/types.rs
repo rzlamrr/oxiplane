@@ -29,7 +29,7 @@ pub enum SoundResolution {
 
 /// Unigram `OutputChatActionManager` default delay and `ChatTextBox` keystroke
 /// gap before another `SendChatAction` (`chatActionTyping`). tdesktop resends
-/// every 5s (`kSendMyTypingInterval`); Quill follows the TDLib client's 4s.
+/// every 5s (`kSendMyTypingInterval`); Oxiplane follows the TDLib client's 4s.
 pub const OUTGOING_TYPING_INTERVAL_MS: u64 = 4_000;
 
 /// How many chats to ask TDLib to load per `loadChats` page.
@@ -165,7 +165,7 @@ impl ConnectBlocker {
                 "set TELEGRAM_API_ID / TELEGRAM_API_HASH (or local .env)"
             }
             ConnectBlocker::MissingTdjson => {
-                "tdjson not found — set QUILL_TDJSON_PATH to libtdjson, or bundle it next to the executable (see docs/native-bundle.md). Homebrew paths are never searched."
+                "tdjson not found — set OXI_TDJSON_PATH to libtdjson, or bundle it next to the executable (see docs/native-bundle.md). Homebrew paths are never searched."
             }
             ConnectBlocker::MissingKeyAgainstExistingDb => {
                 "database encryption key missing for an existing TDLib database — restore the key or remove the local database"
@@ -357,9 +357,9 @@ pub struct ConnectDriver<S: JsonSender> {
     pub(crate) audio_state_outbox: Arc<Mutex<VecDeque<(i32, bool)>>>,
     /// Your own microphone level in a group call (`connect::call_audio`).
     pub(crate) call_audio: super::call_audio::CallAudio,
-    /// The call microphone Quill captures (`connect::call_capture`).
+    /// The call microphone Oxiplane captures (`connect::call_capture`).
     pub(crate) call_capture: super::call_capture::CallCapture,
-    /// The shared screen Quill captures (`connect::call_screen`).
+    /// The shared screen Oxiplane captures (`connect::call_screen`).
     pub(crate) call_screen: super::call_screen::CallScreen,
     /// Every picture (group-call tracks, streams, 1:1 calls): one live
     /// feed each, newest frame only (`group_calls/live_feeds.rs`).

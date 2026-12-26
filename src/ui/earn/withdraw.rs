@@ -6,15 +6,15 @@
 use super::revenue::{learn_more_band, star_amount};
 use super::*;
 use crate::ui::os_open::open_link_in;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Input, InputContentType};
 use gpui_kit::prelude::FluentBuilder;
-use quill::earn::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::premium_hub::group_digits;
+use oxi::earn::*;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::premium_hub::group_digits;
 
 /// tdesktop `lng_bot_earn_balance_about_url`.
 const STARS_TOS_URL: &str = "https://telegram.org/tos/stars";
@@ -32,7 +32,7 @@ fn typed_amount(text: &str) -> i64 {
     text.trim().parse::<i64>().unwrap_or(0).max(0)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Put the withdrawable Stars in the amount field once per balance
     /// (tdesktop sets the field whenever the balance changes).
     pub(super) fn prefill_withdraw_amount(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -140,7 +140,7 @@ impl QuillApp {
         let enabled = stats.status.withdrawal_enabled;
         let max = withdraw_max(limits, available.stars.max(0));
         let ad_url = page.ad_account_url.ready().cloned();
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         let left = (stats.status.next_withdrawal_at - now).max(0);
         let locked = stats.status.next_withdrawal_at != 0 && left > 0;
         if locked {
@@ -167,7 +167,7 @@ impl QuillApp {
                     .child(star_amount(available, 26.)),
             )
             .when(
-                available != quill::premium_hub::StarAmount::default(),
+                available != oxi::premium_hub::StarAmount::default(),
                 |d| {
                     d.child(div().flex().justify_center().child(about(stars_to_usd(
                         available,
@@ -342,13 +342,13 @@ impl QuillApp {
     /// The password box ("Two-step verification") or the security check
     /// (tdesktop `TransferPasswordError`).
     pub(super) fn build_earn_withdraw_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EarnWithdraw, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EarnWithdraw, |this, window, cx| {
                 this.cancel_withdraw(window, cx);
             });
         app.update(cx, |this, cx| {
@@ -524,7 +524,7 @@ crate::ui::shell::register_dialogs! {
                 .and_then(|e| e.withdraw.as_ref())
                 .is_some_and(|w| !matches!(w.step, WithdrawStep::Checking(_)))
         },
-        QuillApp::build_earn_withdraw_dialog,
+        OxiApp::build_earn_withdraw_dialog,
     )
     .close(|app, window, cx| app.cancel_withdraw(window, cx)),
 }
@@ -532,7 +532,7 @@ crate::ui::shell::register_dialogs! {
 #[cfg(test)]
 mod unit {
     use super::{typed_amount, withdraw_max};
-    use quill::earn::EarnLimits;
+    use oxi::earn::EarnLimits;
 
     #[test]
     fn the_field_takes_digits_and_the_option_caps_it() {

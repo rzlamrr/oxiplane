@@ -3,7 +3,7 @@
 //!
 //! Pure timing and curve math lives here (unit-tested); the views read
 //! [`MotionState`] while rendering and ask for frames through the shared
-//! frame clock (`QuillApp::request_animation_tick`) only while something
+//! frame clock (`OxiApp::request_animation_tick`) only while something
 //! is moving. Nothing here uses GPUI's `with_animation`.
 //!
 //! References (tdesktop, read-only):
@@ -18,11 +18,11 @@
 //!   `st::slideWrapDuration` (150 ms, `lib_ui/ui/basic.style:100`) with
 //!   `anim::easeOutCirc`.
 //! - `ui/effects/round_checkbox.cpp:294` `RoundCheckbox::setChecked`: a
-//!   160 ms linear check. How the check paints along that run is Quill's
+//!   160 ms linear check. How the check paints along that run is Oxiplane's
 //!   own (`select_check::Frame`).
 #![deny(clippy::indexing_slicing)]
 
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -55,8 +55,8 @@ pub(crate) const PULSE_RELEASE_DURATION: Duration = Duration::from_millis(1100);
 /// Static highlight duration when reduced motion or power saving is active.
 pub(crate) const PULSE_STATIC_HOLD_DURATION: Duration = Duration::from_millis(1200);
 /// How far an outgoing bubble slides left to make room for the check
-/// (`st::msgSelectionOffset`, widened for Quill's check).
-pub(crate) const SELECTION_OFFSET: f32 = quill::chat_wide::MSG_SELECTION_OFFSET;
+/// (`st::msgSelectionOffset`, widened for Oxiplane's check).
+pub(crate) const SELECTION_OFFSET: f32 = oxi::chat_wide::MSG_SELECTION_OFFSET;
 /// The strip at the bottom of a row the check is centred in: a one-line
 /// bubble and the row's margins around it.
 pub(crate) const CHECK_LANE: f32 = 41.;
@@ -104,7 +104,7 @@ pub(crate) fn lerp(a: f32, b: f32, t: f32) -> f32 {
     a + (b - a) * t.clamp(0., 1.)
 }
 
-/// Curves shared across Quill's explicit-state UI motion helpers.
+/// Curves shared across Oxiplane's explicit-state UI motion helpers.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum MotionCurve {
     #[default]
@@ -121,9 +121,9 @@ impl MotionCurve {
 }
 
 /// Whether micro-interactions may animate on screen (respecting both OS/GPUI
-/// `reduce_motion` and Quill's power-saving switches).
+/// `reduce_motion` and Oxiplane's power-saving switches).
 pub(crate) fn ui_motion_enabled(cx: &gpui_kit::App) -> bool {
-    !cx.reduce_motion() && !quill::power_saving::reduce_motion_now()
+    !cx.reduce_motion() && !oxi::power_saving::reduce_motion_now()
 }
 
 /// Sample returned by [`ScalarMotion::sample`] for one frame.
@@ -486,29 +486,29 @@ pub(crate) fn reveal_active(elapsed: Duration) -> bool {
     elapsed < REVEAL_DURATION
 }
 
-/// Debugging aid: `QUILL_MOTION_HOLD_MS=40` freezes every motion at that
+/// Debugging aid: `OXI_MOTION_HOLD_MS=40` freezes every motion at that
 /// elapsed time, so a capture can show a mid-animation frame.
 fn hold() -> Option<Duration> {
     static HOLD: std::sync::OnceLock<Option<Duration>> = std::sync::OnceLock::new();
     *HOLD.get_or_init(|| {
-        std::env::var("QUILL_MOTION_HOLD_MS")
+        std::env::var("OXI_MOTION_HOLD_MS")
             .ok()
             .and_then(|ms| ms.parse().ok())
             .map(Duration::from_millis)
     })
 }
 
-/// Whether motion is frozen for a capture (`QUILL_MOTION_HOLD_MS`).
+/// Whether motion is frozen for a capture (`OXI_MOTION_HOLD_MS`).
 pub(crate) fn held() -> bool {
     hold().is_some()
 }
 
 /// Whether the user turned interface animations off (power saving).
 pub(crate) fn interface_animations_off() -> bool {
-    quill::power_saving::on(quill::power_saving::Flag::Animations)
+    oxi::power_saving::on(oxi::power_saving::Flag::Animations)
 }
 
-/// Time since `since`, or the frozen time under `QUILL_MOTION_HOLD_MS`.
+/// Time since `since`, or the frozen time under `OXI_MOTION_HOLD_MS`.
 pub(crate) fn elapsed_since(since: Instant, now: Instant) -> Duration {
     hold().unwrap_or_else(|| now.saturating_duration_since(since))
 }
@@ -781,7 +781,7 @@ mod tests {
         bubble_slide, ease_in_out_cubic, ease_out_circ, ease_out_cubic, lerp, linear, progress,
         reveal_active, reveal_shift,
     };
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     fn ms(n: u64) -> Duration {

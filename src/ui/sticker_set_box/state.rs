@@ -1,11 +1,11 @@
 //! UI state of the sticker set box and its editing flows.
 use gpui_kit::component::input::InputState;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::lang::{keys, tr};
-use quill::sticker_set_box::SetKind;
-use quill::sticker_video::VideoStickerJob;
-use quill::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr};
+use oxi::sticker_set_box::SetKind;
+use oxi::sticker_video::VideoStickerJob;
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -29,8 +29,8 @@ pub(crate) struct CreateSticker {
     pub video: Option<VideoStickerJob>,
 }
 
-/// The file is one Quill's editors wrote under its own temp folders
-/// (`quill-edits`, `quill-video-edits`, `quill-sticker-video`; in the
+/// The file is one Oxiplane's editors wrote under its own temp folders
+/// (`oxi-edits`, `oxi-video-edits`, `oxi-sticker-video`; in the
 /// private work root, or the shared temp dir of older versions), never a
 /// downloaded or picked file.
 fn is_editor_temp(path: &Path) -> bool {
@@ -39,11 +39,11 @@ fn is_editor_temp(path: &Path) -> bool {
     };
     let grandparent = parent.parent();
     (grandparent == Some(std::env::temp_dir().as_path())
-        || grandparent == Some(quill::scratch::work_root().as_path()))
+        || grandparent == Some(oxi::scratch::work_root().as_path()))
         && parent
             .file_name()
             .and_then(|name| name.to_str())
-            .is_some_and(|name| name.starts_with("quill-"))
+            .is_some_and(|name| name.starts_with("oxi-"))
 }
 
 impl CreateSticker {
@@ -86,7 +86,7 @@ pub(crate) struct PendingVideo {
     pub emoji: Option<String>,
     /// The chat window the pick was made in (`None`: the main window):
     /// the editor opens there, in that window's composer state.
-    pub window: Option<quill::ids::ChatId>,
+    pub window: Option<oxi::ids::ChatId>,
 }
 
 /// What a chosen file becomes once it is downloaded.
@@ -431,7 +431,7 @@ impl SetConfirm {
 /// Where a chosen existing sticker is on its way to the editor: one pick
 /// at a time, so a new pick replaces whatever waited before it.
 pub(crate) enum PickWait {
-    /// The chosen file is not local yet and has been asked for. Quill holds
+    /// The chosen file is not local yet and has been asked for. Oxiplane holds
     /// no request or task for it: `downloadFile` answers at once and shares
     /// a transfer already under way, and the download tracker
     /// (`media.downloads`) owns the transfer, keyed by `pending.file_id`.
@@ -505,7 +505,7 @@ pub(crate) enum SetBoxHost {
     #[default]
     Closed,
     /// Open in this window (`None`: the main window).
-    In(Option<quill::ids::ChatId>),
+    In(Option<oxi::ids::ChatId>),
 }
 
 impl StickerSetBoxUi {
@@ -535,9 +535,9 @@ impl StickerSetBoxUi {
 /// comes back with no stale set.
 impl crate::ui::on_screen::Farewell for StickerSetBoxUi {
     fn farewell(
-        app: &mut crate::ui::app::QuillApp,
+        app: &mut crate::ui::app::OxiApp,
         _: &mut gpui_kit::Window,
-        _: &mut gpui_kit::Context<crate::ui::app::QuillApp>,
+        _: &mut gpui_kit::Context<crate::ui::app::OxiApp>,
     ) {
         app.sticker_box.reset();
         if let Some(session) = app.session_mut() {
@@ -550,7 +550,7 @@ impl crate::ui::on_screen::Farewell for StickerSetBoxUi {
 mod encoding_tests {
     use super::{CreateSticker, Encoding, SetEditing, SetKind};
     use gpui_kit::Task;
-    use quill::telegram::envelope::StickerFormat;
+    use oxi::telegram::envelope::StickerFormat;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -617,7 +617,7 @@ mod encoding_tests {
 #[cfg(test)]
 mod confirm_tests {
     use super::{PickExisting, PickWait, SetConfirm, SetEditing, SetKind};
-    use quill::ids::FileId;
+    use oxi::ids::FileId;
 
     fn pick() -> PickExisting {
         PickExisting {

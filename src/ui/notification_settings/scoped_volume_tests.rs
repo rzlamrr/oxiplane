@@ -1,28 +1,28 @@
 //! The per-scope and per-chat notification volume sliders against a demo
 //! window (needs the `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::component::slider::{SliderEvent, SliderValue};
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{AccountKey, ChatId};
-use quill::telegram::envelope::NotificationSettingsScope;
+use oxi::ids::{AccountKey, ChatId};
+use oxi::telegram::envelope::NotificationSettingsScope;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-mute-archive")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -33,7 +33,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 }
 
 /// The demo's account, open chat and that chat's scope.
-fn facts(app: &QuillApp) -> (String, ChatId, NotificationSettingsScope) {
+fn facts(app: &OxiApp) -> (String, ChatId, NotificationSettingsScope) {
     let Some(session) = app.session() else {
         panic!("demo session missing");
     };
@@ -46,11 +46,11 @@ fn facts(app: &QuillApp) -> (String, ChatId, NotificationSettingsScope) {
     (
         session.account.0.clone(),
         chat_id,
-        quill::state::scope_for_chat_kind(&chat.kind),
+        oxi::state::scope_for_chat_kind(&chat.kind),
     )
 }
 
-fn override_for(app: &QuillApp, chat_id: ChatId) -> Option<u8> {
+fn override_for(app: &OxiApp, chat_id: ChatId) -> Option<u8> {
     let Some(session) = app.session() else {
         panic!("demo session missing");
     };
@@ -59,18 +59,18 @@ fn override_for(app: &QuillApp, chat_id: ChatId) -> Option<u8> {
 
 #[gpui_kit::test]
 fn volume_sliders_save_on_release_and_are_keyed_by_account_and_chat(cx: &mut TestAppContext) {
-    quill::notify_volume::set_persistence(false);
+    oxi::notify_volume::set_persistence(false);
     let (app, mut vcx) = new_app(cx);
     let (account, chat_id, scope) = app.update_in(&mut vcx, |app, _, cx| {
         let (account, chat_id, scope) = facts(app);
-        quill::notify_volume::update_memory(&account, |volumes| *volumes = Default::default());
+        oxi::notify_volume::update_memory(&account, |volumes| *volumes = Default::default());
         app.ensure_scope_volume_sliders(cx);
         app.ensure_chat_volume_slider(chat_id, cx);
         assert_eq!(override_for(app, chat_id), None);
         assert_eq!(app.account_volumes().chat_slider_percent(chat_id), 100);
         (account, chat_id, scope)
     });
-    let before = quill::notify_volume::persist_requests();
+    let before = oxi::notify_volume::persist_requests();
 
     app.update_in(&mut vcx, |app, _, cx| {
         let Some(slider) = app
@@ -92,7 +92,7 @@ fn volume_sliders_save_on_release_and_are_keyed_by_account_and_chat(cx: &mut Tes
         assert_eq!(override_for(app, chat_id), Some(41));
     });
     assert_eq!(
-        quill::notify_volume::persist_requests(),
+        oxi::notify_volume::persist_requests(),
         before,
         "a drag must not touch the disk"
     );
@@ -113,7 +113,7 @@ fn volume_sliders_save_on_release_and_are_keyed_by_account_and_chat(cx: &mut Tes
     app.update_in(&mut vcx, |app, _, _| {
         assert_eq!(app.account_volumes().scope_percent(scope), 40);
     });
-    assert_eq!(quill::notify_volume::persist_requests(), before + 1);
+    assert_eq!(oxi::notify_volume::persist_requests(), before + 1);
 
     // The chat's own slider wins over the scope's.
     app.update_in(&mut vcx, |app, _, cx| {
@@ -149,8 +149,8 @@ fn volume_sliders_save_on_release_and_are_keyed_by_account_and_chat(cx: &mut Tes
     let keys = app.update_in(&mut vcx, |app, _, cx| {
         let (account, chat_a, scope) = facts(app);
         let chat_b = ChatId(chat_a.0 + 1);
-        quill::notify_volume::update_memory(&account, |volumes| *volumes = Default::default());
-        quill::notify_volume::update_memory("volume-test-other", |volumes| {
+        oxi::notify_volume::update_memory(&account, |volumes| *volumes = Default::default());
+        oxi::notify_volume::update_memory("volume-test-other", |volumes| {
             volumes.set_scope(scope, 30);
             volumes.set_chat(chat_a, 20);
         });
@@ -198,7 +198,7 @@ fn volume_sliders_save_on_release_and_are_keyed_by_account_and_chat(cx: &mut Tes
         app.ensure_scope_volume_sliders(cx);
         app.ensure_chat_volume_slider(chat_a, cx);
         let other = "volume-test-other".to_string();
-        let value_of = |app: &QuillApp, key: (String, NotificationSettingsScope)| {
+        let value_of = |app: &OxiApp, key: (String, NotificationSettingsScope)| {
             app.notify
                 .scope_volume_sliders
                 .get(&key)
@@ -214,7 +214,7 @@ fn volume_sliders_save_on_release_and_are_keyed_by_account_and_chat(cx: &mut Tes
         assert_eq!(app.notify.chat_volume_sliders.len(), 3);
         assert_eq!(app.account_volumes().scope_slider_percent(scope), 30);
 
-        quill::notify_volume::update_memory(&account, |volumes| *volumes = Default::default());
-        quill::notify_volume::update_memory(&other, |volumes| *volumes = Default::default());
+        oxi::notify_volume::update_memory(&account, |volumes| *volumes = Default::default());
+        oxi::notify_volume::update_memory(&other, |volumes| *volumes = Default::default());
     });
 }

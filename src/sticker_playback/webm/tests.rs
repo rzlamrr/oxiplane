@@ -172,7 +172,7 @@ fn gathered(
 }
 
 // ---- The real decoder: skipped where the quillvideo library (with its
-// sticker decoder) isn't installed; set QUILL_VIDEO_LIB to run it. The
+// sticker decoder) isn't installed; set OXI_VIDEO_LIB to run it. The
 // `video_decode` in the name puts it in the Linux package job's
 // `cargo test --lib video_decode` run against the freshly built FFmpeg. ----
 
@@ -235,8 +235,8 @@ fn px_at(frame: &[u8], width: usize, x: usize, y: usize) -> [u8; 4] {
 }
 
 /// Per-sticker decode time and memory for docs/decisions/sweep-webm-stickers.md:
-/// `QUILL_VIDEO_LIB=<libquillvideo> cargo test --lib webm_decode_bench -- --ignored --nocapture`
-/// (`QUILL_WEBM_BENCH=<a.webm>:<b.webm>` picks the files). Without the library
+/// `OXI_VIDEO_LIB=<libquillvideo> cargo test --lib webm_decode_bench -- --ignored --nocapture`
+/// (`OXI_WEBM_BENCH=<a.webm>:<b.webm>` picks the files). Without the library
 /// it times the `ffmpeg` fallback.
 #[cfg(unix)]
 #[test]
@@ -255,7 +255,7 @@ fn webm_decode_bench() {
             raw
         }
     }
-    let files: Vec<_> = match std::env::var_os("QUILL_WEBM_BENCH") {
+    let files: Vec<_> = match std::env::var_os("OXI_WEBM_BENCH") {
         Some(list) => std::env::split_paths(&list).collect(),
         None => vec![
             Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -270,7 +270,7 @@ fn webm_decode_bench() {
             let mut times = Vec::new();
             let mut count = 0;
             for i in 0..7 {
-                let cache = crate::scratch::process_dir(&format!("quill-webm-bench-{i}"));
+                let cache = crate::scratch::process_dir(&format!("oxi-webm-bench-{i}"));
                 let start = Instant::now();
                 let decoded = crate::sticker_playback::decode_webm_sized(
                     path, &cache, edge, max, &child, &cancel,

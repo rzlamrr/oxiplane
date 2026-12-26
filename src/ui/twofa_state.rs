@@ -4,7 +4,7 @@
 use super::*;
 use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 pub(crate) struct TwoStepUi {
     /// Slice A2: two-step verification overlay. `view` picks the
@@ -47,7 +47,7 @@ pub(crate) enum TwoFaBox {
 impl crate::ui::on_screen::Farewell for TwoStepUi {}
 
 impl TwoStepUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         // Slice A2: two-step verification overlay inputs. Passwords live
         // here only and are cleared on submit/close — never on the
         // session.
@@ -57,7 +57,7 @@ impl TwoStepUi {
                 .placeholder(tr(keys::Q_PREFS_CURRENT_PASSWORD))
                 .submit_on_enter(false)
         });
-        let check_field = |window: &mut Window, cx: &mut Context<QuillApp>| {
+        let check_field = |window: &mut Window, cx: &mut Context<OxiApp>| {
             cx.new(|cx| {
                 InputState::new(window, cx)
                     .masked(true)
@@ -168,8 +168,8 @@ impl TwoStepUi {
 /// and the finished step's notice) move together, and only from here: every
 /// open, view change, close and finished step is one of these, so neither
 /// outlives the other's view.
-impl QuillApp {
-    fn twofa_flow_mut(&mut self) -> Option<&mut quill::state::TwofaFlow> {
+impl OxiApp {
+    fn twofa_flow_mut(&mut self) -> Option<&mut oxi::state::TwofaFlow> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session.auth_state.twofa_flow),
             None => self

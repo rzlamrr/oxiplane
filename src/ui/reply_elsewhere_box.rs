@@ -5,17 +5,17 @@
 //! forward box's (`forward_box`). See `docs/decisions/codex-reply-elsewhere.md`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::forward_box::{RowPick, chooser_row, list_height};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::agent::ui_driver::redact;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::{ChatKind, MessageSender};
+use oxi::agent::ui_driver::redact;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::{ChatKind, MessageSender};
 
 /// tdesktop `boxWideWidth`, as the forward box.
 const BOX_WIDTH: f32 = 420.;
@@ -30,7 +30,7 @@ fn section_label(text: &'static str, cx: &App) -> Div {
         .child(text)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The author of the replied-to message, when they have a chat of their
     /// own to answer in that the chooser can list.
     fn reply_author_chat(&self) -> Option<ChatId> {
@@ -123,12 +123,12 @@ impl QuillApp {
     }
 
     pub(super) fn build_reply_elsewhere_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         _cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(
+        let on_close = OxiShell::on_close_kind(
             app,
             shell,
             DialogKind::ReplyElsewhere,
@@ -183,7 +183,7 @@ crate::ui::shell::register_dialogs! {
     ReplyElsewhere => DialogSpec::new(
         2931,
         |app| app.reply_chooser_open(),
-        QuillApp::build_reply_elsewhere_dialog,
+        OxiApp::build_reply_elsewhere_dialog,
     )
     .per_window()
     .close(|app, window, cx| app.close_reply_panels(window, cx)),

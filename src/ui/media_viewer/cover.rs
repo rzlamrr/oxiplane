@@ -1,10 +1,10 @@
 //! The viewer over the whole main window. tdesktop's is a window of its own,
 //! so the main window loses activation and its animations pause
-//! (`isGifPausedAtLeastFor`). Quill's is an overlay: what its backdrop hides
+//! (`isGifPausedAtLeastFor`). Oxiplane's is an overlay: what its backdrop hides
 //! gets no ticks.
 
 use super::VIEWER_SHOW_MS;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, PartialEq)]

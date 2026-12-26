@@ -2,18 +2,18 @@
 //! Data & Storage.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use crate::ui::settings_window::rows::{detail_row, group};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::state::ClearDraftsStage;
+use oxi::lang::{keys, tr};
+use oxi::state::ClearDraftsStage;
 use std::cell::Cell;
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     /// Settings -> Data & Storage section offering "Clear all drafts".
     pub(super) fn clear_drafts_section(&self, cx: &mut Context<Self>) -> AnyElement {
         let stage = self

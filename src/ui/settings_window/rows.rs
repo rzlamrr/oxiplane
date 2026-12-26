@@ -113,7 +113,7 @@ pub(in crate::ui) fn detail_row(
 }
 
 /// A row with a leading icon that acts or opens something: a chevron for a
-/// screen inside Quill, an external-link mark for a browser page, a copy
+/// screen inside Oxiplane, an external-link mark for a browser page, a copy
 /// mark when it copies.
 pub(in crate::ui) fn icon_row(
     id: impl Into<ElementId>,

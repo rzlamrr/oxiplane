@@ -3,13 +3,13 @@
 //! model is built from memory (cheap) against the registry last read, and
 //! the registry is read from disk again only when the model moved, the
 //! registry is old, nothing was read yet, the registry was written since
-//! (`quill::settings::registry_writes`), or the set of background clients
+//! (`oxi::settings::registry_writes`), or the set of background clients
 //! changed.
 #![deny(clippy::indexing_slicing)]
 
 use super::{DockModel, Registry, WindowMenuState};
-use quill::clock::Instant;
-use quill::ids::AccountKey;
+use oxi::clock::Instant;
+use oxi::ids::AccountKey;
 use std::time::Duration;
 
 /// How long the account registry read from disk is trusted when nothing
@@ -112,8 +112,8 @@ impl MenuSync {
 mod tests {
     use super::{MenuSync, REGISTRY_MAX_AGE};
     use crate::ui::os_menus::{DockModel, Registry, WindowMenuState};
-    use quill::clock::Instant;
-    use quill::ids::AccountKey;
+    use oxi::clock::Instant;
+    use oxi::ids::AccountKey;
     use std::time::Duration;
 
     fn pair(locked: bool) -> (DockModel, WindowMenuState) {

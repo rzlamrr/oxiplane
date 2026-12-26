@@ -3,7 +3,7 @@
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::ids::MessageId;
+use oxi::ids::MessageId;
 use std::cell::Cell;
 use std::rc::Rc;
 

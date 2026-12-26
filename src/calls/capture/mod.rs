@@ -1,5 +1,5 @@
-//! Call media capture owned by Quill: the microphone and the screen are
-//! captured here and handed to the call engine as external frames, so Quill can process it first (noise
+//! Call media capture owned by Oxiplane: the microphone and the screen are
+//! captured here and handed to the call engine as external frames, so Oxiplane can process it first (noise
 //! suppression) and read its level without a second device open.
 //!
 //! - `denoise`: 10 ms framing, RNNoise (`nnnoiseless`), mute, level.

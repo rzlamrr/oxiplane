@@ -5,11 +5,11 @@
 //! Telegram).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::atomic::Ordering;
 
 const CHAT: i64 = 31;
@@ -31,12 +31,12 @@ register_demos![
         "ready-code-highlight",
         "screenshot demo — code blocks highlighted by language (injected)"
     )
-    .setup(QuillApp::demo_code_highlight),
+    .setup(OxiApp::demo_code_highlight),
     DemoSpec::chats(
         "ready-iv-code-highlight",
         "screenshot demo — Instant View code blocks highlighted by language (injected)"
     )
-    .setup(QuillApp::demo_iv_code_highlight),
+    .setup(OxiApp::demo_iv_code_highlight),
 ];
 
 fn message(id: i64, intro: &str, code: &str, language: &str) -> String {
@@ -49,14 +49,14 @@ fn message(id: i64, intro: &str, code: &str, language: &str) -> String {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_code_highlight(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
         let seq = &self.demo_ui.seq;
-        let dyn_sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let dyn_sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         let chat = format!(
             r#"{{"@type":"updateNewChat","chat":{{"id":{CHAT},"title":"Demo code","type":{{"@type":"chatTypePrivate","user_id":{CHAT}}},"unread_count":0}}}}"#
@@ -82,7 +82,7 @@ impl QuillApp {
 
 /// An Instant View page: a heading, then `pageBlockPreformatted` blocks as
 /// TDLib sends them.
-fn iv_page() -> quill::state::InstantViewPage {
+fn iv_page() -> oxi::state::InstantViewPage {
     let plain = |text: &str| serde_json::json!({"@type": "richTextPlain", "text": text});
     let blocks = [
         serde_json::json!({"@type": "pageBlockHeader", "text": plain("Adding numbers")}),
@@ -90,17 +90,17 @@ fn iv_page() -> quill::state::InstantViewPage {
         serde_json::json!({"@type": "pageBlockPreformatted", "text": plain(IV_DIFF), "language": "diff"}),
         serde_json::json!({"@type": "pageBlockPreformatted", "text": plain(IV_PLAIN), "language": ""}),
     ];
-    quill::state::InstantViewPage {
+    oxi::state::InstantViewPage {
         url: "https://example.com/adding-numbers".to_owned(),
-        rich: quill::telegram::envelope::RichMessageContent {
-            blocks: blocks.iter().map(quill::rich::parse_page_block).collect(),
+        rich: oxi::telegram::envelope::RichMessageContent {
+            blocks: blocks.iter().map(oxi::rich::parse_page_block).collect(),
             is_full: true,
             quote_texts: Default::default(),
         },
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_iv_code_highlight(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             session.messages.instant_view = Some(iv_page());
@@ -111,25 +111,25 @@ impl QuillApp {
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 mod tests {
-    use crate::ui::app::QuillApp;
+    use crate::ui::app::OxiApp;
     use crate::ui::code_highlight::{DRAWN_RUNS, Token, ready};
     use crate::ui::keybindings::bind_keys;
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use gpui_kit::component::Root;
     use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-    fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTestContext) {
+    fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<OxiApp>, VisualTestContext) {
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo)))
+                OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo)))
             });
             *slot_in.borrow_mut() = Some(view.clone());
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
         let app = slot.borrow().clone();
@@ -183,7 +183,7 @@ mod tests {
     fn the_account_farewell_closes_the_instant_view_reader(cx: &mut TestAppContext) {
         let (app, mut vcx) = new_app(cx, "ready-iv-code-highlight");
         vcx.run_until_parked();
-        let open = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+        let open = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
             app.read_with(vcx, |app, _| {
                 app.session()
                     .is_some_and(|session| session.messages.instant_view.is_some())

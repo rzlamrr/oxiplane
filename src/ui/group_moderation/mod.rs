@@ -1,13 +1,13 @@
 //! restrict/permissions/promote/demote/rights-editor dialogs.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::groups::{ADMIN_RIGHT_LABELS, admin_right_get, admin_right_set};
 use super::groups::{
     CHAT_PERMISSION_LABELS, admin_rights_summary, chat_permission_get, chat_permission_set,
 };
 use super::scheduled::picked_unix;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::wall_clock::WallClock;
@@ -20,19 +20,19 @@ use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::moderation::{MIN_RESTRICT_SECS, RestrictUntil, UntilError, validate_restrict_until};
-use quill::moderation_exceptions::initial_until;
-use quill::state::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::moderation::{MIN_RESTRICT_SECS, RestrictUntil, UntilError, validate_restrict_until};
+use oxi::moderation_exceptions::initial_until;
+use oxi::state::{
     AdminListFetch, AdminRightsFetch, MemberListFilter, SubmitView, SupergroupMembersFetch,
 };
-use quill::telegram::envelope::{ChatAdminRights, ChatPermissions, MessageSender};
+use oxi::telegram::envelope::{ChatAdminRights, ChatPermissions, MessageSender};
 /// A member change that went out and waits for its answer: the note and
 /// the box that follow it say what TDLib answered, not what was queued.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::ui) struct MemberChange {
-    pub(in crate::ui) request: quill::ids::RequestId,
+    pub(in crate::ui) request: oxi::ids::RequestId,
     pub(in crate::ui) kind: MemberChangeKind,
 }
 
@@ -54,7 +54,7 @@ enum AdminAction {
     Demote(i64),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Phase D3b: open the promote member picker for a chat. Fetches the
     /// first page of supergroup members; the rights checkboxes start
     /// with every right enabled.
@@ -261,7 +261,7 @@ impl QuillApp {
         match sent {
             Ok(id) => {
                 if let Some(dialog) = self.admin.admin_dialog.as_mut() {
-                    dialog.submit = quill::state::Submit::sent(vec![id]);
+                    dialog.submit = oxi::state::Submit::sent(vec![id]);
                 }
             }
             Err(note) => self.set_note(note),
@@ -387,7 +387,7 @@ impl QuillApp {
         match sent {
             Ok(id) => {
                 if let Some(dialog) = self.admin.restrict_dialog.as_mut() {
-                    dialog.submit = quill::state::Submit::sent(vec![id]);
+                    dialog.submit = oxi::state::Submit::sent(vec![id]);
                 }
             }
             Err(note) => self.set_note(note),
@@ -422,9 +422,9 @@ impl QuillApp {
             }
             Some(SubmitView::Failed(reason)) => {
                 if let Some(dialog) = self.admin.admin_dialog.as_mut()
-                    && dialog.submit != quill::state::Submit::Failed(reason.clone())
+                    && dialog.submit != oxi::state::Submit::Failed(reason.clone())
                 {
-                    dialog.submit = quill::state::Submit::Failed(reason);
+                    dialog.submit = oxi::state::Submit::Failed(reason);
                     cx.notify();
                 }
             }
@@ -454,9 +454,9 @@ impl QuillApp {
             }
             Some(SubmitView::Failed(reason)) => {
                 if let Some(dialog) = self.admin.restrict_dialog.as_mut()
-                    && dialog.submit != quill::state::Submit::Failed(reason.clone())
+                    && dialog.submit != oxi::state::Submit::Failed(reason.clone())
                 {
-                    dialog.submit = quill::state::Submit::Failed(reason);
+                    dialog.submit = oxi::state::Submit::Failed(reason);
                     cx.notify();
                 }
             }
@@ -503,7 +503,7 @@ impl QuillApp {
         let mut waiting = Vec::new();
         let mut settled = Vec::new();
         for change in changes {
-            let view = quill::state::Submit::sent(vec![change.request]).view(Some(requests));
+            let view = oxi::state::Submit::sent(vec![change.request]).view(Some(requests));
             if view == SubmitView::Sending {
                 waiting.push(change);
             } else {
@@ -536,7 +536,7 @@ impl QuillApp {
 
     /// The ban `request` was answered: the "Remove user" picker that sent
     /// it closes, and no other picker does.
-    pub(in crate::ui) fn close_special_picker_of(&mut self, request: quill::ids::RequestId) {
+    pub(in crate::ui) fn close_special_picker_of(&mut self, request: oxi::ids::RequestId) {
         use crate::ui::dialogs::SpecialStage;
         if self.admin.add_special.as_ref().is_some_and(|picker| {
             matches!(picker.stage, SpecialStage::Kicking { request: sent } if sent == request)
@@ -546,7 +546,7 @@ impl QuillApp {
     }
 
     /// The ban `request` was refused: its picker is open for a new pick.
-    pub(in crate::ui) fn reopen_special_picker(&mut self, request: quill::ids::RequestId) {
+    pub(in crate::ui) fn reopen_special_picker(&mut self, request: oxi::ids::RequestId) {
         use crate::ui::dialogs::SpecialStage;
         let Some(picker) = self.admin.add_special.as_mut() else {
             return;
@@ -559,13 +559,13 @@ impl QuillApp {
     /// kit Phase 2 (redo): restrict/ban hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_restrict_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Restrict, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Restrict, |this, _, cx| {
                 this.close_restrict_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -675,7 +675,7 @@ impl QuillApp {
                         .child(refusal.reason),
                 );
             }
-            if let quill::state::Submit::Failed(reason) = &dialog_state.submit {
+            if let oxi::state::Submit::Failed(reason) = &dialog_state.submit {
                 body = body.child(
                     div()
                         .id("g1-restrict-refused")
@@ -861,7 +861,7 @@ crate::ui::shell::register_dialogs! {
     Restrict => DialogSpec::new(
         4290,
         |app| app.admin.restrict_dialog.is_some(),
-        QuillApp::build_restrict_dialog,
+        OxiApp::build_restrict_dialog,
     )
     .close(|app, _, cx| app.close_restrict_dialog(cx)),
 }

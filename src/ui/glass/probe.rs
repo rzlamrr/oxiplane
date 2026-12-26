@@ -3,7 +3,7 @@
 //! helper programs (`defaults`, `gsettings`) can hang on a wedged settings
 //! daemon, so the question runs on the background executor with a time
 //! limit; until it answers, glass counts the system as asking for no
-//! reduction. `QUILL_REDUCE_TRANSPARENCY=1` and `QUILL_INCREASE_CONTRAST=1`
+//! reduction. `OXI_REDUCE_TRANSPARENCY=1` and `OXI_INCREASE_CONTRAST=1`
 //! override it for tests and demos.
 #![deny(clippy::indexing_slicing)]
 
@@ -39,14 +39,14 @@ fn env_flag(name: &str) -> bool {
 
 fn env_override() -> SystemGlass {
     SystemGlass {
-        reduce_transparency: env_flag("QUILL_REDUCE_TRANSPARENCY"),
-        increase_contrast: env_flag("QUILL_INCREASE_CONTRAST"),
+        reduce_transparency: env_flag("OXI_REDUCE_TRANSPARENCY"),
+        increase_contrast: env_flag("OXI_INCREASE_CONTRAST"),
     }
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 fn helper_says(program: &str, args: &[&str], on: &str) -> bool {
-    quill::child_timeout::stdout_within(program, args, quill::child_timeout::DESKTOP_QUERY_LIMIT)
+    oxi::child_timeout::stdout_within(program, args, oxi::child_timeout::DESKTOP_QUERY_LIMIT)
         .is_some_and(|out| out.trim() == on)
 }
 
@@ -82,13 +82,13 @@ fn read_system() -> SystemGlass {
     {
         // Settings > Personalization > Colors > Transparency effects, and
         // a high-contrast theme (the HCF_HIGHCONTRASTON bit of Flags).
-        let transparency = quill::winreg::get_dword(
+        let transparency = oxi::winreg::get_dword(
             "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
             "EnableTransparency",
         )
         .ok()
         .flatten();
-        let contrast_flags = quill::winreg::get_string(
+        let contrast_flags = oxi::winreg::get_string(
             // A registry path, not interface text.
             concat!("Control Panel", "\\Accessibility\\HighContrast"),
             "Flags",

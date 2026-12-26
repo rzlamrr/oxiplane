@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Every `QuillApp` field is the process's, or the screen's.
+"""Every `OxiApp` field is the process's, or the screen's.
 
 docs/decisions/account-scoped-ui-state.md: the UI of the account on screen
 lives in one value, `OnScreen` (src/ui/on_screen.rs), declared through
-`on_screen_fields!` so that every field names its goodbye. `QuillApp`
+`on_screen_fields!` so that every field names its goodbye. `OxiApp`
 keeps only the process's state, and each such field is listed in
 scripts/app-wide-state.txt with the reason it survives an account switch.
 
-This check fails when a `QuillApp` field is neither infrastructure nor
+This check fails when a `OxiApp` field is neither infrastructure nor
 listed, when the list names a field that is gone, or when `OnScreen` is
 declared outside the macro.
 
@@ -258,9 +258,9 @@ def read(path):
 
 
 def app_typed_fields():
-    body = struct_body(read(APP), "QuillApp")
+    body = struct_body(read(APP), "OxiApp")
     if body is None:
-        sys.exit(f"{APP}: no `struct QuillApp`")
+        sys.exit(f"{APP}: no `struct OxiApp`")
     return struct_fields(body)
 
 
@@ -427,14 +427,14 @@ def main():
         if name in INFRASTRUCTURE or name in listed:
             continue
         print(
-            f"{APP}: `{name}` is a QuillApp field but neither infrastructure nor "
+            f"{APP}: `{name}` is a OxiApp field but neither infrastructure nor "
             f"listed in {LIST}. The account's UI goes in OnScreen "
             f"({SCREEN}); the process's state is listed with its reason."
         )
         failed = True
     for name in listed:
         if name not in fields:
-            print(f"{LIST}: `{name}` is listed but QuillApp has no such field")
+            print(f"{LIST}: `{name}` is listed but OxiApp has no such field")
             failed = True
     problem = screen_declared_by_macro()
     if problem:
@@ -459,7 +459,7 @@ def main():
     if failed:
         sys.exit(1)
     print(
-        f"screen state: OK ({len(fields)} QuillApp fields, {len(listed)} listed, "
+        f"screen state: OK ({len(fields)} OxiApp fields, {len(listed)} listed, "
         f"{len(listed_fields(FIELD_LIST))} app-wide sub-fields justified, "
         f"{session_backed} session-held dialogs closed, {lock_starts} lock surfaces, {writers} single writers)"
     )

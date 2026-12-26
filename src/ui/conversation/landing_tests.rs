@@ -2,16 +2,16 @@
 //! view, or at the bottom without a bar when the unread run fits on the
 //! last screen, through the real app, scroller and paint.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::layout_style::LayoutStyle;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::layout_style::LayoutStyle;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -27,7 +27,7 @@ fn frames(vcx: &mut VisualTestContext) {
 
 /// The ready-chats demo with incoming messages 1000..`last` in chat A, read
 /// up to `read`.
-fn open(cx: &mut TestAppContext, last: i64, read: i64) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, last: i64, read: i64) -> (Entity<OxiApp>, VisualTestContext) {
     open_in(cx, last, read, LayoutStyle::Classic)
 }
 
@@ -37,18 +37,18 @@ fn open_in(
     last: i64,
     read: i64,
     layout: LayoutStyle,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     if layout != LayoutStyle::Classic {
         app.update(&mut vcx, |app, cx| {
@@ -97,7 +97,7 @@ fn open_in(
     (app, vcx)
 }
 
-fn bar_anchor(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<i64> {
+fn bar_anchor(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<i64> {
     app.update(vcx, |app, _| {
         app.demo_session
             .as_ref()
@@ -145,7 +145,7 @@ fn an_unread_run_that_fits_opens_at_the_bottom_without_a_bar(cx: &mut TestAppCon
     assert!(held, "reads are still held back until the rows are seen");
 }
 
-fn apply(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, json: &str) {
+fn apply(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, json: &str) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
@@ -159,14 +159,14 @@ fn apply(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, json: &str) {
     frames(vcx);
 }
 
-fn select(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) {
+fn select(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) {
     app.update_in(vcx, |app, window, cx| {
         app.select_listed_chat(chat, window, cx)
     });
     frames(vcx);
 }
 
-fn following(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn following(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update(vcx, |app, cx| {
         app.history.scroller.read(cx).is_following_tail()
     })
@@ -203,9 +203,9 @@ fn a_chat_left_at_its_bar_reopens_at_the_bottom_once_read(cx: &mut TestAppContex
 fn the_same_jump_twice_lands_both_times(cx: &mut TestAppContext) {
     let (app, mut vcx) = open(cx, 1_080, 1_079);
     let vcx = &mut vcx;
-    let jump = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let jump = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, cx| {
-            app.jump_to_pinned_message(quill::ids::MessageId(1_010), cx)
+            app.jump_to_pinned_message(oxi::ids::MessageId(1_010), cx)
         });
         frames(vcx);
         frames(vcx);
@@ -251,7 +251,7 @@ fn a_chat_left_at_its_bar_reopens_at_the_new_bar(cx: &mut TestAppContext) {
 
 /// The history's viewport, whole and readable.
 fn viewport(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> crate::ui::conversation::HistoryViewport {
     app.update(vcx, |app, _| app.history.viewport.get())
@@ -262,7 +262,7 @@ fn viewport(
 /// top of what a reader sees.
 #[gpui_kit::test]
 fn a_floating_header_lands_the_bar_under_it(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-landing-floating-bar");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-landing-floating-bar");
     let (app, mut vcx) = open_in(cx, 1_080, 1_040, LayoutStyle::Floating);
     let vcx = &mut vcx;
     let view = viewport(&app, vcx);
@@ -287,7 +287,7 @@ fn a_floating_header_lands_the_bar_under_it(cx: &mut TestAppContext) {
 /// the header, not behind it.
 #[gpui_kit::test]
 fn a_row_scrolled_to_the_top_clears_the_floating_header(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-landing-floating-row");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-landing-floating-row");
     let (app, mut vcx) = open_in(cx, 1_080, 1_040, LayoutStyle::Floating);
     let vcx = &mut vcx;
     let ix = app.update(vcx, |app, _| app.history.rows.len() / 2);
@@ -319,7 +319,7 @@ fn a_row_scrolled_to_the_top_clears_the_floating_header_when_rows_above_are_unme
     cx: &mut TestAppContext,
 ) {
     let _prefs =
-        crate::ui::appearance::own_appearance_prefs("quill-landing-floating-unmeasured-row");
+        crate::ui::appearance::own_appearance_prefs("oxi-landing-floating-unmeasured-row");
     let (app, mut vcx) = open_in(cx, 1_080, 1_079, LayoutStyle::Floating);
     let vcx = &mut vcx;
     let ix = 3;
@@ -348,7 +348,7 @@ fn a_row_scrolled_to_the_top_clears_the_floating_header_when_rows_above_are_unme
 /// A message seen only through the composer pill is not read yet.
 #[gpui_kit::test]
 fn rows_under_the_composer_pill_are_not_seen(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-landing-floating-seen");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-landing-floating-seen");
     let (app, mut vcx) = open_in(cx, 1_080, 1_040, LayoutStyle::Floating);
     let vcx = &mut vcx;
     let view = viewport(&app, vcx);

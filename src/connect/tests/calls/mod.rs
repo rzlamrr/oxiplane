@@ -548,7 +548,7 @@ fn call_debug_information_contains_real_driver_fields() {
     );
 
     let payload: Value = serde_json::from_str(&driver.call_debug_information().unwrap()).unwrap();
-    assert_eq!(payload["app"], "quill");
+    assert_eq!(payload["app"], "oxi");
     assert_eq!(payload["call_id"], 77);
     assert_eq!(payload["engine_available"], true);
     assert_eq!(payload["engine_protocol"]["min_layer"], 92);

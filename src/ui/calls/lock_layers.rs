@@ -9,13 +9,13 @@
 //! not drawn. Mute, video, screen share, hang up and answer keep working.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::button::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Called from `close_for_lock`.
     pub(in crate::ui) fn close_call_layers_for_lock(&mut self, cx: &mut Context<Self>) {
         self.end_call_add_people();
@@ -34,7 +34,7 @@ pub(in crate::ui) fn lock_call_card(
     body: String,
     decline: Button,
     answer: Button,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let theme = cx.theme();
     div()
@@ -74,7 +74,7 @@ struct SwapCardIds {
     answer: &'static str,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A second call ringing in during a call, on the lock screen. Its
     /// prompt is a kit box of the main window, not drawn while locked, and
     /// the call windows stay answerable under the lock, so this one must

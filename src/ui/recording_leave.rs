@@ -6,10 +6,10 @@
 //! and `Domain::activate`, which ask on every section change and account
 //! switch, not on quit). "Keep" leaves everything as it was.
 //!
-//! - A move the user asks for goes through [`QuillApp::hold_move`] with the
+//! - A move the user asks for goes through [`OxiApp::hold_move`] with the
 //!   whole action, before anything of it runs.
 //! - A move the app has already queued (a jump into another topic, a
-//!   resolved thread) goes through [`QuillApp::hold_queued_move`], which
+//!   resolved thread) goes through [`OxiApp::hold_queued_move`], which
 //!   drops it on "Keep".
 //! - A chat an answer opens waits in the session (`LaterOpens`) and then
 //!   takes the first way.
@@ -18,15 +18,15 @@
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::connect::SendPlace;
-use quill::ids::{ChatId, ConversationKey, TopicId};
-use quill::lang::{keys, tr};
+use oxi::connect::SendPlace;
+use oxi::ids::{ChatId, ConversationKey, TopicId};
+use oxi::lang::{keys, tr};
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_window::ChatOpen;
 use super::composer_sends::SendSlot;
 use super::recording_state::CaptureFor;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 
 /// Where a recording was started, and where it will be sent.
 #[derive(Clone)]
@@ -54,9 +54,9 @@ pub(super) enum MoveTo {
     Account,
 }
 
-pub(super) type AfterDiscard = Box<dyn FnOnce(&mut QuillApp, &mut Window, &mut Context<QuillApp>)>;
+pub(super) type AfterDiscard = Box<dyn FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>)>;
 
-pub(super) type AfterKeep = Box<dyn FnOnce(&mut QuillApp, &mut Context<QuillApp>)>;
+pub(super) type AfterKeep = Box<dyn FnOnce(&mut OxiApp, &mut Context<OxiApp>)>;
 
 /// The question a move asks. The box shows in the window the move was asked
 /// in, and what it holds runs as that window.
@@ -66,7 +66,7 @@ pub(super) struct Question {
     pub(super) keep: Option<AfterKeep>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The place a recording started now would belong to.
     pub(super) fn recording_home(&self) -> Option<Home> {
         let session = self.session()?;
@@ -206,13 +206,13 @@ impl QuillApp {
     }
 
     fn build_recording_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::DiscardRecording, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::DiscardRecording, |this, _, cx| {
                 this.keep_recording(cx)
             });
         app.update(cx, |_, cx| {
@@ -256,7 +256,7 @@ crate::ui::shell::register_dialogs! {
     DiscardRecording => DialogSpec::new(
         90,
         |app| app.recording.question().is_some(),
-        QuillApp::build_recording_dialog,
+        OxiApp::build_recording_dialog,
     )
     .close(|app, _, cx| app.keep_recording(cx)),
 }

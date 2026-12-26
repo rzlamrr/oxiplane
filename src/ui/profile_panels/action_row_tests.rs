@@ -3,13 +3,13 @@
 //! lists the contact entries and opens the Disable Sharing box, and a
 //! group shows its link, location and members online.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::{TestQueryExt, TestWindowExt};
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 /// The contact and group of the `ready-profile-*` demos.
 const PROFILE_USER: i64 = 81;
@@ -22,14 +22,14 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext, kind: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext, kind: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(kind);
     let handle = cx.open_window(size(px(1200.), px(1400.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -39,7 +39,7 @@ fn open_demo(cx: &mut TestAppContext, kind: &'static str) -> (Entity<QuillApp>, 
     (app, vcx)
 }
 
-fn muted(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64) -> bool {
+fn muted(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: i64) -> bool {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.chats.get(&chat).map(|c| s.effective_muted(c)))
@@ -148,7 +148,7 @@ fn a_group_member_gets_mute_leave_and_the_link_rows(cx: &mut TestAppContext) {
     assert!(!shown(vcx, "info-panel-join"));
     assert!(labelled(
         vcx,
-        "also @quill_de, @berlinquill: t.me/quillberlin"
+        "also @oxi_de, @berlinoxi: t.me/oxiberlin"
     ));
     let online = app.read_with(vcx, |app, _| {
         app.session().and_then(|s| {
@@ -211,13 +211,13 @@ fn auto_delete_opens_for_the_profiles_chat_without_opening_it(cx: &mut TestAppCo
     let vcx = &mut vcx;
     let shown_chat = app.read_with(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()));
     let target = super::action_row::ProfileTarget {
-        kind: quill::profile_actions::ProfilePeerKind::User { is_bot: false },
+        kind: oxi::profile_actions::ProfilePeerKind::User { is_bot: false },
         chat: Some(ChatId(PROFILE_GROUP)),
         user: None,
     };
     app.update_in(vcx, |app, window, cx| {
         app.run_profile_menu_entry(
-            quill::profile_actions::ProfileMenuEntry::AutoDelete,
+            oxi::profile_actions::ProfileMenuEntry::AutoDelete,
             target,
             window,
             cx,

@@ -4,15 +4,15 @@
 //! `emojiPreview`, `history_view_reaction_preview.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr};
-use quill::state::{CustomEmojiAnswer, CustomEmojiPreview};
-use quill::sticker_set_box::custom_emoji_preview_label;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr};
+use oxi::state::{CustomEmojiAnswer, CustomEmojiPreview};
+use oxi::sticker_set_box::custom_emoji_preview_label;
 use std::time::Duration;
 
 /// How long the card stays when nobody dismisses it.
@@ -36,7 +36,7 @@ pub(super) enum CustomEmojiCard {
     },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A custom emoji in a message was tapped: ask for its pack, or start
     /// the timer of the card already showing it over.
     pub(super) fn tap_custom_emoji(&mut self, emoji_id: i64, cx: &mut Context<Self>) {

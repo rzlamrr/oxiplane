@@ -50,7 +50,7 @@ impl<T: Send + 'static> OfferRun<T> {
     ) -> Result<Self, EngineError> {
         let (answers, answer) = channel();
         let hold = reaper.hold();
-        spawn_guarded("quill-call-offer", move || {
+        spawn_guarded("oxi-call-offer", move || {
             let _hold = hold;
             let answering = Answering(Some(answers));
             answering.send(make());
@@ -170,7 +170,7 @@ pub(super) fn make_presentation(
         let Some((handle, payload)) =
             create_instance(api, &keeper, &context, screen.as_ptr(), None)
         else {
-            // SAFETY: Quill's only reference to the source made above.
+            // SAFETY: Oxiplane's only reference to the source made above.
             unsafe { (api.qc_video_capture_free)(screen.as_ptr()) };
             return None;
         };

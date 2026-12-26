@@ -624,7 +624,7 @@ fn a_remote_draft_change_moves_the_revision_and_an_echo_does_not() {
     apply_json(&mut session, &seq, &sink, &update("from the phone"));
     let after_remote = session.remote_draft_revision();
     assert_ne!(after_remote, start);
-    // Quill's own save echoed back by TDLib: nothing new to show.
+    // Oxiplane's own save echoed back by TDLib: nothing new to show.
     session.store_composer_draft(ChatId(8), DraftTopic::Chat, Some(text_draft("typed here")));
     apply_json(&mut session, &seq, &sink, &update("typed here"));
     assert_eq!(session.remote_draft_revision(), after_remote);

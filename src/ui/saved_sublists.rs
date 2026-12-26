@@ -6,10 +6,10 @@
 //! messages by tag (`searchSavedMessages`); a tag can be named with Premium.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{QuillApp, pane_placeholder};
+use super::app::{OxiApp, pane_placeholder};
 use super::chat_row::{chat_avatar, saved_messages_avatar};
 use super::pressable::PressableDiv;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::scroll_load::{load_due, loading_row, scrolled_near_end, watch_scroll};
 use crate::ui::status_note::StatusNote;
@@ -21,11 +21,11 @@ use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::local_path::sandboxed_display_path;
-use quill::state::{SAVED_TAG_LABEL_MAX, clean_tag_label};
-use quill::telegram::envelope::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::{SAVED_TAG_LABEL_MAX, clean_tag_label};
+use oxi::telegram::envelope::{
     ReactionType, SavedMessagesTag, SavedMessagesTopic, SavedTopicKind,
 };
 use std::cell::Cell;
@@ -50,11 +50,11 @@ pub(super) struct SavedTagDialog {
 
 /// What a tag chip on a message needs for its menu.
 pub(super) struct TagChipMenu {
-    pub(super) owner: WeakEntity<QuillApp>,
+    pub(super) owner: WeakEntity<OxiApp>,
     pub(super) tag: ReactionType,
-    pub(super) choice: Option<quill::state::ReactionChoice>,
+    pub(super) choice: Option<oxi::state::ReactionChoice>,
     pub(super) chat_id: ChatId,
-    pub(super) message_id: quill::ids::MessageId,
+    pub(super) message_id: oxi::ids::MessageId,
     pub(super) named: bool,
     pub(super) premium: bool,
 }
@@ -117,7 +117,7 @@ fn tag_glyph(tag: &ReactionType) -> Option<String> {
     tag.emoji_text().map(str::to_owned)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The Saved Messages view of the open chat, if it is not the plain
     /// history.
     pub(super) fn saved_mode(&self) -> Option<SavedMode> {
@@ -181,7 +181,7 @@ impl QuillApp {
 
     /// The history a sublist or tag view shows, with the sublist it is in
     /// (0: all of Saved Messages).
-    pub(super) fn saved_history(&self) -> Option<(i64, &quill::state::TopicHistory)> {
+    pub(super) fn saved_history(&self) -> Option<(i64, &oxi::state::TopicHistory)> {
         let saved = &self.session()?.threads.saved;
         match self.saved_mode()? {
             SavedMode::Sublists => None,
@@ -199,7 +199,7 @@ impl QuillApp {
     /// The loaded messages `chat`'s view draws: a Saved Messages sublist or
     /// tag filter shows its own page, every other view what the session
     /// says it shows.
-    pub(super) fn shown_history(&self, chat: ChatId) -> Option<&quill::state::HistoryMessages> {
+    pub(super) fn shown_history(&self, chat: ChatId) -> Option<&oxi::state::HistoryMessages> {
         let session = self.session()?;
         if session.is_saved_messages(chat)
             && let Some((_, history)) = self.saved_history()
@@ -215,7 +215,7 @@ impl QuillApp {
         &self,
         chat: ChatId,
         id: MessageId,
-    ) -> Option<&quill::state::HistoryMessages> {
+    ) -> Option<&oxi::state::HistoryMessages> {
         self.shown_history(chat)
             .filter(|messages| messages.get(&id.0).is_some())
             .or_else(|| self.session()?.history_holding(chat, id))
@@ -263,7 +263,7 @@ impl QuillApp {
         // tdesktop `PinnedLimitReached` for a sublist: the limit box, not
         // the request.
         if pinned && self.session().is_some_and(|s| s.saved_pin_limit_reached()) {
-            self.show_premium_limit(quill::premium_limits::PremiumLimitKind::SavedPins, 0, cx);
+            self.show_premium_limit(oxi::premium_limits::PremiumLimitKind::SavedPins, 0, cx);
             return;
         }
         if let Some(live) = self.live.as_mut() {
@@ -341,7 +341,7 @@ impl QuillApp {
         }
         let session = &live.driver.session;
         if session.chat_views_as_topics(chat_id)
-            && session.threads.saved.topics_load == quill::state::SavedTopicsLoad::Idle
+            && session.threads.saved.topics_load == oxi::state::SavedTopicsLoad::Idle
         {
             restart_saved_topics(&mut live.driver, &self.screen.dialogs.saved_asked);
         }
@@ -373,7 +373,7 @@ impl QuillApp {
             .into_any_element();
         }
         let roots = self.media_display_roots();
-        let now = quill::local_time::civil_local(quill::local_time::now_unix());
+        let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
         let mut list = div()
             .id("saved-sublists")
             .flex()
@@ -403,7 +403,7 @@ impl QuillApp {
             .into_any_element()
     }
 
-    fn saved_topics_in_flight(session: &quill::state::Session) -> bool {
+    fn saved_topics_in_flight(session: &oxi::state::Session) -> bool {
         session.threads.saved.topics_load.is_loading()
     }
 
@@ -440,7 +440,7 @@ impl QuillApp {
         topic: &SavedMessagesTopic,
         title: String,
         photo: Option<std::path::PathBuf>,
-        now: &quill::local_time::CivilTime,
+        now: &oxi::local_time::CivilTime,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let id = topic.id;
@@ -450,8 +450,8 @@ impl QuillApp {
             _ => chat_avatar(&title, photo.as_deref(), 46.).into_any_element(),
         };
         let stamp = (topic.last_message_date > 0).then(|| {
-            quill::local_time::chat_list_stamp(
-                &quill::local_time::civil_local(i64::from(topic.last_message_date)),
+            oxi::local_time::chat_list_stamp(
+                &oxi::local_time::civil_local(i64::from(topic.last_message_date)),
                 now,
             )
         });
@@ -648,7 +648,7 @@ impl QuillApp {
 
     /// tdesktop `ShowPremiumPreviewBox(PremiumFeature::TagsForMessages)`.
     pub(in crate::ui) fn show_saved_tags_preview(&mut self, cx: &mut Context<Self>) {
-        self.open_premium_at(quill::premium_hub::PremiumFeature::SavedMessagesTags, cx);
+        self.open_premium_at(oxi::premium_hub::PremiumFeature::SavedMessagesTags, cx);
     }
 
     fn saved_tag_chip(
@@ -782,13 +782,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_saved_tag_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::SavedTagName, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::SavedTagName, |this, _, cx| {
                 this.close_saved_tag_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -913,7 +913,7 @@ crate::ui::shell::register_dialogs! {
     SavedTagName => DialogSpec::new(
         5300,
         |app| app.message_ui.saved_tag_dialog.is_some(),
-        QuillApp::build_saved_tag_dialog,
+        OxiApp::build_saved_tag_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_saved_tag_dialog(cx)),
@@ -922,8 +922,8 @@ crate::ui::shell::register_dialogs! {
 /// The sublist list starts over (first look, a reconnect, "View as
 /// Chats"): its first page is asked, and a page that comes back at the
 /// length it had asks again.
-pub(super) fn restart_saved_topics<S: quill::connect::JsonSender>(
-    driver: &mut quill::connect::ConnectDriver<S>,
+pub(super) fn restart_saved_topics<S: oxi::connect::JsonSender>(
+    driver: &mut oxi::connect::ConnectDriver<S>,
     asked: &crate::ui::scroll_load::Asked,
 ) {
     let _ = driver.load_saved_topics();
@@ -933,23 +933,23 @@ pub(super) fn restart_saved_topics<S: quill::connect::JsonSender>(
 #[cfg(test)]
 mod tests {
     use super::{count_line, restart_saved_topics, tag_name};
-    use crate::ui::shell::{DialogKind, QuillShell};
-    use quill::telegram::envelope::{ReactionType, SavedMessagesTag};
+    use crate::ui::shell::{DialogKind, OxiShell};
+    use oxi::telegram::envelope::{ReactionType, SavedMessagesTag};
 
     /// Sweep r4-10 round 4: a restarted list asks again at the length it
     /// was last allowed at.
     #[test]
     fn a_restarted_sublist_list_asks_again_at_the_same_length() {
-        use quill::connect::{ConnectDriver, RecordingSender, prepare_connect};
-        use quill::credentials::TelegramCredentials;
-        use quill::ids::AccountKey;
-        use quill::platform::MemorySecretStore;
-        use quill::state::Session;
+        use oxi::connect::{ConnectDriver, RecordingSender, prepare_connect};
+        use oxi::credentials::TelegramCredentials;
+        use oxi::ids::AccountKey;
+        use oxi::platform::MemorySecretStore;
+        use oxi::state::Session;
         let credentials = TelegramCredentials {
             api_id: 99,
             api_hash: "unit-test-hash-not-for-network".into(),
         };
-        let dir = quill::scratch::unique_dir("quill-saved-restart");
+        let dir = oxi::scratch::unique_dir("oxi-saved-restart");
         let prepared = prepare_connect(
             &dir,
             AccountKey::primary(),
@@ -957,8 +957,8 @@ mod tests {
             &credentials,
         )
         .expect("prepare");
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-            std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+            std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
         let mut driver = ConnectDriver::new(
             Session::new(AccountKey::primary(), sink),
             std::sync::Arc::new(RecordingSender::new()),
@@ -1001,6 +1001,6 @@ mod tests {
 
     #[test]
     fn the_tag_name_box_opens_in_the_window_that_asked() {
-        assert!(QuillShell::is_per_window(DialogKind::SavedTagName));
+        assert!(OxiShell::is_per_window(DialogKind::SavedTagName));
     }
 }

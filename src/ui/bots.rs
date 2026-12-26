@@ -1,8 +1,8 @@
 //! bot panels, callbacks, game buttons, login URLs, command menus.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::lean_buttons::ghost_text_button;
@@ -14,13 +14,13 @@ use gpui_kit::component::input::{Input, InputContentType};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::fetch::Fetch;
-use quill::state::{RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{BotInfo, CallbackQueryAnswer};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::fetch::Fetch;
+use oxi::state::{RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{BotInfo, CallbackQueryAnswer};
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -101,7 +101,7 @@ pub(super) fn apply_ready_bot_keyboard(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Phase S2: the inline-bot warning banner shown above the composer
     /// before a `SwitchInline` query is inserted in a secret chat. TGX's
     /// `SecretChatContextBotAlert` copy verbatim
@@ -130,7 +130,7 @@ impl QuillApp {
                             .text_xs()
                             .font_medium()
                             .text_color(warning_bright())
-                            .child(tr(keys::Q_MEDIA_QUILL)),
+                            .child(tr(keys::Q_MEDIA_OXI)),
                     )
                     .child(
                         div()
@@ -322,13 +322,13 @@ impl QuillApp {
     /// kit Phase 2 (redo): callback password hosted in a kit `Dialog`
     /// via `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_callback_password_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CallbackPassword, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CallbackPassword, |this, _, cx| {
                 this.close_callback_password_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -399,13 +399,13 @@ impl QuillApp {
     /// kit Phase 2 (redo): login URL confirm hosted in a kit `Dialog`
     /// via `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_login_url_confirm_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::LoginUrlConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::LoginUrlConfirm, |this, _, cx| {
                 this.links.login_url_confirm = None;
                 cx.notify();
             });
@@ -848,7 +848,7 @@ impl QuillApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let next = quill::composer::insert_bot_command_text(&self.composer_markup(cx), command);
+        let next = oxi::composer::insert_bot_command_text(&self.composer_markup(cx), command);
         self.set_composer_markup(&next, window, cx);
         self.composer.update(cx, |input, cx| {
             let end = input.value().len();
@@ -866,7 +866,7 @@ fn bot_command_button(
     name: String,
     label: String,
     ephemeral: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let mut button = Button::new(format!("bot-command-{name}"))
         .label(label)
@@ -882,7 +882,7 @@ fn bot_command_button(
 }
 
 /// The bot card's menu button; its URL opens in the OS browser.
-fn bot_menu_link(text: String, url: String, cx: &mut Context<QuillApp>) -> AnyElement {
+fn bot_menu_link(text: String, url: String, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("bot-menu-button")
         .label(text)
         .on_click(cx.listener(move |this, _, _, cx| {
@@ -895,14 +895,14 @@ crate::ui::shell::register_dialogs! {
     CallbackPassword => DialogSpec::new(
         2400,
         |app| app.links.callback_password_dialog.is_some(),
-        QuillApp::build_callback_password_dialog,
+        OxiApp::build_callback_password_dialog,
     )
     .close(|app, _, cx| app.close_callback_password_dialog(cx)),
 
     LoginUrlConfirm => DialogSpec::new(
         2500,
         |app| app.links.login_url_confirm.is_some(),
-        QuillApp::build_login_url_confirm_dialog,
+        OxiApp::build_login_url_confirm_dialog,
     )
 
     .close(|app, _, cx| { app.links.login_url_confirm = None; cx.notify(); }),

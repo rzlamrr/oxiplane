@@ -17,7 +17,7 @@ use std::time::Duration;
 use rodio::source::SeekError;
 use rodio::{ChannelCount, SampleRate, Source};
 
-/// Playback speed bounds (the TGX span, `quill::playback`).
+/// Playback speed bounds (the TGX span, `oxi::playback`).
 const MIN_SPEED: f32 = 0.5;
 const MAX_SPEED: f32 = 2.0;
 

@@ -1,4 +1,4 @@
-//! `QUILL_DEMO_DIRECT=admin` for `ready-direct-messages`: the same channel
+//! `OXI_DEMO_DIRECT=admin` for `ready-direct-messages`: the same channel
 //! as its owner, whose direct messages hold three people's chats (two
 //! unread, one marked unread by hand). Maya Chen's chat is open: her tab,
 //! her name and "N messages" in the header, and only her messages.
@@ -7,11 +7,11 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::direct_messages::{CHANNEL, CHANNEL_GROUP, DIRECT, DIRECT_GROUP};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -82,7 +82,7 @@ fn topic_json(topic: i64, order: i64, unread: i32, read: i64, marked: bool, free
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn demo_apply_jsons(&mut self, jsons: impl IntoIterator<Item = String>) {
         let Some(session) = self.demo_session.as_mut() else {
             return;

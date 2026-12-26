@@ -1,15 +1,15 @@
 //! The gift market's open boxes (`gift_market_ui.rs`): a stack, so Escape
 //! and "Back" return to the box below, like tdesktop's layered boxes. The
 //! data itself (listings, auction states, bids) lives in the session
-//! (`quill::gift_market::GiftMarketState`).
+//! (`oxi::gift_market::GiftMarketState`).
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::gift_manage::GiftRecipient;
-use quill::gift_market::CraftGift;
+use oxi::clock::Instant;
+use oxi::gift_manage::GiftRecipient;
+use oxi::gift_market::CraftGift;
 
 /// One box of the gift market.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -120,7 +120,7 @@ pub(crate) enum MarketFlow {
     /// box when it arrives. An answer to any other request is not this
     /// one's.
     Opening {
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         /// Where the ask came from: from the send-gift box, whose recipient
         /// the bid uses, the answer is dropped once that box is gone.
         from: OpeningFrom,
@@ -176,7 +176,7 @@ impl MarketFlow {
     /// The auction state was asked as `request`: its box opens on the
     /// answer. A new ask replaces the one before (the session keeps only
     /// the newest fetch).
-    pub(super) fn begin_opening(&mut self, request: quill::ids::RequestId, from: OpeningFrom) {
+    pub(super) fn begin_opening(&mut self, request: oxi::ids::RequestId, from: OpeningFrom) {
         let (recipient, hide_name) = {
             let (recipient, hide_name) = self.names();
             (recipient.take(), *hide_name)
@@ -206,7 +206,7 @@ impl MarketFlow {
     }
 
     /// The request of the pending open and where it was asked from.
-    pub(super) fn opening(&self) -> Option<(quill::ids::RequestId, OpeningFrom)> {
+    pub(super) fn opening(&self) -> Option<(oxi::ids::RequestId, OpeningFrom)> {
         match self {
             Self::Opening { request, from, .. } => Some((*request, *from)),
             Self::Boxes { .. } => None,
@@ -221,25 +221,25 @@ impl MarketFlow {
 #[derive(Debug, Default)]
 pub(crate) struct RefusedFiles {
     /// The files shown when the refusals were recorded.
-    shown: Vec<quill::ids::FileId>,
-    refused: Vec<quill::ids::FileId>,
+    shown: Vec<oxi::ids::FileId>,
+    refused: Vec<oxi::ids::FileId>,
 }
 
 impl RefusedFiles {
     /// Settles against the files shown now (sorted, deduplicated): a
     /// different set forgets every refusal.
-    pub(super) fn settle(&mut self, shown: &[quill::ids::FileId]) {
+    pub(super) fn settle(&mut self, shown: &[oxi::ids::FileId]) {
         if self.shown != shown {
             self.shown = shown.to_vec();
             self.refused.clear();
         }
     }
 
-    pub(super) fn is_refused(&self, file: quill::ids::FileId) -> bool {
+    pub(super) fn is_refused(&self, file: oxi::ids::FileId) -> bool {
         self.refused.contains(&file)
     }
 
-    pub(super) fn refuse(&mut self, file: quill::ids::FileId) {
+    pub(super) fn refuse(&mut self, file: oxi::ids::FileId) {
         if !self.refused.contains(&file) {
             self.refused.push(file);
         }
@@ -251,7 +251,7 @@ impl RefusedFiles {
 pub(crate) struct ResaleCollection {
     pub(super) gift_id: i64,
     pub(super) title: String,
-    pub(super) sticker: Option<quill::telegram::envelope::StickerContent>,
+    pub(super) sticker: Option<oxi::telegram::envelope::StickerContent>,
     pub(super) listed: i32,
 }
 
@@ -347,9 +347,9 @@ impl CraftStage {
 /// (the next account's frame upkeep follows nothing on its own driver).
 impl crate::ui::on_screen::Farewell for GiftMarketUi {
     fn farewell(
-        app: &mut crate::ui::app::QuillApp,
+        app: &mut crate::ui::app::OxiApp,
         _: &mut gpui_kit::Window,
-        _: &mut gpui_kit::Context<crate::ui::app::QuillApp>,
+        _: &mut gpui_kit::Context<crate::ui::app::OxiApp>,
     ) {
         if let Some(live) = app.live.as_mut() {
             let _ = live.driver.follow_gift_auction(None);
@@ -462,7 +462,7 @@ impl GiftMarketUi {
 #[cfg(test)]
 mod refused_files_tests {
     use super::RefusedFiles;
-    use quill::ids::FileId;
+    use oxi::ids::FileId;
 
     #[test]
     fn a_refused_file_waits_until_the_shown_files_change() {

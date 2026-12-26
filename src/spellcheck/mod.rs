@@ -7,7 +7,7 @@
 //!   checks — links, `@mentions`, `#hashtags`, `$cashtags`, `/commands`,
 //!   e-mail addresses, bare domains, `` `code` `` / ```` ```pre``` ````
 //!   spans, words with digits or `_`, mixed-script words, words longer
-//!   than [`MAX_WORD_CHARS`], and (Quill extra) ALL-CAPS acronyms.
+//!   than [`MAX_WORD_CHARS`], and (Oxiplane extra) ALL-CAPS acronyms.
 //! - **A backend** ([`SpellBackend`]) that judges single words. On macOS
 //!   the UI installs the system `NSSpellChecker` (dictionaries, languages
 //!   and "Learn Spelling" shared with every other Mac app — exactly what
@@ -257,7 +257,7 @@ pub enum LearnedIn {
     /// The backend's own dictionary (macOS: the system "Learn Spelling"
     /// list, shared with other apps).
     System,
-    /// Quill's app word list — the caller persists [`SpellChecker::app_words`].
+    /// Oxiplane's app word list — the caller persists [`SpellChecker::app_words`].
     App,
 }
 

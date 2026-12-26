@@ -3,11 +3,11 @@
 #![cfg(feature = "demo-capture")]
 
 use super::task_rig_tests::*;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::ids::RequestId;
-use quill::telegram::envelope::MessageContent;
+use oxi::ids::RequestId;
+use oxi::telegram::envelope::MessageContent;
 use serde_json::json;
 use std::time::Duration;
 
@@ -127,7 +127,7 @@ fn an_edited_message_offers_no_stickers(cx: &mut TestAppContext) {
     typed(&app, vcx, &format!(" {EMOJI}"));
     app.update(vcx, |app, cx| {
         let session = app.demo_session.as_mut().unwrap();
-        session.stickers.stickers.suggest_for = quill::state::SuggestFor::Asked {
+        session.stickers.stickers.suggest_for = oxi::state::SuggestFor::Asked {
             emoji: EMOJI.into(),
             request: RequestId(0),
         };
@@ -169,12 +169,12 @@ fn enter_after_escape_sends_the_typed_command(cx: &mut TestAppContext) {
 /// "Send with Ctrl+Enter": plain Enter still takes the highlighted row.
 #[gpui_kit::test]
 fn enter_picks_a_mention_when_ctrl_enter_sends(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-pickers-audit");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-pickers-audit");
     let mut rig = Live::new(cx);
     rig.open(GROUP);
     rig.app.update(&mut rig.vcx, |app, cx| {
         app.set_chat_prefs(cx, |prefs| {
-            prefs.send_key_mode = quill::composer::SendKeyMode::CtrlEnter
+            prefs.send_key_mode = oxi::composer::SendKeyMode::CtrlEnter
         });
     });
     let app = rig.app.clone();
@@ -196,7 +196,7 @@ fn enter_picks_a_mention_when_ctrl_enter_sends(cx: &mut TestAppContext) {
 fn typing_on_reopens_a_list_that_escape_closed(cx: &mut TestAppContext) {
     let (app, mut vcx) = window_with(cx, "ready-bot-chat");
     let vcx = &mut vcx;
-    let open = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let open = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.chat_ui.command_menu.is_open())
     };
     typed(&app, vcx, "/");
@@ -209,7 +209,7 @@ fn typing_on_reopens_a_list_that_escape_closed(cx: &mut TestAppContext) {
 
 /// The field loses and gets the focus again, as it does when another app
 /// comes to the front and back.
-fn away_and_back(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn away_and_back(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     vcx.update(|window, cx| window.blur(cx));
     frames(vcx);
     focus_field(app, vcx);

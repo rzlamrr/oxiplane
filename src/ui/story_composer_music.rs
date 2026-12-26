@@ -1,25 +1,25 @@
 //! Music on a new story in the composer (tdesktop's story editor "Choose
 //! an audio file" / "Remove Audio", `media_stories_post.cpp`): the music
 //! row, reading the picked file, and the post that mixes the track into
-//! the story's sound first (`quill::story_music`).
+//! the story's sound first (`oxi::story_music`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{text_bright, text_muted};
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::story_composer::{ComposerStage, StoryComposer, StoryMedia};
-use quill::story_music::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::story_composer::{ComposerStage, StoryComposer, StoryMedia};
+use oxi::story_music::{
     MixedStory, StoryMusicPick, StoryMusicSlot, mix_dir, mix_story_music, probe_story_music,
 };
-use quill::task_hold::TaskHold;
-use quill::telegram::requests::StoryMusicInput;
+use oxi::task_hold::TaskHold;
+use oxi::telegram::requests::StoryMusicInput;
 
-impl QuillApp {
+impl OxiApp {
     /// "Choose an audio file": the file dialog, then the file is read
     /// off the UI thread; the slot holds that work until it lands.
     pub(super) fn choose_story_music(&mut self, cx: &mut Context<Self>) {

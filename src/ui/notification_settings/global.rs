@@ -4,9 +4,9 @@
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Slice parity:chatlist-badge-settings: persist one badge-counter
     /// pref to the account dir and, once saved, apply it to the session
     /// (via `ConnectDriver::set_badge_prefs`).
@@ -50,8 +50,8 @@ impl QuillApp {
     /// ones in the background keep notifying otherwise).
     pub(crate) fn set_desktop_notifications(&mut self, on: bool, cx: &mut Context<Self>) {
         if self.demo_session.is_none()
-            && let Some(root) = quill::settings::safe_app_root()
-            && let Err(err) = quill::settings::set_desktop_notifications(&root, on)
+            && let Some(root) = oxi::settings::safe_app_root()
+            && let Err(err) = oxi::settings::set_desktop_notifications(&root, on)
         {
             self.set_note(StatusNote::error(tr_with(
                 keys::Q_OPS_COULDN_T_SAVE_THE_NOTIFICATION,
@@ -69,7 +69,7 @@ impl QuillApp {
                 keys::Q_PREFS_DEMO_DESKTOP_NOTIFICATIONS_ARE_NOT,
             )));
         }
-        quill::wake::CHROME.poke();
+        oxi::wake::CHROME.poke();
         cx.notify();
     }
 
@@ -78,8 +78,8 @@ impl QuillApp {
     pub(crate) fn desktop_notifications_enabled(&self) -> bool {
         match self.session() {
             Some(session) => session.settings.desktop_notifications,
-            None => quill::settings::safe_app_root()
-                .is_none_or(|root| quill::settings::app_desktop_notifications(&root)),
+            None => oxi::settings::safe_app_root()
+                .is_none_or(|root| oxi::settings::app_desktop_notifications(&root)),
         }
     }
 
@@ -214,7 +214,7 @@ impl QuillApp {
             .map(|s| s.settings.badge_prefs)
             .unwrap_or_default()
             .flash_bounce;
-        let label = quill::notify_focus::attention_label();
+        let label = oxi::notify_focus::attention_label();
         div()
             .id("attention-section")
             .flex()
@@ -249,7 +249,7 @@ impl QuillApp {
         let error = self.session().and_then(|s| {
             s.settings
                 .privacy_data
-                .error(quill::state::PrivacyControl::ContactJoined)
+                .error(oxi::state::PrivacyControl::ContactJoined)
                 .map(str::to_string)
         });
         div()

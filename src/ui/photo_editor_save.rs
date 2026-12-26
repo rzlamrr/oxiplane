@@ -2,16 +2,16 @@
 //! thread, and lands where the editor was opened from.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_sends::{SendSlot, TrayItem};
 use super::photo_editor::{EditorPurpose, PhotoEditor};
 use super::send_box_media_check::check_photo;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::composer::RenderJob as OwnedRender;
-use quill::composer::{EditRender, RenderToken};
-use quill::lang::{keys, tr};
-use quill::scratch::TempFile;
+use oxi::composer::RenderJob as OwnedRender;
+use oxi::composer::{EditRender, RenderToken};
+use oxi::lang::{keys, tr};
+use oxi::scratch::TempFile;
 use std::path::PathBuf;
 
 /// Render and write the edit, unless its job was dropped already; a PNG
@@ -32,7 +32,7 @@ fn render_unless_cancelled(
     Some(saved)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The editor's Masks strip is wanted while some window's editor is in
     /// Stickers mode: whatever closes that editor (Done, Cancel, a window
     /// or account leaving) releases it, not only the mode button.

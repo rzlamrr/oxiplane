@@ -40,7 +40,7 @@ scripts/stage-enums-baseline.txt as `rule:Enum::Variant`. That list is
 debt: it only shrinks. A new one fails. Put the request in the variant
 (`Loading { request: RequestId }`, or use `Fetch<T>`, which has it) and
 compare it when the answer comes; for local work hold the `Task`, so
-replacing the stage cancels it. A variant that waits for nothing Quill
+replacing the stage cancels it. A variant that waits for nothing Oxiplane
 started (a TDLib state mirrored as is, a stage the user leaves) goes in
 scripts/stage-enums-allow.txt with the reason. Renaming the variant to
 dodge the word list is not a fix; reviewers reject it.

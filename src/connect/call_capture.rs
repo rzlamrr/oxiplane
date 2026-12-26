@@ -1,4 +1,4 @@
-//! The call microphone captured by Quill (`calls::capture`): while a 1:1
+//! The call microphone captured by Oxiplane (`calls::capture`): while a 1:1
 //! call has a transport or you are joined to a group call whose
 //! transport is up, the chosen microphone runs through cpal, noise
 //! suppression and the feeder into the call's external source
@@ -128,7 +128,7 @@ impl CallCapture {
         self.sink_wake = Some(wake);
     }
 
-    /// Whether Quill captures the call microphone at all. Unit tests
+    /// Whether Oxiplane captures the call microphone at all. Unit tests
     /// never open the real microphone: there only an injected capture
     /// turns it on.
     pub fn enabled(&self) -> bool {
@@ -237,7 +237,7 @@ impl CallCapture {
         let sink = FrameSink::waking(AUDIO_SINK_FRAMES, sink_wake);
         let opener = self.opener.clone();
         let mic = DeviceThread::open(
-            "quill-call-mic",
+            "oxi-call-mic",
             &crate::wake::UPDATES,
             {
                 let device = device.clone();

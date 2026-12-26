@@ -58,7 +58,7 @@ pub fn create_new(path: &Path, text: &str, like: Option<&Permissions>) -> std::i
 /// file beside it, then rename it over, so a crash never leaves half a file.
 pub fn write_atomic(path: &Path, text: &str, like: Option<&Permissions>) -> std::io::Result<()> {
     let mut temp = path.as_os_str().to_owned();
-    temp.push(".quill-tmp");
+    temp.push(".oxi-tmp");
     let temp = PathBuf::from(temp);
     // Left by a run that stopped before its rename.
     let _ = std::fs::remove_file(&temp);

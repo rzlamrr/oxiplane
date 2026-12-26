@@ -4,15 +4,15 @@
 //! `VerticalLayoutReorder` in `ui/widgets/chat_filters_tabs_strip.cpp` and
 //! `window/window_filters_menu.cpp`). "All chats" moves too with Premium;
 //! without it, it stays first and nothing can take its slot
-//! (`quill::folder_order`). Fixed synthetic tabs (`Newsfeed`, `Unread`,
+//! (`oxi::folder_order`). Fixed synthetic tabs (`Newsfeed`, `Unread`,
 //! `Archived`) are never reorderable and cannot corrupt folder positions.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::folder_tabs::FolderSlotKind;
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::*;
-use quill::folder_order::{FolderOrder, FolderTab};
+use oxi::folder_order::{FolderOrder, FolderTab};
 
 #[derive(Clone)]
 pub(super) struct FolderTabDrag {
@@ -102,7 +102,7 @@ pub(super) fn folder_tab_drag<E>(
     kind: FolderSlotKind,
     name: SharedString,
     premium: bool,
-    weak: &WeakEntity<QuillApp>,
+    weak: &WeakEntity<OxiApp>,
 ) -> E
 where
     E: StatefulInteractiveElement,
@@ -126,7 +126,7 @@ where
         })
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn drop_folder_tab(
         &mut self,
         moved: FolderTab,
@@ -162,16 +162,16 @@ impl QuillApp {
     }
 
     fn demo_folder_tabs(&mut self) {
-        let position = std::env::var("QUILL_DEMO_MAIN_LIST_POSITION")
+        let position = std::env::var("OXI_DEMO_MAIN_LIST_POSITION")
             .ok()
             .and_then(|value| value.parse().ok())
             .unwrap_or(0);
-        self.appearance.folder_tabs_view = match std::env::var_os("QUILL_DEMO_FOLDER_RAIL") {
-            Some(_) => quill::folder_icons::FolderTabsView::Left,
-            None => quill::folder_icons::FolderTabsView::Top,
+        self.appearance.folder_tabs_view = match std::env::var_os("OXI_DEMO_FOLDER_RAIL") {
+            Some(_) => oxi::folder_icons::FolderTabsView::Left,
+            None => oxi::folder_icons::FolderTabsView::Top,
         };
-        if std::env::var_os("QUILL_DEMO_FOLDER_ICONS").is_some() {
-            self.appearance.folder_tabs_mode = quill::folder_icons::FolderTabsMode::TextAndIcons;
+        if std::env::var_os("OXI_DEMO_FOLDER_ICONS").is_some() {
+            self.appearance.folder_tabs_mode = oxi::folder_icons::FolderTabsMode::TextAndIcons;
         }
         let Some(session) = self.demo_session.as_mut() else {
             return;
@@ -184,7 +184,7 @@ impl QuillApp {
         ]
         .into_iter()
         .map(
-            |(id, name, icon)| quill::telegram::envelope::ChatFolderInfo {
+            |(id, name, icon)| oxi::telegram::envelope::ChatFolderInfo {
                 id,
                 name: name.into(),
                 icon_name: icon.into(),
@@ -195,9 +195,9 @@ impl QuillApp {
         )
         .collect();
         session.chat_list.main_list_position = position;
-        if std::env::var_os("QUILL_DEMO_FOLDER_ICONS").is_some() {
+        if std::env::var_os("OXI_DEMO_FOLDER_ICONS").is_some() {
             // Counters on the tabs, one of them on the selected tab.
-            let pair = |n| quill::state::UnreadPair { all: n, unmuted: n };
+            let pair = |n| oxi::state::UnreadPair { all: n, unmuted: n };
             session.chat_list.unread_totals.main.chats = Some(pair(3));
             session.chat_list.folder_unread_chats.insert(1, pair(12));
         }
@@ -205,9 +205,9 @@ impl QuillApp {
 }
 
 crate::ui::screenshot_demo::register_demos![
-    // `QUILL_DEMO_MAIN_LIST_POSITION` places "All chats" among the folders;
-    // `QUILL_DEMO_FOLDER_RAIL=1` shows the folder column,
-    // `QUILL_DEMO_FOLDER_ICONS=1` icons beside the tab names.
+    // `OXI_DEMO_MAIN_LIST_POSITION` places "All chats" among the folders;
+    // `OXI_DEMO_FOLDER_RAIL=1` shows the folder column,
+    // `OXI_DEMO_FOLDER_ICONS=1` icons beside the tab names.
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-folder-tabs")
         .setup(|app, _, _| app.demo_folder_tabs()),
 ];
@@ -216,7 +216,7 @@ crate::ui::screenshot_demo::register_demos![
 mod unit_tests {
     use super::{reorder_folder_slots, slot_can_reorder};
     use crate::ui::folder_tabs::FolderSlotKind;
-    use quill::folder_order::FolderOrder;
+    use oxi::folder_order::FolderOrder;
 
     fn order(ids: &[i32], main_position: usize) -> FolderOrder {
         FolderOrder {
@@ -233,8 +233,8 @@ mod unit_tests {
         let moved = reorder_folder_slots(&slots, 1, 3, &current, false);
         assert_eq!(moved, Some(order(&[8, 9, 7], 0)));
         if let Some(next) = moved {
-            let json = quill::telegram::requests::reorder_chat_folders(
-                quill::ids::RequestId(1),
+            let json = oxi::telegram::requests::reorder_chat_folders(
+                oxi::ids::RequestId(1),
                 &next.folder_ids,
                 next.main_position,
             );

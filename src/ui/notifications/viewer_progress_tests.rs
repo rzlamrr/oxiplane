@@ -1,31 +1,31 @@
 //! Download progress of the open chat's media while the media viewer shows
 //! it: the viewer's "Downloading N%" follows each update.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::state::RedrawNeed;
+use oxi::state::RedrawNeed;
 
 pub(in crate::ui) fn open_app(
     cx: &mut TestAppContext,
     demo: &str,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone();
-    let Some(app): Option<Entity<QuillApp>> = app else {
+    let Some(app): Option<Entity<OxiApp>> = app else {
         panic!("the window builder did not run");
     };
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
@@ -35,7 +35,7 @@ pub(in crate::ui) fn open_app(
 }
 
 fn renders_after_progress(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> std::collections::BTreeMap<&'static str, u32> {
     let _ = crate::ui::frame_clock::take_slice_renders();

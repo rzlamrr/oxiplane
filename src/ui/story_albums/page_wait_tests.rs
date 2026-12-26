@@ -2,42 +2,42 @@
 //! and the album view change on the answer to the call, not on the press.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::story_page::{AlbumDelete, AlbumView, PageWait, StoryPage};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, RequestId};
-use quill::story_album_picker::AlbumPickerTarget;
-use quill::story_page::{StoryPageOp, StoryPageOpState};
+use oxi::ids::{ChatId, RequestId};
+use oxi::story_album_picker::AlbumPickerTarget;
+use oxi::story_page::{StoryPageOp, StoryPageOpState};
 
 const CHAT: ChatId = ChatId(1);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the window made the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the window made the app");
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
-fn set_op(app: &mut QuillApp, state: StoryPageOpState) {
+fn set_op(app: &mut OxiApp, state: StoryPageOpState) {
     if let Some(session) = app.demo_session.as_deref_mut() {
         session.stories.page_ops.begin(StoryPageOp {
-            kind: quill::story_page::StoryPageOpKind::CreateAlbum,
+            kind: oxi::story_page::StoryPageOpKind::CreateAlbum,
             state,
             chat_id: Some(CHAT),
         });
@@ -307,7 +307,7 @@ fn a_frame_with_the_call_still_out_does_not_ask_for_another(cx: &mut TestAppCont
         if let Some(session) = app.demo_session.as_deref_mut() {
             for request in [request, RequestId(731)] {
                 session.stories.page_ops.begin(StoryPageOp {
-                    kind: quill::story_page::StoryPageOpKind::CreateAlbum,
+                    kind: oxi::story_page::StoryPageOpKind::CreateAlbum,
                     state: StoryPageOpState::Sending { request },
                     chat_id: Some(CHAT),
                 });

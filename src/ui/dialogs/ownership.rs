@@ -1,8 +1,8 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::InputState;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
 
 /// Where the ownership dialog is. tdesktop splits this over
 /// `select_future_owner_box.cpp` (leaving as owner) and
@@ -30,7 +30,7 @@ pub struct OwnershipDialog {
 impl OwnershipDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         chat_id: ChatId,
         stage: OwnershipStage,
     ) -> Self {

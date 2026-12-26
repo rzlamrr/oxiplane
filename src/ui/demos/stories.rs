@@ -1,7 +1,7 @@
 //! Screenshot demos: stories.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::groups::{apply_ready_channels, apply_ready_channels_admin};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::sponsored::apply_ready_sponsored;
@@ -18,7 +18,7 @@ register_demos![
         "ready-channels",
         "screenshot demo — broadcast channel posts + join footer"
     )
-    .setup(QuillApp::demo_ready_channels),
+    .setup(OxiApp::demo_ready_channels),
     // Broadcast channel demo (injected, no live Telegram): the demo channel
     // (id 13) with the viewer as an administrator
     // (`rights.can_post_messages: true`), so the composer is visible above
@@ -27,17 +27,17 @@ register_demos![
         "ready-channels-admin",
         "screenshot demo — broadcast channel, admin composer"
     )
-    .setup(QuillApp::demo_ready_channels_admin),
+    .setup(OxiApp::demo_ready_channels_admin),
     // Channel sponsored / recommended rows + report flow (injected, no live Telegram).
     // Fixture/proof surface only; the channel opens normally in live use.
     DemoSpec::chats(
         "ready-sponsored",
         "screenshot demo — sponsored / recommended channel rows"
     )
-    .setup(QuillApp::demo_ready_sponsored),
+    .setup(OxiApp::demo_ready_sponsored),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_channels(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

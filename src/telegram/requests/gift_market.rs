@@ -10,7 +10,7 @@ use serde_json::json;
 /// [`ResaleFilter::normalize`]d, so a craft search has one collection, no
 /// query and no reverse order, and a search of several has no model pick.
 /// `for_grams` and `for_fragment` stay off: both list gifts bought with
-/// TON (on-chain sales and Fragment), which Quill never buys; with neither
+/// TON (on-chain sales and Fragment), which Oxiplane never buys; with neither
 /// set TDLib leaves on-chain sales out.
 pub fn search_gifts_for_resale(
     extra: RequestId,

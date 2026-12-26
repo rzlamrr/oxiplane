@@ -7,7 +7,7 @@
 //! dragged, and a time bubble at the pointer.
 //!
 //! The `SliderState` keeps its meaning: `Change` previews the time label,
-//! `Release` seeks (`QuillApp::on_viewer_seek_event`). The pure helpers
+//! `Release` seeks (`OxiApp::on_viewer_seek_event`). The pure helpers
 //! below (fractions, labels) are what the tests cover.
 #![deny(clippy::indexing_slicing)]
 
@@ -24,7 +24,7 @@ use gpui_kit::base::{
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::component::{ActiveTheme, StyledExt as _};
 use gpui_kit::*;
-use quill::media_viewer::seek_preview::{
+use oxi::media_viewer::seek_preview::{
     PreviewClampBounds, PreviewSide, clamp_preview_center_x, preview_side,
 };
 use std::ops::Range;
@@ -68,7 +68,7 @@ pub(crate) fn pointer_fraction(x: Pixels, left: Pixels, width: Pixels) -> Option
 
 /// The elapsed label (tdesktop `FormatDurationText` of the played part).
 pub(crate) fn elapsed_label(position: f64) -> String {
-    quill::message_menu::timecode_text(if position.is_finite() { position } else { 0.0 })
+    oxi::message_menu::timecode_text(if position.is_finite() { position } else { 0.0 })
 }
 
 /// The remaining label: U+2212 and the whole seconds left, so elapsed and
@@ -83,7 +83,7 @@ pub(crate) fn remaining_label(position: f64, total: f64) -> String {
         }
     };
     let left = (whole(total) - whole(position)).max(0.0);
-    format!("\u{2212}{}", quill::message_menu::timecode_text(left))
+    format!("\u{2212}{}", oxi::message_menu::timecode_text(left))
 }
 
 /// What the scrubber's time bubble says at `fraction` of `total`.

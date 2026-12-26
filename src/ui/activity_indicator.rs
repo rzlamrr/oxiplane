@@ -6,8 +6,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::state::ActivityIndicator;
+use oxi::clock::Instant;
+use oxi::state::ActivityIndicator;
 use std::sync::OnceLock;
 
 const CYCLE_MS: u128 = 1100;

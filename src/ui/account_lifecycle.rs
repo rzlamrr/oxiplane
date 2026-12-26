@@ -1,6 +1,6 @@
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
@@ -10,7 +10,7 @@ use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with, trn};
+use oxi::lang::{keys, tr, tr_with, trn};
 use zeroize::Zeroize;
 /// Slice A9: account lifecycle UI — the A7 UI half. One "Account" dialog
 /// with the self-destruct TTL picker and the delete-account danger zone.
@@ -43,7 +43,7 @@ pub(crate) fn format_account_ttl(days: i32) -> String {
 /// 2026-09-30): "Are you sure you want to log out as %1$s? Note that you
 /// can seamlessly use Telegram on all your devices at once. Remember,
 /// logging out kills all your Secret Chats. Downloaded media will be
-/// erased from this device." Quill keeps the two consequence sentences
+/// erased from this device." Oxiplane keeps the two consequence sentences
 /// (the checklist item); the multi-device note is TGX-mobile context and
 /// doesn't apply to this single-account client. `%1$s` (the account name)
 /// is skipped — the dialog already sits in the account section.
@@ -56,7 +56,7 @@ fn ttl_option_label(months: u8) -> String {
     trn(keys::MONTHS, months)
 }
 
-/// Slice A9: working state for the Account dialog. Lives on `QuillApp`;
+/// Slice A9: working state for the Account dialog. Lives on `OxiApp`;
 /// the inputs are cleared on submit/close — passwords never linger (the
 /// A2 rule: auth secrets ride the request JSON only).
 pub(crate) struct AccountLifecycleState {
@@ -82,7 +82,7 @@ impl AccountLifecycleState {
         self.stage != LifecycleStage::Closed
     }
 
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let reason = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_PREFS_REASON_OPTIONAL))
@@ -103,14 +103,14 @@ impl AccountLifecycleState {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Slice A9: open the Account dialog. Live: guarded fetches of the
     /// authoritative `accountTtl` and `passwordState` (cached values
     /// reused, in-flight fetches deduped by the drivers). Demo: the
     /// fixtures are already injected.
     pub(crate) fn open_account_lifecycle(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Account,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Account,
         ) {
             return;
         }
@@ -210,8 +210,8 @@ impl QuillApp {
                 Some(secs) => tr_with(
                     keys::Q_PREFS_CURRENTLY,
                     &[(
-                        "quill_auto_delete_format_ttl",
-                        &(quill::auto_delete::format_ttl(secs)).to_string(),
+                        "oxi_auto_delete_format_ttl",
+                        &(oxi::auto_delete::format_ttl(secs)).to_string(),
                     )],
                 ),
                 None if busy => tr(keys::Q_PREFS_LOADING).to_string(),
@@ -339,12 +339,12 @@ impl QuillApp {
     /// `window.open_dialog` (the kit Phase 2 redo pattern). Esc /
     /// backdrop / ✕ clear state via `on_close`.
     pub(crate) fn build_account_lifecycle_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(
+        let on_close = OxiShell::on_close_kind(
             app,
             shell,
             DialogKind::AccountLifecycle,
@@ -697,7 +697,7 @@ impl QuillApp {
                 div()
                     .text_sm()
                     .text_color(danger())
-                    .child(tr(keys::Q_PREFS_LOG_OUT_OF_QUILL)),
+                    .child(tr(keys::Q_PREFS_LOG_OUT_OF_OXI)),
             )
             .child(
                 div()
@@ -736,7 +736,7 @@ crate::ui::shell::register_dialogs! {
     AccountLifecycle => DialogSpec::new(
         6700,
         |app| app.account_boxes.lifecycle.is_open(),
-        QuillApp::build_account_lifecycle_dialog,
+        OxiApp::build_account_lifecycle_dialog,
     )
     .close(|app, window, cx| app.close_account_lifecycle(window, cx)),
 }

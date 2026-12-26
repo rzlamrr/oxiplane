@@ -3,7 +3,7 @@
 //! kit's hover tooltip, the range selector under it and the legend that
 //! switches lines on and off. A click on a point zooms into its day, or
 //! into a pie on a percentage chart. The math lives in
-//! `quill::stat_chart`.
+//! `oxi::stat_chart`.
 #![deny(clippy::indexing_slicing)]
 
 mod footer;
@@ -22,9 +22,9 @@ use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use plots::PlotInput;
-use quill::lang::{keys, tr};
-use quill::stat_chart::{ChartKind, StatChart};
-use quill::state::fetch::Fetch;
+use oxi::lang::{keys, tr};
+use oxi::stat_chart::{ChartKind, StatChart};
+use oxi::state::fetch::Fetch;
 use series::{points, zoomable_point};
 use state::ChartState;
 use std::rc::Rc;
@@ -545,7 +545,7 @@ mod cache {
     //! graph. Looked up by the JSON buffer's address and length, and used
     //! only when the entry's own copy equals the text: a buffer freed and
     //! reused at the same address with other values parses again.
-    use quill::stat_chart::{StatChart, parse_chart};
+    use oxi::stat_chart::{StatChart, parse_chart};
     use std::cell::RefCell;
     use std::collections::HashMap;
     use std::rc::Rc;

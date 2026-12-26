@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Point Casks/quill-app.rb at Quill's latest GitHub release.
+"""Point Casks/oxi-app.rb at Oxiplane's latest GitHub release.
 
 Reads the release's SHA256SUMS.txt (the checksums the release pipeline
 publishes) and rewrites the cask's version and sha256 lines. Prints the new
@@ -18,15 +18,15 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REPO = "shinycake/quill"
-ASSET = "quill-macos-aarch64.zip"
-CASK = Path(__file__).resolve().parent.parent / "Casks" / "quill-app.rb"
+REPO = "rzlamrr/oxiplane"
+ASSET = "oxi-macos-aarch64.zip"
+CASK = Path(__file__).resolve().parent.parent / "Casks" / "oxi-app.rb"
 ATTEMPTS = 5
 RETRY_CODES = {403, 429, 500, 502, 503, 504}
 
 
 def get(url: str) -> bytes:
-    headers = {"User-Agent": "shinycake-homebrew-tap"}
+    headers = {"User-Agent": "rzlamrr-homebrew-tap"}
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith("https://api.github.com/"):
         headers["Authorization"] = f"Bearer {token}"
@@ -62,8 +62,8 @@ def retry_wait(e: urllib.error.HTTPError, attempt: int) -> int:
 
 # The website (deployed only from main) names the newest release whose
 # signatures verify and serves its checksums; GitHub's "latest" release is not
-# trusted (docs/decisions/release-secrets.md in shinycake/quill).
-SITE = "https://shinycake.github.io/quill/data"
+# trusted (docs/decisions/release-secrets.md in rzlamrr/oxiplane).
+SITE = "https://oxi.rzlamrr.my.id/data"
 tag = get(f"{SITE}/release-tag.txt").decode().strip()
 version = tag.removeprefix("v")
 if not re.fullmatch(r"\d{4}\.\d{3,4}\.\d+", version):

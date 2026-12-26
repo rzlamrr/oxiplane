@@ -210,7 +210,7 @@ pub fn call_button_visible(facts: StartFacts, call_has_participants: bool) -> bo
 }
 
 /// The menu's entries (`FillVideoChatMenu`, without the Join entry that a
-/// chat with a call gets; Quill's button joins directly).
+/// chat with a call gets; Oxiplane's button joins directly).
 pub fn start_entries(facts: StartFacts) -> Vec<StartEntry> {
     if !call_button_has_menu(facts) {
         return Vec::new();

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Submit a signed Quill.app zip or disk image to Apple's notary service and
+# Submit a signed Oxiplane.app zip or disk image to Apple's notary service and
 # wait for the verdict; on anything but Accepted, print the notary log and
 # fail. The caller staples the ticket (to the .app, or to the .dmg itself).
 #
 #   NOTARY_KEY=<base64 .p8> NOTARY_KEY_ID=... NOTARY_ISSUER_ID=... \
-#     scripts/macos-notarize.sh dist/macos/quill-macos-aarch64.dmg
+#     scripts/macos-notarize.sh dist/macos/oxi-macos-aarch64.dmg
 #
 # docs/decisions/macos-developer-id.md
 set -euo pipefail

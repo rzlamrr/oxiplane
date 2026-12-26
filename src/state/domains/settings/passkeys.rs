@@ -66,7 +66,7 @@ impl Session {
     }
 
     /// `getAuthenticationPasskeyParameters` answered: the sign-in ceremony
-    /// can start. tdesktop ignores options it cannot read; Quill says so
+    /// can start. tdesktop ignores options it cannot read; Oxiplane says so
     /// under the link.
     pub(crate) fn apply_passkey_login_parameters(&mut self, id: Option<RequestId>, json: &str) {
         let login = &mut self.settings.passkeys.login;

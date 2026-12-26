@@ -1,7 +1,7 @@
 //! A person's profile cover facts (tdesktop `Info::Profile::TopBar`):
 //! the story ring around the avatar, the status line with the Stars
 //! rating pill and the hidden last seen button, and the Saved Messages
-//! cover of the Saved Messages chat. What shows is `quill::profile_cover`.
+//! cover of the Saved Messages chat. What shows is `oxi::profile_cover`.
 #![deny(clippy::indexing_slicing)]
 
 mod rating_box;
@@ -10,7 +10,7 @@ mod show_or_premium_box;
 #[cfg(feature = "demo-capture")]
 mod tests;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::saved_messages_avatar;
 use super::video_avatar::COVER_SIZE;
 use gpui_kit::assets::IconName;
@@ -19,19 +19,19 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, trn};
-use quill::profile_cover::{Viewer, saved_chats_status, shows_last_seen_button};
-use quill::stars_rating::StarsRating;
-use quill::state::PhotoOwner;
-use quill::story_ring::UNREAD_WIDTH;
-use quill::story_viewer::StoryOpenScope;
-use quill::telegram::envelope::ParsedUser;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, trn};
+use oxi::profile_cover::{Viewer, saved_chats_status, shows_last_seen_button};
+use oxi::stars_rating::StarsRating;
+use oxi::state::PhotoOwner;
+use oxi::story_ring::UNREAD_WIDTH;
+use oxi::story_viewer::StoryOpenScope;
+use oxi::telegram::envelope::ParsedUser;
 #[cfg(test)]
 pub(in crate::ui) use show_or_premium_box::ShowStage;
 pub(in crate::ui) use show_or_premium_box::{ShowOrPremium, ShowOrPremiumBox};
 
-/// The open cover boxes (a `QuillApp` field).
+/// The open cover boxes (a `OxiApp` field).
 #[derive(Debug, Default)]
 pub(super) struct ProfileCoverUi {
     /// The Stars rating box, while it is open.
@@ -61,7 +61,7 @@ impl crate::ui::on_screen::Farewell for ProfileCoverUi {}
 /// The ring's box around the cover: the photo keeps its size inside it.
 const RINGED_COVER: f32 = COVER_SIZE + 3. * UNREAD_WIDTH;
 
-impl QuillApp {
+impl OxiApp {
     /// The person's cover avatar: `still` (photo or initials, with the
     /// video clip over it), ringed while they have active stories. A
     /// click opens the stories, else the photos (tdesktop
@@ -77,7 +77,7 @@ impl QuillApp {
         let ring = session.and_then(|s| s.chat_story_ring(user_id));
         let story = session
             .and_then(|s| s.stories.tray.get(&user_id))
-            .and_then(quill::story_tray_walk::story_to_open);
+            .and_then(oxi::story_tray_walk::story_to_open);
         let avatar = match ring {
             Some(ring) => super::story_ring::with_story_ring(
                 move |_| still,
@@ -147,7 +147,7 @@ impl QuillApp {
                     .truncate()
                     .text_sm()
                     .text_color(cx.theme().muted_foreground)
-                    .child(quill::profile_cover::status_line(user)),
+                    .child(oxi::profile_cover::status_line(user)),
             )
             .when(when, |this| {
                 this.child(
@@ -207,7 +207,7 @@ impl QuillApp {
 
 /// tdesktop `Ui::StarsRating`: the level on the accent, or a warning for a
 /// negative rating; a click explains it.
-fn rating_pill(user_id: i64, rating: StarsRating, cx: &mut Context<QuillApp>) -> AnyElement {
+fn rating_pill(user_id: i64, rating: StarsRating, cx: &mut Context<OxiApp>) -> AnyElement {
     let label = trn(keys::BOOST_LEVEL, rating.level);
     let button = Button::new(("profile-rating", user_id as u64))
         .xsmall()
@@ -235,7 +235,7 @@ fn rating_pill(user_id: i64, rating: StarsRating, cx: &mut Context<QuillApp>) ->
 
 /// `text` with its `**bold**` runs in semibold (tdesktop marked text).
 fn bold_marked(text: &str) -> AnyElement {
-    let (plain, bold) = quill::lang::format::split_bold(text);
+    let (plain, bold) = oxi::lang::format::split_bold(text);
     let style = HighlightStyle {
         font_weight: Some(FontWeight::SEMIBOLD),
         ..Default::default()
@@ -249,13 +249,13 @@ crate::ui::shell::register_dialogs! {
     StarsRating => DialogSpec::new(
         3791,
         |app| app.profile_cover.rating_box.is_some(),
-        QuillApp::build_rating_box,
+        OxiApp::build_rating_box,
     )
     .close(|app, _, cx| app.close_rating_box(cx)),
     ShowOrPremium => DialogSpec::new(
         3792,
         |app| app.profile_cover.show_or_premium.is_some(),
-        QuillApp::build_show_or_premium_box,
+        OxiApp::build_show_or_premium_box,
     )
     .close(|app, _, cx| app.close_show_or_premium(cx)),
 }

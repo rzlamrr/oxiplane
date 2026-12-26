@@ -7,7 +7,7 @@
 //! task, which the answer wakes, so nothing here blocks the UI thread.
 #![deny(clippy::indexing_slicing)]
 
-use quill::location_picker::{GeoOutcome, GeoPoint};
+use oxi::location_picker::{GeoOutcome, GeoPoint};
 use std::sync::Arc;
 use std::sync::Mutex;
 
@@ -73,7 +73,7 @@ use windows as platform;
 )))]
 mod platform {
     use super::{PromptGate, Receiver, channel, locale_region};
-    use quill::location_picker::{GeoOutcome, GeoPoint};
+    use oxi::location_picker::{GeoOutcome, GeoPoint};
 
     pub(super) fn locate(
         _gate: &std::sync::Arc<PromptGate>,
@@ -88,7 +88,7 @@ mod platform {
 
     pub(super) fn reverse_geocode(
         _point: GeoPoint,
-    ) -> Option<Receiver<Option<quill::location_picker::GeoAddress>>> {
+    ) -> Option<Receiver<Option<oxi::location_picker::GeoAddress>>> {
         None
     }
 
@@ -125,7 +125,7 @@ impl PromptGate {
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub(in crate::ui) fn set_open(&self, open: bool) {
         let woken = {
-            let mut state = quill::locks::lock_or_recover(&self.state);
+            let mut state = oxi::locks::lock_or_recover(&self.state);
             let was = std::mem::replace(&mut state.open, open);
             if was && !open {
                 state.closed = state.closed.wrapping_add(1);
@@ -140,12 +140,12 @@ impl PromptGate {
     }
 
     pub(in crate::ui) fn is_open(&self) -> bool {
-        quill::locks::lock_or_recover(&self.state).open
+        oxi::locks::lock_or_recover(&self.state).open
     }
 
     /// How many times the prompt has closed so far.
     pub(in crate::ui) fn closed(&self) -> u64 {
-        quill::locks::lock_or_recover(&self.state).closed
+        oxi::locks::lock_or_recover(&self.state).closed
     }
 
     /// Ready once the prompt has closed since `seen` ([`Self::closed`]).
@@ -154,7 +154,7 @@ impl PromptGate {
         seen: u64,
         task: &mut std::task::Context<'_>,
     ) -> std::task::Poll<()> {
-        let mut state = quill::locks::lock_or_recover(&self.state);
+        let mut state = oxi::locks::lock_or_recover(&self.state);
         if state.closed != seen {
             return std::task::Poll::Ready(());
         }
@@ -200,7 +200,7 @@ pub(in crate::ui) fn locate() -> Locating {
 /// coordinates, as tdesktop does without its Mapbox token.
 pub(in crate::ui) fn reverse_geocode(
     point: GeoPoint,
-) -> Option<Receiver<Option<quill::location_picker::GeoAddress>>> {
+) -> Option<Receiver<Option<oxi::location_picker::GeoAddress>>> {
     platform::reverse_geocode(point)
 }
 

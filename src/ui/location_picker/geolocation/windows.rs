@@ -1,11 +1,11 @@
 //! Windows.Devices.Geolocation (tdesktop `current_geo_location_win.cpp`):
 //! a `Geolocator` at high accuracy on a worker thread. "Let apps access
 //! your location" turned off reads as denied; a machine without location
-//! services as unavailable. Windows has no keyless geocoder Quill can use
+//! services as unavailable. Windows has no keyless geocoder Oxiplane can use
 //! (tdesktop returns no address here either).
 
 use super::{Receiver, channel};
-use quill::location_picker::{GeoOutcome, GeoPoint};
+use oxi::location_picker::{GeoOutcome, GeoPoint};
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -98,7 +98,7 @@ pub(super) fn locate(
 ) -> Receiver<GeoOutcome> {
     let (answer, receiver) = channel();
     let fallback = answer.clone();
-    let spawned = quill::thread_guard::spawn_guarded("quill-geolocation", move || {
+    let spawned = oxi::thread_guard::spawn_guarded("oxi-geolocation", move || {
         let _ = answer.send(lookup(cancelled));
     });
     if spawned.is_err() {
@@ -109,7 +109,7 @@ pub(super) fn locate(
 
 pub(super) fn reverse_geocode(
     _point: GeoPoint,
-) -> Option<Receiver<Option<quill::location_picker::GeoAddress>>> {
+) -> Option<Receiver<Option<oxi::location_picker::GeoAddress>>> {
     None
 }
 

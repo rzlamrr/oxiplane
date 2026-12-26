@@ -4,7 +4,7 @@
 //! complete code runs and clears it, text that cannot start any code is
 //! dropped from the front.
 
-/// The hidden actions Quill has a counterpart for.
+/// The hidden actions Oxiplane has a counterpart for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Code {
     /// `debugmode`: ask to turn the debug logs on or off.

@@ -286,7 +286,7 @@ impl Presses {
     }
 }
 
-/// The keys Picture-in-Picture answers (Quill: tdesktop's window never
+/// The keys Picture-in-Picture answers (Oxiplane: tdesktop's window never
 /// takes focus).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PipKey {

@@ -6,7 +6,7 @@
 //! elsewhere goes with its messages
 //! (docs/decisions/sweep-per-chat-composer.md).
 //!
-//! The store lives on `QuillApp`, outside the per-window slot
+//! The store lives on `OxiApp`, outside the per-window slot
 //! (`chat_window::slot`), so it is keyed by chat, never by window. Chat ids
 //! repeat across accounts (a group both accounts are in, or a private chat
 //! with the same user), so every entry sits under its account; an account
@@ -14,18 +14,18 @@
 //! drops them.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer::LeftSend;
 use super::composer::edit_picture::ParkedSave;
 use super::composer::kept_edit::KeptEdit;
 use super::composer_state::{DraftClear, Reservation};
-use quill::composer::{
+use oxi::composer::{
     AttachmentId, ComposerAttachment, ComposerScheduling, DraftKey, LinkPreviewChoice,
     PreviewMediaSize, RenderToken,
 };
-use quill::ids::{AccountKey, ChatId, MessageId, RequestId};
-use quill::telegram::envelope::AuthorizationState;
-use quill::telegram::requests::SelfDestructSend;
+use oxi::ids::{AccountKey, ChatId, MessageId, RequestId};
+use oxi::telegram::envelope::AuthorizationState;
+use oxi::telegram::requests::SelfDestructSend;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -198,7 +198,7 @@ impl PendingSend {
         attachment.path = saved.to_path_buf();
         attachment.extras.land_render();
         attachment.file_name = format!("{stem}.png");
-        attachment.kind = quill::composer::AttachmentKind::Photo;
+        attachment.kind = oxi::composer::AttachmentKind::Photo;
         let held = (waited && !self.renders_an_edit())
             .then(|| self.take_held_send())
             .flatten();
@@ -450,8 +450,8 @@ impl ComposerSends {
     pub(super) fn take_left_sends(
         &mut self,
         account: &AccountKey,
-        mut answer_of: impl FnMut(RequestId) -> Option<quill::state::Answer>,
-    ) -> Vec<(LeftSend, quill::state::Answer)> {
+        mut answer_of: impl FnMut(RequestId) -> Option<oxi::state::Answer>,
+    ) -> Vec<(LeftSend, oxi::state::Answer)> {
         let Some(sends) = self.accounts.get_mut(account) else {
             return Vec::new();
         };
@@ -759,7 +759,7 @@ fn session_ended(prev: &AuthorizationState, now: &AuthorizationState) -> bool {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The send just made from the composer in place clears its slot's draft
     /// when it is acknowledged (`finish_successful_sends`).
     pub(super) fn expect_draft_clear(&mut self, clear: DraftClear, request: RequestId) {
@@ -912,7 +912,7 @@ impl QuillApp {
     }
 
     /// `account` logged out or was removed: drop its choices, and all it
-    /// kept outside TDLib (`quill::account_data::forget`: agent grants and
+    /// kept outside TDLib (`oxi::account_data::forget`: agent grants and
     /// log, mini app trust, hashtags, and the rest), as tdesktop's
     /// `Storage::Account::reset` does.
     pub(in crate::ui) fn forget_account_sends(&mut self, account: &AccountKey) {
@@ -920,7 +920,7 @@ impl QuillApp {
         // first, and the data goes once the helper is gone.
         let helper_gone = self.close_mini_app_for_forget(account);
         if let Some(root) = self.accounts_root() {
-            quill::account_data::forget_after_helper(&root, account, helper_gone);
+            oxi::account_data::forget_after_helper(&root, account, helper_gone);
         }
         self.screen.recent_hashtags.forget(account);
         self.delivery.forget_account(account);

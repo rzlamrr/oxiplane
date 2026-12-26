@@ -35,7 +35,7 @@ fn layout(size: usize, align: usize) -> Layout {
 }
 
 /// The finding: a freed decoded photo stayed resident (and charged to
-/// Quill's footprint) after it was dropped. Now its pages are gone.
+/// Oxiplane's footprint) after it was dropped. Now its pages are gone.
 #[test]
 fn a_freed_full_size_photo_is_unmapped() {
     let a = LargeAlloc::new();

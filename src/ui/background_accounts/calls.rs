@@ -8,13 +8,13 @@
 
 use super::*;
 use crate::ui::recording_leave::MoveTo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
-use quill::lang::{keys, tr, tr_with};
-use quill::notify_accounts::{BackgroundCallPlan, plan_background_call, ringing_incoming_call};
-use quill::notify_call::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::notify_accounts::{BackgroundCallPlan, plan_background_call, ringing_incoming_call};
+use oxi::notify_call::{
     CallNotificationAction, CallNotifyInput, CallPick, decide_call_notify, take_call_picks,
 };
 
@@ -48,7 +48,7 @@ pub(super) enum RingNotice {
     Posted { tag: String },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The account whose call rings in the background, if one does.
     pub(in crate::ui) fn background_ring_account(&self) -> Option<&AccountKey> {
         self.background.ringing.as_ref().map(|ring| &ring.account)
@@ -159,8 +159,8 @@ impl QuillApp {
         self.ensure_call_tick(cx);
     }
 
-    /// The OS notification for the ringing call, once, when no Quill window
-    /// is in front (the prompt shows otherwise). A locked Quill counts as
+    /// The OS notification for the ringing call, once, when no Oxiplane window
+    /// is in front (the prompt shows otherwise). A locked Oxiplane counts as
     /// not looked at: only the main window's lock screen shows the call.
     fn notify_background_ring(&mut self, cx: &mut Context<Self>) {
         let locked = self.account.passcode.is_locked();
@@ -182,7 +182,7 @@ impl QuillApp {
             return;
         };
         let account = ring.account.clone();
-        let tag = quill::notify_call::call_notification_tag(&account.0, ring.call_id);
+        let tag = oxi::notify_call::call_notification_tag(&account.0, ring.call_id);
         // Counted only when it went out: a refused one is tried again at the
         // next poll.
         if self.spawn_call_notification_as(&account, notification, cx)
@@ -206,7 +206,7 @@ impl QuillApp {
             return;
         };
         if let RingNotice::Posted { tag } = &ring.notice
-            && quill::notify::current_backend() == quill::notify::NotifyBackend::Native
+            && oxi::notify::current_backend() == oxi::notify::NotifyBackend::Native
         {
             cx.dismiss_system_notification(tag).detach();
         }
@@ -220,7 +220,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         // Agents never answer a call for the user; the ring stays as it was.
-        if quill::agent::ui_driver::guard::refuse_if_injecting("answer calls for the user") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("answer calls for the user") {
             return;
         }
         let Some(account) = self.background_ring_account().cloned() else {
@@ -357,13 +357,13 @@ impl QuillApp {
 
     /// The incoming-call prompt for a background account.
     fn build_background_call_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::BackgroundCall, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::BackgroundCall, |this, _, cx| {
                 this.dismiss_background_prompt(cx);
             });
         app.update(cx, |this, cx| {
@@ -408,7 +408,7 @@ crate::ui::shell::register_dialogs! {
         // account, ahead of every settings dialog.
         150,
         |app| app.background_ring_audible() && !app.account.passcode.is_locked(),
-        QuillApp::build_background_call_dialog,
+        OxiApp::build_background_call_dialog,
     )
     .close(|app, _, cx| app.dismiss_background_prompt(cx)),
 }

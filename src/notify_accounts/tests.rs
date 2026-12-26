@@ -25,7 +25,7 @@ struct Background {
 impl Background {
     fn new(tag: &str) -> Self {
         let dir = std::env::temp_dir().join(format!(
-            "quill-notify-accounts-{tag}-{}",
+            "oxi-notify-accounts-{tag}-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);

@@ -1,4 +1,4 @@
-//! The UI thread's side of the UI driver (`quill::agent::ui_driver`): on
+//! The UI thread's side of the UI driver (`oxi::agent::ui_driver`): on
 //! every agent wake-up the main window forces GPUI's accessibility tree
 //! while an agent drives, and answers the commands tool threads filed on
 //! the bridge. Each command runs as a task that waits for a frame with a
@@ -16,19 +16,19 @@
 use super::agent_driver_input::{self as input, Step, steps};
 use super::agent_driver_shot as driver_shot;
 use super::agent_state::{Driver, active_account};
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::agent::activity::{self, Action};
-use quill::agent::grants;
-use quill::agent::ui_driver::bridge::{
+use oxi::agent::activity::{self, Action};
+use oxi::agent::grants;
+use oxi::agent::ui_driver::bridge::{
     self, Pending, Target, UiCommand, UiReply, UiSend, UiState, WindowState,
 };
-use quill::agent::ui_driver::guard;
-use quill::agent::ui_driver::policy;
-use quill::agent::ui_driver::surface::{self, Surface};
-use quill::agent::ui_driver::takeover;
-use quill::agent::ui_driver::tree::{UiNode, UiTree};
-use quill::composer::SendKeyMode;
+use oxi::agent::ui_driver::guard;
+use oxi::agent::ui_driver::policy;
+use oxi::agent::ui_driver::surface::{self, Surface};
+use oxi::agent::ui_driver::takeover;
+use oxi::agent::ui_driver::tree::{UiNode, UiTree};
+use oxi::composer::SendKeyMode;
 use std::time::Duration;
 
 /// How often a task looks for a new frame, and how many times.
@@ -51,7 +51,7 @@ fn still_settling(command: &UiCommand, added: &[&UiNode]) -> bool {
 pub(super) const FORCED_WAKE: Duration = Duration::from_secs(5);
 
 /// Whether the main window can draw the frames the driver waits for: the
-/// one reading behind `quill_status`'s `ui_driver.window` (through
+/// one reading behind `oxi_status`'s `ui_driver.window` (through
 /// `UiCommand::State`) and the driver's missing-frame answer. Minimised is
 /// read from the window (`window_control::is_minimised`; never on Wayland,
 /// where a minimised window reads as hidden); hidden is GPUI's
@@ -77,7 +77,7 @@ fn no_frame_in(app: &super::chat_window::ScopedApp, cx: &mut AsyncWindowContext)
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Keeps the tree forced while an agent drives and starts every waiting
     /// command. Returns whether the tree is forced now.
     pub(super) fn agent_driver_tick(
@@ -135,7 +135,7 @@ impl QuillApp {
         }
         // Decided before any frame is waited for, so a blocked surface
         // answers at once.
-        if quill::screen_reader::running() {
+        if oxi::screen_reader::running() {
             pending.answer(UiReply::Refused(surface::screen_reader_active()));
             return;
         }
@@ -175,7 +175,7 @@ impl QuillApp {
         let read_id = pending.request.id;
         let input_id = pending.request.command.is_input().then_some(read_id);
         // screen-scope: an agent's command drives whichever account is on screen when it runs.
-        let task = QuillApp::spawn_app_in(window, cx, async move |app, cx| {
+        let task = OxiApp::spawn_app_in(window, cx, async move |app, cx| {
             // Held until the task ends: deferred refusals until then are
             // this command's (`guard::with_injecting`).
             let _open = open;
@@ -524,7 +524,7 @@ fn check_step(
     generation: u64,
     screen: super::on_screen::ScreenEpoch,
     expected: &Surface,
-    app: &QuillApp,
+    app: &OxiApp,
 ) -> Result<Surface, String> {
     if pending.cancelled() {
         return Err(policy::cancelled());
@@ -538,7 +538,7 @@ fn check_step(
     if grants::generation() != generation {
         return Err(policy::grants_changed());
     }
-    if quill::screen_reader::running() {
+    if oxi::screen_reader::running() {
         return Err(surface::screen_reader_active());
     }
     let now = app.driver_surface();

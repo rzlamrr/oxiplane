@@ -5,10 +5,10 @@
 //! The event names and payloads follow Telegram's bridge as Telegram
 //! Desktop implements it (`attach_bot_webview.cpp`, `Panel::processMessage`
 //! and the `web_app_*` handlers). Anything not listed here is ignored;
-//! features Quill does not have answer with the bridge's own failure
+//! features Oxiplane does not have answer with the bridge's own failure
 //! events ([`refusal`]) so the app does not wait forever.
 
-use quill_webview_protocol::MAX_WEB_APP_EVENT_BYTES;
+use oxi_webview_protocol::MAX_WEB_APP_EVENT_BYTES;
 use serde_json::{Map, Value, json};
 
 /// Longest `web_app_data_send` payload Telegram accepts (bytes).
@@ -27,7 +27,7 @@ pub const MAX_REQ_ID_CHARS: usize = 64;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BridgeError {
-    /// Not a bridge event Quill knows; dropped.
+    /// Not a bridge event Oxiplane knows; dropped.
     UnknownEvent(String),
     /// A known event with arguments that do not fit the bridge.
     BadArguments(&'static str),
@@ -112,7 +112,7 @@ pub enum WebAppEvent {
         instant_view: bool,
     },
     /// `web_app_open_tg_link`: a `t.me` path (`/durov`, `/+hash`), to go
-    /// through Quill's deep-link handling.
+    /// through Oxiplane's deep-link handling.
     OpenTgLink {
         url: String,
     },
@@ -149,7 +149,7 @@ pub enum WebAppEvent {
     },
     /// `web_app_trigger_haptic_feedback`: nothing to shake on a desktop.
     Haptic,
-    /// A known event Quill cannot serve; `reply` is the failure event
+    /// A known event Oxiplane cannot serve; `reply` is the failure event
     /// the app expects, if the bridge has one.
     Unsupported {
         name: String,
@@ -601,7 +601,7 @@ fn popup_spec(args: &Map<String, Value>) -> Result<PopupSpec, BridgeError> {
     })
 }
 
-/// Events Quill knows about but does not act on, and that expect no reply.
+/// Events Oxiplane knows about but does not act on, and that expect no reply.
 fn is_known_but_ignored(name: &str) -> bool {
     matches!(
         name,
@@ -617,7 +617,7 @@ fn is_known_but_ignored(name: &str) -> bool {
     )
 }
 
-/// The failure reply for a bridge feature Quill does not have, so the app
+/// The failure reply for a bridge feature Oxiplane does not have, so the app
 /// learns at once instead of waiting (tdesktop answers the same way for
 /// what it lacks, e.g. `location_checked` with `available: false`).
 pub fn refusal(name: &str, args: &Map<String, Value>) -> Option<BridgeReply> {

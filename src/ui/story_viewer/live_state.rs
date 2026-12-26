@@ -6,16 +6,16 @@
 //! (`stories.live`). The menus are the kit's and keep their own state.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::calls::demo_feed::DemoFeed;
 use crate::ui::video_player::VideoPlayer;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, RequestId};
-use quill::live_story::{STAR_EFFECT_MS, level_for_stars, pin_finish, star_effect_shift};
-use quill::telegram::envelope::{GroupCallMessageLevel, MessageSender, ParsedGroupCallMessage};
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, RequestId};
+use oxi::live_story::{STAR_EFFECT_MS, level_for_stars, pin_finish, star_effect_shift};
+use oxi::telegram::envelope::{GroupCallMessageLevel, MessageSender, ParsedGroupCallMessage};
 use std::time::Duration;
 
 /// tdesktop `StarEffect`: a badge rises from the Stars button for 2 s.
@@ -221,7 +221,7 @@ pub(in crate::ui) struct FlyingStars {
     pub(super) started: Instant,
     /// Where across the canvas it rises, 0 to 1 (tdesktop `shift`).
     pub(super) shift: f32,
-    /// Which burst it plays (`quill::live_story::burst_order`).
+    /// Which burst it plays (`oxi::live_story::burst_order`).
     pub(super) seed: u64,
 }
 
@@ -255,7 +255,7 @@ pub(in crate::ui) struct LiveStoryUi {
 }
 
 impl LiveStoryUi {
-    pub(in crate::ui) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(in crate::ui) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .auto_grow(1, 1)
@@ -389,7 +389,7 @@ pub(super) fn send_action(
     if admin {
         return SendAction::Send;
     }
-    let required = quill::live_story::stars_required(levels, text).max(price);
+    let required = oxi::live_story::stars_required(levels, text).max(price);
     if chosen < required {
         SendAction::NeedsStars(required)
     } else {
@@ -441,7 +441,7 @@ pub(super) fn pinned_comments(
 
 /// The pin time of a level as tdesktop shortens it: "5m", "1h", "30s".
 pub(super) fn pin_label(seconds: i32) -> String {
-    use quill::lang::{keys, trn};
+    use oxi::lang::{keys, trn};
     if seconds >= 3600 {
         trn(keys::HOURS_TINY, seconds / 3600)
     } else if seconds >= 60 {

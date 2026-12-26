@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::stories_state::PanelKind;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Trigger `downloadFile` for the current story when no display
     /// candidate is local yet (photo: largest size; video: thumbnail, else
     /// the clip itself). Live-only, like `ensure_viewer_download`.
@@ -61,7 +61,7 @@ impl QuillApp {
     /// were asked for in full just before, so they are kept.
     fn preload_adjacent_stories(&mut self) {
         let plan = match self.session() {
-            Some(session) => quill::story_preload::plan(session, &self.stories.viewer),
+            Some(session) => oxi::story_preload::plan(session, &self.stories.viewer),
             None => return,
         };
         let keep: Vec<FileId> = self
@@ -92,7 +92,7 @@ impl QuillApp {
     /// record), and the retry waits out its backoff. Returns
     /// whether a fetch ran.
     pub(in crate::ui) fn warm_story_custom_emoji(&mut self) -> bool {
-        self.warm_story_custom_emoji_with(quill::clock::Instant::now(), |app, ids| {
+        self.warm_story_custom_emoji_with(oxi::clock::Instant::now(), |app, ids| {
             app.live
                 .as_mut()
                 .is_some_and(|live| live.driver.warm_story_custom_emoji_stickers(ids))
@@ -103,7 +103,7 @@ impl QuillApp {
     /// whether the fetch succeeded.
     pub(in crate::ui) fn warm_story_custom_emoji_with(
         &mut self,
-        now: quill::clock::Instant,
+        now: oxi::clock::Instant,
         fetch: impl FnOnce(&mut Self, &[i64]) -> bool,
     ) -> bool {
         let ids = self.story_custom_emoji_fetch_ids();

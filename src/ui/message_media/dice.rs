@@ -6,8 +6,8 @@
 
 use super::*;
 use crate::ui::sticker_player::StickerView;
-use quill::lang::{keys, tr_with};
-use quill::telegram::envelope::{DiceContent, StickerContent};
+use oxi::lang::{keys, tr_with};
+use oxi::telegram::envelope::{DiceContent, StickerContent};
 
 /// `layers` are the decoded animations of `DiceContent::animation`'s
 /// stickers, bottom first. Every layer fills the square, so nothing a layer
@@ -16,11 +16,11 @@ use quill::telegram::envelope::{DiceContent, StickerContent};
 pub(in crate::ui) fn dice_row(
     row_id: u64,
     dice: &DiceContent,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
     layers: Vec<Option<StickerView>>,
 ) -> AnyElement {
-    let side = px(quill::bubble_layout::DICE_SIZE as f32);
+    let side = px(oxi::bubble_layout::DICE_SIZE as f32);
     let stickers = dice
         .animation()
         .map_or(&[][..], |(_, stickers)| stickers.layers());
@@ -78,7 +78,7 @@ pub(in crate::ui) fn dice_row(
 fn dice_layer(
     id: u64,
     sticker: &StickerContent,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
     animated: Option<StickerView>,
     side: Pixels,

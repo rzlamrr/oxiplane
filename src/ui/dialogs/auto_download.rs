@@ -5,7 +5,7 @@
 //! size sliders, and the always / never exceptions with a chat picker).
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::index_sliders::StepSlider;
 use crate::ui::settings_window::rows::{group, link_row, switch_row};
 use gpui_kit::assets::IconName;
@@ -14,10 +14,10 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::limit_steps::{cap_at, cap_index};
-use quill::settings::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::limit_steps::{cap_at, cap_index};
+use oxi::settings::{
     AutoDownloadDraft, AutoDownloadKind, AutoDownloadLimitGroup, AutoDownloadOverride,
     AutoDownloadSettings, AutoDownloadSource,
 };
@@ -151,7 +151,7 @@ fn slider_id(group: AutoDownloadLimitGroup) -> &'static str {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn auto_download_settings(&self) -> AutoDownloadSettings {
         self.session()
             .map(|s| (*s.settings.media_prefs.auto_download).clone())
@@ -533,29 +533,29 @@ impl QuillApp {
 
 crate::ui::screenshot_demo::register_demos![
     // The "In channels" box over Data and storage, with its back arrow.
-    // QUILL_DEMO_LAYOUT=floating, QUILL_DEMO_GLASS=on,
-    // QUILL_DEMO_DENSITY=compact.
+    // OXI_DEMO_LAYOUT=floating, OXI_DEMO_GLASS=on,
+    // OXI_DEMO_DENSITY=compact.
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-auto-download")
-        .setup(QuillApp::demo_auto_download),
+        .setup(OxiApp::demo_auto_download),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_auto_download(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let is = |name: &str, value: &str| std::env::var(name).is_ok_and(|v| v == value);
-        if is("QUILL_DEMO_LAYOUT", "floating") {
+        if is("OXI_DEMO_LAYOUT", "floating") {
             self.set_floating_layout(true, cx);
         }
-        let glass = is("QUILL_DEMO_GLASS", "on");
-        let compact = is("QUILL_DEMO_DENSITY", "compact");
+        let glass = is("OXI_DEMO_GLASS", "on");
+        let compact = is("OXI_DEMO_DENSITY", "compact");
         if glass || compact {
             self.set_appearance(cx, |a| {
                 if glass {
-                    a.material = quill::glass::Material::Glass;
+                    a.material = oxi::glass::Material::Glass;
                     a.glassiness =
-                        quill::glass::GlassCoverage::Notch(quill::glass::Glassiness::Full);
+                        oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
                 }
                 if compact {
-                    a.density = quill::density::Density::Compact;
+                    a.density = oxi::density::Density::Compact;
                 }
             });
         }

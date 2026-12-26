@@ -3,33 +3,33 @@
 //! when the panel closes; the viewer loops the clip with no transport.
 
 use super::{Script, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demos::video_avatar::{CLIP_FILE, VIDEO_GROUP};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, FileId};
-use quill::state::PhotoOwner;
+use oxi::ids::{ChatId, FileId};
+use oxi::state::PhotoOwner;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1200.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-info-video-avatar")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -52,7 +52,7 @@ fn ready_script() -> Rc<RefCell<Script>> {
     }))
 }
 
-fn cover_playing(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<bool> {
+fn cover_playing(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<bool> {
     app.read_with(vcx, |app, _| {
         app.video_avatar.player().map(|player| player.wants_play())
     })

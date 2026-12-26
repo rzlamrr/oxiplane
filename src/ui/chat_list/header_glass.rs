@@ -14,7 +14,7 @@ use crate::ui::glass::GlassRole;
 /// the rim of the Bar recipe, so the column's clip hides it.
 const BAR_REACH: f32 = 24.0;
 
-impl QuillApp {
+impl OxiApp {
     /// The bar's look while the look is glass. Where the list is a glass
     /// card (Floating) the card is the glass and the bar draws none of its
     /// own: glass over glass would double it.

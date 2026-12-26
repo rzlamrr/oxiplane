@@ -6,11 +6,11 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::story_repost::{RepostGone, RepostPress};
-use quill::story_viewer::StoryOpenScope;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::story_repost::{RepostGone, RepostPress};
+use oxi::story_viewer::StoryOpenScope;
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 9.5: the label (`story.repost_info`, `td_api.tl:6742`). A
     /// chat that is not loaded gets no name: tdesktop's `RepostView`
     /// always has the peer, so it has no placeholder to copy.
@@ -34,7 +34,7 @@ impl QuillApp {
     fn story_repost_press(&self) -> Option<RepostPress> {
         let origin = self.current_story()?.repost_info?.origin;
         let session = self.session()?;
-        Some(quill::story_repost::press(
+        Some(oxi::story_repost::press(
             &origin,
             |chat, story| session.story_card_state(chat, story),
             |chat| {
@@ -102,7 +102,7 @@ impl QuillApp {
             return;
         };
         let Some((chat_id, story_id)) = self.session().and_then(|session| {
-            quill::story_repost::origin_to_fetch(&origin, |chat, story| {
+            oxi::story_repost::origin_to_fetch(&origin, |chat, story| {
                 session.story_card_state(chat, story)
             })
         }) else {

@@ -15,14 +15,14 @@ use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_suggest::SuggestItem;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::StickerItem;
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::StickerItem;
 
 /// A tile's side and the gap between tiles.
 pub(super) const TILE: f32 = 36.;
@@ -105,12 +105,12 @@ pub(super) struct BarSpec<'a> {
     pub id: &'static str,
     pub items: &'a [SuggestItem],
     pub selected: Option<usize>,
-    pub pick: fn(&mut QuillApp, usize, &mut Window, &mut Context<QuillApp>),
+    pub pick: fn(&mut OxiApp, usize, &mut Window, &mut Context<OxiApp>),
     /// Where the bar was painted (the hovered word's strip keeps open
     /// while the pointer crosses to it).
     pub bounds_out: Option<Rc<Cell<Option<Bounds<Pixels>>>>>,
     /// The pointer left the bar.
-    pub on_leave: Option<fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)>,
+    pub on_leave: Option<fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)>,
 }
 
 /// Standard emoji without the variation selector, for matching a custom
@@ -195,7 +195,7 @@ enum Side {
     Bottom,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The custom emoji for `items`, after them, when the user can send
     /// custom emoji; asks for the installed sets' contents it lacks (a
     /// failed installed list is asked for again by
@@ -277,7 +277,7 @@ impl QuillApp {
         let content = match &item.custom {
             Some(sticker) => {
                 let animated = (visible
-                    && !quill::power_saving::on(quill::power_saving::Flag::EmojiPanel))
+                    && !oxi::power_saving::on(oxi::power_saving::Flag::EmojiPanel))
                 .then(|| {
                     let part = super::sticker_player::Part::Chrome;
                     self.custom_emoji_image(sticker.file_id, sticker.format, CUSTOM_SIDE, part, cx)
@@ -499,11 +499,11 @@ impl QuillApp {
     pub(super) fn emoji_bar_overlay(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let suggest = &self.composer_ui.suggest;
         let spec = match suggest.active() {
-            Some(active) if active.query.kind != quill::suggest::SuggestKind::Hashtag => BarSpec {
+            Some(active) if active.query.kind != oxi::suggest::SuggestKind::Hashtag => BarSpec {
                 id: "suggest-item",
                 items: active.items,
                 selected: active.selected,
-                pick: QuillApp::pick_suggest_index,
+                pick: OxiApp::pick_suggest_index,
                 bounds_out: None,
                 on_leave: None,
             },
@@ -514,9 +514,9 @@ impl QuillApp {
                     id: "word-emoji",
                     items,
                     selected: None,
-                    pick: QuillApp::pick_word_emoji,
+                    pick: OxiApp::pick_word_emoji,
                     bounds_out: Some(self.composer_ui.emoji_words.strip_bounds()),
-                    on_leave: Some(QuillApp::leave_word_bar),
+                    on_leave: Some(OxiApp::leave_word_bar),
                 }
             }
         };
@@ -562,7 +562,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{CUSTOM_MAX, FileId, StickerItem, SuggestItem, custom_items};
-    use quill::telegram::envelope::StickerFormat;
+    use oxi::telegram::envelope::StickerFormat;
 
     fn standard(glyph: &str) -> SuggestItem {
         SuggestItem {
@@ -586,7 +586,7 @@ mod tests {
             thumb_file_id: None,
             thumb_width: 0,
             thumb_height: 0,
-            premium: Some(quill::telegram::envelope::PremiumSticker { animation: None }),
+            premium: Some(oxi::telegram::envelope::PremiumSticker { animation: None }),
         }
     }
 

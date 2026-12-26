@@ -408,7 +408,7 @@ fn a_panel_filling_the_chat_place_does_not_slide() {
 
 fn floating(width: f32) -> ShellInput {
     ShellInput {
-        columns: Columns::of(&quill::layout_style::FLOATING),
+        columns: Columns::of(&oxi::layout_style::FLOATING),
         ..input(width)
     }
 }

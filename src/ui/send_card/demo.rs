@@ -1,4 +1,4 @@
-//! Send box demos. `QUILL_DEMO_SEND_CARD` picks the tray: `album`
+//! Send box demos. `OXI_DEMO_SEND_CARD` picks the tray: `album`
 //! (default: two photos and a video), `one`, `many`, `ten` (a full album,
 //! whose narrow tiles fold their controls into a menu), `apart` (the album
 //! sent as separate messages), `spoiler` (a hidden photo and the caption
@@ -6,19 +6,19 @@
 //! with a self-destruct timer), `channel` (the album in a channel the
 //! account owns: a price, and a cover on the video), `files` or `mixed`.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::{Context, Window};
-use quill::composer::{AttachmentKind, ComposerAttachment};
+use oxi::composer::{AttachmentKind, ComposerAttachment};
 
 register_demos![
     DemoSpec::chat_list("ready-send-card")
-        .setup(QuillApp::demo_send_card)
+        .setup(OxiApp::demo_send_card)
         .attachments(send_card_files),
 ];
 
 fn variant() -> String {
-    std::env::var("QUILL_DEMO_SEND_CARD").unwrap_or_default()
+    std::env::var("OXI_DEMO_SEND_CARD").unwrap_or_default()
 }
 
 fn send_card_files() -> Vec<ComposerAttachment> {
@@ -77,7 +77,7 @@ fn send_card_files() -> Vec<ComposerAttachment> {
 fn hd_files() -> Vec<ComposerAttachment> {
     use AttachmentKind::{Photo, Video};
     let root = crate::ui::demo::demo_media_allowlist();
-    let big = std::env::temp_dir().join(format!("quill-demo-hd-{}.jpg", std::process::id()));
+    let big = std::env::temp_dir().join(format!("oxi-demo-hd-{}.jpg", std::process::id()));
     let scaled = image::open(root.join("showcase/p1.jpg")).ok().map(|photo| {
         photo
             .resize(1650, 1650, image::imageops::FilterType::Triangle)
@@ -98,7 +98,7 @@ fn hd_files() -> Vec<ComposerAttachment> {
     .collect()
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_send_card(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // screen-scope: the demo session never switches accounts.
         // window-scope: a demo has one window; the tray is its open chat's.
@@ -115,7 +115,7 @@ impl QuillApp {
                 "timer" => {
                     app.update_pending_send(|send| {
                         send.self_destruct =
-                            Some(quill::telegram::requests::SelfDestructSend::Timer(30))
+                            Some(oxi::telegram::requests::SelfDestructSend::Timer(30))
                     });
                 }
                 "channel" => app.demo_channel_tray(cx),
@@ -129,7 +129,7 @@ impl QuillApp {
     /// with the album waiting in it: a price and a cover are set.
     fn demo_channel_tray(&mut self, cx: &mut Context<Self>) {
         use AttachmentKind::{Photo, Video};
-        const CHANNEL: quill::ids::ChatId = quill::ids::ChatId(13);
+        const CHANNEL: oxi::ids::ChatId = oxi::ids::ChatId(13);
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
@@ -137,8 +137,8 @@ impl QuillApp {
         if let Some(supergroup) = session.chat_supergroup(CHANNEL) {
             session.groups.supergroup_full_infos.insert(
                 supergroup,
-                quill::state::SupergroupFullInfoData {
-                    admin: quill::telegram::envelope::SupergroupFullAdmin {
+                oxi::state::SupergroupFullInfoData {
+                    admin: oxi::telegram::envelope::SupergroupFullAdmin {
                         has_paid_media_allowed: true,
                         ..Default::default()
                     },
@@ -148,7 +148,7 @@ impl QuillApp {
         }
         if let Some(chat) = session.chats.get_mut(&CHANNEL.0) {
             chat.assume_member_status(Some(
-                quill::telegram::envelope::ChannelMemberStatus::Creator,
+                oxi::telegram::envelope::ChannelMemberStatus::Creator,
             ));
         }
         self.sync_chat_ui(cx);

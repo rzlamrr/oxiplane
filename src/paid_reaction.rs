@@ -5,7 +5,7 @@
 //! `history_view_paid_reaction_toast.cpp`) holds a Star reaction for 5.5
 //! seconds after each tap so quick taps add up, shows a toast with Undo and
 //! sends the total when the timer runs out. TDLib keeps that pending total
-//! itself (`addPendingPaidMessageReaction`); Quill only tracks the deadline
+//! itself (`addPendingPaidMessageReaction`); Oxiplane only tracks the deadline
 //! and sends `commitPendingPaidMessageReactions` or
 //! `removePendingPaidMessageReactions`.
 #![deny(clippy::indexing_slicing)]

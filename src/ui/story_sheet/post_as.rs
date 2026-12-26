@@ -5,7 +5,7 @@
 //! `getChatsToPostStories`.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use crate::ui::chat_row::chat_avatar;
 use crate::ui::pressable::PressableDiv;
 use gpui_kit::assets::IconName;
@@ -14,9 +14,9 @@ use gpui_kit::component::popover::Popover;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::MessageSender;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::MessageSender;
 use std::path::PathBuf;
 
 /// The menu's width; long names truncate.
@@ -32,7 +32,7 @@ struct PostAs {
     photo: Option<PathBuf>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The identities to choose from, the user first; empty while the list
     /// is not in or holds no chat (nothing to choose).
     fn story_post_as_list(&self) -> Vec<PostAs> {

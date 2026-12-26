@@ -18,7 +18,7 @@ mod demo;
 #[path = "rich_draft_tests.rs"]
 mod tests;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::message_text::rich_block_element;
 use crate::ui::status_note::StatusNote;
@@ -26,11 +26,11 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::DraftContent;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::rich::RichDraft;
-use quill::state::Session;
+use oxi::composer::DraftContent;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::rich::RichDraft;
+use oxi::state::Session;
 
 /// What the composer shows for a rich draft, and the box open over it:
 /// one value, so the editor and the box move together through its
@@ -41,7 +41,7 @@ pub(in crate::ui) enum RichComposer {
     #[default]
     Field,
     /// The rich editor is open: the field is interpreted as block markup
-    /// (`quill::rich::markup_to_blocks`) and sends via
+    /// (`oxi::rich::markup_to_blocks`) and sends via
     /// `inputMessageRichMessage`.
     Editor,
     /// "Discard this message?" over the field's preview (the preview shows
@@ -135,7 +135,7 @@ pub(in crate::ui) struct RichDraftUi {
 /// the field's).
 const PREVIEW_MAX_HEIGHT: f32 = 220.;
 
-impl QuillApp {
+impl OxiApp {
     /// The open slot's rich draft while it shows in place of the field:
     /// not while a message is edited or the rich editor is open.
     pub(in crate::ui) fn shown_rich_draft(&self) -> Option<&RichDraft> {
@@ -360,7 +360,7 @@ impl QuillApp {
             .map_or(0, |session| session.messages.message_text_length_max);
         let limit = usize::try_from(limit).unwrap_or(0);
         let plain = rich.plain_markup().filter(|plain| {
-            let shown = quill::composer::parse_format_markup(plain).0;
+            let shown = oxi::composer::parse_format_markup(plain).0;
             !shown.trim().is_empty() && shown.chars().count() <= limit
         });
         match plain {

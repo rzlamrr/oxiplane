@@ -9,16 +9,16 @@
 //! the display's vsync, so a playing clip redraws only its tile.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::inline_players::{Demand, InlineVideos, Panel};
 use super::media_panel::PanelTab;
 use super::play_intent::PlayTarget;
 use super::video_player::VideoPlayer;
 use gpui_kit::*;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::settings::AutoDownloadKind;
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::MessageContent;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::settings::AutoDownloadKind;
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::MessageContent;
 use std::rc::Rc;
 
 /// Largest clip fetched in the background so it can autoplay.
@@ -44,7 +44,7 @@ pub(super) struct InlineFrame {
     /// muted loop in the history): where it gets the next frames.
     pub(super) live: Option<LiveSource>,
     /// A round video message playing with sound: its speed pill
-    /// (`QuillApp::with_speed_pill`). A muted loop has none.
+    /// (`OxiApp::with_speed_pill`). A muted loop has none.
     pub(super) speed_pill: Option<AnyElement>,
 }
 
@@ -112,7 +112,7 @@ impl InlineTile {
             width,
             height,
             caption_width,
-            quill::bubble_layout::MAX_MEDIA_SIZE,
+            oxi::bubble_layout::MAX_MEDIA_SIZE,
         );
         Self {
             media: (width, height),
@@ -202,7 +202,7 @@ impl InlineTile {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The caption's width for a video or GIF tile: it widens the frame
     /// (`media_frame_for`); its skip block is counted as if the caption
     /// ended the bubble, so the decoded pictures are never smaller than
@@ -225,7 +225,7 @@ impl QuillApp {
             Some(
                 super::message_text::FooterMeta::of(
                     message,
-                    quill::state::OutboxReceiptView::None,
+                    oxi::state::OutboxReceiptView::None,
                     message
                         .interaction_info
                         .as_ref()
@@ -500,7 +500,7 @@ impl QuillApp {
         &mut self,
         chat_id: ChatId,
         message_id: MessageId,
-        note: &quill::telegram::envelope::VideoNoteContent,
+        note: &oxi::telegram::envelope::VideoNoteContent,
         cx: &mut Context<Self>,
     ) {
         if note.is_secret {

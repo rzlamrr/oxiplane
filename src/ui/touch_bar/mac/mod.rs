@@ -14,13 +14,13 @@ mod preview;
 
 use super::PickerContents;
 use super::model::{Accessory, Bar, Command};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::on_screen::ScreenEpoch;
 use gpui_kit::*;
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSView, NSWindow};
-use quill::advanced::experimental;
+use oxi::advanced::experimental;
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::rc::Rc;
@@ -43,7 +43,7 @@ thread_local! {
     /// What the host was last given; an identical bar is not applied again.
     static APPLIED: RefCell<Option<(Bar, Option<PickerContents>, super::Palette)>> =
         const { RefCell::new(None) };
-    static SYNC_SCHEDULER: RefCell<Option<Rc<dyn Fn(&mut Context<QuillApp>)>>> =
+    static SYNC_SCHEDULER: RefCell<Option<Rc<dyn Fn(&mut Context<OxiApp>)>>> =
         const { RefCell::new(None) };
     /// What mirrors the app into the bar of the main window it is bound
     /// to. A main window opened again (the GPU was lost) binds anew.
@@ -58,7 +58,7 @@ struct Binding {
     _observers: [Subscription; 2],
 }
 
-pub(super) fn request_sync(cx: &mut Context<QuillApp>) {
+pub(super) fn request_sync(cx: &mut Context<OxiApp>) {
     let schedule = SYNC_SCHEDULER.with(|slot| slot.try_borrow().ok().and_then(|slot| slot.clone()));
     if let Some(schedule) = schedule {
         schedule(cx);
@@ -110,7 +110,7 @@ fn forget_applied() {
 
 /// The pinned order a drop asked for was refused: the panel shows the
 /// model's order again at the next sync.
-pub(super) fn reorder_refused(cx: &mut Context<QuillApp>) {
+pub(super) fn reorder_refused(cx: &mut Context<OxiApp>) {
     let host = HOST.with(|host| host.try_borrow().ok().and_then(|host| host.clone()));
     if let Some(host) = host {
         host.reorder_refused();
@@ -191,7 +191,7 @@ fn enabled() -> bool {
     preview_requested() || !experimental::touchbar_disabled()
 }
 
-pub(super) fn install(demo: bool, window: &mut Window, cx: &mut Context<QuillApp>) {
+pub(super) fn install(demo: bool, window: &mut Window, cx: &mut Context<OxiApp>) {
     if demo && !preview_requested() {
         return;
     }
@@ -225,7 +225,7 @@ pub(super) fn install(demo: bool, window: &mut Window, cx: &mut Context<QuillApp
     // Touches run on the app in its window.
     // screen-scope: a touch bar press acts on whichever account is on screen
     // when it is pressed; it carries no state of an earlier screen
-    let touches = QuillApp::spawn_app_in(window, cx, async move |this, cx| {
+    let touches = OxiApp::spawn_app_in(window, cx, async move |this, cx| {
         loop {
             let (screen, command) = next_command().await;
             let alive = this
@@ -252,7 +252,7 @@ pub(super) fn install(demo: bool, window: &mut Window, cx: &mut Context<QuillApp
     });
     let schedule = {
         let state = state.clone();
-        move |cx: &mut Context<QuillApp>| {
+        move |cx: &mut Context<OxiApp>| {
             let stage = state.sync.take();
             let scheduled = matches!(stage, SyncStage::Scheduled { .. });
             state.sync.set(stage);
@@ -276,7 +276,7 @@ pub(super) fn install(demo: bool, window: &mut Window, cx: &mut Context<QuillApp
             state.sync.set(SyncStage::Scheduled { _task: task });
         }
     };
-    let shared: Rc<dyn Fn(&mut Context<QuillApp>)> = Rc::new(schedule.clone());
+    let shared: Rc<dyn Fn(&mut Context<OxiApp>)> = Rc::new(schedule.clone());
     SYNC_SCHEDULER.with(|slot| {
         if let Ok(mut slot) = slot.try_borrow_mut() {
             *slot = Some(shared);
@@ -304,7 +304,7 @@ pub(super) fn install(demo: bool, window: &mut Window, cx: &mut Context<QuillApp
 /// sync (the formatting popover follows the selection). An account switch
 /// builds a new composer, so this runs on every sync and observes the new
 /// one; the old observation ended with its entity.
-fn follow_composer(app: &mut QuillApp, cx: &mut Context<QuillApp>, state: &SyncState) {
+fn follow_composer(app: &mut OxiApp, cx: &mut Context<OxiApp>, state: &SyncState) {
     // screen-scope: only schedules a sync, which reads the screen's state
     // when it runs
     let Some(composer) = app.in_window_scope(None, cx, |app, _| app.composer.clone()) else {
@@ -326,7 +326,7 @@ fn follow_composer(app: &mut QuillApp, cx: &mut Context<QuillApp>, state: &SyncS
 }
 
 /// Mirror the app into the Touch Bar.
-fn sync(app: &mut QuillApp, window: &mut Window, cx: &mut Context<QuillApp>, state: &SyncState) {
+fn sync(app: &mut OxiApp, window: &mut Window, cx: &mut Context<OxiApp>, state: &SyncState) {
     let Some(mtm) = MainThreadMarker::new() else {
         return;
     };
@@ -351,7 +351,7 @@ fn sync(app: &mut QuillApp, window: &mut Window, cx: &mut Context<QuillApp>, sta
         }
     )
     .then(|| picker_contents(app, state));
-    let palette = QuillApp::touch_bar_palette(cx);
+    let palette = OxiApp::touch_bar_palette(cx);
     let created = HOST.with(|host| host.try_borrow().is_ok_and(|host| host.is_some()));
     if !created {
         // A host made now has been given nothing yet.
@@ -415,7 +415,7 @@ fn kit_icon(cx: &App, path: &str) -> Option<Retained<objc2_app_kit::NSImage>> {
 
 /// The picker's lists; the emoji list is rebuilt only when the recent
 /// emoji change.
-fn picker_contents(app: &QuillApp, state: &SyncState) -> PickerContents {
+fn picker_contents(app: &OxiApp, state: &SyncState) -> PickerContents {
     let mut contents = app.touch_bar_picker_stickers();
     let recent = app
         .session()

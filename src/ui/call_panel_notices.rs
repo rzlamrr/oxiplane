@@ -5,10 +5,10 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::calls::engine::TransportState;
-use quill::lang::{keys, tr_with};
-use quill::state::ActiveCall;
-use quill::telegram::envelope::CallState;
+use oxi::calls::engine::TransportState;
+use oxi::lang::{keys, tr_with};
+use oxi::state::ActiveCall;
+use oxi::telegram::envelope::CallState;
 
 /// tdesktop `Call::kSignalBarCount`.
 const SIGNAL_BAR_COUNT: u8 = 4;
@@ -200,9 +200,9 @@ mod tests {
         BarsStyle, bar_height, battery_low_line, battery_notice_shown, microphone_off_line,
         shown_signal_bars,
     };
-    use quill::calls::engine::{RemoteVideoState, TransportState};
-    use quill::state::{ActiveCall, CallTransport};
-    use quill::telegram::envelope::CallState;
+    use oxi::calls::engine::{RemoteVideoState, TransportState};
+    use oxi::state::{ActiveCall, CallTransport};
+    use oxi::telegram::envelope::CallState;
 
     fn call(state: CallState, transport: Option<TransportState>, bars: Option<u8>) -> ActiveCall {
         ActiveCall {
@@ -210,11 +210,11 @@ mod tests {
             user_id: 11,
             is_outgoing: true,
             is_video: false,
-            progress: quill::state::CallProgress::first(state, quill::clock::Instant::now()),
-            started_at: quill::clock::Instant::now(),
-            action: quill::state::CallAction::Idle,
+            progress: oxi::state::CallProgress::first(state, oxi::clock::Instant::now()),
+            started_at: oxi::clock::Instant::now(),
+            action: oxi::state::CallAction::Idle,
             transport: transport.map_or_else(Default::default, |state| {
-                CallTransport::reported(state, Default::default(), quill::clock::Instant::now())
+                CallTransport::reported(state, Default::default(), oxi::clock::Instant::now())
                     .unwrap_or(CallTransport::Failed {
                         reason: String::new(),
                         link: None,
@@ -223,7 +223,7 @@ mod tests {
             signaling_queue: Vec::new(),
             signaling_dropped: 0,
             muted: false,
-            video: quill::state::LocalVideo::Off,
+            video: oxi::state::LocalVideo::Off,
             remote_video: RemoteVideoState::Inactive,
             remote_screen: RemoteVideoState::Inactive,
             remote_audio_muted: false,

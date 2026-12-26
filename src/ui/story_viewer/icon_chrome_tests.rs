@@ -2,21 +2,21 @@
 //! behind the same gates: someone else's story offers Report and Hide, your
 //! own offers Edit, Privacy, Close friends and Delete instead.
 use super::icon_chrome::MenuAct;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -24,16 +24,16 @@ fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
 }
 
-fn acts(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<MenuAct> {
+fn acts(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<MenuAct> {
     app.read_with(vcx, |app, _| {
         app.story_viewer_menu_entries()
             .into_iter()

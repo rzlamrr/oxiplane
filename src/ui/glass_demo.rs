@@ -11,12 +11,12 @@
 //! off the body (`LensDroplet`), its labels inked from the glass under
 //! each glyph (`Window::with_lens_ink`). No product UI uses the glass yet.
 //!
-//! `QUILL_DEMO_GLASS=off` paints the same labels without the glass, to see
+//! `OXI_DEMO_GLASS=off` paints the same labels without the glass, to see
 //! (and time) the frame under it. The looks are the presets of
-//! quill-tools/gpui-liquid-glass (a port of bilalgursen/liquid-glass, MIT).
+//! oxi-tools/gpui-liquid-glass (a port of bilalgursen/liquid-glass, MIT).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::showcase_demo as sc;
 use gpui_kit::component::Root;
@@ -34,11 +34,11 @@ register_demos![
         "ready-glass",
         "screenshot demo — backdrop glass over the showcase chat"
     )
-    .setup(QuillApp::demo_ready_glass)
+    .setup(OxiApp::demo_ready_glass)
     .timing(2500, 3500)
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_glass(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -49,7 +49,7 @@ impl QuillApp {
                 sc::Scene::Hikers,
             );
         }
-        let glass = std::env::var("QUILL_DEMO_GLASS").as_deref() != Ok("off");
+        let glass = std::env::var("OXI_DEMO_GLASS").as_deref() != Ok("off");
         window.defer(cx, move |window, cx| wrap_root(glass, window, cx));
     }
 }
@@ -229,7 +229,7 @@ fn magnifier(detail: LensDetail, pal: &Palette) -> LensStyle {
 }
 
 /// Gap between a separated droplet and the body, as a share of the height
-/// (the action button of quill-tools/gpui-liquid-glass).
+/// (the action button of oxi-tools/gpui-liquid-glass).
 const DROPLET_GAP: f32 = 0.25;
 
 fn smooth(a: f32, b: f32, v: f32) -> f32 {

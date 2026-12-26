@@ -3,7 +3,7 @@
 //! the load cannot outlive the box or be read while it is shut. It lives in
 //! the chat's `ChatUi`, so a chat change drops it with the chat.
 
-use quill::ids::{MessageId, RequestId};
+use oxi::ids::{MessageId, RequestId};
 
 /// The list of an open box: `Loading` leaves on its request's answer
 /// (`Ready`, or `Failed` with the line the box draws beside a Retry), or
@@ -124,7 +124,7 @@ impl ScheduledBox {
     /// A tick of `id` flipped (only while the box is open).
     pub(super) fn toggle(&mut self, id: MessageId) {
         if let Self::Open { selected, .. } = self {
-            quill::selection_pin::toggle_id(selected, id);
+            oxi::selection_pin::toggle_id(selected, id);
         }
     }
 }
@@ -132,7 +132,7 @@ impl ScheduledBox {
 #[cfg(test)]
 mod tests {
     use super::{ScheduledBox, ScheduledLoad};
-    use quill::ids::{MessageId, RequestId};
+    use oxi::ids::{MessageId, RequestId};
 
     #[test]
     fn ticks_wait_through_the_picker_and_go_when_the_box_closes() {

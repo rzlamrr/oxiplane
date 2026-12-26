@@ -70,7 +70,7 @@ fn video_note_thumbnail_dir() -> PathBuf {
 /// First frame as JPEG, 240×240. `None` when ffmpeg is missing or the file
 /// cannot be read — the schema says pass null to skip thumbnail uploading.
 pub fn write_video_note_thumbnail(src: &Path) -> Option<VideoNoteThumbnail> {
-    // Same shared `{temp}/quill-media-cache` tree the viewer-cache sweep
+    // Same shared `{temp}/oxi-media-cache` tree the viewer-cache sweep
     // test deletes. Hold the lock for the whole write so a parallel sweep
     // cannot remove the directory mid-ffmpeg or recreate it under the
     // sweep test's absence check.
@@ -552,7 +552,7 @@ fn wait_for_cancelable_child(
         return Err(EXTRACTION_CANCELLED.to_string());
     }
     let mut child = command.spawn().map_err(|err| {
-        eprintln!("quill: could not start ffmpeg: {err}");
+        eprintln!("oxi: could not start ffmpeg: {err}");
         crate::lang::tr(crate::lang::keys::Q_OPS_VIDEO_PLAYBACK_NEEDS_FFMPEG).to_string()
     })?;
     // Publish how to kill the running child so the UI can abandon the
@@ -649,7 +649,7 @@ pub(crate) fn extract_frames(
             if crate::child_timeout::is_timeout(&err) {
                 crate::lang::tr(crate::lang::keys::Q_OPS_VIDEO_TOOL_TOOK_TOO_LONG).to_string()
             } else {
-                eprintln!("quill: could not run ffmpeg: {err}");
+                eprintln!("oxi: could not run ffmpeg: {err}");
                 crate::lang::tr(crate::lang::keys::Q_OPS_VIDEO_PLAYBACK_NEEDS_FFMPEG).to_string()
             }
         })?,
@@ -659,7 +659,7 @@ pub(crate) fn extract_frames(
     }
     let mut frames: Vec<PathBuf> = std::fs::read_dir(cache_dir)
         .map_err(|err| {
-            eprintln!("quill: could not list extracted frames: {err}");
+            eprintln!("oxi: could not list extracted frames: {err}");
             crate::lang::tr(crate::lang::keys::Q_OPS_VIDEO_COULD_NOT_READ).to_string()
         })?
         .filter_map(|entry| entry.ok())
@@ -754,7 +754,7 @@ impl VideoNoteCapture {
                 Stdio::from(log_file),
             )
             .map_err(|err| {
-                eprintln!("quill: could not start the round video recorder: {err}");
+                eprintln!("oxi: could not start the round video recorder: {err}");
                 crate::lang::tr(crate::lang::keys::Q_OPS_VIDEO_RECORDER_START_FAILED).to_string()
             })
         });
@@ -769,7 +769,7 @@ impl VideoNoteCapture {
         if let Some(mut stdout) = child.stdout.take() {
             let frames = frames.clone();
             // No thread: the recording still works, without a preview.
-            let _ = crate::thread_guard::spawn_guarded("quill-round-preview", move || {
+            let _ = crate::thread_guard::spawn_guarded("oxi-round-preview", move || {
                 use std::io::Read;
                 let mut frame = vec![0u8; (preview * preview * 4) as usize];
                 while stdout.read_exact(&mut frame).is_ok() {
@@ -849,7 +849,7 @@ impl VideoNoteCapture {
             Ok(probe) => probe,
             Err(err) => {
                 let _ = std::fs::remove_file(&self.path);
-                eprintln!("quill: recorded round clip unreadable: {err}");
+                eprintln!("oxi: recorded round clip unreadable: {err}");
                 return Err(
                     crate::lang::tr(crate::lang::keys::Q_OPS_VIDEO_CLIP_UNREADABLE).to_string(),
                 );

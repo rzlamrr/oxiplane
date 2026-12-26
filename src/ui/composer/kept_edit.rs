@@ -9,14 +9,14 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::{Context, Window};
-use quill::composer::ComposerReplyTo;
-use quill::composer::{EditRender, ReplacementProbe};
-use quill::composer_doc::ComposerDoc;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr};
-use quill::state::Answer;
+use oxi::composer::ComposerReplyTo;
+use oxi::composer::{EditRender, ReplacementProbe};
+use oxi::composer_doc::ComposerDoc;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr};
+use oxi::state::Answer;
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_ui_state::{CoverPick, EditMode, EditStage, ImageDecode};
 use crate::ui::composer_field::{doc_content, field_doc};
 use crate::ui::status_note::StatusNote;
@@ -37,7 +37,7 @@ pub(in crate::ui) struct KeptEdit {
     field: ComposerDoc,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Frame upkeep: a Save that was sent before its chat was left gets its
     /// answer here, whichever account asked. Saved with nothing changed
     /// since, the edit is over; refused, it says so and waits to be fixed.

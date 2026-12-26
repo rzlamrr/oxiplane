@@ -37,7 +37,7 @@ pub(super) struct Ivars {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "QuillTouchBarPickerSource"]
+    #[name = "OxiTouchBarPickerSource"]
     #[ivars = Ivars]
     pub(super) struct PickerSource;
 

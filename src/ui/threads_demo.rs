@@ -1,11 +1,11 @@
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::state::{RequestPurpose, Session};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::{RequestPurpose, Session};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -14,7 +14,7 @@ register_demos![
         "ready-thread",
         "screenshot demo — a channel post's comment thread"
     )
-    .setup(QuillApp::demo_ready_thread),
+    .setup(OxiApp::demo_ready_thread),
 ];
 
 const CHANNEL: ChatId = ChatId(13);
@@ -45,7 +45,7 @@ fn reply(id: i64, sender: Option<i64>, minute: i64, text: &str, to: i64) -> Stri
 pub(super) fn apply_ready_thread(session: &mut Session, seq: &AtomicU64, sink: &Arc<MemorySink>) {
     let sink: Arc<dyn DiagnosticSink> = sink.clone();
     let apply = |session: &mut Session, json: &str| {
-        if let Some(owned) = quill::telegram::client::copy_and_parse(json, seq, &sink) {
+        if let Some(owned) = oxi::telegram::client::copy_and_parse(json, seq, &sink) {
             session.apply(owned);
         }
     };
@@ -99,7 +99,7 @@ pub(super) fn apply_ready_thread(session: &mut Session, seq: &AtomicU64, sink: &
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_thread(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

@@ -6,7 +6,7 @@
 //! screen are built; `shared_media_upkeep` asks for their pictures.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::mini_image::mini_image;
 use super::scroll_load::watch_scroll;
 use super::shared_media_grid_state::PageKey;
@@ -16,9 +16,9 @@ use gpui_kit::component::*;
 use gpui_kit::gpui::Size as ItemSize;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::local_path::sandboxed_display_path;
-use quill::message_a11y::format_duration_text;
-use quill::state::{
+use oxi::local_path::sandboxed_display_path;
+use oxi::message_a11y::format_duration_text;
+use oxi::state::{
     GRID_GAP, GRID_PAD, GridLayout, GridRow, SharedMediaAction, SharedMediaItem, SharedMediaTab,
     SharedMediaTile, TileBadge, grid_rows, month_sections,
 };
@@ -28,7 +28,7 @@ use std::rc::Rc;
 /// The shared-media panel's width (`shell_layout`).
 const PANEL_WIDTH: f32 = super::shell_layout::SHARED_MEDIA_PANEL_WIDTH;
 
-impl QuillApp {
+impl OxiApp {
     /// The `Ready` body of a photo, video or GIF tab.
     pub(super) fn shared_media_tile_grid(
         &self,
@@ -56,7 +56,7 @@ impl QuillApp {
             cx.entity(),
             ("shared-media-items", tab.index() as u64),
             sizes,
-            move |this: &mut QuillApp, range, _window, cx| {
+            move |this: &mut OxiApp, range, _window, cx| {
                 let roots = this.media_display_roots();
                 range
                     .filter_map(|ix| rows.get(ix).copied().map(|row| (ix, row)))

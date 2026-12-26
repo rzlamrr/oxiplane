@@ -1,4 +1,4 @@
-//! Composer words that have an emoji (`quill::emoji_words`): a soft
+//! Composer words that have an emoji (`oxi::emoji_words`): a soft
 //! gradient highlight painted over the Textarea (it has no decoration
 //! hooks, like the spelling underlines), a one-time glimmer when a word
 //! first lights up, and on hover the same bar `:word` would offer. The
@@ -11,24 +11,24 @@
 //! with the composer and asks for frames only while a glimmer runs.
 #![deny(clippy::indexing_slicing)]
 
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::rc::Rc;
 use std::time::Duration;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_suggest::{SuggestItem, suggest_items};
 use super::emoji_bar::BarOwner;
 use gpui_base::input::InputContent;
 use gpui_kit::component::input::{Rope, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer_doc::ComposerTag;
-use quill::emoji_words::{Highlight, candidates, pick};
-use quill::ids::RequestId;
-use quill::suggest::{RecentHashtags, SuggestKind, SuggestQuery};
+use oxi::composer_doc::ComposerTag;
+use oxi::emoji_words::{Highlight, candidates, pick};
+use oxi::ids::RequestId;
+use oxi::suggest::{RecentHashtags, SuggestKind, SuggestQuery};
 
 /// How long a word's glimmer runs when it first lights up.
 const GLIMMER: Duration = Duration::from_millis(900);
@@ -209,7 +209,7 @@ pub(super) fn on_the_way(p: Point<Pixels>, word: &[Bounds<Pixels>], bar: Bounds<
     p.x >= left && p.x <= right
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Tests: hover the `index`th highlight (the headless test text
     /// system has no glyph rects to point at).
     #[cfg(test)]
@@ -692,7 +692,7 @@ mod tests;
 mod way_tests {
     use super::{BarAim, bar_aim, on_the_way};
     use gpui_kit::{Bounds, point, px, size};
-    use quill::emoji_words::Highlight;
+    use oxi::emoji_words::Highlight;
 
     fn word(start: usize, normalized: &str) -> Highlight {
         Highlight {

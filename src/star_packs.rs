@@ -1,6 +1,6 @@
 //! Star packs for sale (`getStarPaymentOptions`), shown under "Buy more
 //! Stars" in the Stars dialog. Telegram Desktop buys a pack through
-//! `inputInvoiceTelegram` with `telegramPaymentPurposeStars`; Quill's
+//! `inputInvoiceTelegram` with `telegramPaymentPurposeStars`; Oxiplane's
 //! checkout only handles invoices in messages, so the list is read-only
 //! here and the purchase happens in an official app or @PremiumBot.
 #![deny(clippy::indexing_slicing)]

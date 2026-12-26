@@ -1,7 +1,7 @@
 //! Bots the viewer owns: editing one and creating a managed one.
 //!
 //! Telegram Desktop has no "My Bots" list (it never calls the owned-bots
-//! method), so Quill has none either. What it does have:
+//! method), so Oxiplane has none either. What it does have:
 //!
 //! - `boxes/peers/edit_peer_info_box.cpp`: a bot whose `canEditInformation`
 //!   is set gets the group-style edit screen: photo, name (`bots.setBotInfo`

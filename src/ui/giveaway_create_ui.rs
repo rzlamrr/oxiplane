@@ -9,10 +9,10 @@
 //! (`ui/invoice_checkout.rs`); the giveaway is created when it is paid.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::giveaway_state::{GiveawayForm, GiveawayPage};
 use super::link_info_boxes::finish_tracked;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use gpui_base::{Disableable, StyledExt};
 use gpui_kit::component::button::*;
@@ -20,16 +20,16 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::giveaway::{
+use oxi::giveaway::{
     GiveawayDraft, GiveawayKind, premium_options_for, premium_winner_counts,
     settle_gift_code_months, settle_premium, settle_stars,
 };
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::local_time::now_unix;
-use quill::premium_hub::group_digits;
-use quill::state::{GiveawayOptions, Session};
-use quill::telegram::envelope::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::local_time::now_unix;
+use oxi::premium_hub::group_digits;
+use oxi::state::{GiveawayOptions, Session};
+use oxi::telegram::envelope::{
     ChatKind, GiveawayPrize, ParsedPrepaidGiveaway, PremiumGiveawayOption, StarGiveawayOption,
     format_payment_price,
 };
@@ -48,7 +48,7 @@ pub(super) fn prepaid_summary(prize: GiveawayPrize, winners: i32) -> String {
             } else {
                 "subscriptions"
             },
-            quill::deep_link_types::gift_duration(i64::from(month_count), 0)
+            oxi::deep_link_types::gift_duration(i64::from(month_count), 0)
         ),
         GiveawayPrize::Stars { star_count } => format!(
             "{} Stars among {winners} {}",
@@ -85,7 +85,7 @@ pub(super) fn about_line(text: impl Into<SharedString>) -> Div {
     div().text_xs().text_color(text_muted()).child(text.into())
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the form. `prepaid` is the giveaway picked from the list.
     pub(super) fn open_giveaway_form(
         &mut self,
@@ -217,7 +217,7 @@ impl QuillApp {
     fn giveaway_notice(
         &self,
         form: &GiveawayForm,
-        giveaway: &quill::state::GiveawayState,
+        giveaway: &oxi::state::GiveawayState,
     ) -> Option<String> {
         form.note.clone().or_else(|| {
             giveaway
@@ -391,7 +391,7 @@ impl QuillApp {
                         ("giveaway-months", month_count as u64),
                         format!(
                             "{} · {}",
-                            quill::deep_link_types::gift_duration(i64::from(month_count), 0),
+                            oxi::deep_link_types::gift_duration(i64::from(month_count), 0),
                             format_payment_price(&option.currency, option.amount)
                         ),
                         month_count == draft.premium_months,
@@ -637,13 +637,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_giveaway_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Giveaway, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Giveaway, |this, _, cx| {
                 this.close_giveaway_form(cx);
             });
         app.update(cx, |this, cx| {
@@ -792,7 +792,7 @@ crate::ui::shell::register_dialogs! {
         // The checkout of a new giveaway takes the screen; the form comes
         // back when it closes.
         |app| app.giveaway.form.is_some() && !app.payment_dialog_visible(),
-        QuillApp::build_giveaway_dialog,
+        OxiApp::build_giveaway_dialog,
     )
     .close(|app, _, cx| app.close_giveaway_form(cx)),
 }

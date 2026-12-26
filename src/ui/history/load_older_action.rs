@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn load_older_action(&mut self, cx: &mut Context<Self>) {
         match self.pane_mode() {
             PaneMode::Ready => {

@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with, trn};
+use oxi::lang::{keys, tr, tr_with, trn};
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn close_mute_menu(&mut self, cx: &mut Context<Self>) {
         self.notify.close_mute();
         cx.notify();
@@ -395,10 +395,10 @@ impl QuillApp {
             });
         let sound_toggle = Button::new("mute-sound-toggle")
             .small()
-            .label(quill::mute_menu::sound_toggle_label(sound_disabled))
+            .label(oxi::mute_menu::sound_toggle_label(sound_disabled))
             .outline()
             .on_click(cx.listener(move |this, _, _, cx| {
-                let (use_default, sound_id) = quill::mute_menu::sound_toggle_target(sound_disabled);
+                let (use_default, sound_id) = oxi::mute_menu::sound_toggle_target(sound_disabled);
                 match target {
                     Some(MuteTarget::Chat(chat_id)) => {
                         this.apply_chat_sound(chat_id, use_default, sound_id, cx);

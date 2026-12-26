@@ -5,7 +5,7 @@
 //! monospace) and a custom emoji as the em-wide placeholder it takes.
 
 use super::*;
-use quill::text::{TextRun, styled_runs};
+use oxi::text::{TextRun, styled_runs};
 
 thread_local! {
     /// Glyph advances by font, size and character, as GPUI's own line
@@ -260,7 +260,7 @@ pub(in crate::ui) fn monospace_width(
     entities: &[TextEntity],
     font_size: Pixels,
 ) -> i32 {
-    use quill::text::TextEntityKind;
+    use oxi::text::TextEntityKind;
     if !entities.iter().any(|entity| {
         matches!(
             entity.kind,

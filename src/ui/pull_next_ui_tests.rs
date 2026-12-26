@@ -1,38 +1,38 @@
 //! The pull to the next unread channel and the wide chat layout on a demo
-//! `QuillApp`. Nothing is sent: the demo session has no sender.
+//! `OxiApp`. Nothing is sent: the demo session has no sender.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::take_slice_renders;
 use crate::ui::history_row::HistoryRow;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::media_panel::PanelTab;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, Pixels, Point, ScrollDelta, ScrollEvent, TestAppContext,
     TouchPhase, VisualTestContext, point, px, size,
 };
-use quill::chat_wide::ChatLayout;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
+use oxi::chat_wide::ChatLayout;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
-fn new_app(cx: &mut TestAppContext, width: f32) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, width: f32) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(width), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     (app, vcx)
 }
@@ -46,7 +46,7 @@ fn frames(cx: &mut VisualTestContext) {
 
 /// The demo's channel (13) open, and a second channel (14) with unread
 /// posts below it in the chat list.
-fn open_channel_with_a_next_one(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn open_channel_with_a_next_one(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let seq = AtomicU64::new(9_000);
@@ -58,7 +58,7 @@ fn open_channel_with_a_next_one(app: &Entity<QuillApp>, cx: &mut VisualTestConte
             r#"{"@type":"updateNewMessage","message":{"id":401,"chat_id":14,"is_outgoing":false,"is_channel_post":true,"date":1790631900,"content":{"@type":"messageText","text":{"@type":"formattedText","text":"Unread post.","entities":[]}}}}"#,
             r#"{"@type":"updateNewMessage","message":{"id":302,"chat_id":13,"is_outgoing":false,"is_channel_post":true,"date":1790631840,"content":{"@type":"messageText","text":{"@type":"formattedText","text":"Second post.","entities":[]}}}}"#,
         ] {
-            if let Some(owned) = quill::telegram::client::copy_and_parse(json, &seq, &sink) {
+            if let Some(owned) = oxi::telegram::client::copy_and_parse(json, &seq, &sink) {
                 session.apply(owned);
             }
         }
@@ -68,7 +68,7 @@ fn open_channel_with_a_next_one(app: &Entity<QuillApp>, cx: &mut VisualTestConte
     frames(cx);
 }
 
-fn history_centre(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Point<Pixels> {
+fn history_centre(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Point<Pixels> {
     app.read_with(cx, |app, _| {
         app.history
             .viewport
@@ -98,19 +98,19 @@ fn pull(cx: &mut VisualTestContext, at: Point<Pixels>, steps: usize) {
     }
 }
 
-fn own_the_channel(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn own_the_channel(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, _| {
         let session = app.demo_session.as_mut().expect("demo session");
         let seq = AtomicU64::new(9_100);
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
         let json = r#"{"@type":"updateSupergroup","supergroup":{"@type":"supergroup","id":13,"is_channel":true,"status":{"@type":"chatMemberStatusCreator","custom_title":"","is_anonymous":false,"is_member":true}}}"#;
-        if let Some(owned) = quill::telegram::client::copy_and_parse(json, &seq, &sink) {
+        if let Some(owned) = oxi::telegram::client::copy_and_parse(json, &seq, &sink) {
             session.apply(owned);
         }
     });
 }
 
-fn open_emoji_panel(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Point<Pixels> {
+fn open_emoji_panel(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Point<Pixels> {
     app.update(cx, |app, cx| app.open_media_panel(PanelTab::Emoji, cx));
     frames(cx);
     app.read_with(cx, |app, _| {
@@ -132,7 +132,7 @@ fn a_wheel_over_the_media_panel_is_the_panels_alone(cx: &mut TestAppContext) {
     open_channel_with_a_next_one(&app, vcx);
     own_the_channel(&app, vcx);
     let at = open_emoji_panel(&app, vcx);
-    let panel_top = |app: &QuillApp| app.pickers.media_panel.list.logical_scroll_top();
+    let panel_top = |app: &OxiApp| app.pickers.media_panel.list.logical_scroll_top();
     let before = app.read_with(vcx, |app, _| panel_top(app));
 
     let _ = take_slice_renders();
@@ -158,13 +158,13 @@ fn pulling_past_the_bottom_of_a_channel_opens_the_next_unread_one(cx: &mut TestA
     app.read_with(vcx, |app, _| {
         let pull = &app.history.pull;
         assert!(pull.machine_for_tests().pulling());
-        assert!(pull.machine_for_tests().overscroll() >= quill::pull_next::PULL_THRESHOLD);
+        assert!(pull.machine_for_tests().overscroll() >= oxi::pull_next::PULL_THRESHOLD);
         assert_eq!(pull.next_chat_for_tests(), Some(ChatId(14)));
     });
     // Held past the threshold for the dwell, the pull is ready.
     vcx.executor()
         .advance_clock(std::time::Duration::from_millis(
-            quill::pull_next::READY_DWELL_MS + 30,
+            oxi::pull_next::READY_DWELL_MS + 30,
         ));
     vcx.update(|window, cx| window.render_frame(cx));
     assert!(app.read_with(vcx, |app, _| app.history.pull.machine_for_tests().reached()));
@@ -220,7 +220,7 @@ fn a_quick_flick_or_a_chat_springs_back_without_opening_anything(cx: &mut TestAp
     open_channel_with_a_next_one(&app, vcx);
     let at = history_centre(&app, vcx);
     // A long dwell keeps a loaded machine from reaching "ready" mid-pull.
-    quill::pull_next::set_ready_dwell_for_tests(Some(60_000));
+    oxi::pull_next::set_ready_dwell_for_tests(Some(60_000));
     // Released before the dwell: nothing opens.
     pull(vcx, at, 12);
     wheel(vcx, at, TouchPhase::Ended, 0.);
@@ -263,7 +263,7 @@ fn the_wide_layout_puts_every_message_on_the_left_with_photos(cx: &mut TestAppCo
         assert_eq!(app.history.measure.get().layout(), ChatLayout::Wide);
         assert!(!app.chat_wide());
     });
-    let outgoing_photo = |app: &QuillApp| {
+    let outgoing_photo = |app: &OxiApp| {
         app.history.rows.iter().any(|row| match row {
             HistoryRow::Single(inputs) => {
                 inputs.message.is_outgoing && inputs.chrome.sender_avatar.is_some()
@@ -347,7 +347,7 @@ fn a_jump_started_behind_the_lock_opens_nothing_and_ends(cx: &mut TestAppContext
     let at = history_centre(&app, vcx);
     pull(vcx, at, 12);
     app.update_in(vcx, |app, window, cx| {
-        // As a release does, then Quill locks within the wait.
+        // As a release does, then Oxiplane locks within the wait.
         app.set_locked(true, cx);
         app.pull_jump_when_ready(ChatId(14), (window.window_handle(), None), cx);
     });

@@ -8,8 +8,8 @@ use crate::ui::status_note::StatusNote;
 use crate::ui::{accent_strong, text_on_fill};
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::notify_accounts::notify_from_all_setting_visible;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::notify_accounts::notify_from_all_setting_visible;
 
 /// What a background account's row shows beside its name.
 #[derive(Debug, PartialEq, Eq)]
@@ -30,7 +30,7 @@ pub(super) fn row_badge(status: &BackgroundStatus, unread: AccountUnread) -> Row
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Unread counter (or a status such as "Not signed in") for a
     /// background account's row; `None` when there is nothing to show.
     pub(in crate::ui) fn background_account_badge(
@@ -112,7 +112,7 @@ impl QuillApp {
     /// accounts already show (tdesktop `clearFromSession`).
     fn set_notify_from_all(&mut self, on: bool, cx: &mut Context<Self>) {
         if let Some(root) = safe_app_root()
-            && let Err(err) = quill::settings::set_notify_from_all(&root, on)
+            && let Err(err) = oxi::settings::set_notify_from_all(&root, on)
         {
             self.set_note(StatusNote::silent(tr_with(
                 keys::Q_OPS_COULDN_T_SAVE_THE_NOTIFICATION,
@@ -190,7 +190,7 @@ mod badge_tests {
         assert_eq!(
             row_badge(
                 &BackgroundStatus::Connecting {
-                    since: quill::clock::Instant::now(),
+                    since: oxi::clock::Instant::now(),
                 },
                 unread(3),
             ),

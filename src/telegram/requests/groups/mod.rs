@@ -37,7 +37,7 @@ pub fn get_forum_topics(
 
 /// `getSupergroup` (TDLib 1.8.67, `schema/td_api.tl:11510`):
 /// `getSupergroup supergroup_id:int53 = Supergroup`. Response carries
-/// `supergroup.is_forum` (schema line 2746), which is how Quill learns a
+/// `supergroup.is_forum` (schema line 2746), which is how Oxiplane learns a
 /// supergroup is a forum (`chatTypeSupergroup` itself has no forum flag).
 pub fn get_supergroup(extra: RequestId, supergroup_id: i64) -> String {
     json!({
@@ -539,7 +539,7 @@ pub fn replace_primary_chat_invite_link(extra: RequestId, chat_id: i64) -> Strin
 /// `toggleSupergroupJoinByRequest` (schema/td_api.tl:16284):
 /// `toggleSupergroupJoinByRequest supergroup_id:int53 join_by_request:Bool
 /// guard_bot_user_id:int53 apply_to_invite_links:Bool = Ok;`
-/// No guard bot in Quill (`guard_bot_user_id: 0`, ignored when
+/// No guard bot in Oxiplane (`guard_bot_user_id: 0`, ignored when
 /// `join_by_request == false` per the schema); `apply_to_invite_links` is
 /// the Type box's "Apply to existing invite links" answer.
 pub fn toggle_supergroup_join_by_request(
@@ -609,7 +609,7 @@ pub fn toggle_supergroup_aggressive_anti_spam(
 /// icon:forumTopicIcon = ForumTopicInfo;`
 /// "Creates a topic in a forum supergroup chat ...; requires
 /// can_manage_topics administrator or can_create_topics member right".
-/// Icon is a required parameter; Quill sends the default blue
+/// Icon is a required parameter; Oxiplane sends the default blue
 /// (0x6FB9F0) with no custom emoji (Telegram X default icon color).
 pub fn create_forum_topic(extra: RequestId, chat_id: ChatId, name: &str) -> String {
     json!({
@@ -630,7 +630,7 @@ pub fn create_forum_topic(extra: RequestId, chat_id: ChatId, name: &str) -> Stri
 /// Slice G2: `editForumTopic` (TDLib 1.8.67, `schema/td_api.tl:12674`):
 /// `editForumTopic chat_id:int53 forum_topic_id:int32 name:string
 /// edit_icon_custom_emoji:Bool icon_custom_emoji_id:int64 = Ok;`
-/// Quill edits the name only (`edit_icon_custom_emoji: false`).
+/// Oxiplane edits the name only (`edit_icon_custom_emoji: false`).
 pub fn edit_forum_topic(
     extra: RequestId,
     chat_id: ChatId,

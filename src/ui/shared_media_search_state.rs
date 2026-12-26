@@ -4,12 +4,12 @@
 //! `SharedMediaTabState::query`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::SharedMediaTab;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::SharedMediaTab;
 
 /// What the field's text belongs to, like the grid's `PageKey`.
 pub(crate) type SearchKey = (ChatId, SharedMediaTab);
@@ -66,7 +66,7 @@ impl GallerySearch {
         &mut self,
         key: Option<SearchKey>,
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) {
         *self = match key {
             None => Self::Closed,
@@ -81,7 +81,7 @@ impl GallerySearch {
     /// An empty field whose edits go to the gallery search.
     pub(super) fn fresh_input(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Entity<InputState> {
         let input = cx.new(|cx| InputState::new(window, cx).placeholder(tr(keys::DLG_FILTER)));
         cx.subscribe_in(

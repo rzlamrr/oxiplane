@@ -39,7 +39,7 @@ pub const KDF_NAME: &str = "pbkdf2-hmac-sha512";
 const SALT_LEN: usize = 16;
 const NONCE_LEN: usize = 24;
 const WRAP_MAGIC: &[u8; 4] = b"QPW1";
-const MASTER_AAD: &[u8] = b"quill-passcode-master-v1";
+const MASTER_AAD: &[u8] = b"oxi-passcode-master-v1";
 pub const CONFIG_FILE: &str = "passcode.json";
 pub const WRAPPED_KEY_FILE: &str = "db-encryption.wrapped";
 

@@ -2,38 +2,38 @@
 //! answered by their own request, never by another composer's or call's.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, RequestId};
-use quill::state::RequestPurpose;
-use quill::story_composer::ComposerStage;
-use quill::telegram::envelope::CanPostStoryResult;
+use oxi::ids::{ChatId, RequestId};
+use oxi::state::RequestPurpose;
+use oxi::story_composer::ComposerStage;
+use oxi::telegram::envelope::CanPostStoryResult;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the window made the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the window made the app");
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
 /// Sends a request of `purpose` in the demo session, as the driver would.
-fn send(app: &mut QuillApp, purpose: RequestPurpose) -> RequestId {
+fn send(app: &mut OxiApp, purpose: RequestPurpose) -> RequestId {
     match app.demo_session.as_deref_mut() {
         Some(session) => session.request(purpose, None),
         None => RequestId(0),
@@ -41,14 +41,14 @@ fn send(app: &mut QuillApp, purpose: RequestPurpose) -> RequestId {
 }
 
 /// Moves a request out of the registry, as an answer does.
-fn answered(app: &mut QuillApp, request: RequestId) {
+fn answered(app: &mut OxiApp, request: RequestId) {
     if let Some(session) = app.demo_session.as_deref_mut() {
         session.requests.take(request);
     }
 }
 
 fn answer_check(
-    app: &mut QuillApp,
+    app: &mut OxiApp,
     request: RequestId,
     result: Result<CanPostStoryResult, String>,
 ) {
@@ -113,7 +113,7 @@ fn a_link_edited_during_the_check_is_validated_again(cx: &mut TestAppContext) {
         assert!(!app.stories.composer.stage.busy());
         assert_eq!(
             app.stories.composer.error(),
-            quill::story_composer::StoryComposer::link_url_error("foo")
+            oxi::story_composer::StoryComposer::link_url_error("foo")
         );
     });
 }

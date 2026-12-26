@@ -4,12 +4,12 @@
 //! scroll it into view (injected, no live Telegram).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::state::{Session, TopicHistory};
-use quill::telegram::client::copy_and_parse;
+use oxi::ids::ChatId;
+use oxi::state::{Session, TopicHistory};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::atomic::Ordering;
 
 const FORUM: i64 = 16;
@@ -23,19 +23,19 @@ register_demos![
         "ready-topic-loading",
         "screenshot demo — forum topic while its first page loads"
     )
-    .setup(QuillApp::demo_topic_loading),
+    .setup(OxiApp::demo_topic_loading),
     DemoSpec::chats(
         "ready-topic-failed",
         "screenshot demo — forum topic whose first page failed"
     )
-    .setup(QuillApp::demo_topic_failed),
+    .setup(OxiApp::demo_topic_failed),
     DemoSpec::chats(
         "ready-topic-empty",
         "screenshot demo — forum topic with no messages"
     )
-    .setup(QuillApp::demo_topic_empty),
+    .setup(OxiApp::demo_topic_empty),
     DemoSpec::chats("ready-forum-topics", "screenshot demo — forum topic list")
-        .setup(QuillApp::demo_forum_topics),
+        .setup(OxiApp::demo_forum_topics),
 ];
 
 /// One seeded topic: its last message (Maya's, or yours) and its counters.
@@ -90,11 +90,11 @@ fn topic_json(seed: &Seed) -> String {
     )
 }
 
-fn seed_forum(session: &mut Session, app: &QuillApp) {
+fn seed_forum(session: &mut Session, app: &OxiApp) {
     let sink = app.demo_ui.sink.clone();
     let seq = &app.demo_ui.seq;
     seq.store(session.last_seq, Ordering::SeqCst);
-    let dyn_sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = sink;
+    let dyn_sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = sink;
     for json in [
         format!(
             r#"{{"@type":"updateNewChat","chat":{{"id":{FORUM},"title":"Dev Forum","type":{{"@type":"chatTypeSupergroup","supergroup_id":{FORUM},"is_channel":false}},"unread_count":0}}}}"#
@@ -188,7 +188,7 @@ fn seed_forum(session: &mut Session, app: &QuillApp) {
     session.select_topic(ChatId(FORUM), OPEN_TOPIC);
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_topic_session(&mut self, then: impl FnOnce(&mut Session)) {
         // `seed_forum` reads the demo sink and counter off the app while the
         // session is borrowed, so take the session out for the duration.
@@ -219,14 +219,14 @@ impl QuillApp {
                 .topic_histories
                 .entry((FORUM, OPEN_TOPIC))
                 .or_default()
-                .older = quill::state::OlderEnd::Failed;
+                .older = oxi::state::OlderEnd::Failed;
         });
     }
 
     fn demo_topic_empty(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         self.demo_topic_session(|session| {
             let history = TopicHistory {
-                older: quill::state::OlderEnd::Complete,
+                older: oxi::state::OlderEnd::Complete,
                 ..TopicHistory::default()
             };
             session

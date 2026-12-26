@@ -7,33 +7,33 @@
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::platform::{os_launch_attempts, os_opened_last};
-use quill::premium_hub::ton::{GramWithdraw, WithdrawOutcome};
+use oxi::ids::ChatId;
+use oxi::platform::{os_launch_attempts, os_opened_last};
+use oxi::premium_hub::ton::{GramWithdraw, WithdrawOutcome};
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 
 const CHAT: ChatId = ChatId(11);
 const URL: &str = "https://example.com/after-the-lock";
 
-fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("demo app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("demo app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frame(&mut vcx);
     (app, vcx)
@@ -44,7 +44,7 @@ fn frame(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn lock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn lock(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.account.passcode.enabled = true;
         app.lock_by_passcode(cx);
@@ -54,7 +54,7 @@ fn lock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 }
 
 /// The unlock a right passcode gives (`unlock_answered`).
-fn unlock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn unlock(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.unlock_answered(Ok(()), window, cx)
     });
@@ -236,7 +236,7 @@ fn a_refused_job_whose_box_closed_says_so_in_a_note(cx: &mut TestAppContext) {
         app.open_passcode(cx);
         app.run_passcode_job(
             || (),
-            |app, (), _, cx| app.passcode_job_failed(&quill::passcode::PasscodeError::Wrong, cx),
+            |app, (), _, cx| app.passcode_job_failed(&oxi::passcode::PasscodeError::Wrong, cx),
             window,
             cx,
         );
@@ -247,7 +247,7 @@ fn a_refused_job_whose_box_closed_says_so_in_a_note(cx: &mut TestAppContext) {
         assert!(!app.account.passcode.is_open(), "the box stayed closed");
         assert_eq!(
             app.connection.status_note(),
-            quill::passcode::PasscodeError::Wrong.to_string(),
+            oxi::passcode::PasscodeError::Wrong.to_string(),
             "the refusal is not lost"
         );
     });
@@ -284,7 +284,7 @@ fn the_lock_closes_the_call_windows_boxes_and_refuses_new_ones(cx: &mut TestAppC
     app.update_in(vcx, |app, _, _| {
         app.call_boxes.add_people = Some(crate::ui::call_add_people::AddPeopleBox::new(1));
         if let Some(session) = app.demo_session.as_mut() {
-            session.calls.active_group_call = Some(quill::state::ActiveGroupCall::fresh(77));
+            session.calls.active_group_call = Some(oxi::state::ActiveGroupCall::fresh(77));
         }
         app.open_call_box(crate::ui::group_call_state::CallBox::Stream(
             crate::ui::group_call_stream_boxes::StreamOverlay::Settings { key_shown: true },
@@ -313,11 +313,11 @@ fn nothing_connects_on_the_cleared_key_and_the_unlock_connects(cx: &mut TestAppC
         assert_eq!(app.connect.generation, generation, "nothing prepared");
         assert!(app.account.passcode.connect_at_unlock.is_some(), "it waits");
         // One prepared before the lock lands refused by the cleared key.
-        app.open_client(Err(quill::connect::ConnectBlocker::LockedStore), cx);
+        app.open_client(Err(oxi::connect::ConnectBlocker::LockedStore), cx);
         assert!(
             !matches!(
                 app.current_auth(),
-                quill::telegram::envelope::AuthorizationState::StartupFailed(_)
+                oxi::telegram::envelope::AuthorizationState::StartupFailed(_)
             ),
             "no key-locked card"
         );
@@ -343,7 +343,7 @@ fn the_unlock_connects_only_the_account_that_waited(cx: &mut TestAppContext) {
     lock(&app, vcx);
     let generation = app.update(vcx, |app, _| {
         app.account.passcode.connect_at_unlock =
-            Some(quill::ids::AccountKey("another-account".into()));
+            Some(oxi::ids::AccountKey("another-account".into()));
         app.connect.generation
     });
     unlock(&app, vcx);
@@ -362,7 +362,7 @@ fn an_unanswered_system_prompt_is_left_by_typing_the_passcode(cx: &mut TestAppCo
     lock(&app, vcx);
     let (answer, receiver) = futures_channel::oneshot::channel();
     app.update_in(vcx, |app, window, cx| {
-        let master = quill::passcode::MasterKey::from_bytes([7; 32]);
+        let master = oxi::passcode::MasterKey::from_bytes([7; 32]);
         app.spawn_system_unlock_wait(
             crate::ui::system_unlock::Prompt::without_prompt(receiver),
             master,
@@ -399,7 +399,7 @@ fn an_unanswered_system_prompt_is_left_by_typing_the_passcode(cx: &mut TestAppCo
 }
 
 /// Enter on an empty field leaves the OS prompt alone: it is still on
-/// screen, so Quill still waits for its answer.
+/// screen, so Oxiplane still waits for its answer.
 #[gpui_kit::test]
 fn an_empty_field_does_not_leave_the_system_prompt(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
@@ -407,7 +407,7 @@ fn an_empty_field_does_not_leave_the_system_prompt(cx: &mut TestAppContext) {
     lock(&app, vcx);
     let (answer, receiver) = futures_channel::oneshot::channel();
     app.update_in(vcx, |app, window, cx| {
-        let master = quill::passcode::MasterKey::from_bytes([7; 32]);
+        let master = oxi::passcode::MasterKey::from_bytes([7; 32]);
         app.spawn_system_unlock_wait(
             crate::ui::system_unlock::Prompt::without_prompt(receiver),
             master,
@@ -438,7 +438,7 @@ fn a_logout_leaves_a_system_prompt_job(cx: &mut TestAppContext) {
     lock(&app, vcx);
     let (_answer, receiver) = futures_channel::oneshot::channel();
     app.update_in(vcx, |app, window, cx| {
-        let master = quill::passcode::MasterKey::from_bytes([7; 32]);
+        let master = oxi::passcode::MasterKey::from_bytes([7; 32]);
         app.spawn_system_unlock_wait(
             crate::ui::system_unlock::Prompt::without_prompt(receiver),
             master,
@@ -462,7 +462,7 @@ fn a_running_job_holds_a_lock_and_a_logout_cancels_it(cx: &mut TestAppContext) {
         app.account.passcode.enabled = true;
         app.run_passcode_job(|| (), |_, (), _, _| {}, window, cx);
         app.lock_by_passcode(cx);
-        let fate = |app: &QuillApp| match &app.account.passcode.job {
+        let fate = |app: &OxiApp| match &app.account.passcode.job {
             crate::ui::passcode::PasscodeJob::Running { fate, .. } => Some(*fate),
             crate::ui::passcode::PasscodeJob::Idle => None,
         };

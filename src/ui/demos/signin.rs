@@ -2,11 +2,11 @@
 //! no live Telegram).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::connect_ui::ConnectStage;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
-use quill::auth::StartupFailure;
-use quill::telegram::envelope::{AuthorizationState, ConnectionState};
+use oxi::auth::StartupFailure;
+use oxi::telegram::envelope::{AuthorizationState, ConnectionState};
 
 register_demos![
     DemoSpec::signed_out("need-tdjson", || {
@@ -63,9 +63,9 @@ register_demos![
         app.demo_phone_countries();
         // The strip reads the session's connection, which a signed-out
         // demo has none of.
-        let mut session = quill::state::Session::new(
-            quill::ids::AccountKey::primary(),
-            std::sync::Arc::new(quill::diagnostics::MemorySink::new()),
+        let mut session = oxi::state::Session::new(
+            oxi::ids::AccountKey::primary(),
+            std::sync::Arc::new(oxi::diagnostics::MemorySink::new()),
         );
         session.auth = AuthorizationState::WaitPhoneNumber;
         session.connection = ConnectionState::ConnectingToProxy;
@@ -90,14 +90,14 @@ register_demos![
         )
     })
     .setup(|app, window, cx| {
-        let mut session = quill::state::Session::new(
-            quill::ids::AccountKey::primary(),
-            std::sync::Arc::new(quill::diagnostics::MemorySink::new()),
+        let mut session = oxi::state::Session::new(
+            oxi::ids::AccountKey::primary(),
+            std::sync::Arc::new(oxi::diagnostics::MemorySink::new()),
         );
         session.auth = AuthorizationState::WaitPassword {
             has_recovery_email: true,
         };
-        session.auth_state.password_recovery = quill::state::PasswordRecovery::CodeVerified;
+        session.auth_state.password_recovery = oxi::state::PasswordRecovery::CodeVerified;
         app.demo_session = Some(Box::new(session));
         app.screen
             .auth_ui
@@ -106,20 +106,20 @@ register_demos![
     }),
 ];
 
-impl QuillApp {
+impl OxiApp {
     /// A second account added from "Primary" and on screen, not signed in.
     fn demo_adding_account(&mut self) {
         let Some(root) = self.accounts_root() else {
             return;
         };
-        let primary = quill::ids::AccountKey::primary();
-        let Ok(added) = quill::settings::add_account_to_sign_in(&root, "Second", &primary) else {
+        let primary = oxi::ids::AccountKey::primary();
+        let Ok(added) = oxi::settings::add_account_to_sign_in(&root, "Second", &primary) else {
             return;
         };
-        let _ = quill::settings::set_active_account(&root, &added);
-        let mut session = quill::state::Session::new(
+        let _ = oxi::settings::set_active_account(&root, &added);
+        let mut session = oxi::state::Session::new(
             added,
-            std::sync::Arc::new(quill::diagnostics::MemorySink::new()),
+            std::sync::Arc::new(oxi::diagnostics::MemorySink::new()),
         );
         session.auth = AuthorizationState::WaitPassword {
             has_recovery_email: true,

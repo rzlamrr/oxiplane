@@ -8,13 +8,13 @@
 //! (`media_player_instance.cpp`) continues on its own: a voice note goes on
 //! to the next unread voice note, music walks the chat's audio files by the
 //! repeat / order settings. The OS media keys and the Now Playing widget
-//! drive the same controls (`quill::media_session`).
+//! drive the same controls (`oxi::media_session`).
 //!
 //! The bar keeps to this module and is added to the conversation column by
 //! one call, above the call bar and the chat's own bars.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_media::{AudioScrubber, ScrubberFace};
 use super::playback::PlaybackKind;
 use super::playback_state::SeekSite;
@@ -28,12 +28,12 @@ use gpui_kit::component::slider::{SliderEvent, SliderState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::media_session::{self, Command, NowPlaying};
-use quill::playlist::{self, Move, OrderMode, RepeatMode, ShuffleState, Step, VoiceEntry};
-use quill::telegram::envelope::MessageContent;
-use quill::voice::format_voice_duration;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::media_session::{self, Command, NowPlaying};
+use oxi::playlist::{self, Move, OrderMode, RepeatMode, ShuffleState, Step, VoiceEntry};
+use oxi::telegram::envelope::MessageContent;
+use oxi::voice::format_voice_duration;
 
 /// What the bar shows about the active track.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -91,13 +91,13 @@ impl PlaylistCache {
 /// Cheap pseudo-random index for shuffle (no `rand` dependency): the clock's
 /// sub-second part, which is plenty for picking the next song.
 fn random_below(n: usize) -> usize {
-    let nanos = quill::clock::SystemTime::now()
-        .duration_since(quill::clock::UNIX_EPOCH)
+    let nanos = oxi::clock::SystemTime::now()
+        .duration_since(oxi::clock::UNIX_EPOCH)
         .map_or(0, |d| d.subsec_nanos() as usize);
     nanos.wrapping_mul(2_654_435_761) % n.max(1)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Title and subtitle for a message, from the chat history.
     pub(super) fn track_meta_for(
         &self,
@@ -116,7 +116,7 @@ impl QuillApp {
                     .playlists
                     .values()
                     .flat_map(|playlist| playlist.tracks())
-                    .find(|track| quill::state::playlist_message_id(track.file_id) == id)
+                    .find(|track| oxi::state::playlist_message_id(track.file_id) == id)
             })
         {
             return TrackMeta {
@@ -290,7 +290,7 @@ impl QuillApp {
                 playlist
                     .tracks()
                     .iter()
-                    .any(|track| quill::state::playlist_message_id(track.file_id) == id)
+                    .any(|track| oxi::state::playlist_message_id(track.file_id) == id)
             })
             .map(|(user, _)| *user)
     }
@@ -642,7 +642,7 @@ impl QuillApp {
             .playback
             .active
             .chat()
-            .map(|chat| quill::agent::ui_driver::redact::chat_tag(chat.0));
+            .map(|chat| oxi::agent::ui_driver::redact::chat_tag(chat.0));
         Some(
             div()
                 .id("player-bar")
@@ -707,7 +707,7 @@ impl QuillApp {
                             &slider,
                             ScrubberFace::Line,
                             accent(),
-                            QuillApp::seek_hover_handler(SeekSite::PlayerBar, cx),
+                            OxiApp::seek_hover_handler(SeekSite::PlayerBar, cx),
                         )
                         .progress(progress)
                         .hover(hover)

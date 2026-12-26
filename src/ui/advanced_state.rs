@@ -2,9 +2,9 @@
 //! the test environment flag (`ui/advanced_ui.rs`, `ui/secret_codes_ui.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::advanced::codes::CodeFeeder;
+use oxi::advanced::codes::CodeFeeder;
 use std::cell::Cell;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -44,7 +44,7 @@ pub(crate) struct AdvancedUi {
 impl AdvancedUi {
     /// Listens to every keystroke of the window for the secret codes; the
     /// handler decides whether a screen that takes them is showing.
-    pub(super) fn new(cx: &mut Context<QuillApp>, load_disk_state: bool) -> Self {
+    pub(super) fn new(cx: &mut Context<OxiApp>, load_disk_state: bool) -> Self {
         cx.observe_keystrokes(|this, event, window, cx| {
             // A passcode typed on the lock screen is not a secret code.
             if !this.refused_while_locked() {
@@ -82,7 +82,7 @@ impl AdvancedUi {
     /// read.
     pub(super) fn test_environment(&self) -> bool {
         if self.disk_backed {
-            quill::advanced::test_environment::active_is_test()
+            oxi::advanced::test_environment::active_is_test()
         } else {
             self.demo_test_environment
         }

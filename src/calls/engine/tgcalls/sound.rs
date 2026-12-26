@@ -1,4 +1,4 @@
-//! A call's sound output. tgcalls has no devices, so Quill plays the call's
+//! A call's sound output. tgcalls has no devices, so Oxiplane plays the call's
 //! sound through its own output, which is opened, held and closed on a thread
 //! of its own: a device open takes about 100 ms and much longer on Bluetooth,
 //! and the engine runs on the UI thread. Frames are dropped until it opens.
@@ -122,7 +122,7 @@ impl SoundSlot {
         // before there is a stage for it to land in.
         let mut wanted = self.wanted.lock_or_recover();
         let thread = DeviceThread::open(
-            "quill-call-sound",
+            "oxi-call-sound",
             &crate::wake::UPDATES,
             move || match open(volume, muted) {
                 Ok((device, audio)) => {

@@ -49,7 +49,7 @@ fn the_volume_reaches_the_engine_once_per_change() {
 }
 
 #[test]
-fn only_a_stream_quill_plays_has_a_volume() {
+fn only_a_stream_oxi_plays_has_a_volume() {
     let (dir, driver, _recorder, handle, ..) = joined_stream();
     assert!(!driver.stream_has_volume(555), "no output open: mute only");
     handle.set_stream_sound(555, SILENT);
@@ -82,7 +82,7 @@ fn a_live_stream_without_sound_reopens_its_output_after_five_seconds_once() {
 }
 
 #[test]
-fn a_stream_with_sound_stays_on_quills_output() {
+fn a_stream_with_sound_stays_on_oxis_output() {
     let (dir, mut driver, _recorder, handle, ..) = joined_stream();
     handle.set_stream_sound(
         555,

@@ -1,4 +1,4 @@
-//! The UI driver tools: read Quill's window as an element tree, click,
+//! The UI driver tools: read Oxiplane's window as an element tree, click,
 //! hover, scroll, type and press keys in it, each with an optional
 //! screenshot after (`ui_shot`). Each call hands a command to
 //! the UI thread (`crate::agent::ui_driver::bridge`) and waits for its

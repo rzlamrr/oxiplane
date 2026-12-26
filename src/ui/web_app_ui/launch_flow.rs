@@ -3,7 +3,7 @@
 //! and a reply is matched to the request that asked.
 
 use super::{Awaited, PopupId, WebAppConfirm};
-use quill::ids::RequestId;
+use oxi::ids::RequestId;
 
 /// The launch in progress: waiting on one answer, or on the person's box.
 /// A newer launch replaces an older one; an answer for another request is
@@ -138,7 +138,7 @@ impl LaunchFlow {
 /// window closes and TDLib hears `closeWebApp`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum HelperState {
-    Starting { since: quill::clock::Instant },
+    Starting { since: oxi::clock::Instant },
     Ready,
     Wedged,
 }
@@ -147,13 +147,13 @@ pub(super) enum HelperState {
 pub(super) const HELPER_START_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
 impl HelperState {
-    pub(super) fn starting(now: quill::clock::Instant) -> Self {
+    pub(super) fn starting(now: oxi::clock::Instant) -> Self {
         Self::Starting { since: now }
     }
 
     /// How long until a start that has not reported ready is given up
     /// (zero once it is); `None` for a helper that is ready or wedged.
-    pub(super) fn start_due_in(self, now: quill::clock::Instant) -> Option<std::time::Duration> {
+    pub(super) fn start_due_in(self, now: oxi::clock::Instant) -> Option<std::time::Duration> {
         match self {
             Self::Starting { since } => {
                 Some(HELPER_START_TIMEOUT.saturating_sub(now.saturating_duration_since(since)))
@@ -171,14 +171,14 @@ impl HelperState {
 pub(super) enum WriteAccess {
     Idle,
     /// `canBotSendMessages` is out.
-    Checking(quill::ids::RequestId),
+    Checking(oxi::ids::RequestId),
     /// The person has the consent popup with this id; only its answer
     /// moves the stage.
     Asking {
         popup: PopupId,
     },
     /// `allowBotToSendMessages` is out, after the person said yes.
-    Allowing(quill::ids::RequestId),
+    Allowing(oxi::ids::RequestId),
 }
 
 #[cfg(test)]
@@ -191,7 +191,7 @@ mod tests {
         Awaited {
             request: RequestId(request),
             then: PendingOpen::Attach {
-                chat_id: quill::ids::ChatId(1),
+                chat_id: oxi::ids::ChatId(1),
                 bot_id,
             },
             window: None,
@@ -226,7 +226,7 @@ mod tests {
 
     #[test]
     fn a_helper_that_never_reports_ready_is_given_up() {
-        use quill::clock::Instant;
+        use oxi::clock::Instant;
         use std::time::Duration;
         let began = Instant::now();
         let helper = HelperState::starting(began);

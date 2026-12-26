@@ -170,9 +170,9 @@ fn overlay_description(unread: u32) -> String {
     }
 }
 
-/// `QUILL_TRACE_STATUS=1`: print badge pushes (same switch as status notes).
+/// `OXI_TRACE_STATUS=1`: print badge pushes (same switch as status notes).
 fn trace(line: &str) {
-    if std::env::var_os("QUILL_TRACE_STATUS").is_some() {
+    if std::env::var_os("OXI_TRACE_STATUS").is_some() {
         eprintln!("{line}");
     }
 }
@@ -244,12 +244,12 @@ fn push_badge(unread: u32) -> Push {
 }
 
 /// macOS draws a Dock badge only for apps the user allowed to badge
-/// (System Settings > Notifications > Quill > "Badge application icon").
+/// (System Settings > Notifications > Oxiplane > "Badge application icon").
 /// GPUI's own authorization request asks for alert + sound only, so ask for
 /// badge as well, once, before the first label is pushed; macOS shows the
 /// prompt only while the decision is still open, and an app that was already
 /// decided keeps its choice (then the user must enable badges in Settings).
-/// `QUILL_TRACE_STATUS=1` logs the resulting `badgeSetting`
+/// `OXI_TRACE_STATUS=1` logs the resulting `badgeSetting`
 /// (0 not supported, 1 disabled, 2 enabled).
 #[cfg(all(target_os = "macos", feature = "ui"))]
 fn request_badge_authorization() {
@@ -477,7 +477,7 @@ fn launcher_worker_runs() -> bool {
     if worker.as_ref().is_some_and(|handle| !handle.is_finished()) {
         return true;
     }
-    *worker = crate::thread_guard::spawn_guarded("quill-launcher-badge", launcher_loop).ok();
+    *worker = crate::thread_guard::spawn_guarded("oxi-launcher-badge", launcher_loop).ok();
     worker.is_some()
 }
 

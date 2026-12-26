@@ -1,7 +1,7 @@
 //! story albums page, privacy/cover editors.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::stories_state::{ManageCall, ManageKind, PanelKind, ViewerPanel};
@@ -13,13 +13,13 @@ use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::connect::LiveConnect;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn_with};
-use quill::story_album_picker::AlbumPickerTarget;
-use quill::story_composer::StoryPrivacy;
-use quill::story_page::StoryPageOpState;
-use quill::telegram::envelope::StoryAreaKind;
+use oxi::connect::LiveConnect;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn_with};
+use oxi::story_album_picker::AlbumPickerTarget;
+use oxi::story_composer::StoryPrivacy;
+use oxi::story_page::StoryPageOpState;
+use oxi::telegram::envelope::StoryAreaKind;
 /// Phase 9.5: the viewer privacy editor's state — the story plus the
 /// picked level/users. Prefilled from the story's `privacy_settings`.
 #[derive(Debug, Clone)]
@@ -35,12 +35,12 @@ pub(super) enum PageSend {
     /// Nothing went out.
     Nothing,
     /// Every call went out.
-    Whole(Vec<quill::ids::RequestId>),
+    Whole(Vec<oxi::ids::RequestId>),
     /// The first calls went out and a later one failed to send.
-    Partly(Vec<quill::ids::RequestId>),
+    Partly(Vec<oxi::ids::RequestId>),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 9.7: open the chat story page — story albums, chat-page
     /// stories (pin/unpin), and the archive list. The three loads fire
     /// through TDLib; in demo mode the live-TDLib-required notice shows
@@ -101,7 +101,7 @@ impl QuillApp {
         let items = self
             .session()
             .map(|session| {
-                quill::story_viewer::collect_found_story_items(&keys, &session.stories.stories)
+                oxi::story_viewer::collect_found_story_items(&keys, &session.stories.stories)
             })
             .unwrap_or_default();
         if let Some(index) = items.iter().position(|item| item.story_id == story_id) {
@@ -110,7 +110,7 @@ impl QuillApp {
             self.open_story_viewer(
                 chat_id,
                 story_id,
-                quill::story_viewer::StoryOpenScope::Single,
+                oxi::story_viewer::StoryOpenScope::Single,
                 cx,
             );
         }
@@ -205,10 +205,10 @@ impl QuillApp {
         what: &str,
         f: impl FnOnce(
             &mut LiveConnect,
-            &mut Vec<quill::ids::RequestId>,
-        ) -> Result<(), quill::connect::ConnectSendError>,
+            &mut Vec<oxi::ids::RequestId>,
+        ) -> Result<(), oxi::connect::ConnectSendError>,
         cx: &mut Context<Self>,
-    ) -> Option<Vec<quill::ids::RequestId>> {
+    ) -> Option<Vec<oxi::ids::RequestId>> {
         match self.story_page_send(what, f, cx) {
             PageSend::Whole(sent) => Some(sent),
             PageSend::Partly(_) | PageSend::Nothing => None,
@@ -222,8 +222,8 @@ impl QuillApp {
         what: &str,
         f: impl FnOnce(
             &mut LiveConnect,
-            &mut Vec<quill::ids::RequestId>,
-        ) -> Result<(), quill::connect::ConnectSendError>,
+            &mut Vec<oxi::ids::RequestId>,
+        ) -> Result<(), oxi::connect::ConnectSendError>,
         cx: &mut Context<Self>,
     ) -> PageSend {
         let chat = self.stories.page.as_ref().map(|page| page.chat_id);
@@ -262,7 +262,7 @@ impl QuillApp {
     pub(super) fn story_page_read(
         &mut self,
         what: &str,
-        f: impl FnOnce(&mut LiveConnect) -> Result<(), quill::connect::ConnectSendError>,
+        f: impl FnOnce(&mut LiveConnect) -> Result<(), oxi::connect::ConnectSendError>,
         cx: &mut Context<Self>,
     ) {
         let Some(live) = self.live.as_mut() else {

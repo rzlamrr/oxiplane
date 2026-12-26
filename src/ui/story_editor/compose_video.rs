@@ -1,17 +1,17 @@
 //! A story that plays: the picked video under everything, or a photo
 //! story with GIFs or round videos on it. The items are cut into runs at
 //! each clip (tdesktop `ComposeAnimatedJob`): every run bakes into one
-//! clear picture, every clip loops in its place, and `quill::story_video`
+//! clear picture, every clip loops in its place, and `oxi::story_video`
 //! stacks them into the MP4.
 #![deny(clippy::indexing_slicing)]
 
 use super::StoryEditor;
 use super::compose::{ComposeJob, StoryOutput, encode_png};
-use quill::story_scene::{Item, ItemKind, Rect};
-use quill::story_video::{
+use oxi::story_scene::{Item, ItemKind, Rect};
+use oxi::story_video::{
     BackgroundClip, ClipLayer, Layer, OUTPUT_WIDTH, StoryVideoJob, VideoTrim, posts_as_is,
 };
-use quill::video_edit::VideoSource;
+use oxi::video_edit::VideoSource;
 use std::path::{Path, PathBuf};
 
 /// The picked video, as the editor leaves it.
@@ -105,7 +105,7 @@ impl VideoComposeJob {
             Some(clip) if posts_as_is(&job, self.fitted) => Some(clip.source.clone()),
             _ => job
                 .compose(dir, name)
-                .map_err(|error| eprintln!("quill: story video: {error}"))
+                .map_err(|error| eprintln!("oxi: story video: {error}"))
                 .ok(),
         };
         for picture in pictures {

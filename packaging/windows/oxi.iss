@@ -1,38 +1,38 @@
-; Quill's Windows installer (Inno Setup 6): a per-user install, no
+; Oxiplane's Windows installer (Inno Setup 6): a per-user install, no
 ; administrator rights, into the same folder the one-line installer uses
-; (%LOCALAPPDATA%\Programs\Quill), with a Start menu shortcut and a Settings >
+; (%LOCALAPPDATA%\Programs\Oxiplane), with a Start menu shortcut and a Settings >
 ; Apps entry. The Chocolatey package installs this file. docs/decisions/distribution-channels.md
 ;
-;   iscc /DVersion=2026.1103.4940 /DPackage=dist\windows\quill-windows-x86_64 ^
-;        /DOutputDir=dist\windows packaging\windows\quill.iss
+;   iscc /DVersion=2026.1103.4940 /DPackage=dist\windows\oxi-windows-x86_64 ^
+;        /DOutputDir=dist\windows packaging\windows\oxi.iss
 
 #ifndef Version
   #error Pass /DVersion=YEAR.MONTHDAY.COMMITS
 #endif
 #ifndef Package
-  #error Pass /DPackage=<the unpacked quill-windows-x86_64 folder>
+  #error Pass /DPackage=<the unpacked oxi-windows-x86_64 folder>
 #endif
 #ifndef OutputDir
   #define OutputDir "."
 #endif
 
 [Setup]
-; Inno keeps its uninstall entry under "Quill_is1". The one-line installer's
-; own "Quill" entry is removed below, so Settings > Apps lists Quill once.
-AppId=Quill
-AppName=Quill
+; Inno keeps its uninstall entry under "id.my.rzlamrr.oxi_is1". The one-line installer's
+; own "Oxiplane" entry is removed below, so Settings > Apps lists Oxiplane once.
+AppId=id.my.rzlamrr.oxi
+AppName=Oxiplane
 AppVersion={#Version}
-AppVerName=Quill {#Version}
-AppPublisher=Quill (open source)
-AppPublisherURL=https://github.com/shinycake/quill
-AppSupportURL=https://github.com/shinycake/quill/issues
-AppUpdatesURL=https://github.com/shinycake/quill/releases
+AppVerName=Oxiplane {#Version}
+AppPublisher=Oxiplane (open source)
+AppPublisherURL=https://github.com/rzlamrr/oxiplane
+AppSupportURL=https://github.com/rzlamrr/oxiplane/issues
+AppUpdatesURL=https://github.com/rzlamrr/oxiplane/releases
 AppCopyright=MIT License
 VersionInfoVersion={#Version}
-VersionInfoProductName=Quill
-VersionInfoDescription=Quill installer
+VersionInfoProductName=Oxiplane
+VersionInfoDescription=Oxiplane installer
 PrivilegesRequired=lowest
-DefaultDirName={userpf}\Quill
+DefaultDirName={userpf}\Oxiplane
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
@@ -41,18 +41,18 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
-SetupIconFile=..\..\assets\icons\Quill.ico
-UninstallDisplayIcon={app}\quill.exe
-UninstallDisplayName=Quill
-; Quill updates itself in place file by file, which leaves unins000.exe alone.
+SetupIconFile=..\..\assets\icons\Oxiplane.ico
+UninstallDisplayIcon={app}\oxi.exe
+UninstallDisplayName=Oxiplane
+; Oxiplane updates itself in place file by file, which leaves unins000.exe alone.
 CloseApplications=force
-; The user PATH gains {app}, so new terminals find quill-cli (agent access).
+; The user PATH gains {app}, so new terminals find oxi-cli (agent access).
 ChangesEnvironment=yes
 RestartApplications=no
 Compression=lzma2/ultra64
 SolidCompression=yes
 OutputDir={#OutputDir}
-OutputBaseFilename=quill-windows-x86_64-setup
+OutputBaseFilename=oxi-windows-x86_64-setup
 
 [Tasks]
 Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -61,26 +61,26 @@ Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm
 Source: "{#Package}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-; The AppUserModelID matches the one Quill's notifications use (src/main.rs).
-Name: "{userprograms}\Quill"; Filename: "{app}\quill.exe"; WorkingDir: "{app}"; AppUserModelID: "org.shinycake.quill"; Comment: "Quill, a Telegram client"
-Name: "{userdesktop}\Quill"; Filename: "{app}\quill.exe"; WorkingDir: "{app}"; AppUserModelID: "org.shinycake.quill"; Tasks: desktopicon
+; The AppUserModelID matches the one Oxiplane's notifications use (src/main.rs).
+Name: "{userprograms}\Oxiplane"; Filename: "{app}\oxi.exe"; WorkingDir: "{app}"; AppUserModelID: "id.my.rzlamrr.oxi"; Comment: "Oxiplane, a Telegram client"
+Name: "{userdesktop}\Oxiplane"; Filename: "{app}\oxi.exe"; WorkingDir: "{app}"; AppUserModelID: "id.my.rzlamrr.oxi"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Quill"; ValueType: none; Flags: deletekey
-Root: HKCU; Subkey: "Software\Classes\AppUserModelId\org.shinycake.quill"; ValueType: none; Flags: uninsdeletekey
-; quill-cli on PATH, the same change as Settings > Agent access > Terminal
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\id.my.rzlamrr.oxi"; ValueType: none; Flags: deletekey
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\id.my.rzlamrr.oxi"; ValueType: none; Flags: uninsdeletekey
+; oxi-cli on PATH, the same change as Settings > Agent access > Terminal
 ; command (src/agent/cli/command.rs). Kept REG_EXPAND_SZ so entries like
 ; %USERPROFILE%\bin keep expanding.
 Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Check: NeedsPathEntry
 
 [Run]
-Filename: "{app}\quill.exe"; Description: "{cm:LaunchProgram,Quill}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\oxi.exe"; Description: "{cm:LaunchProgram,Oxiplane}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "{app}\quill.exe"; Parameters: "--quit"; Flags: runhidden waituntilterminated; RunOnceId: "QuitQuill"
+Filename: "{app}\oxi.exe"; Parameters: "--quit"; Flags: runhidden waituntilterminated; RunOnceId: "QuitOxiplane"
 
 [UninstallDelete]
-; Files Quill's own updates leave behind (*.old, the update staging folder).
+; Files Oxiplane's own updates leave behind (*.old, the update staging folder).
 Type: filesandordirs; Name: "{app}"
 
 [Code]
@@ -129,7 +129,7 @@ begin
   RegWriteExpandStringValue(HKCU, 'Environment', 'Path', Kept);
 end;
 
-// Quill writes the tg: link handler and the start-at-login entry itself
+// Oxiplane writes the tg: link handler and the start-at-login entry itself
 // (Settings); remove them only when they still point at this install.
 procedure RemoveIfOurs(const Key, Name: String);
 var
@@ -150,7 +150,7 @@ begin
   if CurUninstallStep = usPostUninstall then
   begin
     RemoveIfOurs('Software\Classes\tg\shell\open\command', '');
-    RemoveIfOurs('Software\Microsoft\Windows\CurrentVersion\Run', 'Quill');
+    RemoveIfOurs('Software\Microsoft\Windows\CurrentVersion\Run', 'Oxiplane');
     RemovePathEntry();
   end;
 end;

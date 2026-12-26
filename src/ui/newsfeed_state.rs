@@ -2,15 +2,15 @@
 //! one field on [`crate::ui::on_screen::OnScreen`].
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::on_screen::Farewell;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::FileId;
-use quill::lang::{keys, tr};
-use quill::settings::NewsfeedViewMode;
-use quill::telegram::envelope::{NewsfeedRecommendation, NewsfeedRecommendations};
+use oxi::clock::Instant;
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr};
+use oxi::settings::NewsfeedViewMode;
+use oxi::telegram::envelope::{NewsfeedRecommendation, NewsfeedRecommendations};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -304,7 +304,7 @@ pub(crate) struct NewsfeedUi {
 }
 
 impl NewsfeedUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let search_input = cx.new(|cx| {
             InputState::new(window, cx).placeholder(tr(keys::Q_NEWSFEED_SEARCH_PLACEHOLDER))
         });
@@ -402,7 +402,7 @@ impl NewsfeedUi {
 }
 
 impl Farewell for NewsfeedUi {
-    fn farewell(app: &mut QuillApp, _window: &mut Window, _cx: &mut Context<QuillApp>) {
+    fn farewell(app: &mut OxiApp, _window: &mut Window, _cx: &mut Context<OxiApp>) {
         app.flush_newsfeed_view_metrics();
         app.newsfeed.reset_transient();
         if let Some(live) = app.live.as_mut() {

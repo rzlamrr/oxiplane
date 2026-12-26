@@ -3,16 +3,16 @@
 //! first sticker of the set, its title and count, and one button at the end
 //! (remove, Undo, Add or Added).
 use super::{Kind, ManagerTab};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::badge::Badge;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, trn};
-use quill::local_path::sandboxed_display_path;
-use quill::telegram::envelope::{StickerItem, StickerSetInfo};
+use oxi::lang::{keys, tr, trn};
+use oxi::local_path::sandboxed_display_path;
+use oxi::telegram::envelope::{StickerItem, StickerSetInfo};
 
 /// The size of the set thumbnail (tdesktop `stickersRowItem.photoSize`).
 const THUMB_SIZE: f32 = 36.;
@@ -46,7 +46,7 @@ impl Render for ManagerDrag {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A request that changes this set is in flight.
     pub(super) fn manager_set_pending(&self, kind: Kind, set_id: i64) -> bool {
         self.session().is_some_and(|session| match kind {

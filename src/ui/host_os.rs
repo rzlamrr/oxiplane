@@ -1,5 +1,5 @@
-//! The OS Quill's shortcuts are spelled for. GPUI 0.3.10 takes it as an
-//! argument (or reads it from `cx.platform_info()`); Quill ships native
+//! The OS Oxiplane's shortcuts are spelled for. GPUI 0.3.10 takes it as an
+//! argument (or reads it from `cx.platform_info()`); Oxiplane ships native
 //! builds only, so it is the build target. For code without an `App`: a
 //! keystroke parser, a demo script, a test.
 

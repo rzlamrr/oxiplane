@@ -1,4 +1,4 @@
-//! A microphone level tap: a microphone opened through Quill's capture
+//! A microphone level tap: a microphone opened through Oxiplane's capture
 //! path (`calls::capture`, cpal), measured in tgcalls' windows
 //! (`calls::audio_level`), with the latest level readable from anywhere.
 //!
@@ -75,7 +75,7 @@ impl LevelTap {
         let mut mic = CpalMic::new(controls.clone());
         let health = mic.health();
         let device = MicThread::open(
-            "quill-level-tap",
+            "oxi-level-tap",
             move || {
                 let sink: FrameSink<AudioFrame> = FrameSink::new(1);
                 mic.start(None, sink.clone())

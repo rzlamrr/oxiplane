@@ -5,12 +5,12 @@
 //! plays at a time: a newer press replaces the parked one.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_ui_state::ChatVisit;
 use super::inline_players::Demand;
 use super::playlist_source::PlaylistSource;
 use gpui_kit::Context;
-use quill::ids::{ChatId, FileId, MessageId};
+use oxi::ids::{ChatId, FileId, MessageId};
 
 /// What starts once the file is local.
 #[derive(Clone, Debug, PartialEq)]
@@ -122,7 +122,7 @@ pub(super) struct PlayIntent {
     pub(super) target: PlayTarget,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// `file` is downloaded and readable.
     pub(super) fn file_is_local(&self, file: FileId) -> bool {
         self.session()

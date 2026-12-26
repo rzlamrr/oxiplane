@@ -23,8 +23,8 @@
 use super::bubble_ink::{BubbleInk, OutgoingSurface, lost_on};
 use super::bubble_theme::OutgoingFill;
 use gpui_kit::{Hsla, Rgba};
-use quill::telegram::envelope::ThemeSettings;
-use quill::theme_colorize::{Colorizer, Hsv, MIN_ACCEPTABLE_CONTRAST, adjusted, contrast};
+use oxi::telegram::envelope::ThemeSettings;
+use oxi::theme_colorize::{Colorizer, Hsv, MIN_ACCEPTABLE_CONTRAST, adjusted, contrast};
 use std::cell::Cell;
 use std::mem::DropGuard;
 
@@ -175,7 +175,7 @@ pub(crate) fn row_is_outgoing(row: &super::history_row::HistoryRow) -> bool {
     }
 }
 
-impl super::app::QuillApp {
+impl super::app::OxiApp {
     /// The open chat's palette: its emoji theme for the current light or
     /// dark mode, and its wallpaper's tone. A photo has no known average
     /// here, so it tones nothing.
@@ -341,7 +341,7 @@ pub(crate) fn service_bg(color: Hsla) -> Hsla {
 mod tests {
     use super::{ChatPalette, OutgoingTone, on_fill_text, recolor, service_bg, with_palette};
     use gpui_kit::{Hsla, Rgba};
-    use quill::telegram::envelope::{BackgroundFill, ThemeSettings};
+    use oxi::telegram::envelope::{BackgroundFill, ThemeSettings};
 
     fn theme(fill: u32, accent: u32) -> ThemeSettings {
         ThemeSettings {

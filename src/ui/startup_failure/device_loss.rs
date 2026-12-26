@@ -1,6 +1,6 @@
 //! A GPU lost mid-session on Windows. The platform destroys every window
 //! once it cannot recreate the device (or its vsync thread panicked) and
-//! reports itself headless. Quill then tries once to attach a new device and
+//! reports itself headless. Oxiplane then tries once to attach a new device and
 //! reopen the main window; when that fails, or the device goes a second
 //! time, it quits and says why ([`super::report_gpu_gone`]). The app is not
 //! rebuilt: the new window takes over from the old one
@@ -9,7 +9,7 @@
 //!
 //! The platform can also give up on one window's renderer while the device
 //! still works (Windows, and Linux when a window cannot adopt the recreated
-//! device). When that window is the main one, Quill reopens it the same way
+//! device). When that window is the main one, Oxiplane reopens it the same way
 //! and leaves the others (a PiP) open. Linux has no headless step: a GPU that
 //! is gone there quits from the renderer ([`super::watch_gpu_loss`]).
 //!
@@ -19,17 +19,17 @@
 //! (`link_inbox::unpark_main_window`).
 //!
 //! GPUI's own quit on the last window closing would end the process before
-//! any of this, so Quill quits explicitly instead, and does so itself when
+//! any of this, so Oxiplane quits explicitly instead, and does so itself when
 //! the last window closes for any other reason.
 
 use crate::ui::link_inbox::{ParkStage, Reopen, main_window_id, main_window_parked, park_stage};
-use crate::ui::{QuillApp, QuillShell};
+use crate::ui::{OxiApp, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::{
     App, AsyncApp, Entity, Focusable as _, GraphicalEnvironment, KeptWindow, QuitMode,
     WindowOptions, WindowingRequest,
 };
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::rc::Rc;
 
 /// How long attaching a new device may take. A platform that never answers
@@ -66,7 +66,7 @@ async fn attach_in_time(
     .await
 }
 
-/// Whether the device was already recovered once. Quill recovers once;
+/// Whether the device was already recovered once. Oxiplane recovers once;
 /// the device going a second time gives up. Read off [`Watch`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Recovery {
@@ -88,7 +88,7 @@ enum Watch {
         kept: Option<KeptWindow>,
         _reopen: gpui_kit::Task<()>,
     },
-    /// Recovery was due with no window to reopen, so Quill quits.
+    /// Recovery was due with no window to reopen, so Oxiplane quits.
     GaveUp {
         kept: Option<KeptWindow>,
     },
@@ -133,9 +133,9 @@ impl Watch {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Closing {
     /// Another window while the main one is open, or any window once
-    /// Quill asked to quit.
+    /// Oxiplane asked to quit.
     Other,
-    /// The main window, without Quill asking (its renderer gave up).
+    /// The main window, without Oxiplane asking (its renderer gave up).
     MainLost,
     /// The main window, closed to run in the background.
     MainParked,
@@ -202,9 +202,9 @@ fn after_window_closed(closed: Closed) -> Step {
 }
 
 /// The kept root and the app under it, or `None` if it holds something else.
-fn kept_app(kept: &KeptWindow, cx: &App) -> Option<(Entity<Root>, Entity<QuillApp>)> {
+fn kept_app(kept: &KeptWindow, cx: &App) -> Option<(Entity<Root>, Entity<OxiApp>)> {
     let root = kept.root()?.clone().downcast::<Root>().ok()?;
-    let shell = root.read(cx).view().clone().downcast::<QuillShell>().ok()?;
+    let shell = root.read(cx).view().clone().downcast::<OxiShell>().ok()?;
     let app = shell.read(cx).app.clone();
     Some((root, app))
 }
@@ -234,8 +234,8 @@ pub(crate) async fn reopen_main_window(
     })
     .await?;
     // What came in while there was no window can run now.
-    quill::wake::LINKS.poke();
-    quill::wake::CHROME.poke();
+    oxi::wake::LINKS.poke();
+    oxi::wake::CHROME.poke();
     Ok(())
 }
 
@@ -245,7 +245,7 @@ pub(crate) fn recover_after_gpu_loss(
     cx: &mut App,
     reopen: impl Fn(AsyncApp, KeptWindow) -> gpui_kit::Task<gpui_kit::Result<()>> + 'static,
 ) {
-    // Quill never asks the platform to go headless, so headless here means
+    // Oxiplane never asks the platform to go headless, so headless here means
     // the platform dropped a device it could not recreate.
     watch_closed_windows(|cx| cx.graphical_environment().is_none(), reopen, cx);
 }

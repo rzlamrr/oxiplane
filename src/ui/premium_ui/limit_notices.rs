@@ -10,13 +10,13 @@
 use super::*;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::notification::Notification;
-use quill::ids::{ChatId, FileId};
-use quill::lang::{trn, trn_with};
-use quill::owned_bots::BOT_MANAGER_USERNAME;
-use quill::premium_limits::{
+use oxi::ids::{ChatId, FileId};
+use oxi::lang::{trn, trn_with};
+use oxi::owned_bots::BOT_MANAGER_USERNAME;
+use oxi::premium_limits::{
     BotsLimitNotice, PremiumLimitKind, bots_limit_notice, saved_list_full,
 };
-use quill::state::{DeepLinkAction, ProfileChatsFetch, ProfileChatsKind};
+use oxi::state::{DeepLinkAction, ProfileChatsFetch, ProfileChatsKind};
 use std::ops::Range;
 
 /// @BotFather's start parameter for deleting a bot (tdesktop links
@@ -174,7 +174,7 @@ pub(super) fn limit_toast_text(
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn premium_limit_toast_upkeep(
         &mut self,
         window: &mut Window,
@@ -334,7 +334,7 @@ impl QuillApp {
 fn marked_element(
     id: &'static str,
     text: &MarkedText,
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     cx: &App,
 ) -> AnyElement {
     let bold = HighlightStyle {
@@ -377,7 +377,7 @@ fn marked_element(
 #[cfg(test)]
 mod tests {
     use super::{LimitLink, marked};
-    use quill::premium_limits::PremiumLimitKind;
+    use oxi::premium_limits::PremiumLimitKind;
     use std::ops::Range;
 
     #[test]

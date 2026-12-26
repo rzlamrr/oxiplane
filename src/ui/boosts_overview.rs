@@ -4,14 +4,14 @@
 //! `ui/boxes/boost_box.cpp` and `edit_peer_permissions_box.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{UNRESTRICT_BOOST_CHOICES, UNRESTRICT_BOOST_MAX};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{UNRESTRICT_BOOST_CHOICES, UNRESTRICT_BOOST_MAX};
 
 /// "Boost the group N times" help under the unrestrict buttons
 /// (`lng_rights_boosts_about` and `_about_on`).
@@ -28,7 +28,7 @@ pub(crate) fn unrestrict_clamped(count: i32) -> i32 {
     count.clamp(0, UNRESTRICT_BOOST_MAX)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_boost_extras(&mut self, chat_id: ChatId) {
         if let Some(live) = self.live.as_mut() {
             let _ = live.driver.fetch_chat_boost_features(chat_id);

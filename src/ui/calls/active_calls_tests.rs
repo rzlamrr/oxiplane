@@ -2,39 +2,39 @@
 //! rows, and what the window does with the offer a Join gets back. The
 //! demo app has no call driver; the offer itself is tested at the driver
 //! (`connect::tests::group_calls::unjoined`).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_list_state::SidebarTab;
 use crate::ui::group_call_stream_layout::StreamJoinIntent;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::{TestQueryExt, TestWindowExt};
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::call_link::{BAD_LINK_NOTE, CallLinkStep, OfferMode};
-use quill::connect::ConnectSendError;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, trn_decimal};
-use quill::state::{GroupCallDetails, GroupCallKind, LiveGroupCall};
-use quill::telegram::client::copy_and_parse;
+use oxi::call_link::{BAD_LINK_NOTE, CallLinkStep, OfferMode};
+use oxi::connect::ConnectSendError;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, trn_decimal};
+use oxi::state::{GroupCallDetails, GroupCallKind, LiveGroupCall};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-calls-history")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -52,7 +52,7 @@ fn frames(vcx: &mut VisualTestContext) {
 
 /// One envelope through the demo session's own parser, as the demos feed
 /// their fixtures.
-fn feed(app: &mut QuillApp, json: &str) {
+fn feed(app: &mut OxiApp, json: &str) {
     let last = app.session().map_or(0, |session| session.last_seq);
     app.demo_ui
         .seq
@@ -68,7 +68,7 @@ fn feed(app: &mut QuillApp, json: &str) {
 
 /// Two running calls with their chats: a live stream (61, "Design live")
 /// and a voice chat (62) whose call title differs from its chat's.
-fn seed_two_calls(app: &mut QuillApp) {
+fn seed_two_calls(app: &mut OxiApp) {
     for json in [
         r#"{"@type":"updateNewChat","chat":{"id":51,"title":"Design live",
         "type":{"@type":"chatTypeSupergroup","supergroup_id":51,"is_channel":true},"unread_count":0}}"#,
@@ -89,7 +89,7 @@ fn seed_two_calls(app: &mut QuillApp) {
     }
 }
 
-fn wish(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> Option<StreamJoinIntent> {
+fn wish(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> Option<StreamJoinIntent> {
     app.read_with(vcx, |app, _| {
         app.group_call_screen
             .stream_wish()
@@ -97,7 +97,7 @@ fn wish(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> Option<StreamJoinInt
     })
 }
 
-fn note(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> String {
+fn note(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> String {
     app.read_with(vcx, |app, _| {
         app.screen.connection.status_note().to_string()
     })

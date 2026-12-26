@@ -5,10 +5,10 @@
 
 use crate::ui::demo::seed_ready_chats_session;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 

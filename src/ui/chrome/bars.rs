@@ -7,11 +7,11 @@
 
 use super::frames::pill;
 use super::radius::card_in;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::component::theme::{ActiveTheme, Theme};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::layout_style::{ChromeMetrics, Look};
+use oxi::layout_style::{ChromeMetrics, Look};
 
 /// Where Classic draws a bar's hairline: under it (a bar over the history)
 /// or over it (a bar under the history).
@@ -48,7 +48,7 @@ pub(in crate::ui) fn card_divider(inset: Pixels, theme: &Theme) -> Div {
         .bg(theme.border.opacity(0.5))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A bar with a plain fill: Classic's line, or a row of its card that
     /// takes the card's fill. Call it after the bar's own `bg`.
     pub(in crate::ui) fn bar_frame<E: Styled>(&self, this: E, at: BarLine, cx: &App) -> E {

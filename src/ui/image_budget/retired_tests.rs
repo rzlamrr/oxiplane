@@ -4,7 +4,7 @@ use super::super::{
 };
 use super::{LatestFrames, WHOLE, retire_all, take_unshowable};
 use gpui_kit::{EntityId, RenderImage, WindowId};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use smallvec::SmallVec;
 use std::sync::Arc;
 
@@ -67,7 +67,7 @@ fn frames_retired_while_a_slice_replays_leave_after_the_next_frame() {
     begin_frame();
     let painted_by_sidebar = next_image_id();
     slice_rendered(sidebar, None);
-    // Layer-only frames: `QuillApp` renders, the sidebar replays.
+    // Layer-only frames: `OxiApp` renders, the sidebar replays.
     begin_frame();
     slice_shown(sidebar, None);
     let mut pictures = Vec::new();
@@ -267,7 +267,7 @@ mod windows {
         EntityId::from((1_u64 << 32) | 23)
     }
 
-    /// Draws as `QuillApp` does: a picture of its own, one in a cached
+    /// Draws as `OxiApp` does: a picture of its own, one in a cached
     /// slice that rendered once and replays since, and a slice that renders
     /// every frame.
     struct MainWindow {
@@ -475,7 +475,7 @@ mod windows {
         cx.run_until_parked();
         let chat = cx.open_window(size(px(200.), px(200.)), |_, cx| StillWindow {
             cache: cx
-                .new(|_| BoundedImageCache::for_window(quill::ids::ChatId(1), Default::default())),
+                .new(|_| BoundedImageCache::for_window(oxi::ids::ChatId(1), Default::default())),
             shown: Some(picture()),
         });
         let chat_view = chat.root(cx).expect("the chat view");
@@ -530,7 +530,7 @@ mod windows {
     }
 
     /// The main window closed while a chat window played stickers grew as
-    /// fast on a Mac, and with no window open Quill kept 657 MB of retired
+    /// fast on a Mac, and with no window open Oxiplane kept 657 MB of retired
     /// pictures. A closed window shows nothing; with none open, everything
     /// retired goes, and so does what is retired later.
     #[gpui_kit::test]

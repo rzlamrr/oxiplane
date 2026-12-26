@@ -6,8 +6,8 @@
 //! request's answer never lands in it.
 
 use crate::ui::peer_color_dialog::ApplyStage;
-use quill::ids::RequestId;
-use quill::state::{Answer, RequestAcks};
+use oxi::ids::RequestId;
+use oxi::state::{Answer, RequestAcks};
 
 fn applying(ids: &[u64]) -> ApplyStage {
     ApplyStage::Applying {
@@ -91,7 +91,7 @@ fn leaving_the_account_forgets_the_applys_waiting_answers(cx: &mut gpui_kit::Tes
 /// color link) keeps the box and its answers, and edits wait for them.
 #[gpui_kit::test]
 fn an_apply_on_its_way_keeps_its_box_and_refuses_edits(cx: &mut gpui_kit::TestAppContext) {
-    use quill::peer_color::PeerColorTab;
+    use oxi::peer_color::PeerColorTab;
     let (app, mut vcx) =
         crate::ui::notifications::viewer_progress_tests::open_app(cx, "ready-privacy");
     app.update(&mut vcx, |app, cx| {

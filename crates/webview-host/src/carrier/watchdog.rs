@@ -1,22 +1,22 @@
-//! Keeps a carrier from outliving Quill.
+//! Keeps a carrier from outliving Oxiplane.
 //!
 //! The command reader runs on its own thread from before the web view is
-//! built. When Quill's end of the pipe closes (Quill quit, crashed or was
+//! built. When Oxiplane's end of the pipe closes (Oxiplane quit, crashed or was
 //! killed) or sends something unusable, it asks the loop to exit and, if
 //! the loop has not managed to within [`HANGUP_GRACE`] (its thread stuck in
 //! the web view), ends the process itself. On Linux the kernel also kills
 //! the helper when the thread that started it goes.
 
-use quill_webview_protocol::carrier::{
+use oxi_webview_protocol::carrier::{
     CLOSED_HANGUP_GRACE, CarrierCommand, MAX_DELIVERY_BYTES, base64_len,
 };
-use quill_webview_protocol::decode;
-use quill_webview_protocol::lines::{Line, read_bounded_line};
+use oxi_webview_protocol::decode;
+use oxi_webview_protocol::lines::{Line, read_bounded_line};
 use std::time::Duration;
 
-/// How long the event loop gets to exit on its own after Quill hangs up.
+/// How long the event loop gets to exit on its own after Oxiplane hangs up.
 const HANGUP_GRACE: Duration = Duration::from_millis(300);
-/// The same once Quill has sent `close`, which it always follows by
+/// The same once Oxiplane has sent `close`, which it always follows by
 /// hanging up: the loop may still be telling the page and then, on
 /// Windows, waiting for WebView2's browser process. Cutting that wait
 /// short leaves the data folder held. The order of these deadlines is
@@ -24,7 +24,7 @@ const HANGUP_GRACE: Duration = Duration::from_millis(300);
 const CLOSED_GRACE: Duration = CLOSED_HANGUP_GRACE;
 
 /// Read the rest of stdin, one command per line, handing each to `deliver`
-/// until it returns `false` (the loop is gone). Never returns after Quill
+/// until it returns `false` (the loop is gone). Never returns after Oxiplane
 /// hangs up: the process ends.
 pub(super) fn read_commands(
     mut input: impl std::io::BufRead,
@@ -82,7 +82,7 @@ pub(super) fn tick_every(
     mut wake: impl FnMut() -> bool + Send + 'static,
 ) -> std::io::Result<()> {
     std::thread::Builder::new()
-        .name("quill-carrier-ticks".into())
+        .name("oxi-carrier-ticks".into())
         .spawn(move || {
             loop {
                 std::thread::sleep(every);
@@ -98,7 +98,7 @@ pub(super) fn tick_every(
 /// when no thread could be started.
 pub(super) fn wake_after(after: Duration, wake: impl FnOnce() + Send + 'static) -> bool {
     std::thread::Builder::new()
-        .name("quill-carrier-timer".into())
+        .name("oxi-carrier-timer".into())
         .spawn(move || {
             std::thread::sleep(after);
             wake();

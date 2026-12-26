@@ -5,16 +5,16 @@ use super::early_connect::First;
 use crate::ui::status_note::StatusNote;
 use futures_channel::oneshot;
 use gpui_kit::Task;
-use quill::auth::{StartupFailure, view_for};
-use quill::connect::{
+use oxi::auth::{StartupFailure, view_for};
+use oxi::connect::{
     ConnectBlocker, ConnectGate, LiveConnect, evaluate_gate, start_prepared_live_connect,
 };
-use quill::credentials::TelegramCredentials;
-use quill::diagnostics::DiscardSink;
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr};
-use quill::platform::SecretStore;
-use quill::telegram::envelope::AuthorizationState;
+use oxi::credentials::TelegramCredentials;
+use oxi::diagnostics::DiscardSink;
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr};
+use oxi::platform::SecretStore;
+use oxi::telegram::envelope::AuthorizationState;
 use std::sync::Arc;
 
 /// Where the startup connection stands while there is no client to ask
@@ -109,7 +109,7 @@ impl ScreenWorkers {
     }
 }
 
-impl super::app::QuillApp {
+impl super::app::OxiApp {
     /// A worker preparing the screen's connection starts. The work that
     /// waits for the account folders (`after_closing`) is looked at again
     /// when the claim is released, also when the connection that asked for
@@ -131,7 +131,7 @@ impl super::app::QuillApp {
 /// (under the app root) and the prepared client or why there is none.
 pub(super) type Prepared = (
     Option<(std::path::PathBuf, Vec<AccountKey>)>,
-    Result<(TelegramCredentials, quill::connect::PreparedConnect), ConnectBlocker>,
+    Result<(TelegramCredentials, oxi::connect::PreparedConnect), ConnectBlocker>,
 );
 
 /// `swept`: folders the startup sweep just deleted (their records are
@@ -141,22 +141,22 @@ pub(super) fn prepare_startup(
     root: Option<std::path::PathBuf>,
     secrets: &dyn SecretStore,
     swept: &[AccountKey],
-) -> Result<(TelegramCredentials, quill::connect::PreparedConnect), ConnectBlocker> {
+) -> Result<(TelegramCredentials, oxi::connect::PreparedConnect), ConnectBlocker> {
     if let ConnectGate::Blocked(blocker) = evaluate_gate(credentials.is_some()) {
         return Err(blocker);
     }
     let credentials = credentials.ok_or(ConnectBlocker::MissingCredentials)?;
     let root = root.ok_or(ConnectBlocker::DataFolder)?;
-    let active = quill::settings::active_account(&root);
+    let active = oxi::settings::active_account(&root);
     // A folder that could not be deleted yet is never opened.
-    if quill::settings::pending_deletes(&root)
+    if oxi::settings::pending_deletes(&root)
         .iter()
         .any(|key| key == &active && !swept.contains(key))
     {
         return Err(ConnectBlocker::DataFolder);
     }
-    let prepared = quill::connect::prepare_connect(&root, active, secrets, &credentials)?;
-    quill::launch_lines::open(&prepared.paths, &prepared.database_key);
+    let prepared = oxi::connect::prepare_connect(&root, active, secrets, &credentials)?;
+    oxi::launch_lines::open(&prepared.paths, &prepared.database_key);
     Ok((credentials, prepared))
 }
 
@@ -186,7 +186,7 @@ pub(super) fn live_status_for(auth: &AuthorizationState) -> String {
 /// in cold launches.
 const LAUNCH_CHATS_WAIT: std::time::Duration = std::time::Duration::from_millis(50);
 
-impl super::app::QuillApp {
+impl super::app::OxiApp {
     /// Apply what TDLib answered while the window was being set up, so the
     /// first frame draws it instead of the one after the poll loop's
     /// first tick.
@@ -198,9 +198,9 @@ impl super::app::QuillApp {
     /// (docs/decisions/launch-warm-waits.md).
     pub fn poll_before_first_frame(&mut self, cx: &mut gpui_kit::Context<Self>) {
         if cfg!(target_os = "macos") && self.live.is_some() {
-            use quill::telegram::hub::{LAUNCH_CHATS, LaunchWait};
-            quill::startup_trace::mark("chats_wait");
-            quill::startup_trace::mark(match LAUNCH_CHATS.wait(LAUNCH_CHATS_WAIT) {
+            use oxi::telegram::hub::{LAUNCH_CHATS, LaunchWait};
+            oxi::startup_trace::mark("chats_wait");
+            oxi::startup_trace::mark(match LAUNCH_CHATS.wait(LAUNCH_CHATS_WAIT) {
                 LaunchWait::Came => "chats_came",
                 LaunchWait::Capped => "chats_capped",
                 LaunchWait::Skipped => "chats_skipped",
@@ -221,7 +221,7 @@ impl super::app::QuillApp {
         if self.connect_waits_for_unlock() {
             return;
         }
-        quill::startup_trace::mark("connect_start");
+        oxi::startup_trace::mark("connect_start");
         self.connect.replace_client();
         let credentials = self.credentials.clone();
         // A connection already being made ends with its stage.
@@ -233,7 +233,7 @@ impl super::app::QuillApp {
         // The run's first connection was begun in `main`.
         let early = match super::early_connect::take() {
             Some(First::Opened { swept, client }) if self.live.is_none() => {
-                quill::startup_trace::mark("prepare_done");
+                oxi::startup_trace::mark("prepare_done");
                 self.finish_sweep(&swept.0, &swept.1);
                 self.open_client(*client, cx);
                 // TDLib has been opening its database while the window was
@@ -265,7 +265,7 @@ impl super::app::QuillApp {
         // screen-scope: connecting puts the prepared client on the screen, replacing what is there; the stage holds the task, so a restart or an adopted client ends it.
         let task = Self::spawn_app(cx, async move |this, cx| {
             let (swept, prepared) = connect.await;
-            quill::startup_trace::mark("prepare_done");
+            oxi::startup_trace::mark("prepare_done");
             // A deletion that waits for this preparation is woken by the
             // worker's claim (`begin_screen_worker`).
             let _ = this.update(cx, |this, _| {
@@ -330,7 +330,7 @@ impl super::app::QuillApp {
     /// Open the prepared client on screen (its database is not in use).
     fn open_prepared(
         &mut self,
-        prepared: Result<(TelegramCredentials, quill::connect::PreparedConnect), ConnectBlocker>,
+        prepared: Result<(TelegramCredentials, oxi::connect::PreparedConnect), ConnectBlocker>,
         cx: &mut gpui_kit::Context<Self>,
     ) {
         let opened = if self.disk.is_full() {
@@ -354,16 +354,16 @@ impl super::app::QuillApp {
         self.auth_demo.stage = ConnectStage::Idle;
         match result {
             Ok(mut live) => {
-                quill::startup_trace::mark("client_open");
+                oxi::startup_trace::mark("client_open");
                 live.driver.set_stream_volume(self.players.volume());
                 // The first client of a run was opened before the app
                 // could flip the switch (`early_connect`): it takes the
                 // app's value as it joins.
                 live.driver
-                    .read_desktop_notifications(quill::settings::safe_app_root().as_deref());
+                    .read_desktop_notifications(oxi::settings::safe_app_root().as_deref());
                 live.driver
                     .session
-                    .set_message_filters(quill::oxi::filters::current());
+                    .set_message_filters(oxi::oxi::filters::current());
                 self.disk.seed(&mut live.driver);
                 self.put_on_screen(live);
             }
@@ -376,7 +376,7 @@ impl super::app::QuillApp {
             Err(ConnectBlocker::LockedStore) if self.connect_waits_for_unlock() => {}
             Err(blocker) => match blocker.startup_failure() {
                 Some(failure) => {
-                    eprintln!("quill: no client: {}", blocker.user_message());
+                    eprintln!("oxi: no client: {}", blocker.user_message());
                     self.auth_demo.stage = ConnectStage::Blocked(failure);
                     self.connection.clear_note();
                 }
@@ -402,7 +402,7 @@ impl super::app::QuillApp {
 mod tests {
     use super::{ConnectStage, ScreenWorkers};
     use gpui_kit::Task;
-    use quill::platform::MemorySecretStore;
+    use oxi::platform::MemorySecretStore;
 
     #[test]
     fn a_worker_holds_the_claim_until_it_ends() {
@@ -434,7 +434,7 @@ mod tests {
     fn preparation_without_credentials_does_not_open_keychain_or_a_client() {
         assert!(matches!(
             super::prepare_startup(None, None, &MemorySecretStore::new(), &[]),
-            Err(quill::connect::ConnectBlocker::MissingCredentials)
+            Err(oxi::connect::ConnectBlocker::MissingCredentials)
         ));
     }
 }

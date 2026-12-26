@@ -7,7 +7,7 @@
 //!
 //! One departure: the characters markers are made of count as separators.
 //! Telegram Desktop turns a span into a tag the moment it is closed, so its
-//! markers never meet; Quill writes nested and adjacent spans as markup
+//! markers never meet; Oxiplane writes nested and adjacent spans as markup
 //! (`**_x_**`) and has to read them back.
 
 /// Written by the markup writer between a marker and a neighbouring word

@@ -1,17 +1,17 @@
 //! Push-to-talk release delay slider in Settings > Calls (tdesktop
 //! `calls_group_settings.cpp`: a media slider with 201 positions, 0 to 2 s in
 //! 10 ms steps, and a "Release delay: N ms" label). The positions and the
-//! label text live in `quill::calls::ptt`.
+//! label text live in `oxi::calls::ptt`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::*;
-use quill::calls::ptt::{DELAY_STEPS, delay_by_index, delay_label, index_for_delay};
-use quill::lang::{keys, tr};
+use oxi::calls::ptt::{DELAY_STEPS, delay_by_index, delay_label, index_for_delay};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Create the slider on first use, seeded from the saved delay.
     pub(super) fn ensure_ptt_delay_slider(&mut self, cx: &mut Context<Self>) {
         if self.settings.ptt_delay_slider.is_some() {

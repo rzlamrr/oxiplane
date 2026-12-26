@@ -1,10 +1,10 @@
 //! Settings → Language: the open box and the packs used before
 //! (docs/decisions/language-packs.md).
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::lang::prefs::LanguageChoice;
+use oxi::lang::prefs::LanguageChoice;
 
 /// The Language box while it is open.
 pub(crate) struct LanguageBox {
@@ -50,8 +50,8 @@ enum WriteStage {
 }
 
 impl LanguageWrites {
-    pub(super) fn new(cx: &mut Context<QuillApp>) -> Self {
-        let flush = cx.on_app_quit(|app: &mut QuillApp, _| {
+    pub(super) fn new(cx: &mut Context<OxiApp>) -> Self {
+        let flush = cx.on_app_quit(|app: &mut OxiApp, _| {
             let pending = app.language.writes.take_pending();
             async move {
                 for task in pending {
@@ -68,7 +68,7 @@ impl LanguageWrites {
     pub(super) fn spawn(
         &mut self,
         file: LanguageFile,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         write: impl FnOnce() + Send + 'static,
     ) {
         let Some(stage) = self.files.get_mut(file as usize) else {
@@ -107,14 +107,14 @@ pub(crate) struct LanguageUi {
 impl LanguageUi {
     /// Loads the recent packs and, outside screenshot demos, installs the
     /// strings the last run used so the first frame is already translated.
-    pub(super) fn new(demo: bool, cx: &mut Context<QuillApp>) -> Self {
-        let root = (!demo).then(quill::settings::safe_app_root).flatten();
+    pub(super) fn new(demo: bool, cx: &mut Context<OxiApp>) -> Self {
+        let root = (!demo).then(oxi::settings::safe_app_root).flatten();
         let recent = root
             .as_deref()
-            .map(quill::lang::prefs::load_recent)
+            .map(oxi::lang::prefs::load_recent)
             .unwrap_or_default();
         if let Some(root) = root.as_deref() {
-            super::language_ui::install_pack(quill::lang::prefs::load_cached_snapshot(root), cx);
+            super::language_ui::install_pack(oxi::lang::prefs::load_cached_snapshot(root), cx);
         }
         Self {
             open: None,

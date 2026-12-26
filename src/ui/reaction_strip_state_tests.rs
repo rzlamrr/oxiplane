@@ -2,37 +2,37 @@
 //! placeholder only while the request is in flight, the strip once they
 //! arrive, nothing when they are unavailable (tdesktop skips the selector
 //! when it has no reactions, `AttachSelectorToMenu`).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Focusable, Modifiers, TestAppContext, VisualTestContext, point, px, size,
 };
-use quill::connect::{ConnectDriver, RecordingSender, prepare_connect};
-use quill::credentials::TelegramCredentials;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{AccountKey, ChatId, MessageId};
-use quill::platform::MemorySecretStore;
-use quill::state::{MessageReactionsState, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::connect::{ConnectDriver, RecordingSender, prepare_connect};
+use oxi::credentials::TelegramCredentials;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{AccountKey, ChatId, MessageId};
+use oxi::platform::MemorySecretStore;
+use oxi::state::{MessageReactionsState, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
 const CHAT: ChatId = ChatId(11);
 const MESSAGE: MessageId = MessageId(101);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -42,10 +42,10 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -59,7 +59,7 @@ fn frames(cx: &mut VisualTestContext) {
 }
 
 fn show_menu_with(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
     state: Option<MessageReactionsState>,
 ) {
@@ -119,7 +119,7 @@ fn placeholder_shows_only_while_loading(cx: &mut TestAppContext) {
         &app,
         vcx,
         Some(MessageReactionsState::Loading {
-            request: quill::ids::RequestId(1),
+            request: oxi::ids::RequestId(1),
         }),
     );
     assert!(has(vcx, "reaction-strip-loading"));
@@ -206,7 +206,7 @@ fn clicking_away_resets_the_options_like_escape(cx: &mut TestAppContext) {
         &app,
         vcx,
         Some(MessageReactionsState::Loading {
-            request: quill::ids::RequestId(1),
+            request: oxi::ids::RequestId(1),
         }),
     );
     assert!(has(vcx, "reaction-strip-loading"));
@@ -236,7 +236,7 @@ fn driver_state(answer: bool) -> Option<MessageReactionsState> {
         api_id: 99,
         api_hash: "unit-test-hash-not-for-network".into(),
     };
-    let dir = quill::scratch::unique_dir("quill-reaction-strip");
+    let dir = oxi::scratch::unique_dir("oxi-reaction-strip");
     let store = MemorySecretStore::new();
     let prepared =
         prepare_connect(&dir, AccountKey::primary(), &store, &credentials).expect("prepare");
@@ -307,7 +307,7 @@ fn driver_answer_renders_the_strip(cx: &mut TestAppContext) {
 
 const OUTGOING: MessageId = MessageId(102);
 
-fn make_secret(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn make_secret(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|_, cx| {
         app.update(cx, |app, _| {
             if let Some(chat) = app
@@ -315,16 +315,16 @@ fn make_secret(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
                 .as_mut()
                 .and_then(|session| session.chats.get_mut(&CHAT.0))
             {
-                chat.kind = quill::telegram::envelope::ChatKind::Secret {
+                chat.kind = oxi::telegram::envelope::ChatKind::Secret {
                     secret_chat_id: 9,
-                    user_id: quill::ids::UserId(CHAT.0),
+                    user_id: oxi::ids::UserId(CHAT.0),
                 };
             }
         });
     });
 }
 
-fn open_menu(app: &Entity<QuillApp>, cx: &mut VisualTestContext, message_id: MessageId) {
+fn open_menu(app: &Entity<OxiApp>, cx: &mut VisualTestContext, message_id: MessageId) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.open_message_menu(
@@ -383,7 +383,7 @@ fn a_secret_chat_selection_offers_no_forward(cx: &mut TestAppContext) {
     assert!(!has(vcx, "selection-report"));
 }
 
-fn select_message(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn select_message(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|_, cx| {
         app.update(cx, |app, cx| {
             app.close_message_menu();
@@ -400,7 +400,7 @@ fn a_secret_chat_ignores_the_quick_reaction(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     make_secret(&app, vcx);
-    let chips = |app: &QuillApp| {
+    let chips = |app: &OxiApp| {
         let session = app.demo_session.as_ref().expect("demo session");
         session.histories[&CHAT.0].messages[&OUTGOING.0]
             .interaction_info
@@ -411,7 +411,7 @@ fn a_secret_chat_ignores_the_quick_reaction(cx: &mut TestAppContext) {
             let before = chips(app);
             if let Some(session) = app.demo_session.as_mut() {
                 session.stickers.default_reaction =
-                    Some(quill::state::ReactionChoice::Emoji("👍".to_string()));
+                    Some(oxi::state::ReactionChoice::Emoji("👍".to_string()));
             }
             app.quick_react(CHAT, OUTGOING, cx);
             assert_eq!(chips(app), before);

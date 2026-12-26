@@ -8,30 +8,30 @@
 //! instead (tdesktop `ShowCollectibleUsername`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::earn::ton_icon;
 use super::message_text::format_unix_date_time;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::status_note::StatusNote;
 use crate::ui::os_open::open_link_in;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::collectible_info::{
+use oxi::collectible_info::{
     CollectibleKind, CollectibleLookup, LookupSpec, copy_label, crypto_text, fiat_text,
     format_entity, info_prefix, title_parts, word_range,
 };
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
 use std::cell::Cell;
 use std::rc::Rc;
 
 /// The error text `COLLECTIBLE_NOT_FOUND` leaves in a failed lookup.
 const NOT_FOUND: &str = "COLLECTIBLE_NOT_FOUND";
 
-impl QuillApp {
+impl OxiApp {
     /// Ask for a tapped collectible item; the box opens with the answer.
     pub(in crate::ui) fn open_collectible_info(
         &mut self,
@@ -92,7 +92,7 @@ impl QuillApp {
         cx.notify();
     }
 
-    fn session_hub_mut(&mut self) -> Option<&mut quill::premium_hub::PremiumHub> {
+    fn session_hub_mut(&mut self) -> Option<&mut oxi::premium_hub::PremiumHub> {
         if let Some(live) = self.live.as_mut() {
             Some(&mut live.driver.session.payments.hub)
         } else {
@@ -117,13 +117,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_collectible_info_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CollectibleInfo, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CollectibleInfo, |this, _, cx| {
                 this.close_collectible_info(cx);
             });
         app.update(cx, |this, cx| {
@@ -141,7 +141,7 @@ impl QuillApp {
                 let roots = this.media_display_roots();
                 this.session()
                     .and_then(|s| s.chat_photo_path(chat))
-                    .and_then(|path| quill::local_path::sandboxed_display_path(path, &roots))
+                    .and_then(|path| oxi::local_path::sandboxed_display_path(path, &roots))
             });
 
             // "{entity} is a collectible … that belongs to": the entity
@@ -282,7 +282,7 @@ crate::ui::shell::register_dialogs! {
                     .is_some_and(|lookup| lookup.info().is_some())
             })
         },
-        QuillApp::build_collectible_info_dialog,
+        OxiApp::build_collectible_info_dialog,
     )
     .close(|app, _, cx| app.close_collectible_info(cx)),
 }

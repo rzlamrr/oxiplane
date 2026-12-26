@@ -92,7 +92,7 @@ fn reactions(id: i32, reacted: bool) -> String {
     )
 }
 
-fn album(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, items: &[String]) {
+fn album(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, items: &[String]) {
     open_group(app, vcx);
     let items: Vec<&str> = items.iter().map(String::as_str).collect();
     apply(app, vcx, &items);
@@ -100,7 +100,7 @@ fn album(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, items: &[String]) 
     frames(vcx);
 }
 
-fn react(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i32, reacted: bool) {
+fn react(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i32, reacted: bool) {
     let update = reactions(id, reacted);
     apply(app, vcx, &[update.as_str()]);
     frames(vcx);

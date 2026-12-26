@@ -5,9 +5,9 @@
 //! Premium preview instead.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::folder_share::finish_dialog;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::assets::IconName;
@@ -15,13 +15,13 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
 
 /// tdesktop `kDisableSharingBoxMaxShowsCount`.
 const BOX_MAX_SHOWS: u32 = 3;
 
-impl QuillApp {
+impl OxiApp {
     /// The menu's Disable Sharing / Enable Sharing entry.
     pub(in crate::ui) fn toggle_private_sharing(
         &mut self,
@@ -49,7 +49,7 @@ impl QuillApp {
         } else {
             self.dismiss_profile_modal();
             self.open_premium_at(
-                quill::premium_hub::PremiumFeature::ProtectPrivateChatContent,
+                oxi::premium_hub::PremiumFeature::ProtectPrivateChatContent,
                 cx,
             );
         }
@@ -71,13 +71,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_disable_sharing_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::DisableSharing, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::DisableSharing, |this, _, cx| {
                 this.dialogs.disable_sharing = None;
                 cx.notify();
             });
@@ -162,7 +162,7 @@ crate::ui::shell::register_dialogs! {
     DisableSharing => DialogSpec::new(
         6150,
         |app| app.dialogs.disable_sharing.is_some(),
-        QuillApp::build_disable_sharing_dialog,
+        OxiApp::build_disable_sharing_dialog,
     )
     .close(|app, _, cx| {
             app.dialogs.disable_sharing = None;

@@ -3,7 +3,7 @@
 //! `GiftResaleBox`). A listing opens the buy box (`gift_resale_buy.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::gift_market_state::{MarketBox, ResaleBoxUi, ResaleCollection};
 use super::gift_market_ui::{BoxView, collectible_tile, price_line};
 use super::image_budget::{Fit, sized_media};
@@ -15,16 +15,16 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::gift_market::{
+use oxi::gift_market::{
     AttributeId, AttributeKind, ResaleFilter, ResaleSort, collections_label, listing_price,
     resale_count_label,
 };
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::premium_hub::group_digits;
-use quill::premium_hub::upgraded::Rarity;
-use quill::state::Session;
-use quill::telegram::envelope::StickerContent;
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::premium_hub::group_digits;
+use oxi::premium_hub::upgraded::Rarity;
+use oxi::state::Session;
+use oxi::telegram::envelope::StickerContent;
 use std::path::PathBuf;
 
 /// Grid tile width in the resale box.
@@ -82,7 +82,7 @@ fn menu_icon(sticker: Option<&(PathBuf, Option<(i32, i32)>)>, color: Option<u32>
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Opens the listings of `gift_id` (the send box's "resale" tile).
     pub(super) fn open_gift_resale(
         &mut self,
@@ -252,14 +252,14 @@ impl QuillApp {
                         .as_ref()
                         .and_then(|s| s.listings.iter().find(|l| l.gift.name == name))
                         .cloned();
-                    let recipient = recipient.unwrap_or(quill::gift_manage::GiftRecipient {
-                        sender: quill::telegram::envelope::MessageSender::User { user_id: me },
+                    let recipient = recipient.unwrap_or(oxi::gift_manage::GiftRecipient {
+                        sender: oxi::telegram::envelope::MessageSender::User { user_id: me },
                         name: String::new(),
                         is_self: true,
                         is_channel: false,
                     });
                     listing.is_some_and(|listing| {
-                        market.buy = Some(quill::gift_market::ResaleBuy::new(
+                        market.buy = Some(oxi::gift_market::ResaleBuy::new(
                             listing, recipient, false,
                         ));
                         true
@@ -550,7 +550,7 @@ fn attribute_pill(
     kind: AttributeKind,
     rows: Vec<AttributeRow>,
     filter: ResaleFilter,
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
 ) -> impl IntoElement {
     let selected = filter.selected(kind);
     let id = match kind {
@@ -642,7 +642,7 @@ fn collections_pill(
     rows: Vec<CollectionRow>,
     picked: Vec<i64>,
     max: usize,
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
 ) -> impl IntoElement {
     let full = picked.len() >= max;
     let home = rows.first().map(|row| row.gift_id);

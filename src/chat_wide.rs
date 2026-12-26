@@ -68,7 +68,7 @@ pub fn has_right_layout(outgoing: bool, wide: bool) -> bool {
 
 /// Whether a (non-service) message row shows its sender's photo.
 ///
-/// Outside the wide layout this is Quill's rule: incoming messages in
+/// Outside the wide layout this is Oxiplane's rule: incoming messages in
 /// groups. In the wide layout tdesktop gives every message a photo
 /// (`Message::hasFromPhoto` returns `mode == Wide`) and private chats may
 /// draw them (`canHaveFromUserpics` passes `_isChatWide`); channels keep

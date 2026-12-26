@@ -277,7 +277,7 @@ pub fn poll_vote_restriction_label(reason: &PollVoteRestrictionReason) -> String
 /// `pollTypeQuiz.explanation` doc (schema line 475-476) and TGX
 /// (`TGMessagePoll.java:1085-1086`): auto-shown when the user chose an
 /// *incorrect* answer. TGX also reveals it on demand via a lamp-icon tap;
-/// Quill has no lamp affordance yet, so a correct answer shows no
+/// Oxiplane has no lamp affordance yet, so a correct answer shows no
 /// explanation (documented deviation in DECISIONS.md).
 pub fn quiz_explanation(poll: &Poll) -> Option<&str> {
     match &poll.poll_type {

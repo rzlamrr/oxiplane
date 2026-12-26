@@ -4,9 +4,9 @@
 //! spam". It replaces the add/block and report bars; a bot-invite or
 //! join-request bar comes first (`Session::shows_auto_spam_bar`).
 use super::*;
-use quill::state::Session;
+use oxi::state::Session;
 
-impl QuillApp {
+impl OxiApp {
     /// A debug build reserves this builder's whole frame on entry, so it
     /// stays out of `chat_action_bar_view` (docs/decisions/main-thread-stack.md).
     #[inline(never)]

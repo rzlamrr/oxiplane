@@ -2,7 +2,7 @@
 //! there. Replacing or dropping the stage drops the timer, so a newer save
 //! restarts it and a close ends it.
 use gpui_kit::Task;
-use quill::viewer_extras::SavedToast;
+use oxi::viewer_extras::SavedToast;
 
 #[derive(Default)]
 pub(in crate::ui) enum SavedToastStage {

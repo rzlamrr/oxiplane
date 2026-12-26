@@ -1,6 +1,6 @@
 //! Screenshot demo of the New Story sheet (`ready-story-sheet`). The
 //! composer opens over the chat list with three places to post to, one of
-//! them a channel named in Hebrew. `QUILL_DEMO_STORY_SHEET` picks the scene:
+//! them a channel named in Hebrew. `OXI_DEMO_STORY_SHEET` picks the scene:
 //!
 //! - `photo` (the default): a photo picked, ready to post;
 //! - `empty`: nothing picked yet, the drop place;
@@ -12,14 +12,14 @@
 //!   back to it (the editor's areas, so no sticker fields).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::demo_media_allowlist;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::state::fetch::Fetch;
-use quill::story_composer::StoryPrivacy;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::state::fetch::Fetch;
+use oxi::story_composer::StoryPrivacy;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -28,7 +28,7 @@ register_demos![
         "ready-story-sheet",
         "screenshot demo — the New Story sheet with its media and choices"
     )
-    .setup(QuillApp::demo_story_sheet),
+    .setup(OxiApp::demo_story_sheet),
 ];
 
 const DEV_CHANNEL: i64 = 9101;
@@ -41,9 +41,9 @@ const CHATS: [&str; 3] = [
     r#"{"@type":"updateNewChat","chat":{"id":9103,"title":"מועדון המרק והסלט core","type":{"@type":"chatTypeSupergroup","supergroup_id":9103,"is_channel":false},"unread_count":0}}"#,
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_story_sheet(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let scene = std::env::var("QUILL_DEMO_STORY_SHEET").unwrap_or_default();
+        let scene = std::env::var("OXI_DEMO_STORY_SHEET").unwrap_or_default();
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             let sink: Arc<dyn DiagnosticSink> = self.demo_ui.sink.clone();

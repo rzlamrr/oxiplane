@@ -2,19 +2,19 @@
 //! of the chat layout until the account is ready.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::auth::{AuthAction, AuthView};
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::AuthorizationState;
+use oxi::auth::{AuthAction, AuthView};
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::AuthorizationState;
 
 const CARD_WIDTH: f32 = 380.;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn onboarding(
         &mut self,
         auth: &AuthView,
@@ -36,7 +36,7 @@ impl QuillApp {
         let busy = self.auth_submit_busy();
         let can_qr = signin_open
             && !bot_form
-            && quill::auth::can_request_qr_login(&self.current_auth())
+            && oxi::auth::can_request_qr_login(&self.current_auth())
             && (self.live.is_some() || self.auth_demo.demo_inputs);
         let live_or_demo = self.live.is_some() || self.auth_demo.demo_inputs;
         let show_retry = matches!(auth.action, AuthAction::StartupFailed)
@@ -192,7 +192,7 @@ impl QuillApp {
                 ..
             } = &state
             && let Some(mailto) =
-                quill::signin::premium_support_mailto(support_email_address, support_email_subject)
+                oxi::signin::premium_support_mailto(support_email_address, support_email_subject)
         {
             form = form.child(
                 Button::new("premium-support")
@@ -243,7 +243,7 @@ impl QuillApp {
             };
             card = card.child(
                 Button::new("signin-back-to-account")
-                    .label(quill::lang::tr_with(
+                    .label(oxi::lang::tr_with(
                         keys::Q_MISC_BACK_TO_ACCOUNT,
                         &[("account", &name)],
                     ))
@@ -260,11 +260,11 @@ impl QuillApp {
             div()
                 .id("auth-unofficial-notice")
                 .role(Role::Label)
-                .aria_label(quill::about::INTRO_NOTICE)
+                .aria_label(oxi::about::INTRO_NOTICE)
                 .text_xs()
                 .text_center()
                 .text_color(cx.theme().muted_foreground)
-                .child(quill::about::INTRO_NOTICE),
+                .child(oxi::about::INTRO_NOTICE),
         );
         div()
             .id("onboarding")

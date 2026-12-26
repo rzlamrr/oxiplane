@@ -1,22 +1,22 @@
 //! The profile's More menu (tdesktop `Filler::fillProfileActions` in
-//! `window_peer_menu.cpp`). `quill::profile_actions` picks the entries;
-//! this file gathers their facts, labels them and runs Quill's existing
+//! `window_peer_menu.cpp`). `oxi::profile_actions` picks the entries;
+//! this file gathers their facts, labels them and runs Oxiplane's existing
 //! flow for each.
 #![deny(clippy::indexing_slicing)]
 
 use super::action_row::ProfileTarget;
 use crate::ui::GroupSettingsView;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::profile_actions::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::profile_actions::{
     ManageLabel, MenuFacts, ProfileMenuEntry, ProfilePeerKind, profile_menu_entries,
 };
-use quill::state::InfoPanelTarget;
-use quill::suggested_posts::DirectMessagesRole;
+use oxi::state::InfoPanelTarget;
+use oxi::suggested_posts::DirectMessagesRole;
 
 /// A folder of the Add to folder submenu: id, name, holds the chat.
 type FolderChoice = (i32, String, bool);
@@ -29,7 +29,7 @@ pub(in crate::ui) struct ProfileMenuModel {
     folders: Vec<FolderChoice>,
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn profile_menu_model(&self, target: ProfileTarget) -> ProfileMenuModel {
         let facts = self.profile_menu_facts(target);
         let folders = match (self.session(), target.chat) {
@@ -226,9 +226,9 @@ impl QuillApp {
             E::Monetization => {
                 if let Some(id) = chat {
                     self.open_earn(
-                        quill::earn::EarnPanel::Revenue {
-                            peer: quill::earn::EarnPeer::Chat(id.0),
-                            screen: quill::earn::EarnScreen::Monetization,
+                        oxi::earn::EarnPanel::Revenue {
+                            peer: oxi::earn::EarnPeer::Chat(id.0),
+                            screen: oxi::earn::EarnScreen::Monetization,
                         },
                         window,
                         cx,
@@ -312,7 +312,7 @@ impl QuillApp {
 pub(in crate::ui) fn fill_profile_menu(
     mut menu: PopupMenu,
     model: &ProfileMenuModel,
-    owner: &WeakEntity<QuillApp>,
+    owner: &WeakEntity<OxiApp>,
     window: &mut Window,
     cx: &mut Context<PopupMenu>,
 ) -> PopupMenu {

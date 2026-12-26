@@ -4,10 +4,10 @@
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::video_player::controls::SliderDrag;
-use quill::clock::Instant;
-use quill::lang::{keys, tr, tr_with};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// MED1: `SliderEvent` sink for the viewer video seek slider. Drag
     /// previews the position; release seeks the clock and restarts the sound
     /// at the new offset (the history-row `on_seek_event` pattern).
@@ -83,7 +83,7 @@ impl QuillApp {
         }
     }
 
-    /// A viewer playback key (see `quill::media_viewer::viewer_key_action`).
+    /// A viewer playback key (see `oxi::media_viewer::viewer_key_action`).
     /// `true` when the key was consumed.
     pub(in crate::ui) fn handle_viewer_key(
         &mut self,
@@ -143,8 +143,8 @@ impl QuillApp {
     ) {
         if self.viewer.extra.video_fullscreen.is_on() {
             self.viewer_leave_video_fullscreen();
-        } else if !quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Window,
+        } else if !oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Window,
         ) {
             let (mode, toggle) = self
                 .viewer
@@ -311,7 +311,7 @@ impl QuillApp {
     /// Apply a playback speed from the speed dial (slider or preset) to the
     /// active track and the viewer video.
     pub(in crate::ui) fn set_playback_speed(&mut self, speed: f64, cx: &mut Context<Self>) {
-        let next = quill::viewer_extras::clamp_speed(speed);
+        let next = oxi::viewer_extras::clamp_speed(speed);
         self.players.speed = next;
         self.viewer.controls.end_speed_drag();
         // A chosen speed ends a Space hold (the rate is set below).
@@ -357,8 +357,8 @@ impl QuillApp {
         }
         let slider = cx.new(|_| {
             SliderState::new()
-                .min(quill::viewer_extras::SPEED_MIN as f32)
-                .max(quill::viewer_extras::SPEED_MAX as f32)
+                .min(oxi::viewer_extras::SPEED_MIN as f32)
+                .max(oxi::viewer_extras::SPEED_MAX as f32)
                 .step(0.1)
                 .default_value(self.players.speed as f32)
         });
@@ -368,11 +368,11 @@ impl QuillApp {
             this.in_window_scope(scope, cx, |this, cx| match event {
                 SliderEvent::Change(value) => {
                     this.viewer.controls.drag =
-                        SliderDrag::Speed(quill::viewer_extras::snap_speed(f64::from(value.end())));
+                        SliderDrag::Speed(oxi::viewer_extras::snap_speed(f64::from(value.end())));
                     cx.notify();
                 }
                 SliderEvent::Release(value) => {
-                    let speed = quill::viewer_extras::snap_speed(f64::from(value.end()));
+                    let speed = oxi::viewer_extras::snap_speed(f64::from(value.end()));
                     this.set_playback_speed(speed, cx);
                     this.viewer_note_activity(cx);
                 }
@@ -480,7 +480,7 @@ impl QuillApp {
 
     /// MED1: short "1.5×" style label for the speed button.
     pub(in crate::ui) fn speed_label(speed: f64) -> String {
-        quill::viewer_extras::speed_label(speed)
+        oxi::viewer_extras::speed_label(speed)
     }
 
     /// MED1: mute toggle — 0 volume remembers the previous level and
@@ -596,7 +596,7 @@ impl QuillApp {
             let updated = this.update(cx, |this, cx| {
                 if this.viewer.clip.player().is_none() {
                     if this.active_playback_id().is_none() {
-                        quill::media_session::publish(None);
+                        oxi::media_session::publish(None);
                     }
                     return;
                 }
@@ -623,7 +623,7 @@ impl QuillApp {
                 // keep showing it, unless something else plays.
                 let _ = this.main().update(cx, |this, _| {
                     if this.viewer.clip.player().is_none() && this.active_playback_id().is_none() {
-                        quill::media_session::publish(None);
+                        oxi::media_session::publish(None);
                     }
                 });
             }

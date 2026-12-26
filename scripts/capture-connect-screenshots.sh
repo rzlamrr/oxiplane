@@ -7,12 +7,12 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-$ROOT/docs/screenshots}"
 mkdir -p "$OUT"
 
-DISPLAY_NUM="${QUILL_XVFB_DISPLAY:-99}"
+DISPLAY_NUM="${OXI_XVFB_DISPLAY:-99}"
 export DISPLAY=":${DISPLAY_NUM}"
 export LIBGL_ALWAYS_SOFTWARE=1
 export WGPU_BACKEND=vulkan
 export VK_ICD_FILENAMES="${VK_ICD_FILENAMES:-/usr/share/vulkan/icd.d/lvp_icd.json}"
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/quill-xdg-runtime}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/oxi-xdg-runtime}"
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"
 
@@ -30,7 +30,7 @@ fi
 capture_one() {
   local kind="$1"
   local png="$2"
-  local marker="$OUT/.quill-ready-${kind}"
+  local marker="$OUT/.oxi-ready-${kind}"
   rm -f "$marker"
   echo "==> demo ${kind} → ${png}"
   cargo run --features ui --quiet -- --screenshot-demo "$kind" "$OUT" &
@@ -40,7 +40,7 @@ capture_one() {
       break
     fi
     if ! kill -0 "$APP_PID" 2>/dev/null; then
-      echo "quill exited before ready marker" >&2
+      echo "oxi exited before ready marker" >&2
       wait "$APP_PID" || true
       return 1
     fi

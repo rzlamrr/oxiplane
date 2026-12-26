@@ -1,15 +1,15 @@
 //! Settings, "Quick reaction": Premium accounts can pick a custom emoji.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::settings_catalog::Page;
-use quill::state::ReactionChoice;
+use oxi::ids::{ChatId, MessageId};
+use oxi::settings_catalog::Page;
+use oxi::state::ReactionChoice;
 
 fn frames(vcx: &mut VisualTestContext) {
     for _ in 0..3 {
@@ -19,41 +19,41 @@ fn frames(vcx: &mut VisualTestContext) {
 }
 
 /// Settings, Chats, with installed custom emoji packs.
-fn settings(cx: &mut TestAppContext, premium: bool) -> (Entity<QuillApp>, VisualTestContext) {
+fn settings(cx: &mut TestAppContext, premium: bool) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(2400.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-chats");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     app.update(&mut vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         session.payments.premium_option = Some(premium);
         // One installed pack with its sticker, as TDLib brings them.
-        let sticker = quill::telegram::envelope::StickerItem {
+        let sticker = oxi::telegram::envelope::StickerItem {
             custom_emoji_id: Some(10),
             id: 10,
             set_id: 1,
             emoji: "\u{1f600}".into(),
             width: 100,
             height: 100,
-            format: quill::telegram::envelope::StickerFormat::Webp,
-            file_id: quill::ids::FileId(0),
+            format: oxi::telegram::envelope::StickerFormat::Webp,
+            file_id: oxi::ids::FileId(0),
             thumb_file_id: None,
             thumb_width: 0,
             thumb_height: 0,
             premium: None,
         };
         session.stickers.emoji.lists.installed.succeed(vec![
-            quill::telegram::envelope::StickerSetInfo {
+            oxi::telegram::envelope::StickerSetInfo {
                 id: 1,
                 title: "Faces".into(),
                 name: "faces".into(),
@@ -92,7 +92,7 @@ fn a_premium_account_picks_a_custom_quick_reaction(cx: &mut TestAppContext) {
         let session = app.session().expect("session");
         assert_eq!(
             session.stickers.default_reaction,
-            Some(quill::state::ReactionChoice::CustomEmoji(10))
+            Some(oxi::state::ReactionChoice::CustomEmoji(10))
         );
         assert!(!app.pickers.media_panel.is_open(), "the panel closes");
     });
@@ -128,7 +128,7 @@ fn the_heart_picked_in_the_selector_is_the_reaction_tdlib_knows(cx: &mut TestApp
 const CHAT: ChatId = ChatId(11);
 
 /// The newest message of the open demo chat, and its chips' emoji.
-fn chips(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (MessageId, Vec<String>) {
+fn chips(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (MessageId, Vec<String>) {
     app.read_with(vcx, |app, _| {
         let message = app
             .session()
@@ -186,10 +186,10 @@ fn a_double_click_with_a_reaction_not_allowed_does_nothing(cx: &mut TestAppConte
     app.update(&mut vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         session.stickers.default_reaction = Some(ReactionChoice::Emoji("\u{1f525}".into()));
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-            std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+            std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
         let seq = std::sync::atomic::AtomicU64::new(session.last_seq);
-        let update = quill::telegram::client::copy_and_parse(
+        let update = oxi::telegram::client::copy_and_parse(
             r#"{"@type":"updateChatAvailableReactions","chat_id":11,"available_reactions":{"@type":"chatAvailableReactionsSome","reactions":[{"@type":"reactionTypeEmoji","emoji":"👍"}],"max_reaction_count":11}}"#,
             &seq,
             &sink,

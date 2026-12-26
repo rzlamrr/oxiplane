@@ -5,24 +5,24 @@
 //! payment method.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::country_box::{CountryBox, CountryHost};
 use crate::ui::dialogs::{NewCard, PaymentPage};
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
-use quill::country_select::CountryMode;
-use quill::lang::{keys, tr, tr_with};
-use quill::payment_card::field_edit::{
+use oxi::country_select::CountryMode;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::payment_card::field_edit::{
     EditSnapshot, FieldResult, FieldText, digits_of, edit_card_number, edit_cvc, edit_expiry,
     edit_holder_name, edit_required, parse_expiry,
 };
-use quill::payment_card::transport::Transport;
-use quill::payment_card::validate::YearMonth;
-use quill::payment_card::{
+use oxi::payment_card::transport::Transport;
+use oxi::payment_card::validate::YearMonth;
+use oxi::payment_card::{
     CardDetails, CardErrorNotice, CardField, NativeProvider, NewCredentials, TokenizeError,
     local_error, tokenize,
 };
-use quill::telegram::envelope::PaymentFormTypeData;
+use oxi::telegram::envelope::PaymentFormTypeData;
 use std::sync::Arc;
 use zeroize::Zeroizing;
 
@@ -235,7 +235,7 @@ pub(crate) fn placeholder(field: CardField) -> &'static str {
 }
 
 fn today() -> YearMonth {
-    let now = quill::local_time::civil_local(quill::local_time::now_unix());
+    let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
     YearMonth {
         year: u32::try_from(now.year).unwrap_or(0),
         month: u32::from(now.month),
@@ -262,7 +262,7 @@ fn field_text(state: &InputState) -> FieldText {
     FieldText::new(value, cursor)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "New Card..." on a Stripe or Smart Glocal checkout: the card form,
     /// focused on the number (tdesktop's `showEditCard`).
     pub(in crate::ui) fn open_card_form(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -338,7 +338,7 @@ impl QuillApp {
         let phone = session
             .my_user_id
             .and_then(|id| session.users.get(&id))
-            .map(|me| quill::phone::digits_only(&me.phone_number))
+            .map(|me| oxi::phone::digits_only(&me.phone_number))
             .unwrap_or_default();
         let countries = session
             .auth_state
@@ -346,7 +346,7 @@ impl QuillApp {
             .data()
             .cloned()
             .unwrap_or_default();
-        quill::phone::country_for_digits(&phone, &countries)
+        oxi::phone::country_for_digits(&phone, &countries)
             .map(|country| country.iso.clone())
             .unwrap_or_default()
     }
@@ -643,7 +643,7 @@ impl QuillApp {
         if self.demo_session.is_some() {
             return Arc::new(super::card_form_demo::RecordedStripe);
         }
-        Arc::new(quill::payment_card::transport::UreqTransport::default())
+        Arc::new(oxi::payment_card::transport::UreqTransport::default())
     }
 
     /// The provider answered (tdesktop's `setPaymentCredentials` or the

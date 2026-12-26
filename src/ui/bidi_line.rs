@@ -35,7 +35,7 @@ pub(crate) fn one_line(
     font_families: Vec<(Range<usize>, SharedString)>,
 ) -> AnyElement {
     let text: SharedString = text.into();
-    if quill::text::has_rtl_text(&text) {
+    if oxi::text::has_rtl_text(&text) {
         return BidiLine {
             text,
             source: BidiSource {
@@ -61,11 +61,11 @@ pub(crate) fn one_line(
 /// the picture it belongs to.
 pub(crate) fn name_line(text: impl Into<SharedString>) -> AnyElement {
     let text: SharedString = text.into();
-    let text: SharedString = match quill::display_text::filtered(&text) {
+    let text: SharedString = match oxi::display_text::filtered(&text) {
         std::borrow::Cow::Borrowed(_) => text,
         std::borrow::Cow::Owned(shown) => shown.into(),
     };
-    if quill::text::has_rtl_text(&text) {
+    if oxi::text::has_rtl_text(&text) {
         return BidiLine {
             text,
             source: BidiSource::default(),
@@ -80,10 +80,10 @@ pub(crate) fn name_line(text: impl Into<SharedString>) -> AnyElement {
 }
 
 /// [`one_line`] for plain text, without what message text drops before
-/// shaping (`quill::display_text`).
+/// shaping (`oxi::display_text`).
 pub(crate) fn one_line_plain(text: impl Into<SharedString>) -> AnyElement {
     let text: SharedString = text.into();
-    let text = match quill::display_text::filtered(&text) {
+    let text = match oxi::display_text::filtered(&text) {
         std::borrow::Cow::Borrowed(_) => text,
         std::borrow::Cow::Owned(shown) => shown.into(),
     };
@@ -95,7 +95,7 @@ pub(crate) fn one_line_plain(text: impl Into<SharedString>) -> AnyElement {
 /// by the text's own direction (`Ui::Text::String` paragraph direction); lists of names
 /// stay start-aligned and use [`one_line_plain`] instead.
 pub(crate) fn aligns_end(text: &str) -> bool {
-    quill::text::is_rtl_text(text)
+    oxi::text::is_rtl_text(text)
 }
 
 /// A wrapping block of user text (caption, description, poll question) aligned by the
@@ -113,7 +113,7 @@ pub(crate) fn aligned_block(text: impl Into<SharedString>) -> Div {
 pub(crate) fn aligned_block_to(text: impl Into<SharedString>, end: bool) -> Div {
     let text: SharedString = text.into();
     let block = div().min_w_0();
-    if quill::text::has_rtl_text(&text) {
+    if oxi::text::has_rtl_text(&text) {
         let block = block.flex();
         let block = if end {
             block.w_full().justify_end()

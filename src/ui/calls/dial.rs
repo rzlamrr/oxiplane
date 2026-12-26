@@ -1,10 +1,10 @@
 //! Starting a call: the confirm-before-calling pref, then microphone
 //! (and camera) permission, then `createCall`.
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::connect::ConnectSendError;
-use quill::lang::{Key, keys, tr};
+use oxi::connect::ConnectSendError;
+use oxi::lang::{Key, keys, tr};
 
 /// The note for a call join that did not go out: without the call library
 /// it is the same "calls are unavailable" a 1:1 call shows, else
@@ -28,7 +28,7 @@ pub(in crate::ui) enum SummaryAfterDial {
     Dismiss,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// With a live connection but no call engine (libquill_calls did not
     /// load), says calls are unavailable and returns true: nothing would
     /// play or send, so no call of any kind starts or is joined.

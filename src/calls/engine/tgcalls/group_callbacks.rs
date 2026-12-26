@@ -1,4 +1,4 @@
-//! What tgcalls tells Quill about a group call or its presentation, from
+//! What tgcalls tells Oxiplane about a group call or its presentation, from
 //! its own threads: the `qc_group_callbacks` trampolines and the context
 //! they read. `qc_group_destroy` returns only once no callback can run,
 //! and the reaper keeps the context alive until then (and past clearing
@@ -11,7 +11,7 @@ use super::SoundSlot;
 use super::callbacks::send_picture;
 use crate::calls::live_video::LiveKey;
 use crate::locks::LockExt;
-use quill_calls_sys::{
+use oxi_calls_sys::{
     QC_GROUP_QUALITY_FULL, QC_GROUP_QUALITY_MEDIUM, qc_group_broadcast_part, qc_group_callbacks,
     qc_group_level, qc_video_frame,
 };
@@ -38,7 +38,7 @@ pub(super) struct GroupContext {
     pub(super) presentation: bool,
     pub(super) shared: Arc<CallbackShared>,
     pub(super) sound: Arc<SoundSlot>,
-    /// The endpoints whose pictures Quill takes and the feed each one
+    /// The endpoints whose pictures Oxiplane takes and the feed each one
     /// goes to, by endpoint id.
     pub(super) endpoints: Mutex<HashMap<String, LiveKey>>,
     /// A conference call's encryption and media channels; `None` for a

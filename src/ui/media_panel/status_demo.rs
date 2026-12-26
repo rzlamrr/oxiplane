@@ -5,13 +5,13 @@
 use crate::ui::demo::seed_ready_custom_emoji_session;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::FileId;
-use quill::state::Session;
-use quill::state::fetch::Fetch;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{StickerFormat, StickerItem};
-use quill::telegram::{EmojiStatusItem, UpgradedGiftEmojiStatus};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::FileId;
+use oxi::state::Session;
+use oxi::state::fetch::Fetch;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::telegram::{EmojiStatusItem, UpgradedGiftEmojiStatus};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 

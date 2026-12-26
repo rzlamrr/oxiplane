@@ -5,13 +5,13 @@
 
 use super::{Gesture, Press, Slide, VideoPip, open, place};
 use gpui_kit::*;
-use quill::media_viewer::pip::layout::{ControlsLayout, OverState, PressAction};
-use quill::media_viewer::pip::panel::{
+use oxi::media_viewer::pip::layout::{ControlsLayout, OverState, PressAction};
+use oxi::media_viewer::pip::panel::{
     DragStep, MOVE_ANIMATION_MS, PipPoint, PipPosition, PipRect, RectPart, START_DRAG_DISTANCE,
     count_position, drag_step, finish_drag, fit_system_resize, place_on_screen, resize_part,
     slide_point,
 };
-use quill::settings::SavedPipPosition;
+use oxi::settings::SavedPipPosition;
 use std::time::Duration;
 
 impl VideoPip {

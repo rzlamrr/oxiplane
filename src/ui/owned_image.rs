@@ -1,4 +1,4 @@
-//! A picture Quill made itself and keeps in its own state (an edited
+//! A picture Oxiplane made itself and keeps in its own state (an edited
 //! photo's preview, a rotated photo, a QR code), which leaves the GPU atlas
 //! when its owner lets go of it.
 //!
@@ -20,7 +20,7 @@ use std::ops::Deref;
 use std::rc::Rc;
 use std::sync::Arc;
 
-/// An image Quill owns: dropping or replacing it retires it. Not `Clone`,
+/// An image Oxiplane owns: dropping or replacing it retires it. Not `Clone`,
 /// so `.clone()` hands out the `Arc` to paint, never a second owner.
 pub(super) struct OwnedImage(Arc<RenderImage>, PhantomData<Rc<()>>);
 

@@ -2,7 +2,7 @@
 //! `Dialogs::TopPeersStrip`, dialogs/ui/top_peers_strip.cpp): avatars with
 //! a first name, an unread badge and an online dot, in one row that scrolls
 //! sideways and expands into a grid, with the arrow keys and a per-person
-//! menu. What it decides without a window is in `quill::top_people`.
+//! menu. What it decides without a window is in `oxi::top_people`.
 
 use super::*;
 use crate::ui::accent_strong;
@@ -10,8 +10,8 @@ use crate::ui::chat_list_keys::{NavKey, SearchRow};
 use crate::ui::menu_states::ChatMenuState;
 use crate::ui::search_state::TopDrag;
 use gpui_kit::component::badge::Badge;
-use quill::lang::{keys, tr};
-use quill::top_people::{self as model, StripKey, StripMove, StripView, TopPerson};
+use oxi::lang::{keys, tr};
+use oxi::top_people::{self as model, StripKey, StripMove, StripView, TopPerson};
 
 /// The sidebar's right border, which the list's width includes.
 const LIST_BORDER: f32 = 1.;
@@ -20,7 +20,7 @@ const START_DRAG: f32 = 4.;
 /// The presence dot on a tile's avatar.
 const DOT: f32 = 12.;
 
-impl QuillApp {
+impl OxiApp {
     /// The width the strip lays out in: the list as laid out (narrowed
     /// beside the chat, the whole window in one column) less the sidebar's
     /// inset on both sides and its border.
@@ -143,7 +143,7 @@ impl QuillApp {
         let avatar = Self::top_tile_badge(avatar, person, cx);
         let tile = div()
             .id(("search-frequent", id.0 as u64))
-            .a11y_tag(quill::agent::ui_driver::redact::chat_tag(id.0))
+            .a11y_tag(oxi::agent::ui_driver::redact::chat_tag(id.0))
             .debug_selector(move || format!("top-tile-{}", id.0))
             .flex_none()
             .w(px(width))

@@ -7,7 +7,7 @@
 //! `docs/decisions/codex-share-box.md`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::*;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::recording_leave::MoveTo;
@@ -16,15 +16,15 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::ComposerSnapshot;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::share_box::{ChatSend, ShareSend, share_done_label};
-use quill::telegram::envelope::ChatKind;
+use oxi::composer::ComposerSnapshot;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::share_box::{ChatSend, ShareSend, share_done_label};
+use oxi::telegram::envelope::ChatKind;
 
 use super::forward_stage::ForwardStage;
 use super::reply_options_ui::ReplyPanel;
-impl QuillApp {
+impl OxiApp {
     pub(super) fn toggle_share_destination(&mut self, id: ChatId, cx: &mut Context<Self>) {
         self.share.toggle_tick(id);
         cx.notify();
@@ -338,7 +338,7 @@ impl QuillApp {
                     self.set_note(StatusNote::silent(tr(keys::Q_OPS_FORWARDING)));
                     self.share.forward = ForwardStage::None;
                     self.update_pending_send(|send| {
-                        send.scheduling = quill::composer::ComposerScheduling::None
+                        send.scheduling = oxi::composer::ComposerScheduling::None
                     });
                 }
                 Err(_) => self.set_note(StatusNote::error(tr(

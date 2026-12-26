@@ -11,15 +11,15 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::StoryEditor;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use crate::ui::video_editor_timeline::Frames;
 use crate::ui::video_player::{PlayState, Purpose, VideoPlayer, supported};
 use gpui_kit::component::button::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::story_video::VideoTrim;
-use quill::video_edit::VideoSource;
+use oxi::lang::{keys, tr};
+use oxi::story_video::VideoTrim;
+use oxi::video_edit::VideoSource;
 use std::path::PathBuf;
 
 /// Decoded pictures are kept at most this large on their longer side
@@ -59,7 +59,7 @@ impl Playback {
 pub(super) enum StripDrag {
     Idle,
     Holding {
-        grab: quill::video_timeline::Grab,
+        grab: oxi::video_timeline::Grab,
         shift: f32,
     },
 }
@@ -98,8 +98,8 @@ pub(super) struct OpenedVideo {
 
 /// Probe `path` and cut its first frame. Blocks; call it off the UI thread.
 pub(super) fn open_video(path: &std::path::Path) -> Option<OpenedVideo> {
-    let info = quill::video_edit::probe_source(path)?;
-    let frame = quill::video_edit::render_frame(path, 0, 0, false).ok()?;
+    let info = oxi::video_edit::probe_source(path)?;
+    let frame = oxi::video_edit::render_frame(path, 0, 0, false).ok()?;
     let still = image::open(&frame).ok().map(|image| image.to_rgba8());
     let _ = std::fs::remove_file(&frame);
     Some(OpenedVideo {
@@ -161,7 +161,7 @@ impl StoryEditor {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Start the loop of the kept range, from its start, at its volume.
     pub(super) fn start_story_video(&mut self, cx: &mut Context<Self>) {
         let Some(editor) = self.stories.editor.as_deref_mut() else {
@@ -196,7 +196,7 @@ impl QuillApp {
             }
             Err(_) => {
                 video.playback = Playback::Off;
-                self.set_note(StatusNote::error(tr(keys::Q_AV_QUILL_CANT_PLAY_THIS_VIDEO)));
+                self.set_note(StatusNote::error(tr(keys::Q_AV_OXI_CANT_PLAY_THIS_VIDEO)));
             }
         }
         cx.notify();
@@ -263,7 +263,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The playing clip at its place on the canvas, clipped to the canvas
     /// (under the items), and in Paint the lock button beside the canvas's
     /// top-right corner (over them). `area` is the size the canvas is

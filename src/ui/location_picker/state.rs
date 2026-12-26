@@ -1,7 +1,7 @@
 //! What the Location picker keeps on the UI side: the search field, the
 //! pointer gesture on the map, the list's scroll, and the timers that turn
 //! input pauses into picker events. Everything the picker shows comes from
-//! `Session::location` (`quill::location_picker`).
+//! `Session::location` (`oxi::location_picker`).
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::component::input::InputState;
@@ -97,9 +97,9 @@ pub(crate) struct LocationPickerUi {
 /// closes here, or it would come back on switch-back, still Locating.
 impl crate::ui::on_screen::Farewell for LocationPickerUi {
     fn farewell(
-        app: &mut crate::ui::app::QuillApp,
+        app: &mut crate::ui::app::OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<crate::ui::app::QuillApp>,
+        cx: &mut gpui_kit::Context<crate::ui::app::OxiApp>,
     ) {
         if app.location_picker_open() {
             app.close_location_picker(cx);

@@ -9,11 +9,11 @@ use super::paint::Brush;
 use super::raster::pixmap_to_render;
 use super::text_draw::caret_at;
 use super::{Gesture, Mode, PaintTool, ShownKey, StoryEditor, TextEdit};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::owned_image::OwnedImage;
 use gpui_kit::*;
-use quill::story_scene::geometry::{Guide, Handle, corners, handle_center, to_canvas};
-use quill::story_scene::{
+use oxi::story_scene::geometry::{Guide, Handle, corners, handle_center, to_canvas};
+use oxi::story_scene::{
     CANVAS_HEIGHT, CANVAS_WIDTH, EntryNumber, Item, ItemKind, Placement, Rect, ShapeItem,
 };
 use std::cell::Cell;
@@ -131,7 +131,7 @@ pub(super) struct Frame {
     cursor: CursorStyle,
 }
 
-fn hsla(color: quill::story_scene::Rgba) -> Hsla {
+fn hsla(color: oxi::story_scene::Rgba) -> Hsla {
     gpui_kit::Rgba {
         r: f32::from(color.r) / 255.0,
         g: f32::from(color.g) / 255.0,
@@ -298,7 +298,7 @@ impl StoryEditor {
     /// (`text_cursor`, in characters).
     fn caret_line(
         &self,
-        item: &quill::story_scene::TextItem,
+        item: &oxi::story_scene::TextItem,
         placement: &Placement,
     ) -> ((f64, f64), (f64, f64)) {
         let (w, h) = placement.size();
@@ -375,7 +375,7 @@ pub(super) fn under_element(under: Under) -> impl IntoElement {
 pub(super) fn canvas_element(
     frame: Frame,
     bounds_cell: Rc<Cell<Option<Bounds<Pixels>>>>,
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
 ) -> impl IntoElement {
     canvas(
         move |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),

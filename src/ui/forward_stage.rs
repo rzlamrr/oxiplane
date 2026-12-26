@@ -11,12 +11,12 @@
 //! "Reply in Another Chat"'s chat chooser draws the same box but is the
 //! reply bar's panel (`ReplyPanel`, held by `ChatUi`): it goes with the
 //! reply, which this stage knows nothing about. Opening one ends the other
-//! (`QuillApp::open_forward_picker`, `QuillApp::show_reply_panel`).
+//! (`OxiApp::open_forward_picker`, `OxiApp::show_reply_panel`).
 #![deny(clippy::indexing_slicing)]
 
-use quill::composer::ForwardDraft;
-use quill::ids::{ChatId, MessageId};
-use quill::share_box::ShareSelection;
+use oxi::composer::ForwardDraft;
+use oxi::ids::{ChatId, MessageId};
+use oxi::share_box::ShareSelection;
 
 use super::mount::Mount;
 
@@ -63,7 +63,7 @@ pub(crate) enum ForwardStage {
 
 impl ForwardStage {
     /// The stored draft, whatever the stage (deleted ids included; read
-    /// `QuillApp::forward_draft` for anything shown or done).
+    /// `OxiApp::forward_draft` for anything shown or done).
     pub(crate) fn draft(&self) -> Option<&ForwardDraft> {
         match self {
             Self::None => None,
@@ -288,7 +288,7 @@ impl ForwardStage {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quill::ids::{MessageId, TopicId};
+    use oxi::ids::{MessageId, TopicId};
 
     fn draft() -> ForwardDraft {
         ForwardDraft::from_message(ChatId(1), TopicId::None, MessageId(5), false)

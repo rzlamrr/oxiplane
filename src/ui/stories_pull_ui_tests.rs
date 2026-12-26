@@ -5,18 +5,18 @@
 //! (`docs/decisions/elastic-chat-list.md`). Time moves with the test
 //! executor's clock, never a sleep.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_row::ChatListItem;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, Pixels, Point, ScrollDelta, ScrollEvent, TestAppContext,
     TouchPhase, VisualTestContext, point, px, size,
 };
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::time::Duration;
@@ -30,7 +30,7 @@ fn frames(vcx: &mut VisualTestContext) {
 
 /// The ready-chats demo with a list long enough to scroll, and (when
 /// `stories`) two posters with active stories.
-fn open(cx: &mut TestAppContext, stories: bool) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, stories: bool) -> (Entity<OxiApp>, VisualTestContext) {
     open_with(cx, stories, 40)
 }
 
@@ -38,18 +38,18 @@ fn open_with(
     cx: &mut TestAppContext,
     stories: bool,
     extra_chats: usize,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
@@ -74,7 +74,7 @@ fn open_with(
     (app, vcx)
 }
 
-fn centre(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Point<Pixels> {
+fn centre(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Point<Pixels> {
     app.update(vcx, |app, _| app.chat_list.scroll.bounds().center())
 }
 
@@ -102,15 +102,15 @@ fn drag(vcx: &mut VisualTestContext, at: Point<Pixels>, steps: usize, dy: f32) {
     }
 }
 
-fn displaced(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> f32 {
+fn displaced(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> f32 {
     app.update(vcx, |app, _| app.stories.strip.bounce.get().offset)
 }
 
-fn expanded(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn expanded(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update(vcx, |app, _| app.stories.strip.pull.expanded())
 }
 
-fn strip_listed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn strip_listed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update(vcx, |app, _| {
         app.chat_list
             .items
@@ -180,7 +180,7 @@ fn a_short_pull_does_not_expand_the_strip(cx: &mut TestAppContext) {
     drag(vcx, at, 3, 8.);
     let held = displaced(&app, vcx);
     assert!(
-        held > 1. && held < quill::stories_pull::EXPAND_PULL_PX,
+        held > 1. && held < oxi::stories_pull::EXPAND_PULL_PX,
         "{held}"
     );
     wheel(vcx, at, TouchPhase::Ended, pixels(0.));
@@ -345,7 +345,7 @@ fn with_reduced_motion_the_stack_opens_the_strip_in_place(cx: &mut TestAppContex
     assert_eq!(app.update(vcx, |app, _| app.chat_list_scroll_top()), 0.);
 }
 
-fn expand_now(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn expand_now(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| app.expand_story_strip(cx));
     frames(vcx);
     settle(vcx);
@@ -386,7 +386,7 @@ fn opening_a_chat_collapses_the_strip(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     expand_now(&app, vcx);
     app.update_in(vcx, |app, window, cx| {
-        app.select_listed_chat(quill::ids::ChatId(12), window, cx)
+        app.select_listed_chat(oxi::ids::ChatId(12), window, cx)
     });
     frames(vcx);
     assert!(!expanded(&app, vcx));

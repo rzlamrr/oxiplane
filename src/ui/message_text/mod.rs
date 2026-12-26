@@ -1,7 +1,7 @@
 //! message text rendering: rich text, entities, link previews, reply strips.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::demo::{demo_file_json, demo_thumb_png_path};
 use super::message_media::{file_is_downloading, photo_display_path};
 use super::message_payments::inline_keyboard_button;
@@ -14,15 +14,15 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::rich::RichBlock;
-use quill::state::{OutboxReceiptView, Session, message_time_hhmm};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{MessageContent, ParsedFile};
-use quill::text::{
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::rich::RichBlock;
+use oxi::state::{OutboxReceiptView, Session, message_time_hhmm};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{MessageContent, ParsedFile};
+use oxi::text::{
     TextEntity, TextEntityKind, TextRun, collapsed_quote_len, quote_collapses, styled_runs,
     utf8_to_utf16_offset,
 };
@@ -243,7 +243,7 @@ pub(super) fn caption_above_media(content: &MessageContent) -> bool {
 pub(super) fn message_footer(
     date: i32,
     delivery: DeliveryView,
-    drag: Option<quill::forward_drag::ForwardDrag>,
+    drag: Option<oxi::forward_drag::ForwardDrag>,
 ) -> Option<AnyElement> {
     use gpui_kit::assets::IconName;
     let time = message_time_hhmm(date)?;
@@ -332,7 +332,7 @@ pub(super) struct FooterMeta {
     /// The badge of a message sent with an effect, at the left end.
     pub(super) effect: Option<super::message_effect_badge::FooterEffect>,
     /// What pressing the time and moving carries to a chat row.
-    pub(super) forward_drag: Option<quill::forward_drag::ForwardDrag>,
+    pub(super) forward_drag: Option<oxi::forward_drag::ForwardDrag>,
 }
 
 /// The time footer of a message: author signature, pin, view count (eye
@@ -482,7 +482,7 @@ fn initials_circle(name: &str, size: Pixels, radius: Pixels) -> AnyElement {
 /// (docs/decisions/windows-flags.md).
 fn initial(word: &str) -> &str {
     #[cfg(target_os = "windows")]
-    return quill_flag_font::initial(word);
+    return oxi_flag_font::initial(word);
     #[cfg(not(target_os = "windows"))]
     word.get(..word.chars().next().map_or(0, char::len_utf8))
         .unwrap_or_default()
@@ -546,8 +546,8 @@ pub(super) fn message_chrome(
 /// sticker are absent; the renderer falls back to the span text.
 pub(in crate::ui) fn custom_emoji_paths(
     entities: &[TextEntity],
-    stickers: Option<&quill::emoji::CustomEmojiStickers>,
-    files: &quill::state::FileMap,
+    stickers: Option<&oxi::emoji::CustomEmojiStickers>,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> HashMap<i64, ImageSource> {
     let mut out = HashMap::new();
@@ -590,7 +590,7 @@ fn paint_text_run(
     layered: &HashMap<i64, StickerView>,
     // Settings → Appearance: message font size.
     font: Pixels,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let run_id = format!(
         "msg-run-{}-{}-{}-{index}",
@@ -750,7 +750,7 @@ fn pre_block(
     is_caption: bool,
     index: usize,
     font: Pixels,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let id = run_id_for_pre(msg_key, is_caption, index);
     let group: SharedString = format!("{id}-group").into();
@@ -858,10 +858,10 @@ fn quote_block(
     layered: &HashMap<i64, StickerView>,
     // Settings → Appearance: message font size.
     font: Pixels,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let quote_text: String = group.iter().map(|run| run.text.as_str()).collect();
-    let quote_rtl = quill::text::is_rtl_text(&quote_text);
+    let quote_rtl = oxi::text::is_rtl_text(&quote_text);
     let key = (msg_key.0, msg_key.1, start as u64, is_caption);
     let expanded = revealed.quote_expanded(&key);
     let collapsible = quote_collapses(&quote_text);
@@ -950,7 +950,7 @@ pub(in crate::ui) fn rich_text_line(
     font: Pixels,
     // Resolved custom emoji sticker images (id → path); empty when none.
     emoji_paths: &HashMap<i64, ImageSource>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     rich_text_reserving(
         text,
@@ -969,7 +969,7 @@ pub(in crate::ui) fn rich_text_line(
 /// Clickable span inside an inline paragraph.
 #[derive(Clone)]
 enum InlineAction {
-    Link(quill::text::LinkTarget),
+    Link(oxi::text::LinkTarget),
     /// Inline `code`: a click copies it (Telegram Desktop).
     CopyCode(String),
     RevealSpoiler((i64, u64, u64, bool)),

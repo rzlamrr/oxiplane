@@ -10,8 +10,8 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::prelude::FluentBuilder;
-use quill::earn::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::earn::*;
+use oxi::lang::{keys, tr, tr_with};
 
 /// tdesktop `lng_star_ref_tos_url`.
 pub(super) const STARREF_TOS_URL: &str = "https://telegram.org/tos/mini-apps";
@@ -53,7 +53,7 @@ fn stop_of_months(months: i32) -> i32 {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Create the sliders the first frame the setup page has its values
     /// (`SliderState` subscriptions need the window).
     pub(super) fn ensure_setup_sliders(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -442,7 +442,7 @@ impl QuillApp {
     fn setup_bottom(&self, setup: &SetupPage, cx: &mut Context<Self>) -> Div {
         let exists = setup.exists();
         let end_date = setup.program.map_or(0, |p| i64::from(p.end_date));
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         let left = (end_date - now).max(0);
         let locked = left > 0;
         if locked {

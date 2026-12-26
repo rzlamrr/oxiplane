@@ -4,16 +4,16 @@
 
 use super::CustomBox;
 use super::demo::demo_link;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::scheduled::picker_value;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::invite_link_form::{DAY, Expire, InviteLinkForm, InviteLinkRequest, Usage};
+use oxi::invite_link_form::{DAY, Expire, InviteLinkForm, InviteLinkRequest, Usage};
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -25,15 +25,15 @@ fn frames(vcx: &mut VisualTestContext) {
 fn open_demo(
     cx: &mut TestAppContext,
     name: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(name);
     let handle = cx.open_window(size(px(1200.), px(1000.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -43,11 +43,11 @@ fn open_demo(
     (app, shell, vcx)
 }
 
-fn form(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<InviteLinkForm> {
+fn form(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<InviteLinkForm> {
     app.read_with(vcx, |app, _| app.invite_link_box().map(|b| b.form.clone()))
 }
 
-fn shown(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn shown(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     shell.read_with(vcx, |s, _| s.open_dialog.kind())
 }
 

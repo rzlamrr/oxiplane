@@ -2,12 +2,12 @@
 //! the text, and a long draft lays out only the blocks in view.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::bg_canvas;
 use super::super::message_text::rich_block_element;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::rich::{MarkupBlocks, PreviewBlocks, RichBlock};
+use oxi::ids::{ChatId, MessageId};
+use oxi::rich::{MarkupBlocks, PreviewBlocks, RichBlock};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -84,7 +84,7 @@ impl RichPreview {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn rich_preview_block(
         &self,
         index: usize,

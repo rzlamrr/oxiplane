@@ -281,7 +281,7 @@ mod tests {
 
     #[test]
     fn load_tells_a_missing_file_from_a_corrupt_one() {
-        let dir = std::env::temp_dir().join(format!("quill-trust-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-trust-{}", std::process::id()));
         assert!(std::fs::create_dir_all(&dir).is_ok());
         let file = dir.join("web_app_trust.json");
         assert_eq!(load_from(Some(&file)), Trust::Read(Stored::default()));

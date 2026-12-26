@@ -1,4 +1,4 @@
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 
 /// Which poll view the dialog shows, with the option whose voters are
 /// listed (`None` until one is picked).
@@ -53,7 +53,7 @@ impl PollVotersDialog {
 #[cfg(test)]
 mod tests {
     use super::{PollView, PollVotersDialog};
-    use quill::ids::{ChatId, MessageId};
+    use oxi::ids::{ChatId, MessageId};
 
     #[test]
     fn picking_an_option_keeps_the_view_it_opened_in() {

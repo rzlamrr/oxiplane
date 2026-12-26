@@ -11,7 +11,7 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
-use quill::telegram::envelope::ParsedCommunityChat;
+use oxi::telegram::envelope::ParsedCommunityChat;
 
 /// Which section a community chat sits in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,7 +35,7 @@ pub(crate) fn chat_section(chat: &ParsedCommunityChat, joined: bool, bot: bool) 
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn community_chat_joined(&self, chat_id: i64) -> bool {
         self.session()
             .and_then(|s| s.chats.get(&chat_id))
@@ -60,12 +60,12 @@ impl QuillApp {
         if section != ChatSection::Requestable
             || (kind == CommunityChatKind::Bot && !chat.is_hidden)
         {
-            self.select_listed_chat(quill::ids::ChatId(chat.chat_id), window, cx);
+            self.select_listed_chat(oxi::ids::ChatId(chat.chat_id), window, cx);
             return;
         }
         let owner = self
             .session()
-            .is_some_and(|s| s.chat_is_owner(quill::ids::ChatId(chat.chat_id)));
+            .is_some_and(|s| s.chat_is_owner(oxi::ids::ChatId(chat.chat_id)));
         if kind == CommunityChatKind::Bot || (chat.is_hidden && !owner) {
             self.set_note(StatusNote::info(by_kind(
                 kind,
@@ -90,7 +90,7 @@ impl QuillApp {
             return;
         };
         if let Some(live) = self.live.as_mut()
-            && let Err(err) = live.driver.join_channel(quill::ids::ChatId(chat_id))
+            && let Err(err) = live.driver.join_channel(oxi::ids::ChatId(chat_id))
         {
             self.set_note(StatusNote::error(user_error(&err)));
         }

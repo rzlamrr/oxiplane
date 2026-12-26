@@ -1,8 +1,8 @@
 //! edit-profile dialog + actions.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
@@ -13,11 +13,11 @@ use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::lang::{keys, tr};
-use quill::state::{RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::UsernameCheckResult;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::lang::{keys, tr};
+use oxi::state::{RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::UsernameCheckResult;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -55,17 +55,17 @@ pub(super) fn apply_ready_profile_edit(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// kit Phase 2 (redo): edit profile hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_edit_profile_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EditProfile, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EditProfile, |this, _, cx| {
                 this.close_edit_profile_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -195,7 +195,7 @@ impl QuillApp {
     /// A username or photo operation of the box went out as `request` (`None`:
     /// it did not). It replaces the one before: that one's answer is no
     /// longer waited for and its refusal no longer shown.
-    pub(super) fn begin_profile_op(&mut self, request: Option<quill::ids::RequestId>) {
+    pub(super) fn begin_profile_op(&mut self, request: Option<oxi::ids::RequestId>) {
         let old = match self.screen.dialogs.edit_profile_dialog.as_mut() {
             Some(dialog) => std::mem::replace(
                 &mut dialog.op,
@@ -454,7 +454,7 @@ impl QuillApp {
                 .session()
                 .is_some_and(|s| s.users_state.username_check.is_checking(&username_text));
         let error = dialog.op.error().map(|reason| {
-            quill::lang::tr_with(keys::Q_PEOPLE_COULDNT_SAVE_REASON, &[("reason", reason)])
+            oxi::lang::tr_with(keys::Q_PEOPLE_COULDNT_SAVE_REASON, &[("reason", reason)])
         });
         let bio_left = dialog
             .current_fields(cx)
@@ -605,7 +605,7 @@ impl QuillApp {
         // The reason the last Save was refused, when no section operation
         // failed.
         let refused = match &dialog.save {
-            quill::state::Submit::Failed(reason) => Some(quill::lang::tr_with(
+            oxi::state::Submit::Failed(reason) => Some(oxi::lang::tr_with(
                 keys::Q_PEOPLE_COULDNT_SAVE_REASON,
                 &[("reason", reason)],
             )),
@@ -764,7 +764,7 @@ impl QuillApp {
                             .label(tr(keys::Q_PEOPLE_NAME_AND_PROFILE_COLOR))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.open_peer_color_dialog(
-                                    quill::peer_color::PeerColorTab::Profile,
+                                    oxi::peer_color::PeerColorTab::Profile,
                                     cx,
                                 );
                             })),
@@ -779,7 +779,7 @@ crate::ui::shell::register_dialogs! {
     EditProfile => DialogSpec::new(
         6000,
         |app| app.dialogs.edit_profile_dialog.is_some(),
-        QuillApp::build_edit_profile_dialog,
+        OxiApp::build_edit_profile_dialog,
     )
     .close(|app, _, cx| app.close_edit_profile_dialog(cx)),
 }

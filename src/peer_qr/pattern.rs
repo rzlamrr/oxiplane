@@ -366,7 +366,7 @@ pub fn tiles(
 }
 
 /// A tile of `size` centered on `(x, y)` touches `rect`: the card or a
-/// glass surface over the pattern, where Quill leaves tiles out.
+/// glass surface over the pattern, where Oxiplane leaves tiles out.
 pub fn overlaps(rect: &Rect, x: f64, y: f64, size: f64) -> bool {
     let half = size / 2.;
     x + half > rect.x

@@ -5,7 +5,7 @@
 //! The cache is TDLib's: clearing is `optimizeStorage`, the limits are the
 //! options of its storage optimizer.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::index_sliders::{StepSlider, StorageDrag};
 use super::data_storage::format_storage_bytes;
 use gpui_kit::component::button::*;
@@ -13,11 +13,11 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::table::{Table, TableBody, TableRow};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::data_settings::top_chats_by_size;
-use quill::lang::{keys, tr, tr_with, trn, trn_with};
-use quill::limit_steps::{keep_limit_index, size_limit_index};
-use quill::storage_limits::{StorageOptionValue, keep_label, options_for, size_limit_label};
-use quill::telegram::envelope::{StorageStats, storage_category_entries};
+use oxi::data_settings::top_chats_by_size;
+use oxi::lang::{keys, tr, tr_with, trn, trn_with};
+use oxi::limit_steps::{keep_limit_index, size_limit_index};
+use oxi::storage_limits::{StorageOptionValue, keep_label, options_for, size_limit_label};
+use oxi::telegram::envelope::{StorageStats, storage_category_entries};
 
 /// What the pending "Clear" confirmation will clear.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,7 +40,7 @@ fn subheading(title: &'static str) -> impl IntoElement {
         .child(title)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The whole local storage block for a loaded usage answer.
     pub(super) fn local_storage_section(
         &self,
@@ -265,7 +265,7 @@ impl QuillApp {
             live.driver.clear_storage(&types, &chats).is_ok()
         } else if let Some(demo) = self.demo_session.as_mut() {
             demo.settings.storage_stats = Default::default();
-            demo.settings.storage_clear = quill::state::StorageClear::Freed(54_525_952);
+            demo.settings.storage_clear = oxi::state::StorageClear::Freed(54_525_952);
             true
         } else {
             false
@@ -455,7 +455,7 @@ impl QuillApp {
         let failed = session
             .settings
             .data_storage_save
-            .error_of(quill::state::StorageSaveKind::Limits)
+            .error_of(oxi::state::StorageSaveKind::Limits)
             .is_some();
         if failed {
             self.resync_storage_sliders(cx);
@@ -485,17 +485,17 @@ impl QuillApp {
         &mut self,
         size: Option<i64>,
         keep: Option<i64>,
-    ) -> Option<Vec<quill::ids::RequestId>> {
+    ) -> Option<Vec<oxi::ids::RequestId>> {
         if let Some(live) = self.live.as_mut() {
             live.driver.set_storage_limits(size, keep).ok()
         } else if let Some(demo) = self.demo_session.as_mut() {
             for (name, value) in options_for(size, keep) {
                 let value = match value {
                     StorageOptionValue::Boolean(on) => {
-                        quill::telegram::envelope::OptionValue::Boolean(on)
+                        oxi::telegram::envelope::OptionValue::Boolean(on)
                     }
                     StorageOptionValue::Integer(n) => {
-                        quill::telegram::envelope::OptionValue::Integer(n)
+                        oxi::telegram::envelope::OptionValue::Integer(n)
                     }
                 };
                 demo.settings.storage_limits.apply_option(name, &value);
@@ -507,6 +507,6 @@ impl QuillApp {
     }
 }
 
-fn categories_selected(app: &QuillApp) -> Vec<&'static str> {
+fn categories_selected(app: &OxiApp) -> Vec<&'static str> {
     app.settings.storage_selected.iter().copied().collect()
 }

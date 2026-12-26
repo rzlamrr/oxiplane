@@ -3,34 +3,34 @@
 //! and Decline (needs the `demo-capture` feature for gpui-kit's test
 //! support). Nothing reaches Telegram: the app has no connection.
 use super::{CHAT, COUNTER, OFFER};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::suggested_posts_state::{SuggestTarget, TimeTarget};
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::suggested_posts::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::suggested_posts::{
     DirectMessagesRole, SuggestMode, SuggestTerms, SuggestedPostState, SuggestedPrice,
 };
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-suggested-posts")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -40,7 +40,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 }
 
 fn state_of(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     id: i64,
 ) -> Option<SuggestedPostState> {
@@ -88,7 +88,7 @@ fn the_toggle_takes_the_reply_s_place(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, _, cx| {
         app.set_suggest_bar(ChatId(CHAT), None, cx);
         app.chat_ui
-            .set_reply(Some(quill::composer::ComposerReplyTo::new(
+            .set_reply(Some(oxi::composer::ComposerReplyTo::new(
                 ChatId(CHAT),
                 MessageId(COUNTER),
             )));
@@ -237,12 +237,12 @@ fn accepting_asks_for_the_terms_then_publishes(cx: &mut TestAppContext) {
     );
 }
 
-fn set_busy(app: &mut QuillApp, busy: bool) {
+fn set_busy(app: &mut OxiApp, busy: bool) {
     let Some(session) = app.demo_session.as_mut() else {
         return;
     };
-    use quill::state::{PaymentsPurpose, RequestPurpose};
-    use quill::suggested_posts::SuggestedPostPurpose;
+    use oxi::state::{PaymentsPurpose, RequestPurpose};
+    use oxi::suggested_posts::SuggestedPostPurpose;
     let purpose = RequestPurpose::Payments(PaymentsPurpose::SuggestedPost(
         SuggestedPostPurpose::Approve {
             chat_id: CHAT,

@@ -3,7 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::ids::ChatMessage;
+use oxi::ids::ChatMessage;
 use std::cell::RefCell;
 use std::collections::HashMap;
 

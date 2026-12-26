@@ -4,13 +4,13 @@
 //! message in it.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::bots::apply_ready_bot_chat;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::atomic::Ordering;
 
 const BOT: i64 = 21;
@@ -20,22 +20,22 @@ register_demos![
         "ready-bot-threads",
         "screenshot demo — bot with threads: the New Thread card in All"
     )
-    .setup(QuillApp::demo_bot_threads),
+    .setup(OxiApp::demo_bot_threads),
     DemoSpec::chats(
         "ready-bot-thread-sent",
         "screenshot demo — bot with threads: a send from All opens its new thread"
     )
-    .setup(QuillApp::demo_bot_thread_sent),
+    .setup(OxiApp::demo_bot_thread_sent),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_bot_threads(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
         apply_ready_bot_chat(session, &self.demo_ui.sink, &self.demo_ui.seq);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         let user = r#"{"@type":"updateUser","user":{"id":21,"first_name":"Demo","type":{"@type":"userTypeBot","can_be_edited":false,"can_join_groups":false,"can_read_all_group_messages":false,"has_main_web_app":false,"has_topics":true,"has_topic_sidebar":false,"allows_users_to_create_topics":true,"can_manage_bots":false,"is_inline":false,"inline_query_placeholder":"","supports_guest_queries":false,"is_guard":false,"need_location":false,"can_connect_to_business":false,"can_be_added_to_attachment_menu":false,"active_user_count":0}}}"#;
         let extra = session.ask_forum_topics(ChatId(BOT));

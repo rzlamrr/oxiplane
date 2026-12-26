@@ -4,8 +4,8 @@
 
 use super::invite::folder_added_note;
 use super::*;
-use quill::ids::RequestId;
-use quill::state::DialogAnswer;
+use oxi::ids::RequestId;
+use oxi::state::DialogAnswer;
 
 /// What a closed box's request was for.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,7 +27,7 @@ pub(crate) enum ClosedAsk {
     FolderSaved { edited: bool },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The toast for a saved folder: edited, or created.
     pub(in crate::ui) fn folder_saved_note(edited: bool) -> StatusNote {
         StatusNote::silent(tr(if edited {

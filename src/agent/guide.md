@@ -8,7 +8,7 @@ except the Telegram traffic Oxiplane would make anyway.
 
 ## Start here
 
-Call `quill_status`. It names the signed-in account, what you may use and
+Call `oxi_status`. It names the signed-in account, what you may use and
 with what scope, and the tools that work right now.
 
 Its `access` field is the same picture the user sees in Settings > Agent
@@ -17,44 +17,44 @@ contacts, and each added chat with its scope; bots and channels they own
 read as what you get there, All chats counted), `confirm_each_send`,
 `raw_tdlib_calls`, `window_control`, `tools` (each with `state`
 `available`, `asks_first` or `off`, plus `asks` or `reason`) and `never`.
-The `quill://grants` resource carries the same `access` object. When a
+The `oxi://grants` resource carries the same `access` object. When a
 tool is `off`, tell the user its `reason` instead of retrying.
 
 ## Without MCP: the command line
 
-The same tools work from a terminal or a script through `quill agent`,
+The same tools work from a terminal or a script through `oxi agent`,
 which talks to the same running Oxiplane under the same grants:
 
-    quill agent status
-    quill agent read --chat saved --limit 20
-    quill agent send --chat @some_bot --text /start
-    quill agent call search_messages --json '{"query": "invoice"}'
+    oxi agent status
+    oxi agent read --chat saved --limit 20
+    oxi agent send --chat @some_bot --text /start
+    oxi agent call search_messages --json '{"query": "invoice"}'
 
-Every tool is a command under its own name (`quill agent list_chats`),
+Every tool is a command under its own name (`oxi agent list_chats`),
 with flags named after its arguments. `--json` prints the structured
-result, `quill agent help <command>` explains one, `quill agent guide`
-prints this guide, and `quill agent describe` prints every tool's
+result, `oxi agent help <command>` explains one, `oxi agent guide`
+prints this guide, and `oxi agent describe` prints every tool's
 schema, example and output shape as JSON.
 The exit code says what went wrong: 1 a tool error, 3 Oxiplane not running
 (`--start` starts it), 4 Agent access off, 5 no usable token, 6 window
-control off. `quill agent --help` lists them all.
+control off. `oxi agent --help` lists them all.
 
-`quill` here is Oxiplane's executable. A terminal finds it by that name
-only once the user installed the `quill` command (`quill agent
+`oxi` here is Oxiplane's executable. A terminal finds it by that name
+only once the user installed the `oxi` command (`oxi agent
 install-command`, or Settings > Agent access > Terminal command >
 Install). Until then, "command not found" means: run it by its full path,
-which `quill_status` and the user's setup prompt give (macOS:
-`/Applications/Quill.app/Contents/MacOS/quill`).
+which `oxi_status` and the user's setup prompt give (macOS:
+`/Applications/Oxiplane.app/Contents/MacOS/oxi`).
 
-On Windows, use `quill-cli` (`quill-cli.exe`, next to `quill.exe`) for
-these commands: `quill-cli agent status`. `quill.exe` is a windowed
+On Windows, use `oxi-cli` (`oxi-cli.exe`, next to `oxi.exe`) for
+these commands: `oxi-cli agent status`. `oxi.exe` is a windowed
 program, so a terminal doesn't wait for it and doesn't get its exit code.
-`quill-cli.exe` waits, prints the output in order and exits with the same
+`oxi-cli.exe` waits, prints the output in order and exits with the same
 code.
 
-`quill agent install-command` puts the `quill` command on the user's PATH
-(`quill-cli` on Windows). `quill agent install-skill` installs a Claude Code skill for Oxiplane in
-`~/.claude/skills/quill`, with this guide. `quill agent connect
+`oxi agent install-command` puts the `oxi` command on the user's PATH
+(`oxi-cli` on Windows). `oxi agent install-skill` installs a Claude Code skill for Oxiplane in
+`~/.claude/skills/oxi`, with this guide. `oxi agent connect
 claude-code`, `claude-desktop` or `cursor` sets up an MCP app with
 Oxiplane's real path.
 
@@ -66,7 +66,7 @@ Oxiplane exposes four layers. This version ships three of them:
    details, members, contacts, files. Writing: send text, files, albums,
    voice notes, polls and stickers; forward; edit and delete the user's own
    messages; react; pin; drafts; mark read; mute; archive; folders.
-2. Events: `wait_for_message`, and the `quill://unread` resource, which you
+2. Events: `wait_for_message`, and the `oxi://unread` resource, which you
    can subscribe to.
 3. Raw TDLib calls (`td_call`): any TDLib request, under the same grants.
 4. UI driver (click, type and look at Oxiplane's window), under the same
@@ -104,7 +104,7 @@ whether such a chat exists; if the user wants you to use it, ask with
 
 | Tool | Use it to |
 | --- | --- |
-| `quill_status` | See the account, grants and tools. |
+| `oxi_status` | See the account, grants and tools. |
 | `list_chats` | Find chats and their ids, with unread counts; filter by folder, unread or title. |
 | `list_folders` | See the user's chat folders. |
 | `list_unread` | Catch up: unread messages in every granted chat. Does not mark them read. |
@@ -234,7 +234,7 @@ request as JSON (the `@type` is the method; fields as in the
   chats, other chats' ids read 0, and a single object from such a chat
   becomes `{"hidden": "not granted to agents"}`. A list's `total_count`
   counts only the items returned. Paging offsets come back as
-  `quill-offset:` tokens; pass them back as `offset`. Phone numbers and
+  `oxi-offset:` tokens; pass them back as `offset`. Phone numbers and
   vCards are removed. Sponsored messages (ads) carry `"sponsored": true`; never
   present them as something the channel posted.
 - `getContacts`, `searchContacts`, `searchUserByPhoneNumber` and
@@ -244,7 +244,7 @@ request as JSON (the `@type` is the method; fields as in the
 
 `wait_for_message` returns as soon as a message arrives (or the time runs
 out; call it again to keep waiting). MCP clients that support resource
-subscriptions can subscribe to `quill://unread` and get
+subscriptions can subscribe to `oxi://unread` and get
 `notifications/resources/updated` whenever a message from someone else lands
 in a granted chat; read the resource again to see it.
 
@@ -275,7 +275,7 @@ which are faster, work with the window hidden and go through Oxiplane's
 grants, pacing and confirmations.
 
 The user turns it on separately: "Let agents drive Oxiplane's window" in
-Settings > Agent access (off by default). `quill_status` shows
+Settings > Agent access (off by default). `oxi_status` shows
 `ui_driver {available, active, paused, stopped, resumes_when, window}`:
 `active` while you are driving, `paused` while the user has taken control,
 `stopped` after the user pressed Stop, and `resumes_when` says what lifts
@@ -378,7 +378,7 @@ Rules, all enforced by Oxiplane:
 - The user takes control by pressing Esc, clicking, scrolling, typing or
   moving the mouse in the window. The driver is then paused: every UI
   tool answers "The user took control of Oxiplane..." until the user picks
-  "Let it continue". Wait, call `quill_status`, and drive again when
+  "Let it continue". Wait, call `oxi_status`, and drive again when
   `ui_driver.paused` is false. Do not retry in a loop; the chat tools
   still work meanwhile. Reconnecting does not lift the pause. Answering
   your own confirm or request in Oxiplane does not pause you.
@@ -396,5 +396,5 @@ answers "did not redraw". Bounds are in window pixels, not screen pixels.
 A screenshot is Oxiplane's own rendering of its window, so it never shows
 other apps; text and images are drawn as on screen, but a renderer that
 cannot read its frame back (a Windows HDR display, for one) answers with
-an error instead of an image. `quill_status` says whether screenshots are
+an error instead of an image. `oxi_status` says whether screenshots are
 available (`ui_driver.screenshots.available`).

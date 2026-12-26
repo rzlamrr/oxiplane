@@ -2,18 +2,18 @@
 #![cfg(feature = "demo-capture")]
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::folder_icons::FolderTabsView;
-use quill::glass::Material;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::local_time::now_unix;
-use quill::search_filters::local_day_number;
-use quill::state::{InfoPanelTarget, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::MessageActions;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::folder_icons::FolderTabsView;
+use oxi::glass::Material;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::local_time::now_unix;
+use oxi::search_filters::local_day_number;
+use oxi::state::{InfoPanelTarget, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::MessageActions;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -39,10 +39,10 @@ register_demos![
         "ready-parity-slice1",
         "screenshot demo — TDLib parity slice #1 surfaces"
     )
-    .setup(QuillApp::demo_parity_slice1)
+    .setup(OxiApp::demo_parity_slice1)
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn apply_parity_json(&self, session: &mut Session, json: &str) {
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
         let dyn_sink: Arc<dyn DiagnosticSink> = self.demo_ui.sink.clone();
@@ -541,7 +541,7 @@ impl QuillApp {
     }
 
     fn apply_parity_demo_layout(&mut self, cx: &mut Context<Self>) {
-        if std::env::var("QUILL_DEMO_LAYOUT").as_deref() == Ok("floating") {
+        if std::env::var("OXI_DEMO_LAYOUT").as_deref() == Ok("floating") {
             self.set_appearance(cx, |a| {
                 a.material = Material::Glass;
                 a.folder_tabs_view = FolderTabsView::Left;
@@ -551,9 +551,9 @@ impl QuillApp {
 
     fn demo_parity_slice1(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.apply_parity_demo_layout(cx);
-        let surface = std::env::var("QUILL_DEMO_PARITY_SURFACE")
+        let surface = std::env::var("OXI_DEMO_PARITY_SURFACE")
             .unwrap_or_else(|_| "checklist-edit".to_string());
-        let sub = std::env::var("QUILL_DEMO_PARITY_SUB").unwrap_or_default();
+        let sub = std::env::var("OXI_DEMO_PARITY_SUB").unwrap_or_default();
         match surface.as_str() {
             "downloads" => {
                 if let Some(mut session) = self.demo_session.take() {
@@ -598,7 +598,7 @@ impl QuillApp {
                     {
                         options.recent = ["❤", "👍", "🔥", "👏"]
                             .into_iter()
-                            .map(|e| quill::state::ReactionChoice::Emoji(e.to_string()))
+                            .map(|e| oxi::state::ReactionChoice::Emoji(e.to_string()))
                             .collect();
                     }
                     self.demo_session = Some(session);

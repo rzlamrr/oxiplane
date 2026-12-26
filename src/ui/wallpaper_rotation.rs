@@ -6,12 +6,12 @@
 //! and animations turns it off; reduced motion swaps without the fade.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::wallpaper::{ChatLook, rotate};
 use super::wallpaper_cache::fade_layer;
 use gpui_kit::*;
 
-impl QuillApp {
+impl OxiApp {
     /// The fading-out picture while the open chat's wallpaper turns; keeps
     /// the frame clock ticking until the fade ends.
     pub(super) fn wallpaper_fade(
@@ -26,7 +26,7 @@ impl QuillApp {
 
     /// An outgoing message appeared at the bottom of the open chat.
     pub(super) fn rotate_wallpaper_on_send(&mut self, cx: &mut Context<Self>) {
-        if quill::power_saving::on(quill::power_saving::Flag::ChatBackground) {
+        if oxi::power_saving::on(oxi::power_saving::Flag::ChatBackground) {
             return;
         }
         let look = self.chat_look(self.viewed_chat().map(|c| c.0), cx);

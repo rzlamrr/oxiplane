@@ -2,14 +2,14 @@
 //! accessibility tree reaches them on every row. Over the demo; nothing
 //! reaches Telegram.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::history::demo_chat::{A, frames, open, select};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     Entity, Modifiers, Pixels, Point, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase,
     VisualTestContext, point, px,
 };
-use quill::ids::MessageId;
+use oxi::ids::MessageId;
 
 const LAST: i64 = 2_039;
 const ABOVE: i64 = 2_038;
@@ -18,7 +18,7 @@ fn has_buttons(vcx: &mut VisualTestContext, id: i64) -> bool {
     vcx.update(|window, _| window.try_find(format!("message-actions-{id}")).is_some())
 }
 
-fn center(app: &Entity<QuillApp>, vcx: &VisualTestContext, id: i64) -> Point<Pixels> {
+fn center(app: &Entity<OxiApp>, vcx: &VisualTestContext, id: i64) -> Point<Pixels> {
     app.read_with(vcx, |app, _| app.history.painted_row_center(MessageId(id)))
 }
 
@@ -27,7 +27,7 @@ fn hover(vcx: &mut VisualTestContext, at: Point<Pixels>) {
     vcx.run_until_parked();
 }
 
-fn opened(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn opened(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = open(cx, 40);
     select(&app, &mut vcx, A);
     (app, vcx)
@@ -85,6 +85,6 @@ fn a_reader_of_the_tree_keeps_the_buttons_of_every_row(cx: &mut TestAppContext) 
     assert!(has_buttons(vcx, ABOVE));
     let tree =
         vcx.update(|window, _| format!("{:?}", window.a11y_tree_snapshot().expect("a tree").nodes));
-    let actions = quill::lang::tr(quill::lang::keys::Q_MEDIA_MESSAGE_ACTIONS);
+    let actions = oxi::lang::tr(oxi::lang::keys::Q_MEDIA_MESSAGE_ACTIONS);
     assert!(tree.contains(actions), "the tree names them");
 }

@@ -1,10 +1,10 @@
 //! The giveaway form's state (`giveaway_create_ui.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::InputState;
 use gpui_kit::*;
-use quill::giveaway::GiveawayDraft;
+use oxi::giveaway::GiveawayDraft;
 
 /// The page of the form that shows. `Confirming` is the "are you sure" step
 /// of a prepaid launch; it leaves for `Form` on "Cancel" or when the start
@@ -50,9 +50,9 @@ pub(crate) struct GiveawayUi {
 /// The info box's lookup is the session's, so it closes too.
 impl crate::ui::on_screen::Farewell for GiveawayUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         app.close_giveaway_form(cx);
         app.close_giveaway_info(cx);

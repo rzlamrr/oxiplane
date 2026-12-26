@@ -5,8 +5,8 @@
 //! and the entry draws it from the file, falling back to the bot glyph.
 #![deny(clippy::indexing_slicing)]
 
-use quill::locks::LockExt;
-use quill::telegram::envelope::{AttachChatKind, AttachmentMenuBot};
+use oxi::locks::LockExt;
+use oxi::telegram::envelope::{AttachChatKind, AttachmentMenuBot};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
@@ -90,7 +90,7 @@ pub(super) fn icon_svg(path: &str) -> Option<Arc<[u8]>> {
 mod tests {
     // No `use super::*`: the kit's glob brings its own `test` attribute.
     use super::{bots_for_chat, icon_svg, looks_like_svg};
-    use quill::telegram::envelope::{AttachChatKind, AttachmentMenuBot};
+    use oxi::telegram::envelope::{AttachChatKind, AttachmentMenuBot};
 
     fn bot(id: i64) -> AttachmentMenuBot {
         AttachmentMenuBot {
@@ -173,12 +173,12 @@ mod tests {
         assert!(looks_like_svg(b"  <?xml version=\"1.0\"?><svg/>"));
         assert!(!looks_like_svg(b"\x89PNG\r\n"));
         assert!(!looks_like_svg(b""));
-        assert!(icon_svg("/nonexistent/quill-attach-icon.svg").is_none());
+        assert!(icon_svg("/nonexistent/oxi-attach-icon.svg").is_none());
     }
 
     #[test]
     fn an_unusable_verdict_is_kept_without_a_file_call() {
-        let dir = std::env::temp_dir().join(format!("quill-attach-icons-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-attach-icons-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("bot.svg");
         let key = path.to_str().unwrap();

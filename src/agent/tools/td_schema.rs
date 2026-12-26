@@ -1,4 +1,4 @@
-//! The TDLib schema Quill is built against (`schema/td_api.tl`), read once
+//! The TDLib schema Oxiplane is built against (`schema/td_api.tl`), read once
 //! when an agent first calls `td_call`. `td_call` uses it to accept only
 //! real methods, to drop fields TDLib would ignore (so a request cannot
 //! carry padding or decoy ids), and to learn whether a method acts on a

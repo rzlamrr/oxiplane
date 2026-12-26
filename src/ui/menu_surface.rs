@@ -1,4 +1,4 @@
-//! The look of Quill's own pop-up menus (message, chat, archive, folder,
+//! The look of Oxiplane's own pop-up menus (message, chat, archive, folder,
 //! story and link menus): the kit popover surface, a hairline border and
 //! a soft shadow. They used to wear an accent-coloured border, which read
 //! as a stuck focus ring.
@@ -10,7 +10,7 @@ use gpui_kit::base::ElementExt as _;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::popover_shape::concentric_radius;
 use gpui_kit::*;
-use quill::layout_style::Look;
+use oxi::layout_style::Look;
 
 pub(crate) trait MenuSurface: Styled + Sized {
     /// Rounded popover surface with the theme's border and a shadow, or

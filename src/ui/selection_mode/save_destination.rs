@@ -15,7 +15,7 @@ pub(super) fn unique_destination(
     name: &str,
     used: &mut HashSet<PathBuf>,
 ) -> (PathBuf, bool) {
-    let safe = quill::export::names::safe_file_name(name);
+    let safe = oxi::export::names::safe_file_name(name);
     let name = safe.as_str();
     let path = Path::new(name);
     let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("file");
@@ -63,7 +63,7 @@ mod save_destination_tests {
 
     fn scratch(tag: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("quill-save-dest-{tag}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-save-dest-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::create_dir_all(&dir);
         dir
@@ -112,7 +112,7 @@ mod save_destination_tests {
     fn unclaimable_destination_reports_not_claimed() {
         // The folder does not exist, so create_new fails with NotFound: the
         // path comes back for the copy to report, flagged as not ours.
-        let dir = std::env::temp_dir().join(format!("quill-save-dest-none-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-save-dest-none-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut used = HashSet::new();
         let (_, claimed) = unique_destination(&dir, "a.txt", &mut used);

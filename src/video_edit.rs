@@ -440,7 +440,7 @@ pub fn frame_args(input: &str, at_ms: i64, output: &str, turns: u8, flipped: boo
 }
 
 pub(crate) fn work_dir() -> PathBuf {
-    crate::scratch::temp_work_dir("quill-video-edits")
+    crate::scratch::temp_work_dir("oxi-video-edits")
 }
 
 pub(crate) fn stamp() -> String {
@@ -481,7 +481,7 @@ fn run_program(
         Ok(output) if output.status.success() => Ok(()),
         Ok(output) => {
             eprintln!(
-                "quill: ffmpeg failed: {}",
+                "oxi: ffmpeg failed: {}",
                 String::from_utf8_lossy(&output.stderr).trim()
             );
             Err(crate::lang::tr(crate::lang::keys::Q_OPS_VIDEO_COULD_NOT_PROCESS).to_string())
@@ -694,7 +694,7 @@ mod tests {
 
     #[test]
     fn ffmpeg_trims_and_scales_a_generated_clip() {
-        let dir = std::env::temp_dir().join(format!("quill-video-edit-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-video-edit-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let clip = dir.join("source.mp4");
         // Skipped where ffmpeg (with an H.264 encoder) isn't installed.

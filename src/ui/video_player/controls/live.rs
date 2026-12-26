@@ -12,7 +12,7 @@
 //!   followed by "{n} viewers" (`lng_group_call_rtmp_viewers`, hidden at
 //!   0; `setVideoStreamViewers` in `media_stories_header.cpp`);
 //! - mute, and a volume slider only where the engine can set the
-//!   picture's volume (a stream Quill plays itself,
+//!   picture's volume (a stream Oxiplane plays itself,
 //!   `docs/decisions/stream-volume.md`), so the slider is absent rather
 //!   than disabled: beside mute in the bar, and in the header a pill
 //!   that grows down from the sound toggle while the pointer is on it
@@ -35,8 +35,8 @@ use gpui_kit::component::slider::{Slider, SliderState};
 use gpui_kit::component::{Icon, Sizable as _};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, trn_with};
-use quill::premium_hub::group_digits;
+use oxi::lang::{keys, tr, trn_with};
+use oxi::premium_hub::group_digits;
 use std::rc::Rc;
 
 /// `callIconBg`: the bar's discs (settings, menu, mute).

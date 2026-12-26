@@ -14,16 +14,16 @@
 
 use super::{MarkedLink, marked_link, session_mut};
 use crate::ui::ai_compose_state::AiComposeView;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::notification::Notification;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ai_compose::AiBoxError;
-use quill::ids::FileId;
-use quill::lang::{keys, tr};
+use oxi::ai_compose::AiBoxError;
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// The window in place's own part: the box opened over its composer
     /// and the shortcut it asked for. The box goes when its window shows
     /// another conversation, another topic of the same forum included
@@ -116,7 +116,7 @@ impl QuillApp {
             .open
             .as_ref()
             .and_then(|open| match open.ai.card() {
-                quill::ai_compose::CardState::Loading { request } => Some(*request),
+                oxi::ai_compose::CardState::Loading { request } => Some(*request),
                 _ => None,
             });
         if self.ai_compose.open.is_none()
@@ -278,7 +278,7 @@ impl QuillApp {
         id: &'static str,
         marked: MarkedLink,
         cx: &mut Context<Self>,
-        on_link: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>),
+        on_link: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>),
     ) -> Notification {
         let app = cx.entity().downgrade();
         Notification::new().content(move |_, _, cx| {

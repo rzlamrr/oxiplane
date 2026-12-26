@@ -242,7 +242,7 @@ pub fn list_chats(args: &Value) -> Result<ToolOutput, ToolError> {
         ));
     }
     if entries.is_empty() {
-        text.push_str("No granted chats here. Call quill_status to see the grants, or request_access to ask for a chat.");
+        text.push_str("No granted chats here. Call oxi_status to see the grants, or request_access to ask for a chat.");
     }
     let truncated = scanned == Scanned::Capped;
     if truncated {

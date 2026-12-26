@@ -1,17 +1,17 @@
 //! The note behind the Edit Profile phone row. tdesktop cannot change a
 //! number: its Settings phone row and `tg://settings/edit/change-number`
-//! only show `lng_change_phone_error`, so Quill shows the same note (with
+//! only show `lng_change_phone_error`, so Oxiplane shows the same note (with
 //! a title, which the kit dialog always renders).
 
 use super::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// `lng_change_phone_error`.
 pub(super) fn change_phone_error() -> &'static str {
     tr(keys::CHANGE_PHONE_ERROR)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn open_change_phone_dialog(&mut self, cx: &mut Context<Self>) {
         self.open_profile_dialog(ProfileDialog::ChangePhone);
         cx.notify();

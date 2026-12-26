@@ -3,9 +3,9 @@
 use super::*;
 use crate::ui::profile_panels::action_row::ProfilePeer;
 use gpui_kit::TestSupportExt;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// A group or channel's info-panel avatar; with a photo it opens the
     /// photo viewer on it, the earlier photos after it.
     fn chat_photo_avatar(
@@ -16,7 +16,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let avatar = self.info_cover_avatar(
-            quill::state::PhotoOwner::Chat(chat_id),
+            oxi::state::PhotoOwner::Chat(chat_id),
             shaped_chat_avatar(title, photo, 96., self.chat_photo_shape(chat_id)),
             self.info_cover_behind(cx),
         );
@@ -34,7 +34,7 @@ impl QuillApp {
             .aria_label(tr(keys::Q_PEOPLE_VIEW_PHOTOS))
             .tab_index(0)
             .on_click(cx.listener(move |this, _, _, cx| {
-                this.open_peer_photos(quill::state::PhotoOwner::Chat(chat_id), cx)
+                this.open_peer_photos(oxi::state::PhotoOwner::Chat(chat_id), cx)
             }))
             .child(avatar)
             .test_support()
@@ -45,7 +45,7 @@ impl QuillApp {
     /// an emoji status plays through `status_glyph` for `owner`.
     fn info_header_badges(
         &self,
-        badges: Vec<quill::peer_badge::TitleBadge>,
+        badges: Vec<oxi::peer_badge::TitleBadge>,
         owner: i64,
         cx: &mut Context<Self>,
     ) -> Vec<AnyElement> {
@@ -53,7 +53,7 @@ impl QuillApp {
             .into_iter()
             .map(|badge| {
                 let glyph = match badge {
-                    quill::peer_badge::TitleBadge::EmojiStatus(id) => self.status_glyph(
+                    oxi::peer_badge::TitleBadge::EmojiStatus(id) => self.status_glyph(
                         crate::ui::status_emoji::StatusSurface::Profile,
                         owner,
                         id,
@@ -110,7 +110,7 @@ impl QuillApp {
             None => initials_avatar(&name, 96.).into_any_element(),
         };
         let avatar = self.info_cover_avatar(
-            quill::state::PhotoOwner::User(user_id),
+            oxi::state::PhotoOwner::User(user_id),
             avatar,
             self.info_cover_behind(cx),
         );
@@ -126,7 +126,7 @@ impl QuillApp {
         let badges = user
             .as_ref()
             .map(|u| {
-                quill::peer_badge::header_badges(
+                oxi::peer_badge::header_badges(
                     u.verification,
                     session.is_some_and(|s| s.wears_premium(u) && s.premium_badges_shown()),
                     u.emoji_status_id,
@@ -198,7 +198,7 @@ impl QuillApp {
         }
         // The verifying bot's description (tdesktop `addBotVerify`).
         if let Some(verification) = session.and_then(|s| s.user_bot_verification(user_id))
-            && let Some(text) = quill::bot_verification::profile_description(
+            && let Some(text) = oxi::bot_verification::profile_description(
                 Some(verification),
                 user.as_ref().is_some_and(|u| u.has_main_web_app),
             )
@@ -408,7 +408,7 @@ impl QuillApp {
             let entities = if is_channel {
                 entities
             } else {
-                quill::text::about::strip_external_links(&description, &entities)
+                oxi::text::about::strip_external_links(&description, &entities)
             };
             body = body.child(self.about_text_block(chat_id, &description, &entities, cx));
         }
@@ -416,7 +416,7 @@ impl QuillApp {
         if let Some(verification) =
             session.and_then(|s| s.supergroup_bot_verification(supergroup_id))
             && let Some(text) =
-                quill::bot_verification::profile_description(Some(verification), false)
+                oxi::bot_verification::profile_description(Some(verification), false)
         {
             body =
                 body.child(self.bot_verification_row(text, verification.icon_custom_emoji_id, cx));
@@ -570,7 +570,7 @@ impl QuillApp {
                             .text_sm()
                             .text_color(cx.theme().muted_foreground)
                             .when(members > 0, |this| {
-                                this.child(quill::inline_members::member_status_line(
+                                this.child(oxi::inline_members::member_status_line(
                                     members, is_channel, online,
                                 ))
                             }),
@@ -646,7 +646,7 @@ impl QuillApp {
                             .text_sm()
                             .text_color(cx.theme().muted_foreground)
                             .when_some(member_count, |this, count| {
-                                this.child(quill::inline_members::member_status_line(
+                                this.child(oxi::inline_members::member_status_line(
                                     count, false, online,
                                 ))
                             }),

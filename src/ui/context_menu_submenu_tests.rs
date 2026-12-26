@@ -3,11 +3,11 @@
 //! focus back to the parent row, Up and Down stay inside it. A submenu the
 //! pointer opened takes the keys the same way, from the parent row.
 use super::context_menu_focus_tests::{focus_chat_list, new_app, open_chat_menu};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::menu_states::ChatMenuSubmenu;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// A menu row as the last paint drew it.
 struct Row {
@@ -86,18 +86,18 @@ fn mute_label() -> String {
     tr(keys::Q_CHAT_MUTE_NOTIFICATIONS).to_string()
 }
 
-fn submenu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatMenuSubmenu> {
+fn submenu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatMenuSubmenu> {
     app.read_with(vcx, |app, _| {
         app.message_ui.menu.row().and_then(|menu| menu.submenu)
     })
 }
 
-fn menu_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn menu_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.context_menu_open())
 }
 
 /// Down until the Mute row has the focus.
-fn focus_mute_row(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn focus_mute_row(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     open_chat_menu(app, vcx);
     focus_chat_list(app, vcx);
     let count = menu_labels(vcx).len();
@@ -213,7 +213,7 @@ fn down_and_up_wrap_inside_the_submenu(cx: &mut TestAppContext) {
 
 /// The pointer opened the submenu (as hovering the Mute row does) while the
 /// focus stays on the parent row.
-fn hover_open_with_focus_on_mute(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn hover_open_with_focus_on_mute(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     focus_mute_row(app, vcx);
     app.update_in(vcx, |app, _, cx| {
         app.open_chat_submenu(ChatMenuSubmenu::Mute, cx);
@@ -291,7 +291,7 @@ fn the_menus_own_rows_are_walked_while_the_submenu_is_closed(cx: &mut TestAppCon
     assert_eq!(walked, own, "Down visits the menu's rows in drawing order");
 }
 
-/// Quill moves into the submenu on Right from its parent row; tdesktop hands
+/// Oxiplane moves into the submenu on Right from its parent row; tdesktop hands
 /// Right to the submenu, where it does nothing.
 #[gpui_kit::test]
 fn right_from_the_parent_row_enters_a_hover_opened_submenu(cx: &mut TestAppContext) {
@@ -349,7 +349,7 @@ fn a_drawn_submenu_without_live_rows_keeps_the_focus_on_its_parent(cx: &mut Test
 /// A submenu marked open whose parent row is not drawn (here Add to folder,
 /// absent without folders) is closed by the frame that does not draw the
 /// parent, before any key arrives.
-fn open_stale_folders_submenu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_stale_folders_submenu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     focus_mute_row(app, vcx);
     app.update_in(vcx, |app, _, cx| {
         app.open_chat_submenu(ChatMenuSubmenu::Folders, cx);
@@ -428,12 +428,12 @@ fn the_first_submenu_row_is_the_first_live_one(cx: &mut TestAppContext) {
 /// forever" in it mutes the chat.
 #[gpui_kit::test]
 fn a_floating_menus_submenu_is_drawn_and_clickable(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-floating-submenu");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-floating-submenu");
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |appearance| {
-            appearance.layout = quill::layout_style::LayoutStyle::Floating;
+            appearance.layout = oxi::layout_style::LayoutStyle::Floating;
         });
     });
     settle(vcx);

@@ -5,18 +5,18 @@
 //! One wiring for the main window's composer and every chat window's.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::composer::{SendKeyMode, should_send_on_enter};
-use quill::lang::{keys, tr};
+use oxi::composer::{SendKeyMode, should_send_on_enter};
+use oxi::lang::{keys, tr};
 
 /// Consecutive composer edits within this window share one undo step.
 pub(super) const COMPOSER_UNDO_GROUP_INTERVAL: std::time::Duration =
     std::time::Duration::from_secs(1);
 
-impl QuillApp {
-    /// A compose field with Quill's placeholder, growth, send key and
+impl OxiApp {
+    /// A compose field with Oxiplane's placeholder, growth, send key and
     /// formatting, with [`Self::subscribe_composer_events`] attached.
     pub(super) fn new_composer_field(
         send_key_mode: SendKeyMode,
@@ -115,7 +115,7 @@ impl QuillApp {
         if let InputEvent::PressEnter { secondary, shift } = event {
             let marked = state.update(cx, |input, cx| input.marked_text_range(window, cx));
             if should_send_on_enter(
-                quill::composer::enter_event_from_kit(*shift, *secondary, marked),
+                oxi::composer::enter_event_from_kit(*shift, *secondary, marked),
                 self.chat_prefs.send_key_mode,
             ) {
                 if self.pick_inline_result_selection(window, cx) {
@@ -133,7 +133,7 @@ impl QuillApp {
                 {
                     let markup = self.composer_markup(cx);
                     self.submit_composer(
-                        quill::composer::send_text_on_enter(markup, self.chat_prefs.send_key_mode),
+                        oxi::composer::send_text_on_enter(markup, self.chat_prefs.send_key_mode),
                         crate::ui::composer_sends::SendOnce::default(),
                         window,
                         cx,
@@ -176,9 +176,9 @@ mod tests {
         let composer_cell = std::rc::Rc::new(std::cell::Cell::new(None));
         let composer_in = composer_cell.clone();
         let window = cx.open_window(size(px(600.), px(400.)), |window, cx| {
-            let app = cx.new(|cx| crate::ui::app::QuillApp::new_with_demo(window, cx, None, None));
+            let app = cx.new(|cx| crate::ui::app::OxiApp::new_with_demo(window, cx, None, None));
             let field = app.update(cx, |_, cx| {
-                super::QuillApp::new_composer_field(quill::composer::SendKeyMode::Enter, window, cx)
+                super::OxiApp::new_composer_field(oxi::composer::SendKeyMode::Enter, window, cx)
             });
             composer_in.set(Some(field.clone()));
             let view = cx.new(|_| FieldHost(field));

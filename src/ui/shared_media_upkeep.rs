@@ -5,16 +5,16 @@
 //! way). Only the main window draws the panel.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::scroll_load::{after_layout, load_due, loading_row, scrolled_within};
 use super::shared_media_grid_state::PageKey;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::state::{
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::{
     GridLayout, GridRow, SharedMediaItem, SharedMediaTab, SharedMediaTabState,
     SharedMediaTabStatus, SharedMediaTile, SharedMediaVisual, grid_rows, month_sections,
 };
@@ -48,7 +48,7 @@ fn picture_files(item: &SharedMediaItem) -> &[FileId] {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The panel is being drawn: look at it once it is laid out. A closed
     /// gallery is looked at until its pictures are cancelled.
     pub(super) fn schedule_shared_media_upkeep(&self, cx: &mut Context<Self>) {

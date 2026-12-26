@@ -1,18 +1,18 @@
 //! Screenshot demos: the shared-media gallery.
 //!
 //! `ready-shared-media` opens the gallery of "Demo chat A" over every tab
-//! filled through the real `foundChatMessages` path. `QUILL_DEMO_SHARED_MEDIA_TAB`
+//! filled through the real `foundChatMessages` path. `OXI_DEMO_SHARED_MEDIA_TAB`
 //! picks the tab (`files`, `music`, `links`, `voice`, `gifs`, `photos`,
 //! `videos`, `media`; default `files`).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::demo_thumb_png_path;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::state::{MediaPurpose, RequestPurpose, SelectedMedia, Session, SharedMediaTab};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::state::{MediaPurpose, RequestPurpose, SelectedMedia, Session, SharedMediaTab};
+use oxi::telegram::client::copy_and_parse;
 use serde_json::{Value, json};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -21,7 +21,7 @@ register_demos![
         "ready-shared-media",
         "screenshot demo — shared media gallery",
     )
-    .setup(QuillApp::demo_ready_shared_media),
+    .setup(OxiApp::demo_ready_shared_media),
 ];
 
 const CHAT: i64 = 11;
@@ -230,7 +230,7 @@ pub(crate) fn tab_messages(tab: SharedMediaTab) -> Vec<Value> {
 }
 
 fn demo_tab() -> SharedMediaTab {
-    match std::env::var("QUILL_DEMO_SHARED_MEDIA_TAB")
+    match std::env::var("OXI_DEMO_SHARED_MEDIA_TAB")
         .unwrap_or_default()
         .as_str()
     {
@@ -253,7 +253,7 @@ fn fill_tab(
     tab: SharedMediaTab,
     messages: Vec<Value>,
 ) {
-    let next_from = i64::from(std::env::var_os("QUILL_DEMO_SHARED_MEDIA_LOADING_MORE").is_some());
+    let next_from = i64::from(std::env::var_os("OXI_DEMO_SHARED_MEDIA_LOADING_MORE").is_some());
     let extra = session.request(RequestPurpose::GetSharedMedia { tab }, Some(ChatId(CHAT)));
     session.media.shared_media.begin_fetch(tab, extra);
     let answer = json!({ "@type": "foundChatMessages", "@extra": extra.0,
@@ -280,7 +280,7 @@ fn fail_tab(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_shared_media(
         &mut self,
         _window: &mut gpui_kit::Window,
@@ -301,9 +301,9 @@ impl QuillApp {
             }
             session.open_chat(ChatId(CHAT));
             session.media.shared_media.open_for_tab(ChatId(CHAT), tab);
-            // QUILL_DEMO_SHARED_MEDIA_STATE=loading leaves the first page on
+            // OXI_DEMO_SHARED_MEDIA_STATE=loading leaves the first page on
             // its way; =failed answers it with an error; =empty finds nothing.
-            match std::env::var("QUILL_DEMO_SHARED_MEDIA_STATE").as_deref() {
+            match std::env::var("OXI_DEMO_SHARED_MEDIA_STATE").as_deref() {
                 Ok("loading") => {
                     let request =
                         session.request(RequestPurpose::GetSharedMedia { tab }, Some(ChatId(CHAT)));
@@ -313,16 +313,16 @@ impl QuillApp {
                 Ok("empty") => fill_tab(session, &sink, &seq, tab, Vec::new()),
                 _ => fill_tab(session, &sink, &seq, tab, tab_messages(tab)),
             }
-            // QUILL_DEMO_SHARED_MEDIA_LOADING_MORE=1 shows the next page on its way.
-            if std::env::var_os("QUILL_DEMO_SHARED_MEDIA_LOADING_MORE").is_some() {
+            // OXI_DEMO_SHARED_MEDIA_LOADING_MORE=1 shows the next page on its way.
+            if std::env::var_os("OXI_DEMO_SHARED_MEDIA_LOADING_MORE").is_some() {
                 let request = session.request(
                     RequestPurpose::Media(MediaPurpose::GetSharedMediaMore { tab }),
                     Some(ChatId(CHAT)),
                 );
                 session.media.shared_media.begin_fetch_more(tab, request);
             }
-            // QUILL_DEMO_SHARED_MEDIA_SELECT=2 ticks the first two rows.
-            let ticked: usize = std::env::var("QUILL_DEMO_SHARED_MEDIA_SELECT")
+            // OXI_DEMO_SHARED_MEDIA_SELECT=2 ticks the first two rows.
+            let ticked: usize = std::env::var("OXI_DEMO_SHARED_MEDIA_SELECT")
                 .ok()
                 .and_then(|n| n.parse().ok())
                 .unwrap_or(0);
@@ -339,7 +339,7 @@ impl QuillApp {
                         .collect()
                 })
                 .unwrap_or_default();
-            let allowed = quill::telegram::envelope::MessageActions {
+            let allowed = oxi::telegram::envelope::MessageActions {
                 can_be_forwarded: true,
                 can_be_deleted_only_for_self: true,
                 ..Default::default()

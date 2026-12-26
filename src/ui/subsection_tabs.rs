@@ -14,7 +14,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::GroupConfirmAction;
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{accent, accent_strong, text_on_fill};
 use super::folder_tabs_fit::{RevealKey, needs_reveal};
 use super::pressable::PressableDiv;
@@ -27,12 +27,12 @@ use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::ids::TopicId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::TopicBadge;
-use quill::subsection_tabs::SubsectionTabsMode;
-use quill::telegram::envelope::ForumTopic;
+use oxi::ids::ChatId;
+use oxi::ids::TopicId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::TopicBadge;
+use oxi::subsection_tabs::SubsectionTabsMode;
+use oxi::telegram::envelope::ForumTopic;
 
 /// `chatTabsSlider.height` / `chatTabsToggle.height`.
 const STRIP_HEIGHT: f32 = 36.;
@@ -56,7 +56,7 @@ pub(super) struct TabsSnapshot {
     pub active: Option<i32>,
     pub topics: Vec<ForumTopic>,
     /// A bot chat (no close/reopen; delete only when users create topics).
-    pub bot: Option<quill::state::BotTopics>,
+    pub bot: Option<oxi::state::BotTopics>,
     /// Each topic's badge (`Session::topic_badge`), by topic id.
     pub badges: std::collections::HashMap<i32, TopicBadge>,
     pub direct: Option<super::direct_messages_tabs::DirectTabs>,
@@ -71,7 +71,7 @@ pub(super) enum Tab {
     Direct(i64),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The open chat's tabs, when `SubsectionTabs::UsedFor` holds.
     pub(super) fn subsection_tabs_snapshot(&self) -> Option<TabsSnapshot> {
         let session = self.session()?;
@@ -675,7 +675,7 @@ impl QuillApp {
                 self.apply_forum_topic_mute(
                     chat_id,
                     topic_id,
-                    quill::telegram::envelope::MUTE_FOREVER,
+                    oxi::telegram::envelope::MUTE_FOREVER,
                     cx,
                 );
                 return;
@@ -788,7 +788,7 @@ fn tab_list(tabs: &TabsSnapshot) -> Vec<Tab> {
 
 /// `(label, badge, muted)` for a tab.
 fn tab_label(
-    session: Option<&quill::state::Session>,
+    session: Option<&oxi::state::Session>,
     tabs: &TabsSnapshot,
     tab: Tab,
 ) -> (String, TopicBadge, bool) {
@@ -946,8 +946,8 @@ pub(super) fn topic_icon(topic: &ForumTopic, size: f32, cx: &App) -> AnyElement 
 #[cfg(test)]
 mod tests {
     use super::{Tab, TabsSnapshot, is_active, tab_label};
-    use quill::ids::ChatId;
-    use quill::subsection_tabs::SubsectionTabsMode;
+    use oxi::ids::ChatId;
+    use oxi::subsection_tabs::SubsectionTabsMode;
 
     fn snapshot(active: Option<i32>) -> TabsSnapshot {
         TabsSnapshot {

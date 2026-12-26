@@ -6,11 +6,11 @@
 //! Opened from Settings › Data & Storage.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::export_box::default_folder;
 use super::export_state::ExportBox;
 use super::folder_share::finish_dialog;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
@@ -18,10 +18,10 @@ use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::export::account::{AccountSettings, Section};
-use quill::export::settings::{SIZE_STEPS, size_index_for, size_limit_by_index, size_limit_label};
-use quill::export::{ExportFormat, MediaKind};
-use quill::lang::{keys, tr, tr_with};
+use oxi::export::account::{AccountSettings, Section};
+use oxi::export::settings::{SIZE_STEPS, size_index_for, size_limit_by_index, size_limit_label};
+use oxi::export::{ExportFormat, MediaKind};
+use oxi::lang::{keys, tr, tr_with};
 
 /// The box's choices while it is open.
 #[derive(Clone)]
@@ -56,11 +56,11 @@ fn format_label(format: ExportFormat) -> &'static str {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the box. While an export is running it shows that export.
     pub(super) fn open_account_export(&mut self, cx: &mut Context<Self>) {
         // No bulk export for an agent driving the window.
-        if quill::agent::ui_driver::guard::refuse_if_injecting("export the account's data") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("export the account's data") {
             return;
         }
         if self
@@ -112,7 +112,7 @@ impl QuillApp {
     /// Start the export with the box's choices; progress shows in this
     /// same dialog.
     fn run_account_export(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_if_injecting("export the account's data") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("export the account's data") {
             return;
         }
         let Some(draft) = self.screen.dialogs.account_export.draft_mut() else {
@@ -169,13 +169,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_account_export_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::AccountExport, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::AccountExport, |this, _, cx| {
                 // A running export keeps going; its result shows as a note.
                 this.dialogs.account_export.close();
                 cx.notify();
@@ -385,7 +385,7 @@ crate::ui::shell::register_dialogs! {
                         .session()
                         .is_some_and(|s| s.settings.account_export.is_some()))
         },
-        QuillApp::build_account_export_dialog,
+        OxiApp::build_account_export_dialog,
     )
     .close(|app, _, cx| {
         app.dialogs.account_export.close();

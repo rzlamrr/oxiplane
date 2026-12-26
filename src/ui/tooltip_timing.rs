@@ -7,7 +7,7 @@
 //! moment the pointer leaves (`Tooltip::Hide`). It has no "recently shown"
 //! shortcut: a neighbouring trigger waits the full delay again.
 //!
-//! The kit's tooltips read [`TooltipDefaults`]; Quill's own pointer-anchored
+//! The kit's tooltips read [`TooltipDefaults`]; Oxiplane's own pointer-anchored
 //! link tooltip reads the same global through [`show_delay`], so both agree.
 
 use gpui_base::TooltipDefaults;
@@ -21,7 +21,7 @@ pub(crate) const SHOW_DELAY: Duration = Duration::from_millis(1000);
 /// Telegram Desktop.
 pub(crate) const GRACE_PERIOD: Duration = Duration::ZERO;
 
-/// The timing Quill installs at startup. Move transitions stay off so a
+/// The timing Oxiplane installs at startup. Move transitions stay off so a
 /// tooltip switching from one trigger to its neighbour follows Telegram
 /// Desktop without sliding between them.
 pub(crate) fn defaults() -> TooltipDefaults {
@@ -31,7 +31,7 @@ pub(crate) fn defaults() -> TooltipDefaults {
         .with_move_transition(false)
 }
 
-/// Installs the app-wide tooltip timing. `QuillApp::new_with_demo` calls it,
+/// Installs the app-wide tooltip timing. `OxiApp::new_with_demo` calls it,
 /// so the app and the screenshot demos both get it before any tooltip shows.
 pub(crate) fn install(cx: &mut App) {
     defaults().install(cx);

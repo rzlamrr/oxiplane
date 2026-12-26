@@ -18,7 +18,7 @@
 
 use super::motion::Glide;
 use gpui_kit::Task;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 /// How long the column takes to slide all the way in or out (Kit's
@@ -342,7 +342,7 @@ impl SidebarReveal {
 mod tests {
     use super::{LEAVE_GRACE, Peek, SLIDE_DURATION, SidebarReveal, ease_out_cubic};
     use gpui_kit::Task;
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     const HALF: Duration = Duration::from_millis(100);

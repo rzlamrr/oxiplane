@@ -4,18 +4,18 @@
 //! edit sends it as one `editMessageMedia` when saved.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::photo_editor::PhotoEditor;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::{
+use oxi::composer::{
     CLEAR_COVER_LABEL, ComposerEdit, EDIT_MEDIA_INVALID_FILE, EditImageFetch, EditMediaTool,
     cover_send_path, session_allows_cover,
 };
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 use std::path::{Path, PathBuf};
 
 /// The edit-media actions run from the menu.
@@ -28,8 +28,8 @@ enum MenuAction {
 /// Render the edited photo at full size into a new PNG in the temp
 /// folder; shared by the attachment editor and the message editor.
 pub(super) fn write_edited_png(edited: &image::RgbaImage) -> Option<PathBuf> {
-    let dir = quill::scratch::temp_work_dir("quill-edits");
-    let stamp = quill::scratch::unique_stamp();
+    let dir = oxi::scratch::temp_work_dir("oxi-edits");
+    let stamp = oxi::scratch::unique_stamp();
     let path = dir.join(format!("edit-{stamp}.png"));
     std::fs::create_dir_all(&dir)
         .ok()
@@ -45,7 +45,7 @@ fn shown_name(path: &Path) -> String {
         .to_string()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The tools for the edit in progress, honouring the chat's peer rule.
     fn edit_media_tools_for(&self, edit: &ComposerEdit) -> Vec<EditMediaTool> {
         let cover_ok = self
@@ -180,7 +180,7 @@ impl QuillApp {
                 .session()?
                 .loaded_message(edit.chat_id, edit.message_id)?;
             match &message.content {
-                quill::telegram::envelope::MessageContent::Photo(photo) => photo
+                oxi::telegram::envelope::MessageContent::Photo(photo) => photo
                     .open_file_id()
                     .map(|file_id| (file_id, edit.chat_id, edit.message_id)),
                 _ => None,

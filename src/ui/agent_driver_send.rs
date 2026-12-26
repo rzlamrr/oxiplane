@@ -6,17 +6,17 @@
 //! back with `UiCommand::ComposerSent` so the box clears.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::composer_sends::SendOnce;
 use gpui_kit::*;
-use quill::agent::ui_driver::bridge::UiSend;
-use quill::agent::ui_driver::guard;
-use quill::composer::SendOptions;
-use quill::ids::{AccountKey, ChatId, RequestId};
-use quill::telegram::requests::send_text;
+use oxi::agent::ui_driver::bridge::UiSend;
+use oxi::agent::ui_driver::guard;
+use oxi::composer::SendOptions;
+use oxi::ids::{AccountKey, ChatId, RequestId};
+use oxi::telegram::requests::send_text;
 use serde_json::Value;
 
-impl QuillApp {
+impl OxiApp {
     /// `submit_composer` under the driver: a plain text send of the open
     /// chat becomes a [`UiSend`]; everything else the composer could send
     /// (an edit, a forward, attachments, rich blocks) is refused.

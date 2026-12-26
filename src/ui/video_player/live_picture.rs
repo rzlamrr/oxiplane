@@ -10,7 +10,7 @@
 //!   (`live_surface.rs`), uploaded and converted to RGB by the vendored
 //!   DirectX or wgpu renderer. A frame the renderer refuses is shown as a
 //!   BGRA image instead.
-//! - With `QUILL_LIVE_BGRA=1` (demo-capture builds): one `i420_to_bgra`
+//! - With `OXI_LIVE_BGRA=1` (demo-capture builds): one `i420_to_bgra`
 //!   into a `RenderImage`.
 //!
 //! Frames the sender turned (a phone camera) are turned in the plane copy
@@ -24,8 +24,8 @@
 
 use super::Picture;
 use gpui_kit::RenderImage;
-use quill::calls::live_video::LiveFrame;
-use quill::calls::live_video::convert::{I420, i420_to_bgra, mirror_planes, rotate_planes};
+use oxi::calls::live_video::LiveFrame;
+use oxi::calls::live_video::convert::{I420, i420_to_bgra, mirror_planes, rotate_planes};
 use smallvec::SmallVec;
 use std::sync::Arc;
 
@@ -174,7 +174,7 @@ impl Prepared {
         }
     }
 
-    /// The `QUILL_TRACE_VIDEO` `VF` columns: the layout, its size and the
+    /// The `OXI_TRACE_VIDEO` `VF` columns: the layout, its size and the
     /// bytes the renderer uploads.
     pub(super) fn trace(&self) -> (&'static str, u32, u32, usize) {
         match self {
@@ -227,13 +227,13 @@ pub(crate) fn take_made_images() -> Vec<std::sync::Weak<RenderImage>> {
     MADE.with(|made| std::mem::take(&mut *made.borrow_mut()))
 }
 
-/// Whether every picture is BGRA: with `QUILL_LIVE_BGRA=1` in a
+/// Whether every picture is BGRA: with `OXI_LIVE_BGRA=1` in a
 /// demo-capture build, to run the image path (its memory, its atlas).
 pub(crate) fn bgra_only() -> bool {
     #[cfg(feature = "demo-capture")]
     {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        if *ON.get_or_init(|| std::env::var_os("QUILL_LIVE_BGRA").is_some()) {
+        if *ON.get_or_init(|| std::env::var_os("OXI_LIVE_BGRA").is_some()) {
             return true;
         }
     }
@@ -261,7 +261,7 @@ enum PoolState {
     /// again after [`POOL_RETRY`], not on every frame.
     Failed {
         size: (u32, u32),
-        at: quill::clock::Instant,
+        at: oxi::clock::Instant,
     },
 }
 
@@ -292,7 +292,7 @@ impl Surfaces {
                 Some(pool) => PoolState::Ready { size, pool },
                 None => PoolState::Failed {
                     size,
-                    at: quill::clock::Instant::now(),
+                    at: oxi::clock::Instant::now(),
                 },
             };
         }
@@ -395,7 +395,7 @@ fn fill_nv12(buffer: &objc2_core_video::CVPixelBuffer, src: &I420) -> bool {
         CVPixelBufferGetHeight, CVPixelBufferGetHeightOfPlane, CVPixelBufferGetPlaneCount,
         CVPixelBufferGetWidth, CVPixelBufferLockFlags,
     };
-    use quill::calls::live_video::convert::i420_to_nv12;
+    use oxi::calls::live_video::convert::i420_to_nv12;
 
     if CVPixelBufferGetPlaneCount(buffer) != 2
         || CVPixelBufferGetWidth(buffer) != src.width
@@ -433,9 +433,9 @@ fn fill_nv12(buffer: &objc2_core_video::CVPixelBuffer, src: &I420) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quill::calls::live_video::LiveRotation;
-    use quill::calls::live_video::convert::gradient_frame;
-    use quill::clock::Instant;
+    use oxi::calls::live_video::LiveRotation;
+    use oxi::calls::live_video::convert::gradient_frame;
+    use oxi::clock::Instant;
 
     fn frame(width: u16, height: u16, rotation: LiveRotation) -> LiveFrame {
         LiveFrame::new(

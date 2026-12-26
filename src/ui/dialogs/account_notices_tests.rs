@@ -2,23 +2,23 @@
 //! terms prompt, whose step and age tick belong to one version of the
 //! terms.
 use super::{AgeLine, TermsPrompt, TermsStage};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::state::ServiceNotice;
-use quill::telegram::envelope::TermsOfService;
+use oxi::state::ServiceNotice;
+use oxi::telegram::envelope::TermsOfService;
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -87,7 +87,7 @@ fn the_terms_prompt_starts_over_for_another_version(cx: &mut TestAppContext) {
     // The terms cleared (accepted elsewhere): the prompt is gone with them.
     app.update(&mut vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.settings.notices.terms = quill::state::TermsState::Offered(terms("tos-1"));
+            session.settings.notices.terms = oxi::state::TermsState::Offered(terms("tos-1"));
         }
         app.drain_account_notices();
         assert!(
@@ -95,7 +95,7 @@ fn the_terms_prompt_starts_over_for_another_version(cx: &mut TestAppContext) {
             "kept while the terms stand"
         );
         if let Some(session) = app.demo_session.as_mut() {
-            session.settings.notices.terms = quill::state::TermsState::None;
+            session.settings.notices.terms = oxi::state::TermsState::None;
         }
         app.drain_account_notices();
         assert_eq!(app.auth_ui.terms_prompt, None::<TermsPrompt>);
@@ -107,7 +107,7 @@ fn the_terms_prompt_starts_over_for_another_version(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_freeze_notice_closed_by_the_lifted_freeze_does_not_reopen(cx: &mut TestAppContext) {
     use crate::ui::account_state::OpenNotice;
-    use quill::telegram::envelope::FreezeStateUpdate;
+    use oxi::telegram::envelope::FreezeStateUpdate;
     let (app, mut vcx) = open(cx);
     let freeze = |frozen: bool| FreezeStateUpdate {
         is_frozen: frozen,

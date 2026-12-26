@@ -264,7 +264,7 @@ fn svg_exceeding_max_depth_fails_cleanly() {
 
 #[test]
 fn svg_external_image_href_is_ignored() {
-    let dir = quill::scratch::process_dir("quill-image-decode");
+    let dir = oxi::scratch::process_dir("oxi-image-decode");
     std::fs::create_dir_all(&dir).unwrap();
     let target = dir.join("external-target.svg");
     std::fs::write(

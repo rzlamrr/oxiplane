@@ -1,23 +1,23 @@
 //! Screenshot demo of "Add People" over a 1:1 voice call (injected, no
 //! live Telegram): the call window opens with the box over it, every
 //! contact listed by last seen and Maya, the other side, checked and
-//! disabled. `QUILL_DEMO_QUERY=<text>` types a search: the contacts are
+//! disabled. `OXI_DEMO_QUERY=<text>` types a search: the contacts are
 //! filtered by name and two people outside your contacts come from the
 //! "server". The call window opens beside the main window; capture it
-//! with `QUILL_DEMO_CAPTURE_WINDOWS=1`. `QUILL_DEMO_SECOND_CALL=1` skips
+//! with `OXI_DEMO_CAPTURE_WINDOWS=1`. `OXI_DEMO_SECOND_CALL=1` skips
 //! the box and rings a second call in, answerable from the call window.
 #![deny(clippy::indexing_slicing)]
 
 use super::call_video_demo::{CALL, PEER, seed_video_call};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::call_add_people::AddPeopleBox;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::calls::engine::RemoteVideoState;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::{ChatId, RequestId};
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
+use oxi::calls::engine::RemoteVideoState;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::{ChatId, RequestId};
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -26,7 +26,7 @@ register_demos![
         "ready-call-add-people",
         "screenshot demo — Add People over a 1:1 call, with its search"
     )
-    .setup(QuillApp::demo_call_add_people),
+    .setup(OxiApp::demo_call_add_people),
 ];
 
 /// Contacts: id, first and last name, and status.
@@ -63,9 +63,9 @@ const CONTACTS: &[(i64, &str, &str, &str)] = &[
 /// People only the server search finds.
 const GLOBAL: &[(i64, &str, &str)] = &[(4520, "Dafna", "Rosen"), (4521, "Dalia", "Mizrahi")];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_call_add_people(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
-        let query = std::env::var("QUILL_DEMO_QUERY").unwrap_or_default();
+        let query = std::env::var("OXI_DEMO_QUERY").unwrap_or_default();
         self.demo_high_contrast(cx);
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -78,11 +78,11 @@ impl QuillApp {
             }
             seed_people(session, &query, &sink, &self.demo_ui.seq);
         }
-        // `QUILL_DEMO_SECOND_CALL=1`: no box; a second call rings in and
+        // `OXI_DEMO_SECOND_CALL=1`: no box; a second call rings in and
         // the call window shows its card (`swap_call_window_card`).
-        if std::env::var("QUILL_DEMO_SECOND_CALL").is_ok_and(|v| v == "1") {
+        if std::env::var("OXI_DEMO_SECOND_CALL").is_ok_and(|v| v == "1") {
             if let Some(session) = self.demo_session.as_mut() {
-                session.calls.second_call = quill::state::SecondCall::Prompt {
+                session.calls.second_call = oxi::state::SecondCall::Prompt {
                     call_id: CALL + 1,
                     user_id: 4511,
                     is_video: false,
@@ -131,7 +131,7 @@ fn seed_people(
     }
     let mut contacts = vec![PEER];
     contacts.extend(CONTACTS.iter().map(|(id, ..)| *id));
-    session.users_state.contacts = quill::state::fetch::Fetch::Ready(contacts);
+    session.users_state.contacts = oxi::state::fetch::Fetch::Ready(contacts);
     if !query.trim().is_empty() {
         let search = &mut session.calls.add_people_search;
         search.begin(query, RequestId(1), RequestId(2));

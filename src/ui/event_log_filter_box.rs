@@ -4,17 +4,17 @@
 //! their photo, and Cancel / Save. The choices stay in a draft until Save.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::group_admin_settings::GroupSettingsView;
 use super::message_text::kit_avatar_element;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::event_log_filter::{FilterCategory, FilterDraft, FilterSection};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::MessageSender;
+use oxi::event_log_filter::{FilterCategory, FilterDraft, FilterSection};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::MessageSender;
 
 /// Side of an administrator's photo in the filter.
 const ADMIN_AVATAR: f32 = 28.;
@@ -71,7 +71,7 @@ impl EventLogFilterBox {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The open filter box, of the Group Settings box that shows it.
     pub(super) fn event_log_filter_box(&self) -> Option<&EventLogFilterBox> {
         match &self.admin.group_settings_dialog.as_ref()?.view {

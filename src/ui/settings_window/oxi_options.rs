@@ -2,14 +2,14 @@
 //! is asked about before it is sent.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::rows::{group, switch_row};
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::oxi::options::{self, PeerIdDisplay, SmallOptions};
+use oxi::lang::{Key, keys, tr};
+use oxi::oxi::options::{self, PeerIdDisplay, SmallOptions};
 
 /// One switch: its catalog id, its words and its option.
 struct Row {
@@ -111,7 +111,7 @@ const PEER_IDS: [(PeerIdDisplay, &str, Key); 3] = [
     (PeerIdDisplay::BotApi, "bot", keys::Q_OXI_PEER_ID_BOT),
 ];
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn oxi_options_groups(&self, cx: &mut Context<Self>) -> Div {
         let mut shown = vec![self.peer_id_choice_row(cx)];
         shown.extend(SHOWN.iter().map(|row| self.oxi_option_row(row, cx)));

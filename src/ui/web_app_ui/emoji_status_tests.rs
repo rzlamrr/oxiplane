@@ -3,30 +3,30 @@
 //! back on its stdout, where the test reads the popups and bridge replies.
 
 use super::{AccessStage, SetRequest, SetStage, status_reply};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::web_app_ui::helper_pipe::HelperWriter;
 use crate::ui::web_app_ui::{MiniAppWindow, PopupOwner, theme_params};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::FileId;
-use quill::telegram::envelope::{BotInfo, StickerFormat, StickerItem};
-use quill::web_app::bridge::WebAppEvent;
-use quill::web_app::{LaunchSource, WebAppLaunch};
-use quill_webview_protocol::{HelperEvent, HostCommand, ShellEvent, decode};
+use oxi::ids::FileId;
+use oxi::telegram::envelope::{BotInfo, StickerFormat, StickerItem};
+use oxi::web_app::bridge::WebAppEvent;
+use oxi::web_app::{LaunchSource, WebAppLaunch};
+use oxi_webview_protocol::{HelperEvent, HostCommand, ShellEvent, decode};
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 
 const BOT: i64 = 900;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(900.), px(600.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
         Root::new(view, window, cx)
     });
@@ -36,7 +36,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 
 /// Open a window for the bot and return what the helper would receive.
 fn open_window(
-    app: &mut QuillApp,
+    app: &mut OxiApp,
     allowed: bool,
     cx: &mut gpui_kit::App,
 ) -> mpsc::Receiver<HostCommand> {
@@ -105,14 +105,14 @@ fn reply(received: &mpsc::Receiver<HostCommand>) -> (String, serde_json::Value) 
     }
 }
 
-fn prompt(received: &mpsc::Receiver<HostCommand>) -> quill_webview_protocol::Popup {
+fn prompt(received: &mpsc::Receiver<HostCommand>) -> oxi_webview_protocol::Popup {
     match next(received) {
         HostCommand::ShowPopup { popup } => popup,
         other => panic!("expected a prompt, got {other:?}"),
     }
 }
 
-fn answer(app: &mut QuillApp, id: &str, button: &str, cx: &mut gpui_kit::Context<QuillApp>) {
+fn answer(app: &mut OxiApp, id: &str, button: &str, cx: &mut gpui_kit::Context<OxiApp>) {
     app.handle_shell_event(
         ShellEvent::PopupClosed {
             id: id.into(),
@@ -280,7 +280,7 @@ fn a_grant_whose_request_was_dropped_answers_no_and_frees_the_stage(cx: &mut Tes
     app.update_in(&mut vcx, |app, _, cx| {
         let received = open_window(app, false, cx);
         app.mini_apps.window.as_mut().unwrap().emoji.access =
-            AccessStage::Granting(quill::ids::RequestId(7));
+            AccessStage::Granting(oxi::ids::RequestId(7));
         app.poll_emoji_status(cx);
         let (event, data) = reply(&received);
         assert_eq!(event, "emoji_status_access_requested");
@@ -299,13 +299,13 @@ fn another_switchs_answer_does_not_answer_the_grant(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, _, cx| {
         let received = open_window(app, false, cx);
-        let grant = quill::ids::RequestId(7);
+        let grant = oxi::ids::RequestId(7);
         app.mini_apps.window.as_mut().unwrap().emoji.access = AccessStage::Granting(grant);
-        let granted = |request| quill::state::EmojiAccessAnswer {
+        let granted = |request| oxi::state::EmojiAccessAnswer {
             request,
-            result: quill::state::EmojiAccessResult::Granted,
+            result: oxi::state::EmojiAccessResult::Granted,
         };
-        app.answer_emoji_access(vec![granted(quill::ids::RequestId(8))]);
+        app.answer_emoji_access(vec![granted(oxi::ids::RequestId(8))]);
         assert_eq!(
             app.mini_apps.window.as_ref().unwrap().emoji.access,
             AccessStage::Granting(grant),
@@ -326,7 +326,7 @@ fn an_access_answer_from_another_popup_leaves_the_stage(cx: &mut TestAppContext)
     app.update_in(&mut vcx, |app, _, cx| {
         let _received = open_window(app, false, cx);
         app.request_emoji_status_access(cx);
-        let access = |app: &QuillApp| app.mini_apps.window.as_ref().unwrap().emoji.access;
+        let access = |app: &OxiApp| app.mini_apps.window.as_ref().unwrap().emoji.access;
         let AccessStage::Asking { popup } = access(app) else {
             panic!("the prompt is up");
         };
@@ -338,11 +338,11 @@ fn an_access_answer_from_another_popup_leaves_the_stage(cx: &mut TestAppContext)
     });
 }
 
-/// `Ok(None)` (Quill's own status change in flight) sent nothing for the
+/// `Ok(None)` (Oxiplane's own status change in flight) sent nothing for the
 /// app: it hears a failure, not "set".
 #[test]
 fn a_status_change_that_sent_nothing_is_not_reported_set() {
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let reply = |sent: Option<Result<Option<RequestId>, ()>>| {
         let reply = status_reply(sent);
         (
@@ -363,7 +363,7 @@ fn a_status_change_that_sent_nothing_is_not_reported_set() {
 /// of its own (which replaces the first), so Paste pastes.
 #[gpui_kit::test]
 fn a_queued_popup_answer_is_applied_before_the_poll_shows_another(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, _, cx| {
         let received = open_window(app, false, cx);
@@ -389,7 +389,7 @@ fn a_queued_popup_answer_is_applied_before_the_poll_shows_another(cx: &mut TestA
             window.emoji.set = Some(SetRequest {
                 custom_emoji_id: 777,
                 duration_secs: 0,
-                since: quill::clock::Instant::now(),
+                since: oxi::clock::Instant::now(),
                 stage: SetStage::Resolving {
                     request: RequestId(1),
                 },

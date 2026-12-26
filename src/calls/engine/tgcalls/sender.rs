@@ -9,7 +9,7 @@ use super::super::{
     ExternalFrameSender, external_frame_valid,
 };
 use crate::locks::LockExt;
-use quill_calls_sys::{Loader, qc_group, qc_p2p, qc_video_capture, qc_video_frame};
+use oxi_calls_sys::{Loader, qc_group, qc_p2p, qc_video_capture, qc_video_frame};
 use std::sync::Mutex;
 
 #[derive(Default)]

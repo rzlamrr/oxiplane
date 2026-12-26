@@ -4,8 +4,8 @@
 //! Offer, and the Grams Needed box.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::suggested_posts_state::{AcceptBox, BalanceFor, DeclineBox, SuggestTarget, TimeTarget};
 use super::suggested_posts_ui::{channel_name, sender_short_name};
 use crate::ui::status_note::StatusNote;
@@ -13,10 +13,10 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::local_time::now_unix;
-use quill::suggested_posts::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::local_time::now_unix;
+use oxi::suggested_posts::{
     DECLINE_REASON_MAX, DirectMessagesRole, LOW_TON_BUTTON, LOW_TON_TEXT, LOW_TON_URL, SuggestMode,
     SuggestTerms, SuggestedPostInfo, SuggestedPostState, accept_text, decline_text, low_ton_title,
 };
@@ -31,7 +31,7 @@ struct Suggestion {
     channel: String,
 }
 
-impl QuillApp {
+impl OxiApp {
     fn suggestion(&self, chat_id: ChatId, message_id: MessageId) -> Option<Suggestion> {
         let session = self.session()?;
         let message = session.loaded_message(chat_id, message_id)?;
@@ -380,7 +380,7 @@ impl QuillApp {
         session
             .loaded_message(chat_id, message_id)
             .is_some_and(|message| {
-                use quill::telegram::envelope::MessageContent as C;
+                use oxi::telegram::envelope::MessageContent as C;
                 !message.pending()
                     && message.id.0 > 0
                     && message.media_album_id == 0
@@ -401,7 +401,7 @@ impl QuillApp {
     /// `suggested_post_lifetime_min` ("Stars will be lost").
     pub(super) fn paid_post_delete_warning(
         &self,
-        pending: &quill::composer::DeleteConfirm,
+        pending: &oxi::composer::DeleteConfirm,
     ) -> Option<(&'static str, &'static str)> {
         let session = self.session()?;
         let message = session.loaded_message(pending.chat_id, pending.message_id)?;
@@ -410,8 +410,8 @@ impl QuillApp {
         limits
             .delete_loses_payment(now_unix(), message.date)
             .then(|| {
-                quill::suggested_posts::delete_warning(
-                    paid == quill::telegram::envelope::PaidSuggestedPost::Grams,
+                oxi::suggested_posts::delete_warning(
+                    paid == oxi::telegram::envelope::PaidSuggestedPost::Grams,
                 )
             })
     }
@@ -457,13 +457,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_suggest_accept_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::SuggestAccept, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::SuggestAccept, |this, _, cx| {
                 this.close_suggest_accept(cx);
             });
         app.update(cx, |this, cx| {
@@ -518,13 +518,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_suggest_decline_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::SuggestDecline, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::SuggestDecline, |this, _, cx| {
                 this.close_suggest_decline(cx);
             });
         app.update(cx, |this, cx| {
@@ -585,13 +585,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_grams_needed_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::SuggestGramsNeeded, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::SuggestGramsNeeded, |this, _, cx| {
                 this.close_grams_needed(cx);
             });
         app.update(cx, |this, cx| {
@@ -640,21 +640,21 @@ crate::ui::shell::register_dialogs! {
     SuggestGramsNeeded => DialogSpec::new(
         3962,
         |app| app.suggested_posts.grams_needed().is_some(),
-        QuillApp::build_grams_needed_dialog,
+        OxiApp::build_grams_needed_dialog,
     )
     .close(|app, _, cx| app.close_grams_needed(cx)),
     /// "Accept Terms" of a suggested post.
     SuggestAccept => DialogSpec::new(
         3964,
         |app| app.suggested_posts.accept().is_some(),
-        QuillApp::build_suggest_accept_dialog,
+        OxiApp::build_suggest_accept_dialog,
     )
     .close(|app, _, cx| app.close_suggest_accept(cx)),
     /// "Decline" of a suggested post, with the reason.
     SuggestDecline => DialogSpec::new(
         3966,
         |app| app.suggested_posts.decline().is_some(),
-        QuillApp::build_suggest_decline_dialog,
+        OxiApp::build_suggest_decline_dialog,
     )
     .close(|app, _, cx| app.close_suggest_decline(cx)),
 }

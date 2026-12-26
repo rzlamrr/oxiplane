@@ -2,11 +2,11 @@
 //! are a box over it (`ui/oxi_filters.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::rows::{group, link_row, switch_row};
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::oxi::filters::Rules;
+use oxi::lang::{Key, keys, tr};
+use oxi::oxi::filters::Rules;
 
 struct Row {
     ids: &'static [&'static str],
@@ -40,9 +40,9 @@ const ROWS: [Row; 3] = [
     },
 ];
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn oxi_filters_group(&self, cx: &mut Context<Self>) -> AnyElement {
-        let engine = quill::oxi::filters::current();
+        let engine = oxi::oxi::filters::current();
         let rules = engine.rules();
         let mut rows: Vec<AnyElement> = ROWS
             .iter()

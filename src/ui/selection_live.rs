@@ -6,10 +6,10 @@
 //! jump replaced the window) stays picked: unloaded is not gone.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use quill::composer::ForwardDraft;
+use super::app::OxiApp;
+use oxi::composer::ForwardDraft;
 
-impl QuillApp {
+impl OxiApp {
     /// The selection or forward draft as it stands now, `None` when no
     /// picked message is left. Read this, not `share.forward`, for
     /// anything shown or done with the selected messages.

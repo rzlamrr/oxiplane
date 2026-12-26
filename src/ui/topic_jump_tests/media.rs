@@ -265,7 +265,7 @@ fn go_to_message_works_from_the_topics_and_the_groups_gallery(cx: &mut TestAppCo
         forum.click(PHOTO_ROW);
         forum.update(|app, window, cx| {
             app.shared_media_menu_action(
-                quill::state::MediaMenuItem::GoToMessage,
+                oxi::state::MediaMenuItem::GoToMessage,
                 MessageId(OLD_PHOTO),
                 FileId(OLD_PHOTO as i32),
                 window,
@@ -462,7 +462,7 @@ impl Forum {
         self.update(|app, _, cx| app.select_shared_media_tab_ui(tab, cx));
     }
 
-    fn gallery_topic(&mut self) -> Option<quill::ids::TopicId> {
+    fn gallery_topic(&mut self) -> Option<oxi::ids::TopicId> {
         self.serve();
         self.app.read_with(&self.vcx, |app, _| {
             let gallery = &app.session()?.media.shared_media;
@@ -474,7 +474,7 @@ impl Forum {
     fn assert_full_topic_gallery(&mut self) {
         assert_eq!(
             self.gallery_topic(),
-            Some(quill::ids::TopicId::forum(PHOTOS))
+            Some(oxi::ids::TopicId::forum(PHOTOS))
         );
         let tabs = self.tabs();
         for tab in [
@@ -492,7 +492,7 @@ impl Forum {
 }
 
 fn shared_media_label() -> &'static str {
-    quill::lang::tr(quill::lang::keys::Q_CHAT_SHARED_MEDIA)
+    oxi::lang::tr(oxi::lang::keys::Q_CHAT_SHARED_MEDIA)
 }
 
 /// Point 2: no info panel was ever opened.
@@ -521,7 +521,7 @@ fn view_all_media_opens_the_topics_gallery_with_its_tabs(cx: &mut TestAppContext
         .vcx
         .simulate_mouse_up(middle, gpui_kit::MouseButton::Right, Default::default());
     forum.serve();
-    forum.click_menu_row(quill::viewer_extras::view_all_label(true));
+    forum.click_menu_row(oxi::viewer_extras::view_all_label(true));
     forum.assert_full_topic_gallery();
 }
 
@@ -563,7 +563,7 @@ fn expand_in_a_topic_of_videos_lands_on_videos(cx: &mut TestAppContext) {
     forum.click_header_menu(shared_media_label());
     forum.answer_counts();
     forum.update(|app, _, cx| {
-        app.set_experimental_option(quill::advanced::experimental::SPLIT_MEDIA_ID, true, cx)
+        app.set_experimental_option(oxi::advanced::experimental::SPLIT_MEDIA_ID, true, cx)
     });
     assert_eq!(forum.active_tab(), SharedMediaTab::Videos);
 }
@@ -650,13 +650,13 @@ fn a_bots_full_profile_over_its_topic_shows_the_whole_chat(cx: &mut TestAppConte
     forum.open_topic(PHOTOS);
     forum.update(|app, window, cx| {
         app.open_avatar_profile(
-            quill::telegram::envelope::MessageSender::User { user_id: BOT.0 },
+            oxi::telegram::envelope::MessageSender::User { user_id: BOT.0 },
             window,
             cx,
         )
     });
     assert!(forum.asked("getChatMessageCounts")["topic_id"].is_null());
     forum.click(PHOTO_ROW);
-    assert_eq!(forum.gallery_topic(), Some(quill::ids::TopicId::None));
+    assert_eq!(forum.gallery_topic(), Some(oxi::ids::TopicId::None));
     assert!(forum.asked("searchChatMessages")["topic_id"].is_null());
 }

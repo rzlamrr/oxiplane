@@ -3,24 +3,24 @@
 //! thread.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::Export;
 use super::qr_path::{QrGrid, qr_body};
 use base64::Engine as _;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::local_time::now_unix;
-use quill::peer_qr::appearance::Appearance;
-use quill::peer_qr::appearance::{GRADIENT_STEPS, gradient_stops};
-use quill::peer_qr::color::Rgb;
-use quill::peer_qr::gift_pattern::{GiftMetrics, SYMBOL_ALPHA, gift_models, gift_symbols};
-use quill::peer_qr::layout::{
+use oxi::lang::{keys, tr};
+use oxi::local_time::now_unix;
+use oxi::peer_qr::appearance::Appearance;
+use oxi::peer_qr::appearance::{GRADIENT_STEPS, gradient_stops};
+use oxi::peer_qr::color::Rgb;
+use oxi::peer_qr::gift_pattern::{GiftMetrics, SYMBOL_ALPHA, gift_models, gift_symbols};
+use oxi::peer_qr::layout::{
     BOX_WIDTH, CARD_WIDTH, CardLayout, SHADOW_ALPHA, SHADOW_RADIUS, SHADOW_SHIFT, UsernameFit,
     card_layout,
 };
-use quill::peer_qr::pattern::{Falloff, LAYER_BAND, Metrics, Rect, overlaps, pick_index, tiles};
-use quill::peer_qr::state::{QrToast, ShownLink};
-use quill::scratch::TempFile;
+use oxi::peer_qr::pattern::{Falloff, LAYER_BAND, Metrics, Rect, overlaps, pick_index, tiles};
+use oxi::peer_qr::state::{QrToast, ShownLink};
+use oxi::scratch::TempFile;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
@@ -315,7 +315,7 @@ fn copy_item(kind: CopyKind, png: Vec<u8>, link: String) -> (ClipboardItem, QrTo
     (ClipboardItem { entries }, QrToast::Copied)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The link copy and share may use, or the toast saying why not.
     fn qr_shareable(
         &mut self,
@@ -500,7 +500,7 @@ impl QuillApp {
             picture,
             window,
             |png| {
-                quill::composer::clipboard_image_attachment(&png, "png")
+                oxi::composer::clipboard_image_attachment(&png, "png")
                     .map(|file| TempFile::new(file.path))
             },
             move |this, image, current, cx| {
@@ -535,20 +535,20 @@ mod tests {
         card_layout, copy_item, gift_picture, picture_svg, picture_tiles,
     };
     use gpui_kit::ClipboardEntry;
-    use quill::peer_qr::appearance::Appearance;
+    use oxi::peer_qr::appearance::Appearance;
 
     #[test]
     fn the_picture_holds_the_code_the_name_and_the_pattern() {
         let card = card_layout(CARD_WIDTH, true);
         let picture = Picture {
-            link: "https://t.me/quill".into(),
+            link: "https://t.me/oxi".into(),
             ink: Rgb::hex(0x22_3344),
             center: Rgb::hex(0x44_5566),
             edge: Rgb::hex(0x11_2233),
             card,
             name: Some(UsernameFit {
                 size: 30.,
-                lines: vec!["@QUILL".into()],
+                lines: vec!["@OXI".into()],
             }),
             font: FONT_FALLBACK.into(),
             name_widths: vec![120.],
@@ -562,7 +562,7 @@ mod tests {
             },
         };
         let svg = picture_svg(&picture, &card, BOX_WIDTH, card.height + 2. * MARGIN).expect("svg");
-        assert!(svg.contains("@QUILL"));
+        assert!(svg.contains("@OXI"));
         assert!(svg.contains(r#"textLength="120""#));
         assert!(svg.contains("fill=\"#223344\""));
         assert!(svg.contains("radialGradient"));
@@ -601,7 +601,7 @@ mod tests {
     /// dropped with the box) leaves no card file; a claimed one stays.
     #[test]
     fn an_unclaimed_card_file_is_removed_and_a_claimed_one_stays() {
-        let dir = std::env::temp_dir().join(format!("quill-temp-card-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-temp-card-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let dropped = dir.join("dropped.png");
         let kept = dir.join("kept.png");
@@ -618,7 +618,7 @@ mod tests {
     #[test]
     fn copy_holds_what_the_platform_clipboard_can_take() {
         let png = b"\x89PNG".to_vec();
-        let link = "https://t.me/quill".to_string();
+        let link = "https://t.me/oxi".to_string();
         let (item, toast) = copy_item(CopyKind::Image, png.clone(), link.clone());
         assert_eq!(toast, QrToast::Copied);
         assert!(matches!(

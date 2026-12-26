@@ -6,41 +6,41 @@ use super::media::{
     clamp_collapsed_preview, content_body_with_entities, post_body_with_entities,
     truncate_expanded_post_with_entities,
 };
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::newsfeed_state::NewsfeedTab;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::base::input::bidi_paragraph::BidiParagraph;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, SharedString, TestAppContext, TextRun, VisualTestContext, font, px, size,
 };
-use quill::settings::NewsfeedViewMode;
-use quill::state::fetch::Fetch;
-use quill::state::{ChannelFeed, FeedCursor, NewsfeedAds, NewsfeedSponsored};
-use quill::telegram::envelope::{
+use oxi::settings::NewsfeedViewMode;
+use oxi::state::fetch::Fetch;
+use oxi::state::{ChannelFeed, FeedCursor, NewsfeedAds, NewsfeedSponsored};
+use oxi::telegram::envelope::{
     AdvertisementSponsor, EnvelopePayload, MessageContent, NewsfeedItem, NewsfeedRecommendations,
     ParsedMessage, PhotoContent, PhotoSizeView, SponsoredMessage,
 };
-use quill::text::{TextEntity, TextEntityKind};
+use oxi::text::{TextEntity, TextEntityKind};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
-fn new_rtl_app(cx: &mut TestAppContext, tag: &str) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir(tag);
+fn new_rtl_app(cx: &mut TestAppContext, tag: &str) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir(tag);
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(crate::ui::bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(960.), px(820.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -61,28 +61,28 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn apply_json(session: &mut quill::state::Session, json: &str) {
-    let sink: Arc<dyn quill::diagnostics::DiagnosticSink> =
-        Arc::new(quill::diagnostics::MemorySink::new());
+fn apply_json(session: &mut oxi::state::Session, json: &str) {
+    let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = AtomicU64::new(session.last_seq.saturating_add(1));
-    if let Some(mut owned) = quill::telegram::client::copy_and_parse(json, &seq, &sink) {
-        owned.seq = quill::telegram::client::LOCAL_ANSWER_SEQ;
+    if let Some(mut owned) = oxi::telegram::client::copy_and_parse(json, &seq, &sink) {
+        owned.seq = oxi::telegram::client::LOCAL_ANSWER_SEQ;
         session.apply(owned);
     }
 }
 
 fn text_msg(chat_id: i64, id: i64, text: &str, entities: Vec<TextEntity>) -> ParsedMessage {
-    let sink: Arc<dyn quill::diagnostics::DiagnosticSink> =
-        Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = AtomicU64::new(1);
     let date = 1_700_000_500 + id as i32;
     let json = format!(
         r#"{{"@type":"updateNewMessage","message":{{"id":{id},"chat_id":{chat_id},"date":{date},"is_outgoing":false,"interaction_info":{{"@type":"messageInteractionInfo","view_count":30200,"forward_count":12}},"content":{{"@type":"messageText","text":{{"@type":"formattedText","text":"placeholder","entities":[]}}}}}}}}"#
     );
-    let env = quill::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse msg");
+    let env = oxi::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse msg");
     let mut msg = match env.envelope.payload {
         EnvelopePayload::Messages(
-            quill::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
+            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
         ) => message,
         other => panic!("unexpected payload: {other:?}"),
     };
@@ -119,13 +119,13 @@ fn content_body_with_entities_extracts_rtl_captions_and_polls() {
         r#"{{"@type":"updateNewMessage","message":{{"id":99,"chat_id":13,"date":1700000500,"is_outgoing":false,"content":{{"@type":"messagePoll","poll":{{"@type":"poll","id":"1","question":{{"@type":"formattedText","text":"{arabic_question}","entities":[{{"@type":"textEntity","offset":0,"length":{len_u16},"type":{{"@type":"textEntityTypeItalic"}}}}]}},"options":[{{"@type":"pollOption","text":{{"@type":"formattedText","text":"نعم","entities":[]}},"voter_count":1,"vote_percentage":100,"is_chosen":false,"is_being_chosen":false}}],"total_voter_count":1,"is_closed":false,"is_anonymous":true,"type":{{"@type":"pollTypeRegular","allow_multiple_answers":false}},"open_period":0,"close_date":0,"is_revoting_disabled":false,"shuffle_options":false,"allow_adding_options":false,"hide_results_until_close":false,"description":{{"@type":"formattedText","text":"","entities":[]}}}},"can_add_option":false}}}}}}"#,
         len_u16 = arabic_question.encode_utf16().count(),
     );
-    let sink: Arc<dyn quill::diagnostics::DiagnosticSink> =
-        Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = AtomicU64::new(1);
-    let env = quill::telegram::client::copy_and_parse(&poll_json, &seq, &sink).expect("parse poll");
+    let env = oxi::telegram::client::copy_and_parse(&poll_json, &seq, &sink).expect("parse poll");
     let poll_msg = match env.envelope.payload {
         EnvelopePayload::Messages(
-            quill::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
+            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
         ) => message,
         other => panic!("unexpected payload: {other:?}"),
     };
@@ -290,7 +290,7 @@ fn collapsed_rtl_and_ltr_cards_align_and_clear_thumbnails(cx: &mut TestAppContex
                 message_id: 9901,
                 is_recommended: false,
                 can_be_reported: false,
-                content: MessageContent::Text(quill::telegram::envelope::TextContent {
+                content: MessageContent::Text(oxi::telegram::envelope::TextContent {
                     text: english_text.to_string(),
                     entities: Vec::new(),
                     link_preview: None,

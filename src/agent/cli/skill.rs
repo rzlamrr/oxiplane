@@ -1,5 +1,5 @@
-//! `quill agent install-skill`: write the bundled Agent Skill. Idempotent:
-//! a file still as Quill last wrote it is updated, a file the user edited
+//! `oxi agent install-skill`: write the bundled Agent Skill. Idempotent:
+//! a file still as Oxiplane last wrote it is updated, a file the user edited
 //! is kept unless `--force` (which saves theirs as `<file>.bak`).
 
 use super::{Exit, Failure, Global, Output, files};
@@ -8,14 +8,14 @@ use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 
 /// The skill's files: SKILL.md, and the guide every agent reads
-/// (`quill://guide`), which SKILL.md points to.
+/// (`oxi://guide`), which SKILL.md points to.
 pub const FILES: [(&str, &str); 2] = [
     ("SKILL.md", include_str!("../skill/SKILL.md")),
     ("guide.md", crate::agent::guide::GUIDE),
 ];
 
-/// What Quill last wrote, so a later run can tell an edit from an old copy.
-const MANIFEST: &str = ".quill-skill.json";
+/// What Oxiplane last wrote, so a later run can tell an edit from an old copy.
+const MANIFEST: &str = ".oxi-skill.json";
 
 pub(super) fn run(global: &Global, args: &[String]) -> Result<Output, Failure> {
     let mut dir = None;
@@ -35,7 +35,7 @@ pub(super) fn run(global: &Global, args: &[String]) -> Result<Output, Failure> {
                 return Err(Failure::new(
                     Exit::Usage,
                     format!(
-                        "install-skill has no option {other}. See quill agent help install-skill."
+                        "install-skill has no option {other}. See oxi agent help install-skill."
                     ),
                 ));
             }
@@ -48,7 +48,7 @@ pub(super) fn run(global: &Global, args: &[String]) -> Result<Output, Failure> {
     if dir.is_none() && crate::desktop_app_id::in_flatpak() {
         return Err(Failure::new(
             Exit::LocalFile,
-            "Oxiplane runs in a Flatpak sandbox and cannot write to your home folder. Run install-skill --print and save what it prints as ~/.claude/skills/quill/SKILL.md yourself.",
+            "Oxiplane runs in a Flatpak sandbox and cannot write to your home folder. Run install-skill --print and save what it prints as ~/.claude/skills/oxi/SKILL.md yourself.",
         ));
     }
     let dir = match dir {
@@ -67,9 +67,9 @@ pub(super) fn run(global: &Global, args: &[String]) -> Result<Output, Failure> {
     Ok(Output::Text(report.to_text(&dir)))
 }
 
-/// `~/.claude/skills/quill`.
+/// `~/.claude/skills/oxi`.
 pub fn default_dir() -> Option<PathBuf> {
-    directories::BaseDirs::new().map(|dirs| dirs.home_dir().join(".claude/skills/quill"))
+    directories::BaseDirs::new().map(|dirs| dirs.home_dir().join(".claude/skills/oxi"))
 }
 
 fn sha(text: &str) -> String {

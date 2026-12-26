@@ -1,7 +1,7 @@
 //! One proxy list for the whole app. Telegram Desktop keeps proxy settings
 //! app-wide (`Core::Settings::proxy()`: the list, the selected proxy and
 //! "try IPv6"), and every account connects through them. TDLib keeps them
-//! per client, in each account's database, so Quill treats the list of the
+//! per client, in each account's database, so Oxiplane treats the list of the
 //! account on screen as the app's list and makes every background account's
 //! list match it: same proxies, same one enabled (or none), same IPv6
 //! choice. The proxy auto-switch runs for the account on screen only; the
@@ -35,7 +35,7 @@ pub enum ProxySyncStep {
 /// whole connection data (kind, address, login, secret); TDLib ids differ
 /// between accounts. Empty once the lists match.
 ///
-/// TDLib takes one proxy change at a time in Quill (`send_proxy_mutation`)
+/// TDLib takes one proxy change at a time in Oxiplane (`send_proxy_mutation`)
 /// and every change refetches the list, so callers apply the first step
 /// and plan again on the fresh list.
 pub fn plan_proxy_sync(target: &[ProxyEntry], current: &[ProxyEntry]) -> Vec<ProxySyncStep> {

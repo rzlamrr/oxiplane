@@ -8,8 +8,8 @@ use super::frames;
 use gpui_kit::component::theme::Theme;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::density::Density;
-use quill::layout_style::{Chrome, ChromeMetrics, Edge, Elevation, Look, SelectedRow};
+use oxi::density::Density;
+use oxi::layout_style::{Chrome, ChromeMetrics, Edge, Elevation, Look, SelectedRow};
 
 /// The real window the preview stands for, in interface pixels.
 const MODEL_WIDTH: f32 = 1200.;

@@ -2,20 +2,20 @@
 //! live connection, a made-up backend; needs the `demo-capture` feature
 //! for gpui-kit's test support).
 use super::{initial_selection, shows_stop};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screen_chooser_demo::DemoScreens;
 use crate::ui::screen_share_state::ScreenFor;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::calls::capture::screen::{
+use oxi::calls::capture::screen::{
     SYSTEM_PICKER_SOURCE, ScreenAccess, ScreenSource, SourceId, SourceKind,
 };
-use quill::lang::format::split_bold;
-use quill::lang::{keys, tr};
-use quill::state::ActiveGroupCall;
+use oxi::lang::format::split_bold;
+use oxi::lang::{keys, tr};
+use oxi::state::ActiveGroupCall;
 use std::sync::Arc;
 
 fn source(id: &str, kind: SourceKind) -> ScreenSource {
@@ -27,21 +27,21 @@ fn source(id: &str, kind: SourceKind) -> ScreenSource {
     }
 }
 
-fn new_app(cx: &mut TestAppContext, access: ScreenAccess) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, access: ScreenAccess) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -61,7 +61,7 @@ fn new_app(cx: &mut TestAppContext, access: ScreenAccess) -> (Entity<QuillApp>, 
     (app, vcx)
 }
 
-fn group_sharing(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn group_sharing(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.demo_session
             .as_ref()
@@ -257,7 +257,7 @@ fn the_privacy_box_says_so_when_system_settings_cannot_open(cx: &mut TestAppCont
     let vcx = &mut vcx;
     app.update_in(vcx, |app, _, cx| app.toggle_group_call_screen_share(cx));
     vcx.run_until_parked();
-    quill::platform::script_next_os_open(quill::platform::OsOpen::Answered(false));
+    oxi::platform::script_next_os_open(oxi::platform::OsOpen::Answered(false));
     app.update_in(vcx, |app, _, cx| app.open_screen_privacy_settings(cx));
     vcx.run_until_parked();
     let note = app.read_with(vcx, |app, _| app.connection.note().text().to_string());
@@ -418,7 +418,7 @@ fn a_failed_listing_forgets_the_call_it_was_for(cx: &mut TestAppContext) {
             epoch: app.screen_epoch(),
             _list: list,
         };
-        let err = quill::calls::capture::CaptureError::Device("gone".into());
+        let err = oxi::calls::capture::CaptureError::Device("gone".into());
         assert!(!app.screen_chooser_listed(Err(err), backend, cx));
         assert!(app.screen_share.chooser.sharing_into().is_none());
         assert!(app.screen_share.window().is_none());

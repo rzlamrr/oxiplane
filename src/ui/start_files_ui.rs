@@ -1,15 +1,15 @@
-//! Files handed to Quill from outside (the Windows "Send to" menu,
-//! `quill <file>`, a file opened with Quill): the "Forward to…" chat chooser
+//! Files handed to Oxiplane from outside (the Windows "Send to" menu,
+//! `oxi <file>`, a file opened with Oxiplane): the "Forward to…" chat chooser
 //! and the hand-off to the composer. tdesktop shows
 //! `ShowChooseRecipientBox` from `MainWidget::handleStartFiles`, refuses a
 //! chat that takes no files with a toast, and otherwise opens the chat and
-//! its send-files dialog (`MainWidget::sendPaths`); Quill's counterpart of
+//! its send-files dialog (`MainWidget::sendPaths`); Oxiplane's counterpart of
 //! that dialog is the composer's attachment strip. See
 //! `docs/decisions/codex-platform-updates-bundle.md`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
@@ -17,11 +17,11 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::local_time::now_unix;
-use quill::send_rights::SendRights;
-use quill::telegram::envelope::AuthorizationState;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::local_time::now_unix;
+use oxi::send_rights::SendRights;
+use oxi::telegram::envelope::AuthorizationState;
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -33,7 +33,7 @@ fn no_files_here() -> &'static str {
     tr(keys::FORWARD_SEND_FILES_CANT)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Runs from the poll loop: once signed in and unlocked, files that
     /// arrived from outside open the chooser (tdesktop `checkStartUrls`
     /// waits for the passcode and the main window the same way).
@@ -45,13 +45,13 @@ impl QuillApp {
         if !ready || self.account.passcode.is_locked() {
             return;
         }
-        let files = quill::start_files::take_files();
-        let dropped = quill::start_files::take_dropped();
+        let files = oxi::start_files::take_files();
+        let dropped = oxi::start_files::take_dropped();
         if !files.is_empty() {
             self.begin_start_files(files, cx);
         }
         if dropped > 0 {
-            self.set_note(StatusNote::info(quill::lang::trn(
+            self.set_note(StatusNote::info(oxi::lang::trn(
                 keys::Q_START_FILES_DROPPED,
                 dropped,
             )));
@@ -165,13 +165,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_start_files_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StartFiles, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StartFiles, |this, window, cx| {
                 this.close_start_files(window, cx);
             });
         app.update(cx, |this, cx| {
@@ -233,11 +233,11 @@ impl QuillApp {
 }
 
 crate::ui::shell::register_dialogs! {
-    /// Files sent to Quill from outside: the "Forward to…" chat chooser.
+    /// Files sent to Oxiplane from outside: the "Forward to…" chat chooser.
     StartFiles => DialogSpec::new(
         2905,
         |app| app.start_files.choosing.is_choosing(),
-        QuillApp::build_start_files_dialog,
+        OxiApp::build_start_files_dialog,
     )
     .close(|app, window, cx| app.close_start_files(window, cx)),
 }

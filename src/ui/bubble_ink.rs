@@ -15,7 +15,7 @@
 
 use super::bubble_theme::OutgoingFill;
 use gpui_kit::{Hsla, rgb};
-use quill::theme_colorize::{contrast, readable};
+use oxi::theme_colorize::{contrast, readable};
 
 /// The least contrast a solid mark may have with what is right behind it:
 /// tdesktop's lowest floor for an outgoing reply bar on a light bubble

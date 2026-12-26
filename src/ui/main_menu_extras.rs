@@ -4,19 +4,19 @@
 //! selector it opens lives in `media_panel/status.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_list_state::MyChats;
 use super::folder_share::finish_dialog;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::main_menu::{emoji_status_label, is_my_created_chat};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::main_menu::{emoji_status_label, is_my_created_chat};
+use oxi::telegram::envelope::ChatKind;
 
 /// One row of the My Groups / My Channels list.
 struct MyChatRow {
@@ -25,7 +25,7 @@ struct MyChatRow {
     kind: &'static str,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The menu's emoji status entry text, from the account's current status.
     pub(super) fn emoji_status_menu_label(&self) -> &'static str {
         let has_status = self
@@ -40,7 +40,7 @@ impl QuillApp {
     /// `MainMenu::chooseEmojiStatus`).
     pub(super) fn open_emoji_status_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.session().is_some_and(|s| s.has_paid_premium()) {
-            self.open_premium_at(quill::premium_hub::PremiumFeature::EmojiStatus, cx);
+            self.open_premium_at(oxi::premium_hub::PremiumFeature::EmojiStatus, cx);
             return;
         }
         self.open_status_selector(point(px(8.), px(52.)), window, cx);
@@ -143,12 +143,12 @@ impl QuillApp {
     }
 
     pub(super) fn build_my_chats_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, DialogKind::MyChats, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::MyChats, |this, _, cx| {
             this.close_my_chats();
             cx.notify();
         });
@@ -207,7 +207,7 @@ crate::ui::shell::register_dialogs! {
     MyChats => DialogSpec::new(
         1410,
         |app| app.chat_list.my_chats != MyChats::Closed,
-        QuillApp::build_my_chats_dialog,
+        OxiApp::build_my_chats_dialog,
     )
     .close(|app, _, cx| {
             app.close_my_chats();

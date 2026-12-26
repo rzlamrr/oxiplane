@@ -1,11 +1,11 @@
 use crate::ids::RequestId;
 use serde_json::{Value, json};
 
-/// Phase C1: the `callProtocol` Quill advertises for signaling-only
+/// Phase C1: the `callProtocol` Oxiplane advertises for signaling-only
 /// calls (TDLib 1.8.67, `schema/td_api.tl:7008`):
 /// `callProtocol udp_p2p:Bool udp_reflector:Bool min_layer:int32
 /// max_layer:int32 library_versions:vector<string> = CallProtocol;`
-/// The schema pins `min_layer = 65` / `max_layer = 92`. Quill claims
+/// The schema pins `min_layer = 65` / `max_layer = 92`. Oxiplane claims
 /// **no media capability** (`udp_p2p: false`, `udp_reflector: false`,
 /// no tgcalls `library_versions`) — honest, because this slice has no
 /// VoIP transport (TDLib does not move audio/video; official clients

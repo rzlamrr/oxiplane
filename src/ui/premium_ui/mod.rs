@@ -8,21 +8,21 @@
 //! Premium follows the app config (`purchase.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{fill_muted, success};
 use super::message_text::format_unix_date_time;
 use super::scroll_load::{loading_row, watch};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::premium_hub::{PremiumHub, ReceivedGift, StarTx, TxFilter, group_digits};
-use quill::state::Session;
-use quill::telegram::envelope::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::premium_hub::{PremiumHub, ReceivedGift, StarTx, TxFilter, group_digits};
+use oxi::state::Session;
+use oxi::telegram::envelope::{
     GiftCard, GiftCardKind, MessageSender, ServiceAction, StickerContent,
 };
 use std::cell::Cell;
@@ -35,7 +35,7 @@ const GRID_TILE: f32 = 132.0;
 pub(in crate::ui) fn sticker_tile(
     id: (&'static str, u64),
     sticker: Option<&StickerContent>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
     side: f32,
     fallback: &'static str,
@@ -95,7 +95,7 @@ fn fact_row(label: &str, value: String, cx: &App) -> Div {
         .child(div().font_medium().text_right().child(value))
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn hub_mut(&mut self) -> Option<&mut PremiumHub> {
         if let Some(live) = self.live.as_mut() {
             Some(&mut live.driver.session.payments.hub)
@@ -107,8 +107,8 @@ impl QuillApp {
     // ---- Stars ----------------------------------------------------------
 
     pub(super) fn open_stars(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Payments,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Payments,
         ) {
             return;
         }
@@ -153,12 +153,12 @@ impl QuillApp {
     }
 
     pub(super) fn build_stars_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, DialogKind::Stars, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Stars, |this, _, cx| {
             this.close_stars(cx);
         });
         app.update(cx, |this, cx| {
@@ -339,13 +339,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_gifts_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ReceivedGifts, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ReceivedGifts, |this, _, cx| {
                 this.close_gifts(cx);
             });
         app.update(cx, |this, cx| {
@@ -449,7 +449,7 @@ impl QuillApp {
     // ---- Premium --------------------------------------------------------
 }
 
-fn tx_row(session: &Session, ix: usize, tx: &StarTx, cx: &mut Context<QuillApp>) -> AnyElement {
+fn tx_row(session: &Session, ix: usize, tx: &StarTx, cx: &mut Context<OxiApp>) -> AnyElement {
     let id = tx.id.clone();
     star_tx_row(
         session,
@@ -465,8 +465,8 @@ pub(in crate::ui) fn star_tx_row(
     session: &Session,
     id: impl Into<ElementId>,
     tx: &StarTx,
-    on_click: impl Fn(&mut QuillApp, &mut Context<QuillApp>) + 'static,
-    cx: &mut Context<QuillApp>,
+    on_click: impl Fn(&mut OxiApp, &mut Context<OxiApp>) + 'static,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     let mut sub = Vec::new();
@@ -526,7 +526,7 @@ pub(in crate::ui) fn star_tx_row(
         .into_any_element()
 }
 
-fn tx_details(session: &Session, tx: &StarTx, cx: &mut Context<QuillApp>) -> AnyElement {
+fn tx_details(session: &Session, tx: &StarTx, cx: &mut Context<OxiApp>) -> AnyElement {
     div()
         .flex()
         .flex_col()
@@ -546,7 +546,7 @@ fn tx_details(session: &Session, tx: &StarTx, cx: &mut Context<QuillApp>) -> Any
 pub(in crate::ui) fn star_tx_facts(
     session: &Session,
     tx: &StarTx,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let id = tx.id.clone();
     let mut col = div().flex().flex_col().gap_2();
@@ -611,7 +611,7 @@ fn gift_tile(
     gift: &ReceivedGift,
     mine: bool,
     roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let id = gift.id.clone();
     let bg = match gift.gift.backdrop {
@@ -695,7 +695,7 @@ fn gift_details(
     mine: bool,
     owner_actions: Option<AnyElement>,
     roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     let hub = &session.payments.hub;

@@ -3,11 +3,11 @@
 //! action (injected, no live Telegram).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::composer::ForwardDraft;
-use quill::ids::{ChatId, MessageId};
+use oxi::composer::ForwardDraft;
+use oxi::ids::{ChatId, MessageId};
 use serde_json::{Value, json};
 use std::sync::atomic::Ordering;
 
@@ -16,7 +16,7 @@ register_demos![
         "ready-save-html",
         "screenshot demo — a selected rich message offers Save as HTML (injected)"
     )
-    .setup(QuillApp::demo_save_html),
+    .setup(OxiApp::demo_save_html),
 ];
 
 pub(super) const CHAT: ChatId = ChatId(41);
@@ -94,14 +94,14 @@ pub(super) fn rich_blocks() -> Value {
     ])
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_save_html(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
         let seq = &self.demo_ui.seq;
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         let chat = CHAT.0;
         let updates = [
@@ -121,14 +121,14 @@ impl QuillApp {
         ];
         for update in updates {
             if let Some(owned) =
-                quill::telegram::client::copy_and_parse(&update.to_string(), seq, &sink)
+                oxi::telegram::client::copy_and_parse(&update.to_string(), seq, &sink)
             {
                 session.apply(owned);
             }
         }
         session.open_chat(CHAT);
         self.share.forward =
-            ForwardDraft::from_message(CHAT, quill::ids::TopicId::None, RICH, false).map_or(
+            ForwardDraft::from_message(CHAT, oxi::ids::TopicId::None, RICH, false).map_or(
                 crate::ui::forward_stage::ForwardStage::None,
                 crate::ui::forward_stage::ForwardStage::Selecting,
             );
@@ -139,28 +139,28 @@ impl QuillApp {
 #[cfg(feature = "demo-capture")]
 mod tests {
     use super::{CHAT, RICH, TEXT};
-    use crate::ui::app::QuillApp;
+    use crate::ui::app::OxiApp;
     use crate::ui::keybindings::bind_keys;
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use gpui_kit::component::Root;
     use gpui_kit::test::TestWindowExt;
     use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-    use quill::composer::ForwardDraft;
+    use oxi::composer::ForwardDraft;
 
     const BUTTON: &str = "selection-save-html";
     /// The selection bar is showing (its Cancel button).
     const BAR: &str = "selection-cancel";
 
-    fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+    fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
-        quill::file_prefs::set_persistence(false);
+        oxi::file_prefs::set_persistence(false);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1200.), px(860.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(
+                OxiApp::new_with_demo(
                     window,
                     cx,
                     None,
@@ -170,10 +170,10 @@ mod tests {
             *slot_in.borrow_mut() = Some(view.clone());
             let focus = view.focus_handle(cx);
             window.focus(&focus, cx);
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+        let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
         let mut vcx = VisualTestContext::from_window(handle.into(), cx);
         frames(&mut vcx);
         (app, vcx)
@@ -191,7 +191,7 @@ mod tests {
         cx.update(|window, _| window.try_find(id).is_some())
     }
 
-    fn select(app: &Entity<QuillApp>, cx: &mut VisualTestContext, draft: Option<ForwardDraft>) {
+    fn select(app: &Entity<OxiApp>, cx: &mut VisualTestContext, draft: Option<ForwardDraft>) {
         app.update(cx, |app, cx| {
             app.share.forward = draft.map_or(
                 crate::ui::forward_stage::ForwardStage::None,
@@ -210,8 +210,8 @@ mod tests {
 
         // Two messages selected: tdesktop offers it for a single item only.
         let mut both =
-            ForwardDraft::from_message(CHAT, quill::ids::TopicId::None, RICH, false).unwrap();
-        both.toggle(CHAT, quill::ids::TopicId::None, TEXT, false);
+            ForwardDraft::from_message(CHAT, oxi::ids::TopicId::None, RICH, false).unwrap();
+        both.toggle(CHAT, oxi::ids::TopicId::None, TEXT, false);
         select(&app, &mut cx, Some(both));
         assert!(has(&mut cx, BAR));
         assert!(!has(&mut cx, BUTTON));
@@ -220,7 +220,7 @@ mod tests {
         select(
             &app,
             &mut cx,
-            ForwardDraft::from_message(CHAT, quill::ids::TopicId::None, TEXT, false),
+            ForwardDraft::from_message(CHAT, oxi::ids::TopicId::None, TEXT, false),
         );
         assert!(!has(&mut cx, BUTTON));
 
@@ -228,7 +228,7 @@ mod tests {
         select(
             &app,
             &mut cx,
-            ForwardDraft::from_message(CHAT, quill::ids::TopicId::None, RICH, false),
+            ForwardDraft::from_message(CHAT, oxi::ids::TopicId::None, RICH, false),
         );
         assert!(has(&mut cx, BUTTON));
         cx.update(|window, cx| window.click(BUTTON, cx));
@@ -239,7 +239,7 @@ mod tests {
 
     #[gpui_kit::test]
     fn each_ending_gets_its_toast_and_only_an_ending_redraws(cx: &mut TestAppContext) {
-        use quill::rich_html::RichHtmlOutcome;
+        use oxi::rich_html::RichHtmlOutcome;
         let (app, mut cx) = new_app(cx);
         app.update(&mut cx, |app, _| {
             // Nothing ended (the demo has no live session): no redraw asked.
@@ -275,13 +275,13 @@ mod tests {
         app.update(&mut cx, |app, cx| {
             if let Some(session) = app.demo_session.as_mut() {
                 let seq = std::sync::atomic::AtomicU64::new(session.last_seq + 1);
-                let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+                let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                     app.demo_ui.sink.clone();
                 let json = format!(
                     r#"{{"@type":"updateChatHasProtectedContent","chat_id":{},"has_protected_content":true}}"#,
                     CHAT.0
                 );
-                if let Some(owned) = quill::telegram::client::copy_and_parse(&json, &seq, &sink) {
+                if let Some(owned) = oxi::telegram::client::copy_and_parse(&json, &seq, &sink) {
                     session.apply(owned);
                 }
             }

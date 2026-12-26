@@ -10,16 +10,16 @@
 //! cannot be bought (`PrepareStickers(skipPremium)`).
 
 use super::*;
-use quill::lang::{keys, tr};
-use quill::state::StickerSearch;
-use quill::telegram::EmojiCategorySource;
+use oxi::lang::{keys, tr};
+use oxi::state::StickerSearch;
+use oxi::telegram::EmojiCategorySource;
 
 /// Side of a category chip.
 const CHIP: f32 = 30.;
 /// Side of a category icon.
 const ICON: f32 = 22.;
 
-impl QuillApp {
+impl OxiApp {
     /// The chosen category's name for the results header.
     pub(super) fn chosen_category_name(&self) -> Option<SharedString> {
         let source = self.pickers.media_panel.category.as_ref()?;

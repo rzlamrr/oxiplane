@@ -1,6 +1,6 @@
-//! The per-thread count of running panic guards. Quill's crash-log hook asks
+//! The per-thread count of running panic guards. Oxiplane's crash-log hook asks
 //! [`panic_will_be_caught`] to tell a caught panic from a crash, so every
-//! `catch_unwind` that keeps a thread alive goes through [`guarded`]: Quill's
+//! `catch_unwind` that keeps a thread alive goes through [`guarded`]: Oxiplane's
 //! own (`thread_guard`) and the vendored GPUI platform crates', which cannot
 //! depend on the app.
 

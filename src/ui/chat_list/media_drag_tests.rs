@@ -6,17 +6,17 @@
 //! while a press that stays a click still opens the media.
 
 use crate::ui::HistoryRow;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, MouseButton, Point, TestAppContext, VisualTestContext, point,
     px, size,
 };
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -25,7 +25,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, demo: &str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -33,12 +33,12 @@ fn open(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTestCon
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -60,7 +60,7 @@ fn dragging(vcx: &mut VisualTestContext) -> bool {
 /// JSON of a TDLib `MessageContent`) and returns a point on its media (low in the
 /// row, clear of the hover toolbar).
 fn inject(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     content: &str,
 ) -> Point<gpui_kit::Pixels> {
@@ -72,11 +72,11 @@ fn inject(
         if present {
             return;
         }
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
         let json = format!(
             r#"{{"@type":"updateNewMessage","message":{{"id":901,"chat_id":11,"is_outgoing":false,"date":1790640000,"content":{content}}}}}"#
         );
-        let parsed = quill::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink);
+        let parsed = oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink);
         if let (Some(session), Some(parsed)) = (app.demo_session.as_mut(), parsed) {
             session.apply(parsed);
         }
@@ -152,24 +152,24 @@ fn paid_content() -> String {
     r#"{"@type":"messagePaidMedia","star_count":5,"media":[{"@type":"paidMediaPreview","width":240,"height":160,"duration":0,"minithumbnail":null}],"caption":{"@type":"formattedText","text":"","entities":[]},"show_caption_above_media":false}"#.to_string()
 }
 
-fn photo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Point<gpui_kit::Pixels> {
+fn photo(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Point<gpui_kit::Pixels> {
     let fallback = inject(app, vcx, &photo_content());
     vcx.debug_bounds("photo-901").map_or(fallback, |frame| {
         point(frame.center().x, frame.bottom() - px(30.))
     })
 }
 
-fn viewer_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn viewer_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.viewer.state.is_open())
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.update(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()))
 }
 
 /// A point on the video tile of the own album (message 812 of chat 11):
 /// the right half of the mosaic at the top of that row.
-fn tile(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Point<gpui_kit::Pixels> {
+fn tile(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Point<gpui_kit::Pixels> {
     app.read_with(vcx, |app, _| {
         let hits = app.history.hit_rows.borrow();
         hits.iter()
@@ -200,7 +200,7 @@ fn press_and_move(
     }
 }
 
-fn forward_bar(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<MessageId> {
+fn forward_bar(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<MessageId> {
     app.read_with(vcx, |app, _| {
         app.share
             .forward
@@ -326,7 +326,7 @@ fn a_pending_photo_does_not_lift(cx: &mut TestAppContext) {
             .and_then(|s| s.histories.get_mut(&11))
             .and_then(|h| h.messages.get_mut(&901))
         {
-            message.send = quill::state::SendState::Unconfirmed;
+            message.send = oxi::state::SendState::Unconfirmed;
         }
     });
     frames(vcx);
@@ -382,7 +382,7 @@ fn a_paid_media_card_does_not_lift(cx: &mut TestAppContext) {
 
 /// A point on the play disc of the injected video (message 901): a press
 /// the disc swallowed would not lift the video.
-fn video_disc(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Point<gpui_kit::Pixels> {
+fn video_disc(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Point<gpui_kit::Pixels> {
     let fallback = inject(app, vcx, &video_content());
     vcx.debug_bounds("video-901")
         .map_or(fallback, |frame| frame.center())

@@ -6,10 +6,10 @@ use super::*;
 use crate::ui::forward_stage::ForwardStage;
 use crate::ui::reply_options_ui::ReplyPanel;
 use gpui_kit::point;
-use quill::state::InfoPanelTarget;
+use oxi::state::InfoPanelTarget;
 
 type Setup = fn(&mut Ui);
-type Held = fn(&QuillApp) -> bool;
+type Held = fn(&OxiApp) -> bool;
 
 fn keeps_the_chat(cx: &mut TestAppContext, demo: &'static str, setup: Setup, held: Held) {
     for width in [WIDE, NARROW] {

@@ -13,7 +13,7 @@ use gpui_kit::component::Size;
 use gpui_kit::component::theme::Theme;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::layout_style::{Chrome, Edge, Elevation, Look};
+use oxi::layout_style::{Chrome, Edge, Elevation, Look};
 
 /// The chat list column's own frame, inside its slot: Classic's right
 /// border, or a card's rounded fill (none over glass: the slot's card
@@ -387,7 +387,7 @@ pub(in crate::ui) fn drawer_scrim(chrome: &Chrome, shown: f32) -> Option<Hsla> {
 /// How dark the drawer's scrim gets once the drawer is in.
 const DRAWER_SCRIM: f32 = 0.32;
 
-/// The main window's "Quill" caption: Classic's label; in Floating none,
+/// The main window's "Oxiplane" caption: Classic's label; in Floating none,
 /// as Web K's window has no name over the wallpaper. An empty element
 /// keeps its place, so the strip's buttons stay at its far end.
 pub(in crate::ui) fn app_caption(label: AnyElement, strip: Look) -> AnyElement {

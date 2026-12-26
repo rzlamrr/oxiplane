@@ -8,7 +8,7 @@ use replay_common::*;
 #[test]
 fn replay_channel_ungated_in_chat_list() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -35,7 +35,7 @@ fn replay_channel_ungated_in_chat_list() {
 #[test]
 fn replay_broadcast_posts_with_view_counts() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -79,13 +79,13 @@ fn replay_broadcast_posts_with_view_counts() {
 /// for non-admins and appears for admins (2.3).
 #[test]
 fn replay_channel_membership_and_join_leave() {
-    use quill::telegram::envelope::ChannelMemberStatus;
+    use oxi::telegram::envelope::ChannelMemberStatus;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
     apply_all_seq(
         &mut session,
         &sink,
@@ -168,13 +168,13 @@ fn replay_channel_membership_and_join_leave() {
 /// Phase 2.2: non-success `joinChat` results keep the old status.
 #[test]
 fn replay_join_chat_non_success_keeps_status() {
-    use quill::telegram::envelope::ChannelMemberStatus;
+    use oxi::telegram::envelope::ChannelMemberStatus;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
     session.my_user_id = Some(777);
     apply_all_seq(
         &mut session,
@@ -224,13 +224,13 @@ fn replay_join_chat_non_success_keeps_status() {
 /// composer gate in `src/ui/mod.rs` reads).
 #[test]
 fn replay_channel_admin_sees_composer() {
-    use quill::telegram::envelope::ChannelMemberStatus;
+    use oxi::telegram::envelope::ChannelMemberStatus;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
     apply_all_seq(
         &mut session,
         &sink,
@@ -262,7 +262,7 @@ fn replay_channel_admin_sees_composer() {
         Some(ChannelMemberStatus::Administrator)
     );
     assert!(
-        matches!(chat.my_member, quill::state::OwnMember::Administrator(rights) if rights.post_messages == Some(true))
+        matches!(chat.my_member, oxi::state::OwnMember::Administrator(rights) if rights.post_messages == Some(true))
     );
     assert!(chat.can_post());
 
@@ -289,13 +289,13 @@ fn replay_channel_admin_sees_composer() {
 /// whose `rights.can_post_messages` is explicitly false.
 #[test]
 fn replay_channel_non_admin_composer_hidden() {
-    use quill::telegram::envelope::ChannelMemberStatus;
+    use oxi::telegram::envelope::ChannelMemberStatus;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
     session.my_user_id = Some(777);
     apply_all_seq(
         &mut session,
@@ -338,7 +338,7 @@ fn replay_channel_non_admin_composer_hidden() {
         Some(ChannelMemberStatus::Administrator)
     );
     assert!(
-        matches!(chat.my_member, quill::state::OwnMember::Administrator(rights) if rights.post_messages == Some(false))
+        matches!(chat.my_member, oxi::state::OwnMember::Administrator(rights) if rights.post_messages == Some(false))
     );
     assert!(!chat.can_post());
 }
@@ -347,10 +347,10 @@ fn replay_channel_non_admin_composer_hidden() {
 /// member → admin shows it, admin → left hides it, creator shows it.
 #[test]
 fn replay_channel_admin_status_change_flips_composer() {
-    use quill::telegram::envelope::ChannelMemberStatus;
+    use oxi::telegram::envelope::ChannelMemberStatus;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     session.my_user_id = Some(777);
@@ -391,7 +391,7 @@ fn replay_channel_admin_status_change_flips_composer() {
     apply_all_seq(&mut session, &sink, &seq, &[&promote(&admin_rights(false))]);
     let chat = session.chats.get(&13).unwrap();
     assert!(
-        matches!(chat.my_member, quill::state::OwnMember::Administrator(rights) if rights.post_messages == Some(false))
+        matches!(chat.my_member, oxi::state::OwnMember::Administrator(rights) if rights.post_messages == Some(false))
     );
     assert!(!chat.can_post());
 
@@ -427,13 +427,13 @@ fn replay_channel_admin_status_change_flips_composer() {
 /// status instead of waiting forever.
 #[test]
 fn replay_non_member_channel_resolves_left_without_get_chat_member() {
-    use quill::telegram::envelope::ChannelMemberStatus;
+    use oxi::telegram::envelope::ChannelMemberStatus;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
-    let chat_id = quill::ids::ChatId(-1001006503122);
+    let chat_id = oxi::ids::ChatId(-1001006503122);
     apply_all_seq(
         &mut session,
         &sink,
@@ -486,13 +486,13 @@ fn replay_non_member_channel_resolves_left_without_get_chat_member() {
 /// `getSupergroup` answer still resolves the bar.
 #[test]
 fn replay_non_member_channel_get_supergroup_resolves_left() {
-    use quill::telegram::envelope::ChannelMemberStatus;
+    use oxi::telegram::envelope::ChannelMemberStatus;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
-    let chat_id = quill::ids::ChatId(-1001006503122);
+    let chat_id = oxi::ids::ChatId(-1001006503122);
     apply_all_seq(
         &mut session,
         &sink,

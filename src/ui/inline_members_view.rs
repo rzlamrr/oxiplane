@@ -3,7 +3,7 @@
 //! and admin pills) in a list that pages as it scrolls.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::inline_members::GroupShape;
 use crate::ui::lean_buttons::{ghost_icon_button_untitled, ghost_text_button};
@@ -12,14 +12,14 @@ use gpui_kit::component::menu::ContextMenuExt as _;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::inline_members::{
+use oxi::inline_members::{
     member_badge, members_title, online_sort_value, search_available, sort_online_first,
     sorts_by_online,
 };
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::state::{InfoPanelTarget, MemberListFilter, SupergroupMembersFetch};
-use quill::telegram::envelope::{ChatKind, MessageSender, ParsedChatMember, UserStatusKind};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::{InfoPanelTarget, MemberListFilter, SupergroupMembersFetch};
+use oxi::telegram::envelope::{ChatKind, MessageSender, ParsedChatMember, UserStatusKind};
 
 /// One member with what the list needs from the user cache.
 struct MemberRow {
@@ -49,7 +49,7 @@ struct MembersView {
     admins_only: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The members block for the open group info panel, `None` when the
     /// group has no member list to show (a channel that hides it).
     pub(in crate::ui) fn inline_members_section(
@@ -254,7 +254,7 @@ impl QuillApp {
             target_member_count(self, shape.chat).unwrap_or(total)
         };
         if sorts_by_online(shape.is_basic, shape.is_channel, count) {
-            let now = quill::local_time::now_unix();
+            let now = oxi::local_time::now_unix();
             sort_online_first(&mut rows, |row| {
                 online_sort_value(&row.status, row.is_bot, now)
             });
@@ -272,7 +272,7 @@ impl QuillApp {
     /// the member dialog (mention, tag, promote, restrict, remove).
     fn inline_member_row(
         &self,
-        chat_id: quill::ids::ChatId,
+        chat_id: oxi::ids::ChatId,
         row: &MemberRow,
         roots: &[std::path::PathBuf],
         cx: &mut Context<Self>,
@@ -365,7 +365,7 @@ impl QuillApp {
 }
 
 /// The group's member count from `supergroupFullInfo`, when known.
-fn target_member_count(app: &QuillApp, chat_id: quill::ids::ChatId) -> Option<i32> {
+fn target_member_count(app: &OxiApp, chat_id: oxi::ids::ChatId) -> Option<i32> {
     let session = app.session()?;
     match session.chats.get(&chat_id.0)?.kind {
         ChatKind::Supergroup { supergroup_id, .. } => session

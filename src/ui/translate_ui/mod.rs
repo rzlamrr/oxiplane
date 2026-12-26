@@ -5,8 +5,8 @@
 //! `history_view_translate_bar` and `history_view_translate_tracker`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -16,12 +16,12 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{HistoryMessage, Session, Translation};
-use quill::telegram::envelope::{ChatKind, MessageContent, RichMessageContent};
-use quill::text::TextEntity;
-use quill::translate::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{HistoryMessage, Session, Translation};
+use oxi::telegram::envelope::{ChatKind, MessageContent, RichMessageContent};
+use oxi::text::TextEntity;
+use oxi::translate::{
     TranslatePrefs, TranslationTone, bar_label_for, choose_translate_to, detect_language,
     language_name, offer_language, replace_content_rich, replace_content_text, search_languages,
     tracking_enabled, translatable_message_text,
@@ -85,7 +85,7 @@ pub(super) enum HideStage {
     Idle,
     /// `toggleChatIsTranslatable` is out: its answer (an error, a lost
     /// request) ends the stage.
-    Sent(quill::ids::RequestId),
+    Sent(oxi::ids::RequestId),
 }
 
 /// The toast under the bar: shown with the timer that hides it, or not
@@ -145,7 +145,7 @@ pub(super) struct TranslateUi {
 impl TranslateUi {
     pub(super) fn load() -> Self {
         Self {
-            prefs: quill::settings::load_translate_prefs(&QuillApp::appearance_paths()),
+            prefs: oxi::settings::load_translate_prefs(&OxiApp::appearance_paths()),
         }
     }
 }
@@ -174,7 +174,7 @@ pub(super) struct TranslateScreen {
 /// session (it counts toward the pump's in-flight cap and keeps its result),
 /// and a Hide still out is forgotten with it.
 impl super::on_screen::Farewell for TranslateScreen {
-    fn farewell(app: &mut QuillApp, _: &mut Window, cx: &mut Context<QuillApp>) {
+    fn farewell(app: &mut OxiApp, _: &mut Window, cx: &mut Context<OxiApp>) {
         app.close_translate_dialog(cx);
         // A Hide still out is not awaited by the next account: its answer
         // would stay in this client's acks with no owner.
@@ -182,7 +182,7 @@ impl super::on_screen::Farewell for TranslateScreen {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     // ---------------------------------------------------------------------
     // State helpers
     // ---------------------------------------------------------------------
@@ -193,18 +193,18 @@ impl QuillApp {
         let saved = self
             .session()
             .map(|s| s.settings.language_prefs.system_language_code.clone())
-            .unwrap_or_else(|| quill::settings::DEFAULT_LANGUAGE_CODE.to_string());
-        let pack = quill::lang::current();
-        quill::translate::interface_language(pack.as_deref().map(|p| p.plural_code()), &saved)
+            .unwrap_or_else(|| oxi::settings::DEFAULT_LANGUAGE_CODE.to_string());
+        let pack = oxi::lang::current();
+        oxi::translate::interface_language(pack.as_deref().map(|p| p.plural_code()), &saved)
     }
 
     fn set_translate_prefs(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut TranslatePrefs)) {
         f(&mut self.preferences.translate.prefs);
-        quill::settings::save_translate_prefs(
+        oxi::settings::save_translate_prefs(
             &Self::appearance_paths(),
             &self.preferences.translate.prefs,
         );
-        quill::wake::UPDATES.poke();
+        oxi::wake::UPDATES.poke();
         cx.notify();
     }
 
@@ -382,7 +382,7 @@ impl QuillApp {
         self.translate
             .dialog
             .as_ref()
-            .map(|dialog| quill::translate::language_native_name(dialog.to))
+            .map(|dialog| oxi::translate::language_native_name(dialog.to))
             .unwrap_or_default()
     }
 
@@ -468,13 +468,13 @@ impl QuillApp {
     // ---------------------------------------------------------------------
 
     pub(super) fn build_translate_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Translate, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Translate, |this, _, cx| {
                 this.close_translate_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -669,7 +669,7 @@ impl QuillApp {
             .get(&chat_id.0)
             .is_some_and(|chat| matches!(chat.kind, ChatKind::Secret { .. }));
         !secret
-            && !quill::translate::skip_translate(
+            && !oxi::translate::skip_translate(
                 text,
                 &self.preferences.translate.prefs,
                 &self.translate_ui_language(),
@@ -728,7 +728,7 @@ crate::ui::shell::register_dialogs! {
         // takes over and Appearance returns when it closes.
         6500,
         |app| app.translate.dialog.is_some(),
-        QuillApp::build_translate_dialog,
+        OxiApp::build_translate_dialog,
     )
     .close(|app, _, cx| app.close_translate_dialog(cx)),
 }

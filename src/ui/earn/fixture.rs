@@ -2,12 +2,12 @@
 //! tests: TDLib-shaped answers parsed by the real parsers, put where the
 //! reducer would put them (no live Telegram).
 
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::earn::*;
-use quill::premium_hub::{TxFilter, parse_star_transactions};
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::ChannelMemberStatus;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::earn::*;
+use oxi::premium_hub::{TxFilter, parse_star_transactions};
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::ChannelMemberStatus;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
@@ -114,7 +114,7 @@ fn star_stats() -> StarRevenueStats {
     }))
 }
 
-fn star_history(peer_chat: Option<i64>) -> quill::premium_hub::StarTxPage {
+fn star_history(peer_chat: Option<i64>) -> oxi::premium_hub::StarTxPage {
     let source = match peer_chat {
         Some(chat_id) => {
             json!({"@type": "starTransactionTypeChannelPaidReactionReceive", "user_id": 777, "chat_id": chat_id})
@@ -180,7 +180,7 @@ pub(in crate::ui) fn seed_channel_monetization(
         ]}),
     );
     page.ton_history.rows = ton.transactions;
-    page.ton_history.load = quill::earn::PageLoad::Ready;
+    page.ton_history.load = oxi::earn::PageLoad::Ready;
     page.history_mut(TxFilter::All)
         .apply(star_history(Some(DEMO_CHANNEL)), false);
     let earn = &mut session.payments.earn;
@@ -227,7 +227,7 @@ fn found(bot_user_id: i64, commission: i32, months: i32, daily: i64) -> FoundPro
                 month_count: months,
             },
             end_date: 0,
-            daily_revenue_per_user: quill::premium_hub::StarAmount {
+            daily_revenue_per_user: oxi::premium_hub::StarAmount {
                 stars: daily,
                 nanos: 0,
             },
@@ -259,17 +259,17 @@ pub(in crate::ui) fn seed_affiliate_join(
     let mut join = JoinPage::new(peer);
     join.mine.programs = vec![joined_program()];
     join.mine.total_count = 1;
-    join.mine.load = quill::earn::PageLoad::Ready;
+    join.mine.load = oxi::earn::PageLoad::Ready;
     join.found.programs = vec![
         found(FOUND_BOTS[0], 300, 0, 4),
         found(FOUND_BOTS[1], 120, 6, 1),
     ];
     join.found.total_count = 2;
-    join.found.load = quill::earn::PageLoad::Ready;
+    join.found.load = oxi::earn::PageLoad::Ready;
     let earn = &mut session.payments.earn;
     earn.join = Some(join);
     earn.recipients =
-        quill::earn::Recipients::Ready(vec![EarnPeer::User(777), EarnPeer::Chat(DEMO_CHANNEL)]);
+        oxi::earn::Recipients::Ready(vec![EarnPeer::User(777), EarnPeer::Chat(DEMO_CHANNEL)]);
 }
 
 /// The own bot's setup page with no program yet.
@@ -290,7 +290,7 @@ pub(in crate::ui) fn open_join_box(session: &mut Session) {
         info: program.info,
         recipient: EarnPeer::User(777),
         choose_recipient: true,
-        stage: quill::earn::JoinStage::Open,
+        stage: oxi::earn::JoinStage::Open,
     });
 }
 

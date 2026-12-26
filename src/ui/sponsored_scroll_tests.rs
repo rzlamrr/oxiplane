@@ -3,37 +3,37 @@
 //! past the end adds the next, and ads with `messages_between` go between
 //! posts two screens apart.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::history::demo_chat::frames;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase,
     VisualTestContext, px, size,
 };
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::state::RequestPurpose;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::RequestPurpose;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
 /// The demo channel open with 40 more posts, so its history scrolls.
-fn open_channel(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_channel(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(crate::ui::keybindings::bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     app.update(&mut vcx, |app, cx| {
@@ -64,7 +64,7 @@ fn open_channel(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext
 /// refetch delivers it; `unread_after` opens the channel with unread posts
 /// after that one.
 fn new_ads(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     between: i32,
     unread_after: Option<i64>,
@@ -74,7 +74,7 @@ fn new_ads(
             if let Some(history) = session.histories.get_mut(&13) {
                 history.unread_open = unread_after
                     .map(MessageId)
-                    .map_or(quill::state::UnreadOpen::Closed, quill::state::UnreadOpen::Bar);
+                    .map_or(oxi::state::UnreadOpen::Closed, oxi::state::UnreadOpen::Bar);
             }
             let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
             let seq = AtomicU64::new(session.last_seq);
@@ -101,7 +101,7 @@ fn new_ads(
     }
 }
 
-fn placed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<(i64, i64)> {
+fn placed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<(i64, i64)> {
     app.read_with(vcx, |app, _| {
         app.history
             .sponsored
@@ -130,7 +130,7 @@ fn wheel(vcx: &mut VisualTestContext, at: gpui_kit::Point<gpui_kit::Pixels>, dy:
     }
 }
 
-fn last_post(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> i64 {
+fn last_post(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> i64 {
     app.read_with(vcx, |app, _| {
         app.history
             .rows
@@ -140,7 +140,7 @@ fn last_post(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> i64 {
     })
 }
 
-fn scrolled_up(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn scrolled_up(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, cx| {
         app.history.scroller.read(cx).is_scrolled_up()
     })
@@ -187,7 +187,7 @@ fn scrolling_up_from_the_ad_stays_up(cx: &mut TestAppContext) {
 
 /// The reader scrolls 30px toward newer messages (the history's wheel
 /// listener and PageDown pass the distance on).
-fn scroll_past_end(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn scroll_past_end(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     let added = app.update(vcx, |app, cx| app.sponsored_bottom_request(px(30.), cx));
     for _ in 0..4 {
         frames(vcx);

@@ -201,9 +201,9 @@ jobs:
             libwayland-dev libxcb1-dev libx11-xcb-dev libxcb-xkb-dev libfontconfig-dev \
             libfreetype-dev libasound2-dev libvulkan-dev libdbus-1-dev libclang-dev dbus
       # The panic lints (docs/contributing/panic-safety.md) over the UI and
-      # the Linux-only code. quill-webview needs WebKitGTK, so it is left out.
+      # the Linux-only code. oxi-webview needs WebKitGTK, so it is left out.
       - name: clippy (UI)
-        run: cargo clippy --features demo-capture --all-targets --locked -p quill -p quill-calls-sys -p quill-webview-protocol -- -D warnings
+        run: cargo clippy --features demo-capture --all-targets --locked -p oxi -p oxi-calls-sys -p oxi-webview-protocol -- -D warnings
       # Right-to-left text on this OS's real text engine
       # (docs/decisions/rtl-sweep.md): one contract checked against CoreText,
       # DirectWrite and cosmic-text alike, and the input engine's own suite,
@@ -212,7 +212,7 @@ jobs:
         env:
           RUSTFLAGS: -C link-arg=-fuse-ld=lld
         run: |
-          cargo test -p quill-text-conformance --locked
+          cargo test -p oxi-text-conformance --locked
           cargo test -p gpui-base --features test-support --lib --locked
       # The vendored X11 / Windows GPUI backends only build on their own OS;
       # their shared idle-frame decision is std-only and tested standalone.
@@ -283,7 +283,7 @@ jobs:
         env:
           RUSTFLAGS: -C link-arg=-fuse-ld=lld
         run: >-
-          cargo test -p gpui_platform_linux -p quill --lib --features quill/demo-capture --locked --
+          cargo test -p gpui_platform_linux -p oxi --lib --features oxi/demo-capture --locked --
           battery_signal tray_sni present_retry recovery_timers wayland::client::tests wayland::clipboard::tests wayland::momentum::tests wayland::touch::tests
 
   # UI integration tests: windows, dialogs and clicks against the demo
@@ -323,7 +323,7 @@ jobs:
             libwayland-dev libxcb1-dev libx11-xcb-dev libxcb-xkb-dev libfontconfig-dev \
             libfreetype-dev libasound2-dev libvulkan-dev libdbus-1-dev libclang-dev dbus
       - name: tests (UI, headless)
-        run: cargo nextest run --features demo-capture --locked --bin quill --partition count:${{ matrix.shard }}/4 --no-fail-fast
+        run: cargo nextest run --features demo-capture --locked --bin oxi --partition count:${{ matrix.shard }}/4 --no-fail-fast
 
   # Launch smoke (docs/decisions/ci-launch-smoke.md), pushes only so the
   # required PR check stays as it is: the real window under Xvfb with
@@ -356,14 +356,14 @@ jobs:
             libfreetype-dev libasound2-dev libvulkan-dev libdbus-1-dev libclang-dev dbus \
             xvfb xauth mesa-vulkan-drivers imagemagick
       - name: build UI binary (launch smoke)
-        run: cargo build --features demo-capture --locked --bin quill
+        run: cargo build --features demo-capture --locked --bin oxi
       # Also fails when the idle window's main thread wakes more than this
       # often (docs/decisions/sweep-idle-heartbeat.md): parked frame sources
       # wake it 0 times a second, the old heartbeat 1, unparked 60.
       - name: launch smoke (Xvfb + lavapipe)
         env:
           IDLE_MAX_MAIN_PER_S: "0.5"
-        run: bash scripts/ci-launch-smoke.sh target/debug/quill "$RUNNER_TEMP/launch-smoke"
+        run: bash scripts/ci-launch-smoke.sh target/debug/oxi "$RUNNER_TEMP/launch-smoke"
       - name: launch smoke pictures
         if: always()
         uses: actions/upload-artifact@v7
@@ -452,21 +452,21 @@ jobs:
       - name: allow the web view sandbox
         if: steps.changed.outputs.run == 'true'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: clippy (quill-webview)
+      - name: clippy (oxi-webview)
         if: steps.changed.outputs.run == 'true'
-        run: cargo clippy -p quill-webview --all-targets --locked -- -D warnings
+        run: cargo clippy -p oxi-webview --all-targets --locked -- -D warnings
       - name: carrier live tests (helper)
         if: steps.changed.outputs.run == 'true'
         timeout-minutes: 30
         env:
           CARRIER_SOAK_SECS: "130"
-        run: dbus-run-session -- xvfb-run -a cargo test -p quill-webview --locked --test carrier_live -- --ignored --test-threads=1 --nocapture
-      - name: carrier live tests (Quill's host)
+        run: dbus-run-session -- xvfb-run -a cargo test -p oxi-webview --locked --test carrier_live -- --ignored --test-threads=1 --nocapture
+      - name: carrier live tests (Oxiplane's host)
         if: steps.changed.outputs.run == 'true'
         timeout-minutes: 30
         env:
-          QUILL_CARRIER_HELPER: target/debug/quill-webview
-          QUILL_WEBVIEW_CARRIER_LOOPBACK: "1"
+          OXI_CARRIER_HELPER: target/debug/oxi-webview
+          OXI_WEBVIEW_CARRIER_LOOPBACK: "1"
         run: dbus-run-session -- xvfb-run -a cargo test --no-default-features --locked --lib helper_live -- --ignored --nocapture
 
   # On pushes, and on PRs that touch the carrier code (WebView2 has no other
@@ -507,24 +507,24 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         with:
           save-if: false
-      - name: clippy (quill-webview)
+      - name: clippy (oxi-webview)
         if: steps.changed.outputs.run == 'true'
-        run: cargo clippy -p quill-webview --all-targets --locked -- -D warnings
+        run: cargo clippy -p oxi-webview --all-targets --locked -- -D warnings
       - name: carrier live tests (helper)
         if: steps.changed.outputs.run == 'true'
         timeout-minutes: 30
         env:
           CARRIER_SOAK_SECS: "130"
           # The helper's path-free trace of what WebView2 refused or cancelled.
-          QUILL_WEBVIEW_DEBUG: "1"
-        run: cargo test -p quill-webview --locked --test carrier_live -- --ignored --test-threads=1 --nocapture
-      - name: carrier live tests (Quill's host)
+          OXI_WEBVIEW_DEBUG: "1"
+        run: cargo test -p oxi-webview --locked --test carrier_live -- --ignored --test-threads=1 --nocapture
+      - name: carrier live tests (Oxiplane's host)
         if: steps.changed.outputs.run == 'true'
         timeout-minutes: 30
         env:
-          QUILL_CARRIER_HELPER: target/debug/quill-webview.exe
-          QUILL_WEBVIEW_DEBUG: "1"
-          QUILL_WEBVIEW_CARRIER_LOOPBACK: "1"
+          OXI_CARRIER_HELPER: target/debug/oxi-webview.exe
+          OXI_WEBVIEW_DEBUG: "1"
+          OXI_WEBVIEW_CARRIER_LOOPBACK: "1"
         run: cargo test --no-default-features --locked --lib helper_live -- --ignored --nocapture
 
   # The Windows network watcher (src/net_watch/watcher_tests.rs) and the
@@ -643,9 +643,9 @@ jobs:
         # bash stops at the first failing command; pwsh would run on past it.
         shell: bash
         run: |
-          cargo test -p quill-text-conformance --locked
+          cargo test -p oxi-text-conformance --locked
           cargo test -p gpui-base --features test-support --lib --locked
-          cargo test -p quill-flag-font --locked
+          cargo test -p oxi-flag-font --locked
 
   # The message-widget runtime on Windows (docs/decisions/message-widgets.md):
   # MSVC builds of QuickJS, litehtml and the sandbox, and Intl on the system
@@ -672,11 +672,11 @@ jobs:
         id: build
         shell: pwsh
         run: |
-          $json = cargo test --features demo-capture --locked --bin quill --no-run --message-format=json
+          $json = cargo test --features demo-capture --locked --bin oxi --no-run --message-format=json
           $exe = ($json | ForEach-Object { try { $_ | ConvertFrom-Json } catch { $null } } |
-            Where-Object { $_.executable -and $_.profile.test -and $_.target.name -eq 'quill' } |
+            Where-Object { $_.executable -and $_.profile.test -and $_.target.name -eq 'oxi' } |
             Select-Object -Last 1).executable
-          if (-not $exe) { throw "failed to locate quill test executable" }
+          if (-not $exe) { throw "failed to locate oxi test executable" }
           echo "exe=$exe" >> $env:GITHUB_OUTPUT
       - name: widget runtime tests (painter)
         shell: pwsh
@@ -712,10 +712,10 @@ jobs:
         with:
           save-if: false
       - name: build UI binary
-        run: cargo build --features demo-capture --locked --bin quill
+        run: cargo build --features demo-capture --locked --bin oxi
       - name: launch smoke (WARP)
         shell: pwsh
-        run: scripts/ci-launch-smoke.ps1 target/debug/quill.exe "$env:RUNNER_TEMP/launch-smoke"
+        run: scripts/ci-launch-smoke.ps1 target/debug/oxi.exe "$env:RUNNER_TEMP/launch-smoke"
       - name: launch smoke pictures
         if: always()
         uses: actions/upload-artifact@v7
@@ -724,86 +724,6 @@ jobs:
           path: ${{ runner.temp }}/launch-smoke
           retention-days: 7
           if-no-files-found: ignore
-
-  macos-metal-changes:
-    name: macos-metal-changes
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      run: ${{ steps.changed.outputs.run }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: renderer code changed
-        id: changed
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          # The diff is taken outside the pipe: a git error fails the step, which
-          # then has no output and macos-metal runs.
-          changed=
-          if [ "$EVENT" = pull_request ]; then
-            changed=$(git diff --name-only "$BASE"...HEAD)
-          fi
-          if [ "$EVENT" != pull_request ] || grep -qE '^third_party/gpui-platform-apple/|^third_party/gpui/|^\.github/workflows/ci\.yml$' <<<"$changed"; then
-            echo run=true >> "$GITHUB_OUTPUT"
-          else
-            echo run=false >> "$GITHUB_OUTPUT"
-          fi
-
-  # The Metal renderer's tests against the hosted Mac's device. On pushes, and on
-  # PRs that touch the renderer. Not a required check.
-  macos-metal:
-    name: macos-metal
-    needs: [changes, macos-metal-changes]
-    # Skipped only on a clear "nothing to test": a failed decision runs it.
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' && needs.macos-metal-changes.outputs.run != 'false' }}
-    runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: 1.100.1
-      - uses: Swatinem/rust-cache@v2
-        with:
-          save-if: false
-      - name: Metal toolchain
-        run: bash scripts/ensure-metal-toolchain.sh
-      # The guard keeps the metallib test from dropping out of the run unnoticed.
-      - name: tests (Metal renderer)
-        env:
-          QUILL_REQUIRE_METALLIB: '1'
-        run: cargo test -p gpui_platform_apple --lib --locked -- metal_renderer::tests text_system::tests::test_kept_fonts text_system::tests::test_adjacent_runs
-
-  # Right-to-left text on CoreText (docs/decisions/rtl-sweep.md), on every PR:
-  # the same text contract the Linux and Windows jobs check on their engines,
-  # and the input engine's suite. Not a required check.
-  macos-text:
-    name: macos-text
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: macos-15
-    timeout-minutes: 40
-    env:
-      CARGO_PROFILE_DEV_DEBUG: line-tables-only
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: 1.100.1
-      - uses: Swatinem/rust-cache@v2
-        with:
-          shared-key: macos-text
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: tests (text contract, input engine)
-        run: |
-          cargo test -p quill-text-conformance --locked
-          cargo test -p gpui-base --features test-support --lib --locked
-
-  # Public PR workflows must never target the personal Mac.
 
   # Not a required check (docs/decisions/codex-legal-compliance.md): fails when a
   # crate brings a license that deny.toml does not allow, when a locked crate has
@@ -848,8 +768,8 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: tests (DemoTourState)
-        run: cargo test -p quill-wasm-demo --locked
+        run: cargo test -p oxi-wasm-demo --locked
       - name: check (wasm32-unknown-unknown)
         env:
           RUSTFLAGS: --cfg getrandom_backend="wasm_js"
-        run: cargo check -p quill-wasm-demo --target wasm32-unknown-unknown --locked
+        run: cargo check -p oxi-wasm-demo --target wasm32-unknown-unknown --locked

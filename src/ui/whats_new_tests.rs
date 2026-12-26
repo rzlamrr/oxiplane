@@ -1,34 +1,34 @@
 //! The What's New window opens from the settings sidebar in a window of its
 //! own, comes forward instead of opening twice, and Esc closes it.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Bounds, Entity, Pixels, PlatformInput, ScrollDelta, ScrollEvent, TestAppContext,
     VisualTestContext, point, px, size,
 };
-use quill::updater::Fetch;
+use oxi::updater::Fetch;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-whats-new");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-whats-new");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -76,7 +76,7 @@ fn whats_new_opens_once_from_settings_and_esc_closes_it(cx: &mut TestAppContext)
             Box::leak(format!("whats-new-release-{version}").into_boxed_str());
         notes.debug_bounds(selector).is_some()
     };
-    for version in ["2099.1.1", quill::version::APP] {
+    for version in ["2099.1.1", oxi::version::APP] {
         assert!(listed(&mut notes, version), "{version} is listed");
     }
     assert!(notes.debug_bounds("whats-new-installed").is_some());
@@ -99,7 +99,7 @@ fn whats_new_opens_once_from_settings_and_esc_closes_it(cx: &mut TestAppContext)
     assert_eq!(vcx.update(|_, cx| cx.windows().len()), 1);
 }
 
-fn loaded_versions(app: &QuillApp) -> Option<Vec<String>> {
+fn loaded_versions(app: &OxiApp) -> Option<Vec<String>> {
     match &app.preferences.whats_new.notes {
         crate::ui::whats_new::Notes::Loaded(notes, _) => {
             Some(notes.iter().map(|n| n.version.clone()).collect())
@@ -111,7 +111,7 @@ fn loaded_versions(app: &QuillApp) -> Option<Vec<String>> {
 #[gpui_kit::test]
 fn a_refresh_replaces_the_notes_and_a_failed_one_keeps_them(cx: &mut TestAppContext) {
     use crate::ui::whats_new::Notes;
-    use quill::release_notes::{Fetched, NotesError};
+    use oxi::release_notes::{Fetched, NotesError};
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -184,7 +184,7 @@ impl Github {
                     .collect();
                 serde_json::json!({
                     "tag_name": tag,
-                    "html_url": format!("{}/tag/{tag}", quill::updater::RELEASES_URL),
+                    "html_url": format!("{}/tag/{tag}", oxi::updater::RELEASES_URL),
                     "body": body,
                     "draft": false,
                     "prerelease": false,
@@ -199,7 +199,7 @@ impl Github {
     }
 }
 
-fn with_github(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, total: usize) -> Github {
+fn with_github(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, total: usize) -> Github {
     let github = Github::default();
     github.total.store(total, Ordering::Relaxed);
     let source = github.clone();
@@ -211,7 +211,7 @@ fn with_github(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, total: usize
 
 /// Ask for the window the way the settings button does (a demo session never
 /// loads, so it is set aside for the call).
-fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         let demo = app.demo_session.take();
         app.open_whats_new(cx);
@@ -220,7 +220,7 @@ fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     frames(vcx);
 }
 
-fn shown(app: &QuillApp) -> usize {
+fn shown(app: &OxiApp) -> usize {
     use crate::ui::whats_new::Notes;
     match &app.preferences.whats_new.notes {
         Notes::Loaded(notes, _) => notes.len(),
@@ -291,14 +291,14 @@ fn a_newer_version_found_by_the_update_check_loads_again(cx: &mut TestAppContext
     let github = with_github(&app, vcx, 5);
     open(&app, vcx);
     let found = |vcx: &mut VisualTestContext, version: &str| {
-        let release = quill::updater::ReleaseInfo {
+        let release = oxi::updater::ReleaseInfo {
             version: version.into(),
             notes: String::new(),
             url: String::new(),
             asset: None,
         };
         app.update(vcx, |app, _| {
-            app.preferences.update_state = quill::updater::UpdateState::Available(release);
+            app.preferences.update_state = oxi::updater::UpdateState::Available(release);
         });
     };
     found(vcx, "2026.1.5");

@@ -2,22 +2,22 @@
 //! preview card and a fact check. On the reaction chips demo.
 
 use super::reaction_chip_tests::{bounds, frames, only, open, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::selectable_text::selected_message_text;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     Entity, Modifiers, MouseButton, Pixels, Point, TestAppContext, VisualTestContext, point, px,
 };
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::platform::os_launch_attempts;
-use quill::telegram::envelope::{
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::platform::os_launch_attempts;
+use oxi::telegram::envelope::{
     DocumentContent, FactCheck, LinkPreview, LinkPreviewKind, MessageContent, TextContent,
 };
 
 const CHAT: ChatId = ChatId(11);
 const ID: MessageId = MessageId(9_603);
 
-fn show(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, content: MessageContent, check: &str) {
+fn show(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, content: MessageContent, check: &str) {
     only(app, vcx, &[ID.0]);
     app.update(vcx, |app, cx| {
         let message = app
@@ -156,7 +156,7 @@ fn same_words(above: bool) -> MessageContent {
 /// Selects all of `name`, opens the menu there and picks Reply: what the
 /// menu would copy, and what the reply quotes.
 fn reply_over(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     name: &'static str,
 ) -> (Option<String>, Option<String>) {

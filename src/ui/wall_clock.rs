@@ -3,8 +3,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::{App, Global};
-use quill::local_time::{CivilTime, civil_at, now_unix, utc_offset_at};
-use quill::schedule::picked_instant;
+use oxi::local_time::{CivilTime, civil_at, now_unix, utc_offset_at};
+use oxi::schedule::picked_instant;
 use std::rc::Rc;
 
 #[derive(Clone)]

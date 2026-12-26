@@ -5,9 +5,9 @@
 //! wait in it, where the field is the caption (`send_card`).
 
 use super::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn composer_field(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         // Red wavy underlines under the misspelled words.
         self.sync_spellcheck_decorations(cx);
@@ -39,7 +39,7 @@ impl QuillApp {
                     .context_menu({
                         let owner = cx.entity().downgrade();
                         move |_, window, cx| {
-                            QuillApp::composer_context_menu(owner.clone(), window, cx)
+                            OxiApp::composer_context_menu(owner.clone(), window, cx)
                         }
                     }),
             )

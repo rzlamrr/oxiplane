@@ -3,7 +3,7 @@
 //! Telegram Desktop's story reply field is the full compose control
 //! (`media_stories_reply.cpp`: `ComposeControls` with the emoji / sticker /
 //! GIF panel and the voice recorder), and a send goes to the poster chat as
-//! a reply to the story. Quill reuses the main composer's media panel and
+//! a reply to the story. Oxiplane reuses the main composer's media panel and
 //! voice recorder: while the reply row is open the panel is drawn beside the
 //! story, and the sticker, GIF, emoji and recording sends route here instead
 //! of to the open chat.
@@ -17,8 +17,8 @@ use crate::ui::status_note::StatusNote;
 use crate::ui::stories_state::PanelKind;
 use gpui_base::input::InputContent;
 use gpui_kit::assets::IconName;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::requests::{AnimationSend, StickerSend};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::requests::{AnimationSend, StickerSend};
 
 /// The story the reply row is open on: `(poster chat, story id)`.
 pub(in crate::ui) fn reply_target(
@@ -41,7 +41,7 @@ pub(in crate::ui) fn picks_go_to_story(reply_open: bool, panel_for_story: bool) 
     reply_open && panel_for_story
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The story the reply row is replying to.
     pub(in crate::ui) fn story_reply_target(&self) -> Option<(ChatId, i32)> {
         reply_target(
@@ -575,7 +575,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{picks_go_to_story, reply_row_ends, reply_target};
-    use quill::ids::ChatId;
+    use oxi::ids::ChatId;
 
     #[test]
     fn a_finished_reply_ends_only_the_row_it_came_from() {

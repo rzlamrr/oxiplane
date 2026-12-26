@@ -9,7 +9,7 @@ impl Drop for MiniAppWindow {
         // queue nor the wait can hold up the UI thread.
         let _ = self.writer.send(encode(&HostCommand::Close).into_bytes());
         if let Some(child) = self.child.take() {
-            quill::child_reap::reap_after(child, Duration::from_millis(200));
+            oxi::child_reap::reap_after(child, Duration::from_millis(200));
         }
     }
 }
@@ -19,7 +19,7 @@ impl MiniAppWindow {
     pub(super) fn close_with_notice(mut self) -> Option<std::sync::mpsc::Receiver<()>> {
         let _ = self.writer.send(encode(&HostCommand::Close).into_bytes());
         let child = self.child.take()?;
-        Some(quill::child_reap::reap_after_notice(
+        Some(oxi::child_reap::reap_after_notice(
             child,
             Duration::from_millis(200),
         ))
@@ -32,7 +32,7 @@ impl MiniAppWindow {
             return;
         }
         self.helper = launch_flow::HelperState::Wedged;
-        eprintln!("quill: the mini app helper stopped reading its input; closing it");
+        eprintln!("oxi: the mini app helper stopped reading its input; closing it");
         if let Some(child) = self.child.as_mut() {
             let _ = child.kill();
         }

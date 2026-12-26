@@ -22,7 +22,7 @@
 //! button and no volume line, and nothing to pause. tdesktop has no live
 //! PiP; the window, its placement and its moves are the file PiP's.
 //!
-//! The pure geometry and press rules live in `quill::media_viewer::pip`;
+//! The pure geometry and press rules live in `oxi::media_viewer::pip`;
 //! [`open`] opens the window, [`input`] handles the pointer, [`place`]
 //! moves the native window and [`chrome`] draws. The window owns the
 //! player: closing it drops the player (the sound stops); "back to the
@@ -46,10 +46,10 @@ use super::WaitingGate;
 use gpui_kit::component::Root;
 use gpui_kit::component::slider::{SliderEvent, SliderState, SliderValue};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::media_viewer::pip::layout::{OverState, PipKey, PressAction, Presses, pip_key};
-use quill::media_viewer::pip::panel::{
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::media_viewer::pip::layout::{OverState, PipKey, PressAction, Presses, pip_key};
+use oxi::media_viewer::pip::panel::{
     PipRect, PipSize, Placement, RectPart, Sides, count_position,
 };
 use std::rc::Rc;
@@ -158,7 +158,7 @@ impl PipWindow {
 #[derive(Clone, Copy, Debug)]
 struct Press {
     part: RectPart,
-    cursor: quill::media_viewer::pip::panel::PipPoint,
+    cursor: oxi::media_viewer::pip::panel::PipPoint,
     start: PipRect,
 }
 
@@ -226,8 +226,8 @@ enum VolumeLine {
 /// The window sliding to a snap position (`moveAnimated`).
 #[derive(Clone, Copy, Debug)]
 struct Slide {
-    from: quill::media_viewer::pip::panel::PipPoint,
-    to: quill::media_viewer::pip::panel::PipPoint,
+    from: oxi::media_viewer::pip::panel::PipPoint,
+    to: oxi::media_viewer::pip::panel::PipPoint,
     size: PipSize,
     started: Instant,
 }
@@ -681,10 +681,10 @@ fn position_fraction(position: f64, total: f64) -> f32 {
 }
 
 /// Where the pointer starts: nowhere, or over the window for a capture
-/// with `QUILL_DEMO_PIP_CONTROLS=1`, which shows the controls.
+/// with `OXI_DEMO_PIP_CONTROLS=1`, which shows the controls.
 fn initial_over() -> OverState {
     #[cfg(feature = "demo-capture")]
-    if std::env::var_os("QUILL_DEMO_PIP_CONTROLS").is_some() {
+    if std::env::var_os("OXI_DEMO_PIP_CONTROLS").is_some() {
         return OverState::Other;
     }
     OverState::None

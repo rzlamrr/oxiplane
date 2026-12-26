@@ -8,7 +8,7 @@ pub(crate) struct SpellUi {
     /// codex:spellcheck-native: the spellcheck engine (macOS: the system
     /// NSSpellChecker; elsewhere the embedded English wordlist), shared
     /// with background check tasks.
-    pub(super) checker: std::sync::Arc<quill::spellcheck::SpellChecker>,
+    pub(super) checker: std::sync::Arc<oxi::spellcheck::SpellChecker>,
     /// Which engine that is and its dictionaries (Appearance → Spelling).
     pub(super) info: super::spellcheck_ui::SpellInfo,
     /// Appearance → Spelling → Manage dictionaries (parity:appearance-dictionaries).
@@ -43,7 +43,7 @@ pub(super) type EngineBuilder = std::sync::Arc<
     dyn Fn(
             &[String],
         ) -> (
-            std::sync::Arc<quill::spellcheck::SpellChecker>,
+            std::sync::Arc<oxi::spellcheck::SpellChecker>,
             super::spellcheck_ui::SpellInfo,
         ) + Send
         + Sync,
@@ -51,7 +51,7 @@ pub(super) type EngineBuilder = std::sync::Arc<
 
 impl SpellUi {
     pub(super) fn new(
-        spellchecker: std::sync::Arc<quill::spellcheck::SpellChecker>,
+        spellchecker: std::sync::Arc<oxi::spellcheck::SpellChecker>,
         spell_info: super::spellcheck_ui::SpellInfo,
         dict_filter_input: Entity<TextareaState>,
     ) -> Self {
@@ -61,7 +61,7 @@ impl SpellUi {
             info: spell_info,
             dict_manager: Default::default(),
             dict_filter_input,
-            engine_builder: std::sync::Arc::new(super::app::QuillApp::build_spell_engine),
+            engine_builder: std::sync::Arc::new(super::app::OxiApp::build_spell_engine),
             engine_build: EngineBuild::Idle,
         }
     }
@@ -82,7 +82,7 @@ pub(crate) struct ComposerSpelling {
 #[derive(Default)]
 pub(crate) struct Underlines {
     /// Misspellings underlined in the composer; byte ranges into `text`.
-    pub(super) found: Vec<quill::spellcheck::Misspelling>,
+    pub(super) found: Vec<oxi::spellcheck::Misspelling>,
     /// The composer text `found` refers to (shifted on every edit, so
     /// underlines follow the text before the re-check lands).
     pub(super) text: String,

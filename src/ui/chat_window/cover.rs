@@ -1,7 +1,7 @@
 //! A chat window in front that hides the main window whole.
 //!
-//! Animations run while any Quill window is in front, a chat window's
-//! included (`QuillApp::render`), so the main window's own (its chat list
+//! Animations run while any Oxiplane window is in front, a chat window's
+//! included (`OxiApp::render`), so the main window's own (its chat list
 //! and conversation layers, through the frame clock) kept drawing while the
 //! active chat window covered all of it. macOS tells a window it is
 //! occluded only when another app's window or a borderless one covers it,
@@ -10,7 +10,7 @@
 //! while the active chat window's frame holds the main window's on the same
 //! display, and start again once any part of it shows (`frame_clock`).
 //! Ticks for the whole app, which any window's content may ask for, redraw
-//! every other window that follows the app then ([`QuillApp::tick_app`]).
+//! every other window that follows the app then ([`OxiApp::tick_app`]).
 //! A chat window the active window (the main one or another chat window)
 //! hides whole holds still the same way: no redraws for the app's changes
 //! or ticks, no clip frames, until it shows again.
@@ -32,7 +32,7 @@
 //!
 //! macOS has no such setting. Ways it orders a window without making it key
 //! (a Cmd-click or Cmd-drag on a background window) need a visible part of
-//! the main window to click; Quill brings the main window forward only with
+//! the main window to click; Oxiplane brings the main window forward only with
 //! `makeKeyAndOrderFront` (`activate_window`, `window_control::set_visible`)
 //! and never lifts it or a chat window above the normal level
 //! (`set_always_on_top` is for call and Picture-in-Picture windows).
@@ -40,12 +40,12 @@
 //! a native tab of the main window covers it while its tab is the selected
 //! one, which is right: the main window's tab is hidden then.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::frame_clock::{AppGate, AppTick, assume_active};
 use super::super::window_control::{Backend, backend};
 use super::ChatWindows;
 use gpui_kit::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 /// Where a window stands on screen, as far as covering goes.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -228,7 +228,7 @@ fn hover_activates() -> bool {
     false
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The main window's place at its render, and whether its own
     /// animations hold still for a chat window over it: only while it is
     /// not active itself (it is in front then).
@@ -287,7 +287,7 @@ impl QuillApp {
         }
     }
 
-    /// Animations run while any Quill window is active, a chat window's
+    /// Animations run while any Oxiplane window is active, a chat window's
     /// included (`frame.window_active`), as of the main window's activation
     /// (`frame.main_active`) and the chat windows', each noted as it
     /// changes, whether or not its window draws: a minimized main window

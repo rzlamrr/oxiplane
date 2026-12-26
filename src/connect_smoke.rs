@@ -82,7 +82,7 @@ pub fn classify_smoke_auth(auth: &AuthorizationState) -> Option<SmokeOutcome> {
     }
 }
 
-/// `--connect-smoke` requires owner credentials and an explicit `QUILL_TDJSON_PATH`
+/// `--connect-smoke` requires owner credentials and an explicit `OXI_TDJSON_PATH`
 /// file. Does not start a client.
 pub fn smoke_preflight(
     credentials: Option<&TelegramCredentials>,
@@ -127,11 +127,11 @@ pub fn drive_until_terminal<S: JsonSender>(
     }
 }
 
-/// Load credentials + `QUILL_TDJSON_PATH`, open a live client, ingest until a
+/// Load credentials + `OXI_TDJSON_PATH`, open a live client, ingest until a
 /// terminal smoke outcome.
 pub fn run_connect_smoke(timeout: Duration) -> SmokeOutcome {
     let credentials = credentials::load();
-    let tdjson_path = std::env::var("QUILL_TDJSON_PATH").ok();
+    let tdjson_path = std::env::var("OXI_TDJSON_PATH").ok();
     if let Err(blocker) = smoke_preflight(credentials.as_ref(), tdjson_path.as_deref()) {
         return SmokeOutcome::Blocked(blocker);
     }
@@ -183,7 +183,7 @@ mod tests {
 
     fn prepared_tmp(store: &MemorySecretStore) -> (std::path::PathBuf, PreparedConnect) {
         let dir = std::env::temp_dir().join(format!(
-            "quill-smoke-{}-{}",
+            "oxi-smoke-{}-{}",
             std::process::id(),
             crate::clock::SystemTime::now()
                 .duration_since(crate::clock::UNIX_EPOCH)
@@ -225,7 +225,7 @@ mod tests {
             smoke_preflight(Some(&creds), Some("/no/such/libtdjson.so")),
             Err(ConnectBlocker::MissingTdjson)
         );
-        let file = std::env::temp_dir().join(format!("quill-smoke-tdjson-{}", std::process::id()));
+        let file = std::env::temp_dir().join(format!("oxi-smoke-tdjson-{}", std::process::id()));
         std::fs::write(&file, b"not-a-real-library").unwrap();
         assert_eq!(
             smoke_preflight(Some(&creds), Some(file.to_str().unwrap())),

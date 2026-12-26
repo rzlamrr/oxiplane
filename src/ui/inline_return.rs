@@ -1,31 +1,31 @@
 //! The round trip of the inline results button (tdesktop
 //! `Inner::switchPm`, `botInfo->inlineReturnTo`): the button opens the bot's
 //! chat and sends its start with the parameter; when the bot answers with a
-//! switch-inline button, Quill goes back to the chat the query came from and
+//! switch-inline button, Oxiplane goes back to the chat the query came from and
 //! types `@bot query` there.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use crate::ui::recording_leave::MoveTo;
 use gpui_kit::*;
-use quill::ids::{AccountKey, ChatId};
-use quill::inline_grid::switch_inline_query;
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::{AccountKey, ChatId};
+use oxi::inline_grid::switch_inline_query;
+use oxi::telegram::envelope::ChatKind;
 
 /// Where a round trip stands. Every stage ends: the bot's switch-inline
 /// button takes it back, leaving the bot's chat after the start ends it
-/// ([`QuillApp::flush_inline_return`]), and a lookup that fails
-/// ([`QuillApp::cancel_inline_opening`]), another link that ends anywhere but
-/// the bot's chat ([`QuillApp::cancel_inline_opening_unless_chat`]) or another
+/// ([`OxiApp::flush_inline_return`]), and a lookup that fails
+/// ([`OxiApp::cancel_inline_opening`]), another link that ends anywhere but
+/// the bot's chat ([`OxiApp::cancel_inline_opening_unless_chat`]) or another
 /// account on screen drops it.
 #[derive(Debug)]
 enum InlineStage {
     /// The bot's chat is being looked up; its start waits to be sent. A
     /// lookup nobody answered ends the trip at `until`
-    /// ([`QuillApp::flush_inline_return`]).
+    /// ([`OxiApp::flush_inline_return`]).
     Opening {
         parameter: String,
-        until: quill::clock::Instant,
+        until: oxi::clock::Instant,
     },
     /// The start went out; only messages after `baseline` can bring the
     /// user back.
@@ -83,7 +83,7 @@ impl InlineReturn {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The round trip waiting for the start of the bot `chat_id` is the
     /// private chat with, from whichever window began it: the window that
     /// opens the bot's chat sends the start and later comes back.
@@ -132,7 +132,7 @@ impl QuillApp {
             username: username.to_string(),
             stage: InlineStage::Opening {
                 parameter: parameter.to_string(),
-                until: quill::clock::Instant::now() + OPENING_WAIT,
+                until: oxi::clock::Instant::now() + OPENING_WAIT,
             },
         });
     }
@@ -262,7 +262,7 @@ impl QuillApp {
             // A lookup that nobody answered gives the trip up.
             InlineStage::Opening { until, .. } => {
                 // The wait does not run while the recording is asked about.
-                if quill::clock::Instant::now() >= until && self.recording.question().is_none() {
+                if oxi::clock::Instant::now() >= until && self.recording.question().is_none() {
                     self.composer_ui.inline_return = None;
                 }
                 return;

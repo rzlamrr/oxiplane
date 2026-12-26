@@ -5,7 +5,7 @@
 //! `renamex_np(RENAME_SWAP)`, so the install path always holds a complete
 //! tree. Filesystems without it get two plain renames, and
 //! [`recover_or_clear_backup`] brings an interrupted swap back before the next
-//! update. Windows cannot replace a running `quill.exe` or a loaded DLL, but it
+//! update. Windows cannot replace a running `oxi.exe` or a loaded DLL, but it
 //! can rename them, so each file is renamed aside to `*.old`, the new one moved
 //! in, and the leftovers (listed in [`LEFTOVERS_FILE`]) are deleted on the next
 //! start ([`remove_leftovers`]), as tdesktop's updater does with its own `.old`
@@ -23,11 +23,11 @@ pub const ASIDE_SUFFIX: &str = ".old";
 
 /// Prefix of every temporary entry an update creates: the staged package,
 /// the downloaded archive, the handoff plan and a failed tree on its way out.
-pub const TEMP_PREFIX: &str = ".quill-update-";
+pub const TEMP_PREFIX: &str = ".oxi-update-";
 
 /// Lists, inside the install directory, the `*.old` files a Windows update
 /// left behind. Only files named here are ever deleted at startup.
-pub const LEFTOVERS_FILE: &str = ".quill-leftovers";
+pub const LEFTOVERS_FILE: &str = ".oxi-leftovers";
 const MAX_LEFTOVERS_BYTES: u64 = 1024 * 1024;
 
 fn combine(primary: io::Error, rollback: io::Error) -> io::Error {
@@ -111,7 +111,7 @@ fn exchange(_: &Path, _: &Path) -> io::Result<Exchange> {
     Ok(Exchange::Unsupported)
 }
 
-/// A fresh `.quill-update-<tag>-…` path beside `path`.
+/// A fresh `.oxi-update-<tag>-…` path beside `path`.
 fn unique_sibling(path: &Path, tag: &str) -> io::Result<PathBuf> {
     let parent = path
         .parent()
@@ -259,7 +259,7 @@ pub fn recover_or_clear_backup(
     ))
 }
 
-/// Deletes the `.quill-update-*` entries in `dir` (staged packages, archives,
+/// Deletes the `.oxi-update-*` entries in `dir` (staged packages, archives,
 /// plans, failed trees) that an interrupted update left behind. Call only
 /// when no update is in progress. Returns the number removed.
 pub fn clear_temp_entries(dir: &Path) -> usize {
@@ -316,7 +316,7 @@ fn file_name_of(path: &Path) -> io::Result<String> {
         .into_owned())
 }
 
-/// `quill.exe` -> `quill.exe.old`, or `quill.exe.1.old` when a previous
+/// `oxi.exe` -> `oxi.exe.old`, or `oxi.exe.1.old` when a previous
 /// leftover is still locked.
 fn aside_name(dest: &Path) -> io::Result<PathBuf> {
     let name = file_name_of(dest)?;
@@ -583,7 +583,7 @@ pub fn remove_leftovers(install: &Path) -> usize {
 
 /// Whether a file can be created in `dir` (no elevation prompt is ever raised).
 pub fn dir_writable(dir: &Path) -> bool {
-    let probe = dir.join(format!(".quill-write-probe-{}", std::process::id()));
+    let probe = dir.join(format!(".oxi-write-probe-{}", std::process::id()));
     let created = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -595,7 +595,7 @@ pub fn dir_writable(dir: &Path) -> bool {
     created
 }
 
-/// Package-manager or sandbox locations Quill must not rewrite.
+/// Package-manager or sandbox locations Oxiplane must not rewrite.
 pub fn distro_managed(path: &Path) -> bool {
     const PREFIXES: [&str; 7] = [
         "/usr",

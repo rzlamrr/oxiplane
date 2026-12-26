@@ -15,7 +15,7 @@ use crate::ui::menu_surface::MenuRowCorners as _;
 use crate::ui::menu_surface::{MENU_WIDTH, MenuSurface};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
-use quill::telegram::envelope::{
+use oxi::telegram::envelope::{
     ChatNotificationSettings, MUTE_FOR_1_HOUR, MUTE_FOR_2_DAYS, MUTE_FOR_8_HOURS, MUTE_FOREVER,
 };
 
@@ -42,9 +42,9 @@ impl RowMenu {
     }
 }
 
-type MenuAction = Box<dyn Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)>;
+type MenuAction = Box<dyn Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)>;
 
-impl QuillApp {
+impl OxiApp {
     /// Change the community's notification settings: the shown value
     /// follows at once (`community_notification_settings` reads the send).
     pub(super) fn set_community_notifications(
@@ -92,7 +92,7 @@ impl QuillApp {
                 .iter()
                 .filter_map(|chat_id| {
                     live.driver
-                        .mark_chat_as_read(quill::ids::ChatId(*chat_id))
+                        .mark_chat_as_read(oxi::ids::ChatId(*chat_id))
                         .err()
                 })
                 .last();
@@ -221,7 +221,7 @@ impl QuillApp {
             )
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.close_community_menu(cx);
-                let (use_default, sound_id) = quill::mute_menu::sound_toggle_target(sound_off);
+                let (use_default, sound_id) = oxi::mute_menu::sound_toggle_target(sound_off);
                 this.set_community_notifications(
                     community_id,
                     |settings| {
@@ -250,7 +250,7 @@ impl QuillApp {
                         keys::MUTE_MENU_DURATION_ANY,
                         &[(
                             "duration",
-                            quill::mute_menu::mute_period_text(seconds).as_str(),
+                            oxi::mute_menu::mute_period_text(seconds).as_str(),
                         )],
                     ),
                 )
@@ -306,7 +306,7 @@ impl QuillApp {
                     icon: IconName,
                     label: &'static str,
                     on_click: MenuAction,
-                    cx: &mut Context<QuillApp>| {
+                    cx: &mut Context<OxiApp>| {
             let row = context_menu_item(
                 id,
                 icon,
@@ -334,7 +334,7 @@ impl QuillApp {
                 tr(keys::CONTEXT_VIEW_COMMUNITY),
                 Box::new(move |this, window, cx| {
                     this.open_info_panel_target(
-                        quill::state::InfoPanelTarget::Community(community_id),
+                        oxi::state::InfoPanelTarget::Community(community_id),
                         window,
                         cx,
                     );
@@ -386,7 +386,7 @@ impl QuillApp {
             div()
                 .id("community-menu-region")
                 .role(Role::Group)
-                .a11y_tag(quill::agent::ui_driver::redact::REGION_MENU)
+                .a11y_tag(oxi::agent::ui_driver::redact::REGION_MENU)
                 .child(panel),
             self.look(),
             cx,

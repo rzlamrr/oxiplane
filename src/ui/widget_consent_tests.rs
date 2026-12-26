@@ -3,28 +3,28 @@
 //! draws a widget that may run: its runtime thread would wake the test's
 //! executor from outside it.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::widgets_state::Consent;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::message_widget::Permission;
+use oxi::message_widget::Permission;
 
 fn new_app(
     cx: &mut TestAppContext,
     demo: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -52,12 +52,12 @@ fn click(vcx: &mut VisualTestContext, selector: &'static str) {
     frames(vcx);
 }
 
-fn dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     shell.read_with(&*vcx, |shell, _| shell.open_dialog.kind())
 }
 
 /// Widgets that ever started: an entry exists only once a pass noted one.
-fn noted(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
+fn noted(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> usize {
     app.read_with(&*vcx, |app, _| app.widgets.entries.len())
 }
 
@@ -99,7 +99,7 @@ fn widgets_run_only_after_the_warning_is_accepted(cx: &mut TestAppContext) {
         Consent::Closed,
         "the confirm closes the box"
     );
-    let saved = quill::settings::load_chat_prefs(&QuillApp::appearance_paths());
+    let saved = oxi::settings::load_chat_prefs(&OxiApp::appearance_paths());
     assert_eq!(
         saved.message_widgets,
         Permission::On,
@@ -131,8 +131,8 @@ fn cancel_leaves_widgets_off(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn turning_widgets_off_stops_every_widget(cx: &mut TestAppContext) {
     use crate::ui::widgets_state::{Poll, Showing, WidgetEntry};
-    use quill::ids::{ChatId, MessageId};
-    use quill::message_widget::{Lifecycle, WidgetKey, storage::Stored};
+    use oxi::ids::{ChatId, MessageId};
+    use oxi::message_widget::{Lifecycle, WidgetKey, storage::Stored};
     let _prefs = crate::ui::appearance::own_appearance_prefs("widget-consent-off");
     let (app, _shell, mut vcx) = new_app(cx, "ready-chats");
     let key = WidgetKey::Message {
@@ -150,7 +150,7 @@ fn turning_widgets_off_stops_every_widget(cx: &mut TestAppContext) {
             },
         );
         entry.lifecycle = Lifecycle::Due { streak: 0 };
-        entry.poll = Poll::Due(quill::clock::Instant::now());
+        entry.poll = Poll::Due(oxi::clock::Instant::now());
         app.widgets.entries.insert(key, entry);
         app.turn_off_widgets(cx);
         let entry = &app.widgets.entries[&key];
@@ -160,6 +160,6 @@ fn turning_widgets_off_stops_every_widget(cx: &mut TestAppContext) {
         assert!(!entry.presence.is_shown(), "it no longer counts as shown");
         assert_eq!(entry.poll, Poll::Off, "nothing polls for it");
     });
-    let saved = quill::settings::load_chat_prefs(&QuillApp::appearance_paths());
+    let saved = oxi::settings::load_chat_prefs(&OxiApp::appearance_paths());
     assert_eq!(saved.message_widgets, Permission::Off);
 }

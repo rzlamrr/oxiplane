@@ -5,7 +5,7 @@
 use super::*;
 use crate::ui::chrome::frame::ConversationFrame;
 
-impl QuillApp {
+impl OxiApp {
     /// The history shows a reply thread's list (`history_body`).
     fn thread_shown(&self) -> bool {
         let Some(session) = self.session() else {
@@ -14,7 +14,7 @@ impl QuillApp {
         !session.thread_unavailable()
             && session.open_chat_id().is_some_and(|id| {
                 session.thread_for_chat(id).is_some_and(|thread| {
-                    !matches!(thread.status, quill::state::ThreadStatus::Failed(_))
+                    !matches!(thread.status, oxi::state::ThreadStatus::Failed(_))
                 })
             })
     }
@@ -110,7 +110,7 @@ impl QuillApp {
     fn topic_info_card_slot(
         &self,
         chat_id: ChatId,
-        topic_info: Option<&quill::telegram::envelope::ForumTopic>,
+        topic_info: Option<&oxi::telegram::envelope::ForumTopic>,
         open: bool,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {

@@ -1,4 +1,4 @@
-//! Screenshot captures (`QUILL_DEMO_CAPTURE`): a still picture decoded
+//! Screenshot captures (`OXI_DEMO_CAPTURE`): a still picture decoded
 //! synchronously, so the captured frame is the same on every run. The
 //! FFmpeg shim decodes it when it is installed (open, seek, first picture,
 //! at most two seconds); macOS without the shim uses AVFoundation's image
@@ -9,9 +9,9 @@
 use super::transport::{BackendStatus, EngineHealth, Flow, Want};
 use super::{Backend, ErrorKind, Picture, PlayerError, Present, Pulled};
 use gpui_kit::RenderImage;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::video_stream::StreamBuffer;
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::video_stream::StreamBuffer;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -65,7 +65,7 @@ impl StillBackend {
 
 /// The picture at `at` seconds and the clip's duration.
 fn still_picture(path: &Path, at: f64) -> Option<(Arc<RenderImage>, Option<f64>)> {
-    if quill::video_decode::available() {
+    if oxi::video_decode::available() {
         let (frame, duration) = super::backend_ffmpeg::first_picture(path, at)?;
         return Some((
             super::backend_ffmpeg::render_image(frame, &Default::default())?,

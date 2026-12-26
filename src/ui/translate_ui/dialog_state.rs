@@ -5,8 +5,8 @@
 use super::TranslateSource;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::{Entity, Subscription};
-use quill::ids::RequestId;
-use quill::translate::TranslationTone;
+use oxi::ids::RequestId;
+use oxi::translate::TranslationTone;
 
 /// Where the box's request stands. `Refused`: it could not be sent
 /// (offline, a closed client), so the box says it failed instead of

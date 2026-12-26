@@ -40,7 +40,7 @@ impl SelectionStart {
 /// The source text before the first selected byte of a painted text.
 pub(super) fn text_before(
     text: &str,
-    source: Option<&quill::display_text::SourceMap>,
+    source: Option<&oxi::display_text::SourceMap>,
     ranges: &[Option<std::ops::Range<usize>>],
 ) -> Option<String> {
     let start = ranges

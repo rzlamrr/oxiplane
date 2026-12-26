@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// The four forms of the two-step box that send something: the three
 /// password forms and the recovery email. Not a view, so the submit match
@@ -13,7 +13,7 @@ pub(in crate::ui) enum TwofaForm {
     Email,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Slice A2: the status screen — current state plus the pending
     /// confirmation card (TGX `PendingEmailText`) when a recovery email
     /// is awaiting confirmation.
@@ -442,8 +442,8 @@ impl QuillApp {
     /// reused, in-flight fetch deduped). Demo: the fixture is already
     /// injected.
     pub(in crate::ui) fn open_websites(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Security,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Security,
         ) {
             return;
         }

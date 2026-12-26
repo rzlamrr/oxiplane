@@ -9,7 +9,7 @@
 
 use super::motion::{MotionCurve, RAIL_INDICATOR_DURATION, ScalarMotion, ui_motion_enabled};
 use gpui_kit::*;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -192,7 +192,7 @@ fn sync_scroll_or_resize(motion: &mut ScalarMotion, next: f32) {
 mod tests {
     use super::{RAIL_INDICATOR_DURATION, RailIndicatorTrack};
     use gpui_kit::{Bounds, Pixels, point, px, size};
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     fn viewport() -> Bounds<Pixels> {

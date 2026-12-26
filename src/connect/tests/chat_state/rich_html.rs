@@ -64,9 +64,9 @@ fn rich_html_export_requests_flow_through_the_driver() {
             let value: Value = serde_json::from_str(&request).unwrap();
             assert_eq!(value["chat_id"], 16);
             assert_eq!(value["message_id"], 5);
-            let extra = value["@extra"]["quill_account_export"].clone();
+            let extra = value["@extra"]["oxi_account_export"].clone();
             let reply = format!(
-                r#"{{"@type":"message","@extra":{{"quill_account_export":{extra}}},"id":5,"chat_id":16,"can_be_saved":true,"content":{{"@type":"messageRichMessage","message":{{"@type":"richMessage","is_rtl":false,"is_full":true,"blocks":[{{"@type":"pageBlockTitle","title":{{"@type":"richTextPlain","text":"Notes"}}}}]}}}}}}"#
+                r#"{{"@type":"message","@extra":{{"oxi_account_export":{extra}}},"id":5,"chat_id":16,"can_be_saved":true,"content":{{"@type":"messageRichMessage","message":{{"@type":"richMessage","is_rtl":false,"is_full":true,"blocks":[{{"@type":"pageBlockTitle","title":{{"@type":"richTextPlain","text":"Notes"}}}}]}}}}}}"#
             );
             driver
                 .ingest(copy_and_parse(&reply, &seq, &dyn_sink).unwrap())

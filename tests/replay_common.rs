@@ -12,11 +12,11 @@
     clippy::unwrap_used,
     reason = "integration test code is exempt (docs/contributing/panic-safety.md)"
 )]
-pub use quill::diagnostics::{Diagnostic, DiagnosticSink, MemorySink};
-pub use quill::ids::AccountKey;
-pub use quill::state::{MemberListFilter, RequestPurpose, Session};
-pub use quill::telegram::client::{ReceiveBridge, copy_and_parse};
-pub use quill::telegram::envelope::EnvelopePayload;
+pub use oxi::diagnostics::{Diagnostic, DiagnosticSink, MemorySink};
+pub use oxi::ids::AccountKey;
+pub use oxi::state::{MemberListFilter, RequestPurpose, Session};
+pub use oxi::telegram::client::{ReceiveBridge, copy_and_parse};
+pub use oxi::telegram::envelope::EnvelopePayload;
 pub use std::sync::Arc;
 pub use std::sync::atomic::AtomicU64;
 pub use std::time::Duration;
@@ -32,7 +32,7 @@ pub fn apply_all_seq(
     seq: &AtomicU64,
     jsons: &[&str],
 ) {
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     for json in jsons {
         let owned = copy_and_parse(json, seq, &dyn_sink).unwrap();
         session.apply(owned);
@@ -42,7 +42,7 @@ pub fn apply_all_seq(
 /// Phase 2.2 channel fixtures. The channel chat is now ungated: sponsored rows
 /// fetch through the same pipeline while history opens normally.
 pub fn sponsored_test_session(sink: &Arc<MemorySink>, seq: &AtomicU64) -> Session {
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     apply_all_seq(
         &mut session,
@@ -61,10 +61,10 @@ pub fn sponsored_test_session(sink: &Arc<MemorySink>, seq: &AtomicU64) -> Sessio
     assert!(chat.is_channel());
     assert!(!chat.can_post());
 
-    session.open_chat(quill::ids::ChatId(13));
+    session.open_chat(oxi::ids::ChatId(13));
     let extra = session.request(
         RequestPurpose::GetChatSponsoredMessages,
-        Some(quill::ids::ChatId(13)),
+        Some(oxi::ids::ChatId(13)),
     );
     let thumb = r#"{"@type":"file","id":61,"size":24,"expected_size":24,"local":{"@type":"localFile","path":"","can_be_downloaded":true,"can_be_deleted":false,"is_downloading_active":false,"is_downloading_completed":false,"download_offset":0,"downloaded_prefix_size":0,"downloaded_size":0},"remote":{"@type":"remoteFile","id":"x","unique_id":"u","is_uploading_active":false,"is_uploading_completed":true,"uploaded_size":24}}"#;
     apply_all_seq(

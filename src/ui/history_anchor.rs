@@ -4,10 +4,10 @@
 //! (docs/contributing/state-machines.md).
 
 use gpui_kit::Pixels;
-use quill::bubble_layout::HistoryWidth;
-use quill::chat_wide::ChatLayout;
-use quill::ids::MessageId;
-use quill::state::ScrollKey;
+use oxi::bubble_layout::HistoryWidth;
+use oxi::chat_wide::ChatLayout;
+use oxi::ids::MessageId;
+use oxi::state::ScrollKey;
 
 /// The window of messages the scroller was last synced for, and whether its
 /// opening position was placed yet. A new chat or a replaced window starts

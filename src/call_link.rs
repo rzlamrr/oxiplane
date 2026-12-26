@@ -6,7 +6,7 @@
 //! that chat, then looks at its call. With no call the toast says the link is
 //! invalid or expired; with one, the join confirmation
 //! (`JoinConfirm::Always`) is shown and the link's hash goes out with the
-//! join. Quill shows the call's join screen, whose Join button is the
+//! join. Oxiplane shows the call's join screen, whose Join button is the
 //! confirmation, and sends the hash with `joinVideoChat`. Nothing joins until
 //! that click, so the microphone never opens unasked.
 //!

@@ -1,19 +1,19 @@
 //! The card form screenshot demo, and the recorded Stripe answer offline
 //! sessions tokenize against (a demo never reaches the network).
 //! The demo opens on the payment method list; click "New Card..." to reach
-//! the form. `QUILL_DEMO_CARD=password` is an account without Two-Step
+//! the form. `OXI_DEMO_CARD=password` is an account without Two-Step
 //! Verification, so saving the card asks to turn it on.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::payment_card::transport::{HttpRequest, HttpResponse, Transport, TransportError};
-use quill::telegram::envelope::{
+use oxi::payment_card::transport::{HttpRequest, HttpResponse, Transport, TransportError};
+use oxi::telegram::envelope::{
     InvoiceForm, LabeledPrice, OrderInfoData, PaymentFormData, PaymentFormRegular,
     PaymentFormTypeData, PaymentProviderKind, SavedCredential,
 };
 
-register_demos![DemoSpec::chat_list("ready-payment-card").setup(QuillApp::demo_payment_card)];
+register_demos![DemoSpec::chat_list("ready-payment-card").setup(OxiApp::demo_payment_card)];
 
 /// Stripe's published decline test number.
 const DECLINED_NUMBER: &[u8] = b"4000000000000002";
@@ -90,15 +90,15 @@ pub(in crate::ui) fn stripe_checkout(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_payment_card(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let mode = std::env::var("QUILL_DEMO_CARD").unwrap_or_default();
+        let mode = std::env::var("OXI_DEMO_CARD").unwrap_or_default();
         let password = mode == "password";
         if let Some(session) = self.demo_session.as_mut() {
-            session.payments.checkout = quill::state::CheckoutForm::ready(
+            session.payments.checkout = oxi::state::CheckoutForm::ready(
                 stripe_checkout(!password, password),
-                quill::state::PaymentRequest {
-                    invoice: quill::payment_invoice::InputInvoice::Name("demo".into()),
+                oxi::state::PaymentRequest {
+                    invoice: oxi::payment_invoice::InputInvoice::Name("demo".into()),
                 },
             );
         }

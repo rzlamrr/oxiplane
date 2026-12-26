@@ -3,7 +3,7 @@
 //!
 //! Telegram Desktop keeps `History::scrollTopItem` / `scrollTopOffset` for
 //! every history, counted on each scroll and forgotten while the view sits
-//! at the bottom (`forgetScrollState`). Quill keeps the same rule over
+//! at the bottom (`forgetScrollState`). Oxiplane keeps the same rule over
 //! message ids and pixel offsets, but a chat, topic or thread that is
 //! opened always lands at its first unread message, else at the bottom
 //! (`docs/decisions/sweep-scroll-restore.md`): opening drops the entry, and

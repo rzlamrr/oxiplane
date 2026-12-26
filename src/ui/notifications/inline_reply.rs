@@ -6,15 +6,15 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::composer::{ComposerReplyTo, ComposerSnapshot};
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr};
-use quill::locks::LockExt;
-use quill::notify_accounts::ChatClick;
-use quill::notify_call::CallPick;
-use quill::telegram::envelope::ChatKind;
+use oxi::composer::{ComposerReplyTo, ComposerSnapshot};
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr};
+use oxi::locks::LockExt;
+use oxi::notify_accounts::ChatClick;
+use oxi::notify_call::CallPick;
+use oxi::telegram::envelope::ChatKind;
 
-impl QuillApp {
+impl OxiApp {
     /// Register the GPUI callback for OS notification activations: calls
     /// and chats are told apart by their tags, and every pick keeps the
     /// account its tag names.
@@ -23,12 +23,12 @@ impl QuillApp {
         cx.on_system_notification_response(move |response, cx| {
             let action_id = response.action_id.as_ref().map(|id| id.as_ref());
             if let Some((tag_account, call_id)) =
-                quill::notify_call::parse_call_notification_tag(&response.tag)
+                oxi::notify_call::parse_call_notification_tag(&response.tag)
             {
-                let Some(account) = quill::notify_accounts::account_from_tag(tag_account) else {
+                let Some(account) = oxi::notify_accounts::account_from_tag(tag_account) else {
                     return;
                 };
-                let action = quill::notify_call::CallNotificationAction::from_id(action_id);
+                let action = oxi::notify_call::CallNotificationAction::from_id(action_id);
                 let _ = notification_app.update(cx, |this, cx| {
                     // The account on screen, or a background account whose
                     // call rings (`background_accounts::calls`); the pick
@@ -55,11 +55,11 @@ impl QuillApp {
                 activate_everything(&skip, cx);
                 return;
             }
-            let Some((tag_account, chat_id)) = quill::notify::parse_notification_tag(&response.tag)
+            let Some((tag_account, chat_id)) = oxi::notify::parse_notification_tag(&response.tag)
             else {
                 return;
             };
-            let Some(account) = quill::notify_accounts::account_from_tag(tag_account) else {
+            let Some(account) = oxi::notify_accounts::account_from_tag(tag_account) else {
                 return;
             };
             let action = NotificationAction::from_id(action_id);
@@ -98,11 +98,11 @@ impl QuillApp {
             return queued;
         }
         let active = self.current_account();
-        let (here, elsewhere) = quill::notify_accounts::split_by_account(queued, active.as_ref());
+        let (here, elsewhere) = oxi::notify_accounts::split_by_account(queued, active.as_ref());
         if !elsewhere.is_empty() {
             self.background.clicks.lock_or_recover().extend(elsewhere);
             // The poll routes them (`drain_account_clicks`).
-            quill::wake::UPDATES.poke();
+            oxi::wake::UPDATES.poke();
         }
         here
     }
@@ -182,7 +182,7 @@ impl QuillApp {
         chat_id: ChatId,
         cx: &mut Context<Self>,
     ) -> bool {
-        let tag = quill::notify::notification_tag(&account.0, chat_id);
+        let tag = oxi::notify::notification_tag(&account.0, chat_id);
         let Some(text) = super::native_extras::take_reply_text(&tag, account, chat_id) else {
             return false;
         };
@@ -198,7 +198,7 @@ impl QuillApp {
 
     /// Typed text that did not go out (`outcome` is not `Sent`) must not be
     /// lost with the send, whichever path took it (the platform's reply
-    /// field or Quill's own toast): the chat that opens instead gets it in
+    /// field or Oxiplane's own toast): the chat that opens instead gets it in
     /// its composer.
     pub(in crate::ui) fn keep_unsent_reply(
         &mut self,
@@ -262,7 +262,7 @@ impl QuillApp {
     }
 
     /// Send the text typed into the chat's notification
-    /// (`quill::notify::plan_inline_reply`): a reply to the notified message
+    /// (`oxi::notify::plan_inline_reply`): a reply to the notified message
     /// in groups, a plain message in private chats, nothing while the app is
     /// locked or the text is blank. Sending reads the chat, as Telegram
     /// Desktop's `ApiWrap::sendAction` does, and withdraws the toast. Returns
@@ -290,7 +290,7 @@ impl QuillApp {
             .reply_targets
             .get(&(account.clone(), chat_id))
             .copied();
-        let Some(plan) = quill::notify::plan_inline_reply(text, locked, private_chat, message_id)
+        let Some(plan) = oxi::notify::plan_inline_reply(text, locked, private_chat, message_id)
         else {
             return InlineReplyOutcome::NotHere;
         };
@@ -346,7 +346,7 @@ impl InlineReplyOutcome {
     }
 }
 
-/// Bring the app and every window forward except Quill's notification
+/// Bring the app and every window forward except Oxiplane's notification
 /// windows (`skip`): activating one would take the focus off the main
 /// window, and on Windows GPUI's activation sends a synthetic Alt press
 /// into it.

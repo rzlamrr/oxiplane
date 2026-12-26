@@ -1,5 +1,5 @@
 //! The chat list's elastic overscroll and the pull that expands the stories
-//! strip (tdesktop `dialogs_widget.cpp`, `quill::stories_pull`).
+//! strip (tdesktop `dialogs_widget.cpp`, `oxi::stories_pull`).
 //!
 //! The list is wrapped in the kit's `ScrollBounce`, which stretches either
 //! end while a trackpad drags past it and springs back. The strip rests
@@ -11,12 +11,12 @@
 //! physics.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{ChatListFilter, QuillApp};
+use super::app::{ChatListFilter, OxiApp};
 use gpui_base::{ScrollBounce, ScrollBounceMotion};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::stories_pull::{collapse_due, pull_expands, pull_progress};
-use quill::stories_strip as metrics;
+use oxi::stories_pull::{collapse_due, pull_expands, pull_progress};
+use oxi::stories_strip as metrics;
 
 /// How far a fling may throw the edge: the kit's normal limit.
 const FLING_LIMIT: f32 = 36.;
@@ -39,11 +39,11 @@ fn pull_motion() -> ScrollBounceMotion {
 pub(super) type PullContext = (
     Option<i32>,
     ChatListFilter,
-    Option<quill::ids::ChatId>,
+    Option<oxi::ids::ChatId>,
     bool,
 );
 
-impl QuillApp {
+impl OxiApp {
     /// Settle the strip before the list is built: slide it in, expand it for
     /// a finished pull, or drop it once it has scrolled out of sight.
     ///
@@ -124,7 +124,7 @@ impl QuillApp {
     }
 
     /// There is a strip to show: stories exist, and the list is not the
-    /// archive (tdesktop shows the archive's hidden stories there; Quill
+    /// archive (tdesktop shows the archive's hidden stories there; Oxiplane
     /// shows none).
     pub(super) fn story_strip_available(&self) -> bool {
         !self.stories.strip.tiles.is_empty()

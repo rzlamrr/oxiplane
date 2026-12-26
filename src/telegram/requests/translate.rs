@@ -42,7 +42,7 @@ pub fn translate_message_text(
 
 /// `translateRichMessage message:inputRichMessage to_language_code:string
 /// tone:string = RichMessage` (`schema/td_api.tl:13946`). `message` is built by
-/// `quill::rich::input_rich_message`. Must not be used in secret chats.
+/// `oxi::rich::input_rich_message`. Must not be used in secret chats.
 pub fn translate_rich_message(
     extra: RequestId,
     message: &Value,

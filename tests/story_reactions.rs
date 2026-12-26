@@ -1,9 +1,9 @@
-use quill::ids::{ChatId, RequestId};
-use quill::telegram::envelope::StoriesPayload;
-use quill::telegram::envelope::{
+use oxi::ids::{ChatId, RequestId};
+use oxi::telegram::envelope::StoriesPayload;
+use oxi::telegram::envelope::{
     EnvelopePayload, StoryChosenExtraReaction, StoryReaction, parse_envelope,
 };
-use quill::telegram::requests::set_story_custom_emoji_reaction;
+use oxi::telegram::requests::set_story_custom_emoji_reaction;
 
 #[test]
 fn story_chosen_reaction_custom_emoji_and_paid_parsed() {

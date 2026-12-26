@@ -7,10 +7,10 @@
 
 use super::*;
 use gpui_kit::assets::IconName;
-use quill::ids::FileId;
-use quill::lang::{keys, tr, tr_with};
-use quill::premium_hub::PremiumFeature;
-use quill::premium_hub::promo::{
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::premium_hub::PremiumFeature;
+use oxi::premium_hub::promo::{
     PreviewOpen, PromoFeature, PromoPage, animation_for, button_plan, limit_lines, subscribe_label,
 };
 
@@ -33,8 +33,8 @@ pub(super) fn on_brand() -> Rgba {
 /// The stickers the stickers preview shows: the one that was clicked
 /// first, then the examples.
 pub(super) fn preview_stickers(
-    hub: &quill::premium_hub::PremiumHub,
-) -> impl Iterator<Item = &quill::telegram::envelope::StickerItem> {
+    hub: &oxi::premium_hub::PremiumHub,
+) -> impl Iterator<Item = &oxi::telegram::envelope::StickerItem> {
     let requested = hub.premium_requested();
     requested
         .into_iter()
@@ -54,7 +54,7 @@ pub(super) fn preview_stickers(
 /// clip once the Premium state is known, and the example stickers once
 /// their answer is in. It is a function of the state alone, with no
 /// deadline: an answer that comes late is downloaded when it comes.
-pub(super) fn preview_downloads(hub: &quill::premium_hub::PremiumHub) -> Vec<(i32, i32)> {
+pub(super) fn preview_downloads(hub: &oxi::premium_hub::PremiumHub) -> Vec<(i32, i32)> {
     let PromoPage::Preview { feature, .. } = hub.promo_page() else {
         return Vec::new();
     };
@@ -102,7 +102,7 @@ fn feature_icon(index: usize) -> Div {
         )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The page the Premium dialog is on.
     pub(super) fn promo_page(&self) -> PromoPage {
         self.session()
@@ -123,7 +123,7 @@ impl QuillApp {
     /// `ShowSendPremiumError` → `ShowStickerPreviewBox`).
     pub(in crate::ui) fn show_premium_sticker_preview(
         &mut self,
-        sticker: Option<quill::telegram::envelope::StickerItem>,
+        sticker: Option<oxi::telegram::envelope::StickerItem>,
         cx: &mut Context<Self>,
     ) {
         self.open_premium_at(PremiumFeature::UniqueStickers, cx);
@@ -236,7 +236,7 @@ impl QuillApp {
                     },
                 ))
                 .when(
-                    !subscribed && quill::oxi::options::current().local_premium,
+                    !subscribed && oxi::oxi::options::current().local_premium,
                     |this| {
                         this.child(
                             div()

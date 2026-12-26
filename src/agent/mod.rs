@@ -1,17 +1,17 @@
 //! Agent access: local AI agents (Claude Code, Claude Desktop, Cursor and
-//! any other MCP client) use the user's account through the running Quill.
+//! any other MCP client) use the user's account through the running Oxiplane.
 //!
-//! Off by default (Settings > Advanced > Agent access). Agents reach Quill
+//! Off by default (Settings > Advanced > Agent access). Agents reach Oxiplane
 //! over its existing local socket ([`crate::single_instance`]) with the
-//! `quill-agent 1` header and a per-launch token ([`access`]); `quill mcp`
-//! ([`mcp`]) is the stdio MCP server that bridges to it, and `quill agent`
+//! `oxi-agent 1` header and a per-launch token ([`access`]); `oxi mcp`
+//! ([`mcp`]) is the stdio MCP server that bridges to it, and `oxi agent`
 //! ([`cli`]) the command line for scripts. Requests reach
 //! TDLib with an `@extra` range of their own ([`td`]). There is no network
 //! listener. Design and the Telegram terms it answers:
 //! `docs/decisions/agent-access.md`.
 #![deny(clippy::indexing_slicing)]
 
-/// Where Agent access's page is in Quill's settings, for messages about its
+/// Where Agent access's page is in Oxiplane's settings, for messages about its
 /// other switches. The page exists only while access is on. A macro, so
 /// `concat!` can build constant messages from it.
 macro_rules! settings_place {
@@ -66,7 +66,7 @@ pub mod prompts;
 pub mod server;
 #[cfg(target_arch = "wasm32")]
 pub mod server {
-    pub const HEADER: &str = "quill-agent 1";
+    pub const HEADER: &str = "oxi-agent 1";
     pub const OFF_MESSAGE: &str = concat!(
         "Agent access is off in Oxiplane. Ask the user to turn it on in Oxiplane: ",
         switch_place!(),

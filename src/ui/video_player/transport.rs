@@ -8,7 +8,7 @@
 //! the elapsed label and the seek bar move without a timer.
 #![deny(clippy::indexing_slicing)]
 
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::ops::Range;
 use std::time::Duration;
 
@@ -214,7 +214,7 @@ pub(crate) struct LiveStatus {
     /// No frame for the stall time while the sender is active.
     pub(crate) stalled: bool,
     /// What the sender's video is doing, once known.
-    pub(crate) sender: Option<quill::calls::live_video::LiveState>,
+    pub(crate) sender: Option<oxi::calls::live_video::LiveState>,
     /// Whether the feed is still running, ended or failed.
     pub(crate) end: FeedEnd,
 }
@@ -599,7 +599,7 @@ impl TransportMachine {
     /// stays), Paused while the sender paused, Ready while the sender has
     /// no video, Ended once the feed ended, Failed on an engine error.
     pub(crate) fn observe_live(&mut self, status: &LiveStatus, now: Instant) {
-        use quill::calls::live_video::LiveState;
+        use oxi::calls::live_video::LiveState;
         if self.state() == PlayState::Failed {
             return;
         }
@@ -660,7 +660,7 @@ mod tests {
         BackendStatus, Command, Correction, Engine, EngineHealth, Flow, LANDING_WAIT, PlayStart,
         PlayState, TransportMachine, Want, merge_ranges, reconcile,
     };
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     fn ready(position: f64) -> BackendStatus {

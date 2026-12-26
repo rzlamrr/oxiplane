@@ -3,33 +3,33 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::{DraftsFor, PostingBox};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::state::{RequestPurpose, UploadId};
-use quill::story_drafts::{DraftInput, DraftMedia, StoryDrafts, store_media};
+use oxi::ids::ChatId;
+use oxi::state::{RequestPurpose, UploadId};
+use oxi::story_drafts::{DraftInput, DraftMedia, StoryDrafts, store_media};
 use std::path::PathBuf;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the window made the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the window made the app");
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
@@ -44,7 +44,7 @@ impl Drop for Folder {
 
 fn folder(name: &str) -> Folder {
     let path =
-        std::env::temp_dir().join(format!("quill-story-posting-{name}-{}", std::process::id()));
+        std::env::temp_dir().join(format!("oxi-story-posting-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&path);
     std::fs::create_dir_all(&path).expect("a test folder");
     Folder(path)
@@ -88,7 +88,7 @@ fn drafts_with_one(folder: &Folder, poster: Option<i64>, caption: &str) -> (Stor
 }
 
 /// The demo account's own id, set when the demo has none.
-fn me(app: &mut QuillApp) -> ChatId {
+fn me(app: &mut OxiApp) -> ChatId {
     let session = app.demo_session.as_deref_mut().expect("demo session");
     ChatId(*session.my_user_id.get_or_insert(777))
 }

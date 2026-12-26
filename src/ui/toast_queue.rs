@@ -8,8 +8,8 @@
 
 use super::status_note::{NoteKind, StatusNote};
 use gpui_kit::Task;
-use quill::clock::Instant;
-use quill::ids::ChatId;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
 use std::collections::VecDeque;
 use std::rc::Rc;
 use std::sync::LazyLock;
@@ -423,7 +423,7 @@ impl ToastQueue {
 mod tests {
     use super::ToastQueue;
     use crate::ui::status_note::StatusNote;
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     fn secs(start: Instant, s: u64) -> Instant {
@@ -449,7 +449,7 @@ mod tests {
     #[test]
     fn a_newer_undo_takes_the_place_of_an_older_one() {
         use crate::ui::status_note::NoteClick;
-        use quill::emoji_status_selector::StatusUndo;
+        use oxi::emoji_status_selector::StatusUndo;
         let undo = |text: &str| {
             StatusNote::info(text).with_click(NoteClick::UndoEmojiStatus(StatusUndo::Remove))
         };
@@ -600,7 +600,7 @@ mod tests {
     #[test]
     fn a_closed_windows_toasts_move_to_the_main_window_and_run_again() {
         let t0 = Instant::now();
-        let window = quill::ids::ChatId(12);
+        let window = oxi::ids::ChatId(12);
         let mut queue = ToastQueue::default();
         queue.push_in(StatusNote::error("one"), Some(window), t0);
         queue.push_in(StatusNote::info("two"), Some(window), t0);
@@ -626,7 +626,7 @@ mod tests {
     fn the_same_note_for_two_windows_shows_in_each() {
         let t0 = Instant::now();
         let mut queue = ToastQueue::default();
-        queue.push_in(StatusNote::error("boom"), Some(quill::ids::ChatId(12)), t0);
+        queue.push_in(StatusNote::error("boom"), Some(oxi::ids::ChatId(12)), t0);
         queue.push_in(StatusNote::error("boom"), None, t0);
         assert_eq!(queue.waiting(), 1);
     }

@@ -3,7 +3,7 @@
 //! and `edit_filter_chats_list.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::{chat_avatar, saved_messages_avatar};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -11,14 +11,14 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::folder_limits::FolderLimitKind;
-use quill::folder_picker::{PickerMode, chats_count_text, filter_chats, may_tick, picker_counter};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
+use oxi::folder_limits::FolderLimitKind;
+use oxi::folder_picker::{PickerMode, chats_count_text, filter_chats, may_tick, picker_counter};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
 
 const AVATAR: f32 = 30.;
 
-impl QuillApp {
+impl OxiApp {
     /// Every chat the picker can offer, A to Z.
     fn folder_picker_chats(&self) -> Vec<(i64, String)> {
         let mut chats: Vec<(i64, String)> = self
@@ -49,14 +49,14 @@ impl QuillApp {
     fn folder_avatar(&self, chat_id: i64, title: &str) -> AnyElement {
         if self
             .session()
-            .is_some_and(|s| s.is_saved_messages(quill::ids::ChatId(chat_id)))
+            .is_some_and(|s| s.is_saved_messages(oxi::ids::ChatId(chat_id)))
         {
             return saved_messages_avatar(AVATAR);
         }
         let roots = self.media_display_roots();
         let photo = self
             .session()
-            .and_then(|s| s.chat_photo_path(quill::ids::ChatId(chat_id)))
+            .and_then(|s| s.chat_photo_path(oxi::ids::ChatId(chat_id)))
             .and_then(|path| sandboxed_display_path(path, &roots));
         chat_avatar(title, photo.as_deref(), AVATAR).into_any_element()
     }

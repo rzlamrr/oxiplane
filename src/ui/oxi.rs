@@ -1,44 +1,44 @@
 //! Oxi features in the interface: changing the switches, the menu of a
 //! message deleted on Telegram, and the Edit History box. The page in
-//! Settings is `settings_window/oxi.rs`; the rules are `quill::oxi`.
+//! Settings is `settings_window/oxi.rs`; the rules are `oxi::oxi`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_menu_ui::{MenuRow, menu_row};
 use super::message_text::format_unix_date_time;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::message_menu::order;
-use quill::oxi::{OxiPrefs, kept::editable_text};
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::effective_content;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::message_menu::order;
+use oxi::oxi::{OxiPrefs, kept::editable_text};
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::effective_content;
 
 /// "Edit History" follows Copy Text's block, before Forward.
 const EDIT_HISTORY: u8 = order::COPY_POST_LINK + 1;
 
-impl QuillApp {
+impl OxiApp {
     /// Startup: the saved switches take effect. Tests keep them off, each
     /// on its own thread.
     pub(super) fn install_oxi_prefs() {
         #[cfg(test)]
         {
-            quill::oxi::prefs::isolate_for_tests();
-            quill::oxi::look::isolate_for_tests();
-            quill::oxi::options::isolate_for_tests();
-            quill::oxi::filters::engine::isolate_for_tests();
+            oxi::oxi::prefs::isolate_for_tests();
+            oxi::oxi::look::isolate_for_tests();
+            oxi::oxi::options::isolate_for_tests();
+            oxi::oxi::filters::engine::isolate_for_tests();
         }
         #[cfg(not(test))]
         {
             let paths = Self::appearance_paths();
-            quill::oxi::set_prefs(quill::oxi::prefs::load(&paths));
-            quill::oxi::look::set(quill::oxi::look::load(&paths));
-            quill::oxi::options::install(quill::oxi::options::load(&paths));
-            quill::oxi::filters::install(quill::oxi::filters::rules::load(&paths));
+            oxi::oxi::set_prefs(oxi::oxi::prefs::load(&paths));
+            oxi::oxi::look::set(oxi::oxi::look::load(&paths));
+            oxi::oxi::options::install(oxi::oxi::options::load(&paths));
+            oxi::oxi::filters::install(oxi::oxi::filters::rules::load(&paths));
         }
         Self::install_tool_prefs();
     }
@@ -46,11 +46,11 @@ impl QuillApp {
     /// The single funnel for the switches: change, persist, redraw every
     /// window (streamer mode is applied as a window draws).
     pub(super) fn set_oxi_prefs(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut OxiPrefs)) {
-        let before = quill::oxi::prefs();
+        let before = oxi::oxi::prefs();
         let mut prefs = before;
         f(&mut prefs);
-        quill::oxi::set_prefs(prefs);
-        quill::oxi::prefs::save(&Self::appearance_paths(), &prefs);
+        oxi::oxi::set_prefs(prefs);
+        oxi::oxi::prefs::save(&Self::appearance_paths(), &prefs);
         // Hidden or shown again at once, not at the next input.
         self.sync_presence();
         if prefs.streamer != before.streamer {
@@ -140,7 +140,7 @@ impl QuillApp {
         ))
     }
 
-    fn oxi_session_mut(&mut self) -> Option<&mut quill::state::Session> {
+    fn oxi_session_mut(&mut self) -> Option<&mut oxi::state::Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
             None => self.demo_session.as_deref_mut(),
@@ -175,13 +175,13 @@ impl QuillApp {
     }
 
     fn build_edit_history_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EditHistory, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EditHistory, |this, _, cx| {
                 this.close_edit_history(cx);
             });
         app.update(cx, |this, cx| {
@@ -215,7 +215,7 @@ super::shell::register_dialogs! {
     EditHistory => DialogSpec::new(
         3952,
         |app| app.chat_ui.edit_history.is_some(),
-        QuillApp::build_edit_history_dialog,
+        OxiApp::build_edit_history_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_edit_history(cx)),

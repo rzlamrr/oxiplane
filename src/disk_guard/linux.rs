@@ -13,7 +13,7 @@ use std::path::Path;
 const KIB: u64 = 1024;
 /// Big enough to need a fresh block on every file system.
 const PROBE_BYTES: usize = 64 * 1024;
-const PROBE_FILE: &str = ".quill-disk-probe";
+const PROBE_FILE: &str = ".oxi-disk-probe";
 
 pub(super) struct Statvfs {
     pub(super) available: u64,

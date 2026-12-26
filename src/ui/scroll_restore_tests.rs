@@ -3,25 +3,25 @@
 //! Where a chat lands when it is opened again, and scrolling back to its
 //! newest message, through the real app, scroller and render loop.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::history::demo_chat::{A, frames, open, select};
 use gpui_kit::{
     Entity, Modifiers, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase, VisualTestContext, px,
 };
-use quill::ids::{ChatId, MessageId};
-use quill::state::SavedScroll;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::SavedScroll;
 
 const B: ChatId = ChatId(12);
 
 /// The top row's message and offset as the scroller reports them.
-fn top(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(MessageId, f32)> {
+fn top(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<(MessageId, f32)> {
     app.update(vcx, |app, cx| {
         let (ix, offset) = app.history.scroller.read(cx).top_anchor()?;
         Some((app.history.rows.get(ix)?.first_id()?, offset))
     })
 }
 
-fn saved(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) -> Option<SavedScroll> {
+fn saved(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) -> Option<SavedScroll> {
     app.update(vcx, |app, _| {
         app.history.scroll_memory.get((chat.0, None, 0))
     })

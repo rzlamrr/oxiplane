@@ -1,7 +1,7 @@
 //! Revenue pages and affiliate programs in the info panel (tdesktop
 //! `info/channel_statistics/earn/*`, `info/bot/earn/*` and
 //! `info/bot/starref/*`), with their boxes. The data and the requests are
-//! `quill::earn`; withdrawals only open a Fragment page in the browser.
+//! `oxi::earn`; withdrawals only open a Fragment page in the browser.
 #![deny(clippy::indexing_slicing)]
 
 use crate::ui::status_note::StatusNote;
@@ -24,14 +24,14 @@ mod withdraw;
 pub(in crate::ui) use icons::*;
 pub(crate) use layer::EarnLayer;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::text_muted;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::earn::{EarnPanel, EarnPeer, EarnState};
-use quill::lang::{keys, tr};
-use quill::state::{InfoPanelTarget, Session};
+use oxi::earn::{EarnPanel, EarnPeer, EarnState};
+use oxi::lang::{keys, tr};
+use oxi::state::{InfoPanelTarget, Session};
 
 /// tdesktop's "Learn more ›" link text.
 pub(super) const LEARN_MORE: &str = "Learn more \u{203A}";
@@ -120,7 +120,7 @@ pub(super) fn readable_on(fg: Hsla, bg: Hsla) -> Hsla {
         let channel = |v: f32| (v.clamp(0., 1.) * 255.).round() as u32;
         (channel(rgba.r) << 16) | (channel(rgba.g) << 8) | channel(rgba.b)
     };
-    let out = quill::theme_colorize::readable(pack(fg), pack(bg), quill::theme_colorize::WCAG_AA);
+    let out = oxi::theme_colorize::readable(pack(fg), pack(bg), oxi::theme_colorize::WCAG_AA);
     let mut color: Hsla = rgb(out).into();
     color.a = fg.a;
     color
@@ -159,17 +159,17 @@ pub(super) fn peer_photo(session: &Session, peer: EarnPeer) -> Option<&str> {
     match peer {
         EarnPeer::User(id) => session
             .user_photo_path(id)
-            .or_else(|| session.chat_photo_path(quill::ids::ChatId(id))),
-        EarnPeer::Chat(id) => session.chat_photo_path(quill::ids::ChatId(id)),
+            .or_else(|| session.chat_photo_path(oxi::ids::ChatId(id))),
+        EarnPeer::Chat(id) => session.chat_photo_path(oxi::ids::ChatId(id)),
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A peer's round photo (or initials).
     pub(super) fn earn_avatar(&self, session: &Session, peer: EarnPeer, size: f32) -> AnyElement {
         let roots = self.media_display_roots();
         let photo = peer_photo(session, peer)
-            .and_then(|path| quill::local_path::sandboxed_display_path(path, &roots));
+            .and_then(|path| oxi::local_path::sandboxed_display_path(path, &roots));
         crate::ui::chat_row::chat_avatar(&peer_name(session, peer), photo.as_deref(), size)
             .into_any_element()
     }
@@ -202,8 +202,8 @@ impl QuillApp {
         failure: &str,
         cx: &mut Context<Self>,
         call: impl FnOnce(
-            &mut quill::connect::ConnectDriver<quill::connect::LiveSender>,
-        ) -> Result<(), quill::connect::ConnectSendError>,
+            &mut oxi::connect::ConnectDriver<oxi::connect::LiveSender>,
+        ) -> Result<(), oxi::connect::ConnectSendError>,
     ) {
         match self.live.as_mut() {
             Some(live) => {
@@ -344,7 +344,7 @@ impl QuillApp {
         } = panel
         {
             // The boost level behind "Switch Off Ads".
-            let chat_id = quill::ids::ChatId(chat_id);
+            let chat_id = oxi::ids::ChatId(chat_id);
             let _ = live.driver.fetch_chat_boost_status(chat_id);
             let _ = live.driver.fetch_chat_boost_features(chat_id);
         }
@@ -366,7 +366,7 @@ impl QuillApp {
         };
         let notes = std::mem::take(&mut earn.notes);
         let url = earn.open_url.take();
-        let closed = earn.effects.contains(&quill::earn::EarnEffect::SetupDone);
+        let closed = earn.effects.contains(&oxi::earn::EarnEffect::SetupDone);
         earn.effects.clear();
         let progressed = !notes.is_empty() || url.is_some() || closed;
         // Every note toasts, one after another through the toast queue.

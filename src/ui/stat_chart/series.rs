@@ -4,7 +4,7 @@
 //! ruler reads as a round number).
 
 use gpui_kit::SharedString;
-use quill::stat_chart::{ChartKind, StatChart, nice_domain_in};
+use oxi::stat_chart::{ChartKind, StatChart, nice_domain_in};
 use std::collections::HashSet;
 
 /// Even steps on a chart's value axis (tdesktop draws six rulers).
@@ -59,7 +59,7 @@ pub(super) fn points(
     let Some(end) = chart.x.len().checked_sub(1).map(|back| last.min(back)) else {
         return Vec::new();
     };
-    let offset = quill::local_time::utc_offset_at(quill::local_time::now_unix());
+    let offset = oxi::local_time::utc_offset_at(oxi::local_time::now_unix());
     let on = |k: usize| enabled.get(k).copied().unwrap_or(true);
     let mut seen = HashSet::new();
     (first.min(end)..=end)
@@ -156,7 +156,7 @@ pub(super) fn zoomable_point(p: &Point) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quill::stat_chart::parse_chart;
+    use oxi::stat_chart::parse_chart;
 
     /// Two lines over three days, 2024-10-01 onward.
     fn chart() -> StatChart {

@@ -45,7 +45,7 @@ pub enum EditImageFetch {
     #[default]
     Idle,
     /// The photo's download is in the download tracker's hands (ours, or an
-    /// automatic one that was already running). Quill holds no request for
+    /// automatic one that was already running). Oxiplane holds no request for
     /// it: the tracker owns the transfer, and the wait ends on one of two
     /// exits, the file landing (the editor opens) or
     /// `downloads.gave_up(file_id)` (a note says it failed).
@@ -371,7 +371,7 @@ mod tests {
 
     #[test]
     fn cover_must_be_an_existing_image() {
-        let dir = crate::scratch::process_dir("quill-cover");
+        let dir = crate::scratch::process_dir("oxi-cover");
         let png = dir.join("c.png");
         let mp4 = dir.join("c.mp4");
         std::fs::write(&png, [1u8]).unwrap();

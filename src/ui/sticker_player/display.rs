@@ -3,7 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use smallvec::SmallVec;
 use std::cell::RefCell;
 

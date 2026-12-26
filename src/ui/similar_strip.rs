@@ -4,7 +4,7 @@
 //! "More Channels" tile without Premium, "View all" when the row overflows.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::{chat_avatar, compact_count};
 use super::chat_theme::{accent, text_muted};
 use gpui_kit::assets::IconName;
@@ -12,12 +12,12 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{AccountKey, ChatId};
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::premium_limits::PremiumLimitKind;
-use quill::state::{InfoPanelTarget, Session, SimilarTile};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::{AccountKey, ChatId};
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::premium_limits::PremiumLimitKind;
+use oxi::state::{InfoPanelTarget, Session, SimilarTile};
+use oxi::telegram::envelope::ChatKind;
 use std::path::PathBuf;
 
 /// tdesktop `chatSimilarChannelPhoto`.
@@ -38,7 +38,7 @@ pub(super) fn similar_channels_strip(
     session: Option<&Session>,
     chat_id: ChatId,
     media_roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let session = session?;
     let strip = session.similar_strip(chat_id)?;
@@ -51,7 +51,7 @@ pub(super) fn similar_channels_strip(
         let asked = session
             .users_state
             .profile_chat_lists
-            .contains_key(&(quill::state::ProfileChatsKind::SimilarChats, chat_id.0));
+            .contains_key(&(oxi::state::ProfileChatsKind::SimilarChats, chat_id.0));
         if !asked {
             request_similar_chats(session.account.clone(), chat_id, cx);
         }
@@ -184,7 +184,7 @@ pub(super) fn similar_channels_strip(
 
 /// Ask for the similar channels once (the driver skips a list that is
 /// loading or loaded).
-fn request_similar_chats(account: AccountKey, chat_id: ChatId, cx: &mut Context<QuillApp>) {
+fn request_similar_chats(account: AccountKey, chat_id: ChatId, cx: &mut Context<OxiApp>) {
     let weak = cx.weak_entity();
     // screen-scope: drawing has no app handle to read the screen from, so
     // the request carries the account of the session it was drawn from and
@@ -203,7 +203,7 @@ fn request_similar_chats(account: AccountKey, chat_id: ChatId, cx: &mut Context<
     });
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A tile click: tell TDLib which strip it came from
     /// (`openChatSimilarChat`) and open the channel.
     fn open_similar_channel(
@@ -291,7 +291,7 @@ fn tile_element(
     badge: Option<AnyElement>,
     name: String,
     more: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Stateful<Div> {
     div()
         .id(id)
@@ -344,7 +344,7 @@ fn tile_element(
 /// The subscriber count (or "+N") pill: tdesktop draws it in the photo's
 /// average color; the accent stands in, with a white border like the photo
 /// ring.
-fn badge(icon: Option<IconName>, text: String, cx: &mut Context<QuillApp>) -> AnyElement {
+fn badge(icon: Option<IconName>, text: String, cx: &mut Context<OxiApp>) -> AnyElement {
     div()
         .flex()
         .items_center()
@@ -368,7 +368,7 @@ fn badge(icon: Option<IconName>, text: String, cx: &mut Context<QuillApp>) -> An
 /// Up to three overlapping avatars for the "More Channels" tile.
 fn stacked_avatars(
     stack: &[(String, Option<std::path::PathBuf>)],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let ring = cx.theme().background;
     let mut layer = div().relative().size(px(PHOTO));

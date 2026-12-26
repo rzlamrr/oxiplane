@@ -9,15 +9,15 @@
 //!   try again." after a wrong one), a masked field, Confirm and Cancel.
 //! - Error: "Something went wrong", the reason, Close.
 //!
-//! The ceremony itself runs on a worker thread (`quill::webauthn`); a
+//! The ceremony itself runs on a worker thread (`oxi::webauthn`); a
 //! ticker started by "Create Passkey" or "Log in using passkey" moves the
 //! options from the server to the worker, the worker's events to the
 //! sheets, and the result to `addLoginPasskey` or
 //! `checkAuthenticationPasskey`.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::app::OxiApp;
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::button::*;
@@ -26,8 +26,8 @@ use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::webauthn::{self, Ceremony, CeremonyError, CeremonyEvent, ParentWindow};
+use oxi::lang::{Key, keys, tr};
+use oxi::webauthn::{self, Ceremony, CeremonyError, CeremonyEvent, ParentWindow};
 use zeroize::Zeroizing;
 
 /// Rest until the server's answer is applied (`APPLIED`: the registration
@@ -38,8 +38,8 @@ use zeroize::Zeroizing;
 async fn rest_until_passkey_news(seen: (u64, u64)) {
     use std::future::Future;
     use std::task::Poll;
-    let mut applied = std::pin::pin!(quill::wake::APPLIED.wait_since(seen.0));
-    let mut worker = std::pin::pin!(quill::wake::PASSKEY.wait_since(seen.1));
+    let mut applied = std::pin::pin!(oxi::wake::APPLIED.wait_since(seen.0));
+    let mut worker = std::pin::pin!(oxi::wake::PASSKEY.wait_since(seen.1));
     std::future::poll_fn(|cx| {
         let applied = applied.as_mut().poll(cx).is_ready();
         let worker = worker.as_mut().poll(cx).is_ready();
@@ -62,7 +62,7 @@ pub(in crate::ui) enum CeremonySheet {
     /// The ceremony failed; the text says why.
     Error(Key),
     /// Windows: the system's Windows Security dialog runs the ceremony;
-    /// Quill shows a spinner row and Cancel until it returns.
+    /// Oxiplane shows a spinner row and Cancel until it returns.
     System,
     /// The QR code and "Use a security key"; `bluetooth: false` says
     /// Bluetooth is unavailable instead of the code.
@@ -294,7 +294,7 @@ impl CeremonyUi {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The PIN field, made once with the window it lives in.
     pub(in crate::ui) fn passkey_pin_input(
         &mut self,
@@ -361,7 +361,7 @@ impl QuillApp {
             loop {
                 // Taken before the pass, so news that lands during it ends
                 // the next rest at once.
-                let seen = (quill::wake::APPLIED.epoch(), quill::wake::PASSKEY.epoch());
+                let seen = (oxi::wake::APPLIED.epoch(), oxi::wake::PASSKEY.epoch());
                 let keep = this
                     .update_in(cx, |this, window, cx| {
                         this.tick_passkey_ceremony(window, cx)
@@ -525,7 +525,7 @@ impl QuillApp {
                 let Some(ui) = self.privacy.passkeys.take_ceremony() else {
                     return;
                 };
-                quill::webauthn::log(&format!("{:?} failed: {error:?}", ui.mode));
+                oxi::webauthn::log(&format!("{:?} failed: {error:?}", ui.mode));
                 self.set_note(StatusNote::error(tr(match (ui.sheet(), ui.mode) {
                     (CeremonyView::Probing, CeremonyMode::Register) => register_error(&error),
                     (CeremonyView::Probing, CeremonyMode::Login) => login_error(&error),
@@ -539,7 +539,7 @@ impl QuillApp {
                         CeremonyMode::Register => register_error(&error),
                         CeremonyMode::Login => login_error(&error),
                     };
-                    quill::webauthn::log(&format!("{:?} failed: {error:?}", ui.mode));
+                    oxi::webauthn::log(&format!("{:?} failed: {error:?}", ui.mode));
                     ui.end(reason);
                 }
             }
@@ -625,12 +625,12 @@ impl QuillApp {
     }
 
     fn build_passkey_ceremony_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(
+        let on_close = OxiShell::on_close_kind(
             app,
             shell,
             DialogKind::PasskeyCeremony,
@@ -678,7 +678,7 @@ impl QuillApp {
             };
             let mut body = div().flex().flex_col().gap_3();
             body = if sheet == CeremonySheet::System {
-                // One row: the spinner and what Quill waits for.
+                // One row: the spinner and what Oxiplane waits for.
                 body.child(
                     div()
                         .id("passkey-ceremony-about")
@@ -781,19 +781,19 @@ crate::ui::shell::register_dialogs! {
             .passkeys
             .ceremony()
             .is_some_and(|ui| ui.sheet() != CeremonyView::Probing),
-        QuillApp::build_passkey_ceremony_dialog,
+        OxiApp::build_passkey_ceremony_dialog,
     )
     .close(|app, window, cx| app.close_passkey_ceremony(window, cx)),
 }
 
 crate::ui::screenshot_demo::register_demos![
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-passkey-ceremony")
-        .setup(QuillApp::demo_passkey_ceremony),
+        .setup(OxiApp::demo_passkey_ceremony),
 ];
 
-impl QuillApp {
+impl OxiApp {
     /// `ready-passkey-ceremony`: the ceremony dialog over the box, with
-    /// `QUILL_DEMO_PASSKEY_CEREMONY` set to `key` (default), `pin`,
+    /// `OXI_DEMO_PASSKEY_CEREMONY` set to `key` (default), `pin`,
     /// `pin-invalid`, `error`, `windows` (the Windows Security waiting
     /// row), or the phone sheets `choose`, `bluetooth-off`, `connecting`,
     /// `continue` and `phone-error`. No worker runs.
@@ -802,7 +802,7 @@ impl QuillApp {
         let _ = self.passkey_pin_input(window, cx);
         self.open_passkeys(cx);
         self.open_passkeys_about(cx);
-        let view: CeremonyView = match std::env::var("QUILL_DEMO_PASSKEY_CEREMONY")
+        let view: CeremonyView = match std::env::var("OXI_DEMO_PASSKEY_CEREMONY")
             .unwrap_or_default()
             .as_str()
         {

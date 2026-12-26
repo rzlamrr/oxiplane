@@ -61,7 +61,7 @@ pub struct InvoiceForm {
 }
 
 /// The payment provider on a `paymentFormTypeRegular` (schema:5213–5226).
-/// Stripe and Smart Glocal take a new card in Quill's own card form
+/// Stripe and Smart Glocal take a new card in Oxiplane's own card form
 /// (`payment_card`); any other provider has a web payment form at `url`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PaymentProviderKind {

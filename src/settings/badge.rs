@@ -9,7 +9,7 @@ use super::*;
 ///   its `_includeMutedCounter` is true)
 /// - `include_archived`: count archived chats (default ON: tdesktop folds
 ///   the archive into the main list as all-muted, so it counts whenever
-///   muted chats do; this toggle is a Quill-only opt-out)
+///   muted chats do; this toggle is a Oxiplane-only opt-out)
 /// - `count_messages`: sum unread messages vs count unread chats
 ///   (default: messages)
 /// - `include_muted_folders`: tdesktop `includeMutedCounterFolders`, the

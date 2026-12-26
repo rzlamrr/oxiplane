@@ -5,25 +5,25 @@
 //! highlights to the sign-in screen, and finishing is remembered; the
 //! replay from Settings › Advanced plays it over the signed-in app.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::first_run_state::FirstRun;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::layout_style::LayoutStyle;
+use oxi::layout_style::LayoutStyle;
 
-fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-first-run-ui");
-    quill::settings::use_isolated_app_root(root);
+fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-first-run-ui");
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -65,9 +65,9 @@ fn the_notice_then_the_highlights_lead_to_sign_in(cx: &mut TestAppContext) {
     click(&mut vcx, "first-run-start");
     vcx.read(|cx| assert!(matches!(app.read(cx).first_run, FirstRun::Done)));
     assert!(vcx.debug_bounds("first-run-start").is_none());
-    let root = quill::settings::safe_app_root().expect("isolated root");
+    let root = oxi::settings::safe_app_root().expect("isolated root");
     assert!(
-        !quill::settings::first_run_pending(&root),
+        !oxi::settings::first_run_pending(&root),
         "finishing is remembered"
     );
 }
@@ -87,7 +87,7 @@ fn the_replay_from_settings_plays_over_the_signed_in_app(cx: &mut TestAppContext
     // Without its clip the notice shows at once; then the highlights.
     vcx.update(|_, cx| {
         app.update(cx, |app, _| {
-            app.first_run = FirstRun::welcome(None, quill::clock::Instant::now());
+            app.first_run = FirstRun::welcome(None, oxi::clock::Instant::now());
         });
     });
     frames(&mut vcx);
@@ -102,7 +102,7 @@ fn the_replay_from_settings_plays_over_the_signed_in_app(cx: &mut TestAppContext
 /// Escape finishes onboarding with the pref as it was.
 #[gpui_kit::test]
 fn the_style_card_picks_the_layout_and_escape_finishes(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-first-run-style");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-first-run-style");
     let (app, mut vcx) = new_app(cx, "first-run-style");
     frames(&mut vcx);
     vcx.read(|cx| assert!(app.read(cx).first_run.in_style()));
@@ -112,7 +112,7 @@ fn the_style_card_picks_the_layout_and_escape_finishes(cx: &mut TestAppContext) 
         assert_eq!(app.appearance.layout, LayoutStyle::Floating);
         assert!(app.first_run.in_style(), "picking does not leave the card");
     });
-    assert_eq!(QuillApp::load_appearance().layout, LayoutStyle::Floating);
+    assert_eq!(OxiApp::load_appearance().layout, LayoutStyle::Floating);
     // No wallpaper is set: the card offers one.
     assert!(vcx.debug_bounds("layout-wallpaper-offer").is_some());
 

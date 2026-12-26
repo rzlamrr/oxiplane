@@ -1,14 +1,14 @@
-//! `QUILL_TRACE_VIDEO=1` CSV trace formatting for the video player.
+//! `OXI_TRACE_VIDEO=1` CSV trace formatting for the video player.
 #![deny(clippy::indexing_slicing)]
 
 use super::{Inner, PictureStats};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 
-/// `QUILL_TRACE_VIDEO=1`: one CSV line per pull on stderr,
+/// `OXI_TRACE_VIDEO=1`: one CSV line per pull on stderr,
 /// `VT,<player>,<wall_us>,<item_ms>,<new 0/1>,<display_ms>,<rate>`.
 pub(crate) fn trace_video() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("QUILL_TRACE_VIDEO").is_some())
+    *ON.get_or_init(|| std::env::var_os("OXI_TRACE_VIDEO").is_some())
 }
 
 /// The trace's rate column: the rate while playing, else 0.
@@ -20,7 +20,7 @@ pub(super) fn trace_rate(inner: &Inner) -> f64 {
     }
 }
 
-/// One `QUILL_TRACE_VIDEO` line (shared with the legacy inline player).
+/// One `OXI_TRACE_VIDEO` line (shared with the legacy inline player).
 pub(crate) fn trace_line(
     player: u64,
     now: Instant,
@@ -40,7 +40,7 @@ pub(crate) fn trace_line(
     )
 }
 
-/// One `QUILL_TRACE_VIDEO` picture line, printed after the `VT` line of
+/// One `OXI_TRACE_VIDEO` picture line, printed after the `VT` line of
 /// the pull that took a new decoded picture:
 /// `VF,<player>,<format>,<width>,<height>,<bytes>,<convert_us>`.
 pub(super) fn picture_trace_line(player: u64, stats: &PictureStats) -> String {

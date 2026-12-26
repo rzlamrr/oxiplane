@@ -1,4 +1,4 @@
-//! Buying Premium inside Quill, as tdesktop does.
+//! Buying Premium inside Oxiplane, as tdesktop does.
 //!
 //! tdesktop `settings/sections/settings_premium.cpp` `StartPremiumPayment`:
 //! the app config key `premium_bot_username` names the bot to open with a

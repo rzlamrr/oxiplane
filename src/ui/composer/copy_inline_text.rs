@@ -6,9 +6,9 @@ use crate::ui::composer::edit_picture::mark_files_sent;
 use crate::ui::composer_field::field_doc;
 use crate::ui::status_note::StatusNote;
 use crate::ui::vanish::Deletion;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 3.2: `inlineKeyboardButtonTypeCopyText` — copy to the clipboard.
     pub(in crate::ui) fn copy_inline_text(&mut self, text: &str, cx: &mut Context<Self>) {
         cx.write_to_clipboard(ClipboardItem::new_string(text.to_string()));
@@ -17,10 +17,10 @@ impl QuillApp {
     }
 
     /// B5: tdesktop `EditCaptionBox` "Replace attachment": open the file
-    /// dialog (all platforms) for one replacement file. `QUILL_EDIT_REPLACE`
+    /// dialog (all platforms) for one replacement file. `OXI_EDIT_REPLACE`
     /// skips the dialog for live testing; the offline demo uses its fixture.
     pub(in crate::ui) fn pick_edit_replacement(&mut self, cx: &mut Context<Self>) {
-        let preset = std::env::var_os("QUILL_EDIT_REPLACE")
+        let preset = std::env::var_os("OXI_EDIT_REPLACE")
             .map(PathBuf::from)
             .or_else(|| {
                 (self.live.is_none() && self.demo_session.is_some())
@@ -378,7 +378,7 @@ impl QuillApp {
     pub(in crate::ui) fn editing_caption(&self) -> bool {
         self.chat_ui
             .pending_edit()
-            .is_some_and(|edit| edit.kind == quill::composer::ComposerEditKind::Caption)
+            .is_some_and(|edit| edit.kind == oxi::composer::ComposerEditKind::Caption)
     }
 
     pub(in crate::ui) fn submit_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -416,7 +416,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         // The replacement is still being read: Save goes when it lands.
-        if let Some(quill::composer::ReplacementProbe::Probing { job }) =
+        if let Some(oxi::composer::ReplacementProbe::Probing { job }) =
             edit.media_edit.replacement.as_ref().map(|rep| &rep.probe)
         {
             self.chat_ui.wait_to_save(job.clone(), asked);
@@ -465,7 +465,7 @@ impl QuillApp {
                         ),
                     );
                 }
-                Err(quill::connect::ConnectSendError::TextTooLong { limit }) => {
+                Err(oxi::connect::ConnectSendError::TextTooLong { limit }) => {
                     // R8: tdesktop `lng_edit_limit_reached` — the edit stays
                     // open so the text can be shortened.
                     let limit_units = usize::try_from(limit.max(0)).unwrap_or(0);
@@ -530,7 +530,7 @@ impl QuillApp {
     /// it was being saved, the edit goes on so nothing is lost.
     pub(in crate::ui) fn apply_edit_answer(
         &mut self,
-        answer: &quill::state::Answer,
+        answer: &oxi::state::Answer,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -538,7 +538,7 @@ impl QuillApp {
             return;
         }
         match answer {
-            quill::state::Answer::Done => {
+            oxi::state::Answer::Done => {
                 let markup = self.composer_markup(cx);
                 match self.chat_ui.saved_edit_has_changes(&markup) {
                     true => {
@@ -548,7 +548,7 @@ impl QuillApp {
                     false => self.finish_edit_restore_draft(window, cx),
                 }
             }
-            quill::state::Answer::Failed(reason) => {
+            oxi::state::Answer::Failed(reason) => {
                 self.chat_ui.back_to_editing();
                 self.set_note(StatusNote::error(format!(
                     "{}: {reason}",
@@ -572,7 +572,7 @@ impl QuillApp {
     /// showed, not whatever is selected now.
     pub(in crate::ui) fn confirm_delete(
         &mut self,
-        confirm: quill::composer::DeleteConfirm,
+        confirm: oxi::composer::DeleteConfirm,
         cx: &mut Context<Self>,
     ) {
         if let Some(live) = self.live.as_mut() {

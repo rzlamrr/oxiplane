@@ -1,6 +1,6 @@
 //! `ready-ai-compose`: the AI compose box over a three-line draft in the
 //! open chat, with four styles (one with a resolved custom emoji, one
-//! with a creator). `QUILL_DEMO_AI` picks what shows: `translate` (the
+//! with a creator). `OXI_DEMO_AI` picks what shows: `translate` (the
 //! default: "To English" with a result), `style` (a picked style with its
 //! author line), `fix` (a diff with inserted, replaced and deleted text),
 //! `loading` (Fix waiting on its answer), `waiting` (the Style tab with
@@ -11,16 +11,16 @@
 
 use super::session_mut;
 use crate::ui::ai_compose_state::AiComposeView;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ai_compose::{
+use oxi::ai_compose::{
     AiBoxError, AiComposeMode, AiResult, CardState, DiffEntity, DiffKind, DiffText,
     TextCompositionStyle, prefs,
 };
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::state::Session;
-use quill::text::{TextEntity, TextEntityKind};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::state::Session;
+use oxi::text::{TextEntity, TextEntityKind};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -30,7 +30,7 @@ register_demos![
         crate::ui::demo::seed_ready_custom_emoji_session,
         "screenshot demo — the AI compose box over a three-line draft"
     )
-    .setup(QuillApp::demo_ai_compose),
+    .setup(OxiApp::demo_ai_compose),
 ];
 
 pub(super) const CREATOR: i64 = 21;
@@ -65,7 +65,7 @@ pub(super) fn seed_ai_compose(session: &mut Session, seq: &AtomicU64, sink: &Arc
     let user = format!(
         r#"{{"@type":"updateUser","user":{{"id":{CREATOR},"first_name":"Maya","last_name":"Chen","accent_color_id":2,"type":{{"@type":"userTypeRegular"}}}}}}"#
     );
-    if let Some(owned) = quill::telegram::client::copy_and_parse(&user, seq, &sink) {
+    if let Some(owned) = oxi::telegram::client::copy_and_parse(&user, seq, &sink) {
         session.apply(owned);
     }
     let ai = &mut session.messages.ai_compose;
@@ -129,7 +129,7 @@ pub(super) fn fix_result() -> AiResult {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn demo_ai_answer(&mut self, outcome: Result<AiResult, AiBoxError>) {
         let request = match self.ai_compose.open.as_ref().map(|open| open.ai.card()) {
             Some(CardState::Loading { request }) => *request,
@@ -145,28 +145,28 @@ impl QuillApp {
     }
 
     fn apply_ai_demo_appearance(&mut self, cx: &mut Context<Self>) {
-        let theme_override = match std::env::var("QUILL_DEMO_THEME").as_deref() {
-            Ok("light") => Some(quill::settings::ThemeChoice::Light),
-            Ok("dark") => Some(quill::settings::ThemeChoice::Dark),
+        let theme_override = match std::env::var("OXI_DEMO_THEME").as_deref() {
+            Ok("light") => Some(oxi::settings::ThemeChoice::Light),
+            Ok("dark") => Some(oxi::settings::ThemeChoice::Dark),
             _ => None,
         };
         let glass_on =
-            std::env::var("QUILL_DEMO_GLASSINESS").is_ok_and(|v| !v.is_empty() && v != "off");
-        let compact = std::env::var("QUILL_DEMO_DENSITY").as_deref() == Ok("compact");
-        let left_rail = std::env::var("QUILL_DEMO_FOLDER_RAIL").as_deref() == Ok("left");
+            std::env::var("OXI_DEMO_GLASSINESS").is_ok_and(|v| !v.is_empty() && v != "off");
+        let compact = std::env::var("OXI_DEMO_DENSITY").as_deref() == Ok("compact");
+        let left_rail = std::env::var("OXI_DEMO_FOLDER_RAIL").as_deref() == Ok("left");
         if theme_override.is_some() || glass_on || compact || left_rail {
             self.set_appearance(cx, |a| {
                 if let Some(theme) = theme_override {
                     a.theme = theme;
                 }
                 if glass_on {
-                    a.material = quill::glass::Material::Glass;
+                    a.material = oxi::glass::Material::Glass;
                 }
                 if compact {
-                    a.density = quill::density::Density::Compact;
+                    a.density = oxi::density::Density::Compact;
                 }
                 if left_rail {
-                    a.folder_tabs_view = quill::folder_icons::FolderTabsView::Left;
+                    a.folder_tabs_view = oxi::folder_icons::FolderTabsView::Left;
                 }
             });
         }
@@ -174,7 +174,7 @@ impl QuillApp {
 
     fn demo_ai_compose(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.apply_ai_demo_appearance(cx);
-        let variant = std::env::var("QUILL_DEMO_AI").unwrap_or_default();
+        let variant = std::env::var("OXI_DEMO_AI").unwrap_or_default();
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             seed_ai_compose(session, &self.demo_ui.seq, &self.demo_ui.sink);
@@ -213,7 +213,7 @@ impl QuillApp {
             {
                 session.messages.ai_compose.apply_chat_params_update(
                     chat_id.0,
-                    Some(quill::ai_compose::TextCompositionParameters {
+                    Some(oxi::ai_compose::TextCompositionParameters {
                         translate_to_language_code: String::new(),
                         style_name: "pirate".into(),
                         add_emojis: true,
@@ -282,7 +282,7 @@ impl QuillApp {
         {
             session.messages.ai_compose.apply_chat_params_update(
                 chat_id.0,
-                Some(quill::ai_compose::TextCompositionParameters {
+                Some(oxi::ai_compose::TextCompositionParameters {
                     translate_to_language_code: String::new(),
                     style_name: "pirate".into(),
                     add_emojis: true,
@@ -332,35 +332,35 @@ impl QuillApp {
                 })
                 .to_string();
                 if let Some(owned) =
-                    quill::telegram::client::copy_and_parse(&msg, &self.demo_ui.seq, &dyn_sink)
+                    oxi::telegram::client::copy_and_parse(&msg, &self.demo_ui.seq, &dyn_sink)
                 {
                     session.apply(owned);
                 }
             }
-            let r_clean = quill::ids::RequestId(7002);
+            let r_clean = oxi::ids::RequestId(7002);
             session.messages.ai_compose.begin_transcript_fix(
                 chat_id,
-                quill::ids::MessageId(9002),
+                oxi::ids::MessageId(9002),
                 r_clean,
                 CLEAN_TRANSCRIPT.to_string(),
             );
             session.messages.ai_compose.finish_transcript_fix(
                 chat_id,
-                quill::ids::MessageId(9002),
+                oxi::ids::MessageId(9002),
                 r_clean,
                 "Also, I reviewed the diff and left two notes on chat params.".into(),
                 Vec::new(),
             );
-            let r_flood = quill::ids::RequestId(7003);
+            let r_flood = oxi::ids::RequestId(7003);
             session.messages.ai_compose.begin_transcript_fix(
                 chat_id,
-                quill::ids::MessageId(9003),
+                oxi::ids::MessageId(9003),
                 r_flood,
                 FLOOD_TRANSCRIPT.to_string(),
             );
             session.messages.ai_compose.fail_transcript_fix(
                 chat_id,
-                quill::ids::MessageId(9003),
+                oxi::ids::MessageId(9003),
                 r_flood,
                 AiBoxError::FloodPremium,
             );

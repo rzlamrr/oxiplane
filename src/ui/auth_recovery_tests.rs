@@ -1,33 +1,33 @@
 //! GPUI tests for the 2-step login 2FA password recovery flow across UI permutations.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::density::Density;
-use quill::glass::{GlassCoverage, GlassGroups, Glassiness};
-use quill::layout_style::LayoutStyle;
-use quill::settings::ThemeChoice;
-use quill::state::PasswordRecovery;
+use oxi::density::Density;
+use oxi::glass::{GlassCoverage, GlassGroups, Glassiness};
+use oxi::layout_style::LayoutStyle;
+use oxi::settings::ThemeChoice;
+use oxi::state::PasswordRecovery;
 
 fn open_signin(
     cx: &mut TestAppContext,
     demo_name: &'static str,
     width: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(width), px(760.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo_name)))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo_name)))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -45,7 +45,7 @@ fn render(vcx: &mut VisualTestContext) {
 
 #[gpui_kit::test]
 fn wait_password_recovery_shows_verify_then_complete_across_matrix(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-auth-recovery-ui");
+    let _prefs = own_appearance_prefs("oxi-auth-recovery-ui");
     for (layout, density, glass, theme, width) in [
         (
             LayoutStyle::Classic,

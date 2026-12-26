@@ -2,20 +2,20 @@
 //! manager panel (`toggleAllDownloadsArePaused`, `removeAllFilesFromDownloads`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::density::ControlSize;
-use quill::lang::{keys, tr};
-use quill::state::DownloadClearScope;
+use oxi::density::ControlSize;
+use oxi::lang::{keys, tr};
+use oxi::state::DownloadClearScope;
 use std::cell::Cell;
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     /// Pause All / Resume All + Clear action strip under the downloads panel header.
     pub(super) fn downloads_queue_controls(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let session = self.session()?;

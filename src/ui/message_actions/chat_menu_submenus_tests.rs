@@ -1,14 +1,14 @@
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::group_confirm::GroupConfirmAction;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::{ChatMenuState, ChatMenuSubmenu};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::ChatId;
-use quill::telegram::envelope::{
+use oxi::ids::ChatId;
+use oxi::telegram::envelope::{
     ChatFolderInfo, ChatKind, NotificationSettingsScope, ScopeNotificationSettings,
 };
 
@@ -19,19 +19,19 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, ChatId) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext, ChatId) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     let chat_id = app.update(&mut vcx, |app, _| {
@@ -54,7 +54,7 @@ fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, ChatId
     (app, vcx, chat_id)
 }
 
-fn show_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat_id: ChatId) {
+fn show_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat_id: ChatId) {
     app.update(vcx, |app, cx| {
         app.message_ui
             .menu
@@ -263,12 +263,12 @@ fn exit_entry_follows_the_chat_kind(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_promotion_shapes_the_menu_like_use_top_promotion(cx: &mut TestAppContext) {
-    use quill::promotion::Promotion;
-    use quill::telegram::envelope::ChannelMemberStatus;
+    use oxi::promotion::Promotion;
+    use oxi::telegram::envelope::ChannelMemberStatus;
     let (app, mut vcx, chat_id) = open(cx);
     let vcx = &mut vcx;
     // A channel the account is not in, which is what a promotion is.
-    let promote = |app: &Entity<QuillApp>,
+    let promote = |app: &Entity<OxiApp>,
                    vcx: &mut VisualTestContext,
                    p: Option<Promotion>,
                    status: ChannelMemberStatus| {
@@ -325,7 +325,7 @@ fn a_promotion_shapes_the_menu_like_use_top_promotion(cx: &mut TestAppContext) {
 }
 
 fn set_clear_flags(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     chat_id: ChatId,
     only_for_self: bool,
@@ -416,7 +416,7 @@ fn secret_chat_row_menu_delete_shows_checkbox_and_clear_has_none(cx: &mut TestAp
         };
         session.users.insert(
             700,
-            quill::telegram::envelope::ParsedUser {
+            oxi::telegram::envelope::ParsedUser {
                 id: 700,
                 first_name: "Alice".into(),
                 ..Default::default()
@@ -425,11 +425,11 @@ fn secret_chat_row_menu_delete_shows_checkbox_and_clear_has_none(cx: &mut TestAp
         let Some(chat) = session.chats.get_mut(&chat_id.0) else {
             panic!("chat missing");
         };
-        chat.kind = quill::telegram::envelope::ChatKind::Secret {
+        chat.kind = oxi::telegram::envelope::ChatKind::Secret {
             secret_chat_id: 70,
-            user_id: quill::ids::UserId(700),
+            user_id: oxi::ids::UserId(700),
         };
-        chat.secret_state = Some(quill::telegram::envelope::SecretChatState::Ready);
+        chat.secret_state = Some(oxi::telegram::envelope::SecretChatState::Ready);
         // Real TDLib flags for an active secret chat (MessagesManager::can_delete_dialog).
         chat.can_be_deleted_only_for_self = false;
         chat.can_be_deleted_for_all_users = true;

@@ -1,14 +1,14 @@
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::demo::seed_ready_chats_session;
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::local_time::now_unix;
-use quill::state::{EnableSharing, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::local_time::now_unix;
+use oxi::state::{EnableSharing, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -18,7 +18,7 @@ register_demos![
         seed_sharing_request_session,
         "screenshot demo — a request to enable sharing with Reject / Accept (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_sharing_request),
+    .setup(OxiApp::demo_sharing_request),
 ];
 
 pub(super) const CHAT: i64 = 4_031;
@@ -77,9 +77,9 @@ pub(super) fn seed_sharing_request_session(sink: Arc<MemorySink>) -> Session {
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_sharing_request(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
-        if std::env::var("QUILL_DEMO_SHARING").as_deref() == Ok("box")
+        if std::env::var("OXI_DEMO_SHARING").as_deref() == Ok("box")
             && let Some(session) = self.demo_session.as_mut()
         {
             session.groups.private_sharing.enable = EnableSharing::AskToRequest(ChatId(CHAT));

@@ -4,23 +4,23 @@
 //! pressed Stop while the confirm was open.
 use super::tests::{click, drive, grant, message_box, new_app, read_tree, settle, turn_on};
 use crate::ui::agent_state::TEST_LOCK;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Entity, Modifiers, Pixels, Point, TestAppContext, VisualTestContext, point, px};
-use quill::agent::activity;
-use quill::agent::grants::Scope;
-use quill::agent::prompts::{self, Ask, Decision};
-use quill::agent::ui_driver::bridge::{Target, UiCommand, UiReply};
-use quill::agent::ui_driver::keys::parse_sequence;
-use quill::agent::ui_driver::takeover::{self, Phase};
-use quill::ids::AccountKey;
+use oxi::agent::activity;
+use oxi::agent::grants::Scope;
+use oxi::agent::prompts::{self, Ask, Decision};
+use oxi::agent::ui_driver::bridge::{Target, UiCommand, UiReply};
+use oxi::agent::ui_driver::keys::parse_sequence;
+use oxi::agent::ui_driver::takeover::{self, Phase};
+use oxi::ids::AccountKey;
 use std::sync::mpsc::Receiver;
 
 const TEXT: &str = "hi there";
 
 /// The agent clicks the box of chat 11, types and presses Enter: the
 /// window hands the send over and keeps the draft.
-fn type_and_enter(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn type_and_enter(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let tree = read_tree(app, vcx);
     let reply = drive(app, vcx, click(Target::Node(message_box(&tree))));
     assert!(matches!(reply, Ok(UiReply::Done { .. })), "{reply:?}");
@@ -78,11 +78,11 @@ fn press_confirm(vcx: &mut VisualTestContext) {
     settle(vcx);
 }
 
-fn draft(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn draft(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     vcx.update(|_, cx| app.read(cx).composer_markup(cx))
 }
 
-fn composer_sent(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &str) {
+fn composer_sent(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, text: &str) {
     let account = vcx
         .update(|_, cx| app.read(cx).current_account())
         .unwrap_or_else(AccountKey::primary);
@@ -98,7 +98,7 @@ fn composer_sent(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &str
     assert!(matches!(reply, Ok(UiReply::Ok)), "{reply:?}");
 }
 
-fn setup(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, activity::Presence) {
+fn setup(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext, activity::Presence) {
     let (app, vcx) = new_app(cx);
     turn_on();
     takeover::reset_for_test();
@@ -113,7 +113,7 @@ fn setup(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, activ
 
 #[gpui_kit::test]
 fn a_real_press_on_confirm_clears_the_box_and_never_pauses(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx, _presence) = setup(cx);
     let vcx = &mut vcx;
     settle(vcx);
@@ -141,7 +141,7 @@ fn a_real_press_on_confirm_clears_the_box_and_never_pauses(cx: &mut TestAppConte
 
 #[gpui_kit::test]
 fn stop_while_the_confirm_is_open_still_clears_a_confirmed_send(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx, _presence) = setup(cx);
     let vcx = &mut vcx;
     settle(vcx);
@@ -171,7 +171,7 @@ fn stop_while_the_confirm_is_open_still_clears_a_confirmed_send(cx: &mut TestApp
 
 #[gpui_kit::test]
 fn a_read_answered_after_a_pause_is_refused(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx, _presence) = setup(cx);
     let vcx = &mut vcx;
     settle(vcx);
@@ -183,7 +183,7 @@ fn a_read_answered_after_a_pause_is_refused(cx: &mut TestAppContext) {
     let reply = drive(&app, vcx, click(Target::Node(message_box(&tree))));
     assert!(matches!(reply, Ok(UiReply::Done { .. })), "{reply:?}");
     // A read is filed, and the user pauses before its frame comes.
-    let ticket = quill::agent::ui_driver::bridge::post("Test agent", UiCommand::ReadTree)
+    let ticket = oxi::agent::ui_driver::bridge::post("Test agent", UiCommand::ReadTree)
         .unwrap_or_else(|_| panic!("filed"));
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -203,9 +203,9 @@ fn a_read_answered_after_a_pause_is_refused(cx: &mut TestAppContext) {
 fn a_prompt_hidden_behind_another_dialog_neither_lets_it_drive_nor_eats_a_pause(
     cx: &mut TestAppContext,
 ) {
-    use crate::ui::shell::QuillShell;
-    use quill::agent::grants;
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    use crate::ui::shell::OxiShell;
+    use oxi::agent::grants;
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx, _presence) = setup(cx);
     let vcx = &mut vcx;
     let _ = grants::update(&AccountKey::primary(), |g| {
@@ -221,7 +221,7 @@ fn a_prompt_hidden_behind_another_dialog_neither_lets_it_drive_nor_eats_a_pause(
     vcx.update(|_, cx| app.update(cx, |app, cx| app.open_archive_settings(cx)));
     settle(vcx);
     let (_id, _rx) = ask_confirm(vcx);
-    let shown = vcx.update(|_, cx| QuillShell::open_dialog_name(app.read(cx)));
+    let shown = vcx.update(|_, cx| OxiShell::open_dialog_name(app.read(cx)));
     assert_eq!(shown, Some("ArchiveSettings"), "the prompt is hidden");
 
     let reply = drive(&app, vcx, UiCommand::ReadTree);

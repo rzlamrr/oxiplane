@@ -26,7 +26,7 @@ pub struct EidParts {
 }
 
 /// The EID inside `service_data`, when it was made with this ceremony's
-/// key and names a tunnel server Quill can reach.
+/// key and names a tunnel server Oxiplane can reach.
 pub fn decrypt_advert(service_data: &[u8], eid_key: &[u8; EID_KEY_LEN]) -> Option<Eid> {
     let body: &[u8; 16] = service_data.get(..16)?.try_into().ok()?;
     let tag = service_data.get(16..ADVERT_LEN)?;

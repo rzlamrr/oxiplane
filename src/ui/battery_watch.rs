@@ -4,7 +4,7 @@
 //! tdesktop is notified by the platform, and so is this watcher: macOS and
 //! Windows through GPUI's power mode. GPUI's Linux backend reads only the
 //! profile daemon, which a sandboxed app cannot reach, so Linux follows the
-//! portal or the daemon itself (`quill::battery_signal`). Without either, a
+//! portal or the daemon itself (`oxi::battery_signal`). Without either, a
 //! task asks every half minute while the switch is on, and not at all while
 //! it is off (the first probe still runs so the switch is offered when the
 //! platform has a saver). While an agent drives the window it also asks
@@ -70,32 +70,32 @@ fn apply_power_mode(cx: &mut App) {
 
 #[cfg(target_os = "linux")]
 fn watch_saver(cx: &mut App) -> Option<Task<()>> {
-    quill::battery_saving::start_events();
+    oxi::battery_saving::start_events();
     Some(cx.spawn(async move |cx| {
         loop {
-            let seen = quill::wake::BATTERY.epoch();
+            let seen = oxi::wake::BATTERY.epoch();
             let answer = cx
                 .background_executor()
-                .spawn(async { quill::battery_saving::probe() })
+                .spawn(async { oxi::battery_saving::probe() })
                 .await;
             cx.update(|cx| apply_answer(answer, cx));
             // The agent takeover's sweep follows the system's low-power
             // mode whatever the switch says, so it is asked while an agent
             // drives (a new session pokes the wake as well).
-            let takeover_shown = quill::agent::ui_driver::takeover::current()
-                != quill::agent::ui_driver::takeover::Phase::Idle;
+            let takeover_shown = oxi::agent::ui_driver::takeover::current()
+                != oxi::agent::ui_driver::takeover::Phase::Idle;
             // Hidden or behind another app, nothing draws, so nothing needs
             // the answer: activation pokes the wake and the probe runs then.
             let in_front = cx.update(|cx| cx.active_window().is_some());
             let wait = probe_wait(
-                quill::battery_saving::event_driven(),
-                quill::battery_saving::ignored(),
+                oxi::battery_saving::event_driven(),
+                oxi::battery_saving::ignored(),
                 takeover_shown,
                 in_front,
             );
             super::wake_wait::sleep_or_wake(
                 cx.background_executor(),
-                &quill::wake::BATTERY,
+                &oxi::wake::BATTERY,
                 seen,
                 wait,
             )
@@ -122,15 +122,15 @@ fn watch_thermal(cx: &mut App) {
 
 fn apply_thermal(cx: &mut App) {
     let thermal = match cx.thermal_state() {
-        ThermalState::Nominal => quill::battery_saving::Thermal::Nominal,
-        ThermalState::Fair => quill::battery_saving::Thermal::Fair,
-        ThermalState::Serious => quill::battery_saving::Thermal::Serious,
-        ThermalState::Critical => quill::battery_saving::Thermal::Critical,
+        ThermalState::Nominal => oxi::battery_saving::Thermal::Nominal,
+        ThermalState::Fair => oxi::battery_saving::Thermal::Fair,
+        ThermalState::Serious => oxi::battery_saving::Thermal::Serious,
+        ThermalState::Critical => oxi::battery_saving::Thermal::Critical,
     };
-    let before = quill::battery_saving::forcing();
-    quill::battery_saving::set_thermal(thermal);
-    quill::battery_saving::apply();
-    if before != quill::battery_saving::forcing() {
+    let before = oxi::battery_saving::forcing();
+    oxi::battery_saving::set_thermal(thermal);
+    oxi::battery_saving::apply();
+    if before != oxi::battery_saving::forcing() {
         crate::ui::reduce_motion_probe::apply(cx);
         cx.refresh_windows();
     }
@@ -139,14 +139,14 @@ fn apply_thermal(cx: &mut App) {
 /// Take the platform's answer in.
 fn apply_answer(answer: Option<bool>, cx: &mut App) {
     let before = (
-        quill::battery_saving::state(),
-        quill::battery_saving::forcing(),
+        oxi::battery_saving::state(),
+        oxi::battery_saving::forcing(),
     );
-    quill::battery_saving::set_state(answer);
-    quill::battery_saving::apply();
+    oxi::battery_saving::set_state(answer);
+    oxi::battery_saving::apply();
     let after = (
-        quill::battery_saving::state(),
-        quill::battery_saving::forcing(),
+        oxi::battery_saving::state(),
+        oxi::battery_saving::forcing(),
     );
     if before != after {
         crate::ui::reduce_motion_probe::apply(cx);

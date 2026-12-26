@@ -1,6 +1,6 @@
 """Process-wide state in src/ui must say why it is not per window.
 
-A chat window draws with the same `QuillApp` and the same thread as the
+A chat window draws with the same `OxiApp` and the same thread as the
 main window, so a `thread_local!` or `static` that paint or a frame writes
 is shared by every window: the last window drawn wins. Round 12 (area B)
 found two of these: the text selection a copy checks (the main window

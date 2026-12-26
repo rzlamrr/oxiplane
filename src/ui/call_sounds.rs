@@ -1,13 +1,13 @@
 //! Call sounds (tdesktop `Calls::Call` plays `call_incoming`,
 //! `call_outgoing`, `call_connect`, `call_end` and `call_busy`). Telegram's
-//! own tones can't ship in an MIT app, so Quill synthesizes its own
+//! own tones can't ship in an MIT app, so Oxiplane synthesizes its own
 //! (`call_tones`) and plays them in-process through `rodio` (CoreAudio,
 //! WASAPI, ALSA/PulseAudio) on every platform. The same tones play on all
 //! of them for consistency. The "Play sounds" notification preference
 //! silences them.
 #![deny(clippy::indexing_slicing)]
 
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::num::NonZero;
 use std::time::Duration;
 
@@ -280,10 +280,10 @@ enum CueStage {
     Ended,
 }
 
-impl super::app::QuillApp {
+impl super::app::OxiApp {
     /// Ring, ring back, chime on connect and on hang-up, click on mute.
     pub(super) fn sync_call_sounds(&mut self) {
-        use quill::telegram::envelope::CallState;
+        use oxi::telegram::envelope::CallState;
         let Some(session) = self.session() else {
             // No session to ring for: only a call ringing on a background
             // account keeps the loop, so a lost session never leaves its

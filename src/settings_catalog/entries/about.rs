@@ -1,4 +1,4 @@
-//! About Quill page entries.
+//! About Oxiplane page entries.
 
 use crate::lang::keys;
 use crate::settings_catalog::{Entry, Page};
@@ -7,10 +7,10 @@ const P: Page = Page::About;
 
 pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("about.version", P, keys::Q_SETTINGS_ABOUT_VERSION).keywords(&["build", "release"]),
-    Entry::new("about.about_quill", P, keys::Q_OPS_ABOUT_QUILL).keywords(&["disclaimer"]),
+    Entry::new("about.about_oxi", P, keys::Q_OPS_ABOUT_OXI).keywords(&["disclaimer"]),
     Entry::new("about.whats_new", P, keys::Q_PREFS_WHATS_NEW)
         .keywords(&["changelog", "release notes"]),
-    Entry::new("about.share", P, keys::Q_SETTINGS_ABOUT_SHARE_QUILL).keywords(&[
+    Entry::new("about.share", P, keys::Q_SETTINGS_ABOUT_SHARE_OXI).keywords(&[
         "recommend",
         "invite",
         "website",

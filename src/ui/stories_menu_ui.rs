@@ -1,8 +1,8 @@
 //! Right-click menu of a tile in the stories strip (tdesktop
-//! `FillSourceMenu`; the items are decided in `quill::stories_menu`).
+//! `FillSourceMenu`; the items are decided in `oxi::stories_menu`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::context_menu_keys::context_menu_item;
 use super::*;
 use crate::ui::dismiss_layer::DismissLayer;
@@ -10,12 +10,12 @@ use crate::ui::menu_surface::MenuSurface;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::stories_menu::{StoryMenuAction, StoryMenuFacts, StoryMenuItem, story_menu};
-use quill::telegram::envelope::{ChatKind, StoryListView};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::stories_menu::{StoryMenuAction, StoryMenuFacts, StoryMenuItem, story_menu};
+use oxi::telegram::envelope::{ChatKind, StoryListView};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_story_menu(
         &mut self,
         chat_id: i64,
@@ -99,7 +99,7 @@ impl QuillApp {
         &self,
         kind: &ChatKind,
         chat_id: i64,
-    ) -> Option<quill::story_stealth::StealthEntry> {
+    ) -> Option<oxi::story_stealth::StealthEntry> {
         let session = self.session()?;
         let tray = session.stories.tray.get(&chat_id)?;
         let offered = matches!(kind, ChatKind::Private { .. })
@@ -107,7 +107,7 @@ impl QuillApp {
             && tray.has_unread()
             && !tray.stories.iter().any(|story| story.is_live);
         offered.then(|| {
-            quill::story_stealth::StealthEntry::of(
+            oxi::story_stealth::StealthEntry::of(
                 session.has_paid_premium(),
                 session.stories.stealth,
                 now_unix_secs(),
@@ -124,7 +124,7 @@ impl QuillApp {
             .unwrap_or(ChatKind::Unknown);
         let is_self = matches!(kind, ChatKind::Private { user_id }
             if self.session().and_then(|s| s.my_user_id) == Some(user_id.0));
-        let posting = quill::stories_menu::PostingFacts {
+        let posting = oxi::stories_menu::PostingFacts {
             can_post: self.can_post_story_to(ChatId(chat_id)),
             has_drafts: is_self && self.any_story_drafts(),
             add_story_hidden: is_self && self.chat_prefs.add_story_button_hidden,
@@ -186,7 +186,7 @@ impl QuillApp {
         let panel = div()
             .id("story-menu-panel")
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_MENU)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_MENU)
             .occlude()
             .flex()
             .flex_col()
@@ -209,7 +209,7 @@ impl QuillApp {
             div()
                 .id("story-menu-chat")
                 .role(gpui_kit::Role::Group)
-                .a11y_tag(quill::agent::ui_driver::redact::chat_tag(chat_id))
+                .a11y_tag(oxi::agent::ui_driver::redact::chat_tag(chat_id))
                 .child(panel),
             self.look(),
             cx,

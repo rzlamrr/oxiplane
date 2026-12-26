@@ -8,29 +8,29 @@
 //!
 //! "Done" encodes the edited copy off the UI thread (only when the file has
 //! to change: a new cover frame alone needs no encoding) and swaps it in as
-//! the file to send. The numbers and command lines are `quill::video_edit`
-//! and `quill::video_timeline`; the picture and crop are
+//! the file to send. The numbers and command lines are `oxi::video_edit`
+//! and `oxi::video_timeline`; the picture and crop are
 //! `video_editor_tools.rs`, the strip and the cover bubble
 //! `video_editor_timeline.rs`, the quality dots and the bar
 //! `video_editor_controls.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_sends::TrayItem;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::video_editor_stage::EditorStage;
 use super::video_editor_timeline::EditorMotion;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::{
+use oxi::composer::{
     AttachmentExtras, AttachmentKind, EditMediaKind, GifMode, VideoEdit, VideoPrep,
 };
-use quill::lang::{keys, tr};
-use quill::sticker_set_box::SetKind;
-use quill::video_edit::{VideoEdits, VideoSource, probe_source, render_edited, render_frame};
-use quill::video_timeline::Timeline;
+use oxi::lang::{keys, tr};
+use oxi::sticker_set_box::SetKind;
+use oxi::video_edit::{VideoEdits, VideoSource, probe_source, render_edited, render_frame};
+use oxi::video_timeline::Timeline;
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -67,12 +67,12 @@ impl EditorTarget {
     fn range_limits(&self) -> (i64, i64) {
         match self {
             Self::Set { .. } => (
-                quill::sticker_video::MAX_DURATION_MS,
-                quill::sticker_video::MIN_DURATION_MS,
+                oxi::sticker_video::MAX_DURATION_MS,
+                oxi::sticker_video::MIN_DURATION_MS,
             ),
             Self::Avatar => (
-                quill::profile_photo_video::AVATAR_MAX_MS,
-                quill::profile_photo_video::AVATAR_MIN_MS,
+                oxi::profile_photo_video::AVATAR_MAX_MS,
+                oxi::profile_photo_video::AVATAR_MIN_MS,
             ),
             Self::Tray(_) | Self::MessageEdit => (0, 0),
         }
@@ -172,10 +172,10 @@ pub(super) struct VideoEditorDialog {
 }
 
 /// Where the editor writes its pictures and copies is
-/// `quill::video_edit`'s folder; a copy made by an earlier edit lives
+/// `oxi::video_edit`'s folder; a copy made by an earlier edit lives
 /// there and can be replaced.
 fn is_editor_copy(path: &Path) -> bool {
-    let folder = quill::scratch::temp_work_dir("quill-video-edits");
+    let folder = oxi::scratch::temp_work_dir("oxi-video-edits");
     // The folder name, not its full path: an attachment path may be
     // canonicalized (`/private/var/...`, `\\?\...`) while the temp dir is not.
     let name = path.parent().and_then(Path::file_name);
@@ -195,7 +195,7 @@ impl VideoEditorDialog {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the editor on a tray video.
     pub(super) fn open_tray_video_editor(
         &mut self,
@@ -311,17 +311,17 @@ impl QuillApp {
         let for_set = matches!(target, EditorTarget::Set { .. });
         // A set's source the editor can't take: the editor goes and the
         // set box toasts, as tdesktop's `lng_bad_video` does.
-        if for_set && !info.is_some_and(|info| quill::sticker_video::accepts_source(&info)) {
+        if for_set && !info.is_some_and(|info| oxi::sticker_video::accepts_source(&info)) {
             self.close_video_editor(cx);
             self.close_kit_dialog_if_done(DialogKind::VideoEditor, window, cx);
-            self.set_note(StatusNote::error(quill::sticker_video::BAD_VIDEO_NOTE));
+            self.set_note(StatusNote::error(oxi::sticker_video::BAD_VIDEO_NOTE));
             cx.notify();
             return;
         }
         // An avatar's source too short or too thin says why and goes.
         if target == EditorTarget::Avatar
             && let Some(Err(error)) =
-                info.map(|info| quill::profile_photo_video::check_source(&info))
+                info.map(|info| oxi::profile_photo_video::check_source(&info))
         {
             self.close_video_editor(cx);
             self.close_kit_dialog_if_done(DialogKind::VideoEditor, window, cx);
@@ -338,9 +338,9 @@ impl QuillApp {
         };
         // An edit that only asked for a GIF has no range yet.
         let edits = if for_set {
-            quill::sticker_video::initial_edits(&info)
+            oxi::sticker_video::initial_edits(&info)
         } else if target == EditorTarget::Avatar {
-            quill::profile_photo_video::initial_edits(&info)
+            oxi::profile_photo_video::initial_edits(&info)
         } else {
             initial
                 .map(|edits| {
@@ -387,7 +387,7 @@ impl QuillApp {
         // before the answer removes its file with the answer.
         let worker = cx.background_spawn(async move {
             let frame =
-                quill::scratch::OwnedFile::new(render_frame(&source, at_ms, turns, flipped)?);
+                oxi::scratch::OwnedFile::new(render_frame(&source, at_ms, turns, flipped)?);
             let still = load_still(frame.path());
             Ok::<_, String>((frame, still))
         });
@@ -496,7 +496,7 @@ impl QuillApp {
         // Owned from the worker on: an encode whose editor went before the
         // answer removes its file with the answer.
         let worker = cx.background_spawn(async move {
-            render_edited(&encode_source, &effective, &info).map(quill::scratch::OwnedFile::new)
+            render_edited(&encode_source, &effective, &info).map(oxi::scratch::OwnedFile::new)
         });
         let job = self.spawn_scoped_in(window, cx, async move |this, cx| {
             let result = worker.await;
@@ -611,7 +611,7 @@ impl QuillApp {
                     replacement.file_name = mp4_name(&replacement.file_name);
                 }
                 replacement.path = output;
-                replacement.probe = quill::composer::ReplacementProbe::for_kind(replacement.kind);
+                replacement.probe = oxi::composer::ReplacementProbe::for_kind(replacement.kind);
                 extras.gif = GifMode::Off;
                 replacement.video_extras = extras;
                 self.probe_edit_replacement(cx);
@@ -624,13 +624,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_video_editor_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::VideoEditor, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::VideoEditor, |this, _, cx| {
                 this.close_video_editor(cx);
             });
         // Enter is "Done" (tdesktop `keyPressEvent`); Esc is the kit's close.
@@ -675,7 +675,7 @@ crate::ui::shell::register_dialogs! {
     VideoEditor => DialogSpec::new(
         5442,
         |app| app.composer_ui.send_box.video_editor.is_some(),
-        QuillApp::build_video_editor_dialog,
+        OxiApp::build_video_editor_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_video_editor(cx)),
@@ -694,7 +694,7 @@ mod tests {
 
     #[test]
     fn only_files_in_the_editor_folder_are_replaced() {
-        let dir = quill::scratch::temp_work_dir("quill-video-edits");
+        let dir = oxi::scratch::temp_work_dir("oxi-video-edits");
         assert!(is_editor_copy(&dir.join("edit-1.mp4")));
         assert!(!is_editor_copy(Path::new("/home/me/clip.mp4")));
         assert!(!is_editor_copy(Path::new("clip.mp4")));
@@ -702,7 +702,7 @@ mod tests {
 
     #[test]
     fn a_canonicalized_editor_copy_is_still_recognised() {
-        let dir = quill::scratch::temp_work_dir("quill-video-edits");
+        let dir = oxi::scratch::temp_work_dir("oxi-video-edits");
         let Some(name) = dir.file_name() else {
             panic!("the editor folder has a name");
         };

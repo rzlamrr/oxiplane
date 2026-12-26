@@ -8,7 +8,7 @@
 //! call into a new conference call (`ui::call_conference_ui`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_base::{Disableable, StyledExt};
 use gpui_kit::assets::IconName;
@@ -18,9 +18,9 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Icon, Sizable, h_flex};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::state::{AddPeopleEmpty, AddPeopleRow, AddPeopleView, ContactsView};
-use quill::telegram::envelope::CallState;
+use oxi::lang::{keys, tr};
+use oxi::state::{AddPeopleEmpty, AddPeopleRow, AddPeopleView, ContactsView};
+use oxi::telegram::envelope::CallState;
 
 /// A row's userpic (tdesktop `groupCallInviteMembersList` 42 px items
 /// carry a 36 px photo).
@@ -71,7 +71,7 @@ impl AddPeopleBox {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Add People" (tdesktop `Panel::addPeople`): only once connected.
     pub(super) fn open_call_add_people(&mut self, cx: &mut Context<Self>) {
         // A box over the call window waits for no one under the lock
@@ -282,7 +282,7 @@ impl QuillApp {
             .session()
             .and_then(|session| session.user_photo_path(user_id))
             .and_then(|path| {
-                quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+                oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
             });
         let muted = cx.theme().muted_foreground;
         let checked = row.checked;

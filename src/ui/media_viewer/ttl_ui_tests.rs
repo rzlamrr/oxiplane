@@ -1,32 +1,32 @@
 //! A timed photo opens alone in the viewer, starts its countdown and keeps
 //! Save and Forward away (needs the `demo-capture` feature for gpui-kit's
 //! test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::telegram::envelope::{
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::telegram::envelope::{
     MessageContent, MessageSelfDestruct, PhotoContent, PhotoSizeView, SelfDestructKind,
 };
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -36,7 +36,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 }
 
 fn add_photo(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     id: i64,
     kind: SelfDestructKind,
@@ -64,9 +64,9 @@ fn add_photo(
         });
         message.self_destruct = Some(MessageSelfDestruct {
             kind,
-            clock: quill::telegram::envelope::SelfDestructClock::from_ms(
+            clock: oxi::telegram::envelope::SelfDestructClock::from_ms(
                 expires_in_ms,
-                quill::state::unix_ms_now(),
+                oxi::state::unix_ms_now(),
             ),
         });
         history.messages.insert(id, message);
@@ -103,11 +103,11 @@ fn a_timed_photo_opens_alone_and_shows_its_countdown(cx: &mut TestAppContext) {
             .expect("message kept as expired notice");
         assert!(matches!(
             &msg.content,
-            quill::telegram::envelope::MessageContent::Action(action)
+            oxi::telegram::envelope::MessageContent::Action(action)
                 if matches!(
                     action.as_ref(),
-                    quill::telegram::envelope::ServiceAction::Expired(
-                        quill::telegram::envelope::ExpiredKind::Photo
+                    oxi::telegram::envelope::ServiceAction::Expired(
+                        oxi::telegram::envelope::ExpiredKind::Photo
                     )
                 )
         ));

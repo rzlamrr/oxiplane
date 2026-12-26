@@ -81,12 +81,12 @@ fn only_the_newest_check_counts() {
     let mut rig = Rig::new();
     let old = rig
         .driver
-        .check_group_username(ChatId(13), "quillchat")
+        .check_group_username(ChatId(13), "oxichat")
         .unwrap()
         .unwrap();
     let new = rig
         .driver
-        .check_group_username(ChatId(13), "quillchats")
+        .check_group_username(ChatId(13), "oxichats")
         .unwrap()
         .unwrap();
     let sent = rig.sent("checkChatUsername");
@@ -101,13 +101,13 @@ fn only_the_newest_check_counts() {
     assert_eq!(
         rig.driver
             .session
-            .group_username_verdict(ChatId(13), "quillchats"),
+            .group_username_verdict(ChatId(13), "oxichats"),
         Some(UsernameCheckResult::Occupied)
     );
     assert_eq!(
         rig.driver
             .session
-            .group_username_verdict(ChatId(13), "quillchat"),
+            .group_username_verdict(ChatId(13), "oxichat"),
         None
     );
 }
@@ -120,7 +120,7 @@ fn a_failed_check_is_recorded_until_the_next_one() {
     let mut rig = Rig::new();
     let check = rig
         .driver
-        .check_group_username(ChatId(13), "quillchat")
+        .check_group_username(ChatId(13), "oxichat")
         .unwrap()
         .unwrap();
     rig.ingest(&format!(
@@ -128,19 +128,19 @@ fn a_failed_check_is_recorded_until_the_next_one() {
         check.0
     ));
     let session = &rig.driver.session;
-    assert!(session.group_username_check_failed(ChatId(13), "quillchat"));
-    assert!(!session.group_username_check_failed(ChatId(13), "quillchats"));
+    assert!(session.group_username_check_failed(ChatId(13), "oxichat"));
+    assert!(!session.group_username_check_failed(ChatId(13), "oxichats"));
     assert!(matches!(
         session.groups.group_type.check,
         crate::state::UsernameCheck::Failed { .. }
     ));
     rig.driver
-        .check_group_username(ChatId(13), "quillchat")
+        .check_group_username(ChatId(13), "oxichat")
         .unwrap();
     assert!(
         !rig.driver
             .session
-            .group_username_check_failed(ChatId(13), "quillchat")
+            .group_username_check_failed(ChatId(13), "oxichat")
     );
 }
 
@@ -405,18 +405,18 @@ fn a_refused_check_send_is_recorded_as_failed() {
     rig.recorder.refuse_sends(true);
     assert!(
         rig.driver
-            .check_group_username(ChatId(13), "quillchat")
+            .check_group_username(ChatId(13), "oxichat")
             .is_err()
     );
     assert!(
         rig.driver
             .session
-            .group_username_check_failed(ChatId(13), "quillchat")
+            .group_username_check_failed(ChatId(13), "oxichat")
     );
     rig.recorder.refuse_sends(false);
     assert!(
         rig.driver
-            .check_group_username(ChatId(13), "quillchat")
+            .check_group_username(ChatId(13), "oxichat")
             .unwrap()
             .is_some(),
         "Save asks again"

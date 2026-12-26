@@ -22,9 +22,9 @@ and rule 6. Two shapes kept coming back in the state sweeps:
 - `poll`: a `loop`/`while` that sleeps on a bare timer and goes round
   again. It keeps waking while the window is hidden, the app is locked or
   the account is logged out. Wait for the event instead: a subscription or
-  observer, a channel, `wake_wait::sleep_or_wake` on a `quill::wake`
+  observer, a channel, `wake_wait::sleep_or_wake` on a `oxi::wake`
   signal (it sleeps until poked), or the frame clock
-  (`QuillApp::request_animation_tick`) for anything that only matters
+  (`OxiApp::request_animation_tick`) for anything that only matters
   while it is drawn.
 
 The sites in the tree when the check was added are in

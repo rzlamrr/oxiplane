@@ -10,18 +10,18 @@
 //! (`calls::muted_speech`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::group_call_panel::{MEMBER_ACTIVE, MEMBER_INACTIVE_STATUS, MEMBER_MUTED_ICON};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::{Icon, Sizable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::audio_level::{LEVEL_ANIMATION_MS, LevelAnimation};
-use quill::calls::speaker_levels::{SpeakerLook, row_blob_radii, row_userpic_scale};
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::ParsedGroupCallParticipant;
+use oxi::calls::audio_level::{LEVEL_ANIMATION_MS, LevelAnimation};
+use oxi::calls::speaker_levels::{SpeakerLook, row_blob_radii, row_userpic_scale};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::ParsedGroupCallParticipant;
 use std::path::Path;
 
 /// The member list's userpic size.
@@ -39,7 +39,7 @@ pub(super) fn can_sound(p: &ParsedGroupCallParticipant) -> bool {
     !p.is_muted_for_all_users || p.can_unmute_self
 }
 
-impl QuillApp {
+impl OxiApp {
     /// `p`'s speaking look now, with its level eased on the window clock.
     /// Power saving for calls holds the blobs still at rest, as tdesktop
     /// skips row level updates then.
@@ -60,7 +60,7 @@ impl QuillApp {
             }
             return RowSpeaker { look, level: 0. };
         }
-        if quill::power_saving::on(quill::power_saving::Flag::Calls) {
+        if oxi::power_saving::on(oxi::power_saving::Flag::Calls) {
             return RowSpeaker { look, level: 0. };
         }
         let clock = self.group_call_now_ms();
@@ -92,7 +92,7 @@ impl QuillApp {
             .live
             .as_ref()
             .is_some_and(|live| live.driver.group_call_levels_sounding(now));
-        if sounding && !quill::power_saving::on(quill::power_saving::Flag::Calls) {
+        if sounding && !oxi::power_saving::on(oxi::power_saving::Flag::Calls) {
             self.request_window_view_tick(view, window, 30, cx);
         }
     }
@@ -216,7 +216,7 @@ pub(super) fn muted_speech_hint(
         .child(arrow)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The hint's close button: it does not come back in this call.
     pub(super) fn dismiss_group_call_muted_hint(&mut self, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut()
@@ -242,7 +242,7 @@ impl QuillApp {
 mod tests {
     use super::{blob_color, can_sound};
     use crate::ui::group_call_panel::{MEMBER_ACTIVE, MEMBER_INACTIVE_STATUS, MEMBER_MUTED_ICON};
-    use quill::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
+    use oxi::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
 
     #[test]
     fn only_those_who_may_talk_sound() {

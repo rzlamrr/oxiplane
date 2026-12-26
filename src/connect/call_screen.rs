@@ -1,4 +1,4 @@
-//! The shared screen captured by Quill (`calls::capture::screen`): once
+//! The shared screen captured by Oxiplane (`calls::capture::screen`): once
 //! the chooser picked a source and the call's screen stream is set up (a
 //! group call's presentation is connected, or a 1:1 call with a
 //! transport shares its screen), the source is captured into the call's
@@ -136,7 +136,7 @@ impl SharedAudio {
     fn open(opener: Option<SystemAudioOpener>) -> Self {
         let mix = Arc::new(SystemAudioMix::default());
         let capture = DeviceThread::open(
-            "quill-system-audio",
+            "oxi-system-audio",
             &crate::wake::UPDATES,
             {
                 let mix = mix.clone();
@@ -156,12 +156,12 @@ impl SharedAudio {
 
 impl CallScreen {
     /// Use `opener` instead of the OS backend (tests, demos). Also turns
-    /// Quill's screen capture on in builds without a backend.
+    /// Oxiplane's screen capture on in builds without a backend.
     pub fn inject_opener(&mut self, opener: ScreenOpener) {
         self.opener = Some(opener);
     }
 
-    /// Whether Quill captures the shared screen (and so shows its own
+    /// Whether Oxiplane captures the shared screen (and so shows its own
     /// chooser). Unit tests
     /// never reach the real screen: there only an injected capture
     /// turns it on.
@@ -367,7 +367,7 @@ impl CallScreen {
         let options = ScreenOptions::default();
         let opener = self.opener.clone();
         let capture = DeviceThread::open(
-            "quill-screen-open",
+            "oxi-screen-open",
             &crate::wake::UPDATES,
             {
                 let source = source.clone();
@@ -491,7 +491,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         self.call_screen.inject_opener(opener);
     }
 
-    /// Which call's screen stream is set up for Quill's frames.
+    /// Which call's screen stream is set up for Oxiplane's frames.
     fn screen_wanted(&self) -> Option<CaptureTarget> {
         if let Some(call) = self.session.calls.active_call.as_ref() {
             let up = matches!(

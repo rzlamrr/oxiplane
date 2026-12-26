@@ -9,7 +9,7 @@
 //! One box shows at a time ([`CommunityBox`]); a box that leads to
 //! another replaces it, and Cancel goes back to the box it came from.
 //! Requests answer through `Session::communities` outcomes, drained in
-//! [`QuillApp::drain_communities`].
+//! [`OxiApp::drain_communities`].
 #![deny(clippy::indexing_slicing)]
 
 mod admins;
@@ -35,18 +35,18 @@ mod row_menu;
 #[cfg(test)]
 mod tests;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::*;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error;
 use gpui_kit::component::dialog::DialogContent;
 use gpui_kit::component::input::InputState;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::community_row::CommunityRowSummary;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{CommunityChatKind, CommunityMember};
+use oxi::clock::Instant;
+use oxi::community_row::CommunityRowSummary;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{CommunityChatKind, CommunityMember};
 
 pub(crate) use requests::UndoAction;
 pub(crate) use row_menu::RowMenu;
@@ -54,8 +54,8 @@ pub(crate) use row_menu::RowMenu;
 /// The Ungroup toggle through any driver: the note for a send the driver
 /// refuses, `None` when it went or another toggle is already out (the box
 /// closes either way).
-pub(super) fn send_ungroup<S: quill::connect::JsonSender>(
-    driver: &mut quill::connect::ConnectDriver<S>,
+pub(super) fn send_ungroup<S: oxi::connect::JsonSender>(
+    driver: &mut oxi::connect::ConnectDriver<S>,
     community_id: i64,
 ) -> Option<String> {
     driver
@@ -72,11 +72,11 @@ pub(super) fn send_ungroup<S: quill::connect::JsonSender>(
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CreateStep {
     Choosing,
-    Creating { request: quill::ids::RequestId },
+    Creating { request: oxi::ids::RequestId },
 }
 
 impl CreateStep {
-    fn waits_for(self, answer: quill::ids::RequestId) -> bool {
+    fn waits_for(self, answer: oxi::ids::RequestId) -> bool {
         self == Self::Creating { request: answer }
     }
 }
@@ -90,12 +90,12 @@ impl CreateStep {
 pub(crate) enum Ask {
     #[default]
     Idle,
-    Out(quill::ids::RequestId),
+    Out(oxi::ids::RequestId),
 }
 
 impl Ask {
     /// The box's request is still unanswered.
-    pub(super) fn busy(self, session: Option<&quill::state::Session>) -> bool {
+    pub(super) fn busy(self, session: Option<&oxi::state::Session>) -> bool {
         match self {
             Self::Idle => false,
             Self::Out(request) => session.is_some_and(|s| s.requests.get(request).is_some()),
@@ -198,7 +198,7 @@ pub(crate) enum CommunityBox {
     EditAdminRights {
         community_id: i64,
         user_id: i64,
-        rights: quill::telegram::envelope::CommunityAdminRights,
+        rights: oxi::telegram::envelope::CommunityAdminRights,
         can_be_edited: bool,
         is_new: bool,
         ask: Ask,
@@ -242,7 +242,7 @@ pub(crate) struct PendingBan {
     /// The `getCommunityMemberChats` ask this wait is for. The answer
     /// settles the wait only under this id; a newer ask for the same
     /// member replaces it (`drain_pending_ban`).
-    pub(crate) request: quill::ids::RequestId,
+    pub(crate) request: oxi::ids::RequestId,
     /// The box that was open when Ban was pressed (`open_dialog_name`):
     /// the warning opens only while it is still the one on screen.
     pub(crate) over: Option<&'static str>,
@@ -348,7 +348,7 @@ impl RequestsView {
 
 /// "1,200 members" / "5,300 subscribers" under a community chat.
 fn member_status(kind: CommunityChatKind, count: i32) -> String {
-    quill::lang::trn_decimal(
+    oxi::lang::trn_decimal(
         if kind == CommunityChatKind::Channel {
             keys::CHAT_STATUS_SUBSCRIBERS
         } else {
@@ -366,9 +366,9 @@ fn by_kind(kind: CommunityChatKind, group: Key, channel: Key, bot: Key) -> &'sta
     })
 }
 
-use quill::lang::Key;
+use oxi::lang::Key;
 
-impl QuillApp {
+impl OxiApp {
     fn community_chat_kind(&self, chat_id: i64) -> CommunityChatKind {
         self.session()
             .and_then(|s| s.community_chat_kind(chat_id))
@@ -396,7 +396,7 @@ impl QuillApp {
     pub(super) fn community_step_went(
         &mut self,
         community_id: Option<i64>,
-        sent: Result<Option<quill::ids::RequestId>, quill::connect::ConnectSendError>,
+        sent: Result<Option<oxi::ids::RequestId>, oxi::connect::ConnectSendError>,
     ) -> bool {
         match sent {
             Ok(Some(_)) => true,
@@ -572,7 +572,7 @@ impl QuillApp {
 
     /// The open box that stays for its answer holds its request: it reads
     /// busy until that request is answered.
-    pub(super) fn hold_community_ask(&mut self, request: quill::ids::RequestId) {
+    pub(super) fn hold_community_ask(&mut self, request: oxi::ids::RequestId) {
         if let Some(
             CommunityBox::Visibility { ask, .. }
             | CommunityBox::ConfirmAdd { ask, .. }
@@ -651,7 +651,7 @@ impl QuillApp {
         name: String,
         cx: &mut Context<Self>,
     ) {
-        let over = QuillShell::open_dialog_name(self);
+        let over = OxiShell::open_dialog_name(self);
         let Some(live) = self.live.as_mut() else {
             return;
         };

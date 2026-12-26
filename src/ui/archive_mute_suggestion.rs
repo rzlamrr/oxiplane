@@ -4,19 +4,19 @@
 //! Security settings. Closing it in any way dismisses the suggestion.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::folder_share::finish_dialog;
 use super::navigation::NavigationAction;
 use super::screen_chooser::bold_marked;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::archive_mute::ACTION;
-use quill::lang::{keys, tr};
+use oxi::archive_mute::ACTION;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn archive_mute_suggested(&self) -> bool {
         self.session().is_some_and(|s| {
             s.chat_list.archive_mute.suggestion_due(
@@ -46,12 +46,12 @@ impl QuillApp {
     }
 
     fn build_archive_mute_suggestion_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(
+        let on_close = OxiShell::on_close_kind(
             app,
             shell,
             DialogKind::ArchiveMuteSuggestion,
@@ -111,8 +111,8 @@ crate::ui::shell::register_dialogs! {
     /// The server's "archive and mute new chats" suggestion.
     ArchiveMuteSuggestion => DialogSpec::new(
         1420,
-        QuillApp::archive_mute_suggested,
-        QuillApp::build_archive_mute_suggestion_dialog,
+        OxiApp::archive_mute_suggested,
+        OxiApp::build_archive_mute_suggestion_dialog,
     )
     .close(|app, _, cx| app.dismiss_archive_mute_suggestion(cx)),
 }

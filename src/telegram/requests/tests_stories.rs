@@ -243,7 +243,7 @@ fn s2_post_story_options_match_1_8_67() {
                 "width_percentage": 30.0, "height_percentage": 9.0,
                 "rotation_angle": 0.0, "corner_radius_percentage": 20.0
             },
-            "type": { "@type": "inputStoryAreaTypeLink", "url": "https://t.me/quill" }
+            "type": { "@type": "inputStoryAreaTypeLink", "url": "https://t.me/oxi" }
         }]
     });
     let json = post_story(
@@ -265,7 +265,7 @@ fn s2_post_story_options_match_1_8_67() {
         v["areas"]["areas"][0]["type"]["@type"],
         "inputStoryAreaTypeLink"
     );
-    assert_eq!(v["areas"]["areas"][0]["type"]["url"], "https://t.me/quill");
+    assert_eq!(v["areas"]["areas"][0]["type"]["url"], "https://t.me/oxi");
     assert_eq!(v["active_period"], 172800);
     assert_eq!(v["is_posted_to_chat_page"], true);
     assert_eq!(v["protect_content"], true);

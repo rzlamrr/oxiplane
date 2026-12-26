@@ -4,13 +4,13 @@
 //!
 //! A public chat's video chat has a listener link and, for whoever can
 //! manage the call, a speaker link. The box opens once both answers are in
-//! (`quill::calls::share_links`): "Users with this link can speak" picks
+//! (`oxi::calls::share_links`): "Users with this link can speak" picks
 //! which link "Copy Speaker Link" / "Copy Listener Link" copies, and a chat
 //! in "Share to" gets the link in its message box, unsent, as every other
-//! link Quill shares (`DeepLinkAction::ShareDraft`).
+//! link Oxiplane shares (`DeepLinkAction::ShareDraft`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::group_call_state::CallBox;
 use crate::ui::status_note::StatusNote;
@@ -19,20 +19,20 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::{ActiveTheme, Sizable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::share_links::{InviteRowAction, InviteRowFacts, copy_label, invite_row_action};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::send_rights::{SendKind, SendRights};
-use quill::state::{ActiveGroupCall, ChatSummary, DeepLinkAction};
-use quill::telegram::envelope::{ChatKind, MessageSender};
+use oxi::calls::share_links::{InviteRowAction, InviteRowFacts, copy_label, invite_row_action};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::send_rights::{SendKind, SendRights};
+use oxi::state::{ActiveGroupCall, ChatSummary, DeepLinkAction};
+use oxi::telegram::envelope::{ChatKind, MessageSender};
 
 /// Chats offered under "Share to", as in the link share chooser.
 const SHARE_CHOICES: usize = 14;
 
 /// tdesktop `lng_group_invite_copied`.
-pub(super) const LINK_COPIED: quill::lang::Key = keys::GROUP_INVITE_COPIED;
+pub(super) const LINK_COPIED: oxi::lang::Key = keys::GROUP_INVITE_COPIED;
 
-impl QuillApp {
+impl OxiApp {
     /// The chat a video chat belongs to.
     pub(super) fn group_call_chat(&self, call: &ActiveGroupCall) -> Option<&ChatSummary> {
         let session = self.session()?;
@@ -55,8 +55,8 @@ impl QuillApp {
         });
         let can_send_other = match (self.session(), chat) {
             (Some(session), Some(chat)) => {
-                let now = quill::clock::SystemTime::now()
-                    .duration_since(quill::clock::UNIX_EPOCH)
+                let now = oxi::clock::SystemTime::now()
+                    .duration_since(oxi::clock::UNIX_EPOCH)
                     .map_or(0, |d| d.as_secs() as i64);
                 SendRights::for_chat(session, chat, now).allows(SendKind::Stickers)
             }
@@ -208,7 +208,7 @@ impl QuillApp {
                     .take(SHARE_CHOICES)
                     .map(|chat| {
                         let photo = session.chat_photo_path(chat.id).and_then(|path| {
-                            quill::local_path::sandboxed_display_path(
+                            oxi::local_path::sandboxed_display_path(
                                 path,
                                 &self.media_display_roots(),
                             )

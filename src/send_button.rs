@@ -7,7 +7,7 @@
 #![deny(clippy::indexing_slicing)]
 
 /// What the button currently is. Mirrors `SendButton::Type`; `Stop` and
-/// `Cancel` have no Quill counterpart yet.
+/// `Cancel` have no Oxiplane counterpart yet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SendButtonKind {
     /// Microphone (voice message) or camera (round video message).
@@ -64,7 +64,7 @@ pub fn send_button_kind(inputs: SendButtonInputs) -> SendButtonKind {
 impl SendButtonKind {
     /// The send-options (right-click / long-press) menu exists for Send and
     /// Schedule only: Save, Record and the slow-mode counter have none
-    /// (`sendButtonMenuDetails` returns no details for them; Quill keeps it
+    /// (`sendButtonMenuDetails` returns no details for them; Oxiplane keeps it
     /// on Schedule so the send time can still be changed).
     pub fn has_send_menu(self) -> bool {
         matches!(self, SendButtonKind::Send | SendButtonKind::Schedule)

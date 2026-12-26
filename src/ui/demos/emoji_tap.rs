@@ -12,15 +12,15 @@
 //!   (`report_visible_history`).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::emoji_interaction::EmojiEffect;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::state::RequestPurpose;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::emoji_interaction::EmojiEffect;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::state::RequestPurpose;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
@@ -29,13 +29,13 @@ register_demos![
         "ready-emoji-tap-effect",
         "screenshot demo — a lone emoji's tap effect"
     )
-    .setup(QuillApp::demo_emoji_tap)
+    .setup(OxiApp::demo_emoji_tap)
     .timing(1700, 3000),
     DemoSpec::chats(
         "ready-emoji-read-effect",
         "screenshot demo — an unread lone emoji plays its effect when read"
     )
-    .setup(QuillApp::demo_emoji_read)
+    .setup(OxiApp::demo_emoji_read)
     .timing(1500, 3000)
 ];
 
@@ -49,13 +49,13 @@ const UNREAD_MESSAGE: i64 = 9_202;
 /// played over a message on screen).
 const TAP_AFTER: Duration = Duration::from_millis(700);
 
-impl QuillApp {
+impl OxiApp {
     fn demo_emoji_tap(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         let path = demo_media_allowlist().join("demo-sticker.tgs");
         let file = demo_file_json(EFFECT_FILE, &path.to_string_lossy(), true);
@@ -108,7 +108,7 @@ impl QuillApp {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         let path = demo_media_allowlist().join("demo-sticker.tgs");
         let file = demo_file_json(EFFECT_FILE, &path.to_string_lossy(), true);

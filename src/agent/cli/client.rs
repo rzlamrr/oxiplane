@@ -1,4 +1,4 @@
-//! One request to the running Quill: connect, authenticate, send a
+//! One request to the running Oxiplane: connect, authenticate, send a
 //! `tools/call` (or any method), read its answer.
 
 use super::{Exit, Failure};
@@ -26,7 +26,7 @@ impl From<Refused> for Failure {
     }
 }
 
-/// Call tool `name` with `arguments` in the running Quill; returns the MCP
+/// Call tool `name` with `arguments` in the running Oxiplane; returns the MCP
 /// `tools/call` result.
 pub fn call_tool(
     name: &str,
@@ -54,7 +54,7 @@ pub(super) fn no_data_folder() -> Failure {
     )
 }
 
-/// Send one request to the Quill at `endpoint` (whose token is under
+/// Send one request to the Oxiplane at `endpoint` (whose token is under
 /// `root`) and return its `result`.
 pub(super) fn request_at(
     root: &Path,

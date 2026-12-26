@@ -1,17 +1,17 @@
 //! group call overlay rendering.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::initials_avatar;
 use super::*;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{ActiveGroupCall, HistoryMessage};
-use quill::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
-impl QuillApp {
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{ActiveGroupCall, HistoryMessage};
+use oxi::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
+impl OxiApp {
     /// Phase C3a: group-call overlay — the voice-chat card above
     /// everything else. **Signaling only**: no audio/video transport
     /// exists yet (Phase C2), so the card always carries the honest
@@ -54,7 +54,7 @@ impl QuillApp {
         if !call.my_video.is_enabled() {
             return div().child(initials_avatar(name, 56.)).into_any_element();
         }
-        let key = quill::calls::live_video::LiveKey::Local { call_id: call.id };
+        let key = oxi::calls::live_video::LiveKey::Local { call_id: call.id };
         match self
             .group_tile_player(key, cx)
             .filter(|player| player.has_live_frame())
@@ -125,7 +125,7 @@ impl QuillApp {
                 let sender = self.group_call_participant_name(&message.sender_id);
                 // The sender is isolated, so the message's own first letter sets
                 // the line's direction and a Hebrew message reads right to left.
-                let line = format!("{}: {}", quill::text::isolate(&sender), message.text);
+                let line = format!("{}: {}", oxi::text::isolate(&sender), message.text);
                 list = list.child(super::bidi_line::aligned_block(line).text_xs());
             }
             section = section.child(list);
@@ -303,8 +303,8 @@ impl QuillApp {
         message: &HistoryMessage,
         is_active: bool,
         was_missed: bool,
-        session: Option<&quill::state::Session>,
-        cx: &mut Context<QuillApp>,
+        session: Option<&oxi::state::Session>,
+        cx: &mut Context<OxiApp>,
     ) -> impl IntoElement {
         let joining = session.is_some_and(|s| s.calls.pending_conference.is_some());
         let mut inner = div().flex().flex_col().items_center().gap_2();

@@ -14,7 +14,7 @@ VALUES = {
     'lng_copy': {'': 'Copy'},
     'lng_add_to_group': {'': 'Add to group'},
     'lng_chats': {'one': '{count} chat', 'other': '{count} chats'},
-    'qll_unique': {'': 'Quill only'},
+    'qll_unique': {'': 'Oxiplane only'},
 }
 
 
@@ -71,9 +71,9 @@ class LngReuse(unittest.TestCase):
         self.assertEqual(partial, [])
 
     def test_lng_key_added_later_flags_the_older_qll_key(self):
-        found, _ = problems({'lng_quill': {'': 'Quill only'}})
+        found, _ = problems({'lng_oxi': {'': 'Oxiplane only'}})
         self.assertEqual(kinds(found), [['LNG-REUSE', 'qll_unique']])
-        self.assertIn('repeats lng_quill', found[0])
+        self.assertIn('repeats lng_oxi', found[0])
         self.assertIn('remove qll_unique', found[0])
 
 

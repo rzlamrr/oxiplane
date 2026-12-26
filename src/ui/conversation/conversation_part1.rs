@@ -3,10 +3,10 @@
 use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::chrome::frame::ConversationFrame;
-use quill::lang::{keys, tr};
-use quill::oxi::look::ComposerButton;
+use oxi::lang::{keys, tr};
+use oxi::oxi::look::ComposerButton;
 
-impl QuillApp {
+impl OxiApp {
     /// One part of the open chat's column: the composer
     /// (`ConversationPart::Bottom`) renders as its own cached slice, so
     /// typing and the caret's blink don't rebuild the history
@@ -606,7 +606,7 @@ impl QuillApp {
         // Channel comments / group reply thread of the open chat.
         let thread_open = open
             .and_then(|id| session.and_then(|s| s.thread_for_chat(id)))
-            .filter(|thread| !matches!(thread.status, quill::state::ThreadStatus::Failed(_)));
+            .filter(|thread| !matches!(thread.status, oxi::state::ThreadStatus::Failed(_)));
         let thread_pending = session.is_some_and(Session::thread_unavailable);
         // Saved Messages: the sublist list, one sublist or a tag filter.
         let saved_mode = self.saved_mode();
@@ -658,14 +658,14 @@ impl QuillApp {
                 self.history.rows_key = Some(key);
                 let failed = self
                     .saved_history()
-                    .is_some_and(|(_, history)| history.older == quill::state::OlderEnd::Failed)
+                    .is_some_and(|(_, history)| history.older == oxi::state::OlderEnd::Failed)
                     .then_some(super::older_retry::OlderRetryFor::Saved);
                 super::older_retry::with_older_retry(list, failed, cx)
             } else if thread_pending {
                 pane(self.thread_status_pane(cx))
             } else if let Some(thread) = thread_open {
                 let (key, rows) = self.thread_rows_input(thread, highlight_id);
-                let failed = (thread.history.older == quill::state::OlderEnd::Failed)
+                let failed = (thread.history.older == oxi::state::OlderEnd::Failed)
                     .then_some(super::older_retry::OlderRetryFor::Thread);
                 let newer = thread
                     .history
@@ -719,7 +719,7 @@ impl QuillApp {
                     let (key, rows) =
                         self.topic_rows_input(open, open_topic, topic_history, highlight_id);
                     let failed = topic_history
-                        .is_some_and(|h| h.older == quill::state::OlderEnd::Failed)
+                        .is_some_and(|h| h.older == oxi::state::OlderEnd::Failed)
                         .then_some(super::older_retry::OlderRetryFor::Topic);
                     let newer = topic_history
                         .is_some_and(|h| h.newer_failed())
@@ -828,7 +828,7 @@ impl QuillApp {
 
 /// The first page failed or timed out: the reason and Retry.
 #[inline(never)]
-fn history_load_failed(cx: &mut Context<QuillApp>) -> AnyElement {
+fn history_load_failed(cx: &mut Context<OxiApp>) -> AnyElement {
     div()
         .id("history-load-failed")
         .flex_1()

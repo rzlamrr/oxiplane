@@ -2,13 +2,13 @@
 //! and a row being renamed.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::settings::{add_account, list_accounts, safe_app_root};
+use oxi::settings::{add_account, list_accounts, safe_app_root};
 
 /// Three accounts in the demo's throwaway data root, the dialog open.
-fn open_with_accounts(app: &mut QuillApp, cx: &mut Context<QuillApp>) {
+fn open_with_accounts(app: &mut OxiApp, cx: &mut Context<OxiApp>) {
     if let Some(root) = safe_app_root() {
         for name in ["Work", "Family"] {
             let _ = add_account(&root, name);

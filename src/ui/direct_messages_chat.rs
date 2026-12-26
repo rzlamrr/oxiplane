@@ -5,19 +5,19 @@
 //! card stands in an empty private chat with a user who charges.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::locked_intro::{IntroPiece, LockedIntro};
-use quill::premium_hub::group_digits;
-use quill::state::{ChatSummary, Session};
-use quill::suggested_posts::DirectMessagesRole;
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::locked_intro::{IntroPiece, LockedIntro};
+use oxi::premium_hub::group_digits;
+use oxi::state::{ChatSummary, Session};
+use oxi::suggested_posts::DirectMessagesRole;
+use oxi::telegram::envelope::ChatKind;
 
 /// The channel behind `chat_id` when it is that channel's direct messages.
 fn writer_channel(session: &Session, chat_id: ChatId) -> Option<ChatId> {
@@ -25,7 +25,7 @@ fn writer_channel(session: &Session, chat_id: ChatId) -> Option<ChatId> {
     session.chat_direct_messages_chat(chat_id)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The channel to go back to from its open direct messages.
     pub(super) fn direct_messages_channel(&self) -> Option<ChatId> {
         let session = self.session()?;

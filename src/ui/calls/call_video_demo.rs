@@ -2,25 +2,25 @@
 //! call, no camera): Maya's camera fills the call window and your camera
 //! sits mirrored in the corner, both pictures sent at 30 fps through live
 //! feeds. The call window opens beside the main window; capture it with
-//! `QUILL_DEMO_CAPTURE_WINDOWS=1`. `QUILL_DEMO_SCREEN=1`: Maya shares her
-//! screen instead. `QUILL_DEMO_DEVICES=1`: the device menu is open.
-//! `QUILL_DEMO_VOICE=1`: the call started as a voice call and both
-//! cameras were turned on mid-call. `QUILL_DEMO_BATTERY=1`: Maya's
+//! `OXI_DEMO_CAPTURE_WINDOWS=1`. `OXI_DEMO_SCREEN=1`: Maya shares her
+//! screen instead. `OXI_DEMO_DEVICES=1`: the device menu is open.
+//! `OXI_DEMO_VOICE=1`: the call started as a voice call and both
+//! cameras were turned on mid-call. `OXI_DEMO_BATTERY=1`: Maya's
 //! battery is low.
 #![deny(clippy::indexing_slicing)]
 
 use super::demo_feed::{DemoFeed, demo_feed};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::demo_media_allowlist;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::calls::engine::{MediaDevice, MediaDeviceKind, RemoteVideoState};
-use quill::calls::live_video::LiveKey;
-use quill::clock::Instant;
-use quill::diagnostics::DiagnosticSink;
-use quill::state::{ActiveCall, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{CallState, ReadyParams};
+use oxi::calls::engine::{MediaDevice, MediaDeviceKind, RemoteVideoState};
+use oxi::calls::live_video::LiveKey;
+use oxi::clock::Instant;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::state::{ActiveCall, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{CallState, ReadyParams};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -34,12 +34,12 @@ register_demos![
         "ready-video-call",
         "screenshot demo — 1:1 video call window with your mirrored camera"
     )
-    .setup(QuillApp::demo_video_call),
+    .setup(OxiApp::demo_video_call),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_video_call(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
-        let screen = std::env::var_os("QUILL_DEMO_SCREEN").is_some();
+        let screen = std::env::var_os("OXI_DEMO_SCREEN").is_some();
         self.demo_high_contrast(cx);
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -60,7 +60,7 @@ impl QuillApp {
                 self.demo_ui.group_feeds.insert(key, feed);
             }
         }
-        if std::env::var_os("QUILL_DEMO_DEVICES").is_some() {
+        if std::env::var_os("OXI_DEMO_DEVICES").is_some() {
             self.demo_ui.call_devices = Some(demo_devices());
             self.demo_ui.selected_devices = (Some("mic-1".into()), Some("spk-1".into()));
         }
@@ -68,7 +68,7 @@ impl QuillApp {
     }
 }
 
-/// The devices the menu lists under `QUILL_DEMO_DEVICES=1`.
+/// The devices the menu lists under `OXI_DEMO_DEVICES=1`.
 fn demo_devices() -> Vec<MediaDevice> {
     let device = |id: &str, name: &str, kind| MediaDevice {
         id: id.into(),
@@ -112,8 +112,8 @@ pub(in crate::ui) fn seed_video_call(
         id: CALL,
         user_id: PEER,
         is_outgoing: true,
-        is_video: std::env::var_os("QUILL_DEMO_VOICE").is_none(),
-        progress: quill::state::CallProgress::first(
+        is_video: std::env::var_os("OXI_DEMO_VOICE").is_none(),
+        progress: oxi::state::CallProgress::first(
             CallState::Ready(ReadyParams {
                 encryption_key: Vec::new(),
                 library_versions: Vec::new(),
@@ -126,16 +126,16 @@ pub(in crate::ui) fn seed_video_call(
             ready_at,
         ),
         started_at: ready_at,
-        action: quill::state::CallAction::Idle,
-        transport: quill::state::CallTransport::Connected(Default::default()),
+        action: oxi::state::CallAction::Idle,
+        transport: oxi::state::CallTransport::Connected(Default::default()),
         signaling_queue: Vec::new(),
         signaling_dropped: 0,
         muted: false,
-        video: quill::state::LocalVideo::Camera,
+        video: oxi::state::LocalVideo::Camera,
         remote_video,
         remote_screen,
         remote_audio_muted: false,
-        remote_battery_low: std::env::var_os("QUILL_DEMO_BATTERY").is_some(),
+        remote_battery_low: std::env::var_os("OXI_DEMO_BATTERY").is_some(),
         signal_bars: Some(3),
         media_note: None,
     });

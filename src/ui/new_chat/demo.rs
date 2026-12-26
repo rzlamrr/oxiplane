@@ -3,49 +3,49 @@
 //! over a channel the session reports as just made.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::{ChatId, RequestId};
-use quill::new_chat::{CreationOutcome, NewChatBack, NewChatKind, NewChatStage};
-use quill::state::NewChatCreation;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::UsernameCheckResult;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::{ChatId, RequestId};
+use oxi::new_chat::{CreationOutcome, NewChatBack, NewChatKind, NewChatStage};
+use oxi::state::NewChatCreation;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::UsernameCheckResult;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 register_demos![
     DemoSpec::chats("ready-new-group", "screenshot demo — New Group")
-        .setup(QuillApp::demo_new_group),
+        .setup(OxiApp::demo_new_group),
     DemoSpec::chats(
         "ready-new-group-members",
         "screenshot demo — New Group members"
     )
-    .setup(QuillApp::demo_new_group_members),
+    .setup(OxiApp::demo_new_group_members),
     DemoSpec::chats(
         "ready-new-group-auto-delete",
         "screenshot demo — New Group auto-delete"
     )
-    .setup(QuillApp::demo_new_group_auto_delete),
+    .setup(OxiApp::demo_new_group_auto_delete),
     DemoSpec::chats("ready-new-channel", "screenshot demo — New Channel")
-        .setup(QuillApp::demo_new_channel),
+        .setup(OxiApp::demo_new_channel),
     DemoSpec::chats(
         "ready-new-channel-type",
         "screenshot demo — New Channel type"
     )
-    .setup(QuillApp::demo_new_channel_type),
+    .setup(OxiApp::demo_new_channel_type),
     DemoSpec::chats(
         "ready-new-channel-private",
         "screenshot demo — New Channel private"
     )
-    .setup(QuillApp::demo_new_channel_private),
+    .setup(OxiApp::demo_new_channel_private),
     DemoSpec::chats(
         "ready-new-channel-subscribers",
         "screenshot demo — New Channel subscribers"
     )
-    .setup(QuillApp::demo_new_channel_subscribers),
+    .setup(OxiApp::demo_new_channel_subscribers),
 ];
 
 /// The channel the demos pretend was just created.
@@ -61,9 +61,9 @@ const CONTACTS: [(i64, &str, &str); 5] = [
     (9_205, "Lena", "Novak"),
 ];
 /// The link the type demo types.
-pub(super) const LINK: &str = "quillnotes";
+pub(super) const LINK: &str = "oxinotes";
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ingest(&mut self, updates: &[String]) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
@@ -90,7 +90,7 @@ impl QuillApp {
         self.demo_ingest(&updates);
         let ids: Vec<i64> = CONTACTS.iter().map(|(id, ..)| *id).collect();
         if let Some(session) = self.demo_session.as_mut() {
-            session.users_state.contacts = quill::state::fetch::Fetch::Ready(ids.clone());
+            session.users_state.contacts = oxi::state::fetch::Fetch::Ready(ids.clone());
         }
         ids.into_iter().take(picked).collect()
     }
@@ -204,9 +204,9 @@ impl QuillApp {
         if let Some(session) = self.demo_session.as_mut() {
             session.groups.invite_links.insert(
                 NEW_CHANNEL,
-                quill::state::InviteLinkFetch::Loaded(quill::state::InviteLinkList {
+                oxi::state::InviteLinkFetch::Loaded(oxi::state::InviteLinkList {
                     total_count: 1,
-                    links: vec![quill::telegram::envelope::ParsedChatInviteLink {
+                    links: vec![oxi::telegram::envelope::ParsedChatInviteLink {
                         invite_link: "https://t.me/+QnOtEs7xY2a".to_string(),
                         name: String::new(),
                         creator_user_id: 0,

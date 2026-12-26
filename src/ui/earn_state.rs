@@ -3,13 +3,13 @@
 //! sliders and the info-panel pages to go back to.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::*;
-use quill::earn::{EarnPeer, ProgramInfo, TonTx};
-use quill::lang::{keys, tr};
-use quill::premium_hub::StarTx;
+use oxi::earn::{EarnPeer, ProgramInfo, TonTx};
+use oxi::lang::{keys, tr};
+use oxi::premium_hub::StarTx;
 
 /// What a locked switch needs boosts for (tdesktop `AskBoostReason`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -102,9 +102,9 @@ pub(crate) struct EarnUi {
 /// column back, or it would come back on switch-back with neither.
 impl crate::ui::on_screen::Farewell for EarnUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         window: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         app.close_earn_boxes(window, cx);
         if app.earn_layer_open() {
@@ -114,7 +114,7 @@ impl crate::ui::on_screen::Farewell for EarnUi {
 }
 
 impl EarnUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         Self {
             amount: cx.new(|cx| {
                 InputState::new(window, cx)

@@ -3,39 +3,39 @@
 //! render (needs the `demo-capture` feature for gpui-kit's test support).
 use super::calls::{BackgroundRing, RingNotice, RingPrompt};
 use super::{AccountUnread, BackgroundClient, ClientStage, Down, PendingOpen};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::call_sounds::CallSound;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::shell::DialogKind;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::AppContext;
 use gpui_kit::component::Root;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext, px, size};
-use quill::clock::Instant;
-use quill::ids::{AccountKey, ChatId};
-use quill::notify::NotificationAction;
-use quill::notify_accounts::ChatClick;
-use quill::notify_call::{CallNotificationAction, CallPick};
+use oxi::clock::Instant;
+use oxi::ids::{AccountKey, ChatId};
+use oxi::notify::NotificationAction;
+use oxi::notify_accounts::ChatClick;
+use oxi::notify_call::{CallNotificationAction, CallPick};
 use std::time::Duration;
 
-pub(super) fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+pub(super) fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, _, vcx) = new_app_shell(cx);
     (app, vcx)
 }
 
 fn new_app_shell(
     cx: &mut TestAppContext,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -162,7 +162,7 @@ fn an_older_call_summary_does_not_silence_another_accounts_ring(cx: &mut TestApp
         session.calls.active_call = None;
         // A 1:1 call ended on this account; its window closed with the
         // summary still there.
-        session.calls.summary = Some(quill::state::CallSummary {
+        session.calls.summary = Some(oxi::state::CallSummary {
             call_id: 5,
             user_id: 12,
             is_outgoing: true,
@@ -170,10 +170,10 @@ fn an_older_call_summary_does_not_silence_another_accounts_ring(cx: &mut TestApp
             duration_secs: 30,
             had_audio: true,
             end_line: String::new(),
-            end: quill::state::CallEnd::Ended,
-            rating: quill::state::CallRating::NotNeeded,
-            debug_information: quill::state::CallUpload::NotNeeded,
-            log: quill::state::CallUpload::NotNeeded,
+            end: oxi::state::CallEnd::Ended,
+            rating: oxi::state::CallRating::NotNeeded,
+            debug_information: oxi::state::CallUpload::NotNeeded,
+            log: oxi::state::CallUpload::NotNeeded,
             final_transport: None,
             reconnect_attempts: 0,
             muted: false,
@@ -199,7 +199,7 @@ fn the_end_chime_of_a_call_does_not_cut_another_accounts_ring(cx: &mut TestAppCo
             panic!("the demo has a session");
         };
         session.calls.active_call = None;
-        session.calls.summary = Some(quill::state::CallSummary {
+        session.calls.summary = Some(oxi::state::CallSummary {
             call_id: 5,
             user_id: 12,
             is_outgoing: true,
@@ -207,10 +207,10 @@ fn the_end_chime_of_a_call_does_not_cut_another_accounts_ring(cx: &mut TestAppCo
             duration_secs: 30,
             had_audio: true,
             end_line: String::new(),
-            end: quill::state::CallEnd::Ended,
-            rating: quill::state::CallRating::NotNeeded,
-            debug_information: quill::state::CallUpload::NotNeeded,
-            log: quill::state::CallUpload::NotNeeded,
+            end: oxi::state::CallEnd::Ended,
+            rating: oxi::state::CallRating::NotNeeded,
+            debug_information: oxi::state::CallUpload::NotNeeded,
+            log: oxi::state::CallUpload::NotNeeded,
             final_transport: None,
             reconnect_attempts: 0,
             muted: false,
@@ -227,7 +227,7 @@ fn the_end_chime_of_a_call_does_not_cut_another_accounts_ring(cx: &mut TestAppCo
 
 #[gpui_kit::test]
 fn the_main_menu_counts_the_other_accounts(cx: &mut TestAppContext) {
-    quill::lang::isolate_thread();
+    oxi::lang::isolate_thread();
     let (app, mut vcx) = new_app(cx);
     let draw_main_menu = |vcx: &mut VisualTestContext| {
         vcx.update(|window, cx| {
@@ -267,7 +267,7 @@ fn the_main_menu_counts_the_other_accounts(cx: &mut TestAppContext) {
 }
 
 /// A demo chat that is not the open one.
-fn closed_chat(session: &quill::state::Session) -> ChatId {
+fn closed_chat(session: &oxi::state::Session) -> ChatId {
     *session
         .main_order
         .iter()
@@ -436,7 +436,7 @@ fn a_click_after_an_account_switch_runs_on_the_account_it_was_shown_for(cx: &mut
     });
     app.update_in(&mut vcx, |app, _, cx| {
         // The click arrived while `shown_for` was on screen (a Linux
-        // listener thread or a Quill notification window queued it).
+        // listener thread or a Oxiplane notification window queued it).
         app.delivery
             .notify_clicks
             .lock()
@@ -586,7 +586,7 @@ fn a_call_on_another_account_can_be_answered_from_the_lock_screen(cx: &mut TestA
 /// only a failed one is started again, and each reads as its status.
 #[test]
 fn a_down_client_reads_as_its_status_and_only_a_failed_one_retries() {
-    use quill::notify_accounts::BackgroundStatus;
+    use oxi::notify_accounts::BackgroundStatus;
     let failed = client(Down::Failed("x".into()), 0);
     assert!(failed.retryable());
     assert_eq!(failed.stage.status(), BackgroundStatus::Failed("x".into()));
@@ -611,7 +611,7 @@ fn another_accounts_message_asks_for_attention_without_a_render(cx: &mut TestApp
     vcx.run_until_parked();
     attention_asks::take();
     app.update(&mut vcx, |app, cx| {
-        let drain = quill::notify_accounts::NotifyDrain {
+        let drain = oxi::notify_accounts::NotifyDrain {
             attention: true,
             ..Default::default()
         };
@@ -619,7 +619,7 @@ fn another_accounts_message_asks_for_attention_without_a_render(cx: &mut TestApp
     });
     assert_eq!(attention_asks::take(), 1);
     app.update(&mut vcx, |app, cx| {
-        let quiet = quill::notify_accounts::NotifyDrain::default();
+        let quiet = oxi::notify_accounts::NotifyDrain::default();
         app.deliver_background(&other_account(), quiet, cx);
     });
     assert_eq!(

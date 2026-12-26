@@ -7,12 +7,12 @@
 
 use super::*;
 use crate::ui::status_note::{NoteClick, StatusNote};
-use quill::emoji_status_selector::{
+use oxi::emoji_status_selector::{
     MenuStatusAction, StatusUndo, menu_status_action, status_undo, undo_change,
 };
-use quill::lang::tr_with;
+use oxi::lang::tr_with;
 
-impl QuillApp {
+impl OxiApp {
     /// The status item a custom emoji's menu shows: none without Premium.
     pub(in crate::ui) fn menu_status_action(&self, emoji: Option<i64>) -> Option<MenuStatusAction> {
         let premium = self.session().is_some_and(|s| s.has_paid_premium());
@@ -57,7 +57,7 @@ impl QuillApp {
 
     /// The toast's Undo: put back the status the change replaced.
     pub(in crate::ui) fn undo_emoji_status(&mut self, undo: StatusUndo, cx: &mut Context<Self>) {
-        let now = i64::try_from(quill::state::unix_ms_now() / 1000).unwrap_or(i64::MAX);
+        let now = i64::try_from(oxi::state::unix_ms_now() / 1000).unwrap_or(i64::MAX);
         let (emoji, secs) = undo_change(undo, now);
         self.change_emoji_status_for(emoji, secs, cx);
     }
@@ -67,7 +67,7 @@ impl QuillApp {
 pub(in crate::ui) fn with_status_item(
     menu: gpui_kit::component::menu::PopupMenu,
     action: Option<MenuStatusAction>,
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
 ) -> gpui_kit::component::menu::PopupMenu {
     let Some(action) = action else {
         return menu;

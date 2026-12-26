@@ -1,22 +1,22 @@
 //! A click on the picture beside a poll option.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::media_viewer::ViewerSource;
-use quill::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView, PollOptionMedia};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::media_viewer::ViewerSource;
+use oxi::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView, PollOptionMedia};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-showcase");
     let handle = cx.open_window(size(px(1000.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| crate::ui::shell::QuillShell::new(view));
+        let shell = cx.new(|_| crate::ui::shell::OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().unwrap();
@@ -24,7 +24,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 }
 
 /// The first poll of the demo session, with media on its first options.
-fn poll_with_media(app: &mut QuillApp, media: [PollOptionMedia; 2]) -> (ChatId, MessageId) {
+fn poll_with_media(app: &mut OxiApp, media: [PollOptionMedia; 2]) -> (ChatId, MessageId) {
     let session = app.demo_session.as_mut().expect("demo session");
     for history in session.histories.values_mut() {
         for message in history.messages.values_mut() {
@@ -97,7 +97,7 @@ fn a_new_add_clears_the_last_refusal(cx: &mut TestAppContext) {
         let (chat, message) = poll_with_media(app, [photo(), photo()]);
         app.open_poll_add_option(chat, message, window, cx);
         app.submit_poll_add_option(cx);
-        let refused = |app: &QuillApp| {
+        let refused = |app: &OxiApp| {
             app.message_ui
                 .poll_add_option
                 .as_ref()

@@ -6,7 +6,7 @@
 
 use super::paint::{Brush, PALETTE};
 use super::{Mode, PaintTool, Panel, Stage, StoryEditor, TextEdit};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::media_panel::PanelTab;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -14,9 +14,9 @@ use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, trn};
-use quill::story_composer::StoryExpiry;
-use quill::story_scene::{Alignment, ShapeKind, TextStyle, Typeface};
+use oxi::lang::{keys, tr, trn};
+use oxi::story_composer::StoryExpiry;
+use oxi::story_scene::{Alignment, ShapeKind, TextStyle, Typeface};
 
 /// tdesktop `photoEditorBar`: 48 high, at most 422 wide, pill shaped.
 pub(super) const BAR_HEIGHT: f32 = 48.0;
@@ -108,7 +108,7 @@ pub(super) fn period_hours(expiry: StoryExpiry) -> i64 {
     i64::from(expiry.seconds() / 3600)
 }
 
-impl QuillApp {
+impl OxiApp {
     fn edit_story(&mut self, cx: &mut Context<Self>, change: impl FnOnce(&mut StoryEditor)) {
         if let Some(editor) = self.stories.editor.as_deref_mut() {
             change(editor);
@@ -299,7 +299,7 @@ impl QuillApp {
             || editor.selected().iter().any(|number| {
                 matches!(
                     editor.scene.item(*number).map(|item| &item.kind),
-                    Some(quill::story_scene::ItemKind::Text(_))
+                    Some(oxi::story_scene::ItemKind::Text(_))
                 )
             });
         // The unlocked video's trim strip takes the colour line's place
@@ -468,8 +468,8 @@ impl QuillApp {
                 .selected()
                 .into_iter()
                 .find_map(|number| match &editor.scene.item(number)?.kind {
-                    quill::story_scene::ItemKind::Text(text) => Some(text.color),
-                    quill::story_scene::ItemKind::Shape(shape) => Some(shape.color),
+                    oxi::story_scene::ItemKind::Text(text) => Some(text.color),
+                    oxi::story_scene::ItemKind::Shape(shape) => Some(shape.color),
                     _ => None,
                 })
                 .unwrap_or(editor.brushes.color()),
@@ -491,7 +491,7 @@ impl QuillApp {
                 div()
                     .id(("story-editor-color", index as u64))
                     .role(gpui_kit::Role::Button)
-                    .aria_label(quill::lang::tr_with(
+                    .aria_label(oxi::lang::tr_with(
                         keys::Q_STORY_EDITOR_COLOR,
                         &[("number", &number)],
                     ))
@@ -607,7 +607,7 @@ impl QuillApp {
                             this.stories.composer.expiry = expiry;
                         } else {
                             this.set_note(crate::ui::status_note::StatusNote::info(
-                                quill::lang::trn_with(
+                                oxi::lang::trn_with(
                                     keys::STORY_PERIOD_PREMIUM,
                                     period_hours(expiry),
                                     &[("link", tr(keys::STORY_PERIOD_PREMIUM_LINK))],

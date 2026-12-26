@@ -3,16 +3,16 @@
 //! while a card or tray open of one drops it silently, and a poster's
 //! stories that arrive after the viewer opened join its list.
 //! Nothing reaches Telegram: the demo app has no connection.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::story_viewer::{StoryOpenScope, StoryViewerItem};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::story_viewer::{StoryOpenScope, StoryViewerItem};
 
 use super::PendingStoryOpen;
 
@@ -28,14 +28,14 @@ pub(super) fn frames(vcx: &mut VisualTestContext) {
 pub(super) fn open_app(
     cx: &mut TestAppContext,
     kind: &'static str,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
         // A photo story runs out after 5 s of the viewer's clock. Stopped
         // before the first frame, with the demo's story started on it, a
         // busy machine cannot move the viewer on between two steps; a test
@@ -48,10 +48,10 @@ pub(super) fn open_app(
             }
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     // The story viewer plays only in an active window.
     vcx.update(|window, _| window.activate_window());
@@ -182,7 +182,7 @@ fn a_story_that_arrives_after_the_viewer_opened_joins_the_list(cx: &mut TestAppC
         late
     });
     frames(vcx);
-    let shown = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let shown = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             let viewer = &app.stories.viewer;
             (
@@ -212,7 +212,7 @@ fn a_story_that_arrives_after_the_viewer_opened_joins_the_list(cx: &mut TestAppC
 /// What a pending open of `story` from `scope` leaves once its `getStory`
 /// failed with an error that may pass: the pending open and the note.
 fn open_then_fail(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     story: i32,
     scope: StoryOpenScope,
@@ -294,7 +294,7 @@ fn a_release_drops_what_the_viewer_had_open(cx: &mut TestAppContext) {
                 crate::ui::story_albums::StoryPrivacyEdit {
                     chat_id: MAYA,
                     story_id: 5,
-                    privacy: quill::story_composer::StoryPrivacy::Everyone,
+                    privacy: oxi::story_composer::StoryPrivacy::Everyone,
                     selected_user_ids: Vec::new(),
                 },
             ));

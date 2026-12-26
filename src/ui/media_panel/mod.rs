@@ -10,7 +10,7 @@
 #[path = "list_wheel_tests.rs"]
 mod list_wheel_tests;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::recording_leave::MoveTo;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
@@ -18,11 +18,11 @@ use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::emoji_catalog::{CATEGORIES, catalog};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::telegram::envelope::StickerItem;
+use oxi::emoji_catalog::{CATEGORIES, catalog};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::telegram::envelope::StickerItem;
 
 pub(super) const PANEL_WIDTH: f32 = 404.;
 const PANEL_HEIGHT: f32 = 452.;
@@ -108,7 +108,7 @@ pub(super) struct PanelKey {
     session_revision: u64,
     recent_emoji: usize,
     premium: bool,
-    category: Option<quill::telegram::EmojiCategorySource>,
+    category: Option<oxi::telegram::EmojiCategorySource>,
     unicode_only: bool,
 }
 
@@ -123,7 +123,7 @@ pub(super) struct ReactionTarget {
 
 pub(super) struct MediaPanel {
     /// Closed, composing, or a selector; written through
-    /// [`QuillApp::set_media_panel_mode`] only. Private to `media_panel`, so
+    /// [`OxiApp::set_media_panel_mode`] only. Private to `media_panel`, so
     /// no other module can write it (scripts/single-writers.txt checks the
     /// module itself).
     panel_mode: PanelMode,
@@ -142,7 +142,7 @@ pub(super) struct MediaPanel {
     /// The sticker category chosen in the strip under the search field,
     /// by what it searches: a reload of the category list cannot make it
     /// name another one.
-    category: Option<quill::telegram::EmojiCategorySource>,
+    category: Option<oxi::telegram::EmojiCategorySource>,
 }
 
 impl MediaPanel {
@@ -153,7 +153,7 @@ impl MediaPanel {
     pub(in crate::ui) fn show(
         &mut self,
         tab: PanelTab,
-        category: Option<quill::telegram::EmojiCategorySource>,
+        category: Option<oxi::telegram::EmojiCategorySource>,
     ) {
         self.tab = tab;
         self.category = category;
@@ -236,7 +236,7 @@ fn push_grid(
 fn push_custom_packs(
     rows: &mut Vec<PanelRow>,
     sections: &mut Vec<PanelSection>,
-    session: &quill::state::Session,
+    session: &oxi::state::Session,
     matches: Option<&std::collections::HashSet<String>>,
 ) {
     for set in session.stickers.emoji.lists.installed.items() {
@@ -279,7 +279,7 @@ fn push_custom_packs(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn media_panel_open(&self) -> bool {
         self.pickers.media_panel.is_open()
     }
@@ -500,10 +500,10 @@ impl QuillApp {
             let _ = live.driver.search_keyword_emojis(query);
         }
         match stickers {
-            Some(quill::state::StickerSearch::Typed(query)) => {
+            Some(oxi::state::StickerSearch::Typed(query)) => {
                 let _ = live.driver.search_sticker_picker(&query);
             }
-            Some(quill::state::StickerSearch::Category(source)) => {
+            Some(oxi::state::StickerSearch::Category(source)) => {
                 let _ = live.driver.search_sticker_category(&source);
             }
             None => {}
@@ -520,13 +520,13 @@ impl QuillApp {
             });
             // Catalog matches first, then `getKeywordEmojis` matches the
             // catalog's names missed (other languages, synonyms).
-            let mut cells: Vec<PanelCell> = quill::emoji_catalog::search(None, query)
+            let mut cells: Vec<PanelCell> = oxi::emoji_catalog::search(None, query)
                 .filter(|entry| !has_skin_tone(entry.emoji))
                 .map(|entry| PanelCell::Emoji(SharedString::new_static(entry.emoji)))
                 .collect();
             if let Some(session) = self.session() {
                 let mut seen: std::collections::HashSet<String> =
-                    quill::emoji_catalog::search(None, query)
+                    oxi::emoji_catalog::search(None, query)
                         .map(|entry| entry.emoji.replace('\u{fe0f}', ""))
                         .collect();
                 for emoji in session.stickers.emoji.keyword_emojis.for_query(query) {
@@ -564,7 +564,7 @@ impl QuillApp {
                     .media_prefs
                     .recent_emoji
                     .iter()
-                    .take(quill::emoji_catalog::RECENT_LIMIT)
+                    .take(oxi::emoji_catalog::RECENT_LIMIT)
                     .map(|emoji| PanelCell::Emoji(SharedString::from(emoji.clone())))
                     .chain(custom.take(if unicode_only { 0 } else { EMOJI_COLS * 2 }))
                     .collect()

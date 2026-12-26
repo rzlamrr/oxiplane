@@ -4,14 +4,14 @@
 //! forward and a link preview. All artwork is procedurally generated
 //! (`docs/screenshots/fixtures/showcase/`), all text is invented, and
 //! everything is injected through the normal reducer (no live Telegram).
-//! `QUILL_DEMO_SHOWCASE=<scene>` picks the opened chat (see [`Scene`]).
+//! `OXI_DEMO_SHOWCASE=<scene>` picks the opened chat (see [`Scene`]).
 #![deny(clippy::indexing_slicing)]
 
 use super::demo::{demo_file_json, demo_media_allowlist};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -152,7 +152,7 @@ pub(super) fn apply_ready_showcase(
     scene: Scene,
 ) {
     let dyn_sink: Arc<dyn DiagnosticSink> = sink.clone();
-    let now = quill::local_time::now_unix();
+    let now = oxi::local_time::now_unix();
     let mut jsons: Vec<String> = Vec::new();
 
     // The base seed's placeholder chats leave the list.
@@ -541,7 +541,7 @@ pub(super) fn apply_ready_showcase(
         &text_content("Count me in! Leaving at 6am from the north lot", ""),
         "",
     ));
-    let wave = quill::voice::waveform_base64(&[
+    let wave = oxi::voice::waveform_base64(&[
         6, 14, 22, 30, 18, 10, 26, 32, 20, 12, 8, 24, 28, 16, 10, 20,
     ]);
     let wave = serde_json::to_string(&wave).unwrap_or_else(|_| "\"\"".into());

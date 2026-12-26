@@ -5,13 +5,13 @@
 use super::*;
 use crate::ui::play_intent::PlayTarget;
 use crate::ui::viewer_parts::ActiveVideoStream;
-use quill::lang::{keys, tr, tr_with};
-use quill::locks::lock_or_recover;
-use quill::video_stream::StreamBuffer;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::locks::lock_or_recover;
+use oxi::video_stream::StreamBuffer;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, Weak};
 
-impl QuillApp {
+impl OxiApp {
     /// Start viewer playback when the current item is a video whose clip is
     /// local, or stream it progressively when `supports_streaming` is set;
     /// otherwise download the full clip and play once it lands.
@@ -282,7 +282,7 @@ impl QuillApp {
         let start = self
             .viewer
             .pending_seek
-            .take_if(|(key, _)| *key == quill::ids::ChatMessage::new(item.chat_id, item.message_id))
+            .take_if(|(key, _)| *key == oxi::ids::ChatMessage::new(item.chat_id, item.message_id))
             .map(|(_, secs)| secs.max(0.0))
             .or_else(|| {
                 item.is_video_photo()
@@ -462,7 +462,7 @@ impl QuillApp {
     /// Media keys and the OS Now Playing widget for the viewer's video.
     /// The audio player owns the session while a track is active.
     pub(super) fn drive_viewer_media_session(&mut self, cx: &mut Context<Self>) {
-        use quill::viewer_extras::{ViewerMediaAction, viewer_media_action, viewer_now_playing};
+        use oxi::viewer_extras::{ViewerMediaAction, viewer_media_action, viewer_now_playing};
         if self.active_playback_id().is_some() {
             return;
         }
@@ -476,12 +476,12 @@ impl QuillApp {
             return;
         };
         let (playing, duration) = (transport.is_playing(), transport.total());
-        for command in quill::media_session::take_commands() {
+        for command in oxi::media_session::take_commands() {
             match viewer_media_action(command, playing, duration) {
                 Some(ViewerMediaAction::Toggle) => self.toggle_viewer_video(cx),
                 Some(ViewerMediaAction::Stop) => {
                     self.stop_viewer_video();
-                    quill::media_session::publish(None);
+                    oxi::media_session::publish(None);
                     cx.notify();
                     return;
                 }
@@ -511,7 +511,7 @@ impl QuillApp {
             transport.is_playing(),
             self.players.speed,
         );
-        quill::media_session::publish(Some(&info));
+        oxi::media_session::publish(Some(&info));
     }
 
     /// Full stop: drop the player and clear all viewer-video state.
@@ -530,7 +530,7 @@ impl QuillApp {
         self.viewer.clip.stop();
         if was_playing && self.active_playback_id().is_none() {
             // The media-session tick that did this ends with the clip.
-            quill::media_session::publish(None);
+            oxi::media_session::publish(None);
         }
         self.drop_viewer_play_intent_here();
         // The player is gone, so a boost has nothing to restore.
@@ -546,7 +546,7 @@ pub(super) fn viewer_error_message(
     error: &crate::ui::video_player::PlayerError,
 ) -> String {
     use crate::ui::video_player::ErrorKind;
-    use quill::video_decode::{FailureCause, failure_cause};
+    use oxi::video_decode::{FailureCause, failure_cause};
     let (noun, noun_gen) = if item.loops() {
         (keys::Q_AV_NOUN_ANIMATION, keys::Q_AV_NOUN_ANIMATION_GEN)
     } else {

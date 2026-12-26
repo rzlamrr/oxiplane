@@ -23,14 +23,14 @@
 //! shares `_accessibilityFocusedItem` between the two.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_ui_state::A11yFocus;
 use super::history_row::HistoryRow;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::message_a11y::{MessageA11yContext, message_accessibility_name};
-use quill::state::{ReplyTargetView, message_time_hhmm};
-use quill::telegram::envelope::MessageContent;
+use oxi::ids::{ChatId, MessageId};
+use oxi::message_a11y::{MessageA11yContext, message_accessibility_name};
+use oxi::state::{ReplyTargetView, message_time_hhmm};
+use oxi::telegram::envelope::MessageContent;
 
 /// Whether the history has keyboard focus, and whether it waits for its
 /// first messages. Focus leaving drops the wait with it.
@@ -141,7 +141,7 @@ pub(crate) fn step(count: usize, current: Option<usize>, key: A11yKey) -> Option
     (Some(next) != current).then_some(next)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A screen reader is on and reads the window. Neither the agent UI
     /// driver, which only forces the tree to be built, nor another
     /// accessibility client (macOS `AXVisualSupportAgent`, a window manager)
@@ -151,7 +151,7 @@ impl QuillApp {
         if self.message_ui.a11y.force_screen_reader {
             return true;
         }
-        window.is_a11y_system_active() && quill::screen_reader::running()
+        window.is_a11y_system_active() && oxi::screen_reader::running()
     }
 
     /// Something reads the accessibility tree this frame: a screen reader,
@@ -439,7 +439,7 @@ fn has_caption(content: &MessageContent) -> bool {
 }
 
 /// Track keyboard focus entering and leaving the history.
-pub(crate) fn install(handle: &FocusHandle, window: &mut Window, cx: &mut Context<QuillApp>) {
+pub(crate) fn install(handle: &FocusHandle, window: &mut Window, cx: &mut Context<OxiApp>) {
     cx.on_focus_in(handle, window, |this, window, cx| {
         // Focus listeners run at the end of a draw, where a notify does not
         // schedule the next frame: pick the child once the draw is done,

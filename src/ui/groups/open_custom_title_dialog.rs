@@ -2,10 +2,10 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with, trn_with};
-use quill::state::{Submit, SubmitView};
+use oxi::lang::{keys, tr, tr_with, trn_with};
+use oxi::state::{Submit, SubmitView};
 
-impl QuillApp {
+impl OxiApp {
     /// "Leaving group…" or "Leaving channel…", by the chat's kind.
     pub(in crate::ui) fn leaving_line(&self, chat_id: ChatId) -> String {
         let channel = self
@@ -36,7 +36,7 @@ impl QuillApp {
             cx,
             TextPromptKind::CustomTitle { chat_id, user_id },
             current,
-            quill::admin_extras::custom_title_placeholder(false),
+            oxi::admin_extras::custom_title_placeholder(false),
         ));
         self.open_box(DialogKind::Username);
         cx.notify();
@@ -63,7 +63,7 @@ impl QuillApp {
             TextPromptKind::CustomTitle { chat_id, user_id } => {
                 // 0-16 characters, no emoji — schema line 13597, TGX
                 // `EditRightsController` enforces the same client-side.
-                let too_long = !quill::admin_extras::custom_title_fits(&value);
+                let too_long = !oxi::admin_extras::custom_title_fits(&value);
                 let has_emoji = value.chars().any(looks_like_emoji);
                 if too_long || has_emoji {
                     self.set_note(if too_long {
@@ -162,19 +162,19 @@ impl QuillApp {
 
     pub(in crate::ui) fn delete_chat_plan_for(
         &self,
-        chat: &quill::state::ChatSummary,
-    ) -> Option<quill::clear_history::DeleteChatPlan> {
+        chat: &oxi::state::ChatSummary,
+    ) -> Option<oxi::clear_history::DeleteChatPlan> {
         self.session()?.delete_chat_plan(chat)
     }
 
     pub(in crate::ui) fn delete_chat_checkbox_label(
         &self,
-        chat: &quill::state::ChatSummary,
+        chat: &oxi::state::ChatSummary,
     ) -> String {
         let session = self.session();
         match &chat.kind {
-            quill::telegram::envelope::ChatKind::Private { user_id }
-            | quill::telegram::envelope::ChatKind::Secret { user_id, .. } => {
+            oxi::telegram::envelope::ChatKind::Private { user_id }
+            | oxi::telegram::envelope::ChatKind::Secret { user_id, .. } => {
                 let first_name = session
                     .and_then(|s| s.user(user_id.0))
                     .map(|u| u.first_name.as_str())
@@ -206,7 +206,7 @@ impl QuillApp {
         if chat.as_ref().is_some_and(|chat| {
             matches!(
                 chat.kind,
-                quill::telegram::envelope::ChatKind::Supergroup { .. }
+                oxi::telegram::envelope::ChatKind::Supergroup { .. }
             )
         }) {
             self.open_leave_chat_confirm(chat_id, cx);
@@ -215,7 +215,7 @@ impl QuillApp {
         let revoke = chat
             .as_ref()
             .and_then(|chat| self.delete_chat_plan_for(chat))
-            .is_some_and(|plan| plan.revoke == quill::clear_history::Revoke::Fixed(true));
+            .is_some_and(|plan| plan.revoke == oxi::clear_history::Revoke::Fixed(true));
         self.open_group_confirm(GroupConfirmAction::RemoveFromList { chat_id, revoke }, cx);
     }
 
@@ -486,13 +486,13 @@ impl QuillApp {
     /// kit Phase 2 (redo): username editor hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(in crate::ui) fn build_username_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Username, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Username, |this, _, cx| {
                 this.close_username_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -520,9 +520,9 @@ impl QuillApp {
             let counter = matches!(dialog_state.kind, TextPromptKind::CustomTitle { .. })
                 .then(|| {
                     let count = dialog_state.input.read(cx).value().trim().chars().count();
-                    quill::admin_extras::length_counter(
+                    oxi::admin_extras::length_counter(
                         count,
-                        quill::admin_extras::CUSTOM_TITLE_LIMIT,
+                        oxi::admin_extras::CUSTOM_TITLE_LIMIT,
                     )
                 })
                 .flatten();
@@ -627,10 +627,10 @@ pub(in crate::ui) struct DeleteLeaveDispatch {
     pub(in crate::ui) remaining_selected: Option<std::collections::HashSet<i64>>,
 }
 
-pub(in crate::ui) fn dispatch_delete_or_leave<S: quill::connect::JsonSender>(
-    driver: &mut quill::connect::ConnectDriver<S>,
+pub(in crate::ui) fn dispatch_delete_or_leave<S: oxi::connect::JsonSender>(
+    driver: &mut oxi::connect::ConnectDriver<S>,
     action: &GroupConfirmAction,
-) -> Result<DeleteLeaveDispatch, quill::connect::ConnectSendError> {
+) -> Result<DeleteLeaveDispatch, oxi::connect::ConnectSendError> {
     fn sent_note(sent: Option<RequestId>, note: &str) -> String {
         if sent.is_some() {
             note.to_string()
@@ -644,7 +644,7 @@ pub(in crate::ui) fn dispatch_delete_or_leave<S: quill::connect::JsonSender>(
             let is_basic_group = chat.is_some_and(|c| {
                 matches!(
                     c.kind,
-                    quill::telegram::envelope::ChatKind::BasicGroup { .. }
+                    oxi::telegram::envelope::ChatKind::BasicGroup { .. }
                 )
             });
             let effective_revoke = chat
@@ -698,7 +698,7 @@ pub(in crate::ui) fn dispatch_delete_or_leave<S: quill::connect::JsonSender>(
                 let is_basic_group = driver.session.chats.get(&id.0).is_some_and(|chat| {
                     matches!(
                         chat.kind,
-                        quill::telegram::envelope::ChatKind::BasicGroup { .. }
+                        oxi::telegram::envelope::ChatKind::BasicGroup { .. }
                     )
                 });
                 let result = if is_basic_group {
@@ -723,7 +723,7 @@ pub(in crate::ui) fn dispatch_delete_or_leave<S: quill::connect::JsonSender>(
                 remaining_selected: Some(unsent),
             })
         }
-        _ => Err(quill::connect::ConnectSendError::InvalidRequest),
+        _ => Err(oxi::connect::ConnectSendError::InvalidRequest),
     }
 }
 

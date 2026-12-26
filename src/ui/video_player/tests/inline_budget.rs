@@ -1,5 +1,5 @@
 //! macOS: inline clips on the system's player cost the decoded-memory budget
-//! nothing, and those Quill's decoder takes over stay within it.
+//! nothing, and those Oxiplane's decoder takes over stay within it.
 
 use super::{Script, calls, queue_backend};
 use crate::ui::inline_players::{INLINE_DECODE_BUDGET, InlineVideos, Panel, RELEASE_AFTER};
@@ -23,14 +23,14 @@ fn tile() -> InlineTile {
     InlineTile::media(MediaFrameKind::Gif, 1920, 1080, 0)
 }
 
-/// What one of these clips counts when Quill decodes it, and how many fit.
+/// What one of these clips counts when Oxiplane decodes it, and how many fit.
 fn cost() -> (usize, usize) {
     let each = tile().decode_bytes(tile().decode_edge(0.0), 3);
     (each, INLINE_DECODE_BUDGET / each)
 }
 
 /// A script for the next clip opened: the system plays it, or
-/// (`taken_over`) Quill's decoder does.
+/// (`taken_over`) Oxiplane's decoder does.
 fn next_clip(taken_over: bool) -> Rc<RefCell<Script>> {
     let script = Rc::new(RefCell::new(Script {
         ready: true,

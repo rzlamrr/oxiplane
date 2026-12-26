@@ -1,5 +1,5 @@
 //! Agent access, the Activity section: what agents did for the account
-//! Settings edits (`quill::agent::activity`), filtered by agent, chat and
+//! Settings edits (`oxi::agent::activity`), filtered by agent, chat and
 //! action. Each row opens the chat or message it touched, and offers Undo
 //! where that is honest: deleting messages an agent sent (only those; the
 //! log holds the ids of the messages its own sends made) and taking back a
@@ -8,7 +8,7 @@
 //! Open nor Undo.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::agent_access::empty_line;
 use super::rows::group;
 use crate::ui::agent_labels::{agent_label, now_unix, tool_label};
@@ -20,12 +20,12 @@ use gpui_kit::component::tag::Tag;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::activity::{self, Action, Outcome};
-use quill::ids::AccountKey;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{CivilTime, chat_list_stamp, civil_local};
-use quill::state::ReactionChoice;
+use oxi::agent::activity::{self, Action, Outcome};
+use oxi::ids::AccountKey;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{CivilTime, chat_list_stamp, civil_local};
+use oxi::state::ReactionChoice;
 
 /// Tools whose log entries name messages the agent created.
 const SENDS: &[&str] = &[
@@ -86,8 +86,8 @@ fn distinct<T: PartialEq + Clone>(log: &[Action], field: impl Fn(&Action) -> T) 
     seen
 }
 
-impl QuillApp {
-    /// What Undo would do for `action`, from what Quill knows now: the
+impl OxiApp {
+    /// What Undo would do for `action`, from what Oxiplane knows now: the
     /// messages still exist, or the reaction is still the user's. Only for
     /// the open account: Undo acts through its session.
     fn agent_undo_for(&self, action: &Action) -> Option<Undo> {
@@ -505,7 +505,7 @@ impl QuillApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if quill::agent::ui_driver::guard::refuse_if_injecting("undo what an agent did") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("undo what an agent did") {
             return;
         }
         // The entry's own account, not the page's: a click on a frame

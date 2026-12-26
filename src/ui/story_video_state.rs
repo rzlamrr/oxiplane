@@ -4,7 +4,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::video_player::VideoPlayer;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 /// `(chat id, story id)`.

@@ -2,21 +2,21 @@
 //! `AudioDiscButton`): the picked track shows as a disc beside the
 //! canvas's bottom corner in Paint, its menu naming it and removing it. A
 //! story of clips lasts at least as long as the track; the track itself is
-//! mixed in when the story is posted (`quill::story_music`).
+//! mixed in when the story is posted (`oxi::story_music`).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::story_music::StoryMusicSlot;
+use oxi::lang::{keys, tr};
+use oxi::story_music::StoryMusicSlot;
 
 /// The disc's diameter (the video lock button's).
 const DISC: f32 = 40.;
 
-impl QuillApp {
+impl OxiApp {
     /// The picked track's length in milliseconds, 0 without one.
     pub(super) fn story_music_ms(&self) -> i64 {
         self.stories

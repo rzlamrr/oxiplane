@@ -6,10 +6,10 @@
 
 use super::*;
 use crate::ui::scroll_load::{load_due, scrolled_near_end};
-use quill::state::RequestPurpose;
-use quill::story_page::story_page_op_label;
+use oxi::state::RequestPurpose;
+use oxi::story_page::story_page_op_label;
 
-impl QuillApp {
+impl OxiApp {
     /// A page of `purpose` is on its way for the chat whose story page is
     /// open, read from that chat's own ops (another chat's page or a
     /// mutation never hides it).

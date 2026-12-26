@@ -4,31 +4,31 @@
 //! touched: the sheets are shown without a worker and its events are fed
 //! by hand.
 use super::super::passkey_ceremony::{CeremonySheet, CeremonyUi, CeremonyView};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::lang::keys;
-use quill::webauthn::{Assertion, CeremonyError, CeremonyEvent};
+use oxi::lang::keys;
+use oxi::webauthn::{Assertion, CeremonyError, CeremonyEvent};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("wait-qr-passkey")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -37,7 +37,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, Vi
     (app, shell, vcx)
 }
 
-fn shown_dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn shown_dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     vcx.run_until_parked();
     vcx.executor()
         .advance_clock(std::time::Duration::from_millis(400));
@@ -45,7 +45,7 @@ fn shown_dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Opti
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
-fn sheet(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<CeremonyView> {
+fn sheet(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<CeremonyView> {
     app.read_with(vcx, |app, _| {
         app.privacy.passkeys.ceremony().map(CeremonyUi::sheet)
     })

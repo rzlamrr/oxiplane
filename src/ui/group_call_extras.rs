@@ -3,11 +3,11 @@
 //! tdesktop: `calls/group/calls_group_call.cpp` (push-to-talk),
 //! `calls_group_viewport.cpp` (pinned video), `calls_group_panel.cpp` +
 //! `calls_group_common.cpp` (join-as box). The decisions live in the pure
-//! modules `quill::calls::{ptt, tile_pin}`; this file only wires them to
+//! modules `oxi::calls::{ptt, tile_pin}`; this file only wires them to
 //! the window and to the call driver.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants};
@@ -15,18 +15,18 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::{ActiveTheme, Sizable};
 use gpui_kit::*;
-use quill::calls::ptt::{PttAction, PttConfig, PushToTalk};
-use quill::calls::ptt_global::{HookState, KeyEdge, Sink};
-use quill::calls::tile_pin::TileKey;
-use quill::connect::SelfMuteError;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::MessageSender;
+use oxi::calls::ptt::{PttAction, PttConfig, PushToTalk};
+use oxi::calls::ptt_global::{HookState, KeyEdge, Sink};
+use oxi::calls::tile_pin::TileKey;
+use oxi::connect::SelfMuteError;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::MessageSender;
 use std::time::Duration;
 
 /// How long the key-edge listener waits before it re-checks its stop flag.
 const PTT_LISTEN_SLICE: Duration = Duration::from_millis(250);
 
-impl QuillApp {
+impl OxiApp {
     fn ptt_config(&self) -> PttConfig {
         self.session()
             .map(|s| s.calls.prefs.push_to_talk.sanitized())
@@ -196,7 +196,7 @@ impl QuillApp {
                 let sink: Sink = std::sync::Arc::new(move |edge| {
                     let _ = tx.send(edge);
                 });
-                let handle = quill::calls::ptt_global::start_platform(key, sink)?;
+                let handle = oxi::calls::ptt_global::start_platform(key, sink)?;
                 events = Some(rx);
                 Ok(handle)
             });
@@ -278,7 +278,7 @@ impl QuillApp {
         if matches!(
             self.group_call.global_ptt.hook.state(),
             HookState::NeedsPermission
-        ) && quill::calls::ptt_global::permission_granted()
+        ) && oxi::calls::ptt_global::permission_granted()
         {
             self.recheck_global_ptt(cx);
         }
@@ -315,8 +315,8 @@ impl QuillApp {
     /// full-screen button).
     pub(super) fn enter_group_call_stage(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !window.is_fullscreen()
-            && !quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-                quill::agent::ui_driver::guard::HardSurface::Window,
+            && !oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+                oxi::agent::ui_driver::guard::HardSurface::Window,
             )
         {
             window.toggle_fullscreen();
@@ -372,7 +372,7 @@ impl QuillApp {
             && (matches!(
                 self.group_call.global_ptt.hook.state(),
                 HookState::NeedsPermission
-            ) || !quill::calls::ptt_global::permission_granted());
+            ) || !oxi::calls::ptt_global::permission_granted());
         let ptt_row = div()
             .id("call-pref-ptt")
             .flex()
@@ -452,9 +452,9 @@ impl QuillApp {
                     cx,
                 ))
                 .child(div().text_xs().text_color(muted).px_2().child(
-                    quill::calls::ptt_global::status_note(
+                    oxi::calls::ptt_global::status_note(
                         self.group_call.global_ptt.hook.state(),
-                        quill::calls::ptt_global::static_limit().as_deref(),
+                        oxi::calls::ptt_global::static_limit().as_deref(),
                     ),
                 ));
             // tdesktop shows this box when enabling the shortcut without
@@ -471,7 +471,7 @@ impl QuillApp {
                                 .small()
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     if let Some(pane) =
-                                        quill::calls::ptt_global::permission_settings_pane()
+                                        oxi::calls::ptt_global::permission_settings_pane()
                                     {
                                         let failure = tr(keys::Q_AV_COULDNT_OPEN_SYSTEM_SETTINGS);
                                         this.open_system_settings(pane, failure, cx);
@@ -507,7 +507,7 @@ impl QuillApp {
     /// unjoined chat-bound call that offers more than one identity.
     pub(super) fn group_call_join_as_row(
         &self,
-        call: &quill::state::ActiveGroupCall,
+        call: &oxi::state::ActiveGroupCall,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let options = call

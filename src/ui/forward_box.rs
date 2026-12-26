@@ -9,11 +9,11 @@
 //! and copy link. See `docs/decisions/forward-box.md`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::{chat_avatar, saved_messages_avatar};
 use super::pressable::PressableDiv;
 use super::scheduled::ScheduleTarget;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -23,17 +23,17 @@ use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::schedule::ScheduleKind;
-use quill::share_box::ShareSend;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::schedule::ScheduleKind;
+use oxi::share_box::ShareSend;
 use std::path::PathBuf;
 use std::time::Duration;
 
 /// tdesktop `boxWideWidth`.
 const BOX_WIDTH: f32 = 420.;
 /// One row: a 40 px userpic with 6 px above and below (tdesktop
-/// `peerListBox` rows are 58 px with a 46 px photo; Quill's denser type
+/// `peerListBox` rows are 58 px with a 46 px photo; Oxiplane's denser type
 /// scale keeps the same proportions).
 const ROW_HEIGHT: f32 = 52.;
 const USERPIC: f32 = 40.;
@@ -122,7 +122,7 @@ fn userpic_with_check(row: &DestRow, cx: &App) -> Div {
 pub(super) fn chooser_row(
     row: DestRow,
     pick: RowPick,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement {
     let theme = cx.theme();
     let (muted, primary) = (theme.muted_foreground, theme.primary);
@@ -183,7 +183,7 @@ pub(super) fn chooser_row(
         .px_2()
         .rounded_md()
         .role(gpui_kit::Role::Button)
-        .a11y_tag(quill::agent::ui_driver::redact::chat_tag(id.0))
+        .a11y_tag(oxi::agent::ui_driver::redact::chat_tag(id.0))
         .aria_label(label)
         .tab_index(0)
         .when(row.checked, |this| this.bg(selected_fill))
@@ -221,7 +221,7 @@ pub(super) fn chooser_row(
         })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The chooser's search field with its magnifier.
     pub(super) fn chooser_search(&self, label: &'static str, cx: &App) -> Div {
         let muted = cx.theme().muted_foreground;
@@ -271,7 +271,7 @@ impl QuillApp {
                 saved: session.is_saved_messages(chat.id),
                 photo: session
                     .chat_photo_path(chat.id)
-                    .and_then(|path| quill::local_path::sandboxed_display_path(path, &roots)),
+                    .and_then(|path| oxi::local_path::sandboxed_display_path(path, &roots)),
                 status: session.share_row_status(chat),
                 checked: self.share.is_ticked(chat.id),
                 archived: chat.in_archive()
@@ -483,8 +483,8 @@ impl QuillApp {
             .tooltip(tr(keys::Q_MEDIA_MORE))
             .accessibility_label(tr(keys::Q_MEDIA_MORE))
             .dropdown_menu(move |menu, _, _| {
-                let act = |owner: &WeakEntity<QuillApp>,
-                           run: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)| {
+                let act = |owner: &WeakEntity<OxiApp>,
+                           run: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
                     let owner = owner.clone();
                     move |_: &ClickEvent, window: &mut Window, cx: &mut App| {
                         let _ = owner.update(cx, |this, cx| run(this, window, cx));
@@ -548,13 +548,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_forward_box_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ForwardBox, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ForwardBox, |this, window, cx| {
                 this.close_forward_picker(window, cx);
             });
         let owner = app.downgrade();
@@ -597,7 +597,7 @@ crate::ui::shell::register_dialogs! {
     ForwardBox => DialogSpec::new(
         2930,
         |app| app.share.forward.picker_open() && app.forward_draft().is_some(),
-        QuillApp::build_forward_box_dialog,
+        OxiApp::build_forward_box_dialog,
     )
     .per_window()
     .close(|app, window, cx| app.close_forward_picker(window, cx)),

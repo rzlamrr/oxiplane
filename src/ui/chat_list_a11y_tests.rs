@@ -10,13 +10,13 @@
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::{ChatListFilter, QuillApp};
+use crate::ui::app::{ChatListFilter, OxiApp};
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::chat_list_keys::ListRow;
 use crate::ui::chat_row::ChatListItem;
 use crate::ui::keybindings::{SIDEBAR_CHORD, bind_keys};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::sidebar_reveal::{LEAVE_GRACE, Peek, SLIDE_DURATION};
 use gpui_kit::accesskit::{HasPopup, Role, Toggled};
 use gpui_kit::component::{Root, WindowExt};
@@ -25,14 +25,14 @@ use gpui_kit::{
     A11yNodeSnapshot, A11yTreeSnapshot, AccessibleAction, AppContext, Entity, Focusable, Modifiers,
     MouseButton, TestAppContext, VisualTestContext, point, px, size,
 };
-use quill::calls::proxy::ProxyKind;
-use quill::chatlist_suggestions::{ACTION_PASSWORD, ACTION_PHONE};
-use quill::folder_icons::FolderTabsView;
-use quill::ids::ChatId;
-use quill::layout_style::LayoutStyle;
-use quill::proxy::{ProxyDraft, ProxyEntry, ProxyState};
-use quill::telegram::OwnedEnvelope;
-use quill::telegram::envelope::{ConnectionState, parse_envelope};
+use oxi::calls::proxy::ProxyKind;
+use oxi::chatlist_suggestions::{ACTION_PASSWORD, ACTION_PHONE};
+use oxi::folder_icons::FolderTabsView;
+use oxi::ids::ChatId;
+use oxi::layout_style::LayoutStyle;
+use oxi::proxy::{ProxyDraft, ProxyEntry, ProxyState};
+use oxi::telegram::OwnedEnvelope;
+use oxi::telegram::envelope::{ConnectionState, parse_envelope};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
@@ -53,8 +53,8 @@ fn open_demo(
     name: &'static str,
     width: f32,
     height: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::lang::isolate_thread();
+) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::lang::isolate_thread();
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -62,12 +62,12 @@ fn open_demo(
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(name);
     let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app entity");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app entity");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, _| window.activate_window());
     app.update(&mut vcx, |app, _| app.frame.sidebar.pin());
@@ -93,7 +93,7 @@ fn node_by_tag<'a>(tree: &'a A11yTreeSnapshot, tag: &str) -> &'a A11yNodeSnapsho
         .unwrap_or_else(|| panic!("missing a11y node with tag `{tag}` in {:?}", tree.nodes))
 }
 
-fn apply_json(session: &mut quill::state::Session, seq: &AtomicU64, json: &str) {
+fn apply_json(session: &mut oxi::state::Session, seq: &AtomicU64, json: &str) {
     let n = seq.fetch_add(1, Ordering::Relaxed) + 1;
     let envelope = parse_envelope(json).expect("valid test TDLib JSON");
     session.apply(OwnedEnvelope {
@@ -103,7 +103,7 @@ fn apply_json(session: &mut quill::state::Session, seq: &AtomicU64, json: &str) 
     });
 }
 
-fn seed_archived_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat_id: i64) {
+fn seed_archived_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat_id: i64) {
     let seq = AtomicU64::new(88_000 + chat_id.unsigned_abs());
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
@@ -121,7 +121,7 @@ fn seed_archived_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat_
     frames(vcx);
 }
 
-fn chat_ids(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<ChatId> {
+fn chat_ids(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<ChatId> {
     app.read_with(vcx, |app, _| {
         app.chat_list
             .items
@@ -136,7 +136,7 @@ fn chat_ids(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<ChatId> 
 
 #[gpui_kit::test]
 fn focus_split_containment_empty_list_tab_stop_and_replay_safety(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-list-a11y-focus-split");
+    let _prefs = own_appearance_prefs("oxi-chat-list-a11y-focus-split");
     let (app, mut vcx) = open_demo(cx, "ready-chats", 1100., 800.);
     let vcx = &mut vcx;
 
@@ -177,7 +177,7 @@ fn focus_split_containment_empty_list_tab_stop_and_replay_safety(cx: &mut TestAp
     vcx.simulate_keystrokes("down");
     frames(vcx);
     let tree = draw_a11y_tree(vcx);
-    let container = node_by_tag(&tree, quill::agent::ui_driver::redact::PART_ROWS);
+    let container = node_by_tag(&tree, oxi::agent::ui_driver::redact::PART_ROWS);
     assert_eq!(container.role, Role::ListBox);
     assert_eq!(container.label, None, "#chat-rows must stay unnamed");
     let active_row = tree
@@ -201,7 +201,7 @@ fn focus_split_containment_empty_list_tab_stop_and_replay_safety(cx: &mut TestAp
     // in Tab order (as a sibling outside `Role::ListBox`).
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.chat_list.chat_folders = vec![quill::telegram::envelope::ChatFolderInfo {
+            session.chat_list.chat_folders = vec![oxi::telegram::envelope::ChatFolderInfo {
                 id: 9,
                 name: "Travel".into(),
                 icon_name: "Custom".into(),
@@ -217,7 +217,7 @@ fn focus_split_containment_empty_list_tab_stop_and_replay_safety(cx: &mut TestAp
     frames(vcx);
 
     let empty_tree = draw_a11y_tree(vcx);
-    let empty_list = node_by_tag(&empty_tree, quill::agent::ui_driver::redact::PART_ROWS);
+    let empty_list = node_by_tag(&empty_tree, oxi::agent::ui_driver::redact::PART_ROWS);
     assert_eq!(empty_list.role, Role::ListBox);
     assert_eq!(empty_list.label, None);
     assert_eq!(empty_list.size_of_set, Some(0));
@@ -290,7 +290,7 @@ fn focus_split_containment_empty_list_tab_stop_and_replay_safety(cx: &mut TestAp
     let empty_archive_tree = draw_a11y_tree(vcx);
     let empty_archive_list = node_by_tag(
         &empty_archive_tree,
-        quill::agent::ui_driver::redact::PART_ROWS,
+        oxi::agent::ui_driver::redact::PART_ROWS,
     );
     assert_eq!(empty_archive_list.size_of_set, Some(0));
     assert_eq!(
@@ -308,7 +308,7 @@ fn focus_split_containment_empty_list_tab_stop_and_replay_safety(cx: &mut TestAp
 
 #[gpui_kit::test]
 fn normal_and_multiselect_role_contract_posinset_and_unread_dedup(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-list-a11y-roles-dedup");
+    let _prefs = own_appearance_prefs("oxi-chat-list-a11y-roles-dedup");
     let (app, mut vcx) = open_demo(cx, "ready-communities", 1100., 800.);
     let vcx = &mut vcx;
 
@@ -352,7 +352,7 @@ fn normal_and_multiselect_role_contract_posinset_and_unread_dedup(cx: &mut TestA
     frames(vcx);
 
     let normal = draw_a11y_tree(vcx);
-    let list_node = node_by_tag(&normal, quill::agent::ui_driver::redact::PART_ROWS);
+    let list_node = node_by_tag(&normal, oxi::agent::ui_driver::redact::PART_ROWS);
     assert_eq!(list_node.role, Role::ListBox);
     assert_eq!(list_node.label, None);
     let total_items = app.read_with(vcx, |app, _| {
@@ -364,8 +364,8 @@ fn normal_and_multiselect_role_contract_posinset_and_unread_dedup(cx: &mut TestA
     });
     assert_eq!(list_node.size_of_set, Some(total_items - 1));
 
-    let first_tag = quill::agent::ui_driver::redact::chat_tag(first_chat.0);
-    let second_tag = quill::agent::ui_driver::redact::chat_tag(second_chat.0);
+    let first_tag = oxi::agent::ui_driver::redact::chat_tag(first_chat.0);
+    let second_tag = oxi::agent::ui_driver::redact::chat_tag(second_chat.0);
     let first_node = node_by_tag(&normal, &first_tag);
     let second_node = node_by_tag(&normal, &second_tag);
     assert_eq!(first_node.role, Role::ListBoxOption);
@@ -413,7 +413,7 @@ fn normal_and_multiselect_role_contract_posinset_and_unread_dedup(cx: &mut TestA
     frames(vcx);
 
     let multi = draw_a11y_tree(vcx);
-    let multi_list = node_by_tag(&multi, quill::agent::ui_driver::redact::PART_ROWS);
+    let multi_list = node_by_tag(&multi, oxi::agent::ui_driver::redact::PART_ROWS);
     assert_eq!(multi_list.role, Role::List);
     assert_eq!(multi_list.label, None);
     let checked_node = node_by_tag(&multi, &first_tag);
@@ -459,7 +459,7 @@ fn normal_and_multiselect_role_contract_posinset_and_unread_dedup(cx: &mut TestA
     vcx.simulate_keystrokes("down");
     frames(vcx);
     let dedup_tree = draw_a11y_tree(vcx);
-    let tag_9991 = quill::agent::ui_driver::redact::chat_tag(9991);
+    let tag_9991 = oxi::agent::ui_driver::redact::chat_tag(9991);
     assert_eq!(
         dedup_tree
             .nodes
@@ -473,7 +473,7 @@ fn normal_and_multiselect_role_contract_posinset_and_unread_dedup(cx: &mut TestA
 
 #[gpui_kit::test]
 fn focus_in_selects_open_chat_and_clamps_on_disappearance(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-list-a11y-focus-in-clamp");
+    let _prefs = own_appearance_prefs("oxi-chat-list-a11y-focus-in-clamp");
     let (app, mut vcx) = open_demo(cx, "ready-chats", 1100., 800.);
     let vcx = &mut vcx;
     app.update_in(vcx, |app, _, cx| {
@@ -505,7 +505,7 @@ fn focus_in_selects_open_chat_and_clamps_on_disappearance(cx: &mut TestAppContex
     vcx.simulate_keystrokes(FOCUS_SIDEBAR_CHORD);
     frames(vcx);
     let tree = draw_a11y_tree(vcx);
-    let open_node = node_by_tag(&tree, &quill::agent::ui_driver::redact::chat_tag(ids[1].0));
+    let open_node = node_by_tag(&tree, &oxi::agent::ui_driver::redact::chat_tag(ids[1].0));
     assert_eq!(tree.active_descendant, Some(open_node.id));
     assert_eq!(
         app.read_with(vcx, |app, _| app.open_chat_id()),
@@ -527,7 +527,7 @@ fn focus_in_selects_open_chat_and_clamps_on_disappearance(cx: &mut TestAppContex
     let clamped_tree = draw_a11y_tree(vcx);
     let neighbor_node = node_by_tag(
         &clamped_tree,
-        &quill::agent::ui_driver::redact::chat_tag(expected_neighbor.0),
+        &oxi::agent::ui_driver::redact::chat_tag(expected_neighbor.0),
     );
     assert_eq!(
         clamped_tree.active_descendant,
@@ -538,7 +538,7 @@ fn focus_in_selects_open_chat_and_clamps_on_disappearance(cx: &mut TestAppContex
 
 #[gpui_kit::test]
 fn entering_archive_highlights_row_and_escape_restores_archive_row(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-list-a11y-archive-escape");
+    let _prefs = own_appearance_prefs("oxi-chat-list-a11y-archive-escape");
     let (app, mut vcx) = open_demo(cx, "ready-chats", 1100., 800.);
     let vcx = &mut vcx;
     seed_archived_chat(&app, vcx, 9901);
@@ -560,7 +560,7 @@ fn entering_archive_highlights_row_and_escape_restores_archive_row(cx: &mut Test
     assert!(vcx.update(|window, cx| app.read(cx).chat_list.focus_chat_list.is_focused(window)));
     let archived_node = node_by_tag(
         &archive_tree,
-        &quill::agent::ui_driver::redact::chat_tag(9901),
+        &oxi::agent::ui_driver::redact::chat_tag(9901),
     );
     assert_eq!(
         archive_tree.active_descendant,
@@ -577,7 +577,7 @@ fn entering_archive_highlights_row_and_escape_restores_archive_row(cx: &mut Test
         ChatListFilter::All
     );
     let tree = draw_a11y_tree(vcx);
-    let archive_node = node_by_tag(&tree, quill::agent::ui_driver::redact::ARCHIVE);
+    let archive_node = node_by_tag(&tree, oxi::agent::ui_driver::redact::ARCHIVE);
     assert_eq!(tree.active_descendant, Some(archive_node.id));
 }
 
@@ -585,7 +585,7 @@ fn entering_archive_highlights_row_and_escape_restores_archive_row(cx: &mut Test
 fn folder_switches_keep_focus_through_async_load_and_avoid_ghost_highlight(
     cx: &mut TestAppContext,
 ) {
-    let _prefs = own_appearance_prefs("quill-chat-list-a11y-folder-switches");
+    let _prefs = own_appearance_prefs("oxi-chat-list-a11y-folder-switches");
     let (app, mut vcx) = open_demo(cx, "ready-chats", 1100., 800.);
     let vcx = &mut vcx;
     app.update_in(vcx, |app, _, cx| {
@@ -622,7 +622,7 @@ fn folder_switches_keep_focus_through_async_load_and_avoid_ghost_highlight(
     );
     let folder_chat_node = node_by_tag(
         &folder_tree,
-        &quill::agent::ui_driver::redact::chat_tag(9903),
+        &oxi::agent::ui_driver::redact::chat_tag(9903),
     );
     assert_eq!(folder_tree.active_descendant, Some(folder_chat_node.id));
 
@@ -651,7 +651,7 @@ fn folder_switches_keep_focus_through_async_load_and_avoid_ghost_highlight(
     let loaded_folder_tree = draw_a11y_tree(vcx);
     let async_chat_node = node_by_tag(
         &loaded_folder_tree,
-        &quill::agent::ui_driver::redact::chat_tag(9904),
+        &oxi::agent::ui_driver::redact::chat_tag(9904),
     );
     assert_eq!(
         loaded_folder_tree.active_descendant,
@@ -730,7 +730,7 @@ fn folder_switches_keep_focus_through_async_load_and_avoid_ghost_highlight(
 
 #[gpui_kit::test]
 fn accesskit_actions_focus_scroll_and_click_drive_chat_and_archive_rows(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-list-a11y-actions");
+    let _prefs = own_appearance_prefs("oxi-chat-list-a11y-actions");
     let (app, mut vcx) = open_demo(cx, "ready-chats", 1100., 800.);
     let vcx = &mut vcx;
     seed_archived_chat(&app, vcx, 9902);
@@ -746,7 +746,7 @@ fn accesskit_actions_focus_scroll_and_click_drive_chat_and_archive_rows(cx: &mut
     assert!(ids.len() >= 3);
 
     let target = ids[1];
-    let target_tag = quill::agent::ui_driver::redact::chat_tag(target.0);
+    let target_tag = oxi::agent::ui_driver::redact::chat_tag(target.0);
     let tree = draw_a11y_tree(vcx);
     let target_node = node_by_tag(&tree, &target_tag);
     assert!(target_node.actions.contains(&AccessibleAction::Click));
@@ -783,7 +783,7 @@ fn accesskit_actions_focus_scroll_and_click_drive_chat_and_archive_rows(cx: &mut
         "list must be scrolled down before ScrollIntoView check, got {offset_before:?}"
     );
     let scrolled_tree = draw_a11y_tree(vcx);
-    let top_archive = node_by_tag(&scrolled_tree, quill::agent::ui_driver::redact::ARCHIVE);
+    let top_archive = node_by_tag(&scrolled_tree, oxi::agent::ui_driver::redact::ARCHIVE);
     vcx.update(|window, cx| {
         window.simulate_a11y_action(top_archive.id, AccessibleAction::ScrollIntoView, None, cx);
     });
@@ -798,7 +798,7 @@ fn accesskit_actions_focus_scroll_and_click_drive_chat_and_archive_rows(cx: &mut
     }));
 
     // `Action::Click` opens the chat in normal mode, even when a separate chat
-    // window's slot is currently swapped into `QuillApp` (`windows.scope == Some(...)`).
+    // window's slot is currently swapped into `OxiApp` (`windows.scope == Some(...)`).
     app.update_in(vcx, |app, window, cx| {
         app.open_chat_in_new_window(ids[2], window, cx);
     });
@@ -825,7 +825,7 @@ fn accesskit_actions_focus_scroll_and_click_drive_chat_and_archive_rows(cx: &mut
     // Direct AccessKit row actions must be blocked while an overlay (e.g. Settings)
     // is open, even if the row's NodeId is still in the AccessKit tree underneath.
     let before_overlay_tree = draw_a11y_tree(vcx);
-    let first_tag = quill::agent::ui_driver::redact::chat_tag(ids[0].0);
+    let first_tag = oxi::agent::ui_driver::redact::chat_tag(ids[0].0);
     let first_node_id = node_by_tag(&before_overlay_tree, &first_tag).id;
     app.update_in(vcx, |app, _, cx| {
         app.open_settings(None, cx);
@@ -868,7 +868,7 @@ fn accesskit_actions_focus_scroll_and_click_drive_chat_and_archive_rows(cx: &mut
     frames(vcx);
     assert!(app.read_with(vcx, |app, _| app.chat_list.selected.contains(&target.0)));
 
-    let archive_node = node_by_tag(&multi_tree, quill::agent::ui_driver::redact::ARCHIVE);
+    let archive_node = node_by_tag(&multi_tree, oxi::agent::ui_driver::redact::ARCHIVE);
     vcx.update(|window, cx| {
         window.simulate_a11y_action(archive_node.id, AccessibleAction::Click, None, cx);
     });
@@ -880,7 +880,7 @@ fn accesskit_actions_focus_scroll_and_click_drive_chat_and_archive_rows(cx: &mut
 
     // Passcode lock must block queued AccessKit row actions immediately.
     let archived_tree = draw_a11y_tree(vcx);
-    let archived_tag = quill::agent::ui_driver::redact::chat_tag(9902);
+    let archived_tag = oxi::agent::ui_driver::redact::chat_tag(9902);
     let archived_node_id = node_by_tag(&archived_tree, &archived_tag).id;
     app.update_in(vcx, |app, _, cx| {
         app.account.passcode.enabled = true;
@@ -899,7 +899,7 @@ fn accesskit_actions_focus_scroll_and_click_drive_chat_and_archive_rows(cx: &mut
 
 #[gpui_kit::test]
 fn shortcuts_space_context_menu_forum_items_and_multiselect_escape(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-list-a11y-keys-menus");
+    let _prefs = own_appearance_prefs("oxi-chat-list-a11y-keys-menus");
     let (app, mut vcx) = open_demo(cx, "ready-forum-row-topics", 1100., 800.);
     let vcx = &mut vcx;
 
@@ -1058,7 +1058,7 @@ fn shortcuts_space_context_menu_forum_items_and_multiselect_escape(cx: &mut Test
 
 #[gpui_kit::test]
 fn select_bar_proxy_shield_and_suggestion_body_accessibility(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-list-a11y-header-select-suggestion");
+    let _prefs = own_appearance_prefs("oxi-chat-list-a11y-header-select-suggestion");
     let (app, mut vcx) = open_demo(cx, "ready-chats", 1100., 800.);
     let vcx = &mut vcx;
     let ids = chat_ids(&app, vcx);
@@ -1339,7 +1339,7 @@ fn select_bar_proxy_shield_and_suggestion_body_accessibility(cx: &mut TestAppCon
 
 #[gpui_kit::test]
 fn select_bar_overflow_and_cancel_focus_restore(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-list-a11y-select-bar-overflow");
+    let _prefs = own_appearance_prefs("oxi-chat-list-a11y-select-bar-overflow");
     let (app, mut vcx) = open_demo(cx, "ready-chats", 1100., 800.);
     let vcx = &mut vcx;
     let ids = chat_ids(&app, vcx);
@@ -1560,7 +1560,7 @@ fn select_bar_overflow_and_cancel_focus_restore(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn hidden_sidebar_focus_sidebar_toggle_peek_and_drawer_focus_trap(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-chat-list-a11y-hidden-drawer");
+    let _prefs = own_appearance_prefs("oxi-chat-list-a11y-hidden-drawer");
 
     // Part A: Wide docked window (1100px) — Frame-0 un-hide preserves `focus_chat_list`,
     // and peeking stays open while keyboard-focused inside `focus_sidebar`.

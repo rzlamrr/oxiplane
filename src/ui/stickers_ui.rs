@@ -1,6 +1,6 @@
 //! Sticker collection picker and set management.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::PressableDiv;
 use super::sticker_player::{HeadId, Part, panel_sticker_head};
 use super::*;
@@ -11,18 +11,18 @@ use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::local_path::sandboxed_display_path;
-use quill::state::StickerTab;
-use quill::sticker_suggest::suggest_emoji_for;
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::StickerTab;
+use oxi::sticker_suggest::suggest_emoji_for;
 
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 #[path = "sticker_suggest_send_tests.rs"]
 mod send_tests;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn sync_sticker_suggestions(&mut self, text: &str, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut()
             && live.driver.update_sticker_suggestions(text).is_err()
@@ -133,7 +133,7 @@ impl QuillApp {
 
     pub(super) fn set_sticker_suggest_mode(
         &mut self,
-        mode: quill::sticker_suggest::StickerSuggestMode,
+        mode: oxi::sticker_suggest::StickerSuggestMode,
         cx: &mut Context<Self>,
     ) {
         self.set_media_pref(|prefs| prefs.sticker_suggest_mode = mode, cx);
@@ -219,7 +219,7 @@ impl QuillApp {
     /// one of the open chat's).
     pub(super) fn sticker_cell(
         &self,
-        sticker: &quill::telegram::envelope::StickerItem,
+        sticker: &oxi::telegram::envelope::StickerItem,
         prefix: &str,
         head: HeadId,
         cx: &mut Context<Self>,
@@ -322,7 +322,7 @@ impl QuillApp {
     /// suggested sticker or the animated emoji) takes the emoji's place.
     pub(super) fn send_sticker_cell(
         &mut self,
-        sticker: &quill::telegram::envelope::StickerItem,
+        sticker: &oxi::telegram::envelope::StickerItem,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -351,11 +351,11 @@ impl QuillApp {
     /// groups, bots, Saved Messages and while no greeting is known.
     pub(super) fn greeting_intro(
         &mut self,
-        chat: Option<&quill::state::ChatSummary>,
+        chat: Option<&oxi::state::ChatSummary>,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let chat = chat?;
-        let quill::telegram::envelope::ChatKind::Private { user_id } = chat.kind else {
+        let oxi::telegram::envelope::ChatKind::Private { user_id } = chat.kind else {
             return None;
         };
         let session = self.session()?;
@@ -520,7 +520,7 @@ impl QuillApp {
 
     fn sticker_set_action(
         &self,
-        set: &quill::telegram::envelope::StickerSetInfo,
+        set: &oxi::telegram::envelope::StickerSetInfo,
         prefix: &str,
         cx: &mut Context<Self>,
     ) -> Button {
@@ -825,16 +825,16 @@ impl QuillApp {
 /// The head of an empty chat's greeting sticker: the chat's own, so it
 /// plays again when the chat opens again (tdesktop builds its empty-history
 /// greeting for each visit).
-pub(super) fn greeting_head(chat: quill::ids::ChatId, file: quill::ids::FileId) -> HeadId {
+pub(super) fn greeting_head(chat: oxi::ids::ChatId, file: oxi::ids::FileId) -> HeadId {
     HeadId::of(Part::Chat, ("greeting", chat.0, file.0))
 }
 
 /// The greeting a chat shows: stable per chat (tdesktop picks at random
 /// once per intro; keeping it by chat id avoids flicker on re-render).
 fn greeting_pick(
-    list: &[quill::telegram::envelope::StickerItem],
+    list: &[oxi::telegram::envelope::StickerItem],
     chat_id: i64,
-) -> Option<&quill::telegram::envelope::StickerItem> {
+) -> Option<&oxi::telegram::envelope::StickerItem> {
     if list.is_empty() {
         return None;
     }

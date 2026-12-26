@@ -1,4 +1,4 @@
-//! Quill-made images waiting to leave the atlas ([`retire_all`]), and the
+//! Oxiplane-made images waiting to leave the atlas ([`retire_all`]), and the
 //! sweep that drops each one once no window can show it.
 //!
 //! Any window may have painted a retired image, and a window that stops
@@ -43,7 +43,7 @@ thread_local! {
     static SWEEPS: Cell<u64> = const { Cell::new(0) };
     /// Each other open window's latest frame, as the sweeps saw it.
     static SEEN: RefCell<HashMap<WindowId, Seen>> = RefCell::new(HashMap::new());
-    /// The main window (`QuillApp`'s), once it drew.
+    /// The main window (`OxiApp`'s), once it drew.
     static MAIN: Cell<Option<WindowId>> = const { Cell::new(None) };
     /// The latest frame of any window once done, and the bound on the ids
     /// of the images it painted.
@@ -169,7 +169,7 @@ pub(super) fn close_frame() -> Option<usize> {
     Some(below)
 }
 
-/// Hand images Quill made (and painted) to the atlas sweeper once their
+/// Hand images Oxiplane made (and painted) to the atlas sweeper once their
 /// cache lets go of them: each is dropped from the atlas when no window
 /// can show it and nothing else holds it. Retiring an image again only
 /// moves its stamps: two entries would each hold it, and it would never
@@ -236,7 +236,7 @@ struct Sweeper {
 
 impl Global for Sweeper {}
 
-/// Start sweeping between frames, once per app (`QuillApp::new_with_demo`):
+/// Start sweeping between frames, once per app (`OxiApp::new_with_demo`):
 /// after a retirement, a chat window's frame or a window closing. Before,
 /// only the main window swept, at its own frames: while it did not draw
 /// (minimized, covered, closed) a chat window playing stickers grew by

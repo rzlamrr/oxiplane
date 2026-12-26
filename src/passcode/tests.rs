@@ -30,7 +30,7 @@ fn failed_cache_means_no_backend_answered() {
 }
 
 /// The shell restarted: one sample got no answer. Auto-lock reads "away"
-/// time again once the shell is back, instead of input to Quill's window
+/// time again once the shell is back, instead of input to Oxiplane's window
 /// for the rest of the session.
 #[test]
 fn one_failed_idle_sample_is_retried() {
@@ -153,7 +153,7 @@ const FAST: u32 = 8;
 
 fn temp_root(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "quill-passcode-{tag}-{}-{}",
+        "oxi-passcode-{tag}-{}-{}",
         std::process::id(),
         unix_ms_now()
     ));

@@ -3,19 +3,19 @@
 //! notification looks and where it shows, and Reset all at the end.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::rows::{danger_row, group};
 use crate::ui::dialogs::NotificationsConfirm;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::{NotificationSettingsScope, NotificationSound};
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::{NotificationSettingsScope, NotificationSound};
 
-impl QuillApp {
+impl OxiApp {
     /// Opens Settings on this page and asks for what it shows.
     pub(crate) fn open_notification_settings(&mut self, cx: &mut Context<Self>) {
-        self.open_settings(Some(quill::settings_catalog::Page::Notifications), cx);
+        self.open_settings(Some(oxi::settings_catalog::Page::Notifications), cx);
         self.fetch_notification_settings();
         cx.notify();
     }

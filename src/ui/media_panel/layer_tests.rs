@@ -1,30 +1,30 @@
 //! The panel's custom emoji play on its animation layer: a new frame redraws
-//! the layer, and neither the composer nor `QuillApp`. Over the demo, with a
+//! the layer, and neither the composer nor `OxiApp`. Over the demo, with a
 //! looping sticker behind every custom emoji.
 
 use super::status_demo::STATUS_FILE;
 use super::{PanelCell, PanelRow, PanelTab};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::frames_over;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::sticker_playback::player::DecodedFrames;
-use quill::telegram::envelope::StickerFormat;
+use oxi::sticker_playback::player::DecodedFrames;
+use oxi::telegram::envelope::StickerFormat;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-emoji-status-account");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         view.read(cx).players.stickers.set_fixture(
             STATUS_FILE,
             Arc::new(|edge| DecodedFrames {
@@ -34,11 +34,11 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
                 fps: 30.0,
             }),
         );
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, _| window.activate_window());
     let _ = frames_over(&mut vcx, 5);
@@ -54,7 +54,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn custom_cells(app: &QuillApp) -> usize {
+fn custom_cells(app: &OxiApp) -> usize {
     let rows = app.pickers.media_panel.rows.iter();
     let cells = rows.filter_map(|row| match row {
         PanelRow::Cells { cells, .. } => Some(cells),
@@ -66,7 +66,7 @@ fn custom_cells(app: &QuillApp) -> usize {
         .count()
 }
 
-fn pump_stickers(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn pump_stickers(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.players.stickers.settle();
         cx.notify();
@@ -75,7 +75,7 @@ fn pump_stickers(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 
 /// Lets the clips open, then what two seconds of playing draw.
 fn playing(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> std::collections::BTreeMap<&'static str, u32> {
     for _ in 0..4 {
@@ -86,7 +86,7 @@ fn playing(
 }
 
 /// The panel's cells are on its layer, playing there.
-fn assert_panel_plays(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn assert_panel_plays(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let wanted = app.read_with(vcx, |app, _| app.panel_layer().map(|layer| layer.demand()));
     let (layer, inline) = wanted.expect("the panel has its layer");
     assert!(layer > 0, "its cells ask for frames");
@@ -97,7 +97,7 @@ fn assert_panel_plays(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 const LAYERS: u32 = 3;
 const SEARCH_CARET_BLINKS: u32 = 5;
 
-/// `app` is what `QuillApp` may render meanwhile.
+/// `app` is what `OxiApp` may render meanwhile.
 fn assert_only_the_layer_draws(
     drawn: &std::collections::BTreeMap<&'static str, u32>,
     app: std::ops::RangeInclusive<u32>,
@@ -113,7 +113,7 @@ fn assert_only_the_layer_draws(
 }
 
 /// Recently used custom emoji, which the emoji tab starts with.
-fn use_custom_emoji(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn use_custom_emoji(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, _| {
         let session = app.demo_session.as_mut().expect("demo session");
         let ids = (5001..=5008).collect();

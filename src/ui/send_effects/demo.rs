@@ -2,22 +2,22 @@
 //! and the account's effects described (injected, no live Telegram). The
 //! fixtures' sticker plays every effect; the thumbnail is every icon.
 //!
-//! `QUILL_DEMO_EFFECTS` picks what is open over it: `badge` (nothing, the default),
+//! `OXI_DEMO_EFFECTS` picks what is open over it: `badge` (nothing, the default),
 //! `arrive` (an unread message sent with an effect arrives and plays it),
 //! `window` (the same, with the chat open in a window of its own; capture
-//! it with `QUILL_DEMO_CAPTURE_WINDOWS=1`),
+//! it with `OXI_DEMO_CAPTURE_WINDOWS=1`),
 //! `strip` (the send menu), `expanded` (the full list),
 //! `card` (the "Send with Effect" card) or `premium` (the card of a Premium
 //! effect, offering Premium).
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::demo::{demo_file_json, demo_media_allowlist, seed_ready_chats_session};
 use super::super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -27,7 +27,7 @@ register_demos![
         seed_message_effects_session,
         "screenshot demo — message effects: badge, send menu picker, preview card (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_message_effects),
+    .setup(OxiApp::demo_message_effects),
 ];
 
 /// The reaction effects: id, emoji, Premium.
@@ -148,7 +148,7 @@ pub(super) fn seed_message_effects_session(sink: Arc<MemorySink>) -> Session {
 pub(super) const ARRIVING: i64 = 130;
 
 /// An incoming message sent with the party effect arrives in the open chat
-/// (`QUILL_DEMO_EFFECTS=arrive`).
+/// (`OXI_DEMO_EFFECTS=arrive`).
 pub(super) fn arrive(session: &mut Session) {
     let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
     let seq = AtomicU64::new(session.last_seq);
@@ -161,12 +161,12 @@ pub(super) fn arrive(session: &mut Session) {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_message_effects(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.composer.update(cx, |input, cx| {
             input.set_value("See you tonight", window, cx);
         });
-        let stage = std::env::var("QUILL_DEMO_EFFECTS").unwrap_or_default();
+        let stage = std::env::var("OXI_DEMO_EFFECTS").unwrap_or_default();
         if stage == "window" {
             self.open_chat_in_new_window(ChatId(CHAT), window, cx);
             self.spawn_screen(cx, async move |app, cx| {

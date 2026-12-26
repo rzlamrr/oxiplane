@@ -8,8 +8,8 @@ use super::*;
 use crate::ui::dialogs::poll::PollDialog;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::switch::Switch;
-use quill::lang::{keys, tr};
-use quill::poll::{POLL_PERIOD_PRESETS, PollClose, poll_close_max};
+use oxi::lang::{keys, tr};
+use oxi::poll::{POLL_PERIOD_PRESETS, PollClose, poll_close_max};
 
 impl PollDialog {
     /// Whether the "Set Correct Answer" switch can be moved: a bot's
@@ -94,7 +94,7 @@ impl PollDialog {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// One switch row (tdesktop's `AddPollToggleButton`): title and about
     /// line on the left, the switch on the right.
     fn poll_switch_row(
@@ -264,9 +264,9 @@ impl QuillApp {
             .poll_dialog
             .as_ref()
             .and_then(|dialog| dialog.close())
-            .unwrap_or(PollClose::Period(quill::poll::POLL_DEFAULT_PERIOD_SECS));
+            .unwrap_or(PollClose::Period(oxi::poll::POLL_DEFAULT_PERIOD_SECS));
         let ends = crate::ui::message_text::format_unix_date_time(
-            close.ends_at(quill::local_time::now_unix()),
+            close.ends_at(oxi::local_time::now_unix()),
         );
         let max = self.poll_close_max_secs();
         let owner = cx.entity().downgrade();
@@ -291,7 +291,7 @@ impl QuillApp {
                 for secs in POLL_PERIOD_PRESETS.into_iter().filter(|secs| *secs <= max) {
                     let owner = owner.clone();
                     menu = menu.item(
-                        PopupMenuItem::new(quill::emoji_status_selector::format_mute_for(
+                        PopupMenuItem::new(oxi::emoji_status_selector::format_mute_for(
                             secs as i32,
                         ))
                         .checked(close == PollClose::Period(secs))

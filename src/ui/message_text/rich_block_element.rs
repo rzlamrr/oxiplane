@@ -1,7 +1,7 @@
 //! Methods moved out of `message_text.rs` to keep files under 1000 lines.
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 use std::cell::Cell;
 
 /// M2: one `RichBlock` as an element. `None` for invisible/unsupported
@@ -18,7 +18,7 @@ pub(in crate::ui) fn rich_block_element(
     revealed: &super::revealed::Revealed,
     // Settings → Appearance: message font size.
     font: Pixels,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let row_id = msg_key.1;
     match block {
@@ -103,7 +103,7 @@ pub(in crate::ui) fn rich_block_element(
                 .iter()
                 .map(|item| item.text.as_str())
                 .find(|text| !text.trim().is_empty())
-                .is_some_and(quill::text::is_rtl_text);
+                .is_some_and(oxi::text::is_rtl_text);
             let mut col = div()
                 .id(format!("rich-list-{row_id}-{index}"))
                 .flex()
@@ -342,10 +342,10 @@ impl ThumbFrame {
 
 pub(in crate::ui) fn preview_thumb(
     row_id: u64,
-    photo: &quill::telegram::envelope::PhotoContent,
+    photo: &oxi::telegram::envelope::PhotoContent,
     frame: ThumbFrame,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
 ) -> AnyElement {
     if let Some(path) = photo_display_path(photo, files, media_roots) {
@@ -401,7 +401,7 @@ pub(in crate::ui) fn preview_thumb(
 
 /// Full local timestamp (`28 September 2026, 21:42`).
 pub(in crate::ui) fn format_unix_date_time(unix: i64) -> String {
-    quill::local_time::full_stamp(&quill::local_time::civil_local(unix))
+    oxi::local_time::full_stamp(&oxi::local_time::civil_local(unix))
 }
 
 #[allow(dead_code)]
@@ -409,7 +409,7 @@ pub(in crate::ui) fn reply_quote_strip(
     row_id: MessageId,
     target_id: MessageId,
     preview: String,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     div()
         .id(("reply-quote", row_id.0 as u64))
@@ -450,7 +450,7 @@ pub(in crate::ui) fn reply_quote_strip(
 #[cfg(test)]
 mod reveal_tests {
     use super::super::{InlineAction, RichPart, paragraph_text};
-    use quill::text::{TextEntity, TextEntityKind, TextRun, styled_runs};
+    use oxi::text::{TextEntity, TextEntityKind, TextRun, styled_runs};
     use std::collections::HashMap;
 
     fn spoiler() -> Vec<TextRun> {

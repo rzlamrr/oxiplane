@@ -1,12 +1,12 @@
 # Windows launch smoke (docs/decisions/ci-launch-smoke.md): open the real UI
 # window of a demo-capture build on a hosted runner (no GPU; DXGI enumerates the
 # Microsoft Basic Render Driver, i.e. WARP), let the app render its own frame to
-# a PNG (QUILL_DEMO_CAPTURE), and fail on a non-zero exit, a missing PNG or a
+# a PNG (OXI_DEMO_CAPTURE), and fail on a non-zero exit, a missing PNG or a
 # blank picture. The first kind also prints its idle wakeups (context switches
 # over 10 s of an idle window, all threads and the main one, from the raw
-# Thread performance data) and the same with QUILL_IDLE_FRAMES=0 for contrast
+# Thread performance data) and the same with OXI_IDLE_FRAMES=0 for contrast
 # (docs/decisions/sweep-idle-heartbeat.md); report only.
-# Usage: ci-launch-smoke.ps1 <quill.exe> <out-dir> [kind...]
+# Usage: ci-launch-smoke.ps1 <oxi.exe> <out-dir> [kind...]
 param(
     [Parameter(Mandatory = $true)][string]$Exe,
     [Parameter(Mandatory = $true)][string]$Out,
@@ -20,14 +20,17 @@ $failed = $false
 $idleKind = $Kinds[0]
 
 function Start-Demo([string]$kind, [string]$png, [string]$linger, [string]$logBase) {
-    Remove-Item -ErrorAction SilentlyContinue $png, (Join-Path $Out ".quill-ready-$kind")
-    $env:QUILL_DEMO_CAPTURE = $png
-    $env:QUILL_DEMO_LINGER_MS = $linger
-    $env:QUILL_REDUCED_MOTION = '1'
-    $env:QUILL_DEMO_WINDOW_SIZE = '1200x740'
-    Start-Process -FilePath $Exe -ArgumentList @('--screenshot-demo', $kind, $Out) `
+    Remove-Item -ErrorAction SilentlyContinue $png, (Join-Path $Out ".oxi-ready-$kind")
+    $env:OXI_DEMO_CAPTURE = $png
+    $env:OXI_DEMO_LINGER_MS = $linger
+    $env:OXI_REDUCED_MOTION = '1'
+    $env:OXI_DEMO_WINDOW_SIZE = '1200x740'
+    $process = Start-Process -FilePath $Exe -ArgumentList @('--screenshot-demo', $kind, ('"{0}"' -f $Out)) `
         -RedirectStandardError "$logBase.log" -RedirectStandardOutput "$logBase.out.log" `
         -PassThru -NoNewWindow
+    # Keep the handle open so ExitCode is available after the process exits.
+    $null = $process.Handle
+    return $process
 }
 
 # Waits for the capture, lets the window settle, then samples context switches
@@ -97,6 +100,10 @@ foreach ($kind in $Kinds) {
         Write-Host "FAIL ${kind}: did not exit within 240 s"
         $failed = $true
     }
+    elseif ($null -eq $p.ExitCode) {
+        Write-Host "FAIL $($kind): process exited without a readable exit code"
+        $failed = $true
+    }
     elseif ($p.ExitCode -ne 0) {
         Write-Host "FAIL ${kind}: exit code $($p.ExitCode)"
         $failed = $true
@@ -118,13 +125,13 @@ foreach ($kind in $Kinds) {
 }
 
 # Contrast for the idle numbers: the same window with parking off.
-Write-Host "::group::idle contrast: $idleKind with QUILL_IDLE_FRAMES=0"
-$env:QUILL_IDLE_FRAMES = '0'
+Write-Host "::group::idle contrast: $idleKind with OXI_IDLE_FRAMES=0"
+$env:OXI_IDLE_FRAMES = '0'
 $png = Join-Path $Out "$idleKind-idle-off.png"
 $p = Start-Demo $idleKind $png '30000' (Join-Path $Out "$idleKind-idle-off")
 Measure-Idle $p $png 'parking off' (Join-Path $Out 'idle-wakeups-parking-off.txt')
 if (-not $p.WaitForExit(240000)) { $p.Kill() }
-Remove-Item Env:QUILL_IDLE_FRAMES
+Remove-Item Env:OXI_IDLE_FRAMES
 Write-Host '::endgroup::'
 
 if ($failed) { exit 1 }

@@ -1,6 +1,6 @@
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     /// The global search for `query` (a clicked hashtag outside its
     /// group), in the main window ([`Self::open_search_ui`]).
     pub(in crate::ui) fn open_global_search_for(

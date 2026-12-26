@@ -4,7 +4,7 @@
 //! (`history_view_todo_list.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_palette::on_bubble;
 use super::message_text::format_unix_date_time;
 use super::pressable::PressableDiv;
@@ -12,11 +12,11 @@ use super::*;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::checklist::{checklist_kind_label, completed_label};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::Session;
-use quill::telegram::envelope::{Checklist, ChecklistTask, MessageSender};
+use oxi::checklist::{checklist_kind_label, completed_label};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::Session;
+use oxi::telegram::envelope::{Checklist, ChecklistTask, MessageSender};
 
 /// Display name for the member who completed a task.
 fn completer_name(session: Option<&Session>, sender: &MessageSender) -> String {
@@ -34,7 +34,7 @@ fn completer_name(session: Option<&Session>, sender: &MessageSender) -> String {
 }
 
 /// The caption under a done task: "Name · date" (tdesktop paints the
-/// completer's userpic next to the check; Quill has the name instead).
+/// completer's userpic next to the check; Oxiplane has the name instead).
 pub(super) fn completion_caption(
     session: Option<&Session>,
     task: &ChecklistTask,
@@ -55,7 +55,7 @@ pub(super) fn checklist_body(
     message_id: MessageId,
     list: &Checklist,
     session: Option<&Session>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let total = list.tasks.len();
     let done = list.done_count();
@@ -125,7 +125,7 @@ fn checklist_task_row(
     list: &Checklist,
     task: &ChecklistTask,
     session: Option<&Session>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let done = task.is_done();
     let task_id = task.id;
@@ -175,7 +175,7 @@ fn checklist_task_row(
             cx.listener(move |this, event: &MouseDownEvent, _, cx| {
                 this.note_right_clicked_item(
                     event.position,
-                    quill::composer::ReplyItem::Task(task_id),
+                    oxi::composer::ReplyItem::Task(task_id),
                     cx,
                 );
             }),
@@ -207,7 +207,7 @@ fn checklist_task_row(
 #[cfg(test)]
 mod tests {
     use super::completion_caption;
-    use quill::telegram::envelope::{ChecklistTask, MessageSender};
+    use oxi::telegram::envelope::{ChecklistTask, MessageSender};
 
     #[test]
     fn open_tasks_have_no_caption() {
@@ -224,7 +224,7 @@ mod tests {
         let task = ChecklistTask {
             id: 1,
             text: "Passport".into(),
-            completion: Some(quill::telegram::envelope::TaskCompletion {
+            completion: Some(oxi::telegram::envelope::TaskCompletion {
                 by: Some(MessageSender::User { user_id: 7 }),
                 date: 1_700_000_000,
             }),

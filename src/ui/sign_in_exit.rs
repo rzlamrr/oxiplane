@@ -7,28 +7,28 @@
 //! for a code, and switches to the match instead (`PhoneWidget::submit`);
 //! a sign-in that turns out to be an account already signed in (a QR login,
 //! a number written another way) is logged out again and the existing
-//! account comes forward (`Step::finish`). Quill does the same:
+//! account comes forward (`Step::finish`). Oxiplane does the same:
 //!
 //! - The sign-in card shows "Back to <account>" while another account can
-//!   take the screen ([`QuillApp::sign_in_escape`]).
+//!   take the screen ([`OxiApp::sign_in_escape`]).
 //! - Any switch away from an account added and not signed in yet removes
-//!   it ([`QuillApp::drop_unfinished_sign_in`]); one that did sign in (a
+//!   it ([`OxiApp::drop_unfinished_sign_in`]); one that did sign in (a
 //!   duplicate) is logged out first, so its new session does not stay on
 //!   the server. `logOut` revokes only this client's own authorization;
 //!   the existing account's TDLib client and session are untouched.
-//! - The registry side (`quill::settings::sign_in`) keeps the account to go
+//! - The registry side (`oxi::settings::sign_in`) keeps the account to go
 //!   back to, and the next start drops what the last run left unfinished.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr};
-use quill::settings::{
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr};
+use oxi::settings::{
     AccountRecord, finish_sign_in, is_signing_in, list_accounts, sign_in_back_to,
 };
-use quill::telegram::envelope::AuthorizationState;
+use oxi::telegram::envelope::AuthorizationState;
 
 /// The account on screen signed in as a Telegram user that `existing` is
 /// already signed in as. The next render (which has the window a switch
@@ -40,7 +40,7 @@ pub(in crate::ui) struct DuplicateSignIn {
     pub(in crate::ui) existing: AccountKey,
 }
 
-/// What Quill knows of another account that is signed in.
+/// What Oxiplane knows of another account that is signed in.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(in crate::ui) struct SignedInAccount {
     pub(in crate::ui) key: AccountKey,
@@ -58,13 +58,13 @@ pub(in crate::ui) fn account_with_phone(
     phone: &str,
     test: bool,
 ) -> Option<AccountKey> {
-    let digits = quill::phone::digits_only(phone);
+    let digits = oxi::phone::digits_only(phone);
     if digits.is_empty() {
         return None;
     }
     others
         .iter()
-        .find(|other| other.test == test && quill::phone::digits_only(&other.phone) == digits)
+        .find(|other| other.test == test && oxi::phone::digits_only(&other.phone) == digits)
         .map(|other| other.key.clone())
 }
 
@@ -80,8 +80,8 @@ pub(in crate::ui) fn account_with_user(
         .map(|other| other.key.clone())
 }
 
-impl QuillApp {
-    /// Every other account that is signed in, as far as Quill knows. One
+impl OxiApp {
+    /// Every other account that is signed in, as far as Oxiplane knows. One
     /// whose background client runs (signed in, or restoring its session)
     /// gives its session's user id and number. One with no client running
     /// (still being prepared, waiting for a restart, or failed to start)
@@ -93,7 +93,7 @@ impl QuillApp {
         let Some(root) = self.accounts_root() else {
             return Vec::new();
         };
-        let owner = |key: &AccountKey| quill::account_data::owner(&root, key);
+        let owner = |key: &AccountKey| oxi::account_data::owner(&root, key);
         list_accounts(&root)
             .into_iter()
             .filter(|record| &record.key != except && !is_signing_in(&root, &record.key))
@@ -112,14 +112,14 @@ impl QuillApp {
                     }
                     Some(ClientStage::Down(Down::SignedOut | Down::NeedsSignIn)) => return None,
                     Some(ClientStage::Down(Down::Failed(_))) | None => {
-                        if !quill::settings::AccountPaths::for_root(&root, &key).database_exists() {
+                        if !oxi::settings::AccountPaths::for_root(&root, &key).database_exists() {
                             return None;
                         }
                         (Some(owner(&key)?), String::new())
                     }
                 };
                 Some(SignedInAccount {
-                    test: quill::advanced::test_environment::account_is_test(&root, &key),
+                    test: oxi::advanced::test_environment::account_is_test(&root, &key),
                     key,
                     user_id,
                     phone,
@@ -131,7 +131,7 @@ impl QuillApp {
     /// The account the sign-in card's Back goes to, while the account on
     /// screen is signing in: the one it was added from, or for an account
     /// that needs signing in again (signed out, or left mid-add by an older
-    /// Quill), another account that is signed in.
+    /// Oxiplane), another account that is signed in.
     pub(in crate::ui) fn sign_in_escape(&self) -> Option<AccountRecord> {
         if matches!(self.current_auth(), AuthorizationState::Ready) {
             return None;
@@ -184,7 +184,7 @@ impl QuillApp {
     }
 
     /// The phone step's check (#1591): a number another signed-in account
-    /// of the same environment has sends no code; Quill goes to that
+    /// of the same environment has sends no code; Oxiplane goes to that
     /// account instead and says why. Whether it did.
     pub(in crate::ui) fn switch_if_phone_signed_in(
         &mut self,
@@ -195,7 +195,7 @@ impl QuillApp {
         let (Some(root), Some(current)) = (self.accounts_root(), self.current_account()) else {
             return false;
         };
-        let test = quill::advanced::test_environment::account_is_test(&root, &current);
+        let test = oxi::advanced::test_environment::account_is_test(&root, &current);
         let others = self.signed_in_others(&current);
         let Some(existing) = account_with_phone(&others, phone, test) else {
             return false;
@@ -232,11 +232,11 @@ impl QuillApp {
             return;
         };
         let adding = is_signing_in(&root, &key);
-        let fresh = origin == quill::account_data::SignInOrigin::Fresh;
+        let fresh = origin == oxi::account_data::SignInOrigin::Fresh;
         if !adding && !fresh {
             return;
         }
-        let test = quill::advanced::test_environment::account_is_test(&root, &key);
+        let test = oxi::advanced::test_environment::account_is_test(&root, &key);
         let existing = me
             .filter(|_| fresh)
             .and_then(|me| account_with_user(&self.signed_in_others(&key), me, test));
@@ -251,7 +251,7 @@ impl QuillApp {
             return;
         }
         if let Err(err) = finish_sign_in(&root, &key) {
-            self.set_note(StatusNote::error(quill::lang::tr_with(
+            self.set_note(StatusNote::error(oxi::lang::tr_with(
                 keys::Q_PREFS_COULDNT_SAVE_SETTINGS,
                 &[("err", &err.to_string())],
             )));
@@ -297,7 +297,7 @@ impl QuillApp {
             .filter(|live| matches!(live.driver.session.auth, AuthorizationState::Ready))
             && let Err(err) = live.driver.request_logout()
         {
-            eprintln!("quill: could not log the duplicate sign-in out: {err:?}");
+            eprintln!("oxi: could not log the duplicate sign-in out: {err:?}");
         }
     }
 
@@ -311,10 +311,10 @@ impl QuillApp {
     ) -> bool {
         self.switch_account(existing, "", window, cx);
         // A switch that went through recorded `existing` as the account
-        // Quill opens on.
+        // Oxiplane opens on.
         let switched = self
             .accounts_root()
-            .is_some_and(|root| &quill::settings::active_account(&root) == existing);
+            .is_some_and(|root| &oxi::settings::active_account(&root) == existing);
         if switched {
             self.set_note(StatusNote::info(tr(keys::Q_MISC_ACCOUNT_ALREADY_SIGNED_IN)));
         }
@@ -345,7 +345,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{SignedInAccount, account_with_phone, account_with_user};
-    use quill::ids::AccountKey;
+    use oxi::ids::AccountKey;
 
     fn other(key: &str, user_id: Option<i64>, phone: &str, test: bool) -> SignedInAccount {
         SignedInAccount {

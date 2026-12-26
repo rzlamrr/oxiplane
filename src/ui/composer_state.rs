@@ -2,9 +2,9 @@
 //! attachments and options are per chat, in `composer_sends.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use quill::composer::DraftTopic;
-use quill::ids::{ChatId, MessageId, RequestId};
-use quill::telegram::envelope::ChatDraft;
+use oxi::composer::DraftTopic;
+use oxi::ids::{ChatId, MessageId, RequestId};
+use oxi::telegram::envelope::ChatDraft;
 
 /// A draft to clear once a send is acknowledged. `sent` is the composer
 /// markup that send took: when set, the stored draft goes only while it
@@ -322,7 +322,7 @@ pub(crate) struct ComposerUi {
     /// When this window's AI button last appeared (its sparkle blinks from
     /// there); `None` while it is not drawn. Set and cleared as the button
     /// draws, so each window follows its own composer.
-    pub(super) ai_button_since: std::cell::Cell<Option<quill::clock::Instant>>,
+    pub(super) ai_button_since: std::cell::Cell<Option<oxi::clock::Instant>>,
     /// Composer `#hashtag` / `:emoji` autocomplete popup.
     pub(super) suggest: super::composer_suggest::SuggestUi,
     pub(super) emoji_words: super::emoji_words_ui::EmojiWordsUi,
@@ -347,14 +347,14 @@ pub(crate) struct ComposerUi {
     /// (`rich_draft`).
     pub(super) rich_draft: super::rich_draft::RichDraftUi,
     /// The session's remote draft revision this composer last checked
-    /// (`QuillApp::adopt_remote_draft`).
+    /// (`OxiApp::adopt_remote_draft`).
     pub(super) remote_draft_seen: u64,
     /// The draft the field was last filled from, or asked to be filled
     /// from.
     pub(super) draft_load: DraftLoad,
     /// What the compose field's placeholder was last built from
     /// (`sync_composer_placeholder`): the facts and the language.
-    pub(super) placeholder_shown: Option<(quill::composer::PlaceholderFacts, usize)>,
+    pub(super) placeholder_shown: Option<(oxi::composer::PlaceholderFacts, usize)>,
     /// Files being dragged over the conversation, and what they hold
     /// (`drop_zones`), or a demo's fixed drop-zone state (no real drag in
     /// a screenshot).
@@ -398,9 +398,9 @@ impl ComposerUi {
 /// account's only app-side.
 impl super::on_screen::Farewell for ComposerUi {
     fn farewell(
-        app: &mut super::app::QuillApp,
+        app: &mut super::app::OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<super::app::QuillApp>,
+        cx: &mut gpui_kit::Context<super::app::OxiApp>,
     ) {
         app.close_video_editor(cx);
     }
@@ -409,7 +409,7 @@ impl super::on_screen::Farewell for ComposerUi {
 #[cfg(test)]
 mod tests {
     use super::DraftClear;
-    use quill::ids::{ChatId, MessageId, RequestId};
+    use oxi::ids::{ChatId, MessageId, RequestId};
 
     /// An album whose second part is deleted while it uploads never acks it:
     /// once the first has acked and the second left the history, the clear

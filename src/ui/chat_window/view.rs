@@ -1,27 +1,27 @@
 //! The chat window's view: the window itself, its slot, the scope around
 //! its body's layout and paint, and its kit dialog layer.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::command_shortcuts::CommandActions;
 use super::super::frame_clock::follow_app_unless_held;
 use super::super::glyph_sweep;
 use super::super::image_budget::{BoundedImageCache, CacheScope, WindowDraw};
 use super::super::keyboard_home::KeyboardHome;
-use super::super::shell::QuillShell;
+use super::super::shell::OxiShell;
 use super::super::window_actions::WindowActions;
 use super::cover::WindowPlace;
 use super::slot::{SharedSlot, WindowSlot, scope_probe};
 use gpui_kit::component::{Root, StyledExt, TitleBar};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-/// One chat window's view. `QuillApp` builds the body with this window's
+/// One chat window's view. `OxiApp` builds the body with this window's
 /// slot swapped in; see `slot` and [`WindowScope`].
 pub(crate) struct ChatWindowView {
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     chat_id: ChatId,
     pub(super) slot: SharedSlot,
     /// The window's image cache, the one its slot holds, kept here so the
@@ -29,7 +29,7 @@ pub(crate) struct ChatWindowView {
     images: Entity<BoundedImageCache>,
     /// Hosts this window's kit dialog (the same registry as the main
     /// window's shell; the dialog opens where the input asked for it).
-    pub(super) shell: Entity<QuillShell>,
+    pub(super) shell: Entity<OxiShell>,
     /// The native title last handed to the platform.
     title_shown: String,
     /// This window is kept out of screen capture (a secret chat, or its
@@ -44,13 +44,13 @@ pub(crate) struct ChatWindowView {
 
 impl ChatWindowView {
     fn new(
-        owner: Entity<QuillApp>,
+        owner: Entity<OxiApp>,
         chat_id: ChatId,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         let slot = owner.update(cx, |app, cx| WindowSlot::new(app, chat_id, window, cx));
-        let shell = cx.new(|_| QuillShell::new(owner.clone()));
+        let shell = cx.new(|_| OxiShell::new(owner.clone()));
         let observe = follow_app_unless_held(&owner, window.window_handle().window_id(), cx);
         let mut keyboard = KeyboardHome::new(cx);
         keyboard.watch(window, cx, |_, _| Vec::new());
@@ -58,7 +58,7 @@ impl ChatWindowView {
             cx.observe_window_activation(window, |this, window, cx| {
                 if window.is_window_active() {
                     // The battery probe rests while no window is in front.
-                    quill::wake::BATTERY.poke();
+                    oxi::wake::BATTERY.poke();
                 }
                 glyph_sweep::window_activation(
                     window.window_handle().window_id(),
@@ -362,13 +362,13 @@ impl Render for ChatWindowView {
 }
 
 impl ChatWindowView {
-    /// The window while Quill is locked: its title bar, named Quill, not
+    /// The window while Oxiplane is locked: its title bar, named Oxiplane, not
     /// the chat, and the lock screen with this window's own field. Nothing
     /// else is built or bound, and the window's root layer drops the kit's
     /// layers (`passcode::lock_layer`), so no box of this window shows.
     fn render_locked(
         &mut self,
-        app: &Entity<QuillApp>,
+        app: &Entity<OxiApp>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
@@ -437,7 +437,7 @@ impl ChatWindowView {
 /// window's state. The scope in place before each phase is restored after
 /// it, since a window may draw in the middle of another window's input.
 pub(in crate::ui) struct WindowScope {
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     target: Option<ChatId>,
     child: AnyElement,
 }
@@ -445,7 +445,7 @@ pub(in crate::ui) struct WindowScope {
 impl WindowScope {
     /// Wrap a window's content.
     pub(in crate::ui) fn new(
-        app: WeakEntity<QuillApp>,
+        app: WeakEntity<OxiApp>,
         target: Option<ChatId>,
         child: AnyElement,
     ) -> Self {
@@ -528,11 +528,11 @@ impl Element for WindowScope {
 }
 
 /// Open the window for `chat_id` at `bounds`. The kit `Root` hosts the
-/// window's own dialog and notification layers; the title bar is Quill's
+/// window's own dialog and notification layers; the title bar is Oxiplane's
 /// (kit `TitleBar`, like the main window's). Returns the window, its view
 /// and its slot; the caller registers them before the window first draws.
 pub(super) fn open_chat_window(
-    owner: Entity<QuillApp>,
+    owner: Entity<OxiApp>,
     screen: super::super::on_screen::ScreenEpoch,
     chat_id: ChatId,
     bounds: Bounds<Pixels>,
@@ -548,7 +548,7 @@ pub(super) fn open_chat_window(
         }),
         app_owns_titlebar_drag: true,
         window_decorations: super::super::window_frame::window_decorations(),
-        app_id: Some(quill::desktop_app_id::get().into()),
+        app_id: Some(oxi::desktop_app_id::get().into()),
         focus: true,
         show: true,
         inactive_frame_interval: Some(super::super::window_frame::INACTIVE_FRAME_INTERVAL),

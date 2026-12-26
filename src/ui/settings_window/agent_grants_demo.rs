@@ -1,20 +1,20 @@
 //! `ready-settings-agent-grants`: the Agent access page with access on.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use gpui_kit::*;
-use quill::agent::grants::{self, Scope};
+use oxi::agent::grants::{self, Scope};
 
 /// The page with access on, a second account, a wider default, a blocked
-/// chat and a secret chat added. `QUILL_DEMO_AGENT=empty` leaves the added
+/// chat and a secret chat added. `OXI_DEMO_AGENT=empty` leaves the added
 /// chats empty and the account single.
-fn demo_grants(app: &mut QuillApp, _: &mut Window, cx: &mut Context<QuillApp>) {
-    use quill::agent::grants::ChatGrant;
-    quill::fast_buttons::set_persistence(false);
-    quill::agent::access::set_enabled(true);
-    let empty = std::env::var("QUILL_DEMO_AGENT").is_ok_and(|mode| mode == "empty");
-    if !empty && let Some(root) = quill::settings::safe_app_root() {
-        let _ = quill::settings::add_account(&root, "Work");
+fn demo_grants(app: &mut OxiApp, _: &mut Window, cx: &mut Context<OxiApp>) {
+    use oxi::agent::grants::ChatGrant;
+    oxi::fast_buttons::set_persistence(false);
+    oxi::agent::access::set_enabled(true);
+    let empty = std::env::var("OXI_DEMO_AGENT").is_ok_and(|mode| mode == "empty");
+    if !empty && let Some(root) = oxi::settings::safe_app_root() {
+        let _ = oxi::settings::add_account(&root, "Work");
     }
     let account = crate::ui::agent_state::active_account();
     let _ = grants::update(&account, |g| {
@@ -36,7 +36,7 @@ fn demo_grants(app: &mut QuillApp, _: &mut Window, cx: &mut Context<QuillApp>) {
         add(-1_001_234_567_890, "Family", None);
         add(-1_999_000_000_000, "Ben Ortiz", Some(Scope::Read));
     });
-    app.open_settings(Some(quill::settings_catalog::Page::AgentAccess), cx);
+    app.open_settings(Some(oxi::settings_catalog::Page::AgentAccess), cx);
     super::agent_page::demo_scroll_from_env(app);
 }
 

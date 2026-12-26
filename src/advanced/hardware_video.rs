@@ -39,7 +39,7 @@ fn load(path: &Path) -> bool {
         Ok(stored) => stored.enabled,
         Err(err) => {
             eprintln!(
-                "quill: {} is unreadable ({err}); using the default",
+                "oxi: {} is unreadable ({err}); using the default",
                 path.display()
             );
             DEFAULT
@@ -49,7 +49,7 @@ fn load(path: &Path) -> bool {
 
 fn store(path: &Path, on: bool) {
     if let Err(err) = crate::settings::write_json_atomic(path, &Stored { enabled: on }) {
-        eprintln!("quill: could not save {}: {err}", path.display());
+        eprintln!("oxi: could not save {}: {err}", path.display());
     }
 }
 
@@ -85,7 +85,7 @@ mod tests {
 
     #[test]
     fn hardware_decoding_starts_at_the_platform_default_and_the_choice_persists() {
-        let dir = std::env::temp_dir().join(format!("quill-hardware-video-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-hardware-video-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join("hardware_video.json");
         let _ = std::fs::remove_file(&file);

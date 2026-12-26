@@ -4,7 +4,7 @@
 //! asked: one replaced by a rejoin (or gone with its call) dropped its
 //! open requests, so the answer is dropped too.
 use super::*;
-use quill_calls_sys::{
+use oxi_calls_sys::{
     QC_BROADCAST_PART_NOT_READY, QC_BROADCAST_PART_RESYNC_NEEDED, QC_BROADCAST_PART_SUCCESS,
 };
 

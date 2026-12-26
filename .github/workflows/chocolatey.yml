@@ -73,16 +73,16 @@ jobs:
       - name: install, run and uninstall
         shell: pwsh
         run: |
-          choco install quill --source "$env:RUNNER_TEMP\choco" -y --no-progress
+          choco install oxi --source "$env:RUNNER_TEMP\choco" -y --no-progress
           if ($LASTEXITCODE -ne 0) { throw 'choco install failed' }
-          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Quill\quill.exe'
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Oxiplane\oxi.exe'
           . scripts/windows-common.ps1
-          $v = Invoke-QuillExe $exe @('--version')
-          if ($v -ne 'Quill ${{ steps.v.outputs.version }}') { throw "installed --version: $v" }
-          choco uninstall quill -y --no-progress
+          $v = Invoke-OxiExe $exe @('--version')
+          if ($v -ne 'Oxiplane ${{ steps.v.outputs.version }}') { throw "installed --version: $v" }
+          choco uninstall oxi -y --no-progress
           if ($LASTEXITCODE -ne 0) { throw 'choco uninstall failed' }
           for ($i = 0; $i -lt 20 -and (Test-Path $exe); $i++) { Start-Sleep -Milliseconds 500 }
-          if (Test-Path $exe) { throw 'uninstall left quill.exe' }
+          if (Test-Path $exe) { throw 'uninstall left oxi.exe' }
       - name: push
         if: ${{ github.event_name == 'repository_dispatch' || inputs.push }}
         shell: pwsh
@@ -90,6 +90,6 @@ jobs:
           CHOCO_API_KEY: ${{ secrets.CHOCO_API_KEY }}
         run: |
           if (-not $env:CHOCO_API_KEY) { Write-Host '::notice::CHOCO_API_KEY is not set: the package was tested but not pushed'; exit 0 }
-          $pkg = Get-ChildItem "$env:RUNNER_TEMP\choco\quill.*.nupkg" | Select-Object -First 1
+          $pkg = Get-ChildItem "$env:RUNNER_TEMP\choco\oxi.*.nupkg" | Select-Object -First 1
           choco push $pkg.FullName --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY --limit-output
           if ($LASTEXITCODE -ne 0) { throw 'choco push failed' }

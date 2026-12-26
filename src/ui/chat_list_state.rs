@@ -6,8 +6,8 @@ use super::chat_row::ChatPreviewState;
 use super::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
 use std::collections::HashSet;
 use std::rc::Rc;
 
@@ -16,7 +16,7 @@ use std::rc::Rc;
 /// can never be kept apart from the drag by hand.
 pub(crate) struct PinDrag {
     pub(super) archived: bool,
-    pub(super) reorder: quill::pin_reorder::PinReorder,
+    pub(super) reorder: oxi::pin_reorder::PinReorder,
     /// A press on another pinned row that went down during the release
     /// slide: the slide goes on, and that row's drag starts under the pointer.
     pub(super) next_press: Option<(i64, f32)>,
@@ -198,7 +198,7 @@ pub(crate) enum PinStage {
 
 /// What the list draws of a pinned drag, in either of its two stages.
 pub(crate) struct PinView<'a> {
-    pub(super) reorder: &'a quill::pin_reorder::PinReorder,
+    pub(super) reorder: &'a oxi::pin_reorder::PinReorder,
     held: bool,
 }
 
@@ -365,10 +365,10 @@ pub(crate) struct ChatListUi {
     pub(super) items: Vec<ChatListItem>,
     /// Folder tag chip names the rows of `items` draw, built with them.
     pub(super) folder_tags: Rc<super::chat_row::FolderTagContext>,
-    /// Chat-row swipe gesture state (`quill::chat_swipe`).
+    /// Chat-row swipe gesture state (`oxi::chat_swipe`).
     pub(super) swipe: super::chat_swipe_ui::ChatSwipeState,
     /// The trackpad swipe over the list (folders, main menu, back:
-    /// `quill::section_swipe`).
+    /// `oxi::section_swipe`).
     pub(super) section_swipe: super::section_swipe_ui::SwipeUi,
     /// The one over the forum column, which can be up beside the list.
     pub(super) forum_swipe: super::section_swipe_ui::SwipeUi,
@@ -376,7 +376,7 @@ pub(crate) struct ChatListUi {
     /// account's: a switch starts it empty, so a row of the next account
     /// snaps on first sight instead of animating from another account's
     /// state (a chat id alone does not name the same chat across accounts).
-    pub(super) row_fx: std::cell::RefCell<quill::row_fx::RowFxMap>,
+    pub(super) row_fx: std::cell::RefCell<oxi::row_fx::RowFxMap>,
     /// Contacts tab, stories menu, suggestions and search tabs.
     pub(super) global: super::chatlist_global::ChatlistGlobal,
     /// The pinned-row gesture: press, drag (or its release slide).
@@ -433,7 +433,7 @@ pub(super) enum SidebarTab {
 }
 
 impl ChatListUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let global = super::chatlist_global::ChatlistGlobal::new(window, cx);
         let focus_chat_list = cx.focus_handle().tab_stop(true);
         let _focus_chat_list_subs =
@@ -531,7 +531,7 @@ mod tests {
         assert!(matches!(pin, PinStage::Pressed { chat: 5, .. }));
         let ids = vec![4, 5];
         let heights = ids.iter().map(|id| (*id, 10.)).collect();
-        let reorder = quill::pin_reorder::PinReorder::begin(ids, heights, 4, 1., Instant::now());
+        let reorder = oxi::pin_reorder::PinReorder::begin(ids, heights, 4, 1., Instant::now());
         assert!(reorder.is_some());
         if let Some(reorder) = reorder {
             let mut dragging = PinStage::Dragging(PinDrag {
@@ -552,7 +552,7 @@ mod tests {
         let now = Instant::now();
         let ids = vec![4, 5];
         let heights = ids.iter().map(|id| (*id, 10.)).collect();
-        let reorder = quill::pin_reorder::PinReorder::begin(ids, heights, 4, 1., now);
+        let reorder = oxi::pin_reorder::PinReorder::begin(ids, heights, 4, 1., now);
         assert!(reorder.is_some());
         if let Some(reorder) = reorder {
             let mut pin = PinStage::Dragging(PinDrag {

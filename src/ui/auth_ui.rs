@@ -1,26 +1,26 @@
 //! auth screens (phone/code/password/QR).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::signin_ui::PhoneStep;
 use crate::ui::connect_ui::ConnectStage;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::AuthorizationState;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::AuthorizationState;
 use smallvec::SmallVec;
 use std::sync::Arc;
 use zeroize::Zeroize;
-impl QuillApp {
+impl OxiApp {
     /// A sign-in request through the driver, unless a submit is out
     /// already (`None`, nothing sent); a send that went out holds the
     /// submit busy until its answer.
     pub(super) fn send_auth<E>(
         &mut self,
         send: impl FnOnce(
-            &mut quill::connect::ConnectDriver<quill::connect::LiveSender>,
-        ) -> Result<quill::ids::RequestId, E>,
-    ) -> Option<Result<quill::ids::RequestId, E>> {
+            &mut oxi::connect::ConnectDriver<oxi::connect::LiveSender>,
+        ) -> Result<oxi::ids::RequestId, E>,
+    ) -> Option<Result<oxi::ids::RequestId, E>> {
         let live = self.live.as_mut()?;
         let screen = self.screen.epoch;
         let busy = self

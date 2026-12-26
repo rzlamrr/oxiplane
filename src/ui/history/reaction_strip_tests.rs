@@ -2,13 +2,13 @@
 //! demo: its animations, the growth under the pointer, and the keys.
 
 use super::reaction_chip_tests::{bounds, frames, only, open, open_with, play_for, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::menu_states::MessageMenuState;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Entity, Modifiers, TestAppContext, VisualTestContext, point, px};
-use quill::ids::{ChatId, MessageId};
-use quill::state::ReactionChoice;
-use quill::sticker_playback::player::DecodedFrames;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::ReactionChoice;
+use oxi::sticker_playback::player::DecodedFrames;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -27,13 +27,13 @@ fn press(vcx: &mut VisualTestContext, key: &str) {
     vcx.run_until_parked();
 }
 
-fn open_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     show_menu(app, vcx, None);
     settle(app, vcx);
 }
 
 /// Open the menu in `window` without waiting for any clip.
-fn show_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, window_chat: Option<ChatId>) {
+fn show_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, window_chat: Option<ChatId>) {
     vcx.update(|window, _| window.activate_window());
     vcx.run_until_parked();
     vcx.update(|window, cx| {
@@ -61,7 +61,7 @@ fn show_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, window_chat: O
 
 /// The strip's focused target in `window_chat`'s menu.
 fn focused(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     window_chat: Option<ChatId>,
 ) -> Option<usize> {
@@ -80,7 +80,7 @@ fn focused(
 
 /// The chat in a window of its own.
 pub(super) fn open_chat_window(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     main: &mut VisualTestContext,
 ) -> VisualTestContext {
     // The tall messages under the chips would push them off the small window.
@@ -114,7 +114,7 @@ pub(super) fn open_chat_window(
 
 /// Give `file` a clip that does not decode until the returned sender drops.
 pub(super) fn hold_back(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &VisualTestContext,
     file: i32,
 ) -> std::sync::mpsc::Sender<()> {
@@ -140,7 +140,7 @@ pub(super) fn hold_back(
 }
 
 /// Move both clocks: the clips' and the one growth runs on.
-fn advance(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, ms: u64) {
+fn advance(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, ms: u64) {
     vcx.executor().advance_clock(Duration::from_millis(ms));
     play_for(app, vcx, Duration::from_millis(ms));
 }
@@ -155,7 +155,7 @@ fn hover(vcx: &mut VisualTestContext, name: &'static str) {
     frames(vcx);
 }
 
-fn chosen(app: &Entity<QuillApp>, vcx: &VisualTestContext, emoji: &str) -> bool {
+fn chosen(app: &Entity<OxiApp>, vcx: &VisualTestContext, emoji: &str) -> bool {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.loaded_message(CHAT, COUNTS))
@@ -268,7 +268,7 @@ fn the_keys_reach_the_strip_and_pick(cx: &mut TestAppContext) {
 }
 
 fn leave_and_open_the_grid(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     window_chat: Option<ChatId>,
 ) {

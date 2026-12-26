@@ -2,17 +2,17 @@
 //! you asked for once its call is tracked, and the wait on the join's own
 //! stage (`GroupTransport`) until it lands, fails or times out.
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::group_call_state::{JoinSent, StreamJoining};
 use super::group_call_stream_layout::{StreamJoinIntent, uses_stream_layout};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::time::Duration;
 
 /// A join that neither lands nor reports an error gives up after this.
 const JOIN_TIMEOUT: Duration = Duration::from_secs(20);
 
-impl QuillApp {
+impl OxiApp {
     /// Join the tracked stream from its window: the Join button, or the
     /// join you asked for.
     pub(super) fn join_stream(&mut self, id: i32, cx: &mut Context<Self>) {

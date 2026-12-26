@@ -3,15 +3,15 @@
 //! all members" in groups or "Also pin for {user}" in private chats.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::selection_pin::{PinChoice, pin_choice, pin_question, unpin_question};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::selection_pin::{PinChoice, pin_choice, pin_question, unpin_question};
+use oxi::telegram::envelope::ChatKind;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -23,7 +23,7 @@ pub(super) enum UnpinOrigin {
     Selection,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The message menu's Pin / Unpin: pinning opens the pin box, unpinning
     /// asks "Would you like to unpin this message?".
     pub(super) fn request_toggle_pin(

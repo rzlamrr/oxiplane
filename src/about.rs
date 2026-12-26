@@ -1,4 +1,4 @@
-//! "About Quill" text and the location of the bundled license notices
+//! "About Oxiplane" text and the location of the bundled license notices
 //! (docs/decisions/codex-legal-compliance.md).
 #![deny(clippy::indexing_slicing)]
 
@@ -13,8 +13,8 @@ pub const INTRO_NOTICE: &str =
 /// The short disclaimer shown in Settings next to the version.
 pub const DISCLAIMER: &str = "Oxiplane is an independent, unofficial Telegram client. It is not \
 affiliated with, endorsed by, or sponsored by Telegram. \"Telegram\" is a trademark of its \
-owner and is used here only to describe compatibility. Oxiplane is based on Quill by \
-shinycake, and several of its features are modelled on AyuGram. It is early, experimental \
+owner and is used here only to describe compatibility. The Oxiplane contributors develop this app. \
+Several features are modelled on AyuGram. It is early, experimental \
 software provided under the MIT License, without warranty of any kind. Keep an official \
 Telegram app installed and back up anything important.";
 
@@ -26,10 +26,10 @@ pub const NOTICES_FILE: &str = "THIRD_PARTY.md";
 /// build, or a package assembled before the notices were staged).
 pub const NOTICES_URL: &str = "https://github.com/rzlamrr/oxiplane/blob/main/THIRD_PARTY.md";
 
-/// The Quill website: what "Share Quill" copies.
-pub const WEBSITE_URL: &str = SOURCE_URL;
+/// The Oxiplane website: what "Share Oxiplane" copies.
+pub const WEBSITE_URL: &str = "https://oxi.rzlamrr.my.id";
 
-/// Quill's source repository.
+/// Oxiplane's source repository.
 pub const SOURCE_URL: &str = "https://github.com/rzlamrr/oxiplane";
 
 /// Places a package keeps `THIRD_PARTY.md` for an executable at `exe`:
@@ -57,22 +57,22 @@ mod tests {
 
     #[test]
     fn candidates_cover_flat_packages_and_mac_bundles() {
-        let flat = notices_candidates(Path::new("/opt/quill/quill"));
-        assert_eq!(flat[0], Path::new("/opt/quill/THIRD_PARTY.md"));
-        let mac = notices_candidates(Path::new("/Applications/Quill.app/Contents/MacOS/quill"));
+        let flat = notices_candidates(Path::new("/opt/oxi/oxi"));
+        assert_eq!(flat[0], Path::new("/opt/oxi/THIRD_PARTY.md"));
+        let mac = notices_candidates(Path::new("/Applications/Oxiplane.app/Contents/MacOS/oxi"));
         assert_eq!(
             mac[1],
-            Path::new("/Applications/Quill.app/Contents/MacOS/../Resources/THIRD_PARTY.md")
+            Path::new("/Applications/Oxiplane.app/Contents/MacOS/../Resources/THIRD_PARTY.md")
         );
     }
 
     #[test]
     fn bundled_notices_found_beside_executable() {
-        let dir = std::env::temp_dir().join(format!("quill-about-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-about-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("Contents/MacOS")).unwrap();
         std::fs::create_dir_all(dir.join("Contents/Resources")).unwrap();
         std::fs::write(dir.join("Contents/Resources/THIRD_PARTY.md"), "notices").unwrap();
-        let found = notices_candidates(&dir.join("Contents/MacOS/quill"))
+        let found = notices_candidates(&dir.join("Contents/MacOS/oxi"))
             .into_iter()
             .find(|p| p.is_file());
         assert!(found.is_some_and(|p| p.ends_with("Resources/THIRD_PARTY.md")));

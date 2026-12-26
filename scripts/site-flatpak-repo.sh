@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Build Quill's own Flatpak repository into the site:
+# Build Oxiplane's own Flatpak repository into the site:
 #
 #   bash scripts/site-flatpak-repo.sh site/flatpak
 #
-# Imports the latest release's Flatpak bundles (quill-linux-<arch>.flatpak,
+# Imports the latest release's Flatpak bundles (oxi-linux-<arch>.flatpak,
 # attached by flatpak.yml) into a fresh OSTree repo signed with
 # FLATPAK_GPG_KEY (an armored private key without a passphrase), and writes
-# quill.flatpakref and quill.flatpakrepo beside it. The repo holds only the
+# oxi.flatpakref and oxi.flatpakrepo beside it. The repo holds only the
 # latest release; the commit inside each bundle is the same on every rebuild,
 # so redeploying the site never looks like an update to installed copies.
 #
@@ -15,9 +15,9 @@
 set -euo pipefail
 
 OUT="${1:?usage: site-flatpak-repo.sh OUT_DIR}"
-REPO_SLUG="${GITHUB_REPOSITORY:-shinycake/quill}"
-APP_ID=io.github.shinycake.Quill
-SITE_URL="https://shinycake.github.io/quill/flatpak"
+REPO_SLUG="${GITHUB_REPOSITORY:-rzlamrr/oxiplane}"
+APP_ID=id.my.rzlamrr.oxi
+SITE_URL="https://oxi.rzlamrr.my.id/flatpak"
 
 if [[ -z "${FLATPAK_GPG_KEY:-}" ]]; then
   echo "::notice::FLATPAK_GPG_KEY is not set; the site has no Flatpak repo"
@@ -37,7 +37,7 @@ else
   tag="$(gh api "repos/$REPO_SLUG/releases/latest" -q .tag_name)"
   verify=false
 fi
-gh release download "$tag" -R "$REPO_SLUG" -p 'quill-linux-*.flatpak' -p 'quill-linux-*.flatpak.sig' -D "$work/bundles" || true
+gh release download "$tag" -R "$REPO_SLUG" -p 'oxi-linux-*.flatpak' -p 'oxi-linux-*.flatpak.sig' -D "$work/bundles" || true
 shopt -s nullglob
 bundles=("$work"/bundles/*.flatpak)
 if [[ "$verify" == true ]]; then
@@ -65,37 +65,37 @@ ostree init --mode=archive-z2 --repo="$repo"
 for bundle in "${bundles[@]}"; do
   flatpak build-import-bundle "${gpg_args[@]}" "$repo" "$bundle"
 done
-flatpak build-update-repo "${gpg_args[@]}" --title="Quill" --default-branch=master \
+flatpak build-update-repo "${gpg_args[@]}" --title="Oxiplane" --default-branch=master \
   --prune "$repo"
 
 pubkey="$(gpg --batch --export "$key" | base64 -w0)"
-gpg --batch --export "$key" > "$OUT/quill.gpg"
+gpg --batch --export "$key" > "$OUT/oxi.gpg"
 
-cat > "$OUT/quill.flatpakref" <<EOF
+cat > "$OUT/oxi.flatpakref" <<EOF
 [Flatpak Ref]
 Name=$APP_ID
 Branch=master
-Title=Quill
+Title=Oxiplane
 Url=$SITE_URL/repo/
-SuggestRemoteName=quill
+SuggestRemoteName=oxi
 RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
 IsRuntime=false
 GPGKey=$pubkey
 EOF
 
-cat > "$OUT/quill.flatpakrepo" <<EOF
+cat > "$OUT/oxi.flatpakrepo" <<EOF
 [Flatpak Repo]
-Title=Quill
+Title=Oxiplane
 Url=$SITE_URL/repo/
-Homepage=https://shinycake.github.io/quill/
-Comment=Quill, an open-source Telegram client
-Icon=https://shinycake.github.io/quill/img/icon-256.png
+Homepage=https://oxi.rzlamrr.my.id/
+Comment=Oxiplane, an open-source Telegram client
+Icon=https://raw.githubusercontent.com/$REPO_SLUG/main/assets/icons/hicolor/256x256/apps/oxi.png
 GPGKey=$pubkey
 EOF
 
 # Read it back the way a client does: signed summary, signed commits.
 check="$work/check"
-FLATPAK_USER_DIR="$check" flatpak remote-add --user --gpg-import="$OUT/quill.gpg" check "file://$(realpath "$repo")"
+FLATPAK_USER_DIR="$check" flatpak remote-add --user --gpg-import="$OUT/oxi.gpg" check "file://$(realpath "$repo")"
 FLATPAK_USER_DIR="$check" flatpak remote-ls --user check --columns=application,arch,version | tee "$work/ls.txt"
 grep -q "$APP_ID" "$work/ls.txt" || { echo "error: $APP_ID is not in the repo" >&2; exit 2; }
 

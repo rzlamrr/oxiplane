@@ -220,7 +220,7 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// offers no screen-share control ("No screen source available").
     /// Phase C2i: shared by the 1:1 screen-share toggle (same native
     /// `MediaDeviceKind::Screen` gate, no presentation handshake).
-    /// When Quill captures the screen itself (`connect::call_screen`),
+    /// When Oxiplane captures the screen itself (`connect::call_screen`),
     /// the source is the one picked in the chooser.
     pub fn call_screen_source_available(&self) -> bool {
         if self.call_screen.enabled() {
@@ -669,7 +669,7 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// One engine transport report for the tracked call. A failure retries
     /// the retained parameters while the budget and the engine allow; any
     /// other report moves the transport to that phase. A report for a
-    /// transport Quill never connected has nothing to describe and is
+    /// transport Oxiplane never connected has nothing to describe and is
     /// dropped.
     /// A retry the engine never reported on counts as a failed report: the
     /// next retry, or the end of the budget. Returns whether it moved.

@@ -5,7 +5,7 @@
 use super::*;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::collections::HashMap;
 
 /// Where the call window stands. A window being built is `Opening` (a second
@@ -75,7 +75,7 @@ impl CallWindow {
 /// and no stop signal are kept in step with the hook.
 #[derive(Default)]
 pub(crate) struct GlobalPtt {
-    pub(super) hook: quill::calls::ptt_global::PlatformController,
+    pub(super) hook: oxi::calls::ptt_global::PlatformController,
     /// Forwards the running hook's key edges to the app; dropped with the
     /// hook, so no thread waits on a dead channel.
     pub(super) listener: Option<Task<()>>,
@@ -89,23 +89,23 @@ pub(crate) struct GroupCallUi {
     pub(super) window: CallWindow,
     /// Push-to-talk state for the group call window, its clock origin,
     /// and the release delay's timer lives in the stage that waits for it.
-    pub(super) ptt: quill::calls::ptt::PushToTalk<Task<()>>,
+    pub(super) ptt: oxi::calls::ptt::PushToTalk<Task<()>>,
     pub(super) ptt_clock: Instant,
     /// System-wide push-to-talk hook, live only while joined with PTT on.
     pub(super) global_ptt: GlobalPtt,
     /// Your own microphone level on the mute button: the halo follows
     /// the driver's level over `LEVEL_ANIMATION_MS` (tdesktop's blobs); it
     /// holds the level it was last aimed at (`retarget`).
-    pub(super) level_anim: quill::calls::audio_level::LevelAnimation,
+    pub(super) level_anim: oxi::calls::audio_level::LevelAnimation,
     pub(super) panel_scroll: ScrollHandle,
     pub(super) rows_place: super::group_call_members_view::RowsPlace,
     /// The video tiles' live players, by feed (`(call, user, screen)`,
     /// or your camera), for the tracked call only.
     pub(super) players:
-        HashMap<quill::calls::live_video::LiveKey, super::video_player::VideoPlayer>,
+        HashMap<oxi::calls::live_video::LiveKey, super::video_player::VideoPlayer>,
     /// The tiles' live overlay clocks (opening spinner), by feed.
     pub(super) tile_overlays:
-        HashMap<quill::calls::live_video::LiveKey, super::video_player::controls::LiveOverlayClock>,
+        HashMap<oxi::calls::live_video::LiveKey, super::video_player::controls::LiveOverlayClock>,
     /// The live stream layout (RTMP): picture, placeholder and controls.
     pub(super) stream: super::group_call_stream_layout::StreamWindow,
     /// The live Picture-in-Picture of a stream or a live story
@@ -123,10 +123,10 @@ pub(super) struct CallView {
     call: i32,
     pub(super) open: CallBox,
     pub(super) chat_shown: bool,
-    pub(super) row_levels: HashMap<i32, quill::calls::audio_level::LevelAnimation>,
+    pub(super) row_levels: HashMap<i32, oxi::calls::audio_level::LevelAnimation>,
     pub(super) stage_volume: Option<super::group_call_stage_volume::StageVolume>,
     /// Locally pinned video tile of the group call (tdesktop viewport pin).
-    pub(super) pin: quill::calls::tile_pin::TilePin,
+    pub(super) pin: oxi::calls::tile_pin::TilePin,
     /// The in-call chat composer (sendGroupCallMessage), made when the call
     /// window first draws it. The unsent text is this call's: the view goes
     /// with the call, and the text with it.
@@ -162,7 +162,7 @@ impl GroupCallScreen {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The tracked call's view, made when the call has none yet.
     pub(super) fn call_view_mut(&mut self) -> Option<&mut CallView> {
         let id = self.tracked_group_call_id()?;
@@ -170,7 +170,7 @@ impl QuillApp {
     }
 
     /// The tracked call's pinned tile (none without a view).
-    pub(super) fn call_pin(&self) -> quill::calls::tile_pin::TilePin {
+    pub(super) fn call_pin(&self) -> oxi::calls::tile_pin::TilePin {
         self.call_view().map(|view| view.pin).unwrap_or_default()
     }
 
@@ -202,7 +202,7 @@ pub(crate) struct GroupCallScreen {
 /// demo's, which has none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum JoinSent {
-    Request(quill::ids::RequestId),
+    Request(oxi::ids::RequestId),
     Demo,
 }
 
@@ -354,9 +354,9 @@ impl GroupCallScreen {
     /// when its window first draws it (`sync_group_call_composer`), so the
     /// arguments the caller in `OnScreen::new` passes are not needed here.
     pub(super) fn new(
-        _send_key_mode: quill::composer::SendKeyMode,
+        _send_key_mode: oxi::composer::SendKeyMode,
         _window: &mut Window,
-        _cx: &mut Context<QuillApp>,
+        _cx: &mut Context<OxiApp>,
     ) -> Self {
         Self {
             view: None,
@@ -392,7 +392,7 @@ pub(crate) struct GroupCallBoxes {
 pub(crate) enum VideoChatCreate {
     #[default]
     Idle,
-    Sent(quill::ids::RequestId),
+    Sent(oxi::ids::RequestId),
 }
 
 /// The one box open over the call window (tdesktop opens one layer at a
@@ -441,7 +441,7 @@ impl ShareStage {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The box open over the tracked call's window.
     pub(super) fn call_box(&self) -> Option<&CallBox> {
         self.call_view().map(|view| &view.open)
@@ -546,7 +546,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The video chat's boxes belong to the call they were opened for: when
     /// the tracked call changes or ends, the rename and Settings boxes, the
     /// invite picker, the share box and the pin go. A share box whose
@@ -612,9 +612,9 @@ impl GroupCallBoxes {
 /// would come back on switch-back with the stream key hidden again.
 impl super::on_screen::Farewell for GroupCallBoxes {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         if app
             .session()
@@ -629,13 +629,13 @@ impl GroupCallUi {
     pub(super) fn new() -> Self {
         Self {
             window: CallWindow::Closed,
-            ptt: quill::calls::ptt::PushToTalk::new(),
-            ptt_clock: quill::clock::Instant::now(),
+            ptt: oxi::calls::ptt::PushToTalk::new(),
+            ptt_clock: oxi::clock::Instant::now(),
             global_ptt: GlobalPtt::default(),
             tile_overlays: HashMap::new(),
-            level_anim: quill::calls::audio_level::LevelAnimation::new(
+            level_anim: oxi::calls::audio_level::LevelAnimation::new(
                 0.0,
-                quill::calls::audio_level::LEVEL_ANIMATION_MS,
+                oxi::calls::audio_level::LEVEL_ANIMATION_MS,
             ),
             panel_scroll: ScrollHandle::new(),
             rows_place: Default::default(),

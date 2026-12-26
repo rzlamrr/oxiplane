@@ -5,7 +5,7 @@
 //! its Dock bounce / taskbar flash while the system is in Do Not Disturb:
 //! macOS reads the `doNotDisturb` preference of `com.apple.notificationcenterui`,
 //! Windows asks `SHQueryUserNotificationState` plus Focus Assist, Linux reads
-//! the `org.freedesktop.Notifications` `Inhibited` property. Quill does the
+//! the `org.freedesktop.Notifications` `Inhibited` property. Oxiplane does the
 //! same, and on Linux also checks GNOME's `show-banners` switch.
 //!
 //! The query runs only when an alert is about to be decided (callers ask
@@ -114,7 +114,7 @@ pub fn dnd_active() -> bool {
     };
     // macOS answers in-process from cfprefsd in well under a millisecond, and
     // callers only ask when an alert is pending, so a stale answer (Focus
-    // toggled while Quill sat idle) is refreshed before it is used.
+    // toggled while Oxiplane sat idle) is refreshed before it is used.
     #[cfg(target_os = "macos")]
     if stale {
         drop(state);
@@ -133,7 +133,7 @@ pub fn dnd_active() -> bool {
     // The lock is held across the spawn, so a worker that ends at once waits
     // in its guard until its handle is in the stage. A worker that could not
     // start leaves the stage as it was, for the next ask to try again.
-    let spawned = crate::thread_guard::spawn_guarded("quill-dnd", move || {
+    let spawned = crate::thread_guard::spawn_guarded("oxi-dnd", move || {
         let mut guard = RefreshGuard { last, landed: None };
         guard.landed = Some(query_os_dnd());
     });

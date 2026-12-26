@@ -4,21 +4,21 @@
 //! the history when the bar draws, so there is nothing else to keep in step.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::composer::ComposerReplyTo;
-use quill::ids::ChatId;
-use quill::telegram::SendReply;
+use oxi::composer::ComposerReplyTo;
+use oxi::ids::ChatId;
+use oxi::telegram::SendReply;
 
 #[cfg(test)]
 thread_local! {
     /// The reply targets asked for, for tests (the demo session has no
     /// driver to see the ask).
-    pub(super) static REPLY_FETCHES: std::cell::RefCell<Vec<(ChatId, quill::ids::MessageId)>> =
+    pub(super) static REPLY_FETCHES: std::cell::RefCell<Vec<(ChatId, oxi::ids::MessageId)>> =
         const { std::cell::RefCell::new(Vec::new()) };
 }
 
-impl QuillApp {
+impl OxiApp {
     /// An edit comes before a reply: cancelling the edit hands the stashed
     /// reply back, which may be gone too. Returns whether an edit was
     /// cancelled, so a submit that was about to save it can stop instead of

@@ -7,7 +7,7 @@
 use super::*;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
-use quill::state::{GROUPS_IN_COMMON_SEARCH_MIN, MorePage};
+use oxi::state::{GROUPS_IN_COMMON_SEARCH_MIN, MorePage};
 
 /// The search field above the list, made when the profile opens.
 #[derive(Default)]
@@ -40,7 +40,7 @@ impl CommonGroupsUi {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A fresh, empty search field for `user_id`'s groups in common.
     pub(in crate::ui) fn reset_common_groups_search(
         &mut self,
@@ -115,7 +115,7 @@ impl QuillApp {
                 .filter(|id| {
                     query.trim().is_empty()
                         || session.chats.get(id).is_some_and(|chat| {
-                            quill::lang::search::matches(&query, &[&chat.title])
+                            oxi::lang::search::matches(&query, &[&chat.title])
                         })
                 })
                 .filter_map(|id| self.profile_chat_row("info-common-group", *id, cx))

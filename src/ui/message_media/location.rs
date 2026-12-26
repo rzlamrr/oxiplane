@@ -1,13 +1,13 @@
 //! Location and venue rows with their map tile.
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// Size the static map tile draws at: Telegram Desktop's `locationSize`
 /// (320x240; `Location::countOptimalSize`). The request asks for the same
 /// box at 2x (`MAP_THUMB_WIDTH` / `MAP_THUMB_HEIGHT`).
-const MAP_TILE_WIDTH: f32 = quill::state::MAP_THUMB_WIDTH as f32;
-const MAP_TILE_HEIGHT: f32 = quill::state::MAP_THUMB_HEIGHT as f32;
+const MAP_TILE_WIDTH: f32 = oxi::state::MAP_THUMB_WIDTH as f32;
+const MAP_TILE_HEIGHT: f32 = oxi::state::MAP_THUMB_HEIGHT as f32;
 
 /// The downloaded `getMapThumbnailFile` tile with a pin at its centre;
 /// a click opens the place in the browser's map.
@@ -15,7 +15,7 @@ fn map_tile(
     id: (&'static str, u64),
     path: PathBuf,
     url: String,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let (width, height) = (px(MAP_TILE_WIDTH), px(MAP_TILE_HEIGHT));
     div()
@@ -74,13 +74,13 @@ fn map_tile(
 /// draw and the window redraws as it changes (`live_location_tick`).
 pub(in crate::ui) fn location_row(
     row_id: u64,
-    location: &quill::telegram::envelope::GeoLocation,
-    live: Option<&quill::telegram::envelope::LiveLocationState>,
+    location: &oxi::telegram::envelope::GeoLocation,
+    live: Option<&oxi::telegram::envelope::LiveLocationState>,
     // Set when this is your own running live location: the message that
     // the "Stop sharing" button ends.
     stop: Option<(ChatId, MessageId)>,
     tile: Option<PathBuf>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let url = location.open_street_map_url();
     let tile = tile.map(|path| map_tile(("location-map", row_id), path, url.clone(), cx));
@@ -165,9 +165,9 @@ pub(in crate::ui) fn location_row(
 /// `type` are not kept in the model (see `VenueContent`).
 pub(in crate::ui) fn venue_row(
     row_id: u64,
-    venue: &quill::telegram::envelope::VenueContent,
+    venue: &oxi::telegram::envelope::VenueContent,
     tile: Option<PathBuf>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let url = venue.location.open_street_map_url();
     let tile = tile.map(|path| map_tile(("venue-map", row_id), path, url.clone(), cx));

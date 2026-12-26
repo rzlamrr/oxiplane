@@ -4,20 +4,20 @@
 //! GIF choice, and "Done" hands the edits and the cover frame to the "New
 //! Sticker" box, which encodes the VP9 WEBM on its own "Done"
 //! (`ShowVideoEditorThenCreate` → `CreateMediaBox`). The numbers and the
-//! encoder are `quill::sticker_video`; the dialog itself is
+//! encoder are `oxi::sticker_video`; the dialog itself is
 //! `video_editor.rs`, the box `sticker_set_box/video_create.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::sticker_set_box::state::CreateSticker;
 use super::video_editor::EditorTarget;
 use gpui_kit::*;
-use quill::sticker_set_box::SetKind;
-use quill::sticker_video::VideoStickerJob;
-use quill::telegram::envelope::StickerFormat;
+use oxi::sticker_set_box::SetKind;
+use oxi::sticker_video::VideoStickerJob;
+use oxi::telegram::envelope::StickerFormat;
 use std::path::PathBuf;
 
-impl QuillApp {
+impl OxiApp {
     /// Open the editor on `source` for the set; `emoji` is the sticker's
     /// own when a sticker is adapted.
     pub(in crate::ui) fn open_set_video_editor(

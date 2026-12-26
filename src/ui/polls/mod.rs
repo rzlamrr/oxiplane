@@ -1,9 +1,9 @@
 //! poll dialogs, voting, voters.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::country_box::CountryHost;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::dialogs::poll::{PollOptionRow, PollPage, QuizLock};
 use crate::ui::status_note::StatusNote;
@@ -15,20 +15,20 @@ use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::poll::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::poll::{
     POLL_OPTIONS_MAX, POLL_OPTIONS_MIN, PollClose, PollDraft, chat_allows_polls, voter_count_label,
 };
-use quill::state::{PollStatsFetch, PollVotersFetch};
-use quill::telegram::envelope::{MessageContent, MessageSender};
+use oxi::state::{PollStatsFetch, PollVotersFetch};
+use oxi::telegram::envelope::{MessageContent, MessageSender};
 
 mod option_attach;
 pub(in crate::ui) use option_attach::AttachTarget;
 mod option_media;
 pub(in crate::ui) mod option_thumb;
 
-impl QuillApp {
+impl OxiApp {
     /// B4: open the "Stop poll" / "Stop quiz" confirm box. TGX
     /// `StopPollWarn` / `StopQuizWarn`: nobody can vote afterwards and
     /// the action can't be undone.
@@ -477,7 +477,7 @@ impl QuillApp {
                 .get_mut(&chat_id.0)
                 .and_then(|history| history.messages.get_mut(&message_id.0))
             && let MessageContent::Poll(poll_content) = &mut message.content
-            && quill::poll::can_retract_vote(&poll_content.poll)
+            && oxi::poll::can_retract_vote(&poll_content.poll)
         {
             for option in &mut poll_content.poll.options {
                 option.is_chosen = false;
@@ -526,7 +526,7 @@ impl QuillApp {
             cx.notify();
             return;
         }
-        if self.deny_send(quill::send_rights::SendKind::Polls, cx) {
+        if self.deny_send(oxi::send_rights::SendKind::Polls, cx) {
             return;
         }
         let in_channel = self
@@ -573,13 +573,13 @@ impl QuillApp {
     /// kit Phase 2 (redo): poll voters hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_poll_voters_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PollVoters, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PollVoters, |this, _, cx| {
                 this.close_poll_voters_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -656,7 +656,7 @@ impl QuillApp {
             None => return,
         };
         // A custom deadline that passed while the box was open.
-        if matches!(draft.deadline, Some(PollClose::Date(date)) if date > 0 && date <= quill::local_time::now_unix())
+        if matches!(draft.deadline, Some(PollClose::Date(date)) if date > 0 && date <= oxi::local_time::now_unix())
         {
             self.set_note(StatusNote::error(tr(keys::POLLS_CREATE_DEADLINE_EXPIRED)));
             cx.notify();
@@ -899,7 +899,7 @@ crate::ui::shell::register_dialogs! {
     PollVoters => DialogSpec::new(
         5500,
         |app| app.message_ui.poll_voters_dialog.is_some(),
-        QuillApp::build_poll_voters_dialog,
+        OxiApp::build_poll_voters_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_poll_voters_dialog(cx)),

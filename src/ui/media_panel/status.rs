@@ -11,10 +11,10 @@
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
-use quill::emoji_status_selector::{
+use oxi::emoji_status_selector::{
     MENU_DURATIONS, StatusPick, StatusSlot, format_mute_for, pick, status_slots,
 };
-use quill::lang::tr_with;
+use oxi::lang::tr_with;
 
 /// Where the selector is anchored (the main menu's corner).
 #[derive(Clone, Copy, PartialEq)]
@@ -22,7 +22,7 @@ pub(in crate::ui) struct StatusTarget {
     pub position: Point<Pixels>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the selector at `position`. The caller has checked Premium.
     pub(in crate::ui) fn open_status_selector(
         &mut self,
@@ -81,7 +81,7 @@ impl QuillApp {
         if !query.is_empty() {
             let strip = |e: &str| e.replace('\u{fe0f}', "");
             let matching: std::collections::HashSet<String> =
-                quill::emoji_catalog::search(None, query)
+                oxi::emoji_catalog::search(None, query)
                     .map(|entry| strip(entry.emoji))
                     .chain(
                         emoji
@@ -170,7 +170,7 @@ impl QuillApp {
         self.close_media_panel(cx);
         match pick(id, secs, premium) {
             StatusPick::PremiumPreview => {
-                self.open_premium_at(quill::premium_hub::PremiumFeature::EmojiStatus, cx)
+                self.open_premium_at(oxi::premium_hub::PremiumFeature::EmojiStatus, cx)
             }
             StatusPick::Remove => {
                 self.change_emoji_status_for(None, 0, cx);

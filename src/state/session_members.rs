@@ -216,7 +216,7 @@ impl Session {
         .unwrap_or_default()
     }
 
-    /// Whether Quill looks like a Premium account's: a Premium account, or
+    /// Whether Oxiplane looks like a Premium account's: a Premium account, or
     /// any account with Oxi's local Premium. What Telegram would refuse
     /// without a subscription asks [`Self::has_paid_premium`].
     pub fn my_is_premium(&self) -> bool {

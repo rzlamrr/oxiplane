@@ -3,9 +3,9 @@
 
 use super::Key;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::notify::OsNotification;
-use quill::notify::custom::{self, FAST_ANIM_MS, SLOW_HIDE_MS};
+use oxi::clock::Instant;
+use oxi::notify::OsNotification;
+use oxi::notify::custom::{self, FAST_ANIM_MS, SLOW_HIDE_MS};
 use std::path::PathBuf;
 
 /// A value moving from `from` to `to` (tdesktop `anim::value`).

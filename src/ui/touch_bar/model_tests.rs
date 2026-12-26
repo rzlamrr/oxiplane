@@ -3,8 +3,8 @@ use super::{
     PinnedPanel, StickerSection, Track, ViewerBar, badge_text, bar, drop_index, emoji_items,
     index_at, panel_width, pin_x, pinned_panel, position_text, reordered_ids, sticker_items,
 };
-use quill::ids::{ChatId, FileId};
-use quill::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::ids::{ChatId, FileId};
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
 
 fn chat(id: i64, kind: PinKind) -> Pin {
     Pin {
@@ -38,7 +38,7 @@ fn sticker(id: i64, premium: bool) -> StickerItem {
         thumb_file_id: None,
         thumb_width: 0,
         thumb_height: 0,
-        premium: premium.then_some(quill::telegram::envelope::PremiumSticker { animation: None }),
+        premium: premium.then_some(oxi::telegram::envelope::PremiumSticker { animation: None }),
     }
 }
 

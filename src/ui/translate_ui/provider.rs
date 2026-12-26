@@ -1,10 +1,10 @@
-//! Who translates: Telegram, or a provider of `quill::translate::external`.
+//! Who translates: Telegram, or a provider of `oxi::translate::external`.
 //! The choice is one of the translation prefs; the driver follows it.
 
 use super::*;
-use quill::translate::external::TranslateProvider;
+use oxi::translate::external::TranslateProvider;
 
-impl QuillApp {
+impl OxiApp {
     /// Give the driver on screen the chosen provider. Runs before anything
     /// is asked for, so an account that was just opened or switched to
     /// follows too.

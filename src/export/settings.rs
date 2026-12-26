@@ -212,7 +212,7 @@ pub struct ExportSettings {
     pub from: i64,
     /// Unix seconds, exclusive. 0 means up to now.
     pub till: i64,
-    /// Quill addition: keep only the viewer's own messages.
+    /// Oxiplane addition: keep only the viewer's own messages.
     pub only_mine: bool,
 }
 

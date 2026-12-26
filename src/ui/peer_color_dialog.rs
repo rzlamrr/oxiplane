@@ -7,9 +7,9 @@
 //! `setUpgradedGiftColors`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::PressableDiv;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -17,13 +17,13 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::peer_color::{
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::peer_color::{
     ApplyOutcome, PeerColorDraft, PeerColorTab, name_swatches, profile_swatches,
 };
-use quill::state::{Answer, RequestAcks};
+use oxi::state::{Answer, RequestAcks};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -94,7 +94,7 @@ pub(crate) struct PeerColorDialog {
     /// The picture files already asked for. A list that was replaced, or a
     /// request that failed, asks for the files not in it
     /// (`drain_peer_color`), whatever the list's length.
-    asked: std::collections::HashSet<quill::ids::FileId>,
+    asked: std::collections::HashSet<oxi::ids::FileId>,
 }
 
 #[cfg(test)]
@@ -119,7 +119,7 @@ impl PeerColorDialog {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The account's current colors from its user record.
     fn my_peer_colors(&self) -> Option<PeerColorDraft> {
         let session = self.session()?;
@@ -269,7 +269,7 @@ impl QuillApp {
         let premium = self.session().is_some_and(|s| s.has_paid_premium());
         match draft.apply_outcome(&current, premium) {
             ApplyOutcome::NeedsPremium => {
-                self.open_premium_at(quill::premium_hub::PremiumFeature::AccentColor, cx);
+                self.open_premium_at(oxi::premium_hub::PremiumFeature::AccentColor, cx);
             }
             ApplyOutcome::Unchanged => self.close_peer_color_dialog(cx),
             ApplyOutcome::Send { name, profile } => {
@@ -325,13 +325,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_peer_color_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PeerColor, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PeerColor, |this, _, cx| {
                 this.close_peer_color_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -935,7 +935,7 @@ crate::ui::shell::register_dialogs! {
     PeerColor => DialogSpec::new(
         5950,
         |app| app.dialogs.peer_color_dialog.is_some(),
-        QuillApp::build_peer_color_dialog,
+        OxiApp::build_peer_color_dialog,
     )
     .close(|app, _, cx| app.close_peer_color_dialog(cx)),
 }

@@ -1,12 +1,12 @@
 //! The question before a sticker, a GIF or a voice message goes out.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::task_rig_tests::*;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Entity, KeyDownEvent, KeyUpEvent, Keystroke, TestAppContext, VisualTestContext};
-use quill::oxi::options::{self, SmallOptions};
-use quill::telegram::envelope::MessageContent;
+use oxi::oxi::options::{self, SmallOptions};
+use oxi::telegram::envelope::MessageContent;
 
-fn asking(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn asking(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, vcx) = demo_app(cx);
     options::install(SmallOptions {
         sticker_confirmation: true,
@@ -35,7 +35,7 @@ fn click(vcx: &mut VisualTestContext, id: &'static str) {
     settle(vcx);
 }
 
-fn stickers(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
+fn stickers(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> usize {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|session| session.histories.get(&CHAT.0))
@@ -49,7 +49,7 @@ fn stickers(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
     })
 }
 
-fn pick_sticker(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn pick_sticker(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.send_sticker_cell(&sticker(1), window, cx)
     });

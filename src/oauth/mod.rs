@@ -1,7 +1,7 @@
 //! Telegram OAuth login approval (`updateNewOauthRequest`, `getOauthLinkInfo`,
 //! `checkOauthRequestMatchCode`, `acceptOauthRequest`, `declineOauthRequest`).
 //!
-//! Strict non-TON policy: Quill never creates TON Connect sessions or wallet
+//! Strict non-TON policy: Oxiplane never creates TON Connect sessions or wallet
 //! ownership proofs. `acceptOauthRequest` always sends `"ton_connect_connect_data": null`.
 #![deny(clippy::indexing_slicing)]
 

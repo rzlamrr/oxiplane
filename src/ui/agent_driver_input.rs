@@ -4,26 +4,26 @@
 //! split into [`Step`]s (one pointer action, one typed character, one key
 //! chord) and `agent_driver` re-checks the surface, the switches and the
 //! grants before each. Every injection runs under
-//! `quill::agent::ui_driver::guard::injecting`, set by `agent_driver`
+//! `oxi::agent::ui_driver::guard::injecting`, set by `agent_driver`
 //! around the whole update, which the action guards and
 //! `presence::input_probe` read.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::gpui::{
     App, KeyDownEvent, Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, Pixels, PlatformInput, Point, ScrollDelta, ScrollEvent, TouchPhase, Window,
     point, px,
 };
-use quill::agent::ui_driver::bridge::{Button, Target, UiCommand};
-use quill::agent::ui_driver::guard;
-use quill::agent::ui_driver::keys::{self, KeyChord};
-use quill::agent::ui_driver::policy;
-use quill::agent::ui_driver::redact;
-use quill::agent::ui_driver::surface;
-use quill::agent::ui_driver::takeover::{self, Aim};
-use quill::agent::ui_driver::tree::UiTree;
-use quill::composer::SendKeyMode;
+use oxi::agent::ui_driver::bridge::{Button, Target, UiCommand};
+use oxi::agent::ui_driver::guard;
+use oxi::agent::ui_driver::keys::{self, KeyChord};
+use oxi::agent::ui_driver::policy;
+use oxi::agent::ui_driver::redact;
+use oxi::agent::ui_driver::surface;
+use oxi::agent::ui_driver::takeover::{self, Aim};
+use oxi::agent::ui_driver::tree::UiTree;
+use oxi::composer::SendKeyMode;
 
 /// What a pointer step does once the pointer is over its target.
 #[derive(Debug, Clone, PartialEq)]
@@ -214,7 +214,7 @@ fn clicks(position: Point<Pixels>, button: MouseButton, count: u32) -> Vec<Platf
 }
 
 /// `cmd` is the platform's primary modifier: Cmd on macOS, Ctrl elsewhere,
-/// where Quill binds no Super chords (`keybindings::primary!`).
+/// where Oxiplane binds no Super chords (`keybindings::primary!`).
 fn keystroke(chord: &KeyChord) -> Keystroke {
     let mac = cfg!(target_os = "macos");
     Keystroke {
@@ -270,7 +270,7 @@ pub(super) fn point_at(
 }
 
 /// A pointer step's second half, once the spot under the pointer passed
-/// (`QuillApp::agent_pointer_refusal`).
+/// (`OxiApp::agent_pointer_refusal`).
 pub(super) fn press_at(
     position: Point<Pixels>,
     pointer: &Pointer,
@@ -392,7 +392,7 @@ pub(super) enum Focus {
     ReadOnlyChat(i64),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Where the focused element is, with the elements it was drawn
     /// inside: the same rule as a pointer, from the tags GPUI recorded
     /// above the focus in the last frame.
@@ -461,7 +461,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{Step, steps};
-    use quill::agent::ui_driver::bridge::UiCommand;
+    use oxi::agent::ui_driver::bridge::UiCommand;
 
     #[test]
     fn text_splits_into_characters_and_refuses_tabs() {

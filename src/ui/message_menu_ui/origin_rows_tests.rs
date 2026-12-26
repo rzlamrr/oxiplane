@@ -1,27 +1,27 @@
 //! UI tests for the message menu's origin rows, over the
 //! `ready-origin-menus` demo (gpui-kit's test support needs the
 //! `demo-capture` feature).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::message_menu_ui::origin_rows::{FORWARD_CHAT, GIFT_CHAT, REPLIES_CHAT, TIMES_CHAT};
 use crate::ui::profile_cover::{ShowOrPremium, ShowOrPremiumBox};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -31,10 +31,10 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|_, cx| cx.set_reduce_motion(true));
     frames(&mut vcx);
@@ -58,7 +58,7 @@ fn click(cx: &mut VisualTestContext, id: &'static str) {
 }
 
 fn open_menu_on(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
     chat: ChatId,
     message: MessageId,
@@ -86,7 +86,7 @@ fn open_menu_on(
     frames(cx);
 }
 
-fn replies_block_open(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> bool {
+fn replies_block_open(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> bool {
     app.read_with(cx, |app, _| {
         app.session()
             .is_some_and(|s| s.users_state.replies_block.is_some())
@@ -205,9 +205,9 @@ fn a_private_chat_lists_the_date_above_the_read_time(cx: &mut TestAppContext) {
     open_menu_on(&app, vcx, TIMES_CHAT, MessageId(71));
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            let mut audience = quill::state::MessageAudience::new(TIMES_CHAT, MessageId(71));
-            audience.read_date = quill::state::Audience::Ready(
-                quill::telegram::envelope::MessageReadDate::Read(1_773_504_420),
+            let mut audience = oxi::state::MessageAudience::new(TIMES_CHAT, MessageId(71));
+            audience.read_date = oxi::state::Audience::Ready(
+                oxi::telegram::envelope::MessageReadDate::Read(1_773_504_420),
             );
             session.messages.message_audience = Some(audience);
         }
@@ -224,22 +224,22 @@ fn a_private_chat_lists_the_date_above_the_read_time(cx: &mut TestAppContext) {
     assert!(!has(vcx, "menu-read-show"));
 }
 
-fn hide_read_time(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn hide_read_time(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            let mut audience = quill::state::MessageAudience::new(TIMES_CHAT, MessageId(71));
-            audience.read_date = quill::state::Audience::Ready(
-                quill::telegram::envelope::MessageReadDate::MyPrivacyRestricted,
+            let mut audience = oxi::state::MessageAudience::new(TIMES_CHAT, MessageId(71));
+            audience.read_date = oxi::state::Audience::Ready(
+                oxi::telegram::envelope::MessageReadDate::MyPrivacyRestricted,
             );
             session.messages.message_audience = Some(audience);
-            session.settings.read_date = quill::state::ReadDate::Known(false);
+            session.settings.read_date = oxi::state::ReadDate::Known(false);
         }
         cx.notify();
     });
     frames(cx);
 }
 
-fn read_time_box(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<ShowOrPremiumBox> {
+fn read_time_box(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<ShowOrPremiumBox> {
     app.read_with(cx, |app, _| app.profile_cover.show_or_premium)
 }
 
@@ -295,9 +295,9 @@ fn their_hidden_read_time_has_nothing_to_show(cx: &mut TestAppContext) {
     open_menu_on(&app, vcx, TIMES_CHAT, MessageId(71));
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            let mut audience = quill::state::MessageAudience::new(TIMES_CHAT, MessageId(71));
-            audience.read_date = quill::state::Audience::Ready(
-                quill::telegram::envelope::MessageReadDate::UserPrivacyRestricted,
+            let mut audience = oxi::state::MessageAudience::new(TIMES_CHAT, MessageId(71));
+            audience.read_date = oxi::state::Audience::Ready(
+                oxi::telegram::envelope::MessageReadDate::UserPrivacyRestricted,
             );
             session.messages.message_audience = Some(audience);
         }

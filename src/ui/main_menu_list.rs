@@ -1,11 +1,11 @@
 //! The main menu (the window's top-left button): a solid popover with a
 //! filter field, a list of icon and label rows in groups, and the Night
 //! Mode switch. Which rows exist, their groups, the filter and the keyboard
-//! moves are decided in `quill::main_menu`; this file draws them from
+//! moves are decided in `oxi::main_menu`; this file draws them from
 //! `MainMenuUi` (docs/decisions/main-menu-list.md).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::navigation::NavigationAction;
 use super::pressable::{PressableDiv, focus_ring, hover_fill};
 use gpui_kit::assets::IconName;
@@ -16,8 +16,8 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::main_menu::{ArchiveInMenu, Entry, Step, entries, matches_filter, step};
+use oxi::lang::{keys, tr};
+use oxi::main_menu::{ArchiveInMenu, Entry, Step, entries, matches_filter, step};
 
 /// A row's height, and the text in it.
 const ROW_HEIGHT: f32 = 34.;
@@ -51,7 +51,7 @@ pub(crate) struct MainMenuUi {
 }
 
 impl MainMenuUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let filter = cx.new(|cx| InputState::new(window, cx).placeholder(tr(keys::DLG_FILTER)));
         cx.subscribe_in(
             &filter,
@@ -140,7 +140,7 @@ fn action(entry: Entry) -> NavigationAction {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn main_menu_label(&self, entry: Entry) -> &'static str {
         match entry {
             Entry::MyProfile => tr(keys::MENU_MY_PROFILE),
@@ -169,7 +169,7 @@ impl QuillApp {
             self.appearance.archive_in_main_menu,
         );
         let query = self.main_menu.filter.read(cx).value().to_string();
-        let look = quill::oxi::look::current();
+        let look = oxi::oxi::look::current();
         entries(archive)
             .into_iter()
             .filter(|e| look.shows_entry(*e))
@@ -316,7 +316,7 @@ impl QuillApp {
             }
             list.into_any_element()
         };
-        let look = quill::oxi::look::current();
+        let look = oxi::oxi::look::current();
         div()
             .id("main-menu-panel")
             .flex()
@@ -413,7 +413,7 @@ impl QuillApp {
             .child(div().flex_1().min_w_0().truncate().child(label))
             .child(
                 Switch::new("main-menu-ghost-switch")
-                    .checked(quill::oxi::prefs().ghost)
+                    .checked(oxi::oxi::prefs().ghost)
                     .accessibility_label(label)
                     .on_click(cx.listener(|this, on: &bool, _, cx| {
                         let on = *on;

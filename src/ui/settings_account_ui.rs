@@ -3,15 +3,15 @@
 //! (tdesktop `settings_main.cpp`, `BuildHelpSection`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::settings_window::rows::{group, icon_row};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// The Help group under About: FAQ, Features, the privacy policy and
     /// Ask a Question.
     pub(super) fn settings_help_footer(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -29,21 +29,21 @@ impl QuillApp {
             "settings-faq",
             IconName::CircleQuestionMark,
             tr(keys::SETTINGS_FAQ),
-            quill::settings_account::FAQ_URL,
+            oxi::settings_account::FAQ_URL,
             cx,
         );
         let features = web(
             "settings-features",
             IconName::Lightbulb,
             tr(keys::SETTINGS_FEATURES),
-            quill::settings_account::FEATURES_URL,
+            oxi::settings_account::FEATURES_URL,
             cx,
         );
         let privacy = web(
             "settings-privacy-policy",
             IconName::Shield,
             tr(keys::Q_PREFS_PRIVACY_POLICY),
-            quill::settings_account::PRIVACY_POLICY_URL,
+            oxi::settings_account::PRIVACY_POLICY_URL,
             cx,
         );
         let ask = icon_row(
@@ -79,7 +79,7 @@ impl QuillApp {
                 div()
                     .id("ask-question-note")
                     .text_sm()
-                    .child(quill::settings_account::ASK_QUESTION_NOTE),
+                    .child(oxi::settings_account::ASK_QUESTION_NOTE),
             )
             .child(
                 div()
@@ -90,7 +90,7 @@ impl QuillApp {
                             .label(tr(keys::SETTINGS_FAQ_BUTTON))
                             .outline()
                             .on_click(cx.listener(|this, _, _, cx| {
-                                this.open_link(quill::settings_account::FAQ_URL, cx)
+                                this.open_link(oxi::settings_account::FAQ_URL, cx)
                             })),
                     )
                     .child(

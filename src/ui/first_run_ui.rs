@@ -1,14 +1,14 @@
-//! The first-run onboarding, drawn from `QuillApp::first_run`
+//! The first-run onboarding, drawn from `OxiApp::first_run`
 //! (`ui/first_run_state.rs`): the intro clip edge to edge, crossfading
-//! into a notice that Quill is experimental, then three highlights, then
+//! into a notice that Oxiplane is experimental, then three highlights, then
 //! the sign-in screen. It shows once per install, never to someone who was
-//! already signed in (`quill::settings::first_run_pending`), unless it is
+//! already signed in (`oxi::settings::first_run_pending`), unless it is
 //! replayed from Settings › Advanced, where it plays over the signed-in
-//! app. A build made with `QUILL_ONBOARDING_EVERY_LAUNCH` set shows it on
+//! app. A build made with `OXI_ONBOARDING_EVERY_LAUNCH` set shows it on
 //! every launch (for trying it out).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::first_run_state::{CARD_IN, FirstRun};
 use super::motion::{ease_out_circ, elapsed_since, progress};
 use super::video_player::{Purpose, VideoPlayer, video_frame};
@@ -16,13 +16,13 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{Key, keys, tr};
+use oxi::clock::Instant;
+use oxi::lang::{Key, keys, tr};
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
 static INTRO_MP4: &[u8] = include_bytes!("../../assets/onboarding/intro.mp4");
-static LOGO_PNG: &[u8] = include_bytes!("../../assets/icons/hicolor/128x128/apps/quill.png");
+static LOGO_PNG: &[u8] = include_bytes!("../../assets/icons/hicolor/128x128/apps/oxi.png");
 /// The intro's length, shown until the file reports its own.
 const INTRO_SECONDS: f64 = 6.04;
 const CARD_WIDTH: f32 = 400.;
@@ -57,15 +57,15 @@ const COVERS_TITLE_BAR: bool = cfg!(target_os = "macos");
 /// build without API credentials (its synthetic screen has no sign-in).
 pub(super) fn initial_first_run(
     demo: bool,
-    credentials: &Option<quill::credentials::TelegramCredentials>,
-    cx: &mut Context<QuillApp>,
+    credentials: &Option<oxi::credentials::TelegramCredentials>,
+    cx: &mut Context<OxiApp>,
 ) -> FirstRun {
-    let every_launch = option_env!("QUILL_ONBOARDING_EVERY_LAUNCH").is_some();
+    let every_launch = option_env!("OXI_ONBOARDING_EVERY_LAUNCH").is_some();
     let pending = !demo
         && credentials.is_some()
         && (every_launch
-            || quill::settings::safe_app_root()
-                .is_some_and(|root| quill::settings::first_run_pending(&root)));
+            || oxi::settings::safe_app_root()
+                .is_some_and(|root| oxi::settings::first_run_pending(&root)));
     if !pending {
         return FirstRun::Done;
     }
@@ -75,7 +75,7 @@ pub(super) fn initial_first_run(
 /// The onboarding's welcome: the intro on black while its clip is hashed
 /// and written out off the UI thread, then the clip playing with its
 /// sound. With interface animations off, the notice at once.
-pub(super) fn start_intro(cx: &mut Context<QuillApp>) -> FirstRun {
+pub(super) fn start_intro(cx: &mut Context<OxiApp>) -> FirstRun {
     let now = Instant::now();
     if super::motion::interface_animations_off() {
         return FirstRun::welcome(None, now);
@@ -97,7 +97,7 @@ pub(super) fn start_intro(cx: &mut Context<QuillApp>) -> FirstRun {
 
 /// The intro clip at `path`, playing with its sound; `None` when it can't
 /// be opened.
-fn open_intro(path: &std::path::Path, cx: &mut Context<QuillApp>) -> Option<VideoPlayer> {
+fn open_intro(path: &std::path::Path, cx: &mut Context<OxiApp>) -> Option<VideoPlayer> {
     let player = VideoPlayer::open(path, Purpose::Viewer, Some(INTRO_SECONDS), cx).ok()?;
     player.play();
     player.watch(cx.entity_id());
@@ -109,7 +109,7 @@ fn open_intro(path: &std::path::Path, cx: &mut Context<QuillApp>) -> Option<Vide
 /// a name that changes with its content.
 fn intro_file() -> Option<PathBuf> {
     static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    let dir = quill::settings::safe_app_root()?.join("intro");
+    let dir = oxi::settings::safe_app_root()?.join("intro");
     write_clip(&dir, INTRO_MP4, &WRITING, |file, bytes| {
         std::io::Write::write_all(file, bytes)
     })
@@ -125,7 +125,7 @@ fn write_clip(
     writing: &std::sync::Mutex<()>,
     write: impl FnOnce(&mut std::fs::File, &[u8]) -> std::io::Result<()>,
 ) -> Option<PathBuf> {
-    let _one_at_a_time = quill::locks::lock_or_recover(writing);
+    let _one_at_a_time = oxi::locks::lock_or_recover(writing);
     let hash = bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
         (hash ^ u64::from(*byte)).wrapping_mul(0x0100_0000_01b3)
     });
@@ -137,8 +137,8 @@ fn write_clip(
     let partial = dir.join(format!(
         "intro-{hash:016x}.{}-{}.part",
         std::process::id(),
-        quill::clock::SystemTime::now()
-            .duration_since(quill::clock::UNIX_EPOCH)
+        oxi::clock::SystemTime::now()
+            .duration_since(oxi::clock::UNIX_EPOCH)
             .map_or(0, |since| since.as_nanos())
     ));
     let mut file = std::fs::OpenOptions::new()
@@ -149,7 +149,7 @@ fn write_clip(
     let written = write(&mut file, bytes).and_then(|()| file.sync_all());
     drop(file);
     match written
-        .and_then(|()| quill::fs_retry::rename_retrying(&partial, &path, quill::fs_retry::SHORT))
+        .and_then(|()| oxi::fs_retry::rename_retrying(&partial, &path, oxi::fs_retry::SHORT))
     {
         Ok(()) => Some(path),
         Err(_) => {
@@ -166,7 +166,7 @@ pub(super) fn logo() -> Arc<Image> {
         .clone()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// True while onboarding is still active instead of completed.
     pub(in crate::ui) fn first_run_active(&self) -> bool {
         !matches!(self.first_run, FirstRun::Done)
@@ -333,10 +333,10 @@ impl QuillApp {
     }
 
     pub(super) fn finish_first_run(&mut self, cx: &mut Context<Self>) {
-        if let Some(root) = quill::settings::safe_app_root()
-            && let Err(err) = quill::settings::mark_first_run_done(&root)
+        if let Some(root) = oxi::settings::safe_app_root()
+            && let Err(err) = oxi::settings::mark_first_run_done(&root)
         {
-            eprintln!("quill: could not save first_run.json: {err}");
+            eprintln!("oxi: could not save first_run.json: {err}");
         }
         self.first_run.finish();
         cx.notify();
@@ -376,7 +376,7 @@ impl QuillApp {
                     .text_xs()
                     .text_center()
                     .text_color(muted)
-                    .child(quill::about::INTRO_NOTICE),
+                    .child(oxi::about::INTRO_NOTICE),
             )
     }
 
@@ -477,7 +477,7 @@ mod intro_file_tests {
     #[test]
     fn a_replay_during_the_first_write_waits_and_reuses_the_written_clip() {
         static WRITING: Mutex<()> = Mutex::new(());
-        let dir = quill::scratch::process_dir("quill-intro-race");
+        let dir = oxi::scratch::process_dir("oxi-intro-race");
         let _ = std::fs::remove_dir_all(&dir);
         let clip = b"not really an mp4";
         let first = write_clip(&dir, clip, &WRITING, |file, bytes| {

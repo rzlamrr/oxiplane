@@ -2,10 +2,10 @@
 //! click lifts the cover for good, and from then on the video is plain
 //! media that opens the viewer, alone or as an album tile.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
@@ -19,7 +19,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -27,12 +27,12 @@ fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-albums");
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -51,11 +51,11 @@ fn spoiler_video(id: i32, album: i64) -> String {
     )
 }
 
-fn receive(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, updates: &[String]) {
+fn receive(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, updates: &[String]) {
     app.update(vcx, |app, cx| {
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
         for json in updates {
-            let parsed = quill::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink);
+            let parsed = oxi::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink);
             if let (Some(session), Some(parsed)) = (app.demo_session.as_mut(), parsed) {
                 session.apply(parsed);
             }
@@ -76,7 +76,7 @@ fn click(vcx: &mut VisualTestContext, at: Point<Pixels>) {
     frames(vcx);
 }
 
-fn viewer_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn viewer_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.viewer.state.is_open())
 }
 

@@ -6,9 +6,9 @@ use super::tests::new_app;
 use crate::ui::bots_box_send::{BoxKind, BoxSend};
 use crate::ui::dialogs::{AddBotStep, ChatStep, ProfileDialog};
 use gpui_kit::TestAppContext;
-use quill::bot_invite::Invite;
-use quill::ids::{ChatId, RequestId};
-use quill::telegram::envelope::ChatAdminRights;
+use oxi::bot_invite::Invite;
+use oxi::ids::{ChatId, RequestId};
+use oxi::telegram::envelope::ChatAdminRights;
 
 fn add_bot_box(target: i64) -> ProfileDialog {
     ProfileDialog::AddBot {

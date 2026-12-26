@@ -5,9 +5,9 @@ use replay_common::*;
 
 #[test]
 fn replay_text_entities_mixed_nested_unknown_and_malformed() {
-    use quill::text::{TextEntityKind, styled_runs, utf8_to_utf16_offset};
+    use oxi::text::{TextEntityKind, styled_runs, utf8_to_utf16_offset};
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
 
@@ -73,7 +73,7 @@ fn replay_text_entities_mixed_nested_unknown_and_malformed() {
         .messages
         .get(&30)
         .unwrap();
-    let quill::telegram::envelope::MessageContent::Text(content) = &message.content else {
+    let oxi::telegram::envelope::MessageContent::Text(content) = &message.content else {
         panic!("expected text");
     };
     assert_eq!(content.text, text);
@@ -129,9 +129,9 @@ fn replay_text_entities_mixed_nested_unknown_and_malformed() {
 
 #[test]
 fn replay_photo_caption_carries_entities() {
-    use quill::text::{TextEntityKind, styled_runs};
+    use oxi::text::{TextEntityKind, styled_runs};
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     let caption = "cap bold plus link https://example.com/x";
@@ -158,7 +158,7 @@ fn replay_photo_caption_carries_entities() {
         .messages
         .get(&31)
         .unwrap();
-    let quill::telegram::envelope::MessageContent::Photo(photo) = &message.content else {
+    let oxi::telegram::envelope::MessageContent::Photo(photo) = &message.content else {
         panic!("expected photo");
     };
     assert_eq!(photo.caption, caption);
@@ -191,7 +191,7 @@ fn replay_click_photo_opens_viewer_with_largest_file_id() {
     // message's item, with the largest size's file id as the
     // download/display target.
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     let file = |id: i32| {
@@ -218,21 +218,21 @@ fn replay_click_photo_opens_viewer_with_largest_file_id() {
         ],
     );
     let history = session.histories.get(&7).expect("chat history");
-    let messages: Vec<quill::state::HistoryMessage> =
+    let messages: Vec<oxi::state::HistoryMessage> =
         history.ordered().into_iter().cloned().collect();
     // The click handler builds the viewer list from the chat's media
     // messages, then opens on the clicked message's index.
-    let items = quill::media_viewer::collect_media_items(&messages);
+    let items = oxi::media_viewer::collect_media_items(&messages);
     assert_eq!(items.len(), 1);
     let index = items
         .iter()
-        .position(|item| item.message_id == quill::ids::MessageId(20))
+        .position(|item| item.message_id == oxi::ids::MessageId(20))
         .expect("clicked photo is in the viewer list");
-    let viewer = quill::media_viewer::MediaViewer::open(items, index);
+    let viewer = oxi::media_viewer::MediaViewer::open(items, index);
     let current = viewer.current().expect("viewer is open");
-    assert_eq!(current.download_file_id, quill::ids::FileId(2));
-    assert_eq!(current.display_file_ids[0], quill::ids::FileId(2));
-    assert!(current.display_file_ids.contains(&quill::ids::FileId(1)));
+    assert_eq!(current.download_file_id, oxi::ids::FileId(2));
+    assert_eq!(current.display_file_ids[0], oxi::ids::FileId(2));
+    assert!(current.display_file_ids.contains(&oxi::ids::FileId(1)));
     assert_eq!(current.caption, "CANARY_REPLAY_viewer");
     assert!(!sink.rendered().contains("CANARY_REPLAY"));
     assert!(!sink.rendered().contains("CANARY_REMOTE"));

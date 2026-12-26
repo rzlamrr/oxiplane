@@ -395,7 +395,7 @@ fn a_pin_goes_only_to_the_key_that_asked_for_it() {
     assert_eq!(pin_for(Some(1), 1, None), None);
 }
 
-/// A key Quill may not open (Linux without the udev rule).
+/// A key Oxiplane may not open (Linux without the udev rule).
 struct DeniedKeys;
 
 impl DeviceSource for DeniedKeys {

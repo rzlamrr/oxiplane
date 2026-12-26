@@ -25,7 +25,7 @@ use super::motion::{
     progress, ui_motion_enabled,
 };
 use gpui_kit::*;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -214,7 +214,7 @@ pub(crate) struct PinnedShown {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum ActionBarShown {
     AutoSpam,
-    Action(quill::telegram::envelope::ChatActionBar),
+    Action(oxi::telegram::envelope::ChatActionBar),
 }
 
 /// The size a surface was laid out at last frame.
@@ -234,8 +234,8 @@ pub(crate) struct Surfaces {
     >,
     /// How far in the toast drawn by the window rendering now is.
     pub(crate) toast_shown: Cell<f32>,
-    pub(crate) edit_bar: std::cell::RefCell<Presence<quill::composer::ComposerEdit>>,
-    pub(crate) reply_bar: std::cell::RefCell<Presence<quill::composer::ComposerReplyTo>>,
+    pub(crate) edit_bar: std::cell::RefCell<Presence<oxi::composer::ComposerEdit>>,
+    pub(crate) reply_bar: std::cell::RefCell<Presence<oxi::composer::ComposerReplyTo>>,
     pub(crate) forward_bar: std::cell::RefCell<Presence<()>>,
     pub(crate) pinned_bar: std::cell::RefCell<Presence<PinnedShown>>,
     pub(crate) chat_search_bar: std::cell::RefCell<Presence<()>>,
@@ -243,7 +243,7 @@ pub(crate) struct Surfaces {
     pub(crate) topic_info_card: std::cell::RefCell<Presence<()>>,
     pub(crate) thread_info_card: std::cell::RefCell<Presence<()>>,
     pub(crate) update_banner: std::cell::RefCell<Presence<()>>,
-    pub(crate) connection_banner: std::cell::RefCell<Presence<quill::state::ConnectionIndicator>>,
+    pub(crate) connection_banner: std::cell::RefCell<Presence<oxi::state::ConnectionIndicator>>,
     pub(crate) media_panel: Presence<super::media_panel::PanelTab>,
     /// The "@", heart and poll corner buttons, by `UnreadJumpKind`.
     pub(crate) corners: std::cell::RefCell<[Presence<i32>; 3]>,
@@ -482,7 +482,7 @@ impl Element for MeasureSize {
 mod tests {
     use super::{ENTER, EXIT, Presence, SWAP, enable_test_motion};
     use crate::ui::motion::{ease_out_cubic, linear};
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     fn ms(n: u64) -> Duration {

@@ -18,7 +18,7 @@
 //!
 //! A panic that `spawn_guarded` or `ffi_boundary` will catch
 //! (`crate::thread_guard`) is filed as `panic-caught-<unix-ts>.txt`
-//! instead: Quill kept running, so the next launch does not say it closed.
+//! instead: Oxiplane kept running, so the next launch does not say it closed.
 //! Those reports are capped separately, so a burst of them never pushes
 //! out the report of a real crash.
 #![deny(clippy::indexing_slicing)]
@@ -42,7 +42,7 @@ const CRASH_SUFFIX: &str = ".txt";
 /// told about.
 const CLEAN_EXIT_FILE: &str = "clean-exit";
 
-/// Present while a Quill process runs: process id, version, start time.
+/// Present while a Oxiplane process runs: process id, version, start time.
 const RUNNING_FILE: &str = "running";
 const NATIVE_FATAL_FILE: &str = "tdlib-fatal";
 /// A full disk refuses a new file (and a rename, on APFS) but not an overwrite.
@@ -96,7 +96,7 @@ pub fn install_panic_hook() {
 
 static SESSION_START: OnceLock<u64> = OnceLock::new();
 
-/// Unix seconds when this run of Quill started (first asked for by
+/// Unix seconds when this run of Oxiplane started (first asked for by
 /// `install_panic_hook`, the first line of `main`). Crash reports from
 /// before it are a previous run's; later ones were written while this run
 /// kept going (a panic on a thread no guard covers).
@@ -337,7 +337,7 @@ pub fn pending_crash_before(root: &Path, session_start: u64) -> Option<PendingCr
     })
 }
 
-/// The previous run of Quill, as its `running` file recorded it.
+/// The previous run of Oxiplane, as its `running` file recorded it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct RunningSentinel {
     pid: u32,
@@ -399,7 +399,7 @@ pub(crate) fn begin_run_for_session(root: &Path, session_start: u64, pid: u32) {
 /// Start of the UI process, after the single-instance check and before
 /// GPUI, AppKit, TDLib and the video/call libraries start, so a fault in
 /// their setup is covered too. A second launch never gets here, so it never
-/// touches the running Quill's files. It also files the previous run's crash
+/// touches the running Oxiplane's files. It also files the previous run's crash
 /// report before the "closed unexpectedly" notice looks for it.
 pub fn begin_app_run() {
     crate::advanced::platform_log::install();
@@ -521,7 +521,7 @@ pub fn arm_native_fatal_breadcrumb(root: &Path) {
     let _ = NATIVE_FATAL_PATH.set(path);
 }
 
-/// A slot of full size is kept as it is: another Quill process that loads
+/// A slot of full size is kept as it is: another Oxiplane process that loads
 /// TDLib (the agent command, a second library load) would otherwise blank a
 /// breadcrumb the next launch has not read yet, and `fs::write` truncates
 /// first, so on a full volume it can leave a slot too short to hold one.
@@ -560,7 +560,7 @@ pub fn mark_clean_exit(root: &Path) {
 /// Quitting normally proves every crash report written since
 /// `session_start` was a panic this run survived: those are renamed to
 /// caught reports. A crash from before this run that the user was never
-/// shown (Quill stayed hidden in the tray) keeps the old marker, so the next
+/// shown (Oxiplane stayed hidden in the tray) keeps the old marker, so the next
 /// launch still shows it; otherwise the marker moves to `now`.
 fn mark_clean_exit_for_session(root: &Path, session_start: u64, now: u64) {
     let dir = log_dir(root);
@@ -627,7 +627,7 @@ mod tests {
 
     fn temp_root(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("quill-crash-log-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-crash-log-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }
@@ -639,7 +639,7 @@ mod tests {
         assert_eq!(crash("crash-1700.txt"), Some((1700, 0)));
         assert_eq!(crash("crash-1700-2.txt"), Some((1700, 2)));
         assert_eq!(crash("crash-x.txt"), None);
-        assert_eq!(crash("quill-debug.log"), None);
+        assert_eq!(crash("oxi-debug.log"), None);
         assert_eq!(crash("panic-caught-1700.txt"), None);
         assert_eq!(caught("panic-caught-1700-1.txt"), Some((1700, 1)));
         assert_eq!(caught("crash-1700.txt"), None);
@@ -906,10 +906,10 @@ mod tests {
         let path = dir.join(NATIVE_FATAL_FILE);
         arm_slot(&path);
         // SAFETY: no other test in this crate sets or reads this variable.
-        unsafe { std::env::set_var("QUILL_DEMO_DISK_FREE_MB", "0") };
+        unsafe { std::env::set_var("OXI_DEMO_DISK_FREE_MB", "0") };
         let written = write_native_fatal(&path, 2_100);
         // SAFETY: as above.
-        unsafe { std::env::remove_var("QUILL_DEMO_DISK_FREE_MB") };
+        unsafe { std::env::remove_var("OXI_DEMO_DISK_FREE_MB") };
         written.unwrap();
         let fatal = take_native_fatal(&dir).unwrap();
         assert!(fatal.free_bytes.is_some());

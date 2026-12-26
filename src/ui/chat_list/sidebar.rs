@@ -13,10 +13,10 @@ use crate::ui::chat_list_state::SidebarTab;
 use crate::ui::empty_state::EmptyState;
 use crate::ui::section_swipe_ui::SwipeSurface;
 use gpui_kit::assets::IconName;
-use quill::community_row::{GroupedEntry, ListedChat, group_main_list};
-use quill::lang::{keys, tr};
+use oxi::community_row::{GroupedEntry, ListedChat, group_main_list};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn sidebar(
         &mut self,
         auth: &AuthView,
@@ -299,21 +299,21 @@ impl QuillApp {
         if self.stories.strip.pull.expanded() {
             items.push(ChatListItem::StoryStrip);
         }
-        match quill::chatlist_archive::row_mode(
+        match oxi::chatlist_archive::row_mode(
             has_archived,
             self.appearance.archive_collapsed,
             self.appearance.archive_in_main_menu,
             filter == ChatListFilter::All && folder.is_none() && !self.search_is_open(),
         ) {
-            quill::chatlist_archive::ArchiveRowMode::Row => {
+            oxi::chatlist_archive::ArchiveRowMode::Row => {
                 items.push(ChatListItem::ArchiveRow {
                     height: default_height,
                 });
             }
-            quill::chatlist_archive::ArchiveRowMode::Collapsed => {
+            oxi::chatlist_archive::ArchiveRowMode::Collapsed => {
                 items.push(ChatListItem::ArchiveBar);
             }
-            quill::chatlist_archive::ArchiveRowMode::Hidden => {}
+            oxi::chatlist_archive::ArchiveRowMode::Hidden => {}
         }
         if show_main_list {
             // A file drag over the list freezes its order.
@@ -405,7 +405,7 @@ impl QuillApp {
         if self
             .chat_list
             .pin
-            .advance(quill::clock::Instant::now(), active)
+            .advance(oxi::clock::Instant::now(), active)
         {
             self.request_animation_tick(60, cx);
         }
@@ -570,7 +570,7 @@ impl QuillApp {
             cx.entity(),
             "chat-list",
             sizes,
-            move |this: &mut QuillApp, range, _window, cx| {
+            move |this: &mut OxiApp, range, _window, cx| {
                 this.chat_list.keys.note_rendered_items(&range);
                 let mut pos_in_set = this
                     .chat_list
@@ -611,7 +611,7 @@ impl QuillApp {
             .role(list_role)
             .aria_size_of_set(total_selectable_rows)
             .when_some(empty_description, |el, desc| el.aria_description(desc))
-            .a11y_tag(quill::agent::ui_driver::redact::PART_ROWS)
+            .a11y_tag(oxi::agent::ui_driver::redact::PART_ROWS)
             .track_focus(&self.chat_list.focus_chat_list)
             .key_context(crate::ui::chat_list_keys::CHAT_LIST_CONTEXT)
             .on_action(cx.listener(
@@ -733,11 +733,11 @@ impl QuillApp {
                     .child(auth.body.clone()),
             );
         let list = list.when(
-            matches!(auth.action, quill::auth::AuthAction::Register) && self.live.is_some(),
+            matches!(auth.action, oxi::auth::AuthAction::Register) && self.live.is_some(),
             |this| this.child(self.registration_form(cx)),
         );
         list.when(
-            matches!(auth.action, quill::auth::AuthAction::EnterEmail) && self.live.is_some(),
+            matches!(auth.action, oxi::auth::AuthAction::EnterEmail) && self.live.is_some(),
             |this| {
                 this.child(
                     Textarea::new(&self.auth_ui.email_input)
@@ -774,7 +774,7 @@ impl QuillApp {
             )
         })
         .when(
-            quill::auth::can_request_qr_login(&self.current_auth())
+            oxi::auth::can_request_qr_login(&self.current_auth())
                 && (self.live.is_some() || self.auth_demo.demo_inputs),
             |this| {
                 this.child(
@@ -868,7 +868,7 @@ impl QuillApp {
 
 /// The two fixed rows of the synthetic (no account) column.
 #[inline(never)]
-fn sidebar_synthetic_rows(list: Stateful<Div>, cx: &mut Context<QuillApp>) -> Stateful<Div> {
+fn sidebar_synthetic_rows(list: Stateful<Div>, cx: &mut Context<OxiApp>) -> Stateful<Div> {
     list.child(static_chat_row(
         tr(keys::Q_CHATLIST_ADA_LOVELACE),
         tr(keys::Q_CHATLIST_MIXED_HEIGHT_HISTORY),

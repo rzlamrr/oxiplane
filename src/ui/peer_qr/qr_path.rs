@@ -181,7 +181,7 @@ fn rounded(d: &mut String, x: f64, y: f64, side: f64, r: f64, clockwise: bool) {
     }
 }
 
-/// The Quill mark (assets/icons/tray-template.svg) in a 100 × 100 box:
+/// The Oxiplane mark (assets/icons/tray-template.svg) in a 100 × 100 box:
 /// the Q ring, the feather and the feather's notch.
 const MARK_RING: &str = "M50 10C27 10 13 26 13 46C13 63 24 75 39 79L44 70C32 67 24 58 24 46C24 31 35 21 50 21C64 21 74 31 74 45C74 52 71 58 66 62L72 70C80 64 85 55 85 45C85 25 70 10 50 10Z";
 const MARK_FEATHER: &str =
@@ -192,7 +192,7 @@ const MARK_NOTCH: &str = "M47 75C60 72 72 73 86 85C72 76 60 75 47 75Z";
 const LOGO: f64 = 0.175;
 const MARK_IN_LOGO: f64 = 0.62;
 
-/// The code in `ink` in module units, with the white Quill mark on an
+/// The code in `ink` in module units, with the white Oxiplane mark on an
 /// ink disc in the middle (where tdesktop draws its plane).
 pub(super) fn qr_body(grid: &QrGrid, ink: u32) -> String {
     let n = grid.size as f64;
@@ -262,7 +262,7 @@ mod tests {
 
     #[test]
     fn a_link_encodes_into_a_square_grid() {
-        let grid = QrGrid::encode("https://t.me/quill").expect("encodes");
+        let grid = QrGrid::encode("https://t.me/oxi").expect("encodes");
         assert!(grid.size >= 21);
         let svg = qr_svg(&grid, 202., 0x112233);
         assert!(svg.contains("fill=\"#112233\""));

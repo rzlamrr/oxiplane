@@ -1,20 +1,20 @@
 //! The Contacts "Import" box: choose a `.vcf` file, see the contacts in it,
 //! then import them with `importContacts`. The box renders from
-//! `ImportContactsDialog::state` (`quill::vcard_import`) alone: choosing a
+//! `ImportContactsDialog::state` (`oxi::vcard_import`) alone: choosing a
 //! file only changes that value. Telegram Desktop has no vCard import
 //! (docs/decisions/request-location-vcard-file.md).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::contacts::ImportContactsDialog;
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::button::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with, trn, trn_with};
-use quill::telegram::requests::{ImportedContact, VCARD_IMPORT_LIMIT};
-use quill::vcard_import::{VcardError, VcardImport, VcardPreview, display_name, read_vcard_file};
+use oxi::lang::{keys, tr, tr_with, trn, trn_with};
+use oxi::telegram::requests::{ImportedContact, VCARD_IMPORT_LIMIT};
+use oxi::vcard_import::{VcardError, VcardImport, VcardPreview, display_name, read_vcard_file};
 use std::path::PathBuf;
 
 /// The preview lists this many contacts before "and N more".
@@ -75,7 +75,7 @@ impl ImportStage {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Show the import box with no file chosen.
     pub(super) fn open_import_contacts_dialog(
         &mut self,
@@ -85,7 +85,7 @@ impl QuillApp {
         self.dialogs.import_contacts_dialog = Some(ImportContactsDialog::new());
         self.open_box(crate::ui::shell::DialogKind::ImportContacts);
         if self.live.is_none()
-            && let Some(path) = std::env::var_os("QUILL_DEMO_VCF")
+            && let Some(path) = std::env::var_os("OXI_DEMO_VCF")
         {
             self.read_vcard(PathBuf::from(path), cx);
         }
@@ -387,7 +387,7 @@ fn contact_preview(contacts: &[ImportedContact]) -> impl IntoElement {
 #[cfg(test)]
 mod tests {
     use super::skipped_lines;
-    use quill::vcard_import::VcardPreview;
+    use oxi::vcard_import::VcardPreview;
 
     fn preview(skipped: usize, truncated: usize) -> VcardPreview {
         VcardPreview {

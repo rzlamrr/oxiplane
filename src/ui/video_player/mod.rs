@@ -6,7 +6,7 @@
 //!   are GPU pixel buffers drawn through GPUI's `surface`. A video macOS
 //!   says it can't decode here (AV1 before the M3, VP9 in WebM) is handed
 //!   to the FFmpeg shim, clip by clip ([`system_first`]).
-//! - Linux and Windows (and macOS with `QUILL_VIDEO_BACKEND=ffmpeg`): the
+//! - Linux and Windows (and macOS with `OXI_VIDEO_BACKEND=ffmpeg`): the
 //!   bundled FFmpeg shim ([`backend_ffmpeg`]); the decoder hands over NV12
 //!   and the DirectX (Windows) or wgpu (Linux) renderer converts it on the
 //!   GPU ([`surface`], `docs/decisions/video-player-nv12.md`); pictures
@@ -80,7 +80,7 @@ pub(crate) use transport::{PlayState, Transport};
 
 use gpui_kit::*;
 use pacing::PresentEstimator;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 use std::rc::Rc;
@@ -167,7 +167,7 @@ pub(super) struct Pulled {
     stats: Option<PictureStats>,
 }
 
-/// The `QUILL_TRACE_VIDEO` `VF` line's columns for a new picture.
+/// The `OXI_TRACE_VIDEO` `VF` line's columns for a new picture.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct PictureStats {
     /// `bgra` or `nv12`: what the renderer uploads.
@@ -309,7 +309,7 @@ const WATCH_INTERVAL: Duration = Duration::from_millis(100);
 impl VideoPlayer {
     /// Open a local file; playback starts paused (call [`Self::play`]).
     /// Never blocks the UI thread, except in screenshot captures
-    /// (`QUILL_DEMO_CAPTURE`), which show a still first picture decoded
+    /// (`OXI_DEMO_CAPTURE`), which show a still first picture decoded
     /// synchronously (at most two seconds) so the capture is
     /// deterministic. `duration_hint` (the message's) is shown until the
     /// file's own is known.
@@ -328,10 +328,10 @@ impl VideoPlayer {
         Ok(player)
     }
 
-    /// Open a progressive [`quill::video_stream::StreamBuffer`] for playback
+    /// Open a progressive [`oxi::video_stream::StreamBuffer`] for playback
     /// before the full file has downloaded.
     pub(crate) fn open_stream(
-        stream: Arc<quill::video_stream::StreamBuffer>,
+        stream: Arc<oxi::video_stream::StreamBuffer>,
         purpose: Purpose,
         duration_hint: Option<f64>,
         cx: &mut App,
@@ -942,7 +942,7 @@ impl Drop for Inner {
     }
 }
 
-/// A process-unique player id (the `QUILL_TRACE_VIDEO` column).
+/// A process-unique player id (the `OXI_TRACE_VIDEO` column).
 pub(crate) fn next_player_id() -> u64 {
     thread_local! {
         static NEXT: Cell<u64> = const { Cell::new(1) };

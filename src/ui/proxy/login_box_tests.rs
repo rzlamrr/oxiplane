@@ -1,28 +1,28 @@
 //! Issue #1410: "Proxy settings" on the sign-in screen opened Settings,
 //! which the sign-in screen never draws.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AppContext as _, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn sign_in_via_proxy(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn sign_in_via_proxy(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("wait-phone-proxy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -67,11 +67,11 @@ fn the_proxy_list_box_ends_with_the_sign_in_screen(cx: &mut TestAppContext) {
 
     app.update(&mut vcx, |app, cx| {
         if let Some(session) = app.session_mut() {
-            session.auth = quill::telegram::envelope::AuthorizationState::Ready;
+            session.auth = oxi::telegram::envelope::AuthorizationState::Ready;
         }
         // What the poll does when the authorization moves on.
         app.auth_ui
-            .follow_auth(&quill::telegram::envelope::AuthorizationState::Ready);
+            .follow_auth(&oxi::telegram::envelope::AuthorizationState::Ready);
         cx.notify();
     });
     vcx.run_until_parked();
@@ -82,7 +82,7 @@ fn the_proxy_list_box_ends_with_the_sign_in_screen(cx: &mut TestAppContext) {
 
     app.update(&mut vcx, |app, cx| {
         if let Some(session) = app.session_mut() {
-            session.auth = quill::telegram::envelope::AuthorizationState::WaitPhoneNumber;
+            session.auth = oxi::telegram::envelope::AuthorizationState::WaitPhoneNumber;
         }
         cx.notify();
     });
@@ -97,7 +97,7 @@ fn the_proxy_list_box_ends_with_the_sign_in_screen(cx: &mut TestAppContext) {
 fn the_list_notice_hides_itself_after_its_own_timer(cx: &mut TestAppContext) {
     let (app, mut vcx) = sign_in_via_proxy(cx);
     vcx.run_until_parked();
-    let text = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let text = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.settings.proxy.notice.text().map(str::to_string)
         })

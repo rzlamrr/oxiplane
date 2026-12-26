@@ -11,9 +11,9 @@ use super::{
     vsync_tick,
 };
 use gpui_kit::EntityId;
-use quill::clock::Instant;
-use quill::sticker_playback::player::head::pick;
-use quill::sticker_playback::player::{PlayMode, Timeline};
+use oxi::clock::Instant;
+use oxi::sticker_playback::player::head::pick;
+use oxi::sticker_playback::player::{PlayMode, Timeline};
 use std::collections::HashSet;
 use std::time::Duration;
 
@@ -455,7 +455,7 @@ struct Sim {
     t0: Instant,
     period: Duration,
     lead: Duration,
-    /// The content grid is in use (else: what Quill did before it).
+    /// The content grid is in use (else: what Oxiplane did before it).
     grid: bool,
     late: Late,
     now: Instant,
@@ -467,7 +467,7 @@ struct Sim {
     next_frame: Vec<EntityId>,
     /// The clip in a view of its own has started drawing.
     clip_started: bool,
-    /// Frames on which the whole app redraws (`QuillApp::render`), from
+    /// Frames on which the whole app redraws (`OxiApp::render`), from
     /// the first display link call at or after each time, with how long
     /// after that call each starts drawing.
     app_draws: Vec<(Instant, Duration)>,
@@ -822,7 +822,7 @@ impl Sim {
         self.now = call + app.map_or(DRAW_START, |(_, late)| late);
         let present = call + self.lead;
         if self.grid && app.is_some() {
-            // `QuillApp::render`: `note_frame_timing`.
+            // `OxiApp::render`: `note_frame_timing`.
             let vsync = Vsync {
                 at: present,
                 period: self.period,
@@ -848,7 +848,7 @@ impl Sim {
             }
             if self.emoji_fps > 0 {
                 let fps = self.tick_fps.unwrap_or(self.emoji_fps);
-                // `QuillApp::layer_wants_tick`.
+                // `OxiApp::layer_wants_tick`.
                 if layer_redrawn_by_clip(self.display(), painter, fps, self.now) {
                     self.targets.remove(&Some(painter));
                     if self.targets.is_empty() {

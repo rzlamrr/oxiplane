@@ -4,13 +4,13 @@
 //! the main window's viewer starting one of its own.
 
 use super::{Script, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AnyWindowHandle, AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::atomic::Ordering;
@@ -23,21 +23,21 @@ const OTHER: ChatId = ChatId(12);
 const CLIP: MessageId = MessageId(204);
 const CLIP_FILE: i32 = 96;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-video-inline")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -70,7 +70,7 @@ fn scripts() -> Vec<Rc<RefCell<Script>>> {
 /// The demo clip in `CHAT`, its file local or not; the main window shows
 /// `OTHER` and `CHAT` has a window of its own, returned.
 fn chat_window_with_clip(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     local: bool,
 ) -> AnyWindowHandle {
@@ -86,7 +86,7 @@ fn chat_window_with_clip(
             &app.demo_ui.seq,
         );
         session.media.files.update(CLIP_FILE, |file| {
-            file.local = quill::telegram::envelope::LocalFileState::from_parts(
+            file.local = oxi::telegram::envelope::LocalFileState::from_parts(
                 file.local.path().to_string(),
                 file.local.can_be_downloaded(),
                 false,
@@ -97,7 +97,7 @@ fn chat_window_with_clip(
         if !local
             && let Some(history) = session.histories.get_mut(&CHAT.0)
             && let Some(msg) = history.messages.get_mut(&CLIP.0)
-            && let quill::telegram::envelope::MessageContent::Video(video) = &mut msg.content
+            && let oxi::telegram::envelope::MessageContent::Video(video) = &mut msg.content
         {
             video.supports_streaming = false;
         }
@@ -122,7 +122,7 @@ fn chat_window_with_clip(
 }
 
 /// Open the clip in the chat window's viewer.
-fn open_in_chat_window(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_in_chat_window(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.in_window_scope(Some(CHAT), cx, |app, cx| {
             app.open_media_viewer(CHAT, CLIP, cx);
@@ -145,7 +145,7 @@ fn a_chat_windows_hold_ends_when_it_goes_to_the_background(cx: &mut TestAppConte
     wcx.update(|window, _| window.activate_window());
     wcx.run_until_parked();
     open_in_chat_window(&app, vcx);
-    let boosted = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let boosted = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, cx| {
             app.in_window_scope(Some(CHAT), cx, |app, _| {
                 app.viewer.controls.boost.is_active()
@@ -165,7 +165,7 @@ fn a_chat_windows_hold_ends_when_it_goes_to_the_background(cx: &mut TestAppConte
                 .controls
                 .boost
                 .arm(now, gpui_kit::Task::ready(()));
-            let later = now + Duration::from_millis(quill::media_viewer::SPEED_BOOST_HOLD_MS + 50);
+            let later = now + Duration::from_millis(oxi::media_viewer::SPEED_BOOST_HOLD_MS + 50);
             assert!(app.viewer.controls.boost.tick(later), "the hold boosts");
         })
         .expect("the chat window's scope");
@@ -190,7 +190,7 @@ fn the_main_viewer_playing_leaves_a_chat_windows_parked_clip(cx: &mut TestAppCon
     let vcx = &mut vcx;
     let _chat_window = chat_window_with_clip(&app, vcx, false);
     open_in_chat_window(&app, vcx);
-    let parked = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let parked = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.playback
                 .intent

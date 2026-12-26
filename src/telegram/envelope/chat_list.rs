@@ -10,7 +10,7 @@ pub enum ChatList {
 }
 
 /// `chatFolderInfo` (TDLib 1.8.67, `schema/td_api.tl:3485`). Only the fields
-/// Quill needs for folder tabs: identifier, display name (plain text — the
+/// Oxiplane needs for folder tabs: identifier, display name (plain text — the
 /// schema allows only CustomEmoji entities in folder names, which are
 /// dropped), icon name, color id, and the share flags that decide whether
 /// the "Share" action shows its link list.

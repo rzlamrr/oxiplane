@@ -2,15 +2,15 @@
 //! its note never outlives the answer (needs the `demo-capture` feature
 //! for gpui-kit's test support).
 use super::ArchiveJob;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::folder_archive::ArchiveError;
-use quill::lang::{keys, tr};
+use oxi::folder_archive::ArchiveError;
+use oxi::lang::{keys, tr};
 
 fn building(slot: &crate::ui::composer_sends::SendSlot) -> ArchiveJob {
     ArchiveJob::Building {
@@ -19,16 +19,16 @@ fn building(slot: &crate::ui::composer_sends::SendSlot) -> ArchiveJob {
     }
 }
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-media")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-media")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -77,7 +77,7 @@ fn a_folder_dropped_in_another_chat_replaces_the_archive_of_the_first(cx: &mut T
     let (app, _shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     vcx.run_until_parked();
-    let folder = quill::scratch::process_dir("quill-archive-drop").join("folder");
+    let folder = oxi::scratch::process_dir("oxi-archive-drop").join("folder");
     let _ = std::fs::create_dir_all(&folder);
     let _ = std::fs::write(folder.join("a.txt"), "a");
     app.update_in(vcx, |app, _, cx| {
@@ -85,7 +85,7 @@ fn a_folder_dropped_in_another_chat_replaces_the_archive_of_the_first(cx: &mut T
         other.draft.chat_id += 1;
         app.composer_ui.archive = building(&other);
         app.apply_zone_drop(
-            quill::drop_modes::DropAction::Archive,
+            oxi::drop_modes::DropAction::Archive,
             std::slice::from_ref(&folder),
             &[],
             cx,

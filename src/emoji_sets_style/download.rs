@@ -154,7 +154,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_quill_release_urls() {
+    fn only_oxi_release_urls() {
         for id in EmojiSetId::DOWNLOADABLE {
             let url = id.download_url().expect("url");
             assert!(is_allowed_url(&url));
@@ -172,7 +172,7 @@ mod tests {
 
     #[test]
     fn a_hash_mismatch_installs_nothing() {
-        let root = std::env::temp_dir().join(format!("quill-emoji-dl-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oxi-emoji-dl-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let err = install(&root, EmojiSetId::Noto, b"not the pack").unwrap_err();
         assert!(err.contains("damaged"));
@@ -184,7 +184,7 @@ mod tests {
 
     #[test]
     fn a_file_that_is_no_pack_is_refused() {
-        let root = std::env::temp_dir().join(format!("quill-emoji-file-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oxi-emoji-file-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let _ = std::fs::create_dir_all(&root);
         let file = root.join("emoji-set-noto.zip");
@@ -199,7 +199,7 @@ mod tests {
 
     #[test]
     fn custom_pack_installs_replaces_and_removes() {
-        let root = std::env::temp_dir().join(format!("quill-emoji-custom-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oxi-emoji-custom-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let _ = std::fs::create_dir_all(&root);
 
@@ -244,8 +244,8 @@ mod tests {
     }
 }
 
-/// The real packs, built by `quill-tools/emoji-sets`: set
-/// `QUILL_EMOJI_PACKS` to the folder with the zips and run with
+/// The real packs, built by `oxi-tools/emoji-sets`: set
+/// `OXI_EMOJI_PACKS` to the folder with the zips and run with
 /// `--ignored`.
 #[cfg(test)]
 mod built_packs {
@@ -254,10 +254,10 @@ mod built_packs {
     #[test]
     #[ignore = "needs the built packs"]
     fn built_packs_match_the_catalog_and_install() {
-        let Ok(dir) = std::env::var("QUILL_EMOJI_PACKS") else {
+        let Ok(dir) = std::env::var("OXI_EMOJI_PACKS") else {
             return;
         };
-        let root = std::env::temp_dir().join(format!("quill-emoji-built-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oxi-emoji-built-{}", std::process::id()));
         for id in EmojiSetId::DOWNLOADABLE {
             let zip = std::fs::read(Path::new(&dir).join(format!("emoji-set-{}.zip", id.key())))
                 .expect("pack");

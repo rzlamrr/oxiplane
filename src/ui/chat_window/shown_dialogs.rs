@@ -1,5 +1,5 @@
 //! Per-window kit dialog tracking shared between [`super::MainWindow`],
-//! [`crate::ui::shell::QuillShell`], and dialog closers.
+//! [`crate::ui::shell::OxiShell`], and dialog closers.
 #![deny(clippy::indexing_slicing)]
 
 use crate::ui::shell::DialogKind;
@@ -17,7 +17,7 @@ pub(in crate::ui) enum Shown {
 }
 
 /// A window's [`Shown`], shared by its shell and the closers that hold only
-/// `&QuillApp` (often inside a shell's own update). The cell is `Copy`
+/// `&OxiApp` (often inside a shell's own update). The cell is `Copy`
 /// data, so no borrow outlives a call.
 #[derive(Clone, Default)]
 pub(crate) struct ShownDialog(std::rc::Rc<std::cell::Cell<Shown>>);

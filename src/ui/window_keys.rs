@@ -1,4 +1,4 @@
-//! The keys every Quill window's state reads before the key bindings do:
+//! The keys every Oxiplane window's state reads before the key bindings do:
 //! context menus, the media viewer's playback keys and the composer's
 //! pop-up menus (Escape, the arrows, Tab).
 //!
@@ -9,10 +9,10 @@
 //! app's other windows (Settings, notification popups, call windows).
 //! Those other windows draw none of this state, so their keys are left to
 //! them; a chat window sees only the menus it draws itself
-//! (`QuillApp::context_menu_open`).
+//! (`OxiApp::context_menu_open`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::WindowExt;
 use gpui_kit::*;
 
@@ -28,7 +28,7 @@ pub(in crate::ui) enum KeyWindow {
     Other,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Which of the app's windows `window` is.
     pub(in crate::ui) fn key_window(&self, window: &Window) -> KeyWindow {
         let id = window.window_handle().window_id();
@@ -66,7 +66,7 @@ impl QuillApp {
     /// Installs the menu-bar activation guard outside `render()`.
     pub(in crate::ui) fn install_menu_bar_guard(&mut self, cx: &mut Context<Self>) {
         let weak_app = cx.weak_entity();
-        // Re-render QuillApp when a hidden title bar's temporary menu strip
+        // Re-render OxiApp when a hidden title bar's temporary menu strip
         // activates or dismisses. While the title bar is shown the menu bar
         // repaints itself, so observing it must not redraw the whole app.
         cx.observe(&self.menu_bar, |app, _, cx| {
@@ -91,7 +91,7 @@ impl QuillApp {
 
 /// Registers the interceptor. Registered after the key scope interceptor
 /// and the agent's Escape, before the shortcut capture's.
-pub(in crate::ui) fn intercept_window_keys(cx: &mut Context<QuillApp>) {
+pub(in crate::ui) fn intercept_window_keys(cx: &mut Context<OxiApp>) {
     let guard_app = cx.weak_entity();
     // window-scope: installs the main window's menu-bar guard; the guard reads main-window state on Alt/F10.
     // screen-scope: the installed guard reads whichever account is on screen when Alt/F10 fires.

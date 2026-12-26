@@ -1,14 +1,14 @@
-//! Message widgets leave their windows when Quill locks: a locked window
+//! Message widgets leave their windows when Oxiplane locks: a locked window
 //! draws no history pass, so nothing else would say they went.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::widgets_state::{Showing, WidgetEntry};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::message_widget::WidgetKey;
-use quill::message_widget::storage::Stored;
+use oxi::ids::{ChatId, MessageId};
+use oxi::message_widget::WidgetKey;
+use oxi::message_widget::storage::Stored;
 
 #[gpui_kit::test]
 fn locking_takes_every_widget_off_screen(cx: &mut TestAppContext) {
@@ -17,13 +17,13 @@ fn locking_takes_every_widget_off_screen(cx: &mut TestAppContext) {
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("window built");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("window built");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     let key = WidgetKey::Message {
         chat_id: ChatId(11),
@@ -60,13 +60,13 @@ fn a_poll_whose_request_was_dropped_is_due_again(cx: &mut TestAppContext) {
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("window built");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("window built");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     let key = WidgetKey::Message {
         chat_id: ChatId(11),
@@ -82,8 +82,8 @@ fn a_poll_whose_request_was_dropped_is_due_again(cx: &mut TestAppContext) {
             },
         );
         entry.poll = Poll::Asking {
-            request: quill::ids::RequestId(4242),
-            asked: quill::clock::Instant::now(),
+            request: oxi::ids::RequestId(4242),
+            asked: oxi::clock::Instant::now(),
         };
         app.widgets.entries.insert(key, entry);
         app.schedule_widget_polls(cx);
@@ -94,26 +94,26 @@ fn a_poll_whose_request_was_dropped_is_due_again(cx: &mut TestAppContext) {
     });
 }
 
-/// An answer that arrived while Quill was locked left flight too, but it is
+/// An answer that arrived while Oxiplane was locked left flight too, but it is
 /// not a dropped request: it waits in the session for the drain, and lands
 /// on its poll afterwards.
 #[gpui_kit::test]
 fn an_answer_waiting_for_the_drain_is_not_a_dropped_poll(cx: &mut TestAppContext) {
     use crate::ui::widgets_state::Poll;
-    use quill::ids::RequestId;
-    use quill::message_widget::WidgetAnswer;
+    use oxi::ids::RequestId;
+    use oxi::message_widget::WidgetAnswer;
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("window built");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("window built");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     let key = WidgetKey::Message {
         chat_id: ChatId(11),
@@ -130,7 +130,7 @@ fn an_answer_waiting_for_the_drain_is_not_a_dropped_poll(cx: &mut TestAppContext
         );
         entry.poll = Poll::Asking {
             request: RequestId(4243),
-            asked: quill::clock::Instant::now(),
+            asked: oxi::clock::Instant::now(),
         };
         app.widgets.entries.insert(key, entry);
         let answer = WidgetAnswer::PublicData {

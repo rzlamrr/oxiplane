@@ -1,4 +1,4 @@
-//! The emoji sets Quill offers and the state line of each row in the
+//! The emoji sets Oxiplane offers and the state line of each row in the
 //! "Choose emoji set" box (tdesktop `emoji_sets_manager.cpp` `kSets`,
 //! `ComputeState`, `StateDescription`).
 #![deny(clippy::indexing_slicing)]
@@ -14,7 +14,7 @@ pub const RELEASE_TAG: &str = "emoji-sets-v1";
 pub const MAX_PACK_BYTES: u64 = 32 * 1024 * 1024;
 
 /// One emoji set. `System` draws emoji with the platform's emoji font
-/// (tdesktop's built-in set); `Noto` and `Twemoji` are sprite packs Quill
+/// (tdesktop's built-in set); `Noto` and `Twemoji` are sprite packs Oxiplane
 /// downloads; `Custom` is a user-supplied local sprite pack zip.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum EmojiSetId {
@@ -29,7 +29,7 @@ impl EmojiSetId {
     /// In the box's order (tdesktop lists the built-in set first).
     pub const ALL: [EmojiSetId; 4] = [Self::System, Self::Noto, Self::Twemoji, Self::Custom];
 
-    /// Sets Quill downloads from its pinned GitHub release.
+    /// Sets Oxiplane downloads from its pinned GitHub release.
     pub const DOWNLOADABLE: [EmojiSetId; 2] = [Self::Noto, Self::Twemoji];
 
     /// The id used in file names and the saved choice.
@@ -168,7 +168,7 @@ pub enum SetRowView {
 }
 
 impl SetRowView {
-    /// tdesktop `ComputeState` with Quill's download and failure on top.
+    /// tdesktop `ComputeState` with Oxiplane's download and failure on top.
     pub fn of(
         id: EmojiSetId,
         current: EmojiSetId,
@@ -354,7 +354,7 @@ mod tests {
 
     #[test]
     fn current_set_persists() {
-        let root = std::env::temp_dir().join(format!("quill-emoji-current-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oxi-emoji-current-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         assert_eq!(load_current(&root), EmojiSetId::System);
         save_current(&root, EmojiSetId::Twemoji).unwrap();

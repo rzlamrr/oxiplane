@@ -120,7 +120,7 @@ pub struct QuickReplyMessage {
 }
 
 impl QuickReplyMessage {
-    /// Only plain text messages are edited in Quill.
+    /// Only plain text messages are edited in Oxiplane.
     pub fn is_editable_text(&self) -> bool {
         self.can_be_edited && self.media.is_empty()
     }
@@ -340,7 +340,7 @@ pub fn send_request(extra: &str, chat_id: i64, shortcut_id: i32, sending_id: i32
 }
 
 /// tdesktop `lng_replies_error_occupied`; shown when a name is already used
-/// (checked here, since TDLib errors carry no readable text in Quill).
+/// (checked here, since TDLib errors carry no readable text in Oxiplane).
 pub const NAME_TAKEN_LINE: &str = "This shortcut is already used.";
 
 #[cfg(test)]

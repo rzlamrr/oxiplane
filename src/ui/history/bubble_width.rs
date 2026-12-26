@@ -1,6 +1,6 @@
 //! One width policy for every bubble kind, following Telegram Desktop's
 //! `Message::countGeometry` and each media view's `countOptimalSize` /
-//! `countCurrentSize`. The pure numbers live in `quill::bubble_layout`;
+//! `countCurrentSize`. The pure numbers live in `oxi::bubble_layout`;
 //! this module turns them into the widths the renderers set, measures the
 //! text they depend on, and lays a voice waveform out across its row
 //! (`PaintWaveform` in `history_view_document.cpp`).
@@ -24,7 +24,7 @@
 //! width here is capped by the row's [`BubbleRoom`].
 
 use super::*;
-use quill::bubble_layout::{
+use oxi::bubble_layout::{
     FILE_MIN_WIDTH, FileContext, HistoryWidth, MAX_MEDIA_SIZE, MSG_MAX_WIDTH, MediaContext,
     WAVEFORM_BAR, WAVEFORM_MAX, WAVEFORM_MIN, WAVEFORM_SAMPLES, WAVEFORM_SKIP, file_max_width,
     skip_block_width,
@@ -213,7 +213,7 @@ pub(in crate::ui) fn caption_tail(
     bottom_bar: bool,
     now_ms: u64,
 ) -> CaptionTail {
-    use quill::telegram::envelope::ReplyMarkup;
+    use oxi::telegram::envelope::ReplyMarkup;
     let keyboard = message
         .ephemeral
         .as_ref()
@@ -238,7 +238,7 @@ pub(in crate::ui) fn caption_tail(
             || message.self_destruct_badge(now_ms).is_some()
             || message.auto_delete_chip(now_ms).is_some(),
         footer_own_line: views || signature,
-        ends_rtl: quill::text::last_line_is_rtl(caption),
+        ends_rtl: oxi::text::last_line_is_rtl(caption),
         dated: message.date > 0,
     }
 }
@@ -340,7 +340,7 @@ impl ArticleCopy {
 /// five lines tall and loses a line at a time while the copy beside it
 /// has fewer lines, down to one; its width is [`article_thumb_width`] for
 /// its height, and the copy wraps in what the thumbnail leaves. Telegram
-/// Desktop's lines are all `UnitedLineHeight` tall; Quill's site name
+/// Desktop's lines are all `UnitedLineHeight` tall; Oxiplane's site name
 /// and description lines are smaller than the title's, so the box takes
 /// the copy's real height over that many lines.
 pub(in crate::ui) fn article_thumb(dims: (i32, i32), copy: &ArticleCopy, inner: i32) -> (i32, i32) {
@@ -364,7 +364,7 @@ pub(in crate::ui) fn article_thumb(dims: (i32, i32), copy: &ArticleCopy, inner: 
 /// (`Photo::countCurrentSize`). The card draws it at least that wide and
 /// fills a wider card's inside at the same proportions.
 pub(in crate::ui) fn preview_photo_frame(dims: (i32, i32), room: BubbleRoom) -> (i32, i32) {
-    use quill::bubble_layout::{Size, photo_current, photo_optimal};
+    use oxi::bubble_layout::{Size, photo_current, photo_optimal};
     let dims = Size::new(dims.0, dims.1);
     let context = media_context(0, 0);
     let width = photo_optimal(dims, context).w.min(preview_inner_max(room));
@@ -466,7 +466,7 @@ mod tests {
         waveform_bars,
     };
     use gpui_kit::px;
-    use quill::bubble_layout::HistoryWidth;
+    use oxi::bubble_layout::HistoryWidth;
 
     const PADDED: BubbleRoom = BubbleRoom::wide(false);
     const PLAIN: BubbleRoom = BubbleRoom::wide(true);

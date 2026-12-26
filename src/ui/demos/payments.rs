@@ -1,13 +1,13 @@
 //! Screenshot demos: payments.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::seed_ready_media_session;
 use crate::ui::demos::video_fixtures::apply_ready_video_viewer;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 use std::sync::atomic::Ordering;
 
 register_demos![
@@ -41,7 +41,7 @@ enum VideoPlaybackDemo {
     Speed,
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_video_playback(
         &mut self,
         demo: VideoPlaybackDemo,
@@ -52,22 +52,22 @@ impl QuillApp {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_ready_video_viewer(session, &self.demo_ui.sink, &self.demo_ui.seq);
-            // `QUILL_DEMO_SECRET_CHAT=1`: the clip's chat is a secret chat,
+            // `OXI_DEMO_SECRET_CHAT=1`: the clip's chat is a secret chat,
             // whose clips never go to Picture-in-Picture.
-            if std::env::var("QUILL_DEMO_SECRET_CHAT").is_ok_and(|v| v == "1")
+            if std::env::var("OXI_DEMO_SECRET_CHAT").is_ok_and(|v| v == "1")
                 && let Some(chat) = session.chats.get_mut(&11)
             {
-                chat.kind = quill::telegram::envelope::ChatKind::Secret {
+                chat.kind = oxi::telegram::envelope::ChatKind::Secret {
                     secret_chat_id: 9,
-                    user_id: quill::ids::UserId(11),
+                    user_id: oxi::ids::UserId(11),
                 };
             }
         }
         // The Media seed plus a downloaded 12 s video (204, "Demo clip",
         // file 96), played by the viewer's player. Under
-        // `QUILL_DEMO_CAPTURE` the player shows a still first picture
+        // `OXI_DEMO_CAPTURE` the player shows a still first picture
         // decoded synchronously (at most 2 s), so the capture is
-        // deterministic; otherwise (or with `QUILL_DEMO_REAL_PLAYER=1`,
+        // deterministic; otherwise (or with `OXI_DEMO_REAL_PLAYER=1`,
         // to capture real playback and seeks) it really plays (with sound).
         self.open_media_viewer(ChatId(11), MessageId(204), cx);
         if let Some(player) = self.viewer.clip.player() {
@@ -88,7 +88,7 @@ impl QuillApp {
             }
             VideoPlaybackDemo::Controls => {
                 self.set_playback_speed(1.5, cx);
-                let hover = std::env::var("QUILL_DEMO_HOVER_FRACTION")
+                let hover = std::env::var("OXI_DEMO_HOVER_FRACTION")
                     .ok()
                     .and_then(|v| v.parse::<f32>().ok())
                     .map_or(0.42, |f| f.clamp(0.0, 1.0));

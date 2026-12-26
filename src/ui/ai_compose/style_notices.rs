@@ -6,16 +6,16 @@
 
 use super::{marked_link, session_mut};
 use crate::ui::ai_compose_state::{AiComposeView, StyleSave};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::shell::DialogKind;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::notification::Notification;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ai_compose::StyleLimitNotice;
-use quill::lang::{keys, tr, tr_with, trn_with};
-use quill::state::{StyleError, StyleNotice};
+use oxi::ai_compose::StyleLimitNotice;
+use oxi::lang::{keys, tr, tr_with, trn_with};
+use oxi::state::{StyleError, StyleNotice};
 
 /// tdesktop `aiComposeToneToastIconSize`.
 const TOAST_EMOJI: f32 = 32.;
@@ -49,7 +49,7 @@ pub(super) fn text_toast(text: &str) -> Notification {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn push_ai_toast(
         &self,
         toast: Notification,
@@ -117,7 +117,7 @@ impl QuillApp {
                     this.close_ai_compose(cx);
                     this.ai_compose.preview = None;
                     this.close_kit_dialog_if_done(DialogKind::AiCompose, window, cx);
-                    this.open_premium_at(quill::premium_hub::PremiumFeature::TextComposition, cx);
+                    this.open_premium_at(oxi::premium_hub::PremiumFeature::TextComposition, cx);
                 })
                 .icon(IconName::Star)
             }
@@ -282,8 +282,8 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::style_limit_text;
-    use quill::ai_compose::StyleLimitNotice;
-    use quill::lang::{keys, trn_with};
+    use oxi::ai_compose::StyleLimitNotice;
+    use oxi::lang::{keys, trn_with};
 
     #[test]
     fn used_by_counts_people() {

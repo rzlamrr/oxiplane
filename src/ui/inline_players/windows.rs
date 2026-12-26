@@ -19,7 +19,7 @@
 
 use super::{InlineVideos, Key, Panel, Slot, State};
 use gpui_kit::{App, Pixels, Window};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -399,7 +399,7 @@ mod tests {
         List, Panel, Pass, RESIZE_PASSES, Seen, State, Sweep, Windows, note_sweep, survives, unseen,
     };
     use gpui_kit::{Pixels, px};
-    use quill::ids::ChatId;
+    use oxi::ids::ChatId;
     use std::collections::HashSet;
 
     const MAIN: Option<ChatId> = None;

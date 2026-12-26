@@ -1,7 +1,7 @@
 //! The runtime-loaded `quillvideo` shim (`native/quillvideo`): FFmpeg
 //! behind a six-function C ABI. Loaded like tdjson, from the
 //! package (next to the binary, in its `lib/` or a Mac app's
-//! `Contents/Frameworks`), `QUILL_VIDEO_LIB`, or a development build under
+//! `Contents/Frameworks`), `OXI_VIDEO_LIB`, or a development build under
 //! `vendor/ffmpeg/prefix` (`library_path`).
 
 use std::ffi::{c_char, c_void};
@@ -382,7 +382,7 @@ fn api() -> Result<&'static Api, &'static str> {
 }
 
 /// `Api::load` (dlopen of the shim and its FFmpeg libraries), with
-/// `QUILL_STARTUP_TRACE` marks that say whether the UI thread paid for it.
+/// `OXI_STARTUP_TRACE` marks that say whether the UI thread paid for it.
 fn load_traced() -> Result<Api, String> {
     let ui_thread = std::thread::current().name() == Some("main");
     crate::startup_trace::mark(if ui_thread {
@@ -771,7 +771,7 @@ impl FfiDemuxer {
 
 fn trace_decoder(info: &MediaInfo, event: &str) {
     static ON: OnceLock<bool> = OnceLock::new();
-    if *ON.get_or_init(|| std::env::var_os("QUILL_TRACE_VIDEO").is_some()) && info.has_video {
+    if *ON.get_or_init(|| std::env::var_os("OXI_TRACE_VIDEO").is_some()) && info.has_video {
         let decoder = if info.hardware {
             "hardware"
         } else {

@@ -3,9 +3,9 @@
 //! rows. Packs, their cover previews and the search results load on their
 //! own; a row opens the pack in the sticker set box.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::GroupConfirmAction;
-use super::{DialogKind, QuillShell};
+use super::{DialogKind, OxiShell};
 use crate::ui::pickers_state::Debounce;
 use crate::ui::scroll_load::scrolled_near_end;
 use crate::ui::status_note::StatusNote;
@@ -16,10 +16,10 @@ use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::emoji::EmojiSetTab;
-use quill::lang::{keys, tr, trn};
-use quill::local_path::sandboxed_display_path;
-use quill::telegram::envelope::StickerSetInfo;
+use oxi::emoji::EmojiSetTab;
+use oxi::lang::{keys, tr, trn};
+use oxi::local_path::sandboxed_display_path;
+use oxi::telegram::envelope::StickerSetInfo;
 use std::time::Duration;
 
 /// How long typing pauses before the search goes out.
@@ -79,7 +79,7 @@ impl SetsView {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_emoji_sets(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // The box opens on Installed with an empty field, as its list does:
         // a search typed in an earlier visit does not stay in the field
@@ -197,7 +197,7 @@ impl QuillApp {
                 .filter(|set| set.title.to_lowercase().contains(&needle))
                 .cloned()
                 .collect();
-            emoji.lists.search = quill::state::fetch::Fetch::Ready(found);
+            emoji.lists.search = oxi::state::fetch::Fetch::Ready(found);
         }
         cx.notify();
     }
@@ -240,7 +240,7 @@ impl QuillApp {
 
     /// One cover preview: the downloaded thumbnail, or the emoji itself
     /// until it is there.
-    fn emoji_cover(&self, cover: &quill::telegram::envelope::StickerItem) -> AnyElement {
+    fn emoji_cover(&self, cover: &oxi::telegram::envelope::StickerItem) -> AnyElement {
         let roots = self.media_display_roots();
         let path = cover
             .display_file_id()
@@ -360,7 +360,7 @@ impl QuillApp {
 
     fn emoji_sets_panel(&self, cx: &mut Context<Self>) -> AnyElement {
         let session = self.session();
-        let no_panel = quill::emoji::EmojiPanel::default();
+        let no_panel = oxi::emoji::EmojiPanel::default();
         let panel = session.map_or(&no_panel, |s| &s.stickers.emoji);
         let loading = match panel.tab {
             EmojiSetTab::Installed => panel.lists.installed.is_loading(),
@@ -438,12 +438,12 @@ impl QuillApp {
             .into_any_element()
     }
     pub(super) fn build_emoji_sets_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let close = QuillShell::on_close_kind(app, shell, DialogKind::EmojiSets, |this, _, cx| {
+        let close = OxiShell::on_close_kind(app, shell, DialogKind::EmojiSets, |this, _, cx| {
             this.close_emoji_sets(cx)
         });
         app.update(cx, |this, cx| {
@@ -466,7 +466,7 @@ crate::ui::shell::register_dialogs! {
     EmojiSets => DialogSpec::new(
         5100,
         |app| app.session().is_some_and(|s| s.stickers.emoji.open),
-        QuillApp::build_emoji_sets_dialog,
+        OxiApp::build_emoji_sets_dialog,
     )
     .close(|app, _, cx| app.close_emoji_sets(cx)),
 }

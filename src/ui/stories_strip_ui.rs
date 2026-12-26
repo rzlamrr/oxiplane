@@ -1,6 +1,6 @@
 //! The stories strip at the top of the chat list and its collapsed stack
 //! (tdesktop `Dialogs::Stories::List`). Metrics and the scroll mapping are
-//! in `quill::stories_strip`.
+//! in `oxi::stories_strip`.
 //!
 //! When expanded, `v_virtual_list` reserves an empty `StoryStrip` spacer as
 //! its first item while `#story-tray` rides above `#chat-rows` as a sibling
@@ -12,7 +12,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::actions::CancelSearch;
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::pressable::PressableDiv;
 use gpui_base::ScrollBounceDisplacement;
@@ -20,27 +20,27 @@ use gpui_kit::component::menu::ShowContextMenu;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::chat_row_a11y::{
+use oxi::chat_row_a11y::{
     StoryTileA11yInput, StoryTileUploadView, format_story_compact_label, format_story_tile_label,
 };
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::state::UploadStage;
-use quill::stories_pull::StripPull;
-use quill::stories_strip as metrics;
-use quill::stories_strip::{Axis, AxisLock};
-use quill::story_ring::StoryRing;
-use quill::story_tray_walk::story_to_open;
-use quill::story_viewer::StoryOpenScope;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::UploadStage;
+use oxi::stories_pull::StripPull;
+use oxi::stories_strip as metrics;
+use oxi::stories_strip::{Axis, AxisLock};
+use oxi::story_ring::StoryRing;
+use oxi::story_tray_walk::story_to_open;
+use oxi::story_viewer::StoryOpenScope;
 use std::cell::Cell;
 use std::rc::Rc;
 
 /// Key context active while `#story-tray` holds focus.
-pub(super) const STORY_TRAY_CONTEXT: &str = "QuillStoryTray";
+pub(super) const STORY_TRAY_CONTEXT: &str = "OxiStoryTray";
 
 actions!(
-    quill_ui,
+    oxi_ui,
     [StoryTrayLeft, StoryTrayRight, StoryTrayHome, StoryTrayEnd,]
 );
 
@@ -92,7 +92,7 @@ pub(super) struct StoryStripState {
     pub scroll: f32,
     pub axis: AxisLock,
     /// Whether the strip is a row of the chat list, and its slide-in
-    /// (`quill::stories_pull`).
+    /// (`oxi::stories_pull`).
     pub pull: StripPull,
     /// What the chat list's bounce reports each frame: how far the list is
     /// pulled past its edge, and whether a finger holds it.
@@ -116,7 +116,7 @@ pub(super) struct StoryStripState {
 }
 
 impl StoryStripState {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let story_compact_focus = cx.focus_handle().tab_stop(true);
         let focus_story_tray = cx.focus_handle().tab_stop(true);
         let focus_story_tray_sub = install_story_tray_focus(&focus_story_tray, window, cx);
@@ -140,7 +140,7 @@ impl StoryStripState {
 fn install_story_tray_focus(
     handle: &FocusHandle,
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Subscription {
     cx.on_focus_in(handle, window, |this, window, cx| {
         this.defer_screen_in(window, cx, |this, window, cx| {
@@ -151,11 +151,11 @@ fn install_story_tray_focus(
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Rebuild the tile list when the session changed (every render would
     /// clone every title).
     pub(super) fn refresh_story_tiles(&mut self) {
-        let hidden = quill::oxi::options::current().disable_stories;
+        let hidden = oxi::oxi::options::current().disable_stories;
         let key = self.session().map(|s| StoryTilesKey {
             revision: s.revision,
             demo: self.demo_session.is_some(),
@@ -225,7 +225,7 @@ impl QuillApp {
         // strip with others' stories keeps a "My Story" place to post from.
         let mine = me.filter(|me| {
             session.stories.tray.get(me).is_some_and(|entry| {
-                entry.list == Some(quill::telegram::envelope::StoryListView::Main)
+                entry.list == Some(oxi::telegram::envelope::StoryListView::Main)
             }) || !tiles.is_empty()
         });
         if let Some(me) = mine {
@@ -851,8 +851,8 @@ impl QuillApp {
                     |size| chat_avatar(&tile.title, tile.photo.as_deref(), size).into_any_element(),
                     ring,
                     metrics::SMALL_PHOTO,
-                    quill::story_ring::SMALL_UNREAD_WIDTH,
-                    quill::story_ring::SMALL_READ_WIDTH,
+                    oxi::story_ring::SMALL_UNREAD_WIDTH,
+                    oxi::story_ring::SMALL_READ_WIDTH,
                     Some(cutout_bg),
                     muted,
                 ),

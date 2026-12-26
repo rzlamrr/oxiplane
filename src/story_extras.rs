@@ -275,11 +275,11 @@ mod tests {
     #[test]
     fn story_link_needs_a_username() {
         assert_eq!(
-            story_link("@quill", 7).as_deref(),
-            Some("https://t.me/quill/s/7")
+            story_link("@oxi", 7).as_deref(),
+            Some("https://t.me/oxi/s/7")
         );
         assert_eq!(story_link(" ", 7), None);
-        assert_eq!(story_link("quill", 0), None);
+        assert_eq!(story_link("oxi", 0), None);
     }
 
     #[test]

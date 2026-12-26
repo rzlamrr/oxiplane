@@ -2,16 +2,16 @@
 //! Save, Save closes it, Escape discards, a copied image opens the crop,
 //! and the name's emoji toggle inserts at the cursor.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::photo_editor_profile::clipboard_image;
 use crate::ui::profile_photo_sources::PhotoTarget;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, RequestId};
+use oxi::ids::{ChatId, RequestId};
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -23,15 +23,15 @@ fn frames(vcx: &mut VisualTestContext) {
 fn open_demo(
     cx: &mut TestAppContext,
     name: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(name);
     let handle = cx.open_window(size(px(1200.), px(1000.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -41,7 +41,7 @@ fn open_demo(
     (app, shell, vcx)
 }
 
-fn title_text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn title_text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| {
         app.group_edit_box()
             .map(|edit| edit.title_input.read(cx).value().to_string())
@@ -49,7 +49,7 @@ fn title_text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
     })
 }
 
-fn type_title(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &str) {
+fn type_title(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, text: &str) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
             if let Some(edit) = app.group_edit_box() {
@@ -147,7 +147,7 @@ fn copy_png(vcx: &mut VisualTestContext, width: u32, height: u32) {
     vcx.write_to_clipboard(gpui_kit::ClipboardItem::new_image(&image));
 }
 
-fn paste(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn paste(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let target = PhotoTarget::Chat(ChatId(61));
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -316,7 +316,7 @@ fn the_history_box_hands_its_choice_to_save(cx: &mut TestAppContext) {
     assert!(shell.read_with(vcx, |s, _| s.open_dialog == Some(DialogKind::GroupEditBox)));
 }
 
-fn open_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
+fn open_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ChatId {
     app.read_with(vcx, |app, _| {
         app.group_edit_box().map(|edit| edit.chat_id).expect("box")
     })
@@ -341,7 +341,7 @@ fn a_refused_save_keeps_the_box_open_with_the_reason(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_request_without_a_field_that_failed_keeps_the_box_open(cx: &mut TestAppContext) {
     use super::SaveStage;
-    use quill::state::RequestPurpose;
+    use oxi::state::RequestPurpose;
     let (app, _shell, mut vcx) = open_demo(cx, "ready-group-edit-box");
     let vcx = &mut vcx;
     let chat = open_box(&app, vcx);
@@ -391,7 +391,7 @@ fn a_request_without_a_field_that_failed_keeps_the_box_open(cx: &mut TestAppCont
 #[gpui_kit::test]
 fn another_saves_late_refusal_does_not_fail_this_save(cx: &mut TestAppContext) {
     use super::SaveStage;
-    use quill::state::{GroupInfoEditError, GroupInfoField, RequestPurpose};
+    use oxi::state::{GroupInfoEditError, GroupInfoField, RequestPurpose};
     let (app, _shell, mut vcx) = open_demo(cx, "ready-group-edit-box");
     let vcx = &mut vcx;
     let chat = open_box(&app, vcx);
@@ -437,9 +437,9 @@ fn another_saves_late_refusal_does_not_fail_this_save(cx: &mut TestAppContext) {
     });
 }
 
-fn exit_request(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) -> RequestId {
+fn exit_request(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) -> RequestId {
     use super::SaveStage;
-    use quill::state::RequestPurpose;
+    use oxi::state::RequestPurpose;
     app.update(vcx, |app, _| {
         let id = app
             .demo_session
@@ -457,7 +457,7 @@ fn exit_request(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatI
 
 #[gpui_kit::test]
 fn a_leave_that_succeeds_closes_the_box_after_a_refused_title_save(cx: &mut TestAppContext) {
-    use quill::state::{GroupInfoEditError, GroupInfoField};
+    use oxi::state::{GroupInfoEditError, GroupInfoField};
     let (app, _shell, mut vcx) = open_demo(cx, "ready-group-edit-box");
     let vcx = &mut vcx;
     let chat = open_box(&app, vcx);
@@ -466,7 +466,7 @@ fn a_leave_that_succeeds_closes_the_box_after_a_refused_title_save(cx: &mut Test
             session.groups.info_edit_errors.insert(
                 chat.0,
                 vec![GroupInfoEditError {
-                    request: quill::ids::RequestId(u64::MAX),
+                    request: oxi::ids::RequestId(u64::MAX),
                     field: GroupInfoField::Title,
                     reason: "CHAT_TITLE_NOT_MODIFIED".into(),
                 }],
@@ -504,7 +504,7 @@ fn a_refused_leave_stays_refused_after_the_registry_forgets_it(cx: &mut TestAppC
         // 64 more refusals push this one out of the registry.
         if let Some(session) = app.demo_session.as_mut() {
             for _ in 0..80 {
-                let other = session.request(quill::state::RequestPurpose::LeaveChat, None);
+                let other = session.request(oxi::state::RequestPurpose::LeaveChat, None);
                 session.requests.take(other);
                 session.requests.record_failure(other, "X".into());
             }
@@ -527,7 +527,7 @@ fn a_refused_leave_stays_refused_after_the_registry_forgets_it(cx: &mut TestAppC
 #[gpui_kit::test]
 fn a_refused_toggle_save_stays_refused_after_the_registry_forgets_it(cx: &mut TestAppContext) {
     use super::{EditBoxView, SaveStage};
-    use quill::state::RequestPurpose;
+    use oxi::state::RequestPurpose;
     let (app, _shell, mut vcx) = open_demo(cx, "ready-group-edit-box");
     let vcx = &mut vcx;
     let chat = open_box(&app, vcx);

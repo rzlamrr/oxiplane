@@ -250,7 +250,7 @@ fn a_gif_loops_turned_and_mirrored_at_its_centre_between_the_pictures() {
 #[cfg(feature = "ui")]
 #[test]
 fn ffmpeg_composes_a_story_from_a_generated_clip() {
-    let dir = std::env::temp_dir().join(format!("quill-story-video-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-story-video-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let clip = dir.join("source.mp4");
     let made = crate::media_tools::command("ffmpeg")

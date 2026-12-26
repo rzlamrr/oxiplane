@@ -1,4 +1,4 @@
-# dmgbuild settings for Quill's disk image (scripts/macos-dmg.sh passes the
+# dmgbuild settings for Oxiplane's disk image (scripts/macos-dmg.sh passes the
 # paths with -D). The window is the background's size; icon positions are the
 # centers the background draws its ribbon and arrow around (background.html).
 import os.path
@@ -26,5 +26,5 @@ icon_size = 128
 text_size = 13
 label_pos = "bottom"
 icon_locations = {app_name: (170, 190), "Applications": (490, 190)}
-# No hide_extensions: it sets a Finder info attribute on Quill.app, which
+# No hide_extensions: it sets a Finder info attribute on Oxiplane.app, which
 # `codesign --verify --strict` rejects once the app is copied out.

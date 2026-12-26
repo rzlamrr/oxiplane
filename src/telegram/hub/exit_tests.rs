@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::time::Duration;
 
-const CHILD: &str = "QUILL_TEST_HUB_EXIT_CHILD";
+const CHILD: &str = "OXI_TEST_HUB_EXIT_CHILD";
 
 /// The status the stand-in for TDLib's teardown ends the child with.
 const TEARDOWN_RAN: i32 = 86;
@@ -154,10 +154,10 @@ fn live_exit_child() {
     }
 }
 
-/// Exits `QUILL_TEST_HUB_EXIT_RUNS` children in `mode` and counts the
+/// Exits `OXI_TEST_HUB_EXIT_RUNS` children in `mode` and counts the
 /// unclean ones.
 fn live_exits(mode: &str) {
-    let runs: u32 = std::env::var("QUILL_TEST_HUB_EXIT_RUNS")
+    let runs: u32 = std::env::var("OXI_TEST_HUB_EXIT_RUNS")
         .ok()
         .and_then(|runs| runs.parse().ok())
         .unwrap_or(200);
@@ -177,19 +177,19 @@ fn live_exits(mode: &str) {
 }
 
 #[test]
-#[ignore = "QUILL_TDJSON_PATH=<libtdjson> cargo test --lib live_exit_after -- --ignored --nocapture"]
+#[ignore = "OXI_TDJSON_PATH=<libtdjson> cargo test --lib live_exit_after -- --ignored --nocapture"]
 fn live_exit_after_close_stays_clean() {
     live_exits("closed");
 }
 
 #[test]
-#[ignore = "QUILL_TDJSON_PATH=<libtdjson> cargo test --lib live_exit_with -- --ignored --nocapture"]
+#[ignore = "OXI_TDJSON_PATH=<libtdjson> cargo test --lib live_exit_with -- --ignored --nocapture"]
 fn live_exit_with_a_client_open_stays_clean() {
     live_exits("open");
 }
 
 #[test]
-#[ignore = "QUILL_TDJSON_PATH=<libtdjson> cargo test --lib live_exit_with -- --ignored --nocapture"]
+#[ignore = "OXI_TDJSON_PATH=<libtdjson> cargo test --lib live_exit_with -- --ignored --nocapture"]
 fn live_exit_with_a_close_in_flight_stays_clean() {
     live_exits("closing");
 }

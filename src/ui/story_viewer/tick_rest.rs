@@ -1,6 +1,6 @@
 //! One frame of the story viewer's clock, and when the clock rests.
 //!
-//! The viewer runs on the frame clock (`QuillApp::request_app_tick`), not on
+//! The viewer runs on the frame clock (`OxiApp::request_app_tick`), not on
 //! a timer: a frame only comes while the window is shown. Each frame's
 //! upkeep moves the story on; the upkeep asks for the next frame only while
 //! something moves. A story that is held (Space, a panel over it, the window
@@ -10,13 +10,13 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use quill::state::CloseFriendsList;
-use quill::story_extras::CloseFriendsStage;
+use oxi::state::CloseFriendsList;
+use oxi::story_extras::CloseFriendsStage;
 
 /// The viewer's frames a second (`kPhotoProgressInterval`: 100 ms).
 pub(in crate::ui) const STORY_TICK_FPS: u32 = 10;
 
-impl QuillApp {
+impl OxiApp {
     /// One frame of the viewer, from the main window's upkeep: update the
     /// pause state, advance the story when its time is over, and ask for the
     /// next frame while something moves.

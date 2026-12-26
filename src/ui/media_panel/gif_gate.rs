@@ -3,7 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::{MediaPanel, PanelTab};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 
 impl MediaPanel {
     /// The panel is open on its GIFs tab.
@@ -12,7 +12,7 @@ impl MediaPanel {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// GIFs download and play while some window's media panel shows their
     /// tab. The session keeps one gate for them (`gifs.open`): it opens
     /// when the first panel shows the tab and closes when the last one

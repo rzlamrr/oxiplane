@@ -18,7 +18,7 @@
 //! redraws itself when a delay is up.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_row::initials_avatar;
 use crate::ui::frame_clock::{follow_app, trace_slice_render};
 use crate::ui::group_call_panel::MEMBERS_BG;
@@ -28,8 +28,8 @@ use crate::ui::video_player::controls::{
 };
 use crate::ui::video_player::{VideoPlayer, WidthReport, follow_live_slot, video_frame};
 use gpui_kit::*;
-use quill::calls::engine::StreamState;
-use quill::calls::live_video::{LiveKey, LiveSink};
+use oxi::calls::engine::StreamState;
+use oxi::calls::live_video::{LiveKey, LiveSink};
 use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -84,7 +84,7 @@ impl StreamPictureParts {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The stream's feed: the driver's, or a demo fixture's.
     pub(crate) fn stream_sink(&self, chat_id: i64) -> Option<LiveSink> {
         match self.live.as_ref() {
@@ -106,7 +106,7 @@ impl QuillApp {
         let sink = self.stream_sink(chat_id);
         let has_photo = self
             .session()
-            .and_then(|s| s.chat_photo_path(quill::ids::ChatId(chat_id)))
+            .and_then(|s| s.chat_photo_path(oxi::ids::ChatId(chat_id)))
             .is_some();
         let idle = !facts.joined || facts.stream == StreamState::NoStream;
         let failure: Option<String> = self
@@ -150,17 +150,17 @@ impl QuillApp {
 
 /// The stream window's picture.
 pub(crate) struct StreamPictureView {
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     _observe: Subscription,
     /// When the overlay's phase began, and its armed redraw.
     pub(crate) overlay: LiveOverlayClock,
 }
 
 impl StreamPictureView {
-    pub(crate) fn new(owner: &Entity<QuillApp>, cx: &mut Context<Self>) -> Self {
+    pub(crate) fn new(owner: &Entity<OxiApp>, cx: &mut Context<Self>) -> Self {
         Self {
             owner: owner.downgrade(),
-            // Every change to QuillApp redraws the picture's view (not the
+            // Every change to OxiApp redraws the picture's view (not the
             // panel), as the stream window's root does: the parts it reads
             // (the feed, the photo, the name) have no narrower signal.
             // Frames themselves come with the player's waker.
@@ -310,12 +310,12 @@ pub(crate) fn blurred_photo(path: &Path) -> Option<Arc<RenderImage>> {
     for pixel in bgra.as_chunks_mut::<4>().0 {
         pixel.swap(0, 2);
     }
-    let mut raster = quill::wallpaper_raster::Raster {
+    let mut raster = oxi::wallpaper_raster::Raster {
         width,
         height,
         bgra,
     };
-    quill::wallpaper_raster::blur(&mut raster, PHOTO_BLUR_RADIUS);
+    oxi::wallpaper_raster::blur(&mut raster, PHOTO_BLUR_RADIUS);
     let image = image::RgbaImage::from_raw(raster.width, raster.height, raster.bgra)?;
     Some(Arc::new(RenderImage::new(smallvec::SmallVec::from_buf([
         image::Frame::new(image),

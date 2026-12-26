@@ -4,19 +4,19 @@
 //! page) asks first, and a narrow window shows the list and a page in turn.
 
 use super::SubPage;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::settings_catalog::Page;
+use oxi::ids::ChatId;
+use oxi::settings_catalog::Page;
 
 fn new_app(
     cx: &mut TestAppContext,
     width: f32,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     new_app_sized(cx, width, 800.)
 }
 
@@ -24,19 +24,19 @@ fn new_app_sized(
     cx: &mut TestAppContext,
     width: f32,
     height: f32,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-settings-window");
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-settings-window");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(crate::ui::bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -56,7 +56,7 @@ fn shown(vcx: &mut VisualTestContext, selector: &'static str) -> bool {
     vcx.debug_bounds(selector).is_some()
 }
 
-fn open_dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn open_dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     vcx.run_until_parked();
     vcx.executor()
         .advance_clock(std::time::Duration::from_millis(300));
@@ -199,7 +199,7 @@ fn a_narrow_window_shows_the_list_then_a_page_with_a_way_back(cx: &mut TestAppCo
     });
 }
 
-fn query(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn query(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| app.settings.search.query(cx))
 }
 
@@ -393,7 +393,7 @@ fn auto_download_box_opens_in_the_page_and_leaving_drops_it(cx: &mut TestAppCont
     });
     frames(vcx);
     assert!(shown(vcx, "settings-page-data"));
-    let open = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let open = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.settings.auto_download_editor.is_open())
     };
     vcx.update(|window, cx| window.click("auto-download-open-private", cx));
@@ -444,7 +444,7 @@ fn devices_page_esc_leaves_session_details_before_the_page(cx: &mut TestAppConte
 fn leaving_the_calls_page_disarms_the_push_to_talk_capture(cx: &mut TestAppContext) {
     let (app, _shell, mut vcx) = new_app(cx, 1100.);
     let vcx = &mut vcx;
-    let armed = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let armed = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.preferences.keybinding.ptt_armed())
     };
     app.update(vcx, |app, cx| {
@@ -543,7 +543,7 @@ fn click(vcx: &mut VisualTestContext, id: &'static str) {
     frames(vcx);
 }
 
-fn media_prefs(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> quill::settings::MediaPrefs {
+fn media_prefs(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> oxi::settings::MediaPrefs {
     app.read_with(vcx, |app, _| {
         app.session()
             .map(|session| session.settings.media_prefs.clone())

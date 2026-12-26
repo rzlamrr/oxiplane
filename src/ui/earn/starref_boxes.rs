@@ -6,16 +6,16 @@ use super::join::ProgramRow;
 use super::setup::STARREF_TOS_URL;
 use super::*;
 use crate::ui::os_open::open_link_in;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::spinner::Spinner;
-use quill::clock::Instant;
-use quill::earn::*;
-use quill::lang::{keys, tr, tr_with, trn_with};
+use oxi::clock::Instant;
+use oxi::earn::*;
+use oxi::lang::{keys, tr, tr_with, trn_with};
 use std::time::Duration;
 
 use crate::ui::shell::one_shot_dialog_content as one_shot;
@@ -98,14 +98,14 @@ fn opened_through(users: i64, app: &str) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Close every earn box whose state is the session's (a switch).
     pub(in crate::ui) fn close_earn_boxes(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // A join box still waiting for the recipients must not open later,
         // unasked, in the next account or after the layer was left.
         if let Some(earn) = self.earn_mut() {
             earn.recipients.drop_parked();
-            earn.resolve = quill::earn::Resolve::Idle;
+            earn.resolve = oxi::earn::Resolve::Idle;
         }
         let Some(earn) = self.earn_state() else {
             return;
@@ -147,13 +147,13 @@ impl QuillApp {
 
     /// `ConfirmUpdate` and `ConfirmEndBox`.
     pub(super) fn build_earn_setup_confirm_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EarnSetupConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EarnSetupConfirm, |this, _, cx| {
                 this.close_setup_confirm(cx);
             });
         app.update(cx, |this, cx| {
@@ -281,20 +281,20 @@ impl QuillApp {
     fn close_programs_box(&mut self, cx: &mut Context<Self>) {
         if let Some(earn) = self.earn_mut() {
             earn.programs_box = None;
-            earn.resolve = quill::earn::Resolve::Idle;
+            earn.resolve = oxi::earn::Resolve::Idle;
         }
         cx.notify();
     }
 
     /// "View existing programs" (tdesktop `ProgramsListBox`).
     pub(super) fn build_earn_programs_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EarnPrograms, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EarnPrograms, |this, _, cx| {
                 this.close_programs_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -450,13 +450,13 @@ impl QuillApp {
 
     /// `JoinStarRefBox`.
     pub(super) fn build_earn_join_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EarnJoin, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EarnJoin, |this, _, cx| {
                 this.close_join_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -644,13 +644,13 @@ impl QuillApp {
 
     /// `StarRefLinkBox`.
     pub(super) fn build_earn_link_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EarnLink, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EarnLink, |this, _, cx| {
                 this.close_link_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -791,13 +791,13 @@ impl QuillApp {
 
     /// "Revoke Link" (tdesktop's `rowContextMenu` → `MakeConfirmBox`).
     pub(super) fn build_earn_revoke_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EarnRevoke, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EarnRevoke, |this, _, cx| {
                 this.close_revoke(cx);
             });
         app.update(cx, |this, cx| {
@@ -866,35 +866,35 @@ crate::ui::shell::register_dialogs! {
     EarnSetupConfirm => DialogSpec::new(
         7615,
         |app| app.earn_state().and_then(|e| e.setup.as_ref()).is_some_and(|s| s.confirm().is_some()),
-        QuillApp::build_earn_setup_confirm_dialog,
+        OxiApp::build_earn_setup_confirm_dialog,
     )
     .close(|app, _, cx| app.close_setup_confirm(cx)),
     /// "View existing programs".
     EarnPrograms => DialogSpec::new(
         7616,
         |app| app.earn_state().is_some_and(|e| e.programs_box.is_some()),
-        QuillApp::build_earn_programs_dialog,
+        OxiApp::build_earn_programs_dialog,
     )
     .close(|app, _, cx| app.close_programs_box(cx)),
     /// Joining a program.
     EarnJoin => DialogSpec::new(
         7617,
         |app| app.earn_state().is_some_and(|e| e.join_box.is_some()),
-        QuillApp::build_earn_join_dialog,
+        OxiApp::build_earn_join_dialog,
     )
     .close(|app, _, cx| app.close_join_box(cx)),
     /// A joined program's referral link.
     EarnLink => DialogSpec::new(
         7618,
         |app| app.earn_state().is_some_and(|e| e.link_box.is_some()),
-        QuillApp::build_earn_link_dialog,
+        OxiApp::build_earn_link_dialog,
     )
     .close(|app, _, cx| app.close_link_box(cx)),
     /// "Revoke Link".
     EarnRevoke => DialogSpec::new(
         7619,
         |app| app.earn_state().is_some_and(|e| e.revoke.is_some()),
-        QuillApp::build_earn_revoke_dialog,
+        OxiApp::build_earn_revoke_dialog,
     )
     .close(|app, _, cx| app.close_revoke(cx)),
 }

@@ -4,7 +4,7 @@
 
 use super::super::tests::{OPEN, OTHER, new_app};
 use gpui_kit::TestAppContext;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 const BOT: i64 = 900_001;
 

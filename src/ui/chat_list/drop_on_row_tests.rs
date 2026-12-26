@@ -5,18 +5,18 @@
 //! the files, a drag that holds nothing sendable is not accepted, and the list
 //! order stays put while the drag hovers it.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, ExternalPaths, FileDropEvent, PlatformInput, Point, TestAppContext,
     VisualTestContext, point, px, size,
 };
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicU64;
 use std::time::Duration;
@@ -28,11 +28,11 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     open_sized(cx, 800.)
 }
 
-fn open_sized(cx: &mut TestAppContext, height: f32) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_sized(cx: &mut TestAppContext, height: f32) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -40,12 +40,12 @@ fn open_sized(cx: &mut TestAppContext, height: f32) -> (Entity<QuillApp>, Visual
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-forum-row-topics");
     let handle = cx.open_window(size(px(1100.), px(height)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -60,7 +60,7 @@ fn row_top(vcx: &mut VisualTestContext, chat: u64) -> f32 {
 }
 
 fn dropped_file(name: &str) -> PathBuf {
-    let dir = quill::scratch::process_dir("quill-drop-on-row");
+    let dir = oxi::scratch::process_dir("oxi-drop-on-row");
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join(name);
     let _ = std::fs::write(&path, b"hello");
@@ -89,11 +89,11 @@ fn lit(vcx: &mut VisualTestContext, chat: u64) -> bool {
     vcx.update(|window, _| window.try_find(("drop-row-hot", chat)).is_some())
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.update(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()))
 }
 
-fn attached(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
+fn attached(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> usize {
     app.update(vcx, |app, _| app.pending_attachments().len())
 }
 
@@ -138,7 +138,7 @@ fn a_drop_on_a_row_opens_that_chat_and_attaches_the_file(cx: &mut TestAppContext
 fn a_single_folder_is_dropped_as_one_archive(cx: &mut TestAppContext) {
     let (app, mut vcx) = open(cx);
     let vcx = &mut vcx;
-    let folder = quill::scratch::process_dir("quill-drop-on-row-folder");
+    let folder = oxi::scratch::process_dir("oxi-drop-on-row-folder");
     let _ = std::fs::create_dir_all(&folder);
     let _ = std::fs::write(folder.join("inside.txt"), b"hello");
     let before = attached(&app, vcx);
@@ -178,11 +178,11 @@ fn a_drop_on_a_chat_that_takes_no_files_does_not_open_it(cx: &mut TestAppContext
             .as_mut()
             .and_then(|s| s.chats.get_mut(&id.0))
         {
-            summary.kind = quill::telegram::envelope::ChatKind::Supergroup {
+            summary.kind = oxi::telegram::envelope::ChatKind::Supergroup {
                 supergroup_id: 4242,
                 is_channel: false,
             };
-            summary.permissions = Some(quill::telegram::envelope::ChatPermissions {
+            summary.permissions = Some(oxi::telegram::envelope::ChatPermissions {
                 can_send_basic_messages: true,
                 ..Default::default()
             });
@@ -206,7 +206,7 @@ fn a_drag_with_nothing_sendable_is_not_accepted(cx: &mut TestAppContext) {
     let at = row_centre(vcx, 12);
     let before = open_chat(&app, vcx);
     // A folder next to a file is refused (`classify`).
-    let dir = quill::scratch::process_dir("quill-drop-on-row");
+    let dir = oxi::scratch::process_dir("oxi-drop-on-row");
     entered(vcx, at, vec![dir, dropped_file("mixed.txt")]);
     assert!(!lit(vcx, 12));
     file_drop(vcx, FileDropEvent::Submit { position: at });
@@ -335,9 +335,9 @@ fn only_the_visible_part_of_a_row_takes_the_drag(cx: &mut TestAppContext) {
     assert!(lit(vcx, 71));
 }
 
-fn move_chat_to_top(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64) {
+fn move_chat_to_top(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: i64) {
     app.update(vcx, |app, _| {
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             app.demo_ui.sink.clone();
         let Some(session) = app.demo_session.as_mut() else {
             return;

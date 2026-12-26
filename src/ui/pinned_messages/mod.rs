@@ -15,11 +15,11 @@
 mod tests;
 mod view;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::history_row::HistoryRow;
 use gpui_kit::component::message_scroller::MessageScrollerState;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 
 /// Per-chat state of the open Pinned Messages full-pane view.
 pub(crate) struct PinnedMessagesView {
@@ -56,7 +56,7 @@ impl PinnedMessagesView {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The chat whose full-pane Pinned Messages view is currently open in this
     /// window, if it is the open chat and still has pinned messages (or is
     /// loading them).

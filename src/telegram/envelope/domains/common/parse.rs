@@ -19,7 +19,7 @@ pub(crate) fn parse_common_payload(
                 .collect(),
         })),
         // MED4: `updateOption` (schema:10926). TDLib pushes all options
-        // after authorization; Quill keeps `message_caption_length_max`.
+        // after authorization; Oxiplane keeps `message_caption_length_max`.
         "updateOption" => {
             let name = json_field_str(value, "name");
             let raw = value.get("value").unwrap_or(&Value::Null);
@@ -67,7 +67,7 @@ pub(crate) fn parse_common_payload(
         }
         // Phase C3a: `text` (schema 1.8.67, line 10071) — the
         // `joinVideoChat` / `joinGroupCall` answer ("join response
-        // payload for tgcalls"). Quill stores it, never consumes it
+        // payload for tgcalls"). Oxiplane stores it, never consumes it
         // (no media transport until Phase C2).
         "text" => Ok(EnvelopePayload::Common(CommonPayload::Text {
             text: value

@@ -1,17 +1,17 @@
 //! Agent access in the UI: which account Settings edits, the pending
 //! "all chats" consent, and the task that re-renders when grants, requests
 //! or the switch change (`docs/decisions/agent-access.md`). Grants and
-//! requests live in `quill::agent`; the UI reads them on every render and
+//! requests live in `oxi::agent`; the UI reads them on every render and
 //! caches nothing.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::agent::activity;
-use quill::agent::grants::{self, AccountGrants, ChatGrant, Scope};
-use quill::agent::prompts::{self, Ask, Prompt};
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr_with};
+use oxi::agent::activity;
+use oxi::agent::grants::{self, AccountGrants, ChatGrant, Scope};
+use oxi::agent::prompts::{self, Ask, Prompt};
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr_with};
 use std::time::Duration;
 
 /// "All other chats" waiting for the user to say yes.
@@ -121,11 +121,11 @@ pub(crate) enum Driver {
     /// The input command with this request id runs, as `task`: dropping the
     /// stage cancels it. A task that ends without reaching its finish
     /// (the window closed under it) leaves through
-    /// `QuillApp::agent_command_abandoned`.
+    /// `OxiApp::agent_command_abandoned`.
     Running {
         id: u64,
         _task: gpui_kit::Task<()>,
-        waiting: std::collections::VecDeque<quill::agent::ui_driver::bridge::Pending>,
+        waiting: std::collections::VecDeque<oxi::agent::ui_driver::bridge::Pending>,
         /// A send the composer handed to the agent path while this command
         /// injected input (`agent_driver_send`), until the command's task
         /// takes it. It carries the screen it was built on: the command
@@ -136,16 +136,16 @@ pub(crate) enum Driver {
 }
 
 /// A send built under the driver, with the screen it was built on. Boxed:
-/// `QuillApp` is held by value on the main thread's stack.
+/// `OxiApp` is held by value on the main thread's stack.
 pub(super) type HeldSend = Box<(
     super::on_screen::ScreenEpoch,
-    quill::agent::ui_driver::bridge::UiSend,
+    oxi::agent::ui_driver::bridge::UiSend,
 )>;
 
 /// The app's side of agent access: the task that wakes the UI for agent
 /// state and requests (agents drive whichever account is on screen), a
 /// send handed to the agent path, and the input commands in line. A
-/// `QuillApp` field (`agent_bridge`).
+/// `OxiApp` field (`agent_bridge`).
 pub(crate) struct AgentBridge {
     /// The input command that runs, and those waiting behind it.
     pub(super) driver: Driver,
@@ -204,29 +204,29 @@ impl AgentBridge {
 
     /// Starts the task that wakes the UI when agent state changes and
     /// raises the window for a new request.
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         // screen-scope: the task wakes the UI for agent requests, and agents drive whichever account is on screen.
-        let wake = QuillApp::spawn_app_in(window, cx, async move |app, cx| {
+        let wake = OxiApp::spawn_app_in(window, cx, async move |app, cx| {
             let mut announced = 0u64;
-            let mut seen = quill::wake::AGENT.epoch();
+            let mut seen = oxi::wake::AGENT.epoch();
             // Shorter while the UI driver forces the element tree, so it
             // is released once the agent stops driving.
             let mut timeout = Duration::from_secs(300);
             loop {
                 super::wake_wait::sleep_or_wake(
                     cx.background_executor(),
-                    &quill::wake::AGENT,
+                    &oxi::wake::AGENT,
                     seen,
                     timeout,
                 )
                 .await;
                 // Woken by a change, or only by the driver's timer?
-                let woke = quill::wake::AGENT.epoch() != seen;
-                seen = quill::wake::AGENT.epoch();
+                let woke = oxi::wake::AGENT.epoch() != seen;
+                seen = oxi::wake::AGENT.epoch();
                 let alive = app
                     .update_in(cx, |app, window, cx| {
                         // The user is usually in another app: a request
-                        // they have not seen yet brings Quill forward.
+                        // they have not seen yet brings Oxiplane forward.
                         let fresh = prompts::current_for(&active_account())
                             .filter(|_| sees_agents())
                             .map(|prompt| prompt.id)
@@ -259,12 +259,12 @@ impl AgentBridge {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether `chat_id` may open now: always for the user, and for an
     /// agent driving the window only when the chat is granted. A refusal
     /// is recorded for the agent's reply.
-    pub(super) fn agent_may_open(&self, chat_id: quill::ids::ChatId) -> bool {
-        use quill::agent::ui_driver::{guard, surface};
+    pub(super) fn agent_may_open(&self, chat_id: oxi::ids::ChatId) -> bool {
+        use oxi::agent::ui_driver::{guard, surface};
         if !guard::injecting() || self.driver_may_open_chat(chat_id.0) {
             return true;
         }
@@ -280,7 +280,7 @@ pub(super) fn active_account() -> AccountKey {
 
 /// Whether TDLib's chat id layout puts `chat_id` in the secret chats' range.
 pub(super) fn is_secret_chat_id(chat_id: i64) -> bool {
-    quill::agent::grants::is_secret_chat_id(chat_id)
+    oxi::agent::grants::is_secret_chat_id(chat_id)
 }
 
 /// Moving to `next` gives agents more than `current` does.
@@ -338,7 +338,7 @@ fn scope_of(grants: &AccountGrants, target: GrantTarget) -> Option<Scope> {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The account Settings edits: the picked one while it is still signed
     /// in, else the active one.
     pub(super) fn agent_settings_account(&self) -> AccountKey {
@@ -350,7 +350,7 @@ impl QuillApp {
             .unwrap_or_else(active_account)
     }
 
-    /// Whether Settings edits the account Quill has open. Undo, Open and
+    /// Whether Settings edits the account Oxiplane has open. Undo, Open and
     /// Add a chat act through the open session, so they show only then;
     /// another account's grants and log are shown but not acted on.
     pub(super) fn agent_settings_on_open_account(&self) -> bool {
@@ -358,9 +358,9 @@ impl QuillApp {
     }
 
     /// The signed-in accounts, in the registry's order.
-    pub(super) fn agent_account_list(&self) -> Vec<quill::settings::AccountRecord> {
-        quill::settings::safe_app_root()
-            .map(|root| quill::settings::list_accounts(&root))
+    pub(super) fn agent_account_list(&self) -> Vec<oxi::settings::AccountRecord> {
+        oxi::settings::safe_app_root()
+            .map(|root| oxi::settings::list_accounts(&root))
             .unwrap_or_default()
     }
 
@@ -400,7 +400,7 @@ impl QuillApp {
 
     /// The user said yes in the consent dialog.
     pub(super) fn confirm_all_chats(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_if_injecting("allow agents in all chats") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("allow agents in all chats") {
             return;
         }
         if let Some(consent) = self.agent_ui.take_consent() {
@@ -493,8 +493,8 @@ impl QuillApp {
 /// The user answered one of the agent's prompts: the pointer leaving the
 /// button does not pause an agent that is driving (`takeover::answered`).
 fn note_prompt_answered() {
-    if !quill::agent::ui_driver::guard::injecting() {
-        quill::agent::ui_driver::takeover::note_answered();
+    if !oxi::agent::ui_driver::guard::injecting() {
+        oxi::agent::ui_driver::takeover::note_answered();
     }
 }
 
@@ -526,7 +526,7 @@ fn sees_prompts() -> bool {
 /// strip, requests, consents, the takeover) is gone, read here on each
 /// render. UI tests that did not set agent state up never see it.
 pub(super) fn sees_agents() -> bool {
-    quill::agent::access::enabled() && sees_prompts()
+    oxi::agent::access::enabled() && sees_prompts()
 }
 
 /// The agents connected now.
@@ -548,14 +548,14 @@ pub(super) fn visible_activity(account: &AccountKey) -> Vec<activity::Action> {
 }
 
 /// What agents can reach for `account`, as the Agent access page shows it.
-pub(super) fn visible_summary(account: &AccountKey) -> quill::agent::summary::AccessSummary {
-    let mut inputs = quill::agent::summary::live_inputs(account);
+pub(super) fn visible_summary(account: &AccountKey) -> oxi::agent::summary::AccessSummary {
+    let mut inputs = oxi::agent::summary::live_inputs(account);
     if !sees_prompts() {
         inputs.connected.clear();
         inputs.refused.clear();
         inputs.log.clear();
     }
-    quill::agent::summary::summarize(&inputs)
+    oxi::agent::summary::summarize(&inputs)
 }
 
 /// Back to a known state: access on, confirmation off, default grants, no
@@ -564,20 +564,20 @@ pub(super) fn visible_summary(account: &AccountKey) -> quill::agent::summary::Ac
 #[cfg(feature = "demo-capture")]
 pub(super) fn reset_for_test(account: &AccountKey) {
     SEES_PROMPTS.with(|sees| sees.set(true));
-    quill::fast_buttons::set_persistence(false);
+    oxi::fast_buttons::set_persistence(false);
     prompts::deny_all();
     activity::clear();
-    quill::agent::access::set_confirm_sends(false);
-    quill::agent::access::set_raw_calls(true);
+    oxi::agent::access::set_confirm_sends(false);
+    oxi::agent::access::set_raw_calls(true);
     let _ = grants::update(account, |g| *g = AccountGrants::default());
-    quill::agent::access::set_enabled(true);
+    oxi::agent::access::set_enabled(true);
 }
 
 #[cfg(test)]
 mod tests {
     use super::{GrantTarget, apply_ask, apply_scope, is_secret_chat_id, scope_of, widens};
-    use quill::agent::grants::{AccountGrants, ChatGrant, Scope};
-    use quill::agent::prompts::Ask;
+    use oxi::agent::grants::{AccountGrants, ChatGrant, Scope};
+    use oxi::agent::prompts::Ask;
 
     #[test]
     fn only_a_wider_scope_needs_consent() {

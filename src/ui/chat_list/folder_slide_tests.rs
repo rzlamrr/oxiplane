@@ -3,16 +3,16 @@
 
 use super::{FOLDER_SLIDE, arriving, leaving};
 use crate::ui::app::ChatListFilter;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::folder_tabs::FolderSlotKind;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::layout_style::LayoutStyle;
+use oxi::layout_style::LayoutStyle;
 use std::time::Duration;
 
 #[test]
@@ -29,8 +29,8 @@ fn pages_move_a_width_by_tab_order() {
     assert_eq!(arriving(1., width, false).translation.x, px(0.));
 }
 
-fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-folder-slide"));
+fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-folder-slide"));
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
@@ -38,15 +38,15 @@ fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<QuillApp>, V
     let handle = cx.open_window(size(px(1200.), px(800.)), move |window, cx| {
         window.set_test_snapshots_supported(true);
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, cx| {
         app.set_appearance(cx, |appearance| appearance.layout = layout);
@@ -62,7 +62,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn show(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, filter: ChatListFilter) {
+fn show(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, filter: ChatListFilter) {
     app.update(vcx, |app, cx| {
         app.set_chat_list_view(filter, None);
         cx.notify();
@@ -70,7 +70,7 @@ fn show(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, filter: ChatListFil
     frames(vcx);
 }
 
-fn sliding(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(FolderSlotKind, bool)> {
+fn sliding(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<(FolderSlotKind, bool)> {
     app.read_with(vcx, |app, _| app.chat_list.folder_slide.crossing())
 }
 
@@ -80,7 +80,7 @@ fn held(vcx: &mut VisualTestContext) -> bool {
 
 #[gpui_kit::test]
 fn tabs_slide_by_their_order_and_settle(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-folder-slide-order");
+    let _prefs = own_appearance_prefs("oxi-folder-slide-order");
     let (app, mut vcx) = new_app(cx, LayoutStyle::Floating);
     let vcx = &mut vcx;
     show(&app, vcx, ChatListFilter::Unread);
@@ -99,7 +99,7 @@ fn tabs_slide_by_their_order_and_settle(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn classic_folder_pages_cut(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-folder-slide-classic");
+    let _prefs = own_appearance_prefs("oxi-folder-slide-classic");
     let (app, mut vcx) = new_app(cx, LayoutStyle::Classic);
     let vcx = &mut vcx;
     show(&app, vcx, ChatListFilter::Unread);
@@ -108,7 +108,7 @@ fn classic_folder_pages_cut(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn with_reduced_motion_the_page_cuts(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-folder-slide-reduced");
+    let _prefs = own_appearance_prefs("oxi-folder-slide-reduced");
     let (app, mut vcx) = new_app(cx, LayoutStyle::Floating);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(true));
@@ -118,11 +118,11 @@ fn with_reduced_motion_the_page_cuts(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn with_animations_off_the_page_cuts(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-folder-slide-off");
-    quill::power_saving::isolate_for_tests();
+    let _prefs = own_appearance_prefs("oxi-folder-slide-off");
+    oxi::power_saving::isolate_for_tests();
     let (app, mut vcx) = new_app(cx, LayoutStyle::Floating);
     let vcx = &mut vcx;
-    quill::power_saving::set_force_all(true);
+    oxi::power_saving::set_force_all(true);
     show(&app, vcx, ChatListFilter::Unread);
     assert_eq!(sliding(&app, vcx), None);
 }

@@ -4,9 +4,9 @@
 //!
 //! tdesktop draws every emoji from sprite sheets and lets the user swap
 //! the built-in art for "Android", "Twemoji" or "JoyPixels" packs it
-//! downloads from Telegram's servers. Quill draws emoji with the system
+//! downloads from Telegram's servers. Oxiplane draws emoji with the system
 //! font by default and offers sprite packs it builds itself from openly
-//! licensed art (Noto Emoji, Twemoji; `quill-tools/emoji-sets`), attached
+//! licensed art (Noto Emoji, Twemoji; `oxi-tools/emoji-sets`), attached
 //! to a GitHub release. JoyPixels is not free to redistribute and is left
 //! out. See docs/decisions/emoji-set-style.md.
 //!

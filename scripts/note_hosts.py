@@ -3,9 +3,9 @@
 A toast shows in one window (src/ui/toast_queue.rs). Round 15 (area B)
 found toasts going to a copy of the last press (`ConnectionUi::note_window`)
 while the boxes of the same flow went to the window that asked
-(`QuillApp::asking_window`): a bot's answer to a button pressed in a chat
+(`OxiApp::asking_window`): a bot's answer to a button pressed in a chat
 window toasted in the main window when the user had clicked there since.
-Now `QuillApp::set_note` takes the window from the Asker, as `open_box`
+Now `OxiApp::set_note` takes the window from the Asker, as `open_box`
 does, and that is the only way a note gets its window.
 
 Checked here, in src/ui outside tests:
@@ -76,7 +76,7 @@ def problems(root="."):
                 if not marked(lines, line):
                     out.append(
                         f"{rel}:{line}: a toast given its window by hand; set the note with "
-                        "QuillApp::set_note (the window that asked), under as_asked_by(window, ..) "
+                        "OxiApp::set_note (the window that asked), under as_asked_by(window, ..) "
                         "for a flow that carried its window"
                     )
         if not rel.startswith(WINDOWS_DIR):

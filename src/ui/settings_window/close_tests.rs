@@ -4,34 +4,34 @@
 //! the main window, and the password check card draws its own field on
 //! the Privacy page and in the 2FA box.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::frames_over;
 use crate::ui::navigation::NavigationAction;
 use crate::ui::privacy::PrivacyExceptionKind;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AnyWindowHandle, AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::settings_catalog::Page;
-use quill::telegram::envelope::PasswordState;
+use oxi::ids::ChatId;
+use oxi::settings_catalog::Page;
+use oxi::telegram::envelope::PasswordState;
 
 const OTHER: ChatId = ChatId(12);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, AnyWindowHandle) {
-    let root = quill::scratch::process_dir("quill-settings-close");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, AnyWindowHandle) {
+    let root = oxi::scratch::process_dir("oxi-settings-close");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(crate::ui::bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(2400.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -50,7 +50,7 @@ fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn other_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
+fn other_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ChatId {
     app.read_with(vcx, |app, _| {
         let open = app.session().and_then(|s| s.open_chat_id());
         app.session()
@@ -65,7 +65,7 @@ fn other_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
 }
 
 fn open_chat_window(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     main: AnyWindowHandle,
     cx: &mut TestAppContext,
 ) -> AnyWindowHandle {
@@ -258,8 +258,8 @@ fn the_password_check_on_the_page_and_in_the_2fa_box_has_a_field_each(cx: &mut T
             session
                 .chat_list
                 .suggestions
-                .add_action(quill::chatlist_suggestions::ACTION_PASSWORD);
-            session.auth_state.password_state = quill::state::PasswordCache::Fresh(PasswordState {
+                .add_action(oxi::chatlist_suggestions::ACTION_PASSWORD);
+            session.auth_state.password_state = oxi::state::PasswordCache::Fresh(PasswordState {
                 has_password: true,
                 password_hint: String::new(),
                 has_recovery_email_address: false,
@@ -306,12 +306,12 @@ fn aborting_the_recovery_email_asks_inside_the_2fa_box(cx: &mut TestAppContext) 
         app.show_settings_page(Page::Privacy, cx);
         app.open_twofa(cx);
         if let Some(session) = app.demo_session.as_mut() {
-            session.auth_state.password_state = quill::state::PasswordCache::Fresh(PasswordState {
+            session.auth_state.password_state = oxi::state::PasswordCache::Fresh(PasswordState {
                 has_password: true,
                 password_hint: String::new(),
                 has_recovery_email_address: false,
                 has_passport_data: false,
-                pending_email: Some(quill::telegram::envelope::PendingRecoveryEmail {
+                pending_email: Some(oxi::telegram::envelope::PendingRecoveryEmail {
                     pattern: "a***@example.com".into(),
                     code_length: 6,
                 }),
@@ -324,7 +324,7 @@ fn aborting_the_recovery_email_asks_inside_the_2fa_box(cx: &mut TestAppContext) 
     frames(vcx);
     let trigger = format!(
         "twofa-confirm-open-{}",
-        quill::lang::tr(quill::lang::keys::Q_PREFS_ABORT_RECOVERY_EMAIL_SETUP)
+        oxi::lang::tr(oxi::lang::keys::Q_PREFS_ABORT_RECOVERY_EMAIL_SETUP)
     );
     vcx.update(|window, cx| window.click(gpui_kit::SharedString::from(trigger), cx));
     frames(vcx);
@@ -353,7 +353,7 @@ fn replacing_the_screen_forgets_a_half_finished_recovery_step(cx: &mut TestAppCo
         app.open_twofa(cx);
         if let Some(session) = app.demo_session.as_mut() {
             session.auth_state.twofa_flow =
-                quill::state::TwofaFlow::RecoveryCode("a***@example.com".into());
+                oxi::state::TwofaFlow::RecoveryCode("a***@example.com".into());
         }
         app.replace_screen(window, cx);
     });
@@ -381,7 +381,7 @@ fn a_typed_password_check_is_emptied_when_the_page_is_left(cx: &mut TestAppConte
             session
                 .chat_list
                 .suggestions
-                .add_action(quill::chatlist_suggestions::ACTION_PASSWORD);
+                .add_action(oxi::chatlist_suggestions::ACTION_PASSWORD);
         }
         cx.notify();
     });
@@ -391,7 +391,7 @@ fn a_typed_password_check_is_emptied_when_the_page_is_left(cx: &mut TestAppConte
         field.update(cx, |input, cx| input.set_value("secret", window, cx));
     });
     frames(vcx);
-    let typed = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let typed = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, cx| {
             app.twofa.check_password.read(cx).value().to_string()
         })

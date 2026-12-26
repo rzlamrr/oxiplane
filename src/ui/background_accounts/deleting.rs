@@ -4,7 +4,7 @@
 //! A folder is deleted only once no TDLib client may still have it open:
 //! its client confirmed `authorizationStateClosed` and no preparation
 //! (which creates the folders) is still running for it. The folders are
-//! recorded in `accounts.json` first (`quill::settings::pending_deletes`),
+//! recorded in `accounts.json` first (`oxi::settings::pending_deletes`),
 //! so a removal or log-out whose clients were still closing when the app
 //! quit finishes on the next start, before any client opens. The deletion
 //! itself runs on a worker: a TDLib folder with cached media can be large.
@@ -12,9 +12,9 @@
 use super::closing::CloseWait;
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::tr_with;
-use quill::platform::SecretStore;
-use quill::settings::{
+use oxi::lang::tr_with;
+use oxi::platform::SecretStore;
+use oxi::settings::{
     begin_remove_account, delete_account_folder, finish_pending_delete, mark_for_deletion,
 };
 use std::path::{Path, PathBuf};
@@ -25,7 +25,7 @@ use std::rc::Rc;
 pub(in crate::ui) type SecretsFactory = Arc<dyn Fn() -> Box<dyn SecretStore> + Send + Sync>;
 
 pub(in crate::ui) fn live_secrets() -> SecretsFactory {
-    Arc::new(quill::platform::live_secret_store)
+    Arc::new(oxi::platform::live_secret_store)
 }
 
 /// An account whose folder is in `BackgroundAccounts::deleting`: nothing
@@ -101,14 +101,14 @@ impl Sweep {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The app root account work uses (tests point it at a temp dir).
     pub(in crate::ui) fn accounts_root(&self) -> Option<PathBuf> {
         #[cfg(test)]
         if let Some(root) = &self.background.test_root {
             return Some(root.clone());
         }
-        quill::settings::safe_app_root()
+        oxi::settings::safe_app_root()
     }
 
     /// The app root clients open accounts under: none in a demo.
@@ -120,7 +120,7 @@ impl QuillApp {
         if self.demo_session.is_some() {
             return None;
         }
-        quill::settings::safe_app_root()
+        oxi::settings::safe_app_root()
     }
 
     /// The keychain factory, for a preparation on a worker.
@@ -226,7 +226,7 @@ impl QuillApp {
     /// The passcode goes at once, and the folders are recorded first, so a
     /// quit before the clients have closed still logs out. `Err` says why
     /// nothing started: the data and the passcode both stay, so the caller
-    /// must keep Quill locked.
+    /// must keep Oxiplane locked.
     pub(in crate::ui) fn begin_local_wipe(
         &mut self,
         root: PathBuf,
@@ -244,7 +244,7 @@ impl QuillApp {
             cx.notify();
             return Err(message);
         }
-        quill::passcode::forget_passcode(&root, &quill::passcode::global_unlock());
+        oxi::passcode::forget_passcode(&root, &oxi::passcode::global_unlock());
         self.background.local = LocalData::Wiping;
         // A connection being prepared must not open now.
         self.connect.replace_client();
@@ -290,7 +290,7 @@ impl QuillApp {
                 // the data must not be reported as wiped.
                 Deletion::Deferred | Deletion::Done { error: Some(_) } => {
                     this.set_note(StatusNote::silent(tr(
-                        keys::Q_REST_RESTART_QUILL_TO_FINISH_LOGGING_OUT,
+                        keys::Q_REST_RESTART_OXI_TO_FINISH_LOGGING_OUT,
                     )));
                 }
             },
@@ -310,7 +310,7 @@ impl QuillApp {
         &mut self,
         root: PathBuf,
         keys: Vec<AccountKey>,
-        done: impl FnOnce(&mut QuillApp, Deletion, &mut Context<QuillApp>) + 'static,
+        done: impl FnOnce(&mut OxiApp, Deletion, &mut Context<OxiApp>) + 'static,
         cx: &mut Context<Self>,
     ) {
         for key in &keys {

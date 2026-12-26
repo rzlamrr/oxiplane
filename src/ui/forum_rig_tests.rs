@@ -2,10 +2,10 @@
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::{PaneMode, QuillApp};
+use crate::ui::app::{PaneMode, OxiApp};
 use crate::ui::topic_jump_tests::{FORUM, Forum};
 use gpui_kit::{Focusable, TestAppContext};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use serde_json::{Value, json};
 
 pub(super) const CLUB: i64 = 7_701;
@@ -61,7 +61,7 @@ pub(super) fn slow_club(cx: &mut TestAppContext, left: i64) -> Forum {
 
 pub(super) fn act(
     forum: &mut Forum,
-    f: impl FnOnce(&mut QuillApp, &mut gpui_kit::Window, &mut gpui_kit::Context<QuillApp>),
+    f: impl FnOnce(&mut OxiApp, &mut gpui_kit::Window, &mut gpui_kit::Context<OxiApp>),
 ) {
     forum.app.update_in(&mut forum.vcx, |app, window, cx| {
         f(app, window, cx);

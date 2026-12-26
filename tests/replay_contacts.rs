@@ -12,7 +12,7 @@ use replay_common::*;
 #[test]
 fn replay_contacts_list_and_user_full_info() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(

@@ -1,5 +1,5 @@
 //! A test's own appearance prefs. Tests share one settings folder per
-//! process (`quill::settings::use_isolated_app_root`: the first caller wins),
+//! process (`oxi::settings::use_isolated_app_root`: the first caller wins),
 //! and every app a test builds loads its appearance prefs at start. A theme,
 //! a density or a layout one test saved there would reach the apps of every
 //! test that ran after or beside it, so each test keeps its appearance prefs
@@ -21,7 +21,7 @@ pub(super) fn root() -> PathBuf {
     ROOT.with(|root| {
         let path = root.take().unwrap_or_else(|| {
             let test = NEXT.fetch_add(1, Ordering::Relaxed);
-            quill::scratch::process_dir(&format!("quill-test-appearance-{test}"))
+            oxi::scratch::process_dir(&format!("oxi-test-appearance-{test}"))
         });
         root.set(Some(path.clone()));
         path
@@ -34,7 +34,7 @@ pub(super) fn root() -> PathBuf {
 pub(in crate::ui) struct OwnAppearancePrefs;
 
 pub(in crate::ui) fn own_appearance_prefs(prefix: &str) -> OwnAppearancePrefs {
-    let dir = quill::scratch::process_dir(prefix);
+    let dir = oxi::scratch::process_dir(prefix);
     let _ = std::fs::remove_dir_all(&dir);
     let _ = std::fs::create_dir_all(&dir);
     ROOT.with(|root| root.set(Some(dir)));

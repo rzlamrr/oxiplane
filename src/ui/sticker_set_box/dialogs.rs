@@ -6,14 +6,14 @@
 use super::*;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::input::Input;
-use quill::lang::{keys, tr, tr_with};
-use quill::sticker_set_box::{MAX_EMOJIS, SET_NAME_MAX};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::sticker_set_box::{MAX_EMOJIS, SET_NAME_MAX};
 
 /// The emoji grid of the "New Sticker" box: the catalog filtered by the
 /// search field, the first screen of smileys when it is empty.
 const EMOJI_GRID: usize = 48;
 
-impl QuillApp {
+impl OxiApp {
     fn viewed_title(&self) -> String {
         self.session()
             .and_then(|s| s.stickers.sticker_set_view.as_ref())
@@ -26,13 +26,13 @@ impl QuillApp {
 
     /// `lng_stickers_context_edit_name` box.
     pub(super) fn build_rename_set_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StickerSetRename, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StickerSetRename, |this, _, cx| {
                 this.sticker_box.confirm.close_rename();
                 cx.notify();
             });
@@ -108,13 +108,13 @@ impl QuillApp {
 
     /// `lng_stickers_context_delete_sure` box with the sticker's picture.
     pub(super) fn build_delete_sticker_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StickerDelete, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StickerDelete, |this, _, cx| {
                 this.sticker_box.confirm.close_delete_sticker();
                 cx.notify();
             });
@@ -191,13 +191,13 @@ impl QuillApp {
 
     /// "Delete for Everyone" (`lng_stickers_delete_pack_everyone_sure`).
     pub(super) fn build_delete_set_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StickerSetDelete, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StickerSetDelete, |this, _, cx| {
                 this.sticker_box.confirm.close_delete_set();
                 cx.notify();
             });
@@ -225,13 +225,13 @@ impl QuillApp {
 
     /// "Delete for Myself" (`MakeConfirmRemoveSetBox`).
     pub(super) fn build_remove_set_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StickerSetRemove, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StickerSetRemove, |this, _, cx| {
                 this.sticker_box.confirm.close_remove_set();
                 cx.notify();
             });
@@ -260,13 +260,13 @@ impl QuillApp {
 
     /// The "New Sticker" / "New Emoji" box: the image and its emoji.
     pub(super) fn build_create_sticker_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StickerCreate, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StickerCreate, |this, _, cx| {
                 this.sticker_box.editing.discard_create();
                 cx.notify();
             });
@@ -283,12 +283,12 @@ impl QuillApp {
             let query = search.read(cx).value().trim().to_string();
             let chosen = create.emojis.clone();
             let results: Vec<&'static str> = if query.is_empty() {
-                quill::emoji_catalog::search(Some(tr(keys::Q_MEDIA_SMILEYS_EMOTION)), "")
+                oxi::emoji_catalog::search(Some(tr(keys::Q_MEDIA_SMILEYS_EMOTION)), "")
                     .map(|entry| entry.emoji)
                     .take(EMOJI_GRID)
                     .collect()
             } else {
-                quill::emoji_catalog::search(None, &query)
+                oxi::emoji_catalog::search(None, &query)
                     .map(|entry| entry.emoji)
                     .take(EMOJI_GRID)
                     .collect()
@@ -398,13 +398,13 @@ impl QuillApp {
 
     /// The existing-sticker chooser (tdesktop opens the sticker panel).
     pub(super) fn build_pick_sticker_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StickerPick, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StickerPick, |this, _, cx| {
                 this.sticker_box.editing.close_pick();
                 cx.notify();
             });
@@ -514,7 +514,7 @@ impl QuillApp {
                                     div()
                                         .text_xs()
                                         .text_color(text_muted())
-                                        .child(quill::sticker_video::GIFS_CAPTION),
+                                        .child(oxi::sticker_video::GIFS_CAPTION),
                                 )
                                 .child(div().flex().flex_wrap().gap_1().children(gifs))
                             })
@@ -547,9 +547,9 @@ fn confirm_dialog(
     text: impl Into<SharedString>,
     id: &'static str,
     (confirm_label, attention): (&'static str, bool),
-    cx: &mut Context<QuillApp>,
-    confirm: impl Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>) + 'static,
-    cancel: impl Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>) + 'static,
+    cx: &mut Context<OxiApp>,
+    confirm: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
+    cancel: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
 ) -> Dialog {
     let text: SharedString = text.into();
     dialog
@@ -585,7 +585,7 @@ crate::ui::shell::register_dialogs! {
     StickerSetRename => DialogSpec::new(
         5610,
         |app| super::sticker_box_shown(app) && app.sticker_box.confirm.is_rename(),
-        QuillApp::build_rename_set_dialog,
+        OxiApp::build_rename_set_dialog,
     )
     .per_window()
     .close(|app, _, cx| {
@@ -596,7 +596,7 @@ crate::ui::shell::register_dialogs! {
     StickerDelete => DialogSpec::new(
         5620,
         |app| super::sticker_box_shown(app) && app.sticker_box.confirm.delete_sticker().is_some(),
-        QuillApp::build_delete_sticker_dialog,
+        OxiApp::build_delete_sticker_dialog,
     )
     .per_window()
     .close(|app, _, cx| {
@@ -607,7 +607,7 @@ crate::ui::shell::register_dialogs! {
     StickerSetDelete => DialogSpec::new(
         5630,
         |app| super::sticker_box_shown(app) && app.sticker_box.confirm.is_delete_set(),
-        QuillApp::build_delete_set_dialog,
+        OxiApp::build_delete_set_dialog,
     )
     .per_window()
     .close(|app, _, cx| {
@@ -618,7 +618,7 @@ crate::ui::shell::register_dialogs! {
     StickerSetRemove => DialogSpec::new(
         5640,
         |app| super::sticker_box_shown(app) && app.sticker_box.confirm.is_remove_set(),
-        QuillApp::build_remove_set_dialog,
+        OxiApp::build_remove_set_dialog,
     )
     .per_window()
     .close(|app, _, cx| {
@@ -629,7 +629,7 @@ crate::ui::shell::register_dialogs! {
     StickerCreate => DialogSpec::new(
         5650,
         |app| super::sticker_box_shown(app) && app.sticker_box.editing.create().is_some(),
-        QuillApp::build_create_sticker_dialog,
+        OxiApp::build_create_sticker_dialog,
     )
     .per_window()
     .close(|app, _, cx| {
@@ -640,7 +640,7 @@ crate::ui::shell::register_dialogs! {
     StickerPick => DialogSpec::new(
         5660,
         |app| super::sticker_box_shown(app) && app.sticker_box.editing.pick().is_some(),
-        QuillApp::build_pick_sticker_dialog,
+        OxiApp::build_pick_sticker_dialog,
     )
     .per_window()
     .close(|app, _, cx| {

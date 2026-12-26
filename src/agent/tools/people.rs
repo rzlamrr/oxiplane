@@ -157,7 +157,7 @@ fn copy_new(from: &Path, to: &Path, name: &str) -> std::io::Result<PathBuf> {
 /// file is removed on any error.
 fn fill_reserved(from: &Path, dest: &Path) -> std::io::Result<()> {
     let mut part = dest.as_os_str().to_os_string();
-    part.push(".quill-part");
+    part.push(".oxi-part");
     let part = PathBuf::from(part);
     let copied = std::fs::File::open(from)
         .and_then(|mut input| {
@@ -228,7 +228,7 @@ pub fn download_file(args: &Value) -> Result<ToolOutput, ToolError> {
             .unwrap_or_default(),
         &fallback,
     );
-    // The download may have taken minutes: once Quill locked, Agent access
+    // The download may have taken minutes: once Oxiplane locked, Agent access
     // went off, the chat's grant changed or this agent was revoked meanwhile,
     // the chat's file must not land at the agent's path (or be named to it).
     if to.is_some() && super::locked_since_call_began() {
@@ -340,7 +340,7 @@ mod tests {
 
     #[test]
     fn copies_never_overwrite() {
-        let dir = std::env::temp_dir().join(format!("quill-agent-copy-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-agent-copy-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let made =
             std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(dir.join("src"), b"new"));
@@ -355,7 +355,7 @@ mod tests {
 
     #[test]
     fn a_failed_copy_leaves_nothing_behind() {
-        let dir = std::env::temp_dir().join(format!("quill-agent-failcopy-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-agent-failcopy-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         assert!(std::fs::create_dir_all(&dir).is_ok());
         assert!(copy_new(&dir.join("evicted"), &dir, "a.txt").is_err());

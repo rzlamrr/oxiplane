@@ -4,14 +4,14 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::ui::app::ChatListFilter;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_list::apply_ready_chat_list_3;
 use crate::ui::composer::apply_ready_reply;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::composer::{ComposerEdit, ComposerReplyTo, ForwardDraft};
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::envelope::MessageContent;
+use oxi::composer::{ComposerEdit, ComposerReplyTo, ForwardDraft};
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::envelope::MessageContent;
 use std::sync::atomic::Ordering;
 
 const CHAT: ChatId = ChatId(11);
@@ -23,37 +23,37 @@ register_demos![
         "ready-reply-edited",
         "screenshot demo — reply bar follows an edit of the message"
     )
-    .setup(QuillApp::demo_ready_reply_edited),
+    .setup(OxiApp::demo_ready_reply_edited),
     // The reply bar after the replied-to message was deleted: gone.
     DemoSpec::chats(
         "ready-reply-deleted",
         "screenshot demo — reply bar cancelled by deleting the message"
     )
-    .setup(QuillApp::demo_ready_reply_deleted),
+    .setup(OxiApp::demo_ready_reply_deleted),
     // Two selected messages.
     DemoSpec::chats("ready-selection", "screenshot demo — two selected messages")
-        .setup(QuillApp::demo_ready_selection),
+        .setup(OxiApp::demo_ready_selection),
     // Two selected messages, one deleted: the count and Forward say 1.
     DemoSpec::chats(
         "ready-selection-deleted",
         "screenshot demo — a selected message was deleted"
     )
-    .setup(QuillApp::demo_ready_selection_deleted),
+    .setup(OxiApp::demo_ready_selection_deleted),
     // Chats 11 and 12 checked, then the Unread category: a read chat is no
     // longer listed and no longer counted.
     DemoSpec::chats(
         "ready-chats-select-filtered",
         "screenshot demo — a checked chat left the Unread category"
     )
-    .setup(QuillApp::demo_ready_chats_select_filtered),
+    .setup(OxiApp::demo_ready_chats_select_filtered),
     DemoSpec::chats(
         "ready-chats-select-all",
         "screenshot demo — two checked chats on the All category"
     )
-    .setup(QuillApp::demo_ready_chats_select_all),
+    .setup(OxiApp::demo_ready_chats_select_all),
 ];
 
-impl QuillApp {
+impl OxiApp {
     /// Delete a message the way TDLib reports it. The update counter first
     /// catches up with the session, or the reducer drops it as stale.
     pub(in crate::ui) fn demo_delete_message(&mut self, chat_id: ChatId, message_id: MessageId) {
@@ -97,9 +97,9 @@ impl QuillApp {
 
     fn demo_select_two(&mut self) {
         if let Some(mut draft) =
-            ForwardDraft::from_message(CHAT, quill::ids::TopicId::None, MessageId(101), false)
+            ForwardDraft::from_message(CHAT, oxi::ids::TopicId::None, MessageId(101), false)
         {
-            draft.toggle(CHAT, quill::ids::TopicId::None, MessageId(102), false);
+            draft.toggle(CHAT, oxi::ids::TopicId::None, MessageId(102), false);
             self.share.forward = crate::ui::forward_stage::ForwardStage::Selecting(draft);
         }
     }

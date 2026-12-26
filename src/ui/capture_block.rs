@@ -13,12 +13,12 @@
 //!   (`capture_notice`) instead of implying a protection it can't give.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::chrome::bars::BarLine;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::ChatKind;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::ChatKind;
 
 /// Capture is blocked while a secret chat is open, or while the media
 /// viewer overlay (drawn inside the main window) shows media of one.
@@ -116,7 +116,7 @@ pub(super) fn follow_streamer_mode(window: &Window, cx: &mut App) {
     let followers = &mut cx.default_global::<StreamerWindows>().0;
     followers.retain(|follower| open.contains(follower));
     followers.push(handle);
-    if quill::oxi::prefs().streamer {
+    if oxi::oxi::prefs().streamer {
         apply_streamer_mode(window, FRAMES_TO_TRY);
     }
 }
@@ -125,14 +125,14 @@ pub(super) fn follow_streamer_mode(window: &Window, cx: &mut App) {
 const FRAMES_TO_TRY: u8 = 10;
 
 fn apply_streamer_mode(window: &Window, tries: u8) {
-    if apply_sharing(window, quill::oxi::prefs().streamer) {
+    if apply_sharing(window, oxi::oxi::prefs().streamer) {
         return;
     }
     match tries.checked_sub(1) {
         Some(left) => {
             window.on_next_frame(move |window, _| apply_streamer_mode(window, left));
         }
-        None => eprintln!("quill: the system refused to change a window's screen capture"),
+        None => eprintln!("oxi: the system refused to change a window's screen capture"),
     }
 }
 
@@ -150,7 +150,7 @@ pub(super) fn streamer_mode_changed(cx: &mut App) {
     });
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the window whose state is in place shows a secret chat, or
     /// secret media in its viewer. A chat window applies it to itself
     /// (`ChatWindowView::capture_blocked`).
@@ -160,7 +160,7 @@ impl QuillApp {
             .state
             .current()
             .is_some_and(|item| self.chat_is_secret(item.chat_id.0));
-        quill::oxi::prefs().streamer || should_block(self.open_chat_is_secret(), viewer_chat_secret)
+        oxi::oxi::prefs().streamer || should_block(self.open_chat_is_secret(), viewer_chat_secret)
     }
 
     /// Called every main-window render; touches AppKit only when the

@@ -183,7 +183,7 @@ fn classify<T: Tdlib>(
 }
 
 /// The chats to export, and how many chosen chats were left out because
-/// their content is protected (Quill never copies protected content).
+/// their content is protected (Oxiplane never copies protected content).
 pub fn list<T: Tdlib>(
     tdlib: &mut T,
     settings: &AccountSettings,

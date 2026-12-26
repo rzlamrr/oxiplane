@@ -1,24 +1,24 @@
-//! The main window while Quill is locked: the lock screen and nothing else
+//! The main window while Oxiplane is locked: the lock screen and nothing else
 //! (docs/decisions/lock-is-a-render-state.md). No chat list, chat, menu,
 //! popover or deferred overlay is built, so none can paint over the lock
 //! screen or take a click; the window's root layer drops the kit's layers
 //! the same way (`passcode::lock_layer`).
 
 use super::super::actions::{CloseWindow, MinimizeWindow, QuitApp, ToggleFullscreen, ZoomWindow};
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::chat_window::WindowScope;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::ui_driver::guard::{self, HardSurface};
+use oxi::agent::ui_driver::guard::{self, HardSurface};
 
-impl QuillApp {
+impl OxiApp {
     /// The root the main window draws while locked. The window's own
     /// commands stay (Quit, Close, Minimize, Zoom, Full Screen), as
     /// tdesktop's do on its lock screen; nothing that shows or changes the
     /// account is bound.
     pub(super) fn locked_root(
         &mut self,
-        outer_scope: Option<quill::ids::ChatId>,
+        outer_scope: Option<oxi::ids::ChatId>,
         cx: &mut Context<Self>,
     ) -> WindowScope {
         let root = div()
@@ -43,9 +43,9 @@ impl QuillApp {
                 }
             }))
             .on_action(cx.listener(|this, _: &MinimizeWindow, window, cx| {
-                if quill::tray::minimize_hides_main_window(
+                if oxi::tray::minimize_hides_main_window(
                     this.run_in_background(),
-                    quill::tray::tray_available(),
+                    oxi::tray::tray_available(),
                     cfg!(target_os = "macos"),
                 ) {
                     crate::ui::link_inbox::hide_main_window(window, cx);

@@ -1,35 +1,35 @@
 //! Trackpad swipes over the history and the chat list on a demo
-//! `QuillApp`. Nothing is sent: the demo session has no sender.
+//! `OxiApp`. Nothing is sent: the demo session has no sender.
 
-use crate::ui::app::{ChatListFilter, QuillApp};
+use crate::ui::app::{ChatListFilter, OxiApp};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, Pixels, Point, ScrollDelta, ScrollEvent, TestAppContext,
     TouchPhase, VisualTestContext, point, px, size,
 };
-use quill::chat_swipe::SwipeAction;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
+use oxi::chat_swipe::SwipeAction;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     // The user's window has the focus: one without lets go of a swipe.
     vcx.update(|window, _| window.activate_window());
@@ -39,7 +39,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
         let seq = AtomicU64::new(9_000);
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
         let json = r#"{"@type":"updateChatFolders","chat_folders":[{"@type":"chatFolderInfo","id":3,"name":{"@type":"chatFolderName","text":{"@type":"formattedText","text":"Work","entities":[]},"animate_custom_emoji":false}}],"main_chat_list_position":0,"are_tags_enabled":false}"#;
-        let owned = quill::telegram::client::copy_and_parse(json, &seq, &sink).expect("parsed");
+        let owned = oxi::telegram::client::copy_and_parse(json, &seq, &sink).expect("parsed");
         session.apply(owned);
         app.open_folder_tab(None, cx);
     });
@@ -80,7 +80,7 @@ fn swipe(cx: &mut VisualTestContext, at: Point<Pixels>, travel: f32) {
 }
 
 /// A message of another person in the open chat, and a point on its row.
-fn a_message(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> (MessageId, Point<Pixels>) {
+fn a_message(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> (MessageId, Point<Pixels>) {
     app.read_with(cx, |app, _| {
         let view = app.history.viewport.get().expect("painted").full;
         let hits = app.history.hit_rows.borrow();
@@ -101,15 +101,15 @@ fn chat_list_centre(cx: &mut VisualTestContext) -> Point<Pixels> {
         .center()
 }
 
-fn replying_to(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<MessageId> {
+fn replying_to(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<MessageId> {
     app.read_with(cx, |app, _| app.chat_ui.reply().map(|r| r.message_id))
 }
 
-fn open_chat(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<ChatId> {
+fn open_chat(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<ChatId> {
     app.read_with(cx, |app, _| app.open_chat_id())
 }
 
-fn folder(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<i32> {
+fn folder(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<i32> {
     app.read_with(cx, |app, _| app.chat_list.view.folder())
 }
 
@@ -180,7 +180,7 @@ fn swipes_over_the_chat_list_change_the_folder(cx: &mut TestAppContext) {
     swipe(vcx, at, 140.);
     // Out of a folder with no chats.
     assert_eq!(folder(&app, vcx), None);
-    let menu_open = |app: &QuillApp| {
+    let menu_open = |app: &OxiApp| {
         matches!(
             app.main_menu.stage,
             crate::ui::main_menu_list::MenuStage::Open { .. }
@@ -203,7 +203,7 @@ fn a_right_swipe_leaves_the_archive(cx: &mut TestAppContext) {
     });
     frames(vcx);
     let at = chat_list_centre(vcx);
-    let filter = |app: &QuillApp| app.chat_list.view.filter();
+    let filter = |app: &OxiApp| app.chat_list.view.filter();
     swipe(vcx, at, -140.);
     assert!(app.read_with(vcx, |app, _| filter(app) == ChatListFilter::Archived));
     swipe(vcx, at, 140.);
@@ -227,7 +227,7 @@ fn a_quick_action_keeps_the_left_swipe_for_the_row(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn a_swipe_held_when_quill_locks_runs_nothing(cx: &mut TestAppContext) {
+fn a_swipe_held_when_oxi_locks_runs_nothing(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let (_, at) = a_message(&app, vcx);
@@ -238,21 +238,21 @@ fn a_swipe_held_when_quill_locks_runs_nothing(cx: &mut TestAppContext) {
     assert_eq!(replying_to(&app, vcx), None);
 }
 
-fn history_pulling(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> bool {
+fn history_pulling(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> bool {
     app.read_with(cx, |app, _| app.chat_ui.section_swipe.machine.pulling())
 }
 
-fn list_pulling(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> bool {
+fn list_pulling(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> bool {
     app.read_with(cx, |app, _| app.chat_list.section_swipe.machine.pulling())
 }
 
 /// Apply one TDLib update to the demo session.
-fn apply(app: &Entity<QuillApp>, cx: &mut VisualTestContext, json: &str) {
+fn apply(app: &Entity<OxiApp>, cx: &mut VisualTestContext, json: &str) {
     app.update(cx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let seq = AtomicU64::new(9_100);
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
-        let owned = quill::telegram::client::copy_and_parse(json, &seq, &sink).expect("parsed");
+        let owned = oxi::telegram::client::copy_and_parse(json, &seq, &sink).expect("parsed");
         session.apply(owned);
         cx.notify();
     });
@@ -407,7 +407,7 @@ fn a_message_tdlib_allows_no_reply_for_offers_no_swipe(cx: &mut TestAppContext) 
         session.messages.menu_actions.set(
             chat,
             message,
-            quill::telegram::envelope::MessageActions::default(),
+            oxi::telegram::envelope::MessageActions::default(),
         );
     });
     drag(vcx, at, -300.);

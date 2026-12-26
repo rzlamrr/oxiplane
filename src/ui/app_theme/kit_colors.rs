@@ -1,12 +1,12 @@
 //! The kit's colours (`gpui_kit` `ThemeColor`) from an app theme's
-//! palette, so kit components follow the theme along with Quill's own
+//! palette, so kit components follow the theme along with Oxiplane's own
 //! tokens. Semantic colours the palette has no key for (success,
 //! warning, info, charts, the base hues) keep the kit's light or dark
 //! values.
 
 use gpui_kit::component::theme::ThemeColor;
 use gpui_kit::{Hsla, Rgba};
-use quill::app_theme::{Palette, PaletteKey};
+use oxi::app_theme::{Palette, PaletteKey};
 
 /// 0xRRGGBBAA as a kit colour.
 pub(crate) fn hsla(rgba: u32) -> Hsla {
@@ -35,10 +35,10 @@ fn rgb_of(color: Hsla) -> u32 {
 /// `color` moved in lightness away from `against` until it reaches WCAG AA
 /// (4.5:1), alpha kept.
 fn readable_hsla(color: Hsla, against: Hsla) -> Hsla {
-    let rgb = quill::theme_colorize::readable(
+    let rgb = oxi::theme_colorize::readable(
         rgb_of(color),
         rgb_of(against),
-        quill::theme_colorize::WCAG_AA,
+        oxi::theme_colorize::WCAG_AA,
     );
     Hsla {
         a: color.a,
@@ -104,10 +104,10 @@ pub(crate) fn apply(colors: &mut ThemeColor, palette: &Palette) {
     // palette's own gray is lighter (Day's #999999 on white).
     let sub = {
         let raw = palette.rgba(K::WindowSubTextFg);
-        let fg = quill::theme_colorize::readable(
+        let fg = oxi::theme_colorize::readable(
             raw >> 8,
             palette.rgba(K::WindowBg) >> 8,
-            quill::theme_colorize::WCAG_AA,
+            oxi::theme_colorize::WCAG_AA,
         );
         hsla((fg << 8) | (raw & 0xff))
     };
@@ -226,11 +226,11 @@ pub(crate) fn apply(colors: &mut ThemeColor, palette: &Palette) {
     ensure_danger_aa(colors, dark);
 }
 
-/// Quill's own `palette` in the kit's colours. Quill Dark's surfaces are the
+/// Oxiplane's own `palette` in the kit's colours. Oxiplane Dark's surfaces are the
 /// kit's too, or its panes would be neutral grays beside blue ones; the kit's
-/// text is a step brighter than a message's. Quill Light keeps the kit's
+/// text is a step brighter than a message's. Oxiplane Light keeps the kit's
 /// white surfaces and only sets the chat list and secondary text apart.
-pub(crate) fn apply_quill(colors: &mut ThemeColor, palette: &Palette) {
+pub(crate) fn apply_oxi(colors: &mut ThemeColor, palette: &Palette) {
     if palette.is_dark() {
         let mut palette = palette.clone();
         palette.set(PaletteKey::WindowFg, 0xf0f4f8ff);
@@ -243,23 +243,23 @@ pub(crate) fn apply_quill(colors: &mut ThemeColor, palette: &Palette) {
 
 #[cfg(test)]
 mod tests {
-    use super::{apply, apply_quill, hsla};
+    use super::{apply, apply_oxi, hsla};
 
     use super::rgb_of as hsla_to_rgb;
     use gpui_kit::component::theme::ThemeColor;
-    use quill::app_theme::{BuiltinTheme, PaletteKey};
+    use oxi::app_theme::{BuiltinTheme, PaletteKey};
 
     /// The chat list is a surface of its own beside the chat, and secondary
-    /// text on it stays readable, in both of Quill's themes.
+    /// text on it stays readable, in both of Oxiplane's themes.
     #[test]
-    fn quills_list_stands_apart_and_stays_readable() {
-        for theme in [BuiltinTheme::QuillLight, BuiltinTheme::QuillDark] {
+    fn oxis_list_stands_apart_and_stays_readable() {
+        for theme in [BuiltinTheme::OxiLight, BuiltinTheme::OxiDark] {
             let mut colors = if theme.is_dark() {
                 *ThemeColor::dark()
             } else {
                 *ThemeColor::light()
             };
-            apply_quill(&mut colors, &theme.palette());
+            apply_oxi(&mut colors, &theme.palette());
             assert_ne!(colors.sidebar, colors.background, "{theme:?}");
             for (text, surface) in [
                 (colors.muted_foreground, colors.sidebar),
@@ -267,9 +267,9 @@ mod tests {
                 (colors.foreground, colors.sidebar),
             ] {
                 let ratio =
-                    quill::theme_colorize::contrast(hsla_to_rgb(text), hsla_to_rgb(surface));
+                    oxi::theme_colorize::contrast(hsla_to_rgb(text), hsla_to_rgb(surface));
                 assert!(
-                    ratio >= quill::theme_colorize::WCAG_AA,
+                    ratio >= oxi::theme_colorize::WCAG_AA,
                     "{theme:?}: {ratio}"
                 );
             }
@@ -290,10 +290,10 @@ mod tests {
         // Secondary text keeps WCAG AA on the window background: this
         // palette's own gray is lighter than that, so it is darkened.
         let sub = palette.rgba(PaletteKey::WindowSubTextFg);
-        let readable = quill::theme_colorize::readable(
+        let readable = oxi::theme_colorize::readable(
             sub >> 8,
             palette.rgba(PaletteKey::WindowBg) >> 8,
-            quill::theme_colorize::WCAG_AA,
+            oxi::theme_colorize::WCAG_AA,
         );
         assert_eq!(
             colors.muted_foreground,
@@ -302,10 +302,10 @@ mod tests {
         // Destructive text and button fills keep WCAG AA.
         let bg = palette.rgba(PaletteKey::WindowBg) >> 8;
         let danger = hsla_to_rgb(colors.danger);
-        assert!(quill::theme_colorize::contrast(danger, bg) >= 4.5);
+        assert!(oxi::theme_colorize::contrast(danger, bg) >= 4.5);
         let button = hsla_to_rgb(colors.button_danger);
         let label = palette.rgba(PaletteKey::WindowFgActive) >> 8;
-        assert!(quill::theme_colorize::contrast(button, label) >= 4.5);
+        assert!(oxi::theme_colorize::contrast(button, label) >= 4.5);
         // Alpha survives: the scroll bar thumb is translucent.
         assert!(colors.scrollbar_thumb.a < 0.5);
     }
@@ -333,13 +333,13 @@ mod tests {
                 colors.button_danger_hover,
                 colors.button_danger_active,
             ] {
-                let c = quill::theme_colorize::contrast(label, hsla_to_rgb(fill));
+                let c = oxi::theme_colorize::contrast(label, hsla_to_rgb(fill));
                 assert!(c >= 4.5, "dark={dark} contrast {c}");
             }
         }
     }
 
-    /// The kit's own reds (Quill Light / Dark draw from them) reach AA once
+    /// The kit's own reds (Oxiplane Light / Dark draw from them) reach AA once
     /// corrected, on a light and on a dark surface.
     #[test]
     fn danger_colours_reach_aa() {
@@ -352,12 +352,12 @@ mod tests {
             super::ensure_danger_aa(&mut colors, dark);
             let text = hsla_to_rgb(colors.danger);
             assert!(
-                quill::theme_colorize::contrast(text, bg) >= 4.5,
+                oxi::theme_colorize::contrast(text, bg) >= 4.5,
                 "dark={dark}"
             );
             let fill = hsla_to_rgb(colors.button_danger);
             assert!(
-                quill::theme_colorize::contrast(fill, 0xffffff) >= 4.5,
+                oxi::theme_colorize::contrast(fill, 0xffffff) >= 4.5,
                 "dark={dark}"
             );
         }

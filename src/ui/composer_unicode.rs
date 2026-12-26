@@ -11,10 +11,10 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::actions::ComposerInsertControlChar;
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::native_menu::NativeMenu;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// Qt's `qt_controlCharacters`, in its order and wording.
 pub(super) const CONTROL_CHARACTERS: [(&str, char); 14] = [
@@ -73,7 +73,7 @@ fn rtl_extensions() -> bool {
     false
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The submenu, after Select All, when Qt would show it.
     pub(super) fn unicode_control_menu(menu: NativeMenu) -> NativeMenu {
         if !rtl_extensions() {

@@ -6,8 +6,8 @@
 
 use super::*;
 use crate::ui::story_page::PageWait;
-use quill::ids::RequestId;
-use quill::story_page::{StoryPageOpState, StoryPageOps};
+use oxi::ids::RequestId;
+use oxi::story_page::{StoryPageOpState, StoryPageOps};
 
 /// How the calls of one wait ended.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,7 +38,7 @@ pub(super) fn answer(ops: &StoryPageOps, requests: &[RequestId]) -> Option<Answe
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Per frame: settle the page's wait once its calls are answered.
     /// main-only: the story page is the main window's overlay.
     pub(in crate::ui) fn story_page_upkeep(&mut self, window: &mut Window, cx: &mut Context<Self>) {

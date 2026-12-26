@@ -3,7 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::card_form::{CardForm, CardInput, placeholder};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::country_box::CountryHost;
 use crate::ui::dialogs::{PaymentCredentialChoice, PaymentDialog};
 use gpui_kit::TestSupportExt;
@@ -16,9 +16,9 @@ use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::payment_card::{CardField, NativeProvider};
-use quill::telegram::envelope::{PaymentFormTypeData, PaymentProviderKind, SavedCredential};
+use oxi::lang::{keys, tr};
+use oxi::payment_card::{CardField, NativeProvider};
+use oxi::telegram::envelope::{PaymentFormTypeData, PaymentProviderKind, SavedCredential};
 
 /// Where "New Card..." leads for a provider.
 enum CardEntry {
@@ -33,7 +33,7 @@ fn card_entry(provider: &PaymentProviderKind, is_test: bool) -> Option<CardEntry
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn checkout_card_entry(&self) -> Option<CardEntry> {
         let form = self.session()?.payments.checkout.form()?;
         let PaymentFormTypeData::Regular(regular) = &form.form_type else {
@@ -322,7 +322,7 @@ impl QuillApp {
 
 /// One text field; Backspace and Delete are seen before the input edits so
 /// the formatter can step over a separator.
-fn card_field(input: &CardInput, cx: &mut Context<QuillApp>) -> AnyElement {
+fn card_field(input: &CardInput, cx: &mut Context<OxiApp>) -> AnyElement {
     let field = input.field;
     let danger = cx.theme().danger;
     div()

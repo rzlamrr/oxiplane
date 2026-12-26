@@ -2,7 +2,7 @@
 //! `settings_greeting.cpp`, `settings_away_message.cpp`).
 
 use super::{AwayDraft, GreetingDraft, Leave, MessageKind, ScheduleChoice};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::quick_replies::View as QuickRepliesView;
 use crate::ui::scheduled::{TimePicker, picked_unix};
 use crate::ui::wall_clock::WallClock;
@@ -13,12 +13,12 @@ use gpui_kit::component::time_field::{HourCycle, TimePrecision};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::business_info::BusinessInfo;
-use quill::business_settings::{
+use oxi::business_info::BusinessInfo;
+use oxi::business_settings::{
     self as bs, AwaySchedule, AwaySettings, BusinessRecipients, GreetingSettings,
 };
-use quill::lang::{keys, tr};
-use quill::quick_replies::count_label;
+use oxi::lang::{keys, tr};
+use oxi::quick_replies::count_label;
 
 fn greeting_about() -> &'static str {
     tr(keys::GREETING_ABOUT)
@@ -32,7 +32,7 @@ fn offline_about() -> &'static str {
 
 /// A date and time picker for the custom away schedule. Unlike the
 /// message scheduler it allows past days (tdesktop's minimum is 2013).
-fn away_picker(window: &mut Window, cx: &mut Context<QuillApp>, unix: i64) -> TimePicker {
+fn away_picker(window: &mut Window, cx: &mut Context<OxiApp>, unix: i64) -> TimePicker {
     let state = cx.new(|cx| {
         DatePickerState::new(window, cx)
             .time_precision(TimePrecision::Minute)
@@ -41,7 +41,7 @@ fn away_picker(window: &mut Window, cx: &mut Context<QuillApp>, unix: i64) -> Ti
     TimePicker::open(state, unix, window, cx)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The shortcut of a greeting or away message: its id and how many
     /// messages it has.
     pub(super) fn business_shortcut(&self, kind: MessageKind) -> (Option<i32>, i32) {
@@ -166,7 +166,7 @@ impl QuillApp {
         label: &'static str,
         on: bool,
         cx: &mut Context<Self>,
-        toggle: impl Fn(&mut QuillApp, bool, &mut Context<QuillApp>) + 'static,
+        toggle: impl Fn(&mut OxiApp, bool, &mut Context<OxiApp>) + 'static,
     ) -> Div {
         div()
             .flex()

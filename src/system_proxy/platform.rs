@@ -58,7 +58,7 @@ pub(super) fn detect() -> Option<ProxyDraft> {
     })
 }
 
-/// Other targets have no system proxy Quill can read: connect directly.
+/// Other targets have no system proxy Oxiplane can read: connect directly.
 #[cfg(not(any(unix, windows)))]
 pub(super) fn detect() -> Option<ProxyDraft> {
     None

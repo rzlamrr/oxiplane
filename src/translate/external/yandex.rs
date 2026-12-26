@@ -9,7 +9,7 @@ const URL: &str = "https://translate.yandex.net/api/v1/tr.json/translate";
 /// The endpoint answers the app only.
 const USER_AGENT: &str = "ru.yandex.translate/21.15.4.21402814 (Xiaomi Redmi K20 Pro; Android 11)";
 
-/// The languages of Quill's table Yandex translates into.
+/// The languages of Oxiplane's table Yandex translates into.
 const LANGUAGES: &[&str] = &[
     "az", "sq", "am", "en", "ar", "hy", "af", "eu", "be", "bn", "my", "bg", "bs", "cy", "hu", "vi",
     "ht", "gl", "nl", "el", "ka", "gu", "da", "he", "yi", "id", "ga", "it", "is", "es", "kk", "kn",

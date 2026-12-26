@@ -11,31 +11,31 @@
 //! - Restricted bots fall back to the standard bot info page even when widgets
 //!   are `On`.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::profile_modal::MODAL_WIDTH;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::shell_layout::INFO_PANEL_WIDTH;
 use crate::ui::widgets_state::WidgetStorage;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::message_widget::{Permission, WidgetKey};
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::{BotInfo, BotProfileWidget, MessageSender, ParsedUser};
+use oxi::message_widget::{Permission, WidgetKey};
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::{BotInfo, BotProfileWidget, MessageSender, ParsedUser};
 
 const BOT_ID: i64 = 77_001;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -64,7 +64,7 @@ fn click(vcx: &mut VisualTestContext, selector: &'static str) {
 }
 
 fn seed_bot_with_widget(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     is_bot_started: bool,
     restriction_reason: &str,

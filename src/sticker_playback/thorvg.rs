@@ -24,7 +24,7 @@ mod native {
     /// `0xAARRGGBB`, so BGRA bytes in little-endian order.
     const COLORSPACE_ARGB8888S: c_int = 3;
 
-    // The subset of thorvg_capi.h Quill calls. Handles are opaque pointers; the
+    // The subset of thorvg_capi.h Oxiplane calls. Handles are opaque pointers; the
     // enums are C `int`s.
     unsafe extern "C" {
         fn tvg_engine_init(threads: u32) -> c_int;

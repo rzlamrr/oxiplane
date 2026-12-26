@@ -25,14 +25,14 @@ pub(in crate::ui) struct FileAlbum<'a> {
 
 pub(in crate::ui) fn file_album_history_row(
     album: FileAlbum,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     session: Option<&Session>,
     revealed: &crate::ui::message_text::revealed::Revealed,
     corner: CornerActions,
     can_preview: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let FileAlbum {
         album_id,

@@ -1,9 +1,9 @@
 //! The suggestions block on top of the chat list (tdesktop
 //! `Dialogs::TopBarSuggestionContent`); what it shows and says is decided
-//! in `quill::chatlist_suggestions`.
+//! in `oxi::chatlist_suggestions`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::PressableDiv;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -11,13 +11,13 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::chatlist_suggestions::{BirthdayCard, Suggestion, copy, pick};
-use quill::lang::{keys, tr, tr_with};
+use oxi::chatlist_suggestions::{BirthdayCard, Suggestion, copy, pick};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     fn current_suggestion(&self) -> Option<Suggestion> {
         let session = self.session()?;
-        let today = quill::local_time::civil_local(quill::local_time::now_unix());
+        let today = oxi::local_time::civil_local(oxi::local_time::now_unix());
         pick(
             &session.chat_list.suggestions,
             today.month,
@@ -42,7 +42,7 @@ impl QuillApp {
             }
             None => {
                 if let Some(demo) = self.demo_session.as_mut() {
-                    match quill::chatlist_suggestions::dismiss_action(suggestion) {
+                    match oxi::chatlist_suggestions::dismiss_action(suggestion) {
                         Some(action) => {
                             demo.chat_list.suggestions.remove_action(action);
                         }
@@ -99,7 +99,7 @@ impl QuillApp {
         if list.is_empty() {
             return None;
         }
-        let today = quill::local_time::civil_local(quill::local_time::now_unix());
+        let today = oxi::local_time::civil_local(oxi::local_time::now_unix());
         let muted = cx.theme().muted_foreground;
         let mut block = div()
             .id("birthday-contacts")
@@ -121,7 +121,7 @@ impl QuillApp {
                 .unwrap_or_else(|| {
                     tr_with(keys::Q_MISC_USER, &[("user_id", &user_id.to_string())])
                 });
-            let when = quill::chatlist_suggestions::birthday_label(entry, today.month, today.day);
+            let when = oxi::chatlist_suggestions::birthday_label(entry, today.month, today.day);
             block = block.child(
                 div()
                     .id(("birthday-contact", user_id as u64))
@@ -273,7 +273,7 @@ impl QuillApp {
                                 .ghost()
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.set_note(StatusNote::silent(
-                                        quill::phone_suggestion::CHANGE_NOTE,
+                                        oxi::phone_suggestion::CHANGE_NOTE,
                                     ));
                                     cx.notify();
                                 })),
@@ -314,35 +314,35 @@ impl QuillApp {
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 mod tests {
-    use crate::ui::app::QuillApp;
+    use crate::ui::app::OxiApp;
     use crate::ui::appearance::own_appearance_prefs;
     use crate::ui::keybindings::bind_keys;
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use gpui_kit::component::Root;
     use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-    use quill::chatlist_suggestions::{ACTION_BIRTHDATE, Suggestion};
+    use oxi::chatlist_suggestions::{ACTION_BIRTHDATE, Suggestion};
 
-    fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+    fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         let demo = ScreenshotDemo::named("ready-chats");
         let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             *slot_in.borrow_mut() = Some(view.clone());
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+        let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
         let vcx = VisualTestContext::from_window(handle.into(), cx);
         (app, vcx)
     }
 
     #[gpui_kit::test]
     fn dismissing_birthday_suggestion_stays_hidden_when_reoffered(cx: &mut TestAppContext) {
-        let _prefs = own_appearance_prefs("quill-birthday-suggestion-hidden");
+        let _prefs = own_appearance_prefs("oxi-birthday-suggestion-hidden");
         let (app, mut vcx) = new_app(cx);
         app.update(&mut vcx, |app, cx| {
             app.chat_prefs.birthday_suggestion_hidden = false;
@@ -368,8 +368,8 @@ mod tests {
         cx: &mut TestAppContext,
     ) {
         use gpui_kit::test::TestWindowExt;
-        use quill::chatlist_suggestions::ACTION_SET_LOGIN_EMAIL;
-        let _prefs = own_appearance_prefs("quill-login-email-suggestion-ui");
+        use oxi::chatlist_suggestions::ACTION_SET_LOGIN_EMAIL;
+        let _prefs = own_appearance_prefs("oxi-login-email-suggestion-ui");
         let (app, mut vcx) = new_app(cx);
         let vcx = &mut vcx;
         app.update(vcx, |app, cx| {

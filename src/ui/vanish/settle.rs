@@ -25,7 +25,7 @@ pub(super) fn held_request(ghost: &Vanishing) -> Option<RequestId> {
 pub(super) fn settle_ghosts(
     vanishing: &RefCell<Vec<Vanishing>>,
     now: Instant,
-    acks: &mut quill::state::RequestAcks,
+    acks: &mut oxi::state::RequestAcks,
 ) {
     let Ok(mut ghosts) = vanishing.try_borrow_mut() else {
         return;
@@ -33,7 +33,7 @@ pub(super) fn settle_ghosts(
     let mut requests: Vec<RequestId> = ghosts.iter().filter_map(held_request).collect();
     requests.sort_unstable_by_key(|request| request.0);
     requests.dedup();
-    let answered: Vec<(RequestId, quill::state::Answer)> = requests
+    let answered: Vec<(RequestId, oxi::state::Answer)> = requests
         .into_iter()
         .filter_map(|request| Some((request, acks.take(request)?)))
         .collect();
@@ -42,7 +42,7 @@ pub(super) fn settle_ghosts(
             return true;
         };
         let refused = answered.iter().any(|(asked, answer)| {
-            *asked == request && matches!(answer, quill::state::Answer::Failed(_))
+            *asked == request && matches!(answer, oxi::state::Answer::Failed(_))
         });
         if (ghost.is_waiting() && refused) || ghost.phase(now) == Phase::Done {
             acks.forget(request);
@@ -61,7 +61,7 @@ pub(super) fn settle_ghosts(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The answers to the deletes the ghosts wait on (see
     /// [`settle_ghosts`]), for the ghosts of every window: a ghost started
     /// in a chat window lives in that window's own state.

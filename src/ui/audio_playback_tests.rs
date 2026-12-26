@@ -1,34 +1,34 @@
 use super::AUDIO_BUILT;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::audio::engine::test_support::{device, track};
 use crate::ui::audio::{AudioEngine, EngineView};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
 
 const DEMO_CHAT: ChatId = ChatId(11);
 const DEMO_SONG: MessageId = MessageId(801);
 const DEMO_SONG_SECS: f64 = 214.0;
 
-fn open_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-audio-start-ui"));
+fn open_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-audio-start-ui"));
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-audio")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-audio")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
@@ -52,7 +52,7 @@ fn a_long_start_shows_pause_alone_on_the_row(cx: &mut TestAppContext) {
             .unwrap();
         (open, clock)
     });
-    let shown = |app: &QuillApp| {
+    let shown = |app: &OxiApp| {
         let row = app.seek_bar_view(DEMO_CHAT, DEMO_SONG, DEMO_SONG_SECS);
         assert!(row.is_playing, "tdesktop: Pause from the press on");
         assert_eq!(row.display_secs, 2.0);
@@ -125,7 +125,7 @@ fn a_slider_of_the_previous_track_does_not_seek_the_new_one(cx: &mut TestAppCont
     use gpui_kit::component::slider::{SliderEvent, SliderValue};
     let (app, mut vcx) = open_app(cx);
     let song = track("ui-slider-owner.wav", 4);
-    let begin = |app: &mut QuillApp, message: MessageId, cx: &mut gpui_kit::Context<QuillApp>| {
+    let begin = |app: &mut OxiApp, message: MessageId, cx: &mut gpui_kit::Context<OxiApp>| {
         app.begin_track_playback(
             PlaybackKind::Audio,
             DEMO_CHAT,

@@ -4,9 +4,9 @@ use super::*;
 use crate::ui::glass::{GlassRole, GlassSurface as _};
 use crate::ui::status_note::StatusNote;
 use crate::ui::sticker_player::{Part, panel_sticker_head};
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn custom_emoji_cell(
         &self,
         id: u64,
@@ -22,12 +22,12 @@ impl QuillApp {
         // The reaction selector is this panel in reaction mode, with its own
         // switch (tdesktop `EmojiListWidget::powerSavingFlag`).
         let flag = if self.pickers.media_panel.picks_reaction() {
-            quill::power_saving::Flag::EmojiReactions
+            oxi::power_saving::Flag::EmojiReactions
         } else {
-            quill::power_saving::Flag::EmojiPanel
+            oxi::power_saving::Flag::EmojiPanel
         };
         // Battery and animations: the emoji panel shows stills.
-        let saving = quill::power_saving::on(flag);
+        let saving = oxi::power_saving::on(flag);
         let layered = self
             .panel_layer()
             .filter(|_| on_screen && !saving)
@@ -296,7 +296,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         if self.react_from_panel(
-            quill::state::ReactionChoice::Emoji(emoji.to_string()),
+            oxi::state::ReactionChoice::Emoji(emoji.to_string()),
             from,
             cx,
         ) {
@@ -323,7 +323,7 @@ impl QuillApp {
                 prefs.recent_emoji.insert(0, emoji);
                 prefs
                     .recent_emoji
-                    .truncate(quill::emoji_catalog::RECENT_LIMIT);
+                    .truncate(oxi::emoji_catalog::RECENT_LIMIT);
             },
             cx,
         );
@@ -343,7 +343,7 @@ impl QuillApp {
             return;
         }
         if let Some(id) = item.custom_emoji_id
-            && self.react_from_panel(quill::state::ReactionChoice::CustomEmoji(id), from, cx)
+            && self.react_from_panel(oxi::state::ReactionChoice::CustomEmoji(id), from, cx)
         {
             return;
         }
@@ -626,7 +626,7 @@ impl QuillApp {
         div()
             .id("media-panel")
             .occlude()
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_CHAT)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_CHAT)
             .w(px(PANEL_WIDTH))
             .h(px(PANEL_HEIGHT))
             .flex()

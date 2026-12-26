@@ -3,9 +3,9 @@
 //! of milliseconds for a large picture.
 #![deny(clippy::indexing_slicing)]
 
-use super::{CustomTheme, CustomThemes, QuillApp, file_palette, file_watch};
+use super::{CustomTheme, CustomThemes, OxiApp, file_palette, file_watch};
 use gpui_kit::*;
-use quill::app_theme::{Palette, ThemeId, store};
+use oxi::app_theme::{Palette, ThemeId, store};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -27,7 +27,7 @@ fn read_custom_palette(dir: &Path, name: &str, source: Option<&Path>) -> Option<
         .map(|file| file_palette(&file))
 }
 
-/// A custom theme's palette as [`QuillApp::custom_theme_palette`] has it.
+/// A custom theme's palette as [`OxiApp::custom_theme_palette`] has it.
 pub(super) enum PaletteRead {
     /// Read: `None` when the file could not be.
     Read(Option<Palette>),
@@ -35,7 +35,7 @@ pub(super) enum PaletteRead {
     Reading((ThemeId, Palette)),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The custom themes for the chooser, read off the UI thread the first
     /// time; empty until then. A file that cannot be read is left out.
     pub(crate) fn custom_themes(&mut self, cx: &mut Context<Self>) -> &[CustomTheme] {

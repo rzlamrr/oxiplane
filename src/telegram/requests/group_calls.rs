@@ -644,7 +644,7 @@ pub fn replace_video_chat_rtmp_url(extra: RequestId, chat_id: i64) -> String {
 /// "Sends a message to other participants of a group call. Requires
 /// groupCall.can_send_messages right". Plain text only (empty
 /// entities); `paid_message_star_count` is 0 — paid messages are a
-/// live-story-only feature Quill doesn't surface.
+/// live-story-only feature Oxiplane doesn't surface.
 pub fn send_group_call_message(extra: RequestId, group_call_id: i32, text: &str) -> String {
     json!({
         "@type": "sendGroupCallMessage",

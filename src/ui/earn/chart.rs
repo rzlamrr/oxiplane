@@ -6,12 +6,12 @@
 //! and the amount in the currency and in US dollars in the tooltip. They
 //! are the shared kit chart (`ui/stat_chart`).
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::stat_chart::{StatChartView, parsed_chart};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::stat_chart::{ChartCurrency, ChartKind};
-use quill::telegram::envelope::StatisticalGraph;
+use oxi::lang::{keys, tr};
+use oxi::stat_chart::{ChartCurrency, ChartKind};
+use oxi::telegram::envelope::StatisticalGraph;
 
 /// What a chart shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -31,7 +31,7 @@ impl EarnChartKind {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A titled chart of `graph` for the revenue pages; `None` while an
     /// async graph loads or for a graph that has no data (tdesktop
     /// leaves those out). `cents_per_unit` is the dollar rate of a

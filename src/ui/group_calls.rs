@@ -1,18 +1,18 @@
 //! group call state + actions.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::group_call_state::CallBox;
 use super::group_call_stream_layout::StreamJoinIntent;
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::MessageSender;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::MessageSender;
 
-impl QuillApp {
+impl OxiApp {
     /// Phase C3a: header voice-chat affordance — join a live voice chat,
     /// or start one for a group/channel with none.
     pub(super) fn start_or_join_video_chat(
@@ -60,7 +60,7 @@ impl QuillApp {
             // in `startOrJoinGroupCall`).
             self.begin_group_call_create(
                 chat_id,
-                quill::calls::group_call_create::CreateKind::Now,
+                oxi::calls::group_call_create::CreateKind::Now,
                 window,
                 cx,
             );
@@ -272,7 +272,7 @@ impl QuillApp {
     /// (the engine's presentation payload + `startGroupCallScreenSharing`);
     /// stopping pairs `endGroupCallScreenSharing` with the engine's stop.
     ///
-    /// Where Quill captures the screen itself, starting opens the chooser
+    /// Where Oxiplane captures the screen itself, starting opens the chooser
     /// first (tdesktop `chooseShareScreenSource`); the menu's Stop Sharing
     /// stops at once.
     pub(super) fn toggle_group_call_screen_share(&mut self, cx: &mut Context<Self>) {
@@ -467,7 +467,7 @@ impl QuillApp {
         sender: MessageSender,
         level: i32,
         cx: &mut Context<Self>,
-    ) -> Option<quill::ids::RequestId> {
+    ) -> Option<oxi::ids::RequestId> {
         let level = level.clamp(1, 20000);
         let mut sent = None;
         if let Some(live) = self.live.as_mut() {
@@ -861,7 +861,7 @@ impl QuillApp {
     /// Phase C2h: copy the RTMP URL or stream key.
     pub(super) fn copy_rtmp_value(
         &mut self,
-        copied: quill::lang::Key,
+        copied: oxi::lang::Key,
         value: &str,
         cx: &mut Context<Self>,
     ) {
@@ -879,7 +879,7 @@ impl QuillApp {
     /// the call's (`sync_group_call_boxes` replaces it whole), so the unsent
     /// text of one call is never sent to the next.
     pub(super) fn sync_group_call_composer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let submit_on_enter = self.chat_prefs.send_key_mode == quill::composer::SendKeyMode::Enter;
+        let submit_on_enter = self.chat_prefs.send_key_mode == oxi::composer::SendKeyMode::Enter;
         let Some(view) = self.call_view_mut() else {
             return;
         };
@@ -915,8 +915,8 @@ impl QuillApp {
                         }
                         let marked =
                             state.update(cx, |input, cx| input.marked_text_range(window, cx));
-                        if quill::composer::should_send_on_enter(
-                            quill::composer::enter_event_from_kit(shift, secondary, marked),
+                        if oxi::composer::should_send_on_enter(
+                            oxi::composer::enter_event_from_kit(shift, secondary, marked),
                             this.chat_prefs.send_key_mode,
                         ) {
                             this.send_group_call_message(window, cx);
@@ -939,7 +939,7 @@ impl QuillApp {
         let Some(composer) = self.call_view().and_then(|view| view.composer.clone()) else {
             return;
         };
-        let text = quill::composer::send_text_on_enter(
+        let text = oxi::composer::send_text_on_enter(
             composer.read(cx).value().to_string(),
             self.chat_prefs.send_key_mode,
         );

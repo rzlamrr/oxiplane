@@ -157,7 +157,7 @@ pub enum BroadcastPartStatus {
 pub struct BroadcastPartAnswer {
     pub request: BroadcastRequestId,
     pub status: BroadcastPartStatus,
-    /// The part that was loaded: the request's start, or the time Quill
+    /// The part that was loaded: the request's start, or the time Oxiplane
     /// chose for a request that said "now".
     pub timestamp_ms: i64,
     /// The server time the answer came at, in seconds; tgcalls resyncs

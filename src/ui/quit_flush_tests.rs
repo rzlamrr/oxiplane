@@ -19,7 +19,7 @@ impl Log for FlushCounter {
 }
 
 /// macOS exits from `applicationWillTerminate`, so the app's `shutdown` is the
-/// last Quill code that runs on a normal quit.
+/// last Oxiplane code that runs on a normal quit.
 #[gpui_kit::test]
 fn shutdown_flushes_the_log(cx: &mut TestAppContext) {
     log::set_logger(&FlushCounter).expect("no other test installs a logger");

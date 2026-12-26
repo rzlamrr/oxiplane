@@ -131,7 +131,7 @@ mod tests {
         for bit in 0..9 {
             assert_eq!(ToolPrefs::from_bits(1 << bit).bits(), 1 << bit);
         }
-        let dir = crate::scratch::unique_dir("quill-oxi-tools");
+        let dir = crate::scratch::unique_dir("oxi-oxi-tools");
         let paths = AccountPaths::for_root(&dir, &crate::ids::AccountKey::primary());
         let odd = ToolPrefs::from_bits(0b1_0101_0101);
         save(&paths, &odd);

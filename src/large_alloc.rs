@@ -6,7 +6,7 @@
 //! memory-pressure handler gives the pages back, and they leave the
 //! footprint only when the kernel happens to reclaim them. Opening a dozen
 //! photos in the media viewer left 80–180 MB of freed memory charged to
-//! Quill (measured in `docs/decisions/sweep-r3-browse-memory.md`).
+//! Oxiplane (measured in `docs/decisions/sweep-r3-browse-memory.md`).
 //!
 //! [`LargeAlloc`] serves blocks of [`LARGE`] bytes up to 1 GiB from an
 //! arena of address space reserved once at the first large allocation.
@@ -35,7 +35,7 @@
 //!
 //! Smaller blocks, blocks over 1 GiB and alignments above 64 KiB stay with
 //! the system allocator. TDLib and the other C and C++ libraries call
-//! `malloc` themselves and never see the arena; no Quill code hands a
+//! `malloc` themselves and never see the arena; no Oxiplane code hands a
 //! Rust allocation to C's `free` (audited for this change).
 //!
 //! Linux (glibc, `malloc_trim` at idle) and Windows (the heap decommits

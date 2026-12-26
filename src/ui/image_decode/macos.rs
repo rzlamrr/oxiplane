@@ -6,7 +6,7 @@
 //! their SDR base image here.
 //!
 //! Only APIs available since macOS 10.x are called: the HDR decode options
-//! are macOS 14+ symbols and would keep Quill from launching on older
+//! are macOS 14+ symbols and would keep Oxiplane from launching on older
 //! systems if linked here.
 
 use super::{DecodeError, DecodeSize, area_allowed, unpremultiply};

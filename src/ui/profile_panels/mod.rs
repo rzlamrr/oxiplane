@@ -5,13 +5,13 @@
 //! `window_peer_menu.cpp` (see `docs/decisions/codex-profile-panels.md`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::chat_theme::accent;
 use super::dialogs::{BirthdayDialog, EditContactDialog, ProfileDialog};
 use super::group_panels::format_phone;
 use super::pressable::action_row;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -22,14 +22,14 @@ use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, trn};
-use quill::local_path::sandboxed_display_path;
-use quill::profile_forms::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, trn};
+use oxi::local_path::sandboxed_display_path;
+use oxi::profile_forms::{
     PersonalPhotoMode, PhotoReportReason, is_profile_photo_file, parse_birthday, profile_link,
     unofficial_warning_text,
 };
-use quill::state::{ProfileChatsFetch, ProfileChatsKind};
+use oxi::state::{ProfileChatsFetch, ProfileChatsKind};
 
 /// A copy action: the text for the clipboard, the context-menu label and
 /// the toast shown afterwards.
@@ -44,7 +44,7 @@ pub(super) struct CopyAction {
 /// Copy Username, Copy Link).
 pub(super) fn copy_menu<'a>(
     mut menu: PopupMenu,
-    owner: &gpui_kit::WeakEntity<QuillApp>,
+    owner: &gpui_kit::WeakEntity<OxiApp>,
     actions: impl IntoIterator<Item = &'a CopyAction>,
 ) -> PopupMenu {
     for copy in actions {
@@ -59,7 +59,7 @@ pub(super) fn copy_menu<'a>(
     menu
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Copy `text` and say so in the status toast (tdesktop shows
     /// "Phone number copied to clipboard" and friends).
     pub(super) fn copy_profile_text(&mut self, text: &str, toast: &str, cx: &mut Context<Self>) {
@@ -280,7 +280,7 @@ impl QuillApp {
         chat_id: ChatId,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        if quill::oxi::options::current().hide_similar_channels {
+        if oxi::oxi::options::current().hide_similar_channels {
             return None;
         }
         let list = self.profile_chat_list_section(
@@ -442,7 +442,7 @@ crate::ui::shell::register_dialogs! {
     ProfilePanel => DialogSpec::new(
         6100,
         |app| app.dialogs.profile_dialog.is_some(),
-        QuillApp::build_profile_panel_dialog,
+        OxiApp::build_profile_panel_dialog,
     )
     .close(|app, _, cx| app.close_profile_dialog(cx)),
 }

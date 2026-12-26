@@ -8,7 +8,7 @@
 
 use super::raster::{Assets, rgba_to_pixmap, skia};
 use super::text_draw::{draw_text, text_size};
-use quill::story_scene::{
+use oxi::story_scene::{
     Alignment, CANVAS_WIDTH, Item, ItemKind, LinkItem, LocationItem, PillStyle, ReactionId, Rgba,
     TextItem, TextStyle, Typeface, WeatherItem,
 };
@@ -245,7 +245,7 @@ fn draw_weather(weather: &WeatherItem, label: &str, k: f32) -> Option<Pixmap> {
 /// right, white with a soft shadow or dark glass, the reaction at 70% of
 /// the body.
 fn draw_reaction(
-    reaction: &quill::story_scene::ReactionItem,
+    reaction: &oxi::story_scene::ReactionItem,
     assets: &Assets,
     side: f32,
 ) -> Option<Pixmap> {
@@ -300,7 +300,7 @@ pub(super) fn natural_size(kind: &ItemKind) -> Option<(f64, f64)> {
         ItemKind::Link(_) | ItemKind::Location(_) => Pill::of(kind).map(|pill| pill.size()),
         ItemKind::Weather(weather) => Some(weather_size(&weather_label(weather))),
         ItemKind::Reaction(_) => {
-            let side = (CANVAS_WIDTH / 3.0).min(quill::story_scene::geometry::default_item_width());
+            let side = (CANVAS_WIDTH / 3.0).min(oxi::story_scene::geometry::default_item_width());
             Some((side, side))
         }
         _ => None,

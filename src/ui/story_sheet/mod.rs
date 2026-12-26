@@ -8,7 +8,7 @@
 //! A window too narrow for the two sides stacks them: a small preview with
 //! its buttons on top, the choices under it (`SheetShape::Stacked`).
 //!
-//! The state is the composer's (`quill::story_composer`); this module only
+//! The state is the composer's (`oxi::story_composer`); this module only
 //! draws it. Opening, posting and closing live in `ui/story_composer.rs`.
 #![deny(clippy::indexing_slicing)]
 
@@ -18,7 +18,7 @@ mod demo;
 mod media;
 mod post_as;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dismiss_layer::DismissLayer;
 use gpui_kit::Size;
 use gpui_kit::TestSupportExt;
@@ -27,7 +27,7 @@ use gpui_kit::component::popover_shape::popover_shape;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// The window margin the sheet keeps clear on every side.
 const MARGIN: f32 = 24.;
@@ -83,7 +83,7 @@ impl SheetShape {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The New Story sheet over the window (or over the story editor, once
     /// its edit is rendered). A click outside or Escape closes it as Close
     /// does (`close_story_composer`).

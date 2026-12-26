@@ -5,16 +5,16 @@
 //! HTML from the clipboard, so only Markdown text is recognized.
 
 use crate::ui::ai_compose::marked_link;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::notification::Notification;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::premium_hub::PremiumFeature;
-use quill::state::Session;
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::premium_hub::PremiumFeature;
+use oxi::state::Session;
 use std::time::Duration;
 
 /// tdesktop `kToastDuration`.
@@ -69,7 +69,7 @@ impl PasteNotice {
 /// Identifies the notice so it can be closed.
 struct RichPasteToast;
 
-impl QuillApp {
+impl OxiApp {
     /// A paste into the field, before the field takes it.
     pub(in crate::ui) fn offer_rich_paste(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.composer.read(cx).focus_handle(cx).is_focused(window)
@@ -82,7 +82,7 @@ impl QuillApp {
         let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else {
             return;
         };
-        if !quill::rich::text_has_markdown_structure(&text) {
+        if !oxi::rich::text_has_markdown_structure(&text) {
             return;
         }
         let locked = !self.session().is_some_and(Session::my_is_premium);

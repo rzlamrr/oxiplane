@@ -7,12 +7,12 @@ use super::super::demo::{
     BACKDROPS, DEMO_GIFTS_PAGE, FRIEND, GROUP_CHAT, ME, demo_gift, demo_gifts_page,
 };
 use super::*;
-use quill::peer_qr::gift_tiles::gifts_panel_height;
-use quill::peer_qr::layout::panel_height;
-use quill::peer_qr::theme::{GiftsLayoutView, ShareTheme, ThemeChoice, ThemeEmoji, ThemeOwner};
+use oxi::peer_qr::gift_tiles::gifts_panel_height;
+use oxi::peer_qr::layout::panel_height;
+use oxi::peer_qr::theme::{GiftsLayoutView, ShareTheme, ThemeChoice, ThemeEmoji, ThemeOwner};
 
 fn served(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     owner: ThemeOwner,
 ) -> Option<ShareTheme> {
@@ -23,7 +23,7 @@ fn served(
 }
 
 fn keep_theme(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     owner: ThemeOwner,
     theme: ShareTheme,
@@ -35,7 +35,7 @@ fn keep_theme(
     });
 }
 
-fn set_gift_count(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, count: usize) {
+fn set_gift_count(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, count: usize) {
     app.update(vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
             session.users_state.peer_qr.gifts.list = (0..count).map(demo_gift).collect();
@@ -229,7 +229,7 @@ fn with_no_gifts_the_panel_offers_browse_gifts_in_your_own_box(cx: &mut TestAppC
     );
 }
 
-fn gifts_listed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (usize, String) {
+fn gifts_listed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (usize, String) {
     app.read_with(vcx, |app, _| {
         app.session()
             .map(|session| {
@@ -267,8 +267,8 @@ fn scrolling_the_gifts_grid_to_its_end_brings_the_next_page(cx: &mut TestAppCont
             let (list, offset) = demo_gifts_page(0, 30);
             let owner = gifts
                 .owner
-                .unwrap_or(quill::peer_qr::theme::ThemeOwner::User(1));
-            *gifts = quill::peer_qr::theme::ThemeGifts::listed(owner, list, offset);
+                .unwrap_or(oxi::peer_qr::theme::ThemeOwner::User(1));
+            *gifts = oxi::peer_qr::theme::ThemeGifts::listed(owner, list, offset);
         }
     });
     click(vcx, "peer-qr-gifts");

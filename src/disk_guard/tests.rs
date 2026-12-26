@@ -234,8 +234,8 @@ fn a_disk_that_would_refuse_the_next_open_shows_the_bar_first() {
 #[test]
 fn a_symlinked_files_folder_is_read_where_it_really_lives() {
     use std::path::{Path, PathBuf};
-    let root = crate::scratch::unique_dir("quill-disk-folders");
-    let elsewhere = crate::scratch::unique_dir("quill-disk-elsewhere");
+    let root = crate::scratch::unique_dir("oxi-disk-folders");
+    let elsewhere = crate::scratch::unique_dir("oxi-disk-elsewhere");
     std::fs::create_dir_all(root.join("accounts/primary/tdlib")).unwrap();
     std::os::unix::fs::symlink(&elsewhere, root.join("accounts/primary/files")).unwrap();
     let folders = super::folders::data_folders(&root);
@@ -256,8 +256,8 @@ fn a_symlinked_files_folder_is_read_where_it_really_lives() {
 #[cfg(unix)]
 #[test]
 fn a_files_folder_linked_to_a_pulled_drive_is_unwritable() {
-    let root = crate::scratch::unique_dir("quill-disk-pulled");
-    let drive = crate::scratch::unique_dir("quill-disk-drive");
+    let root = crate::scratch::unique_dir("oxi-disk-pulled");
+    let drive = crate::scratch::unique_dir("oxi-disk-drive");
     std::fs::create_dir_all(root.join("accounts/primary/tdlib")).unwrap();
     std::os::unix::fs::symlink(&drive, root.join("accounts/primary/files")).unwrap();
     assert!(!read_data(&root, None).unwritable, "the drive is there");
@@ -269,7 +269,7 @@ fn a_files_folder_linked_to_a_pulled_drive_is_unwritable() {
 
 #[test]
 fn a_missing_data_root_still_gets_a_reading() {
-    let root = std::env::temp_dir().join("quill-no-such-root/at/all");
+    let root = std::env::temp_dir().join("oxi-no-such-root/at/all");
     assert!(data_free_bytes(&root).is_some());
 }
 
@@ -356,7 +356,7 @@ mod linux {
 
     #[test]
     fn a_write_that_fits_is_no_full_disk_and_leaves_nothing() {
-        let folder = crate::scratch::unique_dir("quill-disk-write");
+        let folder = crate::scratch::unique_dir("oxi-disk-write");
         assert!(!super::super::linux::small_write_fails(&folder));
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 0);
         let _ = std::fs::remove_dir_all(&folder);
@@ -385,7 +385,7 @@ fn the_close_floor_grows_by_each_account_that_closes() {
 
 #[test]
 fn only_accounts_with_a_database_count() {
-    let root = crate::scratch::unique_dir("quill-disk-accounts");
+    let root = crate::scratch::unique_dir("oxi-disk-accounts");
     let files: [(&str, &[(&str, usize)]); 3] = [
         ("a", &[("db.sqlite", 300), ("db.sqlite-wal", 50)]),
         ("b", &[("td.binlog", 1000)]),
@@ -508,7 +508,7 @@ fn one_unwritable_folder_makes_the_reading_unwritable() {
 #[cfg(unix)]
 #[test]
 fn a_root_whose_volume_went_away_is_unwritable_and_a_deleted_one_is_not() {
-    let root = crate::scratch::unique_dir("quill-disk-gone");
+    let root = crate::scratch::unique_dir("oxi-disk-gone");
     let device = data_root_device(&root);
     assert!(device.is_some());
     assert!(!read_data(&root, device).unwritable, "still there");

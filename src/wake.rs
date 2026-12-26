@@ -1,6 +1,6 @@
 //! Cross-thread wake-ups for the UI's background tasks.
 //!
-//! Quill's periodic tasks (the TDLib poll loop, the deep-link inbox, the
+//! Oxiplane's periodic tasks (the TDLib poll loop, the deep-link inbox, the
 //! tray, the OS menus, the passcode timer, the battery probe) used to wake
 //! the main thread on a fixed tick even when nothing happened. A
 //! [`Signal`] lets the thread that produces an event (the TDLib receive

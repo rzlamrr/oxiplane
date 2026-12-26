@@ -1,12 +1,12 @@
 //! The wallpaper thread's half: reads photo and pattern files and renders a
 //! [`Wallpaper`] at an exact pixel size (tdesktop `PrepareBackgroundImage`
 //! plus `CacheBackground`). Everything here runs off the UI thread; the
-//! pixel maths lives in `quill::wallpaper_raster`.
+//! pixel maths lives in `oxi::wallpaper_raster`.
 #![deny(clippy::indexing_slicing)]
 
 use super::image_decode::{DecodeSize, decode_file};
 use super::wallpaper::Wallpaper;
-use quill::wallpaper_raster::{
+use oxi::wallpaper_raster::{
     BLUR_RADIUS, BLUR_SIDE, FillSampler, MAX_IMAGE_SIDE, Mask, MixTable, PatternMix, Raster, blur,
     compose_fill, compose_pattern, cover_rects, fit_within, long_image_crop, pattern_tile_size,
     tile,
@@ -205,7 +205,7 @@ fn read_photo(path: &Path, blurred: bool) -> Option<Raster> {
 /// scaling; channel order does not matter to the filter).
 fn crop_scale(
     source: &Raster,
-    from: quill::wallpaper_raster::PixelRect,
+    from: oxi::wallpaper_raster::PixelRect,
     width: u32,
     height: u32,
 ) -> Option<Raster> {
@@ -262,7 +262,7 @@ impl Sources {
             Wallpaper::Solid(color) => {
                 let (rw, rh) = fit_within(width, height, FILL_MAX_SIDE);
                 Some(whole(compose_fill(
-                    &FillSampler::new(&quill::telegram::envelope::BackgroundFill::Solid(*color)),
+                    &FillSampler::new(&oxi::telegram::envelope::BackgroundFill::Solid(*color)),
                     rw,
                     rh,
                 )))
@@ -354,12 +354,12 @@ impl Sources {
 mod tests {
     use super::{Pattern, Sources, remember};
     use crate::ui::wallpaper::Wallpaper;
-    use quill::telegram::envelope::BackgroundFill;
+    use oxi::telegram::envelope::BackgroundFill;
 
     const SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="20" viewBox="0 0 10 20"><rect x="0" y="0" width="5" height="20"/></svg>"#;
 
     fn scratch(name: &str, data: &[u8]) -> std::path::PathBuf {
-        let dir = quill::scratch::process_dir("quill-wallpaper");
+        let dir = oxi::scratch::process_dir("oxi-wallpaper");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(name);
         std::fs::write(&path, data).unwrap();
@@ -487,7 +487,7 @@ mod tests {
         };
         assert!(sources.render(&blurred, 20, 20).is_some());
         let missing = Wallpaper::Image {
-            path: "/nonexistent/quill.jpg".into(),
+            path: "/nonexistent/oxi.jpg".into(),
             blurred: false,
             tiled: false,
         };
@@ -528,7 +528,7 @@ mod tests {
         let mut sources = Sources::default();
         let pattern = Wallpaper::Pattern {
             fill: BackgroundFill::Solid(0x336699),
-            path: "/nonexistent/quill-pattern.svg".into(),
+            path: "/nonexistent/oxi-pattern.svg".into(),
             intensity: 50,
             inverted: false,
             rotation: 0,
@@ -623,7 +623,7 @@ mod tests {
         let mut sources = Sources::default();
         let pattern = Wallpaper::Pattern {
             fill: BackgroundFill::Solid(0x8e9dec),
-            path: "/nonexistent/quill-pattern.svg".into(),
+            path: "/nonexistent/oxi-pattern.svg".into(),
             intensity: -50,
             inverted: false,
             rotation: 0,
@@ -632,7 +632,7 @@ mod tests {
         assert!(!out.is_whole());
         assert_eq!(
             out.picture().raster,
-            quill::wallpaper_raster::Raster::black(8, 8)
+            oxi::wallpaper_raster::Raster::black(8, 8)
         );
     }
 }

@@ -966,7 +966,7 @@ fn ffmpeg_gives_up_on_a_stream_of_corrupt_packets() {
     if !decoder() {
         return;
     }
-    let copy = std::env::temp_dir().join(format!("quill-corrupt-{}.mp4", std::process::id()));
+    let copy = std::env::temp_dir().join(format!("oxi-corrupt-{}.mp4", std::process::id()));
     corrupted_copy(STOPS_EARLY_CLIP, &copy);
     let mut demuxer = FfiDemuxer::open(&copy, &OpenOptions::inline(96)).expect("the file opens");
     let outcome = loop {

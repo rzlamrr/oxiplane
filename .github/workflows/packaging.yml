@@ -66,11 +66,3 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/package-windows.yml
-
-  # The release's Quill.app, on a GitHub-hosted arm64 runner (never the
-  # personal Mac).
-  macos-package:
-    name: macos-package
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    uses: ./.github/workflows/package-macos.yml

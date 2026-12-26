@@ -23,7 +23,7 @@ pub(super) struct ViewHold {
     newest: Option<MessageId>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Note what the view shows before the rows change.
     pub(super) fn capture_view_hold(&self, cx: &App) -> ViewHold {
         let rows = &self.history.rows;

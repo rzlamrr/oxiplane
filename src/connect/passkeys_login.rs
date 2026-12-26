@@ -20,7 +20,7 @@ fn purpose(passkeys: PasskeysPurpose) -> RequestPurpose {
 
 impl<S: JsonSender> ConnectDriver<S> {
     /// The states TDLib takes `checkAuthenticationPasskey` in without a
-    /// sign-in query pending (`AuthManager::finish_passkey_login`); Quill
+    /// sign-in query pending (`AuthManager::finish_passkey_login`); Oxiplane
     /// offers the link on the QR screen.
     fn passkey_login_state(&self) -> bool {
         matches!(

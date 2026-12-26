@@ -35,7 +35,7 @@ impl Session {
         }
     }
 
-    /// Phase C1: `updateCall` state machine. Quill tracks at most one
+    /// Phase C1: `updateCall` state machine. Oxiplane tracks at most one
     /// call at a time (TDLib / official clients allow a single active
     /// 1:1 call):
     /// - same call id → advance the state; terminal states
@@ -704,7 +704,7 @@ fn apply_group_call_fields(tracked: &mut ActiveGroupCall, group_call: &ParsedGro
     } else if group_call.is_joined && !was_joined {
         // Phase C2f: TDLib went from not joined to joined, so a join went
         // through. A routine joined update (a viewer count) is no evidence:
-        // a rejoin Quill armed while TDLib still said joined (a stream's
+        // a rejoin Oxiplane armed while TDLib still said joined (a stream's
         // part fetch) ends only on its own join answer
         // (`GroupCallRejoin::attempt_joined`).
         tracked.rejoin.rejoined();

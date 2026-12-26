@@ -9,12 +9,12 @@ use super::*;
 use crate::ui::premium_preview_state::ClipSlot;
 use crate::ui::video_player::{PlayState, Purpose, VideoPlayer, video_frame};
 use gpui_kit::assets::IconName;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::premium_hub::promo::{
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::premium_hub::promo::{
     PreviewOpen, PromoFeature, PromoPage, animation_for, preview_order, step_preview,
 };
-use quill::premium_hub::{BusinessFeature, PremiumFeature};
+use oxi::premium_hub::{BusinessFeature, PremiumFeature};
 
 /// Stickers shown in the stickers preview.
 pub(super) const STICKER_TILES: usize = 6;
@@ -32,7 +32,7 @@ fn unlock_label(feature: PromoFeature) -> &'static str {
 }
 
 /// What a gift can become (tdesktop `AddGiftsInfoRows`).
-const GIFT_ROWS: [(IconName, quill::lang::Key, quill::lang::Key); 3] = [
+const GIFT_ROWS: [(IconName, oxi::lang::Key, oxi::lang::Key); 3] = [
     (
         IconName::Sparkles,
         keys::GIFT_UPGRADE_UNIQUE_TITLE,
@@ -50,7 +50,7 @@ const GIFT_ROWS: [(IconName, quill::lang::Key, quill::lang::Key); 3] = [
     ),
 ];
 
-impl QuillApp {
+impl OxiApp {
     /// The features the preview of `feature` pages through.
     fn preview_features(&self, feature: PromoFeature) -> Vec<PromoFeature> {
         let Some(hub) = self.session().map(|s| &s.payments.hub) else {

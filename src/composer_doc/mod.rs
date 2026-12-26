@@ -38,7 +38,7 @@ pub enum ComposerTag {
     ExpandableQuote,
     Link(String),
     /// A date with the format it was received with
-    /// (`textEntityTypeDateTime`). One typed in Quill is a `tg://time` link.
+    /// (`textEntityTypeDateTime`). One typed in Oxiplane is a `tg://time` link.
     Date(i32, DateTimeFormat),
     /// A mention of a user without a username (`textEntityTypeMentionName`).
     Mention(i64),
@@ -691,7 +691,7 @@ pub struct MarkdownReplacement {
 }
 
 /// Markers that turn into formatting as soon as the closing one is typed,
-/// longest first. Quill's markup meaning, not Telegram Desktop's (`__` is
+/// longest first. Oxiplane's markup meaning, not Telegram Desktop's (`__` is
 /// underline here, as on the send path).
 type MarkerTag = fn() -> ComposerTag;
 const INSTANT_MARKERS: [(&str, MarkerTag); 8] = [

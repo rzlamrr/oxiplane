@@ -356,7 +356,7 @@ fn a_phone_without_ctap_is_refused() {
             crypter.encrypt(&post).unwrap().into(),
         ))
         .unwrap();
-        // Quill closes instead of sending a request.
+        // Oxiplane closes instead of sending a request.
         matches!(ws.read(), Ok(tungstenite::Message::Close(_)) | Err(_))
     });
     *addr.lock().unwrap() = Some(phone_addr);

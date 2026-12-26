@@ -1,30 +1,30 @@
 //! New Group and New Channel (tdesktop `GroupInfoBox`, `SetupChannelBox`,
 //! `AddParticipantsBoxController::Start`), as one dialog whose body
-//! follows the steps of `quill::new_chat`: photo and name (and the
+//! follows the steps of `oxi::new_chat`: photo and name (and the
 //! description), then a group's members, or a channel's type and its
 //! subscribers. What the dialog shows is derived from the stage the person
 //! reached and the session's answers to its requests
-//! (`QuillApp::new_chat_view`).
+//! (`OxiApp::new_chat_view`).
 #![deny(clippy::indexing_slicing)]
 
 mod steps;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::group_type_box::GroupTypeBox;
 use super::profile_photo_sources::{ChosenPhoto, PhotoSources};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::component::select::SelectState;
 use gpui_kit::*;
-use quill::auto_delete::TTL_CHOICES;
-use quill::group_info_edit::TITLE_MAX;
-use quill::group_type::{GroupTypeData, USERNAME_MAX, plan_group_type_save};
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr};
-use quill::new_chat::{
+use oxi::auto_delete::TTL_CHOICES;
+use oxi::group_info_edit::TITLE_MAX;
+use oxi::group_type::{GroupTypeData, USERNAME_MAX, plan_group_type_save};
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr};
+use oxi::new_chat::{
     NewChatBack, NewChatInvalid, NewChatKind, NewChatStage, NewChatStep, NewChatView, Release,
     TypeSaveStage, plan_new_chat, view,
 };
@@ -93,7 +93,7 @@ pub(crate) struct NewChatDialog {
 /// What a create's send says to the dialog: the request it waits on, or the
 /// note to show (a create of this kind still out, or the send's own error).
 fn created(
-    result: Result<Option<RequestId>, quill::connect::ConnectSendError>,
+    result: Result<Option<RequestId>, oxi::connect::ConnectSendError>,
 ) -> Result<RequestId, StatusNote> {
     match result {
         Ok(Some(request)) => Ok(request),
@@ -109,7 +109,7 @@ fn created(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What the open New Group / New Channel dialog shows.
     pub(crate) fn new_chat_view(&self) -> Option<NewChatView> {
         let dialog = self.admin.create_chat_dialog.as_ref()?;
@@ -206,7 +206,7 @@ impl QuillApp {
         });
         let choices: Vec<SharedString> = TTL_CHOICES
             .iter()
-            .map(|secs| SharedString::from(quill::auto_delete::format_ttl(*secs)))
+            .map(|secs| SharedString::from(oxi::auto_delete::format_ttl(*secs)))
             .collect();
         let auto_delete_picker = cx.new(|cx| SelectState::new(choices, None, window, cx));
         cx.subscribe(&title_input, |_, _, event: &InputEvent, cx| {
@@ -602,13 +602,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_new_chat_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CreateChat, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CreateChat, |this, window, cx| {
                 this.dismiss_new_chat(window, cx);
             });
         app.update(cx, |this, cx| {
@@ -645,7 +645,7 @@ crate::ui::shell::register_dialogs! {
     CreateChat => DialogSpec::new(
         5450,
         |app| app.new_chat_dialog().is_some(),
-        QuillApp::build_new_chat_dialog,
+        OxiApp::build_new_chat_dialog,
     )
     .close(|app, _, cx| app.close_new_chat(cx)),
 }

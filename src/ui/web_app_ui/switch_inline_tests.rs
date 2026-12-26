@@ -2,25 +2,25 @@
 //! from, wherever that chat shows.
 
 use super::super::RenderAction;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AnyWindowHandle, AppContext, Entity, TestAppContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 const FROM: ChatId = ChatId(12);
 const QUERY: &str = "@bot pizza";
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, AnyWindowHandle) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, AnyWindowHandle) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -29,7 +29,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, AnyWindowHandle) {
     (app, handle.into())
 }
 
-fn switch_inline(app: &Entity<QuillApp>, main: AnyWindowHandle, cx: &mut TestAppContext) {
+fn switch_inline(app: &Entity<OxiApp>, main: AnyWindowHandle, cx: &mut TestAppContext) {
     cx.update_window(main, |_, window, cx| {
         app.update(cx, |app, cx| {
             app.mini_apps
@@ -45,7 +45,7 @@ fn switch_inline(app: &Entity<QuillApp>, main: AnyWindowHandle, cx: &mut TestApp
     cx.run_until_parked();
 }
 
-fn composer(app: &Entity<QuillApp>, cx: &mut TestAppContext) -> String {
+fn composer(app: &Entity<OxiApp>, cx: &mut TestAppContext) -> String {
     app.read_with(cx, |app, cx| app.composer.read(cx).value().to_string())
 }
 

@@ -36,7 +36,7 @@ fn flags_typos_not_valid_words() {
     assert!(!sc.is_correct("teh"));
     assert!(!sc.is_correct("speling"));
     assert!(!sc.is_correct("recieve"));
-    assert!(sc.is_correct("quill"));
+    assert!(sc.is_correct("oxi"));
     assert!(sc.is_correct("telegram"));
 }
 

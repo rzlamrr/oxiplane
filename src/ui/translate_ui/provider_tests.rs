@@ -5,7 +5,7 @@ use super::pump_tests::{CHANNEL, new_app};
 use super::{RichMessageContent, TranslateSource, TranslationTone};
 use core::prelude::v1::test;
 use gpui_kit::TestAppContext;
-use quill::translate::external::TranslateProvider;
+use oxi::translate::external::TranslateProvider;
 
 /// Telegram's translator needs Premium and Telegram's own suggestion for
 /// entire chats; another provider needs neither.

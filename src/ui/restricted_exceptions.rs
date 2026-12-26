@@ -3,15 +3,15 @@
 //! (tdesktop `ParticipantsBoxController`, `Role::Restricted`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr_with};
-use quill::local_time::{civil_local, full_stamp, now_unix};
-use quill::moderation_exceptions::restricted_status;
-use quill::state::{MemberListFilter, SupergroupMembersFetch};
-use quill::telegram::envelope::{MemberRestriction, MessageSender, ParsedChatMember};
+use super::app::OxiApp;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr_with};
+use oxi::local_time::{civil_local, full_stamp, now_unix};
+use oxi::moderation_exceptions::restricted_status;
+use oxi::state::{MemberListFilter, SupergroupMembersFetch};
+use oxi::telegram::envelope::{MemberRestriction, MessageSender, ParsedChatMember};
 
-impl QuillApp {
+impl OxiApp {
     /// The loaded restriction of `user_id` in `chat_id`, if the Restricted
     /// list has been fetched and holds them.
     pub(super) fn restricted_member_entry(
@@ -33,7 +33,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The name of the admin who set an exception or removed a user
     /// (`chatMember.inviter_user_id`), when known.
     pub(super) fn member_set_by(&self, member: &ParsedChatMember) -> Option<String> {

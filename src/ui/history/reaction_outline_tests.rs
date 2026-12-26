@@ -1,7 +1,7 @@
 //! UI tests of the outline of your own chip, on the same demo.
 
 use super::reaction_chip_tests::{bounds, only, open, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::component::ThemeMode;
 use gpui_kit::{App, Entity, TestAppContext, Window};
 
@@ -19,7 +19,7 @@ fn ringed_in(mode: ThemeMode, cx: &mut TestAppContext) -> bool {
 
 /// Whether your chip on your own bubble is outlined once `looks` has run.
 fn ringed_with(
-    looks: impl FnOnce(&Entity<QuillApp>, &mut Window, &mut App),
+    looks: impl FnOnce(&Entity<OxiApp>, &mut Window, &mut App),
     cx: &mut TestAppContext,
 ) -> bool {
     let (app, mut vcx) = open(cx);
@@ -32,8 +32,8 @@ fn ringed_with(
 }
 
 fn appearance(
-    change: impl FnOnce(&mut quill::settings::AppearancePrefs) + 'static,
-) -> impl FnOnce(&Entity<QuillApp>, &mut Window, &mut App) {
+    change: impl FnOnce(&mut oxi::settings::AppearancePrefs) + 'static,
+) -> impl FnOnce(&Entity<OxiApp>, &mut Window, &mut App) {
     // In memory only: `set_appearance` saves to a file the tests share.
     move |app, _, cx| {
         app.update(cx, |app, cx| {
@@ -56,7 +56,7 @@ fn on_dark_it_already_has_an_edge(cx: &mut TestAppContext) {
 /// Classic colors your bubble, so the chip already stands out of it.
 #[gpui_kit::test]
 fn no_outline_on_a_bubble_of_another_color(cx: &mut TestAppContext) {
-    let classic = quill::app_theme::ThemeId::Builtin(quill::app_theme::BuiltinTheme::Classic);
+    let classic = oxi::app_theme::ThemeId::Builtin(oxi::app_theme::BuiltinTheme::Classic);
     assert!(!ringed_with(
         appearance(move |prefs| prefs.day_theme = classic),
         cx

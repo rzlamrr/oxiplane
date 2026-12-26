@@ -3,7 +3,7 @@
 //! optional action, composed from the kit's `Empty`. Telegram Desktop pairs a centered picture with one line
 //! and a button (`Dialogs::InnerWidget::refreshEmpty`: "You have no
 //! conversations yet." over New Message, "Edit folder" under an empty
-//! folder); Quill draws the picture with Lucide icons instead of emoji so it
+//! folder); Oxiplane draws the picture with Lucide icons instead of emoji so it
 //! matches the rest of the chrome on every platform.
 #![deny(clippy::indexing_slicing)]
 

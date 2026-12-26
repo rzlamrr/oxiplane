@@ -6,7 +6,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// The scene's colours, loud in both themes; dark keeps them a step deeper.
 struct Palette {

@@ -5,10 +5,10 @@ use crate::ui::history_state::ForumPeek;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::menu::PopupMenu;
-use quill::ids::TopicId;
-use quill::lang::{keys, tr, trn};
+use oxi::ids::TopicId;
+use oxi::lang::{keys, tr, trn};
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 5.1: the topic list for a forum supergroup, one chat-list row
     /// per topic (`forum_topic_row`). Selecting a row opens the per-topic
     /// history.
@@ -160,7 +160,7 @@ impl QuillApp {
                         let mute_for = if muted {
                             0
                         } else {
-                            quill::telegram::envelope::MUTE_FOREVER
+                            oxi::telegram::envelope::MUTE_FOREVER
                         };
                         this.apply_forum_topic_mute(chat_id, topic_id, mute_for, cx);
                     });
@@ -189,15 +189,15 @@ impl QuillApp {
 
     /// Where the forum topic column sits in a window of this width: a pure
     /// function of the session, the width and the user's peek.
-    pub(in crate::ui) fn forum_column_at(&self, width: f32) -> quill::state::ForumColumn {
+    pub(in crate::ui) fn forum_column_at(&self, width: f32) -> oxi::state::ForumColumn {
         self.session()
-            .map_or(quill::state::ForumColumn::Hidden, |s| {
+            .map_or(oxi::state::ForumColumn::Hidden, |s| {
                 s.forum_column(width, self.forum_peeking())
             })
     }
 
     /// `forum_column_at` for the width of `window`.
-    pub(in crate::ui) fn forum_column_layout(&self, window: &Window) -> quill::state::ForumColumn {
+    pub(in crate::ui) fn forum_column_layout(&self, window: &Window) -> oxi::state::ForumColumn {
         self.forum_column_at(f32::from(window.viewport_size().width))
     }
 
@@ -230,14 +230,14 @@ impl QuillApp {
         let slot = div()
             .id("forum-column")
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_FORUM)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_FORUM)
             .flex()
             .map(|this| {
                 if pane == ForumPane::Fill {
                     this.flex_1().min_w_0()
                 } else {
                     this.flex_none()
-                        .w(px(gutter + quill::state::FORUM_COLUMN_WIDTH))
+                        .w(px(gutter + oxi::state::FORUM_COLUMN_WIDTH))
                 }
             })
             .h_full();

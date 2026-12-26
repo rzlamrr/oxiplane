@@ -1,16 +1,16 @@
 //! `ready-privacy-premium`: a free account's privacy rule editor over the
-//! Privacy page (injected, no live Telegram). `QUILL_DEMO_PRIVACY` picks it:
+//! Privacy page (injected, no live Telegram). `OXI_DEMO_PRIVACY` picks it:
 //! unset or `lastseen` for Last seen with its Subscribe row, `warning` for the
 //! one-time last seen warning, `voices` for Voice messages.
 #![deny(clippy::indexing_slicing)]
 
 use super::{PrivacyEditorTarget, apply_ready_privacy};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::privacy::{PrivacyKeyState, PrivacyRuleDetail};
-use quill::telegram::requests::PrivacyWho;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::privacy::{PrivacyKeyState, PrivacyRuleDetail};
+use oxi::telegram::requests::PrivacyWho;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 use std::sync::atomic::Ordering;
 
 register_demos![
@@ -18,12 +18,12 @@ register_demos![
         "ready-privacy-premium",
         "screenshot demo — privacy Premium upsells of a free account (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_privacy_premium),
+    .setup(OxiApp::demo_privacy_premium),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_privacy_premium(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
-        let mode = std::env::var("QUILL_DEMO_PRIVACY").unwrap_or_default();
+        let mode = std::env::var("OXI_DEMO_PRIVACY").unwrap_or_default();
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
@@ -47,7 +47,7 @@ impl QuillApp {
                 ..Default::default()
             });
         }
-        self.open_settings(Some(quill::settings_catalog::Page::Privacy), cx);
+        self.open_settings(Some(oxi::settings_catalog::Page::Privacy), cx);
         self.privacy
             .layer
             .open_editor(PrivacyEditorTarget::Rule(key));

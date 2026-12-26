@@ -4,12 +4,12 @@
 //! `showPeerInfo(from)` -> `Info::Memento`, whose `createLayer` yields an
 //! `Info::LayerWidget` (a dimmed modal layer over the window) whenever the
 //! window is wide enough for it, and a main-column section otherwise.
-//! Quill's windows are always layer-wide, so the same profile content the
+//! Oxiplane's windows are always layer-wide, so the same profile content the
 //! right-hand info panel shows (`info_panel_parts`) is presented as a
 //! centered modal here: Escape or a click outside closes it.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::bg_canvas;
 use super::motion::{Glide, ease_out_circ};
 use crate::ui::dismiss_layer::DismissLayer;
@@ -17,9 +17,9 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::MessageSender;
+use oxi::lang::{keys, tr};
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::MessageSender;
 use std::time::Duration;
 
 pub(in crate::ui) const MODAL_WIDTH: f32 = 380.;
@@ -53,7 +53,7 @@ impl ModalFade {
 
 /// The chat and topic a panel was opened for from a chat window; `None`:
 /// the panel follows the view.
-type PanelSubject = Option<(quill::ids::ChatId, quill::ids::TopicId)>;
+type PanelSubject = Option<(oxi::ids::ChatId, oxi::ids::TopicId)>;
 
 /// What the info column shows and is about.
 type PanelShown = (InfoPanelTarget, PanelSubject);
@@ -67,7 +67,7 @@ pub(super) struct ProfileModal {
     fade: ModalFade,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Avatar click: open the sender's profile as a modal; senders with
     /// no profile (unknown chat) do nothing, like tdesktop.
     pub(super) fn open_avatar_profile(

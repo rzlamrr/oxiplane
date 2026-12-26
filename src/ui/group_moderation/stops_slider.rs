@@ -9,7 +9,7 @@ use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with, trn};
+use oxi::lang::{keys, tr, tr_with, trn};
 use std::rc::Rc;
 
 /// The stop for a value; a value between stops snaps to the next lower one.

@@ -7,14 +7,14 @@
 use super::bars::{BAR_HEIGHT, menu_card};
 use super::canvas::{canvas_element, under_element};
 use super::{EnhanceLabel, Mode, Panel, Stage};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr, tr_with};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr, tr_with};
 use std::time::Duration;
 
 /// tdesktop `photoEditorContentMargins`.
@@ -110,7 +110,7 @@ fn key_rows() -> Vec<(String, &'static str)> {
     ]
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The editor's layer, while there is an editor. Built before the root
     /// so it can update the editor's screen copies.
     pub(in crate::ui) fn story_editor_layer(
@@ -135,11 +135,11 @@ impl QuillApp {
         let zoom = editor
             .canvas_bounds
             .get()
-            .map(|bounds| f32::from(bounds.size.width) / quill::story_scene::CANVAS_WIDTH as f32)
+            .map(|bounds| f32::from(bounds.size.width) / oxi::story_scene::CANVAS_WIDTH as f32)
             .unwrap_or_else(|| {
                 let viewport = window.viewport_size();
                 (f32::from(viewport.height) - MARGIN - MARGIN_BOTTOM - TITLE_ROOM)
-                    / quill::story_scene::CANVAS_HEIGHT as f32
+                    / oxi::story_scene::CANVAS_HEIGHT as f32
             });
         let scale = ((zoom * window.scale_factor() * 16.0).ceil() / 16.0).max(1.0 / 16.0);
         let mut frame = editor.prepare_frame(scale);

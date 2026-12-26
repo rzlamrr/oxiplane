@@ -1,26 +1,26 @@
 //! The content of a Files, Music, Voice or Links row in the shared-media
 //! list (tdesktop `Overview::Layout::{Document, Voice, Link}`): a leading
-//! tile and the lines [`quill::state::SharedMediaMeta`] describes.
+//! tile and the lines [`oxi::state::SharedMediaMeta`] describes.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::shared_media_grid::tile_pictures;
 use super::{accent, danger, success, warning};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::local_time::now_unix;
-use quill::state::{LinkLine, SharedMediaItem, SharedMediaLines, SharedMediaMeta};
-use quill::telegram::envelope::MessageSender;
-use quill::text::LinkTarget;
+use oxi::lang::{keys, tr};
+use oxi::local_time::now_unix;
+use oxi::state::{LinkLine, SharedMediaItem, SharedMediaLines, SharedMediaMeta};
+use oxi::telegram::envelope::MessageSender;
+use oxi::text::LinkTarget;
 
 /// Side of the leading tile (tdesktop `fileThumbSize` is 70px at full
 /// scale; the panel is narrower).
 const TILE: f32 = 40.;
 
-impl QuillApp {
+impl OxiApp {
     /// A Music or Voice row's disc: pause while it plays, a cross while it
     /// downloads (a press cancels), play otherwise.
     fn shared_track_icon(&self, item: &SharedMediaItem) -> IconName {

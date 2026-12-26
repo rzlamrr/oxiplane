@@ -2,9 +2,9 @@
 
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     /// tdesktop `Inner::switchPm` with a web view url: open the bot's app
-    /// at that url for the open chat (`attachWebView().open`). Quill runs
+    /// at that url for the open chat (`attachWebView().open`). Oxiplane runs
     /// it like an inline keyboard app, so the first open still asks for
     /// the bot's terms.
     pub(in crate::ui) fn open_inline_results_web_app(

@@ -3,7 +3,7 @@
 //! frames, so a ThorVG update shows every pixel it changes.
 //!
 //! After a bump, regenerate and look at what changed:
-//!   QUILL_GOLDEN_DIFF=<dir> cargo test --no-default-features --test sticker_golden -- --ignored
+//!   OXI_GOLDEN_DIFF=<dir> cargo test --no-default-features --test sticker_golden -- --ignored
 //! writes the new references, plus old, new and diff images to <dir>.
 #![allow(
     clippy::unwrap_used,
@@ -13,7 +13,7 @@
     reason = "integration test code is exempt (docs/contributing/panic-safety.md)"
 )]
 
-use quill::sticker_playback::{FitzType, decode_tgs_sized};
+use oxi::sticker_playback::{FitzType, decode_tgs_sized};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
@@ -85,7 +85,7 @@ fn render(case: &Case) -> Vec<Vec<u8>> {
     let source = fixtures().join(case.file);
     let tgs = if case.file.ends_with(".json") {
         let path = std::env::temp_dir().join(format!(
-            "quill-golden-{}-{}.tgs",
+            "oxi-golden-{}-{}.tgs",
             std::process::id(),
             case.name
         ));
@@ -153,7 +153,7 @@ fn compare(expected: &[u8], actual: &[u8]) -> (usize, Vec<u8>) {
 
 #[test]
 fn stickers_match_their_golden_frames() {
-    let report = std::env::temp_dir().join("quill-sticker-golden");
+    let report = std::env::temp_dir().join("oxi-sticker-golden");
     let mut failures = Vec::new();
     for case in CASES {
         for (index, actual) in render(case).iter().enumerate() {
@@ -203,7 +203,7 @@ fn a_skin_tone_changes_the_golden_face() {
 #[test]
 #[ignore = "writes tests/fixtures/stickers/golden; run after a ThorVG bump"]
 fn regenerate_golden_frames() {
-    let review = std::env::var_os("QUILL_GOLDEN_DIFF").map(PathBuf::from);
+    let review = std::env::var_os("OXI_GOLDEN_DIFF").map(PathBuf::from);
     if let Some(dir) = &review {
         std::fs::create_dir_all(dir).unwrap();
     }

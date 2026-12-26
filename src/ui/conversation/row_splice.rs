@@ -32,7 +32,7 @@ pub(super) struct SplicedRows {
     cloned: u64,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The rows to build again for the messages of `list` stored, changed
     /// or removed after `since`. `tail`: rows the list builds after the
     /// messages (the joined notice). `None` when the whole list is built
@@ -40,7 +40,7 @@ impl QuillApp {
     /// bot reply below the rows.
     pub(super) fn row_splice(
         &self,
-        list: &quill::state::HistoryMessages,
+        list: &oxi::state::HistoryMessages,
         instance: u64,
         since: u64,
         translated: Option<ChatId>,
@@ -180,7 +180,7 @@ impl QuillApp {
         &mut self,
         spliced: SplicedRows,
         mark: super::row_chrome::ChromeMark,
-        started: quill::clock::Instant,
+        started: oxi::clock::Instant,
         cx: &mut Context<Self>,
     ) {
         let SplicedRows {

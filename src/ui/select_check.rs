@@ -12,7 +12,7 @@ use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 
 /// Diameter, ring included.
-pub(crate) const SIZE: f32 = quill::chat_wide::MSG_SELECTION_CHECK_SIZE;
+pub(crate) const SIZE: f32 = oxi::chat_wide::MSG_SELECTION_CHECK_SIZE;
 const RING: f32 = 1.5;
 const TICK: f32 = 2.;
 /// The accent ring inside a picked photo's edge.

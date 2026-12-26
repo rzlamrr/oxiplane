@@ -2,7 +2,7 @@
 //! `cable_core.cpp` `Noise`, `Crypter`, `HandshakeInitiator`,
 //! `RespondToHandshake`; Chromium's caBLE v2 does the same).
 //!
-//! QR-initiated hybrid uses `Noise_KNpsk0_P256_AESGCM_SHA256`: Quill's QR
+//! QR-initiated hybrid uses `Noise_KNpsk0_P256_AESGCM_SHA256`: Oxiplane's QR
 //! identity is known to the phone, the PSK comes from the QR secret and
 //! the phone's advertisement. After the handshake each side has a read
 //! and a write key; messages are padded to 32 bytes and sealed with
@@ -23,7 +23,7 @@ const PADDING_GRANULARITY: usize = 32;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HandshakeType {
-    /// QR-initiated: the phone knows Quill's identity key.
+    /// QR-initiated: the phone knows Oxiplane's identity key.
     KNpsk0,
     /// Linked phones (not used by Telegram Desktop).
     NKpsk0,
@@ -189,7 +189,7 @@ pub struct Handshake {
     pub hash: [u8; 32],
 }
 
-/// Quill's side of the handshake (tdesktop `HandshakeInitiator`), before
+/// Oxiplane's side of the handshake (tdesktop `HandshakeInitiator`), before
 /// the first message: sending it ([`Initiator::initial_message`]) consumes
 /// this and gives the [`AwaitingResponse`] that can read the phone's answer,
 /// so neither a response without a first message nor a second first message

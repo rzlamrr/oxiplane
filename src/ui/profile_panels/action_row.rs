@@ -1,21 +1,21 @@
 //! The buttons under a profile's name (tdesktop `TopBar::setupActions` in
 //! `info_profile_top_bar.cpp`): Message or Join, Mute, then at most three
 //! of Call, Discuss, Manage, Video chat, Gift, Report and Leave, then
-//! More. Which buttons show is `quill::profile_actions`; this file turns
-//! the session into its facts and wires each button to Quill's flow.
+//! More. Which buttons show is `oxi::profile_actions`; this file turns
+//! the session into its facts and wires each button to Oxiplane's flow.
 #![deny(clippy::indexing_slicing)]
 
 use super::more_menu::fill_profile_menu;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{ContextMenuExt as _, DropdownMenu as _, PopupMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::profile_actions::{ProfilePeerKind, ProfileTile, TileFacts, profile_tiles};
-use quill::telegram::envelope::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::profile_actions::{ProfilePeerKind, ProfileTile, TileFacts, profile_tiles};
+use oxi::telegram::envelope::{
     ChatKind, MUTE_FOR_1_HOUR, MUTE_FOR_2_DAYS, MUTE_FOR_8_HOURS, MUTE_FOREVER,
 };
 
@@ -38,7 +38,7 @@ pub(in crate::ui) struct ProfileTarget {
     pub(in crate::ui) user: Option<i64>,
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn profile_target(&self, peer: ProfilePeer) -> Option<ProfileTarget> {
         let session = self.session()?;
         match peer {
@@ -464,8 +464,8 @@ fn click_tile(
     id: &'static str,
     icon: IconName,
     label: &'static str,
-    cx: &mut Context<QuillApp>,
-    run: impl Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>) + 'static,
+    cx: &mut Context<OxiApp>,
+    run: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
 ) -> AnyElement {
     tile(id, icon, label, cx)
         .on_click(cx.listener(move |this, _, window, cx| run(this, window, cx)))
@@ -496,13 +496,13 @@ fn tile(id: &'static str, icon: IconName, label: &'static str, cx: &App) -> Butt
 /// preset durations, Mute for..., then Mute forever or Unmute.
 fn mute_menu(
     mut menu: PopupMenu,
-    owner: &WeakEntity<QuillApp>,
+    owner: &WeakEntity<OxiApp>,
     chat_id: ChatId,
     muted: bool,
     sound_off: bool,
 ) -> PopupMenu {
-    let act = |owner: &WeakEntity<QuillApp>,
-               f: fn(&mut QuillApp, ChatId, &mut Context<QuillApp>)| {
+    let act = |owner: &WeakEntity<OxiApp>,
+               f: fn(&mut OxiApp, ChatId, &mut Context<OxiApp>)| {
         let owner = owner.clone();
         move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
             let _ = owner.update(cx, |this, cx| f(this, chat_id, cx));
@@ -533,7 +533,7 @@ fn mute_menu(
                 move |_, _, cx| {
                     let _ = owner.update(cx, |this, cx| {
                         let (use_default, sound_id) =
-                            quill::mute_menu::sound_toggle_target(sound_off);
+                            oxi::mute_menu::sound_toggle_target(sound_off);
                         this.apply_chat_sound(chat_id, use_default, sound_id, cx);
                     });
                 }
@@ -546,7 +546,7 @@ fn mute_menu(
                 keys::MUTE_MENU_DURATION_ANY,
                 &[(
                     "duration",
-                    quill::mute_menu::mute_period_text(seconds).as_str(),
+                    oxi::mute_menu::mute_period_text(seconds).as_str(),
                 )],
             ))
             .icon(IconName::BellOff)

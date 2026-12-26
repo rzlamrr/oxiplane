@@ -1,7 +1,7 @@
 //! story viewer overlay.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::initials_avatar;
 use super::message_media::{file_is_downloading, story_viewer_display_path};
 use super::message_text::rich_text_line;
@@ -17,19 +17,19 @@ use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::state::{StoryReportStage, event_log_relative_time};
-use quill::story_viewer::{StoryViewer, StoryViewerItem, StoryViewerKind, collect_story_items};
-use quill::telegram::envelope::{
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::{StoryReportStage, event_log_relative_time};
+use oxi::story_viewer::{StoryViewer, StoryViewerItem, StoryViewerKind, collect_story_items};
+use oxi::telegram::envelope::{
     MessageSender, ParsedStory, StoryAreaKind, StoryAvailableReactionKind,
     StoryChosenExtraReaction, StoryOriginView,
 };
 use std::collections::HashMap;
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 9.2: the viewer story's freshest `ParsedStory` (reaction
     /// state and interaction counts arrive via `updateStory` without the
     /// viewer items being rebuilt).
@@ -85,7 +85,7 @@ impl QuillApp {
             )));
         }
         if sent && emoji.is_some() {
-            let heart = quill::state::ReactionChoice::Emoji("❤".to_string());
+            let heart = oxi::state::ReactionChoice::Emoji("❤".to_string());
             self.start_story_flight(heart, None, cx);
         }
         if let Some(open) = self.stories.viewer_ui_mut() {
@@ -195,7 +195,7 @@ impl QuillApp {
             )));
         }
         if sent {
-            let choice = quill::state::ReactionChoice::Emoji(emoji.to_string());
+            let choice = oxi::state::ReactionChoice::Emoji(emoji.to_string());
             self.start_story_flight(choice, from, cx);
         }
         if let Some(open) = self.stories.viewer_ui_mut() {
@@ -265,7 +265,7 @@ impl QuillApp {
                 })
         });
         if locked {
-            self.open_premium_at(quill::premium_hub::PremiumFeature::UniqueReactions, cx);
+            self.open_premium_at(oxi::premium_hub::PremiumFeature::UniqueReactions, cx);
             return;
         }
         let mut sent = self.live.is_none();
@@ -290,7 +290,7 @@ impl QuillApp {
             )));
         }
         if sent {
-            let choice = quill::state::ReactionChoice::CustomEmoji(custom_emoji_id);
+            let choice = oxi::state::ReactionChoice::CustomEmoji(custom_emoji_id);
             self.start_story_flight(choice, from, cx);
         }
         if let Some(open) = self.stories.viewer_ui_mut() {
@@ -385,7 +385,7 @@ impl QuillApp {
             );
         } else if let Some(session) = self.demo_session.as_mut() {
             session.open_chat(chat_id);
-            session.begin_jump_from(message_id, quill::state::JumpOrigin::Outside);
+            session.begin_jump_from(message_id, oxi::state::JumpOrigin::Outside);
             self.screen
                 .connection
                 .set_note_for(&self.screen.windows, chat_search_jump_note(session));
@@ -743,15 +743,15 @@ impl QuillApp {
     pub(super) fn story_stealth_entry(
         &self,
         item: &StoryViewerItem,
-    ) -> Option<quill::story_stealth::StealthEntry> {
+    ) -> Option<oxi::story_stealth::StealthEntry> {
         let session = self.session()?;
         let is_user = matches!(
             session.chats.get(&item.chat_id.0).map(|chat| &chat.kind),
-            Some(quill::telegram::envelope::ChatKind::Private { user_id })
+            Some(oxi::telegram::envelope::ChatKind::Private { user_id })
                 if session.my_user_id != Some(user_id.0)
         );
         (is_user && !item.is_live() && session.premium_possible()).then(|| {
-            quill::story_stealth::StealthEntry::of(
+            oxi::story_stealth::StealthEntry::of(
                 session.has_paid_premium(),
                 session.stories.stealth,
                 now_unix_secs(),
@@ -812,7 +812,7 @@ impl QuillApp {
         // tdesktop `Controller::updatePlayingAllowed` needs `_windowActive`:
         // with the main window behind another app, minimized, or a chat
         // window in front, nothing plays, advances or gets marked viewed.
-        // A locked Quill is not looked at, focused or not.
+        // A locked Oxiplane is not looked at, focused or not.
         !self.frame.main_active.get()
             || self.refused_while_locked()
             // Any panel open over the story holds it.

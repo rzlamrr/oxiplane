@@ -3,24 +3,24 @@
 //! history, topics, color, auto-translate, signatures, then the rows with
 //! counts (reactions, permissions, invite links, administrators, members,
 //! join requests, removed users, recent actions), affiliate programs,
-//! Quill's own rows, stickers and Delete.
+//! Oxiplane's own rows, stickers and Delete.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::{GroupSettingsAction, GroupSettingsView, MemberTab};
 use crate::ui::pressable::action_row;
 use gpui_kit::assets::IconName as I;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::group_manage::{ReactionsValue, positive_count};
-use quill::group_type::type_row_value;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{DEFAULT_FORUM_MIN_MEMBERS, DiscussionControl, ManageRows, TopicsLock};
-use quill::telegram::envelope::ChatKind;
+use oxi::group_manage::{ReactionsValue, positive_count};
+use oxi::group_type::type_row_value;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{DEFAULT_FORUM_MIN_MEMBERS, DiscussionControl, ManageRows, TopicsLock};
+use oxi::telegram::envelope::ChatKind;
 
-impl QuillApp {
+impl OxiApp {
     /// The Edit box's manage rows under the name and description: each
     /// row the viewer's rights allow, then Delete.
     pub(super) fn group_edit_box_manage_rows(
@@ -82,7 +82,7 @@ impl QuillApp {
         section = section.children(self.signature_rows(&rows, cx));
         section = section.child(self.count_rows(chat_id, is_channel, &rows, cx));
         section = section.children(self.channel_affiliate_row(chat_id, cx));
-        section = section.child(self.quill_manage_rows(chat_id, is_channel, is_basic_group, cx));
+        section = section.child(self.oxi_manage_rows(chat_id, is_channel, is_basic_group, cx));
         section.into_any_element()
     }
 
@@ -96,10 +96,10 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let page = |view: GroupSettingsView| {
-            move |this: &mut QuillApp,
+            move |this: &mut OxiApp,
                   _: &ClickEvent,
                   _: &mut Window,
-                  cx: &mut Context<QuillApp>| {
+                  cx: &mut Context<OxiApp>| {
                 this.open_group_settings_view(chat_id, view.clone(), cx);
             }
         };

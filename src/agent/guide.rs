@@ -5,19 +5,19 @@ use serde_json::{Value, json};
 /// The MCP `instructions` sent at `initialize`.
 pub const INSTRUCTIONS: &str = "Oxiplane is the user's desktop Telegram client. Through this server you use \
 the user's Telegram account via the Oxiplane that is already running on this computer. \
-Start with quill_status: it shows the signed-in account, the chats you may use and the tools that work now. \
+Start with oxi_status: it shows the signed-in account, the chats you may use and the tools that work now. \
 Capability comes in four layers: curated tools, raw TDLib calls, a UI driver and events; this version has \
 curated read and write tools, events (wait_for_message) and td_call for anything else TDLib can do. You act as the user: sends go out in their name and \
 show in their activity log in Oxiplane. The user grants chats in Oxiplane: by default Saved Messages and bots (read and \
 write) and the user's own channels (read); anything else answers \"Chat not granted\", and request_access asks the user. \
-Chats can be named by id, title, @username or \"saved\". Errors say what to do next. Read quill://guide for recipes. \
-Scripts and agents without MCP reach the same tools with the `quill agent` command line (quill agent --help), \
-and `quill agent install-skill` installs a Claude Code skill for Oxiplane.";
+Chats can be named by id, title, @username or \"saved\". Errors say what to do next. Read oxi://guide for recipes. \
+Scripts and agents without MCP reach the same tools with the `oxi agent` command line (oxi agent --help), \
+and `oxi agent install-skill` installs a Claude Code skill for Oxiplane.";
 
-pub const GUIDE_URI: &str = "quill://guide";
-pub const GRANTS_URI: &str = "quill://grants";
+pub const GUIDE_URI: &str = "oxi://guide";
+pub const GRANTS_URI: &str = "oxi://grants";
 /// Unread messages in granted chats; subscribable.
-pub const UNREAD_URI: &str = "quill://unread";
+pub const UNREAD_URI: &str = "oxi://unread";
 pub const GUIDE: &str = include_str!("guide.md");
 
 /// The `resources` array of a `resources/list` answer.

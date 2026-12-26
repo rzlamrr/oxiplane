@@ -3,20 +3,20 @@
 use super::*;
 use crate::ui::scroll_load::{load_due, loading_row, scrolled_near_end, watch};
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::PaymentReceiptKind;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::PaymentReceiptKind;
 
-impl QuillApp {
+impl OxiApp {
     /// kit Phase 2 (redo): payment checkout hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(in crate::ui) fn build_payment_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PaymentForm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PaymentForm, |this, _, cx| {
                 this.close_payment_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -124,13 +124,13 @@ impl QuillApp {
     /// kit Phase 2 (redo): payment receipt hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(in crate::ui) fn build_payment_receipt_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PaymentReceipt, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PaymentReceipt, |this, _, cx| {
                 this.close_payment_receipt(cx);
             });
         app.update(cx, |this, cx| {
@@ -223,13 +223,13 @@ impl QuillApp {
     /// (`reuseStarSubscription`) act on the row; the list refetches from
     /// the authoritative `ok` — the rows never flip optimistically.
     pub(in crate::ui) fn build_subscriptions_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Subscriptions, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Subscriptions, |this, _, cx| {
                 this.close_subscriptions(cx);
             });
         app.update(cx, |this, cx| {
@@ -335,8 +335,8 @@ impl QuillApp {
     /// Slice `parity:bots-payment-recurring`: open the Subscriptions
     /// dialog and fetch the list (`getStarSubscriptions`).
     pub(in crate::ui) fn open_subscriptions(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Payments,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Payments,
         ) {
             return;
         }

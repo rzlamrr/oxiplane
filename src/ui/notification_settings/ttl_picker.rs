@@ -2,7 +2,7 @@
 //!
 //! Regular chats follow tdesktop `menu/menu_ttl.cpp` (`TTLBox`): one pick
 //! from "Off" and a fixed list of 16 periods
-//! (`quill::auto_delete::TTL_CHOICES`), and a Save button
+//! (`oxi::auto_delete::TTL_CHOICES`), and a Save button
 //! (`setChatMessageAutoDeleteTime`, schema 1.8.67 line 13454). tdesktop
 //! draws that pick as a drum picker; the kit has none, so it is a `Slider`
 //! over the list index, step 0 being Off. Secret chats keep their own self-destruct presets
@@ -10,10 +10,10 @@
 
 use super::*;
 use crate::ui::index_sliders::StepSlider;
-use quill::auto_delete::{TTL_CHOICES, format_ttl, nearest_choice_index};
-use quill::lang::{keys, tr, tr_with};
+use oxi::auto_delete::{TTL_CHOICES, format_ttl, nearest_choice_index};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Open the picker for `chat_id`, the slider on the chat's current
     /// timer (the nearest period), or on Off when none is set.
     pub(in crate::ui) fn open_ttl_picker(&mut self, chat_id: ChatId, cx: &mut Context<Self>) {
@@ -72,7 +72,7 @@ impl QuillApp {
             tr(keys::Q_PREFS_MESSAGES_AUTO_DELETE_AFTER_THE).to_string()
         } else {
             open_chat_summary
-                .map(|chat| quill::auto_delete::about_line(&chat.kind).to_string())
+                .map(|chat| oxi::auto_delete::about_line(&chat.kind).to_string())
                 .unwrap_or_default()
         };
         let body = if is_secret {

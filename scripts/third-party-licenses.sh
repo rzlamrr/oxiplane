@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Regenerate THIRD_PARTY_LICENSES.md (license texts of every Rust crate compiled
-# into the quill binary) with cargo-about, from licenses/about.toml and
+# into the oxi binary) with cargo-about, from licenses/about.toml and
 # licenses/about.hbs.
 #
 #   scripts/third-party-licenses.sh           rewrite THIRD_PARTY_LICENSES.md

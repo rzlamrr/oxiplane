@@ -3,15 +3,15 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
-use quill::lang::trn;
-use quill::local_path::sandboxed_display_path;
+use oxi::lang::trn;
+use oxi::local_path::sandboxed_display_path;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -57,12 +57,12 @@ impl CommunityBox {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn community_chat_avatar(&self, chat_id: i64, title: &str, size: f32) -> AnyElement {
         let roots = self.media_display_roots();
         let photo = self
             .session()
-            .and_then(|s| s.chat_photo_path(quill::ids::ChatId(chat_id)))
+            .and_then(|s| s.chat_photo_path(oxi::ids::ChatId(chat_id)))
             .and_then(|path| sandboxed_display_path(path, &roots));
         crate::ui::chat_row::chat_avatar(title, photo.as_deref(), size).into_any_element()
     }
@@ -122,13 +122,13 @@ impl QuillApp {
     }
 
     fn build_community_pick_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CommunityPick, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CommunityPick, |this, _, cx| {
                 this.flush_and_close_community_box(cx)
             });
         app.update(cx, |this, cx| {
@@ -244,12 +244,12 @@ impl QuillApp {
     }
 
     fn build_community_visibility_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(
+        let on_close = OxiShell::on_close_kind(
             app,
             shell,
             DialogKind::CommunityVisibility,
@@ -441,7 +441,7 @@ impl QuillApp {
                 ..
             } => (
                 Some(tr(keys::COMMUNITY_BAN_WARNING_TITLE).to_string()),
-                quill::lang::trn_with(
+                oxi::lang::trn_with(
                     keys::COMMUNITY_BAN_WARNING,
                     owned_chat_ids.len(),
                     &[("user", name)],
@@ -519,13 +519,13 @@ impl QuillApp {
     }
 
     fn build_community_confirm_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CommunityConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CommunityConfirm, |this, _, cx| {
                 this.cancel_community_box(cx)
             });
         let ok_app = app.clone();
@@ -594,7 +594,7 @@ crate::ui::shell::register_dialogs! {
     CommunityPick => DialogSpec::new(
         5411,
         |app| matches!(app.admin.community.flow.open, Some(CommunityBox::Pick { .. })),
-        QuillApp::build_community_pick_dialog,
+        OxiApp::build_community_pick_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
     /// "Chat visibility": Visible or Hidden, chosen once.
@@ -604,7 +604,7 @@ crate::ui::shell::register_dialogs! {
             app.admin.community.flow.open,
             Some(CommunityBox::Visibility { .. } | CommunityBox::CreateVisibility { .. })
         ),
-        QuillApp::build_community_visibility_dialog,
+        OxiApp::build_community_visibility_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
     /// The community confirmations (add request, remove, Add All /
@@ -618,7 +618,7 @@ crate::ui::shell::register_dialogs! {
             .open
             .as_ref()
             .is_some_and(|open| open.kind() == DialogKind::CommunityConfirm),
-        QuillApp::build_community_confirm_dialog,
+        OxiApp::build_community_confirm_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
 }

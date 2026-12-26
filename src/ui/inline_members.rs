@@ -3,15 +3,15 @@
 //! changes. The drawing is in `inline_members_view.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::scroll_load::scrolled_near_end;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::inline_members::{MoreAction, next_more};
-use quill::lang::{keys, tr};
-use quill::state::{InfoPanelTarget, MemberListFilter, SupergroupMembersFetch};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::inline_members::{MoreAction, next_more};
+use oxi::lang::{keys, tr};
+use oxi::state::{InfoPanelTarget, MemberListFilter, SupergroupMembersFetch};
+use oxi::telegram::envelope::ChatKind;
 
 /// What kind of group the info panel is showing.
 #[derive(Clone, Copy)]
@@ -21,7 +21,7 @@ pub(super) struct GroupShape {
     pub(super) is_channel: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The group behind an info panel target; `None` for other panels.
     pub(super) fn inline_members_shape(&self, target: InfoPanelTarget) -> Option<GroupShape> {
         let session = self.session()?;

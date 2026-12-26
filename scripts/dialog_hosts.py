@@ -14,7 +14,7 @@ Checked here:
 
 1. A `register_dialogs!` spec says `.per_window()` exactly when its open
    flag reads the window's own state (directly, or through `self.` /
-   `app.` helpers and `fn x(app: &QuillApp)` helpers up to three calls
+   `app.` helpers and `fn x(app: &OxiApp)` helpers up to three calls
    deep).
 2. In src/ui, every write that opens a session-wide box (an assignment to
    its flag that is not `None` / `false`, or `.replace(` /
@@ -36,7 +36,7 @@ Checked here:
    steps of `frame_upkeep` but `per_window_upkeep`) and the toast drain
    (`drain_suggested_post_notes`) run with the main window in place
    whichever window the user acted in, and run as `Asker::Nobody`
-   (`QuillApp::unasked`, which their callers must use). A function they
+   (`OxiApp::unasked`, which their callers must use). A function they
    reach (through `self.` / `this.` / `app.` method calls, by name) must
    not call `open_box(` or `queue_deep_link(` outside an
    `as_asked_by(window, ..)` call: carry the asking window with the
@@ -153,7 +153,7 @@ def specs(ui):
 
 
 def functions(ui):
-    """fn name -> bodies, for `self` methods and `fn x(app: &QuillApp)` helpers."""
+    """fn name -> bodies, for `self` methods and `fn x(app: &OxiApp)` helpers."""
     out = {}
     for _, text in ui:
         for m in re.finditer(r"\bfn ([a-z_][a-z0-9_]*)\s*(?:<[^>(]*>)?\(", text):

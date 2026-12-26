@@ -2,11 +2,11 @@
 //! identity of its play head.
 #![deny(clippy::indexing_slicing)]
 
-use quill::ids::FileId;
-use quill::sticker_playback::WebmStep;
-use quill::sticker_playback::player::{ClipKey, Origin};
-use quill::sticker_playback::{FitzType, MAX_STICKER_FRAMES, Tint};
-use quill::telegram::envelope::StickerFormat;
+use oxi::ids::FileId;
+use oxi::sticker_playback::WebmStep;
+use oxi::sticker_playback::player::{ClipKey, Origin};
+use oxi::sticker_playback::{FitzType, MAX_STICKER_FRAMES, Tint};
+use oxi::telegram::envelope::StickerFormat;
 use std::hash::{Hash, Hasher};
 use std::path::PathBuf;
 
@@ -90,13 +90,13 @@ impl ClipSpec {
                 let path = self.path.clone();
                 // The frames go under the account that asked: the worker
                 // runs later, maybe after a switch.
-                let dir_of_file = quill::animation::gif_frame_cache_dir(self.file.0);
+                let dir_of_file = oxi::animation::gif_frame_cache_dir(self.file.0);
                 Origin::Decoded(Box::new(move |cancel, frames| {
-                    let nonce = quill::clock::SystemTime::now()
-                        .duration_since(quill::clock::UNIX_EPOCH)
+                    let nonce = oxi::clock::SystemTime::now()
+                        .duration_since(oxi::clock::UNIX_EPOCH)
                         .map_or(0, |d| d.as_nanos());
                     let dir = dir_of_file.join(format!("sticker-{edge}-{nonce}"));
-                    let fps = quill::sticker_playback::stream_webm_sized(
+                    let fps = oxi::sticker_playback::stream_webm_sized(
                         &path,
                         &dir,
                         edge as usize,

@@ -2,14 +2,14 @@
 //! (injected feeds, nothing reaches Telegram): both pictures draw through
 //! live players, your camera mirrored, and they go with the call.
 use super::call_video::CallPicture;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::calls::live_video::LiveKey;
+use oxi::calls::live_video::LiveKey;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -19,14 +19,14 @@ fn frames(vcx: &mut VisualTestContext) {
 }
 
 /// The demo's app, its main window and the call window.
-fn open_call(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, VisualTestContext) {
+fn open_call(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -34,10 +34,10 @@ fn open_call(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, V
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut main = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut main);
     app.update(&mut main, |app, cx| app.sync_call_window(cx));
@@ -136,7 +136,7 @@ fn a_low_disk_shows_its_bar_in_the_call_window(cx: &mut TestAppContext) {
     let (app, mut main, mut call) = open_call(cx);
     assert!(call.update(|window, _| window.try_find("disk-low-storage").is_none()));
     app.update(&mut main, |app, cx| {
-        app.apply_disk_reading(Some(quill::disk_guard::FLOORS.warn - 1), cx);
+        app.apply_disk_reading(Some(oxi::disk_guard::FLOORS.warn - 1), cx);
     });
     frames(&mut call);
     assert!(call.update(|window, _| window.try_find("disk-low-storage").is_some()));

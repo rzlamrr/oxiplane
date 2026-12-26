@@ -4,19 +4,19 @@
 //! page the way `ConnectDriver` does and answers it the way TDLib does, so
 //! pages can land late, short, or several in one tick.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Bounds, Entity, Modifiers, Pixels, ScrollDelta, ScrollEvent, TestAppContext,
     TouchPhase, VisualTestContext, point, px, size,
 };
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId, RequestId};
-use quill::state::RequestPurpose;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId, RequestId};
+use oxi::state::RequestPurpose;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -25,7 +25,7 @@ const B: ChatId = ChatId(12);
 const DATE: i64 = 1_790_000_000;
 
 struct Sim {
-    app: Entity<QuillApp>,
+    app: Entity<OxiApp>,
     vcx: VisualTestContext,
 }
 
@@ -62,12 +62,12 @@ impl Sim {
         let slot_in = slot.clone();
         let demo = ScreenshotDemo::named("ready-chats");
         let handle = cx.open_window(size(px(1100.), px(height)), move |window, cx| {
-            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             *slot_in.borrow_mut() = Some(view.clone());
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+        let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
         let vcx = VisualTestContext::from_window(handle.into(), cx);
         let mut sim = Sim { app, vcx };
         sim.select(B);
@@ -92,7 +92,7 @@ impl Sim {
         sim
     }
 
-    fn session<R>(&mut self, f: impl FnOnce(&mut quill::state::Session) -> R) -> R {
+    fn session<R>(&mut self, f: impl FnOnce(&mut oxi::state::Session) -> R) -> R {
         self.app.update(&mut self.vcx, |app, cx| {
             cx.notify();
             f(app.demo_session.as_mut().expect("demo session"))

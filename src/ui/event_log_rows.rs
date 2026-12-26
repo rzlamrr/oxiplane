@@ -9,7 +9,7 @@ use super::message_text::kit_avatar_element;
 use gpui_kit::component::bubble::{Bubble, BubbleVariant};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::path::PathBuf;
 
 /// Side of the acting admin's avatar.

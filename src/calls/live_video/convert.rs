@@ -2,7 +2,7 @@
 //! interleaved into NV12 (macOS pixel buffers, Windows surface frames),
 //! expanded to BGRA (GPUI images on Linux, and the fallback elsewhere),
 //! shrunk and blurred for the paused tile, and back from RGBA for
-//! pictures Quill makes itself (your shared screen's preview, fixtures).
+//! pictures Oxiplane makes itself (your shared screen's preview, fixtures).
 //!
 //! The colour math is the one the engine's RGBA conversion used before
 //! every picture became a live feed: BT.601 with full-range luma, which
@@ -16,7 +16,7 @@ use crate::wallpaper_raster::{Raster, blur};
 
 /// Bytes of an I420 frame: Y `w × h`, U and V `⌈w/2⌉ × ⌈h/2⌉`. Not
 /// checked: with `u16` sides the sum passes `usize` only on 32-bit
-/// targets, which Quill does not build for.
+/// targets, which Oxiplane does not build for.
 pub fn i420_size(width: u16, height: u16) -> usize {
     let (w, h) = (usize::from(width), usize::from(height));
     let (cw, ch) = (w.div_ceil(2), h.div_ceil(2));
@@ -399,7 +399,7 @@ pub fn i420_to_bgra(src: &I420) -> Option<Vec<u8>> {
 }
 
 /// I420 from RGBA8 (BT.601 full range, chroma averaged over each 2 × 2
-/// block): pictures Quill makes itself, fed to the same player.
+/// block): pictures Oxiplane makes itself, fed to the same player.
 pub fn rgba_to_i420(rgba: &[u8], width: u16, height: u16) -> Option<Vec<u8>> {
     let (w, h) = (usize::from(width), usize::from(height));
     if w == 0 || h == 0 || rgba.len() != w * h * 4 {

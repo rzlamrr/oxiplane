@@ -1,22 +1,22 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::composer_sends::SendSlot;
 use super::super::demo::demo_media_allowlist;
 use gpui_kit::*;
-use quill::composer::ComposerAttachment;
-use quill::lang::{keys, tr};
+use oxi::composer::ComposerAttachment;
+use oxi::lang::{keys, tr};
 use std::path::PathBuf;
 
-impl QuillApp {
+impl OxiApp {
     /// The attach menu's "Photo or video" / "File": Telegram Desktop's
     /// "Choose Files" dialog. Picked photos and videos join the album;
     /// anything else, or everything when `as_files`, goes as files.
-    /// `QUILL_ATTACH_PHOTO` / `QUILL_ATTACH_FILE` skip the dialog for live
+    /// `OXI_ATTACH_PHOTO` / `OXI_ATTACH_FILE` skip the dialog for live
     /// testing; the offline demo attaches its fixtures instead.
     pub(crate) fn pick_attachments(&mut self, as_files: bool, cx: &mut Context<Self>) {
         let env_key = if as_files {
-            "QUILL_ATTACH_FILE"
+            "OXI_ATTACH_FILE"
         } else {
-            "QUILL_ATTACH_PHOTO"
+            "OXI_ATTACH_PHOTO"
         };
         let preset = std::env::var_os(env_key).map(PathBuf::from).or_else(|| {
             (self.live.is_none() && self.demo_session.is_some()).then(|| {
@@ -53,11 +53,11 @@ impl QuillApp {
         .detach();
     }
 
-    /// The portal's answer. A locked Quill takes no files into a tray (the
+    /// The portal's answer. A locked Oxiplane takes no files into a tray (the
     /// video probes would read them): the answer waits for the unlock.
     fn attach_answer(
         &mut self,
-        window_chat: Option<quill::ids::ChatId>,
+        window_chat: Option<oxi::ids::ChatId>,
         asked_in: SendSlot,
         asked_edit: Option<crate::ui::chat_ui_state::EditId>,
         paths: Vec<PathBuf>,

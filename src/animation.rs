@@ -41,14 +41,14 @@ mod tests {
     #[test]
     fn gif_frame_cache_passes_display_sandbox_random_temp_does_not() {
         use crate::local_path::sandboxed_display_path;
-        // Creates `{temp}/quill-media-cache/{account}/gif-frames`.
+        // Creates `{temp}/oxi-media-cache/{account}/gif-frames`.
         let _guard = crate::local_path::lock_shared_media_cache();
 
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .expect("time")
             .as_nanos();
-        let account = std::env::temp_dir().join(format!("quill-gif-account-{nanos}"));
+        let account = std::env::temp_dir().join(format!("oxi-gif-account-{nanos}"));
         std::fs::create_dir_all(&account).unwrap();
         let roots = with_gif_frame_cache(vec![account.clone()]);
         let frame = gif_frame_cache_dir(33).join("frame-01.png");
@@ -60,11 +60,11 @@ mod tests {
             Some(std::fs::canonicalize(&frame).unwrap().as_path())
         );
 
-        let stray = std::env::temp_dir().join(format!("quill-gif-stray-{nanos}.png"));
+        let stray = std::env::temp_dir().join(format!("oxi-gif-stray-{nanos}.png"));
         std::fs::write(&stray, b"no").unwrap();
         assert!(sandboxed_display_path(stray.to_str().unwrap(), &roots).is_none());
 
-        let old_layout = std::env::temp_dir().join(format!("quill-gif-{nanos}"));
+        let old_layout = std::env::temp_dir().join(format!("oxi-gif-{nanos}"));
         std::fs::create_dir_all(&old_layout).unwrap();
         let old_frame = old_layout.join("frame-01.png");
         std::fs::write(&old_frame, b"old").unwrap();

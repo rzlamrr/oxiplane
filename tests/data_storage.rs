@@ -5,12 +5,12 @@
     reason = "integration test code is exempt (docs/contributing/panic-safety.md)"
 )]
 
-use quill::data_settings::{AutoDownloadNetSettings, NetworkKind};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::AccountKey;
-use quill::state::SettingsPurpose;
-use quill::state::{RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::data_settings::{AutoDownloadNetSettings, NetworkKind};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::AccountKey;
+use oxi::state::SettingsPurpose;
+use oxi::state::{RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -71,7 +71,7 @@ fn set_auto_download_settings_ok_applies_confirmed_settings() {
     assert!(session.settings.data_storage.seeded.is_seeded());
     assert_eq!(
         session.settings.data_storage_disk,
-        quill::state::DataStorageDisk::Due
+        oxi::state::DataStorageDisk::Due
     );
     assert!(session.settings.data_storage_error().is_none());
 }
@@ -141,9 +141,9 @@ fn optimize_storage_answer_drops_stats_and_reports_freed_bytes() {
     );
     assert!(session.settings.storage_stats.data().is_some());
     session.settings.storage_clear =
-        quill::state::StorageClear::Failed("an earlier clear failed".into());
+        oxi::state::StorageClear::Failed("an earlier clear failed".into());
     let extra = session.request(RequestPurpose::OptimizeStorage, None);
-    session.settings.storage_clear = quill::state::StorageClear::Clearing { request: extra };
+    session.settings.storage_clear = oxi::state::StorageClear::Clearing { request: extra };
     apply_json(
         &mut session,
         &seq,
@@ -179,7 +179,7 @@ fn optimize_storage_error_keeps_stats() {
     );
     assert!(session.settings.storage_stats.data().is_some());
     let extra = session.request(RequestPurpose::OptimizeStorage, None);
-    session.settings.storage_clear = quill::state::StorageClear::Clearing { request: extra };
+    session.settings.storage_clear = oxi::state::StorageClear::Clearing { request: extra };
     apply_json(
         &mut session,
         &seq,

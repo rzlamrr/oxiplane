@@ -50,7 +50,7 @@ impl StorageLimits {
     }
 
     /// Someone set the limits on this account already: the optimizer is on,
-    /// or an option holds the value Quill's "No limit" sends.
+    /// or an option holds the value Oxiplane's "No limit" sends.
     pub fn chosen(&self) -> bool {
         self.optimizer_on
             || self.max_files_size_kib == Some(UNLIMITED_KIB)

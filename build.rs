@@ -1,8 +1,7 @@
 //! Build script:
 //! - turns `lang/en/*.strings` into the interface string keys
 //!   (`OUT_DIR/lang_keys.rs`, included by `src/lang/keys.rs`);
-//! - on Windows, embeds `assets/icons/Quill.ico` as the application icon of
-//!   `quill.exe`, and gives its main thread an 8 MB stack;
+//! - on Windows, embeds the icon and product metadata and sets an 8 MB stack;
 //! - compiles the vendored ThorVG (`third_party/thorvg`, the animated sticker
 //!   renderer) into a static library.
 
@@ -26,13 +25,13 @@ fn main() -> Result<(), String> {
         }
     }
     #[cfg(windows)]
-    windows_icon(&manifest, &out)?;
+    windows_resources(&manifest, &out)?;
     windows_main_stack();
     Ok(())
 }
 
 /// Windows gives the main thread a 1 MB stack, macOS and Linux 8 MB. GPUI
-/// runs the whole UI on the main thread, so give `quill.exe` the same 8 MB.
+/// runs the whole UI on the main thread, so give `oxi.exe` the same 8 MB.
 fn windows_main_stack() {
     const MAIN_STACK: u32 = 8 * 1024 * 1024;
     if std::env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "windows") {
@@ -61,7 +60,7 @@ fn thorvg(manifest: &Path, out: &Path) -> Result<(), String> {
     let config_dir = out.join("thorvg");
     std::fs::create_dir_all(&config_dir)
         .map_err(|err| format!("{}: {err}", config_dir.display()))?;
-    // No THORVG_THREAD_SUPPORT: Quill decodes on its own worker threads, one
+    // No THORVG_THREAD_SUPPORT: Oxiplane decodes on its own worker threads, one
     // canvas per decode, and ThorVG's scheduler then runs every task inline on
     // the calling thread. Its process-wide state stays behind `StrictKey`,
     // which is a real mutex only when the compiler defines
@@ -137,7 +136,7 @@ fn thorvg(manifest: &Path, out: &Path) -> Result<(), String> {
 
 /// The message-widget runtime (`third_party/widgets`, docs/decisions/message-widgets.md):
 /// widget-sandbox's QuickJS sandbox and WidgetHost, its QuickJS fork,
-/// TwidgetCore with its litehtml fork, and Quill's C ABI over them
+/// TwidgetCore with its litehtml fork, and Oxiplane's C ABI over them
 /// (`native/widget`). Only for the `ui` feature. Optimised in every profile,
 /// as widget-sandbox's own build does: an -O0 QuickJS spends ~10 KB of C stack
 /// per JS call and lays widgets out several times slower.
@@ -413,7 +412,7 @@ fn lang_keys(manifest: &Path, out: &Path) -> Result<(), String> {
     std::fs::write(&path, code).map_err(|err| format!("{}: {err}", path.display()))
 }
 
-/// Community translations of Quill's strings: every `lang/<code>/*.strings`
+/// Community translations of Oxiplane's strings: every `lang/<code>/*.strings`
 /// except English, embedded as `(code, file text)`.
 fn overlays(lang: &Path) -> Result<String, String> {
     let mut files = Vec::new();
@@ -439,7 +438,7 @@ fn overlays(lang: &Path) -> Result<String, String> {
     }
     files.sort();
     let mut code = String::from(
-        "/// Community translations of Quill's strings (`lang/<code>/*.strings`).\npub(crate) static OVERLAYS: &[(&str, &str)] = &[\n",
+        "/// Community translations of Oxiplane's strings (`lang/<code>/*.strings`).\npub(crate) static OVERLAYS: &[(&str, &str)] = &[\n",
     );
     for (lang, path) in files {
         code.push_str(&format!(
@@ -480,17 +479,29 @@ fn constant_name(key: &str) -> String {
 }
 
 #[cfg(windows)]
-fn windows_icon(manifest: &Path, out: &Path) -> Result<(), String> {
-    println!("cargo:rerun-if-changed=assets/icons/Quill.ico");
+fn windows_resources(manifest: &Path, out: &Path) -> Result<(), String> {
+    println!("cargo:rerun-if-changed=assets/icons/Oxiplane.ico");
+    println!("cargo:rerun-if-changed=assets/windows/version.rc");
+    println!("cargo:rerun-if-env-changed=OXI_RELEASE_VERSION");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return Ok(());
     }
-    let icon = manifest.join("assets/icons/Quill.ico");
-    let rc = out.join("quill.rc");
+    let icon = manifest.join("assets/icons/Oxiplane.ico");
+    let rc = out.join("oxi.rc");
     let icon = icon.to_string_lossy().replace('\\', "/");
-    std::fs::write(&rc, format!("1 ICON \"{icon}\"\n"))
+    let version = std::env::var("OXI_RELEASE_VERSION")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_owned());
+    if version.split('.').count() != 3 || !version.split('.').all(|n| n.parse::<u16>().is_ok()) {
+        return Err(format!("invalid Windows product version: {version}"));
+    }
+    let info = include_str!("assets/windows/version.rc")
+        .replace("@VERSION@", &version)
+        .replace("@NUMERIC@", &version.replace('.', ","));
+    std::fs::write(&rc, format!("1 ICON \"{icon}\"\n{info}\n"))
         .map_err(|err| format!("write rc: {err}"))?;
     embed_resource::compile(&rc, embed_resource::NONE)
         .manifest_required()
-        .map_err(|err| format!("embed application icon: {err:?}"))
+        .map_err(|err| format!("embed Windows resources: {err:?}"))
 }

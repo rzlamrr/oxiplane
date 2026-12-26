@@ -9,13 +9,13 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::passkey_ceremony::{CeremonyMode, CeremonySheet, CeremonyUi};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::AuthorizationState;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::AuthorizationState;
 
 /// The auth states the sign-in ceremony belongs to.
 fn signing_in(state: &AuthorizationState) -> bool {
@@ -26,7 +26,7 @@ fn signing_in(state: &AuthorizationState) -> bool {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the link shows: the server allows passkeys and WebAuthn is
     /// available (demos set it by hand).
     pub(in crate::ui) fn passkey_login_link_shown(&self) -> bool {
@@ -132,18 +132,18 @@ crate::ui::screenshot_demo::register_demos![
             tr(keys::Q_PREFS_SCREENSHOT_DEMO_QR_SIGN_IN).into(),
         )
     })
-    .setup(QuillApp::demo_passkey_login),
+    .setup(OxiApp::demo_passkey_login),
 ];
 
-impl QuillApp {
+impl OxiApp {
     /// `wait-qr-passkey`: the QR screen with "Log in using passkey", and
-    /// with `QUILL_DEMO_PASSKEY_LOGIN` set to `key`, `windows`, `pin`, `error` or
+    /// with `OXI_DEMO_PASSKEY_LOGIN` set to `key`, `windows`, `pin`, `error` or
     /// `server-error`, the sign-in dialog's sheet or the error line. No
     /// worker runs.
     fn demo_passkey_login(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.privacy.passkeys.demo_login_link = true;
         let _ = self.passkey_pin_input(window, cx);
-        let sheet = match std::env::var("QUILL_DEMO_PASSKEY_LOGIN")
+        let sheet = match std::env::var("OXI_DEMO_PASSKEY_LOGIN")
             .unwrap_or_default()
             .as_str()
         {
@@ -168,7 +168,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Tests: open the sign-in dialog on a sheet, without a worker.
     #[cfg(test)]
     #[cfg(feature = "demo-capture")]

@@ -3,7 +3,7 @@
 //! photo on it. Transform mode pans, zooms, turns, flips and enhances the
 //! photo and holds the caption bar; Paint mode draws, writes, places
 //! stickers, emoji and shapes, all as items of one scene
-//! (`quill::story_scene`). "Next" renders the story and hands it to the
+//! (`oxi::story_scene`). "Next" renders the story and hands it to the
 //! send box (`ui/story_composer.rs`).
 //!
 //! What the person is doing is one value each: the mode (`Mode`), the
@@ -46,8 +46,8 @@ use self::raster::{Assets, DisplayCache};
 use super::image_decode::{DecodeSize, decode_file};
 use gpui_kit::Task;
 use image::RgbaImage;
-use quill::story_scene::geometry::{Guide, Handle};
-use quill::story_scene::{
+use oxi::story_scene::geometry::{Guide, Handle};
+use oxi::story_scene::{
     EntryNumber, Item, ItemKind, Placement, Rect, ShapeKind, StoryScene, TextItem,
 };
 use std::path::PathBuf;
@@ -196,7 +196,7 @@ impl Panel {
 /// fade), on the frame clock.
 pub(super) enum EnhanceLabel {
     Hidden,
-    Shown { since: quill::clock::Instant },
+    Shown { since: oxi::clock::Instant },
 }
 
 pub(super) struct StoryEditor {
@@ -231,7 +231,7 @@ pub(super) struct StoryEditor {
     pub(super) canvas_bounds:
         std::rc::Rc<std::cell::Cell<Option<gpui_kit::Bounds<gpui_kit::Pixels>>>>,
     /// The last press, for double-click.
-    pub(super) last_press: Option<(quill::clock::Instant, EntryNumber)>,
+    pub(super) last_press: Option<(oxi::clock::Instant, EntryNumber)>,
     /// The pill whose style the last click turned, and its look before,
     /// so a double click can put it back.
     pub(super) last_cycle: Option<(EntryNumber, ItemKind)>,
@@ -240,7 +240,7 @@ pub(super) struct StoryEditor {
     /// A line under the canvas: a failed render or save.
     pub(super) note: Option<String>,
     /// The clips on the canvas loop from here.
-    opened_at: quill::clock::Instant,
+    opened_at: oxi::clock::Instant,
     /// A GIF picked before its file was here.
     gif_wait: clips::GifWait,
 }
@@ -274,13 +274,13 @@ impl StoryEditor {
             panel: Panel::None,
             stage: Stage::Editing,
             enhance_label: EnhanceLabel::Hidden,
-            work_dir: quill::scratch::temp_work_dir("quill-story-editor"),
+            work_dir: oxi::scratch::temp_work_dir("oxi-story-editor"),
             canvas_bounds: std::rc::Rc::new(std::cell::Cell::new(None)),
             last_press: None,
             last_cycle: None,
             weather: areas_geo::WeatherFetch::Idle,
             note: None,
-            opened_at: quill::clock::Instant::now(),
+            opened_at: oxi::clock::Instant::now(),
             gif_wait: clips::GifWait::Idle,
         }
     }
@@ -289,7 +289,7 @@ impl StoryEditor {
     /// kept.
     fn new_video(composer_id: u64, opened: video::OpenedVideo, path: PathBuf) -> Self {
         let mut editor = Self::new(composer_id, opened.still);
-        editor.scene.edits.video = Some(quill::story_video::VideoTrim::opening(
+        editor.scene.edits.video = Some(oxi::story_video::VideoTrim::opening(
             opened.info.duration_ms,
         ));
         editor.opened_as = editor.scene.to_draft().0;
@@ -317,7 +317,7 @@ impl StoryEditor {
 
     pub(super) fn fitted_rect(&self) -> Rect {
         let (w, h) = self.turned_size();
-        quill::story_scene::geometry::fitted_media_rect(w, h)
+        oxi::story_scene::geometry::fitted_media_rect(w, h)
     }
 
     /// Anything to lose on Cancel: the scene, the photo's edits or the
@@ -404,8 +404,8 @@ impl StoryEditor {
         self.enter_paint();
         let rect = self.media_rect();
         let center = (
-            (rect.x + rect.w / 2.0).clamp(0.0, quill::story_scene::CANVAS_WIDTH),
-            (rect.y + rect.h / 2.0).clamp(0.0, quill::story_scene::CANVAS_HEIGHT),
+            (rect.x + rect.w / 2.0).clamp(0.0, oxi::story_scene::CANVAS_WIDTH),
+            (rect.y + rect.h / 2.0).clamp(0.0, oxi::story_scene::CANVAS_HEIGHT),
         );
         let placement = Placement::centered(center.0, center.1, width, aspect, 0.0);
         let number = self.scene.add(Item { placement, kind });
@@ -474,7 +474,7 @@ impl StoryEditor {
 
     /// Set the colour of what is being worked on: the text being typed,
     /// the selected texts and shapes, and the brush.
-    pub(super) fn set_color(&mut self, color: quill::story_scene::Rgba) {
+    pub(super) fn set_color(&mut self, color: oxi::story_scene::Rgba) {
         self.brushes.set_color(color);
         if let TextEdit::Typing { item, .. } = &mut self.text {
             item.color = color;
@@ -524,7 +524,7 @@ impl StoryEditor {
 
     /// Keep pixels made here under `file`: in memory for drawing, and on
     /// disk for a draft to copy (best effort; the post draws from memory).
-    pub(super) fn keep_file(&mut self, file: quill::story_scene::SceneFile, pixels: RgbaImage) {
+    pub(super) fn keep_file(&mut self, file: oxi::story_scene::SceneFile, pixels: RgbaImage) {
         let _ = std::fs::create_dir_all(&self.work_dir);
         let _ = pixels.save_with_format(&file.0, image::ImageFormat::Png);
         self.assets.files.insert(file, Arc::new(pixels));

@@ -1,22 +1,22 @@
 //! Moving across posters in a viewer opened from the story tray, over the
 //! `ready-story-viewer` demo: Leo's unread story opens, so the walk holds
-//! the posters with unread stories in tray order, Leo, Quill News, then
+//! the posters with unread stories in tray order, Leo, Oxiplane News, then
 //! Maya (Sam's stories are read). Nothing reaches Telegram.
 use super::open_tests::{frames, open_app};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::media_panel::PanelTab;
 use gpui_kit::{Entity, Modifiers, TestAppContext, VisualTestContext};
-use quill::ids::{ChatId, FileId};
-use quill::story_sibling_layout::sibling_layout;
-use quill::story_viewer::{STORY_PHOTO_DURATION, StoryOpenScope, StoryViewerItem, StoryViewerKind};
-use quill::telegram::envelope::StoryListView;
+use oxi::ids::{ChatId, FileId};
+use oxi::story_sibling_layout::sibling_layout;
+use oxi::story_viewer::{STORY_PHOTO_DURATION, StoryOpenScope, StoryViewerItem, StoryViewerKind};
+use oxi::telegram::envelope::StoryListView;
 use std::time::Duration;
 
 const LEO: i64 = 105;
 const NEWS: i64 = 54;
 const MAYA: i64 = 52;
 
-fn shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(i64, i32)> {
+fn shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<(i64, i32)> {
     app.read_with(vcx, |app, _| {
         app.stories
             .viewer
@@ -26,7 +26,7 @@ fn shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(i64, i3
     })
 }
 
-fn step(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, delta: i32) {
+fn step(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, delta: i32) {
     app.update(vcx, |app, cx| app.step_story_viewer(delta, cx));
     frames(vcx);
 }
@@ -37,7 +37,7 @@ fn step(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, delta: i32) {
 fn a_photo_story_moves_on_when_its_time_is_over(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     let vcx = &mut vcx;
-    let skip = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, by| {
+    let skip = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, by| {
         app.update(vcx, |app, cx| {
             app.stories.clock.skip(by);
             cx.notify();
@@ -85,12 +85,12 @@ fn next_and_prev_cross_into_the_neighbour_posters(cx: &mut TestAppContext) {
 fn a_reply_draft_does_not_follow_into_the_next_story(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     let vcx = &mut vcx;
-    let draft = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let draft = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, cx| {
             app.stories.reply_input.read(cx).value().to_string()
         })
     };
-    let type_draft = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let type_draft = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update_in(vcx, |app, window, cx| {
             app.stories
                 .reply_input
@@ -288,7 +288,7 @@ fn the_reply_media_panel_hides_the_neighbours(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     let vcx = &mut vcx;
     assert!(vcx.debug_bounds("story-sibling-right").is_some());
-    let toggle = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let toggle = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, cx| {
             if let Some(open) = app.stories.viewer_ui_mut() {
                 open.open_reply();

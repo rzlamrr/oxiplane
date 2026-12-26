@@ -5,7 +5,7 @@
 //! photo editor's bar at most.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::shell::DialogKind;
 use super::video_editor::{EditorTarget, VideoEditorDialog, palette};
 use super::video_editor_timeline::{Drag, Fade};
@@ -13,10 +13,10 @@ use gpui_kit::TestSupportExt;
 use gpui_kit::component::{Icon, Sizable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::video_edit::{quality_label, quality_levels};
-use quill::video_timeline::{
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::video_edit::{quality_label, quality_levels};
+use oxi::video_timeline::{
     QUALITY_DOT, QUALITY_DOT_ACTIVE, QUALITY_HEIGHT, QUALITY_LABEL_SKIP, QUALITY_LINE,
     QUALITY_LINE_GAP, quality_dot_x, quality_index_at,
 };
@@ -40,7 +40,7 @@ const SHIFT_MS: u64 = 120;
 /// `videoQualitySliderStyle`: 12 px semibold.
 const QUALITY_FONT: f32 = 12.0;
 
-impl QuillApp {
+impl OxiApp {
     /// The whole layer: the picture over the controls, and the cover bubble
     /// above everything.
     pub(super) fn video_editor_layer(&mut self, cx: &mut Context<Self>) -> AnyElement {

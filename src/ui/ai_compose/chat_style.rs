@@ -3,7 +3,7 @@
 //! speech-recognition AI cleanup handlers.
 use super::pill_radius;
 use crate::ui::ai_compose_state::AiComposeView;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -12,11 +12,11 @@ use gpui_kit::component::input::Textarea;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ai_compose::{AiBoxError, AiComposeBox, TextCompositionParameters};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{ChatParamsOutcome, Session};
-use quill::telegram::envelope::ChatKind;
+use oxi::ai_compose::{AiBoxError, AiComposeBox, TextCompositionParameters};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{ChatParamsOutcome, Session};
+use oxi::telegram::envelope::ChatKind;
 
 /// Extracts a style slug from either a bare slug (`pirate`), a
 /// `t.me/addstyle/<slug>` URL, or `tg://addstyle?slug=<slug>`.
@@ -54,7 +54,7 @@ fn chat_is_secret(session: &Session, chat_id: ChatId) -> bool {
         .is_some_and(|chat| matches!(chat.kind, ChatKind::Secret { .. }))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Always use in this chat" switch inside the AI Editor card (tdesktop
     /// `ComposeAiChatStyle`). Strictly hidden in Secret Chats.
     pub(super) fn ai_compose_chat_style_row(
@@ -132,7 +132,7 @@ impl QuillApp {
                                             cx,
                                         );
                                         this.open_premium_at(
-                                            quill::premium_hub::PremiumFeature::TextComposition,
+                                            oxi::premium_hub::PremiumFeature::TextComposition,
                                             cx,
                                         );
                                         return;

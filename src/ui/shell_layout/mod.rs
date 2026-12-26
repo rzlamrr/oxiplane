@@ -10,7 +10,7 @@
 //! it, and otherwise the info section takes the chat's place. Thresholds:
 //! docs/decisions/sweep-window-narrow-layout.md.
 //!
-//! [`shell_layout`] is a pure function of [`ShellInput`]; `QuillApp` reads
+//! [`shell_layout`] is a pure function of [`ShellInput`]; `OxiApp` reads
 //! its inputs from state each frame (`view.rs`) and every caller (the
 //! shell, the chat list's fit checks, the chat header's back button)
 //! derives from it.
@@ -22,14 +22,14 @@ mod view;
 #[cfg(test)]
 mod tests;
 
-use quill::settings::MIN_SIDEBAR_WIDTH;
-use quill::state::{FORUM_COLUMN_WIDTH, ForumColumn};
+use oxi::settings::MIN_SIDEBAR_WIDTH;
+use oxi::state::{FORUM_COLUMN_WIDTH, ForumColumn};
 
 /// Narrowest the conversation gets beside other columns (tdesktop
 /// `columnMinimalWidthMain`, `historyMinimalWidth`).
 pub(crate) const CHAT_MIN_WIDTH: f32 = 380.;
 /// Narrowest a side panel gets beside the conversation (tdesktop's
-/// `columnMinimalWidthThird` is 292; Quill's panels are laid out for 300).
+/// `columnMinimalWidthThird` is 292; Oxiplane's panels are laid out for 300).
 pub(crate) const PANEL_MIN_WIDTH: f32 = 280.;
 /// The main window's minimum size, in interface pixels (tdesktop
 /// `windowMinWidth`, `windowMinHeight`); interface zoom scales it when the
@@ -86,10 +86,10 @@ pub(crate) enum Columns {
 }
 
 impl Columns {
-    pub(crate) fn of(metrics: &quill::layout_style::ChromeMetrics) -> Self {
+    pub(crate) fn of(metrics: &oxi::layout_style::ChromeMetrics) -> Self {
         match metrics.look {
-            quill::layout_style::Look::Lines => Columns::Lined,
-            quill::layout_style::Look::Cards => Columns::Cards {
+            oxi::layout_style::Look::Lines => Columns::Lined,
+            oxi::layout_style::Look::Cards => Columns::Cards {
                 gutter: metrics.gutter,
                 chat_column: metrics.chat_column,
                 drawer_to: metrics.drawer_to,

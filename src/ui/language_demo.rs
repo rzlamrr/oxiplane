@@ -3,24 +3,24 @@
 //! Settings list use, and the real Russian overlay, so a switch can be
 //! seen without Telegram.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::lang::PackValue;
-use quill::lang::prefs::LanguageChoice;
-use quill::state::LanguageReady;
-use quill::telegram::envelope::LanguagePackInfoData;
+use oxi::lang::PackValue;
+use oxi::lang::prefs::LanguageChoice;
+use oxi::state::LanguageReady;
+use oxi::telegram::envelope::LanguagePackInfoData;
 
 register_demos![
     DemoSpec::chats("ready-language", "screenshot demo — Settings → Language")
-        .setup(QuillApp::demo_language_box),
+        .setup(OxiApp::demo_language_box),
     DemoSpec::chats(
         "ready-language-pt",
         "screenshot demo — Settings → Language after switching to Português (Brasil)"
     )
-    .setup(QuillApp::demo_language_box_pt),
+    .setup(OxiApp::demo_language_box_pt),
     DemoSpec::chats("ready-language-ru", "screenshot demo — Russian interface")
-        .setup(QuillApp::demo_language_box_ru),
+        .setup(OxiApp::demo_language_box_ru),
 ];
 
 fn pack(id: &str, name: &str, native: &str, plural: &str, rtl: bool) -> LanguagePackInfoData {
@@ -175,7 +175,7 @@ fn pack_or_english(info: Option<LanguagePackInfoData>) -> LanguagePackInfoData {
     info.unwrap_or_else(|| pack("en", "English", "English", "en", false))
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_language_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_language_box(window, cx);
     }
@@ -199,7 +199,7 @@ impl QuillApp {
             ..Default::default()
         };
         let pack = demo_ru_pack();
-        let snapshot = quill::lang::prefs::build_snapshot(&choice, &[], &pack);
+        let snapshot = oxi::lang::prefs::build_snapshot(&choice, &[], &pack);
         super::language_ui::install_pack(Some(snapshot), cx);
         self.open_language_box(window, cx);
     }

@@ -3,16 +3,16 @@
 //! them.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
-use quill::lang::Key;
-use quill::local_time::now_unix;
-use quill::peer_qr::appearance::{Appearance, PeerQrColors, Swatch, swatches};
-use quill::peer_qr::link::{OwnLinkKind, OwnLinkView, username_label};
-use quill::peer_qr::state::{QrEnv, QrPeer, QrSubject, ShownLink};
-use quill::peer_qr::theme::can_save;
-use quill::privacy::NewChatPrivacyState;
-use quill::profile_forms::profile_link;
-use quill::telegram::envelope::ChatKind;
+use super::super::app::OxiApp;
+use oxi::lang::Key;
+use oxi::local_time::now_unix;
+use oxi::peer_qr::appearance::{Appearance, PeerQrColors, Swatch, swatches};
+use oxi::peer_qr::link::{OwnLinkKind, OwnLinkView, username_label};
+use oxi::peer_qr::state::{QrEnv, QrPeer, QrSubject, ShownLink};
+use oxi::peer_qr::theme::can_save;
+use oxi::privacy::NewChatPrivacyState;
+use oxi::profile_forms::profile_link;
+use oxi::telegram::envelope::ChatKind;
 
 /// One frame of the box.
 pub(super) struct QrView {
@@ -44,7 +44,7 @@ impl QrView {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn qr_is_self(&self, peer: QrPeer) -> bool {
         match peer {
             QrPeer::User(user_id) => self

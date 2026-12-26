@@ -1,12 +1,12 @@
 use super::closing_tests::{Fake, account};
 use super::deleting_tests::{credentials, isolate, temp_root};
 use super::tests::new_app;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::connect_ui::ConnectStage;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::connect::ConnectBlocker;
-use quill::disk_guard::FLOORS;
-use quill::settings::add_account;
+use oxi::connect::ConnectBlocker;
+use oxi::disk_guard::FLOORS;
+use oxi::settings::add_account;
 use std::path::PathBuf;
 
 const FULL: Option<u64> = Some(0);
@@ -15,7 +15,7 @@ const ROOM: Option<u64> = Some(FLOORS.open);
 
 fn app_with_unsigned_accounts(
     cx: &mut TestAppContext,
-) -> (Entity<QuillApp>, VisualTestContext, PathBuf) {
+) -> (Entity<OxiApp>, VisualTestContext, PathBuf) {
     let (app, mut vcx) = new_app(cx);
     vcx.run_until_parked();
     let root = temp_root();
@@ -197,7 +197,7 @@ fn a_failed_background_start_waits_for_its_delay_then_is_due(cx: &mut TestAppCon
     app.update_in(&mut vcx, |app, _, cx| {
         app.credentials = Some(credentials());
         app.finish_background_start(account(1), Err(ConnectBlocker::StoreError), cx);
-        let now = quill::clock::Instant::now();
+        let now = oxi::clock::Instant::now();
         let wait = app
             .background
             .next_restart(now)
@@ -218,7 +218,7 @@ fn a_failed_background_start_waits_for_its_delay_then_is_due(cx: &mut TestAppCon
 /// delay instead of running the start pass every 40 ms.
 #[gpui_kit::test]
 fn a_due_client_that_cannot_start_waits_again_instead_of_staying_due(cx: &mut TestAppContext) {
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
     let (app, mut vcx) = new_app(cx);
     vcx.run_until_parked();

@@ -2,13 +2,13 @@
 //! gpui-kit's test support): switching to an installed set draws emoji
 //! from its sprites, switching back returns to the system font. No
 //! network: the pack is a tiny fixture written into the app data root.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::emoji_sprites;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::emoji_sets_style::catalog::{EmojiSetId, load_current, save_current, set_dir};
+use oxi::emoji_sets_style::catalog::{EmojiSetId, load_current, save_current, set_dir};
 
 /// Tests share one process-wide `safe_app_root`, so serialize tests that
 /// read and write `<root>/emoji-sets/`.
@@ -18,16 +18,16 @@ fn new_app(
     cx: &mut TestAppContext,
 ) -> (
     std::sync::MutexGuard<'static, ()>,
-    Entity<QuillApp>,
+    Entity<OxiApp>,
     VisualTestContext,
 ) {
     let guard = EMOJI_ROOT_LOCK
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let root = quill::scratch::process_dir("quill-emoji-style-ui");
+    let root = oxi::scratch::process_dir("oxi-emoji-style-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
-    if let Some(active_root) = quill::settings::safe_app_root() {
+    oxi::settings::use_isolated_app_root(root);
+    if let Some(active_root) = oxi::settings::safe_app_root() {
         let _ = std::fs::remove_dir_all(set_dir(&active_root, EmojiSetId::Custom));
         let _ = save_current(&active_root, EmojiSetId::System);
     }
@@ -37,9 +37,9 @@ fn new_app(
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -50,7 +50,7 @@ fn new_app(
 
 /// A one-sheet "Noto" pack: 😀 in cell 0 (red), 👍🏽 in cell 1 (blue).
 fn write_fixture_pack() {
-    let root = quill::settings::safe_app_root().unwrap();
+    let root = oxi::settings::safe_app_root().unwrap();
     let dir = set_dir(&root, EmojiSetId::Noto);
     std::fs::create_dir_all(&dir).unwrap();
     let config = r#"{"version":1,"cell":16,"columns":2,"rows":1,"sheets":1,"index":{"😀":[0,0],"👍🏽":[0,1]}}"#;
@@ -84,7 +84,7 @@ fn switching_sets_draws_emoji_from_sprites(cx: &mut TestAppContext) {
     });
     vcx.run_until_parked();
     assert_eq!(emoji_sprites::active_set(), EmojiSetId::Noto);
-    let root = quill::settings::safe_app_root().unwrap();
+    let root = oxi::settings::safe_app_root().unwrap();
     assert_eq!(load_current(&root), EmojiSetId::Noto);
     // The first ask starts decoding the sheet; once in, the emoji is a
     // picture and the text around it stays text.
@@ -112,7 +112,7 @@ fn switching_sets_draws_emoji_from_sprites(cx: &mut TestAppContext) {
 fn a_new_choice_stops_the_download_in_flight(cx: &mut TestAppContext) {
     let (_guard, app, mut vcx) = new_app(cx);
     vcx.run_until_parked();
-    let (progress, _worker) = quill::spell_download::Progress::start();
+    let (progress, _worker) = oxi::spell_download::Progress::start();
     let held = progress.clone();
     app.update(&mut vcx, |app, cx| {
         let task = cx.spawn(async move |_, _| {});
@@ -205,7 +205,7 @@ fn make_custom_zip(name: &str, emojis: &[(&str, [u8; 4])]) -> Vec<u8> {
 fn custom_pack_install_replace_and_remove(cx: &mut TestAppContext) {
     let (_guard, app, mut vcx) = new_app(cx);
     vcx.run_until_parked();
-    let root = quill::settings::safe_app_root().unwrap();
+    let root = oxi::settings::safe_app_root().unwrap();
 
     // Install a custom pack from file and switch to it.
     let zip1 = make_custom_zip(
@@ -219,7 +219,7 @@ fn custom_pack_install_replace_and_remove(cx: &mut TestAppContext) {
     let file1 = root.join("pack1.zip");
     std::fs::write(&file1, zip1).unwrap();
     assert_eq!(
-        quill::emoji_sets_style::download::install_file(&root, &file1),
+        oxi::emoji_sets_style::download::install_file(&root, &file1),
         Ok(EmojiSetId::Custom)
     );
     app.update(&mut vcx, |app, cx| {
@@ -254,7 +254,7 @@ fn custom_pack_install_replace_and_remove(cx: &mut TestAppContext) {
     let file2 = root.join("pack2.zip");
     std::fs::write(&file2, zip2).unwrap();
     assert_eq!(
-        quill::emoji_sets_style::download::install_file(&root, &file2),
+        oxi::emoji_sets_style::download::install_file(&root, &file2),
         Ok(EmojiSetId::Custom)
     );
     app.update(&mut vcx, |app, cx| {

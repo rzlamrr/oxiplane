@@ -3,14 +3,14 @@
 //! list), then the installed custom emoji sets, and Cancel.
 
 use crate::ui::ai_compose_state::{AiComposeView, EditorWarning};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::pressable::PressableDiv;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::StickerItem;
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::StickerItem;
 use std::path::PathBuf;
 
 const DOWNLOAD_CELLS: usize = 240;
@@ -18,7 +18,7 @@ const DOWNLOAD_CELLS: usize = 240;
 const CELL: f32 = 40.;
 const GLYPH: f32 = 32.;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_ai_style_icons(&mut self, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut() {
             let _ = live.driver.load_forum_topic_icons();

@@ -3,7 +3,7 @@
 //! `updateCommunity` cache, or TGX's nameless forms.
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// The notice text of a community service message, `None` for other
 /// content.

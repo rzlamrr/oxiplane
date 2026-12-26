@@ -1,31 +1,31 @@
 //! A context menu closes when its message or chat leaves the session.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::{ChatMenuState, MessageMenuState};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     for _ in 0..2 {
         vcx.update(|window, cx| window.render_frame(cx));
@@ -103,7 +103,7 @@ fn chat_menu_closes_when_its_chat_is_removed(cx: &mut TestAppContext) {
     assert!(app.read_with(vcx, |app, _| app.message_ui.menu.row().is_none()));
 }
 
-fn other_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (ChatId, ChatId) {
+fn other_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (ChatId, ChatId) {
     app.read_with(vcx, |app, _| {
         let session = app.session().expect("demo session");
         let open = session.open_chat_id().expect("the demo opens a chat");

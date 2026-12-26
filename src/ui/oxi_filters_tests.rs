@@ -1,41 +1,41 @@
 //! Message filters in the window (gpui-kit's test support needs the
 //! `demo-capture` feature).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::oxi::filters::{RegexFilter, Rules, current};
-use quill::settings_catalog::Page;
+use oxi::ids::{ChatId, MessageId};
+use oxi::oxi::filters::{RegexFilter, Rules, current};
+use oxi::settings_catalog::Page;
 
 const CHAT: ChatId = crate::ui::message_menu_ui::origin_rows::TIMES_CHAT;
 const MESSAGE: MessageId = MessageId(71);
 
 struct Ui {
-    app: Entity<QuillApp>,
+    app: Entity<OxiApp>,
     cx: VisualTestContext,
 }
 
 impl Ui {
     /// The chat with message 71 open, no rules set.
     fn new(cx: &mut TestAppContext) -> Self {
-        let root = quill::scratch::process_dir("quill-filters-ui");
+        let root = oxi::scratch::process_dir("oxi-filters-ui");
         let _ = std::fs::create_dir_all(&root);
-        quill::settings::use_isolated_app_root(root);
+        oxi::settings::use_isolated_app_root(root);
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(1800.)), move |window, cx| {
             let demo = ScreenshotDemo::named("ready-origin-menus");
-            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             let focus = view.focus_handle(cx);
             window.focus(&focus, cx);
-            let shell = cx.new(|_| QuillShell::new(view.clone()));
+            let shell = cx.new(|_| OxiShell::new(view.clone()));
             *slot_in.borrow_mut() = Some(view);
             Root::new(shell, window, cx)
         });
@@ -159,7 +159,7 @@ fn a_filter_is_written_from_a_message(cx: &mut TestAppContext) {
     assert_eq!(current().rules().filters.len(), 1);
     assert!(!ui.rows().contains(&MESSAGE.0), "the message it came from");
     assert!(ui.cx.debug_bounds("message-filters").is_some());
-    let saved = quill::oxi::filters::rules::load(&QuillApp::appearance_paths());
+    let saved = oxi::oxi::filters::rules::load(&OxiApp::appearance_paths());
     assert_eq!(&saved, current().rules(), "kept for the next start");
 }
 

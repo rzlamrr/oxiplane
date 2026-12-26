@@ -8,15 +8,15 @@
 
 use super::*;
 use crate::ui::recording_leave::MoveTo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
-use quill::composer::{SendKeyMode, should_send_on_enter};
-use quill::drop_modes::DragState;
-use quill::drop_topic::topics_for;
-use quill::forward_drag::ForwardDrag;
-use quill::ids::TopicId;
+use oxi::composer::{SendKeyMode, should_send_on_enter};
+use oxi::drop_modes::DragState;
+use oxi::drop_topic::topics_for;
+use oxi::forward_drag::ForwardDrag;
+use oxi::ids::TopicId;
 use std::path::PathBuf;
 
 /// What the drop brought: files from the desktop or messages from a history.
@@ -45,7 +45,7 @@ pub(in crate::ui) struct TopicChoice {
     pub closed: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A drop on the forum row of `chat_id` asks for a topic first.
     pub(in crate::ui) fn open_drop_topic(
         &mut self,
@@ -98,7 +98,7 @@ impl QuillApp {
         if let InputEvent::PressEnter { secondary, shift } = event {
             let marked = state.update(cx, |input, cx| input.marked_text_range(window, cx));
             if should_send_on_enter(
-                quill::composer::enter_event_from_kit(*shift, *secondary, marked),
+                oxi::composer::enter_event_from_kit(*shift, *secondary, marked),
                 SendKeyMode::Enter,
             ) {
                 let first = self.drop_topic_choices(cx).into_iter().next();
@@ -124,7 +124,7 @@ impl QuillApp {
             } else {
                 tr(keys::FORUM_ALL_MESSAGES)
             };
-            if quill::drop_topic::name_matches(&query, name) {
+            if oxi::drop_topic::name_matches(&query, name) {
                 choices.push(TopicChoice {
                     topic: None,
                     name: name.to_string(),
@@ -323,13 +323,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_drop_topic_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::DropTopic, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::DropTopic, |this, _, cx| {
                 this.close_drop_topic(cx);
             });
         app.update(cx, |this, cx| {
@@ -411,7 +411,7 @@ crate::ui::shell::register_dialogs! {
     DropTopic => DialogSpec::new(
         2907,
         |app| app.drop_topic_alive(),
-        QuillApp::build_drop_topic_dialog,
+        OxiApp::build_drop_topic_dialog,
     )
     .close(|app, _, cx| app.close_drop_topic(cx)),
 }
@@ -422,11 +422,11 @@ crate::ui::screenshot_demo::register_demos![
         "ready-drop-topic",
         "screenshot demo — chat list: the topic chooser a file drop on a forum opens"
     )
-    .setup(QuillApp::demo_drop_topic),
+    .setup(OxiApp::demo_drop_topic),
 ];
 
 #[cfg(feature = "demo-capture")]
-impl QuillApp {
+impl OxiApp {
     /// A file dropped on the "Dev Forum" row of the forum-rows demo.
     fn demo_drop_topic(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.demo_forum_row_topics(window, cx);

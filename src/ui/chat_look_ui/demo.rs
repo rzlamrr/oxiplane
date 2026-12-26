@@ -1,30 +1,30 @@
 //! `ready-chat-look-wallpaper`: the chat look dialog of a private chat with a
 //! new wallpaper picked, so its footer offers "Apply for me" and "Apply for
-//! me and {user}" (injected, no live Telegram). `QUILL_DEMO_PREMIUM=1` makes
+//! me and {user}" (injected, no live Telegram). `OXI_DEMO_PREMIUM=1` makes
 //! the account Premium; otherwise the second button is locked.
 //!
 //! `ready-chat-wallpaper`: the same chat showing a wallpaper the other person
 //! set, delivered as TDLib's `updateChatBackground`.
-//! `QUILL_DEMO_WALLPAPER` picks it: `photo` (the default), `pattern`,
+//! `OXI_DEMO_WALLPAPER` picks it: `photo` (the default), `pattern`,
 //! `dark-pattern` (a dark theme's pattern over black), `gradient`,
-//! `freeform` or `fill`; `QUILL_DEMO_DIMMING` is its dimming.
-//! `QUILL_DEMO_WALLPAPER_CLOSED=1` opens another chat instead, so a
+//! `freeform` or `fill`; `OXI_DEMO_DIMMING` is its dimming.
+//! `OXI_DEMO_WALLPAPER_CLOSED=1` opens another chat instead, so a
 //! scripted click opens this one and the capture shows its first frames.
-//! `QUILL_DEMO_WALLPAPER_HOLD=1` holds every wallpaper render, so the
+//! `OXI_DEMO_WALLPAPER_HOLD=1` holds every wallpaper render, so the
 //! capture shows what paints while the picture is made.
 //!
-//! `QUILL_DEMO_BACKDROP` gives any demo the account's wallpaper (light and
-//! dark), with the same kinds as `QUILL_DEMO_WALLPAPER`, so a Floating
+//! `OXI_DEMO_BACKDROP` gives any demo the account's wallpaper (light and
+//! dark), with the same kinds as `OXI_DEMO_WALLPAPER`, so a Floating
 //! capture shows the wallpaper behind the cards up to the window's edges.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::state::Session;
-use quill::telegram::client::OwnedEnvelope;
-use quill::telegram::envelope::{
+use oxi::ids::ChatId;
+use oxi::state::Session;
+use oxi::telegram::client::OwnedEnvelope;
+use oxi::telegram::envelope::{
     Background, BackgroundFill, BackgroundType, ChatKind, parse_envelope,
 };
 
@@ -33,14 +33,14 @@ register_demos![
         "ready-chat-look-wallpaper",
         "screenshot demo — chat wallpaper applied for me or for both (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_chat_look_wallpaper),
+    .setup(OxiApp::demo_chat_look_wallpaper),
     DemoSpec::chats(
         "ready-chat-wallpaper",
         "screenshot demo — a wallpaper the other person set (injected, no live Telegram)"
     )
     // A debug build decodes a photo slowly.
     .timing(6000, 3500)
-    .setup(QuillApp::demo_chat_wallpaper),
+    .setup(OxiApp::demo_chat_wallpaper),
 ];
 
 /// The private chat with someone else that has the lowest id.
@@ -121,7 +121,7 @@ fn demo_pattern_svg() -> String {
 
 /// The `background` object `kind` asks for, with a string id as TDLib sends.
 fn demo_background(kind: &str) -> Option<String> {
-    let dir = quill::scratch::process_dir("quill-chat-wallpaper");
+    let dir = oxi::scratch::process_dir("oxi-chat-wallpaper");
     std::fs::create_dir_all(&dir).ok()?;
     let body = match kind {
         "pattern" => {
@@ -157,22 +157,22 @@ fn demo_background(kind: &str) -> Option<String> {
     ))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The look any demo can ask for: the account's wallpaper
-    /// (`QUILL_DEMO_BACKDROP`) and the high-contrast theme
-    /// (`QUILL_DEMO_THEME=high-contrast`, which alone only re-roots the
+    /// (`OXI_DEMO_BACKDROP`) and the high-contrast theme
+    /// (`OXI_DEMO_THEME=high-contrast`, which alone only re-roots the
     /// chat palette).
     pub(in crate::ui) fn demo_look(&mut self, cx: &mut Context<Self>) {
-        if std::env::var("QUILL_DEMO_THEME").as_deref() == Ok("high-contrast") {
-            self.appearance.theme = quill::settings::ThemeChoice::HighContrast;
+        if std::env::var("OXI_DEMO_THEME").as_deref() == Ok("high-contrast") {
+            self.appearance.theme = oxi::settings::ThemeChoice::HighContrast;
             self.apply_appearance(cx);
         }
         self.demo_backdrop(cx);
     }
 
-    /// `QUILL_DEMO_BACKDROP=<kind>`: the account's wallpaper, for any demo.
+    /// `OXI_DEMO_BACKDROP=<kind>`: the account's wallpaper, for any demo.
     fn demo_backdrop(&mut self, cx: &mut Context<Self>) {
-        let Ok(kind) = std::env::var("QUILL_DEMO_BACKDROP") else {
+        let Ok(kind) = std::env::var("OXI_DEMO_BACKDROP") else {
             return;
         };
         let Some(background) = demo_background(&kind) else {
@@ -195,13 +195,13 @@ impl QuillApp {
                 envelope,
             });
         }
-        self.appearance.wallpaper = quill::settings::WallpaperSource::Telegram;
+        self.appearance.wallpaper = oxi::settings::WallpaperSource::Telegram;
         cx.notify();
     }
 
     fn demo_chat_wallpaper(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
-        let kind = std::env::var("QUILL_DEMO_WALLPAPER").unwrap_or_default();
-        let dimming = std::env::var("QUILL_DEMO_DIMMING").unwrap_or_else(|_| "0".into());
+        let kind = std::env::var("OXI_DEMO_WALLPAPER").unwrap_or_default();
+        let dimming = std::env::var("OXI_DEMO_DIMMING").unwrap_or_else(|_| "0".into());
         let Some(background) = demo_background(&kind) else {
             return;
         };
@@ -211,7 +211,7 @@ impl QuillApp {
         let Some(chat_id) = demo_private_chat(session) else {
             return;
         };
-        let shown = if std::env::var("QUILL_DEMO_WALLPAPER_CLOSED").is_ok() {
+        let shown = if std::env::var("OXI_DEMO_WALLPAPER_CLOSED").is_ok() {
             session
                 .chats
                 .iter()
@@ -242,7 +242,7 @@ impl QuillApp {
     }
 
     fn demo_chat_look_wallpaper(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
-        let premium = std::env::var("QUILL_DEMO_PREMIUM").is_ok_and(|value| value == "1");
+        let premium = std::env::var("OXI_DEMO_PREMIUM").is_ok_and(|value| value == "1");
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };

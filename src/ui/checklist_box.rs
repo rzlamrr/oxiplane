@@ -5,20 +5,20 @@
 //! the content, like the poll box (`polls/poll_box.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialog_focus::focus_after_mount;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// tdesktop `boxWidth`.
 const BOX_WIDTH: f32 = 380.;
 
-impl QuillApp {
+impl OxiApp {
     fn build_checklist_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -40,7 +40,7 @@ impl QuillApp {
             }
         };
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ChecklistBox, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ChecklistBox, |this, _, cx| {
                 this.close_checklist_dialog(cx);
             });
         let footer = app.update(cx, |this, cx| this.checklist_box_footer(cx));
@@ -68,13 +68,13 @@ impl QuillApp {
     }
 
     fn build_poll_add_option_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PollAddOption, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PollAddOption, |this, _, cx| {
                 this.close_poll_add_option(cx);
             });
         let footer = app.update(cx, |this, cx| this.poll_add_option_footer(cx));
@@ -106,14 +106,14 @@ crate::ui::shell::register_dialogs! {
     ChecklistBox => DialogSpec::new(
         2938,
         |app| app.chat_ui.checklist_dialog.is_some(),
-        QuillApp::build_checklist_dialog,
+        OxiApp::build_checklist_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_checklist_dialog(cx)),
     PollAddOption => DialogSpec::new(
         2939,
         |app| app.message_ui.poll_add_option.is_some(),
-        QuillApp::build_poll_add_option_dialog,
+        OxiApp::build_poll_add_option_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_poll_add_option(cx)),

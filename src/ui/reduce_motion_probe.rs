@@ -3,7 +3,7 @@
 //! GPUI's animation and spring machinery settles instantly when
 //! `App::set_reduce_motion(true)` is called, so kit `Skeleton` shimmer, switch
 //! springs and spinners all go static with that one call.
-//! `QUILL_REDUCED_MOTION=1` overrides the OS for testing.
+//! `OXI_REDUCED_MOTION=1` overrides the OS for testing.
 //!
 //! macOS (`defaults`) and Linux (`gsettings`) answer through a helper
 //! program, which can hang on a wedged settings daemon, so the question never
@@ -14,13 +14,13 @@
 
 use gpui_kit::*;
 
-/// Hands Quill's answer (the OS reading, Power Saving and the battery) to
+/// Hands Oxiplane's answer (the OS reading, Power Saving and the battery) to
 /// the kit as an explicit choice. A plain `App::set_reduce_motion` is a value
 /// the kit's own OS reader may overwrite when it matches what the kit last
 /// wrote, so a battery or Power Saving reduction could come undone on a live
 /// OS change (Linux portal).
 pub(crate) fn apply(cx: &mut App) {
-    let preference = if quill::power_saving::reduce_motion_now() {
+    let preference = if oxi::power_saving::reduce_motion_now() {
         gpui_kit::base::ReduceMotionPreference::Reduce
     } else {
         gpui_kit::base::ReduceMotionPreference::Allow
@@ -37,7 +37,7 @@ pub(crate) fn apply_at_startup(cx: &mut App) {
     // Reduce Transparency and Increase Contrast, for glass effects.
     crate::ui::glass::probe::start(cx);
     if let Some(forced) = env_override() {
-        quill::power_saving::set_os_reduce_motion(forced);
+        oxi::power_saving::set_os_reduce_motion(forced);
         apply(cx);
         return;
     }
@@ -47,7 +47,7 @@ pub(crate) fn apply_at_startup(cx: &mut App) {
             .spawn(async { os_prefers_reduced_motion() })
             .await;
         cx.update(|cx| {
-            quill::power_saving::set_os_reduce_motion(prefers);
+            oxi::power_saving::set_os_reduce_motion(prefers);
             apply(cx);
         });
     })
@@ -55,13 +55,13 @@ pub(crate) fn apply_at_startup(cx: &mut App) {
 }
 
 fn env_override() -> Option<bool> {
-    let value = std::env::var("QUILL_REDUCED_MOTION").ok()?;
+    let value = std::env::var("OXI_REDUCED_MOTION").ok()?;
     Some(value == "1" || value.eq_ignore_ascii_case("true"))
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 fn helper_says(program: &str, args: &[&str], on: &str) -> bool {
-    quill::child_timeout::stdout_within(program, args, quill::child_timeout::DESKTOP_QUERY_LIMIT)
+    oxi::child_timeout::stdout_within(program, args, oxi::child_timeout::DESKTOP_QUERY_LIMIT)
         .is_some_and(|out| out.trim() == on)
 }
 

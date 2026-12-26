@@ -4,36 +4,36 @@
 //! the composer's send goes to the agent path, and a tool that gave up
 //! never gets its input injected.
 use crate::ui::agent_state::{TEST_LOCK, reset_for_test};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::agent::activity::Outcome;
-use quill::agent::grants::{self, ChatGrant, Scope};
-use quill::agent::prompts::{self, Ask};
-use quill::agent::ui_driver::bridge::{self, BridgeError, Button, Target, UiCommand, UiReply};
-use quill::agent::ui_driver::keys::parse_sequence;
-use quill::agent::ui_driver::tree::UiTree;
-use quill::agent::{access, activity};
-use quill::ids::{AccountKey, ChatId};
+use oxi::agent::activity::Outcome;
+use oxi::agent::grants::{self, ChatGrant, Scope};
+use oxi::agent::prompts::{self, Ask};
+use oxi::agent::ui_driver::bridge::{self, BridgeError, Button, Target, UiCommand, UiReply};
+use oxi::agent::ui_driver::keys::parse_sequence;
+use oxi::agent::ui_driver::tree::UiTree;
+use oxi::agent::{access, activity};
+use oxi::ids::{AccountKey, ChatId};
 use std::time::Duration;
 
-pub(super) fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-agent-driver-ui");
+pub(super) fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-agent-driver-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -54,7 +54,7 @@ pub(super) fn settle(vcx: &mut VisualTestContext) {
 
 /// What the agent wake task does in the app: start waiting commands, then
 /// let frames and timers run.
-pub(super) fn pump(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn pump(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.agent_driver_tick(window, cx);
@@ -67,7 +67,7 @@ pub(super) fn pump(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 /// answered. (Filed from the test thread: the test scheduler allows no
 /// wake-ups from other threads.)
 pub(super) fn drive(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     command: UiCommand,
 ) -> Result<UiReply, BridgeError> {
@@ -101,7 +101,7 @@ pub(super) fn grant(chat_id: i64, scope: Scope) {
     });
 }
 
-pub(super) fn read_tree(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> UiTree {
+pub(super) fn read_tree(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> UiTree {
     let tree = match drive(app, vcx, UiCommand::ReadTree) {
         Ok(UiReply::Tree(tree)) => tree,
         other => panic!("expected a tree, got {other:?}"),
@@ -135,7 +135,7 @@ fn chat_rows(tree: &UiTree) -> Vec<i64> {
         .iter()
         .filter(|node| node.role == "ListBoxOption")
         .filter_map(|node| node.tag.as_deref())
-        .filter_map(quill::agent::ui_driver::redact::chat_of_tag)
+        .filter_map(oxi::agent::ui_driver::redact::chat_of_tag)
         .collect();
     ids.sort_unstable();
     ids.dedup();
@@ -145,7 +145,7 @@ fn chat_rows(tree: &UiTree) -> Vec<i64> {
 pub(super) fn node_named<'a>(
     tree: &'a UiTree,
     name: &str,
-) -> Option<&'a quill::agent::ui_driver::tree::UiNode> {
+) -> Option<&'a oxi::agent::ui_driver::tree::UiNode> {
     tree.nodes
         .iter()
         .find(|node| node.name.as_deref().is_some_and(|n| n.contains(name)))
@@ -163,7 +163,7 @@ pub(super) fn message_box(tree: &UiTree) -> String {
 
 #[gpui_kit::test]
 fn the_tree_has_granted_rows_only_and_a_click_by_id_lands(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -255,7 +255,7 @@ fn the_tree_has_granted_rows_only_and_a_click_by_id_lands(cx: &mut TestAppContex
 
 #[gpui_kit::test]
 fn a_blocked_surface_answers_with_a_note_and_takes_no_input(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -342,7 +342,7 @@ fn a_blocked_surface_answers_with_a_note_and_takes_no_input(cx: &mut TestAppCont
 
 #[gpui_kit::test]
 fn a_key_that_opens_an_ungranted_chat_stops_the_sequence(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -359,7 +359,7 @@ fn a_key_that_opens_an_ungranted_chat_stops_the_sequence(cx: &mut TestAppContext
     assert!(
         focus_tags
             .iter()
-            .any(|tag| tag.as_ref() == quill::agent::ui_driver::redact::REGION_CHAT),
+            .any(|tag| tag.as_ref() == oxi::agent::ui_driver::redact::REGION_CHAT),
         "{focus_tags:?}"
     );
     assert_eq!(
@@ -405,7 +405,7 @@ fn a_key_that_opens_an_ungranted_chat_stops_the_sequence(cx: &mut TestAppContext
     let reply = drive(&app, vcx, UiCommand::TypeText { text: "x".into() });
     assert!(refused(&reply, "No text box"), "{reply:?}");
 
-    // Keys that would leave Quill, a node that is not on screen, the
+    // Keys that would leave Oxiplane, a node that is not on screen, the
     // switch off and the pause: refused before anything is sent.
     let chords = parse_sequence("cmd-q").unwrap_or_default();
     let reply = drive(&app, vcx, UiCommand::PressKeys { chords });
@@ -430,7 +430,7 @@ fn a_key_that_opens_an_ungranted_chat_stops_the_sequence(cx: &mut TestAppContext
 
 #[gpui_kit::test]
 fn the_clicked_message_box_is_the_focused_node(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -473,7 +473,7 @@ fn the_clicked_message_box_is_the_focused_node(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn the_composer_send_goes_to_the_agent_path_and_read_only_refuses(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -550,8 +550,8 @@ fn the_composer_send_goes_to_the_agent_path_and_read_only_refuses(cx: &mut TestA
             if let Some(session) = app.demo_session.as_mut() {
                 session.store_composer_draft(
                     ChatId(11),
-                    quill::composer::DraftTopic::Chat,
-                    Some(quill::telegram::ChatDraft::text_only("hi there")),
+                    oxi::composer::DraftTopic::Chat,
+                    Some(oxi::telegram::ChatDraft::text_only("hi there")),
                 );
             }
         })
@@ -563,7 +563,7 @@ fn the_composer_send_goes_to_the_agent_path_and_read_only_refuses(cx: &mut TestA
         &app,
         vcx,
         UiCommand::ComposerSent {
-            account: quill::ids::AccountKey("another-account".into()),
+            account: oxi::ids::AccountKey("another-account".into()),
             chat_id: 11,
             text: "hi there".into(),
         },
@@ -600,7 +600,7 @@ fn the_composer_send_goes_to_the_agent_path_and_read_only_refuses(cx: &mut TestA
 
 #[gpui_kit::test]
 fn a_tool_that_gave_up_gets_nothing_injected(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -656,7 +656,7 @@ fn a_tool_that_gave_up_gets_nothing_injected(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn input_commands_run_one_at_a_time(cx: &mut TestAppContext) {
     use crate::ui::agent_state::Driver;
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -726,7 +726,7 @@ fn input_commands_run_one_at_a_time(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn an_abandoned_input_command_frees_the_driver_and_answers_the_waiting(cx: &mut TestAppContext) {
     use crate::ui::agent_state::Driver;
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -759,7 +759,7 @@ fn an_abandoned_input_command_frees_the_driver_and_answers_the_waiting(cx: &mut 
 }
 
 /// The cost of building the tree every frame, printed for the decision
-/// doc: `cargo test --features demo-capture --bin quill -- --ignored
+/// doc: `cargo test --features demo-capture --bin oxi -- --ignored
 /// --nocapture forced_tree_frame_cost`.
 /// The tree stays forced for a while after a command, so the user may
 /// open any screen under it: GPUI's debug-only tree checks must hold on
@@ -767,7 +767,7 @@ fn an_abandoned_input_command_frees_the_driver_and_answers_the_waiting(cx: &mut 
 /// read it.
 #[gpui_kit::test]
 fn the_forced_tree_builds_on_every_screen(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -787,7 +787,7 @@ fn the_forced_tree_builds_on_every_screen(cx: &mut TestAppContext) {
     vcx.update(|_, cx| {
         app.update(cx, |app, _| {
             app.settings.nav = crate::ui::settings_window::SettingsNav::Page(
-                quill::settings_catalog::Page::AgentAccess,
+                oxi::settings_catalog::Page::AgentAccess,
             );
         })
     });
@@ -831,7 +831,7 @@ fn the_forced_tree_builds_on_every_screen(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 #[ignore]
 fn forced_tree_frame_cost(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -840,7 +840,7 @@ fn forced_tree_frame_cost(cx: &mut TestAppContext) {
     let measure = |vcx: &mut VisualTestContext, forced: bool| {
         vcx.update(|window, _| window.set_a11y_forced(forced));
         vcx.update(|window, cx| window.render_frame(cx));
-        let start = quill::clock::Instant::now();
+        let start = oxi::clock::Instant::now();
         for _ in 0..frames {
             vcx.update(|window, cx| window.render_frame(cx));
         }
@@ -852,7 +852,7 @@ fn forced_tree_frame_cost(cx: &mut TestAppContext) {
     let (nodes, read) = vcx.update(|window, cx| {
         window.set_a11y_forced(true);
         window.render_frame(cx);
-        let start = quill::clock::Instant::now();
+        let start = oxi::clock::Instant::now();
         let nodes = crate::ui::agent_driver_tree::raw_tree(window)
             .map(|tree| tree.nodes.len())
             .unwrap_or(0);
@@ -869,11 +869,11 @@ fn forced_tree_frame_cost(cx: &mut TestAppContext) {
 /// are not gated.
 #[gpui_kit::test]
 fn a_link_resolved_after_the_step_opens_a_granted_chat_only(cx: &mut TestAppContext) {
-    use quill::agent::ui_driver::guard;
-    use quill::ids::ChatId;
-    use quill::state::DeepLinkAction;
+    use oxi::agent::ui_driver::guard;
+    use oxi::ids::ChatId;
+    use oxi::state::DeepLinkAction;
 
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -887,7 +887,7 @@ fn a_link_resolved_after_the_step_opens_a_granted_chat_only(cx: &mut TestAppCont
         post: None,
         story_id: None,
     };
-    let resolved = |app: &Entity<QuillApp>,
+    let resolved = |app: &Entity<OxiApp>,
                     vcx: &mut VisualTestContext,
                     chat: i64,
                     param: &str,
@@ -939,11 +939,11 @@ fn a_link_resolved_after_the_step_opens_a_granted_chat_only(cx: &mut TestAppCont
 /// the agent's.
 #[gpui_kit::test]
 fn a_share_the_user_picks_replaces_an_agents_waiting_open(cx: &mut TestAppContext) {
-    use quill::agent::ui_driver::guard;
-    use quill::ids::ChatId;
-    use quill::state::DeepLinkAction;
+    use oxi::agent::ui_driver::guard;
+    use oxi::ids::ChatId;
+    use oxi::state::DeepLinkAction;
 
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -984,15 +984,15 @@ fn a_share_the_user_picks_replaces_an_agents_waiting_open(cx: &mut TestAppContex
 #[gpui_kit::test]
 fn a_hidden_window_says_so_in_its_state_and_its_missing_frame(cx: &mut TestAppContext) {
     use gpui_kit::WindowVisibility;
-    use quill::agent::ui_driver::bridge::WindowState;
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    use oxi::agent::ui_driver::bridge::WindowState;
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
     grant(11, Scope::ReadWrite);
     let _presence = activity::connect("Test agent");
     settle(vcx);
-    let state = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| match drive(
+    let state = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| match drive(
         app,
         vcx,
         UiCommand::State,
@@ -1023,7 +1023,7 @@ fn a_hidden_window_says_so_in_its_state_and_its_missing_frame(cx: &mut TestAppCo
 /// A right click on a granted row answers with the menu it opened.
 #[gpui_kit::test]
 fn open_menu_answers_with_the_rows_menu(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -1039,7 +1039,7 @@ fn open_menu_answers_with_the_rows_menu(cx: &mut TestAppContext) {
                 && node
                     .tag
                     .as_deref()
-                    .and_then(quill::agent::ui_driver::redact::chat_of_tag)
+                    .and_then(oxi::agent::ui_driver::redact::chat_of_tag)
                     == Some(11)
         })
         .map(|node| node.id.clone())

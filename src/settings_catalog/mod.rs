@@ -1,4 +1,4 @@
-//! Every setting Quill shows, declared once: its stable id, the page and
+//! Every setting Oxiplane shows, declared once: its stable id, the page and
 //! section it sits in, its title and extra search words. The settings pages
 //! render rows from these entries and search ranks the same entries, so a
 //! setting can't be shown without being searchable (tdesktop's

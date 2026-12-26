@@ -1,5 +1,5 @@
 //! The first-run onboarding's state: the intro clip, then the notice that
-//! Quill is experimental, then the highlights, then the layout choice, then
+//! Oxiplane is experimental, then the highlights, then the layout choice, then
 //! sign-in. The screen is
 //! drawn from this value alone (`ui/first_run_ui.rs`).
 #![deny(clippy::indexing_slicing)]
@@ -7,7 +7,7 @@
 use super::motion::{elapsed_since, progress};
 use super::video_player::{PlayState, Transport, VideoPlayer};
 use gpui_kit::Task;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 /// How long the clip takes to rise out of black.
@@ -351,7 +351,7 @@ pub(super) fn outro_start(
 mod tests {
     use super::super::video_player::{PlayState, Transport};
     use super::{FirstRun, OUTRO, Outro, intro_look, outro_start};
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     fn transport(state: PlayState, position: f64) -> Transport {

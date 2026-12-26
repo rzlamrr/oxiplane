@@ -2,25 +2,25 @@
 //! the boxes, the viewer and the chat leave. That every screen field is
 //! gone is `on_screen_tests.rs`.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::{Root, WindowExt};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::composer::DeleteConfirm;
-use quill::ids::{AccountKey, ChatId, MessageId};
+use oxi::composer::DeleteConfirm;
+use oxi::ids::{AccountKey, ChatId, MessageId};
 
 const CHAT: ChatId = ChatId(11);
 
-fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -35,7 +35,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn switch(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn switch(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.switch_account(&AccountKey("other".into()), "", window, cx);
     });
@@ -104,10 +104,10 @@ fn a_switch_closes_the_checkout(cx: &mut TestAppContext) {
     frames(&mut vcx);
     app.update_in(&mut vcx, |app, window, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.checkout = quill::state::CheckoutForm::Loading {
-                request: quill::ids::RequestId(1),
-                invoice: quill::state::PaymentRequest {
-                    invoice: quill::payment_invoice::InputInvoice::Name("demo".into()),
+            session.payments.checkout = oxi::state::CheckoutForm::Loading {
+                request: oxi::ids::RequestId(1),
+                invoice: oxi::state::PaymentRequest {
+                    invoice: oxi::payment_invoice::InputInvoice::Name("demo".into()),
                 },
             };
         }
@@ -119,7 +119,7 @@ fn a_switch_closes_the_checkout(cx: &mut TestAppContext) {
     frames(&mut vcx);
     assert!(!dialog_up(&mut vcx));
     app.read_with(&vcx, |app, _| {
-        assert!(QuillShell::open_dialog_names(app).is_empty());
+        assert!(OxiShell::open_dialog_names(app).is_empty());
     });
 }
 
@@ -128,7 +128,7 @@ fn a_switch_closes_the_checkout(cx: &mut TestAppContext) {
 /// empty, so it cannot send the old account's text.
 #[gpui_kit::test]
 fn a_switch_saves_the_typed_text_and_empties_the_composer(cx: &mut TestAppContext) {
-    use quill::composer::DraftTopic;
+    use oxi::composer::DraftTopic;
     let (app, mut vcx) = new_app(cx, "ready-chats");
     app.update_in(&mut vcx, |app, window, cx| {
         app.select_listed_chat(CHAT, window, cx);
@@ -166,7 +166,7 @@ fn a_switch_closes_boxes_holding_the_old_accounts_ids(cx: &mut TestAppContext) {
         dialog: &'static str,
         /// The `OnScreen` field whose struct holds the flag.
         field: &'static str,
-        open: fn(&QuillApp) -> bool,
+        open: fn(&OxiApp) -> bool,
     }
     let boxes = [
         HeldBox {
@@ -234,7 +234,7 @@ fn a_switch_closes_boxes_holding_the_old_accounts_ids(cx: &mut TestAppContext) {
     frames(&mut vcx);
     assert!(dialog_up(&mut vcx));
     app.read_with(&vcx, |app, _| {
-        let open = QuillShell::open_dialog_names(app);
+        let open = OxiShell::open_dialog_names(app);
         for held in &boxes {
             assert!(
                 (held.open)(app),
@@ -259,7 +259,7 @@ fn a_switch_closes_boxes_holding_the_old_accounts_ids(cx: &mut TestAppContext) {
     frames(&mut vcx);
     assert!(!dialog_up(&mut vcx));
     app.read_with(&vcx, |app, _| {
-        let open = QuillShell::open_dialog_names(app);
+        let open = OxiShell::open_dialog_names(app);
         assert!(open.is_empty(), "still open: {open:?}");
         for held in &boxes {
             assert!(
@@ -283,31 +283,31 @@ fn an_app_wide_dialogs_flag_survives_a_switch(cx: &mut TestAppContext) {
     });
     frames(&mut vcx);
     app.read_with(&vcx, |app, _| {
-        assert!(QuillShell::open_dialog_names(app).contains(&"EmojiSetStyle"));
+        assert!(OxiShell::open_dialog_names(app).contains(&"EmojiSetStyle"));
     });
     switch(&app, &mut vcx);
     frames(&mut vcx);
     app.read_with(&vcx, |app, _| {
         assert!(app.preferences.emoji_style.open, "the flag is the app's");
-        assert!(QuillShell::open_dialog_names(app).contains(&"EmojiSetStyle"));
+        assert!(OxiShell::open_dialog_names(app).contains(&"EmojiSetStyle"));
     });
 }
 
-/// Files handed to Quill from outside wait in the app's own `start_files`,
+/// Files handed to Oxiplane from outside wait in the app's own `start_files`,
 /// so a switch leaves them: the chooser is up for the next account too
 /// (sweep s4-payments-2, 13-037).
 #[gpui_kit::test]
 fn files_waiting_for_a_chat_survive_a_switch(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
     frames(&mut vcx);
-    let file = quill::scratch::process_dir("quill-start-switch").join("file.txt");
+    let file = oxi::scratch::process_dir("oxi-start-switch").join("file.txt");
     let _ = std::fs::write(&file, b"hello");
     app.update(&mut vcx, |app, cx| {
         app.begin_start_files(vec![file.clone()], cx);
     });
     frames(&mut vcx);
     app.read_with(&vcx, |app, _| {
-        assert!(QuillShell::open_dialog_names(app).contains(&"StartFiles"));
+        assert!(OxiShell::open_dialog_names(app).contains(&"StartFiles"));
     });
     switch(&app, &mut vcx);
     frames(&mut vcx);
@@ -317,7 +317,7 @@ fn files_waiting_for_a_chat_survive_a_switch(cx: &mut TestAppContext) {
             std::slice::from_ref(&file),
             "the files wait"
         );
-        assert!(QuillShell::open_dialog_names(app).contains(&"StartFiles"));
+        assert!(OxiShell::open_dialog_names(app).contains(&"StartFiles"));
     });
 }
 
@@ -326,7 +326,7 @@ fn files_waiting_for_a_chat_survive_a_switch(cx: &mut TestAppContext) {
 /// next Reply does not open the chooser.
 #[gpui_kit::test]
 fn a_switch_closes_reply_in_another_chat(cx: &mut TestAppContext) {
-    use quill::composer::ComposerReplyTo;
+    use oxi::composer::ComposerReplyTo;
     let (app, mut vcx) = new_app(cx, "ready-chats");
     app.update_in(&mut vcx, |app, window, cx| {
         app.select_listed_chat(CHAT, window, cx);
@@ -346,7 +346,7 @@ fn a_switch_closes_reply_in_another_chat(cx: &mut TestAppContext) {
     });
     frames(&mut vcx);
     app.read_with(&vcx, |app, _| {
-        assert!(QuillShell::open_dialog_names(app).contains(&"ReplyElsewhere"));
+        assert!(OxiShell::open_dialog_names(app).contains(&"ReplyElsewhere"));
     });
     switch(&app, &mut vcx);
     app.read_with(&vcx, |app, _| {
@@ -365,10 +365,10 @@ fn a_switch_closes_a_dialog_hidden_behind_another(cx: &mut TestAppContext) {
     app.update_in(&mut vcx, |app, window, cx| {
         app.open_giveaway_form(CHAT, None, window, cx);
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.checkout = quill::state::CheckoutForm::Loading {
-                request: quill::ids::RequestId(1),
-                invoice: quill::state::PaymentRequest {
-                    invoice: quill::payment_invoice::InputInvoice::Name("demo".into()),
+            session.payments.checkout = oxi::state::CheckoutForm::Loading {
+                request: oxi::ids::RequestId(1),
+                invoice: oxi::state::PaymentRequest {
+                    invoice: oxi::payment_invoice::InputInvoice::Name("demo".into()),
                 },
             };
         }
@@ -376,7 +376,7 @@ fn a_switch_closes_a_dialog_hidden_behind_another(cx: &mut TestAppContext) {
     });
     frames(&mut vcx);
     app.read_with(&vcx, |app, _| {
-        let open = QuillShell::open_dialog_names(app);
+        let open = OxiShell::open_dialog_names(app);
         assert!(!open.contains(&"Giveaway"), "hidden behind the checkout");
         assert!(app.giveaway.form.is_some());
     });
@@ -385,7 +385,7 @@ fn a_switch_closes_a_dialog_hidden_behind_another(cx: &mut TestAppContext) {
     assert!(!dialog_up(&mut vcx));
     app.read_with(&vcx, |app, _| {
         assert!(app.giveaway.form.is_none());
-        assert!(QuillShell::open_dialog_names(app).is_empty());
+        assert!(OxiShell::open_dialog_names(app).is_empty());
     });
 }
 
@@ -397,14 +397,14 @@ mod session_box_tests;
 #[gpui_kit::test]
 fn a_switch_settles_the_side_column_instead_of_sliding_the_old_panel_out(cx: &mut TestAppContext) {
     use crate::ui::panel_reveal::PanelSet;
-    use quill::state::InfoPanelTarget;
+    use oxi::state::InfoPanelTarget;
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let open = PanelSet {
         info: Some(InfoPanelTarget::User(7)),
         ..PanelSet::default()
     };
     app.update(&mut vcx, |app, _| {
-        let now = quill::clock::Instant::now();
+        let now = oxi::clock::Instant::now();
         app.frame.panels.settle(open, false, now);
         assert_eq!(app.frame.panels.drawn(PanelSet::default(), now), open);
     });
@@ -413,7 +413,7 @@ fn a_switch_settles_the_side_column_instead_of_sliding_the_old_panel_out(cx: &mu
         let drawn = app
             .frame
             .panels
-            .drawn(PanelSet::default(), quill::clock::Instant::now());
+            .drawn(PanelSet::default(), oxi::clock::Instant::now());
         assert!(drawn.is_empty(), "the old account's panel is not drawn");
     });
 }
@@ -448,7 +448,7 @@ fn closing_a_chat_window_drops_its_toast_entry(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn ending_a_selection_does_not_say_the_forward_was_cancelled(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-chats");
-    let note = |app: &QuillApp| app.connection.note().text().to_string();
+    let note = |app: &OxiApp| app.connection.note().text().to_string();
     app.update_in(&mut vcx, |app, window, cx| {
         app.end_selection(window, cx);
         assert!(!note(app).contains("cancel"), "{}", note(app));
@@ -484,8 +484,8 @@ fn an_action_that_closed_a_box_leaves_the_alert_opened_after_it(cx: &mut TestApp
 /// shortcuts, not those of a chat window beside it.
 #[gpui_kit::test]
 fn the_story_viewer_blocks_shortcuts_in_the_main_window_only(cx: &mut TestAppContext) {
-    use quill::ids::FileId;
-    use quill::story_viewer::{StoryViewer, StoryViewerItem, StoryViewerKind};
+    use oxi::ids::FileId;
+    use oxi::story_viewer::{StoryViewer, StoryViewerItem, StoryViewerKind};
     let (app, mut vcx) = new_app(cx, "ready-chats");
     frames(&mut vcx);
     let item = StoryViewerItem {

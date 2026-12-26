@@ -1,4 +1,4 @@
-//! QuillApp struct definition and core app queries.
+//! OxiApp struct definition and core app queries.
 
 use super::connect_ui::ConnectStage;
 use super::demo::demo_media_allowlist;
@@ -6,13 +6,13 @@ use super::synthetic::SyntheticChat;
 use gpui_kit::component::menu::AppMenuBar;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::connect::LiveConnect;
-use quill::credentials::TelegramCredentials;
-use quill::settings::{AppearancePrefs, ChatPrefs};
-use quill::state::Session;
-use quill::telegram::envelope::AuthorizationState;
+use oxi::connect::LiveConnect;
+use oxi::credentials::TelegramCredentials;
+use oxi::settings::{AppearancePrefs, ChatPrefs};
+use oxi::state::Session;
+use oxi::telegram::envelope::AuthorizationState;
 use std::path::PathBuf;
-pub struct QuillApp {
+pub struct OxiApp {
     /// The UI of the account on screen, replaced whole on a switch
     /// (`ui/on_screen.rs`). Its fields read through the app
     /// (`self.chat_list`, `self.history`, ...).
@@ -20,7 +20,7 @@ pub struct QuillApp {
     /// The app's players: audio engine, sticker and emoji players, inline
     /// and userpic videos, speed and volume (`ui/players_state.rs`).
     pub(super) players: super::players_state::PlayersUi,
-    /// Notification delivery: OS clicks, reply targets, sounds and Quill's
+    /// Notification delivery: OS clicks, reply targets, sounds and Oxiplane's
     /// notification windows (`ui/notify_delivery_state.rs`).
     pub(super) delivery: super::notify_delivery_state::NotifyDelivery,
     /// What Settings keeps for the process: shortcuts, appearance, themes,
@@ -34,7 +34,7 @@ pub struct QuillApp {
     /// The first-run onboarding before sign-in (`ui/first_run_state.rs`).
     pub(super) first_run: super::first_run_state::FirstRun,
     /// Window and per-frame bookkeeping: animation demand, focus restore, quit guard (`ui/frame_state.rs`).
-    /// Boxed: at 3.6 KB it would push `QuillApp` past the main-thread stack budget.
+    /// Boxed: at 3.6 KB it would push `OxiApp` past the main-thread stack budget.
     pub(super) frame: Box<super::frame_state::FrameUi>,
     /// The next send's attachments and options, per account, chat and topic (`ui/composer_sends.rs`).
     pub(super) composer_sends: super::composer_sends::ComposerSends,
@@ -42,7 +42,7 @@ pub struct QuillApp {
     pub(super) language: super::language_state::LanguageUi,
     /// The synthetic mode's authorization state and the demo's sign-in inputs flag (`ui/auth_state.rs`).
     pub(super) auth_demo: super::auth_state::AuthDemo,
-    /// Files sent to Quill from outside (`ui/start_files_state.rs`).
+    /// Files sent to Oxiplane from outside (`ui/start_files_state.rs`).
     pub(super) start_files: super::start_files_state::StartFilesUi,
     /// The title bar update pill's motion (`ui/update_pill.rs`).
     pub(super) update_pill: super::update_pill::UpdatePill,
@@ -108,7 +108,7 @@ pub(super) enum PaneMode {
 }
 
 /// Slice CL2: chat-list category filter (TGX `ChatFilter` unread /
-/// archive categories). View state on `QuillApp`, not the session —
+/// archive categories). View state on `OxiApp`, not the session —
 /// it filters the already-loaded model, never the server query.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum ChatListFilter {
@@ -136,8 +136,8 @@ pub(super) enum ChatCategory {
 impl ChatCategory {
     pub(super) const ALL: [Self; 3] = [Self::Private, Self::Groups, Self::Channels];
 
-    pub(super) fn holds(self, kind: &quill::telegram::envelope::ChatKind) -> bool {
-        use quill::telegram::envelope::ChatKind;
+    pub(super) fn holds(self, kind: &oxi::telegram::envelope::ChatKind) -> bool {
+        use oxi::telegram::envelope::ChatKind;
         match self {
             Self::Private => matches!(kind, ChatKind::Private { .. }),
             Self::Groups => matches!(
@@ -156,7 +156,7 @@ impl ChatCategory {
 pub(super) fn pane_placeholder(
     title: &'static str,
     body: impl Into<SharedString>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement {
     div()
         .id(title)
@@ -174,13 +174,13 @@ pub(super) fn pane_placeholder(
         )
 }
 
-impl Focusable for QuillApp {
+impl Focusable for OxiApp {
     fn focus_handle(&self, _cx: &App) -> FocusHandle {
         self.focus_sidebar.clone()
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub fn new(
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -249,7 +249,7 @@ impl QuillApp {
         if primary.is_empty() {
             primary
         } else {
-            quill::voice::with_capture_root(quill::animation::with_gif_frame_cache(primary))
+            oxi::voice::with_capture_root(oxi::animation::with_gif_frame_cache(primary))
         }
     }
 
@@ -269,7 +269,7 @@ impl QuillApp {
     }
 }
 
-impl Drop for QuillApp {
+impl Drop for OxiApp {
     fn drop(&mut self) {
         self.stop_animation_playback();
         self.stop_sticker_playback();

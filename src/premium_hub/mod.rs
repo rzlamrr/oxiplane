@@ -547,7 +547,7 @@ pub struct PremiumHub {
     pub premium_box: Option<premium_box::PremiumBox>,
     /// `premium_bot_username` / `premium_invoice_slug` from the app config.
     pub purchase: purchase::PremiumPurchase,
-    /// Where Quill links out to Fragment (`fragment_prefixes`, `whitelisted_domains`).
+    /// Where Oxiplane links out to Fragment (`fragment_prefixes`, `whitelisted_domains`).
     pub fragment: fragment::FragmentConfig,
     /// The collectible username or phone number whose box is open.
     pub collectible: Option<crate::collectible_info::CollectibleLookup>,

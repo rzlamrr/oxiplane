@@ -2,10 +2,10 @@
 //! `country_select_box.cpp`): country picker with search, as-you-type
 //! international formatting, resend countdown, "Wrong number?", the
 //! banned-number box and flood countdowns. The pure logic lives in
-//! `quill::phone` and `quill::signin`.
+//! `oxi::phone` and `oxi::signin`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::signin_clock::{ErrorClock, StepClock, Ticker};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -13,13 +13,13 @@ use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea};
 use gpui_kit::component::popover::Popover;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::auth::AuthView;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr};
-use quill::phone::{self, Country};
-use quill::signin;
-use quill::state::{Answer, AuthRequestError};
-use quill::telegram::envelope::{AuthorizationState, EmailResetState};
+use oxi::auth::AuthView;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr};
+use oxi::phone::{self, Country};
+use oxi::signin;
+use oxi::state::{Answer, AuthRequestError};
+use oxi::telegram::envelope::{AuthorizationState, EmailResetState};
 use std::time::Duration;
 
 /// The country list under the 380 px sign-in card's button.
@@ -104,7 +104,7 @@ pub(super) struct SignInUi {
 }
 
 impl SignInUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(tr(keys::Q_OPS_SEARCH)));
         cx.subscribe_in(
             &search,
@@ -187,7 +187,7 @@ pub(super) fn demo_country_fixtures() -> Vec<Country> {
     ]
 }
 
-impl QuillApp {
+impl OxiApp {
     fn signin_countries(&self) -> Vec<Country> {
         match self.live.as_ref() {
             Some(live) => live
@@ -276,7 +276,7 @@ impl QuillApp {
         let Some(code) = self
             .pending_deep_link
             .as_ref()
-            .and_then(|queued| quill::deep_link_types::login_code_from_link(&queued.link))
+            .and_then(|queued| oxi::deep_link_types::login_code_from_link(&queued.link))
         else {
             return;
         };
@@ -509,7 +509,7 @@ impl QuillApp {
         if locked {
             self.arm_signin_tick(cx);
         }
-        if err.class == quill::telegram::envelope::ErrorClass::PhoneBanned {
+        if err.class == oxi::telegram::envelope::ErrorClass::PhoneBanned {
             if !self.auth_ui.signin.error_clock.banner_dismissed() {
                 out.push(self.banned_box(cx));
             }
@@ -567,7 +567,7 @@ impl QuillApp {
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 let url = signin::banned_help_mailto(
                                     &phone,
-                                    quill::version::APP,
+                                    oxi::version::APP,
                                     std::env::consts::OS,
                                 );
                                 this.open_link(&url, cx);
@@ -884,7 +884,7 @@ impl QuillApp {
 #[cfg(test)]
 mod phone_step_tests {
     use super::PhoneStep;
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
 
     /// A number TDLib rejects leaves the old number on the code step.
     #[test]

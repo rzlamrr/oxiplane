@@ -1,14 +1,14 @@
 //! An incoming call on the account on screen rings from the poll, while
-//! no window draws (Quill hidden or closed to the Dock).
-use crate::ui::app::QuillApp;
+//! no window draws (Oxiplane hidden or closed to the Dock).
+use crate::ui::app::OxiApp;
 use crate::ui::call_sounds::CallSound;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::telegram::envelope::CallState;
+use oxi::telegram::envelope::CallState;
 
 #[gpui_kit::test]
 fn an_incoming_call_rings_before_any_window_draws(cx: &mut TestAppContext) {
@@ -18,7 +18,7 @@ fn an_incoming_call_rings_before_any_window_draws(cx: &mut TestAppContext) {
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -26,11 +26,11 @@ fn an_incoming_call_rings_before_any_window_draws(cx: &mut TestAppContext) {
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone();
-    let Some(app): Option<Entity<QuillApp>> = app else {
+    let Some(app): Option<Entity<OxiApp>> = app else {
         panic!("the window builder did not run");
     };
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
@@ -45,7 +45,7 @@ fn an_incoming_call_rings_before_any_window_draws(cx: &mut TestAppContext) {
             panic!("the demo has a call");
         };
         call.is_outgoing = false;
-        call.progress = quill::state::CallProgress::Signaling(CallState::Pending {
+        call.progress = oxi::state::CallProgress::Signaling(CallState::Pending {
             is_created: true,
             is_received: true,
         });

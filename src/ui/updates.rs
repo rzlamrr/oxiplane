@@ -1,12 +1,12 @@
 //! Release checks run off the UI thread. One button carries the update
-//! through its steps (`UpdateControl`): Check for updates, Update Quill,
+//! through its steps (`UpdateControl`): Check for updates, Update Oxiplane,
 //! the download, Restart to update. It sits in Settings and, while there is
-//! an update to act on, in the title bar beside search (`update_pill`). Quill checks at launch and every few hours, and downloads a
+//! an update to act on, in the title bar beside search (`update_pill`). Oxiplane checks at launch and every few hours, and downloads a
 //! new release without a click; a downloaded update also installs the next
-//! time Quill starts (`update_install::apply_on_start`). Quill never
+//! time Oxiplane starts (`update_install::apply_on_start`). Oxiplane never
 //! restarts itself.
 #![deny(clippy::indexing_slicing)]
-use super::QuillApp;
+use super::OxiApp;
 use crate::ui::settings_window::rows::{group, icon_row};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -15,20 +15,20 @@ use gpui_kit::component::progress::Progress as ProgressBar;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::updater::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::updater::{
     ChangelogBanner, DownloadProgress, Job, UpdateControl, UpdateState, check_latest_release,
 };
 use std::time::Duration;
 
-/// How long Quill waits for its own quit after handing the update over.
+/// How long Oxiplane waits for its own quit after handing the update over.
 const RESTART_GIVE_UP: Duration = Duration::from_secs(30);
 
-/// How often a running Quill looks for a new release.
+/// How often a running Oxiplane looks for a new release.
 const RECHECK_EVERY: Duration = Duration::from_secs(4 * 60 * 60);
 
-impl QuillApp {
-    /// "Updated to Quill X" stays until the user has seen the changelog
+impl OxiApp {
+    /// "Updated to Oxiplane X" stays until the user has seen the changelog
     /// (`acknowledge_changelog`): a check would replace it without that, and
     /// the banner would come back at the next launch. So no check, from the
     /// button or the timer, starts over it.
@@ -40,7 +40,7 @@ impl QuillApp {
     /// instead of `Failed`: the kept release stays on offer.
     fn check_for_updates_keeping(
         &mut self,
-        kept: Option<quill::updater::ReleaseInfo>,
+        kept: Option<oxi::updater::ReleaseInfo>,
         cx: &mut Context<Self>,
     ) {
         if !matches!(
@@ -92,9 +92,9 @@ impl QuillApp {
         }
     }
 
-    /// Checks at launch, then every few hours while Quill runs (tdesktop's
+    /// Checks at launch, then every few hours while Oxiplane runs (tdesktop's
     /// updater rechecks on a timer too). There is no launch check when the
-    /// session opens on "Updated to Quill X"; a check only starts when
+    /// session opens on "Updated to Oxiplane X"; a check only starts when
     /// nothing is in flight (`check_for_updates`).
     pub(super) fn start_update_checks(&mut self, cx: &mut Context<Self>) {
         if self.preferences.update_state == UpdateState::Idle {
@@ -133,7 +133,7 @@ impl QuillApp {
         }
         if let Some(release) = UpdateControl::auto_download(
             &self.preferences.update_state,
-            quill::update_install::self_update_availability(),
+            oxi::update_install::self_update_availability(),
         ) {
             self.download_update(release, cx);
         }
@@ -145,7 +145,7 @@ impl QuillApp {
     /// (`auto_download_update`).
     pub(super) fn finish_update_download(
         &mut self,
-        release: quill::updater::ReleaseInfo,
+        release: oxi::updater::ReleaseInfo,
         progress: &DownloadProgress,
         result: Result<std::path::PathBuf, &'static str>,
         cx: &mut Context<Self>,
@@ -177,7 +177,7 @@ impl QuillApp {
     pub(super) fn update_control(&self) -> UpdateControl {
         UpdateControl::of(
             &self.preferences.update_state,
-            quill::update_install::self_update_availability(),
+            oxi::update_install::self_update_availability(),
         )
     }
 
@@ -205,8 +205,8 @@ impl QuillApp {
 
     /// Downloads, verifies and stages `release` in the background; the
     /// button then offers "Restart to update", and the next start applies it
-    /// too (`update_install::apply_on_start`). Quill never restarts itself.
-    fn download_update(&mut self, release: quill::updater::ReleaseInfo, cx: &mut Context<Self>) {
+    /// too (`update_install::apply_on_start`). Oxiplane never restarts itself.
+    fn download_update(&mut self, release: oxi::updater::ReleaseInfo, cx: &mut Context<Self>) {
         if matches!(
             self.preferences.update_state,
             UpdateState::Downloading(..) | UpdateState::Installing(..) | UpdateState::Staged(..)
@@ -217,7 +217,7 @@ impl QuillApp {
         let download_release = release.clone();
         let download_progress = progress.clone();
         let download = cx.background_executor().spawn(async move {
-            quill::update_install::download_and_stage(&download_release, &download_progress)
+            oxi::update_install::download_and_stage(&download_release, &download_progress)
         });
         let held = progress.clone();
         let stage_release = release.clone();
@@ -239,7 +239,7 @@ impl QuillApp {
             return;
         };
         let release = release.clone();
-        match quill::update_install::hand_off(plan) {
+        match oxi::update_install::hand_off(plan) {
             Ok(()) => {
                 // A quit that never lands must not leave the button hidden
                 // for good: the watch ends the stage in InstallFailed.
@@ -274,12 +274,12 @@ impl QuillApp {
             UpdateControl::Check { .. } | UpdateControl::ChangelogPending => {
                 tr(keys::Q_OPS_CHECK_FOR_UPDATES).into()
             }
-            UpdateControl::Install(_) => tr(keys::Q_OPS_UPDATE_QUILL).into(),
+            UpdateControl::Install(_) => tr(keys::Q_OPS_UPDATE_OXI).into(),
             UpdateControl::Progress { progress, total } => tr_with(
                 keys::Q_OPS_DOWNLOADING_UPDATE,
                 &[(
                     "progress",
-                    quill::updater::progress_text(progress.bytes(), *total).as_str(),
+                    oxi::updater::progress_text(progress.bytes(), *total).as_str(),
                 )],
             )
             .into(),
@@ -339,21 +339,21 @@ impl QuillApp {
             .gap_2()
             .child(
                 div()
-                    .id("quill-updates-heading")
+                    .id("oxi-updates-heading")
                     .role(Role::Heading)
-                    .aria_label(tr(keys::Q_OPS_QUILL_UPDATES))
+                    .aria_label(tr(keys::Q_OPS_OXI_UPDATES))
                     .font_semibold()
-                    .child(tr(keys::Q_OPS_QUILL_UPDATES)),
+                    .child(tr(keys::Q_OPS_OXI_UPDATES)),
             )
             .child(
                 div()
-                    .id("quill-update-status")
+                    .id("oxi-update-status")
                     .role(Role::Label)
                     .aria_label(status.clone())
                     .text_sm()
                     .child(status),
             )
-            .children(Self::update_progress_bar("quill-update-progress", &control))
+            .children(Self::update_progress_bar("oxi-update-progress", &control))
             .child(
                 self.setting_stand_in(
                     self.known_release().is_none(),
@@ -371,7 +371,7 @@ impl QuillApp {
                                 ),
                                 |row| {
                                     row.child(self.update_control_button(
-                                        "quill-update-button",
+                                        "oxi-update-button",
                                         &control,
                                         cx,
                                     ))
@@ -394,7 +394,7 @@ impl QuillApp {
                     Button::new("acknowledge-update-changelog")
                         .label(tr(keys::Q_OPS_DISMISS_CHANGELOG))
                         .on_click(cx.listener(|this, _, _, cx| {
-                            match quill::update_install::acknowledge_changelog() {
+                            match oxi::update_install::acknowledge_changelog() {
                                 Ok(()) => this.preferences.update_state = UpdateState::UpToDate,
                                 Err(_) => this.set_note(StatusNote::error(tr(
                                     keys::Q_OPS_COULD_NOT_SAVE_CHANGELOG_DISMISSAL,
@@ -409,7 +409,7 @@ impl QuillApp {
     }
 
     /// The release the state is about, if any.
-    fn known_release(&self) -> Option<&quill::updater::ReleaseInfo> {
+    fn known_release(&self) -> Option<&oxi::updater::ReleaseInfo> {
         match &self.preferences.update_state {
             UpdateState::Available(release)
             | UpdateState::Downloading(release, ..)
@@ -438,7 +438,7 @@ impl QuillApp {
         }
         let url = self.known_release()?.url.clone();
         Some(
-            Button::new("open-quill-release")
+            Button::new("open-oxi-release")
                 .label(tr(keys::Q_OPS_VIEW_RELEASE_ON_GITHUB))
                 .ghost()
                 .on_click(cx.listener(move |this, _, _, cx| this.open_link(&url, cx)))
@@ -456,7 +456,7 @@ impl QuillApp {
                 .into_any_element()
         } else {
             super::whats_new::release_notes_markdown(
-                "quill-release-notes-text",
+                "oxi-release-notes-text",
                 release.notes.clone(),
             )
         };
@@ -465,7 +465,7 @@ impl QuillApp {
             self.preferences.update_state,
             UpdateState::Available(_) | UpdateState::DownloadFailed(..)
         )
-        .then(quill::update_install::self_update_availability)
+        .then(oxi::update_install::self_update_availability)
         .and_then(Result::err);
         Some(
             div()
@@ -474,14 +474,14 @@ impl QuillApp {
                 .gap_1()
                 .child(
                     div()
-                        .id("quill-release-notes")
-                        .debug_selector(|| "quill-release-notes".into())
+                        .id("oxi-release-notes")
+                        .debug_selector(|| "oxi-release-notes".into())
                         .text_sm()
                         .child(notes),
                 )
                 .children(reason.map(|why| {
                     div()
-                        .id("quill-update-unavailable")
+                        .id("oxi-update-unavailable")
                         .text_xs()
                         .text_color(cx.theme().muted_foreground)
                         .child(tr(why.hint()))
@@ -490,19 +490,19 @@ impl QuillApp {
         )
     }
 
-    /// "About Quill": the app icon and version, the unofficial-client and
+    /// "About Oxiplane": the app icon and version, the unofficial-client and
     /// no-warranty notice, then what's new, sharing, the source and the
     /// bundled open-source license notices.
     pub(in crate::ui) fn about_settings_section(&self, cx: &mut Context<Self>) -> AnyElement {
         let version = tr_with(
-            keys::Q_OPS_QUILL,
-            &[("quill_version_app", (quill::version::APP))],
+            keys::Q_OPS_OXI,
+            &[("oxi_version_app", (oxi::version::APP))],
         );
         let muted = cx.theme().muted_foreground;
         let hero = div()
-            .id("about-quill-heading")
+            .id("about-oxi-heading")
             .role(Role::Group)
-            .aria_label(tr(keys::Q_OPS_ABOUT_QUILL))
+            .aria_label(tr(keys::Q_OPS_ABOUT_OXI))
             .flex()
             .flex_col()
             .items_center()
@@ -512,7 +512,7 @@ impl QuillApp {
             .child(img(super::first_run_ui::logo()).size(px(72.)).mb_2())
             .child(
                 div()
-                    .id("about-quill-version")
+                    .id("about-oxi-version")
                     .role(Role::Label)
                     .aria_label(version.clone())
                     .text_lg()
@@ -521,17 +521,17 @@ impl QuillApp {
             )
             .child(
                 div()
-                    .id("about-quill-disclaimer")
+                    .id("about-oxi-disclaimer")
                     .role(Role::Label)
-                    .aria_label(quill::about::DISCLAIMER)
+                    .aria_label(oxi::about::DISCLAIMER)
                     .max_w(px(460.))
                     .mt_2()
                     .text_xs()
                     .text_center()
                     .text_color(muted)
-                    .child(quill::about::DISCLAIMER),
+                    .child(oxi::about::DISCLAIMER),
             );
-        let hero = self.setting_spot(&["about.version", "about.about_quill"], hero, cx);
+        let hero = self.setting_spot(&["about.version", "about.about_oxi"], hero, cx);
         let rows = [
             self.setting_spot(
                 &["about.whats_new"],
@@ -548,13 +548,13 @@ impl QuillApp {
             self.setting_spot(
                 &["about.share"],
                 icon_row(
-                    "about-share-quill",
+                    "about-share-oxi",
                     IconName::Share2,
-                    tr(keys::Q_SETTINGS_ABOUT_SHARE_QUILL),
+                    tr(keys::Q_SETTINGS_ABOUT_SHARE_OXI),
                     IconName::Copy,
                     cx.listener(|this, _, _, cx| {
                         cx.write_to_clipboard(ClipboardItem::new_string(
-                            quill::about::WEBSITE_URL.to_string(),
+                            oxi::about::WEBSITE_URL.to_string(),
                         ));
                         this.set_status_note(
                             StatusNote::info(tr(keys::Q_SETTINGS_ABOUT_LINK_COPIED)),
@@ -572,7 +572,7 @@ impl QuillApp {
                     IconName::Github,
                     tr(keys::Q_SETTINGS_ABOUT_SOURCE_CODE),
                     IconName::ExternalLink,
-                    cx.listener(|this, _, _, cx| this.open_link(quill::about::SOURCE_URL, cx)),
+                    cx.listener(|this, _, _, cx| this.open_link(oxi::about::SOURCE_URL, cx)),
                     cx,
                 ),
                 cx,
@@ -600,13 +600,13 @@ impl QuillApp {
     }
 
     fn open_license_notices(&mut self, cx: &mut Context<Self>) {
-        match quill::about::bundled_notices() {
+        match oxi::about::bundled_notices() {
             Some(path) => self.open_file_then(&path, cx, published_notices_unless_opened),
-            None => self.open_link(quill::about::NOTICES_URL, cx),
+            None => self.open_link(oxi::about::NOTICES_URL, cx),
         }
     }
 
-    /// "Updated to Quill X" after an update, with its notes; the update
+    /// "Updated to Oxiplane X" after an update, with its notes; the update
     /// itself is offered in the title bar.
     pub(super) fn update_banner(&self, cx: &mut Context<Self>) -> AnyElement {
         if !matches!(self.preferences.update_state, UpdateState::Installed(..)) {
@@ -621,7 +621,7 @@ impl QuillApp {
             .py_1()
             .child(
                 div()
-                    .id("quill-update-banner-message")
+                    .id("oxi-update-banner-message")
                     .role(Role::Label)
                     .aria_label(label.clone())
                     .text_sm()
@@ -658,12 +658,12 @@ impl QuillApp {
 /// The license notices did not open from the app bundle: the published
 /// copy opens in the browser instead.
 pub(super) fn published_notices_unless_opened(
-    this: &mut QuillApp,
+    this: &mut OxiApp,
     opened: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) {
     if !opened {
-        this.open_link(quill::about::NOTICES_URL, cx);
+        this.open_link(oxi::about::NOTICES_URL, cx);
     }
 }
 

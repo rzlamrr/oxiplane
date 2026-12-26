@@ -1,7 +1,7 @@
 //! Screenshot demos: media.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::audio_playback::{apply_ready_audio, apply_ready_voice};
 use crate::ui::composer_ui::apply_ready_stickers;
 use crate::ui::demo::demo_media_allowlist;
@@ -18,8 +18,8 @@ use crate::ui::recording_state::{CaptureFor, CaptureMedia};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::voice::VoiceCapture;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::voice::VoiceCapture;
 use std::sync::atomic::Ordering;
 
 /// A demo's own check of the app's playback logic: a regression prints a
@@ -33,7 +33,7 @@ fn demo_expect(holds: bool, what: &str) {
 register_demos![
     // Music file bubble with title, performer, cover, and Play/Pause.
     DemoSpec::chats("ready-audio", "screenshot demo — audio file playback")
-        .setup(QuillApp::demo_ready_audio),
+        .setup(OxiApp::demo_ready_audio),
     // MED3 downloads-manager demo (injected, no live Telegram): the
     // `ReadyMedia` seed plus an actively downloading document (file 24,
     // 42% through `notes.txt`), a failed document (file 26, "Retry"
@@ -46,13 +46,13 @@ register_demos![
         seed_ready_downloads_session,
         "screenshot demo — downloads manager (injected updates, no live Telegram)"
     )
-    .setup(QuillApp::demo_ready_downloads),
+    .setup(OxiApp::demo_ready_downloads),
     DemoSpec::ready(
         "ready-emoji-packs",
         seed_ready_custom_emoji_session,
         "screenshot demo — custom emoji rendered inline in message text"
     )
-    .setup(QuillApp::demo_ready_emoji_packs),
+    .setup(OxiApp::demo_ready_emoji_packs),
     DemoSpec::chats(
         "ready-gif-playback",
         "screenshot demo — saved GIFs + history playback"
@@ -83,13 +83,13 @@ register_demos![
     .setup(|app, window, cx| app.demo_stickers(StickersDemo::Stickers, window, cx)),
     // Video bubble with Play/Pause in history (injected, no live Telegram).
     DemoSpec::chats("ready-video", "screenshot demo — video bubble playback")
-        .setup(QuillApp::demo_ready_video),
+        .setup(OxiApp::demo_ready_video),
     // Round video note with Play/Pause in history (injected, no live Telegram).
     DemoSpec::chats(
         "ready-video-note",
         "screenshot demo — round video note playback"
     )
-    .setup(QuillApp::demo_ready_video_note),
+    .setup(OxiApp::demo_ready_video_note),
     // A chat with an autoplaying video tile (204, the 12 s clip) and a
     // round video message (611) on the inline players: the video player
     // measurements (`docs/decisions/video-player-inline.md`) and captures.
@@ -97,44 +97,44 @@ register_demos![
         "ready-video-inline",
         "screenshot demo — inline video tile and round video autoplay"
     )
-    .setup(QuillApp::demo_ready_video_inline),
+    .setup(OxiApp::demo_ready_video_inline),
     // Voice record bar + history playback (injected, no live Telegram).
     DemoSpec::chats(
         "ready-voice",
         "screenshot demo — voice record bar + history playback"
     )
-    .setup(QuillApp::demo_ready_voice),
+    .setup(OxiApp::demo_ready_voice),
     // The incoming voice note (90) and the round video (611) not downloaded
     // yet: a press downloads and plays, a second press cancels.
     DemoSpec::chats(
         "ready-media-unloaded",
         "screenshot demo — voice note and round video before download"
     )
-    .setup(QuillApp::demo_ready_media_unloaded),
+    .setup(OxiApp::demo_ready_media_unloaded),
     // The chat's video (204) not downloaded, autoplay off: a press on its
     // play disc opens the viewer, which downloads the clip and plays it
-    // once it lands. `QUILL_DEMO_CLIP_LANDS=1` makes that press in the
+    // once it lands. `OXI_DEMO_CLIP_LANDS=1` makes that press in the
     // setup and lands the file, so the capture shows the clip playing.
     DemoSpec::chats(
         "ready-video-unloaded",
         "screenshot demo — chat video before download, one press plays it"
     )
-    .setup(QuillApp::demo_ready_video_unloaded),
+    .setup(OxiApp::demo_ready_video_unloaded),
     // The incoming voice note playing at ~40%: the waveform scrubber on
-    // the active row and the player bar. `QUILL_DEMO_SEEK_HOVER=<0..1>`
+    // the active row and the player bar. `OXI_DEMO_SEEK_HOVER=<0..1>`
     // puts the pointer over the row's scrubber.
     DemoSpec::chats(
         "ready-voice-playing",
         "screenshot demo — playing voice note with the waveform scrubber"
     )
-    .setup(QuillApp::demo_ready_voice_playing),
+    .setup(OxiApp::demo_ready_voice_playing),
     // Record tapped, camera not up yet: the circle answers with
     // "Starting camera…" (`recording.starting`).
     DemoSpec::chats(
         "ready-starting-camera",
         "screenshot demo — round video circle while the camera starts"
     )
-    .setup(QuillApp::demo_starting_camera),
+    .setup(OxiApp::demo_starting_camera),
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -149,7 +149,7 @@ enum GifsDemo {
     GifPlayback,
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_audio(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -158,8 +158,8 @@ impl QuillApp {
             super::reaction_fixtures::seed_reaction_options(session, ChatId(11), MessageId(801));
         }
         // The demo has no audio device: the engine's explicit simulation plays
-        // the track (`QUILL_DEMO_AUDIO_FAIL=1` shows a failed start instead,
-        // `QUILL_DEMO_AUDIO_STALL=1` makes every seek hang).
+        // the track (`OXI_DEMO_AUDIO_FAIL=1` shows a failed start instead,
+        // `OXI_DEMO_AUDIO_STALL=1` makes every seek hang).
         let track = demo_media_allowlist().join("demo-voice.ogg");
         self.begin_track_playback(
             PlaybackKind::Audio,
@@ -196,10 +196,10 @@ impl QuillApp {
         self.set_note(StatusNote::silent("screenshot demo — voice note · playing"));
     }
 
-    /// `QUILL_DEMO_SEEK_HOVER=<0..1>`: the pointer over the active row's
+    /// `OXI_DEMO_SEEK_HOVER=<0..1>`: the pointer over the active row's
     /// scrubber, at that fraction.
     fn demo_seek_hover(&mut self) {
-        let hover = std::env::var("QUILL_DEMO_SEEK_HOVER")
+        let hover = std::env::var("OXI_DEMO_SEEK_HOVER")
             .ok()
             .and_then(|value| value.trim().parse::<f32>().ok())
             .filter(|at| at.is_finite())
@@ -246,7 +246,7 @@ impl QuillApp {
             session.stickers.gifs.open = false;
             session.stickers.emoji.open = true;
             let pack = |id: i64, title: &str, emojis: &[&str], installed: bool| {
-                quill::telegram::envelope::StickerSetInfo {
+                oxi::telegram::envelope::StickerSetInfo {
                     id,
                     title: title.into(),
                     name: title.into(),
@@ -257,15 +257,15 @@ impl QuillApp {
                     covers: emojis
                         .iter()
                         .enumerate()
-                        .map(|(index, emoji)| quill::telegram::envelope::StickerItem {
+                        .map(|(index, emoji)| oxi::telegram::envelope::StickerItem {
                             custom_emoji_id: Some(id * 10 + index as i64),
                             id: id * 10 + index as i64,
                             set_id: id,
                             emoji: (*emoji).into(),
                             width: 100,
                             height: 100,
-                            format: quill::telegram::envelope::StickerFormat::Webp,
-                            file_id: quill::ids::FileId(0),
+                            format: oxi::telegram::envelope::StickerFormat::Webp,
+                            file_id: oxi::ids::FileId(0),
                             thumb_file_id: None,
                             thumb_width: 0,
                             thumb_height: 0,
@@ -281,7 +281,7 @@ impl QuillApp {
                 pack(2, "Animals", &["🐶", "🐱", "🦊", "🐼"], true),
                 pack(3, "Food and drink", &["🍕", "🍣", "🍩", "☕"], true),
             ]);
-            session.stickers.emoji.lists.trending = quill::emoji::TrendingSets::ready(vec![
+            session.stickers.emoji.lists.trending = oxi::emoji::TrendingSets::ready(vec![
                 pack(4, "Travel", &["✈️", "🏝️", "🗺️", "🚆"], false),
                 pack(5, "Weather", &["☀️", "🌧️", "⛄", "🌈"], false),
                 pack(2, "Animals", &["🐶", "🐱", "🦊", "🐼"], true),
@@ -328,7 +328,7 @@ impl QuillApp {
         for file in [81, 92] {
             session.media.files.update(file, |file| {
                 file.local =
-                    quill::telegram::envelope::LocalFileState::Absent { can_download: true };
+                    oxi::telegram::envelope::LocalFileState::Absent { can_download: true };
             });
         }
     }
@@ -345,9 +345,9 @@ impl QuillApp {
             return;
         };
         let mut waiting = local.clone();
-        waiting.local = quill::telegram::envelope::LocalFileState::Absent { can_download: true };
+        waiting.local = oxi::telegram::envelope::LocalFileState::Absent { can_download: true };
         session.media.files.insert(waiting);
-        if std::env::var_os("QUILL_DEMO_CLIP_LANDS").is_none() {
+        if std::env::var_os("OXI_DEMO_CLIP_LANDS").is_none() {
             return;
         }
         // The press on the chat's disc, then the file landing.
@@ -394,7 +394,7 @@ impl QuillApp {
         {
             let mut waiting = local.clone();
             waiting.local =
-                quill::telegram::envelope::LocalFileState::Absent { can_download: true };
+                oxi::telegram::envelope::LocalFileState::Absent { can_download: true };
             if let Some(session) = self.demo_session.as_mut() {
                 session.media.files.insert(waiting);
             }
@@ -445,16 +445,16 @@ impl QuillApp {
         // The panel's library holds the demo set's contents.
         if let Some(session) = self.demo_session.as_mut() {
             let mut stickers = session.stickers.stickers.selection.stickers.clone();
-            // Performance fixture: `QUILL_DEMO_STICKERS=<n>` fills the
+            // Performance fixture: `OXI_DEMO_STICKERS=<n>` fills the
             // picker with `n` distinct animated stickers (more than the
             // playback cache holds).
-            let extra: i32 = std::env::var("QUILL_DEMO_STICKERS")
+            let extra: i32 = std::env::var("OXI_DEMO_STICKERS")
                 .ok()
                 .and_then(|n| n.parse().ok())
                 .unwrap_or(0);
             if demo == StickersDemo::StickerPlayback && extra > 0 {
                 let seq = std::sync::atomic::AtomicU64::new(session.last_seq);
-                let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+                let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                     self.demo_ui.sink.clone();
                 let root = crate::ui::demo::demo_media_allowlist();
                 for i in 0..extra {
@@ -469,7 +469,7 @@ impl QuillApp {
                         &root.join(name).to_string_lossy(),
                         true,
                     );
-                    if let Some(owned) = quill::telegram::client::copy_and_parse(&json, &seq, &sink)
+                    if let Some(owned) = oxi::telegram::client::copy_and_parse(&json, &seq, &sink)
                     {
                         session.apply(owned);
                     }
@@ -477,11 +477,11 @@ impl QuillApp {
                         break;
                     };
                     item.id = i64::from(id);
-                    item.file_id = quill::ids::FileId(id);
+                    item.file_id = oxi::ids::FileId(id);
                     item.format = if i % 2 == 0 {
-                        quill::telegram::envelope::StickerFormat::Tgs
+                        oxi::telegram::envelope::StickerFormat::Tgs
                     } else {
-                        quill::telegram::envelope::StickerFormat::Webm
+                        oxi::telegram::envelope::StickerFormat::Webm
                     };
                     stickers.push(item);
                 }
@@ -515,7 +515,7 @@ impl QuillApp {
                 .show(crate::ui::media_panel::PanelTab::Gifs, None);
             self.toggle_animation_playback(
                 MessageId(501),
-                quill::ids::FileId(63),
+                oxi::ids::FileId(63),
                 "image/gif".into(),
                 cx,
             );

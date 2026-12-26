@@ -13,9 +13,9 @@ use gpui_kit::{
     App, Context, Entity, IntoElement, ParentElement, Render, Styled, TestAppContext,
     VisualTestContext, Window, div, px,
 };
-use quill::calls::live_video::convert::gradient_frame;
-use quill::calls::live_video::{LiveEnd, LiveFrame, LiveRotation, LiveSink, LiveSource, LiveState};
-use quill::clock::Instant;
+use oxi::calls::live_video::convert::gradient_frame;
+use oxi::calls::live_video::{LiveEnd, LiveFrame, LiveRotation, LiveSink, LiveSource, LiveState};
+use oxi::clock::Instant;
 use std::time::Duration;
 
 /// One tile, 160 × 90, at `top` in a window that clips.

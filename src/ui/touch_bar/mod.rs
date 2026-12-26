@@ -3,7 +3,7 @@
 //!
 //! tdesktop builds it only where there is a Touch Bar, and its experimental
 //! option "Disable Touch Bar (macOS only)." switches it off
-//! (`quill::advanced::experimental::touchbar_disabled`). Windows and Linux
+//! (`oxi::advanced::experimental::touchbar_disabled`). Windows and Linux
 //! have no Touch Bar, so this module is built for macOS only; everything it offers is in the
 //! window on every platform.
 //!
@@ -14,7 +14,7 @@
 
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
-use quill::lang::keys;
+use oxi::lang::keys;
 pub(crate) mod model;
 
 mod mac;
@@ -22,17 +22,17 @@ mod mac;
 #[cfg(feature = "demo-capture")]
 mod tests;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::*;
 use model::{
     Bar, BarInputs, Command, FormatCommand, PickerItem, Pin, PinKind, PinnedPanel, StickerSection,
     Track, ViewerBar,
 };
-use quill::ids::ChatId;
-use quill::media_viewer::MediaViewerKind;
-use quill::send_rights::SendKind;
-use quill::telegram::envelope::AuthorizationState;
+use oxi::ids::ChatId;
+use oxi::media_viewer::MediaViewerKind;
+use oxi::send_rights::SendKind;
+use oxi::telegram::envelope::AuthorizationState;
 
 /// Colors the AppKit side draws with, from the app's palette.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -59,7 +59,7 @@ pub(crate) struct PickerContents {
     pub(crate) files: Vec<(i32, std::path::PathBuf)>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The Touch Bar for the app's current state.
     pub(crate) fn touch_bar_model(&self, window: &Window, cx: &App) -> Bar {
         let inputs = BarInputs {
@@ -287,8 +287,8 @@ impl QuillApp {
             }
             Command::InsertEmoji(emoji) => self.touch_bar_insert_emoji(emoji, window, cx),
             Command::PlayerPlayPause => self.toggle_active_playback(cx),
-            Command::PlayerPrevious => self.player_step(quill::playlist::Step::Previous, cx),
-            Command::PlayerNext => self.player_step(quill::playlist::Step::Next, cx),
+            Command::PlayerPrevious => self.player_step(oxi::playlist::Step::Previous, cx),
+            Command::PlayerNext => self.player_step(oxi::playlist::Step::Next, cx),
             Command::PlayerClose => self.close_player(cx),
             Command::PlayerSeek { fraction, done } => {
                 // tdesktop seeks on release (`finishSeeking`).
@@ -351,7 +351,7 @@ impl QuillApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        use quill::composer::ComposerShortcut;
+        use oxi::composer::ComposerShortcut;
         let shortcut = match format {
             FormatCommand::Bold => ComposerShortcut::Bold,
             FormatCommand::Italic => ComposerShortcut::Italic,
@@ -417,12 +417,12 @@ pub(crate) fn initials(title: &str) -> String {
 }
 
 /// Start mirroring the app into the Touch Bar (macOS with a Touch Bar).
-pub(crate) fn install(demo: bool, window: &mut Window, cx: &mut Context<QuillApp>) {
+pub(crate) fn install(demo: bool, window: &mut Window, cx: &mut Context<OxiApp>) {
     mac::install(demo, window, cx);
 }
 
 /// Mirror the app again after a change that did not notify it (it
 /// mirrors on every app notify by itself).
-pub(crate) fn request_sync(cx: &mut Context<QuillApp>) {
+pub(crate) fn request_sync(cx: &mut Context<OxiApp>) {
     mac::request_sync(cx);
 }

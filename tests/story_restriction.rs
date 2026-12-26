@@ -10,10 +10,10 @@
     reason = "integration test code is exempt (docs/contributing/panic-safety.md)"
 )]
 
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::AccountKey;
-use quill::state::{RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::AccountKey;
+use oxi::state::{RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -95,7 +95,7 @@ fn can_post_story_unknown_error_keeps_generic_failure() {
 }
 
 /// Why the check `request` failed, as the composer would read it.
-fn check_error(session: &Session, request: quill::ids::RequestId) -> Option<&str> {
+fn check_error(session: &Session, request: oxi::ids::RequestId) -> Option<&str> {
     match session.stories.post.check.answer_to(request) {
         Some(Err(reason)) => Some(reason.as_str()),
         _ => None,

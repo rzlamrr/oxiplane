@@ -1,11 +1,11 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 fn field(
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     placeholder: &str,
     value: &str,
 ) -> Entity<TextareaState> {
@@ -111,7 +111,7 @@ pub enum ProfileDialog {
     /// the error beside it; closing it stops the wait.
     Saving {
         dialog: Box<ProfileDialog>,
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         saved: crate::ui::status_note::StatusNote,
     },
     EditContact(EditContactDialog),
@@ -131,12 +131,12 @@ pub enum ProfileDialog {
     /// Confirm setting, suggesting or resetting a contact's photo.
     PersonalPhoto {
         user_id: i64,
-        mode: quill::profile_forms::PersonalPhotoMode,
+        mode: oxi::profile_forms::PersonalPhotoMode,
         path: Option<String>,
     },
     /// Pick why a profile, group or channel photo (`file_id`) is reported.
     ReportPhoto {
-        owner: quill::state::PhotoOwner,
+        owner: oxi::state::PhotoOwner,
         file_id: i32,
     },
     /// Send the game `game_short_name` of `bot_id` to a chat: the picker,
@@ -150,7 +150,7 @@ pub enum ProfileDialog {
     /// the rights to grant or the confirmation.
     AddBot {
         bot_id: i64,
-        invite: quill::bot_invite::Invite,
+        invite: oxi::bot_invite::Invite,
         step: AddBotStep,
     },
 }
@@ -182,7 +182,7 @@ pub(crate) enum AddBotStep {
     Pick,
     Confirm {
         target: i64,
-        rights: quill::telegram::envelope::ChatAdminRights,
+        rights: oxi::telegram::envelope::ChatAdminRights,
     },
 }
 
@@ -218,7 +218,7 @@ impl ProfileDialog {
 impl EditContactDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         user_id: i64,
         first_name: &str,
         last_name: &str,
@@ -246,7 +246,7 @@ impl EditContactDialog {
 impl BirthdayDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         current: Option<(u8, u8, Option<i32>)>,
     ) -> Self {
         Self::with_target(BirthdayTarget::OwnProfile, window, cx, current)
@@ -254,7 +254,7 @@ impl BirthdayDialog {
 
     pub(crate) fn suggest_for(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         user_id: i64,
         name: String,
     ) -> Self {
@@ -269,7 +269,7 @@ impl BirthdayDialog {
     fn with_target(
         target: BirthdayTarget,
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         current: Option<(u8, u8, Option<i32>)>,
     ) -> Self {
         let (day, month, year) = current.map_or_else(Default::default, |(day, month, year)| {

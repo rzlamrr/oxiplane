@@ -2,7 +2,7 @@
 //!
 //! Every interface string has a key: `lng_*` keys are Telegram Desktop's
 //! (their translations come from Telegram's translation platform through
-//! TDLib, `localization_target = "tdesktop"`), `qll_*` keys are Quill's own.
+//! TDLib, `localization_target = "tdesktop"`), `qll_*` keys are Oxiplane's own.
 //! English lives in `lang/en/*.strings`; `build.rs` turns it into the
 //! [`keys`] constants. Call sites use [`tr`], [`trn`], [`tr_with`] and
 //! [`trn_with`]; the chosen pack is a [`Snapshot`] swapped in by

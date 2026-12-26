@@ -1,6 +1,6 @@
 //! Slice parity:auth-multi-account (UI half): the Accounts dialog — list
 //! accounts, switch between them, add a new one, remove a non-active one.
-//! The registry backend lives in `quill::settings` (slice, PR #214). A
+//! The registry backend lives in `oxi::settings` (slice, PR #214). A
 //! switch hands the outgoing client to the background
 //! (`background_accounts`, `parity:notify-all-accounts`), persists the new
 //! active account, and brings that account's background client forward or,
@@ -9,11 +9,11 @@
 //! account → session restore). Hosted in a kit `Dialog` via `window.open_dialog` (the kit
 //! Phase 2 redo pattern). Removing the active account is not offered in
 //! the UI — switch away from it first. Any account can be renamed: the name
-//! is Quill's local label, never sent to Telegram.
+//! is Oxiplane's local label, never sent to Telegram.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
@@ -22,9 +22,9 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr, tr_with};
-use quill::settings::{
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::settings::{
     AccountRecord, active_account, add_account_to_sign_in, list_accounts, rename_account,
     safe_app_root, set_active_account,
 };
@@ -128,7 +128,7 @@ pub(crate) struct AccountsUiState {
 }
 
 impl AccountsUiState {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let add_name = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_OPS_NAME_FOR_THE_NEW_ACCOUNT))
@@ -158,12 +158,12 @@ impl AccountsUiState {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Slice parity:auth-multi-account: open the Accounts dialog. The
     /// registry reads are local and synchronous — no TDLib round-trip.
     pub(crate) fn open_accounts(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Account,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Account,
         ) {
             return;
         }
@@ -244,7 +244,7 @@ impl QuillApp {
     ) {
         // Every route (the switcher, the main menu, the tray, a ringing
         // call's Answer, a notification) ends here.
-        use quill::agent::ui_driver::guard::{self, HardSurface};
+        use oxi::agent::ui_driver::guard::{self, HardSurface};
         if guard::refuse_hard_if_injecting(HardSurface::Account) {
             return;
         }
@@ -276,13 +276,13 @@ impl QuillApp {
         self.clear_device_qr();
         super::spoiler_fx::forget_reveals();
         self.close_accounts(window, cx);
-        // Quill's notification windows point at the account on screen.
+        // Oxiplane's notification windows point at the account on screen.
         self.close_all_notify_windows(cx);
         // `parity:notify-all-accounts`: the outgoing account stays connected
         // in the background, and an account already running there comes
         // forward as it is instead of restarting.
         self.retire_live_to_background(cx);
-        quill::icon_badge::invalidate_icon_badge();
+        oxi::icon_badge::invalidate_icon_badge();
         self.disk_account_switched(key.clone(), cx);
         match self.take_background_live(key, cx) {
             Some(live) => self.adopt_live(live, cx),
@@ -349,7 +349,7 @@ impl QuillApp {
         // Premium account (this build only knows the connected one).
         let premium =
             usize::from(self.session().and_then(|s| s.payments.premium_option) == Some(true));
-        if let Some(note) = quill::signin::add_account_blocker(list_accounts(&root).len(), premium)
+        if let Some(note) = oxi::signin::add_account_blocker(list_accounts(&root).len(), premium)
         {
             self.fail_accounts_dialog(note);
             cx.notify();
@@ -367,9 +367,9 @@ impl QuillApp {
                 // goes again rather than wait in the list for the next
                 // start.
                 if active_account(&root) != key
-                    && let Err(e) = quill::settings::remove_account(&root, &key)
+                    && let Err(e) = oxi::settings::remove_account(&root, &key)
                 {
-                    eprintln!("quill: could not drop the account that was not opened: {e}");
+                    eprintln!("oxi: could not drop the account that was not opened: {e}");
                 }
             }
             Err(e) => {
@@ -630,13 +630,13 @@ impl QuillApp {
     /// kit `Dialog` via `window.open_dialog` (the kit Phase 2 redo
     /// pattern). Esc / backdrop / ✕ clear state via `on_close`.
     pub(crate) fn build_accounts_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Accounts, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Accounts, |this, window, cx| {
                 this.close_accounts(window, cx);
             });
         app.update(cx, |this, cx| {
@@ -681,10 +681,10 @@ impl QuillApp {
                         .child(tr_with(
                             keys::Q_LEFTOVERS_ACCOUNT_LIMIT_ABOUT,
                             &[
-                                ("limit", &(quill::signin::MAX_ACCOUNTS).to_string()),
+                                ("limit", &(oxi::signin::MAX_ACCOUNTS).to_string()),
                                 (
                                     "premium_limit",
-                                    &(quill::signin::MAX_ACCOUNTS_PREMIUM).to_string(),
+                                    &(oxi::signin::MAX_ACCOUNTS_PREMIUM).to_string(),
                                 ),
                             ],
                         )),
@@ -736,7 +736,7 @@ crate::ui::shell::register_dialogs! {
         // other settings-level dialogs (lowest priority band).
         7000,
         |app| app.account.accounts.dialog.is_open(),
-        QuillApp::build_accounts_dialog,
+        OxiApp::build_accounts_dialog,
     )
     .close(|app, window, cx| app.close_accounts(window, cx)),
 }
@@ -745,7 +745,7 @@ crate::ui::shell::register_dialogs! {
 #[cfg(feature = "demo-capture")]
 mod tests {
     use super::{AccountRowEdit, AccountsDialog};
-    use quill::ids::AccountKey;
+    use oxi::ids::AccountKey;
 
     #[test]
     fn the_dialog_value_carries_its_row_question_and_error() {

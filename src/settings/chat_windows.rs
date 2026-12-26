@@ -229,7 +229,7 @@ mod tests {
 
     #[test]
     fn the_file_round_trips_and_a_missing_or_broken_one_is_empty() {
-        let dir = std::env::temp_dir().join(format!("quill-chat-windows-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-chat-windows-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let path = dir.join(FILE_NAME);
         assert_eq!(load_chat_windows_from(&path), ChatWindowsState::default());

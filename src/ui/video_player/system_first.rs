@@ -1,5 +1,5 @@
 //! The system's player first, another decoder for what it can't play (macOS:
-//! AVPlayer, then Quill's FFmpeg;
+//! AVPlayer, then Oxiplane's FFmpeg;
 //! `docs/decisions/claude-av1-video-1729.md`).
 //!
 //! The choice is made per clip, once, from what the system says about the
@@ -10,7 +10,7 @@
 
 use super::transport::{BackendStatus, EngineHealth, Want};
 use super::{Backend, ErrorKind, Picture, PlayerError, Present, Pulled};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 /// What the system's player says about the clip it has read.
@@ -219,7 +219,7 @@ impl Backend for SystemFirst {
                 decoder.error().map(|error| {
                     // Without the libraries the decoder can't say more than
                     // the system did.
-                    if quill::video_decode::available_now() == Some(false) {
+                    if oxi::video_decode::available_now() == Some(false) {
                         refused.clone()
                     } else {
                         error

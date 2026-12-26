@@ -14,7 +14,7 @@
 //! so every existing action and helper works from here.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::format_helpers::format_starts_in;
 use super::group_call_members_view::{GroupCallMembers, ROW_HEIGHT, RowsPlace};
 use super::nested_click::SwallowPress;
@@ -25,10 +25,10 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{ActiveTheme, Icon, Sizable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::state::ActiveGroupCall;
+use oxi::state::ActiveGroupCall;
 
 use crate::ui::app_theme::call_chrome;
-use quill::lang::{Key, keys, tr, tr_with, trn};
+use oxi::lang::{Key, keys, tr, tr_with, trn};
 
 /// lib_ui `colors.palette`.
 pub(super) const BG: u32 = call_chrome::GROUP_SURFACE;
@@ -46,7 +46,7 @@ const CARD_PADDING: f32 = 4.;
 const INVITE_ROW_HEIGHT: f32 = 48.;
 
 /// A member menu entry's effect.
-pub(super) type MemberAction = Box<dyn Fn(&mut QuillApp, &mut Context<QuillApp>)>;
+pub(super) type MemberAction = Box<dyn Fn(&mut OxiApp, &mut Context<OxiApp>)>;
 
 /// What the big button says and does.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -148,7 +148,7 @@ fn breath_at(now_ms: u64, state: MuteButtonView) -> f32 {
     pulsating_between(0.0, 1.0)((now_ms % period) as f32 / period as f32)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The group call window's content, built with the app's context.
     pub(super) fn group_call_panel_body(
         &mut self,
@@ -168,7 +168,7 @@ impl QuillApp {
         };
         let state = mute_state(&call, call.transport.joining());
         let now = self.group_call_now_ms();
-        let still = quill::power_saving::on(quill::power_saving::Flag::Calls);
+        let still = oxi::power_saving::on(oxi::power_saving::Flag::Calls);
         if !still {
             self.request_window_view_tick(panel, window, 30, cx);
         }
@@ -180,7 +180,7 @@ impl QuillApp {
             self.group_call
                 .level_anim
                 .retarget(self_level.clamp(0.0, 1.0), now);
-            quill::calls::audio_level::halo_reach(self.group_call.level_anim.value(now))
+            oxi::calls::audio_level::halo_reach(self.group_call.level_anim.value(now))
         });
         let title = if call.title.is_empty() {
             if call.is_conference() {
@@ -288,7 +288,7 @@ impl QuillApp {
                                     .when(
                                         matches!(
                                             call.paging,
-                                            quill::state::ParticipantPaging::Loading(_)
+                                            oxi::state::ParticipantPaging::Loading(_)
                                         ),
                                         |this| this.opacity(0.5),
                                     )
@@ -421,7 +421,7 @@ impl QuillApp {
             .rtmp
             .clone()
             .filter(|_| !self.refused_while_locked())
-            .map(|quill::calls::rtmp_start::RtmpInfo { url, key }| {
+            .map(|oxi::calls::rtmp_start::RtmpInfo { url, key }| {
                 let copy = |id: &'static str, label: &'static str, copied: Key, value: String| {
                     Button::new(id)
                         .label(label)
@@ -807,10 +807,10 @@ impl QuillApp {
         let stream = super::group_call_stream_layout::uses_stream_layout(call);
         let count = if stream {
             let viewers = i64::from(call.viewer_count.max(1));
-            quill::lang::trn_with(
-                quill::lang::keys::GROUP_CALL_RTMP_VIEWERS,
+            oxi::lang::trn_with(
+                oxi::lang::keys::GROUP_CALL_RTMP_VIEWERS,
                 viewers,
-                &[("count", &quill::premium_hub::group_digits(viewers))],
+                &[("count", &oxi::premium_hub::group_digits(viewers))],
             )
         } else {
             trn(keys::Q_AV_PARTICIPANTS, call.participant_count)
@@ -909,8 +909,8 @@ mod tests {
     use super::{MuteButtonView, mute_state};
     use crate::ui::group_call_members::{member_look, member_status};
     use gpui_kit::assets::IconName;
-    use quill::state::ActiveGroupCall;
-    use quill::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
+    use oxi::state::ActiveGroupCall;
+    use oxi::telegram::envelope::{MessageSender, ParsedGroupCallParticipant};
 
     fn me(muted_by_admin: bool, can_unmute: bool, hand: bool) -> ParsedGroupCallParticipant {
         ParsedGroupCallParticipant {

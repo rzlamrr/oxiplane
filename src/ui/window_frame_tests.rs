@@ -1,7 +1,7 @@
 //! The bar above the window content under both frames, and the settings
 //! switch that only the platforms with a choice show.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::window_frame::{
     FrameTitleBar, set_native, supported, titlebar_hidden, use_native, window_decorations,
@@ -15,7 +15,7 @@ use gpui_kit::{
     ParentElement, Render, StatefulInteractiveElement, Styled, TestAppContext, VisualTestContext,
     Window, WindowControlArea, div, point, px, size,
 };
-use quill::settings_catalog::Page;
+use oxi::settings_catalog::Page;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -161,7 +161,7 @@ fn tags_at(vcx: &mut VisualTestContext, at: gpui_kit::Point<gpui_kit::Pixels>) -
 
 #[gpui_kit::test]
 fn own_frame_keeps_agents_off_the_bar_but_not_off_its_actions(cx: &mut TestAppContext) {
-    use quill::agent::ui_driver::redact::{WINDOW_CHROME, WINDOW_CHROME_CONTENT, on_window_chrome};
+    use oxi::agent::ui_driver::redact::{WINDOW_CHROME, WINDOW_CHROME_CONTENT, on_window_chrome};
     let mut vcx = bar_with(cx, false, true);
     let (Some(action), Some(menu), Some(drag_point)) = (
         vcx.debug_bounds("action"),
@@ -247,7 +247,7 @@ fn the_switch_is_offered_only_where_the_platform_allows_it(cx: &mut TestAppConte
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(900.), px(600.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
         Root::new(view, window, cx)
     });
@@ -265,13 +265,13 @@ fn the_switch_is_offered_only_where_the_platform_allows_it(cx: &mut TestAppConte
 
 #[gpui_kit::test]
 fn hiding_the_menu_bar_blocks_activation_and_dismisses_an_open_menu(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-show-menu-bar");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-show-menu-bar");
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(900.), px(600.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
         Root::new(view, window, cx)
     });
@@ -289,13 +289,13 @@ fn hiding_the_menu_bar_blocks_activation_and_dismisses_an_open_menu(cx: &mut Tes
 
 #[gpui_kit::test]
 fn hiding_the_title_bar_removes_the_top_strip_and_blocks_menu_activation(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-show-title-bar");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-show-title-bar");
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(900.), px(600.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
         Root::new(view, window, cx)
     });
@@ -372,7 +372,7 @@ fn toggling_show_title_bar_in_system_settings_hides_top_bar_and_menu_bar_switch_
     if !supported() {
         return;
     }
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-system-title-bar-switch");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-system-title-bar-switch");
     cx.update(gpui_kit::init);
     cx.update(crate::ui::bind_keys);
     cx.update(crate::ui::setup_app_menus);
@@ -380,7 +380,7 @@ fn toggling_show_title_bar_in_system_settings_hides_top_bar_and_menu_bar_switch_
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-settings-system");
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
         Root::new(view, window, cx)
     });
@@ -561,7 +561,7 @@ fn traffic_lights_stay_centred_on_a_shorter_bar() {
 fn a_bare_strip_takes_the_line_away_and_a_lined_one_keeps_it(_cx: &mut TestAppContext) {
     use crate::ui::chrome::frames::title_strip;
     use gpui_kit::component::TitleBar;
-    use quill::layout_style::Look;
+    use oxi::layout_style::Look;
     let bottom = |mut this: gpui_kit::Div| this.style().border_widths.bottom;
     let row = || div().border_b_1();
     assert_eq!(bottom(title_strip(row(), Look::Lines)), Some(px(1.).into()));

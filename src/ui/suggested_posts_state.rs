@@ -7,8 +7,8 @@
 use crate::ui::scheduled::TimePicker;
 use gpui_kit::component::input::InputState;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::suggested_posts::{SuggestMode, SuggestedPrice};
+use oxi::ids::{ChatId, MessageId};
+use oxi::suggested_posts::{SuggestMode, SuggestedPrice};
 
 /// What a price or time choice is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

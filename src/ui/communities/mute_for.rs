@@ -4,12 +4,12 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_community_mute_for(
         &mut self,
         community_id: i64,
@@ -36,13 +36,13 @@ impl QuillApp {
     }
 
     fn build_community_mute_for_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CommunityMuteFor, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CommunityMuteFor, |this, _, cx| {
                 this.flush_and_close_community_box(cx)
             });
         app.update(cx, |this, cx| {
@@ -99,7 +99,7 @@ crate::ui::shell::register_dialogs! {
     CommunityMuteFor => DialogSpec::new(
         5417,
         |app| matches!(app.admin.community.flow.open, Some(CommunityBox::MuteFor { .. })),
-        QuillApp::build_community_mute_for_dialog,
+        OxiApp::build_community_mute_for_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
 }

@@ -8,9 +8,9 @@
 use super::video_editor::VideoEditorDialog;
 use super::video_player::VideoPlayer;
 use gpui_kit::Task;
-use quill::lang::{keys, tr};
-use quill::video_edit::{Crop, VideoEdits, VideoSource};
-use quill::video_timeline::Timeline;
+use oxi::lang::{keys, tr};
+use oxi::video_edit::{Crop, VideoEdits, VideoSource};
+use oxi::video_timeline::Timeline;
 
 pub(super) enum EditorStage {
     /// The probe is reading the file; its task is held here, so closing
@@ -234,7 +234,7 @@ impl VideoEditorDialog {
     pub(super) fn note(&self) -> Option<String> {
         match &self.stage {
             EditorStage::Reading { .. } => Some(tr(keys::Q_AV_READING_THE_VIDEO).into()),
-            EditorStage::Unreadable => Some(tr(keys::Q_AV_THIS_ISNT_A_VIDEO_QUILL).into()),
+            EditorStage::Unreadable => Some(tr(keys::Q_AV_THIS_ISNT_A_VIDEO_OXI).into()),
             EditorStage::Ready { note, .. } => note.clone(),
             EditorStage::Encoding { .. } => Some(tr(keys::Q_AV_PREPARING_THE_VIDEO).into()),
         }

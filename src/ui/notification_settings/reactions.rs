@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Parity slice: apply a reaction-notification source
     /// (`setReactionNotificationSettings`).
     pub(in crate::ui) fn apply_reaction_source(

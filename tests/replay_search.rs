@@ -6,7 +6,7 @@ use replay_common::*;
 #[test]
 fn replay_global_search_happy_empty_and_error() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -32,7 +32,7 @@ fn replay_global_search_happy_empty_and_error() {
     );
     assert_eq!(
         session.search.search.status(),
-        quill::state::SearchStateView::Ready
+        oxi::state::SearchStateView::Ready
     );
     assert!(session.search.search.is_recents());
     assert_eq!(session.search.search.chat_ids[0].0, 7);
@@ -64,12 +64,12 @@ fn replay_global_search_happy_empty_and_error() {
     );
     assert_eq!(
         session.search.search.status(),
-        quill::state::SearchStateView::Ready
+        oxi::state::SearchStateView::Ready
     );
     assert_eq!(session.search.search.chat_ids[0].0, 7);
     assert_eq!(session.search.search.public_chat_ids[0].0, 4242);
-    session.promote_search_message(quill::ids::ChatId(7), quill::ids::MessageId(50));
-    session.open_chat(quill::ids::ChatId(7));
+    session.promote_search_message(oxi::ids::ChatId(7), oxi::ids::MessageId(50));
+    session.open_chat(oxi::ids::ChatId(7));
     assert!(
         session
             .histories
@@ -104,7 +104,7 @@ fn replay_global_search_happy_empty_and_error() {
     );
     assert_eq!(
         session.search.search.status(),
-        quill::state::SearchStateView::Empty
+        oxi::state::SearchStateView::Empty
     );
 
     session.search.search.begin_query("nope");
@@ -132,12 +132,12 @@ fn replay_global_search_happy_empty_and_error() {
     );
     assert_eq!(
         session.search.search.status(),
-        quill::state::SearchStateView::Failed
+        oxi::state::SearchStateView::Failed
     );
     session.close_search();
     assert_eq!(
         session.search.search.status(),
-        quill::state::SearchStateView::Closed
+        oxi::state::SearchStateView::Closed
     );
     assert!(!sink.rendered().contains("CANARY_REPLAY"));
 }
@@ -145,7 +145,7 @@ fn replay_global_search_happy_empty_and_error() {
 #[test]
 fn replay_chat_search_generation_jump_and_empty() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -159,11 +159,11 @@ fn replay_chat_search_generation_jump_and_empty() {
             r#"{"@type":"updateNewMessage","message":{"id":50,"chat_id":7,"is_outgoing":false,"content":{"@type":"messageText","text":{"@type":"formattedText","text":"hello already loaded","entities":[]}}}}"#,
         ],
     );
-    session.open_chat(quill::ids::ChatId(7));
+    session.open_chat(oxi::ids::ChatId(7));
     assert!(session.open_chat_search());
     session.search.chat_search.begin_query("hello");
     let extra =
-        session.request_chat_search(RequestPurpose::SearchChatMessages, quill::ids::ChatId(7));
+        session.request_chat_search(RequestPurpose::SearchChatMessages, oxi::ids::ChatId(7));
     session.search.chat_search.searching(extra);
     apply_all_seq(
         &mut session,
@@ -176,16 +176,16 @@ fn replay_chat_search_generation_jump_and_empty() {
     );
     assert_eq!(
         session.search.chat_search.status(),
-        quill::state::SearchStateView::Ready
+        oxi::state::SearchStateView::Ready
     );
     assert_eq!(session.search.chat_search.hits().len(), 2);
     assert_eq!(
-        session.begin_chat_search_jump(quill::ids::MessageId(50)),
-        quill::state::ChatSearchJumpNeed::AlreadyReady
+        session.begin_chat_search_jump(oxi::ids::MessageId(50)),
+        oxi::state::ChatSearchJumpNeed::AlreadyReady
     );
-    let quill::state::ChatSearchJumpNeed::LoadAround {
+    let oxi::state::ChatSearchJumpNeed::LoadAround {
         request: around, ..
-    } = session.begin_chat_search_jump(quill::ids::MessageId(40))
+    } = session.begin_chat_search_jump(oxi::ids::MessageId(40))
     else {
         panic!("40 is outside the loaded window");
     };
@@ -200,8 +200,8 @@ fn replay_chat_search_generation_jump_and_empty() {
     );
     assert_eq!(
         session.search.chat_search.jump,
-        quill::state::ChatSearchJump::Ready {
-            message_id: quill::ids::MessageId(40)
+        oxi::state::ChatSearchJump::Ready {
+            message_id: oxi::ids::MessageId(40)
         }
     );
     assert!(
@@ -209,16 +209,16 @@ fn replay_chat_search_generation_jump_and_empty() {
             .histories
             .get(&7)
             .unwrap()
-            .contains(quill::ids::MessageId(39))
+            .contains(oxi::ids::MessageId(39))
     );
 
     session.search.chat_search.begin_query("old");
     let stale_extra =
-        session.request_chat_search(RequestPurpose::SearchChatMessages, quill::ids::ChatId(7));
+        session.request_chat_search(RequestPurpose::SearchChatMessages, oxi::ids::ChatId(7));
     session.search.chat_search.searching(stale_extra);
     session.search.chat_search.begin_query("new");
     let fresh_extra =
-        session.request_chat_search(RequestPurpose::SearchChatMessages, quill::ids::ChatId(7));
+        session.request_chat_search(RequestPurpose::SearchChatMessages, oxi::ids::ChatId(7));
     session.search.chat_search.searching(fresh_extra);
     apply_all_seq(
         &mut session,
@@ -231,13 +231,13 @@ fn replay_chat_search_generation_jump_and_empty() {
     );
     assert_eq!(
         session.search.chat_search.status(),
-        quill::state::SearchStateView::Searching
+        oxi::state::SearchStateView::Searching
     );
     assert!(session.search.chat_search.hits().is_empty());
 
     session.search.chat_search.begin_query("zzz");
     let empty_extra =
-        session.request_chat_search(RequestPurpose::SearchChatMessages, quill::ids::ChatId(7));
+        session.request_chat_search(RequestPurpose::SearchChatMessages, oxi::ids::ChatId(7));
     session.search.chat_search.searching(empty_extra);
     apply_all_seq(
         &mut session,
@@ -250,14 +250,14 @@ fn replay_chat_search_generation_jump_and_empty() {
     );
     assert_eq!(
         session.search.chat_search.status(),
-        quill::state::SearchStateView::Empty
+        oxi::state::SearchStateView::Empty
     );
 
     let open_chat = session.open_chat_id();
     session.close_chat_search();
     assert_eq!(
         session.search.chat_search.status(),
-        quill::state::SearchStateView::Closed
+        oxi::state::SearchStateView::Closed
     );
     assert_eq!(session.open_chat_id(), open_chat);
     assert!(
@@ -265,7 +265,7 @@ fn replay_chat_search_generation_jump_and_empty() {
             .histories
             .get(&7)
             .unwrap()
-            .contains(quill::ids::MessageId(40))
+            .contains(oxi::ids::MessageId(40))
     );
     assert!(!sink.rendered().contains("CANARY_REPLAY"));
 }

@@ -54,7 +54,7 @@ impl QuotableText {
 
     /// The quotable text of `content` where its formatting is known: a text
     /// message, a media caption, or a rich message whose quotable texts
-    /// Quill could read. `None` otherwise.
+    /// Oxiplane could read. `None` otherwise.
     pub fn of(content: &MessageContent) -> Option<Self> {
         let (text, entities) = match content {
             MessageContent::Text(text) => (&text.text, &text.entities),
@@ -91,7 +91,7 @@ impl QuotableText {
     /// What a reply to `content` can quote. `copy_text` is the message's
     /// copyable text, used for content with no known formatting. A rich
     /// message never falls back to it: an ordinary quote of a rich message is
-    /// not allowed (`schema/td_api.tl:3483`), so one Quill cannot read offers
+    /// not allowed (`schema/td_api.tl:3483`), so one Oxiplane cannot read offers
     /// no parts and the reply goes to the whole message.
     pub fn for_reply(content: &MessageContent, copy_text: Option<String>) -> Option<Self> {
         if matches!(content, MessageContent::RichMessage(_)) {
@@ -457,7 +457,7 @@ mod tests {
 
     #[test]
     fn a_rich_message_never_falls_back_to_its_copy_text() {
-        // A block Quill cannot place: quoting its copy text would send an
+        // A block Oxiplane cannot place: quoting its copy text would send an
         // ordinary quote of a rich message, which the schema forbids.
         let content = parsed(serde_json::json!([
             paragraph_json(plain_json("text")),

@@ -4,13 +4,13 @@ use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// The close button's slot beside the search field: the 8 px gap and the
 /// kit's Small icon button (24 px, `size_6`).
 const CLOSE_SLOT: f32 = 8. + 24.;
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn chat_search_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let session = self.session();
         let status = session
@@ -628,7 +628,7 @@ impl QuillApp {
             .id("sidebar-search")
             .test_support()
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::PART_SEARCH)
+            .a11y_tag(oxi::agent::ui_driver::redact::PART_SEARCH)
             .flex()
             .items_center()
             .child(
@@ -761,7 +761,7 @@ impl QuillApp {
             div()
                 .id(id)
                 .role(gpui_kit::Role::Group)
-                .a11y_tag(quill::agent::ui_driver::redact::CONTROLS)
+                .a11y_tag(oxi::agent::ui_driver::redact::CONTROLS)
         };
         if query.is_empty() {
             return Some(controls("search-strip").child(strip).into_any_element());
@@ -873,7 +873,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The members list that replaces the hits while a "From:" is chosen.
     pub(super) fn chat_search_picker(
         &self,

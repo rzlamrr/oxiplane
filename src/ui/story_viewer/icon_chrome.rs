@@ -13,8 +13,8 @@ use crate::ui::stories_state::{PanelKind, StoryMenu};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::ButtonCustomVariant;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
-use quill::lang::{keys, tr};
-use quill::story_extras::{can_save_story, can_share_story, hide_label, profile_label};
+use oxi::lang::{keys, tr};
+use oxi::story_extras::{can_save_story, can_share_story, hide_label, profile_label};
 
 /// Icon size inside the header and bottom buttons.
 const ICON: f32 = 18.;
@@ -65,7 +65,7 @@ fn icon_button(
         .accessibility_label(label)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The icons at the header's right edge. A watched live stream keeps
     /// its own controls and gets only the close icon.
     pub(super) fn story_header_buttons(
@@ -378,7 +378,7 @@ impl QuillApp {
             .is_some_and(|chat| {
                 matches!(
                     chat.kind,
-                    quill::telegram::envelope::ChatKind::Supergroup {
+                    oxi::telegram::envelope::ChatKind::Supergroup {
                         is_channel: false,
                         ..
                     }

@@ -2,7 +2,7 @@
 //! profile, the page list, and the version at the bottom.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use crate::ui::pressable::PressableDiv;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -10,8 +10,8 @@ use gpui_kit::component::sidebar::{Sidebar, SidebarMenu, SidebarMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::settings_catalog::Page;
+use oxi::lang::{keys, tr};
+use oxi::settings_catalog::Page;
 
 /// The sidebar icon of each page.
 fn page_icon(page: Page) -> IconName {
@@ -63,7 +63,7 @@ fn page_id(page: Page) -> &'static str {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn settings_sidebar(
         &self,
         narrow: bool,
@@ -74,7 +74,7 @@ impl QuillApp {
         // stand in for it, so none is current.
         let current = (!narrow && !searching).then(|| self.settings_page_shown());
         let owner = cx.entity().downgrade();
-        let agent_access = quill::agent::access::enabled();
+        let agent_access = oxi::agent::access::enabled();
         let items = Page::ALL
             .into_iter()
             .filter(|page| page.shown(agent_access))
@@ -147,7 +147,7 @@ impl QuillApp {
             crate::ui::group_panels::format_phone(&me.phone_number)
         };
         let photo = session.user_photo_path(me.id).and_then(|path| {
-            quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+            oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
         });
         Some(
             div()
@@ -204,7 +204,7 @@ impl QuillApp {
                     div()
                         .id("settings-version")
                         .truncate()
-                        .child(quill::settings_account::current_version_line()),
+                        .child(oxi::settings_account::current_version_line()),
                 )
                 .child(
                     Button::new("settings-whats-new")
@@ -220,7 +220,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::page_id;
-    use quill::settings_catalog::Page;
+    use oxi::settings_catalog::Page;
     use std::collections::HashSet;
 
     #[test]

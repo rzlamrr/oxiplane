@@ -11,18 +11,18 @@
 //! is scrolled to its end.
 //! Decision: docs/decisions/stickers-manager-box.md.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
-use super::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::state::{MasksTab, StickerTab};
-use quill::stickers_manager::ManagerEdits;
-use quill::telegram::envelope::StickerSetInfo;
+use oxi::lang::{keys, tr};
+use oxi::state::{MasksTab, StickerTab};
+use oxi::stickers_manager::ManagerEdits;
+use oxi::telegram::envelope::StickerSetInfo;
 use rows::RowState;
 
 #[cfg(feature = "demo-capture")]
@@ -70,7 +70,7 @@ enum ListView {
     Shown,
 }
 
-impl QuillApp {
+impl OxiApp {
     fn manager_edits(&mut self, kind: Kind) -> &mut ManagerEdits {
         let manager = &mut self.settings.sticker_manager;
         match kind {
@@ -514,13 +514,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_stickers_manager_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ArchivedStickers, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ArchivedStickers, |this, _, cx| {
                 this.close_stickers_manager(cx)
             });
         app.update(cx, |this, cx| {
@@ -534,12 +534,12 @@ impl QuillApp {
     }
 
     pub(super) fn build_mask_sets_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let close = QuillShell::on_close_kind(app, shell, DialogKind::MaskSets, |this, _, cx| {
+        let close = OxiShell::on_close_kind(app, shell, DialogKind::MaskSets, |this, _, cx| {
             this.close_mask_sets(cx)
         });
         app.update(cx, |this, cx| {
@@ -556,7 +556,7 @@ impl QuillApp {
 /// With no account behind the window (the screenshot demos), closing the
 /// box applies its changes to the demo session itself.
 fn apply_demo_commit(
-    session: &mut quill::state::Session,
+    session: &mut oxi::state::Session,
     kind: Kind,
     removed: &[i64],
     order: Option<&[i64]>,
@@ -584,14 +584,14 @@ crate::ui::shell::register_dialogs! {
     ArchivedStickers => DialogSpec::new(
         5000,
         |app| app.settings.box_open(crate::ui::settings_state::SettingsBox::Stickers),
-        QuillApp::build_stickers_manager_dialog,
+        OxiApp::build_stickers_manager_dialog,
     )
     .close(|app, _, cx| app.close_stickers_manager(cx)),
     /// The photo editor's "Manage masks".
     MaskSets => DialogSpec::new(
         5110,
         |app| app.session().is_some_and(|s| s.stickers.masks.dialog_open()),
-        QuillApp::build_mask_sets_dialog,
+        OxiApp::build_mask_sets_dialog,
     )
     .close(|app, _, cx| app.close_mask_sets(cx)),
 }

@@ -4,7 +4,7 @@
 //! `cable_ceremony.cpp` `SendCtapRequest`, `HandleReply`).
 //!
 //! The phone speaks first: a CBOR map with its `getInfo` and features.
-//! Quill then sends one CTAP2 command (in protocol revision 1 behind a
+//! Oxiplane then sends one CTAP2 command (in protocol revision 1 behind a
 //! message-type byte) and waits for the answer, skipping updates.
 #![deny(clippy::indexing_slicing)]
 
@@ -186,7 +186,7 @@ pub fn parse_post_handshake(plain: &[u8]) -> Option<PostHandshake> {
     })
 }
 
-/// One decrypted message from the phone while Quill waits for its
+/// One decrypted message from the phone while Oxiplane waits for its
 /// answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Reply {

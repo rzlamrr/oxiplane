@@ -8,10 +8,10 @@
 //! the message and no Stars move.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{danger, text_muted, warning};
 use super::paid_messages_state::{ComposerPaidConfirm, PaidConfirmStage, RemoveFeeBox};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -20,16 +20,16 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::paid_messages::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::paid_messages::{
     PaidConfirm, SendGate, pays_bar_text, refund_label, remove_fee_text, stars_text,
 };
-use quill::state::Session;
+use oxi::state::Session;
 use std::cell::Cell;
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     fn paid_session_mut(&mut self) -> Option<&mut Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
@@ -280,7 +280,7 @@ impl QuillApp {
             .payments
             .paid_messages
             .save
-            .error_for(quill::paid_messages::PaidTarget::User(user_id))
+            .error_for(oxi::paid_messages::PaidTarget::User(user_id))
             .map(str::to_string);
         Some(
             div()
@@ -336,7 +336,7 @@ impl QuillApp {
                 .payments
                 .paid_messages
                 .save
-                .forget_finished(quill::paid_messages::PaidTarget::User(user_id));
+                .forget_finished(oxi::paid_messages::PaidTarget::User(user_id));
         }
         self.paid_messages.remove_fee = Some(RemoveFeeBox {
             user_id,
@@ -382,7 +382,7 @@ impl QuillApp {
             demo.payments
                 .paid_messages
                 .save
-                .clear(quill::paid_messages::PaidTarget::User(boxed.user_id));
+                .clear(oxi::paid_messages::PaidTarget::User(boxed.user_id));
             demo.finish_unpaid_exception(boxed.user_id);
         }
         cx.notify();
@@ -405,13 +405,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_paid_confirm_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PaidSendConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PaidSendConfirm, |this, _, cx| {
                 this.cancel_paid_confirm(cx);
             });
         app.update(cx, |this, cx| {
@@ -485,13 +485,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_remove_fee_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::RemoveFee, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::RemoveFee, |this, _, cx| {
                 this.close_remove_fee(cx);
             });
         app.update(cx, |this, cx| {
@@ -563,14 +563,14 @@ crate::ui::shell::register_dialogs! {
     PaidSendConfirm => DialogSpec::new(
         3855,
         |app| app.paid_confirm_view().is_some(),
-        QuillApp::build_paid_confirm_dialog,
+        OxiApp::build_paid_confirm_dialog,
     )
     .close(|app, _, cx| app.cancel_paid_confirm(cx)),
     /// Allow a user to write for free, optionally refunding what they paid.
     RemoveFee => DialogSpec::new(
         3857,
         |app| app.paid_messages.remove_fee.is_some(),
-        QuillApp::build_remove_fee_dialog,
+        OxiApp::build_remove_fee_dialog,
     )
     .close(|app, _, cx| app.close_remove_fee(cx)),
 }

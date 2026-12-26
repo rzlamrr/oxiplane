@@ -2,11 +2,11 @@
 //! renders. Live views are GPUI's, so the first tests hold them to what a
 //! whole frame would show, on small views; the last ones run the demo.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::{frames_over, take_slice_renders};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
@@ -14,7 +14,7 @@ use gpui_kit::{
     MouseButton, ParentElement, Pixels, Point, Quad, Render, Styled, TestAppContext,
     VisualTestContext, Window, canvas, deferred, div, hsla, point, px, size,
 };
-use quill::sticker_playback::player::DecodedFrames;
+use oxi::sticker_playback::player::DecodedFrames;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -350,14 +350,14 @@ fn a_live_redraw_is_a_frame(cx: &mut TestAppContext) {
 /// active window, their first frames drawn.
 pub(in crate::ui) fn open_stickers(
     cx: &mut TestAppContext,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-sticker-playback");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         // Stickers play on the clock the test moves, as the frame clock
         // ticks: a tick draws them only when their frame changed.
         view.read(cx)
@@ -375,7 +375,7 @@ pub(in crate::ui) fn open_stickers(
                 }),
             );
         }
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });

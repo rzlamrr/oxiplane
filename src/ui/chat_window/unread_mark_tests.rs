@@ -7,16 +7,16 @@ use crate::ui::recording_state::CaptureFor;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AnyWindowHandle, AppContext as _, TestAppContext};
-use quill::composer::{ComposerEdit, ComposerEditKind};
-use quill::ids::{ChatId, MessageId, RequestId};
-use quill::telegram::client::copy_and_parse;
+use oxi::composer::{ComposerEdit, ComposerEditKind};
+use oxi::ids::{ChatId, MessageId, RequestId};
+use oxi::telegram::client::copy_and_parse;
 
 /// The server's word that `chat` was marked (or unmarked) on another
 /// device, then a frame of `window`.
 fn mark(h: &Harness, cx: &mut TestAppContext, window: AnyWindowHandle, chat: ChatId, marked: bool) {
     h.settle(cx);
     h.app.update(cx, |app, cx| {
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
         let json = format!(
             r#"{{"@type":"updateChatIsMarkedAsUnread","chat_id":{},"is_marked_as_unread":{marked}}}"#,
             chat.0
@@ -179,7 +179,7 @@ fn the_pinned_view_keeps_the_chat_and_going_back_removes_the_mark(cx: &mut TestA
         session
             .messages
             .pinned_messages
-            .entry((OPEN.0, quill::ids::TopicId::None))
+            .entry((OPEN.0, oxi::ids::TopicId::None))
             .or_default()
             .begin_with(RequestId(7_001));
         app.open_pinned_messages_view(OPEN, cx);
@@ -227,9 +227,9 @@ fn attached_files_hold_the_marked_chat(cx: &mut TestAppContext) {
     let photo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("docs/screenshots/fixtures/demo-thumb.png");
     h.app.update(cx, |app, cx| {
-        let attachment = quill::composer::ComposerAttachment::pick(
+        let attachment = oxi::composer::ComposerAttachment::pick(
             &photo,
-            quill::composer::AttachmentKind::Photo,
+            oxi::composer::AttachmentKind::Photo,
         );
         app.seed_demo_attachments(attachment.into_iter().collect());
         cx.notify();

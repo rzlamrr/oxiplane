@@ -10,7 +10,7 @@
 #![cfg(feature = "demo-capture")]
 
 use super::tests::{Harness, OTHER, new_app};
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AnyWindowHandle, AppContext as _, Entity, TestAppContext};
 
@@ -27,7 +27,7 @@ fn draw_both(h: &Harness, chat_window: AnyWindowHandle, cx: &mut TestAppContext)
     }
 }
 
-fn chat_window_shell(h: &Harness, cx: &mut TestAppContext) -> Entity<QuillShell> {
+fn chat_window_shell(h: &Harness, cx: &mut TestAppContext) -> Entity<OxiShell> {
     let view = h
         .app
         .read_with(cx, |app, _| app.windows.view_for(OTHER))
@@ -35,7 +35,7 @@ fn chat_window_shell(h: &Harness, cx: &mut TestAppContext) -> Entity<QuillShell>
     view.read_with(cx, |view, _| view.shell.clone())
 }
 
-fn shown(shell: &Entity<QuillShell>, cx: &mut TestAppContext) -> Option<DialogKind> {
+fn shown(shell: &Entity<OxiShell>, cx: &mut TestAppContext) -> Option<DialogKind> {
     shell.read_with(cx, |shell, _| shell.open_dialog.kind())
 }
 
@@ -245,7 +245,7 @@ fn a_typed_link_opens_its_box_in_the_window_it_was_clicked_in(cx: &mut TestAppCo
         app.note_window_pointer(None);
         app.set_window_scope(None);
         app.links.resolved = Some(crate::ui::links_state::ResolvedLink::ui(
-            quill::deep_link_types::DeepLinkUi::ConferenceCall {
+            oxi::deep_link_types::DeepLinkUi::ConferenceCall {
                 link: "https://t.me/call/abc".into(),
             },
             Some(OTHER),

@@ -4,10 +4,10 @@
 //! - macOS Window menu items (`platform/mac/global_menu_mac.mm`, see
 //!   [`window_menu`]).
 //! - Windows taskbar jump list: tdesktop's one "Quit Telegram" task
-//!   (`platform/win/integration_win.cpp`), here "Quit Quill". The task starts
-//!   `quill --dock-action 0`, which the single-instance forwarding turns into
-//!   a quit of the running Quill (`start_files::quit_requested`).
-//! - Linux: the `.desktop` file's "Quit Quill" action (`quill --quit`), the
+//!   (`platform/win/integration_win.cpp`), here "Quit Oxiplane". The task starts
+//!   `oxi --dock-action 0`, which the single-instance forwarding turns into
+//!   a quit of the running Oxiplane (`start_files::quit_requested`).
+//! - Linux: the `.desktop` file's "Quit Oxiplane" action (`oxi --quit`), the
 //!   same as tdesktop's `[Desktop Action quit]`.
 //!
 //! GPUI builds the macOS menus from data, so they are rebuilt when what they
@@ -30,17 +30,17 @@ mod tests;
 pub(crate) use dock::{DockAccount, DockEntry, DockModel, DockPlayer, dock_entries};
 pub(crate) use window_menu::{WindowMenuState, window_menu_items};
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::navigation::NavigationAction;
 use gpui_kit::*;
-use quill::ids::AccountKey;
-use quill::playlist::Step;
-use quill::telegram::envelope::AuthorizationState;
+use oxi::ids::AccountKey;
+use oxi::playlist::Step;
+use oxi::telegram::envelope::AuthorizationState;
 
 // `MenuUnavailable` is bound to disabled items; nothing handles it, so GPUI
 // shows the item greyed out.
 actions!(
-    quill_os_menu,
+    oxi_os_menu,
     [
         MenuUnavailable,
         WindowMenuContacts,
@@ -57,7 +57,7 @@ actions!(
 
 /// Dock menu: bring this account's chats up.
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_os_menu, no_json)]
+#[action(namespace = oxi_os_menu, no_json)]
 pub struct DockOpenAccount {
     pub key: String,
 }
@@ -67,24 +67,24 @@ pub struct DockOpenAccount {
 pub(crate) struct Registry {
     /// `(key, stored display name)` in registry order.
     pub(crate) accounts: Vec<(AccountKey, String)>,
-    /// The account Quill connects (the one on screen).
+    /// The account Oxiplane connects (the one on screen).
     pub(crate) active: Option<AccountKey>,
 }
 
 fn read_registry() -> Registry {
-    let Some(root) = quill::settings::safe_app_root() else {
+    let Some(root) = oxi::settings::safe_app_root() else {
         return Registry::default();
     };
     Registry {
-        accounts: quill::settings::list_accounts(&root)
+        accounts: oxi::settings::list_accounts(&root)
             .into_iter()
             .map(|record| (record.key, record.display_name))
             .collect(),
-        active: Some(quill::settings::active_account(&root)),
+        active: Some(oxi::settings::active_account(&root)),
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// An account is signed in on screen and the passcode lock is off:
     /// tdesktop's "there is a session controller" check.
     pub(crate) fn os_menu_session_usable(&self) -> bool {
@@ -113,8 +113,8 @@ impl QuillApp {
                     self.background.client(key).is_some_and(|client| {
                         matches!(
                             client.stage.status(),
-                            quill::notify_accounts::BackgroundStatus::Ready
-                                | quill::notify_accounts::BackgroundStatus::Connecting { .. }
+                            oxi::notify_accounts::BackgroundStatus::Ready
+                                | oxi::notify_accounts::BackgroundStatus::Connecting { .. }
                         )
                     })
                 };
@@ -175,7 +175,7 @@ impl QuillApp {
         }
     }
 
-    /// Dock > an account: tdesktop opens that account's window; Quill has
+    /// Dock > an account: tdesktop opens that account's window; Oxiplane has
     /// one window, so it switches to the account and raises the window.
     pub(crate) fn open_dock_account(
         &mut self,
@@ -219,14 +219,14 @@ fn raise(window: &mut Window, cx: &mut App) {
 }
 
 /// The app menu's and Help menu's items and their keys (⌘, ⌘L) while no
-/// Quill window is key (the main window closed to the Dock): they bring the
+/// Oxiplane window is key (the main window closed to the Dock): they bring the
 /// main window back and run there. A key window answers them itself.
-fn register_app_menu_actions(handle: AnyWindowHandle, app: &WeakEntity<QuillApp>, cx: &mut App) {
+fn register_app_menu_actions(handle: AnyWindowHandle, app: &WeakEntity<OxiApp>, cx: &mut App) {
     use super::actions::{LockApp, OpenHelp, OpenSettings, OpenShortcuts};
     fn command(
         handle: AnyWindowHandle,
-        app: &WeakEntity<QuillApp>,
-        f: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>),
+        app: &WeakEntity<OxiApp>,
+        f: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>),
     ) -> impl Fn(&mut App) + 'static {
         let app = app.clone();
         move |cx: &mut App| {
@@ -247,7 +247,7 @@ fn register_app_menu_actions(handle: AnyWindowHandle, app: &WeakEntity<QuillApp>
     });
     cx.on_action(move |_: &OpenSettings, cx| settings(cx));
     let shortcuts = command(handle, app, |this, _, cx| {
-        this.open_settings(Some(quill::settings_catalog::Page::Shortcuts), cx);
+        this.open_settings(Some(oxi::settings_catalog::Page::Shortcuts), cx);
         cx.notify();
     });
     cx.on_action(move |_: &OpenShortcuts, cx| shortcuts(cx));
@@ -263,8 +263,8 @@ fn register_app_menu_actions(handle: AnyWindowHandle, app: &WeakEntity<QuillApp>
 fn on_app(
     cx: &mut App,
     handle: AnyWindowHandle,
-    app: WeakEntity<QuillApp>,
-    f: impl FnOnce(&mut QuillApp, &mut Window, &mut Context<QuillApp>) + 'static,
+    app: WeakEntity<OxiApp>,
+    f: impl FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
 ) {
     // screen-scope: a menu-bar or Dock command acts for the account on screen.
     cx.defer(move |cx| {
@@ -274,7 +274,7 @@ fn on_app(
     });
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Run `f`, a menu-bar or Dock command, as the main window's: the
     /// window it raises and hands. The state in place is whichever window
     /// the user last pressed in, so a box it opens (`open_box`, which
@@ -325,7 +325,7 @@ pub(crate) fn dock_menu_items(entries: &[DockEntry]) -> Vec<MenuItem> {
 
 /// Register the menu actions and keep the macOS menus current. Demo windows
 /// (screenshots, tests) leave the OS menus alone.
-pub(crate) fn install(demo: bool, window: &mut Window, cx: &mut Context<QuillApp>) {
+pub(crate) fn install(demo: bool, window: &mut Window, cx: &mut Context<OxiApp>) {
     #[cfg(target_os = "macos")]
     super::touch_bar::install(demo, window, cx);
     if demo {
@@ -334,7 +334,7 @@ pub(crate) fn install(demo: bool, window: &mut Window, cx: &mut Context<QuillApp
     register_actions(window.window_handle(), cx.entity().downgrade(), cx);
     #[cfg(target_os = "windows")]
     cx.set_dock_menu(vec![MenuItem::action(
-        quill::lang::tr(quill::lang::keys::Q_MISC_QUIT_QUILL),
+        oxi::lang::tr(oxi::lang::keys::Q_MISC_QUIT_OXI),
         super::actions::QuitApp,
     )]);
     #[cfg(target_os = "macos")]
@@ -342,8 +342,8 @@ pub(crate) fn install(demo: bool, window: &mut Window, cx: &mut Context<QuillApp
 }
 
 /// Global handlers, so the items work from the Dock and the menu bar while
-/// no Quill window is key.
-pub(crate) fn register_actions(handle: AnyWindowHandle, app: WeakEntity<QuillApp>, cx: &mut App) {
+/// no Oxiplane window is key.
+pub(crate) fn register_actions(handle: AnyWindowHandle, app: WeakEntity<OxiApp>, cx: &mut App) {
     use window_menu::WindowCommand;
     let window_command = |command: WindowCommand| {
         let app = app.clone();
@@ -412,7 +412,7 @@ pub(crate) fn register_actions(handle: AnyWindowHandle, app: WeakEntity<QuillApp
     // Quit with no window key: the main window hidden by its close button
     // on a Mac (the window's own handler closes it first otherwise).
     cx.on_action(move |_: &super::actions::QuitApp, cx| {
-        use quill::agent::ui_driver::guard::{self, HardSurface};
+        use oxi::agent::ui_driver::guard::{self, HardSurface};
         if guard::refuse_hard_if_injecting(HardSurface::Window) {
             return;
         }
@@ -436,7 +436,7 @@ pub(crate) fn register_actions(handle: AnyWindowHandle, app: WeakEntity<QuillApp
 /// macOS: rebuild the Dock menu and the Window menu when what they show
 /// changes. The registry is read on a background thread.
 #[cfg(target_os = "macos")]
-fn spawn_menu_sync(window: &mut Window, cx: &mut Context<QuillApp>) {
+fn spawn_menu_sync(window: &mut Window, cx: &mut Context<OxiApp>) {
     use std::cell::Cell;
     use std::rc::Rc;
     use std::time::Duration;
@@ -446,7 +446,7 @@ fn spawn_menu_sync(window: &mut Window, cx: &mut Context<QuillApp>) {
     cx.observe_window_activation(window, move |_, window, _| {
         observed.set(window.is_window_active());
         // The menus and the tray's minimized-window check follow it.
-        quill::wake::CHROME.poke();
+        oxi::wake::CHROME.poke();
     })
     .detach();
     // screen-scope: the menu sync follows whichever account is on screen; each pass
@@ -455,10 +455,10 @@ fn spawn_menu_sync(window: &mut Window, cx: &mut Context<QuillApp>) {
         let mut sync = sync::MenuSync::default();
         loop {
             // Taken before the work: a poke during it runs the loop again.
-            let seen = quill::wake::CHROME.epoch();
+            let seen = oxi::wake::CHROME.epoch();
             let main_now = main_active.get();
-            let writes = quill::settings::registry_writes();
-            let built = |this: &QuillApp, registry: &Registry| {
+            let writes = oxi::settings::registry_writes();
+            let built = |this: &OxiApp, registry: &Registry| {
                 let state = WindowMenuState {
                     session_usable: this.os_menu_session_usable(),
                     main_active: main_now,
@@ -478,14 +478,14 @@ fn spawn_menu_sync(window: &mut Window, cx: &mut Context<QuillApp>) {
                 .map(|(_, keys)| keys.clone())
                 .unwrap_or_default();
             let stale = current.as_ref().is_none_or(|(current, keys)| {
-                sync.needs_registry(quill::clock::Instant::now(), current, writes, keys)
+                sync.needs_registry(oxi::clock::Instant::now(), current, writes, keys)
             });
             if stale {
                 let registry = cx
                     .background_executor()
                     .spawn(async { read_registry() })
                     .await;
-                sync.set_registry(registry, quill::clock::Instant::now(), writes, clients);
+                sync.set_registry(registry, oxi::clock::Instant::now(), writes, clients);
             }
             let alive = this
                 .update(cx, |this, cx| {
@@ -510,7 +510,7 @@ fn spawn_menu_sync(window: &mut Window, cx: &mut Context<QuillApp>) {
             // second.
             super::wake_wait::wake_paced(
                 cx.background_executor(),
-                &quill::wake::CHROME,
+                &oxi::wake::CHROME,
                 seen,
                 Duration::from_secs(1),
             )

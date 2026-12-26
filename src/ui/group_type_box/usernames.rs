@@ -6,17 +6,17 @@
 
 use super::sections::{about, heading};
 use super::{GroupTypeBox, TypeBoxFacts};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::pressable::action_row;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::group_type::{ACTIVE_USERNAMES_MAX, display_order, reorder_active, username_row_status};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, trn};
-use quill::state::UsernameToggleError;
+use oxi::group_type::{ACTIVE_USERNAMES_MAX, display_order, reorder_active, username_row_status};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, trn};
+use oxi::state::UsernameToggleError;
 
 /// A username being dragged to a new place.
 #[derive(Clone)]
@@ -36,7 +36,7 @@ impl Render for UsernameDrag {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn group_type_usernames(
         &self,
         type_box: &GroupTypeBox,

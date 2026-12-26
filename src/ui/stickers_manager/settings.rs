@@ -1,12 +1,12 @@
 //! Settings > Chats > Stickers and emoji: which stickers are suggested for
 //! an emoji (tdesktop `suggestStickersByEmoji`) and the entry to the
 //! manager box.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::sticker_suggest::StickerSuggestMode;
+use oxi::lang::{Key, keys, tr};
+use oxi::sticker_suggest::StickerSuggestMode;
 
 const MODES: [(StickerSuggestMode, Key); 3] = [
     (
@@ -20,7 +20,7 @@ const MODES: [(StickerSuggestMode, Key); 3] = [
     (StickerSuggestMode::None, keys::SETTINGS_COLOR_EMOJI_OFF),
 ];
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn sticker_suggest_section(&self, cx: &mut Context<Self>) -> AnyElement {
         let mode = self
             .session()

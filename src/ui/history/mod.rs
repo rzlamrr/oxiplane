@@ -1,7 +1,7 @@
 //! message history: loading, rows, albums, skeletons.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, QuillApp};
+use super::app::{PaneMode, OxiApp};
 use super::bubble_header::{forward_header_line, reply_header_strip, via_bot_line};
 use super::demo::{demo_file_json, demo_media_allowlist, demo_thumb_png_path};
 use super::message_checklist::checklist_body;
@@ -31,15 +31,15 @@ use gpui_kit::component::skeleton::Skeleton;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::FileId;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::state::{HistoryMessage, OutboxReceiptView, Session, unix_ms_now};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{MessageContent, effective_content};
-use quill::text::TextEntity;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::FileId;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::{HistoryMessage, OutboxReceiptView, Session, unix_ms_now};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{MessageContent, effective_content};
+use oxi::text::TextEntity;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -156,7 +156,7 @@ impl AvatarLink {}
 fn avatar_link(
     sender_avatar: &Option<SenderAvatar>,
     message: &HistoryMessage,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AvatarLink> {
     if sender_avatar.as_ref()?.name.is_empty() {
         return None;
@@ -173,8 +173,8 @@ fn avatar_link(
 pub(super) fn album_history_row(
     album_id: i64,
     messages: &[&HistoryMessage],
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     // kit Phase 4: per-row chrome (sender header / outbox receipt /
     // avatar) computed at row-build time so the virtualized row doesn't
@@ -193,20 +193,20 @@ pub(super) fn album_history_row(
     corner: CornerActions,
     select: &AlbumSelect,
     reaction_art: &ReactionChipArt,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let Some(first) = messages.first() else {
         return div().into_any_element();
     };
     let sizes: Vec<(i32, i32)> = messages
         .iter()
-        .map(|message| quill::album::album_pixel_size(&message.content))
+        .map(|message| oxi::album::album_pixel_size(&message.content))
         .collect();
-    let layout = quill::album::layout_media_group(
+    let layout = oxi::album::layout_media_group(
         &sizes,
-        quill::album::ALBUM_MAX_WIDTH,
-        quill::album::ALBUM_MIN_WIDTH,
-        quill::album::ALBUM_SPACING,
+        oxi::album::ALBUM_MAX_WIDTH,
+        oxi::album::ALBUM_MIN_WIDTH,
+        oxi::album::ALBUM_SPACING,
     );
     // A narrow history scales the mosaic down (`GroupedMedia::countCurrentSize`).
     // Under a header the mosaic sits inside the bubble's padding, and the
@@ -220,8 +220,8 @@ pub(super) fn album_history_row(
             .min(room.outer() - bubble_width::PADDED_CHROME)
             .max(1),
     };
-    let layout = quill::album::scale_layout(&layout, media_max, quill::album::ALBUM_SPACING);
-    let (box_w, box_h) = quill::album::layout_bounds(&layout);
+    let layout = oxi::album::scale_layout(&layout, media_max, oxi::album::ALBUM_SPACING);
+    let (box_w, box_h) = oxi::album::layout_bounds(&layout);
     let mut mosaic = div()
         .id(("album", album_id as u64))
         .debug_selector(move || format!("album-mosaic-{album_id}"))
@@ -240,9 +240,9 @@ pub(super) fn album_history_row(
         .iter()
         .find_map(|message| row_reply_bar(message, session, media_roots, cx));
     // Without a caption, a header, a bar or a sender name the mosaic stands
-    // on its own (`GroupedMedia::computeNeedBubble`; `quill::media_bubble`).
+    // on its own (`GroupedMedia::computeNeedBubble`; `oxi::media_bubble`).
     let bubbleless = !look.plain
-        && !quill::media_bubble::MediaSurroundings {
+        && !oxi::media_bubble::MediaSurroundings {
             caption: album_has_caption,
             header: header.is_some(),
             comments_bar: reply_bar.is_some(),
@@ -251,7 +251,7 @@ pub(super) fn album_history_row(
         }
         .needs_bubble();
     // Reactions sit under the mosaic, on the chat background when the
-    // album has no bubble (`quill::media_bubble`).
+    // album has no bubble (`oxi::media_bubble`).
     let footer_meta = row_footer_meta(first, receipt, session, files, media_roots);
     let chip_row = album_reactions_owner(messages).and_then(|owner| {
         message_reactions_row(
@@ -271,7 +271,7 @@ pub(super) fn album_history_row(
     let corner_base = if bubbleless {
         MediaCorners::bare(
             cx,
-            quill::chat_wide::has_right_layout(first.is_outgoing, look.wide),
+            oxi::chat_wide::has_right_layout(first.is_outgoing, look.wide),
             look.joined_above,
         )
     } else {
@@ -284,7 +284,7 @@ pub(super) fn album_history_row(
             !album_has_caption && chip_row.is_none(),
         )
         .joined(
-            quill::chat_wide::has_right_layout(first.is_outgoing, look.wide),
+            oxi::chat_wide::has_right_layout(first.is_outgoing, look.wide),
             look.joined_above,
             look.ends_run,
         )
@@ -417,7 +417,7 @@ fn corner_button(
     icon: gpui_kit::assets::IconName,
     label: &'static str,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     Button::new(id)
         .icon(icon)
@@ -446,12 +446,12 @@ fn message_corner_actions(
     session: Option<&Session>,
     // Built for screen readers alone: they keep a "React" button.
     tree_only: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> (AnyElement, Pixels) {
     let more = message_actions_button(chat_id, message_id, cx);
     let fast_share =
-        fast_share::facts(message, session).and_then(quill::corner_buttons::fast_share);
-    let (reply, react) = quill::corner_buttons::visible(
+        fast_share::facts(message, session).and_then(oxi::corner_buttons::fast_share);
+    let (reply, react) = oxi::corner_buttons::visible(
         session.map(|s| {
             (
                 s.settings.media_prefs.corner_reply,
@@ -465,7 +465,7 @@ fn message_corner_actions(
     if !reply && !react && fast_share.is_none() && !summary {
         return (
             more,
-            px(quill::corner_buttons::span(
+            px(oxi::corner_buttons::span(
                 false, false, false, false, false,
             )),
         );
@@ -537,7 +537,7 @@ fn message_corner_actions(
             )
         };
     }
-    let span = quill::corner_buttons::span(
+    let span = oxi::corner_buttons::span(
         summary,
         fast_share.is_some(),
         reply,
@@ -551,7 +551,7 @@ fn message_corner_actions(
 fn message_actions_button(
     chat_id: ChatId,
     message_id: MessageId,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     corner_button(
         format!("message-actions-{}", message_id.0),
@@ -598,8 +598,8 @@ pub(super) fn service_pill(
 /// The downloaded map tile of a place, if TDLib has produced one.
 pub(in crate::ui) fn map_tile_path(
     session: Option<&Session>,
-    location: &quill::telegram::envelope::GeoLocation,
-    files: &quill::state::FileMap,
+    location: &oxi::telegram::envelope::GeoLocation,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> Option<PathBuf> {
     let file_id = session?.media.map_thumbs.file_id(location)?;
@@ -609,7 +609,7 @@ pub(in crate::ui) fn map_tile_path(
         .and_then(|path| sandboxed_display_path(path, media_roots))
 }
 
-impl QuillApp {}
+impl OxiApp {}
 
 pub(in crate::ui) mod bubble_width;
 #[cfg(test)]
@@ -636,7 +636,7 @@ pub(in crate::ui) use star_reaction::{StarBurst, star_chip_glyph, star_picture};
 /// Whether the round share button stands beside `message`'s bubble.
 pub(in crate::ui) fn fast_share_shown(message: &HistoryMessage, session: &Session) -> bool {
     fast_share::facts(message, Some(session))
-        .and_then(quill::corner_buttons::fast_share)
+        .and_then(oxi::corner_buttons::fast_share)
         .is_some()
 }
 pub(in crate::ui) use reaction_flight::{PressedCell, press_probe};

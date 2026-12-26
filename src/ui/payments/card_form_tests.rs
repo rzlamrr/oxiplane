@@ -4,17 +4,17 @@
 //! checkout's payment method.
 
 use super::card_form_demo::stripe_checkout;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::PaymentCredentialChoice;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::payment_card::CardField;
-use quill::payment_card::transport::{HttpRequest, HttpResponse, Transport, TransportError};
-use quill::telegram::envelope::PasswordState;
+use oxi::payment_card::CardField;
+use oxi::payment_card::transport::{HttpRequest, HttpResponse, Transport, TransportError};
+use oxi::telegram::envelope::PasswordState;
 use std::sync::{Arc, Mutex};
 
 const TOKEN: &str =
@@ -63,29 +63,29 @@ fn open_checkout(
     can_save: bool,
     need_password: bool,
     transport: Arc<Recorded>,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the window fills the slot");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the window fills the slot");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update_in(&mut vcx, |app, window, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.checkout = quill::state::CheckoutForm::ready(
+            session.payments.checkout = oxi::state::CheckoutForm::ready(
                 stripe_checkout(can_save, need_password),
-                quill::state::PaymentRequest {
-                    invoice: quill::payment_invoice::InputInvoice::Name("demo".into()),
+                oxi::state::PaymentRequest {
+                    invoice: oxi::payment_invoice::InputInvoice::Name("demo".into()),
                 },
             );
         }
@@ -105,12 +105,12 @@ fn draw(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn open_card_form(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_card_form(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| app.open_card_form(window, cx));
     draw(vcx);
 }
 
-fn value(app: &Entity<QuillApp>, field: CardField, vcx: &mut VisualTestContext) -> String {
+fn value(app: &Entity<OxiApp>, field: CardField, vcx: &mut VisualTestContext) -> String {
     vcx.update(|_, cx| {
         app.read(cx)
             .card_form()
@@ -120,7 +120,7 @@ fn value(app: &Entity<QuillApp>, field: CardField, vcx: &mut VisualTestContext) 
     })
 }
 
-fn invalid(app: &Entity<QuillApp>, field: CardField, vcx: &mut VisualTestContext) -> bool {
+fn invalid(app: &Entity<OxiApp>, field: CardField, vcx: &mut VisualTestContext) -> bool {
     vcx.update(|_, cx| {
         app.read(cx)
             .card_form()
@@ -129,7 +129,7 @@ fn invalid(app: &Entity<QuillApp>, field: CardField, vcx: &mut VisualTestContext
     })
 }
 
-fn focused(app: &Entity<QuillApp>, field: CardField, vcx: &mut VisualTestContext) -> bool {
+fn focused(app: &Entity<OxiApp>, field: CardField, vcx: &mut VisualTestContext) -> bool {
     vcx.update(|window, cx| {
         let Some(form) = app.read(cx).card_form() else {
             return false;
@@ -142,7 +142,7 @@ fn focused(app: &Entity<QuillApp>, field: CardField, vcx: &mut VisualTestContext
     })
 }
 
-fn type_into(app: &Entity<QuillApp>, field: CardField, text: &str, vcx: &mut VisualTestContext) {
+fn type_into(app: &Entity<OxiApp>, field: CardField, text: &str, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.focus_card_field(field, window, cx)
     });
@@ -152,7 +152,7 @@ fn type_into(app: &Entity<QuillApp>, field: CardField, text: &str, vcx: &mut Vis
 }
 
 /// Every field filled with Stripe's Visa test card.
-fn fill_visa(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn fill_visa(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     type_into(app, CardField::Number, "4242424242424242", vcx);
     type_into(app, CardField::Expiry, "1230", vcx);
     type_into(app, CardField::Cvc, "123", vcx);
@@ -163,7 +163,7 @@ fn fill_visa(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     type_into(app, CardField::Zip, "94107", vcx);
 }
 
-fn press_done(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn press_done(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| app.submit_card_form(window, cx));
     draw(vcx);
 }
@@ -346,7 +346,7 @@ fn provider_errors_keep_the_form_open(cx: &mut TestAppContext) {
         assert!(dialog.method.card().is_none());
         assert_eq!(
             form.notice().map(|notice| notice.as_ref()),
-            Some(quill::lang::tr(quill::lang::keys::PAYMENTS_CARD_DECLINED))
+            Some(oxi::lang::tr(oxi::lang::keys::PAYMENTS_CARD_DECLINED))
         );
     });
     assert!(
@@ -369,7 +369,7 @@ fn provider_errors_keep_the_form_open(cx: &mut TestAppContext) {
     assert!(focused(&app, CardField::Cvc, &mut vcx));
 }
 
-fn prompt_shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn prompt_shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     vcx.update(|_, cx| {
         app.read(cx)
             .payments
@@ -442,7 +442,7 @@ fn saving_without_a_password_asks_to_turn_it_on(cx: &mut TestAppContext) {
     // A password set there lets the card be saved; closing comes back.
     app.update_in(&mut vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.auth_state.password_state = quill::state::PasswordCache::Fresh(PasswordState {
+            session.auth_state.password_state = oxi::state::PasswordCache::Fresh(PasswordState {
                 has_password: true,
                 password_hint: String::new(),
                 has_recovery_email_address: false,

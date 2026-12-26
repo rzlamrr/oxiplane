@@ -1,4 +1,4 @@
-//! Named color tokens for the Quill UI (Phase 0 of the kit-first UI cleanup).
+//! Named color tokens for the Oxiplane UI (Phase 0 of the kit-first UI cleanup).
 //!
 //! Phase 8: every token is a function of the current [`ThemeMode`] — the app
 //! boots dark, and the View → Toggle Theme menu item flips both the kit
@@ -15,7 +15,7 @@
 //!
 //! App themes (`app_theme`): under a tdesktop or custom theme, the tokens that map
 //! to one of its palette keys (`pick_key`) take the theme's colour; the
-//! dark/light values below are Quill Light and Quill Dark (the defaults), and the tokens
+//! dark/light values below are Oxiplane Light and Oxiplane Dark (the defaults), and the tokens
 //! no key covers (warnings, success fills, scrims).
 //!
 //! stories-high-contrast: the orthogonal [`high_contrast()`] flag re-roots
@@ -28,7 +28,7 @@
 
 use gpui_kit::component::{Theme, ThemeMode};
 use gpui_kit::{App, Rgba, Window};
-use quill::app_theme::PaletteKey as K;
+use oxi::app_theme::PaletteKey as K;
 use std::time::Duration;
 const fn hex(hex: u32) -> Rgba {
     Rgba {
@@ -56,7 +56,7 @@ const fn hex_a(hex: u32) -> Rgba {
 /// Written only by [`set_high_contrast`].
 ///
 /// The app has one palette for the process. Tests get one per thread: every
-/// GPUI test builds a `QuillApp` on its own thread, and applying its
+/// GPUI test builds a `OxiApp` on its own thread, and applying its
 /// appearance (System mode is light on the test platform) used to switch
 /// the palette under the unit tests running beside it.
 #[cfg(not(test))]
@@ -134,13 +134,13 @@ pub fn high_contrast() -> bool {
 /// stories-high-contrast: flip the high-contrast palette. Independent of
 /// the kit [`ThemeMode`] (which stays Light/Dark — the kit has no HC
 /// variant); callers pair it with the dark kit theme so kit components
-/// stay coherent with the black Quill surfaces.
+/// stay coherent with the black Oxiplane surfaces.
 pub fn set_high_contrast(on: bool) {
     palette_state::set_high_contrast(on);
 }
 
 /// kit Phase 8: switch the whole app between light and dark. Drives the kit
-/// theme (`Theme::change`, so kit components re-theme) and the Quill token
+/// theme (`Theme::change`, so kit components re-theme) and the Oxiplane token
 /// palette in one call — callers never touch one without the other.
 pub fn set_theme_mode(mode: ThemeMode, window: Option<&mut Window>, cx: &mut App) {
     palette_state::set_dark(mode.is_dark());
@@ -156,9 +156,9 @@ pub fn set_theme_mode(mode: ThemeMode, window: Option<&mut Window>, cx: &mut App
 const CARET_BLINK_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// kit Phase 8: the app boots dark; screenshot demos can opt into the light
-/// theme with `QUILL_DEMO_THEME=light` so both themes get captured.
+/// theme with `OXI_DEMO_THEME=light` so both themes get captured.
 pub fn startup_theme_mode() -> ThemeMode {
-    if std::env::var("QUILL_DEMO_THEME").as_deref() == Ok("light") {
+    if std::env::var("OXI_DEMO_THEME").as_deref() == Ok("light") {
         ThemeMode::Light
     } else {
         ThemeMode::Dark
@@ -249,7 +249,7 @@ pub fn text_bright() -> Rgba {
 pub fn text_primary() -> Rgba {
     pick_key(K::WindowFg, 0xc9d1d9, 0x24292f, Some(0xffffff))
 }
-/// [`quill::theme_colorize::readable`] at AA for the last pair asked:
+/// [`oxi::theme_colorize::readable`] at AA for the last pair asked:
 /// `text_muted` runs for many rows a frame and the palette rarely changes.
 fn readable_cached(fg: u32, bg: u32) -> u32 {
     thread_local! {
@@ -258,7 +258,7 @@ fn readable_cached(fg: u32, bg: u32) -> u32 {
     LAST.with(|last| match last.get() {
         Some((f, b, out)) if f == fg && b == bg => out,
         _ => {
-            let out = quill::theme_colorize::readable(fg, bg, quill::theme_colorize::WCAG_AA);
+            let out = oxi::theme_colorize::readable(fg, bg, oxi::theme_colorize::WCAG_AA);
             last.set(Some((fg, bg, out)));
             out
         }
@@ -268,7 +268,7 @@ fn readable_cached(fg: u32, bg: u32) -> u32 {
 #[inline]
 pub fn text_muted() -> Rgba {
     // An applied palette's gray is held to WCAG AA on its window
-    // background (Day's #999999 on white is 2.8:1); Quill's own grays
+    // background (Day's #999999 on white is 2.8:1); Oxiplane's own grays
     // already pass.
     if !high_contrast()
         && let (Some(fg), Some(bg)) = (
@@ -418,7 +418,7 @@ pub fn scrim() -> Rgba {
 /// the id folded onto the built-ins.
 pub fn peer_name_color(accent_color_id: i32) -> gpui_kit::Hsla {
     let dark = dark() || high_contrast();
-    hex(quill::telegram::name_accent::name_color_rgb(
+    hex(oxi::telegram::name_accent::name_color_rgb(
         accent_color_id,
         dark,
     ))

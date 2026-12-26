@@ -1,6 +1,6 @@
 //! Quick replies (Telegram Business shortcuts): the Settings dialog that lists
 //! them and edits one shortcut's messages, and the composer `/` rows that
-//! send one. Rules and requests: `quill::quick_replies`.
+//! send one. Rules and requests: `oxi::quick_replies`.
 #![deny(clippy::indexing_slicing)]
 
 use crate::ui::status_note::StatusNote;
@@ -9,12 +9,12 @@ mod build;
 #[cfg(feature = "demo-capture")]
 mod tests;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::quick_replies::{self as qr, NAME_TAKEN_LINE};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::quick_replies::{self as qr, NAME_TAKEN_LINE};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -36,7 +36,7 @@ pub(super) enum View {
 
 /// What the open shortcut's screen holds beside its address (`View`): the
 /// one thing it is doing, and the last refusal. A screen change replaces it
-/// whole ([`QuillApp::quick_replies_go`]), so nothing outlives its screen.
+/// whole ([`OxiApp::quick_replies_go`]), so nothing outlives its screen.
 #[derive(Clone, Default)]
 pub(super) struct ShortcutPane {
     pub(super) stage: PaneStage,
@@ -70,7 +70,7 @@ pub(super) enum PaneStage {
     /// empty meanwhile, and a refusal puts it back. Sent as `request`; only
     /// that request's answer settles it.
     Saving {
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         text: String,
         editing: Option<i64>,
         _poll: Poll,
@@ -85,7 +85,7 @@ pub(super) enum PaneStage {
     /// The shortcut's delete went out as `request`; its answer leaves for
     /// the list, its refusal comes back to the field.
     Deleting {
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         _poll: Poll,
     },
 }
@@ -118,7 +118,7 @@ pub(super) struct QuickRepliesDialog {
     pub(super) pane: ShortcutPane,
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_quick_replies(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let name_input = cx.new(|cx| {
             InputState::new(window, cx)
@@ -304,7 +304,7 @@ impl QuillApp {
         // The answer of this request, not the dialog's last error: a request
         // that left flight with no answer was not accepted either.
         let accepted = self.live.as_mut().is_none_or(|live| {
-            live.driver.session.acks.take(request) == Some(quill::state::Answer::Done)
+            live.driver.session.acks.take(request) == Some(oxi::state::Answer::Done)
         });
         match stage {
             PaneStage::Deleting { .. } if accepted => {
@@ -351,7 +351,7 @@ impl QuillApp {
     /// stage that waits owns the returned poll.
     fn quick_replies_poll(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Poll {
         let task = self.spawn_screen_in(window, cx, async move |this, cx| {
-            let mut seen = quill::wake::APPLIED.epoch();
+            let mut seen = oxi::wake::APPLIED.epoch();
             loop {
                 // Rests on the signal the poll pass pokes after it applied
                 // what TDLib sent: the answer and the shortcut's update are
@@ -360,13 +360,13 @@ impl QuillApp {
                 // fallback only covers an answer that arrives without a pass.
                 super::wake_wait::sleep_or_wake(
                     cx.background_executor(),
-                    &quill::wake::APPLIED,
+                    &oxi::wake::APPLIED,
                     seen,
                     Duration::from_secs(2),
                 )
                 .await;
                 // Taken before the pass, so a poke during it ends the next rest.
-                seen = quill::wake::APPLIED.epoch();
+                seen = oxi::wake::APPLIED.epoch();
                 let Ok(done) =
                     this.update_in(cx, |this, window, cx| this.quick_replies_pump(window, cx))
                 else {

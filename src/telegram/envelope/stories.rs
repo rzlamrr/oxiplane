@@ -127,7 +127,7 @@ impl ChatActiveStoriesView {
     }
 }
 
-/// Phase 9.1: story media Quill renders in the viewer: photo and video only.
+/// Phase 9.1: story media Oxiplane renders in the viewer: photo and video only.
 /// Unsupported content keeps the story item but renders a placeholder.
 /// Live stories carry their group call id so the viewer can join
 /// (`stories-live-play`); RTMP live stories can't be joined via tgcalls

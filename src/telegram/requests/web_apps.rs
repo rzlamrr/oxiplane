@@ -9,14 +9,14 @@
 use crate::ids::{ChatId, RequestId};
 use serde_json::{Value, json};
 
-/// `webAppOpenParameters` (line 1152): the theme, Quill's name and the
-/// panel mode. Quill shows every app in one window; `fullSize` is the
+/// `webAppOpenParameters` (line 1152): the theme, Oxiplane's name and the
+/// panel mode. Oxiplane shows every app in one window; `fullSize` is the
 /// mode Telegram Desktop reports for its panel.
 pub fn web_app_open_parameters(theme: Value) -> Value {
     json!({
         "@type": "webAppOpenParameters",
         "theme": theme,
-        "application_name": "quill",
+        "application_name": "oxi",
         "mode": { "@type": "webAppOpenModeFullSize" },
     })
 }
@@ -251,7 +251,7 @@ mod tests {
             value["parameters"]["mode"]["@type"],
             "webAppOpenModeFullSize"
         );
-        assert_eq!(value["parameters"]["application_name"], "quill");
+        assert_eq!(value["parameters"]["application_name"], "oxi");
 
         let value = parse(get_web_app_url(RequestId(2), 42, "https://b/", json!({})));
         assert_eq!(value["@type"], "getWebAppUrl");

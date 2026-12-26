@@ -1,7 +1,7 @@
 //! Send Location (tdesktop `Ui::LocationPicker`): a map with a fixed pin,
 //! "Send This Location" with the pin's address, and the venues around it
 //! or found by the title-bar search. The picker's state lives in
-//! `Session::location` (`quill::location_picker`); this module turns input
+//! `Session::location` (`oxi::location_picker`); this module turns input
 //! into its events, runs the timers and platform lookups, and sends.
 //! See docs/decisions/location-picker.md.
 #![deny(clippy::indexing_slicing)]
@@ -12,14 +12,14 @@ mod geolocation;
 mod map;
 pub(super) mod state;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
 use geolocation::{PromptGate, Receiver};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::location_picker::{GeoOutcome, GeoPoint, LocationSharing, MapView, Venue, country};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::location_picker::{GeoOutcome, GeoPoint, LocationSharing, MapView, Venue, country};
 use std::future::Future;
 use std::pin::Pin;
 use std::task::Poll;
@@ -113,11 +113,11 @@ pub(in crate::ui) fn system_country() -> Option<String> {
 }
 
 /// The demo answers the picker's (and the weather's) requests.
-pub(in crate::ui) fn pump_demo(app: &mut QuillApp) {
+pub(in crate::ui) fn pump_demo(app: &mut OxiApp) {
     demo::pump(app);
 }
 
-impl QuillApp {
+impl OxiApp {
     fn location_sharing(&self) -> Option<&LocationSharing> {
         self.session().map(|session| &session.location)
     }
@@ -133,11 +133,11 @@ impl QuillApp {
     }
 
     /// The open picker places a story location pill: what for.
-    fn picker_for_story(&self) -> Option<quill::location_picker::PickerUse> {
+    fn picker_for_story(&self) -> Option<oxi::location_picker::PickerUse> {
         self.location_sharing()
             .and_then(|sharing| sharing.picker())
             .map(|picker| picker.purpose())
-            .filter(|purpose| matches!(purpose, quill::location_picker::PickerUse::Story { .. }))
+            .filter(|purpose| matches!(purpose, oxi::location_picker::PickerUse::Story { .. }))
     }
 
     /// Open the picker for a story location pill. Venue searches go out
@@ -145,7 +145,7 @@ impl QuillApp {
     pub(in crate::ui) fn open_location_picker_for(
         &mut self,
         chat_id: ChatId,
-        purpose: quill::location_picker::PickerUse,
+        purpose: oxi::location_picker::PickerUse,
         cx: &mut Context<Self>,
     ) {
         self.open_location_picker_in(chat_id, cx);
@@ -220,7 +220,7 @@ impl QuillApp {
     /// its locate and search tasks gone.
     pub(in crate::ui) fn close_location_picker_of_window(
         &mut self,
-        chat: quill::ids::ChatId,
+        chat: oxi::ids::ChatId,
         cx: &mut Context<Self>,
     ) {
         if self.location_picker_open()
@@ -248,7 +248,7 @@ impl QuillApp {
     /// One "where am I" lookup for a caller outside the picker (a bot's
     /// location request). `then` runs once with the answer; dropping the
     /// returned task cancels it. The screenshot demo answers from
-    /// `QUILL_DEMO_LOCATION` instead of asking the system.
+    /// `OXI_DEMO_LOCATION` instead of asking the system.
     pub(in crate::ui) fn locate_then(
         &mut self,
         cx: &mut Context<Self>,
@@ -340,7 +340,7 @@ impl QuillApp {
             .location_sharing_mut()
             .and_then(|sharing| sharing.picker_mut())
         {
-            picker.address_started(point, quill::task_hold::TaskHold::new(task));
+            picker.address_started(point, oxi::task_hold::TaskHold::new(task));
         }
     }
 
@@ -395,7 +395,7 @@ impl QuillApp {
 
     pub(in crate::ui) fn location_map_measured(
         &mut self,
-        size: quill::location_picker::MapSize,
+        size: oxi::location_picker::MapSize,
         cx: &mut Context<Self>,
     ) {
         let changed = self
@@ -497,11 +497,11 @@ impl QuillApp {
                 .and_then(|sharing| sharing.picker())
                 .map(|picker| {
                     let name = match picker.address_line() {
-                        quill::location_picker::AddressLine::Text(text) => text.to_string(),
+                        oxi::location_picker::AddressLine::Text(text) => text.to_string(),
                         _ => String::new(),
                     };
                     let (country_iso2, city) = picker.address_place();
-                    quill::location_picker::GeoAddress {
+                    oxi::location_picker::GeoAddress {
                         name,
                         country_iso2: country_iso2.to_owned(),
                         city: city.to_owned(),
@@ -526,7 +526,7 @@ impl QuillApp {
     pub(in crate::ui) fn send_picked_venue(&mut self, venue: Venue, cx: &mut Context<Self>) {
         if let Some(purpose) = self.picker_for_story() {
             self.close_location_picker(cx);
-            let address = quill::location_picker::GeoAddress::from(venue.address.as_str());
+            let address = oxi::location_picker::GeoAddress::from(venue.address.as_str());
             self.story_location_picked(purpose, venue.point, venue.title, address, cx);
             return;
         }
@@ -540,11 +540,11 @@ impl QuillApp {
         &mut self,
         cx: &mut Context<Self>,
         send: impl FnOnce(
-            &mut quill::connect::LiveConnect,
+            &mut oxi::connect::LiveConnect,
             ChatId,
-            Option<quill::telegram::requests::SendReply>,
-            &quill::composer::SendOptions,
-        ) -> Result<quill::ids::RequestId, quill::connect::ConnectSendError>,
+            Option<oxi::telegram::requests::SendReply>,
+            &oxi::composer::SendOptions,
+        ) -> Result<oxi::ids::RequestId, oxi::connect::ConnectSendError>,
     ) {
         let Some(chat_id) = self
             .location_sharing()
@@ -589,7 +589,7 @@ crate::ui::shell::register_dialogs! {
     LocationPicker => DialogSpec::new(
         3795,
         |app| app.location_picker_open(),
-        QuillApp::build_location_picker_dialog,
+        OxiApp::build_location_picker_dialog,
     )
     .close(|app, _, cx| app.close_location_picker(cx)),
 }

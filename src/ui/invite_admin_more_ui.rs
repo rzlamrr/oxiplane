@@ -4,15 +4,15 @@
 //! list and QR box).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{civil_local, day_label, now_unix};
-use quill::state::{InviteLinkFetch, InviteLinkList};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{civil_local, day_label, now_unix};
+use oxi::state::{InviteLinkFetch, InviteLinkList};
 
 /// "requested to join October 6" for a pending request row.
 pub(crate) fn link_request_label(date: i32) -> String {
@@ -47,7 +47,7 @@ pub(crate) fn link_uses_label(member_count: i32, member_limit: i32) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_admin_links(&mut self, chat_id: ChatId, admin: i64, cx: &mut Context<Self>) {
         self.screen.connection.set_note_for(
             &self.screen.windows,

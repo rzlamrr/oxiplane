@@ -1,6 +1,6 @@
 //! The AI compose box (tdesktop boxes/compose_ai_box.cpp) and the
 //! composer's AI button (ui/controls/compose_ai_button_factory.cpp). The
-//! box's logic is `quill::ai_compose::AiComposeBox`; this module draws it,
+//! box's logic is `oxi::ai_compose::AiComposeBox`; this module draws it,
 //! sends what its transitions return and feeds the answers back.
 #![deny(clippy::indexing_slicing)]
 
@@ -37,18 +37,18 @@ mod style_tests;
 mod chat_style_tests;
 
 use super::ai_compose_state::{AiComposeOpen, AiComposeView};
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::status_note::StatusNote;
 use crate::ui::composer_sends::SendOnce;
 pub(super) use auto_rewrite::AutoRewriteStage;
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::button::ButtonCustomVariant;
 use gpui_kit::*;
-use quill::ai_compose::{AiBoxError, AiComposeBox, AiSend};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::Session;
-use quill::telegram::envelope::ChatKind;
+use oxi::ai_compose::{AiBoxError, AiComposeBox, AiSend};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::Session;
+use oxi::telegram::envelope::ChatKind;
 use std::ops::Range;
 
 /// `template` with `{tag}` replaced by `link`: the text without its
@@ -67,13 +67,13 @@ pub(in crate::ui) fn marked_link(template: &str, tag: &str, link: &str) -> Marke
         Some((before, after)) => (before, after, true),
         None => (template, "", false),
     };
-    let (mut text, mut bold) = quill::lang::format::split_bold(before);
+    let (mut text, mut bold) = oxi::lang::format::split_bold(before);
     let link = found.then(|| {
         let start = text.len();
         text.push_str(link);
         start..text.len()
     });
-    let (rest, rest_bold) = quill::lang::format::split_bold(after);
+    let (rest, rest_bold) = oxi::lang::format::split_bold(after);
     let offset = text.len();
     text.push_str(&rest);
     bold.extend(
@@ -99,14 +99,14 @@ fn attention_button(cx: &App) -> ButtonCustomVariant {
         .active(danger.opacity(0.16))
 }
 
-fn session_mut(app: &mut QuillApp) -> Option<&mut Session> {
+fn session_mut(app: &mut OxiApp) -> Option<&mut Session> {
     match app.live.as_mut() {
         Some(live) => Some(&mut live.driver.session),
         None => app.demo_session.as_deref_mut(),
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The composer's AI button click (tdesktop
     /// `HistoryWidget::showAiComposeBox`): a box over the draft, on the
     /// Style tab, which asks for nothing until a style is picked.
@@ -128,12 +128,12 @@ impl QuillApp {
             cx.notify();
             return;
         }
-        quill::ai_compose::prefs::update(|prefs| prefs.tooltip_hidden = true);
+        oxi::ai_compose::prefs::update(|prefs| prefs.tooltip_hidden = true);
         let markup = self.composer_markup(cx);
-        let plain = quill::composer::parse_format_markup(&markup).0;
+        let plain = oxi::composer::parse_format_markup(&markup).0;
         let mut ai = AiComposeBox::new(
             markup,
-            quill::translate::detect_language(&plain),
+            oxi::translate::detect_language(&plain),
             &self.translate_ui_language(),
         );
         let saved_params = self.session().and_then(|s| {
@@ -223,7 +223,7 @@ impl QuillApp {
             None => self
                 .demo_session
                 .as_mut()
-                .map(|session| session.request(quill::state::RequestPurpose::Other, Some(chat_id))),
+                .map(|session| session.request(oxi::state::RequestPurpose::Other, Some(chat_id))),
         };
         // The card waits for the request that went out; one that could not
         // leave fails it, so it never loads for good.
@@ -268,7 +268,7 @@ impl QuillApp {
             return;
         };
         let formatted =
-            quill::composer::FormattedText::new(result.text.clone(), result.entities.clone());
+            oxi::composer::FormattedText::new(result.text.clone(), result.entities.clone());
         let asked = open.conversation.clone();
         self.ai_compose.open = None;
         if self.open_conversation() == Some(asked) {
@@ -278,7 +278,7 @@ impl QuillApp {
                 self.set_composer_formatted(&formatted, window, cx);
             } else {
                 let markup =
-                    quill::composer::entities_to_markup(&formatted.text, &formatted.entities);
+                    oxi::composer::entities_to_markup(&formatted.text, &formatted.entities);
                 self.set_composer_markup(&markup, window, cx);
             }
         }
@@ -321,9 +321,9 @@ impl QuillApp {
         let shown = self.open_conversation().as_ref() == Some(&asked);
         let free = shown
             && self.session().is_some_and(|s| {
-                s.send_gate(asked.chat_id) == quill::paid_messages::SendGate::Free
+                s.send_gate(asked.chat_id) == oxi::paid_messages::SendGate::Free
             });
-        free && self.send_button_kind_now(false, true) == quill::send_button::SendButtonKind::Send
+        free && self.send_button_kind_now(false, true) == oxi::send_button::SendButtonKind::Send
     }
 }
 

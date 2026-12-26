@@ -265,7 +265,7 @@ pub enum HardSurface {
     /// A setting changed in place (a main-menu toggle such as Night mode
     /// or the archive's place), written to disk like one in Settings.
     Setting,
-    /// Locking Quill behind the local passcode.
+    /// Locking Oxiplane behind the local passcode.
     Lock,
     /// The local passcode settings.
     Passcode,
@@ -275,7 +275,7 @@ pub enum HardSurface {
     Account,
     /// A checkout, Stars, Premium and gifts.
     Payments,
-    /// Quitting Quill, closing, hiding, minimising, maximising (zoom) or
+    /// Quitting Oxiplane, closing, hiding, minimising, maximising (zoom) or
     /// full-screening its window.
     Window,
 }
@@ -329,7 +329,7 @@ pub fn refuse_typed_link() {
 }
 
 /// At the edge of the process: `true` (and a refusal recorded) when the
-/// driver is injecting, so nothing leaves Quill for the OS (a link in the
+/// driver is injecting, so nothing leaves Oxiplane for the OS (a link in the
 /// browser, a file in its app, a folder in the file manager, a mail
 /// client). `what` is the verb phrase, like "open a link in the browser".
 pub fn refuse_outside_if_injecting(what: &str) -> bool {
@@ -506,7 +506,7 @@ pub fn refused_read_answer(request: &str) -> Option<String> {
         serde_json::json!({
             "@type": "error",
             "code": 403,
-            "message": "QUILL_AGENT_DRIVING",
+            "message": "OXI_AGENT_DRIVING",
             "@extra": extra,
         })
         .to_string()
@@ -679,7 +679,7 @@ mod tests {
         assert_eq!(
             answer,
             Some(json!({
-                "@type": "error", "code": 403, "message": "QUILL_AGENT_DRIVING", "@extra": "42"
+                "@type": "error", "code": 403, "message": "OXI_AGENT_DRIVING", "@extra": "42"
             }))
         );
         // Writes, reads that act and requests nobody waits for are refused

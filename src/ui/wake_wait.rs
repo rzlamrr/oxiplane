@@ -1,10 +1,10 @@
-//! Sleep until a timeout or a [`quill::wake::Signal`] poke, whichever comes
+//! Sleep until a timeout or a [`oxi::wake::Signal`] poke, whichever comes
 //! first, and the pacing of the poll loops that do.
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::{ActivityGuard, BackgroundExecutor, Task};
-use quill::clock::Instant;
-use quill::wake::Signal;
+use oxi::clock::Instant;
+use oxi::wake::Signal;
 use std::future::Future;
 use std::pin::Pin;
 use std::task::Poll;
@@ -127,7 +127,7 @@ impl PollPace {
     }
 }
 
-/// About a minute after Quill is hidden, App Nap runs its timers up to
+/// About a minute after Oxiplane is hidden, App Nap runs its timers up to
 /// 200 ms late, so a backlog that takes a second took about 19.
 pub(super) fn backlog_hold(executor: &BackgroundExecutor) -> impl Fn() -> ActivityGuard + use<> {
     let executor = executor.clone();
@@ -184,11 +184,11 @@ pub(super) const CHROME_PACE: PollPace = PollPace {
     ceiling: Duration::from_secs(10),
 };
 
-/// Run the tray and badge `pass` on [`quill::wake::CHROME`] at
+/// Run the tray and badge `pass` on [`oxi::wake::CHROME`] at
 /// [`CHROME_PACE`], with one fallback timer kept across rests.
 pub async fn run_chrome_loop(executor: BackgroundExecutor, pass: impl FnMut() -> Option<PassEnd>) {
     let hold = backlog_hold(&executor);
-    run_poll_loop(executor, &quill::wake::CHROME, CHROME_PACE, hold, pass).await;
+    run_poll_loop(executor, &oxi::wake::CHROME, CHROME_PACE, hold, pass).await;
 }
 
 #[cfg(test)]

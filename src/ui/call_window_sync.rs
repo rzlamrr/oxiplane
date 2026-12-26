@@ -3,10 +3,10 @@
 //! briefly on "call ended". Split from `call_panel.rs` (file size).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::calls_state::{CallEnd, WindowWanted};
 use gpui_kit::*;
-use quill::telegram::envelope::CallState;
+use oxi::telegram::envelope::CallState;
 use std::time::Duration;
 
 /// How long an ended call's window lingers on "call ended".
@@ -79,7 +79,7 @@ impl CallWindowTarget {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open, raise or close the call window to follow the call: it opens
     /// for a new call (and comes to the front when one rings in), stays
     /// shut if you closed it, and lingers briefly on "call ended". A second

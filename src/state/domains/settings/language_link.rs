@@ -1,5 +1,5 @@
 //! A language pack opened from `t.me/setlanguage/<id>`: what
-//! `getLanguagePackInfo` said. Quill never switches language from a link.
+//! `getLanguagePackInfo` said. Oxiplane never switches language from a link.
 use crate::state::*;
 use crate::telegram::envelope::LanguagePackInfoData;
 

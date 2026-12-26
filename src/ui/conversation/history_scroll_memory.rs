@@ -3,9 +3,9 @@
 
 use super::landing::LandingGoal;
 use super::*;
-use quill::state::{HistoryOpen, ReaderPosition, SavedScroll, ScrollKey, ScrollOpen};
+use oxi::state::{HistoryOpen, ReaderPosition, SavedScroll, ScrollKey, ScrollOpen};
 
-impl QuillApp {
+impl OxiApp {
     /// Where `chat_id` opens from the chat list, search or a link: at an
     /// explicit target, else at its first unread message or the bottom.
     /// Either way the position it was left at is dropped. Re-selecting the
@@ -105,7 +105,7 @@ impl QuillApp {
         if highlighted.is_some() {
             self.screen.history.anchor.set_landed(highlighted);
         }
-        let open = quill::state::scroll_open(
+        let open = oxi::state::scroll_open(
             self.history.scroll_memory.get(key),
             highlight_id.is_some(),
             row_of,

@@ -4,14 +4,14 @@
 //! tdesktop `boxes/premium_limits_box.cpp` (`SimpleLimitBox`): a line from
 //! the free to the Premium value, the sentence, and "Increase Limit" next to
 //! "Cancel" (an OK button for a Premium account). Folder limits keep the box
-//! in `ui/folder_extras.rs`. "Increase Limit" opens the Premium page; Quill
+//! in `ui/folder_extras.rs`. "Increase Limit" opens the Premium page; Oxiplane
 //! never takes a payment.
 
 use super::*;
 use crate::ui::folder_share::finish_dialog;
-use quill::composer::ComposerAttachment;
-use quill::lang::{keys, tr, tr_with};
-use quill::premium_limits::{
+use oxi::composer::ComposerAttachment;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::premium_limits::{
     FileSizeCheck, LimitPair, PremiumLimitKind, check_file_size, limit_box_text, line_ratio,
     shown_limit,
 };
@@ -114,7 +114,7 @@ fn limit_line(kind: PremiumLimitKind, view: &LimitView, cx: &App) -> impl IntoEl
         )
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn show_premium_limit(
         &mut self,
         kind: PremiumLimitKind,
@@ -171,13 +171,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_premium_limit_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PremiumLimit, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PremiumLimit, |this, _, cx| {
                 this.dismiss_premium_limit();
                 cx.notify();
             });
@@ -264,7 +264,7 @@ crate::ui::shell::register_dialogs! {
     PremiumLimit => DialogSpec::new(
         1310,
         |app| app.session().is_some_and(|s| s.payments.hub.limit_box().is_some()),
-        QuillApp::build_premium_limit_dialog,
+        OxiApp::build_premium_limit_dialog,
     )
     .close(|app, _, cx| { app.dismiss_premium_limit(); cx.notify(); }),
 }

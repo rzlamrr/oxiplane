@@ -8,13 +8,14 @@ import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("release_reuse", SCRIPTS / "release-reuse.py")
 reuse = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(reuse)
 
-REPO = "shinycake/quill"
+REPO = "rzlamrr/oxiplane"
 VERSION = "2026.1222.7500"
 SHA = "a" * 40
 
@@ -63,10 +64,10 @@ class Refusals(unittest.TestCase):
         self.assert_refused("event", good_run(event="push"))
 
     def test_a_fork(self):
-        self.assert_refused("head_repository", good_run(head_repository={"full_name": "someone/quill"}))
+        self.assert_refused("head_repository", good_run(head_repository={"full_name": "someone/oxi"}))
 
     def test_another_repository(self):
-        self.assert_refused("its repository", good_run(repository={"full_name": "someone/quill"}))
+        self.assert_refused("its repository", good_run(repository={"full_name": "someone/oxi"}))
 
     def test_a_missing_repository_answer(self):
         self.assert_refused("head_repository", good_run(head_repository=None))
@@ -112,7 +113,7 @@ class Refusals(unittest.TestCase):
                 self.assert_refused(f"{name} is missing", artifacts=good_artifacts(drop=(name,)))
 
     def test_an_expired_artifact(self):
-        self.assert_refused("quill-macos-native has expired", artifacts=good_artifacts(expired=("quill-macos-native",)))
+        self.assert_refused("oxi-windows-x86_64 has expired", artifacts=good_artifacts(expired=("oxi-windows-x86_64",)))
 
     def test_an_artifact_that_does_not_say_whether_it_expired(self):
         artifacts = good_artifacts()
@@ -178,18 +179,17 @@ class Main(unittest.TestCase):
 
     def test_an_api_error_means_a_full_build_with_the_reason_in_the_summary(self):
         with tempfile.TemporaryDirectory() as d:
-            gh = Path(d, "gh")
-            gh.write_text("#!/bin/sh\nexit 1\n")
-            gh.chmod(0o755)
             summary, output = Path(d, "summary"), Path(d, "output")
             output.touch()
             env = os.environ | {
-                "PATH": f"{d}{os.pathsep}{os.environ['PATH']}",
                 "GITHUB_REPOSITORY": REPO, "GITHUB_STEP_SUMMARY": str(summary), "GITHUB_OUTPUT": str(output),
                 "REUSE_VERSION": VERSION, "REUSE_CREDENTIALS": "embedded",
                 "REUSE_RELEASE": "true", "REUSE_BRANCH": "main",
             }
-            subprocess.run(["python3", "-I", str(SCRIPTS / "release-reuse.py")], env=env, check=True, capture_output=True)
+            with patch.dict(os.environ, env), patch.object(
+                reuse, "gh_api", side_effect=subprocess.CalledProcessError(1, ["gh", "api"])
+            ):
+                reuse.main()
             self.assertEqual(output.read_text(), "")
             self.assertIn("Full build", summary.read_text())
             self.assertIn("could not check", summary.read_text())
@@ -238,14 +238,14 @@ class Git(unittest.TestCase):
 
 
 class Check(unittest.TestCase):
-    """release-reuse-check.sh on a package whose `quill` is a shell script."""
+    """release-reuse-check.sh on a package whose `oxi` is a shell script."""
 
-    QUILL = """#!/bin/sh
+    OXI = """#!/bin/sh
 case "$1" in
   --version) echo "Oxiplane 2026.1222.7500" ;;
   --build-info) echo ui ;;
   --embedded-credentials) echo embedded ;;
-  --release-asset-name) echo quill-linux-x86_64 ;;
+  --release-asset-name) echo oxi-linux-x86_64 ;;
 esac
 """
 
@@ -253,23 +253,23 @@ esac
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
         root = Path(self.dir.name)
-        package = root / "build" / "quill-linux-x86_64"
+        package = root / "build" / "oxi-linux-x86_64"
         package.mkdir(parents=True)
-        (package / "quill").write_text(self.QUILL)
-        (package / "quill").chmod(0o755)
+        (package / "oxi").write_text(self.OXI, newline="\n")
+        (package / "oxi").chmod(0o755)
         self.artifact = root / "artifact"
         (self.artifact / "linux").mkdir(parents=True)
         (self.artifact / "update").mkdir()
-        (self.artifact / "update" / "quill-linux-x86_64").write_text(self.QUILL)
-        tarball = self.artifact / "linux" / "quill-linux-x86_64-bundle.tar.gz"
+        (self.artifact / "update" / "oxi-linux-x86_64").write_text(self.OXI, newline="\n")
+        tarball = self.artifact / "linux" / "oxi-linux-x86_64-bundle.tar.gz"
         with tarfile.open(tarball, "w:gz") as tar:
-            tar.add(package, arcname="quill-linux-x86_64")
+            tar.add(package, arcname="oxi-linux-x86_64")
         digest = hashlib.sha256(tarball.read_bytes()).hexdigest()
-        Path(f"{tarball}.sha256").write_text(f"{digest}  {tarball.name}\n")
+        Path(f"{tarball}.sha256").write_text(f"{digest}  {tarball.name}\n", newline="\n")
 
     def check(self, version="2026.1222.7500", credentials="embedded"):
         env = os.environ | {"WANT_VERSION": version, "WANT_CREDENTIALS": credentials}
-        cmd = ["bash", str(SCRIPTS / "release-reuse-check.sh"), "linux", str(self.artifact), "x86_64"]
+        cmd = [os.environ.get("OXI_TEST_BASH", "bash"), (SCRIPTS / "release-reuse-check.sh").as_posix(), "linux", self.artifact.as_posix(), "x86_64"]
         return subprocess.run(cmd, env=env, capture_output=True, text=True)
 
     def test_a_matching_package_passes(self):
@@ -287,7 +287,7 @@ esac
         self.assertNotEqual(self.check().returncode, 0)
 
     def test_a_changed_tarball_fails(self):
-        with open(self.artifact / "linux" / "quill-linux-x86_64-bundle.tar.gz", "ab") as f:
+        with open(self.artifact / "linux" / "oxi-linux-x86_64-bundle.tar.gz", "ab") as f:
             f.write(b"x")
         self.assertIn("checksum", self.check().stderr)
 

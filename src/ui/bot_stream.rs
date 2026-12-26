@@ -8,15 +8,15 @@
 #[path = "bot_stream_appear.rs"]
 mod appear;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::text_reveal::{RevealGeometry, RevealPaint, RevealSink, TextReveal};
 use appear::Appearing;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, ChatMessage, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::{HistoryMessage, unix_ms_now};
-use quill::telegram::envelope::{
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, ChatMessage, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::{HistoryMessage, unix_ms_now};
+use oxi::telegram::envelope::{
     ChatKind, MessageContent, MessageSender, RichMessageContent, TextContent,
 };
 
@@ -183,8 +183,8 @@ pub(super) fn pin_clock(at: Option<Instant>) {
 /// that topic's draft; in the main history, the chat's draft in any thread
 /// (a bot can answer within a thread of the private chat).
 pub(super) fn open_chat_draft(
-    session: &quill::state::Session,
-) -> Option<(i32, &quill::state::PendingBotMessage)> {
+    session: &oxi::state::Session,
+) -> Option<(i32, &oxi::state::PendingBotMessage)> {
     let chat_id = session.open_chat_id()?;
     match session.open_forum_topic() {
         Some(topic) => session
@@ -210,16 +210,16 @@ fn stream_rich(rich: &RichMessageContent) -> RichMessageContent {
     rich.is_full = true;
     rich.quote_texts = Default::default();
     rich.blocks
-        .retain(|block| !matches!(block, quill::rich::RichBlock::ButtonRow { .. }));
+        .retain(|block| !matches!(block, oxi::rich::RichBlock::ButtonRow { .. }));
     for block in &mut rich.blocks {
-        if let quill::rich::RichBlock::Paragraph { buttons, .. } = block {
+        if let oxi::rich::RichBlock::Paragraph { buttons, .. } = block {
             buttons.clear();
         }
     }
     rich
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What the history rows key needs to know about a streaming reply:
     /// the draft and its text. The reveal itself runs at draw time.
     pub(super) fn stream_rows_hash(&self) -> Option<(i64, u64)> {
@@ -269,7 +269,7 @@ impl QuillApp {
             is_outgoing: false,
             date: (unix_ms_now() / 1000) as i32,
             content,
-            send: quill::state::SendState::Delivered,
+            send: oxi::state::SendState::Delivered,
             reply_to: None,
             forward_info: None,
             extras: Default::default(),
@@ -363,9 +363,9 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{Row, StreamReveal, common_prefix, stream_rich};
-    use quill::ids::{ChatId, ChatMessage, MessageId};
-    use quill::rich::QuoteRichText;
-    use quill::telegram::envelope::RichMessageContent;
+    use oxi::ids::{ChatId, ChatMessage, MessageId};
+    use oxi::rich::QuoteRichText;
+    use oxi::telegram::envelope::RichMessageContent;
 
     const CHAT: ChatId = ChatId(21);
 

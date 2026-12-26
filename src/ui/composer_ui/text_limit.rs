@@ -1,6 +1,6 @@
 use super::*;
-use quill::lang::{keys, tr_with};
-use quill::text_split::{split_markup_text, units_over_limit};
+use oxi::lang::{keys, tr_with};
+use oxi::text_split::{split_markup_text, units_over_limit};
 use std::cell::Cell;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -94,7 +94,7 @@ impl TextLimitMemo {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn text_limit_note(&self, editing: bool, cx: &mut Context<Self>) -> TextLimitNote {
         let composer = self.composer.read(cx);
         let key = TextLimitKey {
@@ -159,7 +159,7 @@ impl QuillApp {
             return None;
         }
         let editing = self.chat_ui.pending_edit();
-        if editing.is_some_and(|edit| !matches!(edit.kind, quill::composer::ComposerEditKind::Text))
+        if editing.is_some_and(|edit| !matches!(edit.kind, oxi::composer::ComposerEditKind::Text))
         {
             return None;
         }

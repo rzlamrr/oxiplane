@@ -5,20 +5,20 @@
 //! support).
 use super::ViewerExtra;
 use super::navigation::wheel_ui_tests::{current, new_app, notch, open, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestQueryExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{FileId, MessageId};
-use quill::media_viewer::{MediaViewer, MediaViewerItem, thumb_file_ids};
-use quill::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
-use quill::wake::{Signal, UPDATES};
+use oxi::ids::{FileId, MessageId};
+use oxi::media_viewer::{MediaViewer, MediaViewerItem, thumb_file_ids};
+use oxi::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
+use oxi::wake::{Signal, UPDATES};
 use std::time::Duration;
 
 /// A 160 x 100 photo, in album `album` (0: none).
-fn add_photo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64, album: i64) {
+fn add_photo(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64, album: i64) {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let history = session.histories.get_mut(&11).expect("history");
@@ -45,7 +45,7 @@ fn add_photo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64, album
     });
 }
 
-fn album_of_three(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn album_of_three(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for id in [8901, 8902, 8903] {
         add_photo(app, vcx, id, 4242);
     }
@@ -151,14 +151,14 @@ fn the_strip_follows_the_arrows_and_a_lone_photo_has_none(cx: &mut TestAppContex
 }
 
 /// The `ready-info-group-photos` demo, its info panel open.
-fn group_info(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn group_info(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-info-group-photos");
     let handle = cx.open_window(size(px(1200.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -178,13 +178,13 @@ fn click_the_avatar(vcx: &mut VisualTestContext) {
 
 /// The `ready-info-group-photos` demo with its group's photos open in the
 /// viewer from the info panel's avatar.
-fn group_photos(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn group_photos(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = group_info(cx);
     click_the_avatar(&mut vcx);
     (app, vcx)
 }
 
-fn header(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<String> {
+fn header(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<String> {
     app.read_with(vcx, |app, _| app.profile_photo_facts().map(|f| f.header))
 }
 
@@ -192,7 +192,7 @@ fn header(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<String>
 /// thumb. The strip hides with the other controls after 1.1 s of idle
 /// time measured on the wall clock, which a slow runner spends on the
 /// first frames' image decoding alone.
-fn hold_controls(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn hold_controls(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| app.viewer_note_pointer(true, cx));
     settle(vcx);
 }

@@ -8,7 +8,7 @@ pub(in crate::ui) struct RowsSource<'a> {
     pub(in crate::ui) chat: Option<ChatId>,
     pub(in crate::ui) scope: i64,
     /// The messages the rows show, when the list has them.
-    pub(in crate::ui) messages: Option<&'a quill::state::HistoryMessages>,
+    pub(in crate::ui) messages: Option<&'a oxi::state::HistoryMessages>,
     pub(in crate::ui) extra: u64,
     pub(in crate::ui) window_epoch: u64,
     pub(in crate::ui) unread_anchor: Option<MessageId>,
@@ -83,10 +83,10 @@ fn same_place(old: &HistoryMessage, new: &HistoryMessage) -> bool {
         && old.is_outgoing == new.is_outgoing
         && old.date == new.date
         && old.media_album_id == new.media_album_id
-        && quill::album::album_kind(&old.content) == quill::album::album_kind(&new.content)
+        && oxi::album::album_kind(&old.content) == oxi::album::album_kind(&new.content)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The key for the rows of `source` and what to do with the rows built
     /// last: keep them, patch the messages changed in place, or build them
     /// again from `messages`.
@@ -96,7 +96,7 @@ impl QuillApp {
         highlight: Option<MessageId>,
         messages: impl FnOnce() -> Vec<HistoryMessage>,
     ) -> (HistoryRowsKey, RowsInput) {
-        let today = quill::local_time::civil_local(quill::local_time::now_unix()).day_number();
+        let today = oxi::local_time::civil_local(oxi::local_time::now_unix()).day_number();
         let key = HistoryRowsKey {
             list: source.list,
             chat: source.chat.map(|chat| chat.0),
@@ -133,7 +133,7 @@ impl QuillApp {
     /// messages of `list` (a notice, a thread's root post) stay.
     fn drop_hidden_messages(
         &self,
-        list: Option<&quill::state::HistoryMessages>,
+        list: Option<&oxi::state::HistoryMessages>,
         messages: &mut Vec<HistoryMessage>,
     ) {
         if let Some(session) = self.session().filter(|s| s.filters.is_on())
@@ -177,7 +177,7 @@ impl QuillApp {
     /// be built again.
     fn in_place_changes(
         &self,
-        list: &quill::state::HistoryMessages,
+        list: &oxi::state::HistoryMessages,
         since: u64,
         translated: Option<ChatId>,
     ) -> Option<Vec<(usize, HistoryMessage)>> {
@@ -215,7 +215,7 @@ impl QuillApp {
         &self,
         chat: Option<ChatId>,
         topic: Option<i32>,
-        history: Option<&quill::state::HistoryState>,
+        history: Option<&oxi::state::HistoryState>,
         highlight: Option<MessageId>,
     ) -> (HistoryRowsKey, RowsInput) {
         let session = self.session();
@@ -258,7 +258,7 @@ impl QuillApp {
         &self,
         chat: Option<ChatId>,
         topic: Option<i32>,
-        history: Option<&quill::state::TopicHistory>,
+        history: Option<&oxi::state::TopicHistory>,
         highlight: Option<MessageId>,
     ) -> (HistoryRowsKey, RowsInput) {
         let source = RowsSource {
@@ -283,7 +283,7 @@ impl QuillApp {
     /// divider and the replies (`ThreadView::rows`).
     pub(in crate::ui) fn thread_rows_input(
         &self,
-        thread: &quill::state::ThreadView,
+        thread: &oxi::state::ThreadView,
         highlight: Option<MessageId>,
     ) -> (HistoryRowsKey, RowsInput) {
         let source = RowsSource {
@@ -336,7 +336,7 @@ impl QuillApp {
         self.chat_wide().hash(&mut hasher);
         // Seconds widen every row's time; local Premium puts the star on own
         // rows.
-        let options = quill::oxi::options::current();
+        let options = oxi::oxi::options::current();
         options.show_message_seconds.hash(&mut hasher);
         options.local_premium.hash(&mut hasher);
         hasher.finish()

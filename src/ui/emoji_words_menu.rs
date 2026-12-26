@@ -9,7 +9,7 @@
 use std::ops::Range;
 
 use super::actions::{EmojiWordBlock, EmojiWordSuggest, EmojiWordsOff};
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::emoji_words_ui::{OpenBar, WordBar};
 use super::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -17,13 +17,13 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::native_menu::NativeMenu;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::emoji::keyword_lookup::{keyword_emoji, normalize_query};
-use quill::emoji_words::Highlight;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr, tr_with};
-use quill::spellcheck::word_at;
+use oxi::emoji::keyword_lookup::{keyword_emoji, normalize_query};
+use oxi::emoji_words::Highlight;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::spellcheck::word_at;
 
-impl QuillApp {
+impl OxiApp {
     /// The word items for the right-click menu at `selection` (the click
     /// moves the caret there), then a separator; `menu` unchanged when no
     /// word is there or emoji suggestions are off.
@@ -317,7 +317,7 @@ enum Settle {
 }
 
 fn settle_asked_word(
-    lookups: &quill::emoji::keyword_lookup::KeywordLookups,
+    lookups: &oxi::emoji::keyword_lookup::KeywordLookups,
     word: &str,
     request: RequestId,
 ) -> Settle {

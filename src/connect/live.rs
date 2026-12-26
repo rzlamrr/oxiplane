@@ -314,7 +314,7 @@ fn open_prepared_client(
     session.bots.account =
         crate::state::BotAccount::restored(crate::state::load_bot_chats(&prepared.paths.root));
     // `parity:data-proxy-web`: web proxy carriers run in the web view
-    // helper next to Quill's executable, with this account's web view
+    // helper next to Oxiplane's executable, with this account's web view
     // files under its own folder.
     let carrier_config = crate::proxy_carrier::helper::HelperConfig {
         program: crate::proxy_carrier::helper::helper_program(),

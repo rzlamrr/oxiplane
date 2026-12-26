@@ -5,20 +5,20 @@
 //! search results keep the still, as in tdesktop.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_list_keys::ListRow;
 use super::history_row::{RowChrome, SenderAvatar};
 use super::userpic_videos::{Surface, UserpicFrame};
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::*;
-use quill::ids::{ChatId, FileId};
-use quill::state::UserpicVideo;
-use quill::telegram::envelope::{ChatKind, MessageSender};
+use oxi::ids::{ChatId, FileId};
+use oxi::state::UserpicVideo;
+use oxi::telegram::envelope::{ChatKind, MessageSender};
 
 /// The userpic's side beside messages (`message_chrome`).
 pub(super) const HISTORY_USERPIC: f32 = 32.;
 
-impl QuillApp {
+impl OxiApp {
     /// `user_id`'s playing clip on `surface`, `size` pt, over `behind`;
     /// `None` keeps the still. A clip still unknown asks for the user's
     /// full info; one not downloaded yet downloads.
@@ -62,7 +62,7 @@ impl QuillApp {
             key,
             clip,
             size,
-            || quill::local_path::sandboxed_display_path(path, &roots),
+            || oxi::local_path::sandboxed_display_path(path, &roots),
             cx,
         )?;
         Some(UserpicFrame::new(videos.clone(), key, player, behind))
@@ -163,7 +163,7 @@ impl QuillApp {
     }
 
     /// At the start of every main-window frame: the clips hold still while
-    /// no Quill window is in front, and the main window's while something
+    /// no Oxiplane window is in front, and the main window's while something
     /// covers its chat.
     pub(super) fn sync_userpic_videos(&self, active: bool, scale: f32, history_drawn: bool) {
         if let Some(session) = self.session() {

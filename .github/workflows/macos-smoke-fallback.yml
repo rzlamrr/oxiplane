@@ -35,7 +35,7 @@ jobs:
         run: cargo build --features ui --locked
       - name: compile release ui
         run: cargo build --features ui --release --locked
-      # The package step needs the libraries Quill.app ships, built as
+      # The package step needs the libraries Oxiplane.app ships, built as
       # package-macos.yml (OpenSSL, TDLib) and quill-calls.yml (FFmpeg,
       # libquill_calls) build them, under the same cache keys.
       - name: build tools
@@ -87,9 +87,9 @@ jobs:
         run: bash scripts/build-tgcalls.sh
       - name: package smoke
         env:
-          QUILL_TDJSON_PATH: ${{ github.workspace }}/native/prefix/lib/libtdjson.dylib
+          OXI_TDJSON_PATH: ${{ github.workspace }}/native/prefix/lib/libtdjson.dylib
         run: |
           bash scripts/macos-package-smoke.sh
           for lib in libtdjson.dylib libquill_calls.dylib libquillvideo.dylib libssl.3.dylib libcrypto.3.dylib; do
-            test -f "dist/Quill.app/Contents/Frameworks/$lib" || { echo "missing Frameworks/$lib" >&2; exit 1; }
+            test -f "dist/Oxiplane.app/Contents/Frameworks/$lib" || { echo "missing Frameworks/$lib" >&2; exit 1; }
           done

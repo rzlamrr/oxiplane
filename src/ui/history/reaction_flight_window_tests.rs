@@ -3,10 +3,10 @@
 
 use super::reaction_chip_art::reaction_head;
 use super::reaction_chip_tests::{bounds, only, open_with, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::state::ReactionChoice;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::ReactionChoice;
 
 const CHAT: ChatId = ChatId(11);
 const COUNTS: i64 = 9_603;
@@ -14,7 +14,7 @@ const STICKER: i64 = 9_604;
 const CENTER_FILE: i32 = 7_601;
 const AWAITING: &str = "reaction-art-9603-0-still-awaiting";
 
-fn pick_in(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, window: Option<ChatId>) {
+fn pick_in(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, window: Option<ChatId>) {
     app.update(vcx, |app, cx| {
         app.in_window_scope(window, cx, |app, cx| {
             app.pick_reaction(
@@ -29,14 +29,14 @@ fn pick_in(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, window: Option<C
 }
 
 /// A second of the frame clock, and nothing else asking for a draw.
-fn clock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn clock(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for _ in 0..30 {
         app.read_with(vcx, |app, _| app.players.stickers.settle());
         frame(vcx);
     }
 }
 
-fn plays(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> bool {
+fn plays(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.players
             .stickers
@@ -45,7 +45,7 @@ fn plays(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> bool {
     })
 }
 
-fn landed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn landed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     assert!(bounds(vcx, "reaction-flight").is_none(), "still in the air");
     assert!(bounds(vcx, AWAITING).is_none(), "the chip is still empty");
     assert!(bounds(vcx, "reaction-art-9603-0").is_some());
@@ -171,7 +171,7 @@ fn wheel_up_by(vcx: &mut VisualTestContext, at: gpui_kit::Point<gpui_kit::Pixels
 }
 
 /// A short window scrolled to the chips, with room to scroll further.
-fn at_the_chips(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn at_the_chips(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = open_with(cx, true);
     only(&app, &mut vcx, &[COUNTS, STICKER]);
     vcx.update(|window, _| window.activate_window());

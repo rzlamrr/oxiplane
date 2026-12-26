@@ -1,4 +1,4 @@
-//! Middle-click autoscroll in the message history (`quill::autoscroll`).
+//! Middle-click autoscroll in the message history (`oxi::autoscroll`).
 //!
 //! A middle press anchors a point and marks it; while the pointer stays
 //! below or above it the history scrolls that way. A quick click toggles
@@ -7,7 +7,7 @@
 //! because the message scroller has no pixel offset of its own.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::*;
 use gpui_kit::gpui::{
@@ -16,9 +16,9 @@ use gpui_kit::gpui::{
 };
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::autoscroll::{Pull, pull, release_stops, scroll_step};
-use quill::clock::Instant;
-use quill::ids::AccountChat;
+use oxi::autoscroll::{Pull, pull, release_stops, scroll_step};
+use oxi::clock::Instant;
+use oxi::ids::AccountChat;
 use std::rc::{Rc, Weak};
 
 /// `PaintCursorImage` is 27 px in tdesktop.
@@ -42,7 +42,7 @@ pub(super) struct AutoscrollLayer {
 impl AutoscrollLayer {
     /// Add the layer to `root`. A press is handled with the pressed
     /// window's state in place (its `scope_probe` runs first).
-    pub(super) fn on<E>(self, root: E, app: WeakEntity<QuillApp>) -> E
+    pub(super) fn on<E>(self, root: E, app: WeakEntity<OxiApp>) -> E
     where
         E: ParentElement + InteractiveElement + FluentBuilder,
     {
@@ -84,7 +84,7 @@ enum Button {
     Toggled,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Middle button pressed over the history.
     pub(super) fn autoscroll_press(
         &mut self,

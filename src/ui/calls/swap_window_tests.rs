@@ -2,14 +2,14 @@
 //! window, not only in the main window's box (which can be hidden to the
 //! tray or behind the call). Needs the `demo-capture` feature for
 //! gpui-kit's test support.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::state::SecondCall;
+use oxi::state::SecondCall;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -18,14 +18,14 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_call_window(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_call_window(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -33,7 +33,7 @@ fn open_call_window(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestCon
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let Some(app) = slot.borrow().clone() else {

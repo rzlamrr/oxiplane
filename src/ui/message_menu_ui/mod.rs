@@ -1,14 +1,14 @@
 //! The message context menu's extras: media actions (Save As, Copy Image,
 //! Show in Folder, GIFs, sticker sets, ...), Report, the "N Seen" /
 //! "N Reacted" page, and the admin moderation offered by the delete box.
-//! Rows are collected with a sort key from `quill::message_menu::order`
+//! Rows are collected with a sort key from `oxi::message_menu::order`
 //! (Telegram Desktop's order) and merged into the panel
 //! `message_actions.rs` builds.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::context_menu_keys::{ContextMenuItems, MenuKeyTarget, row_key};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::menu_surface::{MenuRowCorners as _, RowHighlight as _};
 use crate::ui::status_note::StatusNote;
@@ -20,14 +20,14 @@ use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{TestSupportExt, *};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::message_menu::{
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::message_menu::{
     MediaAction, MediaFacts, MediaFileView, MediaKind, MediaTarget, SeenKind, media_actions,
     media_target, order, reacted_label, read_date_label, seen_kind, seen_label,
 };
-use quill::state::{Audience, MessageReportStage, Session};
-use quill::telegram::envelope::{
+use oxi::state::{Audience, MessageReportStage, Session};
+use oxi::telegram::envelope::{
     ChannelMemberStatus, MessageActions, MessageContent, MessageSender, ReactionType, ReportOption,
 };
 use std::path::{Path, PathBuf};
@@ -62,8 +62,8 @@ pub(super) struct ModerationOffer {
     pub chat_id: ChatId,
     pub user_id: i64,
     pub user_name: String,
-    /// Which checkboxes apply (`quill::moderation::moderate_options`).
-    pub options: quill::moderation::ModerateOptions,
+    /// Which checkboxes apply (`oxi::moderation::moderate_options`).
+    pub options: oxi::moderation::ModerateOptions,
     /// Banning can be softened to a restriction (supergroups only;
     /// tdesktop's expander under "Ban").
     pub can_restrict_instead: bool,
@@ -81,8 +81,8 @@ pub(super) fn menu_row(
     label: impl Into<SharedString>,
     danger: bool,
     items: &ContextMenuItems,
-    cx: &mut Context<QuillApp>,
-    on_click: impl Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>) + 'static,
+    cx: &mut Context<OxiApp>,
+    on_click: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
 ) -> MenuRow {
     let label: SharedString = label.into();
     let row_hover = cx.theme().accent;
@@ -178,13 +178,13 @@ fn local_media(
     Some((target.file_id, path.to_path_buf()))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What the menu knows about a message's media right now.
     fn menu_media_facts(
         &self,
         session: &Session,
         chat_id: ChatId,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         target: &MediaTarget,
         actions: Option<MessageActions>,
         can_preview: bool,
@@ -196,7 +196,7 @@ impl QuillApp {
             .downloads
             .is_downloading(target.file_id.0, &session.media.files)
             || session.requests.has_download(target.file_id);
-        let content = quill::telegram::envelope::effective_content(
+        let content = oxi::telegram::envelope::effective_content(
             &message.content,
             message.ephemeral.as_ref(),
         );
@@ -205,8 +205,8 @@ impl QuillApp {
         // an emoji; nothing while the message is still sending).
         let joins = match content {
             MessageContent::Sticker(sticker) if sticker.set_id == 0 && !message.pending() => {
-                let (to_stickers, to_emoji) = quill::sticker_set_box::joinable_kinds(
-                    sticker.format == quill::telegram::envelope::StickerFormat::Tgs,
+                let (to_stickers, to_emoji) = oxi::sticker_set_box::joinable_kinds(
+                    sticker.format == oxi::telegram::envelope::StickerFormat::Tgs,
                     sticker.width,
                     sticker.height,
                 );
@@ -257,7 +257,7 @@ impl QuillApp {
             joins_emoji_set: joins.1,
             can_preview,
             tone_ok: message.self_destruct.is_none()
-                && quill::message_menu::tone_offered(
+                && oxi::message_menu::tone_offered(
                     target,
                     file.map_or(0, |f| f.display_size()),
                     session.settings.saved_notification_sounds().len(),
@@ -271,7 +271,7 @@ impl QuillApp {
     pub(super) fn menu_media_rows(
         &self,
         chat_id: ChatId,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         actions: Option<MessageActions>,
         can_preview: bool,
         cx: &mut Context<Self>,
@@ -279,7 +279,7 @@ impl QuillApp {
         let Some(session) = self.session() else {
             return Vec::new();
         };
-        let content = quill::telegram::envelope::effective_content(
+        let content = oxi::telegram::envelope::effective_content(
             &message.content,
             message.ephemeral.as_ref(),
         );
@@ -370,7 +370,7 @@ impl QuillApp {
     ) -> Option<(FileId, PathBuf)> {
         let session = self.session()?;
         let message = session.loaded_message(chat_id, message_id)?;
-        let content = quill::telegram::envelope::effective_content(
+        let content = oxi::telegram::envelope::effective_content(
             &message.content,
             message.ephemeral.as_ref(),
         );
@@ -391,7 +391,7 @@ impl QuillApp {
             .session()
             .and_then(|s| s.loaded_message(chat_id, message_id))
             .and_then(|m| {
-                media_target(quill::telegram::envelope::effective_content(
+                media_target(oxi::telegram::envelope::effective_content(
                     &m.content,
                     m.ephemeral.as_ref(),
                 ))
@@ -423,8 +423,8 @@ impl QuillApp {
             .and_then(|n| n.to_str())
             .unwrap_or("file")
             .to_string();
-        let suggested = quill::message_menu::suggested_save_name(&target, &local_name);
-        let dir = quill::media_viewer::downloads_dir().unwrap_or_else(|| PathBuf::from("."));
+        let suggested = oxi::message_menu::suggested_save_name(&target, &local_name);
+        let dir = oxi::media_viewer::downloads_dir().unwrap_or_else(|| PathBuf::from("."));
         let picker = cx.prompt_for_new_path(&dir, Some(&suggested));
         // screen-scope: the note reports a local file save to whichever account is on screen.
         cx.spawn(async move |this, cx| {
@@ -626,7 +626,7 @@ crate::ui::shell::register_dialogs! {
             app.session()
                 .is_some_and(|s| s.messages.message_report.is_some())
         },
-        QuillApp::build_message_report_dialog,
+        OxiApp::build_message_report_dialog,
     )
     .close(|app, window, cx| app.close_message_report(window, cx)),
 }
@@ -646,7 +646,7 @@ mod read_date_row;
 mod tests {
     #[test]
     fn copy_image_encodes_a_png_and_refuses_garbage() {
-        let dir = std::env::temp_dir().join(format!("quill-copy-image-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-copy-image-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let good = dir.join("pixel.png");
         image::RgbaImage::from_pixel(2, 2, image::Rgba([10, 20, 30, 255]))

@@ -23,7 +23,7 @@
 //!   screen longest sleeps first, and with none off screen a further
 //!   userpic keeps its still.
 //! - A slot whose row did not render in its surface's previous pass goes.
-//! - Everything holds still while no Quill window is in front; a window's
+//! - Everything holds still while no Oxiplane window is in front; a window's
 //!   surfaces hold still while a layer, a menu panel or a round video with
 //!   sound is over its chat (tdesktop passes
 //!   `isGifPausedAtLeastFor(GifPauseReason::Any)`, per window, as
@@ -36,8 +36,8 @@
 use super::inline_players::{OffScreenStep, RELEASE_AFTER, off_screen_step};
 use super::video_player::{PlayState, Purpose, VideoPlayer, video_frame};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, FileId};
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, FileId};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -187,7 +187,7 @@ struct State {
     /// The surfaces that rendered since the last sweep: a sweep after a
     /// pass judges only their slots on screen or off.
     passed: HashSet<Surface>,
-    /// No Quill window is in front.
+    /// No Oxiplane window is in front.
     inactive: bool,
     /// The windows (`None`: the main window) whose chat something covers.
     covered: HashSet<Option<ChatId>>,
@@ -255,7 +255,7 @@ pub(super) struct UserpicVideos {
     state: RefCell<State>,
     /// The account the players and the failed clips are for: file ids are
     /// per TDLib client, so another account's id can name another file.
-    owner: RefCell<Option<quill::ids::AccountKey>>,
+    owner: RefCell<Option<oxi::ids::AccountKey>>,
 }
 
 /// Mark `window` covered or not.
@@ -292,7 +292,7 @@ impl UserpicVideos {
     /// The account on screen plays its clips from here on: another
     /// account's players and its failed file ids go. Called at the start of
     /// every main-window frame.
-    pub(super) fn own(&self, account: &quill::ids::AccountKey) {
+    pub(super) fn own(&self, account: &oxi::ids::AccountKey) {
         let Ok(mut owner) = self.owner.try_borrow_mut() else {
             return;
         };
@@ -369,7 +369,7 @@ impl UserpicVideos {
         cx.defer(move |cx| videos.sweep(true, cx));
     }
 
-    /// At the start of every main-window frame: `inactive` (no Quill
+    /// At the start of every main-window frame: `inactive` (no Oxiplane
     /// window in front) pauses every player, `covered` (something over the
     /// main window's chat) the main window's, and either lifts on return;
     /// a new display scale restarts them at the new size. When the last
@@ -809,8 +809,8 @@ impl std::fmt::Debug for UserpicFrame {
 #[cfg(test)]
 mod tests {
     use super::{Admit, MAX_AWAKE, UserpicVideos, admit, decode_edge, survives};
-    use quill::clock::Instant;
-    use quill::ids::{AccountKey, FileId};
+    use oxi::clock::Instant;
+    use oxi::ids::{AccountKey, FileId};
     use std::time::Duration;
 
     /// A clip that failed on one account is tried again on another: file

@@ -148,7 +148,7 @@ mod tests {
 
     #[test]
     fn an_entry_outlives_its_run_until_forgotten() {
-        let dir = crate::scratch::unique_dir("quill-export-leftovers");
+        let dir = crate::scratch::unique_dir("oxi-export-leftovers");
         let first = Leftovers::new(dir.clone(), 1);
         let entry = Entry {
             remote_id: "AgAD".into(),
@@ -176,12 +176,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// Quill is killed while it copies a video into the export folder: the
+    /// Oxiplane is killed while it copies a video into the export folder: the
     /// next start removes the half-written `.part`, and leaves the part a
     /// copy of this run is writing.
     #[test]
     fn a_part_file_a_crash_left_in_the_export_folder_goes_on_the_next_start() {
-        let dir = crate::scratch::unique_dir("quill-export-parts");
+        let dir = crate::scratch::unique_dir("oxi-export-parts");
         let journal = dir.join("export-leftovers");
         let folder = dir.join("ChatExport");
         std::fs::create_dir_all(&folder).unwrap();
@@ -205,7 +205,7 @@ mod tests {
 
     #[test]
     fn a_part_that_could_not_be_removed_stays_listed() {
-        let dir = crate::scratch::unique_dir("quill-export-held-part");
+        let dir = crate::scratch::unique_dir("oxi-export-held-part");
         let journal = dir.join("journal");
         // Removing a folder as a file fails everywhere, as a held file does.
         let held = dir.join("held.mp4.part");

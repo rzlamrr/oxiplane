@@ -2,7 +2,7 @@
 //! another admin's links, one link's pending join requests and one link's
 //! members. They are one value for one chat. Opening a page for another
 //! chat replaces the whole value, and the box drops it when it closes or
-//! moves to another chat (`QuillApp::set_group_settings_dialog`), so no
+//! moves to another chat (`OxiApp::set_group_settings_dialog`), so no
 //! page of one chat can show, or be acted on, in another chat's box.
 use crate::state::{AdminLinksState, InviteLinkMembersState, LinkRequestsState};
 

@@ -1,15 +1,15 @@
-//! The shared "not supported in Quill" dialog, driven by
+//! The shared "not supported in Oxiplane" dialog, driven by
 //! `TonWalletState::notice`. See docs/decisions/wallet-not-supported-notice.md.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::ton_wallet::{OFFICIAL_APPS_URL, WalletSurface};
+use oxi::lang::{keys, tr};
+use oxi::ton_wallet::{OFFICIAL_APPS_URL, WalletSurface};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -19,7 +19,7 @@ pub(in crate::ui) fn notice_button(
     selector: String,
     label: impl Into<SharedString>,
     surface: WalletSurface,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     div()
         .debug_selector(move || selector.clone())
@@ -33,7 +33,7 @@ pub(in crate::ui) fn notice_button(
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the notice for `surface`.
     pub(in crate::ui) fn show_wallet_notice(
         &mut self,
@@ -61,13 +61,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_wallet_notice_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::WalletNotice, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::WalletNotice, |this, _, cx| {
                 this.dismiss_wallet_notice(cx);
             });
         let this_surface = app
@@ -155,7 +155,7 @@ crate::ui::shell::register_dialogs! {
     WalletNotice => DialogSpec::new(
         3790,
         |app| app.wallet_notice_open(),
-        QuillApp::build_wallet_notice_dialog,
+        OxiApp::build_wallet_notice_dialog,
     )
     .close(|app, _, cx| app.dismiss_wallet_notice(cx)),
 }

@@ -1,5 +1,5 @@
 //! What the window shows, as the UI driver sees it: one pure function of
-//! `QuillApp`'s state (`driver_surface`), computed again for every command
+//! `OxiApp`'s state (`driver_surface`), computed again for every command
 //! and every step of one. Nothing here reads the element tree, so a label
 //! in the window can never widen what an agent may see or do.
 //!
@@ -13,17 +13,17 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::agent_state::{active_account, is_secret_chat_id};
-use super::app::{PaneMode, QuillApp};
+use super::app::{PaneMode, OxiApp};
 use super::esc_stack::ESC_LAYERS;
 use super::first_run_state::FirstRun;
 use super::on_screen::ScreenEpoch;
-use super::shell::QuillShell;
+use super::shell::OxiShell;
 use gpui_kit::{App, Entity, Window};
-use quill::agent::grants::{self, ChatClass, Scope};
-use quill::agent::ui_driver::guard;
-use quill::agent::ui_driver::surface::{DriverScope, Surface};
-use quill::ids::ChatId;
-use quill::telegram::envelope::{ChannelMemberStatus, ChatKind};
+use oxi::agent::grants::{self, ChatClass, Scope};
+use oxi::agent::ui_driver::guard;
+use oxi::agent::ui_driver::surface::{DriverScope, Surface};
+use oxi::ids::ChatId;
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatKind};
 
 /// Kit dialogs agents never see or use, in any mode (`register_dialogs!`
 /// names). A test checks every name is registered.
@@ -123,8 +123,8 @@ thread_local! {
 }
 
 /// The hard dialogs and layers whose open flag is set now.
-pub(super) fn hard_open(app: &QuillApp) -> Vec<Opened> {
-    QuillShell::open_dialog_names(app)
+pub(super) fn hard_open(app: &OxiApp) -> Vec<Opened> {
+    OxiShell::open_dialog_names(app)
         .into_iter()
         .filter(|name| HARD_DIALOGS.contains(name))
         .map(Opened::Dialog)
@@ -142,7 +142,7 @@ pub(super) fn hard_open(app: &QuillApp) -> Vec<Opened> {
 /// input. It is refused, so the step's reply and the activity log say so,
 /// and queued for the shell to close before it shows
 /// ([`take_blocked_closing_layers`]).
-pub(super) fn block_opened_by_agent(app: &QuillApp, before: &[Opened]) {
+pub(super) fn block_opened_by_agent(app: &OxiApp, before: &[Opened]) {
     let opened: Vec<Opened> = hard_open(app)
         .into_iter()
         .filter(|open| !before.contains(open))
@@ -185,7 +185,7 @@ pub(super) fn window_closed(chat: ChatId) {
 /// their Escape close. Another window's entries stay for its shell; those
 /// of an earlier screen are dropped.
 pub(super) fn take_blocked_closing_layers(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     host: Option<ChatId>,
     window: &mut Window,
     cx: &mut App,
@@ -218,7 +218,7 @@ pub(super) fn take_blocked_closing_layers(
     dialogs
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Runs the deferred half of an agent's step (`from_agent`): under the
     /// injecting flag (`guard::with_injecting`), and a hard dialog or layer
     /// it opens is closed and refused like one the step itself opened.
@@ -286,7 +286,7 @@ fn layer_name(layer: &str) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// How far the driver reaches: everything once "All other chats" is on.
     pub(super) fn driver_scope(&self) -> DriverScope {
         // The same test the Agent access page's "What agents see" reads.
@@ -361,7 +361,7 @@ impl QuillApp {
             return blocked("a request to the user");
         }
         let scope = self.driver_scope();
-        if let Some(dialog) = QuillShell::open_dialog_name(self) {
+        if let Some(dialog) = OxiShell::open_dialog_name(self) {
             if dialog == "AgentRequest" {
                 return blocked("a request to the user");
             }
@@ -395,11 +395,11 @@ impl QuillApp {
 mod tests {
     use super::{GRANTED_DIALOGS, GRANTED_LAYERS, HARD_DIALOGS, HARD_LAYERS};
     use crate::ui::esc_stack::ESC_LAYERS;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
 
     #[test]
     fn every_hard_dialog_is_registered() {
-        let names = QuillShell::dialog_names();
+        let names = OxiShell::dialog_names();
         let missing: Vec<_> = HARD_DIALOGS
             .iter()
             .chain(GRANTED_DIALOGS)
@@ -413,7 +413,7 @@ mod tests {
     /// never by input, and need none.
     #[test]
     fn every_hard_dialog_input_can_open_has_a_close() {
-        let closable = QuillShell::closable_dialog_names();
+        let closable = OxiShell::closable_dialog_names();
         let missing: Vec<_> = HARD_DIALOGS
             .iter()
             .filter(|name| !matches!(**name, "AgentRequest" | "AgentConsent"))
@@ -431,8 +431,8 @@ mod tests {
 
     #[test]
     fn every_dialog_spec_has_a_close() {
-        let closable = QuillShell::closable_dialog_names();
-        let missing: Vec<_> = QuillShell::dialog_names()
+        let closable = OxiShell::closable_dialog_names();
+        let missing: Vec<_> = OxiShell::dialog_names()
             .into_iter()
             .filter(|name| !closable.contains(name) && !WITHOUT_CLOSE.contains(name))
             .collect();

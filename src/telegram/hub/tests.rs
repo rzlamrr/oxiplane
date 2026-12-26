@@ -295,9 +295,9 @@ fn a_requested_shutdown_is_not_a_failure() {
 /// Three real TDLib clients on the shared hub each get only their own
 /// envelopes. No network and no account: `getAuthorizationState` before
 /// `setTdlibParameters`. Run with
-/// `QUILL_TDJSON_PATH=<libtdjson> cargo test --no-default-features live_clients -- --ignored`.
+/// `OXI_TDJSON_PATH=<libtdjson> cargo test --no-default-features live_clients -- --ignored`.
 #[test]
-#[ignore = "needs libtdjson (QUILL_TDJSON_PATH)"]
+#[ignore = "needs libtdjson (OXI_TDJSON_PATH)"]
 fn live_clients_get_only_their_own_envelopes() {
     let Ok(hub) = TdHub::shared(Arc::new(MemorySink::new())) else {
         eprintln!("libtdjson not found; skipped");
@@ -423,7 +423,7 @@ fn a_stop_gives_up_on_a_receive_that_does_not_return() {
 }
 
 #[test]
-#[ignore = "QUILL_TDJSON_PATH=<libtdjson> cargo test --lib blocked_receive -- --ignored"]
+#[ignore = "OXI_TDJSON_PATH=<libtdjson> cargo test --lib blocked_receive -- --ignored"]
 fn a_send_to_an_unmade_client_ends_a_blocked_receive() {
     let api = Arc::new(TdJson::load_default().expect("libtdjson"));
     let receive = api.clone();

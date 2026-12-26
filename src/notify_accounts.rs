@@ -5,7 +5,7 @@
 //! app runs. Accounts that are not on screen still receive updates, raise
 //! notifications (unless Settings > Notifications > "Show notifications
 //! from: All accounts" is off) and add their unread count to the app badge
-//! and to their row in the account list. Quill runs one TDLib client per
+//! and to their row in the account list. Oxiplane runs one TDLib client per
 //! background account for the same reason; this module holds the pure
 //! decisions around them, the UI (`ui::background_accounts`) runs the
 //! clients.
@@ -125,7 +125,7 @@ pub fn background_status(auth: &AuthorizationState, now: Instant) -> BackgroundS
 
 /// One account's unread badge: tdesktop `unreadWithMentionsBadge` and
 /// `unreadWithMentionsBadgeMuted`, computed with the account's own badge
-/// counter settings (Quill's `tray::badge_count`).
+/// counter settings (Oxiplane's `tray::badge_count`).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct AccountUnread {
     pub count: u32,
@@ -320,7 +320,7 @@ pub enum ClickPlan {
     /// (tdesktop `Manager::openNotificationMessage` activates the account
     /// of the notification first).
     SwitchThenOpen(AccountKey),
-    /// An account Quill no longer knows (removed since): nothing.
+    /// An account Oxiplane no longer knows (removed since): nothing.
     Ignore,
 }
 

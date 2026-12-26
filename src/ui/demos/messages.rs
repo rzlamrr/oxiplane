@@ -1,7 +1,7 @@
 //! Screenshot demos: messages.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_list::{apply_ready_mute_archive, apply_ready_pin};
 use crate::ui::composer::apply_ready_reply;
 use crate::ui::forward::apply_ready_forward;
@@ -11,10 +11,10 @@ use crate::ui::search_ui::{apply_ready_search, apply_ready_search_in_chat};
 use crate::ui::status_note::StatusNote;
 use crate::ui::*;
 use gpui_kit::*;
-use quill::composer::{ComposerEdit, ComposerReplyTo, ForwardDraft};
-use quill::ids::{ChatId, MessageId, UserId};
-use quill::state::MessageReactionsState;
-use quill::telegram::envelope::{ChatKind, ParsedUser};
+use oxi::composer::{ComposerEdit, ComposerReplyTo, ForwardDraft};
+use oxi::ids::{ChatId, MessageId, UserId};
+use oxi::state::MessageReactionsState;
+use oxi::telegram::envelope::{ChatKind, ParsedUser};
 use std::sync::atomic::Ordering;
 
 register_demos![
@@ -23,76 +23,76 @@ register_demos![
         "ready-edit-delete",
         "screenshot demo — edit + delete own messages (injected)"
     )
-    .setup(QuillApp::demo_ready_edit_delete),
+    .setup(OxiApp::demo_ready_edit_delete),
     // A photo caption being edited with a replacement staged
-    // (`QUILL_EDIT_REPLACE` picks the file).
+    // (`OXI_EDIT_REPLACE` picks the file).
     DemoSpec::chats(
         "ready-edit-picture",
         "screenshot demo — replacing a photo in an edit (preview in the bar)"
     )
-    .setup(QuillApp::demo_ready_edit_picture),
+    .setup(OxiApp::demo_ready_edit_picture),
     // Forward select + dest picker + success (injected, no live Telegram).
     DemoSpec::chats(
         "ready-forward",
         "screenshot demo — forward message(s) (injected forwardMessages)"
     )
-    .setup(QuillApp::demo_ready_forward),
+    .setup(OxiApp::demo_ready_forward),
     // Mute presets + muted icon + archive section (injected, no live Telegram).
     DemoSpec::chats(
         "ready-mute-archive",
         "screenshot demo — mute / archive (injected notification + chat list updates)"
     )
-    .setup(QuillApp::demo_ready_mute_archive),
+    .setup(OxiApp::demo_ready_mute_archive),
     // Consistent muted indicators across bots, scope-muted channels, and exceptions.
     DemoSpec::chats(
         "ready-muted-indicators",
         "screenshot demo — muted bot, scope-muted channel, exception channel, unmuted chat"
     )
-    .setup(QuillApp::demo_ready_muted_indicators),
+    .setup(OxiApp::demo_ready_muted_indicators),
     // Pin / unpin + pinned banner (injected, no live Telegram).
     DemoSpec::chats(
         "ready-pin",
         "screenshot demo — pin / unpin (injected updateMessageIsPinned)"
     )
-    .setup(QuillApp::demo_ready_pin),
+    .setup(OxiApp::demo_ready_pin),
     // Emoji react / unreact + chips (injected, no live Telegram).
     DemoSpec::chats(
         "ready-reactions",
         "screenshot demo — emoji reactions (injected interaction_info)"
     )
-    .setup(QuillApp::demo_ready_reactions),
+    .setup(OxiApp::demo_ready_reactions),
     // The message menu of a secret chat, as it opens: no strip, and only what
     // a secret chat allows.
     DemoSpec::chats(
         "ready-secret-chat-menu",
         "screenshot demo — message menu in a secret chat"
     )
-    .setup(QuillApp::demo_ready_secret_chat_menu),
+    .setup(OxiApp::demo_ready_secret_chat_menu),
     // Reply-to-message: composer quote + history quote strip.
     DemoSpec::chats(
         "ready-reply",
         "screenshot demo — reply to message (injected reply_to)"
     )
-    .setup(QuillApp::demo_ready_reply),
+    .setup(OxiApp::demo_ready_reply),
     // Sidebar search over injected recents / `searchChats` / `searchMessages`.
     DemoSpec::chats(
         "ready-search",
         "screenshot demo — sidebar search (injected searchChats / searchMessages)"
     )
-    .setup(QuillApp::demo_ready_search),
+    .setup(OxiApp::demo_ready_search),
     // In-chat search (`searchChatMessages`) + jump-to-message.
     DemoSpec::chats(
         "ready-search-in-chat",
         "screenshot demo — in-chat search (injected searchChatMessages)"
     )
-    .setup(QuillApp::demo_ready_search_in_chat),
+    .setup(OxiApp::demo_ready_search_in_chat),
     // A long chat read up to the middle opens with the "Unread messages"
     // bar at the top (docs/decisions/unread-open-landing.md).
     DemoSpec::chats(
         "ready-unread-landing",
         "screenshot demo — a chat opens at its first unread message"
     )
-    .setup(QuillApp::demo_ready_unread_landing),
+    .setup(OxiApp::demo_ready_unread_landing),
 ];
 
 /// Messages `UNREAD_FIRST..=UNREAD_LAST` follow demo chat A's own; the reader
@@ -109,14 +109,14 @@ const UNREAD_LINES: [&str; 5] = [
     "On it.",
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_edit_delete(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let edit = ComposerEdit::from_own_content(
             ChatId(11),
             MessageId(102),
             true,
             false,
-            &quill::telegram::envelope::MessageContent::Text(
+            &oxi::telegram::envelope::MessageContent::Text(
                 "Reply from the session reducer.".into(),
             ),
         );
@@ -138,8 +138,8 @@ impl QuillApp {
     fn demo_ready_edit_picture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.demo_ready_edit_delete(window, cx);
         if let Some(edit) = self.chat_ui.pending_edit_mut() {
-            edit.kind = quill::composer::ComposerEditKind::Caption;
-            edit.media_edit.media = Some(quill::composer::EditableMedia::Photo);
+            edit.kind = oxi::composer::ComposerEditKind::Caption;
+            edit.media_edit.media = Some(oxi::composer::EditableMedia::Photo);
         }
         self.pick_edit_replacement(cx);
     }
@@ -151,9 +151,9 @@ impl QuillApp {
             self.chat_ui.forward_result = session.messages.forwards.latest_result().cloned();
         }
         if let Some(mut draft) =
-            ForwardDraft::from_message(ChatId(11), quill::ids::TopicId::None, MessageId(101), false)
+            ForwardDraft::from_message(ChatId(11), oxi::ids::TopicId::None, MessageId(101), false)
         {
-            draft.toggle(ChatId(11), quill::ids::TopicId::None, MessageId(102), false);
+            draft.toggle(ChatId(11), oxi::ids::TopicId::None, MessageId(102), false);
             self.share.forward = crate::ui::forward_stage::ForwardStage::Selecting(draft);
         }
         self.share.forward.open_picker();
@@ -170,7 +170,7 @@ impl QuillApp {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_ready_mute_archive(session, &self.demo_ui.sink, &self.demo_ui.seq);
-            for scope in quill::telegram::envelope::NotificationSettingsScope::ALL {
+            for scope in oxi::telegram::envelope::NotificationSettingsScope::ALL {
                 session
                     .settings
                     .scope_notification_settings
@@ -184,15 +184,15 @@ impl QuillApp {
     }
 
     fn demo_ready_muted_indicators(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
-        if std::env::var("QUILL_DEMO_GLASSINESS").is_ok_and(|v| !v.is_empty() && v != "off") {
+        if std::env::var("OXI_DEMO_GLASSINESS").is_ok_and(|v| !v.is_empty() && v != "off") {
             self.appearance.glassiness =
-                quill::glass::GlassCoverage::Notch(quill::glass::Glassiness::Full);
+                oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
         }
-        if std::env::var("QUILL_DEMO_DENSITY").as_deref() == Ok("compact") {
-            self.appearance.density = quill::density::Density::Compact;
+        if std::env::var("OXI_DEMO_DENSITY").as_deref() == Ok("compact") {
+            self.appearance.density = oxi::density::Density::Compact;
         }
-        if std::env::var("QUILL_DEMO_FOLDER_RAIL").as_deref() == Ok("left") {
-            self.appearance.folder_tabs_view = quill::folder_icons::FolderTabsView::Left;
+        if std::env::var("OXI_DEMO_FOLDER_RAIL").as_deref() == Ok("left") {
+            self.appearance.folder_tabs_view = oxi::folder_icons::FolderTabsView::Left;
         }
         if let Some(session) = self.demo_session.as_mut() {
             let jsons = [
@@ -207,9 +207,9 @@ impl QuillApp {
                 r#"{"@type":"updateUnreadChatCount","chat_list":{"@type":"chatListFolder","chat_folder_id":5},"total_count":2,"unread_count":2,"unread_unmuted_count":1,"marked_as_unread_count":0,"marked_as_unread_unmuted_count":0}"#,
             ];
             for json in jsons {
-                if let Ok(envelope) = quill::telegram::envelope::parse_envelope(json) {
+                if let Ok(envelope) = oxi::telegram::envelope::parse_envelope(json) {
                     let seq = self.demo_ui.next_seq(session.last_seq);
-                    session.apply(quill::telegram::OwnedEnvelope {
+                    session.apply(oxi::telegram::OwnedEnvelope {
                         seq,
                         client_id: None,
                         envelope,
@@ -265,7 +265,7 @@ impl QuillApp {
                 ChatId(11),
                 MessageId(102),
                 MessageReactionsState::Loading {
-                    request: quill::ids::RequestId(0),
+                    request: oxi::ids::RequestId(0),
                 },
             );
         }
@@ -274,8 +274,8 @@ impl QuillApp {
             message_id: MessageId(102),
             position: point(px(420.), px(200.)),
         });
-        // `QUILL_DEMO_SECRET_CLOSE=1`: the Close Secret Chat box instead.
-        if std::env::var_os("QUILL_DEMO_SECRET_CLOSE").is_some() {
+        // `OXI_DEMO_SECRET_CLOSE=1`: the Close Secret Chat box instead.
+        if std::env::var_os("OXI_DEMO_SECRET_CLOSE").is_some() {
             self.message_ui.menu.close_menu();
             self.open_close_secret_chat_confirm(ChatId(11), cx);
         }
@@ -290,16 +290,16 @@ impl QuillApp {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_ready_reply(session, &self.demo_ui.sink, &self.demo_ui.seq);
             // The quoted part keeps its formatting in the bar and the strip.
-            let entity = |start, end, kind| quill::text::TextEntity {
+            let entity = |start, end, kind| oxi::text::TextEntity {
                 utf8_start: start,
                 utf8_end: end,
                 kind,
             };
-            let mut quote = quill::composer::QuoteSelection::plain("Hello from injected JSON.", 0);
+            let mut quote = oxi::composer::QuoteSelection::plain("Hello from injected JSON.", 0);
             quote.entities = vec![
-                entity(0, 5, quill::text::TextEntityKind::Bold),
-                entity(11, 19, quill::text::TextEntityKind::Italic),
-                entity(20, 24, quill::text::TextEntityKind::Strikethrough),
+                entity(0, 5, oxi::text::TextEntityKind::Bold),
+                entity(11, 19, oxi::text::TextEntityKind::Italic),
+                entity(20, 24, oxi::text::TextEntityKind::Strikethrough),
             ];
             self.chat_ui.set_reply(Some(ComposerReplyTo::with_quote(
                 ChatId(11),
@@ -311,7 +311,7 @@ impl QuillApp {
 
     fn demo_ready_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.apply_demo_matrix_env(cx);
-        if std::env::var("QUILL_DEMO_SEARCH_SAVED").as_deref() == Ok("1") {
+        if std::env::var("OXI_DEMO_SEARCH_SAVED").as_deref() == Ok("1") {
             self.search_ui.input.update(cx, |input, cx| {
                 input.set_value("Saved Messages", window, cx);
                 input.focus(window, cx);
@@ -335,17 +335,17 @@ impl QuillApp {
                         ..Default::default()
                     },
                 );
-                let dyn_sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+                let dyn_sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                     self.demo_ui.sink.clone();
                 let seq = &self.demo_ui.seq;
                 seq.store(session.last_seq, Ordering::SeqCst);
                 session.open_search();
                 session.search.search.begin_query("Saved Messages");
-                let chats_extra = session.request_search(quill::state::RequestPurpose::SearchChats);
+                let chats_extra = session.request_search(oxi::state::RequestPurpose::SearchChats);
                 let messages_extra =
-                    session.request_search(quill::state::RequestPurpose::SearchMessages);
+                    session.request_search(oxi::state::RequestPurpose::SearchMessages);
                 let public_extra =
-                    session.request_search(quill::state::RequestPurpose::SearchPublicChats);
+                    session.request_search(oxi::state::RequestPurpose::SearchPublicChats);
                 let jsons = [
                     format!(
                         r#"{{"@type":"chats","@extra":"{}","total_count":0,"chat_ids":[]}}"#,
@@ -362,7 +362,7 @@ impl QuillApp {
                 ];
                 for json in jsons {
                     if let Some(owned) =
-                        quill::telegram::client::copy_and_parse(&json, seq, &dyn_sink)
+                        oxi::telegram::client::copy_and_parse(&json, seq, &dyn_sink)
                     {
                         session.apply(owned);
                     }

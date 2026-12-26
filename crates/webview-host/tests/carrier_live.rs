@@ -2,13 +2,13 @@
 //! Needs a desktop session (a window server on macOS, a display on Linux),
 //! so the tests are ignored by default:
 //!
-//! `cargo test -p quill-webview --test carrier_live -- --ignored --test-threads=1`
+//! `cargo test -p oxi-webview --test carrier_live -- --ignored --test-threads=1`
 //!
 //! The idle soak (`an_idle_carrier_stays_alive`) waits `CARRIER_SOAK_SECS`
 //! (default 130) with nothing to relay.
 //!
 //! Debug builds of the helper accept `http://127.0.0.1:<port>` when
-//! `QUILL_WEBVIEW_CARRIER_LOOPBACK` is set; release builds never do.
+//! `OXI_WEBVIEW_CARRIER_LOOPBACK` is set; release builds never do.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -17,8 +17,8 @@
     reason = "test harness"
 )]
 
-use quill_webview_protocol::carrier::{CarrierCommand, CarrierEvent, CarrierFailure, SecretUrl};
-use quill_webview_protocol::{decode, encode};
+use oxi_webview_protocol::carrier::{CarrierCommand, CarrierEvent, CarrierFailure, SecretUrl};
+use oxi_webview_protocol::{decode, encode};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::path::PathBuf;
@@ -300,16 +300,16 @@ fn serve() -> (u16, Arc<Mutex<Vec<String>>>) {
 /// A folder for the helper's data, fresh per test.
 fn data_dir(name: &str) -> PathBuf {
     let dir =
-        std::env::temp_dir().join(format!("quill-carrier-live-{}-{name}", std::process::id()));
+        std::env::temp_dir().join(format!("oxi-carrier-live-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }
 
 fn spawn() -> (Child, ChildStdin, Receiver<CarrierEvent>) {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_quill-webview"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_oxi-webview"))
         .arg("--carrier")
-        .env("QUILL_WEBVIEW_CARRIER_LOOPBACK", "1")
+        .env("OXI_WEBVIEW_CARRIER_LOOPBACK", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -708,7 +708,7 @@ fn a_hung_page_is_reported_terminated() {
 
 #[test]
 #[ignore = "needs a desktop session and a system web view"]
-fn the_helper_ends_when_quill_hangs_up() {
+fn the_helper_ends_when_oxi_hangs_up() {
     let (port, _) = serve();
     let mut helper = Helper::open(port, "/echo/");
     helper.ready();
@@ -764,7 +764,7 @@ fn a_probe_starts_the_view_and_exits() {
 #[test]
 #[ignore = "needs a desktop session and a system web view"]
 fn an_address_outside_the_rules_is_refused_before_loading() {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_quill-webview"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_oxi-webview"))
         .arg("--carrier")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

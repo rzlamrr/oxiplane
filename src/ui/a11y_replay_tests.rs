@@ -5,11 +5,11 @@
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::take_slice_renders;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::accesskit::{ActionData, NodeId};
 use gpui_kit::component::Root;
 use gpui_kit::{
@@ -17,28 +17,28 @@ use gpui_kit::{
     point, px, size,
 };
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
 }
 
 /// The composer takes the focus and the tree is built from the next frame.
-fn read_the_tree_with_the_composer_focused(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn read_the_tree_with_the_composer_focused(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.composer.update(cx, |input, cx| input.focus(window, cx));
@@ -61,7 +61,7 @@ fn tree(vcx: &mut VisualTestContext) -> (String, Option<NodeId>) {
 
 /// Draws a frame in which only the conversation slice renders: the chat
 /// list and the composer replay their last frame.
-fn redraw_only_the_conversation(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn redraw_only_the_conversation(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let (slice, _) = app
         .read_with(vcx, |app, _| app.slices.conversation_ids())
         .expect("the conversation slice");
@@ -99,7 +99,7 @@ fn replayed_slices_keep_their_nodes_focus_and_tags(cx: &mut TestAppContext) {
 
 /// Draws the frame of a tick for the conversation's animation layer.
 /// Returns how many frames built a tree over it.
-fn tick_the_layer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> u64 {
+fn tick_the_layer(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> u64 {
     let (_, painter) = app
         .read_with(vcx, |app, _| app.slices.conversation_ids())
         .expect("the conversation slice");

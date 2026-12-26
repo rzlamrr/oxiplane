@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write site/data/release.json from the newest verified GitHub release.
+"""Write dist/website/data/release.json from the newest verified GitHub release.
 
 The release is the newest published stable release whose files all carry
 a valid signature (scripts/release_verify.py), not GitHub's "latest": anyone
@@ -24,8 +24,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_verify  # noqa: E402
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "shinycake/quill")
-OUT = sys.argv[1] if len(sys.argv) > 1 else "site/data/release.json"
+REPO = os.environ.get("GITHUB_REPOSITORY", "rzlamrr/oxiplane")
+OUT = sys.argv[1] if len(sys.argv) > 1 else "dist/website/data/release.json"
 
 
 def gh(*args, stdin=None):

@@ -4,12 +4,12 @@
 
 use super::{MarkedLink, marked_link};
 use crate::ui::ai_compose_state::AiComposeView;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 use std::rc::Rc;
 
 /// Where a Cocoon link goes (tdesktop `CocoonMention`, `CocoonDomain`,
@@ -21,7 +21,7 @@ enum CocoonLink {
     Direct,
 }
 
-impl QuillApp {
+impl OxiApp {
     fn open_cocoon_link(&mut self, link: CocoonLink, cx: &mut Context<Self>) {
         match link {
             CocoonLink::Mention => {
@@ -101,7 +101,7 @@ impl QuillApp {
     }
 
     pub(super) fn ai_compose_about_view(&self, cx: &mut Context<Self>) -> AnyElement {
-        let (subtitle, bold_ranges) = quill::lang::format::split_bold(&tr_with(
+        let (subtitle, bold_ranges) = oxi::lang::format::split_bold(&tr_with(
             keys::TRANSLATE_COCOON_SUBTITLE,
             &[("text", tr(keys::TRANSLATE_COCOON_EXPLAIN))],
         ));

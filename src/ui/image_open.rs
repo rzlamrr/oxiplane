@@ -2,12 +2,12 @@
 //! the UI thread. The decode goes through [`super::image_decode`] (size
 //! limits, panic guard, HEIC / AVIF / JPEG XL) on a background task, and the
 //! caller acts when it resolves.
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::image_decode::{DecodeError, DecodeSize, decode_file};
 use gpui_kit::{AppContext, Context, Task};
 use std::path::PathBuf;
 
-impl QuillApp {
+impl OxiApp {
     /// Decode `path` at full size off the UI thread, then call `done` on it
     /// with the pixels or the reason they could not be read.
     pub(super) fn decode_image_then(

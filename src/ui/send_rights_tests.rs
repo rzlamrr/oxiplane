@@ -5,7 +5,7 @@
 use super::forum_rig_tests::*;
 use crate::ui::topic_jump_tests::{FORUM, Forum, TALK};
 use gpui_kit::TestAppContext;
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 use serde_json::json;
 
 /// Comments of a channel post are open to people who never joined

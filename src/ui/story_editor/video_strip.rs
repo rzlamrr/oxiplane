@@ -3,16 +3,16 @@
 //! between two handles, the playhead, and the range as text. Dragging a
 //! handle trims (the picture holds on that edge), dragging inside scrubs,
 //! a press outside moves the whole window there. The pointer rules are
-//! `quill::video_timeline::Timeline`'s.
+//! `oxi::video_timeline::Timeline`'s.
 #![deny(clippy::indexing_slicing)]
 
 use super::video::{Playback, StripDrag};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::video_editor_timeline::{Frames, StripFrame};
 use gpui_kit::*;
-use quill::story_video::{MAX_LENGTH_MS, VideoTrim};
-use quill::video_edit::{VideoEdits, format_clock};
-use quill::video_timeline::{GRIP_HEIGHT, GRIP_WIDTH, Grab, HANDLE_WIDTH, Moved, Timeline};
+use oxi::story_video::{MAX_LENGTH_MS, VideoTrim};
+use oxi::video_edit::{VideoEdits, format_clock};
+use oxi::video_timeline::{GRIP_HEIGHT, GRIP_WIDTH, Grab, HANDLE_WIDTH, Moved, Timeline};
 
 /// The strip with its handles (tdesktop's story timeline is 48 high with a
 /// 32 px strip).
@@ -46,13 +46,13 @@ fn frame_times(duration: i64, width: u32, height: u32) -> Vec<i64> {
         return Vec::new();
     }
     let each = (STRIP_HEIGHT * width as f32 / height as f32).max(1.0);
-    let count = ((strip / each).ceil() as usize).clamp(1, quill::video_timeline::MAX_FRAMES);
+    let count = ((strip / each).ceil() as usize).clamp(1, oxi::video_timeline::MAX_FRAMES);
     (0..count)
         .map(|i| ((i as f64 + 0.5) * duration as f64 / count as f64).round() as i64)
         .collect()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Cut the strip's frames once, when the strip first shows.
     pub(super) fn story_strip_reload(&mut self, cx: &mut Context<Self>) {
         let Some(video) = self
@@ -74,7 +74,7 @@ impl QuillApp {
                 let source = source.clone();
                 let frame = cx
                     .background_spawn(async move {
-                        let path = quill::video_edit::render_strip_frame(&source, at, FRAME_HEIGHT)
+                        let path = oxi::video_edit::render_strip_frame(&source, at, FRAME_HEIGHT)
                             .ok()?;
                         let still = crate::ui::video_editor::load_still(&path);
                         let _ = std::fs::remove_file(path);

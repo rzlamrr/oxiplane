@@ -2,8 +2,8 @@
 
 use super::input::{KeyOutcome, Pointer};
 use super::*;
-use quill::clock::Instant;
-use quill::story_scene::{Rgba, ShapeKind};
+use oxi::clock::Instant;
+use oxi::story_scene::{Rgba, ShapeKind};
 
 fn editor() -> StoryEditor {
     StoryEditor::new(
@@ -73,7 +73,7 @@ fn a_dragged_item_moves_and_the_move_undoes() {
     let mut editor = editor();
     editor.enter_paint();
     let number = editor.add_centered(
-        ItemKind::Shape(quill::story_scene::ShapeItem {
+        ItemKind::Shape(oxi::story_scene::ShapeItem {
             shape: ShapeKind::Rectangle,
             color: Rgba::WHITE,
             stroke: 8.0,
@@ -189,10 +189,10 @@ fn the_story_renders_at_the_posted_size() {
 fn a_later_double_click_keeps_a_style_picked_earlier() {
     let mut editor = editor();
     editor.enter_paint();
-    let Some(number) = editor.add_area(ItemKind::Link(quill::story_scene::LinkItem {
+    let Some(number) = editor.add_area(ItemKind::Link(oxi::story_scene::LinkItem {
         url: "https://example.com".into(),
         name: String::new(),
-        style: quill::story_scene::PillStyle::Framed,
+        style: oxi::story_scene::PillStyle::Framed,
     })) else {
         panic!("the pill is placed");
     };
@@ -221,7 +221,7 @@ fn a_later_double_click_keeps_a_style_picked_earlier() {
     click(&mut editor, x, y, 0);
     click(&mut editor, x, y, 1_000);
     let picked = style(&editor);
-    assert_ne!(picked, Some(quill::story_scene::PillStyle::Framed));
+    assert_ne!(picked, Some(oxi::story_scene::PillStyle::Framed));
     // Away, then a double click to edit it: the picked style stays.
     click(&mut editor, 5.0, 5.0, 2_000);
     click(&mut editor, x, y, 3_000);

@@ -1,12 +1,12 @@
-//! `QUILL_TRACE_TICKS` and `QUILL_TRACE_NOTIFY`: who keeps the frame clock
+//! `OXI_TRACE_TICKS` and `OXI_TRACE_NOTIFY`: who keeps the frame clock
 //! running and what each tick redraws, logged to hunt idle redraws.
 use gpui_kit::EntityId;
 use std::time::Duration;
 
-/// `QUILL_TRACE_TICKS=1` also counts slice renders (`app_slice`), logged
+/// `OXI_TRACE_TICKS=1` also counts slice renders (`app_slice`), logged
 /// once a second, to check that a tick redraws only what animates.
 pub(in crate::ui) fn trace_slice_render(kind: &'static str) {
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::cell::RefCell;
     use std::collections::BTreeMap;
     thread_local! {
@@ -36,14 +36,14 @@ pub(in crate::ui) fn trace_slice_render(kind: &'static str) {
     });
 }
 
-/// `QUILL_TRACE_NOTIFY=1`: log where `QuillApp` notifies come from (the
+/// `OXI_TRACE_NOTIFY=1`: log where `OxiApp` notifies come from (the
 /// app code that ran the update), once a second per origin with a count.
 pub(in crate::ui) fn trace_notify() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("QUILL_TRACE_NOTIFY").is_some())
+    *ON.get_or_init(|| std::env::var_os("OXI_TRACE_NOTIFY").is_some())
 }
 
-/// Record one `QuillApp` notify. Runs in the notify observer, right after
+/// Record one `OxiApp` notify. Runs in the notify observer, right after
 /// the update that notified; the backtrace still holds that update's
 /// caller (a timer task, an event listener, the TDLib poll…).
 pub(in crate::ui) fn trace_notify_origin() {
@@ -53,16 +53,16 @@ pub(in crate::ui) fn trace_notify_origin() {
     let trace = std::backtrace::Backtrace::force_capture().to_string();
     let mut origin: Vec<String> = Vec::new();
     for line in trace.lines().map(str::trim) {
-        if line.starts_with("at ") || !line.contains("quill") {
+        if line.starts_with("at ") || !line.contains("oxi") {
             continue;
         }
-        // The innermost Quill function named on this frame, e.g.
-        // `<…QuillApp>::spawn_poll_loop::{closure#0}` → `spawn_poll_loop`.
+        // The innermost Oxiplane function named on this frame, e.g.
+        // `<…OxiApp>::spawn_poll_loop::{closure#0}` → `spawn_poll_loop`.
         let name = line
-            .rsplit("QuillApp>::")
+            .rsplit("OxiApp>::")
             .next()
-            .filter(|_| line.contains("QuillApp>::"))
-            .or_else(|| line.rsplit("quill::").next())
+            .filter(|_| line.contains("OxiApp>::"))
+            .or_else(|| line.rsplit("oxi::").next())
             .unwrap_or(line);
         let name: String = name
             .chars()
@@ -85,14 +85,14 @@ pub(in crate::ui) fn trace_notify_origin() {
     trace_count("notify", origin.join(" <- "));
 }
 
-/// `QUILL_TRACE_NOTIFY=1`: count what the TDLib poll applied, by update.
+/// `OXI_TRACE_NOTIFY=1`: count what the TDLib poll applied, by update.
 pub(in crate::ui) fn trace_ingested(update: &str) {
     if trace_notify() {
         trace_count("ingested", update.to_string());
     }
 }
 
-/// `QUILL_TRACE_TICKS=1`: count history row rebuilds and chrome patches
+/// `OXI_TRACE_TICKS=1`: count history row rebuilds and chrome patches
 /// (`HistoryRow`), and the microseconds spent on them, per second.
 pub(in crate::ui) fn trace_history_rows(what: &'static str, amount: usize) {
     if trace_ticks() {
@@ -105,7 +105,7 @@ fn trace_count(what: &'static str, key: String) {
 }
 
 fn trace_count_by(what: &'static str, key: String, amount: usize) {
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::cell::RefCell;
     use std::collections::BTreeMap;
     /// Per kind of trace: when counting started, and counts by key.
@@ -135,7 +135,7 @@ fn trace_count_by(what: &'static str, key: String, amount: usize) {
 
 pub(in crate::ui) fn trace_ticks() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("QUILL_TRACE_TICKS").is_some())
+    *ON.get_or_init(|| std::env::var_os("OXI_TRACE_TICKS").is_some())
 }
 
 pub(super) fn trace_caller(
@@ -144,7 +144,7 @@ pub(super) fn trace_caller(
     target: Option<EntityId>,
     active: bool,
 ) {
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::cell::RefCell;
     use std::collections::HashMap;
     thread_local! {

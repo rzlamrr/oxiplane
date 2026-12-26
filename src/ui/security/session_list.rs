@@ -9,9 +9,9 @@ use crate::ui::format_helpers::format_session_last_active;
 use crate::ui::settings_window::rows::{group, switch_row};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenu, PopupMenuItem};
-use quill::privacy::{SESSION_TTL_DAYS, session_ttl_label};
-use quill::state::PrivacyControl;
-use quill::telegram::envelope::SessionDevice;
+use oxi::privacy::{SESSION_TTL_DAYS, session_ttl_label};
+use oxi::state::PrivacyControl;
+use oxi::telegram::envelope::SessionDevice;
 
 /// tdesktop `boxWidth`.
 const BOX_WIDTH: f32 = 400.;
@@ -73,7 +73,7 @@ fn activity(s: &ParsedSession) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// One session: device picture, name, "app version, platform", then
     /// where and when. The row opens the session box; other sessions get
     /// a terminate button on the right (tdesktop `SessionsContent::List`).
@@ -435,13 +435,13 @@ impl QuillApp {
     }
 
     fn build_session_details_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::SessionDetails, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::SessionDetails, |this, _, cx| {
                 this.close_session_details(cx)
             });
         let (footer, renaming) = app.update(cx, |this, cx| {
@@ -490,8 +490,8 @@ impl QuillApp {
     }
 
     fn build_sessions_confirm_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -535,14 +535,14 @@ crate::ui::shell::register_dialogs! {
     SessionDetails => DialogSpec::new(
         614,
         |app| app.details_session().is_some(),
-        QuillApp::build_session_details_dialog,
+        OxiApp::build_session_details_dialog,
     )
     .close(|app, _, cx| app.close_session_details(cx)),
 
     SessionsConfirm => DialogSpec::new(
         615,
         |app| app.privacy.devices.confirm().is_some(),
-        QuillApp::build_sessions_confirm_dialog,
+        OxiApp::build_sessions_confirm_dialog,
     )
     .close(|app, _, cx| app.cancel_sessions_confirm(cx)),
 }

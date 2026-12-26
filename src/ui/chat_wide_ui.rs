@@ -1,16 +1,16 @@
-//! "Adaptive layout for wide screens", the UI half (`quill::chat_wide`):
+//! "Adaptive layout for wide screens", the UI half (`oxi::chat_wide`):
 //! the history's width and width class measured at paint, the wide column for
 //! service rows and dates, and the Appearance checkbox.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chrome::frame::RowColumn;
 use super::history_anchor::HistoryMeasure;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::*;
-use quill::bubble_layout::HistoryWidth;
-use quill::chat_wide::{ChatLayout, WIDE_CHAT_WIDTH, is_chat_wide};
-use quill::lang::{keys, tr};
+use oxi::bubble_layout::HistoryWidth;
+use oxi::chat_wide::{ChatLayout, WIDE_CHAT_WIDTH, is_chat_wide};
+use oxi::lang::{keys, tr};
 
 /// The scroller's row inset (`MessageScroller` wraps each row in `px_3`):
 /// rows start this far from the history's left edge, so a column that is
@@ -46,7 +46,7 @@ pub(super) fn history_pane_width(width: f32) -> f32 {
 /// Resize granularity of [`history_pane_width`], in logical pixels.
 const WIDTH_STEP: f32 = 8.;
 
-impl QuillApp {
+impl OxiApp {
     /// Until the history has painted, lays its bubbles out for `pane`, the
     /// width of the conversation pane it is about to fill, so the first
     /// frame is not the wide layout shrinking a frame later. The paint
@@ -159,7 +159,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::history_pane_width;
-    use quill::bubble_layout::HistoryWidth;
+    use oxi::bubble_layout::HistoryWidth;
 
     #[test]
     fn the_pane_width_steps_down_and_never_exceeds_the_pane() {

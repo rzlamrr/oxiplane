@@ -10,7 +10,7 @@ use crate::ui::surface_reveal;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::link::Link;
 use gpui_kit::component::live_region::LiveRegion;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 /// The pill's widest line, so a long failure wraps instead of stretching.
 const TOAST_MAX_WIDTH: f32 = 440.;
@@ -39,7 +39,7 @@ pub(super) fn viewer_toast_insets(bar: Pixels) -> ToastInsets {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The toast on screen this frame, if any. Advances the queue's timers
     /// and schedules the re-render for the next deadline; a paused (hovered)
     /// toast has none, so it stays until the pointer leaves or it is
@@ -48,12 +48,12 @@ impl QuillApp {
     pub(super) fn status_toast_visible(&mut self, cx: &mut Context<Self>) -> Option<StatusNote> {
         // Any window's toast may drain it first: no window asked here.
         self.unasked(|this| this.drain_suggested_post_notes(cx));
-        // `QUILL_TRACE_STATUS=1`: print every status note (toasted or not)
+        // `OXI_TRACE_STATUS=1`: print every status note (toasted or not)
         // to stderr, for diagnosing a live session.
         if self.connection.status_note() != self.connection.status_traced {
             self.connection.status_traced = self.connection.status_note().to_string();
             if !self.connection.status_traced.is_empty()
-                && std::env::var_os("QUILL_TRACE_STATUS").is_some()
+                && std::env::var_os("OXI_TRACE_STATUS").is_some()
             {
                 eprintln!("status: {}", self.connection.status_traced);
             }
@@ -65,14 +65,14 @@ impl QuillApp {
             self.connection.drop_toasts();
             return None;
         }
-        let now = quill::clock::Instant::now();
+        let now = oxi::clock::Instant::now();
         if !self.demo_pins_toast() {
             self.connection.advance_toasts(now);
         }
         if let Some(deadline) = self.connection.toasts.wanted_wake(now) {
             let task = self.spawn_screen(cx, async move |this, cx| {
                 cx.background_executor()
-                    .timer(deadline.saturating_duration_since(quill::clock::Instant::now()))
+                    .timer(deadline.saturating_duration_since(oxi::clock::Instant::now()))
                     .await;
                 let _ = this.update(cx, |this, cx| {
                     this.connection.toasts.woke(deadline);
@@ -280,7 +280,7 @@ impl QuillApp {
     fn hover_status_toast(&mut self, hovered: bool, cx: &mut Context<Self>) {
         self.connection
             .toasts
-            .set_hovered(hovered, quill::clock::Instant::now());
+            .set_hovered(hovered, oxi::clock::Instant::now());
         cx.notify();
     }
 
@@ -296,7 +296,7 @@ impl QuillApp {
             .map(|note| note.click().clone());
         self.connection
             .toasts
-            .dismiss_by_click(quill::clock::Instant::now());
+            .dismiss_by_click(oxi::clock::Instant::now());
         match click {
             Some(NoteClick::Reveal(path)) => self.reveal_in_folder(&path, cx),
             Some(NoteClick::UndoEmojiStatus(undo)) => self.undo_emoji_status(undo, cx),
@@ -309,13 +309,13 @@ impl QuillApp {
     }
 
     /// Screenshot demos have no live connection, so no toast; with
-    /// `QUILL_DEMO_SHOW_TOAST=1` the demo's toasts stay up (their timers do
+    /// `OXI_DEMO_SHOW_TOAST=1` the demo's toasts stay up (their timers do
     /// not run), for the captures that prove how a toast looks.
     #[cfg(feature = "demo-capture")]
     pub(super) fn demo_pins_toast(&self) -> bool {
         self.live.is_none()
             && self.demo_session.is_some()
-            && (std::env::var_os("QUILL_DEMO_SHOW_TOAST").is_some() || pinned_for_tests())
+            && (std::env::var_os("OXI_DEMO_SHOW_TOAST").is_some() || pinned_for_tests())
     }
 
     #[cfg(not(feature = "demo-capture"))]
@@ -339,7 +339,7 @@ thread_local! {
 }
 
 /// Tests on this thread keep the demo's toasts up, as
-/// `QUILL_DEMO_SHOW_TOAST=1` does, without touching the environment.
+/// `OXI_DEMO_SHOW_TOAST=1` does, without touching the environment.
 #[cfg(test)]
 pub(in crate::ui) fn pin_toasts_for_tests() {
     PIN_FOR_TESTS.with(|pin| pin.set(true));

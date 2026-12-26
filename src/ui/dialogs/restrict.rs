@@ -1,11 +1,11 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::scheduled::new_date_time_picker;
 use crate::ui::scheduled::TimePicker;
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::moderation::RestrictUntil;
-use quill::telegram::envelope::ChatPermissions;
+use oxi::ids::ChatId;
+use oxi::moderation::RestrictUntil;
+use oxi::telegram::envelope::ChatPermissions;
 
 /// Slice G1: restrict/ban dialog (`setChatMemberStatus`, schema
 /// 1.8.67, line 13592). `until` is how long it lasts: a preset or a date
@@ -23,7 +23,7 @@ pub struct RestrictDialog {
     pub(crate) error: Option<TimeRefusal>,
     pub(crate) permissions: ChatPermissions,
     /// The last Submit: the box closes on its answer, stays on its error.
-    pub(crate) submit: quill::state::Submit,
+    pub(crate) submit: oxi::state::Submit,
 }
 
 /// A custom end time refused before anything was sent.
@@ -37,7 +37,7 @@ pub struct TimeRefusal {
 impl RestrictDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         chat_id: ChatId,
         user_id: i64,
         ban: bool,

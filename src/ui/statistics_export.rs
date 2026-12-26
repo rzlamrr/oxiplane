@@ -2,22 +2,22 @@
 //! charts as an Excel workbook (tdesktop `info_statistics_export.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{civil_local, now_unix};
-use quill::stat_chart::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{civil_local, now_unix};
+use oxi::stat_chart::{
     PostCounters, Sheet, StatChart, chat_statistics_sheets, export_file_name, parse_chart,
     post_statistics_sheets, serialize_workbook,
 };
-use quill::state::{
+use oxi::state::{
     ChatStatisticsFetch, GraphFetch, MessageStatsFetch, PollStatsFetch, PostLookup, Session,
     StatsPage, StoryStatsFetch, private_share_count,
 };
-use quill::telegram::envelope::{ChatStatistics, ChatStatisticsObject, StatisticalGraph};
+use oxi::telegram::envelope::{ChatStatistics, ChatStatisticsObject, StatisticalGraph};
 use std::cell::Cell;
 use std::path::PathBuf;
 
@@ -196,7 +196,7 @@ pub(super) enum StatsExport {
     Exporting { _task: Task<()> },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Export to File…": ask where, then write the workbook there.
     pub(super) fn export_statistics(&mut self, chat_id: i64, cx: &mut Context<Self>) {
         if matches!(
@@ -212,7 +212,7 @@ impl QuillApp {
             cx.notify();
             return;
         };
-        let dir = quill::media_viewer::downloads_dir().unwrap_or_else(|| PathBuf::from("."));
+        let dir = oxi::media_viewer::downloads_dir().unwrap_or_else(|| PathBuf::from("."));
         let picker = cx.prompt_for_new_path(&dir, Some(&name));
         let task = self.spawn_screen(cx, async move |this, cx| {
             let Ok(Ok(Some(dest))) = picker.await else {
@@ -255,7 +255,7 @@ impl QuillApp {
 }
 
 /// The page's "Export to file…" button.
-pub(super) fn export_button(chat_id: i64, cx: &mut Context<QuillApp>) -> AnyElement {
+pub(super) fn export_button(chat_id: i64, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("statistics-export")
         .label(tr(keys::Q_MONEY_EXPORT_TO_FILE))
         .ghost()

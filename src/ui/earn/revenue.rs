@@ -12,10 +12,10 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::prelude::FluentBuilder;
-use quill::earn::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::premium_hub::{StarAmount, TxFilter};
-use quill::telegram::envelope::ChatKind;
+use oxi::earn::*;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::premium_hub::{StarAmount, TxFilter};
+use oxi::telegram::envelope::ChatKind;
 
 /// tdesktop `FillLoading` with `LoadingType::Earn`.
 fn loading() -> AnyElement {
@@ -102,7 +102,7 @@ pub(super) fn about_with_link(
 }
 
 /// A click on a link that opens the learn box.
-fn open_learn(cx: &mut Context<QuillApp>) -> impl Fn(&mut Window, &mut App) + 'static {
+fn open_learn(cx: &mut Context<OxiApp>) -> impl Fn(&mut Window, &mut App) + 'static {
     let owner = cx.entity().downgrade();
     move |_, cx| {
         let _ = owner.update(cx, |this, cx| {
@@ -113,7 +113,7 @@ fn open_learn(cx: &mut Context<QuillApp>) -> impl Fn(&mut Window, &mut App) + 's
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn revenue_page(
         &self,
         peer: EarnPeer,
@@ -729,7 +729,7 @@ impl QuillApp {
 
     /// Ask again for the boost level and features behind the lock.
     fn ask_boost_level(&mut self, chat_id: i64) {
-        let chat_id = quill::ids::ChatId(chat_id);
+        let chat_id = oxi::ids::ChatId(chat_id);
         let refused = self.live.as_mut().is_some_and(|live| {
             let status = live.driver.fetch_chat_boost_status(chat_id);
             let features = live.driver.fetch_chat_boost_features(chat_id);
@@ -746,7 +746,7 @@ impl QuillApp {
     /// `lng_channel_earn_off`).
     fn switch_off_ads(&self, session: &Session, chat_id: i64, cx: &mut Context<Self>) -> Div {
         let off = session
-            .chat_supergroup(quill::ids::ChatId(chat_id))
+            .chat_supergroup(oxi::ids::ChatId(chat_id))
             .and_then(|id| session.supergroup_full_info(id))
             .is_some_and(|info| !info.admin.can_have_sponsored_messages);
         let required = session
@@ -806,7 +806,7 @@ impl QuillApp {
                 } else if let Some(live) = this.live.as_mut() {
                     let sent = live
                         .driver
-                        .set_channel_sponsored_messages(quill::ids::ChatId(chat_id), off);
+                        .set_channel_sponsored_messages(oxi::ids::ChatId(chat_id), off);
                     if sent.is_err() {
                         this.set_note(StatusNote::error(tr(
                             keys::Q_MONEY_COULDNT_CHANGE_THE_ADS_SETTING,

@@ -113,7 +113,7 @@ impl Pixels {
         self.len() == 0
     }
 
-    /// The layout's name in `QUILL_TRACE_VIDEO` lines.
+    /// The layout's name in `OXI_TRACE_VIDEO` lines.
     pub fn trace_name(&self) -> &'static str {
         match self {
             Pixels::Bgra(_) => "bgra",

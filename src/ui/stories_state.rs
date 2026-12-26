@@ -5,12 +5,12 @@ use super::story_albums::StoryPrivacyEdit;
 use super::*;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::story_composer::StoryComposer;
-use quill::story_viewer::StoryPlayback;
+use oxi::lang::{keys, tr};
+use oxi::story_composer::StoryComposer;
+use oxi::story_viewer::StoryPlayback;
 
 /// The facts the custom-emoji warm-up of the story viewer depends on.
-pub(super) type EmojiWarm = (Option<(quill::ids::ChatId, i32)>, Vec<i64>, usize, u32);
+pub(super) type EmojiWarm = (Option<(oxi::ids::ChatId, i32)>, Vec<i64>, usize, u32);
 
 /// A panel the viewer draws over its story. One is open at a time: opening
 /// one replaces the one before (`StoryViewerUi::show`), so they never stack
@@ -33,7 +33,7 @@ pub(super) enum ViewerPanel {
     Share,
     /// The close-friends editor. It is about the user's list, not the
     /// story, so it stays when the viewer steps to another story.
-    CloseFriends(quill::story_extras::CloseFriendsStage),
+    CloseFriends(oxi::story_extras::CloseFriendsStage),
     /// Phase 9.5: privacy editor, open on a story with
     /// `can_set_privacy_settings`; reuses the 4-way privacy selector +
     /// contact checkboxes.
@@ -93,10 +93,10 @@ pub(crate) struct StoryViewerUi {
     /// The one panel open over the story.
     pub(super) panel: ViewerPanel,
     /// B14: the press-and-hold / Space pause.
-    pub(super) pause: quill::story_extras::StoryUserPause,
+    pub(super) pause: oxi::story_extras::StoryUserPause,
     /// The story-page call sent from here (Hide, the profile toggle, the
     /// close-friends list): only its status line shows under the story.
-    pub(super) page_op: Option<quill::ids::RequestId>,
+    pub(super) page_op: Option<oxi::ids::RequestId>,
     /// The copy of the story's file to Downloads (`save_story_media`).
     pub(super) notice: Option<String>,
     /// The ⋯ menu: while it is open the story it was opened for holds
@@ -116,19 +116,19 @@ pub(super) enum StoryMenu {
     #[default]
     Closed,
     Open {
-        story: (quill::ids::ChatId, i32),
+        story: (oxi::ids::ChatId, i32),
     },
 }
 
 impl StoryMenu {
     /// The menu of `story` is open.
-    pub(super) fn holds(self, story: Option<(quill::ids::ChatId, i32)>) -> bool {
+    pub(super) fn holds(self, story: Option<(oxi::ids::ChatId, i32)>) -> bool {
         matches!(self, Self::Open { story: open } if Some(open) == story)
     }
 
     /// The kit reported the menu of `story` open or closed. A close for a
     /// story whose menu is not the open one changes nothing.
-    pub(super) fn set(&mut self, story: (quill::ids::ChatId, i32), open: bool) {
+    pub(super) fn set(&mut self, story: (oxi::ids::ChatId, i32), open: bool) {
         if open {
             *self = Self::Open { story };
         } else if matches!(self, Self::Open { story: held } if *held == story) {
@@ -137,8 +137,8 @@ impl StoryMenu {
     }
 }
 
-static NO_CLOSE_FRIENDS: quill::story_extras::CloseFriendsStage =
-    quill::story_extras::CloseFriendsStage::Closed;
+static NO_CLOSE_FRIENDS: oxi::story_extras::CloseFriendsStage =
+    oxi::story_extras::CloseFriendsStage::Closed;
 
 impl StoryViewerUi {
     /// `panel` opens and replaces the one before. A call a replaced editor
@@ -243,7 +243,7 @@ impl StoryViewerUi {
 
     /// The close-friends editor's stage; `Closed` while another panel (or
     /// none) is open.
-    pub(super) fn close_friends(&self) -> &quill::story_extras::CloseFriendsStage {
+    pub(super) fn close_friends(&self) -> &oxi::story_extras::CloseFriendsStage {
         match &self.panel {
             ViewerPanel::CloseFriends(stage) => stage,
             _ => &NO_CLOSE_FRIENDS,
@@ -252,7 +252,7 @@ impl StoryViewerUi {
 
     pub(super) fn close_friends_mut(
         &mut self,
-    ) -> Option<&mut quill::story_extras::CloseFriendsStage> {
+    ) -> Option<&mut oxi::story_extras::CloseFriendsStage> {
         match &mut self.panel {
             ViewerPanel::CloseFriends(stage) => Some(stage),
             _ => None,
@@ -261,8 +261,8 @@ impl StoryViewerUi {
 
     /// The editor moves to `stage` while it is the open panel; a panel
     /// that replaced it is not brought back.
-    pub(super) fn set_close_friends(&mut self, stage: quill::story_extras::CloseFriendsStage) {
-        if matches!(stage, quill::story_extras::CloseFriendsStage::Closed) {
+    pub(super) fn set_close_friends(&mut self, stage: oxi::story_extras::CloseFriendsStage) {
+        if matches!(stage, oxi::story_extras::CloseFriendsStage::Closed) {
             self.close(PanelKind::CloseFriends);
         } else if let Some(open) = self.close_friends_mut() {
             *open = stage;
@@ -302,11 +302,11 @@ pub(super) enum ManageKind {
 pub(super) struct ManageCall {
     pub kind: ManageKind,
     pub story: (i64, i32),
-    pub request: quill::ids::RequestId,
+    pub request: oxi::ids::RequestId,
 }
 
 pub(crate) struct StoryUi {
-    /// Stories strip tiles and sideways scroll (`quill::stories_strip`).
+    /// Stories strip tiles and sideways scroll (`oxi::stories_strip`).
     pub(super) strip: super::stories_strip_ui::StoryStripState,
     /// Phase 9.1: fullscreen story viewer (active-story tray → overlay).
     pub(super) viewer: super::story_viewer::StoryOpen,
@@ -379,7 +379,7 @@ pub(crate) struct StoryUi {
     /// The Save media copies, by the story they are for: they outlive a
     /// step to another story (a second press for the same story waits for
     /// the first), and the results are dropped with the viewer.
-    pub(super) media_saves: std::collections::HashMap<(quill::ids::ChatId, i32), MediaSave>,
+    pub(super) media_saves: std::collections::HashMap<(oxi::ids::ChatId, i32), MediaSave>,
     /// The cover and privacy calls on their way, by story. Opening an
     /// editor or stepping to another story never drops one; each ends with
     /// its own answer.
@@ -393,9 +393,9 @@ pub(crate) struct StoryUi {
 /// client (`leave_live_story_for_switch`).
 impl super::on_screen::Farewell for StoryUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         app.leave_live_story_for_switch(cx);
     }
@@ -434,7 +434,7 @@ impl StoryUi {
     /// The viewer moved on from the story it showed: what was open over
     /// that story goes, as one value. The close friends editor stays: it
     /// edits the user's list, not the story. The caller ends what other
-    /// owners hold for the story first (`QuillApp::leave_story_item`).
+    /// owners hold for the story first (`OxiApp::leave_story_item`).
     pub(super) fn leave_item(&mut self) {
         let Some(open) = self.open.take() else {
             return;
@@ -464,7 +464,7 @@ impl StoryUi {
     /// is let go, not cancelled from inside itself.
     pub(super) fn finish_media_save(
         &mut self,
-        key: (quill::ids::ChatId, i32),
+        key: (oxi::ids::ChatId, i32),
         result: Option<String>,
     ) {
         let old = match result {
@@ -485,11 +485,11 @@ impl StoryUi {
     }
 
     /// The call is answered (or lost): it is no longer tracked.
-    pub(super) fn end_manage_call(&mut self, request: quill::ids::RequestId) {
+    pub(super) fn end_manage_call(&mut self, request: oxi::ids::RequestId) {
         self.manage_calls.retain(|call| call.request != request);
     }
 
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let story_reply_input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_MEDIA_REPLY_TO_STORY))
@@ -544,7 +544,7 @@ impl StoryUi {
             }
         })
         .detach();
-        let one_line = |window: &mut Window, cx: &mut Context<QuillApp>| {
+        let one_line = |window: &mut Window, cx: &mut Context<OxiApp>| {
             cx.new(|cx| {
                 TextareaState::new(window, cx)
                     .auto_grow(1, 1)
@@ -620,8 +620,8 @@ impl StoryUi {
 mod reply_tests {
     use super::{ManageCall, ManageKind, PanelKind, StoryViewerUi, ViewerPanel};
     use crate::ui::story_albums::StoryPrivacyEdit;
-    use quill::ids::RequestId;
-    use quill::story_composer::StoryPrivacy;
+    use oxi::ids::RequestId;
+    use oxi::story_composer::StoryPrivacy;
 
     #[test]
     fn the_panel_belongs_to_an_open_row_and_goes_with_it() {

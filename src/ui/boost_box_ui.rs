@@ -1,4 +1,4 @@
-//! The boost box (`parity:deeplink-boost`, see `quill::boost_box`).
+//! The boost box (`parity:deeplink-boost`, see `oxi::boost_box`).
 //!
 //! Opened by a boost link and by the info panel's Boost button. It shows
 //! the level, the boosts missing for the next level and what that level
@@ -6,9 +6,9 @@
 //! slot is free. Only a click on that button reads the slots, and only a
 //! click on Reassign or Replace moves a boost from another chat.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::link_info_boxes::finish;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_base::{Disableable, StyledExt};
@@ -18,12 +18,12 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::boost_box::{
+use oxi::boost_box::{
     BoostBoxState, BoostCounters, BoostPhase, reassign_text, replace_question, row_status,
 };
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::Session;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::Session;
 
 fn chat_title(session: &Session, chat_id: i64) -> String {
     session
@@ -34,7 +34,7 @@ fn chat_title(session: &Session, chat_id: i64) -> String {
         .unwrap_or_else(|| tr(keys::Q_MONEY_ANOTHER_CHAT).into())
 }
 
-impl QuillApp {
+impl OxiApp {
     fn boost_session_mut(&mut self) -> Option<&mut Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
@@ -89,7 +89,7 @@ impl QuillApp {
     }
 
     fn boost_box_toggle(&mut self, slot_id: i32, cx: &mut Context<Self>) {
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         if let Some(session) = self.boost_session_mut() {
             let receive = session.groups.boosts_per_gift.data().copied().unwrap_or(0);
             if let Some(state) = session.groups.boost_box.as_mut() {
@@ -132,7 +132,7 @@ impl QuillApp {
             .and_then(|s| {
                 let chat_id = s.groups.boost_box.as_ref()?.chat_id;
                 match s.chats.get(&chat_id)?.kind {
-                    quill::telegram::envelope::ChatKind::Supergroup { supergroup_id, .. } => {
+                    oxi::telegram::envelope::ChatKind::Supergroup { supergroup_id, .. } => {
                         Some(format!("channel_boost__{supergroup_id}"))
                     }
                     _ => None,
@@ -327,14 +327,14 @@ impl QuillApp {
         &self,
         session: &Session,
         state: &BoostBoxState,
-        slots: &[quill::telegram::envelope::ParsedBoostSlot],
+        slots: &[oxi::telegram::envelope::ParsedBoostSlot],
         selected: &[i32],
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         let name = chat_title(session, state.chat_id);
         if let [only] = slots
-            && !quill::boost_box::is_waiting(only, now)
+            && !oxi::boost_box::is_waiting(only, now)
         {
             return div()
                 .id("boost-box-replace")
@@ -354,7 +354,7 @@ impl QuillApp {
         );
         for slot in slots {
             let slot_id = slot.slot_id;
-            let waiting = quill::boost_box::is_waiting(slot, now);
+            let waiting = oxi::boost_box::is_waiting(slot, now);
             let ticked = selected.contains(&slot_id);
             list = list.child(
                 div()
@@ -385,13 +385,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_boost_box_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::BoostBox, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::BoostBox, |this, _, cx| {
                 this.close_boost_box_state(cx);
             });
         app.update(cx, |this, cx| {
@@ -456,8 +456,8 @@ impl QuillApp {
                 BoostPhase::Reassign {
                     slots, selected, ..
                 } => {
-                    let now = quill::local_time::now_unix();
-                    let single = matches!(slots.as_slice(), [only] if !quill::boost_box::is_waiting(only, now));
+                    let now = oxi::local_time::now_unix();
+                    let single = matches!(slots.as_slice(), [only] if !oxi::boost_box::is_waiting(only, now));
                     let can_move = !state.reassign_selection(now).is_empty();
                     footer = footer
                         .child(
@@ -522,7 +522,7 @@ crate::ui::shell::register_dialogs! {
     BoostBox => DialogSpec::new(
         2950,
         |app| app.session().is_some_and(|s| s.groups.boost_box.is_some()),
-        QuillApp::build_boost_box_dialog,
+        OxiApp::build_boost_box_dialog,
     )
     .close(|app, _, cx| app.close_boost_box_state(cx)),
 }

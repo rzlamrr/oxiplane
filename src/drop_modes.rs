@@ -466,7 +466,7 @@ mod tests {
 
     fn tempfile_dir(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "quill-drop-{tag}-{}-{:?}",
+            "oxi-drop-{tag}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

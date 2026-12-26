@@ -110,7 +110,7 @@ impl SettingsUi {
 
     /// The page on screen. `None`: none chosen yet, so a wide window shows
     /// Account and a narrow one the page list.
-    pub(super) fn page(&self) -> Option<quill::settings_catalog::Page> {
+    pub(super) fn page(&self) -> Option<oxi::settings_catalog::Page> {
         self.nav.page()
     }
 
@@ -129,7 +129,7 @@ impl SettingsUi {
         self.boxes.set(which, open);
     }
 
-    pub(super) fn new(cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(cx: &mut Context<OxiApp>) -> Self {
         Self {
             nav: Default::default(),
             boxes: SettingsBox::None,
@@ -158,9 +158,9 @@ impl SettingsUi {
 /// does not carry over to the next account.
 impl super::on_screen::Farewell for SettingsUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         if app.settings.box_open(SettingsBox::Stickers) {
             app.close_stickers_manager(cx);
@@ -207,7 +207,7 @@ impl super::on_screen::Farewell for SettingsUi {
 /// What Settings keeps for the process, whichever account is on screen:
 /// shortcuts, the applied appearance and themes, the pickers, translation
 /// prefs and its box, app updates, What's New, the advanced page and the
-/// emoji set. A `QuillApp` field (`preferences`).
+/// emoji set. A `OxiApp` field (`preferences`).
 pub(crate) struct PreferencesUi {
     /// The rebinding capture and the keymap's stage (`ui/keybindings`).
     pub(super) keybinding: super::keybindings::KeybindingUi,
@@ -230,7 +230,7 @@ pub(crate) struct PreferencesUi {
     /// The wait for the link handler's background read to land; dropping
     /// it ends the wait.
     pub(super) link_handler_watch: Option<Task<()>>,
-    /// "Make Quill the default": the re-reads that follow while the
+    /// "Make Oxiplane the default": the re-reads that follow while the
     /// system confirmation is awaited (`LinkHandlerRecheck`).
     pub(super) link_handler_recheck: super::appearance::LinkHandlerRecheck,
     /// Settings → Appearance: the searchable font family list.
@@ -242,7 +242,7 @@ pub(crate) struct PreferencesUi {
     /// Translation prefs (`translate_prefs.json`); the dialog and the
     /// bar's toast are the screen's (`OnScreen::translate`).
     pub(super) translate: super::translate_ui::TranslateUi,
-    pub(super) update_state: quill::updater::UpdateState,
+    pub(super) update_state: oxi::updater::UpdateState,
     /// The timer of the next release recheck (`updates.rs`).
     pub(super) update_recheck: Option<Task<()>>,
     /// The What's New window and the release notes it shows.
@@ -268,7 +268,7 @@ pub(crate) struct PreferencesUi {
 
 impl PreferencesUi {
     pub(super) fn new(
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         font_picker: super::appearance_power::FontPicker,
         accent_picker: Entity<gpui_kit::component::color_picker::ColorPickerState>,
         demo: Option<ScreenshotDemo>,
@@ -286,9 +286,9 @@ impl PreferencesUi {
             accent_picker,
             translate: super::translate_ui::TranslateUi::load(),
             update_state: if demo.is_none() {
-                quill::update_install::startup_state()
+                oxi::update_install::startup_state()
             } else {
-                quill::updater::UpdateState::Idle
+                oxi::updater::UpdateState::Idle
             },
             update_recheck: None,
             whats_new: Default::default(),

@@ -3,28 +3,28 @@
 //! (the startup sweep, the database key from the keychain, the account
 //! folders) and loads TDLib; [`open_if_ready`]
 //! then opens the client on the main thread, so TDLib reads its database and
-//! the chat list while the window is built. Begun from `QuillApp::new`, all
+//! the chat list while the window is built. Begun from `OxiApp::new`, all
 //! of it waited for the window instead.
 #![deny(clippy::indexing_slicing)]
 
 use super::background_accounts::deleting::{Sweep, live_secrets};
 use super::connect_ui::{Prepared, prepare_startup};
 use futures_channel::oneshot;
-use quill::connect::{ConnectBlocker, LiveConnect, start_prepared_live_connect};
-use quill::credentials::TelegramCredentials;
-use quill::diagnostics::DiscardSink;
+use oxi::connect::{ConnectBlocker, LiveConnect, start_prepared_live_connect};
+use oxi::credentials::TelegramCredentials;
+use oxi::diagnostics::DiscardSink;
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-/// How far the first connection got before `QuillApp` asked for it.
+/// How far the first connection got before `OxiApp` asked for it.
 pub(super) enum First {
     /// The preparation on the worker: `None` when it left the connection to
     /// `start_connection` (a local passcode, or no app folder).
     Preparing(oneshot::Receiver<Option<Prepared>>),
     Opened {
         /// The folders the startup sweep deleted.
-        swept: (PathBuf, Vec<quill::ids::AccountKey>),
+        swept: (PathBuf, Vec<oxi::ids::AccountKey>),
         client: Box<Result<LiveConnect, ConnectBlocker>>,
     },
 }
@@ -38,17 +38,17 @@ thread_local! {
 /// on the main thread, before the application starts.
 pub fn begin(credentials: Option<TelegramCredentials>) {
     // An account the last run was still signing in to goes before anything
-    // reads the startup account or sweeps folders (#1590): Quill opens on
+    // reads the startup account or sweeps folders (#1590): Oxiplane opens on
     // the account it was added from, never on its sign-in.
-    if let Some(root) = quill::settings::safe_app_root()
-        && let Err(err) = quill::settings::abandon_sign_ins(&root)
+    if let Some(root) = oxi::settings::safe_app_root()
+        && let Err(err) = oxi::settings::abandon_sign_ins(&root)
     {
-        eprintln!("quill: could not drop unfinished sign-ins: {err}");
+        eprintln!("oxi: could not drop unfinished sign-ins: {err}");
     }
     let (done, early) = oneshot::channel();
-    let spawned = quill::thread_guard::spawn_guarded("quill-early-connect", move || {
+    let spawned = oxi::thread_guard::spawn_guarded("oxi-early-connect", move || {
         let prepared = prepare(credentials);
-        quill::startup_trace::mark("early_prepared");
+        oxi::startup_trace::mark("early_prepared");
         let _ = done.send(prepared);
     });
     if spawned.is_ok() {
@@ -58,10 +58,10 @@ pub fn begin(credentials: Option<TelegramCredentials>) {
 
 /// What `start_connection` does on a worker before the first client opens.
 fn prepare(credentials: Option<TelegramCredentials>) -> Option<Prepared> {
-    let root = quill::settings::safe_app_root()?;
+    let root = oxi::settings::safe_app_root()?;
     // With a local passcode the database key is wrapped: the connection
     // starts after the first unlock.
-    if quill::passcode::load_config(&root).is_some() {
+    if oxi::passcode::load_config(&root).is_some() {
         return None;
     }
     let secrets = live_secrets();
@@ -69,7 +69,7 @@ fn prepare(credentials: Option<TelegramCredentials>) -> Option<Prepared> {
     let prepared = prepare_startup(credentials, Some(root), secrets().as_ref(), &swept.1);
     if prepared.is_ok() {
         // The client opens on the main thread, over the library loaded here.
-        let _ = quill::telegram::hub::TdHub::shared(Arc::new(DiscardSink));
+        let _ = oxi::telegram::hub::TdHub::shared(Arc::new(DiscardSink));
     }
     Some((Some(swept), prepared))
 }

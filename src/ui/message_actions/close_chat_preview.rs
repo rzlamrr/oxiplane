@@ -4,10 +4,10 @@ use super::*;
 use crate::ui::menu_aim::MenuAimRow as _;
 use crate::ui::menu_surface::MenuRowCorners as _;
 use crate::ui::status_note::StatusNote;
-use quill::go_to_message::{GoToTarget, MessageListContext, go_to_message_offered, go_to_target};
-use quill::lang::{keys, tr};
+use oxi::go_to_message::{GoToTarget, MessageListContext, go_to_message_offered, go_to_target};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Slice CL: dismiss the peek preview (click anywhere, the release
     /// that ends the long press, or Escape). Also cancels a pending
     /// long press.
@@ -161,7 +161,7 @@ impl QuillApp {
             .id("chat-preview-panel")
             .debug_selector(|| "chat-preview-panel".into())
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::chat_tag(chat_id.0))
+            .a11y_tag(oxi::agent::ui_driver::redact::chat_tag(chat_id.0))
             .flex()
             .flex_col()
             .w(px(320.))
@@ -256,7 +256,7 @@ impl QuillApp {
 
         // Telegram Desktop's chat menu: left-aligned rows with an icon, in
         // its order (Archive, Pin, Mute, Mark as read/unread, Clear
-        // history, Delete chat); Quill's extras slot in before Delete.
+        // history, Delete chat); Oxiplane's extras slot in before Delete.
         let mut rows: Vec<(u8, AnyElement)> = Vec::new();
         let row_hover = cx.theme().accent;
         macro_rules! item {
@@ -321,7 +321,7 @@ impl QuillApp {
         // row, and no new window for a typed announcement.
         let promotion = self
             .session()
-            .and_then(|session| quill::promotion::top_promotion(session, &chat))
+            .and_then(|session| oxi::promotion::top_promotion(session, &chat))
             .cloned();
         let hideable = promotion.as_ref().is_some_and(|p| p.can_hide());
         // tdesktop `Filler::addNewWindow` heads the chat-list menu.
@@ -451,7 +451,7 @@ impl QuillApp {
         );
         // tdesktop's `Filler`: View profile, and the "mark as read" entries
         // for unread mentions, reactions and poll votes.
-        let extras = quill::chatlist_menu::row_menu_extras(quill::chatlist_menu::RowMenuFacts {
+        let extras = oxi::chatlist_menu::row_menu_extras(oxi::chatlist_menu::RowMenuFacts {
             kind: &chat.kind,
             is_saved_messages: self.session().is_some_and(|s| s.is_saved_messages(chat_id)),
             unread_mentions: chat.unread_mention_count,
@@ -491,7 +491,7 @@ impl QuillApp {
                 {
                     this.read_chat_unread_markers(
                         chat_id,
-                        quill::state::UnreadJumpKind::Mention,
+                        oxi::state::UnreadJumpKind::Mention,
                         cx,
                     );
                     this.message_ui.menu.close_menu();
@@ -510,7 +510,7 @@ impl QuillApp {
                 {
                     this.read_chat_unread_markers(
                         chat_id,
-                        quill::state::UnreadJumpKind::Reaction,
+                        oxi::state::UnreadJumpKind::Reaction,
                         cx,
                     );
                     this.message_ui.menu.close_menu();
@@ -529,7 +529,7 @@ impl QuillApp {
                 {
                     this.read_chat_unread_markers(
                         chat_id,
-                        quill::state::UnreadJumpKind::PollVote,
+                        oxi::state::UnreadJumpKind::PollVote,
                         cx,
                     );
                     this.message_ui.menu.close_menu();
@@ -808,11 +808,11 @@ impl QuillApp {
     /// never rendered as a reader.
     pub(in crate::ui) fn open_preview_url(
         &mut self,
-        preview: &quill::telegram::envelope::LinkPreview,
+        preview: &oxi::telegram::envelope::LinkPreview,
         cx: &mut Context<Self>,
     ) {
         // Embedded players open their embed URL, not the page URL.
-        if let quill::telegram::envelope::LinkPreviewKind::EmbeddedPlayer { url, .. } =
+        if let oxi::telegram::envelope::LinkPreviewKind::EmbeddedPlayer { url, .. } =
             &preview.kind
             && !url.is_empty()
         {
@@ -821,8 +821,8 @@ impl QuillApp {
         }
         let url = preview.url.clone();
         // A sticker set, theme, channel or other Telegram page opens in
-        // Quill (tdesktop's preview button runs the page's own link).
-        if quill::deep_link_types::is_telegram_link(&url) {
+        // Oxiplane (tdesktop's preview button runs the page's own link).
+        if oxi::deep_link_types::is_telegram_link(&url) {
             self.open_link(&url, cx);
             return;
         }
@@ -830,14 +830,14 @@ impl QuillApp {
             .live
             .as_ref()
             .map(|live| live.driver.session.settings.media_prefs.instant_view_mode);
-        let try_iv = matches!(mode, Some(quill::settings::InstantViewMode::All))
+        let try_iv = matches!(mode, Some(oxi::settings::InstantViewMode::All))
             || (preview.instant_view_version > 0
-                && matches!(mode, Some(quill::settings::InstantViewMode::Telegram)));
+                && matches!(mode, Some(oxi::settings::InstantViewMode::Telegram)));
         let mut requested = false;
         if try_iv && let Some(live) = self.live.as_mut() {
             match live.driver.open_instant_view(&url) {
-                quill::connect::InstantViewOutcome::Requested => requested = true,
-                quill::connect::InstantViewOutcome::Browser => {}
+                oxi::connect::InstantViewOutcome::Requested => requested = true,
+                oxi::connect::InstantViewOutcome::Browser => {}
             }
         }
         if requested {
@@ -887,7 +887,7 @@ impl QuillApp {
     /// Phase S2: in a secret chat the insertion is gated on the one-time
     /// inline-bot warning (TGX `SecretChatContextBotAlert`,
     /// `helper/InlineSearchContext.java:792-800`): a `SwitchInline` press is
-    /// Quill's only inline-bot invocation point, so the alert fires here
+    /// Oxiplane's only inline-bot invocation point, so the alert fires here
     /// before the query text lands in the composer.
     pub(in crate::ui) fn insert_switch_inline_query(
         &mut self,
@@ -903,7 +903,7 @@ impl QuillApp {
         // A stash left over from another chat (the open chat changed
         // since the gated press) never survives an ungated insert.
         self.chat_ui.bot_alert = crate::ui::inline_mode::BotAlert::None;
-        let next = quill::composer::insert_switch_inline_text(&self.composer_markup(cx), query);
+        let next = oxi::composer::insert_switch_inline_text(&self.composer_markup(cx), query);
         self.set_composer_markup(&next, window, cx);
         self.sync_command_menu(cx);
     }
@@ -930,7 +930,7 @@ impl QuillApp {
         self.screen.inline_bot.confirm();
         if !query.is_empty() {
             let next =
-                quill::composer::insert_switch_inline_text(&self.composer_markup(cx), &query);
+                oxi::composer::insert_switch_inline_text(&self.composer_markup(cx), &query);
             self.set_composer_markup(&next, window, cx);
         }
         self.sync_command_menu(cx);

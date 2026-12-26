@@ -3,16 +3,16 @@
 use super::tests::{click, drive, grant, message_box, new_app, read_tree, settle, turn_on};
 use crate::ui::agent_state::TEST_LOCK;
 use gpui_kit::TestAppContext;
-use quill::agent::activity;
-use quill::agent::grants::Scope;
-use quill::agent::ui_driver::bridge::{Target, UiReply, UiSend};
-use quill::agent::ui_driver::redact;
-use quill::agent::ui_driver::surface::DriverScope;
+use oxi::agent::activity;
+use oxi::agent::grants::Scope;
+use oxi::agent::ui_driver::bridge::{Target, UiReply, UiSend};
+use oxi::agent::ui_driver::redact;
+use oxi::agent::ui_driver::surface::DriverScope;
 use serde_json::Value;
 
 #[gpui_kit::test]
 fn a_frame_of_a_chat_is_cut_by_that_chats_grant(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -28,7 +28,7 @@ fn a_frame_of_a_chat_is_cut_by_that_chats_grant(cx: &mut TestAppContext) {
     let frame = vcx
         .update(|window, _| crate::ui::agent_driver_tree::raw_tree(window))
         .expect("a frame with a tree");
-    let named = |tree: &quill::agent::ui_driver::tree::UiTree| {
+    let named = |tree: &oxi::agent::ui_driver::tree::UiTree| {
         tree.nodes.iter().filter(|node| node.name.is_some()).count()
     };
     // The user opened another chat since: the grants now are chat 12's.
@@ -44,7 +44,7 @@ fn a_frame_of_a_chat_is_cut_by_that_chats_grant(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_send_left_by_an_earlier_command_is_not_the_next_ones(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -61,7 +61,7 @@ fn a_send_left_by_an_earlier_command_is_not_the_next_ones(cx: &mut TestAppContex
             app.agent_bridge.hand_over_send(Box::new((
                 epoch,
                 UiSend {
-                    account: quill::ids::AccountKey("a".into()),
+                    account: oxi::ids::AccountKey("a".into()),
                     chat_id: 11,
                     chat_title: "chat 11".into(),
                     text: "left behind".into(),

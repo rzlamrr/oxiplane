@@ -1,35 +1,35 @@
 #!/bin/bash
-# Install or update Quill on macOS from the latest GitHub release:
+# Install or update Oxiplane on macOS from the latest GitHub release:
 #   curl -fsSL https://raw.githubusercontent.com/rzlamrr/oxiplane/main/scripts/macos-install.sh | bash
 #
-# Quill for Mac is signed with a Developer ID and notarized by Apple. The
+# Oxiplane for Mac is signed with a Developer ID and notarized by Apple. The
 # script still clears the com.apple.quarantine attribute, in case something
 # added it. The archive is checked against the release's SHA-256 and its code
 # signature is verified before install.
 #
 # Environment:
-#   QUILL_INSTALL_DIR  folder to install into (default /Applications, else ~/Applications)
-#   QUILL_VERSION      release tag such as v2026.1017.2948 (default: the newest verified release)
-#   QUILL_ZIP_URL      archive URL (curl syntax, file:// works); skips the checksum
-#                      unless QUILL_SHA256 is set
-#   QUILL_NO_OPEN=1    don't open Quill when done
+#   OXI_INSTALL_DIR  folder to install into (default /Applications, else ~/Applications)
+#   OXI_VERSION      release tag such as v2026.1017.2948 (default: the newest verified release)
+#   OXI_ZIP_URL      archive URL (curl syntax, file:// works); skips the checksum
+#                      unless OXI_SHA256 is set
+#   OXI_NO_OPEN=1    don't open Oxiplane when done
 set -euo pipefail
 
 # Braces: piped into bash, nothing runs until the whole script has arrived.
 {
 REPO=rzlamrr/oxiplane
-ASSET=quill-macos-aarch64.zip
+ASSET=oxi-macos-aarch64.zip
 
 say() { printf '%s\n' "$*"; }
-die() { printf 'quill install: %s\n' "$*" >&2; exit 1; }
+die() { printf 'oxi install: %s\n' "$*" >&2; exit 1; }
 
 [ "$(uname -s)" = Darwin ] || die "this installer is for macOS"
-[ "$(uname -m)" = arm64 ] || die "Quill needs a Mac with Apple Silicon"
+[ "$(uname -m)" = arm64 ] || die "Oxiplane needs a Mac with Apple Silicon"
 major="$(sw_vers -productVersion | cut -d. -f1)"
-[ "$major" -ge 14 ] || die "Quill needs macOS 14 or later (this Mac has $(sw_vers -productVersion))"
+[ "$major" -ge 14 ] || die "Oxiplane needs macOS 14 or later (this Mac has $(sw_vers -productVersion))"
 
-if [ -n "${QUILL_INSTALL_DIR:-}" ]; then
-  dest_dir="$QUILL_INSTALL_DIR"
+if [ -n "${OXI_INSTALL_DIR:-}" ]; then
+  dest_dir="$OXI_INSTALL_DIR"
 elif [ -w /Applications ]; then
   dest_dir=/Applications
 else
@@ -38,17 +38,17 @@ fi
 mkdir -p "$dest_dir"
 # Resolved, so /var and /private/var name the same app when matching processes.
 dest_dir="$(cd "$dest_dir" && pwd -P)"
-app="$dest_dir/Quill.app"
+app="$dest_dir/Oxiplane.app"
 
-if [ -n "${QUILL_ZIP_URL:-}" ]; then
-  zip_url="$QUILL_ZIP_URL"
+if [ -n "${OXI_ZIP_URL:-}" ]; then
+  zip_url="$OXI_ZIP_URL"
   sums_url=""
 else
   # The tag and its checksums come from the website, which only main can
   # deploy and which lists only releases whose signatures verify; GitHub's
   # "latest" release is not trusted (docs/decisions/release-secrets.md).
-  site="https://rzlamrr.github.io/oxiplane/data"
-  tag="${QUILL_VERSION:-}"
+  site="https://oxi.rzlamrr.my.id/data"
+  tag="${OXI_VERSION:-}"
   if [ -z "$tag" ]; then
     tag="$(curl -fsSL "$site/release-tag.txt" | tr -d '[:space:]')" || die "couldn't fetch the current release"
   fi
@@ -64,7 +64,7 @@ trap 'rm -rf "$work"' EXIT
 say "Downloading $zip_url"
 curl -fL --progress-bar -o "$work/$ASSET" "$zip_url" || die "download failed"
 
-want="${QUILL_SHA256:-}"
+want="${OXI_SHA256:-}"
 if [ -z "$want" ] && [ -n "$sums_url" ]; then
   sums="$(curl -fsSL "$sums_url")" || die "couldn't fetch the release checksums"
   want="$(printf '%s\n' "$sums" | awk -v f="$ASSET" '$2 == f {print $1}')"
@@ -77,28 +77,28 @@ if [ -n "$want" ]; then
 fi
 
 ditto -x -k "$work/$ASSET" "$work/unpacked"
-new="$work/unpacked/Quill.app"
-[ -d "$new" ] || die "the archive has no Quill.app"
-codesign --verify --deep --strict "$new" || die "Quill.app's code signature is invalid"
+new="$work/unpacked/Oxiplane.app"
+[ -d "$new" ] || die "the archive has no Oxiplane.app"
+codesign --verify --deep --strict "$new" || die "Oxiplane.app's code signature is invalid"
 xattr -dr com.apple.quarantine "$new" 2>/dev/null || true
 
 # Replace a running copy only after it has quit, so its files aren't swapped
-# out from under it. Only the copy being replaced: Quill runs one instance, so
+# out from under it. Only the copy being replaced: Oxiplane runs one instance, so
 # when this one runs, `--quit` reaches it; any other copy is left alone.
-exe="$app/Contents/MacOS/quill"
+exe="$app/Contents/MacOS/oxi"
 # Fixed-string match on the command line: the path may hold regex characters.
 running() { ps -axo command= | awk -v e="$exe" '$0 == e || index($0, e " ") == 1 { found = 1 } END { exit !found }'; }
 if running; then
-  say "Quitting Quill to update it"
+  say "Quitting Oxiplane to update it"
   "$exe" --quit </dev/null >/dev/null 2>&1 || true
   for _ in $(seq 1 20); do running || break; sleep 0.5; done
-  ! running || die "Quill is still running; quit it and run this again"
+  ! running || die "Oxiplane is still running; quit it and run this again"
 fi
 
 # Stage next to the destination, then swap with renames on one volume so an
-# interrupted install never leaves a half-deleted Quill.app.
-staged="$dest_dir/.Quill.app.installing"
-old="$dest_dir/.Quill.app.old"
+# interrupted install never leaves a half-deleted Oxiplane.app.
+staged="$dest_dir/.Oxiplane.app.installing"
+old="$dest_dir/.Oxiplane.app.old"
 rm -rf "$staged" "$old"
 ditto "$new" "$staged"
 if [ -e "$app" ]; then mv "$app" "$old"; fi
@@ -107,16 +107,16 @@ rm -rf "$old"
 xattr -dr com.apple.quarantine "$app" 2>/dev/null || true
 
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist" 2>/dev/null || echo unknown)"
-say "Installed Quill $version to $app"
-# The quill command (agent access, `quill agent --help`). Without a password
+say "Installed Oxiplane $version to $app"
+# The oxi command (agent access, `oxi agent --help`). Without a password
 # only where /usr/local/bin is already writable; otherwise say how.
 if [ -w /usr/local/bin ]; then
-  "$app/Contents/MacOS/quill" agent install-command || true
+  "$app/Contents/MacOS/oxi" agent install-command || true
 else
-  say "To use quill in a terminal: in Quill, Settings > Agent access > Terminal command > Install,"
-  say "or run: \"$app/Contents/MacOS/quill\" agent install-command"
+  say "To use oxi in a terminal: in Oxiplane, Settings > Agent access > Terminal command > Install,"
+  say "or run: \"$app/Contents/MacOS/oxi\" agent install-command"
 fi
-if [ "${QUILL_NO_OPEN:-}" != 1 ]; then
+if [ "${OXI_NO_OPEN:-}" != 1 ]; then
   open "$app"
 fi
 exit 0

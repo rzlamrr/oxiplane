@@ -8,8 +8,8 @@
 //!   streams use a strict read-only `AVAssetResourceLoaderDelegate` backed by
 //!   `StreamBuffer::read_local_only` (zero TDLib downloads). A file whose
 //!   video macOS can't decode goes to the FFmpeg decoder below.
-//! - **Linux & Windows (and macOS `QUILL_VIDEO_BACKEND=ffmpeg`):**
-//!   `quill::video_decode::ThumbnailDecoder` (software, 1 thread, no audio,
+//! - **Linux & Windows (and macOS `OXI_VIDEO_BACKEND=ffmpeg`):**
+//!   `oxi::video_decode::ThumbnailDecoder` (software, 1 thread, no audio,
 //!   fast `qv_seek_keyframe`, SAR/display-matrix rotation, PQ/HLG tone map,
 //!   and local-only `AVIOContext` for streams).
 //! - **`wasm32`:** Compile-time no-op stub returning `None` (scrubber shows the
@@ -18,9 +18,9 @@
 
 use futures_channel::oneshot;
 use gpui_kit::RenderImage;
-use quill::ids::RequestId;
-use quill::locks::lock_or_recover;
-use quill::video_stream::StreamBuffer;
+use oxi::ids::RequestId;
+use oxi::locks::lock_or_recover;
+use oxi::video_stream::StreamBuffer;
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -187,9 +187,9 @@ mod native {
     };
     use crate::ui::video_player::{backend_ffmpeg, rotate};
     use gpui_kit::RenderImage;
-    use quill::locks::lock_or_recover;
-    use quill::media_viewer::seek_preview::prefer_keyframe_seek;
-    use quill::video_decode::{ThumbDecodeError, ThumbnailDecoder};
+    use oxi::locks::lock_or_recover;
+    use oxi::media_viewer::seek_preview::prefer_keyframe_seek;
+    use oxi::video_decode::{ThumbDecodeError, ThumbnailDecoder};
     use std::path::PathBuf;
     use std::sync::{Arc, Condvar, Mutex};
 
@@ -259,7 +259,7 @@ mod native {
                 cvar: Condvar::new(),
             });
             let worker_shared = shared.clone();
-            quill::thread_guard::spawn_guarded("quill-seek-thumb", move || {
+            oxi::thread_guard::spawn_guarded("oxi-seek-thumb", move || {
                 run_worker(source, worker_shared, tx);
             })
             .ok()?;
@@ -302,7 +302,7 @@ mod native {
         }
         #[cfg(not(target_os = "macos"))]
         {
-            quill::video_decode::available_now() == Some(true)
+            oxi::video_decode::available_now() == Some(true)
         }
     }
 
@@ -341,7 +341,7 @@ mod native {
     }
 
     /// Synchronous single-frame decode for deterministic screenshot captures
-    /// (`QUILL_DEMO_CAPTURE`).
+    /// (`OXI_DEMO_CAPTURE`).
     #[cfg(feature = "demo-capture")]
     pub(crate) fn decode_still_sync(source: &SeekThumbSource, req: ThumbRequest) -> ThumbOutcome {
         let mut decoder = BackendDecoder::new(source.clone());
@@ -413,7 +413,7 @@ mod native {
                     ThumbOutcome::Missed => return ThumbOutcome::Missed,
                     ThumbOutcome::Unavailable => {
                         // Fall through to FFmpeg if installed (e.g., WebM/VP9).
-                        if !quill::video_decode::available() {
+                        if !oxi::video_decode::available() {
                             return ThumbOutcome::Unavailable;
                         }
                     }
@@ -553,9 +553,9 @@ mod native {
         use objc2_core_foundation::CGSize;
         use objc2_core_media::{CMTime, kCMTimePositiveInfinity};
         use objc2_foundation::{NSData, NSError, NSObject, NSObjectProtocol, NSString, NSURL};
-        use quill::locks::lock_or_recover;
-        use quill::media_viewer::seek_preview::prefer_keyframe_seek;
-        use quill::video_stream::{LocalStreamRead, StreamBuffer};
+        use oxi::locks::lock_or_recover;
+        use oxi::media_viewer::seek_preview::prefer_keyframe_seek;
+        use oxi::video_stream::{LocalStreamRead, StreamBuffer};
         use std::fs::File;
         use std::path::{Path, PathBuf};
         use std::sync::{Arc, Mutex};
@@ -643,7 +643,7 @@ mod native {
                                 request.finishLoading();
                             } else {
                                 let err = NSError::errorWithDomain_code_userInfo(
-                                    &NSString::from_str("QuillSeekThumbUnbuffered"),
+                                    &NSString::from_str("OxiSeekThumbUnbuffered"),
                                     -1009,
                                     None,
                                 );
@@ -653,7 +653,7 @@ mod native {
                         }
                         LocalStreamRead::Closed => {
                             let err = NSError::errorWithDomain_code_userInfo(
-                                &NSString::from_str("QuillSeekThumbClosed"),
+                                &NSString::from_str("OxiSeekThumbClosed"),
                                 -1,
                                 None,
                             );
@@ -668,7 +668,7 @@ mod native {
 
         define_class!(
             #[unsafe(super(NSObject))]
-            #[name = "QuillReadOnlyThumbLoaderDelegate"]
+            #[name = "OxiReadOnlyThumbLoaderDelegate"]
             #[ivars = Arc<Mutex<ReadOnlyLoaderState>>]
             struct ReadOnlyThumbLoaderDelegate;
 
@@ -681,7 +681,7 @@ mod native {
                     _resource_loader: &AVAssetResourceLoader,
                     loading_request: &AVAssetResourceLoadingRequest,
                 ) -> bool {
-                    quill::thread_guard::ffi_boundary(false, || {
+                    oxi::thread_guard::ffi_boundary(false, || {
                         let mut state = lock_or_recover(self.ivars());
                         fulfill_local_only(&mut state, loading_request);
                         true
@@ -749,14 +749,14 @@ mod native {
                     } else {
                         "mp4"
                     };
-                    let url_str = format!("quill-thumb-stream://file/{}.{ext}", stream.file_id().0);
+                    let url_str = format!("oxi-thumb-stream://file/{}.{ext}", stream.file_id().0);
                     let url = NSURL::URLWithString(&NSString::from_str(&url_str))?;
                     let state = Arc::new(Mutex::new(ReadOnlyLoaderState {
                         stream,
                         cached_file: None,
                         saw_unbuffered: false,
                     }));
-                    let queue = DispatchQueue::new("org.shinycake.quill.seek-thumb", None);
+                    let queue = DispatchQueue::new("id.my.rzlamrr.oxi.seek-thumb", None);
                     // SAFETY: valid URL, delegate, and serial dispatch queue outliving
                     // the asset inside `StreamAttachment`.
                     unsafe {

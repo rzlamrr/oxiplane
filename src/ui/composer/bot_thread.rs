@@ -1,19 +1,19 @@
 //! Send in the "All" view of a bot that lets users create threads
 //! (tdesktop `HistoryWidget::prepareSendAction` with
 //! `Data::IsBotUserCreatesTopics`): the message goes into a thread of its
-//! own. Quill asks TDLib for a "New Chat" thread first (tdesktop reserves
+//! own. Oxiplane asks TDLib for a "New Chat" thread first (tdesktop reserves
 //! one locally, `Data::Forum::reserveNewBotTopic`), then opens it and sends
 //! there, the tray and reply going along. The text stays in the field
 //! until then, so a failure or a chat change loses nothing.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr};
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr};
 
 /// The view's send that waits for its new thread. Lives in the view's
 /// `ChatUi`, so leaving the view drops it (tdesktop discards the reserved
@@ -31,7 +31,7 @@ pub(in crate::ui) enum BotThreadStart {
     },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether this Send in `chat_id` waits for a new thread instead of
     /// going now: asks for the thread, or says one is being made.
     pub(super) fn send_waits_for_bot_thread(
@@ -160,7 +160,7 @@ impl QuillApp {
     /// would give.
     fn demo_start_bot_thread(&mut self, chat_id: ChatId, name: &str) -> Option<RequestId> {
         let session = self.demo_session.as_mut()?;
-        let request = session.request(quill::state::RequestPurpose::StartBotThread, Some(chat_id));
+        let request = session.request(oxi::state::RequestPurpose::StartBotThread, Some(chat_id));
         let topic = session
             .threads
             .forum_topics
@@ -187,9 +187,9 @@ impl QuillApp {
         self.demo_ui
             .seq
             .fetch_max(session.last_seq, std::sync::atomic::Ordering::Relaxed);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
-        let owned = quill::telegram::client::copy_and_parse(&answer, &self.demo_ui.seq, &sink)?;
+        let owned = oxi::telegram::client::copy_and_parse(&answer, &self.demo_ui.seq, &sink)?;
         session.apply(owned);
         Some(request)
     }

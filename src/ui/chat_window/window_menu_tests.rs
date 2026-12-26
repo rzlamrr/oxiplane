@@ -3,7 +3,7 @@
 //! list are the window's own, not the main window's.
 
 use super::tests::{Harness, OTHER, OTHER_LAST, new_app};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::menu_states::MessageMenuState;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
@@ -13,7 +13,7 @@ use gpui_kit::{
 fn scoped<R>(
     h: &Harness,
     cx: &mut TestAppContext,
-    f: impl FnOnce(&mut QuillApp, &mut Context<QuillApp>) -> R,
+    f: impl FnOnce(&mut OxiApp, &mut Context<OxiApp>) -> R,
 ) -> R {
     h.app
         .update(cx, |app, cx| app.in_window_scope(Some(OTHER), cx, f))
@@ -126,8 +126,8 @@ fn a_menu_opened_in_one_window_closes_the_others(cx: &mut TestAppContext) {
 fn book_state(
     h: &Harness,
     cx: &mut TestAppContext,
-    message_id: quill::ids::MessageId,
-) -> Option<quill::state::MessageReactionsState> {
+    message_id: oxi::ids::MessageId,
+) -> Option<oxi::state::MessageReactionsState> {
     h.app.update(cx, |app, _| {
         app.demo_session.as_ref().and_then(|session| {
             session
@@ -139,7 +139,7 @@ fn book_state(
     })
 }
 
-fn menu_with_options(app: &mut QuillApp, message_id: quill::ids::MessageId) {
+fn menu_with_options(app: &mut OxiApp, message_id: oxi::ids::MessageId) {
     app.message_ui.menu.open_at(MessageMenuState {
         chat_id: OTHER,
         message_id,
@@ -149,14 +149,14 @@ fn menu_with_options(app: &mut QuillApp, message_id: quill::ids::MessageId) {
         session.stickers.message_reaction_options.set(
             OTHER,
             message_id,
-            quill::state::MessageReactionsState::Unavailable,
+            oxi::state::MessageReactionsState::Unavailable,
         );
     }
 }
 
 #[gpui_kit::test]
 fn a_menu_closed_by_another_window_or_by_its_window_forgets_its_options(cx: &mut TestAppContext) {
-    use quill::ids::MessageId;
+    use oxi::ids::MessageId;
     let h = new_app(cx);
     let _chat_window = h.open_in_new_window(OTHER, cx);
     h.settle(cx);

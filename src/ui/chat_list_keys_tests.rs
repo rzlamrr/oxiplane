@@ -4,16 +4,16 @@
 //! arrows, page keys, Home, End, Enter and Escape, in the list and in the
 //! search results.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_list_keys::{ListRow, SearchRow};
 use crate::ui::chat_row::ChatListItem;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -22,19 +22,19 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext, demo: &str, height: f32) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, demo: &str, height: f32) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(height)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -45,7 +45,7 @@ fn open_long(
     cx: &mut TestAppContext,
     height: f32,
     extra: usize,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = open(cx, "ready-chats", height);
     app.update(&mut vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
@@ -58,7 +58,7 @@ fn open_long(
     (app, vcx)
 }
 
-fn focus_list(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn focus_list(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| app.focus_chat_list(window, cx));
     frames(vcx);
 }
@@ -69,7 +69,7 @@ fn press(vcx: &mut VisualTestContext, keys: &str) {
 }
 
 /// The chat rows as listed, top to bottom.
-fn listed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<ChatId> {
+fn listed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<ChatId> {
     app.update(vcx, |app, _| {
         app.chat_list
             .items
@@ -82,7 +82,7 @@ fn listed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<ChatId> {
     })
 }
 
-fn highlighted(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn highlighted(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     let ids = listed(app, vcx);
     app.update(vcx, |app, _| {
         ids.into_iter()
@@ -90,17 +90,17 @@ fn highlighted(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<Ch
     })
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.update(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()))
 }
 
-fn list_focused(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn list_focused(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update_in(vcx, |app, window, _| {
         app.chat_list.focus_chat_list.is_focused(window)
     })
 }
 
-fn composer_focused(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn composer_focused(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update_in(vcx, |app, window, cx| {
         app.composer.read(cx).focus_handle(cx).is_focused(window)
     })
@@ -319,7 +319,7 @@ fn the_list_shows_focus_only_from_the_keyboard(cx: &mut TestAppContext) {
     assert!(keyboard);
 }
 
-fn search_highlight(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<SearchRow> {
+fn search_highlight(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<SearchRow> {
     app.update(vcx, |app, _| app.chat_list.keys.search_highlight())
 }
 

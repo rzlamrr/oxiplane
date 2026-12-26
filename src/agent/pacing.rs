@@ -1,5 +1,5 @@
 //! One paced queue for every message an agent sends, so an agent cannot
-//! flood Telegram on Quill's api_id.
+//! flood Telegram on Oxiplane's api_id.
 //!
 //! Each send takes a turn: at least [`SAME_CHAT_GAP`] after the last send to
 //! the same chat and [`ANY_GAP`] after any send. When Telegram answers a

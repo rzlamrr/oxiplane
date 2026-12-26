@@ -335,7 +335,7 @@ impl StreamBuffer {
         }
     }
 
-    /// Whether `QuillApp` should send `downloadFile` at `offset`.
+    /// Whether `OxiApp` should send `downloadFile` at `offset`.
     pub fn should_request_download(&self, offset: u64) -> bool {
         let inner = lock_or_recover(&self.inner);
         if !matches!(inner.status, StreamStatus::Active) || offset >= self.total_size {
@@ -749,7 +749,7 @@ mod tests {
 
     fn temp_test_dir(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("quill-video-stream-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-video-stream-{name}-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         dir
     }

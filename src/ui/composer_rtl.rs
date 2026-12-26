@@ -10,7 +10,7 @@
 //! see `docs/decisions/codex-rtl-composer.md`); these tests drive the real
 //! kit `Textarea` through it. They need gpui-kit's `test-support`, which the
 //! `demo-capture` feature enables:
-//! `cargo test --features demo-capture --bin quill composer_rtl`.
+//! `cargo test --features demo-capture --bin oxi composer_rtl`.
 #![deny(clippy::indexing_slicing)]
 
 #[cfg(test)]

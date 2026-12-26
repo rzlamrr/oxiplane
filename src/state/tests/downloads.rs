@@ -546,7 +546,7 @@ fn download_file_error_marks_failed_download() {
 fn nested_file_snapshots_cannot_erase_downloaded_media() {
     let (mut session, sink) = session();
     let seq = AtomicU64::new(0);
-    let complete = media_file_json(91, "/tmp/quill-regression-photo.jpg", true);
+    let complete = media_file_json(91, "/tmp/oxi-regression-photo.jpg", true);
     let idle = media_file_json(91, "", false);
     apply_json(
         &mut session,
@@ -569,7 +569,7 @@ fn nested_file_snapshots_cannot_erase_downloaded_media() {
     session.remember_files(&[stale]);
     assert_eq!(
         session.file(FileId(91)).unwrap().usable_path(),
-        Some("/tmp/quill-regression-photo.jpg")
+        Some("/tmp/oxi-regression-photo.jpg")
     );
     assert!(!session.should_download(FileId(91)));
     // Explicit cache eviction remains authoritative.

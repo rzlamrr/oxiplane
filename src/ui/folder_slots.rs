@@ -5,8 +5,8 @@
 use super::app::{ChatCategory, ChatListFilter};
 use super::folder_glyphs::folder_glyph;
 use gpui_kit::assets::IconName;
-use quill::lang::{keys, tr};
-use quill::state::FolderBadge;
+use oxi::lang::{keys, tr};
+use oxi::state::FolderBadge;
 
 /// What a slot selects. The order of the slots is the order of the tabs:
 /// the folders with All at its position among them (Premium can move it).

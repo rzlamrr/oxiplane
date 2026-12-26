@@ -20,7 +20,7 @@ fn usernames_subtext(active: &[String]) -> Option<String> {
         .then(|| format!("{} {}", tr(keys::INFO_USERNAMES_LABEL), others.join(", ")))
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn group_link_card(
         &self,
         supergroup_id: i64,
@@ -80,7 +80,7 @@ impl QuillApp {
         title: &str,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let link = quill::profile_forms::profile_link(&name);
+        let link = oxi::profile_forms::profile_link(&name);
         let shown = link.trim_start_matches("https://").to_string();
         let muted = cx.theme().muted_foreground;
         let hover = cx.theme().secondary;
@@ -88,7 +88,7 @@ impl QuillApp {
         let owner_name = title.to_string();
         let tapped = link.clone();
         let menu_link = link.clone();
-        let qr_peer = quill::peer_qr::state::QrPeer::Chat(chat_id.0);
+        let qr_peer = oxi::peer_qr::state::QrPeer::Chat(chat_id.0);
         div()
             .id("group-link")
             .relative()

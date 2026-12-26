@@ -172,7 +172,7 @@ fn sdr_files_have_no_hdr_rendition() {
 #[test]
 fn truncated_files_never_panic() {
     let file = std::fs::read(fixture("ultrahdr.jpg")).unwrap();
-    let scratch = std::env::temp_dir().join(format!("quill-hdr-cut-{}", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("oxi-hdr-cut-{}", std::process::id()));
     std::fs::create_dir_all(&scratch).unwrap();
     for cut in (0..file.len()).step_by(97) {
         let path = scratch.join("cut.jpg");

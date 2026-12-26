@@ -631,7 +631,7 @@ mod tests {
         assert_eq!(v["@type"], "inputStoryAreas");
         assert_eq!(v["areas"], json!([]));
 
-        let v = StoryComposer::areas_json(" https://t.me/quill ", "❤️ 🔥");
+        let v = StoryComposer::areas_json(" https://t.me/oxi ", "❤️ 🔥");
         let areas = v["areas"].as_array().unwrap();
         assert_eq!(areas.len(), 3);
         // Link area: td_api.tl:6610 (inputStoryArea) / td_api.tl:6597
@@ -639,7 +639,7 @@ mod tests {
         assert_eq!(areas[0]["@type"], "inputStoryArea");
         assert_eq!(areas[0]["position"]["@type"], "areaPosition");
         assert_eq!(areas[0]["type"]["@type"], "inputStoryAreaTypeLink");
-        assert_eq!(areas[0]["type"]["url"], "https://t.me/quill");
+        assert_eq!(areas[0]["type"]["url"], "https://t.me/oxi");
         // Reaction areas: td_api.tl:6588 + td_api.tl:2915.
         assert_eq!(
             areas[1]["type"]["@type"],
@@ -658,10 +658,10 @@ mod tests {
     #[test]
     fn link_url_validation_accepts_schema_schemes() {
         assert!(StoryComposer::link_url_error("").is_none());
-        for url in ["http://a.b", "https://t.me/quill", "tg://resolve"] {
+        for url in ["http://a.b", "https://t.me/oxi", "tg://resolve"] {
             assert!(StoryComposer::link_url_error(url).is_none(), "{url}");
         }
-        assert!(StoryComposer::link_url_error("t.me/quill").is_some());
+        assert!(StoryComposer::link_url_error("t.me/oxi").is_some());
     }
 
     #[test]

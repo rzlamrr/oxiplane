@@ -5,11 +5,11 @@
 //! every window.
 
 use super::super::anim_layer::{AnimationLayer, Layer};
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::{AppSlice, SliceKind, SliceParts};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -48,12 +48,12 @@ pub(in crate::ui) struct WindowSlices {
     /// `composer_height` is the composer's.
     pub(super) top_height: Rc<Cell<Pixels>>,
     /// The window's content width as its last render measured it: what
-    /// `QuillApp::chrome` reads for this window (a measurement cache, as
+    /// `OxiApp::chrome` reads for this window (a measurement cache, as
     /// `composer_height` is).
     pub(in crate::ui) width: Cell<Pixels>,
     /// The chrome the window's frame resolved (`note_window_width`); every
     /// part of the frame reads this one.
-    pub(in crate::ui) chrome: Cell<quill::layout_style::Chrome>,
+    pub(in crate::ui) chrome: Cell<oxi::layout_style::Chrome>,
     /// What the window's last render did with the conversation.
     conversation_frame: Cell<ConversationFrame>,
     /// The composer height the rows are drawn against (`composer_glide`);
@@ -69,7 +69,7 @@ pub(in crate::ui) struct WindowSlices {
 
 impl WindowSlices {
     /// The slices of `window` (`None`: the main window).
-    pub(in crate::ui) fn new(window: Option<ChatId>, cx: &mut Context<QuillApp>) -> Self {
+    pub(in crate::ui) fn new(window: Option<ChatId>, cx: &mut Context<OxiApp>) -> Self {
         let app = cx.entity().downgrade();
         let layer = Layer::default();
         let conversation = SliceParts {

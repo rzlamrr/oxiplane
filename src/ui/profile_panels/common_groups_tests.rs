@@ -1,8 +1,8 @@
 //! Groups in common: the search field and the Load more row.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, TestAppContext, VisualTestContext, px, size};
@@ -12,8 +12,8 @@ fn a_long_list_has_a_search_field_and_a_load_more_row(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let demo = ScreenshotDemo::named("ready-info-common-groups");
     let handle = cx.open_window(size(px(1200.), px(2400.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
@@ -32,8 +32,8 @@ fn a_search_without_matches_says_no_groups_found(cx: &mut TestAppContext) {
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-info-common-groups");
     let handle = cx.open_window(size(px(1200.), px(2400.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -72,8 +72,8 @@ fn closing_the_profile_lets_go_of_its_search_field(cx: &mut TestAppContext) {
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-info-common-groups");
     let handle = cx.open_window(size(px(1200.), px(2400.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });

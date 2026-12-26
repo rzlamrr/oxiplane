@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
-# Build the interactive Quill WASM website demo into site/wasm-demo/.
-# Used locally for browser verification and by .github/workflows/pages.yml.
+# Build the interactive Oxiplane WASM website demo for use by the separate website repository.
+# Pass the external website asset directory to export there.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-OUT_DIR="${1:-$ROOT/site/wasm-demo}"
+OUT_DIR="${1:-$ROOT/dist/wasm-demo}"
 JOBS="${CARGO_BUILD_JOBS:-2}"
 
 mkdir -p "$OUT_DIR"
 
-echo "==> Building quill-wasm-demo (wasm32-unknown-unknown, release)..."
+echo "==> Building oxi-wasm-demo (wasm32-unknown-unknown, release)..."
 RUSTFLAGS="${RUSTFLAGS:-} --cfg getrandom_backend=\"wasm_js\"" \
-  cargo build -p quill-wasm-demo --release --locked --target wasm32-unknown-unknown -j "$JOBS"
+  cargo build -p oxi-wasm-demo --release --locked --target wasm32-unknown-unknown -j "$JOBS"
 
 TARGET_DIR=$(cargo metadata --format-version=1 --no-deps | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')
-WASM_IN="$TARGET_DIR/wasm32-unknown-unknown/release/quill_wasm_demo.wasm"
+WASM_IN="$TARGET_DIR/wasm32-unknown-unknown/release/oxi_wasm_demo.wasm"
 
 echo "==> Running wasm-bindgen..."
 wasm-bindgen --target web --no-typescript --out-dir "$OUT_DIR" "$WASM_IN"
 
-WASM_OUT="$OUT_DIR/quill_wasm_demo_bg.wasm"
+WASM_OUT="$OUT_DIR/oxi_wasm_demo_bg.wasm"
 if command -v wasm-opt >/dev/null 2>&1; then
   echo "==> Optimizing with wasm-opt -Oz..."
   wasm-opt -Oz \
@@ -75,6 +75,6 @@ fetch_font "NotoSans.ttf" \
 RAW_BYTES=$(wc -c < "$WASM_OUT" | tr -d ' ')
 GZ_BYTES=$(gzip -9 -c "$WASM_OUT" | wc -c | tr -d ' ')
 echo "==> Bundle ready in $OUT_DIR"
-printf "    quill_wasm_demo_bg.wasm: %.2f MB raw, %.2f MB gzipped\n" \
+printf "    oxi_wasm_demo_bg.wasm: %.2f MB raw, %.2f MB gzipped\n" \
   "$(python3 -c "print($RAW_BYTES / 1048576)")" \
   "$(python3 -c "print($GZ_BYTES / 1048576)")"

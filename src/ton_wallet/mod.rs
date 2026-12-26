@@ -3,12 +3,12 @@
 //! `docs/decisions/research-ton-wallet.md` and
 //! `docs/decisions/wallet-not-supported-notice.md`.
 //!
-//! Quill never holds wallet keys, never signs and never moves value. This
+//! Oxiplane never holds wallet keys, never signs and never moves value. This
 //! module only parses and words what TDLib 1.8.69 delivers:
 //! `textEntityTypeTonAddress` / `richTextTonAddress` (the address helpers
 //! in [`address`]), `messageTonWalletTransfer` and `messageTonConnectRequest`
 //! (the contents in [`message`]), and the `pushMessageContentTon*` texts
-//! (in [`push`]). Telegram Desktop has a real wallet that Quill does not
+//! (in [`push`]). Telegram Desktop has a real wallet that Oxiplane does not
 //! build; the wording follows the official iOS app (`Notification.GramTransfer*`, `Wallet.*`,
 //! `MESSAGE_GRAM_TRANSFER*` in its `Localizable.strings`).
 //!
@@ -17,7 +17,7 @@
 //! Money page with the own address, balance, fiat value, backup status,
 //! history and NFTs ([`own`], [`fiat`]), the notice for wallet links
 //! ([`links`]) and the first-transfer hint. Everything that would act on the
-//! wallet opens the notice ([`notice`]) instead: the methods Quill may send
+//! wallet opens the notice ([`notice`]) instead: the methods Oxiplane may send
 //! are [`READ_ONLY_METHODS`], the ones it must never send are
 //! [`FORBIDDEN_METHODS`], and every wallet getter waits for the
 //! `can_use_ton_wallet` option.
@@ -47,7 +47,7 @@ use std::collections::HashMap;
 /// that arrive there have no known sender: "Someone sent you …".
 pub const SERVICE_NOTIFICATIONS_CHAT_ID: i64 = 777_000;
 
-/// TDLib methods a read-only Quill must never send: they need the wallet's
+/// TDLib methods a read-only Oxiplane must never send: they need the wallet's
 /// private key, reveal or store the secret phrase, move value, or claim a
 /// TON Connect request away from the user's official device. A test scans
 /// the request builders and the connect driver for them.
@@ -71,7 +71,7 @@ pub const FORBIDDEN_METHODS: &[&str] = &[
     "sendTonCenterApiRequest",
 ];
 
-/// The wallet methods Quill sends, all read-only and none needing a key:
+/// The wallet methods Oxiplane sends, all read-only and none needing a key:
 /// the own state, history and NFTs, a profile's public address and the
 /// exchange rates for the fiat value. A test checks that no other wallet
 /// method is built.
@@ -334,7 +334,7 @@ impl MoneyPage {
     }
 }
 
-/// Wallet state Quill keeps. Nothing secret: the address, balance and
+/// Wallet state Oxiplane keeps. Nothing secret: the address, balance and
 /// history are public on the blockchain.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TonWalletState {

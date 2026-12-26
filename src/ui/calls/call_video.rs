@@ -16,7 +16,7 @@
 //! then the panel with its shades and controls.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::app_theme::call_chrome;
 use crate::ui::call_panel::CallPanel;
 use crate::ui::call_panel_backdrop::backdrop;
@@ -24,10 +24,10 @@ use crate::ui::frame_clock::{follow_app, trace_slice_render};
 use crate::ui::video_player::{Purpose, VideoPlayer, video_frame};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::engine::RemoteVideoState;
-use quill::calls::live_video::{LiveKey, LiveSink};
-use quill::state::ActiveCall;
-use quill::telegram::envelope::CallState;
+use oxi::calls::engine::RemoteVideoState;
+use oxi::calls::live_video::{LiveKey, LiveSink};
+use oxi::state::ActiveCall;
+use oxi::telegram::envelope::CallState;
 use std::cell::Cell;
 use std::sync::Arc;
 
@@ -83,7 +83,7 @@ pub(crate) fn call_picture_key(
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// `key`'s feed: the driver's, or a demo fixture's.
     fn call_sink(&self, key: LiveKey) -> Option<LiveSink> {
         match self.live.as_ref() {
@@ -184,14 +184,14 @@ impl QuillApp {
 
 /// One of the call's pictures.
 pub(crate) struct CallPictureView {
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     picture: CallPicture,
     _observe: Subscription,
 }
 
 impl CallPictureView {
     pub(crate) fn new(
-        owner: &Entity<QuillApp>,
+        owner: &Entity<OxiApp>,
         picture: CallPicture,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -237,7 +237,7 @@ impl Render for CallPictureView {
 
 /// The call window's root: the ground, the two pictures and the panel.
 pub(crate) struct CallWindowRoot {
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     _observe: Subscription,
     panel: Entity<CallPanel>,
     remote: Entity<CallPictureView>,
@@ -252,7 +252,7 @@ pub(crate) struct CallWindowRoot {
 impl CallWindowRoot {
     /// `panel_view` learns the panel's id, for the clock's own redraw.
     pub(crate) fn new(
-        owner: &Entity<QuillApp>,
+        owner: &Entity<OxiApp>,
         panel_view: &Cell<Option<EntityId>>,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -308,7 +308,7 @@ impl Render for CallWindowRoot {
             // Esc closes the screen privacy box drawn over this window
             // (`esc_stack::CALL_WINDOW_LAYERS`); the call never closes on it.
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
-                if !quill::calls::tile_pin::exits_fullscreen(&event.keystroke.key) {
+                if !oxi::calls::tile_pin::exits_fullscreen(&event.keystroke.key) {
                     return;
                 }
                 let Some(owner) = this.owner.upgrade() else {
@@ -373,8 +373,8 @@ mod tests {
     use super::*;
     // `gpui_kit::*` above brings its own `test` attribute; these are plain.
     use core::prelude::v1::test;
-    use quill::calls::engine::RemoteVideoState::{Active, Inactive, Paused};
-    use quill::clock::Instant;
+    use oxi::calls::engine::RemoteVideoState::{Active, Inactive, Paused};
+    use oxi::clock::Instant;
 
     fn call(
         state: CallState,
@@ -386,14 +386,14 @@ mod tests {
             user_id: 11,
             is_outgoing: true,
             is_video: true,
-            progress: quill::state::CallProgress::first(state, Instant::now()),
+            progress: oxi::state::CallProgress::first(state, Instant::now()),
             started_at: Instant::now(),
-            action: quill::state::CallAction::Idle,
+            action: oxi::state::CallAction::Idle,
             transport: Default::default(),
             signaling_queue: Vec::new(),
             signaling_dropped: 0,
             muted: false,
-            video: quill::state::LocalVideo::Camera,
+            video: oxi::state::LocalVideo::Camera,
             remote_video,
             remote_screen,
             remote_audio_muted: false,

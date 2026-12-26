@@ -3,14 +3,14 @@
 use super::reaction_chip_art::{ReactionChipArt, chip_glyph};
 use super::reaction_userpics::userpics;
 use super::*;
-use quill::lang::{keys, tr_with};
-use quill::telegram::envelope::ChatKind;
-use quill::telegram::envelope::MessageReaction;
+use oxi::lang::{keys, tr_with};
+use oxi::telegram::envelope::ChatKind;
+use oxi::telegram::envelope::MessageReaction;
 
 /// Whether two fills are too close for an edge between them to show.
 fn blends(a: Rgba, b: Rgba) -> bool {
     use crate::ui::chrome::luminance;
-    quill::layout_style::contrast_ratio(luminance(a.into()), luminance(b.into())) < 1.5
+    oxi::layout_style::contrast_ratio(luminance(a.into()), luminance(b.into())) < 1.5
 }
 
 /// Whether `message` shows reaction chips (or a paid reaction).
@@ -78,10 +78,10 @@ pub(in crate::ui) fn message_reactions_row(
     message: &HistoryMessage,
     place: ChipPlace,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
     art: &ReactionChipArt,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<Stateful<Div>> {
     if !has_reactions(message) {
         return None;
@@ -111,7 +111,7 @@ pub(in crate::ui) fn message_reactions_row(
     // Tags keep TDLib's order.
     if !are_tags {
         let known = session.map_or(&[][..], |s| &s.stickers.active_reactions);
-        quill::reaction_order::sort_chips(&mut chips, known);
+        oxi::reaction_order::sort_chips(&mut chips, known);
     }
     Some(reaction_chip_row(
         message,
@@ -136,11 +136,11 @@ fn reaction_chip_row(
     can_list_reactors: bool,
     in_channel: bool,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
     place: ChipPlace,
     art: &ReactionChipArt,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Stateful<Div> {
     let outside = matches!(place, ChipPlace::Outside);
     let outside_bg = super::super::chat_palette::service_bg(cx.theme().secondary.opacity(0.85));
@@ -183,19 +183,19 @@ fn reaction_chip_row(
         }
         .zip(s.my_user_id)
     });
-    let photos = quill::reaction_photos::chip_photos(
+    let photos = oxi::reaction_photos::chip_photos(
         chips,
         private,
         in_channel,
         message.paid_reaction().is_some(),
     );
     for (index, chip) in chips.iter().enumerate() {
-        let Some(choice) = quill::state::ReactionChoice::from_type(&chip.reaction_type) else {
+        let Some(choice) = oxi::state::ReactionChoice::from_type(&chip.reaction_type) else {
             continue;
         };
         let count = chip.total_count;
         // Telegram Desktop `InlineList::setButtonCount`.
-        let count_text = quill::lang::format::short_count(i64::from(count));
+        let count_text = oxi::lang::format::short_count(i64::from(count));
         let chosen = chip.is_chosen;
         let reactors: Vec<(String, Option<PathBuf>)> = photos
             .get(index)
@@ -208,7 +208,7 @@ fn reaction_chip_row(
             format!("reaction-art-{}-{index}", message_id.0),
             art.get(&choice),
             || match &choice {
-                quill::state::ReactionChoice::Emoji(emoji) => {
+                oxi::state::ReactionChoice::Emoji(emoji) => {
                     let emoji = super::super::reactions::emoji_presentation(emoji);
                     super::super::emoji_sprites::glyph(&emoji, px(16.)).unwrap_or_else(|| {
                         div()
@@ -218,14 +218,14 @@ fn reaction_chip_row(
                             .into_any_element()
                     })
                 }
-                quill::state::ReactionChoice::CustomEmoji(id) => {
+                oxi::state::ReactionChoice::CustomEmoji(id) => {
                     custom_emoji_chip_glyph(*id, session, files, media_roots)
                 }
             },
         );
         let label = match &choice {
-            quill::state::ReactionChoice::Emoji(emoji) => format!("{emoji} {count}"),
-            quill::state::ReactionChoice::CustomEmoji(_) => {
+            oxi::state::ReactionChoice::Emoji(emoji) => format!("{emoji} {count}"),
+            oxi::state::ReactionChoice::CustomEmoji(_) => {
                 tr_with(keys::Q_MEDIA_CUSTOM_EMOJI, &[("count", &count.to_string())])
             }
         };
@@ -238,9 +238,9 @@ fn reaction_chip_row(
                 .iter()
                 .map(|sender| reactor_avatar(sender, session, media_roots).0)
                 .collect();
-            quill::reaction_who::tooltip_text(&names, count)
+            oxi::reaction_who::tooltip_text(&names, count)
         });
-        let list_type = quill::reaction_who::chip_opens_list(can_list_reactors, are_tags)
+        let list_type = oxi::reaction_who::chip_opens_list(can_list_reactors, are_tags)
             .then(|| chip.reaction_type.clone());
         let chip_el = div()
             .id((
@@ -353,7 +353,7 @@ fn reaction_chip_row(
                 super::super::saved_sublists::TagChipMenu {
                     owner: cx.entity().downgrade(),
                     tag: tag_type,
-                    choice: quill::state::ReactionChoice::from_type(&chip.reaction_type),
+                    choice: oxi::state::ReactionChoice::from_type(&chip.reaction_type),
                     chat_id,
                     message_id,
                     named,
@@ -373,13 +373,13 @@ fn reaction_chip_row(
     row
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A click on a message's tag (tdesktop `Element::refreshReactions`):
     /// it searches Saved Messages for the tag, or offers Premium. It never
     /// takes the tag off; the chip's menu does that.
     fn open_saved_tag(
         &mut self,
-        tag: quill::telegram::envelope::ReactionType,
+        tag: oxi::telegram::envelope::ReactionType,
         cx: &mut Context<Self>,
     ) {
         if self.session().is_some_and(|s| s.has_paid_premium()) {

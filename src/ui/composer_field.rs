@@ -6,24 +6,24 @@
 //!
 //! The field is the kit `Textarea` whose engine (`third_party/gpui-base`)
 //! keeps formatting spans and atomic inline tokens as part of the document
-//! (see `docs/decisions/codex-composer-input.md`). `quill::composer_doc` is
+//! (see `docs/decisions/codex-composer-input.md`). `oxi::composer_doc` is
 //! the document model and its conversion to composer markup, which is what
-//! the send, draft and edit paths keep using: [`QuillApp::composer_markup`]
-//! reads the field as markup, [`QuillApp::set_composer_markup`] loads markup
+//! the send, draft and edit paths keep using: [`OxiApp::composer_markup`]
+//! reads the field as markup, [`OxiApp::set_composer_markup`] loads markup
 //! into it.
 //!
 //! While the rich editor is open the field holds raw block markup instead,
 //! so every helper here passes text through unchanged in that mode.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{accent_info, fill_muted, text_muted};
 use gpui_base::input::{InlineToken, InputContent, TextSpan, TextSpanStyle, TextSpanStyler};
 use gpui_kit::component::input::{InlineTokenContext, TextareaState};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::FormattedText;
-use quill::composer_doc::{ComposerDoc, ComposerTag, DocEmoji, DocSpan};
+use oxi::composer::FormattedText;
+use oxi::composer_doc::{ComposerDoc, ComposerTag, DocEmoji, DocSpan};
 use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
@@ -141,8 +141,8 @@ pub(super) fn span_styler() -> TextSpanStyler {
 }
 
 /// The tag a formatting action toggles.
-pub(super) fn tag_for_action(action: &quill::composer::FormatAction) -> ComposerTag {
-    use quill::composer::FormatAction as A;
+pub(super) fn tag_for_action(action: &oxi::composer::FormatAction) -> ComposerTag {
+    use oxi::composer::FormatAction as A;
     match action {
         A::Bold => ComposerTag::Bold,
         A::Italic => ComposerTag::Italic,
@@ -209,7 +209,7 @@ impl FieldEcho {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The composer's content as markup, for sending, drafts and edits.
     pub(super) fn composer_markup(&self, cx: &App) -> String {
         let state = self.composer.read(cx);
@@ -231,7 +231,7 @@ impl QuillApp {
         match self.chat_ui.edit_marks() {
             Some(marks) => {
                 let old = marks.flags(&field.text, state.selected_range().end);
-                quill::composer::apply_typed_markdown(&field, &old)
+                oxi::composer::apply_typed_markdown(&field, &old)
             }
             None => field,
         }
@@ -266,7 +266,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         if self.chat_ui.rich.editor_open() {
-            let markup = quill::composer::entities_to_markup(&formatted.text, &formatted.entities);
+            let markup = oxi::composer::entities_to_markup(&formatted.text, &formatted.entities);
             return self.set_composer_markup(&markup, window, cx);
         }
         let content = doc_content(&ComposerDoc::from_formatted(formatted));
@@ -283,7 +283,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         let content = if self.chat_ui.rich.editor_open() {
-            InputContent::new(quill::composer::strip_barrier(markup))
+            InputContent::new(oxi::composer::strip_barrier(markup))
         } else {
             doc_content(&ComposerDoc::from_markup(markup))
         };
@@ -347,7 +347,7 @@ impl QuillApp {
     ) -> InputContent {
         let fallback = if fallback.is_empty() { "⭐" } else { fallback };
         if self.chat_ui.rich.editor_open() {
-            InputContent::new(quill::composer::custom_emoji_markup(
+            InputContent::new(oxi::composer::custom_emoji_markup(
                 fallback,
                 custom_emoji_id,
             ))
@@ -377,7 +377,7 @@ impl QuillApp {
         let content = if !username.is_empty() {
             InputContent::new(format!("@{username} "))
         } else if self.chat_ui.rich.editor_open() {
-            InputContent::new(quill::moderation::mention_text(user_id, "", name))
+            InputContent::new(oxi::moderation::mention_text(user_id, "", name))
         } else {
             mention_content(user_id, name)
         };
@@ -406,7 +406,7 @@ impl QuillApp {
                         .iter()
                         .filter_map(|tag| ComposerTag::from_tag(tag))
                         .collect(),
-                    None => quill::composer_doc::tags_at(&doc.spans, range.start),
+                    None => oxi::composer_doc::tags_at(&doc.spans, range.start),
                 };
                 if let Some(at) = tags.iter().position(|t| t.same_kind(&tag)) {
                     tags.remove(at);
@@ -416,7 +416,7 @@ impl QuillApp {
                 input.set_typing_spans(tags.iter().map(|t| t.to_tag().into()).collect());
                 return;
             }
-            let spans = quill::composer_doc::toggle_tag(&doc.text, &doc.spans, range, tag);
+            let spans = oxi::composer_doc::toggle_tag(&doc.text, &doc.spans, range, tag);
             input.set_spans(engine_spans(&spans), window, cx);
         });
         cx.notify();
@@ -433,7 +433,7 @@ impl QuillApp {
                 return;
             }
             let doc = field_doc(input);
-            let spans = quill::composer_doc::clear_tags(&doc.spans, &range);
+            let spans = oxi::composer_doc::clear_tags(&doc.spans, &range);
             input.set_spans(engine_spans(&spans), window, cx);
         });
         cx.notify();
@@ -543,15 +543,15 @@ impl QuillApp {
         field: &Entity<TextareaState>,
         cx: &mut Context<Self>,
     ) -> impl Fn(&InlineTokenContext, &mut Window, &mut App) -> AnyElement + 'static {
-        let entities: Vec<quill::text::TextEntity> = field
+        let entities: Vec<oxi::text::TextEntity> = field
             .read(cx)
             .tokens()
             .iter()
             .filter_map(|token| {
-                Some(quill::text::TextEntity {
+                Some(oxi::text::TextEntity {
                     utf8_start: token.range().start,
                     utf8_end: token.range().end,
-                    kind: quill::text::TextEntityKind::CustomEmoji {
+                    kind: oxi::text::TextEntityKind::CustomEmoji {
                         custom_emoji_id: token_emoji_id(token.token().id())?,
                     },
                 })
@@ -586,7 +586,7 @@ impl QuillApp {
     }
 }
 
-/// [`QuillApp::apply_markdown_replacement`] on the field itself: when the
+/// [`OxiApp::apply_markdown_replacement`] on the field itself: when the
 /// keystroke that turned `prev` into the current text typed the closing
 /// marker of a `**markdown**` span, replace the span by its text with the
 /// format, as one undo step, and return what Backspace would take back.
@@ -617,7 +617,7 @@ pub(super) fn apply_markdown(
         .filter(|s| matches!(s.tag, ComposerTag::Code | ComposerTag::Pre(_)))
         .map(|s| s.range.clone())
         .collect();
-    let found = quill::composer_doc::markdown_replacement(&doc.text, caret, &code)?;
+    let found = oxi::composer_doc::markdown_replacement(&doc.text, caret, &code)?;
     // The inner text keeps its own formatting and emoji, and gets the new
     // format on top.
     let inner = found.inner.clone();

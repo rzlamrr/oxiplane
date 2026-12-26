@@ -7,8 +7,8 @@
 //! This file is the pure part: what the menu holds for a given state. The
 //! `MenuItem`s and their actions are built in `super`.
 
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr};
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr};
 
 /// tdesktop `kMaxLength`: longer account names are cut and get an ellipsis.
 pub(crate) const MAX_NAME_UTF16: usize = 30;
@@ -139,7 +139,7 @@ mod tests {
     use super::{
         DockAccount, DockEntry, DockModel, DockPlayer, MAX_NAME_UTF16, dock_entries, shorten_name,
     };
-    use quill::ids::AccountKey;
+    use oxi::ids::AccountKey;
 
     fn account(key: &str, name: &str) -> DockAccount {
         DockAccount {

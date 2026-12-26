@@ -1,6 +1,6 @@
 //! Loading the FFmpeg shim off the UI thread.
 //!
-//! `quill::video_decode::available` dlopens the shim and its FFmpeg
+//! `oxi::video_decode::available` dlopens the shim and its FFmpeg
 //! libraries the first time it is asked (20 to 90 ms here), and the inline
 //! players asked it while rendering. Now the render only reads whether the
 //! load has finished; [`warm_decoder`], called when a signed-in session's
@@ -16,7 +16,7 @@
 use gpui_kit::{App, Global, Task};
 
 /// Where this app's load of the shim stands. The result itself is the
-/// loader's own (`quill::video_decode::available_now`), read by
+/// loader's own (`oxi::video_decode::available_now`), read by
 /// [`supported`]; this holds who is loading, so it is started once and
 /// its redraw is not detached.
 #[derive(Default)]
@@ -41,7 +41,7 @@ pub(crate) fn supported() -> bool {
     if super::tests::scripted_backends() {
         return true;
     }
-    cfg!(target_os = "macos") || supported_from(quill::video_decode::available_now())
+    cfg!(target_os = "macos") || supported_from(oxi::video_decode::available_now())
 }
 
 /// `None`: the load has not finished, so the still shows for now.
@@ -54,7 +54,7 @@ pub(crate) fn warm_decoder(cx: &mut App) {
     if cfg!(target_os = "macos") {
         return;
     }
-    warm_with(quill::video_decode::available, App::refresh_windows, cx);
+    warm_with(oxi::video_decode::available, App::refresh_windows, cx);
 }
 
 fn warm_with(load: fn() -> bool, loaded: fn(&mut App), cx: &mut App) {

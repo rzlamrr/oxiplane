@@ -1,18 +1,18 @@
-//! Settings > Agent access, under the Allow agents switch: the `quill`
-//! command (`quill::agent::cli::command`). Without it a terminal answers
-//! `quill agent --help` with "command not found", so the row says whether
+//! Settings > Agent access, under the Allow agents switch: the `oxi`
+//! command (`oxi::agent::cli::command`). Without it a terminal answers
+//! `oxi agent --help` with "command not found", so the row says whether
 //! it is there and installs it with one button. The state is read from disk
 //! on each render; only the install in flight is kept here.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::agent_access::action_row;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::agent::cli::command::{self, CommandState, Installed, Plan, Unavailable};
-use quill::lang::{keys, tr, tr_with};
+use oxi::agent::cli::command::{self, CommandState, Installed, Plan, Unavailable};
+use oxi::lang::{keys, tr, tr_with};
 
 /// The install button's stage.
 #[derive(Default)]
@@ -100,8 +100,8 @@ fn plan(state: &CommandState) -> Option<(&Plan, &'static str)> {
     }
 }
 
-impl QuillApp {
-    /// "Terminal command": whether `quill agent` works in a terminal, and
+impl OxiApp {
+    /// "Terminal command": whether `oxi agent` works in a terminal, and
     /// the button that makes it work.
     pub(super) fn agent_terminal_command_row(&self, cx: &mut Context<Self>) -> AnyElement {
         let state = self
@@ -143,7 +143,7 @@ impl QuillApp {
 
     fn install_agent_command(&mut self, plan: Plan, cx: &mut Context<Self>) {
         // An agent driving the window must not install programs.
-        if quill::agent::ui_driver::guard::refuse_if_injecting("install the quill command") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("install the oxi command") {
             return;
         }
         if matches!(
@@ -178,13 +178,13 @@ impl QuillApp {
     }
 }
 
-/// `QUILL_DEMO_AGENT_COMMAND=missing|installed|taken` (screenshot demos):
+/// `OXI_DEMO_AGENT_COMMAND=missing|installed|taken` (screenshot demos):
 /// the row as on a Mac without the command, with it, or with another
 /// program in its place, whatever this computer has.
 pub(super) fn demo_state() -> Option<CommandState> {
-    let link = std::path::PathBuf::from("/usr/local/bin/quill");
-    let target = std::path::PathBuf::from("/Applications/Quill.app/Contents/MacOS/quill");
-    match std::env::var("QUILL_DEMO_AGENT_COMMAND").ok()?.as_str() {
+    let link = std::path::PathBuf::from("/usr/local/bin/oxi");
+    let target = std::path::PathBuf::from("/Applications/Oxiplane.app/Contents/MacOS/oxi");
+    match std::env::var("OXI_DEMO_AGENT_COMMAND").ok()?.as_str() {
         "installed" => Some(CommandState::Installed { at: link }),
         "taken" => Some(CommandState::Taken { at: link }),
         "missing" => Some(CommandState::Missing(Plan::Link {

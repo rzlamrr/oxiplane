@@ -1,7 +1,7 @@
 //! Pictures in the main window's dialogs go through its bounded image
 //! cache.
 //!
-//! `QuillApp` draws inside `image_budget::CacheScope`, but kit dialogs draw
+//! `OxiApp` draws inside `image_budget::CacheScope`, but kit dialogs draw
 //! in the window's root layer above it and paint in a deferred pass after
 //! everything else, outside any scope. Their pictures went to GPUI's own
 //! asset cache, which never lets one go: every sticker pack opened in the
@@ -13,14 +13,14 @@
 //! A dialog shown in a chat window draws through that window's own cache
 //! (`ChatWindowView::images`), which counts that window's frames.
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::image_budget::CacheScope;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
 
 /// `dialog`, drawing its surface through the cache of the window it opens
 /// in: the main window's or a chat window's.
-pub(super) fn cover(dialog: Dialog, app: &QuillApp, window: &Window) -> Dialog {
+pub(super) fn cover(dialog: Dialog, app: &OxiApp, window: &Window) -> Dialog {
     let id = window.window_handle().window_id();
     let cache = if app
         .main_window
@@ -42,25 +42,25 @@ pub(super) fn cover(dialog: Dialog, app: &QuillApp, window: &Window) -> Dialog {
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 mod tests {
-    use crate::ui::app::QuillApp;
+    use crate::ui::app::OxiApp;
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use gpui_kit::component::Root;
     use gpui_kit::test::TestWindowExt;
     use gpui_kit::{AppContext, Resource, TestAppContext, VisualTestContext, px, size};
-    use quill::state::StickerSetViewStage;
+    use oxi::state::StickerSetViewStage;
 
     #[gpui_kit::test]
     fn a_dialogs_pictures_are_painted_from_the_bounded_cache(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
-        // The sticker set box, a kit dialog above `QuillApp`.
+        // The sticker set box, a kit dialog above `OxiApp`.
         let demo = ScreenshotDemo::named("ready-sticker-set-owned");
         let handle = cx.open_window(size(px(1200.), px(1000.)), move |window, cx| {
-            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             *slot_in.borrow_mut() = Some(view.clone());
-            Root::new(cx.new(|_| QuillShell::new(view)), window, cx)
+            Root::new(cx.new(|_| OxiShell::new(view)), window, cx)
         });
         let app = slot.borrow().clone().expect("app");
         let mut vcx = VisualTestContext::from_window(handle.into(), cx);

@@ -22,15 +22,15 @@ fn the_notification_toggles_are_left_out_while_locked() {
 
 #[test]
 fn tray_menu_routes_only_its_own_actions() {
-    assert_eq!(menu_action("quill-tray-open"), Some(TrayAction::Open));
-    assert_eq!(menu_action("quill-tray-quit"), Some(TrayAction::Quit));
-    assert_eq!(menu_action("quill-tray-lock"), Some(TrayAction::Lock));
+    assert_eq!(menu_action("oxi-tray-open"), Some(TrayAction::Open));
+    assert_eq!(menu_action("oxi-tray-quit"), Some(TrayAction::Quit));
+    assert_eq!(menu_action("oxi-tray-lock"), Some(TrayAction::Lock));
     assert_eq!(
-        menu_action("quill-tray-notifications"),
+        menu_action("oxi-tray-notifications"),
         Some(TrayAction::ToggleNotifications)
     );
     assert_eq!(
-        menu_action("quill-tray-sounds"),
+        menu_action("oxi-tray-sounds"),
         Some(TrayAction::ToggleSounds)
     );
     assert_eq!(menu_action("quit"), None);
@@ -606,11 +606,11 @@ fn badge_count_skips_topics_of_a_forum_the_user_left() {
 
 #[cfg(all(feature = "ui", any(windows, target_os = "macos")))]
 #[test]
-fn a_left_click_on_the_icon_opens_quill_and_other_clicks_do_not() {
+fn a_left_click_on_the_icon_opens_oxi_and_other_clicks_do_not() {
     use tray_icon::{MouseButton, MouseButtonState, Rect, TrayIconEvent, TrayIconId};
     let position = tray_icon::dpi::PhysicalPosition::new(0.0, 0.0);
     let click = |button, button_state| TrayIconEvent::Click {
-        id: TrayIconId::new("quill"),
+        id: TrayIconId::new("oxi"),
         position,
         rect: Rect::default(),
         button,

@@ -3,13 +3,13 @@
 //! went out, and a refusal reads as a refusal.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::connect::{ConnectDriver, JsonSender, LiveSender};
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{Answer, RequestAcks};
+use oxi::connect::{ConnectDriver, JsonSender, LiveSender};
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{Answer, RequestAcks};
 
 /// What the bar asked for; it picks the note that ends it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -144,7 +144,7 @@ impl BarWork {
         chat_id: ChatId,
         plan: BlockPlan,
     ) -> Started {
-        let Ok(blocked) = driver.block_sender(plan.user_id, quill::state::BlockOrigin::ChatBar)
+        let Ok(blocked) = driver.block_sender(plan.user_id, oxi::state::BlockOrigin::ChatBar)
         else {
             return Started::Refused;
         };
@@ -213,7 +213,7 @@ impl BarWork {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Starts the bar's work for the chat this window shows, and holds it
     /// in the chat's value. One at a time: a press while one is out does
     /// nothing, since its answers are what the note waits on.
@@ -296,7 +296,7 @@ impl QuillApp {
     }
 }
 
-fn refusal_key(kind: BarKind) -> quill::lang::Key {
+fn refusal_key(kind: BarKind) -> oxi::lang::Key {
     match kind {
         BarKind::Hide => keys::Q_CHAT_COULD_NOT_HIDE_THE_BAR,
         BarKind::Unarchive => keys::Q_CHAT_COULD_NOT_UNARCHIVE_THE_CHAT,
@@ -311,9 +311,9 @@ mod tests {
     // No `use super::*`: the kit's glob brings its own `test` attribute.
     use super::{BarEnd, BarKind, BarWork, BlockPlan, Started};
     use crate::ui::auth_state::driver_fixture::{driver_with, sent_types};
-    use quill::connect::{ConnectDriver, RecordingSender};
-    use quill::ids::{ChatId, RequestId};
-    use quill::state::{Answer, RequestAcks};
+    use oxi::connect::{ConnectDriver, RecordingSender};
+    use oxi::ids::{ChatId, RequestId};
+    use oxi::state::{Answer, RequestAcks};
     use std::sync::Arc;
 
     const PRIVATE: ChatId = ChatId(11);

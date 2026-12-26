@@ -3,8 +3,8 @@
 
 use super::*;
 use crate::ui::render_decode::{OffRender, made_or_start};
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::MessageContent;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::MessageContent;
 
 /// An autoplaying clip's picture, cropped to the media frame. A decoded
 /// image rounds itself; a GPU surface (AVPlayer), which GPUI can't clip,
@@ -163,11 +163,11 @@ pub(in crate::ui) fn spoiler_cover(
     chat_id: ChatId,
     message_id: MessageId,
     content: &MessageContent,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     (frame_w, frame_h): (Pixels, Pixels),
     corners: MediaCorners,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let key = crate::ui::spoiler_fx::media_key(chat_id, message_id);
     // A photo fetches on reveal, so the picture shows at once.
@@ -244,7 +244,7 @@ pub(in crate::ui) fn fading_spoiler(
 /// drifting speck "mess". Locked paid media wears the same surface.
 pub(in crate::ui) fn spoiler_surface(
     row_id: u64,
-    minithumbnail: Option<&quill::telegram::envelope::MiniThumbnail>,
+    minithumbnail: Option<&oxi::telegram::envelope::MiniThumbnail>,
     frame_w: Pixels,
     frame_h: Pixels,
     corners: MediaCorners,

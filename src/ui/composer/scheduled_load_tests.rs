@@ -1,8 +1,8 @@
 //! A scheduled delete leaves with its own answer; a refusal asks for the
 //! chat's list again.
 use super::{ScheduledDelete, take_refused};
-use quill::ids::{ChatId, RequestId};
-use quill::state::Answer;
+use oxi::ids::{ChatId, RequestId};
+use oxi::state::Answer;
 
 fn delete(request: u64, chat: i64) -> ScheduledDelete {
     ScheduledDelete {

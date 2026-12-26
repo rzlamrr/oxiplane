@@ -2,11 +2,11 @@
 # Uses injected demos and closes only its own processes; a live app may stay open.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BINARY="${1:-$ROOT/target/debug/quill}"
-OUT="${2:-$(mktemp -d /tmp/quill-navigation-evidence.XXXXXX)}"
+BINARY="${1:-$ROOT/target/debug/oxi}"
+OUT="${2:-$(mktemp -d /tmp/oxi-navigation-evidence.XXXXXX)}"
 [[ "$(uname -s)" == Darwin ]]
 mkdir -p "$OUT"
-TMP="$(mktemp -d /tmp/quill-navigation-check.XXXXXX)"
+TMP="$(mktemp -d /tmp/oxi-navigation-check.XXXXXX)"
 APP_PID=''
 cleanup() { if [[ -n "$APP_PID" ]]; then kill "$APP_PID" 2>/dev/null || true; fi; rm -rf "$TMP"; }
 trap cleanup EXIT
@@ -81,11 +81,11 @@ cd "$ROOT"
 for DEMO in ready-chats wait-password; do
     CASE="$OUT/$DEMO"
     mkdir -p "$CASE"
-    rm -f "$CASE/.quill-ready-$DEMO"
-    QUILL_DEMO_WINDOW_SIZE=900x500 QUILL_DEMO_LINGER_MS=15000 "$BINARY" --screenshot-demo "$DEMO" "$CASE" > "$CASE/app.log" 2>&1 &
+    rm -f "$CASE/.oxi-ready-$DEMO"
+    OXI_DEMO_WINDOW_SIZE=900x500 OXI_DEMO_LINGER_MS=15000 "$BINARY" --screenshot-demo "$DEMO" "$CASE" > "$CASE/app.log" 2>&1 &
     APP_PID=$!
-    for _ in {1..50}; do [[ -f "$CASE/.quill-ready-$DEMO" ]] && break; sleep 0.1; done
-    [[ -f "$CASE/.quill-ready-$DEMO" ]]
+    for _ in {1..50}; do [[ -f "$CASE/.oxi-ready-$DEMO" ]] && break; sleep 0.1; done
+    [[ -f "$CASE/.oxi-ready-$DEMO" ]]
     "$TMP/check" "$APP_PID" "$DEMO" "$CASE" > "$CASE/check.log" 2>&1
     cat "$CASE/check.log"
     kill "$APP_PID" 2>/dev/null || true

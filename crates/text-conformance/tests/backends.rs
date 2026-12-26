@@ -8,8 +8,8 @@ use std::sync::Arc;
 use gpui::PlatformTextSystem;
 
 fn assert_holds(system: Arc<dyn PlatformTextSystem>, family: &str) {
-    let mut violations = quill_text_conformance::check(system.as_ref(), family);
-    violations.extend(quill_text_conformance::wrap_violations(system, family));
+    let mut violations = oxi_text_conformance::check(system.as_ref(), family);
+    violations.extend(oxi_text_conformance::wrap_violations(system, family));
     assert!(
         violations.is_empty(),
         "{} contract violations:\n{}",

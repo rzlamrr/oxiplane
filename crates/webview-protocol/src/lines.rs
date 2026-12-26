@@ -15,7 +15,7 @@ pub enum Line {
 
 /// Read up to the next newline, keeping at most `cap` bytes. A longer line
 /// is consumed from the reader but never accumulated, so a helper that
-/// streams endless output cannot make Quill allocate without bound.
+/// streams endless output cannot make Oxiplane allocate without bound.
 pub fn read_bounded_line(reader: &mut impl BufRead, cap: usize) -> io::Result<Line> {
     let mut line = Vec::new();
     let mut too_long = false;

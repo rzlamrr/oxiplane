@@ -40,8 +40,8 @@ fn sent_output(
     }
 }
 
-/// Whether `file` lives in Quill's data folder, resolving links first.
-pub(in crate::agent::tools) fn in_quill_data(file: &Path) -> bool {
+/// Whether `file` lives in Oxiplane's data folder, resolving links first.
+pub(in crate::agent::tools) fn in_oxi_data(file: &Path) -> bool {
     let Some(root) = crate::settings::safe_app_root() else {
         return false;
     };
@@ -237,7 +237,7 @@ pub fn send_file(args: &Value) -> Result<ToolOutput, ToolError> {
         if !file.is_file() {
             return Err(ToolError::new(format!("There is no file at {path}.")));
         }
-        if in_quill_data(file) {
+        if in_oxi_data(file) {
             return Err(ToolError::new(format!(
                 "{path} is inside Oxiplane's own data folder (sign-in keys, the agent token, the message cache); agents cannot send files from there."
             )));

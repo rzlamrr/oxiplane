@@ -64,5 +64,5 @@ allow = [
 ]
 
 [licenses.private]
-# Quill's own crates (quill, quill-calls-sys) are MIT and unpublished.
+# Oxiplane's own crates (oxi, oxi-calls-sys) are MIT and unpublished.
 ignore = true

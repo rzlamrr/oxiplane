@@ -1,20 +1,20 @@
 //! The tray switches of General settings, as tdesktop's "System
 //! integration" block lists them: "Show tray icon", "Show taskbar icon" and
 //! "Use monochrome icon". Which of them a platform offers and how they
-//! constrain each other is `quill::tray::work_mode`; this file only draws
+//! constrain each other is `oxi::tray::work_mode`; this file only draws
 //! the switches and applies the result.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::tray::monochrome;
-use quill::tray::work_mode::{self, TrayOptions, TrayPlatform};
+use oxi::lang::{keys, tr};
+use oxi::tray::monochrome;
+use oxi::tray::work_mode::{self, TrayOptions, TrayPlatform};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Whether the main window's backend honors a skip-taskbar request. Set when
-/// the window is first seen ([`QuillApp::apply_taskbar_icon`]); on Linux this
+/// the window is first seen ([`OxiApp::apply_taskbar_icon`]); on Linux this
 /// is what tells X11 from Wayland.
 static WINDOW_SKIPS_TASKBAR: AtomicBool = AtomicBool::new(false);
 
@@ -26,7 +26,7 @@ fn platform() -> TrayPlatform {
     TrayPlatform::current(WINDOW_SKIPS_TASKBAR.load(Ordering::Relaxed))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Which tray switches this platform and desktop offer right now.
     pub(crate) fn tray_options(&self, tray_available: bool) -> TrayOptions {
         work_mode::options(
@@ -53,10 +53,10 @@ impl QuillApp {
                     self.appearance_toggle_section(
                         cx,
                         tr(keys::SETTINGS_WORKMODE_TRAY),
-                        tr(keys::Q_MISC_KEEP_QUILL_IN_THE_SYSTEM),
+                        tr(keys::Q_MISC_KEEP_OXI_IN_THE_SYSTEM),
                         Switch::new("general-show-tray-icon")
                             .checked(self.appearance.work_mode.has_tray())
-                            .accessibility_label(tr(keys::Q_MISC_SHOW_THE_QUILL_TRAY_ICON))
+                            .accessibility_label(tr(keys::Q_MISC_SHOW_THE_OXI_TRAY_ICON))
                             .on_click(cx.listener(|this, &on, window, cx| {
                                 this.set_appearance(cx, |a| {
                                     a.work_mode = work_mode::toggle_tray(a.work_mode, on);
@@ -76,10 +76,10 @@ impl QuillApp {
                     self.appearance_toggle_section(
                         cx,
                         tr(keys::Q_MISC_SHOW_TASKBAR_ICON),
-                        tr(keys::Q_MISC_OFF_KEEPS_QUILL_OUT_OF),
+                        tr(keys::Q_MISC_OFF_KEEPS_OXI_OUT_OF),
                         Switch::new("general-show-taskbar-icon")
                             .checked(self.appearance.work_mode.has_taskbar())
-                            .accessibility_label(tr(keys::Q_MISC_SHOW_QUILL_IN_THE_TASKBAR))
+                            .accessibility_label(tr(keys::Q_MISC_SHOW_OXI_IN_THE_TASKBAR))
                             .on_click(cx.listener(|this, &on, window, cx| {
                                 this.set_appearance(cx, |a| {
                                     a.work_mode = work_mode::toggle_taskbar(a.work_mode, on);

@@ -2,11 +2,11 @@
 //! chat's history) and then acts through `self.live` acts only for the
 //! account that started it. Chat, message and file ids are the account's
 //! own, and the account on screen can change while the work waits
-//! (`QuillApp::switch_account`): a continuation that read `self.live` then
+//! (`OxiApp::switch_account`): a continuation that read `self.live` then
 //! would act as the account switched to.
 //!
 //! The work takes a [`StartedOn`] when it starts and finishes through
-//! [`QuillApp::live_for`] or [`QuillApp::on_screen`], which come back
+//! [`OxiApp::live_for`] or [`OxiApp::on_screen`], which come back
 //! empty once another account is on screen. It names the screen's epoch,
 //! not the account: A → B → A gives A a new epoch, so work from A's first
 //! turn does not run in its second (its box is gone with the first
@@ -15,10 +15,10 @@
 //! steps (the recording's send target).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::on_screen::ScreenEpoch;
 use super::status_note::StatusNote;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// The screen the account on screen had when a piece of work started.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,7 +31,7 @@ impl StartedOn {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The account on screen, for work that finishes later. `None` when
     /// there is no session (nothing could act anyway).
     pub(super) fn started_on(&self) -> Option<StartedOn> {

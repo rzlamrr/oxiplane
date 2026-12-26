@@ -22,7 +22,7 @@ pub mod order {
     pub const REPLY: u8 = 10;
     /// "Reply with timecode" follows Reply on a playing voice message.
     pub const REPLY_TIMECODE: u8 = 11;
-    /// "Reply in Another Chat" is Quill's own row. A voice message can show it
+    /// "Reply in Another Chat" is Oxiplane's own row. A voice message can show it
     /// together with the timecode row, so it gets its own slot after it.
     pub const REPLY_ELSEWHERE: u8 = 12;
     pub const COPY_SELECTED: u8 = 13;

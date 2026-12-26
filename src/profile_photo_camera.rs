@@ -108,7 +108,7 @@ impl CameraStream {
         let child = Arc::new(Mutex::new(Some(child)));
         let spawned = {
             let (latest, cancelled, child) = (latest.clone(), cancelled.clone(), child.clone());
-            crate::thread_guard::spawn_guarded("quill-camera", move || {
+            crate::thread_guard::spawn_guarded("oxi-camera", move || {
                 pump(&mut stdout, &latest, &cancelled);
                 // ffmpeg is done (or being stopped): reap it now, not when
                 // the panel drops. Whichever of this thread and the drop

@@ -5,7 +5,7 @@
 //!
 //! macOS kills an app that touches Bluetooth without
 //! `NSBluetoothAlwaysUsageDescription` in its Info.plist, so the scanner
-//! only starts when the running bundle has that key (Quill.app does,
+//! only starts when the running bundle has that key (Oxiplane.app does,
 //! `scripts/macos-package-smoke.sh`); a bare binary reads as "Bluetooth
 //! unavailable".
 #![deny(clippy::indexing_slicing)]
@@ -54,7 +54,7 @@ impl Shared {
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "QuillCableScannerDelegate"]
+    #[name = "OxiCableScannerDelegate"]
     #[ivars = Arc<Shared>]
     struct Delegate;
 
@@ -181,7 +181,7 @@ impl Scanner for MacScanner {
             told: AtomicBool::new(false),
         });
         let delegate = Delegate::new(shared.clone());
-        let queue = DispatchQueue::new("org.shinycake.quill.cable", None);
+        let queue = DispatchQueue::new("id.my.rzlamrr.oxi.cable", None);
         // SAFETY: the delegate outlives the manager (both live in
         // `Running`, the delegate is detached in `stop`), and the queue is
         // a serial queue kept alive with them.

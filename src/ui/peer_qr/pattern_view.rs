@@ -1,15 +1,15 @@
 //! The emoji pattern behind the card, one frame at a time: the tiles of
-//! [`quill::peer_qr::pattern`] for the time since the box opened, with
+//! [`oxi::peer_qr::pattern`] for the time since the box opened, with
 //! the swapped tiles shrinking out and popping in, painted from the
 //! emoji stills on the frame clock. Reduced motion and power saving
 //! freeze it on its first frame.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::PatternSwap;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::peer_qr::pattern::{
+use oxi::clock::Instant;
+use oxi::peer_qr::pattern::{
     ENTRY_STAGGER_MS, Falloff, LAYER_BAND, Metrics, POP_DELAY_MS, Rect, SWAP_MS, SWAP_STAGGER_MS,
     drift_offset, overlaps, pick_index, pop_scale, shrink_scale, tiles,
 };
@@ -48,7 +48,7 @@ fn ms(from: Instant, till: Instant) -> i64 {
     i64::try_from(till.saturating_duration_since(from).as_millis()).unwrap_or(i64::MAX)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The tiles of one frame (tdesktop `PeerQrEmojiField::paint`).
     pub(super) fn qr_pattern_frame(&self, args: PatternArgs<'_>) -> PatternFrame {
         let previous: &[String] = args.swap.map_or(&[], |swap| &swap.previous);

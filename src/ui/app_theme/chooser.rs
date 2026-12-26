@@ -2,11 +2,11 @@
 //! `settings_chat.cpp` `SetupDefaultThemes`, `ColorsPalette`,
 //! `ChooseFromFile`): the four built-in themes as preview tiles, the
 //! accent circles of the theme on screen with "System accent color",
-//! custom themes with import, create, edit, export and delete, and Quill's
+//! custom themes with import, create, edit, export and delete, and Oxiplane's
 //! high-contrast palette.
 
 use super::editor::EditorSource;
-use super::{CustomTheme, QuillApp};
+use super::{CustomTheme, OxiApp};
 use crate::ui::appearance::AccentSelect;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::StyledExt;
@@ -15,18 +15,18 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::app_theme::{BuiltinTheme, ThemeId, store};
-use quill::lang::{keys, tr};
-use quill::settings::ThemeChoice;
-use quill::theme_colorize::Colorizer;
+use oxi::app_theme::{BuiltinTheme, ThemeId, store};
+use oxi::lang::{keys, tr};
+use oxi::settings::ThemeChoice;
+use oxi::theme_colorize::Colorizer;
 
 /// tdesktop `ColorsFromScheme`: the tile colours, recoloured like the
 /// palette when the theme has an accent of its own.
 fn builtin_preview(theme: BuiltinTheme, accent: Option<u32>) -> [u32; 3] {
     let colors = theme.preview();
     match accent {
-        // Quill's accent only re-points the kit's primary colours.
-        Some(_) if theme.is_quill() => colors,
+        // Oxiplane's accent only re-points the kit's primary colours.
+        Some(_) if theme.is_oxi() => colors,
         Some(accent) if accent != theme.accent() => {
             let colorizer = Colorizer::from_accent(theme.accent(), accent, theme.is_dark());
             colors.map(|c| colorizer.apply(c))
@@ -92,7 +92,7 @@ fn theme_tile(
         )
 }
 
-impl QuillApp {
+impl OxiApp {
     fn applied_theme_id(&self) -> Option<&ThemeId> {
         self.preferences
             .app_theme
@@ -275,7 +275,7 @@ impl QuillApp {
                 ),
             );
         }
-        let hint = if theme.is_quill() {
+        let hint = if theme.is_oxi() {
             tr(keys::Q_MISC_HIGHLIGHTS_SELECTIONS_AND_LINKS_ACROSS)
         } else {
             tr(keys::Q_MISC_RECOLORS_THE_THEME_AROUND_THE)
@@ -486,7 +486,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::builtin_preview;
-    use quill::app_theme::BuiltinTheme;
+    use oxi::app_theme::BuiltinTheme;
 
     #[test]
     fn tiles_follow_the_accent() {

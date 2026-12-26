@@ -3,7 +3,7 @@
 //! In the container format, `brob` boxes hold Brotli-compressed metadata
 //! and `jbrd` the data to rebuild an original JPEG. jxl-oxide decompresses
 //! both as the bytes are fed, into buffers with no size limit, so a few
-//! kilobytes can ask for gigabytes. Quill reads neither (orientation and
+//! kilobytes can ask for gigabytes. Oxiplane reads neither (orientation and
 //! colour are in the codestream), so they are left out: no limit is needed
 //! for what is never unpacked, and no ordinary picture loses anything.
 
@@ -12,7 +12,7 @@ use std::borrow::Cow;
 /// A container starts with this box; a bare codestream does not.
 const SIGNATURE: &[u8] = b"\0\0\0\x0cJXL \r\n\x87\n";
 
-/// Boxes jxl-oxide unpacks and Quill does not read.
+/// Boxes jxl-oxide unpacks and Oxiplane does not read.
 const UNPACKED: [&[u8]; 2] = [b"brob", b"jbrd"];
 
 /// The box `bytes` starts with: its type and whole length. `None` when

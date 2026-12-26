@@ -2,13 +2,13 @@
 //! (docs/decisions/passkeys-hybrid.md). The flow is Telegram Desktop's
 //! `webauthn/cable_*.cpp`, which follows Chromium:
 //!
-//! 1. Quill makes a P-256 identity and a secret and shows them as a
+//! 1. Oxiplane makes a P-256 identity and a secret and shows them as a
 //!    `FIDO:/` QR code (`qr`).
 //! 2. The phone scans it, opens a tunnel on a tunnel server, and
 //!    advertises over Bluetooth an EID encrypted with a key derived from
-//!    the secret; Quill scans for it (`ble`) and decrypts it (`eid`) to
+//!    the secret; Oxiplane scans for it (`ble`) and decrypts it (`eid`) to
 //!    learn the server and the tunnel's routing id.
-//! 3. Quill opens the same tunnel (`tunnel`, a websocket over TLS), runs a
+//! 3. Oxiplane opens the same tunnel (`tunnel`, a websocket over TLS), runs a
 //!    Noise KNpsk0 handshake with the phone (`noise`), reads the phone's
 //!    `getInfo`, sends one CTAP2 request and reads the answer
 //!    (`messages`).
@@ -45,7 +45,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use tunnel::Connector;
 
-/// How long Quill waits to learn whether Bluetooth works before it shows
+/// How long Oxiplane waits to learn whether Bluetooth works before it shows
 /// the sheet without the QR code (tdesktop `kBluetoothProbeMs`).
 pub const BLUETOOTH_PROBE: Duration = Duration::from_millis(1500);
 /// The phone ceremony's limit when the options have none (tdesktop

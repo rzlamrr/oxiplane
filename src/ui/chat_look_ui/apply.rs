@@ -4,16 +4,16 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::ChatLookDialog;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::shell::DialogKind;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::premium_hub::PremiumFeature;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::premium_hub::PremiumFeature;
 
 /// What the footer's state needs from the dialog builder.
 pub(super) struct FooterState {
@@ -22,7 +22,7 @@ pub(super) struct FooterState {
     pub(super) applying: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The person a new wallpaper can also be set for: a private chat's
     /// first name, when Premium is sold and the wallpaper is not a boosted
     /// chat's (which is for everyone).

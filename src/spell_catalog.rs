@@ -5,10 +5,10 @@
 //! ("Download size", progress, "Enabled"), downloads a dictionary when the
 //! user switches it on, and offers "Remove dictionary" in a context menu.
 //! There, dictionaries are zip files Telegram hosts and MTProto serves;
-//! TDLib cannot fetch them, so Quill downloads the Hunspell `.aff`/`.dic`
+//! TDLib cannot fetch them, so Oxiplane downloads the Hunspell `.aff`/`.dic`
 //! pair of a pinned revision of the open `wooorm/dictionaries` collection
 //! over HTTPS instead. Installing writes `<code>.aff`/`<code>.dic` into
-//! Quill's own dictionaries folder, which `spell_dict::discover_dictionaries`
+//! Oxiplane's own dictionaries folder, which `spell_dict::discover_dictionaries`
 //! already searches before the system folders. The engine therefore needs
 //! no change: install, enable and remove only move files and the picked
 //! language list (`spellcheck_languages.json`).
@@ -49,7 +49,7 @@ pub struct CatalogEntry {
     pub bytes: u64,
 }
 
-/// The dictionaries Quill offers, sorted by name. Only languages whose
+/// The dictionaries Oxiplane offers, sorted by name. Only languages whose
 /// script `spellcheck::locale_script` knows are listed, since the engine
 /// would skip the others anyway; dictionaries above 16 MB are left out.
 pub const CATALOG: &[CatalogEntry] = &[
@@ -410,7 +410,7 @@ pub fn download_url(entry: &CatalogEntry, ext: &str) -> String {
     )
 }
 
-/// Quill's own dictionaries folder under the app data root.
+/// Oxiplane's own dictionaries folder under the app data root.
 pub fn managed_dir(app_root: &Path) -> PathBuf {
     app_root.join("dictionaries")
 }
@@ -588,7 +588,7 @@ pub struct ManagerRow {
     pub code: String,
     pub name: String,
     pub state: RowView,
-    /// Installed by Quill, so "Remove" may delete it. System dictionaries
+    /// Installed by Oxiplane, so "Remove" may delete it. System dictionaries
     /// are never deleted.
     pub removable: bool,
 }
@@ -727,7 +727,7 @@ mod tests {
         fn new() -> Self {
             static N: AtomicUsize = AtomicUsize::new(0);
             let dir = std::env::temp_dir().join(format!(
-                "quill-spell-catalog-{}-{}",
+                "oxi-spell-catalog-{}-{}",
                 std::process::id(),
                 N.fetch_add(1, Ordering::Relaxed)
             ));
@@ -790,7 +790,7 @@ mod tests {
 
     #[test]
     fn managed_dir_goes_first_without_duplicates() {
-        let root = Path::new("/data/quill");
+        let root = Path::new("/data/oxi");
         let dirs = vec![PathBuf::from("/usr/share/hunspell"), managed_dir(root)];
         let out = with_managed_dir(Some(root), dirs.clone());
         assert_eq!(out[0], managed_dir(root));

@@ -1,12 +1,12 @@
 //! The camera panel (tdesktop `CameraBox`): a live, mirrored square
 //! preview, then "Take photo" keeps the frame on screen.
 
-use super::{QuillApp, SourceStage, render_rgba, replace_image, work_dir};
+use super::{OxiApp, SourceStage, render_rgba, replace_image, work_dir};
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::profile_photo_camera::{CameraStream, LIVE_FPS, LIVE_SIDE};
+use oxi::lang::{keys, tr};
+use oxi::profile_photo_camera::{CameraStream, LIVE_FPS, LIVE_SIDE};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -78,7 +78,7 @@ impl Drop for CameraDraft {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the camera on a worker thread (some systems list devices
     /// first) and keep the stream once it runs. The start's task lives in
     /// the `Starting` stage: leaving the stage (Back, the lock, another
@@ -195,7 +195,7 @@ impl QuillApp {
         else {
             return;
         };
-        if rgb.len() != quill::profile_photo_camera::frame_len(LIVE_SIDE) {
+        if rgb.len() != oxi::profile_photo_camera::frame_len(LIVE_SIDE) {
             return;
         }
         let (rgb, frozen) = (rgb.clone(), frozen.clone());
@@ -203,7 +203,7 @@ impl QuillApp {
         let owner = self.photo_target();
         // Removed unless the shot is taken (`CameraStage::Taken`), also when
         // the screen is gone before the save answers.
-        let output = quill::scratch::OwnedFile::new(work_dir().join(format!("camera-{shot}.jpg")));
+        let output = oxi::scratch::OwnedFile::new(work_dir().join(format!("camera-{shot}.jpg")));
         let target = output.path().to_path_buf();
         let worker = cx.background_spawn(async move {
             let frame = image::RgbImage::from_raw(LIVE_SIDE, LIVE_SIDE, rgb)

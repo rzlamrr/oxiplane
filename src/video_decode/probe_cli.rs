@@ -1,18 +1,18 @@
-//! `quill --video-probe <file>` CLI entry point.
+//! `oxi --video-probe <file>` CLI entry point.
 #![deny(clippy::indexing_slicing)]
 
 use super::{BgraPool, Demuxer, Item, OpenOptions, PixelOutput, Pixels, ffi};
 use std::path::Path;
 
-/// `quill --video-probe <file>`: decode a whole file with the installed
+/// `oxi --video-probe <file>`: decode a whole file with the installed
 /// decoder and print what came out, with the mean and worst time spent
 /// turning a decoded picture into its pixels. The package smoke tests run
-/// it against the bundled libraries. `QUILL_VIDEO_PROBE_OUTPUT=nv12` asks
+/// it against the bundled libraries. `OXI_VIDEO_PROBE_OUTPUT=nv12` asks
 /// for NV12 pictures, as the Linux and Windows player does. Returns the
 /// process exit code.
 pub fn probe_cli(path: Option<&str>) -> i32 {
     let Some(path) = path else {
-        eprintln!("usage: quill --video-probe <file>");
+        eprintln!("usage: oxi --video-probe <file>");
         return 2;
     };
     let options = OpenOptions {
@@ -27,7 +27,7 @@ pub fn probe_cli(path: Option<&str>) -> i32 {
             return 1;
         }
     };
-    if std::env::var("QUILL_VIDEO_PROBE_OUTPUT").is_ok_and(|output| output == "nv12") {
+    if std::env::var("OXI_VIDEO_PROBE_OUTPUT").is_ok_and(|output| output == "nv12") {
         demuxer.set_output(PixelOutput::Nv12);
     }
     let info = demuxer.info();

@@ -2,19 +2,19 @@
 //! only for the run; Classic menus never take one.
 
 use super::{POP_FROM, POP_MS, pop_draw, pop_origin, shadow_reach};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::ChatMenuState;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{
     AppContext, Bounds, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size,
 };
-use quill::ids::ChatId;
-use quill::layout_style::LayoutStyle;
+use oxi::ids::ChatId;
+use oxi::layout_style::LayoutStyle;
 use std::time::Duration;
 
 #[test]
@@ -50,8 +50,8 @@ fn a_pop_runs_from_point_eight_and_clear_to_the_menu_itself() {
     assert!((end.opacity - 1.).abs() < 1e-4);
 }
 
-fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-menu-pop"));
+fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-menu-pop"));
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
@@ -59,15 +59,15 @@ fn new_app(cx: &mut TestAppContext, layout: LayoutStyle) -> (Entity<QuillApp>, V
     let handle = cx.open_window(size(px(1200.), px(800.)), move |window, cx| {
         window.set_test_snapshots_supported(true);
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, cx| {
         app.set_appearance(cx, |appearance| appearance.layout = layout);
@@ -83,7 +83,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let chat = app.read_with(vcx, |app, _| {
         let session = app.session().expect("demo session");
         session
@@ -109,7 +109,7 @@ fn snapshots(vcx: &mut VisualTestContext) -> usize {
 
 #[gpui_kit::test]
 fn a_floating_menu_holds_a_snapshot_only_while_it_pops(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-menu-pop-floating");
+    let _prefs = own_appearance_prefs("oxi-menu-pop-floating");
     let (app, mut vcx) = new_app(cx, LayoutStyle::Floating);
     let vcx = &mut vcx;
     let before = snapshots(vcx);
@@ -141,7 +141,7 @@ fn a_floating_menu_holds_a_snapshot_only_while_it_pops(cx: &mut TestAppContext) 
 
 #[gpui_kit::test]
 fn a_classic_menu_takes_no_snapshot(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-menu-pop-classic");
+    let _prefs = own_appearance_prefs("oxi-menu-pop-classic");
     let (app, mut vcx) = new_app(cx, LayoutStyle::Classic);
     let vcx = &mut vcx;
     let before = snapshots(vcx);

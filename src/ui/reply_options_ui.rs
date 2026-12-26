@@ -5,7 +5,7 @@
 //! `docs/decisions/codex-reply-elsewhere.md`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::PressableDiv;
 use super::*;
 use crate::ui::recording_leave::MoveTo;
@@ -16,12 +16,12 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::{ComposerReplyTo, QuoteSelection};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::quote_source::QuotableText;
-use quill::reply_options::{ReplyOption, reply_options};
-use quill::telegram::envelope::{ChatKind, effective_content};
+use oxi::composer::{ComposerReplyTo, QuoteSelection};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::quote_source::QuotableText;
+use oxi::reply_options::{ReplyOption, reply_options};
+use oxi::telegram::envelope::{ChatKind, effective_content};
 
 /// Which panel of the reply bar is open: the quote picker, or the chat
 /// chooser behind "Reply in Another Chat". One value held by the reply bar
@@ -45,7 +45,7 @@ impl ReplyPanel {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open `panel` (or none) in place of the one open. The chooser's search
     /// field starts empty each time it opens and is emptied when it closes.
     pub(in crate::ui) fn show_reply_panel(

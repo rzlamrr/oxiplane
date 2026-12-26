@@ -1,31 +1,31 @@
 //! The in-chat search hits list folds once the user jumps to a hit and the
 //! "N of M" counter brings it back (tdesktop `ComposeSearch` hides its list
 //! on every activation), over the `ready-chats` demo.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::MessageId;
+use oxi::ids::MessageId;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -39,7 +39,7 @@ fn frames(cx: &mut VisualTestContext) {
 }
 
 /// Open the bar and search the demo chat for "e" (three hits).
-fn search(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn search(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.open_chat_search_ui(window, cx);
@@ -49,18 +49,18 @@ fn search(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
     frames(cx);
 }
 
-fn list_shown(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> bool {
+fn list_shown(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> bool {
     app.read_with(cx, |app, _| {
         app.session()
             .is_some_and(|session| session.search.chat_search.list_shown())
     })
 }
 
-fn search_open(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> bool {
+fn search_open(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> bool {
     app.read_with(cx, |app, _| app.chat_search_is_open())
 }
 
-fn hit(app: &Entity<QuillApp>, cx: &mut VisualTestContext, index: usize) -> MessageId {
+fn hit(app: &Entity<OxiApp>, cx: &mut VisualTestContext, index: usize) -> MessageId {
     app.read_with(cx, |app, _| {
         app.session()
             .and_then(|session| session.search.chat_search.hits().get(index))

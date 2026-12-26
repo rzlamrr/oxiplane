@@ -4,7 +4,7 @@
 //! section renders.
 //!
 //! TDLib 1.8.67 offers `getAutoDownloadSettingsPresets` but no getter
-//! for the *current* per-network settings, so Quill keeps the local
+//! for the *current* per-network settings, so Oxiplane keeps the local
 //! per-account copy (`data_storage.json`) as the source of truth: it is
 //! seeded once from the presets (Wi-Fi ← high, mobile ← medium,
 //! roaming ← low, TGX-style) and every edit is pushed to TDLib via
@@ -424,7 +424,7 @@ mod tests {
 
     #[test]
     fn prefs_persist_round_trip() {
-        let dir = std::env::temp_dir().join(format!("quill-ds-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-ds-test-{}", std::process::id()));
         let paths = AccountPaths {
             root: dir.clone(),
             tdlib_database: dir.join("tdlib"),

@@ -6,11 +6,11 @@
 
 use super::story_open::StoryAsk;
 use super::*;
-use quill::state::RequestPurpose;
-use quill::state::StoryCardView;
-use quill::story_repost::RepostGone;
-use quill::story_tray_walk::TrayWalk;
-use quill::story_viewer::{StoryOpenScope, collect_found_story_items, story_open_switch};
+use oxi::state::RequestPurpose;
+use oxi::state::StoryCardView;
+use oxi::story_repost::RepostGone;
+use oxi::story_tray_walk::TrayWalk;
+use oxi::story_viewer::{StoryOpenScope, collect_found_story_items, story_open_switch};
 
 /// A story open waiting for its `getStory` answer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -23,7 +23,7 @@ pub(in crate::ui) struct PendingStoryOpen {
     pub if_gone: Option<RepostGone>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 9.1: open the fullscreen story viewer on `(chat_id, story_id)`
     /// from `scope`. A tray open fetches the poster's other active stories
     /// with `getStory` too; a single open fetches only its story. The story

@@ -5,7 +5,7 @@
 //! theme (`parity:profile-share-theme`) and, in your own box, the
 //! free-message pill.
 //!
-//! [`quill::peer_qr`] owns the state and its reducer; this module keeps
+//! [`oxi::peer_qr`] owns the state and its reducer; this module keeps
 //! the open box, runs the reducer's effects, and draws the box as a
 //! function of that state and the session. See
 //! docs/decisions/peer-qr-box.md and docs/decisions/profile-share-theme.md.
@@ -28,18 +28,18 @@ mod view_model;
 #[cfg(feature = "demo-capture")]
 mod demo;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::peer_qr::free::FreeMode;
-use quill::peer_qr::link::OwnLinkView;
-use quill::peer_qr::session::PeerQrData;
-use quill::peer_qr::state::{PeerQrBox, QrAction, QrEffect, QrPanel, QrPeer, QrSubject, QrToast};
-use quill::peer_qr::theme::ThemeChoice;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::peer_qr::free::FreeMode;
+use oxi::peer_qr::link::OwnLinkView;
+use oxi::peer_qr::session::PeerQrData;
+use oxi::peer_qr::state::{PeerQrBox, QrAction, QrEffect, QrPanel, QrPeer, QrSubject, QrToast};
+use oxi::peer_qr::theme::ThemeChoice;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -49,8 +49,8 @@ const TOAST: Duration = Duration::from_millis(2800);
 /// Time to the next whole second of the wall clock, when the `m:ss`
 /// countdown on the box moves (a deadline, never less than a frame).
 fn qr_clock_wait() -> Duration {
-    let into = quill::clock::SystemTime::now()
-        .duration_since(quill::clock::UNIX_EPOCH)
+    let into = oxi::clock::SystemTime::now()
+        .duration_since(oxi::clock::UNIX_EPOCH)
         .map_or(0, |since| since.subsec_millis());
     Duration::from_millis(u64::from(1000u32.saturating_sub(into)).max(16))
 }
@@ -98,7 +98,7 @@ impl PanelMotion {
             Self::Opening { panel, .. } => Some(panel),
             Self::Closing { panel, since } => (now.saturating_duration_since(since).as_secs_f64()
                 * 1000.
-                < quill::peer_qr::layout::PANEL_CLOSE_MS)
+                < oxi::peer_qr::layout::PANEL_CLOSE_MS)
                 .then_some(panel),
         }
     }
@@ -107,7 +107,7 @@ impl PanelMotion {
     fn settle(&mut self, now: Instant) {
         if let Self::Closing { since, .. } = *self
             && now.saturating_duration_since(since).as_secs_f64() * 1000.
-                >= quill::peer_qr::layout::PANEL_CLOSE_MS
+                >= oxi::peer_qr::layout::PANEL_CLOSE_MS
         {
             *self = Self::Idle;
         }
@@ -126,9 +126,9 @@ impl PanelMotion {
 
     fn duration_ms(&self) -> f64 {
         if self.opening() {
-            quill::peer_qr::layout::PANEL_OPEN_MS
+            oxi::peer_qr::layout::PANEL_OPEN_MS
         } else {
-            quill::peer_qr::layout::PANEL_CLOSE_MS
+            oxi::peer_qr::layout::PANEL_CLOSE_MS
         }
     }
 
@@ -139,7 +139,7 @@ impl PanelMotion {
             return target;
         };
         let t = now.duration_since(started).as_secs_f64() * 1000. / self.duration_ms();
-        let eased = quill::peer_qr::layout::panel_ease(t);
+        let eased = oxi::peer_qr::layout::panel_ease(t);
         if self.opening() { eased } else { 1. - eased }
     }
 
@@ -185,7 +185,7 @@ impl ToastStage {
 }
 
 /// The plain emoji of `picks`, the ones the pattern draws.
-pub(super) fn plain_picks(picks: &[quill::peer_qr::theme::ThemeEmoji]) -> Vec<String> {
+pub(super) fn plain_picks(picks: &[oxi::peer_qr::theme::ThemeEmoji]) -> Vec<String> {
     picks
         .iter()
         .filter_map(|pick| pick.plain().map(str::to_string))
@@ -294,9 +294,9 @@ pub(crate) struct PeerQrUi {
 /// (`close_qr_box`).
 impl crate::ui::on_screen::Farewell for PeerQrUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         if app.peer_qr.open.is_some() {
             app.close_qr_box(cx);
@@ -317,7 +317,7 @@ impl PeerQrUi {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Only the demo serves gifts pages without a server.
     #[cfg(not(feature = "demo-capture"))]
     fn qr_demo_more_gifts(&mut self, _now: i64) {}
@@ -370,7 +370,7 @@ impl QuillApp {
             if let Some(peer) = peer {
                 let _ = live
                     .driver
-                    .fetch_share_theme_backdrops(quill::local_time::now_unix());
+                    .fetch_share_theme_backdrops(oxi::local_time::now_unix());
                 let _ = live.driver.ensure_share_theme(peer);
             }
             if own {
@@ -477,7 +477,7 @@ impl QuillApp {
                 QrEffect::Toast(toast) => self.show_qr_toast(toast, cx),
                 QrEffect::SaveTheme { choice } => self.qr_save_theme(choice, cx),
                 QrEffect::LoadGifts { more } => {
-                    let now = quill::local_time::now_unix();
+                    let now = oxi::local_time::now_unix();
                     if let (Some(peer), Some(live)) = (self.qr_peer(), self.live.as_mut()) {
                         let _ = live.driver.fetch_share_theme_gifts(peer, more, now);
                     } else if more {
@@ -511,7 +511,7 @@ impl QuillApp {
         // A local token for the demo's save: the request is answered here,
         // not by a server, so it leaves the table at once.
         let request = session.request(
-            quill::state::RequestPurpose::Users(quill::state::UsersPurpose::SetProfileShareTheme),
+            oxi::state::RequestPurpose::Users(oxi::state::UsersPurpose::SetProfileShareTheme),
             None,
         );
         session.requests.take(request);
@@ -572,7 +572,7 @@ impl QuillApp {
             return;
         };
         open.motion.settle(now);
-        let swap_ms = quill::peer_qr::pattern::SWAP_MS as f64;
+        let swap_ms = oxi::peer_qr::pattern::SWAP_MS as f64;
         if open.swap.as_ref().is_some_and(|swap| {
             now.saturating_duration_since(swap.started).as_secs_f64() * 1000. >= swap_ms
         }) {
@@ -789,7 +789,7 @@ impl QuillApp {
         if own && let Some(live) = self.live.as_mut() {
             let _ = live
                 .driver
-                .ensure_own_contact_link(quill::local_time::now_unix());
+                .ensure_own_contact_link(oxi::local_time::now_unix());
         }
     }
 
@@ -846,7 +846,7 @@ impl QuillApp {
 }
 
 /// Remove a card image nothing will attach, off the UI thread.
-fn remove_card_file(path: PathBuf, cx: &mut Context<QuillApp>) {
+fn remove_card_file(path: PathBuf, cx: &mut Context<OxiApp>) {
     cx.background_spawn(async move {
         let _ = std::fs::remove_file(path);
     })
@@ -859,7 +859,7 @@ crate::ui::shell::register_dialogs! {
     PeerQr => DialogSpec::new(
         3050,
         |app| app.peer_qr.open.is_some(),
-        QuillApp::build_peer_qr_dialog,
+        OxiApp::build_peer_qr_dialog,
     )
     .close(|app, _, cx| app.close_qr_box(cx)),
 }

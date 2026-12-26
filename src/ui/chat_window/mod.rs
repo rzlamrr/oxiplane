@@ -14,13 +14,13 @@
 //! chat window shows in the main window. Closing the window closes it,
 //! nothing else.
 //!
-//! Quill keeps one `QuillApp` (one `Session`, one TDLib client, the
+//! Oxiplane keeps one `OxiApp` (one `Session`, one TDLib client, the
 //! notifications, playback, dialogs and preferences). Each chat window is a
 //! [`view::ChatWindowView`] whose [`slot::WindowSlot`] owns what is per
 //! window: the history view state, the compose field and its state, the
 //! message menu and selection, the pickers, the media viewer, the slices
 //! and animation layers that draw them, its pictures, and the session's
-//! view of the chat. `QuillApp::set_window_scope` swaps a slot
+//! view of the chat. `OxiApp::set_window_scope` swaps a slot
 //! in while its window is drawn or handles input, so the app's own
 //! conversation, composer and overlay code serves every window; work that
 //! finishes later runs in the window it started in (`scoped`); kit
@@ -82,14 +82,14 @@ mod window_pick_tests;
 #[cfg(test)]
 mod window_state_tests;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::on_screen::ScreenEpoch;
 use cover::WindowPlace;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::ChatSummary;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::ChatSummary;
 pub(in crate::ui) use routing::{ChatOpen, ChatOpenCarry};
 pub(in crate::ui) use scoped::ScopedApp;
 pub(in crate::ui) use shown_dialogs::{Shown, ShownDialog, ShownDialogs};
@@ -128,14 +128,14 @@ pub(crate) struct ChatWindows {
 /// (`close_chat_windows_for_switch`); the new screen's `restore` starts
 /// `Pending`, so the incoming account's saved windows come back.
 impl crate::ui::on_screen::Farewell for ChatWindows {
-    fn farewell(app: &mut QuillApp, _: &mut Window, cx: &mut Context<QuillApp>) {
+    fn farewell(app: &mut OxiApp, _: &mut Window, cx: &mut Context<OxiApp>) {
         app.close_chat_windows_for_switch(cx);
     }
 }
 
 /// The main window as the chat windows see it: its handle and place, the
 /// cascade of windows opened from it, and the switch's dialog close. The
-/// process's: a `QuillApp` field (`main_window`).
+/// process's: a `OxiApp` field (`main_window`).
 pub(crate) struct MainWindow {
     /// The main window, as last rendered.
     pub(super) handle: Option<AnyWindowHandle>,
@@ -159,7 +159,7 @@ pub(crate) struct MainWindow {
 }
 
 impl MainWindow {
-    pub(super) fn new(cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(cx: &mut Context<OxiApp>) -> Self {
         let app = cx.weak_entity();
         let key_scope = cx.intercept_keystrokes(move |_, window, cx| {
             let id = window.window_handle().window_id();
@@ -484,7 +484,7 @@ impl ChatWindows {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The chat the content being built now shows: the chat window's
     /// while a chat window is built, laid out or painted, else the main
     /// window's open chat.
@@ -516,7 +516,7 @@ impl QuillApp {
     }
 
     /// Whether the menus offer "Open in new window" for `chat`. Telegram
-    /// Desktop shows it for every peer (`Filler::addNewWindow`); Quill
+    /// Desktop shows it for every peer (`Filler::addNewWindow`); Oxiplane
     /// offers it for every supported chat while unlocked
     /// (`SeparateWindowLocked`).
     pub(super) fn can_open_chat_window(&self, chat: &ChatSummary) -> bool {
@@ -803,7 +803,7 @@ impl QuillApp {
         self.mini_app_window_closed(chat_id);
         self.connection
             .toasts
-            .window_closed(chat_id, quill::clock::Instant::now());
+            .window_closed(chat_id, oxi::clock::Instant::now());
         // Its toast's fade goes too: one entry per window ever shown would
         // keep each last note's text for the rest of the run.
         if let Ok(mut toasts) = self.frame.surfaces.toasts.try_borrow_mut() {
@@ -903,6 +903,6 @@ impl QuillApp {
     /// Desktop `MainWindow::updateTitle` runs the same way for every window).
     pub(super) fn chat_window_title(&mut self, chat_id: ChatId, cx: &mut Context<Self>) -> String {
         self.in_window_scope(Some(chat_id), cx, |app, _| app.window_title_in_place())
-            .unwrap_or_else(|| quill::window_title::window_title(None, 0, None))
+            .unwrap_or_else(|| oxi::window_title::window_title(None, 0, None))
     }
 }

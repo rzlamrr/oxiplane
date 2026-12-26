@@ -4,7 +4,7 @@
 //! does not run out while a busy machine is slow between two steps.
 #![deny(clippy::indexing_slicing)]
 
-use quill::clock::Instant;
+use oxi::clock::Instant;
 #[cfg(test)]
 use std::time::Duration;
 

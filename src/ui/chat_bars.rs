@@ -3,10 +3,10 @@
 //! "N join requests" bar with its requests box, and the voice-chat join bar.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::bar_report::{BarKind, BarWork, BlockPlan};
 use super::chat_row::chat_avatar;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::status_note::StatusNote;
@@ -17,12 +17,12 @@ use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::local_time::{civil_local, day_label, hhmm, now_unix};
-use quill::state::ChatCall;
-use quill::state::JoinRequestFetch;
-use quill::telegram::envelope::{ChatActionBar, ChatKind};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::local_time::{civil_local, day_label, hhmm, now_unix};
+use oxi::state::ChatCall;
+use oxi::state::JoinRequestFetch;
+use oxi::telegram::envelope::{ChatActionBar, ChatKind};
 
 mod auto_spam;
 mod auto_spam_demo;
@@ -81,7 +81,7 @@ pub(crate) fn requested_status(date: i32) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// All bars for the open chat, in tdesktop's order: contact status,
     /// join requests, voice chat.
     pub(super) fn chat_top_bars(&self, chat_id: ChatId, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -209,11 +209,11 @@ impl QuillApp {
             .unwrap_or_default();
         let can_add_members = session.chat_can_add_members(chat_id);
         let mut buttons: Vec<Button> = Vec::new();
-        let mut handlers: Vec<Box<dyn Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)>> =
+        let mut handlers: Vec<Box<dyn Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)>> =
             Vec::new();
         let mut push =
             |button: Button,
-             handler: Box<dyn Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)>| {
+             handler: Box<dyn Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)>| {
                 buttons.push(button);
                 handlers.push(handler);
             };
@@ -535,13 +535,13 @@ impl QuillApp {
 
     /// kit dialog: "Block {name}" with Report spam / Delete this chat.
     pub(super) fn build_block_bar_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::BlockBar, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::BlockBar, |this, _, cx| {
                 this.close_block_bar_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -726,7 +726,7 @@ crate::ui::shell::register_dialogs! {
     BlockBar => DialogSpec::new(
         6300,
         |app| app.dialogs.block_bar_dialog.is_some(),
-        QuillApp::build_block_bar_dialog,
+        OxiApp::build_block_bar_dialog,
     )
     .close(|app, _, cx| app.close_block_bar_dialog(cx)),
 
@@ -734,7 +734,7 @@ crate::ui::shell::register_dialogs! {
     JoinRequests => DialogSpec::new(
         6400,
         |app| app.admin.join_requests_dialog.is_some(),
-        QuillApp::build_join_requests_dialog,
+        OxiApp::build_join_requests_dialog,
     )
     .close(|app, _, cx| app.close_join_requests_dialog(cx)),
 }

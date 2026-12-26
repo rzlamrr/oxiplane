@@ -1,39 +1,39 @@
 //! UI integration tests for the Telegram Business dialog against the demo
-//! `QuillApp` (gpui-kit's test support needs the `demo-capture` feature).
+//! `OxiApp` (gpui-kit's test support needs the `demo-capture` feature).
 //! Nothing here reaches a live account: demo mode refuses every save.
 use super::{BotNotice, MessageKind, Recipients, ScheduleChoice, View};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::business_bots::BotRight;
-use quill::business_chat_links::ChatLink;
-use quill::business_hours_edit::extract_day;
-use quill::premium_hub::BusinessFeature;
-use quill::premium_hub::promo::{PreviewOpen, PromoPage};
-use quill::quick_replies::{QuickRepliesUpdate, QuickReplyShortcut};
-use quill::telegram::envelope::ChatKind;
+use oxi::business_bots::BotRight;
+use oxi::business_chat_links::ChatLink;
+use oxi::business_hours_edit::extract_day;
+use oxi::premium_hub::BusinessFeature;
+use oxi::premium_hub::promo::{PreviewOpen, PromoPage};
+use oxi::quick_replies::{QuickRepliesUpdate, QuickReplyShortcut};
+use oxi::telegram::envelope::ChatKind;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -47,7 +47,7 @@ fn frames(cx: &mut VisualTestContext) {
 }
 
 /// A Premium demo account with a `hello` shortcut that has messages.
-fn seed(app: &Entity<QuillApp>, cx: &mut VisualTestContext, premium: bool) {
+fn seed(app: &Entity<OxiApp>, cx: &mut VisualTestContext, premium: bool) {
     app.update(cx, |app, _| {
         let session = app.demo_session.as_mut().expect("demo session");
         session.payments.premium_option = Some(premium);
@@ -59,32 +59,32 @@ fn seed(app: &Entity<QuillApp>, cx: &mut VisualTestContext, premium: bool) {
     });
 }
 
-fn open(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn open(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| app.update(cx, |app, cx| app.open_business(window, cx)));
     frames(cx);
 }
 
-fn go(app: &Entity<QuillApp>, cx: &mut VisualTestContext, view: View) {
+fn go(app: &Entity<OxiApp>, cx: &mut VisualTestContext, view: View) {
     cx.update(|window, cx| app.update(cx, |app, cx| app.business_go(view, window, cx)));
     frames(cx);
 }
 
 fn act(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
-    f: impl FnOnce(&mut QuillApp, &mut gpui_kit::Window, &mut gpui_kit::Context<QuillApp>),
+    f: impl FnOnce(&mut OxiApp, &mut gpui_kit::Window, &mut gpui_kit::Context<OxiApp>),
 ) {
     cx.update(|window, cx| app.update(cx, |app, cx| f(app, window, cx)));
     frames(cx);
 }
 
-fn view(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> View {
+fn view(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> View {
     app.read_with(cx, |app, _| {
         app.dialogs.business_dialog.as_ref().unwrap().view()
     })
 }
 
-fn error(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<String> {
+fn error(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<String> {
     app.read_with(cx, |app, _| {
         app.dialogs
             .business_dialog
@@ -95,7 +95,7 @@ fn error(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<String> {
     })
 }
 
-fn note(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<String> {
+fn note(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<String> {
     app.read_with(cx, |app, _| {
         app.dialogs
             .business_dialog
@@ -106,7 +106,7 @@ fn note(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<String> {
     })
 }
 
-fn back(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn back(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     act(app, cx, |app, window, cx| app.business_back(window, cx));
 }
 
@@ -145,7 +145,7 @@ fn every_screen_renders(cx: &mut TestAppContext) {
     assert_eq!(view(&app, vcx), View::LinkEdit);
 }
 
-fn premium_page(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<PromoPage> {
+fn premium_page(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<PromoPage> {
     app.read_with(vcx, |app, _| {
         app.session()
             .map(|s| &s.payments.hub)
@@ -243,7 +243,7 @@ fn the_limit_keeps_away_messages_off(cx: &mut TestAppContext) {
 }
 
 /// Make the first demo chats private chats with users; returns their ids.
-fn private_chats(app: &Entity<QuillApp>, cx: &mut VisualTestContext, count: usize) -> Vec<i64> {
+fn private_chats(app: &Entity<OxiApp>, cx: &mut VisualTestContext, count: usize) -> Vec<i64> {
     app.update(cx, |app, _| {
         let session = app.demo_session.as_mut().unwrap();
         let mut ids: Vec<i64> = session.chats.keys().copied().collect();
@@ -251,7 +251,7 @@ fn private_chats(app: &Entity<QuillApp>, cx: &mut VisualTestContext, count: usiz
         ids.truncate(count);
         for id in &ids {
             session.chats.get_mut(id).unwrap().kind = ChatKind::Private {
-                user_id: quill::ids::UserId(*id),
+                user_id: oxi::ids::UserId(*id),
             };
         }
         ids
@@ -356,35 +356,35 @@ fn leaving_a_screen_saves_it(cx: &mut TestAppContext) {
     back(&app, vcx);
     // Demo mode cannot send; the hub says so.
     assert_eq!(view(&app, vcx), View::Hub);
-    assert_eq!(note(&app, vcx).as_deref(), Some(QuillApp::DEMO_LINE));
+    assert_eq!(note(&app, vcx).as_deref(), Some(OxiApp::DEMO_LINE));
     // An unchanged screen leaves quietly.
     go(&app, vcx, View::Location);
     back(&app, vcx);
     assert_eq!(note(&app, vcx), None);
 }
 
-fn saved_info() -> quill::business_info::BusinessInfo {
-    quill::business_info::BusinessInfo {
-        greeting: Some(quill::business_settings::GreetingSettings {
+fn saved_info() -> oxi::business_info::BusinessInfo {
+    oxi::business_info::BusinessInfo {
+        greeting: Some(oxi::business_settings::GreetingSettings {
             shortcut_id: 2,
-            recipients: quill::business_settings::BusinessRecipients::everyone(),
+            recipients: oxi::business_settings::BusinessRecipients::everyone(),
             inactivity_days: 7,
         }),
-        away: Some(quill::business_settings::AwaySettings {
+        away: Some(oxi::business_settings::AwaySettings {
             shortcut_id: 3,
-            recipients: quill::business_settings::BusinessRecipients::everyone(),
-            schedule: quill::business_settings::AwaySchedule::Always,
+            recipients: oxi::business_settings::BusinessRecipients::everyone(),
+            schedule: oxi::business_settings::AwaySchedule::Always,
             offline_only: true,
         }),
-        opening_hours: Some(quill::business_info::OpeningHours::new(
+        opening_hours: Some(oxi::business_info::OpeningHours::new(
             "Europe/London".into(),
             vec![(600, 1020)],
         )),
-        location: Some(quill::business_info::BusinessLocation {
+        location: Some(oxi::business_info::BusinessLocation {
             address: "1 Main St".into(),
             point_e6: None,
         }),
-        start_page: Some(quill::business_start_page::StartPage {
+        start_page: Some(oxi::business_start_page::StartPage {
             title: "Welcome".into(),
             message: "Hi".into(),
             sticker: None,
@@ -393,14 +393,14 @@ fn saved_info() -> quill::business_info::BusinessInfo {
     }
 }
 
-fn land_full_info(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn land_full_info(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, cx| {
         cx.notify();
         let session = app.demo_session.as_mut().expect("demo session");
         session.users_state.user_full_infos.insert(
             777,
-            quill::state::UserFullInfoData {
-                extras: quill::telegram::envelope::UserProfileExtras {
+            oxi::state::UserFullInfoData {
+                extras: oxi::telegram::envelope::UserProfileExtras {
                     business: Some(saved_info()),
                     ..Default::default()
                 },
@@ -410,7 +410,7 @@ fn land_full_info(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
     });
 }
 
-fn waits(app: &Entity<QuillApp>, cx: &mut VisualTestContext, screen: View) -> bool {
+fn waits(app: &Entity<OxiApp>, cx: &mut VisualTestContext, screen: View) -> bool {
     app.read_with(cx, |app, _| app.business_waits_for_info(screen))
 }
 
@@ -493,7 +493,7 @@ fn a_screen_waits_for_the_full_info_before_it_can_be_changed(cx: &mut TestAppCon
         app.set_business_enabled(MessageKind::Greeting, false, cx)
     });
     back(&app, vcx);
-    assert_eq!(note(&app, vcx).as_deref(), Some(QuillApp::DEMO_LINE));
+    assert_eq!(note(&app, vcx).as_deref(), Some(OxiApp::DEMO_LINE));
 }
 
 #[gpui_kit::test]
@@ -544,15 +544,15 @@ fn the_start_page_takes_a_sticker_from_the_panel(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     seed(&app, vcx, true);
-    let sticker = quill::telegram::envelope::StickerItem {
+    let sticker = oxi::telegram::envelope::StickerItem {
         custom_emoji_id: None,
         id: 7,
         set_id: 3,
         emoji: "👋".into(),
         width: 512,
         height: 512,
-        format: quill::telegram::envelope::StickerFormat::Webp,
-        file_id: quill::ids::FileId(901),
+        format: oxi::telegram::envelope::StickerFormat::Webp,
+        file_id: oxi::ids::FileId(901),
         thumb_file_id: None,
         thumb_width: 0,
         thumb_height: 0,
@@ -612,7 +612,7 @@ fn the_start_page_takes_a_sticker_from_the_panel(cx: &mut TestAppContext) {
             .unwrap();
         page.title.read(cx).value().chars().count()
     });
-    assert_eq!(len, quill::business_start_page::TITLE_MAX);
+    assert_eq!(len, oxi::business_start_page::TITLE_MAX);
 }
 
 #[gpui_kit::test]
@@ -627,9 +627,9 @@ fn an_empty_chat_shows_the_start_page(cx: &mut TestAppContext) {
     assert!(!none);
     app.update(vcx, |app, _| {
         let session = app.demo_session.as_mut().unwrap();
-        let extras = quill::telegram::envelope::UserProfileExtras {
-            business: Some(quill::business_info::BusinessInfo {
-                start_page: Some(quill::business_start_page::StartPage {
+        let extras = oxi::telegram::envelope::UserProfileExtras {
+            business: Some(oxi::business_info::BusinessInfo {
+                start_page: Some(oxi::business_start_page::StartPage {
                     title: "Welcome".into(),
                     message: "Ask about prices".into(),
                     sticker: None,
@@ -640,7 +640,7 @@ fn an_empty_chat_shows_the_start_page(cx: &mut TestAppContext) {
         };
         session.users_state.user_full_infos.insert(
             user,
-            quill::state::UserFullInfoData {
+            oxi::state::UserFullInfoData {
                 bio: String::new(),
                 photo_file_id: None,
                 photo_id: None,
@@ -674,7 +674,7 @@ fn a_link_opens_in_its_editor(cx: &mut TestAppContext) {
             .unwrap()
             .settings
             .business_extra
-            .chat_links = quill::state::fetch::Fetch::Ready(vec![link.clone()]);
+            .chat_links = oxi::state::fetch::Fetch::Ready(vec![link.clone()]);
     });
     open(&app, vcx);
     go(&app, vcx, View::ChatLinks);
@@ -699,7 +699,7 @@ fn a_link_opens_in_its_editor(cx: &mut TestAppContext) {
     assert_eq!(text, "**Hi** there");
     assert_eq!(name, "Promo");
     act(&app, vcx, |app, _, cx| app.save_business_link(cx));
-    assert_eq!(error(&app, vcx).as_deref(), Some(QuillApp::DEMO_LINE));
+    assert_eq!(error(&app, vcx).as_deref(), Some(OxiApp::DEMO_LINE));
 }
 
 #[gpui_kit::test]
@@ -712,7 +712,7 @@ fn a_found_bot_is_added_and_asked_about_on_leave(cx: &mut TestAppContext) {
         let session = app.demo_session.as_mut().unwrap();
         session.users.insert(
             bot,
-            quill::telegram::envelope::ParsedUser {
+            oxi::telegram::envelope::ParsedUser {
                 id: bot,
                 first_name: "Shop".into(),
                 username: "shop_bot".into(),
@@ -721,11 +721,11 @@ fn a_found_bot_is_added_and_asked_about_on_leave(cx: &mut TestAppContext) {
                 ..Default::default()
             },
         );
-        session.settings.business_extra.lookup = quill::state::BotLookup {
+        session.settings.business_extra.lookup = oxi::state::BotLookup {
             query: "shop_bot".into(),
-            exact: quill::state::fetch::Fetch::Ready(Some(bot)),
-            mine: quill::state::fetch::Fetch::Ready(Vec::new()),
-            global: quill::state::fetch::Fetch::Ready(Vec::new()),
+            exact: oxi::state::fetch::Fetch::Ready(Some(bot)),
+            mine: oxi::state::fetch::Fetch::Ready(Vec::new()),
+            global: oxi::state::fetch::Fetch::Ready(Vec::new()),
         };
     });
     open(&app, vcx);
@@ -794,7 +794,7 @@ fn a_found_bot_is_added_and_asked_about_on_leave(cx: &mut TestAppContext) {
     assert_eq!(view(&app, vcx), View::Chatbots);
     back(&app, vcx);
     assert_eq!(view(&app, vcx), View::Hub);
-    assert_eq!(note(&app, vcx).as_deref(), Some(QuillApp::DEMO_LINE));
+    assert_eq!(note(&app, vcx).as_deref(), Some(OxiApp::DEMO_LINE));
 }
 
 /// With the main window choosing the start page sticker, a sticker clicked
@@ -804,11 +804,11 @@ fn a_chat_windows_sticker_click_is_not_the_start_pages(cx: &mut TestAppContext) 
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     seed(&app, vcx, true);
-    let file_id = quill::ids::FileId(902);
+    let file_id = oxi::ids::FileId(902);
     open(&app, vcx);
     go(&app, vcx, View::StartPage);
     go(&app, vcx, View::StickerPick);
-    let other = quill::ids::ChatId(12);
+    let other = oxi::ids::ChatId(12);
     act(&app, vcx, |app, window, cx| {
         app.open_chat_in_new_window(other, window, cx)
     });
@@ -849,7 +849,7 @@ fn leaving_the_sticker_pick_closes_the_sticker_panel(cx: &mut TestAppContext) {
     assert!(!open, "the pick's panel closed with it");
 }
 
-fn status_note(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> String {
+fn status_note(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> String {
     app.read_with(cx, |app, _| app.connection.note().text().to_string())
 }
 
@@ -879,7 +879,7 @@ fn closing_from_a_sub_screen_saves_its_parent_and_tells_what_it_could_not_send(
     });
     frames(vcx);
     assert!(app.read_with(vcx, |app, _| app.dialogs.business_dialog.is_none()));
-    assert_eq!(status_note(&app, vcx), QuillApp::DEMO_LINE);
+    assert_eq!(status_note(&app, vcx), OxiApp::DEMO_LINE);
 }
 
 #[gpui_kit::test]
@@ -894,9 +894,9 @@ fn a_save_refused_after_the_box_closed_goes_to_the_status_line(cx: &mut TestAppC
     assert!(app.read_with(vcx, |app, _| app.dialogs.business_dialog.is_none()));
     app.update(vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.settings.business.error = Some(quill::state::BusinessRefusal {
-                area: quill::state::BusinessArea::Save(
-                    quill::business_settings::BusinessSettingKind::Greeting,
+            session.settings.business.error = Some(oxi::state::BusinessRefusal {
+                area: oxi::state::BusinessArea::Save(
+                    oxi::business_settings::BusinessSettingKind::Greeting,
                 ),
                 line: "Couldn't save the greeting".into(),
             });
@@ -920,8 +920,8 @@ fn a_save_refused_after_the_box_closed_goes_to_the_status_line(cx: &mut TestAppC
 #[gpui_kit::test]
 fn a_link_save_answers_only_the_box_that_sent_it(cx: &mut TestAppContext) {
     use super::LinkSave;
-    use quill::ids::RequestId;
-    use quill::state::ChatLinkAnswer;
+    use oxi::ids::RequestId;
+    use oxi::state::ChatLinkAnswer;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     seed(&app, vcx, true);
@@ -931,21 +931,21 @@ fn a_link_save_answers_only_the_box_that_sent_it(cx: &mut TestAppContext) {
         app.open_business_link_edit(None, window, cx)
     });
     assert_eq!(view(&app, vcx), View::LinkEdit);
-    let sent = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: u64| {
+    let sent = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: u64| {
         app.update(vcx, |app, _| {
             if let Some(edit) = app.business_mut().and_then(|d| d.screen.link_edit_mut()) {
                 edit.save = LinkSave::Saving(RequestId(id));
             }
         });
     };
-    let answer = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, answer| {
+    let answer = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, answer| {
         app.update(vcx, |app, _| {
             if let Some(session) = app.demo_session.as_mut() {
                 session.settings.business_extra.chat_link_answer = answer;
             }
         });
     };
-    let saving = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let saving = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.business_link_saving())
     };
     // Sent as request 1; the answer to another request leaves it waiting.
@@ -972,7 +972,7 @@ fn a_link_save_answers_only_the_box_that_sent_it(cx: &mut TestAppContext) {
     assert_eq!(view(&app, vcx), View::ChatLinks);
     assert_eq!(
         note(&app, vcx).as_deref(),
-        Some(quill::lang::tr(quill::lang::keys::CHAT_LINK_SAVED))
+        Some(oxi::lang::tr(oxi::lang::keys::CHAT_LINK_SAVED))
     );
     // A new box is not driven by that old answer.
     act(&app, vcx, |app, window, cx| {
@@ -1026,8 +1026,8 @@ fn a_failed_chatbot_load_shows_its_error_with_a_retry(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_chatbot_draft_waiting_for_the_server_is_filled_when_the_answer_lands(cx: &mut TestAppContext) {
-    use quill::business_bots::{BotRights, ConnectedBot};
-    use quill::business_settings::BusinessRecipients;
+    use oxi::business_bots::{BotRights, ConnectedBot};
+    use oxi::business_settings::BusinessRecipients;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     seed(&app, vcx, true);
@@ -1042,7 +1042,7 @@ fn a_chatbot_draft_waiting_for_the_server_is_filled_when_the_answer_lands(cx: &m
     act(&app, vcx, |app, window, cx| {
         app.business_info_upkeep(window, cx)
     });
-    let linked = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let linked = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.dialogs
                 .business_dialog
@@ -1060,7 +1060,7 @@ fn a_chatbot_draft_waiting_for_the_server_is_filled_when_the_answer_lands(cx: &m
         }
         if let Some(session) = app.demo_session.as_mut() {
             session.settings.business_extra.connected_bot =
-                quill::state::fetch::Fetch::Ready(Some(ConnectedBot {
+                oxi::state::fetch::Fetch::Ready(Some(ConnectedBot {
                     bot_user_id: 77,
                     recipients: BusinessRecipients::everyone(),
                     rights: BotRights::default(),
@@ -1079,13 +1079,13 @@ fn a_chatbot_draft_waiting_for_the_server_is_filled_when_the_answer_lands(cx: &m
 /// the bot it was built from, never with the server's now.
 #[gpui_kit::test]
 fn an_untouched_chatbot_screen_writes_nothing_when_the_server_bot_changed(cx: &mut TestAppContext) {
-    use quill::business_bots::{BotRights, ConnectedBot};
-    use quill::business_settings::BusinessRecipients;
+    use oxi::business_bots::{BotRights, ConnectedBot};
+    use oxi::business_settings::BusinessRecipients;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     seed(&app, vcx, true);
     let connected = |id: i64| {
-        quill::state::fetch::Fetch::Ready(Some(ConnectedBot {
+        oxi::state::fetch::Fetch::Ready(Some(ConnectedBot {
             bot_user_id: id,
             recipients: BusinessRecipients::everyone(),
             rights: BotRights::default(),

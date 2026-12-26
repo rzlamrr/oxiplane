@@ -4,10 +4,10 @@
 //! The demo has no connection, so the recorded-request check lives in the
 //! driver tests (`connect/tests/gift_manage.rs`).
 use super::{DELETABLE, KEPT};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{
     AppContext, Entity, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, TestAppContext,
@@ -27,22 +27,22 @@ fn press_key(vcx: &mut VisualTestContext, key: &str) {
     vcx.run_until_parked();
 }
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::gift_market::set_gift_market_persistence(false);
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::gift_market::set_gift_market_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-gift-delete")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -51,7 +51,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn select(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: &str) {
+fn select(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: &str) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.hub.received.view.select(Some(id.into()));
@@ -61,7 +61,7 @@ fn select(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: &str) {
     vcx.run_until_parked();
 }
 
-fn ids(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<String> {
+fn ids(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<String> {
     app.read_with(vcx, |app, _| {
         app.session()
             .map(|s| {
@@ -131,12 +131,12 @@ fn plain_enter_on_delete_confirmation_cancels_without_removing_the_gift(cx: &mut
     assert_eq!(ids(&app, vcx), [DELETABLE, KEPT]);
 }
 
-fn new_with_owner(cx: &mut TestAppContext, owner: i64) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_with_owner(cx: &mut TestAppContext, owner: i64) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.hub.received.owner =
-                Some(quill::telegram::envelope::MessageSender::Chat { chat_id: owner });
+                Some(oxi::telegram::envelope::MessageSender::Chat { chat_id: owner });
         }
         cx.notify();
     });

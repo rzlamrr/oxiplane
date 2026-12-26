@@ -3,16 +3,16 @@
 //! the box applies, and the Settings entry.
 
 use super::{Kind, ManagerTab};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::settings_catalog::Page;
-use quill::state::{MasksTab, StickerTab};
-use quill::telegram::envelope::StickerSetInfo;
+use oxi::settings_catalog::Page;
+use oxi::state::{MasksTab, StickerTab};
+use oxi::telegram::envelope::StickerSetInfo;
 use std::time::Duration;
 
 fn frames(vcx: &mut VisualTestContext) {
@@ -25,18 +25,18 @@ fn frames(vcx: &mut VisualTestContext) {
 fn open_named(
     cx: &mut TestAppContext,
     kind: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-stickers-manager");
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-stickers-manager");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(kind);
     let handle = cx.open_window(size(px(1200.), px(3200.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -48,7 +48,7 @@ fn open_named(
     (app, shell, vcx)
 }
 
-fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     open_named(cx, "ready-stickers-manager")
 }
 
@@ -61,7 +61,7 @@ fn click(vcx: &mut VisualTestContext, id: &str) {
     frames(vcx);
 }
 
-fn installed_ids(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
+fn installed_ids(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
     app.read_with(vcx, |app, _| {
         app.session()
             .expect("session")
@@ -74,12 +74,12 @@ fn installed_ids(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i64
     })
 }
 
-fn select(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, kind: Kind, tab: ManagerTab) {
+fn select(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, kind: Kind, tab: ManagerTab) {
     app.update(vcx, |app, cx| app.manager_select_tab(kind, tab, cx));
     frames(vcx);
 }
 
-fn close_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn close_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| app.close_stickers_manager(cx));
     frames(vcx);
 }
@@ -125,15 +125,15 @@ fn counts_are_plural_forms_not_a_fixed_english_string(cx: &mut TestAppContext) {
     });
     frames(vcx);
     assert_eq!(
-        quill::lang::trn(quill::lang::keys::STICKERS_COUNT, 1),
+        oxi::lang::trn(oxi::lang::keys::STICKERS_COUNT, 1),
         "1 sticker"
     );
     assert_eq!(
-        quill::lang::trn(quill::lang::keys::STICKERS_COUNT, 24),
+        oxi::lang::trn(oxi::lang::keys::STICKERS_COUNT, 24),
         "24 stickers"
     );
     assert_eq!(
-        quill::lang::trn(quill::lang::keys::MASKS_COUNT, 1),
+        oxi::lang::trn(oxi::lang::keys::MASKS_COUNT, 1),
         "1 mask"
     );
 }
@@ -268,9 +268,9 @@ fn masks_open_in_their_own_box_with_masks_and_archived_tabs(cx: &mut TestAppCont
         };
         if let Some(session) = app.demo_session.as_mut() {
             session.stickers.masks.installed =
-                quill::state::fetch::Fetch::Ready(vec![set(501, "Party hats"), set(502, "Beards")]);
+                oxi::state::fetch::Fetch::Ready(vec![set(501, "Party hats"), set(502, "Beards")]);
             session.stickers.masks.archived =
-                quill::state::fetch::Fetch::Ready(quill::state::ArchivedMasks {
+                oxi::state::fetch::Fetch::Ready(oxi::state::ArchivedMasks {
                     sets: vec![set(503, "Old masks")],
                     next_offset: None,
                 });
@@ -323,7 +323,7 @@ fn settings_chats_page_opens_the_box_and_holds_the_suggestion_choice(cx: &mut Te
     frames(vcx);
     assert!(has(vcx, "settings-row-ArchivedStickers"));
     app.update(vcx, |app, cx| {
-        app.set_sticker_suggest_mode(quill::sticker_suggest::StickerSuggestMode::None, cx)
+        app.set_sticker_suggest_mode(oxi::sticker_suggest::StickerSuggestMode::None, cx)
     });
     assert_eq!(
         app.read_with(vcx, |app, _| app
@@ -332,7 +332,7 @@ fn settings_chats_page_opens_the_box_and_holds_the_suggestion_choice(cx: &mut Te
             .settings
             .media_prefs
             .sticker_suggest_mode),
-        quill::sticker_suggest::StickerSuggestMode::None
+        oxi::sticker_suggest::StickerSuggestMode::None
     );
     click(vcx, "settings-row-ArchivedStickers");
     vcx.executor().advance_clock(Duration::from_millis(300));

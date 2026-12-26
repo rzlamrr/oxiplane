@@ -1,17 +1,17 @@
 //! Methods moved out of `passcode.rs` to keep files under 1000 lines.
 
 use super::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(crate) fn build_passcode_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Passcode, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Passcode, |this, window, cx| {
                 this.close_passcode(window, cx);
             });
         app.update(cx, |this, cx| {
@@ -131,7 +131,7 @@ impl QuillApp {
                         div()
                             .text_sm()
                             .text_color(muted)
-                            .child(tr(keys::Q_PREFS_QUILL_WILL_OPEN_WITHOUT_ASKING)),
+                            .child(tr(keys::Q_PREFS_OXI_WILL_OPEN_WITHOUT_ASKING)),
                     )
                     .child(self.passcode_field(tr(keys::Q_PREFS_CURRENT_PASSCODE), &ui.old))
                     .child(self.passcode_form_buttons(

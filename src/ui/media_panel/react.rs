@@ -4,7 +4,7 @@
 
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     /// Telegram Desktop's expanded reaction selector: the emoji panel in
     /// reaction mode, where the message menu was.
     pub(in crate::ui) fn open_reaction_selector(
@@ -56,17 +56,17 @@ impl QuillApp {
     /// In reaction mode a cell reacts (and closes) instead of inserting.
     pub(in crate::ui) fn react_from_panel(
         &mut self,
-        choice: quill::state::ReactionChoice,
+        choice: oxi::state::ReactionChoice,
         from: Point<Pixels>,
         cx: &mut Context<Self>,
     ) -> bool {
         // A cell draws an emoji with U+FE0F; the reaction goes by the name
         // TDLib offered it under, or a pick is refused.
         let choice = match (choice, self.session()) {
-            (quill::state::ReactionChoice::Emoji(shown), Some(session)) => {
+            (oxi::state::ReactionChoice::Emoji(shown), Some(session)) => {
                 let target = self.pickers.media_panel.reaction();
                 let name = session.reaction_name(target.map(|t| (t.chat_id, t.message_id)), &shown);
-                quill::state::ReactionChoice::Emoji(name)
+                oxi::state::ReactionChoice::Emoji(name)
             }
             (choice, _) => choice,
         };

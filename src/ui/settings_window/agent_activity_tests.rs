@@ -1,36 +1,36 @@
 //! The Agent access page's confirmation switch, connected list and
 //! activity log in a real window.
 use crate::ui::agent_state::{TEST_LOCK, reset_for_test};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::agent::access;
-use quill::agent::activity::{self, Action};
-use quill::ids::AccountKey;
-use quill::settings_catalog::Page;
+use oxi::agent::access;
+use oxi::agent::activity::{self, Action};
+use oxi::ids::AccountKey;
+use oxi::settings_catalog::Page;
 
 fn open_page(cx: &mut TestAppContext) -> VisualTestContext {
     open_page_app(cx).1
 }
 
-fn open_page_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-agent-activity-ui");
+fn open_page_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-agent-activity-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(12000.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         Root::new(shell, window, cx)
     });
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
@@ -73,7 +73,7 @@ fn record(summary: &str, ok: bool) {
 
 #[gpui_kit::test]
 fn the_confirm_switch_persists(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let mut vcx = open_page(cx);
     let vcx = &mut vcx;
     assert!(!access::confirm_sends(), "off by default");
@@ -87,7 +87,7 @@ fn the_confirm_switch_persists(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn activity_rows_render_and_clear_empties_them(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let mut vcx = open_page(cx);
     let vcx = &mut vcx;
     assert!(vcx.debug_bounds("agent-activity-empty").is_some());
@@ -114,7 +114,7 @@ fn activity_rows_render_and_clear_empties_them(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn the_list_shows_fifty_and_more_on_request(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let mut vcx = open_page(cx);
     let vcx = &mut vcx;
     for n in 0..55 {
@@ -131,7 +131,7 @@ fn the_list_shows_fifty_and_more_on_request(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn connected_agents_are_listed_while_they_are_connected(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let mut vcx = open_page(cx);
     let vcx = &mut vcx;
     assert!(vcx.debug_bounds("agent-connected-row-0").is_none());
@@ -167,13 +167,13 @@ fn record_send(account: &AccountKey) {
 
 #[gpui_kit::test]
 fn another_accounts_log_offers_no_undo_open_or_add_a_chat(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = open_page_app(cx);
     let vcx = &mut vcx;
-    let Some(root) = quill::settings::safe_app_root() else {
+    let Some(root) = oxi::settings::safe_app_root() else {
         panic!("an app root");
     };
-    let other = quill::settings::add_account(&root, "Other")
+    let other = oxi::settings::add_account(&root, "Other")
         .unwrap_or_else(|err| panic!("a second account: {err}"));
     record_send(&AccountKey::primary());
     record_send(&other);
@@ -198,12 +198,12 @@ fn another_accounts_log_offers_no_undo_open_or_add_a_chat(cx: &mut TestAppContex
     // Adding a chat by hand goes nowhere either.
     app.update(vcx, |app, cx| app.add_agent_chat(7, cx));
     assert!(
-        !quill::agent::grants::for_account(&other)
+        !oxi::agent::grants::for_account(&other)
             .chats
             .contains_key(&7)
     );
     assert!(
-        !quill::agent::grants::for_account(&AccountKey::primary())
+        !oxi::agent::grants::for_account(&AccountKey::primary())
             .chats
             .contains_key(&7)
     );
@@ -212,7 +212,7 @@ fn another_accounts_log_offers_no_undo_open_or_add_a_chat(cx: &mut TestAppContex
         app.agent_ui.picked = None;
         cx.notify();
     });
-    let _ = quill::settings::remove_account(&root, &other);
+    let _ = oxi::settings::remove_account(&root, &other);
     activity::clear();
 }
 
@@ -221,7 +221,7 @@ fn another_accounts_log_offers_no_undo_open_or_add_a_chat(cx: &mut TestAppContex
 /// is never offered.
 #[gpui_kit::test]
 fn undo_never_offers_someone_elses_message(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = open_page_app(cx);
     let vcx = &mut vcx;
     let found = app.update(vcx, |app, _| {

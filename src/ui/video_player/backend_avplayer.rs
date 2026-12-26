@@ -38,9 +38,9 @@ use objc2_core_video::{
     kCVPixelFormatType_420YpCbCr8BiPlanarFullRange,
 };
 use objc2_foundation::{NSDictionary, NSNumber, NSString, NSURL};
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::video_stream::StreamBuffer;
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::video_stream::StreamBuffer;
 use std::ops::Range;
 use std::path::Path;
 use std::sync::Arc;
@@ -493,7 +493,7 @@ impl SystemPlayer for AvPlayerBackend {
                     Some(video) => SystemAnswer::Cannot(Refusal {
                         error: PlayerError::new(
                             ErrorKind::Decode,
-                            quill::video_decode::no_decoder_error(&video.codec),
+                            oxi::video_decode::no_decoder_error(&video.codec),
                         ),
                         size: video.size,
                     }),

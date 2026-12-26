@@ -2,15 +2,15 @@
 //! action (tdesktop `chatQuickAction`, `ListWidget::mouseDoubleClickEvent`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::quick_action::{QuickAction, QuickEffect};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::quick_action::{QuickAction, QuickEffect};
 
-impl QuillApp {
+impl OxiApp {
     /// Settings: "Double-click a message to" Reply / React.
     pub(super) fn quick_action_radios(&self, cx: &mut Context<Self>) -> AnyElement {
         let current = self.session().map_or_else(QuickAction::default, |s| {

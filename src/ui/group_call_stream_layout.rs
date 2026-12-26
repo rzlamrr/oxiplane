@@ -28,13 +28,13 @@
 //!   RTMP server URL.
 //! - When the controls show, and when the cursor hides with them full
 //!   screen: see [`ControlsFade`].
-//! - Not joined (Quill only: tdesktop never shows the panel unjoined):
+//! - Not joined (Oxiplane only: tdesktop never shows the panel unjoined):
 //!   the label holds a Join button, with the reason once a join failed.
 //!   The window joins by itself only for a stream you asked to watch
 //!   ([`StreamJoinIntent`]).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::calls::stream_title::{SEPARATOR_GAP, title_layout, title_rect};
 use super::calls::stream_view::blurred_photo;
 use super::calls::stream_volume::{KEY_STEP, VolumeHost};
@@ -53,11 +53,11 @@ use gpui_kit::component::slider::SliderState;
 use gpui_kit::component::{Icon, Sizable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::engine::StreamState;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn_with};
-use quill::state::ActiveGroupCall;
-use quill::telegram::envelope::MessageSender;
+use oxi::calls::engine::StreamState;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn_with};
+use oxi::state::ActiveGroupCall;
+use oxi::telegram::envelope::MessageSender;
 use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -165,8 +165,8 @@ pub(super) fn uses_stream_layout(call: &ActiveGroupCall) -> bool {
 
 /// The stream window draws full screen: full screen or maximized
 /// (tdesktop treats both alike), or a capture asked for it
-/// (`QUILL_DEMO_FULL=1`; a capture cannot go full screen).
-pub(crate) fn stream_full(window: &Window, app: &QuillApp) -> bool {
+/// (`OXI_DEMO_FULL=1`; a capture cannot go full screen).
+pub(crate) fn stream_full(window: &Window, app: &OxiApp) -> bool {
     window.is_fullscreen() || window.is_maximized() || app.demo_ui.group_stage
 }
 
@@ -185,8 +185,8 @@ pub(super) fn leave_stream_full(window: &mut Window) {
 pub(super) fn toggle_stream_full(window: &mut Window) {
     if window.is_fullscreen() || window.is_maximized() {
         leave_stream_full(window);
-    } else if !quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-        quill::agent::ui_driver::guard::HardSurface::Window,
+    } else if !oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+        oxi::agent::ui_driver::guard::HardSurface::Window,
     ) {
         window.toggle_fullscreen();
     }
@@ -205,7 +205,7 @@ pub(super) struct StreamBody {
     pub(super) animating: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The tracked call's facts when it shows as a live stream.
     pub(super) fn group_call_stream_facts(&self) -> Option<StreamFacts> {
         let call = self.session()?.calls.active_group_call.as_ref()?;
@@ -326,7 +326,7 @@ impl QuillApp {
         let viewers = trn_with(
             keys::GROUP_CALL_RTMP_VIEWERS,
             viewers,
-            &[("count", &quill::premium_hub::group_digits(viewers))],
+            &[("count", &oxi::premium_hub::group_digits(viewers))],
         );
         let title = title_row(&facts.title, &viewers, full, shown, window);
         let volume = self.stream_volume_slider(VolumeHost::StreamWindow, Some(facts.id), cx);
@@ -701,7 +701,7 @@ impl QuillApp {
 
     /// One wake-up at the hide deadline `at`. A move pushed the deadline
     /// meanwhile: the next wake-up replaces this task (`rearm_timer`).
-    fn stream_hide_wake(at: quill::clock::Instant, cx: &mut Context<Self>) -> Task<()> {
+    fn stream_hide_wake(at: oxi::clock::Instant, cx: &mut Context<Self>) -> Task<()> {
         cx.spawn(async move |this, cx| {
             let wait = at.saturating_duration_since(cx.background_executor().now());
             cx.background_executor().timer(wait).await;

@@ -1,40 +1,40 @@
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::premium_hub::PremiumFeature;
-use quill::premium_hub::promo::{PreviewOpen, PromoPage};
-use quill::reaction_limit::ReactionLimits;
-use quill::state::ReactionChoice;
+use oxi::ids::{ChatId, MessageId};
+use oxi::premium_hub::PremiumFeature;
+use oxi::premium_hub::promo::{PreviewOpen, PromoPage};
+use oxi::reaction_limit::ReactionLimits;
+use oxi::state::ReactionChoice;
 
 const CHAT: ChatId = ChatId(11);
 const MESSAGE: MessageId = MessageId(101);
 /// tdesktop `ShowPremiumPreviewBox(PremiumFeature::InfiniteReactions)`.
 const REACTIONS_PREVIEW: PromoPage = PromoPage::Preview {
-    feature: quill::premium_hub::promo::PromoFeature::Premium(PremiumFeature::UniqueReactions),
+    feature: oxi::premium_hub::promo::PromoFeature::Premium(PremiumFeature::UniqueReactions),
     opened: PreviewOpen::Box,
 };
 
-fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -47,8 +47,8 @@ fn frames(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn premium_features() -> quill::premium_hub::PremiumInfo {
-    quill::premium_hub::parse_premium_features(&serde_json::json!({
+fn premium_features() -> oxi::premium_hub::PremiumInfo {
+    oxi::premium_hub::parse_premium_features(&serde_json::json!({
         "features": [
             {"@type": "premiumFeatureIncreasedLimits"},
             {"@type": "premiumFeatureUniqueReactions"},
@@ -57,7 +57,7 @@ fn premium_features() -> quill::premium_hub::PremiumInfo {
     }))
 }
 
-fn free_account(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn free_account(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         session.payments.premium_option = Some(false);
@@ -67,7 +67,7 @@ fn free_account(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
     frames(cx);
 }
 
-fn open_menu(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn open_menu(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.open_message_menu(
@@ -99,7 +99,7 @@ fn open_menu(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
 
 /// The strip cell id of `choice`: cells are numbered in the strip's order.
 fn strip_cell(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
     choice: &ReactionChoice,
 ) -> gpui_kit::SharedString {
@@ -111,11 +111,11 @@ fn strip_cell(
     format!("reaction-strip-{}", ix.expect("offered in the strip")).into()
 }
 
-fn premium_page(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<PromoPage> {
+fn premium_page(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<PromoPage> {
     app.read_with(cx, |app, _| Some(app.session()?.payments.hub.promo_page()))
 }
 
-fn reactions(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<(String, i32, bool)> {
+fn reactions(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Vec<(String, i32, bool)> {
     app.read_with(cx, |app, _| {
         app.session()
             .and_then(|s| s.histories.get(&CHAT.0))

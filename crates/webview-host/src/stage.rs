@@ -1,8 +1,8 @@
 //! Pure state machines, IPC validation, navigation allowlists, and shell
-//! script builders for the 3-WebView `quill-webview` window.
+//! script builders for the 3-WebView `oxi-webview` window.
 
 use crate::shell;
-use quill_webview_protocol::{HostCommand, MAX_IPC_MESSAGE_BYTES, ShellEvent};
+use oxi_webview_protocol::{HostCommand, MAX_IPC_MESSAGE_BYTES, ShellEvent};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -534,14 +534,14 @@ fn extract_http_host(url_after_scheme: &str) -> &str {
 }
 
 fn is_shell_host(host: &str) -> bool {
-    host == "quill.localhost" || host.ends_with(".quill.localhost")
+    host == "oxi.localhost" || host.ends_with(".oxi.localhost")
 }
 
 fn is_shell_origin_url(lower: &str) -> bool {
     if let Some(inner) = lower.strip_prefix("blob:") {
         return is_shell_origin_url(inner);
     }
-    if lower.starts_with(shell::ORIGIN) || lower.starts_with("quill:") {
+    if lower.starts_with(shell::ORIGIN) || lower.starts_with("oxi:") {
         return true;
     }
     for prefix in ["https://", "http://"] {
@@ -603,7 +603,7 @@ fn shell_script_from_json(json: &str) -> String {
     let json = json
         .replace('\u{2028}', "\\u2028")
         .replace('\u{2029}', "\\u2029");
-    format!("window.__quillShell && window.__quillShell.command({json});")
+    format!("window.__oxiShell && window.__oxiShell.command({json});")
 }
 
 /// The shell command as a line of JavaScript for `chrome` / `overlay`.
@@ -652,22 +652,22 @@ mod tests {
             "{}index.html",
             shell::ORIGIN
         )));
-        assert!(!bot_navigation_allowed("quill://localhost/index.html"));
+        assert!(!bot_navigation_allowed("oxi://localhost/index.html"));
         assert!(!bot_navigation_allowed(
-            "https://quill.localhost/index.html"
+            "https://oxi.localhost/index.html"
         ));
-        assert!(!bot_navigation_allowed("https://quill.localhost"));
+        assert!(!bot_navigation_allowed("https://oxi.localhost"));
         assert!(!bot_navigation_allowed(
-            "https://user@quill.localhost/index.html"
-        ));
-        assert!(!bot_navigation_allowed(
-            "https://quill.localhost./index.html"
+            "https://user@oxi.localhost/index.html"
         ));
         assert!(!bot_navigation_allowed(
-            "https://quill.localhost\\index.html"
+            "https://oxi.localhost./index.html"
         ));
-        assert!(!bot_navigation_allowed("https://sub.quill.localhost/"));
-        assert!(!bot_navigation_allowed("blob:https://quill.localhost/uuid"));
+        assert!(!bot_navigation_allowed(
+            "https://oxi.localhost\\index.html"
+        ));
+        assert!(!bot_navigation_allowed("https://sub.oxi.localhost/"));
+        assert!(!bot_navigation_allowed("blob:https://oxi.localhost/uuid"));
         assert!(!bot_navigation_allowed("blob:http-anything:foo"));
         assert!(!bot_navigation_allowed("file:///etc/passwd"));
         assert!(!bot_navigation_allowed("tg://resolve?domain=x"));
@@ -750,7 +750,7 @@ mod tests {
         let script = shell_command_script(&HostCommand::SetTitle {
             title: "a\u{2028}b</script>".into(),
         });
-        assert!(script.starts_with("window.__quillShell && window.__quillShell.command({"));
+        assert!(script.starts_with("window.__oxiShell && window.__oxiShell.command({"));
         assert!(script.contains(r#""kind":"set_title""#));
         assert!(!script.contains('\u{2028}'));
     }

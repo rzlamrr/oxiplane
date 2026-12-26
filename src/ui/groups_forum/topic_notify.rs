@@ -1,15 +1,15 @@
 //! Forum topic header notification button (`setForumTopicNotificationSettings`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::ForumTopic;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::ForumTopic;
 
-impl QuillApp {
+impl OxiApp {
     /// Trailing bell control in the open forum topic strip: shows the topic's
     /// effective mute state and opens the topic Notifications panel.
     pub(super) fn forum_topic_notify_button(

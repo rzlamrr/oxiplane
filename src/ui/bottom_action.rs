@@ -1,24 +1,24 @@
 //! The action bar that replaces the composer: Unblock / Restart, Start,
-//! Join group and Apply to join group (`quill::chat_bottom_bar`). Channels
+//! Join group and Apply to join group (`oxi::chat_bottom_bar`). Channels
 //! keep their own footer (`groups::channel_footer`), which shares the
 //! decision and gains the Discuss button.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::chrome::bars::BarLine;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
-use quill::connect::{ConnectDriver, JsonSender};
+use oxi::connect::{ConnectDriver, JsonSender};
 
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::chat_bottom_bar::{BarFacts, BottomBar, ChannelFacts, StartState, bottom_bar};
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr};
-use quill::paid_messages::SendGate;
-use quill::state::{ChatSummary, RequestPurpose, Session};
-use quill::telegram::envelope::ChatKind;
+use oxi::chat_bottom_bar::{BarFacts, BottomBar, ChannelFacts, StartState, bottom_bar};
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr};
+use oxi::paid_messages::SendGate;
+use oxi::state::{ChatSummary, RequestPurpose, Session};
+use oxi::telegram::envelope::ChatKind;
 
 /// A bot's Restart in this chat: the unblock is out, and the /start goes
 /// when it is answered. The chat's value owns it, so another chat never
@@ -33,7 +33,7 @@ pub(super) enum BotRestart {
     },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What the bar decision reads from the open chat.
     pub(in crate::ui) fn bottom_bar_facts(
         &self,
@@ -233,7 +233,7 @@ impl QuillApp {
             return;
         };
         self.chat_ui.restart = BotRestart::Idle;
-        if answer == quill::state::Answer::Done {
+        if answer == oxi::state::Answer::Done {
             self.start_bot_from_bar(chat, cx);
         }
     }
@@ -269,7 +269,7 @@ fn send_unblock<S: JsonSender>(
     waiting: &mut BotRestart,
     chat_id: ChatId,
     restart: bool,
-) -> Result<Option<quill::ids::RequestId>, quill::connect::ConnectSendError> {
+) -> Result<Option<oxi::ids::RequestId>, oxi::connect::ConnectSendError> {
     let sent = driver.set_chat_user_blocked(chat_id, false);
     if let Some(request) = bar_restart_wait(&sent)
         && restart
@@ -293,8 +293,8 @@ fn send_unblock<S: JsonSender>(
 /// unblock already out belongs to the surface that sent it (the web app's
 /// phone flow waits on its own), and an answer has one taker.
 fn bar_restart_wait<E>(
-    sent: &Result<Option<quill::ids::RequestId>, E>,
-) -> Option<quill::ids::RequestId> {
+    sent: &Result<Option<oxi::ids::RequestId>, E>,
+) -> Option<oxi::ids::RequestId> {
     match sent {
         Ok(Some(request)) => Some(*request),
         Ok(None) | Err(_) => None,
@@ -305,8 +305,8 @@ fn bar_restart_wait<E>(
 mod restart_wait_tests {
     use super::{BotRestart, bar_restart_wait, send_unblock};
     use crate::ui::auth_state::driver_fixture::driver_with;
-    use quill::ids::{ChatId, RequestId};
-    use quill::state::Answer;
+    use oxi::ids::{ChatId, RequestId};
+    use oxi::state::Answer;
 
     /// The real path: the phone flow's unblock is out and waited on in the
     /// session's acks; the bar's Restart sends nothing more, waits on

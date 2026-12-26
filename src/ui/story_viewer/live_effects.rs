@@ -9,15 +9,15 @@ use super::live_view::sender_avatar;
 use super::*;
 use crate::ui::sticker_player::{HeadId, Part, StickerView, ViewAsk};
 use gpui_kit::assets::IconName;
-use quill::live_story::{
+use oxi::live_story::{
     STAR_EFFECT_CANVAS_H, STAR_EFFECT_CANVAS_W, STAR_EFFECT_SIZE, StarEffectFrame, burst_order,
     level_for_stars, ready_burst, star_effect_frame,
 };
-use quill::premium_hub::group_digits;
-use quill::state::Session;
-use quill::sticker_playback::Tint;
-use quill::sticker_playback::player::PlayMode;
-use quill::telegram::envelope::StickerItem;
+use oxi::premium_hub::group_digits;
+use oxi::state::Session;
+use oxi::sticker_playback::Tint;
+use oxi::sticker_playback::player::PlayMode;
+use oxi::telegram::envelope::StickerItem;
 
 /// tdesktop `whoReadDateStyle`: the badge's 12 px font, on a 16 px line.
 const BADGE_FONT: f32 = 12.;
@@ -72,7 +72,7 @@ fn burst_tint() -> Tint {
     Tint([gold.b, gold.g, gold.r].map(|channel| (channel * 255.).round() as u8))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The effects in flight over a Stars button `button_width` wide.
     pub(super) fn live_effects_layer(
         &self,

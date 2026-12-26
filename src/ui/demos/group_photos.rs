@@ -3,15 +3,15 @@
 //! the two earlier ones after it ("Photo 1 of 3").
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::{ChatPhotosFetch, InfoPanelTarget, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::{ChatPhotosFetch, InfoPanelTarget, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -23,7 +23,7 @@ register_demos![
         "ready-info-group-photos",
         "screenshot demo — group info panel, three group photos"
     )
-    .setup(QuillApp::demo_info_group_photos),
+    .setup(OxiApp::demo_info_group_photos),
 ];
 
 /// Used as both the chat and the supergroup id, like the other demos.
@@ -110,7 +110,7 @@ fn apply_group_photos(session: &mut Session, sink: &Arc<MemorySink>, seq: &Atomi
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_info_group_photos(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

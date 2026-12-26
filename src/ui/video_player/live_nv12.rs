@@ -6,7 +6,7 @@
 
 use super::super::Picture;
 use super::LiveCore;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 
 impl LiveCore {
     /// The window refused the NV12 frame on screen: the same

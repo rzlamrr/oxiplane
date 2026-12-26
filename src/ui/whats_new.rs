@@ -1,9 +1,9 @@
-//! The What's New window: every Quill release with its notes, newest first,
+//! The What's New window: every Oxiplane release with its notes, newest first,
 //! in a window of its own. It opens from the settings sidebar, About and the
 //! update banner, and never on its own.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::frame_clock::follow_app;
 use super::window_frame::{FrameTitleBar, titlebar_hidden, window_decorations};
 use gpui_kit::component::button::*;
@@ -13,9 +13,9 @@ use gpui_kit::component::text::{TextView, TextViewState, TextViewStyle};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::{Duration, Instant};
-use quill::lang::{keys, tr, tr_with};
-use quill::release_notes::{Answer, Fetched, NotesError, Pages, ReleaseNote, Standing, Step};
+use oxi::clock::{Duration, Instant};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::release_notes::{Answer, Fetched, NotesError, Pages, ReleaseNote, Standing, Step};
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -85,12 +85,12 @@ impl Default for WhatsNewUi {
         Self {
             window: WhatsNewWindow::default(),
             notes: Notes::default(),
-            source: std::sync::Arc::new(quill::release_notes::request),
+            source: std::sync::Arc::new(oxi::release_notes::request),
         }
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Shows the window, raising it when it is already open, and loads the
     /// notes unless a whole load is recent (the notes shown stay until the
     /// new ones land).
@@ -115,7 +115,7 @@ impl QuillApp {
             let handle = match opened {
                 Ok(handle) => Some(handle.into()),
                 Err(error) => {
-                    eprintln!("quill: could not open the What's New window: {error}");
+                    eprintln!("oxi: could not open the What's New window: {error}");
                     None
                 }
             };
@@ -251,7 +251,7 @@ impl QuillApp {
 }
 
 fn open_window(
-    owner: Entity<QuillApp>,
+    owner: Entity<OxiApp>,
     cx: &mut App,
 ) -> Task<gpui_kit::Result<WindowHandle<Root>>> {
     let bounds = Bounds::centered(None, size(px(620.), px(760.)), cx);
@@ -265,7 +265,7 @@ fn open_window(
         }),
         app_owns_titlebar_drag: true,
         window_decorations: window_decorations(),
-        app_id: Some(quill::desktop_app_id::get().into()),
+        app_id: Some(oxi::desktop_app_id::get().into()),
         focus: true,
         show: true,
         ..Default::default()
@@ -292,7 +292,7 @@ fn open_window(
 }
 
 pub(crate) struct WhatsNewView {
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     focus: FocusHandle,
     _observe: Subscription,
     /// Rows: the title, then `drawn`'s, then the link to all releases. It
@@ -408,7 +408,7 @@ impl Focusable for WhatsNewView {
     }
 }
 
-fn close(owner: &WeakEntity<QuillApp>, window: &mut Window, cx: &mut App) {
+fn close(owner: &WeakEntity<OxiApp>, window: &mut Window, cx: &mut App) {
     let _ = owner.update(cx, |app, cx| app.whats_new_closed(cx));
     window.remove_window();
 }
@@ -477,7 +477,7 @@ impl Render for WhatsNewView {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What the window shows, from the notes alone.
     fn whats_new_content(&self) -> Body {
         match &self.preferences.whats_new.notes {
@@ -516,7 +516,7 @@ impl QuillApp {
                     div()
                         .text_sm()
                         .text_color(muted)
-                        .child(quill::settings_account::current_version_line()),
+                        .child(oxi::settings_account::current_version_line()),
                 )
                 .into_any_element();
         }
@@ -532,7 +532,7 @@ impl QuillApp {
                         .link()
                         .small()
                         .on_click(cx.listener(|this, _, _, cx| {
-                            this.open_link(quill::updater::RELEASES_URL, cx)
+                            this.open_link(oxi::updater::RELEASES_URL, cx)
                         })),
                 )
                 .into_any_element();
@@ -582,19 +582,19 @@ impl QuillApp {
     }
 }
 
-/// One release: its version, how it relates to this Quill, the date it came
+/// One release: its version, how it relates to this Oxiplane, the date it came
 /// out, and its notes.
 fn release_section(
     note: &ReleaseNote,
     text: Option<&Entity<TextViewState>>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let theme = cx.theme();
-    let standing = note.standing(quill::version::APP);
+    let standing = note.standing(oxi::version::APP);
     let date = note.published.map(|unix| {
-        quill::local_time::day_label(
-            &quill::local_time::civil_local(unix),
-            &quill::local_time::civil_local(quill::local_time::now_unix()),
+        oxi::local_time::day_label(
+            &oxi::local_time::civil_local(unix),
+            &oxi::local_time::civil_local(oxi::local_time::now_unix()),
         )
     });
     let url = note.url.clone();
@@ -615,8 +615,8 @@ fn release_section(
                 .items_center()
                 .gap_2()
                 .child(div().text_lg().font_semibold().child(tr_with(
-                    keys::Q_OPS_QUILL,
-                    &[("quill_version_app", note.version.as_str())],
+                    keys::Q_OPS_OXI,
+                    &[("oxi_version_app", note.version.as_str())],
                 )))
                 .when(standing == Standing::Installed, |row| {
                     row.child(
@@ -693,7 +693,7 @@ fn styled_release_notes(view: TextView) -> AnyElement {
 }
 
 #[cfg(feature = "demo-capture")]
-impl QuillApp {
+impl OxiApp {
     /// Screenshot demos and tests: the notes as if just loaded.
     pub(crate) fn use_release_notes(&mut self, notes: Vec<ReleaseNote>) {
         self.preferences.whats_new.notes = Notes::Loaded(Rc::new(notes), Freshness::Part);

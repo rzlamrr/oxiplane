@@ -41,12 +41,12 @@ fn system() -> &'static Mutex<System> {
         #[cfg(target_os = "windows")]
         fonts
             .db_mut()
-            .load_font_data(quill_flag_font::FONT.to_vec());
+            .load_font_data(oxi_flag_font::FONT.to_vec());
         // The generic families as each OS's own interface text, as browsers
         // pick them; fontdb's defaults (Arial, Times New Roman) otherwise.
-        let sans = first_present(&fonts, quill::message_widget::SANS_FONTS);
-        let serif = first_present(&fonts, quill::message_widget::SERIF_FONTS);
-        let mono = first_present(&fonts, quill::message_widget::MONO_FONTS);
+        let sans = first_present(&fonts, oxi::message_widget::SANS_FONTS);
+        let serif = first_present(&fonts, oxi::message_widget::SERIF_FONTS);
+        let mono = first_present(&fonts, oxi::message_widget::MONO_FONTS);
         let db = fonts.db_mut();
         if let Some(sans) = sans {
             db.set_sans_serif_family(sans);
@@ -77,7 +77,7 @@ fn system() -> &'static Mutex<System> {
 /// Run `f` with the process's font database and glyph cache (the story
 /// editor's text tool draws with the same fonts as widgets).
 pub(crate) fn with_font_system<R>(f: impl FnOnce(&mut FontSystem, &mut SwashCache) -> R) -> R {
-    let mut guard = quill::locks::lock_or_recover(system());
+    let mut guard = oxi::locks::lock_or_recover(system());
     let system = &mut *guard;
     f(&mut system.fonts, &mut system.glyphs)
 }
@@ -88,11 +88,11 @@ pub(crate) fn with_font_system<R>(f: impl FnOnce(&mut FontSystem, &mut SwashCach
 pub(crate) fn set_text(buffer: &mut Buffer, text: &str, attrs: &Attrs<'_>) {
     #[cfg(target_os = "windows")]
     {
-        let ranges = quill_flag_font::flag_ranges(text);
+        let ranges = oxi_flag_font::flag_ranges(text);
         if !ranges.is_empty() {
             // The flag font's one face: asking for the text's weight or
             // style would pass over it.
-            let flag = Attrs::new().family(Family::Name(quill_flag_font::FAMILY));
+            let flag = Attrs::new().family(Family::Name(oxi_flag_font::FAMILY));
             let mut spans = Vec::new();
             let mut plain = 0;
             for range in ranges {
@@ -285,7 +285,7 @@ impl Fonts {
         italic: bool,
         spec: &str,
     ) -> (i32, FontMetrics) {
-        let mut system = quill::locks::lock_or_recover(system());
+        let mut system = oxi::locks::lock_or_recover(system());
         let face = Face {
             family: resolve(&mut system, families),
             size: if size.is_finite() {
@@ -319,7 +319,7 @@ impl Fonts {
         let Some(face) = self.faces.get(&font) else {
             return 0.0;
         };
-        let mut system = quill::locks::lock_or_recover(system());
+        let mut system = oxi::locks::lock_or_recover(system());
         let buffer = shape(&mut system.fonts, face, text);
         let width = buffer
             .layout_runs()
@@ -342,7 +342,7 @@ impl Fonts {
         glyphs: &mut GlyphBudget,
     ) -> Option<Shaped> {
         let face = self.faces.get(&font)?;
-        let mut guard = quill::locks::lock_or_recover(system());
+        let mut guard = oxi::locks::lock_or_recover(system());
         let system = &mut *guard;
         let buffer = shape(&mut system.fonts, face, text);
         let mut path = PathBuilder::new();
@@ -541,7 +541,7 @@ mod tests {
 
     #[test]
     fn css_family_lists_resolve_generics_and_skip_unknown_names() {
-        let mut system = quill::locks::lock_or_recover(system());
+        let mut system = oxi::locks::lock_or_recover(system());
         assert_eq!(
             resolve(&mut system, "\"No Such Font 42\", serif"),
             FamilyName::Serif

@@ -2,24 +2,24 @@
 //! under messages in `history`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::menu_states::MessageMenuState;
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{ReactionChoice, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{ReactionChoice, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
 /// The reactions offered as the quick one: `updateActiveEmojiReactions`,
 /// a short list until TDLib sent it.
-pub(super) fn standard_reactions(session: &quill::state::Session) -> Vec<String> {
+pub(super) fn standard_reactions(session: &oxi::state::Session) -> Vec<String> {
     const FALLBACK: [&str; 8] = ["👍", "❤", "🔥", "🥰", "👏", "😁", "🤔", "🎉"];
     let active = &session.stickers.active_reactions;
     if active.is_empty() {
@@ -47,7 +47,7 @@ pub(super) fn apply_ready_reactions(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// One message menu is open at a time, across windows: the session's
     /// audience and reaction-option slots belong to the open menu, so a
     /// menu opened in another window closes this window's first, as a
@@ -79,7 +79,7 @@ impl QuillApp {
             .is_some_and(|audience| {
                 audience.chat_id == chat
                     && audience.message_id == message
-                    && !matches!(audience.reactions, quill::state::Audience::NotAsked)
+                    && !matches!(audience.reactions, oxi::state::Audience::NotAsked)
             });
         if !begun {
             return false;
@@ -108,7 +108,7 @@ impl QuillApp {
         // The whole message when the press was over no task or option.
         let item = item.unwrap_or_default();
         // Over a poll option the menu shows the option's page.
-        let page = if matches!(item, quill::composer::ReplyItem::PollOption(_)) {
+        let page = if matches!(item, oxi::composer::ReplyItem::PollOption(_)) {
             super::message_menu_state::MessageMenuPage::PollOption
         } else {
             super::message_menu_state::MessageMenuPage::Main
@@ -128,7 +128,7 @@ impl QuillApp {
             })
             // A widget's selection lives in its runtime (`widgets_ui.rs`).
             .or_else(|| {
-                let key = quill::message_widget::WidgetKey::Message {
+                let key = oxi::message_widget::WidgetKey::Message {
                     chat_id: menu.chat_id,
                     message_id: menu.message_id,
                 };
@@ -169,7 +169,7 @@ impl QuillApp {
                 .fetch_message_menu_actions(menu.chat_id, menu.message_id);
             // A poll option has its own menu facts.
             let menu_item = self.screen.message_ui.menu.item();
-            if let quill::composer::ReplyItem::PollOption(option_id) = &menu_item {
+            if let oxi::composer::ReplyItem::PollOption(option_id) = &menu_item {
                 let _ = live.driver.fetch_poll_option_properties(
                     menu.chat_id,
                     menu.message_id,
@@ -183,7 +183,7 @@ impl QuillApp {
                 .session
                 .loaded_message(menu.chat_id, menu.message_id)
                 .map(|m| {
-                    quill::telegram::envelope::effective_content(&m.content, m.ephemeral.as_ref())
+                    oxi::telegram::envelope::effective_content(&m.content, m.ephemeral.as_ref())
                         .clone()
                 });
             let packs = content
@@ -194,17 +194,17 @@ impl QuillApp {
                 let _ = live.driver.fetch_emoji_pack_title(only);
             }
             match content {
-                Some(quill::telegram::envelope::MessageContent::Sticker(_)) => {
+                Some(oxi::telegram::envelope::MessageContent::Sticker(_)) => {
                     let _ = live.driver.fetch_sticker_menu_facts();
                 }
-                Some(quill::telegram::envelope::MessageContent::Animation(_))
+                Some(oxi::telegram::envelope::MessageContent::Animation(_))
                     if !live.driver.session.stickers.gifs.loaded() =>
                 {
                     let _ = live.driver.show_saved_gifs();
                 }
                 // "Save to..." offers the profile only for songs that are
                 // not in it yet.
-                Some(quill::telegram::envelope::MessageContent::Audio(audio)) => {
+                Some(oxi::telegram::envelope::MessageContent::Audio(audio)) => {
                     let _ = live.driver.check_profile_audio(audio.file_id);
                 }
                 _ => {}

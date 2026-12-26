@@ -7,7 +7,7 @@
 use super::*;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
-use quill::lang::{keys, tr, trn};
+use oxi::lang::{keys, tr, trn};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum SelectBarAction {
@@ -111,7 +111,7 @@ impl SelectBarAction {
         }
     }
 
-    fn run(self, app: &mut QuillApp, cx: &mut Context<QuillApp>) {
+    fn run(self, app: &mut OxiApp, cx: &mut Context<OxiApp>) {
         match self {
             Self::Pin => app.toggle_selected_pins(cx),
             Self::Read => app.mark_selected_read(cx),
@@ -123,7 +123,7 @@ impl SelectBarAction {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Facts for the checked chats, read from the live session on each call.
     pub(in crate::ui) fn selection_facts(&self) -> SelectionFacts {
         let pins = self.selected_chat_pin_states();
@@ -284,7 +284,7 @@ mod tests {
 mod facts_tests {
     use super::{SelectBarAction as A, SelectionFacts};
     use gpui_kit::assets::IconName;
-    use quill::lang::{keys, tr};
+    use oxi::lang::{keys, tr};
 
     #[test]
     fn all_pinned_selection_offers_unpin() {

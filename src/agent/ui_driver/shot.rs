@@ -2,7 +2,7 @@
 //! on the input tools. The UI draws a frame that holds only what the agent
 //! may see, reads it back and encodes it (`src/ui/agent_driver_shot.rs`);
 //! this is the plain data around it and the rate limit that keeps
-//! screenshots a way to operate Quill, not to copy chats out of it.
+//! screenshots a way to operate Oxiplane, not to copy chats out of it.
 
 use std::collections::VecDeque;
 use std::sync::Mutex;

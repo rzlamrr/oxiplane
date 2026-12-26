@@ -267,17 +267,17 @@ mod tests {
     use super::*;
 
     fn scratch_key() -> String {
-        format!("Software\\QuillTest\\winreg-{}", std::process::id())
+        format!("Software\\OxiTest\\winreg-{}", std::process::id())
     }
 
     #[test]
     fn string_roundtrip_overwrite_and_delete() {
         let key = scratch_key();
         assert_eq!(get_string(&key, "Value").unwrap(), None);
-        set_string(&key, "Value", "\"C:\\Program Files\\Quill\\quill.exe\"").unwrap();
+        set_string(&key, "Value", "\"C:\\Program Files\\Oxiplane\\oxi.exe\"").unwrap();
         assert_eq!(
             get_string(&key, "Value").unwrap().as_deref(),
-            Some("\"C:\\Program Files\\Quill\\quill.exe\"")
+            Some("\"C:\\Program Files\\Oxiplane\\oxi.exe\"")
         );
         set_string(&key, "Value", "second").unwrap();
         assert_eq!(

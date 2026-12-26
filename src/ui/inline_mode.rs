@@ -14,14 +14,14 @@
 //! composer/keystroke/render sites.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::gpui::{AnyElement, Context, Window};
-use quill::composer::inline_query_trigger;
-use quill::inline_grid::layout_results;
-use quill::lang::{keys, tr};
-use quill::state::{InlineBotResolve, InlineQueryFetch, InlineQuerySlot};
-use quill::telegram::envelope::{InlineQueryResultSummary, InlineQueryResultsButton};
+use oxi::composer::inline_query_trigger;
+use oxi::inline_grid::layout_results;
+use oxi::lang::{keys, tr};
+use oxi::state::{InlineBotResolve, InlineQueryFetch, InlineQuerySlot};
+use oxi::telegram::envelope::{InlineQueryResultSummary, InlineQueryResultsButton};
 use std::time::Duration;
 
 /// The secret-chat inline-bot warning (TGX `SecretChatContextBotAlert`).
@@ -65,7 +65,7 @@ impl InlineView {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What is known of the bot `@username`. The session keeps one entry
     /// per username, so each window reads its own trigger's bot and no
     /// window's lookup replaces another's.
@@ -87,7 +87,7 @@ impl QuillApp {
 
 /// The panel's content for the current trigger. `None` when there is no
 /// `@bot` trigger (the dropdown stays closed).
-pub(super) fn inline_view(app: &QuillApp, cx: &Context<QuillApp>) -> Option<InlineView> {
+pub(super) fn inline_view(app: &OxiApp, cx: &Context<OxiApp>) -> Option<InlineView> {
     let text = app.composer.read(cx).value().to_string();
     let (username, query) = inline_query_trigger(&text)?;
     let session = app.session()?;
@@ -121,7 +121,7 @@ pub(super) fn inline_view(app: &QuillApp, cx: &Context<QuillApp>) -> Option<Inli
                     // tdesktop keeps the panel for a button alone.
                     let button = button
                         .clone()
-                        .filter(|button| quill::inline_grid::button_action(button).is_some());
+                        .filter(|button| oxi::inline_grid::button_action(button).is_some());
                     if results.is_empty() && button.is_none() {
                         InlineView::Status(tr(keys::Q_MEDIA_NO_RESULTS).to_string())
                     } else {
@@ -137,7 +137,7 @@ pub(super) fn inline_view(app: &QuillApp, cx: &Context<QuillApp>) -> Option<Inli
     Some(view)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Bots slice: keep the inline-results dropdown in sync with the
     /// composer text. Called on every composer change (next to
     /// `sync_command_menu`).
@@ -335,7 +335,7 @@ impl QuillApp {
                 slot.chat_id == chat_id
                     && slot.bot_user_id == user_id
                     && slot.query == query
-                    && !matches!(slot.fetch, quill::state::InlineQueryFetch::Failed(_))
+                    && !matches!(slot.fetch, oxi::state::InlineQueryFetch::Failed(_))
             });
         if fresh {
             return;
@@ -425,7 +425,7 @@ impl QuillApp {
             return false;
         }
         let stepped =
-            quill::inline_grid::step_selection(self.chat_ui.inline.selected(), delta, count);
+            oxi::inline_grid::step_selection(self.chat_ui.inline.selected(), delta, count);
         self.chat_ui.inline.select(stepped);
         self.scroll_inline_selection_into_view(cx);
         cx.notify();

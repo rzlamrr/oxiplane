@@ -3,7 +3,7 @@
 //! did not come from the editor, and the two switches.
 #![deny(clippy::indexing_slicing)]
 
-use super::{QuillApp, section};
+use super::{OxiApp, section};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -13,8 +13,8 @@ use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, trn, trn_with};
-use quill::story_composer::{StoryExpiry, StoryPrivacy};
+use oxi::lang::{keys, tr, trn, trn_with};
+use oxi::story_composer::{StoryExpiry, StoryPrivacy};
 
 /// The contacts list under Selected Users, before it scrolls.
 const USERS_MAX_HEIGHT: f32 = 200.;
@@ -32,7 +32,7 @@ fn expiry_hours(expiry: StoryExpiry) -> i32 {
     expiry.seconds() / 3600
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Every section the composer's mode has, top to bottom.
     pub(super) fn story_sheet_choices(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let composer = &self.stories.composer;

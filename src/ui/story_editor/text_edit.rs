@@ -7,7 +7,7 @@
 
 use super::text_draw::{AUTO_SHRINK_HEIGHT, DEFAULT_FONT_DIVISOR, MIN_FONT_DIVISOR, text_size};
 use super::{StoryEditor, TextEdit};
-use quill::story_scene::{
+use oxi::story_scene::{
     Alignment, CANVAS_HEIGHT, CANVAS_WIDTH, EntryNumber, Item, ItemKind, Placement, Rgba, TextItem,
     TextStyle, Typeface,
 };

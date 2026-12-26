@@ -266,7 +266,7 @@ fn an_unreadable_owner_with_leftovers_counts_as_someone_else() {
     assert!(!claim_as(&root, &key, 100).dropped, "now known");
 }
 
-/// The macOS mini app store lives outside Quill's folder, so its id must
+/// The macOS mini app store lives outside Oxiplane's folder, so its id must
 /// change when the slot does: the same user keeps it, while a log-out (or a
 /// new user's claim) hands the next sign-in under that key other stores.
 #[test]
@@ -311,7 +311,7 @@ fn a_reused_slot_opens_other_mini_app_stores() {
 fn a_waiting_prompt_of_a_forgotten_account_is_denied() {
     let _turn = turn();
     let _guard = crate::locks::lock_or_recover(&crate::agent::access::TEST_LOCK);
-    // The switch stays in memory: `quill agent` tests read it from disk.
+    // The switch stays in memory: `oxi agent` tests read it from disk.
     crate::fast_buttons::set_persistence(false);
     crate::agent::access::set_enabled(true);
     let key = AccountKey::new("account-934").unwrap();
@@ -440,7 +440,7 @@ const KEPT: &[(&str, &str)] = &[
         "result.json",
         "an export's output, in the folder the user picked",
     ),
-    (".quill-skill.json", "the agent CLI's install marker"),
+    (".oxi-skill.json", "the agent CLI's install marker"),
     ("mcp.json", "another app's agent config the CLI edits"),
     (
         "claude_desktop_config.json",

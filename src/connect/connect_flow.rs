@@ -74,7 +74,7 @@ pub fn build_set_tdlib_parameters(
     SetTdlibParameters {
         // The `testmode` code makes a test account (`advanced::test_environment`);
         // the environment variable stays for developers.
-        use_test_dc: std::env::var("QUILL_USE_TEST_DC")
+        use_test_dc: std::env::var("OXI_USE_TEST_DC")
             .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
             .unwrap_or(false)
             || crate::advanced::test_environment::is_test_environment(paths),

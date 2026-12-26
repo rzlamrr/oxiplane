@@ -35,7 +35,7 @@ pub struct ChatDraft {
     /// channel's direct messages.
     pub suggested_post: Option<crate::suggested_posts::SuggestTerms>,
     /// `draftMessage.date`: when TDLib or the server stamped the draft; 0
-    /// for one Quill built. It says when, not what: two drafts that differ
+    /// for one Oxiplane built. It says when, not what: two drafts that differ
     /// only here are the same draft.
     pub date: i64,
 }
@@ -50,7 +50,7 @@ impl PartialEq for ChatDraft {
 
 impl Eq for ChatDraft {}
 
-/// `updateChatAction` payloads. Kinds Quill does not label (such as
+/// `updateChatAction` payloads. Kinds Oxiplane does not label (such as
 /// `chatActionWatchingAnimations`) stay `Other`, which clears the sender's
 /// previous action.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -206,7 +206,7 @@ pub(crate) fn parse_chat_draft(value: Option<&Value>) -> Option<ChatDraft> {
                 }
                 let position = quote.get("position").and_then(Value::as_i64)?.sat_i32();
                 // A quote from a rich message lives in `rich_texts`; TDLib
-                // leaves `text` empty. One Quill cannot read is dropped, so
+                // leaves `text` empty. One Oxiplane cannot read is dropped, so
                 // it never goes back out as an ordinary quote.
                 if let Some(values) = quote
                     .get("rich_texts")

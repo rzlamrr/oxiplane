@@ -3,22 +3,22 @@
 //! counter-offer with Accept / Decline / Suggest Changes, and the suggest
 //! bar up in the composer.
 //!
-//! `QUILL_DEMO_SUGGEST` opens a box over it: `price` (Suggest a Message),
+//! `OXI_DEMO_SUGGEST` opens a box over it: `price` (Suggest a Message),
 //! `time`, `accept` (Accept Terms), `decline`, or `admin` (the price box as
 //! the channel's admin, countering).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::demo::seed_ready_chats_session;
 use super::screenshot_demo::{DemoSpec, register_demos};
 use super::suggested_posts_state::{SuggestTarget, TimeTarget};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::local_time::now_unix;
-use quill::state::Session;
-use quill::suggested_posts::{SuggestBar, SuggestMode, SuggestTerms, SuggestedPrice};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::local_time::now_unix;
+use oxi::state::Session;
+use oxi::suggested_posts::{SuggestBar, SuggestMode, SuggestTerms, SuggestedPrice};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -28,7 +28,7 @@ register_demos![
         seed_suggested_posts_session,
         "screenshot demo — suggested posts: offer block, decision buttons, suggest bar (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_suggested_posts),
+    .setup(OxiApp::demo_suggested_posts),
 ];
 
 /// The channel's direct messages chat.
@@ -116,7 +116,7 @@ pub(super) fn seed_with_role(sink: Arc<MemorySink>, admin: bool) -> Session {
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_suggested_posts(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let chat_id = ChatId(CHAT);
         let terms = self
@@ -124,7 +124,7 @@ impl QuillApp {
             .and_then(|session| session.suggest_bar(chat_id))
             .map(|bar| bar.terms)
             .unwrap_or_default();
-        match std::env::var("QUILL_DEMO_SUGGEST")
+        match std::env::var("OXI_DEMO_SUGGEST")
             .unwrap_or_default()
             .as_str()
         {
@@ -140,7 +140,7 @@ impl QuillApp {
                 if let Some(session) = self.demo_session.as_mut() {
                     session.groups.supergroup_direct_messages.insert(
                         SUPERGROUP,
-                        quill::suggested_posts::DirectMessagesRole::Admin,
+                        oxi::suggested_posts::DirectMessagesRole::Admin,
                     );
                 }
                 self.suggest_edit_price(chat_id, MessageId(COUNTER), window, cx);

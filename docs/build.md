@@ -20,7 +20,7 @@ Headless (no GPUI) live-connect check:
 cargo run --no-default-features -- --connect-smoke
 ```
 
-See `docs/credentials.md`. Requires `QUILL_TDJSON_PATH` and owner credentials. Prints one redacted line (`SMOKE_OK wait-phone` / `SMOKE_BLOCKED …`).
+See `docs/credentials.md`. Requires `OXI_TDJSON_PATH` and owner credentials. Prints one redacted line (`SMOKE_OK wait-phone` / `SMOKE_BLOCKED …`).
 
 ## System dependencies (Linux)
 
@@ -54,7 +54,7 @@ cargo test --no-default-features
 cargo build --features ui --release
 ```
 
-On macOS, `bash scripts/macos-package-smoke.sh` copies the binary into `dist/Quill.app`. Nested `libtdjson` is included only when `QUILL_TDJSON_PATH` points at a locally built library (see `docs/native-bundle.md`); its OpenSSL dylibs are bundled automatically and `scripts/check-bundle-macho.sh` fails the step if anything references a non-system absolute path. `QUILL_BIN=<path>` skips the cargo build and packages an existing binary. With `vendor/quill-calls/lib/libquill_calls.dylib` (`scripts/build-tgcalls.sh`, which needs `cmake`, `meson`, `ninja`, and `nasm` to build Opus 1.6.1 DRED, dav1d 1.5.5, tg_owt, and tgcalls) the script also ships the call library in `Contents/Frameworks`, with the FFmpeg dylibs (`vendor/ffmpeg/prefix`) and OpenSSL (`OPENSSL_ROOT_DIR`) it links. With `vendor/ffmpeg/prefix/lib/libquillvideo.dylib` (`scripts/build-ffmpeg.sh`, which needs `meson`, `ninja` and `pkg-config` for dav1d: `brew install meson ninja pkgconf`) it also ships the video decoder for what AVFoundation can't play (AV1 before the M3, [claude-av1-video-1729.md](decisions/claude-av1-video-1729.md)) and checks that the packaged app decodes the AV1 test clip.
+On macOS, `bash scripts/macos-package-smoke.sh` copies the binary into `dist/Quill.app`. Nested `libtdjson` is included only when `OXI_TDJSON_PATH` points at a locally built library (see `docs/native-bundle.md`); its OpenSSL dylibs are bundled automatically and `scripts/check-bundle-macho.sh` fails the step if anything references a non-system absolute path. `OXI_BIN=<path>` skips the cargo build and packages an existing binary. With `vendor/quill-calls/lib/libquill_calls.dylib` (`scripts/build-tgcalls.sh`, which needs `cmake`, `meson`, `ninja`, and `nasm` to build Opus 1.6.1 DRED, dav1d 1.5.5, tg_owt, and tgcalls) the script also ships the call library in `Contents/Frameworks`, with the FFmpeg dylibs (`vendor/ffmpeg/prefix`) and OpenSSL (`OPENSSL_ROOT_DIR`) it links. With `vendor/ffmpeg/prefix/lib/libquillvideo.dylib` (`scripts/build-ffmpeg.sh`, which needs `meson`, `ninja` and `pkg-config` for dav1d: `brew install meson ninja pkgconf`) it also ships the video decoder for what AVFoundation can't play (AV1 before the M3, [claude-av1-video-1729.md](decisions/claude-av1-video-1729.md)) and checks that the packaged app decodes the AV1 test clip.
 
 ## Linux package
 
@@ -70,7 +70,7 @@ pwsh scripts/build-tdlib-windows.ps1     # vcpkg openssl/zlib/gperf + tdjson.dll
 pwsh scripts/windows-package.ps1         # -> dist/windows/quill-windows-x86_64{,.zip}
 ```
 
-The package is a flat directory: `quill.exe` plus the DLLs beside it. Everything links the VC++ runtime statically (`.cargo/config.toml` sets `+crt-static`; TDLib and the ThorVG sticker renderer build with `/MT`, OpenSSL and zlib are linked into `tdjson.dll`), so no `vcruntime`/`msvcp` DLL ships. `scripts/check-bundle-pe.ps1 <dir>` fails if a DLL imports anything that is neither bundled nor a Windows system DLL. `quill_calls.dll` (the call library, docs/decisions/tgcalls-engine.md) is built by `scripts/build-tgcalls.sh` from MSYS2 bash with the MSVC environment inherited, links OpenSSL, zlib and the C runtime statically and imports the FFmpeg DLLs shipped beside it; the script takes it from `vendor/quill-calls/lib/` and fails without it. For a developer run without packaging, set `QUILL_TDJSON_PATH` and `QUILL_CALLS_LIB` to the DLL paths. The CI jobs `windows-build`, `windows-native` and `windows-package` run all of this (not required checks). Details: `docs/decisions/codex-windows-package.md`.
+The package is a flat directory: `oxi.exe` plus the DLLs beside it. Everything links the VC++ runtime statically (`.cargo/config.toml` sets `+crt-static`; TDLib and the ThorVG sticker renderer build with `/MT`, OpenSSL and zlib are linked into `tdjson.dll`), so no `vcruntime`/`msvcp` DLL ships. `scripts/check-bundle-pe.ps1 <dir>` fails if a DLL imports anything that is neither bundled nor a Windows system DLL. `quill_calls.dll` (the call library, docs/decisions/tgcalls-engine.md) is built by `scripts/build-tgcalls.sh` from MSYS2 bash with the MSVC environment inherited, links OpenSSL, zlib and the C runtime statically and imports the FFmpeg DLLs shipped beside it; the script takes it from `vendor/quill-calls/lib/` and fails without it. For a developer run without packaging, set `OXI_TDJSON_PATH` and `OXI_CALLS_LIB` to the DLL paths. The CI jobs `windows-build`, `windows-native` and `windows-package` run all of this (not required checks). Details: `docs/decisions/codex-windows-package.md`.
 
 ## Troubleshooting
 
@@ -78,12 +78,12 @@ The package is a flat directory: `quill.exe` plus the DLLs beside it. Everything
   or touchpad scrolling starts late.** Quill's vendored GPUI backends stop
   per-frame wakeups while a window is idle
   (`docs/decisions/codex-idle-frames-x11-windows.md`). Start Quill with
-  `QUILL_IDLE_FRAMES=0` to turn that off (upstream behavior: a frame every
+  `OXI_IDLE_FRAMES=0` to turn that off (upstream behavior: a frame every
   vblank) and report the case. Wayland and macOS do not read it.
 
 ## Video diagnostics
 
-- `QUILL_TRACE_VIDEO=1` prints one CSV line to stderr per picture pull of
+- `OXI_TRACE_VIDEO=1` prints one CSV line to stderr per picture pull of
   every playing video:
   `VT,<player_id>,<wall_us>,<item_ms>,<new 0/1>,<display_ms>,<rate>`.
   `wall_us` counts from the first traced pull, `item_ms` is the clip time
@@ -105,24 +105,24 @@ The package is a flat directory: `quill.exe` plus the DLLs beside it. Everything
   64 KiB or more (video pictures, not glyphs). The analysis script
   summarises both; the NV12 before/after run is in
   `docs/decisions/video-player-nv12.md`.
-- `QUILL_VIDEO_BACKEND=ffmpeg` (macOS, development) plays every video
+- `OXI_VIDEO_BACKEND=ffmpeg` (macOS, development) plays every video
   through the bundled FFmpeg shim, the path Linux and Windows use. Without
   it macOS uses AVPlayer and only hands over a video AVFoundation can't
   decode (`src/ui/video_player/system_first.rs`).
-- `QUILL_LIVE_BGRA=1` (demo-capture builds, macOS and Windows) shows live
+- `OXI_LIVE_BGRA=1` (demo-capture builds, macOS and Windows) shows live
   pictures as BGRA images instead of NV12 surfaces, the path Linux uses
   and the one a refused surface falls back to
   (`docs/decisions/video-player-live-nv12.md`).
 
 ## Notification diagnostics
 
-- `QUILL_TRACE_TOASTS=1` prints `toast window opened in <ms> ms` to stderr
+- `OXI_TRACE_TOASTS=1` prints `toast window opened in <ms> ms` to stderr
   for each of Quill's own notification windows: how long opening it held
   the UI thread. On Windows that includes building the window's renderer.
-- `QUILL_DEBUG_NOTIFICATION=1 QUILL_DEBUG_NOTIFICATION_CUSTOM=20` posts the
+- `OXI_DEBUG_NOTIFICATION=1 OXI_DEBUG_NOTIFICATION_CUSTOM=20` posts the
   developer check notification 20 times in Quill's own window, each
   replacing the last, so 20 windows open in a row. With
-  `QUILL_TRACE_TOASTS=1` this prints 20 timing lines.
+  `OXI_TRACE_TOASTS=1` this prints 20 timing lines.
 
 ## Native TDLib (optional)
 
@@ -130,9 +130,9 @@ Ordinary `cargo test` / `cargo run` do **not** fetch or execute tdjson. To build
 
 1. Install TDLib's documented build deps (C++17 compiler, CMake, gperf, OpenSSL, zlib).
 2. `bash scripts/build-tdlib.sh`
-3. `export QUILL_TDJSON_PATH=$PWD/native/prefix/lib/libtdjson.dylib` (or `.so`)
+3. `export OXI_TDJSON_PATH=$PWD/native/prefix/lib/libtdjson.dylib` (or `.so`)
 
-The loader searches, in order: `QUILL_TDJSON_PATH`, then paths relative to the executable (`lib/`, `Frameworks`, `Contents/Frameworks`, …). It does **not** search Homebrew prefixes.
+The loader searches, in order: `OXI_TDJSON_PATH`, then paths relative to the executable (`lib/`, `Frameworks`, `Contents/Frameworks`, …). It does **not** search Homebrew prefixes.
 
 ## Live connect
 
@@ -143,8 +143,15 @@ Provide **your own** `api_id` / `api_hash` from https://my.telegram.org (never c
 - First request after `td_create_client_id` is `getAuthorizationState` so updates start
 - Phone submit sends `setAuthenticationPhoneNumber`; WaitCode / WaitPassword UI send `checkAuthenticationCode` / `checkAuthenticationPassword`
 - After `authorizationStateReady`, Quill pages `loadChats` (`chatListMain`) until TDLib returns 404. Chat rows come from `updateNewChat` / `updateChatPosition` / `updateChatLastMessage` (schema: do **not** use `getChats` to maintain the list). Select → `openChat` + `getChatHistory` + `viewMessages` (`messageSourceChatHistory`, `force_read`). Unread badges follow `updateChatReadInbox`; outgoing **read** vs **sent** follows `updateChatReadOutbox`. Photo thumbs in the open chat auto-`downloadFile` (priority 1); clicking a placeholder or document chip downloads that file (priority 32). Progress is `updateFile`. Composer Enter → `sendMessage` with `topic_id` null (text, or `inputMessagePhoto` / `inputMessageDocument` for an explicitly attached local file). Sidebar Search is Cmd/Ctrl+K (`searchRecentlyFoundChats` / `searchChats` + `searchMessages`). Focused history Cmd/Ctrl+F is in-chat `searchInChat` (`searchChatMessages`, 900 ms `AutoSearchTimeout`); jump uses `getChatHistory` around the hit (Unigram offset −25 / limit 50). Esc closes the finder without changing the open chat. Message text and file paths are never written to diagnostics.
-- `quill --connect-smoke` is the headless gate (no window): credentials + `QUILL_TDJSON_PATH` → ingest until WaitPhoneNumber or a clear blocker (30s timeout). Before exit it sends `close` and waits for `authorizationStateClosed` so unloading tdjson does not SIGSEGV.
+- `oxi --connect-smoke` is the headless gate (no window): credentials + `OXI_TDJSON_PATH` → ingest until WaitPhoneNumber or a clear blocker (30s timeout). Before exit it sends `close` and waits for `authorizationStateClosed` so unloading tdjson does not SIGSEGV.
 
 ## Releases
 
-Push a `vX.Y.Z` tag that matches the `Cargo.toml` version and `.github/workflows/release.yml` builds the macOS (`quill-macos-aarch64.zip`, ad-hoc signed `Quill.app`), Linux (`quill-linux-x86_64-bundle.tar.gz` and `quill-linux-aarch64-bundle.tar.gz`, each with its updater binary `quill-linux-<arch>`, built natively on GitHub's x86_64 and arm64 runners) and Windows (`quill-windows-x86_64.zip`) packages, archives the LGPL sources, writes the release notes (optional curated top section from `release-notes/vX.Y.Z.md`, then merged PRs since the previous tag), `SHA256SUMS.txt` and `latest.json`, and creates a **draft** release for the owner to publish. `gh workflow run release.yml -f version=X.Y.Z --ref <branch>` is a dry run that uploads the same files as workflow artifacts and creates nothing. Publishing fires `release-published.yml`, which sends the `site-refresh` repository dispatch. Details: `docs/decisions/codex-release-pipeline.md`. How to write the curated notes and credit community contributors — always tagging them with `@username` (`Thanks to @<username>.` or `Thanks to @alice and @bob.`) on every item they worked on, including translations and follow-up fixes, never `@shinycake`: `release-notes/README.md`.
+The release workflow builds Windows and Linux packages and archives the
+LGPL sources. It also creates release notes, `SHA256SUMS.txt` and
+`latest.json`. Run `gh workflow run release.yml` for a dry run or add
+`-f release=true` to prepare a draft release for the owner to publish.
+Publishing notifies the Chocolatey and AUR workflows. The
+[Oxiplane website](https://oxi.rzlamrr.my.id/) is maintained in a separate
+repository. See [release notes](../release-notes/README.md) for contributor
+credit rules.

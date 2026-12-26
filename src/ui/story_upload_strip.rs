@@ -5,12 +5,12 @@
 //! and a finished one folds into the poster's ring.
 //!
 //! The posts are the session's (`StoryUploads`); this keeps their rings
-//! (`quill::story_upload_ring`) and moves each post on once its stage
+//! (`oxi::story_upload_ring`) and moves each post on once its stage
 //! settled: a lost request fails, a finished post deletes its draft and
 //! is forgotten once its ring folded.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::status_note::StatusNote;
 use super::story_posting::PostingBox;
 use gpui_kit::assets::IconName;
@@ -18,15 +18,15 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::stories_strip as metrics;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::stories_strip as metrics;
 
-use quill::clock::Instant;
-use quill::state::{Session, StoryUpload, UploadId, UploadStage};
-use quill::story_ring::StoryRing;
-use quill::story_upload_ring::{RingFrame, RingInk, UploadRing, UploadShown};
-use quill::telegram::envelope::StoryContentView;
+use oxi::clock::Instant;
+use oxi::state::{Session, StoryUpload, UploadId, UploadStage};
+use oxi::story_ring::StoryRing;
+use oxi::story_upload_ring::{RingFrame, RingInk, UploadRing, UploadShown};
+use oxi::telegram::envelope::StoryContentView;
 use std::collections::HashMap;
 
 /// The rings of the posts the strip has seen.
@@ -82,7 +82,7 @@ fn shown(session: &Session, upload: &StoryUpload) -> UploadShown {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Per frame, and from the strip as it draws: move every post on
     /// (`story_frame_upkeep`). Returns whether a ring is still moving.
     pub(super) fn settle_story_uploads(&mut self, cx: &mut Context<Self>) -> bool {
@@ -272,7 +272,7 @@ impl QuillApp {
     /// story; its menu hides it until the own story menu brings it back.
     pub(super) fn add_story_search_button(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let me = self.session()?.my_user_id?;
-        let shown = !quill::oxi::options::current().disable_stories
+        let shown = !oxi::oxi::options::current().disable_stories
             && !self.story_strip_available()
             && self.chat_list.view.filter() != super::app::ChatListFilter::Archived
             && !self.chat_prefs.add_story_button_hidden;
@@ -332,11 +332,11 @@ impl QuillApp {
     }
 
     /// The menu facts of the posts to `poster`.
-    pub(super) fn story_menu_posting(&self, poster: ChatId) -> quill::stories_menu::PostingFacts {
+    pub(super) fn story_menu_posting(&self, poster: ChatId) -> oxi::stories_menu::PostingFacts {
         let Some(uploads) = self.session().map(|s| &s.stories.uploads) else {
             return Default::default();
         };
-        quill::stories_menu::PostingFacts {
+        oxi::stories_menu::PostingFacts {
             uploading: uploads
                 .active_for(poster)
                 .filter(|upload| upload.can_stop())

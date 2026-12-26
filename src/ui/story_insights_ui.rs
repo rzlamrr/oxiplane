@@ -6,7 +6,7 @@
 //! hashtag / location search, `info/profile` topic details.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::initials_avatar;
 use super::chat_theme::{accent, bg_canvas, border, danger, text_menu, text_muted};
 use super::scroll_load::{load_due, loading_row, scrolled_near_end, watch_scroll};
@@ -19,18 +19,18 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::stat_chart::ChartKind;
-use quill::state::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::stat_chart::ChartKind;
+use oxi::state::{
     PageFetch, StorySearchQuery, StoryStatsFetch, event_log_relative_time, private_share_count,
     story_search_tag,
 };
-use quill::story_viewer::collect_found_story_items;
-use quill::telegram::envelope::{PublicForwardKind, StoryAreaKind};
-use quill::topic_info::InfoRow;
+use oxi::story_viewer::collect_found_story_items;
+use oxi::telegram::envelope::{PublicForwardKind, StoryAreaKind};
+use oxi::topic_info::InfoRow;
 
-impl QuillApp {
+impl OxiApp {
     /// The "Statistics" button toggles the panel and loads both answers.
     pub(super) fn toggle_story_stats(&mut self, cx: &mut Context<Self>) {
         let Some(item) = self.stories.viewer.current().cloned() else {
@@ -370,7 +370,7 @@ impl QuillApp {
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.story_area_open_message(
                             ChatId(chat_id),
-                            quill::ids::MessageId(message_id),
+                            oxi::ids::MessageId(message_id),
                             cx,
                         );
                     }))
@@ -658,24 +658,24 @@ impl QuillApp {
         card.into_any_element()
     }
 
-    fn sender_name(&self, sender: &quill::telegram::envelope::MessageSender) -> String {
+    fn sender_name(&self, sender: &oxi::telegram::envelope::MessageSender) -> String {
         self.story_viewer_actor_name(sender)
     }
 
     fn stamp(unix: i32) -> Option<String> {
         (unix > 0).then(|| {
-            quill::local_time::full_stamp(&quill::local_time::civil_local(i64::from(unix)))
+            oxi::local_time::full_stamp(&oxi::local_time::civil_local(i64::from(unix)))
         })
     }
 
     /// Rows of the open forum topic's info card.
     pub(super) fn topic_info_card(
         &self,
-        topic: &quill::telegram::envelope::ForumTopic,
+        topic: &oxi::telegram::envelope::ForumTopic,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let creator = topic.creator.as_ref().map(|c| self.sender_name(c));
-        let rows = quill::topic_info::topic_info_rows(
+        let rows = oxi::topic_info::topic_info_rows(
             topic,
             creator.as_deref(),
             Self::stamp(topic.creation_date).as_deref(),
@@ -692,7 +692,7 @@ impl QuillApp {
             .and_then(|m| m.sender.as_ref())
             .map(|sender| self.sender_name(sender));
         let started = root.and_then(|m| Self::stamp(m.date));
-        let rows = quill::topic_info::thread_info_rows(
+        let rows = oxi::topic_info::thread_info_rows(
             thread.is_comments(),
             thread.reply_count,
             thread.unread_count,

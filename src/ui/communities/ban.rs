@@ -5,8 +5,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use crate::ui::shell::QuillShell;
-use quill::state::fetch::Fetch;
+use crate::ui::shell::OxiShell;
+use oxi::state::fetch::Fetch;
 
 /// What to do with a waiting ban once its member chats answered.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,7 +21,7 @@ pub(crate) enum BanStep {
 
 /// `requestParticipantJoinedChats` answers an empty list on failure, so
 /// a failed ask bans without the warning.
-pub(crate) fn ban_step(fetch: &Fetch<quill::telegram::envelope::CommunityMemberChats>) -> BanStep {
+pub(crate) fn ban_step(fetch: &Fetch<oxi::telegram::envelope::CommunityMemberChats>) -> BanStep {
     match fetch {
         Fetch::Loading { .. } => BanStep::Wait,
         Fetch::Idle => BanStep::Cancel,
@@ -37,20 +37,20 @@ pub(crate) fn ban_step(fetch: &Fetch<quill::telegram::envelope::CommunityMemberC
 pub(crate) enum BanStart {
     /// The ask is in flight under this request: the ban waits for it
     /// ([`ban_step`]).
-    Wait(quill::ids::RequestId),
+    Wait(oxi::ids::RequestId),
     /// Nothing went and nothing will answer: the community is gone or no
     /// longer accessible.
     Refused,
-    Failed(quill::connect::ConnectSendError),
+    Failed(oxi::connect::ConnectSendError),
 }
 
 /// The request of the member-chats ask already in flight, if one is (the
 /// same ask pressed twice is not sent twice).
 pub(crate) fn answer_coming(
-    session: &quill::state::Session,
+    session: &oxi::state::Session,
     community_id: i64,
     member: CommunityMember,
-) -> Option<quill::ids::RequestId> {
+) -> Option<oxi::ids::RequestId> {
     match session.communities.member_chats(community_id, member) {
         Fetch::Loading { request, .. } => Some(*request),
         _ => None,
@@ -58,8 +58,8 @@ pub(crate) fn answer_coming(
 }
 
 pub(crate) fn ban_start(
-    sent: Result<Option<quill::ids::RequestId>, quill::connect::ConnectSendError>,
-    answer_coming: Option<quill::ids::RequestId>,
+    sent: Result<Option<oxi::ids::RequestId>, oxi::connect::ConnectSendError>,
+    answer_coming: Option<oxi::ids::RequestId>,
 ) -> BanStart {
     match sent {
         Ok(Some(request)) => BanStart::Wait(request),
@@ -68,7 +68,7 @@ pub(crate) fn ban_start(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Moves a waiting ban on once its member chats answered. Any wait may
     /// settle, not only the oldest: one still out never holds up another.
     pub(super) fn drain_pending_ban(&mut self, cx: &mut Context<Self>) -> bool {
@@ -126,7 +126,7 @@ impl QuillApp {
                 // the box it was made from, which is gone, so the wait ends
                 // here and nothing pops up for a press long forgotten. The
                 // ban is not sent: it needed this warning's confirm.
-                if let Some(open) = QuillShell::open_dialog_name(self)
+                if let Some(open) = OxiShell::open_dialog_name(self)
                     && Some(open) != pending.over
                 {
                     return true;

@@ -17,13 +17,13 @@ impl crate::ui::on_screen::Farewell for InlineMembersUi {}
 impl InlineMembersUi {
     pub(super) fn new() -> Self {
         Self {
-            shown: quill::inline_members::ROWS_STEP,
+            shown: oxi::inline_members::ROWS_STEP,
             scroll: ScrollHandle::new(),
         }
     }
 
     /// Back to the first page for another group.
     pub(super) fn reset(&mut self) {
-        self.shown = quill::inline_members::ROWS_STEP;
+        self.shown = oxi::inline_members::ROWS_STEP;
     }
 }

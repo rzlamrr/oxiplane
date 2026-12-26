@@ -82,7 +82,7 @@ mod tests {
 
     fn tmp_root(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "quill-deletion-{tag}-{}-{:?}",
+            "oxi-deletion-{tag}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

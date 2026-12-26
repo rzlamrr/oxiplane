@@ -6,7 +6,7 @@
 //! TDLib's file itself (macOS copies it on the notification thread).
 
 use super::*;
-use quill::ids::{AccountKey, FileId};
+use oxi::ids::{AccountKey, FileId};
 use std::time::Duration;
 
 /// How long a notification waits for its photo before it shows without.
@@ -26,19 +26,19 @@ pub(in crate::ui) struct PreviewWait {
     account: AccountKey,
     file: FileId,
     locked: bool,
-    notification: quill::notify::OsNotification,
+    notification: oxi::notify::OsNotification,
     photo: Option<PathBuf>,
     _deadline: Task<()>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Show a notification with its sender picture and, when `preview` is
     /// set, the message's photo, once that is downloaded or after
     /// [`PHOTO_WAIT`].
     pub(in crate::ui) fn show_notification_with_preview(
         &mut self,
         account: Option<AccountKey>,
-        notification: quill::notify::OsNotification,
+        notification: oxi::notify::OsNotification,
         photo: Option<PathBuf>,
         preview: Option<FileId>,
         locked: bool,
@@ -146,8 +146,8 @@ impl QuillApp {
         let now_locked = locked || self.account.passcode.is_locked();
         let path = if now_locked { None } else { path };
         if now_locked && !locked {
-            notification.title = quill::notify::APP_TITLE.to_string();
-            notification.body = quill::notify::GENERIC_BODY.to_string();
+            notification.title = oxi::notify::APP_TITLE.to_string();
+            notification.body = oxi::notify::GENERIC_BODY.to_string();
             photo = None;
         }
         self.show_notification_with_photo(account, notification, photo, path, now_locked, cx);

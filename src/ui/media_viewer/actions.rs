@@ -5,7 +5,7 @@ use super::*;
 use crate::ui::image_decode::DecodeSize;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// `item` with only its own file to show: Save and Copy write the picture
 /// itself, never a smaller size standing in while it downloads (tdesktop
@@ -17,7 +17,7 @@ fn full_size_only(item: &MediaViewerItem) -> MediaViewerItem {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// MED1: rotate the viewer photo 90° clockwise (photos only).
     pub(in crate::ui) fn rotate_viewer_photo(&mut self, cx: &mut Context<Self>) {
         self.reorient_viewer_photo(|o| o.rotate_cw(), cx);
@@ -57,7 +57,7 @@ impl QuillApp {
             cx.notify();
             return;
         }
-        let no_files = quill::state::FileMap::default();
+        let no_files = oxi::state::FileMap::default();
         let files = self.session().map_or(&no_files, |s| &s.media.files);
         let roots = self.media_display_roots();
         let saves = self.session().map(|s| &s.media.folder_saves);
@@ -158,7 +158,7 @@ impl QuillApp {
         if self.viewer_is_timed() || self.refuse_protected_copy(item.chat_id, cx) {
             return;
         }
-        let no_files = quill::state::FileMap::default();
+        let no_files = oxi::state::FileMap::default();
         let files = self.session().map_or(&no_files, |s| &s.media.files);
         let path = match item.kind {
             MediaViewerKind::Photo if item.is_video_photo() => item
@@ -187,7 +187,7 @@ impl QuillApp {
         // B13: "Ask where to save each file" opens a save dialog instead of
         // dropping the copy into the download folder.
         if let Some(path) = path.as_ref()
-            && quill::file_prefs::current().ask_download_path
+            && oxi::file_prefs::current().ask_download_path
         {
             self.save_file_asking(path.clone(), cx);
             return;
@@ -222,14 +222,14 @@ impl QuillApp {
         video: bool,
         cx: &mut Context<Self>,
     ) {
-        let text = quill::viewer_extras::saved_toast_text(
+        let text = oxi::viewer_extras::saved_toast_text(
             &dest,
-            quill::media_viewer::downloads_dir().as_deref(),
+            oxi::media_viewer::downloads_dir().as_deref(),
             video,
         );
         let hide = self.spawn_scoped(cx, async move |this, cx| {
             cx.background_executor()
-                .timer(Duration::from_millis(quill::viewer_extras::SAVED_TOAST_MS))
+                .timer(Duration::from_millis(oxi::viewer_extras::SAVED_TOAST_MS))
                 .await;
             let _ = this.update(cx, |this, cx| {
                 this.viewer.extra.saved_toast = SavedToastStage::None;
@@ -238,7 +238,7 @@ impl QuillApp {
         });
         // A newer save replaces the stage, which drops the older timer.
         self.viewer.extra.saved_toast = SavedToastStage::Shown {
-            toast: quill::viewer_extras::SavedToast { dest, text },
+            toast: oxi::viewer_extras::SavedToast { dest, text },
             _hide: hide,
         };
         cx.notify();
@@ -257,12 +257,12 @@ impl QuillApp {
 
     /// The delete confirmation for the current viewer item, when the
     /// message may be deleted (same gate as the message menu).
-    pub(in crate::ui) fn viewer_delete_confirm(&self) -> Option<quill::composer::DeleteConfirm> {
+    pub(in crate::ui) fn viewer_delete_confirm(&self) -> Option<oxi::composer::DeleteConfirm> {
         let item = self.viewer.state.current()?;
         let session = self.session()?;
         let chat_id = item.chat_id;
         let message = session.loaded_message(chat_id, item.message_id)?;
-        let mut confirm = quill::composer::DeleteConfirm::for_message(
+        let mut confirm = oxi::composer::DeleteConfirm::for_message(
             chat_id,
             item.message_id,
             message.is_outgoing,
@@ -271,7 +271,7 @@ impl QuillApp {
         let actions = session.messages.menu_actions.get(chat_id, item.message_id);
         let is_channel_post = matches!(
             session.chats.get(&chat_id.0).map(|chat| &chat.kind),
-            Some(quill::telegram::envelope::ChatKind::Supergroup {
+            Some(oxi::telegram::envelope::ChatKind::Supergroup {
                 is_channel: true,
                 ..
             })
@@ -357,7 +357,7 @@ impl QuillApp {
         if self.viewer_is_timed() || self.refuse_protected_copy(item.chat_id, cx) {
             return;
         }
-        let no_files = quill::state::FileMap::default();
+        let no_files = oxi::state::FileMap::default();
         let files = self.session().map_or(&no_files, |s| &s.media.files);
         let roots = self.media_display_roots();
         let saves = self.session().map(|s| &s.media.folder_saves);
@@ -474,7 +474,7 @@ impl QuillApp {
         }
         self.close_media_viewer(cx);
         self.open_shared_media_ui(cx);
-        self.select_shared_media_tab_ui(quill::state::SharedMediaTab::Media, cx);
+        self.select_shared_media_tab_ui(oxi::state::SharedMediaTab::Media, cx);
     }
 
     /// The sender name and date shown under the viewer's title: who sent
@@ -484,10 +484,10 @@ impl QuillApp {
         let session = self.session()?;
         let message = session.loaded_message(item.chat_id, item.message_id)?;
         let name = match message.sender {
-            Some(quill::telegram::envelope::MessageSender::User { user_id }) => {
+            Some(oxi::telegram::envelope::MessageSender::User { user_id }) => {
                 session.user(user_id).map(|user| user.display_name())
             }
-            Some(quill::telegram::envelope::MessageSender::Chat { chat_id }) => {
+            Some(oxi::telegram::envelope::MessageSender::Chat { chat_id }) => {
                 session.chats.get(&chat_id).map(|chat| chat.title.clone())
             }
             None => None,
@@ -501,9 +501,9 @@ impl QuillApp {
         if message.date <= 0 {
             return Some((name, String::new()));
         }
-        let when = quill::local_time::viewer_stamp(
-            &quill::local_time::civil_local(i64::from(message.date)),
-            &quill::local_time::civil_local(quill::local_time::now_unix()),
+        let when = oxi::local_time::viewer_stamp(
+            &oxi::local_time::civil_local(i64::from(message.date)),
+            &oxi::local_time::civil_local(oxi::local_time::now_unix()),
         );
         Some((name, when))
     }
@@ -512,28 +512,28 @@ impl QuillApp {
     pub(super) fn viewer_sender_profile(
         &self,
         item: &MediaViewerItem,
-    ) -> Option<quill::viewer_extras::SenderProfile> {
+    ) -> Option<oxi::viewer_extras::SenderProfile> {
         let session = self.session()?;
         let message = session.loaded_message(item.chat_id, item.message_id)?;
         let sender_chat = match message.sender {
-            Some(quill::telegram::envelope::MessageSender::Chat { chat_id }) => {
+            Some(oxi::telegram::envelope::MessageSender::Chat { chat_id }) => {
                 session.chats.get(&chat_id).map(|chat| &chat.kind)
             }
             _ => None,
         };
         let chat = session.chats.get(&item.chat_id.0).map(|chat| &chat.kind);
-        quill::viewer_extras::sender_profile(message.sender.as_ref(), sender_chat, chat)
+        oxi::viewer_extras::sender_profile(message.sender.as_ref(), sender_chat, chat)
     }
 
     /// The sender name was clicked: close the viewer and show the profile.
     pub(super) fn open_viewer_sender_profile(
         &mut self,
-        profile: quill::viewer_extras::SenderProfile,
+        profile: oxi::viewer_extras::SenderProfile,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        use quill::state::InfoPanelTarget;
-        use quill::viewer_extras::SenderProfile;
+        use oxi::state::InfoPanelTarget;
+        use oxi::viewer_extras::SenderProfile;
         let target = match profile {
             SenderProfile::User(id) => InfoPanelTarget::User(id),
             SenderProfile::Supergroup(id) => InfoPanelTarget::Supergroup(id),
@@ -754,7 +754,7 @@ impl QuillApp {
             .and_then(|item| self.history_holding(chat_id, item.message_id))
             .map(|messages| messages.values().cloned().collect())
             .unwrap_or_default();
-        let ids = quill::album::album_message_ids(&history, album_id);
+        let ids = oxi::album::album_message_ids(&history, album_id);
         if ids.is_empty() {
             return;
         }

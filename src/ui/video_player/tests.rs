@@ -11,7 +11,7 @@ use super::{
     VideoPlayer, WATCH_INTERVAL, picture_trace_line, trace_line,
 };
 use gpui_kit::{EntityId, RenderImage};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -113,7 +113,7 @@ struct Script {
     /// waits here.
     signals: bool,
     wake: Option<Box<dyn FnOnce() + Send>>,
-    /// Quill's decoder took the clip over from the system's player.
+    /// Oxiplane's decoder took the clip over from the system's player.
     fell_back: bool,
 }
 
@@ -675,33 +675,33 @@ mod system_first;
 #[cfg(feature = "demo-capture")]
 mod viewer {
     use super::{Script, queue_backend};
-    use crate::ui::app::QuillApp;
+    use crate::ui::app::OxiApp;
     use crate::ui::keybindings::bind_keys;
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use crate::ui::video_player::PlayState;
     use gpui_kit::component::Root;
     use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-    use quill::ids::{ChatId, MessageId};
+    use oxi::ids::{ChatId, MessageId};
     use std::cell::RefCell;
     use std::rc::Rc;
     use std::sync::atomic::Ordering;
 
-    fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+    fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
         let slot = Rc::new(RefCell::new(None));
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(
+                OxiApp::new_with_demo(
                     window,
                     cx,
                     None,
                     Some(ScreenshotDemo::named("ready-privacy")),
                 )
             });
-            let shell = cx.new(|_| QuillShell::new(view.clone()));
+            let shell = cx.new(|_| OxiShell::new(view.clone()));
             *slot_in.borrow_mut() = Some(view);
             Root::new(shell, window, cx)
         });
@@ -714,7 +714,7 @@ mod viewer {
 
     /// The controls as just after a pointer move. The idle timer runs on
     /// the executor's clock, which only moves when a test advances it.
-    pub(super) fn wake_controls(app: &mut QuillApp) {
+    pub(super) fn wake_controls(app: &mut OxiApp) {
         app.viewer.visibility.show();
     }
 
@@ -763,7 +763,7 @@ mod viewer {
     }
 
     /// Space through the whole window: the key-down reaches the viewer's
-    /// key handler and the key-up `QuillApp`'s root capture listener, so a
+    /// key handler and the key-up `OxiApp`'s root capture listener, so a
     /// tap toggles pause and a hold plays at 2x until release.
     #[gpui_kit::test]
     fn space_taps_toggle_and_holds_boost(cx: &mut TestAppContext) {
@@ -920,7 +920,7 @@ mod viewer {
         vcx.simulate_keystrokes("space");
         vcx.executor()
             .advance_clock(std::time::Duration::from_millis(
-                quill::media_viewer::SPEED_BOOST_HOLD_MS + 50,
+                oxi::media_viewer::SPEED_BOOST_HOLD_MS + 50,
             ));
         settle(vcx);
     }
@@ -937,7 +937,7 @@ mod viewer {
     pub(super) fn open_scripted(
         cx: &mut TestAppContext,
         script: &Rc<RefCell<Script>>,
-    ) -> (Entity<QuillApp>, VisualTestContext) {
+    ) -> (Entity<OxiApp>, VisualTestContext) {
         use gpui_kit::Focusable as _;
         let (app, mut vcx) = new_app(cx);
         let vcx_ref = &mut vcx;

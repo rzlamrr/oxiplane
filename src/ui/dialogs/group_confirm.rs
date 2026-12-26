@@ -1,4 +1,4 @@
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 /// Slice G1: confirmations that need an explicit tap: deleting a chat
 /// (`deleteChat`), leaving a group/channel, the one-way broadcast
 /// upgrade (`toggleSupergroupIsBroadcastGroup`), and banning a member.
@@ -72,7 +72,7 @@ pub enum GroupConfirmAction {
     /// lines 15286 / 15289).
     ClearPaymentInfo,
     RemoveSavedGif {
-        file_id: quill::ids::FileId,
+        file_id: oxi::ids::FileId,
     },
     /// Subsection tabs: the tab menu's "Delete" — `deleteForumTopic`
     /// (schema 1.8.67, line 12736) for the dialog's chat.

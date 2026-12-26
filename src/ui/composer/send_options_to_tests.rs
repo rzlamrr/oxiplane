@@ -2,25 +2,25 @@
 //! a die, a location) carries its destination's own "send silently"
 //! choice, and none of the open chat's pending schedule or effect. Over
 //! the `ready-composer-bars` demo; nothing is sent.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::composer::ComposerScheduling;
+use oxi::composer::ComposerScheduling;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-composer-bars");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
@@ -36,7 +36,7 @@ fn a_share_does_not_take_the_open_chats_composer_choices(cx: &mut TestAppContext
         let Some(other) = app
             .session()
             .and_then(|session| session.chats.keys().copied().find(|id| *id != open.0))
-            .map(quill::ids::ChatId)
+            .map(oxi::ids::ChatId)
         else {
             panic!("the demo has another chat");
         };

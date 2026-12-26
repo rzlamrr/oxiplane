@@ -1,5 +1,5 @@
 //! The repeat period of the schedule picker, the shortcut commands and the
-//! automatic emoji replacement, on a demo `QuillApp` (gpui-kit's test
+//! automatic emoji replacement, on a demo `OxiApp` (gpui-kit's test
 //! support needs the `demo-capture` feature). Nothing is sent: the demo
 //! session has no sender.
 #![cfg(feature = "demo-capture")]
@@ -8,40 +8,40 @@ use crate::ui::actions::{
     ArchiveOpenChat, JustSend, ScheduleSend, SendSilently, ShowAdminLog, ShowScheduledMessages,
     ToggleLinkPreview,
 };
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::{apply_custom_bindings, bind_keys};
 use crate::ui::scheduled::{ScheduleTarget, picker_value};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::composer::ComposerScheduling;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::settings::CustomKeybinding;
-use quill::telegram::envelope::ChannelMemberStatus;
+use oxi::composer::ComposerScheduling;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::settings::CustomKeybinding;
+use oxi::telegram::envelope::ChannelMemberStatus;
 
 const OPEN: ChatId = ChatId(11);
 const CHANNEL: ChatId = ChatId(13);
 const DAY: i32 = 86_400;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, cx| {
         for _ in 0..2 {
@@ -52,7 +52,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn set_premium(app: &mut QuillApp, premium: bool) {
+fn set_premium(app: &mut OxiApp, premium: bool) {
     app.demo_session
         .as_mut()
         .expect("demo session")
@@ -63,10 +63,10 @@ fn set_premium(app: &mut QuillApp, premium: bool) {
 /// Open the composer's picker at a valid time and confirm it with `repeat`
 /// chosen, as the menu does.
 fn schedule_with_repeat(
-    app: &mut QuillApp,
+    app: &mut OxiApp,
     repeat: i32,
     window: &mut gpui_kit::Window,
-    cx: &mut gpui_kit::Context<QuillApp>,
+    cx: &mut gpui_kit::Context<OxiApp>,
 ) {
     cx.set_global(WallClock::chicago_repeated_hour());
     app.open_schedule_picker(ScheduleTarget::Composer, window, cx);
@@ -129,7 +129,7 @@ fn the_repeat_row_is_not_offered_when_rescheduling(cx: &mut TestAppContext) {
         set_premium(app, true);
         assert!(app.repeat_offered(ScheduleTarget::Composer));
         assert!(!app.repeat_offered(ScheduleTarget::RescheduleSelected));
-        assert!(!app.repeat_offered(ScheduleTarget::Reschedule(quill::ids::MessageId(5))));
+        assert!(!app.repeat_offered(ScheduleTarget::Reschedule(oxi::ids::MessageId(5))));
         // A forward of several messages cannot repeat; no forward at all
         // means there is nothing to repeat.
         assert!(!app.repeat_offered(ScheduleTarget::Share));
@@ -335,7 +335,7 @@ fn nothing_is_replaced_inside_code(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, window, cx| {
         app.composer.update(cx, |input, cx| input.focus(window, cx));
         // The next typed text is monospace.
-        app.toggle_composer_tag(quill::composer_doc::ComposerTag::Code, window, cx);
+        app.toggle_composer_tag(oxi::composer_doc::ComposerTag::Code, window, cx);
     });
     vcx.simulate_input("<3");
     let (text, spans) = app.read_with(vcx, |app, cx| {
@@ -349,9 +349,9 @@ fn nothing_is_replaced_inside_code(cx: &mut TestAppContext) {
 }
 
 /// A photo still being sent as the newest message of the open chat.
-fn pending_photo(app: &mut QuillApp, caption: &str) -> quill::ids::MessageId {
-    use quill::telegram::envelope::{MessageContent, PhotoContent};
-    let id = quill::ids::MessageId(90_000_000_001);
+fn pending_photo(app: &mut OxiApp, caption: &str) -> oxi::ids::MessageId {
+    use oxi::telegram::envelope::{MessageContent, PhotoContent};
+    let id = oxi::ids::MessageId(90_000_000_001);
     let history = app
         .demo_session
         .as_mut()
@@ -367,7 +367,7 @@ fn pending_photo(app: &mut QuillApp, caption: &str) -> quill::ids::MessageId {
         .clone();
     message.id = id;
     message.is_outgoing = true;
-    message.send = quill::state::SendState::Unconfirmed;
+    message.send = oxi::state::SendState::Unconfirmed;
     message.media_album_id = 0;
     message.forward_info = None;
     message.content = MessageContent::Photo(PhotoContent {
@@ -412,9 +412,9 @@ fn up_keeps_scrolling_while_a_reply_is_pending(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, window, cx| {
         pending_photo(app, "on its way");
         app.chat_ui
-            .set_reply(Some(quill::composer::ComposerReplyTo::new(
+            .set_reply(Some(oxi::composer::ComposerReplyTo::new(
                 OPEN,
-                quill::ids::MessageId(1),
+                oxi::ids::MessageId(1),
             )));
         app.composer.update(cx, |input, cx| input.focus(window, cx));
     });

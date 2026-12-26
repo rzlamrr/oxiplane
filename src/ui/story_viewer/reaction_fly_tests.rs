@@ -1,16 +1,16 @@
 //! The story viewer's selector plays its reactions, a pick flies to the
 //! heart, and the heart shows what was chosen.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::premium_hub::PremiumFeature;
-use quill::premium_hub::promo::{PreviewOpen, PromoFeature, PromoPage};
-use quill::sticker_playback::player::DecodedFrames;
+use oxi::premium_hub::PremiumFeature;
+use oxi::premium_hub::promo::{PreviewOpen, PromoFeature, PromoPage};
+use oxi::sticker_playback::player::DecodedFrames;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -27,8 +27,8 @@ fn sticker(file: i32, name: &str) -> String {
 }
 
 /// TDLib's `getEmojiReaction` answer for the reaction, with its stickers.
-fn answer_fire(session: &mut quill::state::Session) {
-    let extra = session.request(quill::state::RequestPurpose::GetEmojiReaction, None);
+fn answer_fire(session: &mut oxi::state::Session) {
+    let extra = session.request(oxi::state::RequestPurpose::GetEmojiReaction, None);
     session.stickers.reaction_art.asked(FIRE, extra);
     let clip = sticker(CLIP, "demo-reaction-center.tgs");
     let burst = sticker(BURST, "demo-star-burst.tgs");
@@ -36,10 +36,10 @@ fn answer_fire(session: &mut quill::state::Session) {
         r#"{{"@type":"emojiReaction","@extra":"{}","emoji":"{FIRE}","title":"","is_active":true,"appear_animation":{clip},"select_animation":{clip},"center_animation":{clip},"around_animation":{burst}}}"#,
         extra.0
     );
-    let sink: Arc<dyn quill::diagnostics::DiagnosticSink> =
-        Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        Arc::new(oxi::diagnostics::MemorySink::new());
     let seq = std::sync::atomic::AtomicU64::new(session.last_seq);
-    let parsed = quill::telegram::client::copy_and_parse(&json, &seq, &sink);
+    let parsed = oxi::telegram::client::copy_and_parse(&json, &seq, &sink);
     session.apply(parsed.expect("an answer"));
 }
 
@@ -52,7 +52,7 @@ fn frames(vcx: &mut VisualTestContext) {
 
 /// Frames until the clips asked for have opened and drawn: their workers are
 /// real threads, which a busy machine runs late.
-fn settle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn settle(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for _ in 0..3 {
         frames(vcx);
         app.read_with(vcx, |app, _| app.players.stickers.settle());
@@ -62,13 +62,13 @@ fn settle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 }
 
 /// A photo story with the selector open on one reaction that has stickers.
-fn selector(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn selector(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-story-photo");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         for file in [CLIP, BURST] {
             view.read(cx).players.stickers.set_fixture(
                 file,
@@ -91,19 +91,19 @@ fn selector(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
             }
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, _| window.activate_window());
     frames(&mut vcx);
     app.update(&mut vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         answer_fire(session);
-        session.stories.available_reactions = quill::state::fetch::Fetch::Ready(vec![
-            quill::telegram::envelope::StoryAvailableReactionView {
-                kind: quill::telegram::envelope::StoryAvailableReactionKind::Emoji(FIRE.into()),
+        session.stories.available_reactions = oxi::state::fetch::Fetch::Ready(vec![
+            oxi::telegram::envelope::StoryAvailableReactionView {
+                kind: oxi::telegram::envelope::StoryAvailableReactionKind::Emoji(FIRE.into()),
                 needs_premium: false,
             },
         ]);
@@ -152,7 +152,7 @@ fn a_picked_story_reaction_plays_flies_and_stands_in_for_the_heart(cx: &mut Test
             .expect("a story");
         let session = app.demo_session.as_mut().expect("demo session");
         let story = session.stories.stories.get_mut(&key).expect("loaded");
-        story.chosen_reaction = Some(quill::telegram::envelope::StoryReaction::Emoji(FIRE.into()));
+        story.chosen_reaction = Some(oxi::telegram::envelope::StoryReaction::Emoji(FIRE.into()));
         cx.notify();
     });
     settle(&app, &mut vcx);
@@ -161,7 +161,7 @@ fn a_picked_story_reaction_plays_flies_and_stands_in_for_the_heart(cx: &mut Test
 
 /// `by` of viewer time: the flight's clock and the sticker players' move
 /// together, painted every 100 ms.
-fn play(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, by: Duration) {
+fn play(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, by: Duration) {
     let step = Duration::from_millis(100);
     let mut passed = Duration::ZERO;
     while passed < by {
@@ -180,7 +180,7 @@ fn pointing_at_a_story_reaction_again_plays_it_again(cx: &mut TestAppContext) {
     let (app, mut vcx) = selector(cx);
     let cell = vcx.debug_bounds("story-reaction-option-0").expect("cell");
     let away = gpui_kit::point(px(5.), px(5.));
-    let point_at = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, at| {
+    let point_at = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, at| {
         vcx.simulate_mouse_move(at, None, Modifiers::default());
         app.update(vcx, |_, cx| cx.notify());
         settle(app, vcx);
@@ -219,28 +219,28 @@ fn the_same_story_reaction_bursts_every_time(cx: &mut TestAppContext) {
     }
 }
 
-fn custom_option(app: &mut QuillApp, needs_premium: bool) {
+fn custom_option(app: &mut OxiApp, needs_premium: bool) {
     let session = app.demo_session.as_mut().expect("demo session");
     session.stories.custom_emoji_stickers.insert(
         42,
-        quill::telegram::envelope::StickerItem {
+        oxi::telegram::envelope::StickerItem {
             custom_emoji_id: Some(42),
             id: 42,
             set_id: 1,
             emoji: FIRE.into(),
             width: 100,
             height: 100,
-            format: quill::telegram::envelope::StickerFormat::Tgs,
-            file_id: quill::ids::FileId(CLIP),
-            thumb_file_id: Some(quill::ids::FileId(999)),
+            format: oxi::telegram::envelope::StickerFormat::Tgs,
+            file_id: oxi::ids::FileId(CLIP),
+            thumb_file_id: Some(oxi::ids::FileId(999)),
             thumb_width: 100,
             thumb_height: 100,
             premium: None,
         },
     );
-    session.stories.available_reactions = quill::state::fetch::Fetch::Ready(vec![
-        quill::telegram::envelope::StoryAvailableReactionView {
-            kind: quill::telegram::envelope::StoryAvailableReactionKind::CustomEmoji(42),
+    session.stories.available_reactions = oxi::state::fetch::Fetch::Ready(vec![
+        oxi::telegram::envelope::StoryAvailableReactionView {
+            kind: oxi::telegram::envelope::StoryAvailableReactionKind::CustomEmoji(42),
             needs_premium,
         },
     ]);
@@ -280,22 +280,22 @@ fn a_locked_custom_emoji_opens_premium_and_does_not_fly(cx: &mut TestAppContext)
 fn a_story_reaction_that_was_not_sent_does_not_fly(cx: &mut TestAppContext) {
     let (app, mut vcx) = selector(cx);
     // A live driver that does not know the story refuses to send.
-    let sink: Arc<dyn quill::diagnostics::DiagnosticSink> =
-        Arc::new(quill::diagnostics::MemorySink::new());
-    let dir = quill::scratch::unique_dir("quill-story-refused");
-    let credentials = quill::credentials::TelegramCredentials {
+    let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        Arc::new(oxi::diagnostics::MemorySink::new());
+    let dir = oxi::scratch::unique_dir("oxi-story-refused");
+    let credentials = oxi::credentials::TelegramCredentials {
         api_id: 99,
         api_hash: "unit-test-hash-not-for-network".into(),
     };
-    let prepared = quill::connect::prepare_connect(
+    let prepared = oxi::connect::prepare_connect(
         &dir,
-        quill::ids::AccountKey::primary(),
-        &quill::platform::MemorySecretStore::new(),
+        oxi::ids::AccountKey::primary(),
+        &oxi::platform::MemorySecretStore::new(),
         &credentials,
     )
     .expect("prepare");
     let (live, _answers) =
-        quill::connect::LiveConnect::stub(credentials, prepared, sink).expect("stub");
+        oxi::connect::LiveConnect::stub(credentials, prepared, sink).expect("stub");
     app.update(&mut vcx, |app, cx| {
         app.live = Some(live);
         app.pick_story_reaction(FIRE, Some(gpui_kit::point(px(500.), px(400.))), cx);
@@ -329,11 +329,11 @@ fn the_chosen_story_reaction_is_removed_by_keyboard(cx: &mut TestAppContext) {
             .expect("a story");
         let session = app.demo_session.as_mut().expect("demo session");
         let story = session.stories.stories.get_mut(&key).expect("loaded");
-        story.chosen_reaction = Some(quill::telegram::envelope::StoryReaction::Emoji(FIRE.into()));
+        story.chosen_reaction = Some(oxi::telegram::envelope::StoryReaction::Emoji(FIRE.into()));
         cx.notify();
     });
     settle(&app, &mut vcx);
-    let react = quill::lang::tr(quill::lang::keys::Q_MEDIA_REACT).to_string();
+    let react = oxi::lang::tr(oxi::lang::keys::Q_MEDIA_REACT).to_string();
     let reached = (0..60).any(|_| {
         vcx.simulate_keystrokes("tab");
         frames(&mut vcx);
@@ -349,7 +349,7 @@ fn the_chosen_story_reaction_is_removed_by_keyboard(cx: &mut TestAppContext) {
         keystroke: gpui_kit::Keystroke::parse("enter").expect("a key"),
     });
     settle(&app, &mut vcx);
-    let removed = quill::lang::tr(quill::lang::keys::Q_MEDIA_DEMO_SETSTORYREACTION_RUNS_WITH_LIVE);
+    let removed = oxi::lang::tr(oxi::lang::keys::Q_MEDIA_DEMO_SETSTORYREACTION_RUNS_WITH_LIVE);
     app.read_with(&vcx, |app, _| {
         assert_eq!(app.screen.connection.note().text(), removed.to_string());
     });
@@ -358,7 +358,7 @@ fn the_chosen_story_reaction_is_removed_by_keyboard(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_story_flight_ends_with_the_viewer_and_without_focus(cx: &mut TestAppContext) {
     let (app, mut vcx) = selector(cx);
-    let pick = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let pick = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, cx| {
             let from = gpui_kit::point(px(500.), px(400.));
             app.pick_story_reaction(FIRE, Some(from), cx);
@@ -390,7 +390,7 @@ fn a_story_flight_ends_with_the_viewer_and_without_focus(cx: &mut TestAppContext
 fn a_story_reaction_left_halfway_still_plays_on_the_next_visit(cx: &mut TestAppContext) {
     let (app, mut vcx) = selector(cx);
     let cell = vcx.debug_bounds("story-reaction-option-0").expect("cell");
-    let point_at = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, at| {
+    let point_at = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, at| {
         vcx.simulate_mouse_move(at, None, Modifiers::default());
         app.update(vcx, |_, cx| cx.notify());
         settle(app, vcx);

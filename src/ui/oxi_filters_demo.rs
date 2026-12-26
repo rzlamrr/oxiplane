@@ -1,14 +1,14 @@
 //! Screenshot demo for message filters (`oxi_filters`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::oxi::filters::RegexFilter;
-use quill::settings_catalog::Page;
+use oxi::ids::ChatId;
+use oxi::oxi::filters::RegexFilter;
+use oxi::settings_catalog::Page;
 
-impl QuillApp {
-    /// Demo: chat 11 with two filters: `QUILL_DEMO_FILTERS=list` its filter
+impl OxiApp {
+    /// Demo: chat 11 with two filters: `OXI_DEMO_FILTERS=list` its filter
     /// box, `settings` the page in Settings, anything else the chat.
     fn demo_ready_message_filters(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let chat = ChatId(11);
@@ -18,7 +18,7 @@ impl QuillApp {
             rules.put(RegexFilter::new("(?i)hello|waiting", None));
             rules.put(RegexFilter::new("(?i)casino|airdrop", None));
         });
-        match std::env::var("QUILL_DEMO_FILTERS").as_deref() {
+        match std::env::var("OXI_DEMO_FILTERS").as_deref() {
             Ok("list") => self.open_message_filters(Some(chat), cx),
             Ok("settings") => self.open_settings(Some(Page::Oxi), cx),
             _ => {}
@@ -31,5 +31,5 @@ crate::ui::screenshot_demo::register_demos![
         "ready-message-filters",
         "screenshot demo — message filters"
     )
-    .setup(QuillApp::demo_ready_message_filters),
+    .setup(OxiApp::demo_ready_message_filters),
 ];

@@ -138,7 +138,7 @@ fn group_info_from_a_chat_window_is_about_that_windows_topic(cx: &mut TestAppCon
     assert_eq!(page["topic_id"]["forum_topic_id"], TALK);
     forum.update(|app, window, cx| {
         app.shared_media_menu_action(
-            quill::state::MediaMenuItem::GoToMessage,
+            oxi::state::MediaMenuItem::GoToMessage,
             MessageId(2_001),
             FileId(2_001),
             window,
@@ -180,7 +180,7 @@ fn closing_a_members_profile_keeps_the_panels_chat_and_topic(cx: &mut TestAppCon
     for close in [true, false] {
         forum.update(|app, window, cx| {
             app.open_avatar_profile(
-                quill::telegram::envelope::MessageSender::User { user_id: 55 },
+                oxi::telegram::envelope::MessageSender::User { user_id: 55 },
                 window,
                 cx,
             )

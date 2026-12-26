@@ -3,12 +3,12 @@
 # Usage: scripts/macos-sticker-smoke.sh [binary] [evidence-directory]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BINARY="${1:-$ROOT/target/debug/quill}"
-OUT="${2:-$(mktemp -d /tmp/quill-sticker-evidence.XXXXXX)}"
+BINARY="${1:-$ROOT/target/debug/oxi}"
+OUT="${2:-$(mktemp -d /tmp/oxi-sticker-evidence.XXXXXX)}"
 [[ "$(uname -s)" == Darwin ]]
 # Native reads, actions and captures target only the owned fixture PID.
 mkdir -p "$OUT"
-TMP="$(mktemp -d /tmp/quill-sticker-smoke.XXXXXX)"
+TMP="$(mktemp -d /tmp/oxi-sticker-smoke.XXXXXX)"
 APP_PID=''
 cleanup() { if [[ -n "$APP_PID" ]]; then kill "$APP_PID" 2>/dev/null || true; fi; rm -rf "$TMP"; }
 trap cleanup EXIT
@@ -78,10 +78,10 @@ SWIFT
 swiftc "$TMP/check.swift" -o "$TMP/check"
 cd "$ROOT"
 for mode in on off; do
-  rm -f "$OUT/.quill-ready-ready-sticker-playback"
-  QUILL_DEMO_LINGER_MS=30000 QUILL_DEMO_LOOP_STICKERS="$mode" "$BINARY" --screenshot-demo ready-sticker-playback "$OUT" > "$OUT/app-$mode.log" 2>&1 &
+  rm -f "$OUT/.oxi-ready-ready-sticker-playback"
+  OXI_DEMO_LINGER_MS=30000 OXI_DEMO_LOOP_STICKERS="$mode" "$BINARY" --screenshot-demo ready-sticker-playback "$OUT" > "$OUT/app-$mode.log" 2>&1 &
   APP_PID=$!
-  for _ in {1..40}; do [[ -f "$OUT/.quill-ready-ready-sticker-playback" ]] && break; sleep 0.1; done
+  for _ in {1..40}; do [[ -f "$OUT/.oxi-ready-ready-sticker-playback" ]] && break; sleep 0.1; done
   WINDOW_ID="$("$TMP/check" window "$APP_PID")"
   [[ -n "$WINDOW_ID" ]]
   for frame in a b c; do screencapture -x -o -l "$WINDOW_ID" "$OUT/$mode-picker-$frame.png"; sleep 0.2; done

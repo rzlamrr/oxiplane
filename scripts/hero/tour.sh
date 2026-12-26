@@ -5,7 +5,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-H="${TMPDIR:-/tmp}/quill-hero"
+H="${TMPDIR:-/tmp}/oxi-hero"
 CAP=/Applications/Cap.app/Contents/MacOS/cap-cli
 OUT="$1"
 # The window sits just under the menu bar of a 1512x982-point laptop screen.
@@ -18,16 +18,16 @@ scrl() { "$H/scroll" "$1" "$2"; }
 pkill -f 'screenshot-demo ready-showcase' || true
 sleep 1
 cd "$ROOT"
-QUILL_DEMO_HIDE_STATUS=1 QUILL_DEMO_WINDOW_ORIGIN=$OX,$OY QUILL_DEMO_WINDOW_SIZE=1400x900 \
-  QUILL_DEMO_SHOWCASE=chat QUILL_DEMO_THEME=dark QUILL_DEMO_LINGER_MS=600000 \
-  target/release/quill --screenshot-demo ready-showcase "$H/out" >/dev/null 2>&1 &
+OXI_DEMO_HIDE_STATUS=1 OXI_DEMO_WINDOW_ORIGIN=$OX,$OY OXI_DEMO_WINDOW_SIZE=1400x900 \
+  OXI_DEMO_SHOWCASE=chat OXI_DEMO_THEME=dark OXI_DEMO_LINGER_MS=600000 \
+  target/release/oxi --screenshot-demo ready-showcase "$H/out" >/dev/null 2>&1 &
 sleep 4
 cliclick c:"$(P 700 12)" # bring the window to the front
 WIN=$("$CAP" record windows --json | python3 -c "
 import json, sys
 d = json.load(sys.stdin)
 ws = d if isinstance(d, list) else d.get('windows', d)
-print([w['id'] for w in ws if w['ownerName'] == 'quill' and w['bounds']['x'] == $OX][0])")
+print([w['id'] for w in ws if w['ownerName'] == 'oxi' and w['bounds']['x'] == $OX][0])")
 rm -rf "$OUT"
 "$CAP" record start --window "$WIN" --fps 60 --duration 58 --path "$OUT" >"$H/cap-record.log" 2>&1 &
 REC=$!

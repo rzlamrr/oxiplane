@@ -2,10 +2,10 @@
 //! chip is never an empty pill. On the reaction chips demo.
 
 use super::reaction_chip_tests::{add_thumb, bounds, open, play_for, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Bounds, Entity, Pixels, TestAppContext, VisualTestContext, point, px};
-use quill::ids::{ChatId, ChatMessage, MessageId};
-use quill::state::ReactionChoice;
+use oxi::ids::{ChatId, ChatMessage, MessageId};
+use oxi::state::ReactionChoice;
 use std::time::Duration;
 
 const CHAT: ChatId = ChatId(11);
@@ -34,7 +34,7 @@ fn sprites(vcx: &mut VisualTestContext, side: f32) -> Vec<(Bounds<Pixels>, Bound
     })
 }
 
-fn list(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> Bounds<Pixels> {
+fn list(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> Bounds<Pixels> {
     app.read_with(vcx, |app, _| {
         app.history.viewport.get().expect("painted").full
     })
@@ -66,7 +66,7 @@ fn a_burst_passes_its_bubble_and_stops_at_the_list(cx: &mut TestAppContext) {
 }
 
 /// While the picked emoji flies: what the chip itself paints.
-fn pick(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, emoji: &str) {
+fn pick(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, emoji: &str) {
     app.update(vcx, |app, cx| {
         app.pick_reaction(
             CHAT,

@@ -25,16 +25,16 @@ unchecked_time_subtraction = "deny"
 indexing_slicing = "deny"
 
 [package]
-name = "quill"
+name = "oxi"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
-description = "Quill, an independent, unofficial Telegram desktop client built on GPUI and TDLib"
-repository = "https://github.com/shinycake/quill"
+description = "Oxiplane, an independent, unofficial Telegram desktop client built on GPUI and TDLib"
+repository = "https://github.com/rzlamrr/oxiplane"
 publish = false
-# quill-cli is a small helper; `cargo run` means the app.
-default-run = "quill"
+# oxi-cli is a small helper; `cargo run` means the app.
+default-run = "oxi"
 
 [lints]
 workspace = true
@@ -79,7 +79,7 @@ ui = [
     "dep:tiny-skia",
     "dep:gpui_platform_macos",
     "dep:gpui_platform_windows",
-    "dep:quill-flag-font",
+    "dep:oxi-flag-font",
     "dep:objc2-image-io",
     "dep:objc2-core-graphics",
     "dep:objc2-core-foundation",
@@ -92,10 +92,10 @@ ui = [
     "dep:futures-lite",
 ]
 # Development only: `--screenshot-demo` also rasterizes the window in-process
-# when QUILL_DEMO_CAPTURE=<file.png> is set (no screen-recording permission).
+# when OXI_DEMO_CAPTURE=<file.png> is set (no screen-recording permission).
 demo-capture = ["ui", "gpui-kit/test-support"]
 # Developer frame profiling: GPUI frame histograms + debug overlay
-# (QUILL_FRAME_PROFILE=<report path>). See src/ui/frame_profile.rs.
+# (OXI_FRAME_PROFILE=<report path>). See src/ui/frame_profile.rs.
 frame-profiler = ["ui", "gpui-kit/profiler"]
 
 [dependencies]
@@ -118,12 +118,12 @@ rand = "0.10"
 # Window handles: macOS sharing type, Windows display affinity (capture blocking).
 raw-window-handle = { version = "0.6.2", optional = true }
 serde = { version = "1", features = ["derive"] }
-# preserve_order: `quill agent connect --yes` rewrites the user's MCP config
+# preserve_order: `oxi agent connect --yes` rewrites the user's MCP config
 # with its keys in their order. GPUI turns it on too, but core builds need it.
 serde_json = { version = "1", features = ["preserve_order"] }
 semver = "1"
 # Call noise suppression (docs/decisions/call-capture.md): RNNoise ported to
-# Rust, run on Quill's own 10 ms microphone frames before tgcalls encodes
+# Rust, run on Oxiplane's own 10 ms microphone frames before tgcalls encodes
 # them. Pure Rust; the library only, not its command-line tool.
 nnnoiseless = { version = "0.5.2", default-features = false }
 # Wallpaper patterns: Telegram ships them as (gzipped) SVG. Already in the
@@ -148,11 +148,11 @@ smallvec = { version = "1", optional = true }
 # decorator names GPUI's oneshot receiver type. Already in the lockfile via GPUI.
 futures-channel = "0.3"
 # Mini apps (docs/decisions/codex-miniapp-webview.md): the wire types shared
-# with the quill-webview helper process.
-quill-webview-protocol = { path = "crates/webview-protocol" }
+# with the oxi-webview helper process.
+oxi-webview-protocol = { path = "crates/webview-protocol" }
 # The panic-guard count, shared with the vendored Windows platform crate so a
 # panic it catches is not filed as a crash (docs/decisions/gpui-fork-panics.md).
-quill-panic-guard = { path = "crates/panic-guard" }
+oxi-panic-guard = { path = "crates/panic-guard" }
 # Screenshot demos and kit dialogs register themselves next to their code
 # (docs/decisions/codex-refactor-1.md, codex-refactor-2.md). Already in the
 # lockfile via GPUI.
@@ -209,7 +209,7 @@ optional = true
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 libloading = "0.9"
 libc = "0.2"
-quill-calls-sys = { path = "crates/quill-calls-sys" }
+oxi-calls-sys = { path = "crates/quill-calls-sys" }
 tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 # Verifies the Ed25519 signature on update packages (src/update_install/signature.rs).
@@ -306,7 +306,7 @@ objc2-user-notifications = { version = "0.3", optional = true }
 # Send Location's "where am I" and the pin's address (src/ui/location_picker/geolocation/macos.rs).
 objc2-core-location = { version = "0.3.2", optional = true, default-features = false, features = ["std", "block2", "CLLocationManager", "CLLocationManagerDelegate", "CLLocation", "CLGeocoder", "CLPlacemark", "CLError"] }
 # OS notifications: the inline reply field and the sender picture ride beside
-# GPUI's `SystemNotification` through the Quill patch in the vendored platform
+# GPUI's `SystemNotification` through the Oxiplane patch in the vendored platform
 # crate (`notification_extras`, docs/decisions/codex-notify-native.md). Same
 # crate GPUI already links.
 gpui_platform_macos = { version = "=0.3.0", optional = true, default-features = false, features = ["font-kit"] }
@@ -322,17 +322,17 @@ unicode-bidi-mirroring = "0.4"
 ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
 # Turns on the test-only branches of the library (private media-cache root) for
 # every test target, including the binary's tests.
-quill = { path = ".", default-features = false, features = ["test-support"] }
+oxi = { path = ".", default-features = false, features = ["test-support"] }
 
 [[bin]]
-name = "quill"
+name = "oxi"
 path = "src/main.rs"
 
-# The console-subsystem front for `quill agent` on Windows: quill.exe is a GUI
+# The console-subsystem front for `oxi agent` on Windows: oxi.exe is a GUI
 # program there, so a terminal neither waits for it nor gets its exit code.
 # Uses only std; see src/cli_shim.rs.
 [[bin]]
-name = "quill-cli"
+name = "oxi-cli"
 path = "src/cli_shim.rs"
 
 [profile.release]
@@ -342,7 +342,7 @@ strip = "debuginfo"
 
 # Local iteration: keep only line tables in the top crate and strip debuginfo
 # from external dependencies entirely (workspace path deps like
-# quill-calls-sys keep line tables — Cargo ignores package overrides for
+# oxi-calls-sys keep line tables — Cargo ignores package overrides for
 # workspace members). Release profile is untouched; use
 # `--profile debugging` (full debuginfo) when real debug info is needed.
 [profile.dev]
@@ -365,7 +365,7 @@ embed-resource = "3"
 
 [target.'cfg(windows)'.dependencies]
 # The flags Windows' emoji font lacks (docs/decisions/windows-flags.md).
-quill-flag-font = { path = "crates/flag-font", optional = true }
+oxi-flag-font = { path = "crates/flag-font", optional = true }
 # Wide strings for the agent pipe's security descriptor (src/pipe_security.rs).
 widestring = "1"
 # Local time zone offsets; secret chats kept out of screen capture.
@@ -382,7 +382,7 @@ windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Globalizati
 # `IAsyncOperation` of the generated WinRT methods lives here, not in `windows`.
 windows-future = "0.3"
 # OS notifications: the inline reply field and the sender picture ride beside
-# GPUI's `SystemNotification` through the Quill patch in the vendored platform
+# GPUI's `SystemNotification` through the Oxiplane patch in the vendored platform
 # crate (`notification_extras`, docs/decisions/codex-notify-native.md). Same
 # crate GPUI already links.
 gpui_platform_windows = { version = "=0.3.0", optional = true, default-features = false }

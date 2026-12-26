@@ -1,23 +1,23 @@
 //! Single running instance per account-data directory (tdesktop's
 //! `Core::Sandbox` local-socket handshake, `core/sandbox.cpp`).
 //!
-//! Two Quill processes on one TDLib database would fight over its lock, so
+//! Two Oxiplane processes on one TDLib database would fight over its lock, so
 //! the first process to start owns a local socket (a Unix domain socket in
 //! the app data directory, a named pipe on Windows). A later launch connects,
 //! forwards its argv, and exits; the owner raises its window and opens any
 //! forwarded Telegram links.
 //!
 //! Wire protocol (one short-lived connection per launch): the client sends
-//! the header line `quill-ipc 2`, then one line per forwarded argument, then
+//! the header line `oxi-ipc 2`, then one line per forwarded argument, then
 //! an empty line. The owner answers `queued` once it holds the arguments,
 //! then `ok` when its UI thread beats, or `stuck` after [`UI_ANSWER`]. A
 //! connection that does not say `queued` in [`ACK_TIMEOUT`], or says
 //! `stuck`, means the owner is hung; the caller refuses to start a second
-//! instance rather than risk the database. A `quill-ipc 1` owner rejects
+//! instance rather than risk the database. A `oxi-ipc 1` owner rejects
 //! the new header, so the client tries the old one, which an owner answers
 //! with `ok` alone.
 //!
-//! The header `quill-agent 1` instead opens a long-lived agent connection
+//! The header `oxi-agent 1` instead opens a long-lived agent connection
 //! (see [`crate::agent::server`]); the rest of this file does not change for
 //! it.
 //!
@@ -42,9 +42,9 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-const HEADER: &str = "quill-ipc 2";
+const HEADER: &str = "oxi-ipc 2";
 /// The protocol before the owner checked its UI thread: one `ok`.
-const LEGACY_HEADER: &str = "quill-ipc 1";
+const LEGACY_HEADER: &str = "oxi-ipc 1";
 /// How long a launch waits for the owner to take its arguments.
 const ACK_TIMEOUT: Duration = Duration::from_secs(3);
 /// How long the owner waits for its UI thread before it says it is stuck:
@@ -101,13 +101,13 @@ fn digest_of(text: &str) -> String {
 impl Endpoint {
     #[cfg(unix)]
     pub fn for_root(root: &Path) -> Self {
-        let preferred = root.join("quill.sock");
+        let preferred = root.join("oxi.sock");
         let path = if preferred.as_os_str().len() <= MAX_SOCKET_PATH {
             preferred
         } else {
             // Long home directories overflow `sun_path`; the per-user temp
             // dir is short on macOS (`$TMPDIR`) and `/tmp` elsewhere.
-            std::env::temp_dir().join(format!("quill-{}.sock", root_digest(root)))
+            std::env::temp_dir().join(format!("oxi-{}.sock", root_digest(root)))
         };
         Self { path }
     }
@@ -117,7 +117,7 @@ impl Endpoint {
         let canonical = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
         Self {
             pipe: format!(
-                "quill-{}.ipc",
+                "oxi-{}.ipc",
                 digest_of(&windows_root_key(&canonical.to_string_lossy()))
             ),
         }
@@ -148,13 +148,13 @@ pub enum Acquired {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Launch {
-    /// Handed to the running Quill: exit.
+    /// Handed to the running Oxiplane: exit.
     Forwarded,
-    /// This process is the only Quill.
+    /// This process is the only Oxiplane.
     Primary,
-    /// A Quill is running and does not answer: say so and exit.
+    /// A Oxiplane is running and does not answer: say so and exit.
     OwnerStuck,
-    /// The endpoint could not be used; Quill starts anyway.
+    /// The endpoint could not be used; Oxiplane starts anyway.
     Unchecked,
 }
 
@@ -296,7 +296,7 @@ fn forward_with(endpoint: &Endpoint, header: &str, args: &[String]) -> Forward {
     let message = encode_message(header, args);
     let (tx, rx) = mpsc::channel();
     // No thread: `tx` is dropped with the closure and the waits below end.
-    let _ = crate::thread_guard::spawn_guarded("quill-single-instance-send", move || {
+    let _ = crate::thread_guard::spawn_guarded("oxi-single-instance-send", move || {
         let mut stream = stream;
         // An owner over its client cap says `busy` and closes before it
         // reads, so the write can fail with that answer waiting to be read.
@@ -541,7 +541,7 @@ fn serve(
     let _ = out.write_all(b"queued\n");
     let _ = out.flush();
     // Closing without an answer would read as a dead owner, and the launch
-    // would start a second Quill on this profile.
+    // would start a second Oxiplane on this profile.
     let answered = match (&mark, deadline) {
         (Some(mark), Some(deadline)) => owner.ui.answered_by(mark, deadline, owner.clock),
         _ => true,
@@ -595,7 +595,7 @@ fn acquire_as(
         let answers = match forward(endpoint, args) {
             Forward::Delivered => return Ok(Acquired::Forwarded),
             Forward::Unresponsive => return Err(not_responding()),
-            // Not "not responding": the owner was never asked. Quill starts
+            // Not "not responding": the owner was never asked. Oxiplane starts
             // unchecked, as when the endpoint cannot be used.
             Forward::NotSent => return Err(io::Error::other("could not start the sender thread")),
             Forward::NoOwner => break,
@@ -653,7 +653,7 @@ fn acquire_as(
     // Agents read this launch's token once the socket can take them.
     crate::agent::access::publish_token();
     let on_launch: Arc<dyn Fn(Vec<String>) + Send + Sync> = Arc::new(on_launch);
-    crate::thread_guard::spawn_guarded("quill-single-instance", move || {
+    crate::thread_guard::spawn_guarded("oxi-single-instance", move || {
         let slots = ClientSlots::default();
         for stream in listener.incoming() {
             let stream = match stream {
@@ -668,7 +668,7 @@ fn acquire_as(
             };
             let on_launch = Arc::clone(&on_launch);
             // A client that connects and stalls must not block others.
-            let _ = crate::thread_guard::spawn_guarded("quill-single-instance-client", move || {
+            let _ = crate::thread_guard::spawn_guarded("oxi-single-instance-client", move || {
                 serve(stream, slot, &*on_launch, owner)
             });
         }
@@ -679,7 +679,7 @@ fn acquire_as(
 #[cfg(test)]
 mod tests {
     #[test]
-    fn a_silent_owner_is_stuck_and_any_other_failure_starts_quill() {
+    fn a_silent_owner_is_stuck_and_any_other_failure_starts_oxi() {
         use std::io::{Error, ErrorKind};
         let after = |result: std::io::Result<Acquired>| Launch::after(&result);
         assert_eq!(
@@ -722,7 +722,7 @@ mod tests {
     use std::time::Duration;
 
     fn temp_root(tag: &str) -> std::path::PathBuf {
-        crate::scratch::process_dir(&format!("quill-si-{tag}"))
+        crate::scratch::process_dir(&format!("oxi-si-{tag}"))
     }
 
     #[test]
@@ -1019,7 +1019,7 @@ mod tests {
     }
 
     #[test]
-    fn a_launch_from_an_older_quill_gets_its_single_ok() {
+    fn a_launch_from_an_older_oxi_gets_its_single_ok() {
         let (ui, clock) = (heartbeat(), fake_clock());
         ui.start();
         let launched = launch(
@@ -1032,7 +1032,7 @@ mod tests {
     }
 
     #[test]
-    fn a_launch_reaches_an_older_quill_that_answers_ok_alone() {
+    fn a_launch_reaches_an_older_oxi_that_answers_ok_alone() {
         use interprocess::local_socket::{ListenerOptions, prelude::*};
         use std::io::Write;
         let endpoint = Endpoint::for_root(&temp_root("legacy-owner"));
@@ -1043,7 +1043,7 @@ mod tests {
             .create_sync()
             .unwrap();
         let (tx, rx) = mpsc::channel();
-        // An owner from before `quill-ipc 2`: it drops any other header.
+        // An owner from before `oxi-ipc 2`: it drops any other header.
         std::thread::spawn(move || {
             for stream in listener.incoming() {
                 let stream = stream.unwrap();
@@ -1068,7 +1068,7 @@ mod tests {
         use super::decode_message;
         assert_eq!(decode_message(&b"GET / HTTP/1.1\r\n\r\n"[..]), None);
         assert_eq!(
-            decode_message(&b"quill-ipc 2\ntg://a\n\nignored\n"[..]),
+            decode_message(&b"oxi-ipc 2\ntg://a\n\nignored\n"[..]),
             Some(vec!["tg://a".to_string()])
         );
     }

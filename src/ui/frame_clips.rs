@@ -8,7 +8,7 @@ use super::super::video_player::FrameRequested;
 use super::super::video_player::pacing::{FrameRequest, request_policy};
 use super::{AppGate, ClockTiming, assume_active, content_frame, tick_wanted};
 use gpui_kit::*;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Duration;
@@ -344,17 +344,17 @@ pub(in crate::ui) fn video_request_done(requested: &FrameRequested, target: Enti
 /// already now, or the due time is unknown, the next display frame is
 /// asked for at once (`pacing::request_policy`).
 ///
-/// Unlike [`QuillApp::request_animation_tick`] it runs at the display's own
+/// Unlike [`OxiApp::request_animation_tick`] it runs at the display's own
 /// rate, so the picture lands on the vsync it is due for. GPUI caps an
 /// unfocused window's next-frame callbacks at its `inactive_frame_interval`
-/// (`window_frame::INACTIVE_FRAME_INTERVAL` for Quill's main and chat
+/// (`window_frame::INACTIVE_FRAME_INTERVAL` for Oxiplane's main and chat
 /// windows; `None` for Picture-in-Picture's).
 ///
 /// Nothing is asked behind another app unless the clip has sound (or
 /// `keep_alive`), like the animation clock: frames are asked while any
-/// Quill window is active ([`AppGate`]), not only the clip's own. Asked
+/// Oxiplane window is active ([`AppGate`]), not only the clip's own. Asked
 /// only while its own window was, a clip froze once its window lost focus
-/// to another Quill window: its last asks were refused, and nothing drew
+/// to another Oxiplane window: its last asks were refused, and nothing drew
 /// its window again.
 pub(crate) fn request_video_frame(
     target: EntityId,

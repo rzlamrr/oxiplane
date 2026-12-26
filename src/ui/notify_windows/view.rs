@@ -3,15 +3,15 @@
 //! and the reply field), its `HideAllButton`, and the settings' sample
 //! (`NotificationsCount::SampleWidget`).
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::notify::custom::{MIN_HEIGHT, PHOTO_POS, PHOTO_SIZE};
+use oxi::lang::{keys, tr};
+use oxi::notify::custom::{MIN_HEIGHT, PHOTO_POS, PHOTO_SIZE};
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -29,9 +29,9 @@ const MEDIA_RIGHT: f32 = 28.0;
 const TEXT_RIGHT: f32 = 28.0;
 const TEXT_RIGHT_WITH_MEDIA: f32 = MEDIA_RIGHT + MEDIA_SIZE + 8.0;
 
-/// The Quill logo for a notification that hides its sender (tdesktop
+/// The Oxiplane logo for a notification that hides its sender (tdesktop
 /// `hiddenUserpicPlaceholder`, the app logo).
-static LOGO_PNG: &[u8] = include_bytes!("../../../assets/icons/hicolor/128x128/apps/quill.png");
+static LOGO_PNG: &[u8] = include_bytes!("../../../assets/icons/hicolor/128x128/apps/oxi.png");
 
 #[derive(Clone)]
 pub(super) enum Content {
@@ -75,11 +75,11 @@ pub(in crate::ui) struct NotifyView {
     /// The open reply field; `Some` is also what hides the Reply button.
     reply: Option<Entity<TextareaState>>,
     reply_height: Rc<Cell<f32>>,
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
 }
 
 impl NotifyView {
-    pub(super) fn new(id: u64, content: Content, owner: WeakEntity<QuillApp>) -> Self {
+    pub(super) fn new(id: u64, content: Content, owner: WeakEntity<OxiApp>) -> Self {
         Self {
             id,
             content,
@@ -204,7 +204,7 @@ impl NotifyView {
                 .into_any_element()
         };
         let title = if hide_sender {
-            SharedString::from(tr(keys::Q_MISC_QUILL))
+            SharedString::from(tr(keys::Q_MISC_OXI))
         } else {
             title
         };
@@ -410,7 +410,7 @@ impl Render for NotifyView {
                 .into_any_element(),
             Content::Sample => root
                 .child(self.render_message(
-                    tr(keys::Q_MISC_QUILL).into(),
+                    tr(keys::Q_MISC_OXI).into(),
                     tr(keys::NOTIFICATION_SAMPLE).into(),
                     None,
                     None,

@@ -1,25 +1,25 @@
-//! The Touch ID offer on the lock screen waits until Quill is the app in
+//! The Touch ID offer on the lock screen waits until Oxiplane is the app in
 //! front: it would otherwise open the system prompt over whatever else is
 //! active.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::passcode::lock_screen::LockScreen;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn open_locked(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_locked(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("demo app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("demo app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, cx| {
         app.account.passcode.enabled = true;
@@ -30,7 +30,7 @@ fn open_locked(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext)
     (app, vcx)
 }
 
-fn screen(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> LockScreen {
+fn screen(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> LockScreen {
     app.read_with(vcx, |app, _| app.account.passcode.screen)
 }
 

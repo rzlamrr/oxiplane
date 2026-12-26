@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize a QUILL_TRACE_VIDEO=1 stderr log (docs/build.md, "Video diagnostics").
+"""Summarize a OXI_TRACE_VIDEO=1 stderr log (docs/build.md, "Video diagnostics").
 
 Usage: python3 scripts/analyze-video-trace.py <trace.log> [display_hz]
 

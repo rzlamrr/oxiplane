@@ -3,7 +3,7 @@
 
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 
 /// The open box: how many Stars, and who they show as.
 pub(crate) struct PaidBox {
@@ -11,7 +11,7 @@ pub(crate) struct PaidBox {
     pub(super) message_id: MessageId,
     pub(super) amount: i64,
     /// How the Stars show in Top Senders.
-    pub(super) sender: quill::paid_reaction::PaidSender,
+    pub(super) sender: oxi::paid_reaction::PaidSender,
     pub(super) slider: Entity<SliderState>,
     /// Why the last Send was refused or could not go out; the box stays
     /// open with it.

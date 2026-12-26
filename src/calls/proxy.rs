@@ -13,7 +13,7 @@
 //! offered for calls — MTProto and HTTP proxies cannot carry call
 //! (UDP) media ("Calls remain SOCKS5-only").
 //!
-//! Quill has no proxy management yet, so `proxy_for_calls` currently
+//! Oxiplane has no proxy management yet, so `proxy_for_calls` currently
 //! only ever sees `None` from the driver; the future proxy-management
 //! slice will feed it the enabled proxy from TDLib `getProxies`
 //! (`addedProxy` with `is_enabled`, schema :10112).

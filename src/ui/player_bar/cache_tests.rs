@@ -3,49 +3,49 @@
 //! it, over the `ready-audio` demo (two music files in chat 11, the
 //! first playing). Nothing reaches Telegram.
 use super::PlaylistCache;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::frames_over as frames;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::RedrawNeed;
-use quill::telegram::envelope::MessageContent;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::RedrawNeed;
+use oxi::telegram::envelope::MessageContent;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
 const CHAT: ChatId = ChatId(11);
 
-fn open_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-audio")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-audio")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
 }
 
-fn apply(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, json: &str) {
+fn apply(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, json: &str) {
     app.update(vcx, |app, _| {
         let session = app.demo_session.as_mut().expect("demo session");
         let seq = AtomicU64::new(session.last_seq + 1);
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
-        let owned = quill::telegram::client::copy_and_parse(json, &seq, &sink)
+        let owned = oxi::telegram::client::copy_and_parse(json, &seq, &sink)
             .unwrap_or_else(|| panic!("parses: {json}"));
         session.apply(owned);
     });
@@ -53,19 +53,19 @@ fn apply(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, json: &str) {
 
 /// Apply `json` as the poll does an update for a chat not on screen:
 /// it redraws the chat list and nothing else, and pokes `wake::CHROME`.
-fn apply_off_screen(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, json: &str) {
+fn apply_off_screen(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, json: &str) {
     app.update(vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let seq = AtomicU64::new(session.last_seq + 1);
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
-        let owned = quill::telegram::client::copy_and_parse(json, &seq, &sink)
+        let owned = oxi::telegram::client::copy_and_parse(json, &seq, &sink)
             .unwrap_or_else(|| panic!("parses: {json}"));
-        let need = quill::state::redraw_need(session, &owned.envelope);
+        let need = oxi::state::redraw_need(session, &owned.envelope);
         assert_eq!(need, RedrawNeed::ChatList, "only the chat list redraws");
         session.apply(owned);
         app.notify_chat_list(cx);
         // The poll pokes the chrome after what it applied.
-        quill::wake::CHROME.poke();
+        oxi::wake::CHROME.poke();
     });
 }
 
@@ -76,7 +76,7 @@ fn new_track(id: i64) -> String {
 }
 
 /// What the bar shows from the loaded messages, scanned fresh.
-fn scanned(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
+fn scanned(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.histories.get(&CHAT.0))
@@ -91,7 +91,7 @@ fn scanned(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
     })
 }
 
-fn kept(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Rc<[i64]> {
+fn kept(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Rc<[i64]> {
     app.read_with(vcx, |app, _| app.playlist_audio_ids(CHAT))
 }
 
@@ -212,7 +212,7 @@ fn next_turns_on_for_a_song_arriving_off_screen_while_paused(cx: &mut TestAppCon
 fn a_saved_track_has_no_neighbours_in_the_chat(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx);
     let vcx = &mut vcx;
-    let saved = quill::state::playlist_message_id(quill::ids::FileId(5));
+    let saved = oxi::state::playlist_message_id(oxi::ids::FileId(5));
     app.update(vcx, |app, _| {
         app.playback.active = crate::ui::playback_state::ActiveTrack::Audio(
             crate::ui::playback_state::Track::new(saved),
@@ -226,20 +226,20 @@ fn a_saved_track_has_no_neighbours_in_the_chat(cx: &mut TestAppContext) {
 
 /// User 77's saved music holds file 5, and it is the active track,
 /// started from chat 11.
-fn give_saved_track(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn give_saved_track(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, _| {
         let session = app.demo_session.as_mut().expect("demo session");
         let playlist = session.media.playlists.entry(77).or_default();
-        playlist.set_ready(vec![quill::telegram::envelope::ProfileAudio {
-            file_id: quill::ids::FileId(5),
+        playlist.set_ready(vec![oxi::telegram::envelope::ProfileAudio {
+            file_id: oxi::ids::FileId(5),
             title: "Saved".into(),
             performer: String::new(),
             file_name: String::new(),
             duration: 30,
         }]);
         app.playback.active = crate::ui::playback_state::ActiveTrack::Audio(
-            crate::ui::playback_state::Track::new(quill::state::playlist_message_id(
-                quill::ids::FileId(5),
+            crate::ui::playback_state::Track::new(oxi::state::playlist_message_id(
+                oxi::ids::FileId(5),
             ))
             .in_chat(CHAT),
         );
@@ -272,9 +272,9 @@ fn a_saved_track_row_is_active_from_another_chat(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx);
     let vcx = &mut vcx;
     give_saved_track(&app, vcx);
-    let saved = quill::state::playlist_message_id(quill::ids::FileId(5));
+    let saved = oxi::state::playlist_message_id(oxi::ids::FileId(5));
     app.update(vcx, |app, cx| {
-        app.toggle_audio_playback(ChatId(999), saved, quill::ids::FileId(5), 30.0, cx);
+        app.toggle_audio_playback(ChatId(999), saved, oxi::ids::FileId(5), 30.0, cx);
         assert!(app.playback.intent.is_none(), "not started again");
     });
 }

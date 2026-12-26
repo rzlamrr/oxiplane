@@ -6,7 +6,7 @@ use super::*;
 use crate::telegram::envelope::ServiceAction;
 
 /// Row id of the "You joined this channel" notice: never a TDLib id
-/// (TDLib ids are positive; Quill's pending sends use small negatives).
+/// (TDLib ids are positive; Oxiplane's pending sends use small negatives).
 pub const JOINED_NOTICE_ROW_ID: i64 = -9_000_000_001;
 /// Row id of the divider between a thread's root post and its replies.
 pub const THREAD_DIVIDER_ROW_ID: i64 = -9_000_000_002;
@@ -73,7 +73,7 @@ pub fn similar_tiles(
         .collect()
 }
 
-/// A Quill-local service row (never sent anywhere: its id is negative, so
+/// A Oxiplane-local service row (never sent anywhere: its id is negative, so
 /// `report_visible_messages` skips it).
 pub(crate) fn synthetic_service_row(
     chat_id: ChatId,
@@ -85,7 +85,7 @@ pub(crate) fn synthetic_service_row(
 }
 
 impl HistoryMessage {
-    /// A row Quill makes itself, never sent: an incoming message of nobody
+    /// A row Oxiplane makes itself, never sent: an incoming message of nobody
     /// with `content`, under an `id` no real message has.
     pub fn local(chat_id: ChatId, id: i64, date: i32, content: MessageContent) -> Self {
         Self {

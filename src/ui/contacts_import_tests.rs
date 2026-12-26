@@ -1,30 +1,30 @@
 //! The Contacts import box renders from `VcardImport` alone: Import waits
 //! for a ready file and a failed file leaves the box open (needs the
 //! `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::contacts_import::{BoxView, ImportStage};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::vcard_import::{VcardError, VcardImport, preview_from_bytes};
+use oxi::vcard_import::{VcardError, VcardImport, preview_from_bytes};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-contacts-import")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -33,7 +33,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, Vi
     (app, shell, vcx)
 }
 
-fn set_state(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, state: VcardImport) {
+fn set_state(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, state: VcardImport) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(dialog) = app.dialogs.import_contacts_dialog.as_mut() {
             dialog.stage = ImportStage::Showing(state);
@@ -43,7 +43,7 @@ fn set_state(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, state: VcardIm
     vcx.run_until_parked();
 }
 
-fn submit(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn submit(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.submit_import_contacts_dialog(window, cx);
     });
@@ -97,7 +97,7 @@ fn a_ready_file_imports_and_closes_the_box(cx: &mut TestAppContext) {
 fn a_read_started_in_a_closed_box_never_reaches_the_next_one(cx: &mut TestAppContext) {
     let (app, _shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let file = quill::scratch::process_dir("quill-contacts-import").join("people.vcf");
+    let file = oxi::scratch::process_dir("oxi-contacts-import").join("people.vcf");
     let _ = std::fs::create_dir_all(file.parent().expect("has a parent"));
     std::fs::write(&file, "BEGIN:VCARD\nFN:Ada\nTEL:+15550100\nEND:VCARD\n").expect("writes");
     app.update_in(vcx, |app, window, cx| {
@@ -126,7 +126,7 @@ fn a_read_started_in_a_closed_box_never_reaches_the_next_one(cx: &mut TestAppCon
 fn choosing_again_replaces_the_read_in_flight(cx: &mut TestAppContext) {
     let (app, _shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let dir = quill::scratch::process_dir("quill-contacts-import-twice");
+    let dir = oxi::scratch::process_dir("oxi-contacts-import-twice");
     let _ = std::fs::create_dir_all(&dir);
     let (first, second) = (dir.join("a.vcf"), dir.join("b.vcf"));
     std::fs::write(&first, "BEGIN:VCARD\nFN:Ada\nTEL:+15550100\nEND:VCARD\n").expect("writes");

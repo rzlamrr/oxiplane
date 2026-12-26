@@ -2,39 +2,39 @@
 //! rows and their order, "Limit Duration" with its "Poll ends" row and the
 //! custom deadline box, and the keyboard button that opens the box.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::poll::QuizLock;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::local_time::now_unix;
-use quill::poll::{POLL_DEFAULT_PERIOD_SECS, PollClose};
+use oxi::local_time::now_unix;
+use oxi::poll::{POLL_DEFAULT_PERIOD_SECS, PollClose};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1000.), px(1400.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| crate::ui::shell::QuillShell::new(view));
+        let shell = cx.new(|_| crate::ui::shell::OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().unwrap();
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
-fn dialog(app: &QuillApp) -> &crate::ui::dialogs::poll::PollDialog {
+fn dialog(app: &OxiApp) -> &crate::ui::dialogs::poll::PollDialog {
     app.chat_ui.poll_dialog.as_ref().unwrap()
 }
 
-fn dialog_rows(app: &QuillApp) -> Vec<usize> {
+fn dialog_rows(app: &OxiApp) -> Vec<usize> {
     dialog(app).correct_rows()
 }
 
-fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, lock: QuizLock) {
+fn open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, lock: QuizLock) {
     app.update_in(vcx, |app, window, cx| {
         app.open_poll_dialog_locked(lock, None, window, cx);
     });
@@ -238,7 +238,7 @@ fn the_duration_cap_comes_from_tdlib(cx: &mut TestAppContext) {
     app.update(&mut vcx, |app, _| {
         assert_eq!(
             app.poll_close_max_secs(),
-            quill::poll::POLL_DEADLINE_MAX_SECS
+            oxi::poll::POLL_DEADLINE_MAX_SECS
         );
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.poll_open_period_max = Some(7 * 86_400);
@@ -268,10 +268,10 @@ fn a_bot_button_fixes_the_poll_type(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn the_request_poll_button_opens_the_box_for_the_type_it_asks_for(cx: &mut TestAppContext) {
-    use quill::ids::MessageId;
-    use quill::telegram::envelope::{KeyboardButton, KeyboardButtonType, ReplyKeyboard};
+    use oxi::ids::MessageId;
+    use oxi::telegram::envelope::{KeyboardButton, KeyboardButtonType, ReplyKeyboard};
     let (app, mut vcx) = new_app(cx);
-    use quill::telegram::envelope::PollRequest;
+    use oxi::telegram::envelope::PollRequest;
     for (request, lock) in [
         (PollRequest::Any, QuizLock::Free),
         (PollRequest::RegularOnly, QuizLock::Regular),
@@ -282,7 +282,7 @@ fn the_request_poll_button_opens_the_box_for_the_type_it_asks_for(cx: &mut TestA
             let chat = session.open_chat_id().map_or(1, |id| id.0);
             session.bots.reply_keyboards.by_chat.insert(
                 chat,
-                quill::state::KeyboardFetch::Known(Some((
+                oxi::state::KeyboardFetch::Known(Some((
                     MessageId(500),
                     ReplyKeyboard {
                         rows: vec![vec![KeyboardButton {

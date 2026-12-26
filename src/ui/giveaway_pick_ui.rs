@@ -4,7 +4,7 @@
 //! Both open as a page inside the form's dialog and go back with Done.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::giveaway_create_ui::{about_line, boosts_text, choice, section_title};
 use super::giveaway_info_ui::day_text;
 use super::giveaway_state::{GiveawayForm, GiveawayPage};
@@ -17,16 +17,16 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::giveaway::MembersStage;
-use quill::giveaway::{
+use oxi::giveaway::MembersStage;
+use oxi::giveaway::{
     GiveawayDraft, GiveawayKind, GiveawayLimits, PERIOD_MAX_SECS, PRIZE_DESCRIPTION_MAX,
     gift_code_months, gift_code_price,
 };
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::local_time::now_unix;
-use quill::state::{GiveawayOptions, Session};
-use quill::telegram::envelope::{ChatKind, format_payment_price};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::local_time::now_unix;
+use oxi::state::{GiveawayOptions, Session};
+use oxi::telegram::envelope::{ChatKind, format_payment_price};
 
 /// Rows drawn at once; the search narrows the rest.
 const ROWS_MAX: usize = 150;
@@ -34,9 +34,9 @@ const ROWS_MAX: usize = 150;
 /// The giveaway sentences that name the boosted chat, in the group or
 /// the channel wording.
 struct PlaceKeys {
-    receive: quill::lang::Key,
-    only_new: quill::lang::Key,
-    winners: quill::lang::Key,
+    receive: oxi::lang::Key,
+    only_new: oxi::lang::Key,
+    winners: oxi::lang::Key,
 }
 
 impl PlaceKeys {
@@ -57,7 +57,7 @@ impl PlaceKeys {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Everything of the form that only a random giveaway has: the extra
     /// channels, who may take part, the extra prize, the end date and
     /// whether winners are shown.
@@ -236,7 +236,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Who may take part": the countries row of the random giveaway.
     fn giveaway_countries_row(
         &self,
@@ -356,7 +356,7 @@ impl QuillApp {
                     ("giveaway-months", month_count as u64),
                     format!(
                         "{} \u{b7} {price}",
-                        quill::deep_link_types::gift_duration(i64::from(month_count), 0)
+                        oxi::deep_link_types::gift_duration(i64::from(month_count), 0)
                     ),
                     month_count == draft.premium_months,
                 )
@@ -608,7 +608,7 @@ impl QuillApp {
                 )));
                 match session.auth_state.countries.data() {
                     Some(countries) => {
-                        let mut list: Vec<&quill::phone::Country> = countries
+                        let mut list: Vec<&oxi::phone::Country> = countries
                             .iter()
                             .filter(|c| !c.hidden)
                             .filter(|c| {
@@ -708,7 +708,7 @@ mod tests {
         for stage in [
             MembersStage::Idle,
             MembersStage::Loading {
-                request: quill::ids::RequestId(1),
+                request: oxi::ids::RequestId(1),
             },
             MembersStage::Done,
         ] {

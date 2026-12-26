@@ -2,19 +2,19 @@
 //! (your hidden window is paused, another camera sends): the paused tile
 //! takes the live controller's paused overlay, and the full-screen stage
 //! shows a volume slider for anyone but you. Nothing reaches Telegram.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::{frames_over, take_slice_renders};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Bounds, Entity, Modifiers, Pixels, ScrollDelta, ScrollEvent, TestAppContext,
     VisualTestContext, WindowVisibility, point, px, size,
 };
-use quill::calls::tile_pin::TileKey;
-use quill::telegram::envelope::MessageSender;
+use oxi::calls::tile_pin::TileKey;
+use oxi::telegram::envelope::MessageSender;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -29,26 +29,26 @@ fn find(vcx: &mut VisualTestContext, selector: &'static str) -> Option<Bounds<Pi
 
 /// The demo's call window; returns the app, the main window and the call
 /// window.
-fn open_share(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, VisualTestContext) {
+fn open_share(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext, VisualTestContext) {
     open_call(cx, "ready-call-screen-share")
 }
 
 fn open_call(
     cx: &mut TestAppContext,
     demo: &'static str,
-) -> (Entity<QuillApp>, VisualTestContext, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut main = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut main);
     app.update(&mut main, |app, cx| {
@@ -65,7 +65,7 @@ fn open_call(
 }
 
 /// You and the other participant.
-fn people(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (MessageSender, MessageSender) {
+fn people(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (MessageSender, MessageSender) {
     app.read_with(vcx, |app, _| {
         let call = app
             .session()
@@ -220,7 +220,7 @@ fn the_halo_redraws_the_call_window_alone(cx: &mut TestAppContext) {
     }
 }
 
-fn crowd(app: &Entity<QuillApp>, count: i64, vcx: &mut VisualTestContext) {
+fn crowd(app: &Entity<OxiApp>, count: i64, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("the demo session");
         let call = session.calls.active_group_call.as_mut().expect("the call");
@@ -231,7 +231,7 @@ fn crowd(app: &Entity<QuillApp>, count: i64, vcx: &mut VisualTestContext) {
             .cloned()
             .expect("the other participant");
         for person in 0..count {
-            participants.push(quill::telegram::envelope::ParsedGroupCallParticipant {
+            participants.push(oxi::telegram::envelope::ParsedGroupCallParticipant {
                 participant_id: MessageSender::User {
                     user_id: 5_000 + person,
                 },
@@ -295,7 +295,7 @@ fn the_wheel_builds_the_rows_it_brings_in(cx: &mut TestAppContext) {
 fn opening_the_chat_scrolls_past_a_long_list_to_it(cx: &mut TestAppContext) {
     let (app, _main, mut call) = open_share(cx);
     crowd(&app, 100, &mut call);
-    let offset = |app: &QuillApp| app.group_call.panel_scroll.offset().y;
+    let offset = |app: &OxiApp| app.group_call.panel_scroll.offset().y;
     assert_eq!(app.read_with(&call, |app, _| offset(app)), px(0.));
 
     app.update(&mut call, |app, cx| app.toggle_group_call_messages(cx));

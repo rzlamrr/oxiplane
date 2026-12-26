@@ -10,7 +10,7 @@
 use super::{CeremonyError, UserVerification};
 
 /// `WEBAUTHN_API_VERSION_1`: the first `webauthn.dll` (Windows 10 1903).
-/// Every call and structure Quill uses exists from here on.
+/// Every call and structure Oxiplane uses exists from here on.
 pub const API_VERSION_1: u32 = 1;
 /// `WEBAUTHN_API_VERSION_3`: `WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS`
 /// version 4, the first with `bPreferResidentKey`.
@@ -46,7 +46,7 @@ pub struct Versions {
 /// What the API version reported by `WebAuthNGetApiVersionNumber` takes,
 /// or `None` below version 1. tdesktop sets every `dwVersion` to the
 /// `_CURRENT_VERSION` of the SDK it was built with and sets
-/// `bPreferResidentKey` when that SDK has it; Quill picks the newest
+/// `bPreferResidentKey` when that SDK has it; Oxiplane picks the newest
 /// version holding the fields tdesktop sets that the installed DLL also
 /// knows, so an older Windows gets the same request minus the fields it
 /// cannot read.

@@ -3,7 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::calls::capture::screen::{ScreenBackend, ScreenSource, SourceId};
+use oxi::calls::capture::screen::{ScreenBackend, ScreenSource, SourceId};
 use std::sync::Arc;
 
 /// The call a chooser or privacy box belongs to.

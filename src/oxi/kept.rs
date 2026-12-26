@@ -1,7 +1,7 @@
 //! Messages kept after someone deleted or edited them.
 //!
 //! TDLib drops a deleted message from its database before it sends
-//! `updateDeleteMessages`, so what is kept is Quill's own copy: the row a
+//! `updateDeleteMessages`, so what is kept is Oxiplane's own copy: the row a
 //! view has loaded, or the one in [`OxiState::recent`] for a chat nobody
 //! opened. A kept row stays in the history with `extras.deleted_at` set and
 //! is put back whenever its part of the history loads again.
@@ -82,7 +82,7 @@ pub struct EditVersion {
     pub date: i32,
 }
 
-/// What one account keeps, for as long as Quill runs.
+/// What one account keeps, for as long as Oxiplane runs.
 #[derive(Debug)]
 pub struct OxiState {
     recent: Bounded<HistoryMessage>,

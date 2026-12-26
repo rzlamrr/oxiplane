@@ -1,4 +1,4 @@
-//! Quill's releases with their notes, newest first, for the What's New
+//! Oxiplane's releases with their notes, newest first, for the What's New
 //! window. Drafts and tags that are not versions (asset-only releases such
 //! as the emoji packs) never show.
 #![deny(clippy::indexing_slicing)]
@@ -30,7 +30,7 @@ pub struct ReleaseNote {
     pub published: Option<i64>,
 }
 
-/// How a release relates to the running Quill.
+/// How a release relates to the running Oxiplane.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Standing {
     Installed,
@@ -173,7 +173,7 @@ fn parse_page(status: u16, body: &[u8]) -> Result<Vec<GithubRelease>, NotesError
     serde_json::from_slice(body).map_err(|_| NotesError::Invalid)
 }
 
-/// The releases that are Quill versions, newest first.
+/// The releases that are Oxiplane versions, newest first.
 fn notes_of(releases: Vec<GithubRelease>) -> Vec<ReleaseNote> {
     let mut notes: Vec<ReleaseNote> = releases
         .into_iter()
@@ -271,7 +271,7 @@ mod tests {
     }
 
     #[test]
-    fn a_release_off_the_quill_repository_is_dropped() {
+    fn a_release_off_the_oxi_repository_is_dropped() {
         let mut bad = release("v9.0.0", false, false);
         bad["html_url"] = json!("https://example.com/v9.0.0");
         let body = serde_json::to_vec(&json!([bad])).unwrap();

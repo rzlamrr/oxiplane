@@ -4,7 +4,7 @@
 use gpui_kit::component::StyledExt;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::layout_style::{ChromeMetrics, Look};
+use oxi::layout_style::{ChromeMetrics, Look};
 
 /// The ink of a mark: Classic's bar fill, or the service pill's fill, and
 /// the text colour both draw with.

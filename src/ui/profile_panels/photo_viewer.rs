@@ -5,9 +5,9 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
-use quill::media_viewer::{MediaViewer, MediaViewerItem, profile_photo_items};
-use quill::state::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::media_viewer::{MediaViewer, MediaViewerItem, profile_photo_items};
+use oxi::state::{
     ChatPhotosFetch, InfoPanelTarget, PhotoGallery, PhotoOwner, ProfilePhotosFetch,
 };
 
@@ -36,11 +36,11 @@ pub(in crate::ui) struct PendingGallery {
     window: Option<ChatId>,
     chat: Option<ChatId>,
     panel: Option<InfoPanelTarget>,
-    viewer_opens: quill::media_viewer::ViewerOpen,
+    viewer_opens: oxi::media_viewer::ViewerOpen,
     locks: u64,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Wait for `owner`'s photos, to open them over what is shown now.
     pub(in crate::ui) fn wait_for_profile_gallery(&mut self, owner: PhotoOwner) {
         self.dialogs.pending_profile_gallery = Some(PendingGallery {

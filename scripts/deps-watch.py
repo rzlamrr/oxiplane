@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weekly dependency watch for Quill (see docs/dependency-updates.md).
+"""Weekly dependency watch for Oxiplane (see docs/dependency-updates.md).
 
 Run by .github/workflows/deps-watch.yml. Each source below produces at most one
 issue; the issue is identified by a hidden marker `<!-- deps-watch:KEY -->` in
@@ -52,10 +52,10 @@ FOOTER = (
 HELD_MAJORS = {
     "moxcms": ("0.9", "waits for `image` and `jxl-oxide` to move to moxcms 0.9"),
     "x11rb": ("0.14", "waits for the vendored `gpui_platform_linux` to move to x11rb 0.14"),
-    "windows": ("0.101", "gpui_platform_windows, tao, wry and webview2-com all link `windows` 0.62, so Quill alone on 0.101 adds another copy"),
-    "windows-sys": ("0.101", "moves with `windows` (same release train); `mio`, `tokio`, `socket2`, `muda` and `tray-icon` still link 0.61, so moving Quill alone would not drop that copy"),
-    "windows-future": ("0.101", "pairs with `windows` 0.101 (Quill's `windows` 0.62 returns `windows-future` 0.3 operations)"),
-    "zbus": ("6", "`ksni`, `accesskit_unix` and GPUI (through `ashpd` 0.13) are still on zbus 5; Quill's `ashpd` 0.14 brings zbus 6 alongside"),
+    "windows": ("0.101", "gpui_platform_windows, tao, wry and webview2-com all link `windows` 0.62, so Oxiplane alone on 0.101 adds another copy"),
+    "windows-sys": ("0.101", "moves with `windows` (same release train); `mio`, `tokio`, `socket2`, `muda` and `tray-icon` still link 0.61, so moving Oxiplane alone would not drop that copy"),
+    "windows-future": ("0.101", "pairs with `windows` 0.101 (Oxiplane's `windows` 0.62 returns `windows-future` 0.3 operations)"),
+    "zbus": ("6", "`ksni`, `accesskit_unix` and GPUI (through `ashpd` 0.13) are still on zbus 5; Oxiplane's `ashpd` 0.14 brings zbus 6 alongside"),
 }
 # Gap between crates.io requests (their crawler policy asks for at most 1/s).
 CRATES_DELAY = 1.0
@@ -65,7 +65,7 @@ CRATES_DELAY = 1.0
 
 
 def fetch(url: str, accept: str = "application/json") -> bytes:
-    request = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": "quill-deps-watch"})
+    request = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": "oxi-deps-watch"})
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith(API):
         request.add_header("Authorization", f"Bearer {token}")
@@ -184,7 +184,7 @@ def src_gpui_kit():
     if kit_newer:
         title = f"gpui-kit {latest} available"
         parts.append(
-            f"`gpui-kit` **{latest}** is on crates.io; Quill pins `=` **{pinned}** in `Cargo.toml`.\n\n"
+            f"`gpui-kit` **{latest}** is on crates.io; Oxiplane pins `=` **{pinned}** in `Cargo.toml`.\n\n"
             f"- Release notes: https://github.com/longbridge/gpui-component/releases/tag/v{latest} "
             "(all releases: https://github.com/longbridge/gpui-component/releases)\n"
             f"- Crate: https://crates.io/crates/gpui-kit/{latest}"
@@ -196,7 +196,7 @@ def src_gpui_kit():
         parts.append(
             "### Vendored crates (patched copies in `third_party/`)\n\n"
             + table(["crate", "vendored", "crates.io"], [(f"`{n}`", o, t) for n, o, t in behind])
-            + "\n\nThese carry Quill patches (pristine commit + patch commit); a Kit bump must re-vendor "
+            + "\n\nThese carry Oxiplane patches (pristine commit + patch commit); a Kit bump must re-vendor "
             "them, so Dependabot/auto-merge are deliberately not used for them."
         )
     parts.append(f"Procedure: the gpui-kit section of `{DOC}`.")
@@ -220,7 +220,7 @@ def direct_registry_deps(metadata: dict) -> dict:
     packages = {p["id"]: p for p in metadata["packages"]}
     members = set(metadata.get("workspace_members") or [metadata["resolve"]["root"]])
     # Vendored copies in third_party/ keep upstream's dependencies: they move when the
-    # gpui-kit issue re-vendors them, so their majors are not Quill's to bump.
+    # gpui-kit issue re-vendors them, so their majors are not Oxiplane's to bump.
     members = {m for m in members if "/third_party/" not in packages.get(m, {}).get("manifest_path", "")}
     out = {}
     for node in metadata["resolve"]["nodes"]:
@@ -320,7 +320,7 @@ def newest_release(repo: str):
 def native_issue(key, label, pinned, latest, url, where, extra=""):
     title = f"{label} {latest} available (pinned {pinned})"
     body = (
-        f"{label} **{latest}** is available upstream; Quill pins **{pinned}** in `{where}`.\n\n"
+        f"{label} **{latest}** is available upstream; Oxiplane pins **{pinned}** in `{where}`.\n\n"
         f"- Upstream: {url}\n"
         f"- Procedure: the native dependencies section of `{DOC}`.\n{extra}"
     )

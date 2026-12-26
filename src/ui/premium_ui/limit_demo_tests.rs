@@ -1,29 +1,29 @@
 use super::SIMILAR_SOURCE_CHANNEL;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::{Root, WindowExt};
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::premium_limits::PremiumLimitKind;
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::CanPostStoryResult;
+use oxi::premium_limits::PremiumLimitKind;
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::CanPostStoryResult;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-premium-limits")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -32,7 +32,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn set_premium(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, premium: bool) {
+fn set_premium(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, premium: bool) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.premium_option = Some(premium);
@@ -43,7 +43,7 @@ fn set_premium(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, premium: boo
     vcx.run_until_parked();
 }
 
-fn show(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, kind: PremiumLimitKind) {
+fn show(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, kind: PremiumLimitKind) {
     app.update_in(vcx, |app, _, cx| app.show_premium_limit(kind, 0, cx));
     vcx.run_until_parked();
     vcx.run_until_parked();
@@ -53,7 +53,7 @@ fn toasts(vcx: &mut VisualTestContext) -> usize {
     vcx.update(|window, cx| window.notifications(cx).len())
 }
 
-fn limit_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<PremiumLimitKind> {
+fn limit_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<PremiumLimitKind> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.payments.hub.limit_box())

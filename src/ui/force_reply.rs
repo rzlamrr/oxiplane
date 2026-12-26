@@ -18,15 +18,15 @@
 //! `force_reply` flag keeps its keyboard (TGX renders it).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::*;
 use gpui_kit::component::button::*;
 use gpui_kit::*;
-use quill::force_reply::active_force_reply;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::{ReplyKeyboard, ReplyMarkup};
-impl QuillApp {
+use oxi::force_reply::active_force_reply;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::{ReplyKeyboard, ReplyMarkup};
+impl OxiApp {
     /// A window's frame: arm the force-reply waiting for the chat this
     /// window shows (one per chat, `pending_force_replies`): the composer
     /// gets the reply-to and focus (B1 behavior), then the chat's custom
@@ -108,7 +108,7 @@ impl QuillApp {
                     !self
                         .message_ui
                         .dismissed_keyboards
-                        .contains(&quill::ids::ChatMessage::new(chat_id, message_id))
+                        .contains(&oxi::ids::ChatMessage::new(chat_id, message_id))
                 })
         };
         if pending.chat_id == chat_id

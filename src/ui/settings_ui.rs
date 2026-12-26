@@ -1,11 +1,11 @@
 //! settings sections: archive, contacts, calls, media/auto-download.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::privacy::PrivacyEditorTarget;
 use super::settings_state::SettingsBox;
 use super::settings_window::rows::{link_row, switch_row};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::{status_note::StatusNote, user_error::user_error_for};
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -15,19 +15,19 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::table::TableCell;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::data_settings::NetworkKind;
-use quill::lang::{keys, tr};
-use quill::privacy::PrivacyKeyState;
-use quill::settings::CallPrefs;
-use quill::telegram::requests::{ArchiveChatListSettings, PrivacyWho};
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::data_settings::NetworkKind;
+use oxi::lang::{keys, tr};
+use oxi::privacy::PrivacyKeyState;
+use oxi::settings::CallPrefs;
+use oxi::telegram::requests::{ArchiveChatListSettings, PrivacyWho};
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 use std::cell::Cell;
 use std::rc::Rc;
 /// Slice CL2: the three `archiveChatListSettings` fields (schema
 /// 1.8.67, line 3512) as (section title, toggle label, description),
 /// in schema order. Labels mirror TGX
 /// `SettingsArchiveChatListController`.
-pub(super) const ARCHIVE_SETTING_ROWS: [(quill::lang::Key, quill::lang::Key, quill::lang::Key); 3] = [
+pub(super) const ARCHIVE_SETTING_ROWS: [(oxi::lang::Key, oxi::lang::Key, oxi::lang::Key); 3] = [
     (
         keys::Q_PREFS_CHATS_FROM_UNKNOWN_USERS,
         keys::SETTINGS_AUTO_ARCHIVE,
@@ -71,7 +71,7 @@ pub(super) fn archive_setting_set(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Slice CL2: open the archive auto-settings dialog (TGX
     /// `SettingsArchiveChatListController` fetches
     /// `getArchiveChatListSettings` on open).
@@ -133,13 +133,13 @@ impl QuillApp {
     /// via `window.open_dialog`. Title/footer go to the kit slots;
     /// Esc / backdrop / ✕ clear the session flag through `on_close`.
     pub(super) fn build_archive_settings_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ArchiveSettings, |this, _, _| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ArchiveSettings, |this, _, _| {
                 this.set_archive_settings_open(false)
             });
         app.update(cx, |this, cx| {
@@ -305,7 +305,7 @@ impl QuillApp {
                     PrivacyWho::Contacts,
                     PrivacyWho::Nobody,
                 ];
-                const LABELS: [quill::lang::Key; 3] = [
+                const LABELS: [oxi::lang::Key; 3] = [
                     keys::EDIT_PRIVACY_EVERYONE,
                     keys::Q_PREFS_MY_CONTACTS,
                     keys::Q_PREFS_NOBODY,
@@ -443,7 +443,7 @@ impl QuillApp {
                                             .use_less_data_for_calls = on;
                                     }
                                     demo.settings.data_storage.seeded =
-                                        quill::data_settings::PresetsSeed::Seeded;
+                                        oxi::data_settings::PresetsSeed::Seeded;
                                 }
                                 cx.notify();
                             })),
@@ -563,20 +563,20 @@ impl QuillApp {
         let iv_mode = self
             .session()
             .map(|session| session.settings.media_prefs.instant_view_mode)
-            .unwrap_or(quill::settings::InstantViewMode::Telegram);
+            .unwrap_or(oxi::settings::InstantViewMode::Telegram);
         // Phase 6: single-choice group (was: "tap to cycle" row).
         let iv_modes = [
             (
                 tr(keys::SETTINGS_TTL_AFTER_OFF),
-                quill::settings::InstantViewMode::Off,
+                oxi::settings::InstantViewMode::Off,
             ),
             (
                 tr(keys::Q_PREFS_TELEGRAM_LINKS),
-                quill::settings::InstantViewMode::Telegram,
+                oxi::settings::InstantViewMode::Telegram,
             ),
             (
                 tr(keys::Q_PREFS_ALL_LINKS),
-                quill::settings::InstantViewMode::All,
+                oxi::settings::InstantViewMode::All,
             ),
         ];
         let iv_selected = iv_modes.iter().position(|(_, mode)| *mode == iv_mode);
@@ -679,7 +679,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the archive-and-mute switch is offered (tdesktop
     /// `SetupArchiveAndMute`): the server allows it, it is on, or Premium.
     fn archive_mute_offered(&self, settings: &ArchiveChatListSettings) -> bool {
@@ -782,7 +782,7 @@ crate::ui::shell::register_dialogs! {
     ArchiveSettings => DialogSpec::new(
         500,
         |app| app.settings.box_open(SettingsBox::ArchiveSettings),
-        QuillApp::build_archive_settings_dialog,
+        OxiApp::build_archive_settings_dialog,
     )
     .close(|app, _, _| app.set_archive_settings_open(false)),
 }

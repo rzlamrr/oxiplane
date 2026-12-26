@@ -1,4 +1,4 @@
-//! A scripted phone for the hybrid tests: reads Quill's QR code the way a
+//! A scripted phone for the hybrid tests: reads Oxiplane's QR code the way a
 //! phone's camera would, makes the Bluetooth advertisement, and answers
 //! as the other end of a websocket tunnel served on localhost.
 
@@ -215,7 +215,7 @@ pub fn serve(scanned: ScannedQr, eid: Eid, script: PhoneScript) -> FakePhone {
         let answer = typed(1, payload);
         ws.send(Message::Binary(crypter.encrypt(&answer).unwrap().into()))
             .expect("send answer");
-        // Wait for Quill to close.
+        // Wait for Oxiplane to close.
         let _ = ws.read();
         seen.lock().unwrap().clone()
     });

@@ -18,7 +18,7 @@
 //! with no chat open returns to the first folder.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{ChatListFilter, QuillApp};
+use super::app::{ChatListFilter, OxiApp};
 use super::chat_list_pick::Pick;
 use super::chat_row::{ChatListItem, chat_row_height};
 use crate::ui::chat_list_state::SidebarTab;
@@ -26,14 +26,14 @@ use crate::ui::recording_leave::MoveTo;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::top_people::StripKey;
+use oxi::ids::{ChatId, MessageId};
+use oxi::top_people::StripKey;
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
 actions!(
-    quill_ui,
+    oxi_ui,
     [
         /// Chat list or search field focused: select the row above.
         ChatListUp,
@@ -66,14 +66,14 @@ pub(in crate::ui) const OPEN_NEW_WINDOW_CHORD: &str = "cmd-enter";
 pub(in crate::ui) const OPEN_NEW_WINDOW_CHORD: &str = "ctrl-enter";
 
 /// Key context of `#chat-rows` (tracked by `ChatListUi::focus_chat_list`).
-pub(in crate::ui) const CHAT_LIST_CONTEXT: &str = "QuillChatList";
+pub(in crate::ui) const CHAT_LIST_CONTEXT: &str = "OxiChatList";
 /// Key context of the wrapper around the chat list's search field.
-pub(super) const CHAT_SEARCH_CONTEXT: &str = "QuillChatSearch";
+pub(super) const CHAT_SEARCH_CONTEXT: &str = "OxiChatSearch";
 /// The search field itself. These bindings tie with the field's own
 /// `Input` bindings on depth, so they are installed after `gpui_kit::init`
 /// and win; each handler propagates when it has nothing to do, which lets
 /// the field's binding run next.
-const CHAT_SEARCH_INPUT_CONTEXT: &str = "QuillChatSearch > Input";
+const CHAT_SEARCH_INPUT_CONTEXT: &str = "OxiChatSearch > Input";
 
 /// The chat list's keys. Not user-rebindable, like tdesktop's (they are
 /// widget keys there, not `Shortcuts` commands).
@@ -472,7 +472,7 @@ pub(super) enum Scope {
     Search,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The list the keys drive now, or `None` when the chat list does not
     /// have the keyboard (the key then goes to the next binding).
     pub(super) fn chat_list_key_scope(
@@ -817,7 +817,7 @@ impl QuillApp {
             self.step_back(window, cx);
             return;
         }
-        // `Widget::escape`: leave the opened folder (Quill's archive view)
+        // `Widget::escape`: leave the opened folder (Oxiplane's archive view)
         // or community, else go back to the open chat, else to the first
         // folder.
         if self.chat_list.view.filter() == ChatListFilter::Archived {
@@ -943,7 +943,7 @@ impl QuillApp {
 
 /// The selected row's fill: the hover fill of a row, or of the open chat's
 /// row (tdesktop paints the keyboard selection as the pointer's).
-fn nav_fill(open: Option<quill::layout_style::SelectedRow>, theme: &Theme) -> Hsla {
+fn nav_fill(open: Option<oxi::layout_style::SelectedRow>, theme: &Theme) -> Hsla {
     if let Some(selected) = open {
         super::chat_row::open_row_hover_fill(selected, theme)
     } else {

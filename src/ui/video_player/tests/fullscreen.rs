@@ -4,7 +4,7 @@
 
 use super::Script;
 use super::viewer::{open_scripted, settle, wake_controls};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::media_viewer::VideoFullscreen;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{
@@ -16,7 +16,7 @@ use std::rc::Rc;
 
 const CLIP: u64 = 204;
 
-fn ready_viewer(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn ready_viewer(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let script = Rc::new(RefCell::new(Script {
         ready: true,
         ..Script::default()
@@ -31,29 +31,29 @@ fn ready_viewer(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext
     (app, vcx)
 }
 
-fn enter_fullscreen(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn enter_fullscreen(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.viewer_toggle_fullscreen(window, cx)
     });
     settle(vcx);
 }
 
-fn mode(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> VideoFullscreen {
+fn mode(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> VideoFullscreen {
     app.read_with(vcx, |app, _| app.viewer.extra.video_fullscreen)
 }
 
-fn is_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn is_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.viewer.state.is_open())
 }
 
 /// The media's box, and whether a caption takes room under it.
-fn media(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (Bounds<Pixels>, bool) {
+fn media(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (Bounds<Pixels>, bool) {
     app.update_in(vcx, |app, window, cx| app.viewer_media_bounds(window, cx))
         .expect("an item in the viewer")
 }
 
 /// The top bar's close button is drawn, with the controls awake.
-fn top_bar_shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn top_bar_shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update(vcx, |app, _| wake_controls(app));
     vcx.update(|window, cx| {
         window.render_frame(cx);
@@ -186,7 +186,7 @@ fn deleting_the_last_item_in_full_screen_gives_the_window_back(cx: &mut TestAppC
             .collect();
         let item = app.viewer.state.current().cloned().expect("an item");
         app.viewer.pending_seek = Some((
-            quill::ids::ChatMessage::new(item.chat_id, item.message_id),
+            oxi::ids::ChatMessage::new(item.chat_id, item.message_id),
             5.0,
         ));
         let session = app.demo_session.as_mut().expect("the demo session");

@@ -1,19 +1,19 @@
 //! The App icon tiles in Settings › Appearance save the choice.
 
 use super::{IconSlot, tile_selector};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::app_icon::AppIcon;
-use quill::settings_catalog::Page;
+use oxi::app_icon::AppIcon;
+use oxi::settings_catalog::Page;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-app-icon-ui"));
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-app-icon-ui"));
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -22,12 +22,12 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     let demo = ScreenshotDemo::named("ready-chats");
     // Tall enough for the Appearance page down to the App icon row.
     let handle = cx.open_window(size(px(1200.), px(4000.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -51,16 +51,16 @@ fn click_tile_in(vcx: &mut VisualTestContext, slot: IconSlot, icon: AppIcon) {
 
 #[gpui_kit::test]
 fn a_tile_saves_the_icon_for_the_next_launch(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-app-icon-picker");
+    let _prefs = own_appearance_prefs("oxi-app-icon-picker");
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    assert_eq!(QuillApp::load_appearance().app_icon, AppIcon::Classic);
+    assert_eq!(OxiApp::load_appearance().app_icon, AppIcon::Classic);
 
     app.update(vcx, |app, cx| app.open_settings(Some(Page::Appearance), cx));
     frames(vcx);
     click_tile(vcx, AppIcon::Midnight);
     frames(vcx);
-    assert_eq!(QuillApp::load_appearance().app_icon, AppIcon::Midnight);
+    assert_eq!(OxiApp::load_appearance().app_icon, AppIcon::Midnight);
     assert_eq!(
         app.read_with(vcx, |app, _| app.appearance.app_icon),
         AppIcon::Midnight
@@ -68,15 +68,15 @@ fn a_tile_saves_the_icon_for_the_next_launch(cx: &mut TestAppContext) {
 
     click_tile(vcx, AppIcon::Classic);
     frames(vcx);
-    assert_eq!(QuillApp::load_appearance().app_icon, AppIcon::Classic);
+    assert_eq!(OxiApp::load_appearance().app_icon, AppIcon::Classic);
 }
 
 /// With a custom picture saved, its tile picks it like any other icon,
 /// and another icon keeps the picture for later.
 #[gpui_kit::test]
 fn the_custom_tile_picks_the_saved_picture(cx: &mut TestAppContext) {
-    use quill::app_icon::custom;
-    let _prefs = own_appearance_prefs("quill-app-icon-custom");
+    use oxi::app_icon::custom;
+    let _prefs = own_appearance_prefs("oxi-app-icon-custom");
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let png = std::iter::repeat_n([12u8, 140, 90, 255], 64)
@@ -102,7 +102,7 @@ fn the_custom_tile_picks_the_saved_picture(cx: &mut TestAppContext) {
 
     click_tile(vcx, AppIcon::Custom);
     frames(vcx);
-    let saved = QuillApp::load_appearance();
+    let saved = OxiApp::load_appearance();
     assert_eq!(
         (saved.app_icon, saved.app_icon_custom.as_str()),
         (AppIcon::Custom, name.as_str())
@@ -110,7 +110,7 @@ fn the_custom_tile_picks_the_saved_picture(cx: &mut TestAppContext) {
 
     click_tile(vcx, AppIcon::Mint);
     frames(vcx);
-    let saved = QuillApp::load_appearance();
+    let saved = OxiApp::load_appearance();
     assert_eq!(
         (saved.app_icon, saved.app_icon_custom.as_str()),
         (AppIcon::Mint, name.as_str())
@@ -122,17 +122,17 @@ fn the_custom_tile_picks_the_saved_picture(cx: &mut TestAppContext) {
 #[cfg(not(target_os = "macos"))]
 #[gpui_kit::test]
 fn the_tray_row_chooses_the_tray_icon(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-tray-icon-picker");
+    let _prefs = own_appearance_prefs("oxi-tray-icon-picker");
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    assert!(QuillApp::load_appearance().tray_icon_monochrome);
+    assert!(OxiApp::load_appearance().tray_icon_monochrome);
     app.update(vcx, |app, cx| app.open_settings(Some(Page::Appearance), cx));
     frames(vcx);
-    let before = quill::tray::color_icon::revision();
+    let before = oxi::tray::color_icon::revision();
 
     click_tile_in(vcx, IconSlot::Tray, AppIcon::Violet);
     frames(vcx);
-    let saved = QuillApp::load_appearance();
+    let saved = OxiApp::load_appearance();
     assert_eq!(
         (saved.tray_icon, saved.app_icon),
         (AppIcon::Violet, AppIcon::Classic)
@@ -142,13 +142,13 @@ fn the_tray_row_chooses_the_tray_icon(cx: &mut TestAppContext) {
         "a color tray icon needs the color tray"
     );
     assert!(
-        quill::tray::color_icon::revision() > before,
+        oxi::tray::color_icon::revision() > before,
         "the tray picture changed"
     );
 
     click_tile_in(vcx, IconSlot::Tray, AppIcon::Classic);
     frames(vcx);
-    let saved = QuillApp::load_appearance();
+    let saved = OxiApp::load_appearance();
     assert_eq!(saved.tray_icon, AppIcon::Classic);
     assert!(!saved.tray_icon_monochrome);
 
@@ -160,7 +160,7 @@ fn the_tray_row_chooses_the_tray_icon(cx: &mut TestAppContext) {
     frames(vcx);
     click_tile_in(vcx, IconSlot::Tray, AppIcon::Classic);
     frames(vcx);
-    let saved = QuillApp::load_appearance();
+    let saved = OxiApp::load_appearance();
     assert_eq!(saved.tray_icon, AppIcon::Classic);
     assert!(
         !saved.tray_icon_monochrome,
@@ -170,7 +170,7 @@ fn the_tray_row_chooses_the_tray_icon(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn missing_custom_file_falls_back_to_classic_artwork(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-app-icon-missing-file");
+    let _prefs = own_appearance_prefs("oxi-app-icon-missing-file");
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -185,7 +185,7 @@ fn missing_custom_file_falls_back_to_classic_artwork(cx: &mut TestAppContext) {
         assert_eq!(super::custom_file(&app.appearance), None);
         assert_eq!(
             super::app_icon_artwork(&app.appearance),
-            quill::app_icon::Artwork::Shipped(AppIcon::Classic)
+            oxi::app_icon::Artwork::Shipped(AppIcon::Classic)
         );
     });
 }

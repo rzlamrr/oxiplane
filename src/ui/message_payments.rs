@@ -1,16 +1,16 @@
 //! inline keyboards, invoices, payment rows.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::*;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::{
     InlineKeyboardButton, InlineKeyboardButtonStyle, InlineKeyboardButtonType, InvoiceContent,
     MessageContent, PaymentReceivedContent, PaymentSuccessContent, ReplyMarkup,
     format_payment_price,
@@ -22,8 +22,8 @@ use quill::telegram::envelope::{
 pub(super) fn inline_keyboard(
     message: &HistoryMessage,
     fast_buttons: bool,
-    session: Option<&quill::state::Session>,
-    cx: &mut Context<QuillApp>,
+    session: Option<&oxi::state::Session>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let markup = markup_keyboard(message, fast_buttons, session, cx);
     // A suggested post's Decline / Accept / Suggest Changes rows come after
@@ -52,8 +52,8 @@ pub(super) fn inline_keyboard(
 fn markup_keyboard(
     message: &HistoryMessage,
     fast_buttons: bool,
-    session: Option<&quill::state::Session>,
-    cx: &mut Context<QuillApp>,
+    session: Option<&oxi::state::Session>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     // M2: an ephemeral payload carries its own `reply_markup`, shown
     // instead of the message's own (bot-built flows, anniversary post).
@@ -115,7 +115,7 @@ fn markup_keyboard(
                 cx,
             );
             let number = fast_buttons
-                .then(|| quill::fast_buttons::badge_number(&row_lens, row_index, button_index))
+                .then(|| oxi::fast_buttons::badge_number(&row_lens, row_index, button_index))
                 .flatten();
             let corner = corner_icon(&button.kind);
             line = line.child(match (number, corner) {
@@ -230,7 +230,7 @@ pub(super) fn inline_keyboard_button(
     button: &InlineKeyboardButton,
     game_short_name: Option<&str>,
     waiting: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Button {
     let label = if button.text.is_empty() {
         match &button.kind {
@@ -276,19 +276,19 @@ pub(super) fn inline_keyboard_button(
 }
 
 /// The press key of a button whose press asks the bot (`getCallbackQueryAnswer`).
-fn callback_key(kind: &InlineKeyboardButtonType) -> Option<quill::state::CallbackButtonKey> {
+fn callback_key(kind: &InlineKeyboardButtonType) -> Option<oxi::state::CallbackButtonKey> {
     match kind {
         InlineKeyboardButtonType::Callback { data }
         | InlineKeyboardButtonType::CallbackWithPassword { data } => {
-            Some(quill::state::CallbackButtonKey::Data(data.clone()))
+            Some(oxi::state::CallbackButtonKey::Data(data.clone()))
         }
-        InlineKeyboardButtonType::CallbackGame => Some(quill::state::CallbackButtonKey::Game),
+        InlineKeyboardButtonType::CallbackGame => Some(oxi::state::CallbackButtonKey::Game),
         _ => None,
     }
 }
 
 /// The look of an inline keyboard button for its `style`; also used by
-/// the rows Quill adds itself (a suggested post's decisions).
+/// the rows Oxiplane adds itself (a suggested post's decisions).
 pub(super) fn inline_keyboard_style(element: Button, style: InlineKeyboardButtonStyle) -> Button {
     match style {
         InlineKeyboardButtonStyle::Primary => element.primary(),
@@ -308,7 +308,7 @@ pub(super) fn button_is_pressable(kind: &InlineKeyboardButtonType) -> bool {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Press one inline button, from a click or a fast-button key.
     pub(super) fn activate_inline_button(
         &mut self,
@@ -389,7 +389,7 @@ pub(super) fn invoice_body(
     chat_id: ChatId,
     message_id: MessageId,
     invoice: &InvoiceContent,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let mut card = div()
         .id(("invoice-card", message_id.0 as u64))
@@ -447,7 +447,7 @@ pub(super) fn invoice_body(
 /// compact receipt row.
 pub(super) fn payment_success_row(
     success: &PaymentSuccessContent,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let mut label = tr_with(
         keys::Q_MONEY_PAYMENT_SUCCESSFUL,
@@ -468,7 +468,7 @@ pub(super) fn payment_success_row(
 
 pub(super) fn payment_received_row(
     received: &PaymentReceivedContent,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let mut label = tr_with(
         keys::Q_MONEY_PAYMENT_RECEIVED,

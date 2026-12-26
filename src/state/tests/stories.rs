@@ -253,17 +253,17 @@ fn photo_and_document_are_stored_and_update_file_completes_path() {
         &sink,
         &format!(
             r#"{{"@type":"updateFile","file":{}}}"#,
-            media_file_json(1, "/tmp/quill-thumb.jpg", true)
+            media_file_json(1, "/tmp/oxi-thumb.jpg", true)
         ),
     );
     assert_eq!(
         session.file(FileId(1)).unwrap().usable_path(),
-        Some("/tmp/quill-thumb.jpg")
+        Some("/tmp/oxi-thumb.jpg")
     );
     assert!(session.thumb_file_ids_to_download().is_empty());
     assert!(!sink.rendered().contains("CANARY_PHOTO"));
     assert!(!sink.rendered().contains("CANARY_REMOTE"));
-    assert!(!sink.rendered().contains("/tmp/quill-thumb"));
+    assert!(!sink.rendered().contains("/tmp/oxi-thumb"));
 }
 
 #[test]

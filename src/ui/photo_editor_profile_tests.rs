@@ -3,25 +3,25 @@
 //! "Set Photo" in the profile crop renders off the UI thread and applies
 //! only while the box that asked is still open (sweep 12-A002).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::edit_profile::EditProfileDialog;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::photo_editor::{EditorPurpose, PhotoEditor};
 use crate::ui::profile_photo_sources::PhotoTarget;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1200.), px(1000.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view.clone());
         Root::new(shell, window, cx)
     });
@@ -33,7 +33,7 @@ fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 
 /// The note before and after pressing Set Photo.
 fn set_photo(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     close_meanwhile: bool,
 ) -> (String, String) {

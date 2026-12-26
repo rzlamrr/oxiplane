@@ -1,7 +1,7 @@
 //! The What's New screenshot demo: three releases, the newest installed.
 
-use super::QuillApp;
-use quill::release_notes::ReleaseNote;
+use super::OxiApp;
+use oxi::release_notes::ReleaseNote;
 
 const NEWEST: &str = "## Highlights
 
@@ -29,15 +29,15 @@ fn note(version: &str, notes: &str, prerelease: bool, published: i64) -> Release
     ReleaseNote {
         version: version.into(),
         notes: notes.into(),
-        url: format!("{}/tag/v{version}", quill::updater::RELEASES_URL),
+        url: format!("{}/tag/v{version}", oxi::updater::RELEASES_URL),
         prerelease,
         published: Some(published),
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(crate) fn demo_release_notes(&mut self) {
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         self.use_release_notes(vec![
             note(
                 "2099.1.1",
@@ -45,7 +45,7 @@ impl QuillApp {
                 false,
                 now,
             ),
-            note(quill::version::APP, NEWEST, false, now - 86_400),
+            note(oxi::version::APP, NEWEST, false, now - 86_400),
             note("2026.1018.3075", OLDER, true, now - 4 * 86_400),
         ]);
     }

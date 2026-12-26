@@ -1,13 +1,13 @@
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::ChannelMemberStatus;
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::ChannelMemberStatus;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -16,27 +16,27 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, _| {
         let Some(session) = app.demo_session.as_mut() else {
             return;
         };
-        session.restore_psa_about(Default::default(), quill::clock::Instant::now());
+        session.restore_psa_about(Default::default(), oxi::clock::Instant::now());
         let seq = std::sync::atomic::AtomicU64::new(session.last_seq);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
         let source = r#"{"@type":"chatSourcePublicServiceAnnouncement","type":"covid","text":""}"#;
         for id in [91, 92] {
             let chat = format!(
@@ -60,7 +60,7 @@ fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64) {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.open_chat(ChatId(id));

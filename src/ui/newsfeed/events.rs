@@ -3,21 +3,21 @@
 //! with `MessageSource::Newsfeed` and `MessageSource::Story`.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::chat_window::ChatOpen;
 use super::super::newsfeed_state::HiddenChannelEntry;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::{
     MessageContent, NewsfeedPosition, NewsfeedRecommendation, ParsedMessage,
 };
-use quill::telegram::requests::{MessageSource, NewsfeedAction, NewsfeedEvent, NewsfeedMediaType};
-use quill::view_metrics::VisibleMessage;
+use oxi::telegram::requests::{MessageSource, NewsfeedAction, NewsfeedEvent, NewsfeedMediaType};
+use oxi::view_metrics::VisibleMessage;
 
-impl QuillApp {
+impl OxiApp {
     /// Records user interaction in the view-metrics tracker so active view time
     /// is counted within TDLib's 15-second activity window.
     pub(super) fn record_newsfeed_activity(&mut self) {

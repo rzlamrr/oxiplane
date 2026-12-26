@@ -1,18 +1,16 @@
-//! The id the desktop knows Quill by: the window app_id (Wayland) and
+//! The id the desktop knows Oxiplane by: the window app_id (Wayland) and
 //! WM_CLASS (X11), the desktop file name, the notification `desktop-entry`
 //! hint, the launcher badge URI and the GeoClue `DesktopId`.
 //!
-//! A tarball, AppImage or distro package uses `org.shinycake.quill`, the name
-//! of the desktop file Quill ships. Inside Flatpak the exported desktop file
-//! and icon are named after the Flatpak app id (`io.github.shinycake.Quill`), so the shell only groups the window with its launcher when
-//! the window carries that id. Flatpak sets `FLATPAK_ID` for that.
+//! The desktop file and Flatpak manifest share the same id. A repackaged
+//! Flatpak can supply its own launcher id through FLATPAK_ID.
 #![deny(clippy::indexing_slicing)]
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 /// The id outside Flatpak.
-pub const DEFAULT: &str = "org.shinycake.quill";
+pub const DEFAULT: &str = "id.my.rzlamrr.oxi";
 
 /// Present in every Flatpak sandbox (flatpak-metadata(5)).
 const FLATPAK_INFO: &str = "/.flatpak-info";
@@ -31,8 +29,8 @@ pub fn desktop_file_name() -> String {
     format!("{}.desktop", get())
 }
 
-/// Whether Quill runs inside a Flatpak sandbox. Read once: the sandbox does
-/// not change while Quill runs.
+/// Whether Oxiplane runs inside a Flatpak sandbox. Read once: the sandbox does
+/// not change while Oxiplane runs.
 pub fn in_flatpak() -> bool {
     static SANDBOXED: OnceLock<bool> = OnceLock::new();
     *SANDBOXED.get_or_init(|| Path::new(FLATPAK_INFO).exists())
@@ -98,11 +96,9 @@ mod tests {
 
     #[test]
     fn flatpak_id_is_used_only_inside_flatpak() {
-        assert_eq!(
-            choose(Some("io.github.shinycake.Quill"), true),
-            "io.github.shinycake.Quill"
-        );
-        assert_eq!(choose(Some("io.github.shinycake.Quill"), false), DEFAULT);
+        let alternate = "org.example.Oxi";
+        assert_eq!(choose(Some(alternate), true), alternate);
+        assert_eq!(choose(Some(alternate), false), DEFAULT);
         assert_eq!(choose(None, true), DEFAULT);
     }
 
@@ -110,34 +106,34 @@ mod tests {
     fn malformed_ids_keep_the_default() {
         for bad in [
             "",
-            "quill",
+            "oxi",
             "a.b",
-            "io.github.1quill",
+            "io.github.1oxi",
             "io..Oxiplane",
             "io.github.Qu ill",
         ] {
             assert_eq!(choose(Some(bad), true), DEFAULT, "{bad:?}");
         }
         assert!(well_formed(DEFAULT));
-        assert!(well_formed("io.github.shinycake.Quill"));
+        assert!(well_formed("org.example.Oxi"));
     }
 
     #[test]
     fn launcher_comes_from_the_installation_of_the_app_path() {
-        let id = "io.github.shinycake.Quill";
-        let system = "[Application]\nname=io.github.shinycake.Quill\n\n[Instance]\n\
-            app-path=/var/lib/flatpak/app/io.github.shinycake.Quill/x86_64/stable/abc/files\n";
+        let id = "id.my.rzlamrr.oxi";
+        let system = "[Application]\nname=id.my.rzlamrr.oxi\n\n[Instance]\n\
+            app-path=/var/lib/flatpak/app/id.my.rzlamrr.oxi/x86_64/stable/abc/files\n";
         assert_eq!(
             exported_launcher(system, id),
             Some(PathBuf::from(
-                "/var/lib/flatpak/exports/bin/io.github.shinycake.Quill"
+                "/var/lib/flatpak/exports/bin/id.my.rzlamrr.oxi"
             ))
         );
-        let user = "app-path=/home/u/.local/share/flatpak/app/io.github.shinycake.Quill/aarch64/master/f/files";
+        let user = "app-path=/home/u/.local/share/flatpak/app/id.my.rzlamrr.oxi/aarch64/master/f/files";
         assert_eq!(
             exported_launcher(user, id),
             Some(PathBuf::from(
-                "/home/u/.local/share/flatpak/exports/bin/io.github.shinycake.Quill"
+                "/home/u/.local/share/flatpak/exports/bin/id.my.rzlamrr.oxi"
             ))
         );
         assert_eq!(exported_launcher("app-path=/app\n", id), None);

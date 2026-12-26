@@ -1,23 +1,23 @@
 //! "Clear all" on the Calls list (tdesktop `ClearCallsBox`): a confirm box
 //! with a "Delete for everyone" checkbox. Copy and rules are in
-//! `quill::chatlist_calls`.
+//! `oxi::chatlist_calls`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::folder_share::finish_dialog;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::chatlist_calls::{
+use oxi::chatlist_calls::{
     can_clear, clear_about, clear_button, clear_revoke_label, clear_title,
 };
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_clear_calls(&mut self, cx: &mut Context<Self>) {
         let (count, clearing) = self
             .session()
@@ -64,13 +64,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_clear_calls_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ClearCalls, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ClearCalls, |this, _, cx| {
                 this.chat_list.global.clear_calls = None;
                 cx.notify();
             });
@@ -135,7 +135,7 @@ crate::ui::shell::register_dialogs! {
     ClearCalls => DialogSpec::new(
         1600,
         |app| app.chat_list.global.clear_calls.is_some(),
-        QuillApp::build_clear_calls_dialog,
+        OxiApp::build_clear_calls_dialog,
     )
     .close(|app, _, cx| {
             app.chat_list.global.clear_calls = None;

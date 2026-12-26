@@ -33,9 +33,9 @@ pub(crate) struct PrivacyState {
 /// (`close_passkey_ceremony`); the rest is flags and inputs.
 impl crate::ui::on_screen::Farewell for PrivacyState {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         window: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         app.close_passkey_ceremony(window, cx);
         app.close_websites(cx);
@@ -43,7 +43,7 @@ impl crate::ui::on_screen::Farewell for PrivacyState {
 }
 
 impl PrivacyState {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         Self {
             extra: super::privacy_extra::PrivacyUi::new(window, cx),
             layer: Default::default(),

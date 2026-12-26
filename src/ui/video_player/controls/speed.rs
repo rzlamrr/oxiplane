@@ -3,7 +3,7 @@
 //! the speed popover (tdesktop `mediaviewSpeedMenu`: a 0.5–2.5 slider over
 //! the named presets of `FillSpeedMenu`, the current one checked).
 //!
-//! The popover itself stays `QuillApp::speed_dial`, shared with the audio
+//! The popover itself stays `OxiApp::speed_dial`, shared with the audio
 //! player bar.
 #![deny(clippy::indexing_slicing)]
 
@@ -17,8 +17,8 @@ use gpui_kit::component::slider::{Slider, SliderState};
 use gpui_kit::component::{ActiveTheme, Icon, Sizable as _, StyledExt as _};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::viewer_extras::{SPEED_PRESETS, equal_speeds, speed_label};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::viewer_extras::{SPEED_PRESETS, equal_speeds, speed_label};
 use std::rc::Rc;
 
 /// What a preset row does when picked.
@@ -37,7 +37,7 @@ pub(crate) enum SpeedBadge {
 /// while Space is held.
 pub(crate) fn speed_badge(speed: f64, boosted: bool) -> SpeedBadge {
     if boosted {
-        SpeedBadge::Rate(speed_label(quill::media_viewer::SPEED_BOOST_RATE))
+        SpeedBadge::Rate(speed_label(oxi::media_viewer::SPEED_BOOST_RATE))
     } else if equal_speeds(speed, 1.0) {
         SpeedBadge::Normal
     } else {
@@ -60,7 +60,7 @@ pub(crate) fn speed_trigger(
             &[(
                 "speed_label",
                 &(speed_label(if boosted {
-                    quill::media_viewer::SPEED_BOOST_RATE
+                    oxi::media_viewer::SPEED_BOOST_RATE
                 } else {
                     speed
                 }))
@@ -89,7 +89,7 @@ const PILL_HEIGHT: f32 = 18.;
 /// The speed pill on a round video message playing with sound: the
 /// speed's face ([`speed_badge`]) on the duration badge's dark pill. A
 /// click steps through `PILL_SPEEDS`; a right click opens the speed dial
-/// (`QuillApp::speed_dial`).
+/// (`OxiApp::speed_dial`).
 pub(crate) fn speed_pill_trigger(id: impl Into<ElementId>, speed: f64, cx: &App) -> Button {
     let shade = gpui_kit::black();
     let look = ButtonCustomVariant::new(cx)

@@ -190,7 +190,7 @@ pub struct VideoFrame {
     pub pixels: Pixels,
     /// Microseconds spent turning the decoded picture into `pixels` (the
     /// shim's conversion or plane copy, plus packing and turning here):
-    /// the `QUILL_TRACE_VIDEO` convert column.
+    /// the `OXI_TRACE_VIDEO` convert column.
     pub convert_us: u32,
 }
 
@@ -718,7 +718,7 @@ impl Player {
         let thread_shared = shared.clone();
         let want_audio = options.want_audio;
         #[cfg_attr(not(test), allow(unused_variables))]
-        let thread = crate::thread_guard::spawn_guarded("quill-video", move || {
+        let thread = crate::thread_guard::spawn_guarded("oxi-video", move || {
             // Runs on every exit, unwinding included: a decode thread that
             // ends without being asked to leaves the player in its error
             // state instead of "loading" forever.

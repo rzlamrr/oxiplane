@@ -2,7 +2,7 @@
 //! resolves them to `internalLinkTypeTonWalletTransfer` and
 //! `internalLinkTypeTonConnect`. The official iOS app opens its Send or
 //! TON Connect screen, or says "Wallet is currently unavailable." when the
-//! wallet is off (`OpenResolvedUrl.swift`, `.sendGrams`). Quill holds no
+//! wallet is off (`OpenResolvedUrl.swift`, `.sendGrams`). Oxiplane holds no
 //! keys, so it never prefills or sends anything: with the wallet on it
 //! opens the shared notice ([`super::notice`]).
 

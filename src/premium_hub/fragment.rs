@@ -1,4 +1,4 @@
-//! Where Quill links out to Fragment, from the app config as tdesktop
+//! Where Oxiplane links out to Fragment, from the app config as tdesktop
 //! reads it (`main/main_app_config_values.cpp` `FragmentLink`,
 //! `info/profile/info_profile_phone_menu.cpp` `IsCollectiblePhone`).
 //!

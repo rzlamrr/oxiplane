@@ -6,11 +6,11 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use quill::state::StoryCardView;
-use quill::story_tray_walk::{StoryStep, shown_story};
-use quill::story_viewer::collect_found_story_items;
+use oxi::state::StoryCardView;
+use oxi::story_tray_walk::{StoryStep, shown_story};
+use oxi::story_viewer::collect_found_story_items;
 
-impl QuillApp {
+impl OxiApp {
     /// The story the neighbour poster in direction `delta` (-1 or 1) opens
     /// on, whether or not it is cached yet. A poster whose story is known
     /// to be gone, waits out a failed fetch, or cannot be shown, is passed
@@ -128,14 +128,14 @@ impl QuillApp {
         self.fetch_story_repost_origin();
         if let Some(areas) = self.current_story().map(|story| story.areas) {
             for area in areas {
-                if let quill::telegram::envelope::StoryAreaKind::Message {
+                if let oxi::telegram::envelope::StoryAreaKind::Message {
                     chat_id,
                     message_id,
                 } = area.kind
                 {
                     self.record_story_repost_message_view(
-                        quill::ids::ChatId(chat_id),
-                        quill::ids::MessageId(message_id),
+                        oxi::ids::ChatId(chat_id),
+                        oxi::ids::MessageId(message_id),
                     );
                 }
             }

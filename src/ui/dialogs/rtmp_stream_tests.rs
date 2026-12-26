@@ -4,20 +4,20 @@
 //! and "Start Streaming" ending the process. Nothing reaches Telegram: the
 //! app has no connection.
 use super::demo::{CHANNEL, REQUEST, seed_manager, seed_rtmp_start};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::group_call_stream_layout::StreamJoinIntent;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::{Root, WindowExt};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::calls::rtmp_start::{StartEntry, start_entries};
-use quill::ids::ChatId;
-use quill::telegram::envelope::{ChannelMemberStatus, ChatKind, MessageSender};
+use oxi::calls::rtmp_start::{StartEntry, start_entries};
+use oxi::ids::ChatId;
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatKind, MessageSender};
 
 fn frames(vcx: &mut VisualTestContext) {
-    // QuillApp resets reduce-motion when it is built; dialog entrances run
+    // OxiApp resets reduce-motion when it is built; dialog entrances run
     // on the wall clock, so a click aimed at a mid-slide button misses
     // under load. At rest the layout is the same on every run.
     vcx.update(|_, cx| cx.set_reduce_motion(true));
@@ -27,14 +27,14 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_main(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_main(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -42,16 +42,16 @@ fn open_main(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut main = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut main);
     (app, main)
 }
 
-fn answer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn answer(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             seed_rtmp_start(session);
@@ -73,7 +73,7 @@ fn toasts(vcx: &mut VisualTestContext) -> usize {
     vcx.update(|window, cx| window.notifications(cx).len())
 }
 
-fn start_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn start_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.session().is_some_and(|s| s.calls.rtmp_start.is_some())
     })
@@ -103,7 +103,7 @@ fn a_manager_without_a_call_gets_the_start_menu(cx: &mut TestAppContext) {
             .as_mut()
             .and_then(|s| s.chats.get_mut(&CHANNEL))
         {
-            chat.video_chat = Some(quill::state::VideoChatInfo {
+            chat.video_chat = Some(oxi::state::VideoChatInfo {
                 group_call_id: 5,
                 has_participants: true,
                 default_participant_id: None,
@@ -141,7 +141,7 @@ fn the_box_shows_once_the_server_answered(cx: &mut TestAppContext) {
 fn the_key_stays_hidden_until_the_warning_is_confirmed(cx: &mut TestAppContext) {
     let (app, mut main) = open_main(cx);
     answer(&app, &mut main);
-    let shown = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let shown = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.group_call_boxes.rtmp_start.view == super::RtmpBoxView::Rows(super::KeyRow::Shown)
         })
@@ -160,17 +160,17 @@ fn the_key_stays_hidden_until_the_warning_is_confirmed(cx: &mut TestAppContext) 
 
 /// The created stream is tracked (unjoined, as `getGroupCall` leaves it)
 /// and the window runs the join you asked for.
-fn track_new_stream(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn track_new_stream(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             if let Some(chat) = session.chats.get_mut(&CHANNEL) {
-                chat.video_chat = Some(quill::state::VideoChatInfo {
+                chat.video_chat = Some(oxi::state::VideoChatInfo {
                     group_call_id: 5,
                     has_participants: false,
                     default_participant_id: None,
                 });
             }
-            let mut call = quill::state::ActiveGroupCall::fresh(5);
+            let mut call = oxi::state::ActiveGroupCall::fresh(5);
             call.is_video_chat = true;
             call.is_rtmp_stream = true;
             session.calls.active_group_call = Some(call);
@@ -180,7 +180,7 @@ fn track_new_stream(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     frames(vcx);
 }
 
-fn joined_as(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<Option<MessageSender>> {
+fn joined_as(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<Option<MessageSender>> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.calls.active_group_call.as_ref())
@@ -252,7 +252,7 @@ fn a_failed_request_is_a_toast_and_opens_no_box(cx: &mut TestAppContext) {
             .as_mut()
             .and_then(|s| s.calls.rtmp_start.as_mut())
         {
-            start.fail(Some(quill::ids::RequestId(0)));
+            start.fail(Some(oxi::ids::RequestId(0)));
         }
         cx.notify();
     });
@@ -309,7 +309,7 @@ fn start_streaming_during_a_call_asks_to_leave_it_first(cx: &mut TestAppContext)
     // You are in another chat's video chat.
     app.update(&mut main, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
-            let mut call = quill::state::ActiveGroupCall::fresh(77);
+            let mut call = oxi::state::ActiveGroupCall::fresh(77);
             call.is_joined = true;
             session.calls.active_group_call = Some(call);
         }

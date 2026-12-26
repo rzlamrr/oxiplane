@@ -1,7 +1,7 @@
 //! Chat-row swipe actions, the UI half (tdesktop
 //! `dialogs/dialogs_inner_widget.cpp` `setSwipeContextData` and
 //! `dialogs/ui/dialogs_layout.cpp` row painting). The gesture state machine
-//! and the translation curve are in `quill::chat_swipe`.
+//! and the translation curve are in `oxi::chat_swipe`.
 //!
 //! A precise (trackpad) horizontal scroll over a row slides its content
 //! left, revealing a coloured panel with the action's icon and label; past
@@ -11,21 +11,21 @@
 //! only while a swipe is active.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::accent_strong;
 use crate::ui::status_note::{NoteKind, StatusNote};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::chat_swipe::{
+use oxi::chat_swipe::{
     ACTION_WIDTH, ChatSwipeFacts, ICON_SIZE, Phase, RowSwipe, SwipeAction, SwipeLabel,
     SwipeMachine, resolve_label,
 };
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::state::ChatSummary;
-use quill::telegram::envelope::MUTE_FOREVER;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::state::ChatSummary;
+use oxi::telegram::envelope::MUTE_FOREVER;
 use std::time::Duration;
 
 /// Swipe state owned by the app.
@@ -81,7 +81,7 @@ fn icon_for(label: SwipeLabel) -> IconName {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn swipe_now_ms(&self) -> u64 {
         self.chat_list.swipe.epoch.elapsed().as_millis() as u64
     }
@@ -308,7 +308,7 @@ impl QuillApp {
         if let Some((chat, label)) = self.chat_list.swipe.machine.poll(now) {
             // The action the panel showed when the finger lifted, not one
             // re-resolved from facts that may have changed since. A locked
-            // Quill runs nothing.
+            // Oxiplane runs nothing.
             if !self.refused_while_locked() {
                 self.run_swipe_action(ChatId(chat), label, cx);
             }
@@ -365,7 +365,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::ChatSwipeState;
-    use quill::chat_swipe::{Phase, SLIDE_MS, SwipeLabel};
+    use oxi::chat_swipe::{Phase, SLIDE_MS, SwipeLabel};
 
     #[test]
     fn locking_drops_a_released_swipe_before_it_fires() {

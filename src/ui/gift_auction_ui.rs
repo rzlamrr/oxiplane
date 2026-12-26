@@ -5,7 +5,7 @@
 //! `gift_auction_bid.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::success;
 use super::gift_manage_ui::hint;
 use super::gift_market_state::MarketBox;
@@ -22,17 +22,17 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::gift_market::{
+use oxi::gift_market::{
     AuctionPhase, AuctionState, about_features, active_row, auction_bar, average_tooltip,
     bought_link, bought_title, change_recipient_text, info_rows, join_button, nice_countdown,
     seconds_left, send_about, set_auction_about_shown, variants_link,
 };
-use quill::lang::{keys, tr, tr_with, trn_decimal};
-use quill::local_time::now_unix;
-use quill::premium_hub::group_digits;
-use quill::state::Session;
-use quill::state::fetch::Fetch;
-use quill::telegram::envelope::MessageSender;
+use oxi::lang::{keys, tr, tr_with, trn_decimal};
+use oxi::local_time::now_unix;
+use oxi::premium_hub::group_digits;
+use oxi::state::Session;
+use oxi::state::fetch::Fetch;
+use oxi::telegram::envelope::MessageSender;
 
 /// The gift's collection title, for headings.
 pub(super) fn auction_title(session: &Session, state: &AuctionState) -> String {
@@ -114,7 +114,7 @@ fn auction_cover(
         )
 }
 
-impl QuillApp {
+impl OxiApp {
     fn auction_state(&self, gift_id: i64) -> Option<&AuctionState> {
         self.session()?.payments.gift_market.auctions.get(&gift_id)
     }
@@ -269,7 +269,7 @@ impl QuillApp {
                 .ghost()
                 .small()
                 .on_click(cx.listener(|this, _, _, cx| {
-                    this.open_premium_at(quill::premium_hub::promo::PromoFeature::Gifts, cx);
+                    this.open_premium_at(oxi::premium_hub::promo::PromoFeature::Gifts, cx);
                 })),
         );
         let rows = info_rows(state, now, |date| format_unix_date_time(i64::from(date)));
@@ -641,9 +641,9 @@ impl QuillApp {
         let recipient = owner.and_then(|sender| match sender {
             MessageSender::User { user_id } => {
                 let session = self.session()?;
-                let chat = quill::ids::ChatId(user_id);
+                let chat = oxi::ids::ChatId(user_id);
                 session.gift_recipient(chat).or_else(|| {
-                    Some(quill::gift_manage::GiftRecipient {
+                    Some(oxi::gift_manage::GiftRecipient {
                         sender,
                         name: session.sender_label(sender),
                         is_self: Some(user_id) == session.my_user_id,
@@ -656,9 +656,9 @@ impl QuillApp {
             MessageSender::Chat { chat_id } => {
                 let session = self.session()?;
                 session
-                    .gift_recipient(quill::ids::ChatId(chat_id))
+                    .gift_recipient(oxi::ids::ChatId(chat_id))
                     .or_else(|| {
-                        Some(quill::gift_manage::GiftRecipient {
+                        Some(oxi::gift_manage::GiftRecipient {
                             sender,
                             name: session.sender_label(sender),
                             is_self: false,
@@ -797,7 +797,7 @@ impl QuillApp {
         let single = (list.len() == 1)
             .then(|| list.first().map(AuctionState::gift_id))
             .flatten();
-        let open = move |this: &mut QuillApp, cx: &mut Context<QuillApp>| {
+        let open = move |this: &mut OxiApp, cx: &mut Context<OxiApp>| {
             #[cfg(test)]
             {
                 this.gift_market.bar_opens = this.gift_market.bar_opens.saturating_add(1);

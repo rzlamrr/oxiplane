@@ -342,7 +342,7 @@ impl StoryDrafts {
 }
 
 /// `name` when it is a plain file name (tdesktop `InFolder`): an index
-/// edited to point elsewhere never makes Quill read or delete outside the
+/// edited to point elsewhere never makes Oxiplane read or delete outside the
 /// folder.
 fn safe_name(name: &str) -> Option<&str> {
     let path = Path::new(name);

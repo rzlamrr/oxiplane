@@ -5,25 +5,25 @@
 //! now they are kit dialogs with Cancel and Save pinned underneath.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialog_focus::focus_after_mount;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// tdesktop `boxWidth`.
 const BOX_WIDTH: f32 = 380.;
 
-impl QuillApp {
+impl OxiApp {
     fn build_composer_link_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ComposerLink, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ComposerLink, |this, window, cx| {
                 this.close_composer_link_dialog(window, cx);
             });
         let footer = app.update(cx, |this, cx| this.composer_link_footer(cx));
@@ -45,13 +45,13 @@ impl QuillApp {
     }
 
     fn build_composer_date_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ComposerDate, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ComposerDate, |this, window, cx| {
                 this.close_composer_date_dialog(window, cx);
             });
         let footer = app.update(cx, |this, cx| this.composer_date_footer(cx));
@@ -71,12 +71,12 @@ impl QuillApp {
     }
 
     fn build_code_language_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(
+        let on_close = OxiShell::on_close_kind(
             app,
             shell,
             DialogKind::ComposerCodeLanguage,
@@ -115,21 +115,21 @@ crate::ui::shell::register_dialogs! {
     ComposerLink => DialogSpec::new(
         2940,
         |app| app.chat_ui.link_dialog.is_some(),
-        QuillApp::build_composer_link_dialog,
+        OxiApp::build_composer_link_dialog,
     )
     .per_window()
     .close(|app, window, cx| app.close_composer_link_dialog(window, cx)),
     ComposerDate => DialogSpec::new(
         2941,
         |app| app.chat_ui.date_dialog.is_some(),
-        QuillApp::build_composer_date_dialog,
+        OxiApp::build_composer_date_dialog,
     )
     .per_window()
     .close(|app, window, cx| app.close_composer_date_dialog(window, cx)),
     ComposerCodeLanguage => DialogSpec::new(
         2946,
         |app| app.chat_ui.code_language.is_some(),
-        QuillApp::build_code_language_dialog,
+        OxiApp::build_code_language_dialog,
     )
     .per_window()
     .close(|app, window, cx| app.close_code_language_dialog(window, cx)),

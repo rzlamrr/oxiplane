@@ -1,14 +1,14 @@
 //! The "Clear history" confirmation. tdesktop `DeleteMessagesBox` with
 //! `_wipeHistoryJustClear` asks once, with a "delete for the other side"
-//! checkbox where the server allows it; `quill::clear_history` decides what
+//! checkbox where the server allows it; `oxi::clear_history` decides what
 //! the box shows, this opens it and sends `deleteChatHistory`.
 
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::checkbox::Checkbox;
-use quill::clear_history::{ClearHistoryPlan, ClearTarget, Revoke, plan};
-use quill::lang::{keys, tr_with};
-use quill::state::ChatSummary;
+use oxi::clear_history::{ClearHistoryPlan, ClearTarget, Revoke, plan};
+use oxi::lang::{keys, tr_with};
+use oxi::state::ChatSummary;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -27,7 +27,7 @@ fn question(plan: &ClearHistoryPlan, title: &str) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the chat row menu offers "Clear history" for `chat_id`.
     pub(in crate::ui) fn clear_history_plan(&self, chat: &ChatSummary) -> Option<ClearHistoryPlan> {
         let session = self.session()?;

@@ -1,23 +1,23 @@
 //! Screenshot demo: the gallery's Files tab answering a search.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ids::{FileId, MessageId};
-use quill::state::{
+use oxi::ids::{FileId, MessageId};
+use oxi::state::{
     SharedMediaAction, SharedMediaItem, SharedMediaTab, SharedMediaTabStatus, SharedMediaVisual,
 };
 
 register_demos![
-    // The Files tab answering a search. `QUILL_DEMO_SHARED_MEDIA_QUERY`
+    // The Files tab answering a search. `OXI_DEMO_SHARED_MEDIA_QUERY`
     // picks the text (default "report"); one nothing matches shows the
     // empty state.
     DemoSpec::chats(
         "ready-shared-media-search",
         "screenshot demo — shared media search (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_shared_media_search),
+    .setup(OxiApp::demo_shared_media_search),
 ];
 
 /// Files of the demo gallery: name and unix date.
@@ -31,14 +31,14 @@ const DEMO_FILES: [(&str, i32); 7] = [
     ("Reportage scans.zip", 1_752_000_000),
 ];
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn demo_shared_media_search(
         &mut self,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let query =
-            std::env::var("QUILL_DEMO_SHARED_MEDIA_QUERY").unwrap_or_else(|_| "report".to_string());
+            std::env::var("OXI_DEMO_SHARED_MEDIA_QUERY").unwrap_or_else(|_| "report".to_string());
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
@@ -48,7 +48,7 @@ impl QuillApp {
         session
             .media
             .chat_media_counts
-            .entry((chat_id.0, quill::ids::TopicId::None))
+            .entry((chat_id.0, oxi::ids::TopicId::None))
             .or_default()
             .insert(2, 24);
         let gallery = &mut session.media.shared_media;

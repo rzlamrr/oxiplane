@@ -89,8 +89,8 @@
 "qll_agent_page_turn_on" = "Attiva";
 "qll_agent_page_share_contacts" = "Condividi contatti";
 "qll_agent_page_choose_chats" = "Scegli chat";
-"qll_agent_page_tool_quill_status" = "Controlla lo stato di Oxiplane";
-"qll_agent_page_tool_quill_status_hint" = "Quale account è connesso e cosa possono raggiungere gli agenti.";
+"qll_agent_page_tool_oxi_status" = "Controlla lo stato di Oxiplane";
+"qll_agent_page_tool_oxi_status_hint" = "Quale account è connesso e cosa possono raggiungere gli agenti.";
 "qll_agent_page_tool_list_chats" = "Elenca chat";
 "qll_agent_page_tool_list_chats_hint" = "La tua lista chat, limitata alle chat che gli agenti possono usare.";
 "qll_agent_page_tool_list_folders" = "Elenca cartelle";
@@ -211,10 +211,10 @@
 "qll_agent_page_copy_prompt" = "Copia prompt";
 "qll_agent_command_title" = "Comando da terminale";
 "qll_agent_command_installed" = "Installato. Scrivi {command} agent --help in qualsiasi terminale. {path} esegue questo Oxiplane.";
-"qll_agent_command_missing_admin" = "Non installato, quindi un terminale non trova ancora quill. Installa aggiunge un collegamento a questo Oxiplane in {path}, così tu e i tuoi agenti potete scrivere quill agent e quill mcp ovunque. macOS ti chiede la password.";
-"qll_agent_command_missing" = "Non installato, quindi un terminale non trova ancora quill. Installa aggiunge un collegamento a questo Oxiplane in {path}, così tu e i tuoi agenti potete scrivere quill agent e quill mcp ovunque.";
+"qll_agent_command_missing_admin" = "Non installato, quindi un terminale non trova ancora oxi. Installa aggiunge un collegamento a questo Oxiplane in {path}, così tu e i tuoi agenti potete scrivere oxi agent e oxi mcp ovunque. macOS ti chiede la password.";
+"qll_agent_command_missing" = "Non installato, quindi un terminale non trova ancora oxi. Installa aggiunge un collegamento a questo Oxiplane in {path}, così tu e i tuoi agenti potete scrivere oxi agent e oxi mcp ovunque.";
 "qll_agent_command_add_folder" = "Il tuo PATH non include ancora {folder}. Aggiungilo nel profilo della tua shell.";
-"qll_agent_command_missing_path" = "Non installato, quindi un terminale non trova ancora quill-cli. Installa aggiunge la cartella di Oxiplane al tuo PATH, così i nuovi terminali possono eseguire quill-cli agent.";
+"qll_agent_command_missing_path" = "Non installato, quindi un terminale non trova ancora oxi-cli. Installa aggiunge la cartella di Oxiplane al tuo PATH, così i nuovi terminali possono eseguire oxi-cli agent.";
 "qll_agent_command_stale" = "{path} esegue ancora un’altra copia di Oxiplane ({runs}). Aggiorna lo fa puntare a questa.";
 "qll_agent_command_taken" = "{path} è un altro programma, quindi Oxiplane non lo tocca. Usa il percorso completo nei comandi qui sotto.";
 "qll_agent_command_flatpak" = "Oxiplane gira in Flatpak, quindi il comando è {command}. Scrivi {command} agent --help in un terminale.";
@@ -226,4 +226,4 @@
 "qll_agent_command_installing" = "Installazione…";
 "qll_agent_command_done" = "Installato. Apri un nuovo terminale e scrivi {command} agent --help.";
 "qll_agent_command_failed" = "Impossibile installare il comando: {err}";
-"qll_agent_command_admin_prompt" = "Oxiplane vuole aggiungere il comando quill a /usr/local/bin.";
+"qll_agent_command_admin_prompt" = "Oxiplane vuole aggiungere il comando oxi a /usr/local/bin.";

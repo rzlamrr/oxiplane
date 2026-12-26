@@ -13,9 +13,9 @@
 use super::drop_topic::DropPayload;
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::drop_modes::{DragEntry, DragState, classify};
-use quill::forward_drag::{Destination, Drop, ForwardDrag, list_accepts};
-use quill::suggested_posts::DirectMessagesRole;
+use oxi::drop_modes::{DragEntry, DragState, classify};
+use oxi::forward_drag::{Destination, Drop, ForwardDrag, list_accepts};
+use oxi::suggested_posts::DirectMessagesRole;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -238,7 +238,7 @@ impl DropOnRow {
 /// A drop on this chat asks for a topic first: a forum, or the direct
 /// messages group an administrator reads (`ShowDropMediaBox` for a forum or a
 /// monoforum).
-fn needs_topic(session: &quill::state::Session, chat_id: ChatId) -> bool {
+fn needs_topic(session: &oxi::state::Session, chat_id: ChatId) -> bool {
     session.chat_shown_as_forum(chat_id)
         || session.direct_messages_role(chat_id) == Some(DirectMessagesRole::Admin)
 }
@@ -252,7 +252,7 @@ fn sort_frozen<T>(rows: &mut [T], frozen: &HashMap<i64, usize>, id: impl Fn(&T) 
     rows.sort_by_key(|row| frozen.get(&id(row)).copied().unwrap_or(usize::MAX));
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the row of `chat_id` is the drop target of a live file drag.
     pub(in crate::ui) fn drop_hover_row(&self, chat_id: ChatId, cx: &App) -> bool {
         let state = &self.chat_list.drop_on_row;
@@ -466,7 +466,7 @@ impl QuillApp {
             return;
         };
         let route = Destination {
-            can_receive: quill::state::Session::can_share_to(chat),
+            can_receive: oxi::state::Session::can_share_to(chat),
             needs_topic: needs_topic(session, chat_id),
         }
         .route();
@@ -480,7 +480,7 @@ impl QuillApp {
                     self.open_drop_topic(chat_id, DropPayload::Forward(drag.clone()), window, cx);
                 } else {
                     // A direct messages group an administrator reads has
-                    // conversations, not topics; Quill has no chooser for them.
+                    // conversations, not topics; Oxiplane has no chooser for them.
                     self.set_note(StatusNote::silent(tr(
                         keys::Q_CHATLIST_OPEN_THE_DIRECT_MESSAGES_AND_FORWARD,
                     )));
@@ -507,13 +507,13 @@ impl QuillApp {
     pub(in crate::ui) fn forward_draft_of(
         drag: &ForwardDrag,
         topic: Option<i32>,
-    ) -> Option<quill::composer::ForwardDraft> {
+    ) -> Option<oxi::composer::ForwardDraft> {
         let first = drag.ids().first().copied()?;
         // A dropped forward rides to its destination's forward bar, which
         // keeps it whatever the view shows; it is no selection of a topic.
-        let mut draft = quill::composer::ForwardDraft::from_message(
+        let mut draft = oxi::composer::ForwardDraft::from_message(
             drag.from_chat(),
-            quill::ids::TopicId::None,
+            oxi::ids::TopicId::None,
             first,
             false,
         )?;
@@ -707,21 +707,21 @@ crate::ui::screenshot_demo::register_demos![
         "ready-drop-on-row",
         "screenshot demo — chat list: files dragged over a row"
     )
-    .setup(QuillApp::demo_drop_on_row),
+    .setup(OxiApp::demo_drop_on_row),
     crate::ui::screenshot_demo::DemoSpec::chats(
         "ready-drop-forward",
         "screenshot demo — chat list: messages dragged over a row"
     )
-    .setup(QuillApp::demo_drop_forward),
+    .setup(OxiApp::demo_drop_forward),
     crate::ui::screenshot_demo::DemoSpec::chats(
         "ready-drop-media-forward",
         "screenshot demo — chat list: one album picture dragged over a row"
     )
-    .setup(QuillApp::demo_drop_media_forward),
+    .setup(OxiApp::demo_drop_media_forward),
 ];
 
 #[cfg(feature = "demo-capture")]
-impl QuillApp {
+impl OxiApp {
     fn demo_drop_on_row(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         self.chat_list.drop_on_row.seen =
             Dragged::Staged(Box::new(Dragged::Files(FileDrag::Sendable {
@@ -739,7 +739,7 @@ impl QuillApp {
     /// picture, carried over the row of chat 12.
     fn demo_drop_media_forward(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         let chat = ChatId(11);
-        let id = quill::ids::MessageId(812);
+        let id = oxi::ids::MessageId(812);
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui
                 .seq
@@ -761,18 +761,18 @@ impl QuillApp {
     /// Two selected messages of chat 11 carried over the row of chat 12.
     fn demo_drop_forward(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         let chat = ChatId(11);
-        let ids = [quill::ids::MessageId(101), quill::ids::MessageId(102)];
-        let drag = ForwardDrag::begin(chat, quill::ids::MessageId(101), &ids, false, |_| true).ok();
-        if let Some(mut draft) = quill::composer::ForwardDraft::from_message(
+        let ids = [oxi::ids::MessageId(101), oxi::ids::MessageId(102)];
+        let drag = ForwardDrag::begin(chat, oxi::ids::MessageId(101), &ids, false, |_| true).ok();
+        if let Some(mut draft) = oxi::composer::ForwardDraft::from_message(
             chat,
-            quill::ids::TopicId::None,
-            quill::ids::MessageId(101),
+            oxi::ids::TopicId::None,
+            oxi::ids::MessageId(101),
             false,
         ) {
             draft.toggle(
                 chat,
-                quill::ids::TopicId::None,
-                quill::ids::MessageId(102),
+                oxi::ids::TopicId::None,
+                oxi::ids::MessageId(102),
                 false,
             );
             self.share.forward = crate::ui::forward_stage::ForwardStage::Selecting(draft);
@@ -792,8 +792,8 @@ mod tests {
     use super::{Dragged, DropOnRow, FileDrag, Freeze, Over, sort_frozen};
     use gpui_kit::Task;
     use gpui_kit::gpui::{point, px};
-    use quill::drop_modes::DragState;
-    use quill::ids::ChatId;
+    use oxi::drop_modes::DragState;
+    use oxi::ids::ChatId;
     use std::collections::HashMap;
     use std::path::PathBuf;
 

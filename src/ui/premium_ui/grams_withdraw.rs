@@ -10,18 +10,18 @@
 //! `fragment_password` one the gift export uses.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::fragment_password::{PasswordBox, PasswordView, SecurityCheck};
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::notification::Notification;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::gift_manage::ExportError;
-use quill::lang::{keys, tr};
-use quill::premium_hub::ton::{GramWithdraw, GramsEvent, WithdrawOutcome};
+use oxi::gift_manage::ExportError;
+use oxi::lang::{keys, tr};
+use oxi::premium_hub::ton::{GramWithdraw, GramsEvent, WithdrawOutcome};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -39,7 +39,7 @@ crate::ui::shell::register_dialogs! {
                         .is_some_and(GramWithdraw::shows_box)
             })
         },
-        QuillApp::build_grams_withdraw_dialog,
+        OxiApp::build_grams_withdraw_dialog,
     )
     .close(|app, window, cx| app.cancel_grams_withdraw(window, cx)),
 }
@@ -47,7 +47,7 @@ crate::ui::shell::register_dialogs! {
 /// The Collect button under the available amount (tdesktop
 /// `creditsSettingsBigBalanceButton` with `lng_channel_earn_balance_button`;
 /// always enabled, the server judges the amount).
-pub(super) fn collect_button(cx: &mut Context<QuillApp>) -> Button {
+pub(super) fn collect_button(cx: &mut Context<OxiApp>) -> Button {
     Button::new("grams-withdraw")
         .debug_selector(|| "grams-withdraw".to_string())
         .label(tr(keys::CHANNEL_EARN_BALANCE_BUTTON))
@@ -56,7 +56,7 @@ pub(super) fn collect_button(cx: &mut Context<QuillApp>) -> Button {
         .on_click(cx.listener(|this, _, _, cx| this.start_grams_withdraw(cx)))
 }
 
-impl QuillApp {
+impl OxiApp {
     fn grams_withdraw(&self) -> Option<GramWithdraw> {
         self.session()?.payments.hub.grams.withdraw().cloned()
     }
@@ -185,13 +185,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_grams_withdraw_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GramsWithdraw, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GramsWithdraw, |this, window, cx| {
                 this.cancel_grams_withdraw(window, cx);
             });
         app.update(cx, |this, cx| {
@@ -214,9 +214,9 @@ impl QuillApp {
                             }
                             _ => PasswordView::Idle,
                         },
-                        on_submit: QuillApp::submit_grams_withdraw_password,
-                        on_cancel: QuillApp::cancel_grams_withdraw,
-                        on_forgot: QuillApp::forgot_grams_withdraw_password,
+                        on_submit: OxiApp::submit_grams_withdraw_password,
+                        on_cancel: OxiApp::cancel_grams_withdraw,
+                        on_forgot: OxiApp::forgot_grams_withdraw_password,
                     }
                     .render(session, cx),
                 ),
@@ -226,8 +226,8 @@ impl QuillApp {
                         id: "grams-withdraw",
                         about: tr(keys::CHANNEL_EARN_OUT_CHECK_PASSWORD_ABOUT),
                         later,
-                        on_close: QuillApp::cancel_grams_withdraw,
-                        on_set_password: QuillApp::set_password_for_grams_withdraw,
+                        on_close: OxiApp::cancel_grams_withdraw,
+                        on_set_password: OxiApp::set_password_for_grams_withdraw,
                     }
                     .render(cx),
                 ),

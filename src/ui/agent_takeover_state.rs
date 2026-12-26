@@ -1,12 +1,12 @@
 //! The takeover state's UI side (`agent_takeover`): the wake-up for a
 //! phase change nothing animates towards, Esc while an agent drives, and a
 //! redraw when the window is shown again.
-//! The state itself is `quill::agent::ui_driver::takeover`.
+//! The state itself is `oxi::agent::ui_driver::takeover`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::agent::ui_driver::{guard, takeover};
+use oxi::agent::ui_driver::{guard, takeover};
 use std::cell::Cell;
 
 /// The one-shot timer for the next phase change nothing animates towards.
@@ -31,7 +31,7 @@ impl TakeoverUi {
     /// is taking control, not closing a menu. Registered before the app's
     /// other keystroke interceptors (they run in order; this one stops
     /// the key reaching the key bindings).
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         // The glow's sweep asks for no frames while the window is hidden
         // (covered, minimised, on another Space); shown again, a redraw
         // lets it move on.

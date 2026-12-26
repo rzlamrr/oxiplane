@@ -3,14 +3,14 @@
 //! on Linux and Windows), mute,
 //! press-and-hold / Space pause, the close-friends editor, hide / unhide a
 //! peer's stories, share to a chat, copy link, save media and post to
-//! profile. The pure parts live in `quill::story_extras`.
+//! profile. The pure parts live in `oxi::story_extras`.
 //!
 //! tdesktop reference: `media/stories/media_stories_controller.cpp`
 //! (pause on press, `muted`), `media_stories_view.cpp`,
 //! `media_stories_share.cpp` (share box), `boxes/peers/edit_close_friends`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_media::file_is_downloading;
 use super::stories_state::MediaSave;
 use super::story_video_state::{StoryKey, StoryVideo};
@@ -19,21 +19,21 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::local_path::sandboxed_display_path;
-use quill::story_extras::{
+use oxi::clock::Instant;
+use oxi::local_path::sandboxed_display_path;
+use oxi::story_extras::{
     CloseFriendsEdit, CloseFriendsStage, can_save_story, story_link, video_finished, video_progress,
 };
-use quill::telegram::envelope::{ChatKind, StoryListView};
+use oxi::telegram::envelope::{ChatKind, StoryListView};
 use std::path::PathBuf;
 use std::time::Duration;
 
 use super::chat_theme::danger;
 use super::story_viewer::chrome;
 use crate::ui::stories_state::{PanelKind, ViewerPanel};
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// The viewer's result line under the story; dropped while it is closed.
     pub(super) fn set_story_notice(&mut self, notice: String) {
         self.stories
@@ -422,7 +422,7 @@ impl QuillApp {
         self.stories
             .with_viewer_ui(|open| open.notice = Some(tr(keys::Q_MEDIA_SAVING).into()));
         let copy =
-            cx.background_spawn(async move { quill::media_viewer::save_media_to_downloads(&path) });
+            cx.background_spawn(async move { oxi::media_viewer::save_media_to_downloads(&path) });
         let task = self.spawn_scoped(cx, async move |this, cx| {
             let result = copy.await;
             let _ = this.update(cx, |this, cx| {
@@ -464,7 +464,7 @@ impl QuillApp {
     }
 
     /// Send the current story to `dest` as an `inputMessageStory`.
-    pub(super) fn share_story_to(&mut self, dest: quill::ids::ChatId, cx: &mut Context<Self>) {
+    pub(super) fn share_story_to(&mut self, dest: oxi::ids::ChatId, cx: &mut Context<Self>) {
         let Some(item) = self.stories.viewer.current().cloned() else {
             return;
         };
@@ -558,7 +558,7 @@ impl QuillApp {
     /// one shown under the story.
     fn note_story_page_op(
         &mut self,
-        sent: Option<&Result<quill::ids::RequestId, quill::connect::ConnectSendError>>,
+        sent: Option<&Result<oxi::ids::RequestId, oxi::connect::ConnectSendError>>,
     ) {
         if let Some(Ok(request)) = sent {
             let request = *request;
@@ -570,7 +570,7 @@ impl QuillApp {
     /// The story-page op the viewer sent for what it shows; any other
     /// (the story page's own, or one sent for a story left behind) stays
     /// off the viewer.
-    pub(super) fn viewer_story_page_op(&self) -> Option<quill::story_page::StoryPageOp> {
+    pub(super) fn viewer_story_page_op(&self) -> Option<oxi::story_page::StoryPageOp> {
         let request = self.stories.viewer_ui().page_op?;
         self.session()?.stories.page_ops.get(request).cloned()
     }
@@ -588,7 +588,7 @@ impl QuillApp {
             _ => None,
         };
         if let Some((edit, request)) = saving {
-            use quill::story_page::StoryPageOpState as S;
+            use oxi::story_page::StoryPageOpState as S;
             let state = self
                 .session()
                 .and_then(|s| s.stories.page_ops.get(request))
@@ -685,7 +685,7 @@ impl QuillApp {
             );
         }
         if let Some(op) = self.viewer_story_page_op() {
-            use quill::story_page::StoryPageOpState as S;
+            use oxi::story_page::StoryPageOpState as S;
             match op.state {
                 S::Sending { .. } | S::Checking { .. } => {
                     column = column.child(
@@ -712,7 +712,7 @@ impl QuillApp {
     /// Chat picker for Share: search box and the first matches.
     fn story_share_panel(&self, cx: &mut Context<Self>) -> AnyElement {
         let query = self.stories.more_search.read(cx).value().to_string();
-        let rows: Vec<(quill::ids::ChatId, String)> = self
+        let rows: Vec<(oxi::ids::ChatId, String)> = self
             .session()
             .map(|s| {
                 s.share_destinations(&query)

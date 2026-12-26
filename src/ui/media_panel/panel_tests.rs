@@ -1,38 +1,38 @@
-//! The sticker panel on a demo `QuillApp`: the category strip with the
+//! The sticker panel on a demo `OxiApp`: the category strip with the
 //! Premium category, the lock on Premium stickers, the Premium preview a
 //! locked sticker opens, and the sticker that flies into the chat. The demo
 //! session has no sender, so nothing reaches an account.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::media_panel::{PanelCell, PanelRow, PanelTab, StickerSource};
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::send_fly;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, ImageSource, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, FileId};
-use quill::premium_hub::PremiumFeature;
-use quill::premium_hub::promo::{PreviewOpen, PromoPage};
-use quill::state::StickerSearch;
-use quill::telegram::envelope::{MessageContent, StickerContent, StickerFormat, StickerItem};
-use quill::telegram::{EmojiCategory, EmojiCategorySource};
+use oxi::ids::{ChatId, FileId};
+use oxi::premium_hub::PremiumFeature;
+use oxi::premium_hub::promo::{PreviewOpen, PromoPage};
+use oxi::state::StickerSearch;
+use oxi::telegram::envelope::{MessageContent, StickerContent, StickerFormat, StickerItem};
+use oxi::telegram::{EmojiCategory, EmojiCategorySource};
 use std::sync::Arc;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -58,7 +58,7 @@ fn sticker(file: i32, premium: bool) -> StickerItem {
         thumb_file_id: None,
         thumb_width: 0,
         thumb_height: 0,
-        premium: premium.then_some(quill::telegram::envelope::PremiumSticker {
+        premium: premium.then_some(oxi::telegram::envelope::PremiumSticker {
             animation: Some(FileId(900)),
         }),
     }
@@ -74,7 +74,7 @@ fn category(name: &str, source: EmojiCategorySource) -> EmojiCategory {
 }
 
 /// A demo account with Premium or without, and a strip of two categories.
-fn seed(app: &mut QuillApp, premium: bool) {
+fn seed(app: &mut OxiApp, premium: bool) {
     let session = app.demo_session.as_mut().expect("demo session");
     session.payments.premium_option = Some(premium);
     session.stickers.emoji.sticker_categories.succeed(vec![
@@ -86,12 +86,12 @@ fn seed(app: &mut QuillApp, premium: bool) {
     session.stickers.stickers.search.query = StickerSearch::Category(EmojiCategorySource::Premium);
 }
 
-fn open_stickers(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn open_stickers(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, cx| app.open_media_panel(PanelTab::Stickers, cx));
     frames(cx);
 }
 
-fn found_cells(app: &QuillApp) -> usize {
+fn found_cells(app: &OxiApp) -> usize {
     app.pickers
         .media_panel
         .rows
@@ -114,7 +114,7 @@ fn found_cells(app: &QuillApp) -> usize {
         .sum()
 }
 
-fn header(app: &QuillApp) -> Option<String> {
+fn header(app: &OxiApp) -> Option<String> {
     app.pickers
         .media_panel
         .rows
@@ -272,7 +272,7 @@ fn an_animated_sticker_with_no_thumbnail_shows_its_first_frame(cx: &mut TestAppC
         for file in [bare, stilled] {
             app.players.stickers.set_fixture(
                 file,
-                Arc::new(|edge| quill::sticker_playback::player::DecodedFrames {
+                Arc::new(|edge| oxi::sticker_playback::player::DecodedFrames {
                     frames: vec![vec![1; (edge as usize).pow(2) * 4]],
                     fps: 30.0,
                 }),
@@ -333,8 +333,8 @@ fn premium_stickers_are_hidden_where_premium_cannot_be_bought(cx: &mut TestAppCo
     });
 }
 
-fn premium_features() -> quill::premium_hub::PremiumInfo {
-    quill::premium_hub::parse_premium_features(&serde_json::json!({
+fn premium_features() -> oxi::premium_hub::PremiumInfo {
+    oxi::premium_hub::parse_premium_features(&serde_json::json!({
         "features": [
             {"@type": "premiumFeatureIncreasedLimits"},
             {"@type": "premiumFeatureUniqueStickers"},
@@ -399,7 +399,7 @@ fn a_sent_sticker_flies_from_the_panel_to_its_message_and_lands(cx: &mut TestApp
         let session = app.demo_session.as_mut().unwrap();
         session.stickers.stickers.favorites = vec![sticker(5, false)];
         // The demo sends with a temporary id derived from this.
-        session.view_generation = quill::ids::ViewGeneration(7);
+        session.view_generation = oxi::ids::ViewGeneration(7);
     });
     let chat = app
         .read_with(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()))
@@ -417,8 +417,8 @@ fn a_sent_sticker_flies_from_the_panel_to_its_message_and_lands(cx: &mut TestApp
     assert_eq!(send_fly::flight_state(), Some(false), "armed, waiting");
 
     // TDLib's answer: the message with the clock's date.
-    let now = quill::clock::SystemTime::now()
-        .duration_since(quill::clock::UNIX_EPOCH)
+    let now = oxi::clock::SystemTime::now()
+        .duration_since(oxi::clock::UNIX_EPOCH)
         .unwrap()
         .as_secs() as i32;
     app.update(vcx, |app, cx| {
@@ -430,7 +430,7 @@ fn a_sent_sticker_flies_from_the_panel_to_its_message_and_lands(cx: &mut TestApp
             .find(|m| m.is_outgoing)
             .expect("an outgoing demo message")
             .clone();
-        message.id = quill::ids::MessageId(5000);
+        message.id = oxi::ids::MessageId(5000);
         message.date = now;
         message.content = MessageContent::Sticker(StickerContent {
             emoji: "😀".into(),
@@ -479,7 +479,7 @@ fn no_flight_when_message_effects_are_off(cx: &mut TestAppContext) {
         session.stickers.stickers.favorites = vec![sticker(5, false)];
     });
     open_stickers(&app, vcx);
-    quill::power_saving::set(quill::power_saving::Flag::ChatEffects.bit());
+    oxi::power_saving::set(oxi::power_saving::Flag::ChatEffects.bit());
     app.update(vcx, |app, cx| {
         send_fly::note_source(
             FileId(5),
@@ -490,7 +490,7 @@ fn no_flight_when_message_effects_are_off(cx: &mut TestAppContext) {
         );
         app.send_sticker_pick(FileId(5), "😀".into(), 512, 512, None, cx);
     });
-    quill::power_saving::set(0);
+    oxi::power_saving::set(0);
     assert_eq!(send_fly::flight_state(), None);
 }
 
@@ -508,7 +508,7 @@ fn battery_saver_stops_the_send_fly_unless_ignored(cx: &mut TestAppContext) {
         session.stickers.stickers.favorites = vec![sticker(5, false)];
     });
     open_stickers(&app, vcx);
-    let pick = |app: &mut QuillApp, cx: &mut gpui_kit::Context<QuillApp>| {
+    let pick = |app: &mut OxiApp, cx: &mut gpui_kit::Context<OxiApp>| {
         send_fly::note_source(
             FileId(5),
             Some(ImageSource::Render(Arc::new(gpui_kit::RenderImage::new(
@@ -518,26 +518,26 @@ fn battery_saver_stops_the_send_fly_unless_ignored(cx: &mut TestAppContext) {
         );
         app.send_sticker_pick(FileId(5), "😀".into(), 512, 512, None, cx);
     };
-    quill::battery_saving::set_state(Some(true));
-    quill::battery_saving::set_ignore(false);
-    quill::battery_saving::apply();
+    oxi::battery_saving::set_state(Some(true));
+    oxi::battery_saving::set_ignore(false);
+    oxi::battery_saving::apply();
     app.update(vcx, |app, cx| pick(app, cx));
     let while_saving = send_fly::flight_state();
     send_fly::reset();
-    quill::battery_saving::set_ignore(true);
-    quill::battery_saving::apply();
+    oxi::battery_saving::set_ignore(true);
+    oxi::battery_saving::apply();
     app.update(vcx, |app, cx| pick(app, cx));
     let while_ignored = send_fly::flight_state();
-    quill::battery_saving::set_state(None);
-    quill::battery_saving::set_ignore(false);
-    quill::battery_saving::apply();
+    oxi::battery_saving::set_state(None);
+    oxi::battery_saving::set_ignore(false);
+    oxi::battery_saving::apply();
     send_fly::reset();
     assert_eq!(while_saving, None, "the saver forces the effect off");
     assert_eq!(while_ignored, Some(false), "ignored: the flight is armed");
 }
 
 /// Recently used custom emoji, which the Emoji tab lists in its first rows.
-fn seed_recent_custom_emoji(app: &mut QuillApp) {
+fn seed_recent_custom_emoji(app: &mut OxiApp) {
     let session = app.demo_session.as_mut().expect("demo session");
     session.stickers.emoji.custom_emoji_stickers = (0..8)
         .map(|ix| StickerItem {

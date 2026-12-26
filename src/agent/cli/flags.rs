@@ -7,7 +7,7 @@ use serde_json::{Map, Value, json};
 /// Short names for the tools people reach for most. Every tool also answers
 /// to its own name, with `-` or `_`.
 pub const ALIASES: &[(&str, &str)] = &[
-    ("status", "quill_status"),
+    ("status", "oxi_status"),
     ("chats", "list_chats"),
     ("folders", "list_folders"),
     ("unread", "list_unread"),
@@ -243,7 +243,7 @@ pub fn parse_tool_args(tool: &ToolSpec, args: &[String]) -> Result<Value, Failur
     while let Some(arg) = iter.next() {
         let Some(flag) = arg.strip_prefix("--") else {
             return Err(Failure::usage(format!(
-                "Unexpected {arg}. Pass arguments as flags, like --chat saved. See quill agent help {}.",
+                "Unexpected {arg}. Pass arguments as flags, like --chat saved. See oxi agent help {}.",
                 tool.name
             )));
         };
@@ -317,7 +317,7 @@ pub fn parse_tool_args(tool: &ToolSpec, args: &[String]) -> Result<Value, Failur
         .collect();
     if !missing.is_empty() {
         return Err(Failure::usage(format!(
-            "{} needs {}. See quill agent help {}.",
+            "{} needs {}. See oxi agent help {}.",
             tool.name,
             missing
                 .iter()
@@ -485,7 +485,7 @@ pub fn example_command(tool: &ToolSpec) -> Option<String> {
     let command = tool
         .alias()
         .map_or_else(|| tool.name.clone(), str::to_string);
-    let mut words = vec!["quill agent".to_string(), command];
+    let mut words = vec!["oxi agent".to_string(), command];
     words.extend(example_args(tool)?.iter().map(|w| shell_word(w)));
     Some(words.join(" "))
 }
@@ -512,14 +512,14 @@ fn limits(schema: &Value) -> String {
     parts.join(" ")
 }
 
-/// `quill agent help <tool>`.
+/// `oxi agent help <tool>`.
 pub fn tool_help(tool: &ToolSpec) -> String {
     let command = tool
         .alias()
         .map_or_else(|| tool.name.clone(), str::to_string);
-    let mut out = format!("quill agent {command}: {}\n", tool.title);
+    let mut out = format!("oxi agent {command}: {}\n", tool.title);
     if tool.alias().is_some() {
-        out.push_str(&format!("Also: quill agent {}\n", tool.name));
+        out.push_str(&format!("Also: oxi agent {}\n", tool.name));
     }
     out.push('\n');
     out.push_str(&wrap(tool.summary(), 76, ""));
@@ -572,24 +572,24 @@ pub fn tool_help(tool: &ToolSpec) -> String {
     out
 }
 
-/// Why Windows has `quill-cli.exe`, for the help.
+/// Why Windows has `oxi-cli.exe`, for the help.
 pub const WINDOWS_NOTE: &str =
-    "On Windows, run quill-cli.exe, next to quill.exe, in place of quill.exe:
-quill-cli agent status. quill.exe is a windowed program, so a terminal does
-not wait for it and %ERRORLEVEL% does not get its exit code; quill-cli.exe
+    "On Windows, run oxi-cli.exe, next to oxi.exe, in place of oxi.exe:
+oxi-cli agent status. oxi.exe is a windowed program, so a terminal does
+not wait for it and %ERRORLEVEL% does not get its exit code; oxi-cli.exe
 waits, prints the output in order and passes the exit code on.
 ";
 
-/// `quill agent --help`.
+/// `oxi agent --help`.
 pub fn main_help() -> String {
     let mut out = format!(
-        "quill agent: use your Telegram account from scripts and agents, through the Oxiplane running on this computer.
+        "oxi agent: use your Telegram account from scripts and agents, through the Oxiplane running on this computer.
 
-Usage: quill agent <command> [flags] [--json] [--start]
+Usage: oxi agent <command> [flags] [--json] [--start]
 
 Agent access must be on in Oxiplane ({}). Each
 command is one call to a tool in Oxiplane, under the same grants, pacing and
-confirmations as MCP agents. MCP apps use `quill mcp` instead.
+confirmations as MCP agents. MCP apps use `oxi mcp` instead.
 
 {WINDOWS_NOTE}
 Commands:
@@ -601,11 +601,11 @@ Commands:
         out.push_str(&format!("  {alias:<14}{title} ({tool})\n"));
     }
     out.push_str(
-        "  call <tool>   Call any tool: quill agent call <tool> --json '{…}'
+        "  call <tool>   Call any tool: oxi agent call <tool> --json '{…}'
   describe      Every tool, resource and exit code as JSON
-  guide         The guide for agents (also the quill://guide resource)
+  guide         The guide for agents (also the oxi://guide resource)
   install-command
-                Put the quill command on your PATH (quill-cli on Windows)
+                Put the oxi command on your PATH (oxi-cli on Windows)
   install-skill Install the Oxiplane skill for Claude Code
   setup-prompt  A prompt that tells an AI agent how to connect to Oxiplane
   connect       Set up Claude Code, Claude Desktop or Cursor
@@ -632,7 +632,7 @@ Exit codes:
     for exit in super::Exit::ALL {
         out.push_str(&format!("  {}  {}\n", exit.code(), exit.meaning()));
     }
-    out.push_str("\nRead the guide first: quill agent guide.\n");
+    out.push_str("\nRead the guide first: oxi agent guide.\n");
     out
 }
 
@@ -640,26 +640,26 @@ Exit codes:
 pub fn builtin_help(topic: &str) -> Option<String> {
     let text = match topic {
         "call" => {
-            "quill agent call <tool> --json '{…}'
+            "oxi agent call <tool> --json '{…}'
 
 Call any tool with its arguments as one JSON object, and print the tool's
 structured result as JSON. Use --args '{…}' instead of --json to get the
-readable text. quill agent describe lists every tool's input schema.
+readable text. oxi agent describe lists every tool's input schema.
 
 Example:
-  quill agent call read_history --json '{\"chat\": \"saved\", \"limit\": 10}'
+  oxi agent call read_history --json '{\"chat\": \"saved\", \"limit\": 10}'
 "
         }
         "guide" => {
-            "quill agent guide
+            "oxi agent guide
 
 Prints the guide for agents: what Oxiplane can do, grants, every tool, recipes,
-errors and the rules. It is the same text as the quill://guide resource, and
+errors and the rules. It is the same text as the oxi://guide resource, and
 works when Oxiplane is not running.
 "
         }
         "setup-prompt" => {
-            "quill agent setup-prompt
+            "oxi agent setup-prompt
 
 Prints the prompt the Agent access page copies: paste it into an AI agent
 and it connects itself to this Oxiplane, checks the connection and reads the
@@ -667,7 +667,7 @@ guide. The commands in it use this Oxiplane's real path.
 "
         }
         "describe" => {
-            "quill agent describe
+            "oxi agent describe
 
 Prints, as JSON, every tool (name, title, description, input schema,
 example, output), the resources, and the exit codes. It comes from the
@@ -675,26 +675,26 @@ same registry Oxiplane serves, and works when Oxiplane is not running.
 "
         }
         "install-command" => {
-            "quill agent install-command [--print]
+            "oxi agent install-command [--print]
 
-Puts the quill command on your PATH, so any terminal (and any agent) can
-type `quill agent …` and `quill mcp` without Oxiplane's full path. Running it
+Puts the oxi command on your PATH, so any terminal (and any agent) can
+type `oxi agent …` and `oxi mcp` without Oxiplane's full path. Running it
 again is safe; it reports where the command already is.
-  macOS    a link at /usr/local/bin/quill to this Oxiplane. That folder needs
+  macOS    a link at /usr/local/bin/oxi to this Oxiplane. That folder needs
            an administrator, so macOS asks for your password. The Homebrew
-           cask's /opt/homebrew/bin/quill counts as installed.
-  Linux    a link at ~/.local/bin/quill (experimental).
+           cask's /opt/homebrew/bin/oxi counts as installed.
+  Linux    a link at ~/.local/bin/oxi (experimental).
   Windows  adds Oxiplane's folder to your user PATH, so new terminals can run
-           quill-cli agent … (experimental).
-An existing quill that is not a link to Oxiplane is left alone. --print prints
+           oxi-cli agent … (experimental).
+An existing oxi that is not a link to Oxiplane is left alone. --print prints
 the command that does the same, to run yourself. The same button is in
 Oxiplane: Settings > Agent access > Terminal command.
 "
         }
         "install-skill" => {
-            "quill agent install-skill [--dir DIR] [--force] [--print]
+            "oxi agent install-skill [--dir DIR] [--force] [--print]
 
-Writes the Oxiplane Agent Skill (SKILL.md and guide.md) to ~/.claude/skills/quill,
+Writes the Oxiplane Agent Skill (SKILL.md and guide.md) to ~/.claude/skills/oxi,
 or to DIR. Running it again updates files you haven't changed. If you edited
 one, it shows the difference and keeps your version; --force replaces it
 and saves yours as <file>.bak, or <file>.2.bak and up when an older backup
@@ -702,7 +702,7 @@ is there. --print writes SKILL.md to the terminal.
 "
         }
         "connect" => {
-            "quill agent connect claude-code|claude-desktop|cursor [--print] [--yes]
+            "oxi agent connect claude-code|claude-desktop|cursor [--print] [--yes]
 
 Shows how to add Oxiplane to an MCP app, with this Oxiplane's real path.
   claude-code     prints the `claude mcp add` command

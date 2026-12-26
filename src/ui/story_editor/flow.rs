@@ -6,11 +6,11 @@
 use super::compose::StoryOutput;
 use super::input::{KeyOutcome, Pointer, PressOutcome};
 use super::{Panel, Stage, StoryEditor, TextEdit};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
 use std::path::PathBuf;
 
 /// What became of a render.
@@ -26,7 +26,7 @@ fn next_render_number() -> u64 {
     NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
-impl QuillApp {
+impl OxiApp {
     fn story_editor_mut(&mut self) -> Option<&mut StoryEditor> {
         self.stories.editor.as_deref_mut()
     }
@@ -39,7 +39,7 @@ impl QuillApp {
         path: PathBuf,
         cx: &mut Context<Self>,
     ) -> bool {
-        use quill::story_composer::StoryMediaKind;
+        use oxi::story_composer::StoryMediaKind;
         let asked = self.stories.composer.id;
         match StoryMediaKind::detect(&path.to_string_lossy()) {
             StoryMediaKind::Photo => self.run_off_ui_scoped_then(
@@ -369,7 +369,7 @@ impl QuillApp {
             Rendered::Written(path) => {
                 editor.stage = Stage::Sending;
                 editor.note = None;
-                let areas = quill::story_scene::areas::collect(&editor.scene);
+                let areas = oxi::story_scene::areas::collect(&editor.scene);
                 self.stories.composer.pick_edited(&path, areas);
             }
             Rendered::Failed => {
@@ -401,7 +401,7 @@ impl QuillApp {
         }
         let output = editor.output(self.story_music_ms());
         let work = editor.work_dir.clone();
-        let dir = quill::media_viewer::downloads_dir().unwrap_or_else(|| PathBuf::from("."));
+        let dir = oxi::media_viewer::downloads_dir().unwrap_or_else(|| PathBuf::from("."));
         let name = match output {
             StoryOutput::Photo(_) => "story.jpg",
             StoryOutput::Video(_) => "story.mp4",

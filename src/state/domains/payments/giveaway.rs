@@ -126,7 +126,7 @@ pub enum GiveawayLaunch {
     /// same giveaway again.
     Paid,
     /// The payment of a new giveaway needs the provider's verification page
-    /// (3-D Secure), which sends Quill no answer. The form stays done: Start
+    /// (3-D Secure), which sends Oxiplane no answer. The form stays done: Start
     /// must not buy a second one meanwhile, so closing and reopening the
     /// form keeps it. It ends when the user says the verification is over
     /// ([`GiveawayLaunches::end_verification`], "Start over" on the form) or

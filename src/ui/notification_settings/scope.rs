@@ -5,9 +5,9 @@ use super::*;
 use crate::ui::settings_window::rows::{link_row, switch_row};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenu, PopupMenuItem};
-use quill::lang::{keys, tr, tr_with, trn};
+use oxi::lang::{keys, tr, tr_with, trn};
 
-impl QuillApp {
+impl OxiApp {
     /// Parity slice: apply a scope's sound default
     /// (`setScopeNotificationSettings`).
     pub(in crate::ui) fn apply_scope_sound(

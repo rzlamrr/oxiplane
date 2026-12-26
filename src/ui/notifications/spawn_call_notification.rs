@@ -2,25 +2,25 @@
 
 use super::*;
 use crate::ui::recording_leave::MoveTo;
-use quill::ids::AccountKey;
+use oxi::ids::AccountKey;
 
-impl QuillApp {
+impl OxiApp {
     /// The incoming-call notification of `account` (the one on screen, or
     /// one in the background whose call rings).
     pub(in crate::ui) fn spawn_call_notification_as(
         &mut self,
         account: &AccountKey,
-        notification: quill::notify_call::CallNotification,
+        notification: oxi::notify_call::CallNotification,
         cx: &mut Context<Self>,
     ) -> bool {
-        if quill::notify::current_backend() == quill::notify::NotifyBackend::Native {
+        if oxi::notify::current_backend() == oxi::notify::NotifyBackend::Native {
             let account = account.0.as_str();
             cx.show_system_notification(SystemNotification {
-                tag: quill::notify_call::call_notification_tag(account, notification.call_id)
+                tag: oxi::notify_call::call_notification_tag(account, notification.call_id)
                     .into(),
                 title: notification.title.clone().into(),
                 body: notification.body.clone().into(),
-                actions: quill::notify_call::call_buttons(&notification)
+                actions: oxi::notify_call::call_buttons(&notification)
                     .into_iter()
                     .map(|(id, label)| SystemNotificationAction {
                         id: id.into(),
@@ -30,10 +30,10 @@ impl QuillApp {
             });
             return true;
         }
-        let Some(command) = quill::notify_call::build_call_command(&notification) else {
+        let Some(command) = oxi::notify_call::build_call_command(&notification) else {
             return false;
         };
-        let Some(slot) = quill::thread_guard::InflightSlot::acquire(
+        let Some(slot) = oxi::thread_guard::InflightSlot::acquire(
             &self.delivery.notify_inflight,
             MAX_OS_NOTIFICATION_THREADS,
         ) else {
@@ -42,19 +42,19 @@ impl QuillApp {
         let clicks = self.calls.notify_clicks.clone();
         let call_id = notification.call_id;
         let account = account.clone();
-        let spawn = quill::thread_guard::spawn_guarded("quill-call-notify", move || {
-            let action = quill::notify_call::run_call_command(&command);
+        let spawn = oxi::thread_guard::spawn_guarded("oxi-call-notify", move || {
+            let action = oxi::notify_call::run_call_command(&command);
             drop(slot);
             if let Some(action) = action
                 && let Ok(mut guard) = clicks.lock()
             {
-                guard.push(quill::notify_call::CallPick {
+                guard.push(oxi::notify_call::CallPick {
                     account,
                     call_id,
                     action,
                 });
                 // The poll loop sleeps while idle; wake it for the click.
-                quill::wake::UPDATES.poke();
+                oxi::wake::UPDATES.poke();
             }
         });
         // A thread that never started drops `slot` with its closure.
@@ -175,10 +175,10 @@ impl QuillApp {
         // One still waiting for its photo never shows.
         self.delivery.preview_waits.remove(&key);
         let (account, chat_id) = key;
-        // Quill's own windows, whichever backend showed the rest.
+        // Oxiplane's own windows, whichever backend showed the rest.
         self.clear_custom_notifications(&account, chat_id, cx);
-        if quill::notify::current_backend() == quill::notify::NotifyBackend::Native {
-            cx.dismiss_system_notification(&quill::notify::notification_tag(&account.0, chat_id))
+        if oxi::notify::current_backend() == oxi::notify::NotifyBackend::Native {
+            cx.dismiss_system_notification(&oxi::notify::notification_tag(&account.0, chat_id))
                 .detach();
             return;
         }
@@ -197,7 +197,7 @@ impl QuillApp {
     }
 
     /// Whether `account`'s notifications show no sender or text right now:
-    /// Quill is locked, or that account turned "Show sender name" off.
+    /// Oxiplane is locked, or that account turned "Show sender name" off.
     pub(in crate::ui) fn notifications_hidden_now(&self, account: &AccountKey) -> bool {
         let session = match self.session() {
             Some(session) if session.account == *account => Some(session),
@@ -219,7 +219,7 @@ impl QuillApp {
     fn close_linux_notification(&self, account: AccountKey, chat_id: ChatId) {
         #[cfg(target_os = "linux")]
         if let Some(notifier) = super::linux_dbus::connected_notifier() {
-            let _ = quill::thread_guard::spawn_guarded("quill-notify-close", move || {
+            let _ = oxi::thread_guard::spawn_guarded("oxi-notify-close", move || {
                 if let Err(error) = notifier.close(&(account, chat_id)) {
                     eprintln!("failed to close the desktop notification: {error}");
                 }
@@ -293,7 +293,7 @@ impl QuillApp {
     /// (see [`Self::spawn_os_notification`]).
     pub(in crate::ui) fn show_os_notification(
         &mut self,
-        notification: quill::notify::OsNotification,
+        notification: oxi::notify::OsNotification,
         icon: Option<PathBuf>,
         preview: Option<PathBuf>,
         locked: bool,
@@ -311,7 +311,7 @@ impl QuillApp {
     pub(in crate::ui) fn show_notification_as(
         &mut self,
         account: Option<&AccountKey>,
-        notification: quill::notify::OsNotification,
+        notification: oxi::notify::OsNotification,
         icon: Option<PathBuf>,
         preview: Option<PathBuf>,
         locked: bool,
@@ -337,11 +337,11 @@ impl QuillApp {
             };
         }
         if self.custom_notifications_active() {
-            // Quill's own windows (`notify_windows`); Windows' "Respect
+            // Oxiplane's own windows (`notify_windows`); Windows' "Respect
             // system Focus mode" skips them while Focus is on.
             let skip = cfg!(windows)
-                && quill::notify_prefs::current().skip_in_focus
-                && quill::notify_focus::dnd_active();
+                && oxi::notify_prefs::current().skip_in_focus
+                && oxi::notify_focus::dnd_active();
             if !skip {
                 self.show_custom_notification(
                     &account,
@@ -355,19 +355,19 @@ impl QuillApp {
             }
             return;
         }
-        if quill::notify::current_backend() == quill::notify::NotifyBackend::Native {
+        if oxi::notify::current_backend() == oxi::notify::NotifyBackend::Native {
             // macOS (UNUserNotificationCenter) and Windows (WinRT toast): the
             // click returns through `on_system_notification_response`. The
             // picture and the reply field ride beside the GPUI notification;
             // a locked app offers no buttons, so no field either.
-            let tag = quill::notify::notification_tag(&account.0, chat_id);
+            let tag = oxi::notify::notification_tag(&account.0, chat_id);
             super::native_extras::register(
                 &tag,
                 icon.as_deref(),
                 preview.as_deref(),
                 reply_field.then_some(NotificationAction::Reply.id()),
             );
-            let actions = quill::notify::action_buttons(&notification, locked);
+            let actions = oxi::notify::action_buttons(&notification, locked);
             cx.show_system_notification(SystemNotification {
                 tag: tag.into(),
                 title: notification.title.into(),
@@ -383,14 +383,14 @@ impl QuillApp {
             return;
         }
         // `notify-send` has one picture: the photo, when there is one.
-        let Some(command) = quill::notify::build_notification_command_with_icon(
+        let Some(command) = oxi::notify::build_notification_command_with_icon(
             &notification,
             preview.as_deref().or(icon.as_deref()),
             locked,
         ) else {
             return;
         };
-        let Some(slot) = quill::thread_guard::InflightSlot::acquire(
+        let Some(slot) = oxi::thread_guard::InflightSlot::acquire(
             &self.delivery.notify_inflight,
             MAX_OS_NOTIFICATION_THREADS,
         ) else {
@@ -399,7 +399,7 @@ impl QuillApp {
         // Every click goes to `background.clicks` with the account, and
         // `drain_account_clicks` runs it on that account.
         let clicks = self.background.clicks.clone();
-        let spawn = quill::thread_guard::spawn_guarded("quill-notify", move || {
+        let spawn = oxi::thread_guard::spawn_guarded("oxi-notify", move || {
             // D-Bus first: `Notify` returns at once and the listener
             // thread reports the click. Without a session bus,
             // `notify-send --wait` holds the thread until the click.
@@ -418,17 +418,17 @@ impl QuillApp {
                 }
                 return;
             }
-            let outcome = quill::notify::run_notification_command(&command);
+            let outcome = oxi::notify::run_notification_command(&command);
             drop(slot);
-            let quill::notify::NotificationOutcome::Picked(action) = outcome else {
+            let oxi::notify::NotificationOutcome::Picked(action) = outcome else {
                 return;
             };
             if let Ok(mut guard) = clicks.lock() {
-                guard.push(quill::notify_accounts::ChatClick::new(
+                guard.push(oxi::notify_accounts::ChatClick::new(
                     account, chat_id, action,
                 ));
             }
-            quill::wake::UPDATES.poke();
+            oxi::wake::UPDATES.poke();
         });
         // A thread that never started drops `slot` with its closure.
         drop(spawn);

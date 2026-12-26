@@ -7,10 +7,10 @@ use super::super::super::VideoPlayer;
 use super::{PipOpen, PipWindow, VideoPip, place};
 use gpui_kit::component::Root;
 use gpui_kit::*;
-use quill::media_viewer::pip::panel::{
+use oxi::media_viewer::pip::panel::{
     MINIMAL_SIZE, PipPosition, PipSize, aspect, place_on_screen,
 };
-use quill::settings::SavedPipPosition;
+use oxi::settings::SavedPipPosition;
 use std::rc::Rc;
 
 /// Open the window on `open.player`. `None` when no window could be made
@@ -140,7 +140,7 @@ pub(super) fn picture_ratio(player: &VideoPlayer, dimensions: Option<(u32, u32)>
 
 #[cfg(not(test))]
 fn load_position() -> Option<SavedPipPosition> {
-    quill::settings::load_video_pip_position()
+    oxi::settings::load_video_pip_position()
 }
 
 /// Tests never read the user's saved position.
@@ -161,9 +161,9 @@ pub(super) fn save_position(saved: SavedPipPosition, cx: &mut App) {
     let generation = LATEST.fetch_add(1, Ordering::SeqCst).wrapping_add(1);
     cx.background_executor()
         .spawn(async move {
-            let _writing = quill::locks::lock_or_recover(&WRITING);
+            let _writing = oxi::locks::lock_or_recover(&WRITING);
             if LATEST.load(Ordering::SeqCst) == generation {
-                let _ = quill::settings::save_video_pip_position(&saved);
+                let _ = oxi::settings::save_video_pip_position(&saved);
             }
         })
         .detach();

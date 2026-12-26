@@ -2,7 +2,7 @@
 //! (accent color, inline links, the action disc, sizes and names).
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// Accent color for controls drawn inside a bubble: the theme primary on
 /// incoming bubbles, what reads on the bubble's fill on outgoing ones
@@ -105,12 +105,12 @@ impl DocOrigin {
     }
 
     /// Open a downloaded document: in the viewer when it is a picture
-    /// Quill can show, else in another app.
+    /// Oxiplane can show, else in another app.
     pub(in crate::ui) fn open(
         self,
         file_id: FileId,
-        this: &mut QuillApp,
-        cx: &mut Context<QuillApp>,
+        this: &mut OxiApp,
+        cx: &mut Context<OxiApp>,
     ) {
         match self {
             Self::Message(chat_id, message_id) => {
@@ -128,12 +128,12 @@ impl DocOrigin {
 #[allow(clippy::too_many_arguments)]
 pub(in crate::ui) fn document_chip(
     row_id: u64,
-    doc: &quill::telegram::envelope::DocumentContent,
+    doc: &oxi::telegram::envelope::DocumentContent,
     // The disc and links take their colors from the bubble they are in.
     outgoing: bool,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
-    saves: Option<&quill::state::FolderSaves>,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
+    saves: Option<&oxi::state::FolderSaves>,
     media_roots: &[PathBuf],
     // Slice media-downloads-pause: `None` when the file isn't a pausable
     // (user-initiated, listed) download; `Some(paused)` otherwise.
@@ -144,7 +144,7 @@ pub(in crate::ui) fn document_chip(
     // padding to leave out; a narrow history narrows them.
     room: crate::ui::history::bubble_width::BubbleRoom,
     can_preview: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     if doc.thumbnail.is_some() {
         return super::document_thumbed::thumbed_document_chip(
@@ -214,7 +214,7 @@ pub(in crate::ui) fn document_chip(
             tr(keys::MEDIA_DOWNLOAD),
         )
     };
-    let primary_action = move |this: &mut QuillApp, cx: &mut Context<QuillApp>| {
+    let primary_action = move |this: &mut OxiApp, cx: &mut Context<OxiApp>| {
         if ready {
             origin.open(file_id, this, cx);
         } else if downloading_now {
@@ -387,7 +387,7 @@ pub(in crate::ui) fn download_display_name(session: &Session, file_id: i32) -> S
         return name.clone();
     }
     for message in session.all_loaded_messages() {
-        if let quill::telegram::envelope::MessageContent::Document(doc) = &message.content
+        if let oxi::telegram::envelope::MessageContent::Document(doc) = &message.content
             && doc.file_id.0 == file_id
         {
             return if doc.file_name.is_empty() {

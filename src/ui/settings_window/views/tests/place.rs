@@ -4,7 +4,7 @@
 use super::*;
 use crate::ui::dialogs::auto_download::AutoDownloadEditor;
 use gpui_kit::{Pixels, ScrollDelta, ScrollEvent, point};
-use quill::settings::AutoDownloadSource;
+use oxi::settings::AutoDownloadSource;
 
 const HEIGHT: f32 = 420.;
 
@@ -22,7 +22,7 @@ struct Row {
     name: &'static str,
     page: Page,
     arrive: fn(&mut Ui),
-    show: fn(&mut QuillApp, &mut gpui_kit::Context<QuillApp>),
+    show: fn(&mut OxiApp, &mut gpui_kit::Context<OxiApp>),
 }
 
 const ROWS: &[Row] = &[

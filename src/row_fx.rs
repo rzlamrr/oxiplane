@@ -4,7 +4,7 @@
 //! Telegram Desktop animates the online dot over 150 ms
 //! (`st::dialogsOnlineBadgeDuration`, `Row::CornerLayersManager`): the dot
 //! grows from its centre while its ring widens. It does not animate the
-//! unread counter; Quill gives a newly appearing badge the same 150 ms
+//! unread counter; Oxiplane gives a newly appearing badge the same 150 ms
 //! scale and fade so the list reads consistently.
 #![deny(clippy::indexing_slicing)]
 

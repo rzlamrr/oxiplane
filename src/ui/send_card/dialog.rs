@@ -2,7 +2,7 @@
 //! until they are sent or dropped (tdesktop `SendFilesBox`).
 //!
 //! It has no open flag of its own. It shows while the open chat's tray
-//! holds files ([`QuillApp::send_box_shown`]), so it opens for every way
+//! holds files ([`OxiApp::send_box_shown`]), so it opens for every way
 //! files get there (the attach menu, a paste, a drop) and closes with the
 //! send or with Cancel, which empties the tray. The tray is per chat and
 //! per window, and so is the box.
@@ -21,11 +21,11 @@
 
 use super::layout::{BoxRows, MOSAIC_WIDTH, TrayLayout, media_room, scroll_room};
 use super::options::tray_title;
-use crate::ui::app::{PaneMode, QuillApp};
+use crate::ui::app::{PaneMode, OxiApp};
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::media_panel::PanelTab;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::window_actions::WindowActions;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -34,8 +34,8 @@ use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::send_button::{SendButtonKind, format_slowmode};
+use oxi::lang::{keys, tr};
+use oxi::send_button::{SendButtonKind, format_slowmode};
 
 /// The box's width: the mosaic's room, the previews' inset and border (18)
 /// and the dialog's own padding and border (34).
@@ -44,7 +44,7 @@ const BOX_WIDTH: f32 = MOSAIC_WIDTH as f32 + 52.;
 /// element state, so it happens once each time the box is put on screen.
 struct CaptionFocused;
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the send box shows in this window: its chat's tray holds
     /// files and can be sent from. A photo being edited covers the window
     /// (`photo_editor_overlay`), so the box steps aside for it and comes
@@ -409,13 +409,13 @@ impl QuillApp {
     }
 
     fn build_send_box(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::SendBox, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::SendBox, |this, window, cx| {
                 this.cancel_send_box(window, cx);
             });
         let (title, footer, emoji_shown) = app.update(cx, |this, cx| {
@@ -501,7 +501,7 @@ const DROP_LAYER_PRIORITY: usize = 11;
 /// itself. The layer is as large as the window and over the dialog, and
 /// takes nothing but a file drop: it does not occlude, so clicks, hover and
 /// scroll reach what is under it.
-fn send_box_drop_layer(viewport: gpui_kit::Size<Pixels>, app: WeakEntity<QuillApp>) -> AnyElement {
+fn send_box_drop_layer(viewport: gpui_kit::Size<Pixels>, app: WeakEntity<OxiApp>) -> AnyElement {
     crate::ui::layer_defer::deferred_in_layer(
         anchored().position(point(px(0.), px(0.))).child(
             div().w(viewport.width).h(viewport.height).on_drop(
@@ -517,7 +517,7 @@ fn send_box_drop_layer(viewport: gpui_kit::Size<Pixels>, app: WeakEntity<QuillAp
 /// The layer under the open emoji panel: it covers the window, so the box
 /// under it takes no click, hover or scroll, and a click on it closes the
 /// panel. The panel is drawn over it and occludes it.
-fn send_box_emoji_cover(viewport: gpui_kit::Size<Pixels>, app: WeakEntity<QuillApp>) -> AnyElement {
+fn send_box_emoji_cover(viewport: gpui_kit::Size<Pixels>, app: WeakEntity<OxiApp>) -> AnyElement {
     let layer = DismissLayer::new("send-box-emoji-cover", move |_, window, cx| {
         let _ = app.update(cx, |this, cx| {
             this.close_media_panel(cx);
@@ -548,7 +548,7 @@ crate::ui::shell::register_dialogs! {
     SendBox => DialogSpec::new(
         7900,
         |app| app.send_box_shown(),
-        QuillApp::build_send_box,
+        OxiApp::build_send_box,
     )
     .per_window(),
 }

@@ -1,6 +1,6 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::pressable::action_row;
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::shell::{DialogKind, OxiShell};
 use super::super::status_note::StatusNote;
 use super::super::user_error::user_error_for;
 use super::super::*;
@@ -12,8 +12,8 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::state::{InfoPanelTarget, Session};
+use oxi::lang::{keys, tr};
+use oxi::state::{InfoPanelTarget, Session};
 use std::cell::Cell;
 use std::rc::Rc;
 /// Slice G10: communities create + hub + info UI
@@ -24,7 +24,7 @@ use std::rc::Rc;
 /// dialog, and the info-panel body. Name edits reuse `UsernameDialog`
 /// with `TextPromptKind::CommunityName`; the panel target is
 /// `InfoPanelTarget::Community`. Dialog state bundles into
-/// `CommunityUi` (one field on `QuillApp`) instead of one field per
+/// `CommunityUi` (one field on `OxiApp`) instead of one field per
 /// dialog.
 #[derive(Default)]
 pub struct CommunityUi {
@@ -47,11 +47,11 @@ pub struct CreateCommunityDialog {
     pub(crate) chat_id: Option<i64>,
     pub(crate) hide_chat: bool,
     /// The last Create: the box closes on its answer, stays on its error.
-    pub(crate) submit: quill::state::Submit,
+    pub(crate) submit: oxi::state::Submit,
 }
 
 impl CreateCommunityDialog {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let name_input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::COMMUNITY_CREATE_NAME))
@@ -96,13 +96,13 @@ pub(crate) fn community_chat_rows(session: &Session, query: &str) -> Vec<(i64, S
 /// `build_create_chat_dialog` for the kit `window.open_dialog` hosting
 /// pattern).
 pub fn build_create_community_dialog(
-    app: &Entity<QuillApp>,
-    shell: &Entity<QuillShell>,
+    app: &Entity<OxiApp>,
+    shell: &Entity<OxiShell>,
     dialog: Dialog,
     cx: &mut App,
 ) -> Dialog {
     let on_close =
-        QuillShell::on_close_kind(app, shell, DialogKind::CommunityCreate, |this, _, cx| {
+        OxiShell::on_close_kind(app, shell, DialogKind::CommunityCreate, |this, _, cx| {
             this.close_create_community_dialog(cx);
         });
     app.update(cx, |this, cx| {
@@ -178,13 +178,13 @@ pub fn build_create_community_dialog(
             );
         }
         body = body.child(list);
-        if let quill::state::Submit::Failed(reason) = &dialog_state.submit {
+        if let oxi::state::Submit::Failed(reason) = &dialog_state.submit {
             body = body.child(
                 div()
                     .id("g10-create-refused")
                     .text_xs()
                     .text_color(cx.theme().danger)
-                    .child(quill::lang::tr_with(
+                    .child(oxi::lang::tr_with(
                         keys::Q_PEOPLE_COULDNT_SAVE_REASON,
                         &[("reason", reason)],
                     )),
@@ -258,13 +258,13 @@ pub fn build_create_community_dialog(
 /// opening the info panel. No per-row state, so the hub is a bare
 /// `hub_open` flag.
 pub fn build_community_hub_dialog(
-    app: &Entity<QuillApp>,
-    shell: &Entity<QuillShell>,
+    app: &Entity<OxiApp>,
+    shell: &Entity<OxiShell>,
     dialog: Dialog,
     cx: &mut App,
 ) -> Dialog {
     let on_close =
-        QuillShell::on_close_kind(app, shell, DialogKind::CommunityHub, |this, _, cx| {
+        OxiShell::on_close_kind(app, shell, DialogKind::CommunityHub, |this, _, cx| {
             this.close_community_hub(cx);
         });
     app.update(cx, |this, cx| {
@@ -372,9 +372,9 @@ pub fn build_community_hub_dialog(
 /// `open_info_panel_target`; a missing pack renders "Loading…" while its
 /// ask is out and the error with a Retry when it failed.
 pub fn render_community_info_panel(
-    app: &QuillApp,
+    app: &OxiApp,
     community_id: i64,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let session = app.session();
     let Some(community) = session.and_then(|s| s.groups.communities.get(&community_id).cloned())
@@ -411,7 +411,7 @@ pub fn render_community_info_panel(
                 div()
                     .text_sm()
                     .text_color(cx.theme().muted_foreground)
-                    .child(quill::lang::trn(keys::COMMUNITY_CHATS, info.chats.len())),
+                    .child(oxi::lang::trn(keys::COMMUNITY_CHATS, info.chats.len())),
             )
         })
         .when(community.can_change_info, |body| {
@@ -573,7 +573,7 @@ crate::ui::shell::register_dialogs! {
     .close(|app, _, cx| app.close_community_hub(cx)),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Retry of the community info panel after its ask failed.
     fn retry_community_full_info(&mut self, community_id: i64, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut()

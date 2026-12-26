@@ -1,6 +1,6 @@
-//! Message widgets (TDLib `messageWidget`): what Quill decides about a
+//! Message widgets (TDLib `messageWidget`): what Oxiplane decides about a
 //! widget apart from its runtime. The runtime itself (the QuickJS sandbox,
-//! the litehtml renderer and Quill's painter) is `src/ui/widget_runtime/`;
+//! the litehtml renderer and Oxiplane's painter) is `src/ui/widget_runtime/`;
 //! the bubble is `src/ui/widget_bubble.rs`. Telegram Desktop's behaviour and
 //! the design: docs/decisions/message-widgets.md.
 #![deny(clippy::indexing_slicing)]
@@ -52,8 +52,8 @@ impl WidgetKey {
 }
 
 /// Whether message widgets run at all, for the whole app. A widget is a
-/// program a bot sends: it runs inside Quill, so a flaw in the widget
-/// engine is a way into Quill and the computer. Widgets are off until the
+/// program a bot sends: it runs inside Oxiplane, so a flaw in the widget
+/// engine is a way into Oxiplane and the computer. Widgets are off until the
 /// user turns them on past the warning (`ui/widget_consent.rs`); while off,
 /// no widget's code is ever loaded and the bubble shows a notice instead.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]

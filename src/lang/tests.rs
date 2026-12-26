@@ -40,7 +40,7 @@ fn pack_values_win_and_unknown_keys_are_ignored() {
             "lng_languages_count",
             plural("{count} idioma", "{count} idiomas"),
         ),
-        ("lng_not_used_by_quill", PackValue::Ordinary("x".into())),
+        ("lng_not_used_by_oxi", PackValue::Ordinary("x".into())),
     ]);
     assert_eq!(text_in(Some(&snapshot), keys::LANGUAGES), "Idioma");
     // Portuguese: 0 and 1 are "one".
@@ -167,7 +167,7 @@ fn forms_in_use(code: &str) -> std::collections::BTreeSet<usize> {
         .collect()
 }
 
-/// Every shipped overlay (`lang/<code>/*.strings`) translates only Quill's
+/// Every shipped overlay (`lang/<code>/*.strings`) translates only Oxiplane's
 /// own English keys, once, with English's placeholders, and gives each
 /// plural key every form its language's rules use.
 #[test]

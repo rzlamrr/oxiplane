@@ -4,17 +4,17 @@
 
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
-use crate::ui::shell::QuillShell;
+use crate::ui::app::OxiApp;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AppContext as _, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::connect::{LiveConnect, prepare_connect};
-use quill::credentials::TelegramCredentials;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{AccountKey, ChatId};
-use quill::platform::MemorySecretStore;
-use quill::telegram::client::{OwnedEnvelope, copy_and_parse};
+use oxi::connect::{LiveConnect, prepare_connect};
+use oxi::credentials::TelegramCredentials;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{AccountKey, ChatId};
+use oxi::platform::MemorySecretStore;
+use oxi::telegram::client::{OwnedEnvelope, copy_and_parse};
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
@@ -22,7 +22,7 @@ use std::sync::atomic::AtomicU64;
 const GROUP: ChatId = ChatId(-1_000_016);
 
 struct Rig {
-    app: Entity<QuillApp>,
+    app: Entity<OxiApp>,
     vcx: VisualTestContext,
     answers: std::sync::mpsc::Sender<OwnedEnvelope>,
     seq: AtomicU64,
@@ -44,17 +44,17 @@ impl Rig {
         let slot_in = slot.clone();
         let demo = crate::ui::screenshot_demo::ScreenshotDemo::named("ready-chats");
         let handle = cx.open_window(size(px(1500.), px(1600.)), move |window, cx| {
-            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             *slot_in.borrow_mut() = Some(view.clone());
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+        let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
         let mut vcx = VisualTestContext::from_window(handle.into(), cx);
         vcx.update(|window, _| window.activate_window());
         vcx.run_until_parked();
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
-        let dir = quill::scratch::unique_dir("quill-topics-limit");
+        let dir = oxi::scratch::unique_dir("oxi-topics-limit");
         let credentials = TelegramCredentials {
             api_id: 99,
             api_hash: "unit-test-hash-not-for-network".into(),

@@ -5,12 +5,12 @@
 
 use super::paint::{Brush, LiveStroke, new_scene_file};
 use super::{EnhanceLabel, Gesture, Mode, PaintTool, Panel, StoryEditor, TextEdit};
-use quill::clock::Instant;
-use quill::story_scene::geometry::{
+use oxi::clock::Instant;
+use oxi::story_scene::geometry::{
     HandleDrag, MAX_IMAGE_SIZE_RATIO, MAX_SIZE_RATIO, clamp_center, contains, default_item_width,
     drag_handle, handle_at, pan_media, snap, zoom_media,
 };
-use quill::story_scene::{
+use oxi::story_scene::{
     EntryNumber, EraseChange, Item, ItemKind, LineItem, Placement, ShapeItem, ShapeKind,
 };
 use std::time::Duration;
@@ -518,6 +518,6 @@ impl StoryEditor {
 }
 
 /// Whether `(x, y)` is inside `rect`.
-fn contains_rect(rect: quill::story_scene::Rect, x: f64, y: f64) -> bool {
+fn contains_rect(rect: oxi::story_scene::Rect, x: f64, y: f64) -> bool {
     x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h
 }

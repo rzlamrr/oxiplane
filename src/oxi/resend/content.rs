@@ -1,5 +1,5 @@
 //! What a message is sent as when it is copied instead of forwarded: the
-//! `inputMessage*` built from what Quill holds of it.
+//! `inputMessage*` built from what Oxiplane holds of it.
 use crate::composer::FormattedText;
 use crate::ids::FileId;
 use crate::state::HistoryMessage;

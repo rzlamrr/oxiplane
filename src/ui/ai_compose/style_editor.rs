@@ -4,7 +4,7 @@
 
 use super::{attention_button, pill_radius};
 use crate::ui::ai_compose_state::{AiComposeView, EditorWarning, StyleEditor, StyleSave};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -12,8 +12,8 @@ use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ai_compose::TextCompositionStyle;
-use quill::lang::{keys, tr};
+use oxi::ai_compose::TextCompositionStyle;
+use oxi::lang::{keys, tr};
 
 /// tdesktop `aiToneIconPreview`: the circle and the emoji in it.
 const ICON_CIRCLE: f32 = 80.;
@@ -38,7 +38,7 @@ pub(super) fn clamp_style_field(
     (clamped != text).then_some(clamped)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_ai_style_editor(
         &mut self,
         editing: Option<TextCompositionStyle>,
@@ -115,7 +115,7 @@ impl QuillApp {
         let warning = editor.warning;
         let theme = cx.theme();
         let (circle, muted, danger) = (theme.muted, theme.muted_foreground, theme.danger);
-        let warn = move |which: EditorWarning, key: quill::lang::Key| {
+        let warn = move |which: EditorWarning, key: oxi::lang::Key| {
             (warning == Some(which)).then(|| {
                 div()
                     .debug_selector(|| "ai-style-warning".into())
@@ -294,7 +294,7 @@ impl QuillApp {
             }
             Err(_) => {
                 self.ai_compose_error_toast(
-                    &quill::ai_compose::AiBoxError::Other(String::new()),
+                    &oxi::ai_compose::AiBoxError::Other(String::new()),
                     window,
                     cx,
                 );

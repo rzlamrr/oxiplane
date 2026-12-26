@@ -1,17 +1,17 @@
 //! The one-time "about this announcement" box (tdesktop
 //! `HistoryWidget::showInfoTooltip`, a `HistoryView::InfoTooltip` toast
 //! attached to the top of the conversation with the info icon). Whether it
-//! shows, and its text, are session state ([`quill::psa_about`]): it is
+//! shows, and its text, are session state ([`oxi::psa_about`]): it is
 //! drawn while the open chat is its chat and its time has not run out. This
 //! file only draws it; the frame clock repaints once its time is up.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::psa_about::{plain_text, rich_runs};
+use oxi::ids::ChatId;
+use oxi::psa_about::{plain_text, rich_runs};
 
 /// The box's width (`historyInfoToast.maxWidth`).
 const BOX_WIDTH: f32 = 380.;
@@ -21,7 +21,7 @@ const BOX_MARGIN_TOP: f32 = 13.;
 /// How often the clock repaints while the box is up, to catch its end.
 const WATCH_FPS: u32 = 2;
 
-impl QuillApp {
+impl OxiApp {
     /// The box for `chat_id`, as a zero-height anchor right under the
     /// header and bars so the box floats over the top of the history.
     pub(super) fn psa_about_view(
@@ -33,7 +33,7 @@ impl QuillApp {
         session
             .chat_list
             .psa_about
-            .visible(session.open_chat_id(), quill::clock::Instant::now())
+            .visible(session.open_chat_id(), oxi::clock::Instant::now())
             .filter(|toast| toast.chat_id == chat_id)?;
         self.psa_about_view_body(chat_id, cx)
     }
@@ -47,7 +47,7 @@ impl QuillApp {
         let session = self.session()?;
         let about = &session.chat_list.psa_about;
         about
-            .visible(session.open_chat_id(), quill::clock::Instant::now())
+            .visible(session.open_chat_id(), oxi::clock::Instant::now())
             .filter(|toast| toast.chat_id == chat_id)?;
         let promotion = session.chat_list.promoted_chats.get(&chat_id.0)?;
         let text = session.chat_list.psa_labels.about(promotion);

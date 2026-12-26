@@ -1,4 +1,4 @@
-//! Connect-driver tests: the call microphone Quill captures and feeds
+//! Connect-driver tests: the call microphone Oxiplane captures and feeds
 //! into the engine's external source (`connect::call_capture`).
 use super::super::*;
 use super::support::{Latch, pump_until_mic_answers};

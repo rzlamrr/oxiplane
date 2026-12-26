@@ -6,18 +6,18 @@
 //! off.
 
 use super::{Script, calls, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::take_video_targets;
 use crate::ui::inline_players::RELEASE_AFTER;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::media_panel::PanelTab;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::userpic_videos::Surface;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -25,21 +25,21 @@ use std::rc::Rc;
 /// private chat in the list.
 const FIRST_MEMBER: i64 = 9601;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-group-video-userpics")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -70,7 +70,7 @@ fn scripts() -> Vec<Rc<RefCell<Script>>> {
         .collect()
 }
 
-fn keys(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, surface: Surface) -> Vec<i64> {
+fn keys(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, surface: Surface) -> Vec<i64> {
     app.read_with(vcx, |app, _| {
         let mut users: Vec<i64> = app
             .players
@@ -85,7 +85,7 @@ fn keys(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, surface: Surface) -
     })
 }
 
-fn playing(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, surface: Surface) -> Vec<i64> {
+fn playing(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, surface: Surface) -> Vec<i64> {
     let users = keys(app, vcx, surface);
     app.read_with(vcx, |app, _| {
         users
@@ -219,7 +219,7 @@ fn a_userpic_no_longer_drawn_sleeps_and_comes_back(cx: &mut TestAppContext) {
         vcx.executor().advance_clock(RELEASE_AFTER);
         vcx.run_until_parked();
     }
-    let asleep = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let asleep = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.players.userpic_videos.asleep(row))
     };
     assert_eq!(asleep(&app, vcx), Some(true), "asleep while not drawn");

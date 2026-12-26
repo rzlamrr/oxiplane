@@ -1,7 +1,7 @@
 //! "Battery and animations": tdesktop's `PowerSaving` flags (`ui/power_saving.h`).
 //!
 //! A flag set means "save power here": that animation stays still. Only the
-//! categories that animate something in Quill are offered.
+//! categories that animate something in Oxiplane are offered.
 //!
 //! The bits keep tdesktop's values so a future import of its settings maps
 //! one to one. The current set lives in a process-wide atomic: the views read
@@ -61,7 +61,7 @@ impl Flag {
     }
 }
 
-/// All categories Quill offers, in the dialog's order.
+/// All categories Oxiplane offers, in the dialog's order.
 pub const ALL_FLAGS: [Flag; 11] = [
     Flag::StickersPanel,
     Flag::StickersChat,
@@ -134,7 +134,7 @@ pub const GROUPS: [Group; 5] = [
     },
 ];
 
-/// Drop bits Quill doesn't know (hand-edited prefs, or newer files).
+/// Drop bits Oxiplane doesn't know (hand-edited prefs, or newer files).
 pub const fn sanitize(bits: u32) -> u32 {
     bits & ALL_BITS
 }
@@ -246,8 +246,8 @@ pub fn set_os_reduce_motion(prefers: bool) {
     slot_set(OS_REDUCE_MOTION, prefers.into());
 }
 
-/// The OS reduce-motion preference (or `QUILL_REDUCED_MOTION`) alone,
-/// without Quill's own Power Saving.
+/// The OS reduce-motion preference (or `OXI_REDUCED_MOTION`) alone,
+/// without Oxiplane's own Power Saving.
 pub fn os_reduce_motion() -> bool {
     slot_get(OS_REDUCE_MOTION) != 0
 }

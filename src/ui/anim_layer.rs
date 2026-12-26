@@ -8,7 +8,7 @@
 //! view rendered right after the slice (its sibling) draws that content
 //! at the current time. A frame-clock tick notifies only the layer, a live
 //! view (`Entity::live`): it renders alone, and all the rest of the window,
-//! `QuillApp` and the slices included, stays as the last whole frame drew it.
+//! `OxiApp` and the slices included, stays as the last whole frame drew it.
 //!
 //! How it fits GPUI's frame (`Window::draw_roots`): every element of the
 //! window is prepainted, then everything is painted, in tree order.
@@ -24,7 +24,7 @@
 //! - The slice paints; each item confirms it was painted (prepaint can be
 //!   retried and discarded, paint can't) and paints itself when inline.
 //! - The layer paints the confirmed items in paint order, then asks the
-//!   frame clock for the next tick (`QuillApp::tick_animation_layer`).
+//!   frame clock for the next tick (`OxiApp::tick_animation_layer`).
 //!
 //! When the slice replays, none of that runs: the items of its last real
 //! frame stay, which is exactly what the replay shows.
@@ -47,12 +47,12 @@
 //! nothing when that window can't be entered.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::frame_clock::TickDraw;
 use super::image_budget::WindowDraw;
 use super::sticker_player::StickerView;
 use gpui_kit::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -810,13 +810,13 @@ impl Element for Layered {
 /// frame, at the time of this frame. Rendered right after the slice.
 pub(super) struct AnimationLayer {
     layer: Layer,
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     /// The chat window it draws in (`None`: the main window).
     window: Option<ChatId>,
 }
 
 impl AnimationLayer {
-    pub(super) fn new(layer: Layer, app: WeakEntity<QuillApp>, window: Option<ChatId>) -> Self {
+    pub(super) fn new(layer: Layer, app: WeakEntity<OxiApp>, window: Option<ChatId>) -> Self {
         Self { layer, app, window }
     }
 }
@@ -861,7 +861,7 @@ impl Render for AnimationLayer {
 
 struct LayerPainter {
     layer: Layer,
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     /// The [`AnimationLayer`] view, the frame-clock target.
     painter: EntityId,
     window: Option<ChatId>,

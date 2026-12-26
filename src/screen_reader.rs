@@ -15,7 +15,7 @@
 //!   (starting again, after a pause, when the bus was not there or went
 //!   away); [`running`] returns the last value it stored and never blocks.
 //!
-//! `QUILL_SCREEN_READER=1` (or `0`) overrides the OS for testing.
+//! `OXI_SCREEN_READER=1` (or `0`) overrides the OS for testing.
 #![deny(clippy::indexing_slicing)]
 
 /// Whether a screen reader (or Switch Control) is on.
@@ -27,7 +27,7 @@ pub fn running() -> bool {
 }
 
 fn env_override() -> Option<bool> {
-    let value = std::env::var("QUILL_SCREEN_READER").ok()?;
+    let value = std::env::var("OXI_SCREEN_READER").ok()?;
     Some(value == "1" || value.eq_ignore_ascii_case("true"))
 }
 
@@ -220,7 +220,7 @@ mod platform {
 
     pub(super) fn running() -> bool {
         if crate::locks::lock_or_recover(&WATCH).start_if_due(Instant::now())
-            && crate::thread_guard::spawn_guarded("quill-screen-reader", watch).is_err()
+            && crate::thread_guard::spawn_guarded("oxi-screen-reader", watch).is_err()
         {
             crate::locks::lock_or_recover(&WATCH).ended(Instant::now(), false);
         }

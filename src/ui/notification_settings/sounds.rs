@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Parity slice: current sound choice for a chat, for the notifications
     /// panel summary and picker checkmarks.
     pub(in crate::ui) fn notification_sound_label(
@@ -391,7 +391,7 @@ impl QuillApp {
             SoundChoice::Default,
             current,
             tr(keys::SETTINGS_NOTIFICATIONS_DISPLAY_DEFAULT),
-            tr(keys::Q_PREFS_QUILL_DEFAULT_TONE),
+            tr(keys::Q_PREFS_OXI_DEFAULT_TONE),
             None,
         ));
         list = list.child(self.sound_picker_row(

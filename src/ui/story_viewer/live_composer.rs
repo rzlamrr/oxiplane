@@ -13,11 +13,11 @@ use super::*;
 use crate::ui::composer_field::field_doc;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::menu::{ContextMenuExt as _, DropdownMenu as _, PopupMenuItem};
-use quill::lang::trn_with;
-use quill::live_story::{CommentsState, level_for_stars};
-use quill::premium_hub::group_digits;
-use quill::stat_chart::format_short;
-use quill::state::Session;
+use oxi::lang::trn_with;
+use oxi::live_story::{CommentsState, level_for_stars};
+use oxi::premium_hub::group_digits;
+use oxi::stat_chart::format_short;
+use oxi::state::Session;
 
 /// The row's width: the story frame's.
 const ROW_W: f32 = 360.;
@@ -29,7 +29,7 @@ const SKIP: f32 = 8.;
 /// The field's text (`historyComposeField`).
 const FIELD_TEXT: f32 = 14.;
 
-impl QuillApp {
+impl OxiApp {
     /// The comment row, or `None` while the viewer has not joined.
     pub(super) fn live_story_composer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.live_story_shown()?;
@@ -401,7 +401,7 @@ impl QuillApp {
 
 /// The comments toggle on its own round background; hidden while there
 /// are none (tdesktop `CommentsState::Empty`).
-fn comments_toggle(state: CommentsState, cx: &mut Context<QuillApp>) -> Option<AnyElement> {
+fn comments_toggle(state: CommentsState, cx: &mut Context<OxiApp>) -> Option<AnyElement> {
     let (icon, label) = match state {
         CommentsState::Empty => return None,
         CommentsState::Shown => (
@@ -431,7 +431,7 @@ fn comments_toggle(state: CommentsState, cx: &mut Context<QuillApp>) -> Option<A
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The comment field as composer markup (formatting and custom emoji
     /// become the comment's entities when it is sent).
     pub(super) fn live_comment_markup(&self, cx: &App) -> String {

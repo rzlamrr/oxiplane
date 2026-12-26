@@ -5,10 +5,10 @@
 use super::*;
 use crate::ui::{accent_strong, bg_badge_muted};
 use gpui_kit::component::badge::Badge;
-use quill::notify_accounts::account_name_in_title;
-use quill::telegram::envelope::AuthorizationState;
+use oxi::notify_accounts::account_name_in_title;
+use oxi::telegram::envelope::AuthorizationState;
 
-impl QuillApp {
+impl OxiApp {
     /// The signed-in user's name for the window title, while two or more
     /// accounts are signed in (tdesktop `authedName`; a background account
     /// that is restoring its session counts, one that needs a sign-in

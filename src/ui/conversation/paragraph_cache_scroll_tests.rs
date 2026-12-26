@@ -31,13 +31,13 @@ fn words(n: i64, count: usize) -> String {
     words.join(" ")
 }
 
-fn rtl_group(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> usize {
+fn rtl_group(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> usize {
     rtl_group_of(app, cx, post)
 }
 
 /// The group, with [`POSTS`] posts from `post`.
 fn rtl_group_of(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
     post: fn(i64) -> String,
 ) -> usize {
@@ -60,7 +60,7 @@ fn rtl_group_of(
 
 /// Brings each row in `rows` into view in turn, a frame each.
 fn scroll_through(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
     rows: impl Iterator<Item = usize>,
 ) {
@@ -77,9 +77,9 @@ fn scroll_through(
 
 /// The tabs above the list, which leave the history the widths the tests
 /// are written for: a column beside it takes 72 px of each.
-fn folders_on_top(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn folders_on_top(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, cx| {
-        app.appearance.folder_tabs_view = quill::folder_icons::FolderTabsView::Top;
+        app.appearance.folder_tabs_view = oxi::folder_icons::FolderTabsView::Top;
         app.notify_sidebar(cx);
         cx.notify();
     });
@@ -128,7 +128,7 @@ fn scrolling_back_lays_out_nothing_again(cx: &mut TestAppContext) {
 
 /// Layouts made while the window is resized to each of `widths`, a few
 /// frames each, as a window or splitter dragged across them.
-fn layouts_resizing(app: &Entity<QuillApp>, cx: &mut VisualTestContext, widths: &[f32]) -> u64 {
+fn layouts_resizing(app: &Entity<OxiApp>, cx: &mut VisualTestContext, widths: &[f32]) -> u64 {
     let before = paragraph_cache::layouts_in_tests();
     for width in widths {
         resize(app, cx, *width, 800.);

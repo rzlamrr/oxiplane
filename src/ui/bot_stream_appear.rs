@@ -17,7 +17,7 @@
 
 use crate::ui::sidebar_reveal::ease_out_cubic;
 use crate::ui::text_reveal::{RevealCut, RevealLine};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 /// `kFullLineAppearDuration`.

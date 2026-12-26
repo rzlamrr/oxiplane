@@ -7,11 +7,11 @@
 //! (`AttachmentExtras`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_sends::{SendSlot, TrayItem};
 use super::send_box_state::PhotoSize;
 use super::send_box_thumbnails::GIVE_UP_AFTER;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -19,11 +19,11 @@ use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::{
+use oxi::composer::{
     AttachmentKind, ComposerAttachment, MediaSendOptions, PriceInput, can_use_high_quality,
     cover_send_path, media_kind_for, paid_media_fits, parse_paid_price, session_allows_paid_media,
 };
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 use std::cell::Cell;
 use std::path::Path;
 use std::rc::Rc;
@@ -49,7 +49,7 @@ pub(super) enum PriceVerdict {
     },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The Paid Content box shows "up to N Stars": the last Save refused the
     /// text the field holds now.
     pub(super) fn price_too_high(&self, cx: &App) -> bool {
@@ -84,7 +84,7 @@ impl QuillApp {
     /// The dearest price the account may set (the TDLib option).
     fn paid_media_star_max(&self) -> i64 {
         self.session()
-            .map_or(quill::composer::PAID_MEDIA_MAX_STARS, |session| {
+            .map_or(oxi::composer::PAID_MEDIA_MAX_STARS, |session| {
                 session.messages.paid_media_star_max
             })
     }
@@ -233,7 +233,7 @@ impl QuillApp {
             let job = send_box.sound_jobs;
             let probed = path.clone();
             let worker =
-                cx.background_spawn(async move { quill::composer::without_sound_track(&probed) });
+                cx.background_spawn(async move { oxi::composer::without_sound_track(&probed) });
             // The reads belong to the app, not to the window or account that
             // started them: a closed window or a switched account must not
             // drop the answer and leave the read running for good.
@@ -330,7 +330,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         let Some(cover) = cover_send_path(path) else {
-            self.set_note(StatusNote::silent(quill::composer::EDIT_MEDIA_INVALID_FILE));
+            self.set_note(StatusNote::silent(oxi::composer::EDIT_MEDIA_INVALID_FILE));
             cx.notify();
             return;
         };
@@ -434,13 +434,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_price_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PaidPrice, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PaidPrice, |this, _, cx| {
                 this.close_price_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -525,7 +525,7 @@ crate::ui::shell::register_dialogs! {
     PaidPrice => DialogSpec::new(
         5441,
         |app| app.composer_ui.send_box.price.is_some(),
-        QuillApp::build_price_dialog,
+        OxiApp::build_price_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_price_dialog(cx)),

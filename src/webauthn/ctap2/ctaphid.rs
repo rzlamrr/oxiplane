@@ -27,7 +27,7 @@ const CANCEL_GRACE: Duration = Duration::from_millis(1500);
 
 /// A FIDO HID device: fixed-size reports, without the report id byte.
 pub trait HidDevice: Send {
-    /// Bytes per report (64 for every key Quill has seen).
+    /// Bytes per report (64 for every key Oxiplane has seen).
     fn report_len(&self) -> usize;
     /// Send one output report of `report_len` bytes.
     fn write_report(&mut self, report: &[u8]) -> Result<(), HidError>;

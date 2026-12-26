@@ -1,4 +1,4 @@
-//! Screen sharing captured by Quill: the sources the chooser lists, their
+//! Screen sharing captured by Oxiplane: the sources the chooser lists, their
 //! thumbnails, and a running capture that turns the chosen screen or
 //! window into I420 frames for the call's external screen source.
 //!
@@ -98,7 +98,7 @@ impl Default for ScreenOptions {
     }
 }
 
-/// Whether the OS lets Quill record the screen.
+/// Whether the OS lets Oxiplane record the screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScreenAccess {
     Granted,
@@ -109,7 +109,7 @@ pub enum ScreenAccess {
 /// capture starts (see [`ScreenBackend::system_picker`]).
 pub const SYSTEM_PICKER_SOURCE: &str = "system-picker";
 
-/// Whether calls can share a screen here: Quill's own capture (on Linux
+/// Whether calls can share a screen here: Oxiplane's own capture (on Linux
 /// the portal or X11) feeds the call's external screen source.
 pub fn can_share() -> bool {
     crate::calls::engine::external_screen_capture_enabled()
@@ -119,7 +119,7 @@ pub fn can_share() -> bool {
 /// thread of the UI; captures are started by the connect driver.
 pub trait ScreenBackend: Send + Sync {
     /// Whether the OS asks what to share itself (the Wayland screen cast
-    /// portal; tdesktop `uniqueDesktopCaptureSource`). Then Quill shows
+    /// portal; tdesktop `uniqueDesktopCaptureSource`). Then Oxiplane shows
     /// no chooser: the share button starts [`SYSTEM_PICKER_SOURCE`], or
     /// stops a running share.
     fn system_picker(&self) -> bool {
@@ -129,7 +129,7 @@ pub trait ScreenBackend: Send + Sync {
     /// `desktopCaptureAllowed`).
     fn access(&self) -> ScreenAccess;
     /// Ask the OS for access. Returns the system settings pane where the
-    /// user grants it, for the UI to open (`QuillApp::open_system_settings`).
+    /// user grants it, for the UI to open (`OxiApp::open_system_settings`).
     fn ask_access(&self) -> Option<&'static str>;
     /// Screens first, then windows, in the OS order.
     fn sources(&self) -> Result<Vec<ScreenSource>, CaptureError>;

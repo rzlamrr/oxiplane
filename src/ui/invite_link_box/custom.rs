@@ -4,9 +4,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::CustomBox;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::scheduled::{new_date_time_picker, picked_unix};
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::component::button::*;
 use gpui_kit::component::date_picker::{DatePicker, DatePickerEvent};
@@ -14,12 +14,12 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::invite_link_form::{
+use oxi::invite_link_form::{
     CUSTOM_DATE_MAX_AHEAD, CUSTOM_DATE_MIN_AHEAD, DAY, Expire, Usage, custom_date_ok, custom_limit,
 };
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     fn invite_link_custom(&self) -> Option<&CustomBox> {
         self.invite_link_box()?.custom.as_ref()
     }
@@ -126,12 +126,12 @@ impl QuillApp {
 
     fn build_invite_link_custom_dialog(
         kind: DialogKind,
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, kind, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, kind, |this, _, cx| {
             this.set_invite_link_custom(None, cx);
         });
         app.update(cx, |this, cx| {
@@ -201,7 +201,7 @@ crate::ui::shell::register_dialogs! {
         4860,
         |app| app.invite_link_custom_open(true),
         |app, shell, dialog, cx| {
-            QuillApp::build_invite_link_custom_dialog(
+            OxiApp::build_invite_link_custom_dialog(
                 DialogKind::InviteLinkExpire,
                 app,
                 shell,
@@ -216,7 +216,7 @@ crate::ui::shell::register_dialogs! {
         4862,
         |app| app.invite_link_custom_open(false),
         |app, shell, dialog, cx| {
-            QuillApp::build_invite_link_custom_dialog(
+            OxiApp::build_invite_link_custom_dialog(
                 DialogKind::InviteLinkLimit,
                 app,
                 shell,

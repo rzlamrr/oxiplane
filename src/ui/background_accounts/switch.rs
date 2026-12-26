@@ -6,7 +6,7 @@ use super::*;
 use crate::ui::connect_ui::{ConnectStage, live_status_for};
 use crate::ui::status_note::StatusNote;
 
-impl QuillApp {
+impl OxiApp {
     /// Hand the account on screen to the background instead of closing it.
     /// Its open chat is closed in TDLib and it goes offline, as tdesktop's
     /// inactive accounts are. A client in the sign-in flow, or in a call
@@ -25,7 +25,7 @@ impl QuillApp {
         if !status.stops_client() && !in_call && !live.bridge.stopped_unexpectedly() {
             let _ = live.driver.leave_for_background();
             let _ = live.driver.set_online(false);
-            live.bridge.wake_with(&quill::wake::BACKGROUND_UPDATES);
+            live.bridge.wake_with(&oxi::wake::BACKGROUND_UPDATES);
             let unread = AccountUnread::of(&live.driver.session);
             let stage = if status == BackgroundStatus::Ready {
                 ClientStage::Ready(live)
@@ -93,7 +93,7 @@ impl QuillApp {
         // is not installed over the one shown.
         let _ = live.driver.adopt_saved_language();
         live.driver.set_stream_volume(self.players.volume());
-        live.bridge.wake_with(&quill::wake::UPDATES);
+        live.bridge.wake_with(&oxi::wake::UPDATES);
         self.put_on_screen(live);
         self.reload_account_keybindings(cx);
         self.reload_account_wallpapers(cx);

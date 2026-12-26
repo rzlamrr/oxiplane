@@ -28,7 +28,7 @@ pub const EMPTY_TEXT_WIDTH: f64 = 240.;
 pub const EMPTY_BUTTON_SKIP: f64 = 10.;
 pub const EMPTY_BUTTON: f64 = 34.;
 /// The title's line (15px semibold) and the about text's two lines at
-/// 13px: tdesktop measures its labels, Quill lays them out in these.
+/// 13px: tdesktop measures its labels, Oxiplane lays them out in these.
 pub const EMPTY_TITLE_LINE: f64 = 20.;
 pub const EMPTY_TEXT_HEIGHT: f64 = 36.;
 

@@ -10,8 +10,8 @@ use super::text_draw::{draw_text, push_rounded, straight_to_pixmap};
 use crate::ui::owned_image::OwnedImage;
 use gpui_kit::RenderImage;
 use image::RgbaImage;
-use quill::story_scene::geometry::bounding_box;
-use quill::story_scene::{
+use oxi::story_scene::geometry::bounding_box;
+use oxi::story_scene::{
     EntryNumber, Item, ItemKind, Placement, Rect, Rgba, SceneFile, ShapeItem, ShapeKind,
 };
 use smallvec::SmallVec;

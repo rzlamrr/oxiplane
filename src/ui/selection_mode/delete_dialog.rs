@@ -3,22 +3,22 @@
 //! `boxes/moderate_messages_box.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::MessageId;
-use quill::lang::{keys, tr, tr_with, trn};
+use oxi::ids::MessageId;
+use oxi::lang::{keys, tr, tr_with, trn};
 
-impl QuillApp {
+impl OxiApp {
     /// Telegram Desktop's delete box for one message: "Do you want to delete
     /// this message?" with "Also delete for {name}" (private chats) or
     /// "Delete for everyone", checked by default, when deleting for everyone
     /// is possible.
     pub(in crate::ui) fn open_delete_dialog(
         &mut self,
-        confirm: quill::composer::DeleteConfirm,
+        confirm: oxi::composer::DeleteConfirm,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -32,7 +32,7 @@ impl QuillApp {
     /// user) when `moderation` offers them; they act on every id.
     pub(in crate::ui) fn open_delete_dialog_with(
         &mut self,
-        confirm: quill::composer::DeleteConfirm,
+        confirm: oxi::composer::DeleteConfirm,
         ids: Vec<MessageId>,
         moderation: Option<crate::ui::message_menu_ui::ModerationOffer>,
         window: &mut Window,
@@ -59,7 +59,7 @@ impl QuillApp {
                 .and_then(|s| s.chats.get(&confirm.chat_id.0))
                 .map(|chat| &chat.kind)
             {
-                Some(quill::telegram::envelope::ChatKind::Private { user_id }) => session
+                Some(oxi::telegram::envelope::ChatKind::Private { user_id }) => session
                     .and_then(|s| s.user(user_id.0))
                     .map(|user| {
                         tr_with(
@@ -76,7 +76,7 @@ impl QuillApp {
         let warning = self.paid_post_delete_warning(&confirm);
         // Report Spam / Delete all / Ban: unchecked until the admin ticks them.
         let choice = std::rc::Rc::new(std::cell::Cell::new(
-            quill::connect::ModerationChoice::default(),
+            oxi::connect::ModerationChoice::default(),
         ));
         let community_ban = moderation.as_ref().and_then(|offer| {
             self.want_community_for_moderation(offer.chat_id.0);
@@ -127,8 +127,8 @@ impl QuillApp {
                             );
                         }
                         if let Some(offer) = moderation_offer.clone() {
-                            type Get = fn(quill::connect::ModerationChoice) -> bool;
-                            type Set = fn(&mut quill::connect::ModerationChoice, bool);
+                            type Get = fn(oxi::connect::ModerationChoice) -> bool;
+                            type Set = fn(&mut oxi::connect::ModerationChoice, bool);
                             let name = offer.user_name.clone();
                             let rows: [(&'static str, String, bool, Get, Set); 3] = [
                                 (
@@ -215,7 +215,7 @@ impl QuillApp {
                                     div()
                                         .text_xs()
                                         .text_color(cx.theme().muted_foreground)
-                                        .child(quill::lang::trn(keys::COMMUNITY_BAN_ABOUT, chats)),
+                                        .child(oxi::lang::trn(keys::COMMUNITY_BAN_ABOUT, chats)),
                                 );
                             }
                         }
@@ -223,7 +223,7 @@ impl QuillApp {
                     })
                 })
                 .ok_text(if warning.is_some() {
-                    quill::suggested_posts::DELETE_ANYWAY
+                    oxi::suggested_posts::DELETE_ANYWAY
                 } else {
                     tr(keys::BOX_DELETE)
                 })
@@ -236,7 +236,7 @@ impl QuillApp {
                     let offer = on_ok_offer.clone();
                     let picked = match &offer {
                         Some(offer) => on_ok_choice.get().clamp(offer.options),
-                        None => quill::connect::ModerationChoice::default(),
+                        None => oxi::connect::ModerationChoice::default(),
                     };
                     let community = community_ban
                         .filter(|_| on_ok_community.get())
@@ -269,7 +269,7 @@ impl QuillApp {
                         if let Some(((community_id, _), offer)) = community {
                             this.start_community_ban(
                                 community_id,
-                                quill::state::CommunityMember::User(offer.user_id),
+                                oxi::state::CommunityMember::User(offer.user_id),
                                 offer.user_name,
                                 cx,
                             );

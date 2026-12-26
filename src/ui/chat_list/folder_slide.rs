@@ -6,7 +6,7 @@
 //! The stage is the account's (`ChatListUi::folder_slide`, a
 //! `page_cross::PageStage` keyed by the tab), settled where the rows draw.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::folder_tabs::{FolderSlotKind, selected_slot};
 use super::super::motion::interface_animations_off;
 use super::super::page_cross::CrossLook;
@@ -39,7 +39,7 @@ pub(in crate::ui) fn arriving(t: f32, width: f32, forward: bool) -> SnapshotDraw
     SnapshotDraw::moved(point(px(-side(forward) * width * (1. - t)), px(0.)))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The chat rows of the folder tab shown, sliding from the tab drawn
     /// last when the layout says so.
     pub(in crate::ui) fn folder_slide_rows(

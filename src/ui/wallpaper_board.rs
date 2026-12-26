@@ -5,7 +5,7 @@
 
 use super::wallpaper::Wallpaper;
 use super::wallpaper_source::Rendered;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::collections::HashMap;
 use std::time::Duration;
 

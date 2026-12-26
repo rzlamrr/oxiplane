@@ -6,7 +6,7 @@ use super::*;
 /// Messages in the open history, on top of the three `open_group` adds.
 const LONG: i64 = 1000;
 
-fn long_group(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn long_group(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     open_group(app, cx);
     app.update(cx, |app, _| app.history.follow_revision_in_tests = true);
     let updates: Vec<String> = (0..LONG)
@@ -41,7 +41,7 @@ pub(super) struct Work {
     pub(super) messages_cloned: u64,
 }
 
-fn work(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Work {
+fn work(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Work {
     app.read_with(cx, |app, _| Work {
         chrome_built: crate::ui::conversation::row_chrome::chrome_built(),
         rows_patched: app.history.row_stats.rows_patched,
@@ -51,7 +51,7 @@ fn work(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Work {
     })
 }
 
-fn work_for(app: &Entity<QuillApp>, cx: &mut VisualTestContext, update: &str) -> Work {
+fn work_for(app: &Entity<OxiApp>, cx: &mut VisualTestContext, update: &str) -> Work {
     let before = work(app, cx);
     apply(app, cx, &[update]);
     let after = work(app, cx);
@@ -148,7 +148,7 @@ fn editing_one_message_rebuilds_one_row(cx: &mut TestAppContext) {
         assert!(work.chrome_built <= NEAR_VIEWPORT + 1, "{work:?}");
     }
     let edited = app.read_with(vcx, |app, _| {
-        single(app, 1500).map(|row| quill::state::effective_preview(&row.message))
+        single(app, 1500).map(|row| oxi::state::effective_preview(&row.message))
     });
     assert_eq!(edited.as_deref(), Some("Edited."));
 }
@@ -224,5 +224,5 @@ fn measure_files_kept_after_many_distinct_files(cx: &mut TestAppContext) {
         app.demo_session.as_ref().map_or(0, |s| s.media.files.len())
     });
     println!("MEASURE files kept after 20000 distinct updateFile: {kept}");
-    assert!(kept <= quill::state::FILES_MAX, "{kept}");
+    assert!(kept <= oxi::state::FILES_MAX, "{kept}");
 }

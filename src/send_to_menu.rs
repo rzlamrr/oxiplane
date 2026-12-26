@@ -5,7 +5,7 @@
 //! a shortcut named after the app in the user's `FOLDERID_SendTo` folder,
 //! pointing at the executable with the argument `--` and the app's working
 //! directory; removing the shortcut turns the entry off. Explorer then runs
-//! `Quill.exe -- <file> <file>...`, which `start_files` turns into the
+//! `Oxiplane.exe -- <file> <file>...`, which `start_files` turns into the
 //! "Forward to…" chooser. macOS and Linux have no counterpart in tdesktop
 //! (`psSendToMenu` is empty there), and none is invented here.
 //!
@@ -26,7 +26,7 @@ pub const LINK_ARGUMENTS: &str = "--";
 pub const LINK_DESCRIPTION: &str =
     "Oxiplane send to link.\nYou can disable the send to menu item in Oxiplane settings.";
 
-/// Whether this system has a "Send to" menu Quill can join.
+/// Whether this system has a "Send to" menu Oxiplane can join.
 pub fn supported() -> bool {
     cfg!(windows)
 }
@@ -49,14 +49,14 @@ fn remove_in(dir: &Path) -> io::Result<()> {
     }
 }
 
-/// Whether Quill is in the "Send to" menu.
+/// Whether Oxiplane is in the "Send to" menu.
 pub fn is_enabled() -> bool {
     platform::send_to_dir()
         .map(|dir| is_enabled_in(&dir))
         .unwrap_or(false)
 }
 
-/// Puts Quill in the "Send to" menu or takes it out. Blocks on the shell:
+/// Puts Oxiplane in the "Send to" menu or takes it out. Blocks on the shell:
 /// call it off the UI thread.
 pub fn set_enabled(on: bool) -> io::Result<()> {
     let dir = platform::send_to_dir()?;
@@ -85,8 +85,8 @@ mod platform {
     use windows::core::{HSTRING, Interface};
 
     /// The app's user model id, the one the toast identity registers, so
-    /// Windows groups the shortcut's windows with Quill.
-    const APP_USER_MODEL_ID: &str = "org.shinycake.quill";
+    /// Windows groups the shortcut's windows with Oxiplane.
+    const APP_USER_MODEL_ID: &str = "id.my.rzlamrr.oxi";
 
     fn io_error(error: windows::core::Error) -> io::Error {
         io::Error::other(error.message())
@@ -164,7 +164,7 @@ mod tests {
     use super::{is_enabled_in, link_path, remove_in, supported};
 
     fn scratch(tag: &str) -> std::path::PathBuf {
-        crate::scratch::process_dir(&format!("quill-sendto-{tag}"))
+        crate::scratch::process_dir(&format!("oxi-sendto-{tag}"))
     }
 
     #[test]

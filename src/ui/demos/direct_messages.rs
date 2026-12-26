@@ -3,18 +3,18 @@
 //! yet (injected, no live Telegram). The direct messages chat is open:
 //! back arrow, "Direct messages", the price card and the paid composer.
 //!
-//! `QUILL_DEMO_DIRECT=channel` opens the channel instead, for its bar with
+//! `OXI_DEMO_DIRECT=channel` opens the channel instead, for its bar with
 //! the direct messages button, Mute and Discuss; `free` makes the direct
 //! messages free; `admin` and `admin-all` show them to the channel's owner
 //! (`direct_messages_admin.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -23,7 +23,7 @@ register_demos![
         "ready-direct-messages",
         "screenshot demo — a channel's paid direct messages, empty"
     )
-    .setup(QuillApp::demo_direct_messages),
+    .setup(OxiApp::demo_direct_messages),
 ];
 
 pub(super) const CHANNEL: i64 = -1_000_000_000_081;
@@ -33,9 +33,9 @@ pub(super) const DIRECT_GROUP: i64 = 82;
 const DISCUSSION: i64 = -1_000_000_000_083;
 const DISCUSSION_GROUP: i64 = 83;
 
-impl QuillApp {
+impl OxiApp {
     fn demo_direct_messages(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let mode = std::env::var("QUILL_DEMO_DIRECT").unwrap_or_default();
+        let mode = std::env::var("OXI_DEMO_DIRECT").unwrap_or_default();
         let stars = if mode == "free" { 0 } else { 50 };
         let Some(session) = self.demo_session.as_mut() else {
             return;

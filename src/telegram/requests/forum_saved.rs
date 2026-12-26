@@ -138,7 +138,7 @@ pub fn create_forum_topic_with_icon(
     create_forum_topic(extra, chat_id, name, false, color, custom_emoji_id)
 }
 
-/// `createForumTopic` for a bot's new thread, named by Quill rather than
+/// `createForumTopic` for a bot's new thread, named by Oxiplane rather than
 /// the user (`is_name_implicit`, tdesktop `reserveNewBotTopic`): the bot
 /// may rename it.
 pub fn create_bot_thread(extra: RequestId, chat_id: ChatId, name: &str, color: i32) -> String {

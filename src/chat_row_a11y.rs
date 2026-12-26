@@ -1,6 +1,6 @@
 //! Screen-reader accessible names for the chat-list sidebar: chat-list rows
 //! (`session_chat_row`, `archive-row`, `archive-bar`, `community-row`,
-//! following Unigram's flat 9-segment order while matching Quill's visual
+//! following Unigram's flat 9-segment order while matching Oxiplane's visual
 //! badges, reactions, and secret chat previews), folder tabs / rail
 //! (`format_folder_tab_label`), and the stories strip
 //! (`format_story_compact_label`, `format_story_tile_label`).
@@ -290,7 +290,7 @@ pub fn format_chat_row_label(input: &ChatRowA11yInput<'_>) -> String {
         }
         if let Some(last) = input.chat.last_message() {
             // Secret chats include their last-message preview here, matching
-            // Quill's visual chat row (`ChatSummary::sidebar_line`).
+            // Oxiplane's visual chat row (`ChatSummary::sidebar_line`).
             if let Some(forum) = input.forum
                 && let Some(topic) = active_forum_topic_name(forum)
             {

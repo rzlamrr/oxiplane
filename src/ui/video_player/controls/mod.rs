@@ -7,7 +7,7 @@
 //!
 //! [`VideoController`] is a `RenderOnce` built at render time from the
 //! player's [`Transport`], the slider entities in [`VideoControlsState`]
-//! (on `ViewerUi`) and callbacks into `QuillApp`, so it never holds state
+//! (on `ViewerUi`) and callbacks into `OxiApp`, so it never holds state
 //! of its own.
 //!
 //! Live pictures (streams, live stories) use its live mode,
@@ -61,9 +61,9 @@ use metrics::{
     SCRUBBER_ROW_TOP, SIDE_BUTTON, VOLUME_MIN_WIDTH, VOLUME_SKIP, VOLUME_WIDTH,
 };
 pub(crate) use metrics::{BUTTONS_RIGHT, PANEL_HEIGHT, PANEL_WIDTH, VOLUME_LEFT};
-use quill::lang::{keys, tr};
-use quill::media_viewer::BoostState;
-use quill::media_viewer::seek_preview::PreviewClampBounds;
+use oxi::lang::{keys, tr};
+use oxi::media_viewer::BoostState;
+use oxi::media_viewer::seek_preview::PreviewClampBounds;
 use std::rc::Rc;
 
 /// The controller's per-viewer state on `ViewerUi`: the slider entities,
@@ -204,7 +204,7 @@ pub(crate) fn overlay_button(cx: &App) -> ButtonCustomVariant {
         .active(white.opacity(0.22))
 }
 
-/// A press handler from the controller into `QuillApp`.
+/// A press handler from the controller into `OxiApp`.
 pub(crate) type Handler = Rc<dyn Fn(&mut Window, &mut App)>;
 
 /// A press on the panel itself, off its buttons and sliders: the pointer

@@ -5,7 +5,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::ai_compose::marked_link;
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::OptionMediaSlot;
 use super::dialogs::checklist::{ChecklistMode, DialogSend};
 use super::polls::AttachTarget;
@@ -16,29 +16,29 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::checklist::{
+use oxi::checklist::{
     CHECKLIST_TASKS_MAX, can_create_checklist, tasks_left, toggle_task_request,
     validate_added_tasks,
 };
-use quill::ids::{ChatId, MessageId, RequestId};
-use quill::lang::{keys, tr, tr_with};
-use quill::poll::validate_new_option;
-use quill::state::Answer;
-use quill::telegram::envelope::{MessageContent, MessageSender};
+use oxi::ids::{ChatId, MessageId, RequestId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::poll::validate_new_option;
+use oxi::state::Answer;
+use oxi::telegram::envelope::{MessageContent, MessageSender};
 
-impl QuillApp {
+impl OxiApp {
     /// tdesktop `PeerMenuTodoWantsPremium`: the toast whose "Telegram
     /// Premium" opens the checklists preview.
     fn checklist_premium_toast(
         &mut self,
-        key: quill::lang::Key,
+        key: oxi::lang::Key,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let link = format!("**{}**", tr(keys::TODO_PREMIUM_LINK));
         let marked = marked_link(tr(key), "link", &link);
         let toast = Self::marked_toast("checklist-premium-toast", marked, cx, |this, _, cx| {
-            this.open_premium_at(quill::premium_hub::PremiumFeature::Checklists, cx);
+            this.open_premium_at(oxi::premium_hub::PremiumFeature::Checklists, cx);
         });
         cx.defer_in(window, move |_, window, cx| {
             window.push_notification(toast, cx);
@@ -96,7 +96,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) -> super::message_menu_ui::MenuRow {
         super::message_menu_ui::menu_row(
-            quill::message_menu::order::EDIT,
+            oxi::message_menu::order::EDIT,
             gpui_kit::assets::IconName::Pencil,
             "menu-edit",
             tr(keys::MAC_MENU_EDIT),
@@ -203,7 +203,7 @@ impl QuillApp {
         &self,
         chat_id: ChatId,
         message_id: MessageId,
-    ) -> Option<quill::telegram::envelope::Checklist> {
+    ) -> Option<oxi::telegram::envelope::Checklist> {
         self.session()
             .and_then(|session| session.loaded_message(chat_id, message_id))
             .and_then(|message| match &message.content {
@@ -391,9 +391,9 @@ impl QuillApp {
             task.completion = if task.is_done() {
                 None
             } else {
-                Some(quill::telegram::envelope::TaskCompletion {
+                Some(oxi::telegram::envelope::TaskCompletion {
                     by: me.map(|user_id| MessageSender::User { user_id }),
-                    date: quill::local_time::now_unix() as i32,
+                    date: oxi::local_time::now_unix() as i32,
                 })
             };
         }
@@ -421,12 +421,12 @@ impl QuillApp {
         let Ok(tasks) = validate_added_tasks(&content.list, texts) else {
             return;
         };
-        let ids = quill::checklist::next_task_ids(&content.list, tasks.len());
+        let ids = oxi::checklist::next_task_ids(&content.list, tasks.len());
         for (id, text) in ids.into_iter().zip(tasks) {
             content
                 .list
                 .tasks
-                .push(quill::telegram::envelope::ChecklistTask {
+                .push(oxi::telegram::envelope::ChecklistTask {
                     id,
                     text,
                     completion: None,
@@ -438,7 +438,7 @@ impl QuillApp {
         &mut self,
         chat_id: ChatId,
         message_id: MessageId,
-        draft: &quill::checklist::ChecklistEditDraft,
+        draft: &oxi::checklist::ChecklistEditDraft,
     ) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
@@ -463,7 +463,7 @@ impl QuillApp {
                     .iter()
                     .find(|task| task.id == id)
                     .and_then(|task| task.completion.clone());
-                quill::telegram::envelope::ChecklistTask {
+                oxi::telegram::envelope::ChecklistTask {
                     id,
                     text: text.to_string(),
                     completion,
@@ -734,7 +734,7 @@ impl QuillApp {
             cx.notify();
             return;
         };
-        let plain = quill::composer::parse_format_markup(&text).0;
+        let plain = oxi::composer::parse_format_markup(&text).0;
         let text = match validate_new_option(&poll, &plain) {
             Ok(_) => text.trim().to_string(),
             Err(reason) => {
@@ -786,7 +786,7 @@ impl QuillApp {
                 content
                     .poll
                     .options
-                    .push(quill::telegram::PollOption::plain(
+                    .push(oxi::telegram::PollOption::plain(
                         format!("added-{}", content.poll.options.len()),
                         text,
                     ));

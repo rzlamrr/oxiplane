@@ -3,7 +3,7 @@
 use super::*;
 
 /// Applies one demo envelope to `session`. The envelope is numbered after
-/// the last one the session took (the seed and `QUILL_DEMO_UPDATE_STREAM`
+/// the last one the session took (the seed and `OXI_DEMO_UPDATE_STREAM`
 /// advance `last_seq` with counters of their own), so it is never dropped
 /// as out of order.
 pub(in crate::ui) fn apply_demo_json<S: DiagnosticSink + 'static>(
@@ -19,7 +19,7 @@ pub(in crate::ui) fn apply_demo_json<S: DiagnosticSink + 'static>(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn apply_demo_album(
         &mut self,
         text: &str,
@@ -32,7 +32,7 @@ impl QuillApp {
         let Some(chat_id) = session.open_chat_id() else {
             return;
         };
-        let caption = quill::composer::strip_barrier(text.trim());
+        let caption = oxi::composer::strip_barrier(text.trim());
         let caption = caption.as_str();
         // After the newest message, so albums sent one after another each
         // keep their own messages.
@@ -67,8 +67,8 @@ impl QuillApp {
                     serde_json::to_string(item_caption).unwrap_or_else(|_| "\"\"".into()),
                 ),
                 AttachmentKind::Video => {
-                    let probe = quill::video::probe_local_video(&att.path).unwrap_or(
-                        quill::video::VideoProbe {
+                    let probe = oxi::video::probe_local_video(&att.path).unwrap_or(
+                        oxi::video::VideoProbe {
                             duration: 0,
                             width: 320,
                             height: 180,
@@ -153,13 +153,13 @@ impl QuillApp {
             Some(att) if att.kind == AttachmentKind::VideoNote => {
                 let path = att.path.to_string_lossy();
                 let file = demo_file_json(903, &path, true);
-                let probe = quill::video::probe_local_video_note(&att.path).unwrap_or(
-                    quill::video::VideoNoteProbe {
+                let probe = oxi::video::probe_local_video_note(&att.path).unwrap_or(
+                    oxi::video::VideoNoteProbe {
                         duration: 1,
                         length: 240,
                     },
                 );
-                let thumb_path = quill::video::write_video_note_thumbnail(&att.path)
+                let thumb_path = oxi::video::write_video_note_thumbnail(&att.path)
                     .map(|thumb| thumb.path.to_string_lossy().into_owned());
                 let thumb = thumb_path
                     .as_deref()
@@ -180,8 +180,8 @@ impl QuillApp {
             Some(att) if att.kind == AttachmentKind::Video => {
                 let path = att.path.to_string_lossy();
                 let file = demo_file_json(902, &path, true);
-                let probe = quill::video::probe_local_video(&att.path).unwrap_or(
-                    quill::video::VideoProbe {
+                let probe = oxi::video::probe_local_video(&att.path).unwrap_or(
+                    oxi::video::VideoProbe {
                         duration: 0,
                         width: 0,
                         height: 0,
@@ -247,7 +247,7 @@ impl QuillApp {
         chat_id: ChatId,
         emoji: &str,
         file_id: FileId,
-        reply: Option<quill::telegram::SendReply>,
+        reply: Option<oxi::telegram::SendReply>,
     ) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
@@ -283,7 +283,7 @@ impl QuillApp {
         duration: i32,
         width: i32,
         height: i32,
-        reply: Option<quill::telegram::SendReply>,
+        reply: Option<oxi::telegram::SendReply>,
     ) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
@@ -314,14 +314,14 @@ impl QuillApp {
     pub(in crate::ui) fn apply_demo_edit(
         &mut self,
         edit: &ComposerEdit,
-        text: impl Into<quill::composer::FormattedText>,
+        text: impl Into<oxi::composer::FormattedText>,
     ) {
         let text = text.into();
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
         match edit.kind {
-            quill::composer::ComposerEditKind::Text => {
+            oxi::composer::ComposerEditKind::Text => {
                 let json = serde_json::json!({
                     "@type": "updateMessageContent",
                     "chat_id": edit.chat_id.0,
@@ -335,13 +335,13 @@ impl QuillApp {
                     &json.to_string(),
                 );
             }
-            quill::composer::ComposerEditKind::Caption => {
+            oxi::composer::ComposerEditKind::Caption => {
                 if let Some(message) = session
                     .histories
                     .get_mut(&edit.chat_id.0)
                     .and_then(|history| history.messages.get_mut(&edit.message_id.0))
                 {
-                    quill::composer::set_caption(&mut message.content, &text);
+                    oxi::composer::set_caption(&mut message.content, &text);
                     match &mut message.content {
                         MessageContent::Photo(photo) => {
                             photo.show_caption_above_media = edit.caption_above;
@@ -375,16 +375,16 @@ impl QuillApp {
     pub(in crate::ui) fn apply_demo_message_sender(
         &mut self,
         chat_id: ChatId,
-        sender: quill::telegram::envelope::MessageSender,
+        sender: oxi::telegram::envelope::MessageSender,
     ) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
         let sender_json = match sender {
-            quill::telegram::envelope::MessageSender::User { user_id } => {
+            oxi::telegram::envelope::MessageSender::User { user_id } => {
                 format!(r#"{{"@type":"messageSenderUser","user_id":{user_id}}}"#)
             }
-            quill::telegram::envelope::MessageSender::Chat { chat_id } => {
+            oxi::telegram::envelope::MessageSender::Chat { chat_id } => {
                 format!(r#"{{"@type":"messageSenderChat","chat_id":{chat_id}}}"#)
             }
         };
@@ -403,7 +403,7 @@ impl QuillApp {
         session
             .messages
             .forwards
-            .begin(quill::state::ForwardFlight {
+            .begin(oxi::state::ForwardFlight {
                 extra,
                 dest_chat_id: dest,
                 from_chat_id: draft.from_chat_id,
@@ -414,7 +414,7 @@ impl QuillApp {
             .chats
             .get(&draft.from_chat_id.0)
             .and_then(|chat| match chat.kind {
-                quill::telegram::envelope::ChatKind::Private { user_id } => Some(user_id.0),
+                oxi::telegram::envelope::ChatKind::Private { user_id } => Some(user_id.0),
                 _ => None,
             })
             .unwrap_or(draft.from_chat_id.0);
@@ -459,7 +459,7 @@ impl QuillApp {
         session.set_own_reaction(
             chat_id,
             message_id,
-            &quill::telegram::envelope::ReactionType::emoji(emoji),
+            &oxi::telegram::envelope::ReactionType::emoji(emoji),
             !chosen,
         );
     }
@@ -486,7 +486,7 @@ impl QuillApp {
             })
             .and_then(|poll| {
                 let index = poll.options.iter().position(|o| o.id == option_id)?;
-                quill::poll::poll_answer_for_tap(&poll, index)
+                oxi::poll::poll_answer_for_tap(&poll, index)
             });
         let Some(answer) = answer else {
             return;
@@ -637,7 +637,7 @@ impl QuillApp {
     /// Parity slice: screenshot-demo folder reorder.
     pub(in crate::ui) fn apply_demo_folder_reorder(
         &mut self,
-        order: &quill::folder_order::FolderOrder,
+        order: &oxi::folder_order::FolderOrder,
     ) {
         if let Some(session) = self.demo_session.as_mut() {
             session.chat_list.apply_folder_order(order);
@@ -774,10 +774,10 @@ impl QuillApp {
     }
 }
 
-/// `QUILL_DEMO_SEND_PENDING=1`: a sent text stays pending, as TDLib reports
+/// `OXI_DEMO_SEND_PENDING=1`: a sent text stays pending, as TDLib reports
 /// a message until the server confirms it.
 fn demo_send_state() -> &'static str {
-    if std::env::var_os("QUILL_DEMO_SEND_PENDING").is_some_and(|value| value == "1") {
+    if std::env::var_os("OXI_DEMO_SEND_PENDING").is_some_and(|value| value == "1") {
         r#""sending_state":{"@type":"messageSendingStatePending","sending_id":0},"#
     } else {
         ""

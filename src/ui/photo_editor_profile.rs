@@ -7,20 +7,20 @@
 //! came from.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::image_decode::{DecodeError, DecodeSize, decode_file, decode_image};
 use super::photo_edit::CropRect;
 use super::photo_editor::{EditorPurpose, PhotoEditor, preview_of};
 use super::profile_photo_sources::{ChosenPhoto, PhotoPreview, PhotoTarget};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::video_editor::EditorTarget;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
 use image::RgbaImage;
-use quill::lang::{keys, tr};
-use quill::profile_photo_sources::ChatPhotoInput;
+use oxi::lang::{keys, tr};
+use oxi::profile_photo_sources::ChatPhotoInput;
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -161,7 +161,7 @@ pub(super) fn clipboard_image(cx: &App) -> Option<Image> {
         })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Photo or video" (tdesktop `UserpicButton` → `ChoosePhotoOrVideo`):
     /// the native file dialog; a photo opens the crop, anything else the
     /// video editor. An image that does not decode is `lng_bad_photo`.
@@ -333,7 +333,7 @@ impl QuillApp {
                 let saved = super::edit_media_tools::write_edited_png(&square)?;
                 // Dropped unclaimed (the screen went away, or the box
                 // closed first), the file goes with it.
-                Some((quill::scratch::TempFile::new(saved), preview_of(&square)))
+                Some((oxi::scratch::TempFile::new(saved), preview_of(&square)))
             },
             move |this, done, cx| {
                 // The box that asked may have closed while the square
@@ -375,13 +375,13 @@ impl QuillApp {
     /// The crop over the dialog it came from, edge to edge like the video
     /// editor.
     pub(super) fn build_profile_photo_crop_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ProfilePhotoCrop, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ProfilePhotoCrop, |this, _, cx| {
                 this.close_photo_editor(cx);
             });
         let body = app.update(cx, |this, cx| this.photo_editor_overlay_body(cx));
@@ -408,7 +408,7 @@ crate::ui::shell::register_dialogs! {
     ProfilePhotoCrop => DialogSpec::new(
         5444,
         |app| app.viewer.photo_editor.as_ref().is_some_and(PhotoEditor::is_profile),
-        QuillApp::build_profile_photo_crop_dialog,
+        OxiApp::build_profile_photo_crop_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_photo_editor(cx)),

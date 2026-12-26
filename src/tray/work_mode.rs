@@ -4,7 +4,7 @@
 //! tdesktop stores one tri-state: window and tray, tray only, window only.
 //! The settings page shows it as two switches, "Show tray icon" and "Show
 //! taskbar icon", which are never both off: turning off one forces the other
-//! back on. Quill stores the two switches (`show_tray_icon`,
+//! back on. Oxiplane stores the two switches (`show_tray_icon`,
 //! `show_taskbar_icon`) as the two JSON keys older prefs files carry, but in
 //! memory they are the one [`WorkMode`], so "both off" cannot be held. Which switches exist depends on the platform:
 //!
@@ -12,7 +12,7 @@
 //! |----------|-----------|--------------|-----------------|
 //! | macOS    | yes       | no (no per-window taskbar entry) | no (the menu bar icon is always a template) |
 //! | Windows  | yes       | yes          | yes, when the taskbar theme can be read |
-//! | Linux    | if a StatusNotifier host exists | X11 only (`_NET_WM_STATE_SKIP_TASKBAR`) | only with a `-symbolic` theme icon, which Quill does not ship |
+//! | Linux    | if a StatusNotifier host exists | X11 only (`_NET_WM_STATE_SKIP_TASKBAR`) | only with a `-symbolic` theme icon, which Oxiplane does not ship |
 
 use serde::{Deserialize, Serialize};
 
@@ -106,7 +106,7 @@ impl TrayPlatform {
 
     /// tdesktop `Platform::HasMonochromeSetting`: Windows when the taskbar
     /// theme is readable (`taskbar_theme_known`); Linux when the icon theme
-    /// has a symbolic Quill icon, which it never does today.
+    /// has a symbolic Oxiplane icon, which it never does today.
     pub fn monochrome_supported(self, taskbar_theme_known: bool) -> bool {
         matches!(self, Self::Windows) && taskbar_theme_known
     }

@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// The "Save to..." page: Profile, Saved Messages, Downloads
     /// (`lng_context_save_music_*`).
     pub(in crate::ui) fn menu_save_to_rows(
@@ -18,7 +18,7 @@ impl QuillApp {
         };
         let message = session.loaded_message(chat_id, message_id);
         let Some(target) = message.and_then(|m| {
-            media_target(quill::telegram::envelope::effective_content(
+            media_target(oxi::telegram::envelope::effective_content(
                 &m.content,
                 m.ephemeral.as_ref(),
             ))
@@ -80,9 +80,9 @@ impl QuillApp {
                 cx,
                 move |this, _, cx| {
                     let me = this.session().and_then(|s| s.my_user_id);
-                    let draft = quill::composer::ForwardDraft::from_message(
+                    let draft = oxi::composer::ForwardDraft::from_message(
                         chat_id,
-                        quill::ids::TopicId::None,
+                        oxi::ids::TopicId::None,
                         message_id,
                         false,
                     );
@@ -185,7 +185,7 @@ impl QuillApp {
     pub(in crate::ui) fn menu_audience_rows(
         &self,
         chat_id: ChatId,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         cx: &mut Context<Self>,
     ) -> Vec<MenuRow> {
         let mut rows = Vec::new();
@@ -199,7 +199,7 @@ impl QuillApp {
             .chats
             .get(&chat_id.0)
             .and_then(|chat| match chat.kind {
-                quill::telegram::envelope::ChatKind::Private { user_id } => Some(user_id.0),
+                oxi::telegram::envelope::ChatKind::Private { user_id } => Some(user_id.0),
                 _ => None,
             });
         let private = private_user.is_some();
@@ -208,11 +208,11 @@ impl QuillApp {
         } else {
             (order::SENT, order::AUDIENCE)
         };
-        let kind = seen_kind(quill::telegram::envelope::effective_content(
+        let kind = seen_kind(oxi::telegram::envelope::effective_content(
             &message.content,
             message.ephemeral.as_ref(),
         ));
-        let now = quill::local_time::civil_local(quill::local_time::now_unix());
+        let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
         let audience = session
             .messages
             .message_audience
@@ -306,20 +306,20 @@ impl QuillApp {
         let forwarded = message.forward_info.is_some() || message.extras.import_info.is_some();
         if message.date > 0 && message_id.0 > 0 && !message.pending() && !forwarded {
             if message.extras.edit_date > 0 {
-                let edited = quill::local_time::civil_local(i64::from(message.extras.edit_date));
+                let edited = oxi::local_time::civil_local(i64::from(message.extras.edit_date));
                 rows.push(info_row(
                     date_order,
                     "menu-edited",
                     Some(IconName::Pencil),
-                    quill::message_menu::edited_label(&edited, &now),
+                    oxi::message_menu::edited_label(&edited, &now),
                 ));
             } else {
-                let sent = quill::local_time::civil_local(i64::from(message.date));
+                let sent = oxi::local_time::civil_local(i64::from(message.date));
                 rows.push(info_row(
                     date_order,
                     "menu-sent",
                     None,
-                    quill::message_menu::sent_label(&sent, &now),
+                    oxi::message_menu::sent_label(&sent, &now),
                 ));
             }
         }
@@ -392,7 +392,7 @@ impl QuillApp {
             }
         } else if let Some(session) = self.demo_session.as_mut() {
             let request =
-                session.request(quill::state::RequestPurpose::ReportMessages, Some(chat_id));
+                session.request(oxi::state::RequestPurpose::ReportMessages, Some(chat_id));
             session.begin_message_report(chat_id, message_ids, request);
         }
         cx.notify();
@@ -416,7 +416,7 @@ impl QuillApp {
         cx.notify();
     }
 
-    pub(super) fn message_report_flow(&self) -> Option<quill::state::MessageReportFlow> {
+    pub(super) fn message_report_flow(&self) -> Option<oxi::state::MessageReportFlow> {
         self.session()
             .and_then(|s| s.messages.message_report.clone())
     }
@@ -516,13 +516,13 @@ impl QuillApp {
 
     /// Telegram Desktop's report box (`ShowReportFlowBox`), step by step.
     pub(in crate::ui) fn build_message_report_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::MessageReport, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::MessageReport, |this, window, cx| {
                 this.close_message_report(window, cx);
             });
         app.update(cx, |this, cx| {

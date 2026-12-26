@@ -2,29 +2,29 @@
 //! corpus running in a chat (docs/decisions/message-widgets.md).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::message_widget::Permission;
+use oxi::ids::ChatId;
+use oxi::message_widget::Permission;
 use std::sync::atomic::Ordering;
 
 register_demos![
     // Tabs, a canvas bar chart and a theme-following card, in one chat.
     DemoSpec::chats("ready-widgets", "screenshot demo — message widgets")
-        .setup(QuillApp::demo_ready_widgets),
+        .setup(OxiApp::demo_ready_widgets),
     // Widgets as bots send them: an animated game, two weather cards, a
     // product card and a widget without CSS under its caption.
     DemoSpec::chats(
         "ready-widgets-showcase",
         "screenshot demo — widget showcase"
     )
-    .setup(QuillApp::demo_widgets_showcase),
+    .setup(OxiApp::demo_widgets_showcase),
     // The same chat with widgets off, as every install starts: each widget
     // is a notice whose button opens the warning (`widget_consent.rs`).
     DemoSpec::chats("ready-widgets-off", "screenshot demo — widgets off")
-        .setup(QuillApp::demo_widgets_off),
+        .setup(OxiApp::demo_widgets_off),
 ];
 
 /// The demo's widgets: (message id, outgoing, caption, html).
@@ -65,7 +65,7 @@ const SHOWCASE: [(i64, bool, &str, &str); 5] = [
     ),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_widgets(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         self.chat_prefs.message_widgets = Permission::On;
         self.demo_widgets(&WIDGETS, "screenshot demo — message widgets");
@@ -86,7 +86,7 @@ impl QuillApp {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         for &(id, outgoing, caption, html) in widgets {
             let json = serde_json::json!({
@@ -104,7 +104,7 @@ impl QuillApp {
             })
             .to_string();
             if let Some(message) =
-                quill::telegram::client::copy_and_parse(&json, &self.demo_ui.seq, &sink)
+                oxi::telegram::client::copy_and_parse(&json, &self.demo_ui.seq, &sink)
             {
                 session.apply(message);
             }

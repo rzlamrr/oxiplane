@@ -6,10 +6,10 @@
     reason = "integration test code is exempt (docs/contributing/panic-safety.md)"
 )]
 
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::AccountKey;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::AccountKey;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 

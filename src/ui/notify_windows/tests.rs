@@ -3,32 +3,32 @@
 //! all", and clicks. Nothing leaves the app: no connection, and the app
 //! data root is a temp directory.
 use super::ViewEvent;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::notify::custom::NotifyPlatform;
-use quill::notify::{NotificationAction, OsNotification};
+use oxi::ids::ChatId;
+use oxi::notify::custom::NotifyPlatform;
+use oxi::notify::{NotificationAction, OsNotification};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-notify-windows");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-notify-windows");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -130,7 +130,7 @@ fn a_click_opens_the_chat_and_hide_all_clears(cx: &mut TestAppContext) {
         let clicks = app.delivery.pending_open_clicks.clone();
         assert_eq!(
             clicks,
-            vec![quill::notify_accounts::ChatClick::new(
+            vec![oxi::notify_accounts::ChatClick::new(
                 me.clone(),
                 ChatId(7),
                 NotificationAction::Open,
@@ -152,7 +152,7 @@ fn a_click_opens_the_chat_and_hide_all_clears(cx: &mut TestAppContext) {
     });
 }
 
-fn shown_id(app: &QuillApp, chat: i64) -> u64 {
+fn shown_id(app: &OxiApp, chat: i64) -> u64 {
     app.delivery
         .windows
         .shown
@@ -162,7 +162,7 @@ fn shown_id(app: &QuillApp, chat: i64) -> u64 {
         .unwrap_or(0)
 }
 
-fn fading(app: &QuillApp, id: u64) -> bool {
+fn fading(app: &OxiApp, id: u64) -> bool {
     app.delivery
         .windows
         .shown
@@ -243,8 +243,8 @@ fn a_queued_notification_shows_before_any_window_draws(cx: &mut TestAppContext) 
     let me = app.read_with(vcx, |app, _| app.notification_account(None));
     app.update(vcx, |app, cx| {
         app.delivery.windows.platform = NotifyPlatform::Windows;
-        let drain = quill::notify_accounts::NotifyDrain {
-            notifications: vec![quill::notify::QueuedNotification {
+        let drain = oxi::notify_accounts::NotifyDrain {
+            notifications: vec![oxi::notify::QueuedNotification {
                 chat_id: ChatId(5),
                 message_id: None,
                 reacted_message: None,
@@ -323,7 +323,7 @@ fn the_corner_preview_ends_with_the_page_that_showed_it(cx: &mut TestAppContext)
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
-        app.notify_corner_preview(Some(quill::notify::custom::ScreenCorner::TopLeft), cx);
+        app.notify_corner_preview(Some(oxi::notify::custom::ScreenCorner::TopLeft), cx);
     });
     app.read_with(vcx, |app, _| {
         assert!(
@@ -375,7 +375,7 @@ fn a_cleared_window_does_not_count_as_replying(cx: &mut TestAppContext) {
 /// the wait has been.
 #[gpui_kit::test]
 fn a_waiting_notification_sees_the_next_input_within_one_check(cx: &mut TestAppContext) {
-    use quill::notify::custom::INPUT_CHECK_MS;
+    use oxi::notify::custom::INPUT_CHECK_MS;
     use std::time::Duration;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
@@ -386,7 +386,7 @@ fn a_waiting_notification_sees_the_next_input_within_one_check(cx: &mut TestAppC
         app.delivery.windows.idle_ms = || Some(u64::MAX >> 20);
         app.show_custom_notification(&me, message(7), None, None, false, false, cx);
     });
-    let waiting = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let waiting = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.delivery.windows.shown.first().map(|s| s.hold.waiting())
         })
@@ -443,7 +443,7 @@ fn a_corner_sample_alone_leaves_the_clock_stopped(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
-        app.notify_corner_preview(Some(quill::notify::custom::ScreenCorner::TopLeft), cx);
+        app.notify_corner_preview(Some(oxi::notify::custom::ScreenCorner::TopLeft), cx);
         let now = cx.background_executor().now();
         let windows = &mut app.delivery.windows;
         assert_eq!(windows.next_step(now), None);
@@ -454,7 +454,7 @@ fn a_corner_sample_alone_leaves_the_clock_stopped(cx: &mut TestAppContext) {
 /// The same state with the popup waiting for input keeps the poll.
 #[gpui_kit::test]
 fn a_waiting_popup_keeps_the_input_poll(cx: &mut TestAppContext) {
-    use quill::notify::custom::INPUT_CHECK_MS;
+    use oxi::notify::custom::INPUT_CHECK_MS;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let me = app.read_with(vcx, |app, _| app.notification_account(None));
@@ -474,7 +474,7 @@ fn a_waiting_popup_keeps_the_input_poll(cx: &mut TestAppContext) {
 
 impl super::NotifyWindows {
     /// The (account, chat) of every notification shown and not unlinked.
-    pub(in crate::ui) fn shown_keys(&self) -> Vec<(quill::ids::AccountKey, ChatId)> {
+    pub(in crate::ui) fn shown_keys(&self) -> Vec<(oxi::ids::AccountKey, ChatId)> {
         self.shown
             .iter()
             .filter(|s| !s.unlinked())

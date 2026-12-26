@@ -3,15 +3,15 @@
 //! back.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::QuillApp;
+use crate::ui::OxiApp;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::tag::Tag;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::component::{Sizable as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::glass::{GlassLook, Material, SolidReason};
-use quill::lang::{Key, keys, tr};
+use oxi::glass::{GlassLook, Material, SolidReason};
+use oxi::lang::{Key, keys, tr};
 
 /// The caption under the switch for a look.
 pub(crate) fn caption(look: GlassLook) -> Key {
@@ -32,11 +32,11 @@ pub(crate) fn caption(look: GlassLook) -> Key {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn appearance_glass_section(&self, cx: &mut Context<Self>) -> AnyElement {
         let label = tr(keys::Q_PREFS_GLASS_EFFECTS);
         // The caption follows the switch: a pause only explains itself
-        // when glass is chosen (the QUILL_GLASS override can draw glass
+        // when glass is chosen (the OXI_GLASS override can draw glass
         // with the switch off).
         let look = match self.appearance.material {
             Material::Glass => super::look(cx),

@@ -1,30 +1,30 @@
 //! Shared-media rows in a real window (needs the `demo-capture` feature for
 //! gpui-kit's test support): a click on a Links address goes through the
 //! same safety check as a link in a chat, and a Music row plays in place.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demos::shared_media::{link_message, tab_messages, text_link_message};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::state::SharedMediaTab;
+use oxi::state::SharedMediaTab;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(1400.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-shared-media")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -33,7 +33,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn show_link(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, url: &str) {
+fn show_link(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, url: &str) {
     let message = link_message(300, 0, &format!("Sign in: {url}"), url, "Sign in", "");
     app.update_in(vcx, |app, _, cx| {
         app.demo_fill_shared_media(SharedMediaTab::Links, vec![message], cx);

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the ffmpeg and ffprobe that ship in a Quill package the way Quill does,
+# Run the ffmpeg and ffprobe that ship in a Oxiplane package the way Oxiplane does,
 # with no library search path set, and fail if they are missing, GPL/nonfree,
 # or cannot do what the app's command lines need (stills, MPEG-4/AAC clips,
 # raw camera-preview frames). Used by package-linux.yml and package-windows.yml.

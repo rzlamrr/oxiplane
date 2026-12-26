@@ -3,18 +3,18 @@
 //!
 //! Telegram Desktop gives each entity a click handler (`core/click_handler_types.cpp`):
 //! a mention resolves the username, a hashtag searches, a command is sent,
-//! a hidden link asks first (`quill::link_policy`), phone numbers and
+//! a hidden link asks first (`oxi::link_policy`), phone numbers and
 //! cards offer a small menu. A right-click adds the link's copy entry to
 //! the message menu, and a text link shows its address as a tooltip.
 //!
-//! The text element only knows a click happened; [`QuillApp::queue_link`]
-//! parks it and [`QuillApp::run_pending_link`] (called from render, which
+//! The text element only knows a click happened; [`OxiApp::queue_link`]
+//! parks it and [`OxiApp::run_pending_link`] (called from render, which
 //! owns the `Window`) acts on it.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::playback_state::ChatMessage;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::menu_surface::MenuSurface;
@@ -25,12 +25,12 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::{ComposerReplyTo, ComposerSnapshot};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::link_policy::{OpenDecision, open_decision};
-use quill::telegram::envelope::{ChatKind, MessageContent, MessageSender};
-use quill::text::LinkTarget;
+use oxi::composer::{ComposerReplyTo, ComposerSnapshot};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::link_policy::{OpenDecision, open_decision};
+use oxi::telegram::envelope::{ChatKind, MessageContent, MessageSender};
+use oxi::text::LinkTarget;
 use std::ops::Range;
 
 /// A clicked link waiting for render: the link and the message it is in
@@ -40,7 +40,7 @@ pub(super) struct PendingLink {
     msg_key: (i64, u64),
     /// Queued by a step the UI driver injected: it runs at render as part
     /// of that step (`guard::with_injecting`), so what agents may not do
-    /// (open a chat they are not granted, leave Quill) stays refused.
+    /// (open a chat they are not granted, leave Oxiplane) stays refused.
     from_agent: bool,
 }
 
@@ -78,7 +78,7 @@ enum TooltipStage {
     Shown,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A link was clicked: act on it at the next render.
     pub(super) fn queue_link(
         &mut self,
@@ -90,7 +90,7 @@ impl QuillApp {
         self.message_ui.pending_link = Some(PendingLink {
             link,
             msg_key,
-            from_agent: quill::agent::ui_driver::guard::injecting(),
+            from_agent: oxi::agent::ui_driver::guard::injecting(),
         });
         cx.notify();
     }
@@ -119,7 +119,7 @@ impl QuillApp {
         let message_id = MessageId(msg_key.1 as i64);
         match link {
             LinkTarget::Url { url, .. }
-                if self.live.is_some() && quill::deep_link_types::is_telegram_link(&url) =>
+                if self.live.is_some() && oxi::deep_link_types::is_telegram_link(&url) =>
             {
                 self.open_link(&url, cx);
             }
@@ -319,7 +319,7 @@ impl QuillApp {
         seconds: i32,
         cx: &mut Context<Self>,
     ) {
-        use quill::media_timestamp::{SeekTarget, clamp_seek, seek_target};
+        use oxi::media_timestamp::{SeekTarget, clamp_seek, seek_target};
         let Some(session) = self.session() else {
             return;
         };
@@ -414,7 +414,7 @@ impl QuillApp {
         &mut self,
         position: Point<Pixels>,
         link: Option<LinkTarget>,
-        item: Option<quill::composer::ReplyItem>,
+        item: Option<oxi::composer::ReplyItem>,
         cx: &mut Context<Self>,
     ) {
         let (mut link, mut item) = (link, item);
@@ -447,7 +447,7 @@ impl QuillApp {
     pub(super) fn take_right_press(
         &mut self,
         position: Point<Pixels>,
-    ) -> (Option<LinkTarget>, Option<quill::composer::ReplyItem>) {
+    ) -> (Option<LinkTarget>, Option<oxi::composer::ReplyItem>) {
         match std::mem::take(&mut self.message_ui.right_press) {
             super::message_state::RightPress::Pressed {
                 position: at,
@@ -572,7 +572,7 @@ impl QuillApp {
         };
         // A TON address also opens on the blockchain explorer (iOS "View
         // in Explorer") and offers "Send Money", which opens the shared
-        // notice: Quill can't send.
+        // notice: Oxiplane can't send.
         let ton_address = match &popup.link {
             LinkTarget::TonAddress(address) => Some(address.clone()),
             _ => None,
@@ -684,13 +684,13 @@ impl QuillApp {
 
     /// kit `Dialog` for the "Open this link?" box (`DialogKind::OpenLink`).
     pub(super) fn build_open_link_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::OpenLink, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::OpenLink, |this, _, cx| {
                 this.message_ui.open_link_confirm = None;
                 cx.notify();
             });
@@ -721,7 +721,7 @@ impl QuillApp {
                 })
                 .collect();
             if !marked
-                && let Some(host) = quill::link_policy::host_of(&confirm.shown)
+                && let Some(host) = oxi::link_policy::host_of(&confirm.shown)
                 && let Some(at) = confirm.shown.to_lowercase().find(&host)
             {
                 // Telegram Desktop bolds the domain of an ordinary address.
@@ -808,7 +808,7 @@ crate::ui::shell::register_dialogs! {
     OpenLink => DialogSpec::new(
         3300,
         |app| app.message_ui.open_link_confirm.is_some(),
-        QuillApp::build_open_link_dialog,
+        OxiApp::build_open_link_dialog,
     )
     .per_window()
     .close(|app, _, cx| {

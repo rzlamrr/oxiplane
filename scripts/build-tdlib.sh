@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build pinned TDLib (tdjson) with the reviewed Quill export extension.
+# Build pinned TDLib (tdjson) with the reviewed Oxiplane export extension.
 # Does not download prebuilt binaries. Does not use Homebrew library paths
 # as the runtime search path for the app.
 set -euo pipefail
@@ -32,7 +32,7 @@ if git -C "$SRC" diff --quiet && git -C "$SRC" diff --cached --quiet; then
   git -C "$SRC" apply --check "$PATCH"
   git -C "$SRC" apply "$PATCH"
 elif ! git -C "$SRC" diff | cmp -s - "$PATCH" || ! git -C "$SRC" diff --cached --quiet; then
-  echo "error: $SRC has changes other than the pinned Quill export patch" >&2
+  echo "error: $SRC has changes other than the pinned Oxiplane export patch" >&2
   exit 1
 fi
 
@@ -77,4 +77,4 @@ fi
 
 shasum -a 256 "$LIB" | tee "$PREFIX/tdjson.sha256"
 echo "Built $LIB"
-echo "Set QUILL_TDJSON_PATH=$LIB for a developer run, or copy into the app bundle (see docs/native-bundle.md)."
+echo "Set OXI_TDJSON_PATH=$LIB for a developer run, or copy into the app bundle (see docs/native-bundle.md)."

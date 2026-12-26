@@ -1,11 +1,11 @@
-//! The send box on a demo `QuillApp`: when it shows, what its caption,
+//! The send box on a demo `OxiApp`: when it shows, what its caption,
 //! buttons and tiles do, that more files join it, and that nothing under
 //! it takes a click. Nothing reaches Telegram: the demo session applies a
 //! send locally.
 
 use super::options::Quality;
 use super::tiles::{EditKind, TileAction, TileControls};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::send_box_tests::{fixture, new_app_sized, own_paid_channel, tray};
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::test::TestWindowExt;
@@ -13,8 +13,8 @@ use gpui_kit::{
     Bounds, Entity, ExternalPaths, FileDropEvent, Focusable, Modifiers, Pixels, PlatformInput,
     TestAppContext, VisualTestContext, point, px, size,
 };
-use quill::composer::{AttachmentKind, ComposerAttachment};
-use quill::ids::ChatId;
+use oxi::composer::{AttachmentKind, ComposerAttachment};
+use oxi::ids::ChatId;
 
 const PHOTO: (&str, AttachmentKind) = ("demo-thumb.png", AttachmentKind::Photo);
 const VIDEO: (&str, AttachmentKind) = ("demo-clip-12s.mp4", AttachmentKind::Video);
@@ -27,14 +27,14 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = new_app_sized(cx, 1100.);
     frames(&mut vcx);
     (app, vcx)
 }
 
 fn show_tray(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     files: &[(&str, AttachmentKind)],
 ) {
@@ -62,25 +62,25 @@ fn boxed(vcx: &mut VisualTestContext) -> bool {
     vcx.debug_bounds("send-box-previews").is_some()
 }
 
-fn files(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
+fn files(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> usize {
     app.read_with(vcx, |app, _| app.pending_attachments().len())
 }
 
-fn text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| app.composer.read(cx).value().to_string())
 }
 
-fn field_focused(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn field_focused(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update_in(vcx, |app, window, cx| {
         app.composer.read(cx).focus_handle(cx).is_focused(window)
     })
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.read_with(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()))
 }
 
-fn type_draft(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, draft: &str) {
+fn type_draft(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, draft: &str) {
     app.update_in(vcx, |app, window, cx| {
         app.composer.update(cx, |input, cx| input.focus(window, cx));
     });
@@ -170,7 +170,7 @@ fn enter_in_the_caption_sends_and_leaves_the_composer_clean(cx: &mut TestAppCont
     show_tray(&app, vcx, &[PHOTO, PHOTO]);
     vcx.simulate_input("two of them");
     frames(vcx);
-    let sent = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| -> usize {
+    let sent = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| -> usize {
         app.read_with(vcx, |app, _| {
             app.session().map_or(0, |session| {
                 let chat = session.open_chat_id().map_or(0, |chat| chat.0);
@@ -196,7 +196,7 @@ fn the_send_button_sends_and_its_arrow_opens_the_send_menu(cx: &mut TestAppConte
     let (app, mut vcx) = open_app(cx);
     let vcx = &mut vcx;
     show_tray(&app, vcx, &[PHOTO]);
-    let menu_open = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| -> bool {
+    let menu_open = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| -> bool {
         app.read_with(vcx, |app, _| app.composer_ui.send_menu.open.is_some())
     };
     click(vcx, "send-box-send-options");
@@ -272,7 +272,7 @@ fn a_paste_a_drop_and_add_put_more_files_in_the_box(cx: &mut TestAppContext) {
     let paths: Vec<_> = app.read_with(vcx, |app, _| {
         app.pending_attachments()
             .iter()
-            .filter(|file| file.path.to_string_lossy().contains("quill-paste-"))
+            .filter(|file| file.path.to_string_lossy().contains("oxi-paste-"))
             .map(|file| file.path.clone())
             .collect()
     });
@@ -311,7 +311,7 @@ fn a_tile_button_does_its_own_thing_and_no_more(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx);
     let vcx = &mut vcx;
     show_tray(&app, vcx, &[PHOTO]);
-    let hidden = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let hidden = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.pending_attachments().first().map(|photo| photo.spoiler)
         })
@@ -330,7 +330,7 @@ fn the_emoji_panel_opens_over_the_box_and_closes_alone(cx: &mut TestAppContext) 
     let (app, mut vcx) = open_app(cx);
     let vcx = &mut vcx;
     show_tray(&app, vcx, &[PHOTO]);
-    let shown = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| -> bool {
+    let shown = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| -> bool {
         app.read_with(vcx, |app, _| app.send_box_emoji_shown())
     };
     click(vcx, "send-box-emoji");
@@ -456,7 +456,7 @@ fn a_short_window_shrinks_the_previews_and_keeps_every_option_in_view(cx: &mut T
     let (app, mut vcx) = open_app(cx);
     let vcx = &mut vcx;
     // A lone picture twice as tall as wide takes the whole height it may.
-    let dir = quill::scratch::process_dir("quill-send-box-height");
+    let dir = oxi::scratch::process_dir("oxi-send-box-height");
     std::fs::create_dir_all(&dir).expect("scratch");
     let tall = dir.join("tall.png");
     image::RgbaImage::from_pixel(40, 200, image::Rgba([9, 9, 9, 255]))
@@ -507,7 +507,7 @@ fn a_short_window_shrinks_the_previews_and_keeps_every_option_in_view(cx: &mut T
 fn a_tile_offers_what_its_file_and_chat_allow(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx);
     let vcx = &mut vcx;
-    let actions = |app: &QuillApp, index: usize| {
+    let actions = |app: &OxiApp, index: usize| {
         let file = app.pending_attachments().get(index).expect("a file");
         app.send_card_tile_actions(file)
     };
@@ -566,7 +566,7 @@ fn a_tile_folds_its_controls_into_a_menu_only_when_they_do_not_fit() {
 
 #[gpui_kit::test]
 fn quality_is_one_choice_of_three_and_files_keep_the_way_back(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("quill-send-card-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-send-card-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("a temp dir");
     let big = dir.join("big.png");
     image::RgbImage::from_pixel(1400, 300, image::Rgb([9, 9, 9]))

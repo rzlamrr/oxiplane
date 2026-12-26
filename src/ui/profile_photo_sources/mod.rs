@@ -6,7 +6,7 @@
 //! a picked or taken photo opens the crop (`photo_editor_profile.rs`). The
 //! own profile photo is set at once; a group's waits for the box's Save.
 //! The request bodies, the gradient drawing and the ffmpeg command lines
-//! are in `quill::profile_photo_*`.
+//! are in `oxi::profile_photo_*`.
 #![deny(clippy::indexing_slicing)]
 
 mod camera;
@@ -14,12 +14,12 @@ mod emoji;
 mod gradient_editor;
 mod video;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Arc;
@@ -27,9 +27,9 @@ use std::sync::Arc;
 use crate::ui::status_note::StatusNote;
 pub(crate) use camera::CameraDraft;
 pub(crate) use emoji::EmojiBuilder;
-use quill::ids::ChatId;
-use quill::profile_photo_sources::ChatPhotoInput;
-use quill::telegram::envelope::StickerItem;
+use oxi::ids::ChatId;
+use oxi::profile_photo_sources::ChatPhotoInput;
+use oxi::telegram::envelope::StickerItem;
 
 /// Whose photo the sources make.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -157,42 +157,42 @@ impl PhotoSources {
 }
 
 fn work_dir() -> PathBuf {
-    let dir = quill::scratch::temp_work_dir("quill-profile-photo");
+    let dir = oxi::scratch::temp_work_dir("oxi-profile-photo");
     let _ = std::fs::create_dir_all(&dir);
     dir
 }
 
 /// Run ffmpeg to completion; the error is a short sentence for the panel.
 fn run_ffmpeg(args: &[String], log: &Path) -> Result<(), String> {
-    let side = quill::profile_photo_video::AVATAR_VIDEO_SIDE;
-    let job = quill::video_encoder::h264_job(
+    let side = oxi::profile_photo_video::AVATAR_VIDEO_SIDE;
+    let job = oxi::video_encoder::h264_job(
         tr(keys::Q_PEOPLE_VIDEO_AVATARS),
         args,
         side.saturating_mul(side),
     )?;
     let log_file = std::fs::File::create(log).map_err(|e| {
-        eprintln!("quill: could not create the ffmpeg log: {e}");
-        quill::lang::tr(quill::lang::keys::Q_OPS_VIDEO_COULD_NOT_PROCESS).to_string()
+        eprintln!("oxi: could not create the ffmpeg log: {e}");
+        oxi::lang::tr(oxi::lang::keys::Q_OPS_VIDEO_COULD_NOT_PROCESS).to_string()
     })?;
-    let mut command = quill::video_encoder::quiet_command_for(&job.program);
+    let mut command = oxi::video_encoder::quiet_command_for(&job.program);
     command
         .args(["-hide_banner", "-loglevel", "error"])
         .args(&job.args)
         .stdout(Stdio::null())
         .stderr(log_file);
-    let limit = quill::child_timeout::transcode_limit(10.0);
-    let status = quill::child_timeout::status_within(&mut command, limit).map_err(|e| {
-        if quill::child_timeout::is_timeout(&e) {
-            quill::lang::tr(quill::lang::keys::Q_OPS_VIDEO_TOOL_TOOK_TOO_LONG).to_string()
+    let limit = oxi::child_timeout::transcode_limit(10.0);
+    let status = oxi::child_timeout::status_within(&mut command, limit).map_err(|e| {
+        if oxi::child_timeout::is_timeout(&e) {
+            oxi::lang::tr(oxi::lang::keys::Q_OPS_VIDEO_TOOL_TOOK_TOO_LONG).to_string()
         } else {
-            eprintln!("quill: could not run ffmpeg: {e}");
-            quill::lang::tr(quill::lang::keys::Q_OPS_VIDEO_TOOL_MISSING).to_string()
+            eprintln!("oxi: could not run ffmpeg: {e}");
+            oxi::lang::tr(oxi::lang::keys::Q_OPS_VIDEO_TOOL_MISSING).to_string()
         }
     })?;
     if status.success() {
         Ok(())
     } else {
-        Err(quill::media_tools::capture_failure(log, true))
+        Err(oxi::media_tools::capture_failure(log, true))
     }
 }
 
@@ -215,7 +215,7 @@ fn replace_image(slot: &mut Option<Arc<RenderImage>>, new: Option<Arc<RenderImag
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Where the sources' result goes: the open group Edit box, the New
     /// Group / New Channel box, else the edit-profile dialog.
     pub(super) fn photo_target(&self) -> Option<PhotoTarget> {

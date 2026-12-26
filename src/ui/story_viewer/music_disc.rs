@@ -11,8 +11,8 @@ use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::AudioContent;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::AudioContent;
 
 /// The disc's diameter.
 const DISC: f32 = 40.;
@@ -27,10 +27,10 @@ enum DiscAct {
 
 /// The track's name as tdesktop shows it (`FormatSongNameFor`).
 pub(super) fn music_name(music: &AudioContent) -> String {
-    quill::story_music::track_name(&music.title, &music.performer, &music.file_name)
+    oxi::story_music::track_name(&music.title, &music.performer, &music.file_name)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The disc over the current story, when it has music.
     pub(super) fn story_music_disc(
         &self,

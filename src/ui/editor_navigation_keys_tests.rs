@@ -4,21 +4,21 @@
 //! variants) across focused composer/text inputs vs unfocused chat history
 //! (issue #1642).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AccessibleAction, AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size,
 };
-use quill::composer::ComposerEdit;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::MessageContent;
+use oxi::composer::ComposerEdit;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::MessageContent;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -33,22 +33,22 @@ fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn open_scrollable_chat(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    // Production order: gpui-kit base bindings first, then Quill bindings.
+fn open_scrollable_chat(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    // Production order: gpui-kit base bindings first, then Oxiplane bindings.
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, _| window.activate_window());
     app.update(&mut vcx, |app, cx| {
@@ -89,7 +89,7 @@ fn open_scrollable_chat(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTes
     (app, vcx)
 }
 
-fn scroll_history_middle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (usize, usize) {
+fn scroll_history_middle(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (usize, usize) {
     app.update(vcx, |app, cx| {
         app.history
             .scroller
@@ -108,13 +108,13 @@ fn scroll_history_middle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) ->
     probe
 }
 
-fn history_probe(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (usize, usize) {
+fn history_probe(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (usize, usize) {
     app.read_with(vcx, |app, _| app.history.scroll_view_probe.get())
         .expect("visible history rows")
 }
 
 fn set_composer(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     text: &str,
     cursor: usize,
@@ -485,7 +485,7 @@ fn focused_search_inputs_keep_home_end_and_do_not_scroll_history(cx: &mut TestAp
     let vcx = &mut vcx;
     let probe0 = scroll_history_middle(&app, vcx);
 
-    // Global sidebar search input (`QuillChatSearch > Input`).
+    // Global sidebar search input (`OxiChatSearch > Input`).
     app.update_in(vcx, |app, window, cx| {
         app.open_search_ui(window, cx);
         app.search_ui.input.update(cx, |input, cx| {
@@ -641,7 +641,7 @@ fn unfocused_editor_preserves_history_home_end_page_scrolling(cx: &mut TestAppCo
 
 /// Give the keyboard to the sidebar button named `label`, as a screen reader
 /// would.
-fn focus_sidebar_button(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, label: &str) {
+fn focus_sidebar_button(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, label: &str) {
     let tree = vcx.update(|window, cx| {
         window.set_a11y_forced(true);
         window.draw(cx).clear(cx);

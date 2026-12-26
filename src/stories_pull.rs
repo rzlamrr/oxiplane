@@ -10,7 +10,7 @@
 //! top) never expands it (`_expandIgnored`). The strip collapses again once
 //! the list has scrolled past it.
 //!
-//! Quill's strip is the first row of the chat list, so expanding inserts the
+//! Oxiplane's strip is the first row of the chat list, so expanding inserts the
 //! row above the list's top and slides it into view, and collapsing drops the
 //! row once it has scrolled out of sight (the list's offset is shifted by the
 //! row's height, which changes nothing on screen). This module holds the

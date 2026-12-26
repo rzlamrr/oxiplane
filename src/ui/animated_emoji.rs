@@ -3,7 +3,7 @@
 //! emoji at 112 pt in its skin tone, which plays once the first time it
 //! shows and again when tapped or when the other side's tap effect plays
 //! on it, and one to three custom emoji at 112, 78 or 58 pt. Which message
-//! gets which, and the sizes: `quill::animated_emoji`.
+//! gets which, and the sizes: `oxi::animated_emoji`.
 //!
 //! The lone emoji's view is on a play head per message and replay
 //! (`EmojiPlays::generation`), keyed by the id the message was sent with
@@ -13,16 +13,16 @@
 //! chat is left (`leave_sticker_chat` clears its part of the set).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::sticker_player::{HeadId, Part, StickerView, ViewAsk};
 use gpui_kit::*;
-use quill::animated_emoji::{EmojiMedia, EmojiPlay, MessageKey, STICKER_SIDE};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::local_path::sandboxed_display_path;
-use quill::power_saving;
-use quill::state::{FileMap, HistoryMessage, Session};
-use quill::sticker_playback::player::{PlayMode, Rest};
-use quill::telegram::envelope::{AnimatedEmoji, MessageContent};
+use oxi::animated_emoji::{EmojiMedia, EmojiPlay, MessageKey, STICKER_SIDE};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::local_path::sandboxed_display_path;
+use oxi::power_saving;
+use oxi::state::{FileMap, HistoryMessage, Session};
+use oxi::sticker_playback::player::{PlayMode, Rest};
+use oxi::telegram::envelope::{AnimatedEmoji, MessageContent};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -35,7 +35,7 @@ pub(super) fn message_emoji_media(
     let MessageContent::Text(text) = &message.content else {
         return None;
     };
-    quill::animated_emoji::emoji_media(
+    oxi::animated_emoji::emoji_media(
         text,
         session.is_none_or(|s| s.settings.media_prefs.big_emoji),
     )
@@ -64,7 +64,7 @@ pub(in crate::ui) fn message_block(
     files: &FileMap,
     media_roots: &[PathBuf],
     session: Option<&Session>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let MessageContent::Text(text) = &message.content else {
         return None;
@@ -119,7 +119,7 @@ fn lone_emoji_block(
             .flex()
             .items_center()
             .justify_center()
-            .text_size(px(quill::bubble_layout::LARGE_EMOJI_SIZE as f32))
+            .text_size(px(oxi::bubble_layout::LARGE_EMOJI_SIZE as f32))
             .child(glyph.clone())
             .into_any_element()
     };
@@ -192,7 +192,7 @@ fn custom_emoji_block(
         }))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The key `message`'s lone emoji plays under.
     fn emoji_play_key(&self, chat_id: ChatId, message_id: MessageId) -> MessageKey {
         let key = (chat_id.0, message_id.0);
@@ -205,7 +205,7 @@ impl QuillApp {
     pub(in crate::ui) fn lone_emoji_view(
         &self,
         message: &HistoryMessage,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<StickerView> {
         if message_emoji_media(message, self.session()) != Some(EmojiMedia::Sticker) {
             return None;
@@ -292,7 +292,7 @@ impl QuillApp {
     pub(in crate::ui) fn big_custom_emoji_views(
         &self,
         message: &HistoryMessage,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<HashMap<i64, StickerView>> {
         let media = message_emoji_media(message, self.session())?;
         let EmojiMedia::CustomEmoji { lines } = &media else {

@@ -6,9 +6,9 @@ use super::chrome::ChromeFacts;
 use super::swipe_indicator::swipe_indicator;
 use super::*;
 use crate::ui::viewer_parts::Pointer;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 4.5 / MED1: the viewer panel: top bar, the media box (its
     /// thumbnail or picture, zoom, pan and context menu), arrows, the
     /// player controls and caption. Click-outside closes through the
@@ -18,7 +18,7 @@ impl QuillApp {
     ///
     /// `part`: in the main window the media box and the chrome are two
     /// cached slices with the backdrop and the playing picture drawn by
-    /// `QuillApp` around them (`layer`); chat windows draw it all inline.
+    /// `OxiApp` around them (`layer`); chat windows draw it all inline.
     /// Takes `&mut self` + `window` so the seek/volume sliders sync during
     /// render.
     pub(in crate::ui) fn media_viewer_panel(
@@ -78,7 +78,7 @@ impl QuillApp {
             .chain(item.play_file_id.as_ref())
             .map(|id| id.0)
             .collect();
-        let files: quill::state::FileMap = self
+        let files: oxi::state::FileMap = self
             .session()
             .map(|s| {
                 for id in &item_files {
@@ -87,7 +87,7 @@ impl QuillApp {
                 s.media.files.only(item_files.iter().copied())
             })
             .unwrap_or_default();
-        let downloading: quill::state::DownloadIntents = self
+        let downloading: oxi::state::DownloadIntents = self
             .session()
             .map(|s| s.media.downloads.only(&item_files))
             .unwrap_or_default();
@@ -125,7 +125,7 @@ impl QuillApp {
             .any(|id| file_is_downloading(*id, &files, &downloading));
         let profile_view = self.viewer.state.source().is_profile();
         let kind_label = if ttl.is_some() {
-            quill::media_viewer::disappearing_label(item.kind)
+            oxi::media_viewer::disappearing_label(item.kind)
         } else {
             item.kind.label()
         };
@@ -338,7 +338,7 @@ impl QuillApp {
                             keys::MEDIAVIEW_SHARE_AT_TIME,
                             &[(
                                 "time",
-                                &quill::message_menu::timecode_text(f64::from(
+                                &oxi::message_menu::timecode_text(f64::from(
                                     self.viewer_share_position(),
                                 )),
                             )],
@@ -350,8 +350,8 @@ impl QuillApp {
                     .session()
                     .and_then(|s| s.loaded_message(item.chat_id, item.message_id))
                     .is_some_and(|m| match &m.content {
-                        quill::telegram::envelope::MessageContent::Photo(p) => p.has_stickers,
-                        quill::telegram::envelope::MessageContent::Video(v) => v.has_stickers,
+                        oxi::telegram::envelope::MessageContent::Photo(p) => p.has_stickers,
+                        oxi::telegram::envelope::MessageContent::Video(v) => v.has_stickers,
                         _ => false,
                     });
                 div()
@@ -420,7 +420,7 @@ impl QuillApp {
                     // Right-click menu (tdesktop's viewer context menu).
                     .context_menu(move |menu, _, _| {
                         let item = |label: &'static str,
-                                    run: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)| {
+                                    run: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
                             let view = menu_view.clone();
                             PopupMenuItem::new(label).on_click(move |_, window, cx| {
                                 let _ = view.update(cx, |this, cx| run(this, window, cx));
@@ -500,7 +500,7 @@ impl QuillApp {
                         }
                         if menu_chat_source {
                             menu = menu.item(item(
-                                quill::viewer_extras::view_all_label(is_photo),
+                                oxi::viewer_extras::view_all_label(is_photo),
                                 |this, _, cx| this.view_all_viewer_media(cx),
                             ));
                         }

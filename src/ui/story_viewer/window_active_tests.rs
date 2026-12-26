@@ -3,13 +3,13 @@
 //! another app, minimized, or with a chat window in front, the story
 //! holds still and does not advance. Over the `ready-story-viewer` demo.
 use super::open_tests::{frames, open_app};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
 use std::time::Duration;
 
 /// What the viewer's tick does with the pause, then whether the story
 /// would be over an hour from now.
-fn finishes_later(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn finishes_later(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update(vcx, |app, _| {
         let now = app.stories.clock.now();
         let paused = app.story_playback_paused();

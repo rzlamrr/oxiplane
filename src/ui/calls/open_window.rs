@@ -1,12 +1,12 @@
-//! Opening the 1:1 call's window (`QuillApp::sync_call_window` asks for it).
-use crate::ui::app::QuillApp;
+//! Opening the 1:1 call's window (`OxiApp::sync_call_window` asks for it).
+use crate::ui::app::OxiApp;
 use crate::ui::calls_state::{CallWindow, WindowWanted};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::Root;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn open_call_window(&mut self, call_id: i32, cx: &mut Context<Self>) {
         if !self.calls.window.is_closed() {
             return;

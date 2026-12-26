@@ -2,18 +2,18 @@
 //! explicitly muted chats, scope-muted channels, and explicit exceptions.
 #![cfg(test)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext as _, TestAppContext, VisualTestContext, px, size};
-use quill::chat_swipe::{SwipeAction, SwipeLabel};
-use quill::ids::ChatId;
-use quill::telegram::OwnedEnvelope;
-use quill::telegram::envelope::parse_envelope;
+use oxi::chat_swipe::{SwipeAction, SwipeLabel};
+use oxi::ids::ChatId;
+use oxi::telegram::OwnedEnvelope;
+use oxi::telegram::envelope::parse_envelope;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-fn apply(session: &mut quill::state::Session, seq: &AtomicU64, json: &str) {
+fn apply(session: &mut oxi::state::Session, seq: &AtomicU64, json: &str) {
     let n = seq.fetch_add(1, Ordering::Relaxed) + 1;
     let envelope = parse_envelope(json).expect("valid test TDLib JSON");
     session.apply(OwnedEnvelope {
@@ -32,10 +32,10 @@ fn muted_indicators_match_across_explicitly_muted_bot_and_scope_muted_channel(
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().unwrap();
@@ -133,10 +133,10 @@ fn mute_menu_reports_muted_forever_for_scope_muted_channel_and_inherited_forum_t
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().unwrap();
@@ -184,7 +184,7 @@ fn mute_menu_reports_muted_forever_for_scope_muted_channel_and_inherited_forum_t
     // Switch to forum topic inheriting forever-muted parent and render mute menu.
     app.update_in(&mut vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().unwrap();
-        session.open = quill::state::OpenView::Topic {
+        session.open = oxi::state::OpenView::Topic {
             chat: ChatId(911),
             topic: 1,
         };

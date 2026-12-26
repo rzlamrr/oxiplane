@@ -90,7 +90,7 @@ fn late_lookup(cx: &mut TestAppContext, view: View, date: bool) {
             live.driver.jump_to_date(1_790_000_005).expect("asked");
             cx.notify();
         } else {
-            app.jump_to_unread_marker(quill::state::UnreadJumpKind::Mention, cx);
+            app.jump_to_unread_marker(oxi::state::UnreadJumpKind::Mention, cx);
         }
     });
     run.pump();
@@ -466,7 +466,7 @@ fn down_asks_again_after_a_failed_page_in_a_topic(cx: &mut TestAppContext) {
             short += usize::from(history.has_newer());
         }
         assert!(short > 0, "the window stops short of the topic's end");
-        let found = quill::state::FirstUnread::After { read: MessageId(0) };
+        let found = oxi::state::FirstUnread::After { read: MessageId(0) };
         let sent = live.driver.step_to_first_unread(found).expect("a step");
         assert!(sent.is_some(), "the failed page is asked for again");
     });

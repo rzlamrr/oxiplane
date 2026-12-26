@@ -36,7 +36,7 @@ impl Scanner for LinuxScanner {
     fn start(&mut self, events: Sender<ScanEvent>) -> bool {
         self.stop();
         let (stop, stopped) = oneshot::channel();
-        let spawned = crate::thread_guard::spawn_guarded("quill-cable-scan", move || {
+        let spawned = crate::thread_guard::spawn_guarded("oxi-cable-scan", move || {
             zbus::block_on(scan(&events, stopped));
         });
         if spawned.is_err() {

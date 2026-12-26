@@ -1,13 +1,13 @@
 //! Screenshot demo of forum rows in the chat list: recent topic titles with
 //! the unread ones in bold, as Telegram Desktop's forum rows show them.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -16,7 +16,7 @@ register_demos![
         "ready-forum-row-topics",
         "screenshot demo — chat list: forum topic titles"
     )
-    .setup(QuillApp::demo_forum_row_topics),
+    .setup(OxiApp::demo_forum_row_topics),
 ];
 
 fn topic(chat: i64, id: i32, name: &str, unread: u32) -> String {
@@ -27,7 +27,7 @@ fn topic(chat: i64, id: i32, name: &str, unread: u32) -> String {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn demo_forum_row_topics(
         &mut self,
         _window: &mut Window,
@@ -60,8 +60,8 @@ impl QuillApp {
             // Its topics have not arrived: the line reads "Loading…".
             (73, "New Forum", &[]),
         ];
-        let now = quill::clock::SystemTime::now()
-            .duration_since(quill::clock::UNIX_EPOCH)
+        let now = oxi::clock::SystemTime::now()
+            .duration_since(oxi::clock::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
         if let Some(owned) = copy_and_parse(
             r#"{"@type":"updateUser","user":{"id":81,"first_name":"Maya","last_name":"","type":{"@type":"userTypeRegular"}}}"#,

@@ -3,10 +3,10 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::unique_destination;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::lang::{keys, tr, trn};
+use oxi::lang::{keys, tr, trn};
 
 /// Where "Save Selected" stands in a chat: idle, or waiting for the folder
 /// the user picks. The picker's task lives in the stage, so a chat change
@@ -18,7 +18,7 @@ pub(crate) enum SaveSelection {
     Picking(Task<()>),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Save Selected": pick a folder and copy the downloaded media of the
     /// selection into it; media still downloading is requested first.
     pub(in crate::ui) fn save_selection(&mut self, cx: &mut Context<Self>) {
@@ -44,7 +44,7 @@ impl QuillApp {
                         .to_string();
                     files.push((
                         path,
-                        quill::message_menu::suggested_save_name(target, &local),
+                        oxi::message_menu::suggested_save_name(target, &local),
                     ));
                 }
                 None => missing.push(target.file_id),

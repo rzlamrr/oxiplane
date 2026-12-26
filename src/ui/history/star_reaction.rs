@@ -1,7 +1,7 @@
 //! The Star (paid) reaction's picture and the burst around its chip when
 //! Stars are sent (Telegram Desktop `Reactions::lookupPaid` and
 //! `animateReaction`). Desktop plays animations bundled with it; TDLib
-//! sends none, so the picture is Quill's Star and the burst is one of the
+//! sends none, so the picture is Oxiplane's Star and the burst is one of the
 //! server's generic reaction bursts, tinted gold.
 #![deny(clippy::indexing_slicing)]
 
@@ -9,12 +9,12 @@ use super::reaction_chip_art::{AROUND_SIDE, GLYPH_BOX, Playing, burst};
 use super::*;
 use crate::ui::earn::{STAR_GOLD, star_icon};
 use crate::ui::sticker_player::{HeadId, Part, StickerView, ViewAsk};
-use quill::ids::{ChatId, MessageId};
-use quill::power_saving;
-use quill::reaction_art::ReactionArt;
-use quill::sticker_playback::Tint;
-use quill::sticker_playback::player::{PlayMode, Rest};
-use quill::telegram::envelope::StickerItem;
+use oxi::ids::{ChatId, MessageId};
+use oxi::power_saving;
+use oxi::reaction_art::ReactionArt;
+use oxi::sticker_playback::Tint;
+use oxi::sticker_playback::player::{PlayMode, Rest};
+use oxi::telegram::envelope::StickerItem;
 
 /// The Star, `side` square, findable by `name` in tests.
 pub(in crate::ui) fn star_picture(name: impl Into<String>, side: f32) -> Div {
@@ -87,13 +87,13 @@ fn star_effects(art: &ReactionArt) -> (&[StickerItem], Option<Tint>) {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The burst due around `message`'s Star chip. Still with reduced
     /// motion or effects off: the play is spent, as for other reactions.
     pub(super) fn star_burst_art(
         &self,
         message: &HistoryMessage,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<StarBurst> {
         let session = self.session()?;
         let art = &session.stickers.reaction_art;
@@ -163,8 +163,8 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{gold, star_effects};
-    use quill::reaction_art::ReactionArt;
-    use quill::telegram::envelope::{StickerFormat, StickerItem};
+    use oxi::reaction_art::ReactionArt;
+    use oxi::telegram::envelope::{StickerFormat, StickerItem};
 
     #[test]
     fn the_stars_own_effects_keep_their_colors() {
@@ -176,7 +176,7 @@ mod tests {
             width: 512,
             height: 512,
             format: StickerFormat::Tgs,
-            file_id: quill::ids::FileId(1),
+            file_id: oxi::ids::FileId(1),
             thumb_file_id: None,
             thumb_width: 0,
             thumb_height: 0,

@@ -1,5 +1,5 @@
 //! The FFmpeg backend (Linux, Windows; macOS for a video AVPlayer can't
-//! decode, and for every video with `QUILL_VIDEO_BACKEND=ffmpeg`): `quill::video_decode` decodes on its own
+//! decode, and for every video with `OXI_VIDEO_BACKEND=ffmpeg`): `oxi::video_decode` decodes on its own
 //! thread, pictures come out as BGRA images, and the soundtrack plays
 //! through the app's audio output with the sound as master clock.
 //!
@@ -25,11 +25,11 @@ use super::transport::{
     BackendStatus, Correction, Engine, EngineHealth, RATE_TOLERANCE, Want, reconcile,
 };
 use super::{Backend, ErrorKind, Picture, PictureStats, PlayerError, Present, Pulled, Purpose};
-use quill::clock::Instant;
-use quill::video_decode::{
+use oxi::clock::Instant;
+use oxi::video_decode::{
     BgraPool, OpenOptions, PixelOutput, Pixels, PlaybackError, Player, VideoFrame,
 };
-use quill::video_stream::StreamBuffer;
+use oxi::video_stream::StreamBuffer;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -37,15 +37,15 @@ use std::time::Duration;
 use super::super::audio::StreamSound;
 use gpui_kit::RenderImage;
 
-/// macOS development switch: `QUILL_VIDEO_BACKEND=ffmpeg` plays every
+/// macOS development switch: `OXI_VIDEO_BACKEND=ffmpeg` plays every
 /// video through the Linux/Windows decoder (built with
 /// `scripts/build-ffmpeg.sh`), without asking AVPlayer.
 #[cfg(target_os = "macos")]
 pub(super) fn preferred_on_macos() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        std::env::var("QUILL_VIDEO_BACKEND").is_ok_and(|v| v.eq_ignore_ascii_case("ffmpeg"))
-            && quill::video_decode::available()
+        std::env::var("OXI_VIDEO_BACKEND").is_ok_and(|v| v.eq_ignore_ascii_case("ffmpeg"))
+            && oxi::video_decode::available()
     })
 }
 
@@ -58,7 +58,7 @@ fn options(purpose: Purpose) -> OpenOptions {
     // tdesktop decodes in hardware only in the media viewer and its picture
     // in picture, and reads the setting when a clip opens.
     let viewer = || OpenOptions {
-        hardware: quill::advanced::hardware_video::enabled(),
+        hardware: oxi::advanced::hardware_video::enabled(),
         ..OpenOptions::viewer()
     };
     let options = match purpose {
@@ -134,7 +134,7 @@ pub(super) struct FfmpegBackend {
 /// What a test's reopen runs instead of the file: the demuxer it opens, or
 /// the refusal; it runs where the reopen asks for the new player.
 #[cfg(test)]
-type ReopenSeam = Box<dyn FnOnce() -> Result<Box<dyn quill::video_decode::Demuxer>, String>>;
+type ReopenSeam = Box<dyn FnOnce() -> Result<Box<dyn oxi::video_decode::Demuxer>, String>>;
 
 /// The wake for the clip's open, shared by the players the backend opens.
 type OpenWake = Arc<Mutex<Option<Box<dyn FnOnce() + Send>>>>;
@@ -573,8 +573,8 @@ mod tests {
     use super::super::Backend;
     use super::{FfmpegBackend, NV12_RETRY, nv12_allowed, output_for, render_image};
     use crate::ui::audio::{SharedOutput, share_output_with_video};
-    use quill::clock::Instant;
-    use quill::video_decode::{
+    use oxi::clock::Instant;
+    use oxi::video_decode::{
         AudioChunk, BgraPool, Demuxer, Item, MediaInfo, OpenOptions, PixelOutput, Player,
         VideoFrame,
     };

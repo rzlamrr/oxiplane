@@ -31,7 +31,7 @@ fn a_sent_caption_is_not_left_as_a_draft(cx: &mut TestAppContext) {
     let extra = save["@extra"].clone();
     forum.take(json!({"@type": "ok", "@extra": extra}));
 
-    let dir = quill::scratch::unique_dir("quill-send-caption");
+    let dir = oxi::scratch::unique_dir("oxi-send-caption");
     let file = dir.join("report.txt");
     std::fs::write(&file, b"report").expect("a fixture");
     act(&mut forum, move |app, window, cx| {

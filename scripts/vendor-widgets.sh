@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the parts of Telegram's message-widget runtime that Quill builds into
+# Copy the parts of Telegram's message-widget runtime that Oxiplane builds into
 # third_party/widgets/ and record the upstream commits in
 # third_party/widgets/VERSION. build.rs compiles them with `cc` (ui feature).
 #
@@ -12,7 +12,7 @@
 #                                 submodule widget-sandbox pins
 #   twidget         BSD-3-Clause  TwidgetCore and its litehtml fork (with gumbo)
 #
-# Only portable sources are copied: Quill paints with its own Rust backend
+# Only portable sources are copied: Oxiplane paints with its own Rust backend
 # (src/ui/widget_runtime/), so no platform backend from twidget/platforms.
 # Background: docs/decisions/message-widgets.md.
 #
@@ -90,7 +90,7 @@ copy quickjs quickjs . -maxdepth 1 \( -name LICENSE -o -name '*.h' -o -name quic
 copy twidget twidget . -maxdepth 1 \( -name LICENSE -o -name THIRD_PARTY_NOTICES.md \)
 copy twidget twidget core/include -name '*.h'
 # Not the two ends over a byte channel (remote, wire, platform_end, renderer_end):
-# Quill runs the renderer in process and never decodes its frames from bytes.
+# Oxiplane runs the renderer in process and never decodes its frames from bytes.
 copy twidget twidget core/src \( -name '*.cpp' -o -name '*.h' \) ! -name 'remote.*' ! -name 'wire.*' \
   ! -name 'platform_end.*' ! -name 'renderer_end.*'
 copy twidget twidget litehtml ! -path '*/visualc/*'

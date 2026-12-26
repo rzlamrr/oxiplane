@@ -91,7 +91,7 @@ mod tests {
 
     fn temp_root(name: &str) -> std::path::PathBuf {
         let root =
-            std::env::temp_dir().join(format!("quill-first-run-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-first-run-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         root
     }

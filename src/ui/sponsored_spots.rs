@@ -10,11 +10,11 @@
 //! (`inject`), which needs the rows' heights and so runs here.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::history_row::HistoryRow;
 use gpui_kit::*;
-use quill::ids::MessageId;
-use quill::state::SponsoredLayout;
+use oxi::ids::MessageId;
+use oxi::state::SponsoredLayout;
 use std::hash::{Hash, Hasher};
 
 /// One ad in the shown history and what hangs with it.
@@ -41,7 +41,7 @@ pub(crate) struct SponsoredInHistory {
     inject_seen: Option<u64>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The open chat's ads in its main history (the session's open chat,
     /// no topic, comment thread or Saved Messages view).
     fn sponsored_spots_now(&self) -> Vec<SponsoredSpot> {
@@ -289,7 +289,7 @@ impl QuillApp {
         }
         let placed = self
             .session_mut()
-            .is_some_and(|session| session.place_sponsored_at_end(quill::clock::Instant::now()));
+            .is_some_and(|session| session.place_sponsored_at_end(oxi::clock::Instant::now()));
         if placed {
             self.notify_conversation(cx);
             cx.notify();

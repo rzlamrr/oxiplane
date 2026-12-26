@@ -1,18 +1,18 @@
-//! The `QuillApp` constructor; a screenshot demo (`ScreenshotDemo`) seeds
+//! The `OxiApp` constructor; a screenshot demo (`ScreenshotDemo`) seeds
 //! the session and runs its registered setup at the end.
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::connect_ui::ConnectStage;
 use super::screenshot_demo::ScreenshotDemo;
 use super::synthetic::SyntheticChat;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::component::menu::AppMenuBar;
 use gpui_kit::*;
-use quill::credentials::TelegramCredentials;
-use quill::diagnostics::MemorySink;
+use oxi::credentials::TelegramCredentials;
+use oxi::diagnostics::MemorySink;
 use std::sync::Arc;
 use std::time::Duration;
-impl QuillApp {
+impl OxiApp {
     pub fn new_with_demo(
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -21,16 +21,16 @@ impl QuillApp {
     ) -> Self {
         #[cfg(test)]
         {
-            quill::wake::isolate_current_thread();
-            quill::power_saving::isolate_for_tests();
+            oxi::wake::isolate_current_thread();
+            oxi::power_saving::isolate_for_tests();
             // The Linux handler read runs on its own thread and wakes the UI
             // from there, which the deterministic test executor rejects:
             // tests answer it instead, so no read ever starts.
-            quill::link_handler::demo_pin(Some(quill::link_handler::LinkHandlerState::Unset));
+            oxi::link_handler::demo_pin(Some(oxi::link_handler::LinkHandlerState::Unset));
         }
         super::tooltip_timing::install(cx);
         super::image_budget::start_sweeper(cx);
-        quill::media_tools::warm_up();
+        oxi::media_tools::warm_up();
         let chat = cx.new(SyntheticChat::new);
         // Send-key mode drives kit's newline-vs-submit behavior: plain
         // Enter submits only in Enter mode; in CtrlEnter mode it inserts
@@ -217,7 +217,7 @@ impl QuillApp {
         super::passcode::intercept_keys_unlocked(cx, move |event, window, cx| {
             let keystroke = &event.keystroke;
             let Some(index) =
-                quill::fast_buttons::index_for_key(&keystroke.key, keystroke.modifiers.modified())
+                oxi::fast_buttons::index_for_key(&keystroke.key, keystroke.modifiers.modified())
             else {
                 return;
             };
@@ -229,7 +229,7 @@ impl QuillApp {
             }
         })
         .detach();
-        QuillApp::register_notification_responses(cx);
+        OxiApp::register_notification_responses(cx);
         if demo.is_none() && app.account.passcode.connect_at_unlock.is_none() {
             // With a local passcode the database key is wrapped: the
             // connection starts after the first unlock (tdesktop starts locked).
@@ -258,7 +258,7 @@ impl QuillApp {
         cx.observe_window_activation(window, |this, window, cx| {
             let active = window.is_window_active() || super::frame_clock::assume_active();
             if active {
-                quill::wake::poke_on_activation();
+                oxi::wake::poke_on_activation();
             }
             // The gate counts the chat windows too: one may be in front.
             this.frame.main_active.set(active);
@@ -277,7 +277,7 @@ impl QuillApp {
             }
             if active
                 && (this.appearance.system_accent
-                    || this.appearance.auto_night == quill::settings::AutoNight::Scheduled)
+                    || this.appearance.auto_night == oxi::settings::AutoNight::Scheduled)
             {
                 this.apply_appearance(cx);
             }
@@ -300,11 +300,11 @@ impl QuillApp {
             app.spawn_demo_update_stream(rate, cx);
         }
         // Performance fixture: keep rendering at ~60 Hz so a profiler sees
-        // steady-state frames (`QUILL_DEMO_STRESS_REDRAW=0`: only what the
+        // steady-state frames (`OXI_DEMO_STRESS_REDRAW=0`: only what the
         // app itself asks for, to measure idle animation cost).
         if demo.is_some()
             && super::demo::demo_stress_size().is_some()
-            && std::env::var_os("QUILL_DEMO_STRESS_REDRAW").is_none_or(|v| v != "0")
+            && std::env::var_os("OXI_DEMO_STRESS_REDRAW").is_none_or(|v| v != "0")
         {
             app.spawn_stress_redraw(cx);
         }
@@ -330,7 +330,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The performance fixture's steady 60 Hz redraw. A clock by design
     /// (`check-owned-timers` allow list): a profiler needs frames that
     /// nothing else asked for. It ends when the app entity is gone.

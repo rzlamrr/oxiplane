@@ -9,12 +9,12 @@
 //! nothing.
 use super::StreamJoinIntent;
 use super::demo::{CALL, CHANNEL, seed_rtmp_stream};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::calls::demo_feed::DemoFeed;
 use crate::ui::frame_clock::take_slice_renders;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::video_player::controls::cursor_hides;
 use crate::ui::video_player::{PlayState, STALL_AFTER, bgra_only, take_made_images};
 use gpui_kit::component::Root;
@@ -23,12 +23,12 @@ use gpui_kit::{
     AppContext, Bounds, Entity, Modifiers, Pixels, Task, TestAppContext, VisualTestContext, point,
     px, size,
 };
-use quill::calls::engine::StreamState;
-use quill::calls::live_video::convert::i420_size;
-use quill::calls::live_video::{LiveFrame, LiveRotation, LiveSource, LiveState};
-use quill::clock::Instant;
-use quill::diagnostics::DiagnosticSink;
-use quill::state::ActiveGroupCall;
+use oxi::calls::engine::StreamState;
+use oxi::calls::live_video::convert::i420_size;
+use oxi::calls::live_video::{LiveFrame, LiveRotation, LiveSource, LiveState};
+use oxi::clock::Instant;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::state::ActiveGroupCall;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -44,14 +44,14 @@ fn frames(vcx: &mut VisualTestContext) {
 fn open_stream(
     cx: &mut TestAppContext,
     stream: StreamState,
-) -> (Entity<QuillApp>, VisualTestContext, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -59,10 +59,10 @@ fn open_stream(
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut main = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut main);
     app.update_in(&mut main, |app, _, cx| {
@@ -145,7 +145,7 @@ fn the_controls_follow_the_mouse_in_a_normal_window(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn the_admin_sees_the_server_hint_and_an_ended_stream_closes(cx: &mut TestAppContext) {
     let (app, mut main, mut call) = open_stream(cx, StreamState::NoStream);
-    let label = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let label = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, _| {
             let facts = app.group_call_stream_facts().expect("a stream");
             super::stream_label(&facts, "Oxiplane News")
@@ -158,7 +158,7 @@ fn the_admin_sees_the_server_hint_and_an_ended_stream_closes(cx: &mut TestAppCon
     app.update(&mut call, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo");
         if let Some(active) = session.calls.active_group_call.as_mut() {
-            active.rtmp = Some(quill::calls::rtmp_start::RtmpInfo {
+            active.rtmp = Some(oxi::calls::rtmp_start::RtmpInfo {
                 url: "rtmps://dc4-1.rtmp.t.me/s/".into(),
                 key: String::new(),
             });
@@ -190,13 +190,13 @@ fn the_admin_sees_the_server_hint_and_an_ended_stream_closes(cx: &mut TestAppCon
 }
 
 /// The stream's call as `updateGroupCall` tracks it before a join.
-fn track_unjoined(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn track_unjoined(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo");
         session.calls.active_group_call = Some(ActiveGroupCall {
             is_rtmp_stream: true,
-            media: quill::state::GroupMedia::Stream {
-                mode: quill::calls::engine::GroupCallMode::Rtmp,
+            media: oxi::state::GroupMedia::Stream {
+                mode: oxi::calls::engine::GroupCallMode::Rtmp,
                 state: StreamState::Joined,
             },
             ..ActiveGroupCall::fresh(CALL)
@@ -207,7 +207,7 @@ fn track_unjoined(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     frames(vcx);
 }
 
-fn joined(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn joined(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.calls.active_group_call.as_ref())
@@ -232,7 +232,7 @@ fn leaving_then_reopening_the_stream_joins_it_again(cx: &mut TestAppContext) {
     assert!(!joined(&app, main), "no join you did not ask for");
     // Reopen it from the channel: the window joins once it is tracked.
     app.update_in(main, |app, window, cx| {
-        app.start_or_join_video_chat(quill::ids::ChatId(CHANNEL), window, cx);
+        app.start_or_join_video_chat(oxi::ids::ChatId(CHANNEL), window, cx);
     });
     app.update(main, |app, cx| app.sync_group_call_window(cx));
     frames(main);
@@ -337,7 +337,7 @@ fn under_the_lock_only_the_leave_box_opens(cx: &mut TestAppContext) {
 }
 
 /// The stream's feed, made a manual one; returns its source.
-fn manual_feed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> LiveSource {
+fn manual_feed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> LiveSource {
     let feed = DemoFeed::manual();
     let source = feed.source.clone();
     app.update(vcx, |app, cx| {
@@ -488,7 +488,7 @@ fn a_join_that_never_lands_stops_waiting(cx: &mut TestAppContext) {
         .read_with(&main, |app, _| app.group_call.window.handle())
         .expect("the unjoined stream's window");
     let mut call = VisualTestContext::from_window(window, cx);
-    let error = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let error = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session().and_then(|s| s.calls.group_call_error.clone())
         })
@@ -550,12 +550,12 @@ fn a_join_whose_request_was_replaced_stops_waiting_without_a_failure(cx: &mut Te
         let session = app.demo_session.as_mut().expect("demo");
         session.calls.group_call_error = None;
         if let Some(active) = session.calls.active_group_call.as_mut() {
-            active.transport.begin_join(quill::ids::RequestId(9));
+            active.transport.begin_join(oxi::ids::RequestId(9));
         }
         app.group_call_screen.stream_watch = crate::ui::group_call_state::StreamWatch::Joining(
             crate::ui::group_call_state::StreamJoining::new(
                 CALL,
-                crate::ui::group_call_state::JoinSent::Request(quill::ids::RequestId(5)),
+                crate::ui::group_call_state::JoinSent::Request(oxi::ids::RequestId(5)),
                 Task::ready(()),
             ),
         );
@@ -629,7 +629,7 @@ fn a_failed_share_does_not_fail_the_join(cx: &mut TestAppContext) {
         let session = app.demo_session.as_mut().expect("demo");
         if let Some(active) = session.calls.active_group_call.as_mut() {
             active.screen_share.fail("screen share failed".into());
-            active.transport.begin_join(quill::ids::RequestId(5));
+            active.transport.begin_join(oxi::ids::RequestId(5));
         }
         // Join was pressed; TDLib has not answered yet.
         app.group_call_screen.stream_watch = crate::ui::group_call_state::StreamWatch::Joining(
@@ -642,7 +642,7 @@ fn a_failed_share_does_not_fail_the_join(cx: &mut TestAppContext) {
         app.sync_group_call_window(cx);
     });
     frames(&mut call);
-    let state = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let state = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             (
                 app.group_call_screen.joining_call(),
@@ -670,7 +670,7 @@ fn an_unrelated_call_error_does_not_end_the_join(cx: &mut TestAppContext) {
     app.update(&mut call, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo");
         if let Some(active) = session.calls.active_group_call.as_mut() {
-            active.transport.begin_join(quill::ids::RequestId(5));
+            active.transport.begin_join(oxi::ids::RequestId(5));
         }
         session.calls.group_call_error = Some("something else failed".into());
         app.group_call_screen.stream_watch = crate::ui::group_call_state::StreamWatch::Joining(
@@ -692,7 +692,7 @@ fn an_unrelated_call_error_does_not_end_the_join(cx: &mut TestAppContext) {
     app.update(&mut call, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo");
         if let Some(active) = session.calls.active_group_call.as_mut() {
-            active.transport.join_failed(quill::ids::RequestId(5));
+            active.transport.join_failed(oxi::ids::RequestId(5));
         }
         app.sync_group_call_window(cx);
     });
@@ -751,7 +751,7 @@ fn the_live_controller_has_no_scrubber_and_shows_the_badge(cx: &mut TestAppConte
 fn the_live_keys_mute_and_toggle_full_screen(cx: &mut TestAppContext) {
     let (app, _main, mut call) = open_stream(cx, StreamState::Live);
     let call = &mut call;
-    let muted = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let muted = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.stream_muted())
     };
     let full = |vcx: &mut VisualTestContext| vcx.update(|window, _| window.is_fullscreen());
@@ -837,18 +837,18 @@ fn a_paused_stream_shows_the_paused_overlay(cx: &mut TestAppContext) {
     assert!(find(call, "live-paused").is_none());
 }
 
-fn controls_shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn controls_shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.group_call.stream.controls.shown())
 }
 
-fn hide_pending(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn hide_pending(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.group_call.stream.controls.hide_at().is_some()
     })
 }
 
 /// The stream window full screen and active, the mouse over the picture.
-fn full_screen_under_the_mouse(app: &Entity<QuillApp>, call: &mut VisualTestContext) {
+fn full_screen_under_the_mouse(app: &Entity<OxiApp>, call: &mut VisualTestContext) {
     call.update(|window, _| {
         window.activate_window();
         window.toggle_fullscreen();
@@ -983,8 +983,8 @@ fn nobody_broadcasting_shows_the_no_stream_text(cx: &mut TestAppContext) {
     assert_eq!(
         text.as_deref(),
         Some(
-            quill::lang::tr_with(
-                quill::lang::keys::GROUP_CALL_NO_STREAM,
+            oxi::lang::tr_with(
+                oxi::lang::keys::GROUP_CALL_NO_STREAM,
                 &[("group", "Oxiplane News")]
             )
             .as_str()
@@ -1005,7 +1005,7 @@ fn a_low_disk_shows_its_bar_in_the_voice_chat_window(cx: &mut TestAppContext) {
     };
     assert!(!bar(&mut call));
     app.update(&mut main, |app, cx| {
-        app.apply_disk_reading(Some(quill::disk_guard::FLOORS.warn - 1), cx);
+        app.apply_disk_reading(Some(oxi::disk_guard::FLOORS.warn - 1), cx);
     });
     frames(&mut call);
     assert!(
@@ -1036,8 +1036,8 @@ fn a_switch_to_another_stream_closes_the_boxes(cx: &mut TestAppContext) {
         let session = app.demo_session.as_mut().expect("demo");
         session.calls.active_group_call = Some(ActiveGroupCall {
             is_rtmp_stream: true,
-            media: quill::state::GroupMedia::Stream {
-                mode: quill::calls::engine::GroupCallMode::Rtmp,
+            media: oxi::state::GroupMedia::Stream {
+                mode: oxi::calls::engine::GroupCallMode::Rtmp,
                 state: StreamState::Live,
             },
             ..ActiveGroupCall::fresh(CALL + 1)

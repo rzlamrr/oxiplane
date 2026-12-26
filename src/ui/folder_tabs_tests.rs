@@ -152,17 +152,17 @@ fn indicator_ignores_subpixel_bounds_jitter_mid_spring(cx: &mut TestAppContext) 
 #[gpui_kit::test]
 fn classic_folder_switch_springs_underline_on_animation_layer(cx: &mut TestAppContext) {
     use super::FolderSlotKind;
-    use crate::ui::app::QuillApp;
+    use crate::ui::app::OxiApp;
     use crate::ui::appearance::own_appearance_prefs;
     use crate::ui::keybindings::bind_keys;
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use gpui_kit::Focusable;
-    use quill::layout_style::LayoutStyle;
+    use oxi::layout_style::LayoutStyle;
 
-    let _prefs = own_appearance_prefs("quill-classic-folder-switch");
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir(
-        "quill-classic-folder-switch",
+    let _prefs = own_appearance_prefs("oxi-classic-folder-switch");
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir(
+        "oxi-classic-folder-switch",
     ));
     cx.update(gpui_kit::init);
     cx.update(|cx| cx.set_reduce_motion(false));
@@ -171,20 +171,20 @@ fn classic_folder_switch_springs_underline_on_animation_layer(cx: &mut TestAppCo
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1200.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, cx| {
         app.set_appearance(cx, |appearance| {
             appearance.layout = LayoutStyle::Classic;
-            appearance.folder_tabs_view = quill::folder_icons::FolderTabsView::Top;
+            appearance.folder_tabs_view = oxi::folder_icons::FolderTabsView::Top;
         });
     });
     vcx.run_until_parked();
@@ -248,7 +248,7 @@ fn classic_folder_switch_springs_underline_on_animation_layer(cx: &mut TestAppCo
     assert_eq!(
         drawn.get("app"),
         None,
-        "underline spring frames must not re-render QuillApp: {drawn:?}"
+        "underline spring frames must not re-render OxiApp: {drawn:?}"
     );
 
     // Once settled, no idle animation layer ticks continue.

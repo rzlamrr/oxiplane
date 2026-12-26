@@ -1,7 +1,7 @@
 //! Wheel and trackpad scrolling over the viewer (pure, no GPUI), after
 //! tdesktop `OverlayWidget::handleWheelEvent`: a vertical scroll moves to
 //! the next or previous item one notch at a time, and with the primary
-//! modifier it zooms at the pointer. Quill also zooms while the picture
+//! modifier it zooms at the pointer. Oxiplane also zooms while the picture
 //! is zoomed in, so the wheel can zoom back out to fit.
 
 use super::transform::VIEWER_WHEEL_NOTCH_PX;

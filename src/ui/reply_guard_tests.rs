@@ -6,35 +6,35 @@
 #![cfg(feature = "demo-capture")]
 
 use crate::ui::ChecklistDialog;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, FileId, MessageId};
+use oxi::ids::{ChatId, FileId, MessageId};
 
 const CHAT: ChatId = ChatId(11);
 const REPLIED: MessageId = MessageId(101);
 
 /// The demo with a reply bar on `REPLIED`, which is then deleted without a
 /// frame in between (the bar still holds the reply).
-fn app_with_a_deleted_reply(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn app_with_a_deleted_reply(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-reply");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the window opened the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the window opened the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, cx| {
         for _ in 0..2 {
@@ -51,11 +51,11 @@ fn app_with_a_deleted_reply(cx: &mut TestAppContext) -> (Entity<QuillApp>, Visua
     (app, vcx)
 }
 
-fn reply_is_gone(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> bool {
+fn reply_is_gone(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| !app.chat_ui.has_reply())
 }
 
-fn rows(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> Vec<i64> {
+fn rows(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> Vec<i64> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.histories.get(&CHAT.0))
@@ -66,7 +66,7 @@ fn rows(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> Vec<i64> {
 
 /// How many rows added since `before` reply to the deleted message.
 fn new_rows_replying_to_the_deleted(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &VisualTestContext,
     before: &[i64],
 ) -> usize {
@@ -196,7 +196,7 @@ fn a_reply_to_a_message_that_is_there_passes_through(cx: &mut TestAppContext) {
     let (app, mut vcx) = app_with_a_deleted_reply(cx);
     app.update(&mut vcx, |app, cx| {
         app.chat_ui
-            .set_reply(Some(quill::composer::ComposerReplyTo::new(
+            .set_reply(Some(oxi::composer::ComposerReplyTo::new(
                 CHAT,
                 MessageId(102),
             )));

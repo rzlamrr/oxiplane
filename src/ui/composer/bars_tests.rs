@@ -1,29 +1,29 @@
 //! UI tests for the reply and edit bars and the field placeholder, over the
 //! `ready-composer-bars` demo (gpui-kit's test support needs the
 //! `demo-capture` feature).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::composer::{BarAction, BarKind, ComposerReplyTo};
-use quill::ids::{ChatId, MessageId};
+use oxi::composer::{BarAction, BarKind, ComposerReplyTo};
+use oxi::ids::{ChatId, MessageId};
 
 const GROUP: ChatId = ChatId(-2002);
 const PAID_USER: ChatId = ChatId(51);
 const CHANNEL: ChatId = ChatId(-1002000000001);
 const SUPERGROUP: ChatId = ChatId(-1002000000002);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -33,10 +33,10 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -49,7 +49,7 @@ fn frames(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn open_chat(app: &Entity<QuillApp>, cx: &mut VisualTestContext, chat: ChatId) {
+fn open_chat(app: &Entity<OxiApp>, cx: &mut VisualTestContext, chat: ChatId) {
     app.update(cx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.open_chat(chat);
@@ -59,7 +59,7 @@ fn open_chat(app: &Entity<QuillApp>, cx: &mut VisualTestContext, chat: ChatId) {
     frames(cx);
 }
 
-fn placeholder(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> String {
+fn placeholder(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> String {
     app.read_with(cx, |app, cx| {
         app.composer
             .read(cx)
@@ -69,7 +69,7 @@ fn placeholder(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> String {
     })
 }
 
-fn begin_edit(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn begin_edit(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             let edit = app
@@ -84,15 +84,15 @@ fn begin_edit(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
     frames(cx);
 }
 
-fn editing(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> bool {
+fn editing(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> bool {
     app.read_with(cx, |app, _| app.chat_ui.is_editing())
 }
 
-fn confirm_open(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> bool {
+fn confirm_open(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> bool {
     app.read_with(cx, |app, _| app.chat_ui.cancel_edit_confirm_open())
 }
 
-fn set_field(app: &Entity<QuillApp>, cx: &mut VisualTestContext, text: &str) {
+fn set_field(app: &Entity<OxiApp>, cx: &mut VisualTestContext, text: &str) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.composer.update(cx, |input, cx| {
@@ -103,7 +103,7 @@ fn set_field(app: &Entity<QuillApp>, cx: &mut VisualTestContext, text: &str) {
     frames(cx);
 }
 
-fn escape(_app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn escape(_app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| window.press("escape", cx));
     frames(cx);
 }
@@ -250,7 +250,7 @@ fn the_x_button_cancels_without_asking(cx: &mut TestAppContext) {
     assert!(!confirm_open(&app, vcx));
 }
 
-fn reply_to_ada(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn reply_to_ada(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, cx| {
         app.chat_ui
             .set_reply(Some(ComposerReplyTo::new(GROUP, MessageId(10))));
@@ -259,21 +259,21 @@ fn reply_to_ada(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
     frames(cx);
 }
 
-fn jump_ready(app: &Entity<QuillApp>, cx: &mut VisualTestContext, id: MessageId) -> bool {
+fn jump_ready(app: &Entity<OxiApp>, cx: &mut VisualTestContext, id: MessageId) -> bool {
     app.read_with(cx, |app, _| {
         app.session().is_some_and(|session| {
             matches!(
                 session.search.chat_search.jump,
-                quill::state::ChatSearchJump::Ready { message_id } if message_id == id
+                oxi::state::ChatSearchJump::Ready { message_id } if message_id == id
             )
         })
     })
 }
 
-fn clear_jump(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn clear_jump(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     app.update(cx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.search.chat_search.jump = quill::state::ChatSearchJump::None;
+            session.search.chat_search.jump = oxi::state::ChatSearchJump::None;
         }
     });
 }
@@ -283,11 +283,11 @@ fn clear_jump(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
 #[gpui_kit::test]
 fn the_quote_picker_and_the_reply_chooser_are_never_open_together(cx: &mut TestAppContext) {
     use crate::ui::reply_options_ui::ReplyPanel;
-    use quill::reply_options::ReplyOption;
+    use oxi::reply_options::ReplyOption;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reply_to_ada(&app, vcx);
-    let panel = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let panel = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.chat_ui.reply_panel())
     };
     app.update_in(vcx, |app, window, cx| {
@@ -317,8 +317,8 @@ fn the_quote_picker_and_the_reply_chooser_are_never_open_together(cx: &mut TestA
 fn the_forward_box_and_the_reply_chooser_are_never_open_together(cx: &mut TestAppContext) {
     use crate::ui::forward_stage::ForwardStage;
     use crate::ui::reply_options_ui::ReplyPanel;
-    use quill::composer::ForwardDraft;
-    use quill::ids::TopicId;
+    use oxi::composer::ForwardDraft;
+    use oxi::ids::TopicId;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reply_to_ada(&app, vcx);
@@ -402,7 +402,7 @@ fn the_bar_handler_for_a_media_reply_offers_another_chat(cx: &mut TestAppContext
     assert!(app.read_with(vcx, |app, _| app.reply_chooser_open()));
 }
 
-fn supergroup_status(app: &Entity<QuillApp>, cx: &mut VisualTestContext, status: &str) {
+fn supergroup_status(app: &Entity<OxiApp>, cx: &mut VisualTestContext, status: &str) {
     app.update(cx, |app, _| {
         use std::sync::atomic::Ordering;
         let (sink, seq) = (app.demo_ui.sink.clone(), &app.demo_ui.seq);
@@ -411,8 +411,8 @@ fn supergroup_status(app: &Entity<QuillApp>, cx: &mut VisualTestContext, status:
             let json = format!(
                 r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":2000000002,"status":{status}}}}}"#
             );
-            let dyn_sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = sink;
-            if let Some(owned) = quill::telegram::client::copy_and_parse(&json, seq, &dyn_sink) {
+            let dyn_sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = sink;
+            if let Some(owned) = oxi::telegram::client::copy_and_parse(&json, seq, &dyn_sink) {
                 session.apply(owned);
             }
         }
@@ -455,7 +455,7 @@ fn an_inline_bots_hint_follows_the_typed_name(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     open_chat(&app, vcx, PAID_USER);
-    let hint = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let hint = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, cx| app.inline_bot_hint_text(cx))
     };
     assert_eq!(hint(&app, vcx), None);
@@ -463,7 +463,7 @@ fn an_inline_bots_hint_follows_the_typed_name(cx: &mut TestAppContext) {
         if let Some(session) = app.demo_session.as_mut() {
             session
                 .bots
-                .set_inline_bot(quill::state::InlineBotResolve::Resolved {
+                .set_inline_bot(oxi::state::InlineBotResolve::Resolved {
                     username: "gifbot".into(),
                     user_id: 61,
                     is_inline: Some(true),
@@ -484,7 +484,7 @@ const FORUM: ChatId = ChatId(-1002000000003);
 const KEYBOARD_BOT: ChatId = ChatId(71);
 const TOPIC_BOT: ChatId = ChatId(72);
 
-fn select_topic(app: &Entity<QuillApp>, cx: &mut VisualTestContext, chat: ChatId, topic: i32) {
+fn select_topic(app: &Entity<OxiApp>, cx: &mut VisualTestContext, chat: ChatId, topic: i32) {
     app.update(cx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.select_topic(chat, topic);
@@ -494,7 +494,7 @@ fn select_topic(app: &Entity<QuillApp>, cx: &mut VisualTestContext, chat: ChatId
     frames(cx);
 }
 
-fn reply_to(app: &Entity<QuillApp>, cx: &mut VisualTestContext, chat: ChatId, message: i64) {
+fn reply_to(app: &Entity<OxiApp>, cx: &mut VisualTestContext, chat: ChatId, message: i64) {
     app.update(cx, |app, cx| {
         app.chat_ui
             .set_reply(Some(ComposerReplyTo::new(chat, MessageId(message))));
@@ -578,7 +578,7 @@ fn a_keyboard_button_while_editing_sends_a_new_message(cx: &mut TestAppContext) 
     open_chat(&app, cx, GROUP);
     begin_edit(&app, cx);
     assert!(editing(&app, cx));
-    let state = |app: &Entity<QuillApp>, cx: &mut VisualTestContext, target: Option<MessageId>| {
+    let state = |app: &Entity<OxiApp>, cx: &mut VisualTestContext, target: Option<MessageId>| {
         app.read_with(cx, |app, _| {
             let history = app.session().and_then(|s| s.histories.get(&GROUP.0));
             let count = history.map_or(0, |h| h.ordered().len());
@@ -688,15 +688,15 @@ fn a_second_edit_keeps_the_real_draft(cx: &mut TestAppContext) {
     assert_eq!(text, "my draft");
 }
 
-fn cx_update_clear_edit(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn cx_update_clear_edit(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| app.clear_edit(window, cx));
     });
     frames(cx);
 }
 
-fn photo_in_tray(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
-    use quill::composer::{AttachmentKind, ComposerAttachment};
+fn photo_in_tray(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
+    use oxi::composer::{AttachmentKind, ComposerAttachment};
     app.update(cx, |app, _| {
         app.update_pending_attachments(|tray| {
             tray.push(ComposerAttachment {
@@ -711,7 +711,7 @@ fn photo_in_tray(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
     });
 }
 
-fn field(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> String {
+fn field(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> String {
     app.read_with(cx, |app, cx| app.composer.read(cx).value().to_string())
 }
 
@@ -751,8 +751,8 @@ fn a_cancelled_edit_and_a_new_one_are_two_edits(cx: &mut TestAppContext) {
 /// leaves edit mode.
 #[gpui_kit::test]
 fn an_edit_leaves_edit_mode_only_on_its_answer(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
-    use quill::state::Answer;
+    use oxi::ids::RequestId;
+    use oxi::state::Answer;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     begin_edit(&app, vcx);
@@ -797,7 +797,7 @@ fn an_edit_leaves_edit_mode_only_on_its_answer(cx: &mut TestAppContext) {
 /// (it would land anyway); sending closes an open "Cancel editing?" box.
 #[gpui_kit::test]
 fn a_sent_edit_cannot_be_cancelled(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     begin_edit(&app, vcx);
@@ -823,11 +823,11 @@ fn a_sent_edit_cannot_be_cancelled(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_refused_rich_send_gives_the_text_back(cx: &mut TestAppContext) {
     use crate::ui::composer::SentText;
-    use quill::ids::RequestId;
-    use quill::state::Answer;
+    use oxi::ids::RequestId;
+    use oxi::state::Answer;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let sent = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let sent = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, _| {
             app.chat_ui.sent_text = SentText::Sent {
                 request: RequestId(9),
@@ -874,9 +874,9 @@ fn a_refused_rich_send_gives_the_text_back(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_refused_send_during_an_edit_returns_with_the_stashed_draft(cx: &mut TestAppContext) {
     use crate::ui::composer::SentText;
-    use quill::composer::{ComposerEdit, ComposerEditKind};
-    use quill::ids::RequestId;
-    use quill::state::Answer;
+    use oxi::composer::{ComposerEdit, ComposerEditKind};
+    use oxi::ids::RequestId;
+    use oxi::state::Answer;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     open_chat(&app, vcx, GROUP);
@@ -918,12 +918,12 @@ fn a_refused_send_during_an_edit_returns_with_the_stashed_draft(cx: &mut TestApp
 fn a_refused_send_drops_its_draft_clear_and_gives_back_the_text(cx: &mut TestAppContext) {
     use crate::ui::composer::SentText;
     use crate::ui::composer_state::DraftClear;
-    use quill::ids::RequestId;
-    use quill::state::Answer;
+    use oxi::ids::RequestId;
+    use oxi::state::Answer;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     open_chat(&app, vcx, GROUP);
-    let clear_waits = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let clear_waits = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.send_slot()
                 .is_some_and(|slot| app.composer_sends.has_draft_clear(&slot))
@@ -967,12 +967,12 @@ fn a_refused_send_drops_its_draft_clear_and_gives_back_the_text(cx: &mut TestApp
 #[gpui_kit::test]
 fn an_ai_answer_applies_only_to_the_draft_it_was_asked_about(cx: &mut TestAppContext) {
     use crate::ui::composer::AiAsk;
-    use quill::ids::RequestId;
-    use quill::state::{AiAnswer, AiResult};
+    use oxi::ids::RequestId;
+    use oxi::state::{AiAnswer, AiResult};
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     open_chat(&app, vcx, GROUP);
-    let reply = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, request: u64, result| {
+    let reply = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, request: u64, result| {
         app.update(vcx, |app, _| {
             if let Some(session) = app.demo_session.as_mut() {
                 session.messages.ai_answers.push(AiAnswer {
@@ -985,10 +985,10 @@ fn an_ai_answer_applies_only_to_the_draft_it_was_asked_about(cx: &mut TestAppCon
         });
         vcx.update(|window, cx| app.update(cx, |app, cx| app.apply_ai_composer_answer(window, cx)));
     };
-    let answer = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &str| {
+    let answer = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, text: &str| {
         reply(app, vcx, 1, AiResult::Text(text.to_string()));
     };
-    let ask = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, request: u64, markup: &str| {
+    let ask = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, request: u64, markup: &str| {
         app.update(vcx, |app, _| {
             app.chat_ui.ai_ask = AiAsk::Asked {
                 request: RequestId(request),
@@ -1032,14 +1032,14 @@ fn an_ai_answer_applies_only_to_the_draft_it_was_asked_about(cx: &mut TestAppCon
 /// reads its own bot and another window's lookup does not replace it.
 #[gpui_kit::test]
 fn each_username_keeps_its_own_inline_bot(cx: &mut TestAppContext) {
-    use quill::state::InlineBotResolve;
+    use oxi::state::InlineBotResolve;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
             session.bots.set_inline_bot(InlineBotResolve::Resolving {
                 username: "bota".into(),
-                request: quill::ids::RequestId(1),
+                request: oxi::ids::RequestId(1),
             });
             session.bots.set_inline_bot(InlineBotResolve::Resolved {
                 username: "botb".into(),
@@ -1064,7 +1064,7 @@ fn each_username_keeps_its_own_inline_bot(cx: &mut TestAppContext) {
     });
 }
 
-fn apply_json(app: &mut QuillApp, json: &str) {
+fn apply_json(app: &mut OxiApp, json: &str) {
     let last = app
         .demo_session
         .as_ref()
@@ -1072,8 +1072,8 @@ fn apply_json(app: &mut QuillApp, json: &str) {
     app.demo_ui
         .seq
         .fetch_max(last, std::sync::atomic::Ordering::Relaxed);
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-    let owned = quill::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink)
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+    let owned = oxi::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink)
         .expect("a valid update");
     if let Some(session) = app.demo_session.as_mut() {
         session.apply(owned);
@@ -1082,7 +1082,7 @@ fn apply_json(app: &mut QuillApp, json: &str) {
 
 /// A group where the viewer is a plain member and a 30 s slow-mode wait is
 /// running (25 s left).
-fn waiting_group(app: &mut QuillApp) -> ChatId {
+fn waiting_group(app: &mut OxiApp) -> ChatId {
     const ID: i64 = 7702;
     for json in [
         format!(
@@ -1109,13 +1109,13 @@ fn a_one_time_keyboard_goes_only_when_its_text_went(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     open_chat(&app, vcx, GROUP);
-    let dismissed = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId| {
+    let dismissed = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId| {
         app.read_with(vcx, |app, _| {
             app.message_ui
                 .dismissed_keyboards
-                .contains(&quill::ids::ChatMessage::new(
+                .contains(&oxi::ids::ChatMessage::new(
                     chat,
-                    quill::ids::MessageId(1),
+                    oxi::ids::MessageId(1),
                 ))
         })
     };
@@ -1165,7 +1165,7 @@ fn a_forced_reply_waits_for_its_chat(cx: &mut TestAppContext) {
             r#"{"@type":"updateNewMessage","message":{"id":88,"chat_id":71,"sender_id":{"@type":"messageSenderUser","user_id":71},"is_outgoing":false,"date":1700000088,"reply_markup":{"@type":"replyMarkupForceReply","input_field_placeholder":"Name?"},"content":{"@type":"messageText","text":{"@type":"formattedText","text":"What is your name?","entities":[]}}}}"#,
         );
     });
-    let waiting = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let waiting = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session()
                 .is_some_and(|s| s.bots.pending_force_replies.contains_key(&KEYBOARD_BOT))
@@ -1207,7 +1207,7 @@ fn a_forced_reply_waits_while_the_composer_replies(cx: &mut TestAppContext) {
             r#"{"@type":"updateNewMessage","message":{"id":88,"chat_id":71,"sender_id":{"@type":"messageSenderUser","user_id":71},"is_outgoing":false,"date":1700000088,"reply_markup":{"@type":"replyMarkupForceReply","input_field_placeholder":"Name?"},"content":{"@type":"messageText","text":{"@type":"formattedText","text":"What is your name?","entities":[]}}}}"#,
         );
     });
-    let waiting = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let waiting = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session()
                 .is_some_and(|s| s.bots.pending_force_replies.contains_key(&KEYBOARD_BOT))
@@ -1252,10 +1252,10 @@ fn a_stale_render_does_not_land_in_a_new_edit_of_the_same_message(cx: &mut TestA
     open_chat(&app, vcx, GROUP);
     begin_edit(&app, vcx);
     let edit = app.read_with(vcx, |app, _| app.chat_ui.edit_id().expect("editing"));
-    let as_photo = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let as_photo = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, _| {
             if let Some(edit) = app.chat_ui.pending_edit_mut() {
-                edit.media_edit.media = Some(quill::composer::EditableMedia::Photo);
+                edit.media_edit.media = Some(oxi::composer::EditableMedia::Photo);
             }
         });
     };
@@ -1297,7 +1297,7 @@ fn the_editors_done_is_not_taken_by_a_later_edit_of_the_same_message(cx: &mut Te
     begin_edit(&app, vcx);
     app.update(vcx, |app, _| {
         if let Some(edit) = app.chat_ui.pending_edit_mut() {
-            edit.media_edit.media = Some(quill::composer::EditableMedia::Photo);
+            edit.media_edit.media = Some(oxi::composer::EditableMedia::Photo);
         }
     });
     vcx.update(|window, cx| {
@@ -1313,7 +1313,7 @@ fn the_editors_done_is_not_taken_by_a_later_edit_of_the_same_message(cx: &mut Te
     app.read_with(vcx, |app, _| {
         let edit = app.chat_ui.pending_edit().expect("editing");
         assert!(
-            matches!(edit.media_edit.render, quill::composer::EditRender::Idle),
+            matches!(edit.media_edit.render, oxi::composer::EditRender::Idle),
             "no render was started for the new edit"
         );
     });

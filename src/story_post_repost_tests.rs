@@ -8,7 +8,7 @@ fn a_post_shows_its_text_trimmed() {
 }
 
 #[test]
-fn text_reposts_but_not_what_quill_cannot_show() {
+fn text_reposts_but_not_what_oxi_cannot_show() {
     assert!(reposts(&MessageContent::Text(TextContent::plain("hi"))));
     assert!(!reposts(&MessageContent::Unsupported {
         type_name: String::new()

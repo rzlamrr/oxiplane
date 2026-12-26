@@ -2,8 +2,8 @@
 //! after a delay that doubles with every failure in a row, so a client that
 //! cannot run is not restarted in a tight loop. The poll asks
 //! [`Restarts::due_in`]; reaching `Ready` forgets the failures.
-use quill::clock::Instant;
-use quill::ids::AccountKey;
+use oxi::clock::Instant;
+use oxi::ids::AccountKey;
 use std::collections::HashMap;
 use std::time::Duration;
 

@@ -4,20 +4,20 @@
 //! community row + clear button, and forum rows with no dead inner badge nodes.
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::accesskit::Role;
 use gpui_kit::component::Root;
 use gpui_kit::{
     A11yNodeSnapshot, A11yTreeSnapshot, AppContext as _, Entity, TestAppContext, VisualTestContext,
     px, size,
 };
-use quill::telegram::OwnedEnvelope;
-use quill::telegram::envelope::parse_envelope;
+use oxi::telegram::OwnedEnvelope;
+use oxi::telegram::envelope::parse_envelope;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-fn apply(session: &mut quill::state::Session, seq: &AtomicU64, json: &str) {
+fn apply(session: &mut oxi::state::Session, seq: &AtomicU64, json: &str) {
     let n = seq.fetch_add(1, Ordering::Relaxed) + 1;
     let envelope = parse_envelope(json).expect("valid test TDLib JSON");
     session.apply(OwnedEnvelope {
@@ -27,16 +27,16 @@ fn apply(session: &mut quill::state::Session, seq: &AtomicU64, json: &str) {
     });
 }
 
-fn open_demo(cx: &mut TestAppContext, name: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext, name: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     crate::ui::interface_zoom::set_initial_zoom(1.);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(name))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(name))));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().expect("app entity");

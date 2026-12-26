@@ -7,7 +7,7 @@
 //! on the UI thread. A new host sweeps, on a thread of its own, every
 //! generation no live process holds. So a teardown that runs late never
 //! touches the folder a newer host of the same account uses, and a second
-//! Quill on the same account root keeps its folder too.
+//! Oxiplane on the same account root keeps its folder too.
 //!
 //! On Windows WebView2's processes may still hold files after the helper
 //! exits, so the teardown ends them first ([`processes`]) and then retries
@@ -147,7 +147,7 @@ impl Generation {
             std::thread::sleep(RETRY_EVERY);
         }
         if self.dir.exists() {
-            if std::env::var_os("QUILL_WEBVIEW_DEBUG").is_some() {
+            if std::env::var_os("OXI_WEBVIEW_DEBUG").is_some() {
                 for line in listing(&self.dir, 50) {
                     eprintln!("carrier data left: {line}");
                 }
@@ -160,7 +160,7 @@ impl Generation {
     /// [`Generation::tear_down`] on a thread of its own. Without a thread the
     /// folder waits for the next start.
     pub(super) fn tear_down_in_background(self, retry_for: Duration) {
-        let _ = crate::thread_guard::spawn_guarded("quill-carrier-sweep", move || {
+        let _ = crate::thread_guard::spawn_guarded("oxi-carrier-sweep", move || {
             self.tear_down(retry_for);
         });
     }
@@ -182,7 +182,7 @@ fn is_generation(name: &str) -> bool {
 /// live process holds, and anything else in there that is not a
 /// generation.
 pub(super) fn sweep_in_background(root: PathBuf) -> Option<JoinHandle<Option<()>>> {
-    crate::thread_guard::spawn_guarded("quill-carrier-sweep", move || sweep(&root)).ok()
+    crate::thread_guard::spawn_guarded("oxi-carrier-sweep", move || sweep(&root)).ok()
 }
 
 fn sweep(root: &Path) {

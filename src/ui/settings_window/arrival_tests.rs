@@ -1,28 +1,28 @@
 //! Landing on a setting from search, in the real settings window.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::agent::access;
-use quill::ids::AccountKey;
-use quill::settings_catalog::{self, Page, Platforms, Target};
+use oxi::agent::access;
+use oxi::ids::AccountKey;
+use oxi::settings_catalog::{self, Page, Platforms, Target};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-settings-arrival");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-settings-arrival");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(crate::ui::bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -32,7 +32,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 }
 
 /// Opens the result for `id` and renders until the page has settled.
-fn land(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: &str) {
+fn land(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: &str) {
     let target = settings_catalog::target(id).expect("catalog id");
     app.update_in(vcx, |app, window, cx| {
         app.open_settings(None, cx);
@@ -84,7 +84,7 @@ fn reopening_settings_starts_at_the_top(cx: &mut TestAppContext) {
 fn every_setting_has_a_place_to_land(cx: &mut TestAppContext) {
     // Agent access is process-wide, and Advanced's switch for it shows only
     // while it is off: hold it off while the tests that turn it on wait.
-    let _guard = quill::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     crate::ui::agent_state::reset_for_test(&AccountKey::primary());
@@ -110,7 +110,7 @@ fn every_setting_has_a_place_to_land(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn every_agent_access_setting_has_a_place_to_land(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     crate::ui::agent_state::reset_for_test(&AccountKey::primary());

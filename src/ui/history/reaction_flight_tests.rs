@@ -2,19 +2,19 @@
 
 use super::reaction_chip_art::reaction_head;
 use super::reaction_chip_tests::{bounds, open, open_with, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::menu_states::MessageMenuState;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext, point, px};
-use quill::ids::{ChatId, MessageId};
-use quill::state::ReactionChoice;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::ReactionChoice;
 use std::time::Duration;
 
 const CHAT: ChatId = ChatId(11);
 const COUNTS: i64 = 9_603;
 const CENTER_FILE: i32 = 7_601;
 
-fn pick_thumb(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn pick_thumb(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.pick_reaction(
             CHAT,
@@ -27,7 +27,7 @@ fn pick_thumb(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     settle(app, vcx);
 }
 
-fn started(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> bool {
+fn started(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.players
             .stickers
@@ -36,7 +36,7 @@ fn started(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> bool {
     })
 }
 
-fn advance(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, by: u64) {
+fn advance(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, by: u64) {
     vcx.executor().advance_clock(Duration::from_millis(by));
     app.update(vcx, |_, cx| cx.notify());
     settle(app, vcx);

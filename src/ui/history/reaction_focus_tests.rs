@@ -3,9 +3,9 @@
 use super::reaction_copies_paint::COPIES_DRAWN;
 use super::reaction_copies_tests::{add, open_custom, run};
 use gpui_kit::{Empty, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
-/// A call window or What's New: Quill's, but no ticks come for it.
+/// A call window or What's New: Oxiplane's, but no ticks come for it.
 #[gpui_kit::test]
 fn focus_on_a_window_the_clock_does_not_count_ends_the_copies(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_custom(cx);
@@ -20,7 +20,7 @@ fn focus_on_a_window_the_clock_does_not_count_ends_the_copies(cx: &mut TestAppCo
 }
 
 #[gpui_kit::test]
-fn leaving_quill_from_another_of_its_windows_ends_the_copies(cx: &mut TestAppContext) {
+fn leaving_oxi_from_another_of_its_windows_ends_the_copies(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_custom(cx);
     let main = vcx.update(|window, _| window.window_handle());
     vcx.update(|window, cx| {

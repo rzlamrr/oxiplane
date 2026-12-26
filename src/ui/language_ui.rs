@@ -4,7 +4,7 @@
 //! TDLib (docs/decisions/language-packs.md).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::language_state::LanguageBox;
 use super::language_state::LanguageFile;
 use crate::ui::status_note::StatusNote;
@@ -16,11 +16,11 @@ use gpui_kit::component::radio::Radio;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::prefs::{self, LanguageChoice};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::translated_percent;
-use quill::state::{LanguageEvent, LanguageReady};
-use quill::telegram::envelope::LanguagePackInfoData;
+use oxi::lang::prefs::{self, LanguageChoice};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::translated_percent;
+use oxi::state::{LanguageEvent, LanguageReady};
+use oxi::telegram::envelope::LanguagePackInfoData;
 
 /// One row of the box.
 #[derive(Clone, Debug, PartialEq)]
@@ -53,7 +53,7 @@ pub(super) fn language_rows(
         .iter()
         .filter(|choice| !official.iter().any(|o| o.id == choice.pack_id))
         .map(|choice| LanguageRow {
-            info: quill_info_of(choice),
+            info: oxi_info_of(choice),
             recent: true,
         })
         .collect();
@@ -77,7 +77,7 @@ pub(super) fn language_rows(
         })
         .collect();
     let keep = |row: &LanguageRow| {
-        quill::lang::search::matches(query, &[&row.info.name, &row.info.native_name])
+        oxi::lang::search::matches(query, &[&row.info.name, &row.info.native_name])
     };
     LanguageLists {
         recent: recent.into_iter().filter(keep).collect(),
@@ -94,7 +94,7 @@ fn shown_name(name: &str) -> &str {
         .unwrap_or(name)
 }
 
-fn quill_info_of(choice: &LanguageChoice) -> LanguagePackInfoData {
+fn oxi_info_of(choice: &LanguageChoice) -> LanguagePackInfoData {
     LanguagePackInfoData {
         id: choice.pack_id.clone(),
         base_language_pack_id: choice.base_pack_id.clone(),
@@ -123,7 +123,7 @@ fn choice_of(info: &LanguagePackInfoData) -> LanguageChoice {
 
 /// The id of the pack in use (`"en"` for the built-in English).
 fn current_id() -> String {
-    quill::lang::current_pack_id()
+    oxi::lang::current_pack_id()
 }
 
 /// Installs `snapshot` as the interface's strings and points the kit's own
@@ -131,13 +131,13 @@ fn current_id() -> String {
 /// has it. It also rebuilds the menus, which keep the strings they were
 /// built with: the app's menus, then the kit menu bar of the main window
 /// (Linux, Windows), which copies them. The bar reloads on the next turn,
-/// since a pack installed while `QuillApp` is being built
+/// since a pack installed while `OxiApp` is being built
 /// (`LanguageUi::new`) has no bar on `self` yet.
-pub(super) fn install_pack(snapshot: Option<quill::lang::Snapshot>, cx: &mut Context<QuillApp>) {
-    quill::lang::install(snapshot);
+pub(super) fn install_pack(snapshot: Option<oxi::lang::Snapshot>, cx: &mut Context<OxiApp>) {
+    oxi::lang::install(snapshot);
     // The tray menu is in the interface language: resync it now, not on
     // the chrome loop's next idle pass.
-    quill::wake::CHROME.poke();
+    oxi::wake::CHROME.poke();
     super::refresh_app_menus(cx);
     let app = cx.weak_entity();
     // screen-scope: the pack is app-wide; every signed-in account's titles
@@ -162,11 +162,11 @@ pub(super) fn install_pack(snapshot: Option<quill::lang::Snapshot>, cx: &mut Con
             bar.update(cx, |bar, cx| bar.reload(None, cx));
         }
     });
-    let current = quill::lang::current();
+    let current = oxi::lang::current();
     gpui_kit::component::set_locale(current.as_deref().map_or("en", kit_locale));
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Every signed-in account's stored titles follow the new pack (the
     /// Replies chat's name).
     fn localize_session_titles(&mut self) {
@@ -181,13 +181,13 @@ impl QuillApp {
     }
 }
 
-/// The kit's locale for the installed strings. Chinese follows the Quill
-/// overlay layered under the pack, so the kit and Quill's own strings show
+/// The kit's locale for the installed strings. Chinese follows the Oxiplane
+/// overlay layered under the pack, so the kit and Oxiplane's own strings show
 /// the same script; without one it is told from the pack id, else the
-/// language ([`quill::lang::pack_id::chinese`]). The kit falls back to
+/// language ([`oxi::lang::pack_id::chinese`]). The kit falls back to
 /// English key by key, and has nothing for other languages.
-fn kit_locale(snapshot: &quill::lang::Snapshot) -> &'static str {
-    use quill::lang::pack_id::{Chinese, chinese};
+fn kit_locale(snapshot: &oxi::lang::Snapshot) -> &'static str {
+    use oxi::lang::pack_id::{Chinese, chinese};
     let script = chinese(snapshot.pack_id());
     match snapshot.overlay() {
         Some("zh-hans") => return "zh-CN",
@@ -218,10 +218,10 @@ fn kit_locale(snapshot: &quill::lang::Snapshot) -> &'static str {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Settings → Language.
     pub(super) fn open_language_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.open_settings(Some(quill::settings_catalog::Page::Language), cx);
+        self.open_settings(Some(oxi::settings_catalog::Page::Language), cx);
         self.ensure_language_box(window, cx);
     }
 
@@ -384,7 +384,7 @@ impl QuillApp {
             match event {
                 LanguageEvent::Install(ready) => self.install_language(ready, cx),
                 LanguageEvent::Patch(patch) => {
-                    if let Some(snapshot) = quill::lang::current()
+                    if let Some(snapshot) = oxi::lang::current()
                         && current
                             .as_ref()
                             .is_some_and(|info| info.id == snapshot.pack_id())
@@ -457,11 +457,11 @@ impl QuillApp {
 
     /// Keeps the language tag TDLib reports to Telegram
     /// (`system_language_code`, read at the next start) in step with the
-    /// interface language when Quill knows that tag.
+    /// interface language when Oxiplane knows that tag.
     fn sync_language_tag(&mut self, pack_id: &str) {
         let primary = pack_id.split('-').next().unwrap_or_default();
         let code = if primary.is_empty() { "en" } else { primary };
-        if !quill::settings::SUPPORTED_LANGUAGES
+        if !oxi::settings::SUPPORTED_LANGUAGES
             .iter()
             .any(|(known, _)| *known == code)
         {
@@ -486,7 +486,7 @@ impl QuillApp {
         }
     }
 
-    fn save_language_cache(&mut self, snapshot: &quill::lang::Snapshot, cx: &mut Context<Self>) {
+    fn save_language_cache(&mut self, snapshot: &oxi::lang::Snapshot, cx: &mut Context<Self>) {
         let Some(root) = self.language_root() else {
             return;
         };
@@ -502,7 +502,7 @@ impl QuillApp {
     /// Where the choice is saved; demos never write it.
     fn language_root(&self) -> Option<std::path::PathBuf> {
         self.live.as_ref()?;
-        quill::settings::safe_app_root()
+        oxi::settings::safe_app_root()
     }
 
     /// Delete a recent pack at once (the list on disk loses it), or put

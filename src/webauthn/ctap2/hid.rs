@@ -27,7 +27,7 @@ pub enum Found {
     Denied(String),
 }
 
-/// [`open_all`], saying when a key is there that Quill may not open.
+/// [`open_all`], saying when a key is there that Oxiplane may not open.
 pub fn find() -> Found {
     #[cfg(target_os = "linux")]
     {

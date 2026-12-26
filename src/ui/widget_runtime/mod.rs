@@ -1,6 +1,6 @@
 //! The runtime of one message widget: widget-sandbox's QuickJS sandbox and
 //! TwidgetCore's litehtml renderer (C++, `native/widget/`), driven from one
-//! thread of its own, and Quill's painter (tiny-skia, cosmic-text) turning
+//! thread of its own, and Oxiplane's painter (tiny-skia, cosmic-text) turning
 //! the renderer's display lists into frames GPUI draws. The UI talks to it
 //! with [`Runtime`]: commands in, frames and events out, the [`WIDGETS`]
 //! signal when there is something to take. Design and limits:
@@ -22,10 +22,10 @@ mod paint;
 mod thread;
 
 use gpui_kit::RenderImage;
-pub use quill::message_widget::link::LinkKind;
-pub use quill::message_widget::storage::AreaName;
-use quill::message_widget::surface::{ContentSafeArea, SafeArea};
-use quill::wake::Signal;
+pub use oxi::message_widget::link::LinkKind;
+pub use oxi::message_widget::storage::AreaName;
+use oxi::message_widget::surface::{ContentSafeArea, SafeArea};
+use oxi::wake::Signal;
 use std::collections::BTreeMap;
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
@@ -102,7 +102,7 @@ pub enum RuntimeEvent {
     /// It could not start.
     Failed(String),
     /// `openLink` or `openTelegramLink`, after a press; the URL is one a
-    /// widget may open as that kind ([`quill::message_widget::link`]).
+    /// widget may open as that kind ([`oxi::message_widget::link`]).
     Link { kind: LinkKind, url: String },
     /// Its storage area after a commit, within the quota.
     Storage {
@@ -156,7 +156,7 @@ impl Runtime {
             inbox: inbox.clone(),
             outbox: outbox.clone(),
         };
-        let spawned = quill::thread_guard::spawn_guarded("quill-widget", move || {
+        let spawned = oxi::thread_guard::spawn_guarded("oxi-widget", move || {
             let told = outbox.clone();
             run_told(&told, || thread::run(launch, inbox, rx, outbox));
         });
@@ -218,7 +218,7 @@ impl Runtime {
 
     /// What the runtime left since the last take.
     pub fn take(&self) -> Outbox {
-        let mut out = quill::locks::lock_or_recover(&self.outbox);
+        let mut out = oxi::locks::lock_or_recover(&self.outbox);
         Outbox {
             frame: out.frame.take(),
             events: std::mem::take(&mut out.events),
@@ -238,14 +238,14 @@ impl Drop for Runtime {
 /// UI is told the widget failed instead of keeping a bubble that never
 /// answers again.
 fn run_told(outbox: &Mutex<Outbox>, body: impl FnOnce()) {
-    if quill::thread_guard::run_guarded(body).is_none() {
+    if oxi::thread_guard::run_guarded(body).is_none() {
         fail(outbox, "the widget runtime panicked".into());
     }
 }
 
 /// The runtime cannot go on: the entry leaves Loading or Running.
 fn fail(outbox: &Mutex<Outbox>, reason: String) {
-    quill::locks::lock_or_recover(outbox)
+    oxi::locks::lock_or_recover(outbox)
         .events
         .push(RuntimeEvent::Failed(reason));
     WIDGETS.poke();
@@ -254,9 +254,9 @@ fn fail(outbox: &Mutex<Outbox>, reason: String) {
 /// Milliseconds on the widgets' clock (`performance.now()`), from the
 /// first call in the process.
 pub fn clock_ms() -> f64 {
-    static START: std::sync::OnceLock<quill::clock::Instant> = std::sync::OnceLock::new();
+    static START: std::sync::OnceLock<oxi::clock::Instant> = std::sync::OnceLock::new();
     START
-        .get_or_init(quill::clock::Instant::now)
+        .get_or_init(oxi::clock::Instant::now)
         .elapsed()
         .as_secs_f64()
         * 1000.0

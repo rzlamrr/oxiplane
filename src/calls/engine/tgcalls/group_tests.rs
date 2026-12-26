@@ -211,14 +211,14 @@ fn a_stream_is_received_only() {
     };
     assert_eq!(
         min_quality(&engine),
-        i64::from(quill_calls_sys::QC_GROUP_QUALITY_THUMBNAIL)
+        i64::from(oxi_calls_sys::QC_GROUP_QUALITY_THUMBNAIL)
     );
     // A Full tile asks for Full at once, without a driver sync.
     engine.set_stream_quality(-500, StreamQuality::Full);
     assert_eq!(engine.stream_quality(-500), Some(StreamQuality::Full));
     assert_eq!(
         min_quality(&engine),
-        i64::from(quill_calls_sys::QC_GROUP_QUALITY_FULL)
+        i64::from(oxi_calls_sys::QC_GROUP_QUALITY_FULL)
     );
     // The driver's own sync keeps it.
     engine.sync_group_video(5, &[]).unwrap();

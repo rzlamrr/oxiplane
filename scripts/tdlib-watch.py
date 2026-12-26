@@ -89,7 +89,7 @@ def section(title: str, names: list) -> str:
     ton = len(names) - len(kept)
     lines = [f"**{title}: {len(names)}**"]
     if ton:
-        lines.append(f"- {ton} TON wallet / TON Connect / on-ramp item(s), not used by Quill")
+        lines.append(f"- {ton} TON wallet / TON Connect / on-ramp item(s), not used by Oxiplane")
     lines += [f"- `{n}`" for n in kept]
     if not names:
         lines.append("- none")
@@ -111,7 +111,7 @@ def check(ours_commit: str, ours_version: str):
     title = f"TDLib {upstream_version} available"
     body = "\n\n".join(
         [
-            f"tdlib/td master is at **{upstream_version}** (`{head[:9]}`); Quill pins "
+            f"tdlib/td master is at **{upstream_version}** (`{head[:9]}`); Oxiplane pins "
             f"**{ours_version}** (`{ours_commit[:9]}`, `src/pins.rs`).",
             f"- Compare: https://github.com/{UPSTREAM}/compare/{ours_commit}...{head}\n"
             f"- Commits: {compare.get('total_commits', '?')}",

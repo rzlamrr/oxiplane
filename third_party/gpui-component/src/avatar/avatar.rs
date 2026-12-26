@@ -225,7 +225,7 @@ fn extract_text_initials(text: &str) -> String {
         // QUILL: on Windows a word's initial may be a whole flag.
         .flat_map(|word| {
             #[cfg(target_os = "windows")]
-            return Some(quill_flag_font::initial(word).to_string()).filter(|i| !i.is_empty());
+            return Some(oxi_flag_font::initial(word).to_string()).filter(|i| !i.is_empty());
             #[cfg(not(target_os = "windows"))]
             word.chars().next().map(|c| c.to_string())
         })

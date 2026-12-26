@@ -1,13 +1,13 @@
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::link_inbox::raise_main_window;
 use gpui_kit::component::button::ButtonVariant;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::state::Session;
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::state::Session;
 
 pub(crate) type ExitAfterStop = Box<dyn Fn(&mut Window, &mut App)>;
 
@@ -49,7 +49,7 @@ fn exporting(session: &Session) -> bool {
         || (settings.rich_html_exports.iter()).any(|export| export.outcome().is_none())
 }
 
-impl QuillApp {
+impl OxiApp {
     fn all_sessions(&self) -> impl Iterator<Item = &Session> {
         let background = self.background.clients().iter();
         self.session()

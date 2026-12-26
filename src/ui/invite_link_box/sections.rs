@@ -4,7 +4,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::{CustomBox, InviteLinkBox};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::os_open::open_link_in;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::input::Input;
@@ -12,13 +12,13 @@ use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::invite_link_form::{
+use oxi::invite_link_form::{
     DAY, Expire, ExpireOption, HOUR, InviteLinkForm, STARS_USD_RATE_DEFAULT, SubscriptionToggle,
     Usage, UsageOption, expire_options, stars_amount, stars_usd, usage_options,
 };
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::local_time::now_unix;
-use quill::premium_hub::group_digits;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::local_time::now_unix;
+use oxi::premium_hub::group_digits;
 
 /// `lng_group_invite_subscription_about_url`.
 const STARS_TERMS_URL: &str = "https://telegram.org/tos/stars";
@@ -74,7 +74,7 @@ fn approval_about(form: &InviteLinkForm) -> &'static str {
     tr(key)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn invite_link_box_body(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let link_box = self.invite_link_box()?;
         let form = &link_box.form;
@@ -167,7 +167,7 @@ impl QuillApp {
     }
 }
 
-fn invite_link_expire(form: &InviteLinkForm, cx: &mut Context<QuillApp>) -> Div {
+fn invite_link_expire(form: &InviteLinkForm, cx: &mut Context<OxiApp>) -> Div {
     let options = expire_options(form.expire, now_unix());
     let selected = options
         .iter()
@@ -200,7 +200,7 @@ fn invite_link_expire(form: &InviteLinkForm, cx: &mut Context<QuillApp>) -> Div 
         .child(about(tr(keys::GROUP_INVITE_EXPIRE_ABOUT), cx))
 }
 
-fn invite_link_usage(form: &InviteLinkForm, cx: &mut Context<QuillApp>) -> Div {
+fn invite_link_usage(form: &InviteLinkForm, cx: &mut Context<OxiApp>) -> Div {
     let options = usage_options(form.usage);
     let selected = options
         .iter()
@@ -233,7 +233,7 @@ fn invite_link_usage(form: &InviteLinkForm, cx: &mut Context<QuillApp>) -> Div {
         .child(about(tr(keys::GROUP_INVITE_USAGE_ABOUT), cx))
 }
 
-fn invite_link_approval(form: &InviteLinkForm, cx: &mut Context<QuillApp>) -> Div {
+fn invite_link_approval(form: &InviteLinkForm, cx: &mut Context<OxiApp>) -> Div {
     let label = if form.facts.group {
         tr(keys::GROUP_INVITE_REQUEST_APPROVE)
     } else {

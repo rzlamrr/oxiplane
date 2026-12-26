@@ -7,7 +7,7 @@
 use super::series::{Point, points};
 use gpui_kit::component::slider::{SliderEvent, SliderState, SliderValue};
 use gpui_kit::*;
-use quill::stat_chart::{ChartKind, StatChart, local_zoom_window, toggle_line};
+use oxi::stat_chart::{ChartKind, StatChart, local_zoom_window, toggle_line};
 use std::cell::Cell;
 use std::rc::Rc;
 

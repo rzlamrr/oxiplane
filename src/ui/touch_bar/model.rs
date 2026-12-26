@@ -12,10 +12,10 @@
 //!
 //! The AppKit side (`mac`) only mirrors this model.
 
-use quill::emoji_catalog::{CATEGORIES, RECENT_LIMIT, catalog};
-use quill::ids::{ChatId, FileId};
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::StickerItem;
+use oxi::emoji_catalog::{CATEGORIES, RECENT_LIMIT, catalog};
+use oxi::ids::{ChatId, FileId};
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::StickerItem;
 use std::path::PathBuf;
 
 /// tdesktop `kCircleDiameter`: the height of every item, the side of a
@@ -437,7 +437,7 @@ pub(crate) fn sticker_items(
 }
 
 /// tdesktop `AppendEmojiPacks`: the recently used emoji, then each
-/// category under its title (Quill's catalog and categories, without the
+/// category under its title (Oxiplane's catalog and categories, without the
 /// skin tone variants, as in the emoji panel).
 pub(crate) fn emoji_items(recent: &[String]) -> Vec<PickerItem> {
     let mut items = vec![PickerItem::Title(tr(keys::Q_MISC_RECENTLY_USED).into())];

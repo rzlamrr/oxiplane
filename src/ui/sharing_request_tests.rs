@@ -1,33 +1,33 @@
 use super::{ADA_LIVE_REQUEST, CHAT};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::EnableSharing;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::EnableSharing;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-sharing-request")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -54,7 +54,7 @@ fn click(vcx: &mut VisualTestContext, selector: &'static str) {
     frames(vcx);
 }
 
-fn apply(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, updates: &[String]) {
+fn apply(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, updates: &[String]) {
     app.update_in(vcx, |app, _, cx| {
         let Some(session) = app.demo_session.as_mut() else {
             return;
@@ -122,7 +122,7 @@ fn the_request_box_opens_from_state_and_cancel_closes_it(cx: &mut TestAppContext
     let (app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
-    let ask = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let ask = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update_in(vcx, |app, _, cx| {
             if let Some(session) = app.demo_session.as_mut() {
                 session.groups.private_sharing.enable = EnableSharing::AskToRequest(ChatId(CHAT));
@@ -131,10 +131,10 @@ fn the_request_box_opens_from_state_and_cancel_closes_it(cx: &mut TestAppContext
         });
         frames(vcx);
     };
-    let open = |shell: &Entity<QuillShell>, vcx: &mut VisualTestContext| {
+    let open = |shell: &Entity<OxiShell>, vcx: &mut VisualTestContext| {
         shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
     };
-    let request_box = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let request_box = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session()
                 .and_then(|s| s.groups.private_sharing.request_box_chat())

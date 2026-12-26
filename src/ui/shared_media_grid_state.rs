@@ -9,7 +9,7 @@
 
 use gpui_kit::component::*;
 use gpui_kit::{Point, ScrollHandle, px};
-use quill::state::{SharedMediaTab, SharedMediaTabState};
+use oxi::state::{SharedMediaTab, SharedMediaTabState};
 use std::cell::Cell;
 
 /// What identifies the list a tab shows: its chat, the date it was
@@ -27,7 +27,7 @@ pub(crate) struct PageKey {
 }
 
 impl PageKey {
-    pub(crate) fn of(chat: Option<quill::ids::ChatId>, state: &SharedMediaTabState) -> Self {
+    pub(crate) fn of(chat: Option<oxi::ids::ChatId>, state: &SharedMediaTabState) -> Self {
         use std::hash::{Hash, Hasher};
         let mut query = std::collections::hash_map::DefaultHasher::new();
         state.query.hash(&mut query);
@@ -125,7 +125,7 @@ impl SharedMediaGridUi {
 mod tests {
     use super::{PageKey, SharedMediaGridUi};
     use gpui_kit::{Point, px};
-    use quill::state::SharedMediaTab;
+    use oxi::state::SharedMediaTab;
 
     fn key(chat: i64) -> PageKey {
         PageKey {
@@ -167,11 +167,11 @@ mod tests {
     /// tabs: the list starts at the top.
     #[test]
     fn a_reopened_gallery_of_the_same_chat_is_a_new_page() {
-        use quill::state::SharedMediaTabState;
+        use oxi::state::SharedMediaTabState;
         let ui = SharedMediaGridUi::new();
         let tab = SharedMediaTab::Files;
         let mut state = SharedMediaTabState::default();
-        let chat = Some(quill::ids::ChatId(1));
+        let chat = Some(oxi::ids::ChatId(1));
         let Some(scroll) = ui.list_scroll(tab, PageKey::of(chat, &state)) else {
             panic!("the Files tab has a list");
         };
@@ -187,11 +187,11 @@ mod tests {
     /// search is another list.
     #[test]
     fn the_same_list_keeps_its_place_when_its_newest_item_goes() {
-        use quill::state::SharedMediaTabState;
+        use oxi::state::SharedMediaTabState;
         let ui = SharedMediaGridUi::new();
         let tab = SharedMediaTab::Files;
         let mut state = SharedMediaTabState::default();
-        let chat = Some(quill::ids::ChatId(1));
+        let chat = Some(oxi::ids::ChatId(1));
         let Some(scroll) = ui.list_scroll(tab, PageKey::of(chat, &state)) else {
             panic!("the Files tab has a list");
         };

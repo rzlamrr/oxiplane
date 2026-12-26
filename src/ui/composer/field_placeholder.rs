@@ -8,11 +8,11 @@
 
 use super::*;
 use gpui_kit::component::input::TextareaState;
-use quill::composer::{ComposerPlaceholder, PlaceholderFacts, inline_bot_hint};
-use quill::lang::{keys, tr};
-use quill::state::InlineBotResolve;
+use oxi::composer::{ComposerPlaceholder, PlaceholderFacts, inline_bot_hint};
+use oxi::lang::{keys, tr};
+use oxi::state::InlineBotResolve;
 
-impl QuillApp {
+impl OxiApp {
     /// What the open chat says about the field.
     fn placeholder_facts(&self) -> PlaceholderFacts {
         let Some(session) = self.session() else {
@@ -52,7 +52,7 @@ impl QuillApp {
         let hidden = self
             .message_ui
             .collapsed_keyboards
-            .contains(&quill::ids::ChatMessage::new(chat, message));
+            .contains(&oxi::ids::ChatMessage::new(chat, message));
         (!hidden || keyboard.force_reply).then_some(message)
     }
 
@@ -64,7 +64,7 @@ impl QuillApp {
             let hidden = self
                 .message_ui
                 .collapsed_keyboards
-                .contains(&quill::ids::ChatMessage::new(chat, message));
+                .contains(&oxi::ids::ChatMessage::new(chat, message));
             return if hidden && !keyboard.force_reply {
                 String::new()
             } else {

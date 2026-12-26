@@ -1,5 +1,5 @@
 //! Asks for the stickers of the standard reactions on screen
-//! (`quill::reaction_art`). Their files download when a chip draws them.
+//! (`oxi::reaction_art`). Their files download when a chip draws them.
 #![deny(clippy::indexing_slicing)]
 
 use super::{ConnectDriver, ConnectSendError, JsonSender};

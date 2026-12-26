@@ -7,13 +7,13 @@ use super::*;
 use crate::ui::chat_theme::{danger, success};
 use crate::ui::earn_state::{AskBoostReason, TxBox};
 use crate::ui::os_open::open_link_in;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
-use quill::boost_box::BoostCounters;
-use quill::lang::{keys, tr, tr_with, trn};
+use oxi::boost_box::BoostCounters;
+use oxi::lang::{keys, tr, tr_with, trn};
 
 /// tdesktop `lng_channel_earn_learn_coin_link`.
 const TON_BLOG_URL: &str = "https://telegram.org/blog/monetization-for-channels";
@@ -28,20 +28,20 @@ fn diamonds_toast(count: u32) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn close_earn_learn(&mut self, cx: &mut Context<Self>) {
         self.earn.learn = None;
         cx.notify();
     }
 
     pub(super) fn build_earn_learn_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EarnLearn, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EarnLearn, |this, _, cx| {
                 this.close_earn_learn(cx);
             });
         app.update(cx, |this, cx| {
@@ -170,13 +170,13 @@ impl QuillApp {
 
     /// A TON history row's box (tdesktop `detailsBox`).
     pub(super) fn build_earn_ton_tx_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EarnTonTx, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EarnTonTx, |this, _, cx| {
                 this.close_earn_tx(cx);
             });
         app.update(cx, |this, cx| {
@@ -241,13 +241,13 @@ impl QuillApp {
 
     /// A Stars history row's receipt (tdesktop `ReceiptCreditsBox`).
     pub(super) fn build_earn_star_tx_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EarnStarTx, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EarnStarTx, |this, _, cx| {
                 this.close_earn_tx(cx);
             });
         app.update(cx, |this, cx| {
@@ -279,7 +279,7 @@ impl QuillApp {
         if let Some(live) = self.live.as_mut()
             && live
                 .driver
-                .fetch_chat_boost_link(quill::ids::ChatId(chat_id))
+                .fetch_chat_boost_link(oxi::ids::ChatId(chat_id))
                 .is_err()
         {
             self.set_note(StatusNote::error(tr(keys::Q_MONEY_COULDNT_LOAD_THE_PAGE)));
@@ -295,13 +295,13 @@ impl QuillApp {
     /// "Boost Channel": the level "Switch Off Ads" needs and the link to
     /// share (tdesktop `AskBoostBox`).
     pub(super) fn build_earn_ask_boost_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EarnAskBoost, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EarnAskBoost, |this, _, cx| {
                 this.close_earn_ask_boost(cx);
             });
         app.update(cx, |this, cx| {
@@ -405,27 +405,27 @@ impl QuillApp {
 
 crate::ui::shell::register_dialogs! {
     /// The Monetization page's "Learn more" box.
-    EarnLearn => DialogSpec::new(7610, |app| app.earn.learn.is_some(), QuillApp::build_earn_learn_dialog)
+    EarnLearn => DialogSpec::new(7610, |app| app.earn.learn.is_some(), OxiApp::build_earn_learn_dialog)
     .close(|app, _, cx| app.close_earn_learn(cx)),
     /// A TON transaction's details.
     EarnTonTx => DialogSpec::new(
         7611,
         |app| app.earn.tx_box.ton().is_some(),
-        QuillApp::build_earn_ton_tx_dialog,
+        OxiApp::build_earn_ton_tx_dialog,
     )
     .close(|app, _, cx| app.close_earn_tx(cx)),
     /// A Stars transaction's receipt from a revenue page.
     EarnStarTx => DialogSpec::new(
         7613,
         |app| app.earn.tx_box.star().is_some(),
-        QuillApp::build_earn_star_tx_dialog,
+        OxiApp::build_earn_star_tx_dialog,
     )
     .close(|app, _, cx| app.close_earn_tx(cx)),
     /// The boost box of a locked "Switch Off Ads".
     EarnAskBoost => DialogSpec::new(
         7614,
         |app| app.earn.ask_boost.is_some(),
-        QuillApp::build_earn_ask_boost_dialog,
+        OxiApp::build_earn_ask_boost_dialog,
     )
     .close(|app, _, cx| app.close_earn_ask_boost(cx)),
 }

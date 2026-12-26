@@ -18,7 +18,7 @@ pub struct TonWalletTransfer {
     /// Nano-units; negative for an outgoing transfer.
     pub amount: i64,
     pub comment: String,
-    /// The comment is encrypted for the wallets' keys, which Quill never
+    /// The comment is encrypted for the wallets' keys, which Oxiplane never
     /// holds, so it is never shown.
     pub is_comment_encrypted: bool,
 }
@@ -84,7 +84,7 @@ pub enum TonConnectRequestState {
 }
 
 /// `messageTonConnectRequest` (td_api.tl:5878): a dApp request that only
-/// the user's official app can answer. Quill never claims or answers it.
+/// the user's official app can answer. Oxiplane never claims or answers it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TonConnectRequest {
     pub session_id: i64,

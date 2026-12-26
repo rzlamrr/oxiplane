@@ -29,11 +29,11 @@ pub struct ReleaseAsset {
 }
 
 pub fn binary_asset_name() -> String {
-    format!("quill-{}-{}", std::env::consts::OS, std::env::consts::ARCH)
+    format!("oxi-{}-{}", std::env::consts::OS, std::env::consts::ARCH)
 }
 
 /// The release asset the in-app updater downloads: the whole package users
-/// download too (the Linux tarball, the Windows zip, the macOS `Quill.app`
+/// download too (the Linux tarball, the Windows zip, the macOS `Oxiplane.app`
 /// zip), so the bundled TDLib, call, FFmpeg and OpenSSL libraries always
 /// match the new executable. Other platforms have no package.
 pub fn update_asset_name() -> String {
@@ -48,13 +48,13 @@ pub fn update_asset_name() -> String {
 }
 
 /// Test installs of the self-updater read a local release fixture instead
-/// of GitHub: `QUILL_UPDATE_FIXTURE_URL=http://127.0.0.1:<port>` serves
+/// of GitHub: `OXI_UPDATE_FIXTURE_URL=http://127.0.0.1:<port>` serves
 /// `latest.json`, `releases.json` and `download/<tag>/<asset>`. Only test
 /// and screenshot builds read the variable; release builds have no such
 /// switch and only ever speak HTTPS to GitHub.
 #[cfg(feature = "demo-capture")]
 pub(crate) fn fixture_base() -> Option<String> {
-    std::env::var("QUILL_UPDATE_FIXTURE_URL")
+    std::env::var("OXI_UPDATE_FIXTURE_URL")
         .ok()
         .filter(|url| local_fixture_url(url))
         .map(|url| url.trim_end_matches('/').to_string())
@@ -162,7 +162,7 @@ pub fn progress_text(ready: u64, total: u64) -> String {
     format!("{} / {} MB", tenths(ready.min(total)), tenths(total))
 }
 
-/// Whether the "Updated to Quill X" banner is still drawn.
+/// Whether the "Updated to Oxiplane X" banner is still drawn.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum ChangelogBanner {
     #[default]
@@ -209,7 +209,7 @@ pub enum UpdateState {
     Checking(Job),
     Available(ReleaseInfo),
     Downloading(ReleaseInfo, DownloadProgress, Job),
-    /// The helper took over and Quill is quitting; the job is the watch that
+    /// The helper took over and Oxiplane is quitting; the job is the watch that
     /// ends the stage in `InstallFailed` when the quit never lands.
     Installing(ReleaseInfo, Job),
     DownloadFailed(ReleaseInfo, &'static str),
@@ -220,7 +220,7 @@ pub enum UpdateState {
     Installed(ReleaseInfo, ChangelogBanner),
     /// Downloaded and verified in the background ("Install updates
     /// automatically"); the path is the install plan, applied the next time
-    /// Quill starts or when the user presses "Restart to update".
+    /// Oxiplane starts or when the user presses "Restart to update".
     Staged(ReleaseInfo, std::path::PathBuf),
     UpToDate,
     NoRelease,
@@ -575,7 +575,7 @@ mod tests {
             };
             assert!(info.asset.is_none());
         }
-        downloadable["assets"][0]["name"] = json!("quill-other-platform");
+        downloadable["assets"][0]["name"] = json!("oxi-other-platform");
         let UpdateState::Available(info) =
             interpret_release(200, downloadable.to_string().as_bytes(), "0.1.0")
         else {

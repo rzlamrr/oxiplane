@@ -122,7 +122,7 @@ pub struct AttachmentExtras {
     pub cover: Option<PathBuf>,
     /// What the video editor did to the file.
     pub video: VideoPrep,
-    /// The thumbnail Quill made for a picture sent as a file
+    /// The thumbnail Oxiplane made for a picture sent as a file
     /// (`inputDocument.thumbnail`; tdesktop `FinalizeFileThumbnail`).
     pub file_thumbnail: Option<FileThumbnail>,
     /// What was done to the picture so that it can go out.
@@ -285,7 +285,7 @@ pub const FILE_THUMBNAIL_SIDE: u32 = 320;
 
 /// tdesktop `FileThumbnailUploadRequired`: Telegram makes the thumbnail
 /// itself only for small JPEG, GIF, PNG and WebP files (and MP4 videos), so
-/// any other picture sent as a file uploads one Quill made.
+/// any other picture sent as a file uploads one Oxiplane made.
 pub fn file_thumbnail_upload_required(path: &Path, size: u64) -> bool {
     const SERVER_THUMBNAIL_MAX: u64 = 5 * 1024 * 1024;
     let extension = path
@@ -438,7 +438,7 @@ pub fn scaled_photo_for_send(
         .and_then(|ext| ext.to_str())
         .is_some_and(|ext| ext.eq_ignore_ascii_case("png"));
     let stamp = crate::scratch::unique_stamp();
-    let dir = crate::scratch::temp_work_dir("quill-send-photos");
+    let dir = crate::scratch::temp_work_dir("oxi-send-photos");
     let output = dir.join(format!("photo-{stamp}.{}", if png { "png" } else { "jpg" }));
     let mut command = crate::media_tools::command("ffmpeg");
     command.args(photo_scale_args(

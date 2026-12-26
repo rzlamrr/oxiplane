@@ -6,26 +6,26 @@
 //!   pressed).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::composer::ForwardDraft;
-use quill::ids::{ChatId, MessageId, TopicId};
+use oxi::composer::ForwardDraft;
+use oxi::ids::{ChatId, MessageId, TopicId};
 
 register_demos![
     DemoSpec::chats(
         "ready-story-repost-box",
         "screenshot demo — the share box of a channel post with Repost to Story"
     )
-    .setup(QuillApp::demo_story_repost_box),
+    .setup(OxiApp::demo_story_repost_box),
     DemoSpec::chats(
         "ready-story-repost",
         "screenshot demo — a channel post reposted into the story editor"
     )
-    .setup(QuillApp::demo_story_repost),
+    .setup(OxiApp::demo_story_repost),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_story_repost_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.demo_post_summary(window, cx);
         if let Some(draft) =

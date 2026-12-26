@@ -10,7 +10,7 @@ use replay_common::*;
 #[test]
 fn replay_chat_ttl_initial_and_live_update() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -65,7 +65,7 @@ fn replay_chat_ttl_initial_and_live_update() {
 #[test]
 fn replay_chat_ttl_service_message_row() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -82,7 +82,7 @@ fn replay_chat_ttl_service_message_row() {
     let row = history.messages.get(&701).expect("service row in history");
     assert!(matches!(
         row.content,
-        quill::telegram::envelope::MessageContent::ChatTtlChanged { secs: 3600 }
+        oxi::telegram::envelope::MessageContent::ChatTtlChanged { secs: 3600 }
     ));
 }
 
@@ -92,7 +92,7 @@ fn replay_chat_ttl_service_message_row() {
 #[test]
 fn replay_chat_ttl_auto_delete_in_and_delete() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -109,7 +109,7 @@ fn replay_chat_ttl_auto_delete_in_and_delete() {
     let row = history.messages.get(&702).expect("message in history");
     let auto_delete = row.auto_delete.expect("auto_delete_in parsed");
     assert_eq!(auto_delete.expires_in_ms, 3_595_500);
-    assert!(row.has_live_auto_delete(quill::state::unix_ms_now()));
+    assert!(row.has_live_auto_delete(oxi::state::unix_ms_now()));
 
     // TDLib deletes the row when the timer fires — normal path.
     apply_all_seq(
@@ -121,5 +121,5 @@ fn replay_chat_ttl_auto_delete_in_and_delete() {
         ],
     );
     let history = session.histories.get(&31).unwrap();
-    assert!(!history.contains(quill::ids::MessageId(702)));
+    assert!(!history.contains(oxi::ids::MessageId(702)));
 }

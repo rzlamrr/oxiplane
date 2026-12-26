@@ -11,7 +11,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-// Quill.app plays with AVPlayer, so the macOS FFmpeg has no dav1d.
+// Oxiplane.app plays with AVPlayer, so the macOS FFmpeg has no dav1d.
 #[cfg(not(target_os = "macos"))]
 mod av1;
 mod decode_panic;
@@ -484,7 +484,7 @@ fn the_sound_buffer_is_bounded() {
 }
 
 // ---- The real decoder (skipped where the quillvideo shim isn't installed;
-// set QUILL_VIDEO_LIB to run these against a build of it). ----
+// set OXI_VIDEO_LIB to run these against a build of it). ----
 
 fn fixture(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -493,7 +493,7 @@ fn fixture(name: &str) -> PathBuf {
 }
 
 /// Whether the real decoder can run. Without it these tests skip, unless
-/// `QUILL_REQUIRE_VIDEO_LIB=1` (the CI jobs that build the shim set it),
+/// `OXI_REQUIRE_VIDEO_LIB=1` (the CI jobs that build the shim set it),
 /// which turns the skip into a failure.
 fn decoder() -> bool {
     if super::available() {
@@ -506,8 +506,8 @@ fn decoder() -> bool {
         "quillvideo is out of date ({reason})"
     );
     assert!(
-        !require_video_lib(std::env::var_os("QUILL_REQUIRE_VIDEO_LIB").as_deref()),
-        "QUILL_REQUIRE_VIDEO_LIB=1 but quillvideo is not available ({reason})"
+        !require_video_lib(std::env::var_os("OXI_REQUIRE_VIDEO_LIB").as_deref()),
+        "OXI_REQUIRE_VIDEO_LIB=1 but quillvideo is not available ({reason})"
     );
     eprintln!("skipping: quillvideo not available ({reason})");
     false
@@ -518,7 +518,7 @@ fn require_video_lib(value: Option<&std::ffi::OsStr>) -> bool {
 }
 
 #[test]
-fn only_quill_require_video_lib_1_requires_the_shim() {
+fn only_oxi_require_video_lib_1_requires_the_shim() {
     assert!(require_video_lib(Some("1".as_ref())));
     assert!(!require_video_lib(Some("0".as_ref())));
     assert!(!require_video_lib(Some("".as_ref())));
@@ -775,7 +775,7 @@ fn ffmpeg_opens_a_path_that_is_not_utf8() {
     if !decoder() {
         return;
     }
-    let dir = std::env::temp_dir().join(format!("quill-non-utf8-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-non-utf8-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let link = dir.join(std::ffi::OsStr::from_bytes(b"clip-\xff.mp4"));
     let _ = std::fs::remove_file(&link);

@@ -1,6 +1,6 @@
 //! HEIC / HEIF / AVIF through the system libheif, opened at run time
 //! (`libheif.so.1`, which GNOME, KDE and most distributions install for
-//! their own image viewers). Quill neither links nor ships libheif: without
+//! their own image viewers). Oxiplane neither links nor ships libheif: without
 //! it these files show their thumbnail and open in another app. libheif's
 //! AVIF support depends on how the distribution built it (dav1d or aom).
 //!

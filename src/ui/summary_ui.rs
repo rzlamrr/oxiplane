@@ -5,17 +5,17 @@
 //! the summary and the original text.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{accent, text_muted, text_on_fill};
 use super::pressable::PressableDiv;
 use super::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::{HistoryMessage, MessageSummary, Session, SummaryPress};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::{HistoryMessage, MessageSummary, Session, SummaryPress};
+use oxi::telegram::envelope::ChatKind;
 
 /// The summary button's look, from where the summary stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,7 +59,7 @@ pub(in crate::ui) fn summary_button(
     chat_id: ChatId,
     message_id: MessageId,
     session: Option<&Session>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let look = button_look(session, chat_id, message_id);
     let (icon, label) = match look {
@@ -103,7 +103,7 @@ pub(in crate::ui) fn summary_header(
     message: &HistoryMessage,
     on_fill: bool,
     session: Option<&Session>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     session?.shown_summary(message.chat_id, message.id)?;
     let (chat_id, message_id) = (message.chat_id, message.id);
@@ -169,7 +169,7 @@ pub(in crate::ui) fn summary_header(
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The summary button or the summary strip was pressed.
     pub(in crate::ui) fn press_message_summary(
         &mut self,
@@ -216,7 +216,7 @@ fn demo_press(session: &mut Session, chat_id: ChatId, message_id: MessageId) -> 
     }
     let text = session
         .loaded_message(chat_id, message_id)
-        .and_then(|message| quill::translate::translatable_content(&message.content))
+        .and_then(|message| oxi::translate::translatable_content(&message.content))
         .map(|(text, _)| demo_summary(text))
         .unwrap_or_default();
     let request = session.begin_summary(chat_id, message_id, None);

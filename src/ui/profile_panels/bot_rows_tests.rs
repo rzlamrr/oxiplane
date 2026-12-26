@@ -1,13 +1,13 @@
 //! The bot and channel action rows of the info panel, through the
 //! `ready-info-bot` and `ready-info-channel-left` demos.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -16,14 +16,14 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext, kind: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext, kind: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(kind);
     let handle = cx.open_window(size(px(1200.), px(1400.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -81,7 +81,7 @@ fn join_shows_on_an_unjoined_channel_and_goes_once_joined(cx: &mut TestAppContex
 /// with Retry, instead of "Loading…" for good; Join says whether it went.
 #[gpui_kit::test]
 fn the_add_bot_box_offers_retry_when_the_bots_details_did_not_load(cx: &mut TestAppContext) {
-    use quill::bot_invite::Invite;
+    use oxi::bot_invite::Invite;
     let (app, mut vcx) = open_demo(cx, "ready-info-bot");
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {

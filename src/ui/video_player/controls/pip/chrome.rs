@@ -21,12 +21,12 @@ use gpui_kit::component::slider::SliderState;
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::{Icon, Sizable as _};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::media_viewer::pip::layout::{
+use oxi::lang::{keys, tr};
+use oxi::media_viewer::pip::layout::{
     Control, FADE_MS, OverState, PLAYBACK_FONT, PLAYBACK_SKIP, PLAYBACK_TEXT_SKIP, PLAYBACK_WIDE,
     PressAction, line_height,
 };
-use quill::media_viewer::pip::panel::{PipRect, RectPart};
+use oxi::media_viewer::pip::panel::{PipRect, RectPart};
 use std::time::Duration;
 
 /// `mediaviewPipControlsFg`: the controls at rest (white at 0xd9).

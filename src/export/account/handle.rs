@@ -31,7 +31,7 @@ impl AccountExport {
         let progress = Arc::new(Mutex::new(AccountProgress::starting()));
         let worker_progress = progress.clone();
         let worker_folder = folder.clone();
-        crate::thread_guard::spawn_guarded("quill-export-account", move || {
+        crate::thread_guard::spawn_guarded("oxi-export-account", move || {
             let _settle = SettleOnPanic::new(
                 &worker_progress,
                 AccountProgress::is_settled,

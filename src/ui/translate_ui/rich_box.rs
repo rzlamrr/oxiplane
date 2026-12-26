@@ -4,7 +4,7 @@
 //! keep every file under 1000 lines.
 use super::dialog_state::{TranslateAsk, TranslateBox, TranslateStage};
 use super::{LONG_ORIGINAL, ORIGINAL_LINES, TranslateSource};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::message_text::{message_rich_block, rich_text_line};
 use crate::ui::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
@@ -14,13 +14,13 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::rich::RichDraft;
-use quill::state::{HistoryMessage, Translation};
-use quill::telegram::envelope::{ChatKind, MessageContent, RichMessageContent, effective_content};
-use quill::text::TextEntity;
-use quill::translate::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::rich::RichDraft;
+use oxi::state::{HistoryMessage, Translation};
+use oxi::telegram::envelope::{ChatKind, MessageContent, RichMessageContent, effective_content};
+use oxi::text::TextEntity;
+use oxi::translate::{
     TranslationTone, language_name, translatable_content, translatable_message_text,
 };
 use std::collections::HashMap;
@@ -33,7 +33,7 @@ fn tone_label(tone: TranslationTone) -> &'static str {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the message context menu should offer Translate for `message`
     /// (supports both text/caption and `MessageContent::RichMessage`).
     pub(in crate::ui) fn message_can_translate(
@@ -82,8 +82,8 @@ impl QuillApp {
             return;
         }
         let markup = self.composer_markup(cx);
-        let blocks = quill::rich::preview_blocks(&markup);
-        if quill::rich::input_rich_message(&blocks).is_none() {
+        let blocks = oxi::rich::preview_blocks(&markup);
+        if oxi::rich::input_rich_message(&blocks).is_none() {
             self.set_note(StatusNote::silent(tr(
                 keys::Q_CHAT_TYPE_SOMETHING_FIRST_THE_AI,
             )));

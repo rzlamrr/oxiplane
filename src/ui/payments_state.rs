@@ -4,7 +4,7 @@
 use super::*;
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// What the send-gift box and the resale buy step ask beside the message.
 /// One value, replaced whole when a box or step begins, so no choice of an
@@ -74,8 +74,8 @@ pub(crate) struct PaymentUi {
     /// last pressed when it appeared). It lives with the account on
     /// screen, so a switch drops it.
     pub(super) limit_toast: Option<(
-        quill::premium_limits::PremiumLimitKind,
-        Option<quill::ids::ChatId>,
+        oxi::premium_limits::PremiumLimitKind,
+        Option<oxi::ids::ChatId>,
     )>,
     pub(super) grams_withdraw_password: super::fragment_password::PasswordField,
     /// The transfer picker's people for the current search
@@ -84,7 +84,7 @@ pub(crate) struct PaymentUi {
         std::cell::RefCell<Option<super::gift_transfer_view::CandidateCache>>,
     /// Where card tokenization is sent instead of the provider (tests).
     pub(super) card_transport:
-        Option<std::sync::Arc<dyn quill::payment_card::transport::Transport>>,
+        Option<std::sync::Arc<dyn oxi::payment_card::transport::Transport>>,
 }
 
 /// The checkout, the receipt and the payments hub's boxes (Stars, Premium,
@@ -95,9 +95,9 @@ pub(crate) struct PaymentUi {
 /// through the old client.
 impl crate::ui::on_screen::Farewell for PaymentUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         window: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         app.close_payment_dialog(cx);
         app.close_payment_receipt(cx);
@@ -122,7 +122,7 @@ impl crate::ui::on_screen::Farewell for PaymentUi {
 }
 
 impl PaymentUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let pick_search = cx.new(|cx| {
             InputState::new(window, cx)
                 .placeholder(tr(keys::Q_MONEY_SEARCH))

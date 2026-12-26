@@ -8,9 +8,9 @@ use super::*;
 use crate::ui::pressable::action_row;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
-use quill::state::InfoPanelTarget;
+use oxi::state::InfoPanelTarget;
 
-impl QuillApp {
+impl OxiApp {
     /// The section, or `None` where tdesktop shows none (not the owner, a
     /// basic group, a channel's direct messages).
     pub(in crate::ui) fn community_manage_section(

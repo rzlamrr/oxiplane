@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Every library a Quill launch loads, merged with its startup trace marks.
+"""Every library a Oxiplane launch loads, merged with its startup trace marks.
 
     python3 -I scripts/launch-floor/dyld-timeline.py EXE OUT [--cold]
 
-Runs EXE (a bench bundle's Contents/MacOS/quill: those have no hardened
-runtime, so dyld reads DYLD_PRINT_LIBRARIES) with QUILL_STARTUP_TRACE, stamps
+Runs EXE (a bench bundle's Contents/MacOS/oxi: those have no hardened
+runtime, so dyld reads DYLD_PRINT_LIBRARIES) with OXI_STARTUP_TRACE, stamps
 each image dyld reports as it arrives, and writes OUT as one line per load or
 mark, in ms after exec. Loads arrive through a pipe, so a burst shares one
-stamp. Quill is asked to quit after 7 s through NSRunningApplication, the way
+stamp. Oxiplane is asked to quit after 7 s through NSRunningApplication, the way
 launch-bench.py quits it: a signal would leave a "closed unexpectedly" report
 for the account's next launch. Set TELEGRAM_API_ID and TELEGRAM_API_HASH (from
-quill.local.env) or the chats never load.
+oxi.local.env) or the chats never load.
 """
 import os
 import pathlib
@@ -24,7 +24,7 @@ import time
 def main():
     exe, out = sys.argv[1], pathlib.Path(sys.argv[2])
     trace = pathlib.Path(tempfile.mkdtemp()) / "trace.txt"
-    env = dict(os.environ, DYLD_PRINT_LIBRARIES="1", QUILL_STARTUP_TRACE=str(trace))
+    env = dict(os.environ, DYLD_PRINT_LIBRARIES="1", OXI_STARTUP_TRACE=str(trace))
     if "--cold" in sys.argv:
         subprocess.run(["sudo", "-n", "/usr/sbin/purge"], check=True)
         time.sleep(2)

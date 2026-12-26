@@ -1,4 +1,4 @@
-//! The tuning panel's live preview: the glass Quill really draws, over a
+//! The tuning panel's live preview: the glass Oxiplane really draws, over a
 //! loud scene (`preview_scene`) with two message bubbles, each piece built
 //! the way the app builds it: the chat list's segmented tabs with their glass selection,
 //! the floating date pill, a message context menu (`menu_surface`), the
@@ -10,7 +10,7 @@
 
 use super::preview_drag::PreviewPiece;
 use super::{GlassRole, GlassSurface as _};
-use crate::ui::QuillApp;
+use crate::ui::OxiApp;
 use crate::ui::chat_theme::{
     bg_bubble_incoming, bg_bubble_outgoing, danger_bright, text_menu, text_on_fill, text_primary,
 };
@@ -23,7 +23,7 @@ use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::component::{Icon, Sizable as _};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
+use oxi::lang::{Key, keys, tr};
 
 const HEIGHT: f32 = 380.0;
 /// The emoji bar's suggestions.
@@ -80,7 +80,7 @@ fn placed(piece: PreviewPiece, offset: Point<Pixels>) -> Stateful<Div> {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn glass_tuner_preview(&self, cx: &mut Context<Self>) -> AnyElement {
         let dark = cx.theme().background.l < 0.5;
         let layout = &self.preferences.glass_tuner.preview;

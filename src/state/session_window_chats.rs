@@ -2,7 +2,7 @@
 //!
 //! Telegram Desktop gives every separate chat window its own
 //! `SessionController` with its own active chat; the data (history,
-//! drafts, read state) is shared. Quill keeps one `Session`, so the main
+//! drafts, read state) is shared. Oxiplane keeps one `Session`, so the main
 //! window's chat stays `open_chat` and the chats shown in other windows are
 //! listed here. A window chat stays open in TDLib while the main window
 //! switches chats, its history pages apply whatever `open_chat` is, and its
@@ -303,7 +303,7 @@ impl WindowViews {
 
 /// The part of the session that is a window's view rather than the
 /// account's data: what the window looks at and the views layered on it.
-/// Telegram Desktop keeps these per `SessionController`; Quill keeps the
+/// Telegram Desktop keeps these per `SessionController`; Oxiplane keeps the
 /// main window's in `Session` and each chat window's in [`WindowViews`],
 /// exchanged into place by [`Session::enter_view`].
 #[derive(Debug, Default)]

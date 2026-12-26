@@ -2,12 +2,12 @@
 //! `Window::PasscodeLockWidget`): the Settings › Privacy dialog (turn on,
 //! change, turn off, auto-lock, Touch ID), the full-window lock screen, the
 //! chat-list lock button, auto-lock by idle time, and Cmd/Ctrl+L.
-//! The crypto lives in `quill::passcode`; see
+//! The crypto lives in `oxi::passcode`; see
 //! docs/decisions/codex-local-passcode.md.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -16,14 +16,14 @@ use gpui_kit::component::input::{Input, InputContentType, InputEvent, InputState
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr, tr_with};
-use quill::passcode::{
+use oxi::clock::Instant;
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::passcode::{
     self, AUTOLOCK_PRESETS, IdleTracker, MasterKey, PasscodeError, global_unlock,
 };
-use quill::platform::{MemorySecretStore, SecretStore, os_secret_store};
-use quill::settings::{list_accounts, safe_app_root};
+use oxi::platform::{MemorySecretStore, SecretStore, os_secret_store};
+use oxi::settings::{list_accounts, safe_app_root};
 use stages::LockState;
 pub(crate) use stages::{
     AutoLock, JobFate, JobKind, PasscodeBox, PasscodeJob, Shake, SystemUnlock,
@@ -47,15 +47,15 @@ pub(crate) struct PasscodeUi {
     /// A passcode is set (cached from `passcode.json`; refreshed after each
     /// change instead of read per frame).
     pub(crate) enabled: bool,
-    /// Whether Quill is locked (every window draws only the lock screen,
+    /// Whether Oxiplane is locked (every window draws only the lock screen,
     /// or nothing: `lock_layer`), with how many times it has locked. One
-    /// value, written only by `QuillApp::set_locked` (`set_lock_flag`).
+    /// value, written only by `OxiApp::set_locked` (`set_lock_flag`).
     lock_state: Rc<Cell<LockState>>,
     /// The account whose connection waits for the unlock: a locked start,
     /// or a reconnect asked under the lock. The unlock connects it only if
     /// it is still the account on screen, so a switch under the lock (the
     /// lock card's Answer) needs no hand clear.
-    pub(crate) connect_at_unlock: Option<quill::ids::AccountKey>,
+    pub(crate) connect_at_unlock: Option<oxi::ids::AccountKey>,
     /// The lock screen's extra: the system prompt to offer, or the Log
     /// out confirmation.
     pub(crate) screen: lock_screen::LockScreen,
@@ -83,8 +83,8 @@ pub(crate) struct PasscodeUi {
 }
 
 impl PasscodeUi {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
-        let field = |window: &mut Window, cx: &mut Context<QuillApp>, placeholder: &str| {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
+        let field = |window: &mut Window, cx: &mut Context<OxiApp>, placeholder: &str| {
             cx.new(|cx| {
                 InputState::new(window, cx)
                     .masked(true)
@@ -131,13 +131,13 @@ impl PasscodeUi {
         let lock_state = Rc::new(Cell::new(LockState::new(enabled)));
         lock_layer::install(lock_state.clone(), cx);
         if enabled {
-            quill::agent::access::set_paused_by_lock(true);
+            oxi::agent::access::set_paused_by_lock(true);
         }
         Self {
             enabled,
             lock_state,
             connect_at_unlock: if enabled {
-                root.as_deref().map(quill::settings::active_account)
+                root.as_deref().map(oxi::settings::active_account)
             } else {
                 None
             },
@@ -191,7 +191,7 @@ impl PasscodeUi {
         }
     }
 
-    /// Whether Quill is locked.
+    /// Whether Oxiplane is locked.
     pub(crate) fn is_locked(&self) -> bool {
         matches!(self.lock_state.get(), LockState::Locked { .. })
     }
@@ -201,7 +201,7 @@ impl PasscodeUi {
         self.lock_state.get().locks()
     }
 
-    /// Quill is locked now, or locked at some point since `count` was
+    /// Oxiplane is locked now, or locked at some point since `count` was
     /// read: what was parked then no longer applies.
     pub(crate) fn locked_since(&self, count: u64) -> bool {
         self.is_locked() || self.lock_state.get().locks() != count
@@ -260,7 +260,7 @@ fn error_text(err: &PasscodeError) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn passcode_root(&self) -> Option<PathBuf> {
         safe_app_root()
     }
@@ -271,8 +271,8 @@ impl QuillApp {
     }
 
     pub(crate) fn open_passcode(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Passcode,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Passcode,
         ) {
             return;
         }
@@ -383,7 +383,7 @@ impl QuillApp {
                 Ok(()) => {
                     this.account.passcode.enabled = true;
                     this.account.passcode.autolock_secs = passcode::DEFAULT_AUTOLOCK_SECS;
-                    quill::wake::PASSCODE.poke();
+                    oxi::wake::PASSCODE.poke();
                     this.goto_passcode_view(PasscodeView::Status, window, cx);
                     this.set_note(StatusNote::silent(tr(
                         keys::Q_PREFS_LOCAL_PASSCODE_TURNED_ON,
@@ -471,7 +471,7 @@ impl QuillApp {
             |this, result, window, cx| match result {
                 Ok(()) => {
                     this.account.passcode.enabled = false;
-                    quill::wake::PASSCODE.poke();
+                    oxi::wake::PASSCODE.poke();
                     this.account.passcode.system_unlock = SystemUnlock::Off;
                     this.goto_passcode_view(PasscodeView::Status, window, cx);
                     this.set_note(StatusNote::silent(tr(
@@ -516,7 +516,7 @@ impl QuillApp {
         }
         if self.save_passcode_setting(|root| passcode::set_autolock(root, secs).map(|_| ())) {
             self.account.passcode.autolock_secs = secs;
-            quill::wake::PASSCODE.poke();
+            oxi::wake::PASSCODE.poke();
         }
         cx.notify();
     }
@@ -565,8 +565,8 @@ impl QuillApp {
 
     /// Lock now (lock button, Cmd/Ctrl+L, tray, auto-lock).
     pub(crate) fn lock_by_passcode(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Lock,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Lock,
         ) {
             return;
         }
@@ -574,7 +574,7 @@ impl QuillApp {
             return;
         }
         // A Turn off or Change in flight would land under the lock: Turn
-        // off would leave Quill locked with no passcode to unlock it. The
+        // off would leave Oxiplane locked with no passcode to unlock it. The
         // lock waits for the job's answer.
         if self.account.passcode.job.is_running() {
             self.account.passcode.job.hold_lock();
@@ -617,7 +617,7 @@ impl QuillApp {
 
     fn lock_failed(&mut self, message: String, cx: &mut Context<Self>) {
         self.account.passcode.lock_error = lock_notice::LockNotice::Wrong(message);
-        quill::wake::PASSCODE.poke();
+        oxi::wake::PASSCODE.poke();
         self.account.passcode.shake.start();
         self.account.passcode.lock.refocus();
         cx.notify();
@@ -694,7 +694,7 @@ impl QuillApp {
         if self.account.passcode.job.is_running() {
             return;
         }
-        let prompt = super::system_unlock::authenticate(tr(keys::Q_PREFS_UNLOCK_QUILL));
+        let prompt = super::system_unlock::authenticate(tr(keys::Q_PREFS_UNLOCK_OXI));
         self.spawn_system_unlock_wait(prompt, master, window, cx);
     }
 
@@ -702,7 +702,7 @@ impl QuillApp {
     /// Returns how long to sleep before the next check: until the lock
     /// deadline (re-read from the idle time then, so activity re-arms it),
     /// a second during a flood countdown, or `None` when there is nothing
-    /// to time and the task parks until [`quill::wake::PASSCODE`].
+    /// to time and the task parks until [`oxi::wake::PASSCODE`].
     pub(crate) fn passcode_tick(&mut self, cx: &mut Context<Self>) -> Option<Duration> {
         let ui = &mut self.account.passcode;
         if ui.is_locked() {
@@ -742,7 +742,7 @@ impl QuillApp {
             // Parked: nothing to time, so the next tick follows a long gap.
             let mut parked = true;
             loop {
-                let seen = quill::wake::PASSCODE.epoch();
+                let seen = oxi::wake::PASSCODE.epoch();
                 let step = this.update(cx, |this, cx| {
                     if parked {
                         this.account.passcode.idle.reset();
@@ -757,7 +757,7 @@ impl QuillApp {
                 // the long timeout is only a safety net.
                 super::wake_wait::sleep_or_wake(
                     cx.background_executor(),
-                    &quill::wake::PASSCODE,
+                    &oxi::wake::PASSCODE,
                     seen,
                     wait.unwrap_or(Duration::from_secs(300)),
                 )
@@ -767,7 +767,7 @@ impl QuillApp {
         self.account.passcode.autolock = AutoLock::Watching { _task: task };
     }
 
-    /// Tray "Lock Quill": lock, or show the passcode settings when none
+    /// Tray "Lock Oxiplane": lock, or show the passcode settings when none
     /// is set yet.
     pub fn lock_from_tray(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.account.passcode.enabled {
@@ -786,8 +786,8 @@ impl QuillApp {
             .icon(gpui_kit::assets::IconName::Lock)
             .ghost()
             .with_size(self.control_size())
-            .tooltip(tr(keys::Q_PREFS_LOCK_QUILL))
-            .accessibility_label(tr(keys::Q_PREFS_LOCK_QUILL))
+            .tooltip(tr(keys::Q_PREFS_LOCK_OXI))
+            .accessibility_label(tr(keys::Q_PREFS_LOCK_OXI))
             .on_click(cx.listener(|this, _, _, cx| this.lock_by_passcode(cx)))
             .into_any_element()
     }
@@ -798,7 +798,7 @@ impl QuillApp {
         self.account.passcode.lock.frame(locked, window, cx);
         self.account.passcode.shake.settle();
         if locked {
-            // The prompt waits for Quill to be the app in front: it would
+            // The prompt waits for Oxiplane to be the app in front: it would
             // otherwise open over whatever else is active.
             if window.is_window_active() && self.account.passcode.screen.take_system_offer() {
                 self.unlock_with_system(window, cx);
@@ -848,7 +848,7 @@ impl QuillApp {
                 div()
                     .text_sm()
                     .text_color(muted)
-                    .child(tr(keys::Q_PREFS_UNLOCK_QUILL_TO_CONTINUE)),
+                    .child(tr(keys::Q_PREFS_UNLOCK_OXI_TO_CONTINUE)),
             )
             .child(
                 div().w_full().relative().left(px(shake)).child(
@@ -966,7 +966,7 @@ crate::ui::shell::register_dialogs! {
     Passcode => DialogSpec::new(
         200,
         |app| app.account.passcode.is_open(),
-        QuillApp::build_passcode_dialog,
+        OxiApp::build_passcode_dialog,
     )
     .close(|app, window, cx| app.close_passcode(window, cx)),
 }

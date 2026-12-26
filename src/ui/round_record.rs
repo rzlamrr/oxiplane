@@ -3,13 +3,13 @@
 //! chat, with a shadow and a ring filling toward the 60 s limit.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::owned_image::OwnedImage;
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::{ActiveTheme, Sizable};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::video::ROUND_PREVIEW_SIDE;
+use oxi::lang::{keys, tr};
+use oxi::video::ROUND_PREVIEW_SIDE;
 use smallvec::SmallVec;
 use std::sync::Arc;
 
@@ -30,7 +30,7 @@ pub(super) struct RoundPreview {
     image: Option<OwnedImage>,
 }
 
-fn starting_camera_circle(cx: &mut Context<QuillApp>) -> AnyElement {
+fn starting_camera_circle(cx: &mut Context<OxiApp>) -> AnyElement {
     let theme = cx.theme();
     div()
         .id("round-record-starting")
@@ -63,7 +63,7 @@ fn starting_camera_circle(cx: &mut Context<QuillApp>) -> AnyElement {
 
 impl RoundPreview {
     /// Take the camera's newest frame when it is newer than the one shown.
-    fn take_latest(&mut self, frames: &quill::video::PreviewFrame) {
+    fn take_latest(&mut self, frames: &oxi::video::PreviewFrame) {
         if let Ok(latest) = frames.lock()
             && latest.0 != self.seq
             && let Some(buffer) =
@@ -77,7 +77,7 @@ impl RoundPreview {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The recording circle, while a video message records, in the window
     /// it belongs to (`chat_window::recording`): another window shows its
     /// own chat, with no camera over it.

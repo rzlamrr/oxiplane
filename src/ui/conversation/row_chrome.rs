@@ -10,7 +10,7 @@ pub(in crate::ui) struct ChromeInputs<'a> {
     pub(in crate::ui) wide: bool,
     /// The comment / reply thread the rows belong to: its replies to the
     /// root draw no reply strip.
-    pub(in crate::ui) thread: Option<&'a quill::state::ThreadView>,
+    pub(in crate::ui) thread: Option<&'a oxi::state::ThreadView>,
 }
 
 #[cfg(test)]
@@ -105,7 +105,7 @@ impl ChromeInputs<'_> {
         let sender_avatar = self
             .chat
             .is_some_and(|chat| {
-                quill::chat_wide::shows_sender_photo(&chat.kind, message.is_outgoing, self.wide)
+                oxi::chat_wide::shows_sender_photo(&chat.kind, message.is_outgoing, self.wide)
             })
             .then(|| {
                 if spot.next_same_sender {
@@ -205,7 +205,7 @@ pub(in crate::ui) struct ChromeMark {
     pub(super) revision: Option<u64>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// (ready-path revision, files asked for): a change remeasures the rows
     /// (media grew in place).
     pub(in crate::ui) fn history_media_signature(&self) -> (u64, usize) {
@@ -309,7 +309,7 @@ impl QuillApp {
         patches: Vec<RowPatch>,
         fresh: Vec<(usize, Option<RowChrome>)>,
         mark: ChromeMark,
-        started: quill::clock::Instant,
+        started: oxi::clock::Instant,
         cx: &mut Context<Self>,
     ) {
         self.history.chrome_epoch = mark.epoch;

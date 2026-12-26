@@ -1,21 +1,21 @@
 //! `ready-grams`: Settings → My Grams over the ready chat list, filled from
 //! the recorded `tonTransactions` fixture (injected, no live Telegram).
-//! `QUILL_DEMO_GRAMS` picks the view: unset or `overview` for the screen,
+//! `OXI_DEMO_GRAMS` picks the view: unset or `overview` for the screen,
 //! `receipt` for a gift sale's receipt, `settings` for the Settings list
 //! with the "My Grams" row, `withdraw` for Collect's password box and
 //! `withdraw-check` for its security check (no password set) and
 //! `loading-more` for the history with the next page on its way.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::seed_ready_chats_session;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::premium_hub::ton::{GramRevenue, GramWithdraw, parse_ton_transactions};
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::premium_hub::ton::{GramRevenue, GramWithdraw, parse_ton_transactions};
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -37,7 +37,7 @@ register_demos![
         seed_grams_session,
         "screenshot demo — My Grams: balance, Fragment top-up, withdrawal and history (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_grams),
+    .setup(OxiApp::demo_grams),
 ];
 
 /// The fixture page and a withdrawable revenue on the ready chat list.
@@ -67,13 +67,13 @@ pub(in crate::ui) fn seed_grams_session(sink: Arc<MemorySink>) -> Session {
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_grams(&mut self, _: &mut Window, cx: &mut Context<Self>) {
-        match std::env::var("QUILL_DEMO_GRAMS")
+        match std::env::var("OXI_DEMO_GRAMS")
             .unwrap_or_default()
             .as_str()
         {
-            "settings" => self.open_settings(Some(quill::settings_catalog::Page::Telegram), cx),
+            "settings" => self.open_settings(Some(oxi::settings_catalog::Page::Telegram), cx),
             "withdraw" => {
                 self.open_grams(cx);
                 self.start_grams_withdraw(cx);
@@ -88,8 +88,8 @@ impl QuillApp {
                 self.open_grams(cx);
                 if let Some(grams) = self.grams_mut() {
                     grams.next_offset = "more".into();
-                    grams.load = quill::gift_market::PageLoad::Loading {
-                        request: quill::ids::RequestId(0),
+                    grams.load = oxi::gift_market::PageLoad::Loading {
+                        request: oxi::ids::RequestId(0),
                         more: true,
                     };
                 }

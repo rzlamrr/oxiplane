@@ -6,38 +6,38 @@ use std::sync::Arc;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::state::DeepLinkAction;
-use quill::voice::VoiceCapture;
+use oxi::ids::ChatId;
+use oxi::state::DeepLinkAction;
+use oxi::voice::VoiceCapture;
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::links_state::PendingOpen;
 use crate::ui::recording_state::CaptureFor;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 
 const CHAT: ChatId = ChatId(11);
 const OTHER: ChatId = ChatId(12);
 
-fn open_chat(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_chat(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("demo app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("demo app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.select_listed_chat(CHAT, window, cx);
         app.recording.open_voice = Arc::new(|| {
-            let path = std::env::temp_dir().join("quill-lock-gate-test.ogg");
+            let path = std::env::temp_dir().join("oxi-lock-gate-test.ogg");
             Ok(VoiceCapture::preview(path, 1, vec![4]))
         });
     });
@@ -50,7 +50,7 @@ fn frame(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn lock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn lock(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.account.passcode.enabled = true;
         app.lock_by_passcode(cx);
@@ -61,7 +61,7 @@ fn lock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 #[gpui_kit::test]
 fn the_tray_toggles_change_nothing_while_locked(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_chat(cx);
-    let both = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let both = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             (
                 app.desktop_notifications_enabled(),
@@ -147,10 +147,10 @@ fn a_link_resolved_while_locked_opens_after_the_unlock(cx: &mut TestAppContext) 
 
 #[gpui_kit::test]
 fn a_mark_as_read_click_waits_for_the_unlock(cx: &mut TestAppContext) {
-    use quill::notify::NotificationAction;
-    use quill::notify_accounts::ChatClick;
+    use oxi::notify::NotificationAction;
+    use oxi::notify_accounts::ChatClick;
     let (app, mut vcx) = open_chat(cx);
-    let click = |app: &QuillApp| {
+    let click = |app: &OxiApp| {
         ChatClick::new(
             app.session().expect("session").account.clone(),
             OTHER,
@@ -180,10 +180,10 @@ fn a_mark_as_read_click_waits_for_the_unlock(cx: &mut TestAppContext) {
 /// with a running countdown, but not behind the lock screen.
 #[gpui_kit::test]
 fn the_self_destruct_tick_does_not_start_while_locked(cx: &mut TestAppContext) {
-    use quill::telegram::envelope::{MessageSelfDestruct, SelfDestructClock, SelfDestructKind};
+    use oxi::telegram::envelope::{MessageSelfDestruct, SelfDestructClock, SelfDestructKind};
     let (app, mut vcx) = open_chat(cx);
     app.update(&mut vcx, |app, _| {
-        let now = quill::state::unix_ms_now();
+        let now = oxi::state::unix_ms_now();
         let session = app.demo_session.as_mut().expect("demo session");
         let open = session.open_chat_id().expect("open chat");
         let history = session.histories.get_mut(&open.0).expect("history");
@@ -221,10 +221,10 @@ fn the_self_destruct_tick_does_not_start_while_locked(cx: &mut TestAppContext) {
 /// Sweep r3-11, 21-003: a hidden or minimized window gets no countdown tick.
 #[gpui_kit::test]
 fn the_self_destruct_tick_does_not_run_while_the_window_is_hidden(cx: &mut TestAppContext) {
-    use quill::telegram::envelope::{MessageSelfDestruct, SelfDestructClock, SelfDestructKind};
+    use oxi::telegram::envelope::{MessageSelfDestruct, SelfDestructClock, SelfDestructKind};
     let (app, mut vcx) = open_chat(cx);
     app.update(&mut vcx, |app, cx| {
-        let now = quill::state::unix_ms_now();
+        let now = oxi::state::unix_ms_now();
         let session = app.demo_session.as_mut().expect("demo session");
         let open = session.open_chat_id().expect("open chat");
         let history = session.histories.get_mut(&open.0).expect("history");

@@ -25,7 +25,7 @@ pub(super) fn step_target(chats: usize, open: Option<usize>, step: isize) -> Opt
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the chat `step` rows away from the open one in the list as
     /// currently shown (folder, filter and archive state included), stopping
     /// at the ends, and scroll the list so the new row is visible. With no

@@ -7,17 +7,17 @@
 //! reader sees of the history, so it never covers the header or composer.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::menu_surface::MenuSurface;
 use super::reaction_strip::StripState;
 use super::vanish::painted_now;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, ChatMessage, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::ReactionChoice;
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, ChatMessage, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::ReactionChoice;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -166,7 +166,7 @@ impl HoverButton {
 /// The window's pointer, for the button: registered by each paint of the
 /// history.
 pub(super) fn listen(
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     window_chat: Option<ChatId>,
     window: &mut Window,
     cx: &mut App,
@@ -200,7 +200,7 @@ pub(super) fn listen(
     });
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The message a button on the row `first` reacts to, and the id its
     /// bubble is painted under. `None`: that row gets no button.
     fn hover_reaction_message(&self, first: MessageId) -> Option<(ChatMessage, ChatMessage)> {
@@ -307,7 +307,7 @@ impl QuillApp {
         let view = self.history.viewport.get()?.readable;
         let session = self.session()?;
         let message = session.loaded_message(button.target.chat, button.target.message)?;
-        let right = quill::chat_wide::has_right_layout(message.is_outgoing, self.chat_wide());
+        let right = oxi::chat_wide::has_right_layout(message.is_outgoing, self.chat_wide());
         let fast_share = crate::ui::history::fast_share_shown(message, session);
         Some(Geometry::new(button.at, view, right, fast_share, count))
     }
@@ -649,8 +649,8 @@ impl QuillApp {
         let geometry = self.hover_reaction_geometry(button, items.len())?;
         let view = self.history.viewport.get()?.readable;
         let still = cx.reduce_motion()
-            || quill::power_saving::on(quill::power_saving::Flag::EmojiChat)
-            || quill::power_saving::on(quill::power_saving::Flag::EmojiReactions);
+            || oxi::power_saving::on(oxi::power_saving::Flag::EmojiChat)
+            || oxi::power_saving::on(oxi::power_saving::Flag::EmojiReactions);
         // No ticks come to a window out of focus: everything is at its end.
         let ticking = self.frame.window_active.get() || crate::ui::frame_clock::assume_active();
         let animate = !still && ticking;

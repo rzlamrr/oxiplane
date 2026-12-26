@@ -9,6 +9,15 @@ ra = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ra)
 
 
+class InstallNotes(unittest.TestCase):
+    def test_installers_belong_to_oxiplane(self):
+        self.assertNotIn("shinycake", ra.INSTALL)
+        self.assertNotIn("macOS", ra.INSTALL)
+        self.assertFalse(any("macos" in p["asset"] for p in ra.PACKAGES))
+        for script in ("windows-install.ps1", "linux-web-install.sh"):
+            self.assertIn(f"https://raw.githubusercontent.com/rzlamrr/oxiplane/main/scripts/{script}", ra.INSTALL)
+
+
 class DefuseMentions(unittest.TestCase):
     def test_bare_username_becomes_code(self):
         self.assertEqual(
@@ -27,13 +36,13 @@ class DefuseMentions(unittest.TestCase):
             self.assertEqual(ra.defuse_mentions(text), text)
 
     def test_keeps_changelog_credit(self):
-        line = "* Inline @gif results load at once by @shinycake in https://github.com/shinycake/quill/pull/880"
+        line = "* Inline @gif results load at once by @rzlamrr in https://github.com/rzlamrr/oxiplane/pull/880"
         self.assertEqual(
             ra.defuse_mentions(line),
-            "* Inline `@gif` results load at once by @shinycake in https://github.com/shinycake/quill/pull/880",
+            "* Inline `@gif` results load at once by @rzlamrr in https://github.com/rzlamrr/oxiplane/pull/880",
         )
 
-        first = "* @shinycake made their first contribution in https://github.com/shinycake/quill/pull/1"
+        first = "* @rzlamrr made their first contribution in https://github.com/rzlamrr/oxiplane/pull/1"
         self.assertEqual(ra.defuse_mentions(first), first)
 
     def test_keeps_curated_contributor_credits(self):
@@ -57,17 +66,17 @@ class ChangesSection(unittest.TestCase):
     def test_drops_owner_credit_and_keeps_contributors(self):
         changes = (
             "## What's Changed\n"
-            "* Story editor by @shinycake in https://github.com/shinycake/quill/pull/1532\n"
-            "* Add *BSDs support by @twiligion in https://github.com/shinycake/quill/pull/1552\n"
+            "* Story editor by @rzlamrr in https://github.com/rzlamrr/oxiplane/pull/1532\n"
+            "* Add *BSDs support by @twiligion in https://github.com/rzlamrr/oxiplane/pull/1552\n"
             "\n## New Contributors\n"
-            "* @twiligion made their first contribution in https://github.com/shinycake/quill/pull/1552"
+            "* @twiligion made their first contribution in https://github.com/rzlamrr/oxiplane/pull/1552"
         )
         self.assertEqual(
             ra.changes_section(changes, "v1"),
-            "* Story editor in https://github.com/shinycake/quill/pull/1532\n"
-            "* Add *BSDs support by @twiligion in https://github.com/shinycake/quill/pull/1552\n"
+            "* Story editor in https://github.com/rzlamrr/oxiplane/pull/1532\n"
+            "* Add *BSDs support by @twiligion in https://github.com/rzlamrr/oxiplane/pull/1552\n"
             "\n## New Contributors\n"
-            "* @twiligion made their first contribution in https://github.com/shinycake/quill/pull/1552",
+            "* @twiligion made their first contribution in https://github.com/rzlamrr/oxiplane/pull/1552",
         )
 
 

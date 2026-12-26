@@ -12,7 +12,7 @@
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// How close to the end of a list (in logical pixels) the next page is asked
 /// for.

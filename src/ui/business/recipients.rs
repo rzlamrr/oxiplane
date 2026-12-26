@@ -4,7 +4,7 @@
 //! yourself, up to 100, plus the chat types).
 
 use super::{PickerDraft, Recipients, View};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_row::chat_avatar;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -14,12 +14,12 @@ use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::business_bots::{bot_set_excluded, bot_set_included};
-use quill::business_settings::{BusinessChats, BusinessRecipients, ChatType, RECIPIENT_CHATS_MAX};
-use quill::folder_picker::{filter_chats, picker_counter};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::telegram::envelope::ChatKind;
+use oxi::business_bots::{bot_set_excluded, bot_set_included};
+use oxi::business_settings::{BusinessChats, BusinessRecipients, ChatType, RECIPIENT_CHATS_MAX};
+use oxi::folder_picker::{filter_chats, picker_counter};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::telegram::envelope::ChatKind;
 
 const AVATAR: f32 = 28.;
 
@@ -40,7 +40,7 @@ fn type_key(kind: ChatType) -> &'static str {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn business_recipients(&self, target: Recipients) -> Option<&BusinessRecipients> {
         let d = self.dialogs.business_dialog.as_ref()?;
         match target {
@@ -88,7 +88,7 @@ impl QuillApp {
         let roots = self.media_display_roots();
         let photo = self
             .session()
-            .and_then(|s| s.chat_photo_path(quill::ids::ChatId(chat_id)))
+            .and_then(|s| s.chat_photo_path(oxi::ids::ChatId(chat_id)))
             .and_then(|path| sandboxed_display_path(path, &roots));
         chat_avatar(title, photo.as_deref(), AVATAR).into_any_element()
     }

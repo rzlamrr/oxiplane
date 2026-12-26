@@ -1,13 +1,13 @@
 //! The message tools in the interface: the menu's Details page, Repeat
 //! Message and Forward for what Telegram does not forward, the progress bar
 //! of such a forward, and the switches. Message shots are in `shot`; the
-//! rules are `quill::oxi::{details, resend, tools}`.
+//! rules are `oxi::oxi::{details, resend, tools}`.
 #![deny(clippy::indexing_slicing)]
 
 pub(super) mod shot;
 mod shot_picture;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::context_menu_keys::{MenuKeyTarget as _, row_key};
 use super::menu_surface::{MenuRowCorners as _, RowHighlight as _};
 use super::message_menu_state::MessageMenuPage;
@@ -18,13 +18,13 @@ use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::button::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::connect::RepeatAs;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::oxi::details::{Detail, message_details};
-use quill::oxi::resend::{self, Job};
-use quill::oxi::tools::{self, ToolPrefs};
-use quill::state::HistoryMessage;
+use oxi::connect::RepeatAs;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::oxi::details::{Detail, message_details};
+use oxi::oxi::resend::{self, Job};
+use oxi::oxi::tools::{self, ToolPrefs};
+use oxi::state::HistoryMessage;
 
 /// Forward, where the menu's own row is not offered.
 const FORWARD: u8 = 50;
@@ -35,7 +35,7 @@ const SELECT: u8 = 70;
 /// "Details" closes the actions, above the audience.
 const DETAILS: u8 = 80;
 
-impl QuillApp {
+impl OxiApp {
     /// Startup: the saved switches take effect. Tests keep them off, each
     /// on its own thread.
     pub(super) fn install_tool_prefs() {

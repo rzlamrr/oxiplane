@@ -10,8 +10,8 @@ use crate::ui::user_error::user_error_for;
 use crate::ui::wallpaper::Wallpaper;
 use crate::ui::wallpaper_preview::PreviewSource;
 use gpui_kit::component::checkbox::Checkbox;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::Background;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::Background;
 
 /// Whether the gallery offers removing `background`: not the one in use
 /// and not one of Telegram's defaults (tdesktop shows the delete corner
@@ -20,7 +20,7 @@ pub(super) fn removable(background: &Background, in_use: Option<i64>) -> bool {
     !background.is_default && in_use != Some(background.id)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn appearance_telegram_wallpapers_section(
         &self,
         cx: &mut Context<Self>,
@@ -288,7 +288,7 @@ impl QuillApp {
     pub(in crate::ui) fn reload_account_wallpapers(&mut self, cx: &mut Context<Self>) {
         self.leave_wallpaper_gallery();
         if self.settings.open()
-            && self.settings.page() == Some(quill::settings_catalog::Page::Appearance)
+            && self.settings.page() == Some(oxi::settings_catalog::Page::Appearance)
         {
             self.retry_failed_wallpapers();
             self.ask_for_wallpapers(cx);
@@ -307,7 +307,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::removable;
-    use quill::telegram::envelope::{Background, BackgroundFill, BackgroundType};
+    use oxi::telegram::envelope::{Background, BackgroundFill, BackgroundType};
 
     fn bg(id: i64, is_default: bool) -> Background {
         Background {

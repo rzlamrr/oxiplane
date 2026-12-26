@@ -5,16 +5,16 @@
 //! email (`settings_cloud_password_login_email*.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::*;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Input, InputContentType, Textarea};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{TwofaNotice, format_reset_duration};
-use quill::telegram::envelope::PasswordState;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{TwofaNotice, format_reset_duration};
+use oxi::telegram::envelope::PasswordState;
 use zeroize::Zeroize;
 
 /// An inline confirmation on the recovery screen.
@@ -31,7 +31,7 @@ pub(crate) enum TwofaConfirm {
 }
 
 fn now_secs() -> i64 {
-    (quill::state::unix_ms_now() / 1000) as i64
+    (oxi::state::unix_ms_now() / 1000) as i64
 }
 
 fn muted_line(cx: &App, text: impl Into<SharedString>) -> Div {
@@ -45,7 +45,7 @@ fn heading(text: &'static str) -> Div {
     div().font_semibold().text_sm().child(text)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The one-time result line of a finished step (tdesktop's inform
     /// boxes), shown above the status screen.
     pub(super) fn twofa_notice_line(&self) -> Option<String> {

@@ -13,7 +13,7 @@ impl Session {
     /// A mini-app payload (`webAppInfo`, `webAppUrl`, `mainWebApp`,
     /// `foundWebApp`, `attachmentMenuBot`, `updateAttachmentMenuBots`,
     /// `customRequestResult`). Answers are matched by `@extra`, so only
-    /// Quill's own calls write the one-shot slots.
+    /// Oxiplane's own calls write the one-shot slots.
     pub(crate) fn apply_web_app_payload(
         &mut self,
         payload: BotsPayload,

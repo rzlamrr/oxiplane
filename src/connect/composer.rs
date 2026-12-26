@@ -54,7 +54,7 @@ impl<S: JsonSender> ConnectDriver<S> {
     }
 
     /// [`Self::note_composer_draft_in`] for either kind of content. A rich
-    /// draft with a block Quill cannot write back (media or buttons another
+    /// draft with a block Oxiplane cannot write back (media or buttons another
     /// app saved) is never saved: the save would drop that block.
     pub fn note_composer_content_in(
         &mut self,

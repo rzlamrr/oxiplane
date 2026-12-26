@@ -2,7 +2,7 @@
 //! `checkReadyUpdate()` before the app runs: a Ready update installs at the
 //! next launch, whatever the "update automatically" switch says by then).
 //!
-//! Quill stages the download with the install plan beside the install
+//! Oxiplane stages the download with the install plan beside the install
 //! directory (in a private per-user folder beside the bundle on macOS,
 //! `update_install::plans_dir`). Only files this user owns, in a folder no
 //! one else can write to, count (`update_files`). On launch, once this
@@ -147,9 +147,9 @@ fn any_live(files: &[(PathBuf, Kind)], now: SystemTime) -> (bool, Vec<claim::Cla
 /// What a start should do about updates staged beside `exe`.
 #[derive(Debug, PartialEq, Eq)]
 enum Start {
-    /// Open Quill.
+    /// Open Oxiplane.
     Run,
-    /// Exit: a helper is installing an update and starts Quill when done.
+    /// Exit: a helper is installing an update and starts Oxiplane when done.
     Exit,
 }
 
@@ -200,7 +200,7 @@ fn current_exe() -> Option<PathBuf> {
 }
 
 /// Called before the single-instance check: `true` while a helper installs
-/// an update beside this executable. That helper starts Quill when it is
+/// an update beside this executable. That helper starts Oxiplane when it is
 /// done, so this launch must not open it too (or hold the single-instance
 /// lock while the new version starts).
 pub fn update_in_progress() -> bool {
@@ -275,7 +275,7 @@ mod tests {
     }
 
     fn temp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("quill-staged-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-staged-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         fs::canonicalize(dir).unwrap()
@@ -289,7 +289,7 @@ mod tests {
     #[test]
     fn a_newer_staged_update_for_this_install_is_applied() {
         let dir = temp("newer");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let plan = stage(&dir, &exe, "999.0.0", "a");
         let (path, found) = pick(ready(&dir), &exe).unwrap();
         assert_eq!(path, plan);
@@ -300,7 +300,7 @@ mod tests {
     #[test]
     fn a_staged_update_that_is_not_newer_is_deleted() {
         let dir = temp("stale");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let plan = stage(&dir, &exe, "0.0.1", "a");
         assert!(pick(ready(&dir), &exe).is_none());
         assert!(!plan.exists());
@@ -311,7 +311,7 @@ mod tests {
     #[test]
     fn an_update_staged_for_another_install_is_deleted() {
         let dir = temp("foreign");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         stage(&dir, &dir.join("elsewhere"), "999.0.0", "a");
         assert!(pick(ready(&dir), &exe).is_none());
         assert!(!dir.join(format!("{TEMP_PREFIX}a.new")).exists());
@@ -321,7 +321,7 @@ mod tests {
     #[test]
     fn the_newest_of_several_staged_updates_wins_and_the_rest_are_deleted() {
         let dir = temp("several");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         stage(&dir, &exe, "998.0.0", "old");
         let newest = stage(&dir, &exe, "999.0.0", "new");
         let (path, _) = pick(ready(&dir), &exe).unwrap();
@@ -334,7 +334,7 @@ mod tests {
     #[test]
     fn a_staged_update_whose_files_are_gone_is_not_installed() {
         let dir = temp("gone");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let plan = stage(&dir, &exe, "999.0.0", "a");
         fs::remove_file(dir.join(format!("{TEMP_PREFIX}a.new"))).unwrap();
         let read = read_plan(&plan).unwrap();
@@ -345,7 +345,7 @@ mod tests {
     #[test]
     fn a_package_staged_without_a_manifest_is_not_installed() {
         let dir = temp("no-manifest");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let plan = stage(&dir, &exe, "999.0.0", "a");
         let mut read = read_plan(&plan).unwrap();
         read.bundle = true;
@@ -357,7 +357,7 @@ mod tests {
     #[test]
     fn a_start_with_nothing_staged_touches_nothing() {
         let dir = temp("nothing");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         fs::write(dir.join(format!("{TEMP_PREFIX}9-1.0.0-1.archive")), b"x").unwrap();
         let start = on_start(
             &exe,
@@ -373,7 +373,7 @@ mod tests {
     #[test]
     fn a_start_hands_a_staged_update_to_one_helper_and_a_second_start_waits() {
         let dir = temp("hand-off");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let plan_path = stage(&dir, &exe, "999.0.0", "a");
         let relaunch = vec!["--start-minimized".to_string()];
         let mut handed = None;
@@ -394,7 +394,7 @@ mod tests {
         assert_eq!(claimed.args, relaunch);
 
         // A second start while the first still holds the claim (its helper
-        // is installing) starts no helper and does not open Quill.
+        // is installing) starts no helper and does not open Oxiplane.
         let helpers = Cell::new(0);
         let second = on_start(
             &exe,
@@ -417,7 +417,7 @@ mod tests {
     /// finds it.
     fn abandoned(tag: &str, kind_ext: &str, age: Duration) -> (PathBuf, PathBuf) {
         let dir = temp(tag);
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let plan = stage(&dir, &exe, "999.0.0", "a");
         let claim = plan.with_extension(kind_ext);
         fs::rename(&plan, &claim).unwrap();
@@ -427,13 +427,13 @@ mod tests {
     }
 
     #[test]
-    fn a_claim_whose_helper_died_is_discarded_and_quill_opens() {
+    fn a_claim_whose_helper_died_is_discarded_and_oxi_opens() {
         for (tag, ext, age) in [
             ("dead-claim", "claim", Duration::from_secs(120)),
             ("dead-helper", "applying", Duration::ZERO),
         ] {
             let (dir, claim) = abandoned(tag, ext, age);
-            let exe = dir.join("quill");
+            let exe = dir.join("oxi");
             let start = on_start(
                 &exe,
                 &[],
@@ -462,7 +462,7 @@ mod tests {
     #[test]
     fn a_claim_just_handed_off_is_left_to_its_helper() {
         let (dir, claim) = abandoned("fresh-claim", "claim", Duration::ZERO);
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let start = on_start(&exe, &[], |_| Ok(()), |_| panic!("no second helper"));
         assert_eq!(start, Start::Exit);
         assert!(claim.exists());
@@ -471,9 +471,9 @@ mod tests {
     }
 
     #[test]
-    fn a_helper_that_cannot_start_lets_quill_open_and_keeps_the_update() {
+    fn a_helper_that_cannot_start_lets_oxi_open_and_keeps_the_update() {
         let dir = temp("no-helper");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let plan_path = stage(&dir, &exe, "999.0.0", "a");
         let start = on_start(
             &exe,
@@ -498,7 +498,7 @@ mod tests {
         // Planted beside the install by another account: a plan with a group
         // or world write bit, or any plan in a folder anyone can write to.
         let dir = temp("planted-plan");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let plan = stage(&dir, &exe, "999.0.0", "a");
         chmod(&plan, 0o666);
         assert!(ready(&dir).is_empty());
@@ -518,9 +518,9 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn a_planted_locked_claim_does_not_stop_quill_from_opening() {
+    fn a_planted_locked_claim_does_not_stop_oxi_from_opening() {
         // A world-writable `.applying` with a live lock looks like a helper at
-        // work; one that is not this user's own is invisible, so Quill opens
+        // work; one that is not this user's own is invisible, so Oxiplane opens
         // at every start instead of exiting at every start.
         let (dir, claim) = abandoned("planted-claim", "applying", Duration::ZERO);
         chmod(&claim, 0o666);
@@ -529,7 +529,7 @@ mod tests {
         // SAFETY: `fd` belongs to `held`, which stays open past the call.
         let locked = unsafe { libc::flock(fd, libc::LOCK_EX) };
         assert_eq!(locked, 0);
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let start = on_start(&exe, &[], |_| Ok(()), |_| panic!("no helper"));
         assert_eq!(start, Start::Run);
         assert!(
@@ -546,13 +546,13 @@ mod tests {
         // The staged path comes from the plan's JSON: a path outside the
         // stage folder, or without the temp prefix, is never deleted.
         let dir = temp("discard");
-        let exe = dir.join("quill");
+        let exe = dir.join("oxi");
         let elsewhere = dir.join("elsewhere");
         fs::create_dir_all(&elsewhere).unwrap();
         let victims = [
             elsewhere.join(format!("{TEMP_PREFIX}a.new")),
             dir.join("Documents"),
-            dir.join("quill"),
+            dir.join("oxi"),
         ];
         for (index, victim) in victims.iter().enumerate() {
             fs::write(victim, b"keep").unwrap();

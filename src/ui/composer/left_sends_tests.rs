@@ -1,9 +1,9 @@
 //! A rich send whose chat view was replaced still waits for its answer.
 use crate::ui::composer::LeftSend;
 use crate::ui::composer_sends::{ComposerSends, SendSlot};
-use quill::composer::DraftTopic;
-use quill::ids::{AccountKey, RequestId};
-use quill::state::Answer;
+use oxi::composer::DraftTopic;
+use oxi::ids::{AccountKey, RequestId};
+use oxi::state::Answer;
 
 fn send(request: u64) -> LeftSend {
     LeftSend {

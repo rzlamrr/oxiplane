@@ -566,7 +566,7 @@ impl Run {
 
     pub(super) fn in_view<R>(
         &mut self,
-        f: impl FnOnce(&mut QuillApp, &mut gpui_kit::Window, &mut gpui_kit::Context<QuillApp>) -> R,
+        f: impl FnOnce(&mut OxiApp, &mut gpui_kit::Window, &mut gpui_kit::Context<OxiApp>) -> R,
     ) -> R {
         let app = self.forum.app.clone();
         let scope = self.scope;

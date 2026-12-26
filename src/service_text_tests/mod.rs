@@ -96,7 +96,7 @@ fn say(json: &str, opts: Opts) -> String {
     run(json, opts).plain()
 }
 
-/// Wording of a Quill-local action (one TDLib never sends).
+/// Wording of a Oxiplane-local action (one TDLib never sends).
 fn say_action(action: ServiceAction, opts: Opts) -> String {
     let ctx = ServiceCtx {
         actor: opts.actor,

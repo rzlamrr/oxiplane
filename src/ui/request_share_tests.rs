@@ -1,31 +1,31 @@
 //! A bot keyboard's location request: the box opens, looks the location up
 //! and offers Share only once it is known (needs the `demo-capture`
 //! feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::request_share::{LocateStage, RequestShareKind};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::location_picker::GeoOutcome;
+use oxi::ids::{ChatId, MessageId};
+use oxi::location_picker::GeoOutcome;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-bot-location-request")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -110,7 +110,7 @@ fn closing_the_box_drops_its_lookup(cx: &mut TestAppContext) {
 fn a_chat_request_confirms_the_picked_chat_and_a_phone_request_ignores_picks(
     cx: &mut TestAppContext,
 ) {
-    use quill::telegram::envelope::{RequestChatSpec, RequestUsersSpec};
+    use oxi::telegram::envelope::{RequestChatSpec, RequestUsersSpec};
     let (app, _shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let chat = RequestShareKind::chat(RequestChatSpec {

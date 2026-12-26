@@ -1,7 +1,7 @@
 # Shared helpers for the Windows build/package scripts (dot-source this file).
 $ErrorActionPreference = 'Stop'
 
-function Get-QuillPin([string]$Root, [string]$Name) {
+function Get-OxiPin([string]$Root, [string]$Name) {
     $text = Get-Content -Raw (Join-Path $Root 'src/pins.rs')
     if ($text -notmatch ('(?m)' + $Name + ': &str = "([^"]+)"')) { throw "pin $Name not found in src/pins.rs" }
     return $Matches[1]
@@ -14,8 +14,8 @@ function Invoke-Native {
     if ($LASTEXITCODE -ne 0) { throw "$Exe exited with $LASTEXITCODE" }
 }
 
-function Invoke-QuillExe {
-    # quill.exe is a GUI-subsystem binary: capture its stdout via a redirected
+function Invoke-OxiExe {
+    # oxi.exe is a GUI-subsystem binary: capture its stdout via a redirected
     # file rather than relying on the pipeline to wait for it.
     param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string[]]$Arguments)
     $out = [System.IO.Path]::GetTempFileName()

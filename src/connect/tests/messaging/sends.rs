@@ -41,7 +41,7 @@ fn driver_sends_photo_and_document_from_picked_paths() {
         .unwrap()
         .as_nanos();
     let pick_dir =
-        std::env::temp_dir().join(format!("quill-send-pick-{}-{}", std::process::id(), nanos));
+        std::env::temp_dir().join(format!("oxi-send-pick-{}-{}", std::process::id(), nanos));
     std::fs::create_dir_all(&pick_dir).unwrap();
     let photo = pick_dir.join("out.png");
     let doc = pick_dir.join("notes.txt");

@@ -77,7 +77,7 @@ impl Reaper {
         let (jobs, queue) = channel::<Job>();
         let backlog = Arc::new(Backlog::default());
         let finished = Arc::clone(&backlog);
-        let _ = spawn_guarded("quill-call-reaper", move || {
+        let _ = spawn_guarded("oxi-call-reaper", move || {
             for job in queue {
                 ffi_boundary((), job);
                 finished.finish();
@@ -112,7 +112,7 @@ impl Reaper {
             // on the caller (the UI thread), so it gets a thread of its own,
             // and is leaked if even that can't start.
             let finished = Arc::clone(&self.backlog);
-            let spawned = spawn_guarded("quill-call-reaper-lone", move || {
+            let spawned = spawn_guarded("oxi-call-reaper-lone", move || {
                 ffi_boundary((), no_thread_took_it);
                 finished.finish();
             });
@@ -243,12 +243,12 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_quit_with_a_stuck_teardown_does_not_report_success() {
-        if std::env::var_os("QUILL_TEST_STUCK_TEARDOWN_CHILD").is_some() {
+        if std::env::var_os("OXI_TEST_STUCK_TEARDOWN_CHILD").is_some() {
             exit_with_a_stuck_teardown();
         }
         let exe = std::env::current_exe().expect("test executable");
         let status = std::process::Command::new(exe)
-            .env("QUILL_TEST_STUCK_TEARDOWN_CHILD", "1")
+            .env("OXI_TEST_STUCK_TEARDOWN_CHILD", "1")
             .args([
                 "--exact",
                 "calls::engine::tgcalls::reaper::tests::a_quit_with_a_stuck_teardown_does_not_report_success",

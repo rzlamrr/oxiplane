@@ -1,4 +1,4 @@
-//! Menu aim for Quill's hand-built menus with submenus (the chat row's, the
+//! Menu aim for Oxiplane's hand-built menus with submenus (the chat row's, the
 //! search's top-person menu and the collapsed community row's): the pointer
 //! can travel diagonally from a row like "Mute notifications" to its
 //! submenu across the rows in between without them closing it. The rule is
@@ -12,7 +12,7 @@
 //! pointer crosses are not lit ([`MenuAimRow::menu_hover`]).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::context_menu_keys::ContextMenuItems;
 use super::menu_surface::RowHighlight as _;
 use gpui_kit::base::ElementExt as _;
@@ -79,7 +79,7 @@ pub(super) trait MenuAimRow: StatefulInteractiveElement + Styled + Sized {
     /// The row at `key` takes the hover through the aim: hovering it opens
     /// its submenu, or closes the open one, unless the pointer is on its
     /// way to the open submenu. Replaces the row's `on_hover`.
-    fn menu_aim_row(self, key: u32, cx: &mut Context<QuillApp>) -> Self {
+    fn menu_aim_row(self, key: u32, cx: &mut Context<OxiApp>) -> Self {
         self.on_mouse_move(
             cx.listener(move |this, event: &MouseMoveEvent, window, cx| {
                 this.menu_row_pointer_moved(key, event, window, cx);
@@ -95,7 +95,7 @@ pub(super) trait MenuAimRow: StatefulInteractiveElement + Styled + Sized {
 
 impl<E: StatefulInteractiveElement + Styled> MenuAimRow for E {}
 
-impl QuillApp {
+impl OxiApp {
     /// The submenu beside its parent row ([`super::menu_surface::submenu_panel`]),
     /// measured for the aim; the pointer on it ends the aim.
     pub(super) fn aimed_submenu_panel(

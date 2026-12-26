@@ -1,8 +1,8 @@
-use super::{CommandState, Found, Plan, is_quill_target, judge, manual_line, path_has};
+use super::{CommandState, Found, Plan, is_oxi_target, judge, manual_line, path_has};
 use std::path::{Path, PathBuf};
 
-const APP: &str = "/Applications/Quill.app/Contents/MacOS/quill";
-const LINK: &str = "/usr/local/bin/quill";
+const APP: &str = "/Applications/Oxiplane.app/Contents/MacOS/oxi";
+const LINK: &str = "/usr/local/bin/oxi";
 
 fn plan(admin: bool) -> Plan {
     Plan::Link {
@@ -29,16 +29,16 @@ fn state(existing: &[(&str, &str)], found: Found) -> CommandState {
 }
 
 #[test]
-fn a_quill_that_runs_this_app_is_installed_wherever_it_is() {
+fn a_oxi_that_runs_this_app_is_installed_wherever_it_is() {
     assert_eq!(
         state(&[(LINK, APP)], Found::Link { to: APP.into() }),
         CommandState::Installed { at: LINK.into() }
     );
     // The Homebrew cask's link counts, and nothing is added beside it.
     assert_eq!(
-        state(&[("/opt/homebrew/bin/quill", APP)], Found::Nothing),
+        state(&[("/opt/homebrew/bin/oxi", APP)], Found::Nothing),
         CommandState::Installed {
-            at: "/opt/homebrew/bin/quill".into()
+            at: "/opt/homebrew/bin/oxi".into()
         }
     );
 }
@@ -52,8 +52,8 @@ fn nothing_there_installs_a_link_that_asks_for_the_password() {
 }
 
 #[test]
-fn a_link_to_another_quill_is_updated_and_anything_else_is_left_alone() {
-    let old = "/Users/ann/Downloads/Quill.app/Contents/MacOS/quill";
+fn a_link_to_another_oxi_is_updated_and_anything_else_is_left_alone() {
+    let old = "/Users/ann/Downloads/Oxiplane.app/Contents/MacOS/oxi";
     assert_eq!(
         state(&[], Found::Link { to: old.into() }),
         CommandState::Stale {
@@ -64,7 +64,7 @@ fn a_link_to_another_quill_is_updated_and_anything_else_is_left_alone() {
     for found in [
         Found::Other,
         Found::Link {
-            to: "/opt/anchore/bin/quill".into(),
+            to: "/opt/anchore/bin/oxi".into(),
         },
     ] {
         assert_eq!(state(&[], found), CommandState::Taken { at: LINK.into() });
@@ -72,21 +72,21 @@ fn a_link_to_another_quill_is_updated_and_anything_else_is_left_alone() {
 }
 
 #[test]
-fn quill_targets_are_quill_installs_only() {
+fn oxi_targets_are_oxi_installs_only() {
     for path in [
         APP,
-        "/Users/ann/Applications/Quill.app/Contents/MacOS/quill",
-        "/home/ann/.local/opt/quill/quill",
-        "/usr/lib/quill/quill",
-        "/home/ann/Apps/Quill-x86_64.AppImage",
+        "/Users/ann/Applications/Oxiplane.app/Contents/MacOS/oxi",
+        "/home/ann/.local/opt/oxi/oxi",
+        "/usr/lib/oxi/oxi",
+        "/home/ann/Apps/Oxiplane-x86_64.AppImage",
     ] {
-        assert!(is_quill_target(Path::new(path)), "{path}");
+        assert!(is_oxi_target(Path::new(path)), "{path}");
     }
     for path in [
-        "/usr/local/Cellar/quill/0.4/bin/quill-sign",
-        "/opt/tools/bin/quill",
+        "/usr/local/Cellar/oxi/0.4/bin/oxi-sign",
+        "/opt/tools/bin/oxi",
     ] {
-        assert!(!is_quill_target(Path::new(path)), "{path}");
+        assert!(!is_oxi_target(Path::new(path)), "{path}");
     }
 }
 
@@ -94,17 +94,17 @@ fn quill_targets_are_quill_installs_only() {
 fn the_manual_line_does_what_the_install_does() {
     assert_eq!(
         manual_line(&plan(true)),
-        "sudo mkdir -p /usr/local/bin && sudo ln -sfn /Applications/Quill.app/Contents/MacOS/quill /usr/local/bin/quill"
+        "sudo mkdir -p /usr/local/bin && sudo ln -sfn /Applications/Oxiplane.app/Contents/MacOS/oxi /usr/local/bin/oxi"
     );
     let spaced = Plan::Link {
-        link: "/home/ann/.local/bin/quill".into(),
-        target: "/home/ann/My Apps/quill/quill".into(),
+        link: "/home/ann/.local/bin/oxi".into(),
+        target: "/home/ann/My Apps/oxi/oxi".into(),
         admin: false,
         folder_on_path: false,
     };
     assert_eq!(
         manual_line(&spaced),
-        "mkdir -p /home/ann/.local/bin && ln -sfn '/home/ann/My Apps/quill/quill' /home/ann/.local/bin/quill"
+        "mkdir -p /home/ann/.local/bin && ln -sfn '/home/ann/My Apps/oxi/oxi' /home/ann/.local/bin/oxi"
     );
 }
 
@@ -125,18 +125,18 @@ fn path_lists_match_folders_with_or_without_a_trailing_slash() {
 #[test]
 fn install_command_is_a_command_with_help() {
     let help = super::super::flags::builtin_help("install-command");
-    assert!(help.is_some_and(|text| text.contains("/usr/local/bin/quill")));
+    assert!(help.is_some_and(|text| text.contains("/usr/local/bin/oxi")));
     assert!(super::super::flags::main_help().contains("install-command"));
 }
 
 #[cfg(unix)]
 #[test]
 fn installing_as_the_user_replaces_an_old_link_but_never_a_file() {
-    let dir = crate::scratch::process_dir("quill-install-command");
+    let dir = crate::scratch::process_dir("oxi-install-command");
     let _ = std::fs::remove_dir_all(&dir);
-    let link = dir.join("bin/quill");
-    let first = dir.join("old/quill");
-    let target = dir.join("new/quill");
+    let link = dir.join("bin/oxi");
+    let first = dir.join("old/oxi");
+    let target = dir.join("new/oxi");
     super::link_as_user(&link, &first).expect("first link");
     super::link_as_user(&link, &target).expect("replaced");
     assert_eq!(std::fs::read_link(&link).ok(), Some(target.clone()));
@@ -155,11 +155,11 @@ fn installing_as_the_user_replaces_an_old_link_but_never_a_file() {
 #[cfg(target_os = "macos")]
 #[test]
 fn the_password_dialog_script_links_odd_paths_and_spares_files() {
-    let dir = crate::scratch::process_dir("quill-command-osascript");
+    let dir = crate::scratch::process_dir("oxi-command-osascript");
     let _ = std::fs::remove_dir_all(&dir);
     let odd = dir.join("it's a \"bin\"");
-    let link = odd.join("quill");
-    let target = dir.join("My Apps/Quill.app/Contents/MacOS/quill");
+    let link = odd.join("oxi");
+    let target = dir.join("My Apps/Oxiplane.app/Contents/MacOS/oxi");
     assert_eq!(
         super::platform::run_script(&link, &target, false),
         Ok(super::Installed::Done)

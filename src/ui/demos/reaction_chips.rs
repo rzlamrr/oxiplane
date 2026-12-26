@@ -4,13 +4,13 @@
 //! under a sticker with no bubble.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::state::{RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::state::{RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
 use std::sync::atomic::Ordering;
 
 register_demos![
@@ -18,8 +18,8 @@ register_demos![
         "ready-reaction-chips",
         "screenshot demo — reaction chips under messages"
     )
-    .setup(QuillApp::demo_reaction_chips)
-    // The column of `QUILL_DEMO_REACTION_BUTTON=open` is open by then.
+    .setup(OxiApp::demo_reaction_chips)
+    // The column of `OXI_DEMO_REACTION_BUTTON=open` is open by then.
     .timing(2500, 3000)
 ];
 
@@ -90,10 +90,10 @@ fn text(body: &str) -> String {
     )
 }
 
-/// `QUILL_DEMO_REACTION_PHOTO=1` adds a photo without a bubble, so its
-/// chips stand outside one; a wallpaper comes with `QUILL_DEMO_BACKDROP`.
+/// `OXI_DEMO_REACTION_PHOTO=1` adds a photo without a bubble, so its
+/// chips stand outside one; a wallpaper comes with `OXI_DEMO_BACKDROP`.
 fn photo_message() -> Option<String> {
-    std::env::var_os("QUILL_DEMO_REACTION_PHOTO")?;
+    std::env::var_os("OXI_DEMO_REACTION_PHOTO")?;
     let file = demo_file_json(FILE + 4, &fixture("demo-gif-still-wide.jpg"), true);
     let photo = format!(
         r#"{{"@type":"messagePhoto","photo":{{"@type":"photo","has_stickers":false,"sizes":[{{"@type":"photoSize","type":"x","photo":{file},"width":320,"height":180,"progressive_sizes":[]}}]}},"caption":{{"@type":"formattedText","text":"","entities":[]}},"has_spoiler":false,"is_secret":false}}"#
@@ -144,19 +144,19 @@ fn answer_generic_animations(session: &mut Session, apply: &impl Fn(&mut Session
     );
 }
 
-/// `QUILL_DEMO_STAR_EFFECT=<file.tgs>`: the Star bursts with that file, as
+/// `OXI_DEMO_STAR_EFFECT=<file.tgs>`: the Star bursts with that file, as
 /// it is. Telegram Desktop's are in its
 /// `Telegram/Resources/animations/star_reaction/` (GPL, so not shipped
-/// here). `QUILL_DEMO_REACTION_ADD=star` sends Stars as the window opens.
+/// here). `OXI_DEMO_REACTION_ADD=star` sends Stars as the window opens.
 fn answer_star_effect(session: &mut Session, apply: &impl Fn(&mut Session, String)) {
-    let Some(path) = std::env::var_os("QUILL_DEMO_STAR_EFFECT") else {
+    let Some(path) = std::env::var_os("OXI_DEMO_STAR_EFFECT") else {
         return;
     };
     // Media shows only from the app's own folders, so the demo takes a copy.
-    quill::voice::with_capture_root(Vec::new());
-    let copy = quill::voice::capture_root().join("quill-demo-star-effect.tgs");
+    oxi::voice::with_capture_root(Vec::new());
+    let copy = oxi::voice::capture_root().join("oxi-demo-star-effect.tgs");
     if let Err(error) = std::fs::copy(&path, &copy) {
-        eprintln!("QUILL_DEMO_STAR_EFFECT: could not copy the file: {error}");
+        eprintln!("OXI_DEMO_STAR_EFFECT: could not copy the file: {error}");
         return;
     }
     let file = demo_file_json(STAR_EFFECT_FILE, &copy.to_string_lossy(), true);
@@ -175,7 +175,7 @@ fn answer_star_effect(session: &mut Session, apply: &impl Fn(&mut Session, Strin
             width: 512,
             height: 512,
             format: StickerFormat::Tgs,
-            file_id: quill::ids::FileId(STAR_EFFECT_FILE),
+            file_id: oxi::ids::FileId(STAR_EFFECT_FILE),
             thumb_file_id: None,
             thumb_width: 0,
             thumb_height: 0,
@@ -183,46 +183,46 @@ fn answer_star_effect(session: &mut Session, apply: &impl Fn(&mut Session, Strin
         }]);
 }
 
-/// `QUILL_DEMO_REACTION_ADD`'s reaction, just added.
+/// `OXI_DEMO_REACTION_ADD`'s reaction, just added.
 fn demo_add(session: &mut Session, add: &str) {
-    let chat = quill::ids::ChatId(CHAT);
-    let counts = quill::ids::MessageId(CHIPS_MESSAGE + 2);
+    let chat = oxi::ids::ChatId(CHAT);
+    let counts = oxi::ids::MessageId(CHIPS_MESSAGE + 2);
     let art = &mut session.stickers.reaction_art;
     match add {
         "star" => art.added_star(chat, counts),
         "custom" => art.added(
             chat,
-            quill::ids::MessageId(CHIPS_MESSAGE + 1),
-            quill::state::ReactionChoice::CustomEmoji(CHIPS_CUSTOM_ID),
+            oxi::ids::MessageId(CHIPS_MESSAGE + 1),
+            oxi::state::ReactionChoice::CustomEmoji(CHIPS_CUSTOM_ID),
         ),
         _ => art.added(
             chat,
             counts,
-            quill::state::ReactionChoice::Emoji("👍".into()),
+            oxi::state::ReactionChoice::Emoji("👍".into()),
         ),
     }
 }
 
-impl QuillApp {
-    /// `QUILL_DEMO_LAYOUT=floating`, `QUILL_DEMO_GLASS=on`,
-    /// `QUILL_DEMO_DENSITY=compact`.
+impl OxiApp {
+    /// `OXI_DEMO_LAYOUT=floating`, `OXI_DEMO_GLASS=on`,
+    /// `OXI_DEMO_DENSITY=compact`.
     fn reaction_chips_appearance(&mut self, cx: &mut Context<Self>) {
         let is = |name: &str, value: &str| std::env::var(name).is_ok_and(|v| v == value);
-        let floating = is("QUILL_DEMO_LAYOUT", "floating");
-        let glass = is("QUILL_DEMO_GLASS", "on");
-        let compact = is("QUILL_DEMO_DENSITY", "compact");
+        let floating = is("OXI_DEMO_LAYOUT", "floating");
+        let glass = is("OXI_DEMO_GLASS", "on");
+        let compact = is("OXI_DEMO_DENSITY", "compact");
         if floating {
             self.set_floating_layout(true, cx);
         }
         if glass || compact {
             self.set_appearance(cx, |a| {
                 if glass {
-                    a.material = quill::glass::Material::Glass;
+                    a.material = oxi::glass::Material::Glass;
                     a.glassiness =
-                        quill::glass::GlassCoverage::Notch(quill::glass::Glassiness::Full);
+                        oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
                 }
                 if compact {
-                    a.density = quill::density::Density::Compact;
+                    a.density = oxi::density::Density::Compact;
                 }
             });
         }
@@ -234,7 +234,7 @@ impl QuillApp {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         let seq = &self.demo_ui.seq;
         let apply = |session: &mut Session, json: String| {
@@ -274,7 +274,7 @@ impl QuillApp {
                 width: 512,
                 height: 512,
                 format: StickerFormat::Tgs,
-                file_id: quill::ids::FileId(CHIPS_CUSTOM_FILE),
+                file_id: oxi::ids::FileId(CHIPS_CUSTOM_FILE),
                 thumb_file_id: None,
                 thumb_width: 0,
                 thumb_height: 0,
@@ -319,26 +319,26 @@ impl QuillApp {
         answer_emoji_reactions(session, &apply);
         answer_generic_animations(session, &apply);
         answer_star_effect(session, &apply);
-        // `QUILL_DEMO_REACTION_BUTTON=1`: the messages' reactions are known,
+        // `OXI_DEMO_REACTION_BUTTON=1`: the messages' reactions are known,
         // so the button shows under the pointer. `=closed` and `=open` show
         // it on the counts with no pointer at hand.
-        if std::env::var_os("QUILL_DEMO_REACTION_BUTTON").is_some() {
+        if std::env::var_os("OXI_DEMO_REACTION_BUTTON").is_some() {
             session.stickers.default_reaction =
-                Some(quill::state::ReactionChoice::Emoji("👍".into()));
+                Some(oxi::state::ReactionChoice::Emoji("👍".into()));
             for id in CHIPS_MESSAGE..CHIPS_MESSAGE + 5 {
                 super::reaction_fixtures::seed_reaction_options(
                     session,
-                    quill::ids::ChatId(CHAT),
-                    quill::ids::MessageId(id),
+                    oxi::ids::ChatId(CHAT),
+                    oxi::ids::MessageId(id),
                 );
             }
         }
-        // `QUILL_DEMO_REACTION_ADD=1`: the 👍 under the counts was just
+        // `OXI_DEMO_REACTION_ADD=1`: the 👍 under the counts was just
         // added, so it plays as the window opens; `=custom`, the custom
         // emoji; `=star`, Stars were just sent. `..._ADD_AFTER=<ms>` waits
         // first, so a capture finds the burst in the air.
-        let add = std::env::var("QUILL_DEMO_REACTION_ADD").ok();
-        let after = std::env::var("QUILL_DEMO_REACTION_ADD_AFTER")
+        let add = std::env::var("OXI_DEMO_REACTION_ADD").ok();
+        let after = std::env::var("OXI_DEMO_REACTION_ADD_AFTER")
             .ok()
             .and_then(|ms| ms.parse().ok());
         if after.is_none()
@@ -351,9 +351,9 @@ impl QuillApp {
                 .messages
                 .retain(|id, _| (CHIPS_MESSAGE..CHIPS_MESSAGE + 5).contains(id));
         }
-        // `QUILL_DEMO_REACTION_FLY=1`: 👍 is picked once the window is up,
+        // `OXI_DEMO_REACTION_FLY=1`: 👍 is picked once the window is up,
         // and flies to its chip.
-        if std::env::var_os("QUILL_DEMO_REACTION_FLY").is_some() {
+        if std::env::var_os("OXI_DEMO_REACTION_FLY").is_some() {
             self.spawn_screen_in(window, cx, async move |this, cx| {
                 cx.background_executor()
                     .timer(std::time::Duration::from_millis(700))
@@ -362,9 +362,9 @@ impl QuillApp {
                     this.in_window_scope(None, cx, |this, cx| {
                         this.as_asked_by(None, |this| {
                             this.pick_reaction(
-                                quill::ids::ChatId(CHAT),
-                                quill::ids::MessageId(CHIPS_MESSAGE + 2),
-                                quill::state::ReactionChoice::Emoji("👍".into()),
+                                oxi::ids::ChatId(CHAT),
+                                oxi::ids::MessageId(CHIPS_MESSAGE + 2),
+                                oxi::state::ReactionChoice::Emoji("👍".into()),
                                 point(px(900.), px(260.)),
                                 cx,
                             );
@@ -374,11 +374,11 @@ impl QuillApp {
             })
             .detach();
         }
-        // `QUILL_DEMO_REACTION_MENU=1`: the message menu is open on the
+        // `OXI_DEMO_REACTION_MENU=1`: the message menu is open on the
         // counts, its strip leading it.
-        if std::env::var_os("QUILL_DEMO_REACTION_MENU").is_some() {
-            let chat_id = quill::ids::ChatId(CHAT);
-            let message_id = quill::ids::MessageId(CHIPS_MESSAGE + 2);
+        if std::env::var_os("OXI_DEMO_REACTION_MENU").is_some() {
+            let chat_id = oxi::ids::ChatId(CHAT);
+            let message_id = oxi::ids::MessageId(CHIPS_MESSAGE + 2);
             if let Some(session) = self.demo_session.as_mut() {
                 super::reaction_fixtures::seed_reaction_options(session, chat_id, message_id);
             }
@@ -390,7 +390,7 @@ impl QuillApp {
                     position: point(px(520.), px(250.)),
                 });
         }
-        match std::env::var("QUILL_DEMO_REACTION_BUTTON").as_deref() {
+        match std::env::var("OXI_DEMO_REACTION_BUTTON").as_deref() {
             Ok("closed") => self.demo_point_at_counts(false, window, cx),
             Ok("open") => self.demo_point_at_counts(true, window, cx),
             _ => {}
@@ -428,9 +428,9 @@ impl QuillApp {
         self.spawn_screen_in(window, cx, async move |_, cx| {
             let clock = cx.background_executor().clone();
             let wait = |ms| clock.timer(std::time::Duration::from_millis(ms));
-            let counts = quill::ids::ChatMessage::new(
-                quill::ids::ChatId(CHAT),
-                quill::ids::MessageId(CHIPS_MESSAGE + 2),
+            let counts = oxi::ids::ChatMessage::new(
+                oxi::ids::ChatId(CHAT),
+                oxi::ids::MessageId(CHIPS_MESSAGE + 2),
             );
             wait(300).await;
             let Some((_, Some(bubble))) = crate::ui::vanish::painted_now(counts) else {

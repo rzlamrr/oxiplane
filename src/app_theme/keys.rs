@@ -1,7 +1,7 @@
-//! The palette keys Quill paints with, named as in Telegram Desktop's
+//! The palette keys Oxiplane paints with, named as in Telegram Desktop's
 //! palette (`lib_ui/ui/colors.palette`), so a `.tdesktop-theme` file sets
 //! them directly. Every key here is wired to something on screen; keys a
-//! theme file sets that Quill does not use are kept in the file but not
+//! theme file sets that Oxiplane does not use are kept in the file but not
 //! applied.
 
 use crate::lang::{keys, tr};
@@ -35,7 +35,7 @@ impl KeyGroup {
 
 macro_rules! palette_keys {
     ($($variant:ident = $name:literal, $group:ident, $label:literal;)*) => {
-        /// A palette key Quill reads from a theme.
+        /// A palette key Oxiplane reads from a theme.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
         pub enum PaletteKey {
             $($variant),*
@@ -52,7 +52,7 @@ macro_rules! palette_keys {
                 }
             }
 
-            /// What the key colours in Quill, for the theme editor.
+            /// What the key colours in Oxiplane, for the theme editor.
             pub fn label(self) -> &'static str {
                 match self {
                     $(PaletteKey::$variant => $label),*

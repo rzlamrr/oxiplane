@@ -4,13 +4,13 @@
 //! intro has a Back that returns to the last signed-in account and drops
 //! the new one (`Intro::Widget::backRequested`,
 //! `Main::Domain::removeRedundantAccounts`), and nothing unsigned is
-//! restored at the next start. Quill records such an account as
+//! restored at the next start. Oxiplane records such an account as
 //! [`AccountEntry::SigningIn`] with the account to go back to. Signing in
 //! makes it a plain entry ([`finish_sign_in`]); leaving it removes it; a
 //! start that finds one left by the last run removes it before any client
 //! opens it and starts on the account it came from
 //! ([`abandon_sign_ins`]), so a half-finished add never becomes the
-//! account Quill opens on.
+//! account Oxiplane opens on.
 
 use super::*;
 
@@ -64,7 +64,7 @@ pub fn finish_sign_in(app_root: &Path, key: &AccountKey) -> std::io::Result<()> 
 /// At the start of a run, before any client opens: every account the last
 /// run was still signing in to is removed (its folder is owed for deletion,
 /// which the startup sweep does), and when it was the startup account,
-/// Quill starts on the account it was added from instead. One that is the
+/// Oxiplane starts on the account it was added from instead. One that is the
 /// only account left stays as a plain account. Returns the removed keys.
 pub fn abandon_sign_ins(app_root: &Path) -> std::io::Result<Vec<AccountKey>> {
     let mut removed = Vec::new();
@@ -137,7 +137,7 @@ mod tests {
 
     fn tmp_root(tag: &str) -> PathBuf {
         let root = std::env::temp_dir().join(format!(
-            "quill-sign-in-{tag}-{}-{:?}",
+            "oxi-sign-in-{tag}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
@@ -172,7 +172,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// #1590: Quill quit on "Enter your password" of a second account. The
+    /// #1590: Oxiplane quit on "Enter your password" of a second account. The
     /// next start opens the signed-in account and owes the abandoned
     /// account's folder to the sweep, which runs before any client opens.
     #[test]

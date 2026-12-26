@@ -594,7 +594,7 @@ fn an_unreadable_last_message_is_not_a_cleared_one() {
     );
 }
 
-/// Sweep 06-051: a `messageEffect` Quill cannot read fails the request
+/// Sweep 06-051: a `messageEffect` Oxiplane cannot read fails the request
 /// (a synthetic error) instead of reaching the log-only Unknown arm.
 #[test]
 fn an_unreadable_message_effect_answer_becomes_an_error() {

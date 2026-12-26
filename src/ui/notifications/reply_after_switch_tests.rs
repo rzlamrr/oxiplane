@@ -3,32 +3,32 @@
 //! account that was not on screen switches accounts first and then runs
 //! `run_notification_action`; the text used to stay parked there, so a
 //! later Reply click for the chat sent it unasked.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::notifications::native_extras::{take_reply_text, test_texts};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::notify::NotificationAction;
+use oxi::ids::ChatId;
+use oxi::notify::NotificationAction;
 
 const CHAT: ChatId = ChatId(11);
 
-fn demo_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn demo_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone();
-    let Some(app): Option<Entity<QuillApp>> = app else {
+    let Some(app): Option<Entity<OxiApp>> = app else {
         panic!("the window builder did not run");
     };
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
@@ -44,14 +44,14 @@ fn a_reply_run_after_the_switch_takes_the_typed_text(cx: &mut TestAppContext) {
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone();
-    let Some(app): Option<Entity<QuillApp>> = app else {
+    let Some(app): Option<Entity<OxiApp>> = app else {
         panic!("the window builder did not run");
     };
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
@@ -62,7 +62,7 @@ fn a_reply_run_after_the_switch_takes_the_typed_text(cx: &mut TestAppContext) {
         test_texts::park(&account, CHAT, "on my way");
         // What `open_pending_account_chat` runs once the switch landed.
         app.run_notification_action(CHAT, NotificationAction::Reply, window, cx);
-        let tag = quill::notify::notification_tag(&account.0, CHAT);
+        let tag = oxi::notify::notification_tag(&account.0, CHAT);
         assert_eq!(
             take_reply_text(&tag, &account, CHAT),
             None,
@@ -141,7 +141,7 @@ fn an_unsent_reply_waits_out_the_lock(cx: &mut TestAppContext) {
     });
 }
 
-/// Quill's own toast hands its typed text over like the platform's reply
+/// Oxiplane's own toast hands its typed text over like the platform's reply
 /// field: any outcome but a send keeps it for the chat that opens.
 #[gpui_kit::test]
 fn a_reply_typed_into_our_own_toast_is_kept_unless_sent(cx: &mut TestAppContext) {
@@ -180,14 +180,14 @@ fn a_removed_accounts_notification_state_goes_with_it(cx: &mut TestAppContext) {
     let (app, mut vcx) = demo_app(cx);
     app.update(&mut vcx, |app, _| {
         let account = app.current_account().expect("the demo account");
-        let other = quill::ids::AccountKey("someone-else".into());
+        let other = oxi::ids::AccountKey("someone-else".into());
         for owner in [&account, &other] {
             app.delivery
                 .unsent_replies
                 .insert((owner.clone(), CHAT), "typed".into());
             app.delivery
                 .reply_targets
-                .insert((owner.clone(), CHAT), quill::ids::MessageId(5));
+                .insert((owner.clone(), CHAT), oxi::ids::MessageId(5));
         }
         app.delivery.forget_account(&account);
         assert!(
@@ -213,7 +213,7 @@ fn an_avatar_decode_is_held_and_queues_later_notifications(cx: &mut TestAppConte
     let photo = std::path::PathBuf::from("/definitely/not/a/photo.jpg");
     app.update_in(&mut vcx, |app, _, cx| {
         let note = |text: &str| {
-            quill::notify::OsNotification::about_app("Oxiplane".to_string(), text.to_string())
+            oxi::notify::OsNotification::about_app("Oxiplane".to_string(), text.to_string())
         };
         app.show_notification_with_photo(None, note("one"), Some(photo.clone()), None, false, cx);
         app.show_notification_with_photo(None, note("two"), Some(photo.clone()), None, false, cx);

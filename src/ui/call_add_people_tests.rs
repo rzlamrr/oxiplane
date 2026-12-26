@@ -1,14 +1,14 @@
 //! UI tests for "Add People" over the 1:1 call demo (injected, nothing
 //! reaches Telegram): the box lists every contact, typing filters them,
 //! the server's people follow, and picks survive the search.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, RequestId};
+use oxi::ids::{ChatId, RequestId};
 
 /// Maya, the call's other side (`call-add-person-4502`).
 const PEER: i64 = 4502;
@@ -21,14 +21,14 @@ fn frames(vcx: &mut VisualTestContext) {
 }
 
 /// The demo's app and the call window with the box open.
-fn open_box(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_box(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -36,10 +36,10 @@ fn open_box(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut main = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut main);
     app.update(&mut main, |app, cx| app.sync_call_window(cx));
@@ -52,10 +52,10 @@ fn open_box(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, call)
 }
 
-fn shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (Vec<i64>, Vec<i64>) {
+fn shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (Vec<i64>, Vec<i64>) {
     app.read_with(vcx, |app, cx| {
         let view = app.call_add_people_view(cx).expect("the box is open");
-        let ids = |rows: &[quill::state::AddPeopleRow]| rows.iter().map(|r| r.user_id).collect();
+        let ids = |rows: &[oxi::state::AddPeopleRow]| rows.iter().map(|r| r.user_id).collect();
         (ids(&view.rows), ids(&view.global))
     })
 }
@@ -147,7 +147,7 @@ fn the_box_goes_with_its_call(cx: &mut TestAppContext) {
     // A new call's box starts empty.
     app.update(call, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+            let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                 app.demo_ui.sink.clone();
             crate::ui::calls::call_video_demo::seed_video_call(
                 session,
@@ -198,8 +198,8 @@ fn closing_a_reused_call_window_keeps_it_shut_for_the_new_call(cx: &mut TestAppC
     });
 }
 
-fn ended_summary(call_id: i32, busy: bool) -> quill::state::CallSummary {
-    quill::state::CallSummary {
+fn ended_summary(call_id: i32, busy: bool) -> oxi::state::CallSummary {
+    oxi::state::CallSummary {
         call_id,
         user_id: PEER,
         is_outgoing: true,
@@ -208,13 +208,13 @@ fn ended_summary(call_id: i32, busy: bool) -> quill::state::CallSummary {
         had_audio: true,
         end_line: String::new(),
         end: if busy {
-            quill::state::CallEnd::Declined
+            oxi::state::CallEnd::Declined
         } else {
-            quill::state::CallEnd::Ended
+            oxi::state::CallEnd::Ended
         },
-        rating: quill::state::CallRating::NotNeeded,
-        debug_information: quill::state::CallUpload::NotNeeded,
-        log: quill::state::CallUpload::NotNeeded,
+        rating: oxi::state::CallRating::NotNeeded,
+        debug_information: oxi::state::CallUpload::NotNeeded,
+        log: oxi::state::CallUpload::NotNeeded,
         final_transport: None,
         reconnect_attempts: 0,
         muted: false,
@@ -317,7 +317,7 @@ fn the_shown_call_is_named_with_its_account(cx: &mut TestAppContext) {
         let (account, id) = first.clone();
         assert_eq!(Some(&account), app.session().map(|s| &s.account));
         if let Some(session) = app.session_mut() {
-            session.account = quill::ids::AccountKey("other".to_string());
+            session.account = oxi::ids::AccountKey("other".to_string());
         }
         let second = app.shown_call().expect("a call shows");
         assert_eq!(second.1, id, "the same call id");

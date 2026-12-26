@@ -12,7 +12,7 @@ impl Drop for Dir {
 
 fn dir(name: &str) -> Dir {
     let path =
-        std::env::temp_dir().join(format!("quill-story-drafts-{name}-{}", std::process::id()));
+        std::env::temp_dir().join(format!("oxi-story-drafts-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&path);
     std::fs::create_dir_all(&path).unwrap();
     Dir(path)

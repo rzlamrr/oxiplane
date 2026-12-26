@@ -1,34 +1,34 @@
 //! The gift value box in a real window (needs the `demo-capture` feature
 //! for gpui-kit's test support): the Value row, "learn more", the box
 //! with its table and links, OK, and the Telegram link to the resale list.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::gift_market_state::MarketBox;
 use crate::ui::gift_value_demo::{AVERAGE, LAST, fixture};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::ids::RequestId;
-use quill::premium_hub::gift_value::{GiftValueInfo, GiftValueLookup, GiftValueStage};
+use oxi::ids::RequestId;
+use oxi::premium_hub::gift_value::{GiftValueInfo, GiftValueLookup, GiftValueStage};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::gift_market::set_gift_market_persistence(false);
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::gift_market::set_gift_market_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(1400.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-gift-value")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -39,7 +39,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 
 /// Sets the demo's value lookup (`None` = nothing asked yet).
 fn set_lookup(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     make: impl FnOnce(GiftValueLookup) -> Option<GiftValueLookup>,
 ) {
@@ -53,7 +53,7 @@ fn set_lookup(
     vcx.run_until_parked();
 }
 
-fn lookup_of(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<GiftValueLookup> {
+fn lookup_of(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<GiftValueLookup> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.payments.hub.gift_value.clone())
@@ -65,7 +65,7 @@ fn lookup_of(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<Gift
 fn settle(vcx: &mut VisualTestContext) {
     // The dialog animation runs on the wall clock, which `advance_clock`
     // does not move; reduced motion draws it at rest, so the layout does not
-    // depend on how fast this thread got to the click. `QuillApp` resets the
+    // depend on how fast this thread got to the click. `OxiApp` resets the
     // flag when it is built, so it is set here, after.
     vcx.update(|_, cx| cx.set_reduce_motion(true));
     vcx.executor()
@@ -199,13 +199,13 @@ fn a_look_alike_fragment_address_asks_before_opening(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     // "fragmеnt.com" with a Cyrillic "е": the link policy asks first.
     let url = "https://fragm\u{0435}nt.com/gifts/plushpepe";
-    let link = quill::text::LinkTarget::Url {
+    let link = oxi::text::LinkTarget::Url {
         url: url.into(),
         label: None,
     };
     assert!(matches!(
-        quill::link_policy::open_decision(&link),
-        quill::link_policy::OpenDecision::Confirm { .. }
+        oxi::link_policy::open_decision(&link),
+        oxi::link_policy::OpenDecision::Confirm { .. }
     ));
     let info = fixture(LAST).map(|info| GiftValueInfo {
         fragment_url: url.into(),

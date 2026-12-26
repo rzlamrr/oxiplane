@@ -5,7 +5,7 @@ use crate::clock::Instant;
 
 /// The 1:1 call's media transport. One value, so a phase can never sit
 /// next to a stale error and the retry budget lives with the call it
-/// belongs to. Quill connects once per Ready call, retries the retained
+/// belongs to. Oxiplane connects once per Ready call, retries the retained
 /// parameters up to `MAX_CALL_RECONNECT_ATTEMPTS` times on a reported
 /// failure, and a `Connected` report starts the budget over.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,7 +45,7 @@ pub struct CallLink {
     pub reconnect_attempts: usize,
 }
 
-/// Reconnects Quill tries on its own after the engine reports a failure.
+/// Reconnects Oxiplane tries on its own after the engine reports a failure.
 pub const MAX_CALL_RECONNECT_ATTEMPTS: usize = 3;
 
 /// How long a retry may stay silent before it counts as failed.

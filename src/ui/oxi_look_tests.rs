@@ -1,37 +1,37 @@
 //! The look options in the window (gpui-kit's test support needs the
 //! `demo-capture` feature).
 use super::{Mark, avatar_radius, bubble_corners, mark_width, mono_font, small_bottom};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::demos::reaction_fixtures::seed_reaction_options;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, ElementId, Entity, Modifiers, TestAppContext, VisualTestContext, point, px, size,
 };
-use quill::ids::{ChatId, MessageId};
-use quill::main_menu::Entry;
-use quill::oxi::look::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::main_menu::Entry;
+use oxi::oxi::look::{
     ComposerButton, LookOptions, MARK_MAX_CHARS, MarkStyle, MenuVisibility, current, load,
 };
-use quill::settings_catalog::Page;
+use oxi::settings_catalog::Page;
 
 const CHAT: ChatId = crate::ui::message_menu_ui::origin_rows::TIMES_CHAT;
 const MESSAGE: MessageId = MessageId(71);
 const FORWARD_CHAT: ChatId = crate::ui::message_menu_ui::origin_rows::FORWARD_CHAT;
 
 struct Ui {
-    app: Entity<QuillApp>,
+    app: Entity<OxiApp>,
     cx: VisualTestContext,
 }
 
 impl Ui {
     fn new(cx: &mut TestAppContext) -> Self {
-        quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-look-ui"));
+        oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-look-ui"));
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
@@ -39,9 +39,9 @@ impl Ui {
         // Tall enough for the whole Oxi page.
         let handle = cx.open_window(size(px(1100.), px(2600.)), move |window, cx| {
             let demo = ScreenshotDemo::named("ready-origin-menus");
-            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             *slot_in.borrow_mut() = Some(view.clone());
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
         let app = slot.borrow().clone().expect("app view");
@@ -123,7 +123,7 @@ impl Ui {
 
 #[gpui_kit::test]
 fn hidden_message_box_buttons_go_and_come_back(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-look-composer");
+    let _prefs = own_appearance_prefs("oxi-look-composer");
     let mut ui = Ui::new(cx);
     assert!(ui.has("composer-emoji"));
     ui.set(|look| look.show_button(ComposerButton::Emoji, false));
@@ -135,7 +135,7 @@ fn hidden_message_box_buttons_go_and_come_back(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn hidden_main_menu_tiles_go_and_settings_stays(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-look-menu");
+    let _prefs = own_appearance_prefs("oxi-look-menu");
     let mut ui = Ui::new(cx);
     ui.set(|look| {
         look.show_entry(Entry::NewGroup, false);
@@ -152,7 +152,7 @@ fn hidden_main_menu_tiles_go_and_settings_stays(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn reactions_can_wait_for_a_modifier(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-look-reactions");
+    let _prefs = own_appearance_prefs("oxi-look-reactions");
     let mut ui = Ui::new(cx);
     let plain = Modifiers::default();
     assert!(ui.menu_has_reactions(plain));
@@ -165,7 +165,7 @@ fn reactions_can_wait_for_a_modifier(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn hidden_views_take_the_date_of_a_forward_along(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-look-views");
+    let _prefs = own_appearance_prefs("oxi-look-views");
     let mut ui = Ui::new(cx);
     ui.app.update(&mut ui.cx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
@@ -188,7 +188,7 @@ fn hidden_views_take_the_date_of_a_forward_along(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn the_settings_page_changes_and_saves_the_look(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-look-page");
+    let _prefs = own_appearance_prefs("oxi-look-page");
     let mut ui = Ui::new(cx);
     ui.app.update(&mut ui.cx, |app, cx| {
         app.open_settings(Some(Page::Oxi), cx);
@@ -198,7 +198,7 @@ fn the_settings_page_changes_and_saves_the_look(cx: &mut TestAppContext) {
     ui.click("oxi.mark_icons");
     ui.click(("oxi-menu-tile", 0usize));
     ui.click(("oxi-composer-button", 0usize));
-    let saved = load(&QuillApp::appearance_paths());
+    let saved = load(&OxiApp::appearance_paths());
     assert_eq!(saved, *current());
     assert!(saved.remove_bubble_tail);
     assert_eq!(saved.mark_style, MarkStyle::Icon);
@@ -208,7 +208,7 @@ fn the_settings_page_changes_and_saves_the_look(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn shapes_and_marks_follow_the_options(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-look-shapes");
+    let _prefs = own_appearance_prefs("oxi-look-shapes");
     let mut ui = Ui::new(cx);
     let default_width = mark_width(Mark::Deleted);
     assert_eq!(avatar_radius(px(40.)), px(20.), "a circle");

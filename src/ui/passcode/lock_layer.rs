@@ -1,4 +1,4 @@
-//! The lock as a render state: while Quill is locked, every window draws
+//! The lock as a render state: while Oxiplane is locked, every window draws
 //! the lock screen or nothing (docs/decisions/lock-is-a-render-state.md).
 //!
 //! The kit's `Root` builds each window's surface: the application view and,
@@ -24,9 +24,9 @@ use std::any::TypeId;
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// Whether Quill is locked, for code that has no `QuillApp` at hand (the
+/// Whether Oxiplane is locked, for code that has no `OxiApp` at hand (the
 /// root plugin of every window). It holds the very cell `PasscodeUi` reads
-/// (`LockState`), so the flag exists once; `QuillApp::set_locked` is the
+/// (`LockState`), so the flag exists once; `OxiApp::set_locked` is the
 /// only writer.
 #[derive(Clone)]
 pub(crate) struct LockGate {
@@ -76,8 +76,8 @@ pub(crate) fn role_of(view: TypeId) -> LockRole {
     use crate::ui::group_call_window::GroupCallRoot;
     use crate::ui::notify_windows::NotifyView;
     use crate::ui::screen_chooser::ScreenChooserView;
-    use crate::ui::shell::QuillShell;
-    if view == TypeId::of::<QuillShell>() || view == TypeId::of::<ChatWindowView>() {
+    use crate::ui::shell::OxiShell;
+    if view == TypeId::of::<OxiShell>() || view == TypeId::of::<ChatWindowView>() {
         LockRole::LockScreen
     } else if view == TypeId::of::<CallWindowRoot>()
         || view == TypeId::of::<GroupCallRoot>()

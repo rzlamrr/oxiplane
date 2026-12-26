@@ -9,7 +9,7 @@
 use std::sync::Arc;
 
 use gpui_kit::{ImageSource, px};
-use quill::telegram::envelope::MiniThumbnail;
+use oxi::telegram::envelope::MiniThumbnail;
 
 use super::image_budget::{SizedSource, sized_image};
 
@@ -26,7 +26,7 @@ pub(super) fn mini_image(mini: &MiniThumbnail) -> ImageSource {
 mod tests {
     use super::mini_image;
     use gpui_kit::ImageSource;
-    use quill::telegram::envelope::MiniThumbnail;
+    use oxi::telegram::envelope::MiniThumbnail;
 
     #[test]
     fn minithumbnail_goes_through_the_bounded_cache() {

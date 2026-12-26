@@ -6,17 +6,17 @@
 use super::*;
 use crate::ui::media_panel::PanelTab;
 use gpui_kit::{AnyWindowHandle, Focusable, Window, point};
-use quill::ids::ChatId;
-use quill::state::fetch::Fetch;
-use quill::state::{InlineBotResolve, InlineMore, InlineQueryFetch, InlineQuerySlot};
-use quill::telegram::envelope::{InlineQueryResultSummary, InlineResultKind};
+use oxi::ids::ChatId;
+use oxi::state::fetch::Fetch;
+use oxi::state::{InlineBotResolve, InlineMore, InlineQueryFetch, InlineQuerySlot};
+use oxi::telegram::envelope::{InlineQueryResultSummary, InlineResultKind};
 
 /// Type `text` into the composer, caret at the end.
 fn draft(
-    app: &mut QuillApp,
+    app: &mut OxiApp,
     text: &str,
     window: &mut Window,
-    cx: &mut gpui_kit::Context<QuillApp>,
+    cx: &mut gpui_kit::Context<OxiApp>,
 ) {
     app.composer.update(cx, |input, cx| {
         input.set_value(text, window, cx);
@@ -35,12 +35,12 @@ fn composer_text(ui: &mut Ui) -> String {
 struct Menu {
     demo: &'static str,
     open: fn(&mut Ui),
-    state: fn(&QuillApp, &gpui_kit::App) -> Option<String>,
+    state: fn(&OxiApp, &gpui_kit::App) -> Option<String>,
 }
 
 fn act(
     ui: &mut Ui,
-    act: impl FnOnce(&mut QuillApp, &mut Window, &mut gpui_kit::Context<QuillApp>),
+    act: impl FnOnce(&mut OxiApp, &mut Window, &mut gpui_kit::Context<OxiApp>),
 ) {
     ui.app.update_in(&mut ui.vcx, |app, window, cx| {
         act(app, window, cx);
@@ -72,7 +72,7 @@ const MENTIONS: Menu = Menu {
             let chat_id = session.open_chat_id().expect("an open chat");
             let users: Vec<i64> = session.users.keys().copied().take(3).collect();
             assert!(users.len() > 1, "two users to step between");
-            session.messages.mention_search = Some(quill::state::MentionSearch {
+            session.messages.mention_search = Some(oxi::state::MentionSearch {
                 chat_id,
                 query: String::new(),
                 members: Fetch::Ready(users),
@@ -92,13 +92,13 @@ const EMOJI_STRIP: Menu = Menu {
         act(ui, |app, window, cx| {
             let session = app.demo_session.as_mut().expect("demo session");
             let lookups = &mut session.stickers.emoji.keyword_lookups;
-            let id = quill::ids::RequestId(800_000);
+            let id = oxi::ids::RequestId(800_000);
             lookups.sent(id, "pizza".to_string());
             lookups.answered(
                 id,
                 ["🍕", "🧀"]
                     .iter()
-                    .map(|emoji| quill::telegram::envelope_emoji::EmojiKeyword {
+                    .map(|emoji| oxi::telegram::envelope_emoji::EmojiKeyword {
                         emoji: emoji.to_string(),
                         keyword: "pizza".to_string(),
                     })
@@ -177,7 +177,7 @@ const STICKER_SUGGESTIONS: Menu = Menu {
     },
 };
 
-fn panel_state(app: &QuillApp, _: &gpui_kit::App) -> Option<String> {
+fn panel_state(app: &OxiApp, _: &gpui_kit::App) -> Option<String> {
     let panel = &app.pickers.media_panel;
     panel.is_open().then(|| panel.shows_gifs().to_string())
 }

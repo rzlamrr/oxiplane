@@ -8,7 +8,7 @@
 //! without a window.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dismiss_layer::DismissLayer;
 use crate::ui::app_theme::call_chrome;
 use gpui_kit::TestSupportExt;
@@ -16,8 +16,8 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::{Icon, Sizable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::engine::{MediaDevice, MediaDeviceKind};
-use quill::lang::{keys, tr, tr_with};
+use oxi::calls::engine::{MediaDevice, MediaDeviceKind};
+use oxi::lang::{keys, tr, tr_with};
 use std::rc::Rc;
 
 /// Which button's menu is open.
@@ -111,7 +111,7 @@ pub(super) fn sections(
         .collect()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The menu content for `target` from the live driver, or the demo's
     /// devices in the screenshot build.
     pub(super) fn call_device_sections(&self, target: DeviceMenuTarget) -> Vec<DeviceSection> {
@@ -291,7 +291,7 @@ pub(super) fn menu_overlay<V: 'static>(
 #[cfg(test)]
 mod tests {
     use super::{DeviceMenuTarget, sections, toggled};
-    use quill::calls::engine::{MediaDevice, MediaDeviceKind};
+    use oxi::calls::engine::{MediaDevice, MediaDeviceKind};
 
     fn device(id: &str, kind: MediaDeviceKind) -> MediaDevice {
         MediaDevice {

@@ -5,7 +5,7 @@
 //! the end of a long list asks for the next page.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::card::hsla;
 use super::view_model::QrView;
 use gpui_kit::assets::IconName;
@@ -15,17 +15,17 @@ use gpui_kit::component::*;
 use gpui_kit::gpui::Size as ItemSize;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::peer_qr::gift_tiles::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::peer_qr::gift_tiles::{
     EMPTY_BUTTON, EMPTY_BUTTON_SKIP, EMPTY_PADDING, EMPTY_STICKER, EMPTY_TEXT_SKIP,
     EMPTY_TEXT_WIDTH, EMPTY_TITLE_SKIP, GIFT_RADIUS, GIFT_SKIP, TILE_MODEL_RATIO,
     gifts_panel_height, grid_row, square_size, tile_rect,
 };
-use quill::peer_qr::layout::{PANEL_PADDING, panel_height};
-use quill::peer_qr::pattern::Rect;
-use quill::peer_qr::state::{QrAction, QrPanel, QrPeer};
-use quill::peer_qr::theme::{GIFT_COLUMNS, GiftsLayoutView, ThemeGift, gifts_layout};
+use oxi::peer_qr::layout::{PANEL_PADDING, panel_height};
+use oxi::peer_qr::pattern::Rect;
+use oxi::peer_qr::state::{QrAction, QrPanel, QrPeer};
+use oxi::peer_qr::theme::{GIFT_COLUMNS, GiftsLayoutView, ThemeGift, gifts_layout};
 use std::rc::Rc;
 
 fn at(value: f64) -> Pixels {
@@ -37,7 +37,7 @@ fn at(value: f64) -> Pixels {
 const RING: f64 = 2.;
 const RING_INSET: f64 = 4.;
 
-impl QuillApp {
+impl OxiApp {
     /// Browse Gifts shows in your own box and in a channel you may send
     /// gifts to (tdesktop `BrowseShownValue`).
     fn qr_gifts_browse(&self) -> Option<ChatId> {
@@ -47,8 +47,8 @@ impl QuillApp {
             .open
             .as_ref()
             .and_then(|open| match open.state.subject {
-                quill::peer_qr::state::QrSubject::Peer(peer) => Some(peer),
-                quill::peer_qr::state::QrSubject::Custom(_) => None,
+                oxi::peer_qr::state::QrSubject::Peer(peer) => Some(peer),
+                oxi::peer_qr::state::QrSubject::Custom(_) => None,
             })?;
         match peer {
             QrPeer::User(user_id) if session.my_user_id == Some(user_id) => Some(ChatId(user_id)),
@@ -92,7 +92,7 @@ impl QuillApp {
         let gifts = &session.users_state.peer_qr.gifts;
         let layout = gifts_layout(gifts);
         let list = gifts.list.clone();
-        let more = gifts.wants_more(quill::local_time::now_unix());
+        let more = gifts.wants_more(oxi::local_time::now_unix());
         let chosen = self
             .peer_qr
             .open
@@ -180,7 +180,7 @@ impl QuillApp {
             cx.entity(),
             "peer-qr-gifts-grid",
             sizes,
-            move |this: &mut QuillApp, range, _window, cx| {
+            move |this: &mut OxiApp, range, _window, cx| {
                 if more && range.end >= rows {
                     this.defer_screen(cx, move |this, cx| {
                         this.qr_act(QrAction::MoreGifts, cx);

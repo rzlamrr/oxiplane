@@ -108,7 +108,7 @@ mod tests {
     use super::*;
 
     const TEXT: &str =
-        "Docs https://example.com/a and https://t.me/quill, @quill_app #news me@x.org";
+        "Docs https://example.com/a and https://t.me/oxi, @oxi_app #news me@x.org";
 
     fn answer(text: &str, spans: &[(&str, &str)]) -> String {
         let entities: Vec<String> = spans
@@ -137,12 +137,12 @@ mod tests {
 
     #[test]
     fn a_text_entities_answer_becomes_utf8_entities() {
-        let text = "привет https://x.com/a_(b) @quill_app";
+        let text = "привет https://x.com/a_(b) @oxi_app";
         let body = answer(
             text,
             &[
                 ("https://x.com/a_(b)", "textEntityTypeUrl"),
-                ("@quill_app", "textEntityTypeMention"),
+                ("@oxi_app", "textEntityTypeMention"),
                 ("привет", "textEntityTypeBold"),
             ],
         );
@@ -150,7 +150,7 @@ mod tests {
         // Bold is not an about entity; the balanced parenthesis stays.
         assert_eq!(
             covered(text, &entities),
-            ["https://x.com/a_(b)", "@quill_app"]
+            ["https://x.com/a_(b)", "@oxi_app"]
         );
     }
 
@@ -188,8 +188,8 @@ mod tests {
             TEXT,
             &[
                 ("https://example.com/a", "textEntityTypeUrl"),
-                ("https://t.me/quill", "textEntityTypeUrl"),
-                ("@quill_app", "textEntityTypeMention"),
+                ("https://t.me/oxi", "textEntityTypeUrl"),
+                ("@oxi_app", "textEntityTypeMention"),
                 ("#news", "textEntityTypeHashtag"),
                 ("me@x.org", "textEntityTypeEmailAddress"),
             ],
@@ -199,13 +199,13 @@ mod tests {
         let kept = strip_external_links(TEXT, &all);
         assert_eq!(
             covered(TEXT, &kept),
-            ["https://t.me/quill", "@quill_app", "#news", "me@x.org"]
+            ["https://t.me/oxi", "@oxi_app", "#news", "me@x.org"]
         );
     }
 
     #[test]
     fn a_schemeless_or_hidden_external_link_is_stripped_too() {
-        let text = "see example.com and t.me/quill";
+        let text = "see example.com and t.me/oxi";
         let kept = strip_external_links(
             text,
             &[
@@ -228,7 +228,7 @@ mod tests {
                 },
             ],
         );
-        assert_eq!(covered(text, &kept), ["t.me/quill"]);
+        assert_eq!(covered(text, &kept), ["t.me/oxi"]);
     }
 
     /// With a real `libtdjson` the parser itself is checked on the inputs a
@@ -238,7 +238,7 @@ mod tests {
         let Ok(api) = crate::telegram::ffi::TdJson::load_default() else {
             return;
         };
-        let text = "See https://en.wikipedia.org/wiki/Rust_(programming_language) and Node.js, file.txt, @quill's, hi,@quill_app https://x.com。";
+        let text = "See https://en.wikipedia.org/wiki/Rust_(programming_language) and Node.js, file.txt, @oxi's, hi,@oxi_app https://x.com。";
         let request = serde_json::json!({ "@type": "getTextEntities", "text": text }).to_string();
         let Ok(Some(body)) = api.execute(&request) else {
             return;
@@ -246,7 +246,7 @@ mod tests {
         let entities = entities_from_response(text, &body);
         let spans = covered(text, &entities);
         assert!(spans.contains(&"https://en.wikipedia.org/wiki/Rust_(programming_language)"));
-        assert!(spans.contains(&"@quill_app"));
+        assert!(spans.contains(&"@oxi_app"));
         assert!(!spans.iter().any(|s| s.contains("Node")));
         assert!(spans.contains(&"https://x.com"));
     }

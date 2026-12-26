@@ -11,24 +11,24 @@
 
 use super::live_effects::star_burst;
 use super::live_state::{AfterStars, EFFECT_DURATION, FlyingStars, StarsBoxMode};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::calls::demo_feed::{DemoFeed, demo_feed};
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::groups::apply_ready_channels;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::calls::engine::{GroupCallMode, StreamState};
-use quill::clock::Instant;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::{ChatId, FileId};
-use quill::live_story::PendingLiveReaction;
-use quill::paid_reaction::PaidReactor;
-use quill::state::{ActiveGroupCall, LiveBursts, Session, unix_ms_now};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{
+use oxi::calls::engine::{GroupCallMode, StreamState};
+use oxi::clock::Instant;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::{ChatId, FileId};
+use oxi::live_story::PendingLiveReaction;
+use oxi::paid_reaction::PaidReactor;
+use oxi::state::{ActiveGroupCall, LiveBursts, Session, unix_ms_now};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{
     LiveStoryDonors, MessageSender, ParsedGroupCallMessage, StickerFormat, StickerItem,
 };
-use quill::text::{TextEntity, TextEntityKind};
+use oxi::text::{TextEntity, TextEntityKind};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -49,35 +49,35 @@ register_demos![
         "ready-live-story",
         "screenshot demo — live story with comments, donors and a paid price"
     )
-    .setup(QuillApp::demo_live_story),
+    .setup(OxiApp::demo_live_story),
     DemoSpec::chats(
         "ready-live-story-stars",
         "screenshot demo — live story with Stars waiting to be sent"
     )
-    .setup(QuillApp::demo_live_story_stars),
+    .setup(OxiApp::demo_live_story_stars),
     DemoSpec::chats(
         "ready-live-story-box",
         "screenshot demo — live story Stars box for a comment"
     )
-    .setup(QuillApp::demo_live_story_box),
+    .setup(OxiApp::demo_live_story_box),
     DemoSpec::chats(
         "ready-live-story-portrait",
         "screenshot demo — live story with a portrait stream filling the frame"
     )
-    .setup(QuillApp::demo_live_story_portrait),
+    .setup(OxiApp::demo_live_story_portrait),
     DemoSpec::chats(
         "ready-live-story-in-call",
         "screenshot demo — live story playing beside a 1:1 call"
     )
-    .setup(QuillApp::demo_live_story_in_call),
+    .setup(OxiApp::demo_live_story_in_call),
     DemoSpec::chats(
         "ready-live-story-key-taken",
         "screenshot demo — live story that gave way to a 1:1 call"
     )
-    .setup(QuillApp::demo_live_story_key_taken),
+    .setup(OxiApp::demo_live_story_key_taken),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_live_story(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.seed_demo_live_story(cx);
     }
@@ -215,7 +215,7 @@ impl QuillApp {
         let sink: Arc<dyn DiagnosticSink> = self.demo_ui.sink.clone();
         seed_live_story(session, &sink, &self.demo_ui.seq);
         self.screen.stories.live.demo_feed = demo_stream_feed(false, cx);
-        let items = quill::story_viewer::collect_found_story_items(
+        let items = oxi::story_viewer::collect_found_story_items(
             &[(CHANNEL, STORY)],
             &session.stories.stories,
         );
@@ -282,7 +282,7 @@ fn seed_live_story(session: &mut Session, sink: &Arc<dyn DiagnosticSink>, seq: &
         can_send_messages: true,
         are_messages_allowed: true,
         paid_message_star_count: 5,
-        media: quill::state::GroupMedia::Stream {
+        media: oxi::state::GroupMedia::Stream {
             mode: GroupCallMode::Stream,
             state: StreamState::Live,
         },

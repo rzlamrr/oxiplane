@@ -2,14 +2,14 @@
 //! sheet, Bluetooth off, connecting, continue, the phone error, and the
 //! "Use a security key" pill. No phone or Bluetooth is involved: the
 //! worker's events are fed by hand (the worker itself is covered by
-//! `quill::webauthn::hybrid`'s tests over a scripted fake phone).
+//! `oxi::webauthn::hybrid`'s tests over a scripted fake phone).
 use super::tests::{new_app, sheet, shown_dialog};
 use super::{CeremonySheet, CeremonyView};
 use crate::ui::shell::DialogKind;
 use gpui_kit::TestAppContext;
 use gpui_kit::test::TestWindowExt;
-use quill::lang::keys;
-use quill::webauthn::{CeremonyError, CeremonyEvent, HybridQr};
+use oxi::lang::keys;
+use oxi::webauthn::{CeremonyError, CeremonyEvent, HybridQr};
 
 fn demo_qr() -> HybridQr {
     HybridQr(super::hybrid::demo_qr())

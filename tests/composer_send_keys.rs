@@ -9,9 +9,9 @@
 //! 3. `ChatPrefs` defaults to `SendKeyMode::Enter` and round-trips
 //!    through JSON (missing file → defaults, never an error).
 
-use quill::composer::{EnterEvent, SendKeyMode, should_send_on_enter};
-use quill::ids::AccountKey;
-use quill::settings::{AccountPaths, ChatPrefs, load_chat_prefs, save_chat_prefs};
+use oxi::composer::{EnterEvent, SendKeyMode, should_send_on_enter};
+use oxi::ids::AccountKey;
+use oxi::settings::{AccountPaths, ChatPrefs, load_chat_prefs, save_chat_prefs};
 
 fn ev(composing: bool, shift: bool, secondary: bool) -> EnterEvent {
     EnterEvent {
@@ -96,7 +96,7 @@ fn send_key_mode_default_is_enter() {
 
 #[test]
 fn chat_prefs_roundtrip_and_missing_file() {
-    let dir = std::env::temp_dir().join(format!("quill-test-sendkeys-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-test-sendkeys-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
 
@@ -114,12 +114,12 @@ fn chat_prefs_roundtrip_and_missing_file() {
         rich_paste_toast_hidden: true,
         highlight_emoji_words: true,
         emoji_word_blocklist: vec!["ok".into()],
-        message_widgets: quill::message_widget::Permission::On,
+        message_widgets: oxi::message_widget::Permission::On,
         add_story_button_hidden: true,
         birthday_suggestion_hidden: true,
         show_newsfeed: false,
         newsfeed_hide_hint_shown: true,
-        newsfeed_view_mode: quill::settings::NewsfeedViewMode::Expanded,
+        newsfeed_view_mode: oxi::settings::NewsfeedViewMode::Expanded,
     };
     save_chat_prefs(&paths, &prefs);
     assert_eq!(load_chat_prefs(&paths), prefs);
@@ -132,7 +132,7 @@ fn emoji_word_highlights_start_off_and_a_later_choice_sticks() {
     assert!(!ChatPrefs::default().highlight_emoji_words);
 
     let dir = std::env::temp_dir().join(format!(
-        "quill-emoji-highlight-prefs-{}",
+        "oxi-emoji-highlight-prefs-{}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&dir);

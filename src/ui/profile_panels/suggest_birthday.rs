@@ -6,9 +6,9 @@ use crate::ui::dialogs::BirthdayDialog;
 use crate::ui::pressable::action_row;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Opens the birthday form targeted at suggesting a date for `user_id`.
     pub(in crate::ui) fn open_suggest_birthday_dialog(
         &mut self,
@@ -18,7 +18,7 @@ impl QuillApp {
     ) {
         let Some(name) = self
             .session()
-            .filter(|s| quill::profile_forms::can_suggest_birthday(s, user_id))
+            .filter(|s| oxi::profile_forms::can_suggest_birthday(s, user_id))
             .and_then(|s| s.user(user_id))
             .map(|u| u.display_name())
         else {
@@ -39,7 +39,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         self.session()
-            .filter(|s| quill::profile_forms::can_suggest_birthday(s, user_id))?;
+            .filter(|s| oxi::profile_forms::can_suggest_birthday(s, user_id))?;
         Some(
             action_row(
                 "edit-contact-suggest-birthday",

@@ -5,12 +5,12 @@
 //! under the platform cache directory. Every failure returns `None`, so the
 //! notification still shows with the app icon.
 
-use super::QuillApp;
+use super::OxiApp;
 use crate::ui::image_decode::{DecodeSize, decode_file};
 use gpui_kit::{AppContext, Context};
 use image::{ImageFormat, RgbaImage, imageops};
-use quill::ids::AccountKey;
-use quill::notify::avatar::{
+use oxi::ids::AccountKey;
+use oxi::notify::avatar::{
     ICON_SIZE, apply_circle_mask, existing_icon, icon_cache_dir, icon_cache_path,
 };
 use std::path::{Path, PathBuf};
@@ -18,7 +18,7 @@ use std::time::UNIX_EPOCH;
 
 pub(in crate::ui) fn forget_cached_icons() {
     #[cfg(not(test))]
-    quill::notify::avatar::clear_icons();
+    oxi::notify::avatar::clear_icons();
 }
 
 /// Decode `source`, crop to a centered square, scale and mask to a circle.
@@ -63,7 +63,7 @@ fn cached_icon_for(source: &Path) -> Option<PathBuf> {
 /// A notification held back until its avatar finishes decoding.
 pub(in crate::ui) struct Waiting {
     account: Option<AccountKey>,
-    notification: quill::notify::OsNotification,
+    notification: oxi::notify::OsNotification,
     preview: Option<PathBuf>,
     locked: bool,
 }
@@ -91,7 +91,7 @@ impl AvatarDecode {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Show a notification with the circular avatar made from `photo`. A
     /// cached icon shows at once; otherwise the photo decodes, scales and
     /// encodes on a background thread and the notification follows with
@@ -100,7 +100,7 @@ impl QuillApp {
     pub(in crate::ui) fn show_notification_with_photo(
         &mut self,
         account: Option<AccountKey>,
-        notification: quill::notify::OsNotification,
+        notification: oxi::notify::OsNotification,
         photo: Option<PathBuf>,
         preview: Option<PathBuf>,
         locked: bool,
@@ -196,7 +196,7 @@ pub(in crate::ui) fn circular_icon_for(source: &Path) -> Option<PathBuf> {
     // reads a half-written PNG.
     let partial = target.with_extension("png.part");
     icon.save_with_format(&partial, ImageFormat::Png).ok()?;
-    quill::fs_retry::rename_retrying(&partial, &target, quill::fs_retry::LONG).ok()?;
+    oxi::fs_retry::rename_retrying(&partial, &target, oxi::fs_retry::LONG).ok()?;
     Some(target)
 }
 
@@ -208,7 +208,7 @@ mod tests {
 
     #[test]
     fn renders_a_round_icon_from_a_rectangular_photo() {
-        let dir = std::env::temp_dir().join(format!("quill-avatar-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-avatar-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("photo.png");
         RgbaImage::from_pixel(60, 40, image::Rgba([200, 30, 30, 255]))

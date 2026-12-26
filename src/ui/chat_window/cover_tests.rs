@@ -5,11 +5,11 @@
 //! asks the app for ticks. Over the demo; nothing reaches Telegram.
 
 use crate::ui::actions::CloseWindow;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::{TickDraw, follow_app, frames_over};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::{Root, WindowExt as _};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
@@ -17,8 +17,8 @@ use gpui_kit::{
     Pixels, Render, StyleRefinement, Styled, Subscription, TestAppContext, VisualTestContext,
     Window, WindowBounds, WindowOptions, div, point, px, size,
 };
-use quill::ids::ChatId;
-use quill::sticker_playback::player::DecodedFrames;
+use oxi::ids::ChatId;
+use oxi::sticker_playback::player::DecodedFrames;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -31,14 +31,14 @@ const STICKER_FILES: [i32; 2] = [44, 45];
 
 /// The demo with two looping 30 fps stickers in the open chat, in an
 /// active 1100 × 700 main window at the origin, their first frames drawn.
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-sticker-playback");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         view.read(cx)
             .players
             .stickers
@@ -54,7 +54,7 @@ fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
                 }),
             );
         }
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -75,7 +75,7 @@ fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 
 /// Open `chat` in a window at `bounds`; it opens active, as on a desktop.
 fn open_chat_window(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     chat: ChatId,
     bounds: Bounds<Pixels>,
@@ -156,7 +156,7 @@ fn beside() -> Bounds<Pixels> {
 /// Put `chat`'s window state in place (`None`: the main window's). Live
 /// mode puts the main window's back at every poll (`poll_live`); input in
 /// a chat window leaves that window's until then.
-fn scope(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: Option<ChatId>) {
+fn scope(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: Option<ChatId>) {
     app.update(vcx, |app, _| app.set_window_scope(chat));
 }
 
@@ -166,7 +166,7 @@ fn scope(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: Option<ChatI
 /// a cached view that does not follow the app, like a call's picture
 /// between its own frames.
 struct CallWindow {
-    app: Entity<QuillApp>,
+    app: Entity<OxiApp>,
     picture: Entity<Built>,
     _follow: Subscription,
 }
@@ -217,7 +217,7 @@ fn open_side_window<V: Render>(
 
 /// Open a [`CallWindow`]; `builds` counts its picture's builds.
 fn open_call_window(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     builds: &Rc<Cell<u32>>,
     vcx: &mut VisualTestContext,
 ) -> AnyWindowHandle {
@@ -239,7 +239,7 @@ fn open_own_clock_window(vcx: &mut VisualTestContext) -> AnyWindowHandle {
 /// built, as the AI style preview does while its examples load. The kit
 /// builds it after the chat window's view has put back the state it found.
 fn open_ticking_dialog(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     window: AnyWindowHandle,
     vcx: &mut VisualTestContext,
 ) {
@@ -386,7 +386,7 @@ fn a_covering_chat_window_keeps_its_own_stickers_animating(cx: &mut TestAppConte
 }
 
 /// Beside the main window, a chat window's stickers redraw that window
-/// alone: no main window slice renders for them, and `QuillApp` neither.
+/// alone: no main window slice renders for them, and `OxiApp` neither.
 #[gpui_kit::test]
 fn a_chat_window_beside_the_main_window_ticks_alone(cx: &mut TestAppContext) {
     let (app, mut vcx) = open(cx);

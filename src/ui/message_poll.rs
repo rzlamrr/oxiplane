@@ -1,7 +1,7 @@
 //! poll message rendering.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_media::bubble_accent;
 use super::polls::option_thumb::{PollMediaView, option_thumb};
 use super::pressable::PressableDiv;
@@ -12,14 +12,14 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{Key, keys, tr, tr_with, trn_decimal};
-use quill::local_time::now_unix;
-use quill::poll::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{Key, keys, tr, tr_with, trn_decimal};
+use oxi::local_time::now_unix;
+use oxi::poll::{
     PollMark, PollRow, can_offer_add_option, can_view_poll_voters, poll_ends_in_label, poll_is_rtl,
     poll_results_hidden, poll_row, poll_vote_restriction_label, quiz_explanation,
 };
-use quill::telegram::envelope::{PollContent, PollOption, PollType};
+use oxi::telegram::envelope::{PollContent, PollOption, PollType};
 
 /// The room before an option's text: wide enough for a semibold "100%",
 /// so the text starts at one place before and after voting.
@@ -72,7 +72,7 @@ impl PollInk {
 }
 
 /// The caption under the question, as tdesktop words it.
-fn kind_key(poll: &quill::telegram::Poll) -> Key {
+fn kind_key(poll: &oxi::telegram::Poll) -> Key {
     let quiz = matches!(poll.poll_type, PollType::Quiz { .. });
     match (poll.is_closed, quiz, poll.is_anonymous) {
         (true, ..) => keys::POLLS_CLOSED,
@@ -84,7 +84,7 @@ fn kind_key(poll: &quill::telegram::Poll) -> Key {
 }
 
 /// The total under the options.
-fn total_label(poll: &quill::telegram::Poll) -> String {
+fn total_label(poll: &oxi::telegram::Poll) -> String {
     let quiz = matches!(poll.poll_type, PollType::Quiz { .. });
     let total = i64::from(poll.total_voter_count);
     match (total, quiz) {
@@ -100,7 +100,7 @@ fn total_label(poll: &quill::telegram::Poll) -> String {
 /// answers) and the text; after it, the percentage, the text and a bar, with
 /// a mark on the chosen or correct option (`Poll::Options::paintAnswer`).
 /// Every row keeps to the side the first option reads from. Vote taps go through
-/// `setPollAnswer` (`QuillApp::vote_on_poll`); counts refresh live via
+/// `setPollAnswer` (`OxiApp::vote_on_poll`); counts refresh live via
 /// `updatePoll`.
 pub(super) fn poll_body(
     chat_id: ChatId,
@@ -112,7 +112,7 @@ pub(super) fn poll_body(
     // width, a narrow history lowers the floor.
     room: crate::ui::history::bubble_width::BubbleRoom,
     ink: PollInk,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let poll = &content.poll;
     let rtl = super::bidi_line::aligns_end(&poll.question);
@@ -234,16 +234,16 @@ pub(super) fn poll_body(
 /// The poll row of a history message: the options' pictures and custom emoji
 /// come from the files the session has.
 pub(super) fn session_poll_body(
-    message: &quill::state::HistoryMessage,
+    message: &oxi::state::HistoryMessage,
     content: &PollContent,
     (files, media_roots, session): (
-        &quill::state::FileMap,
+        &oxi::state::FileMap,
         &[std::path::PathBuf],
-        Option<&quill::state::Session>,
+        Option<&oxi::state::Session>,
     ),
     room: crate::ui::history::bubble_width::BubbleRoom,
     ink: PollInk,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let media =
         super::polls::option_thumb::poll_media_view(&content.poll, files, media_roots, session);
@@ -337,10 +337,10 @@ pub(super) fn poll_option_row(
     message_id: MessageId,
     index: usize,
     option: &PollOption,
-    poll: &quill::telegram::Poll,
+    poll: &oxi::telegram::Poll,
     media: &PollMediaView,
     ink: PollInk,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let state = poll_row(poll, index, option);
     let rtl = poll_is_rtl(poll);
@@ -446,7 +446,7 @@ pub(super) fn poll_option_row(
         cx.listener(move |this, event: &MouseDownEvent, _, cx| {
             this.note_right_clicked_item(
                 event.position,
-                quill::composer::ReplyItem::PollOption(option_id.clone()),
+                oxi::composer::ReplyItem::PollOption(option_id.clone()),
                 cx,
             );
         }),

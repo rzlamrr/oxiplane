@@ -1,10 +1,10 @@
 //! Glass effects in the UI (docs/decisions/glass-effects.md). The look every
-//! window draws is one app-wide value, `quill::glass::GlassLook`, kept in a
+//! window draws is one app-wide value, `oxi::glass::GlassLook`, kept in a
 //! GPUI global and written only here: [`set_choice`] (the Appearance pref
 //! and the theme's high contrast), [`set_system`] (the Reduce Transparency
 //! and Increase Contrast probe) and [`refresh`] (power saving, the battery,
 //! heat and reduced motion, called from the motion funnel) each recompute
-//! it with `quill::glass::resolve` and redraw the windows when it changed.
+//! it with `oxi::glass::resolve` and redraw the windows when it changed.
 //!
 //! Surfaces read it through [`lens`] (or `GlassSurface`): `None` under the
 //! solid look, so with the switch off no lens is ever painted and no
@@ -24,10 +24,10 @@ mod tuner_preview;
 use gpui_kit::component::popover_glass::{PopoverGlass, PopoverGlassSurface};
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::*;
-use quill::glass::{
+use oxi::glass::{
     GlassCoverage, GlassLook, GlassOverride, Material, Readings, SolidReason, resolve,
 };
-use quill::glass_tuning::GlassTuning;
+use oxi::glass_tuning::GlassTuning;
 
 pub(crate) use recipes::GlassRole;
 pub(crate) use surface::{GlassFill, GlassSurface, glass_button, media_glass_button};
@@ -55,9 +55,9 @@ impl GlassState {
             reduce_transparency: self.system.reduce_transparency,
             increase_contrast: self.system.increase_contrast,
             high_contrast_theme: self.high_contrast_theme,
-            saving_power: quill::battery_saving::forcing(),
+            saving_power: oxi::battery_saving::forcing(),
             software_adapter: self.software_adapter.unwrap_or(false),
-            reduce_motion: quill::power_saving::reduce_motion_now(),
+            reduce_motion: oxi::power_saving::reduce_motion_now(),
         };
         resolve(self.material, readings, GlassOverride::from_env())
     }
@@ -143,7 +143,7 @@ fn read_software_adapter(cx: &mut App) -> Option<bool> {
 }
 
 /// The Appearance prefs and the theme's high contrast
-/// (`QuillApp::apply_appearance`).
+/// (`OxiApp::apply_appearance`).
 pub(crate) fn set_choice(
     material: Material,
     glassiness: GlassCoverage,

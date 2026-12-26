@@ -3,15 +3,15 @@
 //! (`history_admin_log_item.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::event_log_rows::{LogBody, LogEntry};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{civil_local, day_label, hhmm, now_unix};
-use quill::telegram::envelope::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{civil_local, day_label, hhmm, now_unix};
+use oxi::telegram::envelope::{
     ChannelMemberStatus, ChatEventAction, MessageSender, ParsedChatEvent,
 };
 
-impl QuillApp {
+impl OxiApp {
     /// Rows for events listed oldest first. A day label goes on the first
     /// row of each day, as the chat history groups its messages.
     pub(super) fn event_log_entries(&self, events: &[ParsedChatEvent]) -> Vec<LogEntry> {

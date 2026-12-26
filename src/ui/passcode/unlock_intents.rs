@@ -1,4 +1,4 @@
-//! What was asked while Quill was locked and waits for the unlock.
+//! What was asked while Oxiplane was locked and waits for the unlock.
 //!
 //! The rule (docs/decisions/lock-is-a-render-state.md, "What runs while
 //! locked"): work that comes from the user or from a late answer and would
@@ -16,11 +16,11 @@
 //! link resolved for one account must not open in another.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::Context;
-use quill::ids::{AccountKey, ChatId};
+use oxi::ids::{AccountKey, ChatId};
 
-type Intent = Box<dyn FnOnce(&mut QuillApp, &mut Context<QuillApp>)>;
+type Intent = Box<dyn FnOnce(&mut OxiApp, &mut Context<OxiApp>)>;
 
 struct Queued {
     account: Option<AccountKey>,
@@ -48,11 +48,11 @@ impl UnlockIntents {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Run `intent` after the unlock, in the order asked.
     pub(in crate::ui) fn wait_for_unlock(
         &mut self,
-        intent: impl FnOnce(&mut QuillApp, &mut Context<QuillApp>) + 'static,
+        intent: impl FnOnce(&mut OxiApp, &mut Context<OxiApp>) + 'static,
     ) {
         let queued = Queued {
             account: self.current_account(),
@@ -62,7 +62,7 @@ impl QuillApp {
         self.account.passcode.unlock_intents.queued.push(queued);
     }
 
-    /// The unlock: what waited runs now. An intent that finds Quill locked
+    /// The unlock: what waited runs now. An intent that finds Oxiplane locked
     /// again (it locked inside an earlier one) queues itself once more.
     pub(super) fn run_unlock_intents(&mut self, cx: &mut Context<Self>) {
         let intents = std::mem::take(&mut self.account.passcode.unlock_intents.queued);

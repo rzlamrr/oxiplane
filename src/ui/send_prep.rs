@@ -23,17 +23,17 @@
 //! for another try, and the toast says how many went.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_sends::SendSlot;
 use super::composer_state::DraftClear;
 use super::status_note::StatusNote;
 use super::user_error::user_error;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::composer::{ComposerSnapshot, PrepareError, PreparedMedia};
-use quill::ids::{AccountKey, ChatId, RequestId};
-use quill::lang::{keys, tr, tr_with};
-use quill::text_split::SplitText;
+use oxi::clock::Instant;
+use oxi::composer::{ComposerSnapshot, PrepareError, PreparedMedia};
+use oxi::ids::{AccountKey, ChatId, RequestId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::text_split::SplitText;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -166,7 +166,7 @@ pub(super) fn unsent_text(
     let rest = snaps.get(sent..).unwrap_or_default();
     if rest
         .iter()
-        .any(|snap| snap.content != quill::composer::SendContent::Text)
+        .any(|snap| snap.content != oxi::composer::SendContent::Text)
     {
         return String::new();
     }
@@ -194,7 +194,7 @@ pub(super) fn prepare_snapshots(
         .collect()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Files of the open slot's send are being prepared, from any window.
     pub(super) fn tray_preparing(&self) -> bool {
         self.send_slot()
@@ -203,7 +203,7 @@ impl QuillApp {
 
     /// The client of `account`: the screen's, or the one an account in the
     /// background keeps.
-    fn live_of(&mut self, account: &AccountKey) -> Option<&mut quill::connect::LiveConnect> {
+    fn live_of(&mut self, account: &AccountKey) -> Option<&mut oxi::connect::LiveConnect> {
         let on_screen = self
             .session()
             .is_some_and(|session| &session.account == account);
@@ -383,7 +383,7 @@ impl QuillApp {
             None => {
                 self.set_note(self.send_started_note(scheduling, tr(keys::Q_CHAT_SENDING)));
             }
-            Some(quill::connect::ConnectSendError::CaptionTooLong { limit })
+            Some(oxi::connect::ConnectSendError::CaptionTooLong { limit })
                 if is_open && sent == 0 =>
             {
                 // MED4: runtime `message_caption_length_max` refusal — the
@@ -393,7 +393,7 @@ impl QuillApp {
                 // the caption Send took, not what is typed since.
                 let over = origin.markup.chars().count() as i64 - i64::from(limit);
                 self.show_premium_limit(
-                    quill::premium_limits::PremiumLimitKind::Caption,
+                    oxi::premium_limits::PremiumLimitKind::Caption,
                     over.max(0),
                     cx,
                 );
@@ -507,7 +507,7 @@ impl QuillApp {
         &mut self,
         account: &AccountKey,
         chat_id: ChatId,
-        topic: quill::composer::DraftTopic,
+        topic: oxi::composer::DraftTopic,
         text: &str,
     ) {
         if let Some(live) = self.live_of(account) {
@@ -518,7 +518,7 @@ impl QuillApp {
                 .draft_for(chat_id, topic)
                 .cloned()
                 .map(|mut draft| {
-                    if let quill::telegram::envelope::DraftBody::Text(body) = &mut draft.body {
+                    if let oxi::telegram::envelope::DraftBody::Text(body) = &mut draft.body {
                         *body = text.to_string();
                     }
                     draft
@@ -535,7 +535,7 @@ impl QuillApp {
         &mut self,
         account: &AccountKey,
         chat_id: ChatId,
-        topic: quill::composer::DraftTopic,
+        topic: oxi::composer::DraftTopic,
     ) {
         if let Some(live) = self.live_of(account) {
             live.driver.cancel_pending_draft_of(chat_id);
@@ -553,8 +553,8 @@ mod tests {
         plan_cleanup, prepare_snapshots, unsent_text,
     };
     use crate::ui::composer_sends::SendSlot;
-    use quill::composer::{AttachmentKind, ComposerAttachment, ComposerSnapshot, DraftTopic};
-    use quill::ids::{AccountKey, ChatId, ViewGeneration};
+    use oxi::composer::{AttachmentKind, ComposerAttachment, ComposerSnapshot, DraftTopic};
+    use oxi::ids::{AccountKey, ChatId, ViewGeneration};
     use std::path::PathBuf;
 
     fn slot(account: &str, chat: i64) -> SendSlot {

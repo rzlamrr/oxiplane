@@ -1,9 +1,9 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
-use quill::add_special::{SpecialConfirm, SpecialRole};
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr};
+use oxi::add_special::{SpecialConfirm, SpecialRole};
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr};
 
 /// The "Add exception" / "Remove user" picker (tdesktop
 /// `AddSpecialBoxController`): the group's members with a search field,
@@ -38,7 +38,7 @@ pub(crate) enum SpecialStage {
 impl AddSpecialDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         chat_id: ChatId,
         role: SpecialRole,
     ) -> Self {

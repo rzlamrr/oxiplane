@@ -7,10 +7,10 @@
 use super::super::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::Session;
-use quill::telegram::envelope::PollOptionMedia;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::Session;
+use oxi::telegram::envelope::PollOptionMedia;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -96,15 +96,15 @@ impl PollMediaView {
 
 /// The first of `candidates` that is downloaded and inside the media folders.
 fn first_local(
-    candidates: &[quill::ids::FileId],
-    files: &quill::state::FileMap,
+    candidates: &[oxi::ids::FileId],
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> Option<PathBuf> {
     candidates.iter().find_map(|id| {
         files
             .get(&id.0)
             .and_then(|file| file.usable_path())
-            .and_then(|path| quill::local_path::sandboxed_display_path(path, media_roots))
+            .and_then(|path| oxi::local_path::sandboxed_display_path(path, media_roots))
             .map(|path| path.to_path_buf())
     })
 }
@@ -112,8 +112,8 @@ fn first_local(
 /// Resolve the pictures and emoji of `poll`'s options from the files the
 /// session has.
 pub(in crate::ui) fn poll_media_view(
-    poll: &quill::telegram::Poll,
-    files: &quill::state::FileMap,
+    poll: &oxi::telegram::Poll,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
     session: Option<&Session>,
 ) -> PollMediaView {
@@ -154,7 +154,7 @@ pub(in crate::ui) fn option_thumb(
     message_id: MessageId,
     index: usize,
     thumb: &OptionThumb,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let side = px(THUMB);
     let fit = if thumb.kind == ThumbKind::Sticker {

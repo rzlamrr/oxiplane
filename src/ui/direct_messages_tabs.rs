@@ -5,7 +5,7 @@
 //! sublist): mark as read or unread, ban from the channel, delete the chat.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::direct_messages_state::{DirectConfirm, DirectConfirmKind};
 use super::subsection_tabs::{Tab, TabsSnapshot};
 use crate::ui::recording_leave::MoveTo;
@@ -13,10 +13,10 @@ use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::{Session, TopicBadge};
-use quill::telegram::envelope::{DirectMessagesTopic, MessageSender};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::{Session, TopicBadge};
+use oxi::telegram::envelope::{DirectMessagesTopic, MessageSender};
 
 /// How close to the end of the tabs (in px) the next page is asked for.
 const PAGE_AHEAD: f32 = 120.;
@@ -144,7 +144,7 @@ pub(super) fn direct_menu_actions(
     actions
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn direct_tab_userpic(
         &self,
         tabs: &TabsSnapshot,
@@ -353,8 +353,8 @@ impl QuillApp {
     pub(super) fn run_direct_live(
         &mut self,
         run: impl FnOnce(
-            &mut quill::connect::ConnectDriver<quill::connect::LiveSender>,
-        ) -> Result<(), quill::connect::ConnectSendError>,
+            &mut oxi::connect::ConnectDriver<oxi::connect::LiveSender>,
+        ) -> Result<(), oxi::connect::ConnectSendError>,
     ) {
         let Some(live) = self.live.as_mut() else {
             self.set_note(StatusNote::info(tr(

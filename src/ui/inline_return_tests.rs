@@ -3,37 +3,37 @@
 //! The inline results button's round trip ends when the bot's chat cannot
 //! be opened, so its start never goes to a chat opened later (sweep 10-119).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     app.update(&mut vcx, |app, _| {
         let session = app.demo_session.as_mut().expect("a demo session");
         let first = session.chats.keys().min().copied().expect("a chat");
-        session.open = quill::state::OpenView::of(Some(ChatId(first)));
+        session.open = oxi::state::OpenView::of(Some(ChatId(first)));
     });
     (app, vcx)
 }
 
-fn waiting(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> bool {
+fn waiting(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.composer_ui.inline_return.is_some())
 }
 
@@ -108,7 +108,7 @@ fn leaving_the_bots_chat_after_the_start_ends_the_round_trip(cx: &mut TestAppCon
 fn an_unanswered_lookup_and_a_refused_start_end_the_round_trip(cx: &mut TestAppContext) {
     use super::{InlineReturn, InlineStage};
     let (app, mut vcx) = open(cx);
-    let opening = |app: &QuillApp, until| {
+    let opening = |app: &OxiApp, until| {
         let account = app.session().map(|s| s.account.clone()).expect("account");
         InlineReturn {
             account,
@@ -121,7 +121,7 @@ fn an_unanswered_lookup_and_a_refused_start_end_the_round_trip(cx: &mut TestAppC
             },
         }
     };
-    let now = quill::clock::Instant::now();
+    let now = oxi::clock::Instant::now();
     app.update_in(&mut vcx, |app, window, cx| {
         app.composer_ui.inline_return =
             Some(opening(app, now + std::time::Duration::from_secs(60)));
@@ -150,7 +150,7 @@ fn an_unanswered_lookup_and_a_refused_start_end_the_round_trip(cx: &mut TestAppC
     assert!(!waiting(&app, &vcx), "a refused start leaves no trip");
 }
 
-fn apply_json(app: &mut QuillApp, json: &str) {
+fn apply_json(app: &mut OxiApp, json: &str) {
     let last = app
         .demo_session
         .as_ref()
@@ -158,8 +158,8 @@ fn apply_json(app: &mut QuillApp, json: &str) {
     app.demo_ui
         .seq
         .fetch_max(last, std::sync::atomic::Ordering::Relaxed);
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-    let owned = quill::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink)
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+    let owned = oxi::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink)
         .expect("a valid update");
     app.demo_session
         .as_mut()
@@ -183,7 +183,7 @@ fn bot_message(chat: i64, id: i64, outgoing: bool, switch: bool) -> String {
 /// its answer (sweep 10-139). Only what follows the user's own start is.
 #[gpui_kit::test]
 fn an_old_bot_message_loaded_after_the_start_does_not_bring_the_user_back(cx: &mut TestAppContext) {
-    use quill::telegram::envelope::ChatKind;
+    use oxi::telegram::envelope::ChatKind;
     let (app, mut vcx) = open(cx);
     let (origin, bot_chat, bot_id) = app.read_with(&vcx, |app, _| {
         let session = app.session().expect("demo session");
@@ -209,7 +209,7 @@ fn an_old_bot_message_loaded_after_the_start_does_not_bring_the_user_back(cx: &m
         // The user lands in the bot's chat with the start: a frame between
         // the steps must not find the trip outside the bot's chat.
         app.demo_session.as_mut().expect("a demo session").open =
-            quill::state::OpenView::of(Some(ChatId(bot_chat)));
+            oxi::state::OpenView::of(Some(ChatId(bot_chat)));
         // A demo cannot send the start (a refused one ends the trip,
         // tested above): the trip is put where a sent start leaves it, with
         // no history loaded.

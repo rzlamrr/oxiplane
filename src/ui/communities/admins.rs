@@ -6,7 +6,7 @@
 
 use super::boxes::once;
 use super::*;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -14,8 +14,8 @@ use gpui_kit::component::input::{Input, InputEvent};
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
-use quill::state::AdminRightsChange;
-use quill::telegram::envelope::{CommunityAdminRights, ParsedCommunityAdmin};
+use oxi::state::AdminRightsChange;
+use oxi::telegram::envelope::{CommunityAdminRights, ParsedCommunityAdmin};
 use std::collections::HashSet;
 
 const BOX_WIDTH: f32 = 380.;
@@ -54,7 +54,7 @@ pub(crate) fn ordered_admins(admins: &[ParsedCommunityAdmin]) -> Vec<ParsedCommu
 
 /// Filterable user candidates for promoting to community administrator.
 pub(crate) fn admin_candidates(
-    session: &quill::state::Session,
+    session: &oxi::state::Session,
     community_id: i64,
     query: &str,
 ) -> Vec<(i64, String)> {
@@ -87,7 +87,7 @@ pub(crate) fn admin_candidates(
     rows
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the community administrators list and fetch fresh entries.
     pub(in crate::ui) fn open_community_administrators(
         &mut self,
@@ -229,13 +229,13 @@ impl QuillApp {
     }
 
     fn build_community_admins_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CommunityAdmins, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CommunityAdmins, |this, _, cx| {
                 this.flush_and_close_community_box(cx)
             });
         app.update(cx, |this, cx| {
@@ -383,13 +383,13 @@ impl QuillApp {
     }
 
     fn build_community_pick_admin_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CommunityPickAdmin, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CommunityPickAdmin, |this, _, cx| {
                 this.flush_and_close_community_box(cx)
             });
         app.update(cx, |this, cx| {
@@ -482,12 +482,12 @@ impl QuillApp {
     }
 
     fn build_community_admin_rights_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(
+        let on_close = OxiShell::on_close_kind(
             app,
             shell,
             DialogKind::CommunityAdminRights,
@@ -667,14 +667,14 @@ crate::ui::shell::register_dialogs! {
     CommunityAdmins => DialogSpec::new(
         5421,
         |app| matches!(app.admin.community.flow.open, Some(CommunityBox::Admins { .. })),
-        QuillApp::build_community_admins_dialog,
+        OxiApp::build_community_admins_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
     /// Pick a user to promote to community administrator.
     CommunityPickAdmin => DialogSpec::new(
         5422,
         |app| matches!(app.admin.community.flow.open, Some(CommunityBox::PickAdmin { .. })),
-        QuillApp::build_community_pick_admin_dialog,
+        OxiApp::build_community_pick_admin_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
     /// Edit a community administrator's rights.
@@ -684,7 +684,7 @@ crate::ui::shell::register_dialogs! {
             app.admin.community.flow.open,
             Some(CommunityBox::EditAdminRights { .. })
         ),
-        QuillApp::build_community_admin_rights_dialog,
+        OxiApp::build_community_admin_rights_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
 }

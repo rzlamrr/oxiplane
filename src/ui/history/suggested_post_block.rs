@@ -3,7 +3,7 @@
 //! service block above the bubble with the offer's terms, and the
 //! Accept / Decline / Suggest Changes buttons in the bubble.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -11,9 +11,9 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::state::{HistoryMessage, Session};
-use quill::suggested_posts::{
+use oxi::lang::{keys, tr};
+use oxi::state::{HistoryMessage, Session};
+use oxi::suggested_posts::{
     BLOCK_CHECK_BELOW, Changes, SuggestionButtons, block_labels, block_time_label, block_title,
     price_label,
 };
@@ -112,7 +112,7 @@ pub(in crate::ui) fn suggested_post_block(
 /// the message's own rows.
 pub(in crate::ui) fn suggestion_buttons(
     message: &HistoryMessage,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let info = message.extras.suggested_post?;
     let buttons = SuggestionButtons::for_info(&info);
@@ -121,7 +121,7 @@ pub(in crate::ui) fn suggestion_buttons(
     }
     let (chat_id, message_id) = (message.chat_id, message.id);
     let id = message.id.0 as u64;
-    let can_edit = quill::suggested_posts::edit_source(&message.content).is_some();
+    let can_edit = oxi::suggested_posts::edit_source(&message.content).is_some();
     let mut first = div().flex().gap_1();
     if buttons.decline {
         first = first.child(
@@ -196,6 +196,6 @@ pub(in crate::ui) fn suggestion_buttons(
 fn keyboard_button(id: impl Into<ElementId>, label: &'static str) -> Button {
     crate::ui::message_payments::inline_keyboard_style(
         Button::new(id).label(label),
-        quill::telegram::envelope::InlineKeyboardButtonStyle::Default,
+        oxi::telegram::envelope::InlineKeyboardButtonStyle::Default,
     )
 }

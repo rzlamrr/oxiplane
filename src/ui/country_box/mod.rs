@@ -5,7 +5,7 @@
 //! country; the poll's "Allowed Countries" picks up to the TDLib limit.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::dialogs::{PaymentPage, PollPage};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -16,11 +16,11 @@ use gpui_kit::component::tag::Tag;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::country_select::{
+use oxi::country_select::{
     CountryClick, CountryMode, CountrySelection, POLL_COUNTRIES_FALLBACK, country_name, limit_text,
 };
-use quill::lang::{keys, tr};
-use quill::phone::{self, Country};
+use oxi::lang::{keys, tr};
+use oxi::phone::{self, Country};
 
 /// Who opened the box, and so what a click, Save or Cancel does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,7 +54,7 @@ impl CountryBox {
         mode: CountryMode,
         chosen: &[String],
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Self {
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(tr(keys::Q_OPS_SEARCH)));
         cx.subscribe(&search, |_this, _, event: &InputEvent, cx| {
@@ -70,7 +70,7 @@ impl CountryBox {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The `getCountries` rows: the live list, or the demo fixtures.
     fn country_box_countries(&self) -> Vec<Country> {
         match self.live.as_ref() {
@@ -388,7 +388,7 @@ impl QuillApp {
 
     /// "United States" or "3 countries" for the field.
     pub(super) fn country_summary(&self, codes: &[String]) -> String {
-        quill::country_select::summary(codes, &self.country_box_countries())
+        oxi::country_select::summary(codes, &self.country_box_countries())
     }
 
     /// The poll's panel while its country box is open.

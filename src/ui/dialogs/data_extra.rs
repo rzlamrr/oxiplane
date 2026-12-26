@@ -3,26 +3,26 @@
 //! the network usage statistics with reset (Telegram X's Network Usage;
 //! tdesktop has no such screen).
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::data_storage::format_storage_bytes;
 use crate::ui::settings_window::rows::{group, switch_row};
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::file_prefs;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{civil_local, full_stamp};
-use quill::network_usage::{NetworkGroup, NetworkUsage};
-use quill::voice::format_voice_duration;
+use oxi::file_prefs;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{civil_local, full_stamp};
+use oxi::network_usage::{NetworkGroup, NetworkUsage};
+use oxi::voice::format_voice_duration;
 
-impl QuillApp {
+impl OxiApp {
     /// "Download folder": where saved files go, and the switch that asks
     /// for a place every time instead.
     pub(super) fn download_folder_section(&self, cx: &mut Context<Self>) -> AnyElement {
         let prefs = file_prefs::current();
         let configured = file_prefs::configured_download_dir();
-        let shown = match (&configured, quill::media_viewer::os_downloads_dir()) {
+        let shown = match (&configured, oxi::media_viewer::os_downloads_dir()) {
             (Some(dir), _) => dir.display().to_string(),
             (None, Some(dir)) => tr_with(
                 keys::Q_OPS_DEFAULT,
@@ -288,7 +288,7 @@ pub(crate) enum NetworkReset {
     Confirming,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The confirmed reset: the session holds the request it waits on, and
     /// a send that did not go out says so on the page.
     pub(crate) fn reset_network_usage(&mut self) {
@@ -297,11 +297,11 @@ impl QuillApp {
         }
         if let Some(live) = self.live.as_mut() {
             let save = &mut live.driver.session.settings.data_storage_save;
-            save.begin(quill::state::StorageSaveKind::ResetStatistics);
+            save.begin(oxi::state::StorageSaveKind::ResetStatistics);
             match live.driver.reset_network_statistics() {
                 Ok(_) => self.privacy.extra.network_reset = NetworkReset::Idle,
                 Err(_) => live.driver.session.settings.data_storage_save.fail(
-                    quill::state::StorageSaveKind::ResetStatistics,
+                    oxi::state::StorageSaveKind::ResetStatistics,
                     tr(keys::Q_OPS_RESET_STATISTICS_FAILED).to_string(),
                 ),
             }
@@ -309,14 +309,14 @@ impl QuillApp {
         }
         if let Some(demo) = self.demo_session.as_mut() {
             demo.settings.privacy_data.network =
-                quill::state::fetch::Fetch::Ready(NetworkUsage::default());
+                oxi::state::fetch::Fetch::Ready(NetworkUsage::default());
         }
         self.privacy.extra.network_reset = NetworkReset::Idle;
     }
 }
 
 fn network_group_block(
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     usage: &NetworkUsage,
     group: NetworkGroup,
 ) -> Div {
@@ -335,7 +335,7 @@ fn network_group_block(
             format_storage_bytes(traffic.sent),
             format_storage_bytes(traffic.received)
         );
-        if kind == quill::network_usage::UsageKind::Calls {
+        if kind == oxi::network_usage::UsageKind::Calls {
             let seconds = usage.call_seconds(group);
             if seconds > 0 {
                 right.push_str(&format!(
@@ -365,7 +365,7 @@ fn network_group_block(
 /// Demo-capture fixture (English): a month of usage on Wi-Fi, a little on
 /// mobile data, and one call.
 pub(crate) fn demo_network_usage() -> NetworkUsage {
-    let since = quill::local_time::now_unix() - 21 * 86_400;
+    let since = oxi::local_time::now_unix() - 21 * 86_400;
     let file = |ty: &str, net: &str, sent: i64, received: i64| {
         serde_json::json!({
             "@type": "networkStatisticsEntryFile",

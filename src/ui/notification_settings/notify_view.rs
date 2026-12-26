@@ -1,14 +1,14 @@
 //! What a message notification reveals: tdesktop's "Name" and "Text"
 //! switches (`Core::Settings::NotifyView`), shown while desktop
-//! notifications are on, and Quill's "Show photo previews" (tdesktop shows
+//! notifications are on, and Oxiplane's "Show photo previews" (tdesktop shows
 //! the sender's picture only).
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr};
-use quill::notify::NotifyView;
+use oxi::lang::{keys, tr};
+use oxi::notify::NotifyView;
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn notify_view(&self) -> NotifyView {
         self.session()
             .map(|s| s.settings.notify_view)

@@ -57,7 +57,7 @@ pub enum ProfileTile {
 pub const MAX_TILES: usize = 3;
 
 /// What decides the row of another peer's profile (your own profile has
-/// Quill's Edit profile button instead).
+/// Oxiplane's Edit profile button instead).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TileFacts {
     pub kind: ProfilePeerKind,
@@ -148,9 +148,9 @@ pub enum ProfileMenuEntry {
     AddContact,
     ShareContact,
     EditContact,
-    /// Quill: a video call, which tdesktop starts from the call panel.
+    /// Oxiplane: a video call, which tdesktop starts from the call panel.
     VideoCall,
-    /// Quill: a secret chat, which tdesktop does not have.
+    /// Oxiplane: a secret chat, which tdesktop does not have.
     SecretChat,
     /// "Add members" for groups, "Add users" for channels.
     AddMembers {
@@ -171,7 +171,7 @@ pub enum ProfileMenuEntry {
         disabled: bool,
     },
     AddToFolder,
-    /// Quill: the Agent access page at this chat.
+    /// Oxiplane: the Agent access page at this chat.
     AgentAccess,
     Block {
         bot: bool,

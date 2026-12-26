@@ -51,7 +51,7 @@ pub(in crate::ui) mod video_fixtures;
 mod video_userpics;
 mod widgets;
 
-use quill::composer::{AttachmentKind, ComposerAttachment};
+use oxi::composer::{AttachmentKind, ComposerAttachment};
 
 /// Composer attachments picked from the demo media folder, in order (a file
 /// that is missing is skipped).

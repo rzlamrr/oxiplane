@@ -4,19 +4,19 @@
 //! and the pointer; the range previews while the button is down and
 //! applies on release. Near the list's edges the history autoscrolls
 //! (`Ui::DraggingScrollManager`). The rules are in
-//! [`quill::selection_drag`]; this module wires them to the pointer, the
+//! [`oxi::selection_drag`]; this module wires them to the pointer, the
 //! painted row bounds and the scroller.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::autoscroll_ui::scroll_history_by;
 use super::chat_ui_state::A11yFocus;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::base::{GlobalState, TextSelection};
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::selection_drag::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::selection_drag::{
     AUTOSCROLL_TICK_MS, DragRange, LIMIT, RowBand, apply_drag, autoscroll_step, edge_delta,
     moved_enough, row_under,
 };
@@ -130,7 +130,7 @@ impl DragSelect {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A left press on a row (`mouseActionStart`). In selection mode a
     /// Shift+click selects the range from the last clicked row; any other
     /// press waits for a drag or a release. Outside selection mode only a
@@ -153,7 +153,7 @@ impl QuillApp {
                 && let Some(anchor) = self.selection_anchor()
             {
                 let ids = self.loaded_selectable_ids(chat);
-                let range = quill::selection_pin::range_between(&ids, anchor, message_id);
+                let range = oxi::selection_pin::range_between(&ids, anchor, message_id);
                 let range = self.with_whole_albums(chat, range);
                 self.add_to_selection(chat, range);
                 self.message_ui.selection_drag.clear();
@@ -417,7 +417,7 @@ impl QuillApp {
                 Some(draft) if draft.is_from(chat, topic) => draft.message_ids = ids,
                 _ => {
                     if let Some(mut draft) = ids.first().and_then(|&first| {
-                        quill::composer::ForwardDraft::from_message(chat, topic, first, false)
+                        oxi::composer::ForwardDraft::from_message(chat, topic, first, false)
                     }) {
                         draft.message_ids = ids;
                         self.share.forward =
@@ -573,31 +573,31 @@ impl QuillApp {
 }
 
 /// UI integration tests: real pointer and key events against the demo
-/// `QuillApp` (gpui-kit's test support needs the `demo-capture` feature).
+/// `OxiApp` (gpui-kit's test support needs the `demo-capture` feature).
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 mod tests {
     use crate::ui::HistoryRow;
-    use crate::ui::app::QuillApp;
+    use crate::ui::app::OxiApp;
     use crate::ui::keybindings::bind_keys;
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use gpui_kit::component::Root;
     use gpui_kit::test::TestWindowExt;
     use gpui_kit::{
         AppContext, Bounds, Entity, Focusable, Modifiers, MouseButton, Pixels, Point,
         TestAppContext, VisualTestContext, point, px, size,
     };
-    use quill::ids::{ChatId, MessageId};
+    use oxi::ids::{ChatId, MessageId};
 
-    fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+    fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(
+                OxiApp::new_with_demo(
                     window,
                     cx,
                     None,
@@ -607,10 +607,10 @@ mod tests {
             *slot_in.borrow_mut() = Some(view.clone());
             let focus = view.focus_handle(cx);
             window.focus(&focus, cx);
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+        let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
         let mut vcx = VisualTestContext::from_window(handle.into(), cx);
         // Two frames: the scroller measures its rows on the first.
         for _ in 0..2 {
@@ -629,7 +629,7 @@ mod tests {
 
     /// The selectable single rows fully on screen, top to bottom (the
     /// scroller also paints overdraw rows outside the viewport).
-    fn rows(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<Row> {
+    fn rows(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Vec<Row> {
         app.read_with(cx, |app, _| {
             let viewport = app.history.viewport.get().expect("the list painted").full;
             let mut painted: Vec<(usize, Bounds<Pixels>)> = app.history.hit_rows.borrow().clone();
@@ -668,12 +668,12 @@ mod tests {
         }
     }
 
-    fn open_chat(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> ChatId {
+    fn open_chat(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> ChatId {
         app.read_with(cx, |app, _| app.session().and_then(|s| s.open_chat_id()))
             .expect("the demo opens a chat")
     }
 
-    fn selected(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<MessageId> {
+    fn selected(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Vec<MessageId> {
         app.read_with(cx, |app, _| {
             app.share
                 .forward
@@ -683,7 +683,7 @@ mod tests {
         })
     }
 
-    fn focus(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<MessageId> {
+    fn focus(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<MessageId> {
         app.read_with(cx, |app, _| app.chat_ui.focus.row())
     }
 

@@ -3,7 +3,7 @@
 //! `history/history_item_components.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::PressableDiv;
 use super::*;
 use crate::ui::status_note::StatusNote;
@@ -11,16 +11,16 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::MessageId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{ForwardHeader, ForwardLink, ReplyHeader, ReplyTargetView};
-use quill::telegram::envelope::MessageSender;
+use oxi::ids::MessageId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{ForwardHeader, ForwardLink, ReplyHeader, ReplyTargetView};
+use oxi::telegram::envelope::MessageSender;
 use std::path::PathBuf;
 
 /// Side of the media thumbnail in a reply strip (tdesktop
 /// `st::historyReplyPreview`).
 /// Telegram Desktop `historyReplyPreview`.
-const REPLY_THUMB: f32 = quill::bubble_layout::REPLY_PREVIEW as f32;
+const REPLY_THUMB: f32 = oxi::bubble_layout::REPLY_PREVIEW as f32;
 
 /// The strip above a reply's text: the replied-to sender's name in their
 /// color, a media thumbnail, and the quote or a one-line preview. A click
@@ -33,7 +33,7 @@ pub(super) fn reply_header_strip(
     // replied sender has one and it is downloaded.
     pattern: Option<PathBuf>,
     on_fill: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let color = if on_fill {
         text_on_fill().into()
@@ -111,7 +111,7 @@ pub(super) fn reply_header_strip(
                         this.open_story_viewer(
                             target_chat,
                             story,
-                            quill::story_viewer::StoryOpenScope::Single,
+                            oxi::story_viewer::StoryOpenScope::Single,
                             cx,
                         );
                     } else if external {
@@ -196,7 +196,7 @@ pub(super) fn forward_header_line(
     via_bot: Option<String>,
     original_date: Option<String>,
     on_fill: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let color: Hsla = if on_fill {
         text_on_fill().into()
@@ -306,7 +306,7 @@ fn forward_line_is_rtl(label: Option<&str>, name: &str, via: Option<&str>) -> bo
         None => name.to_string(),
     };
     let line = [label.unwrap_or_default(), &name, via.unwrap_or_default()].join(" ");
-    quill::text::is_rtl_text(&line)
+    oxi::text::is_rtl_text(&line)
 }
 
 /// "via @bot" on a message that is not a forward.
@@ -327,13 +327,13 @@ pub(super) fn via_bot_line(row_id: MessageId, bot: String, on_fill: bool) -> Any
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Local image for a reply strip's thumbnail candidates.
     /// Local still of the custom emoji behind a reply strip.
     pub(super) fn reply_pattern_path(
         header: &ReplyHeader,
-        session: Option<&quill::state::Session>,
-        files: &quill::state::FileMap,
+        session: Option<&oxi::state::Session>,
+        files: &oxi::state::FileMap,
         media_roots: &[PathBuf],
     ) -> Option<PathBuf> {
         let id = header.background_emoji?;
@@ -346,19 +346,19 @@ impl QuillApp {
         files
             .get(&file.0)
             .and_then(|file| file.usable_path())
-            .and_then(|path| quill::local_path::sandboxed_display_path(path, media_roots))
+            .and_then(|path| oxi::local_path::sandboxed_display_path(path, media_roots))
     }
 
     pub(super) fn reply_thumb_path(
         header: &ReplyHeader,
-        files: &quill::state::FileMap,
+        files: &oxi::state::FileMap,
         media_roots: &[PathBuf],
     ) -> Option<PathBuf> {
         header.thumb.iter().find_map(|id| {
             files
                 .get(&id.0)
                 .and_then(|file| file.usable_path())
-                .and_then(|path| quill::local_path::sandboxed_display_path(path, media_roots))
+                .and_then(|path| oxi::local_path::sandboxed_display_path(path, media_roots))
         })
     }
 }

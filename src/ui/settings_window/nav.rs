@@ -3,7 +3,7 @@
 //! and a closed window has no page.
 
 use super::SubPage;
-use quill::settings_catalog::Page;
+use oxi::settings_catalog::Page;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(in crate::ui) enum SettingsNav {

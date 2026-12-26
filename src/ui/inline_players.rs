@@ -50,8 +50,8 @@ pub(super) use budget::INLINE_DECODE_BUDGET;
 use budget::{Decoding, admits};
 pub(super) use demand::Demand;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
 use stage::{Audio, Presence};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -236,7 +236,7 @@ struct Source {
     path: PathBuf,
     max_edge: u32,
     /// Decoded picture memory a player of it holds (`Slot::bytes`) when
-    /// Quill decodes it.
+    /// Oxiplane decodes it.
     decoded_bytes: usize,
     decoding: Decoding,
     /// The media's size as its message gives it.
@@ -369,14 +369,14 @@ pub(super) struct InlineVideos {
     state: RefCell<State>,
     /// The account the players play for: the keys are its chat and
     /// message ids, which another account's rows can repeat.
-    owner: RefCell<Option<quill::ids::AccountKey>>,
+    owner: RefCell<Option<oxi::ids::AccountKey>>,
 }
 
 impl InlineVideos {
     /// The account on screen plays its clips from here on: another
     /// account's players go first, so a row of the same ids never shows
     /// the other account's clip. Called at the start of every frame.
-    pub(super) fn own(&self, account: &quill::ids::AccountKey) {
+    pub(super) fn own(&self, account: &oxi::ids::AccountKey) {
         let Ok(mut owner) = self.owner.try_borrow_mut() else {
             return;
         };
@@ -390,7 +390,7 @@ impl InlineVideos {
 
     /// A short borrow of the state; `None` when it is already borrowed
     /// further up the stack (never expected: the call is skipped, and
-    /// `QUILL_TRACE_VIDEO=1` logs it).
+    /// `OXI_TRACE_VIDEO=1` logs it).
     #[track_caller]
     fn with<R>(&self, f: impl FnOnce(&mut State) -> R) -> Option<R> {
         let Ok(mut state) = self.state.try_borrow_mut() else {
@@ -746,7 +746,7 @@ impl InlineVideos {
             )
         })?;
         let max_edge = tile.decode_edge(scale);
-        let queued = quill::video_decode::OpenOptions::inline(max_edge).video_frames;
+        let queued = oxi::video_decode::OpenOptions::inline(max_edge).video_frames;
         let decoded_bytes = tile.decode_bytes(max_edge, queued);
         let decoding = Decoding::of_new_clips();
         let bytes = decoding.bytes(decoded_bytes);
@@ -857,7 +857,7 @@ impl InlineVideos {
 #[cfg(test)]
 mod tests {
     use super::{OffScreenStep, RELEASE_AFTER, off_screen_step};
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     #[test]

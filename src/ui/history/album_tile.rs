@@ -11,8 +11,8 @@ use super::super::message_media::{
 };
 use super::super::spoiler_fx::MediaCover;
 use super::*;
-use quill::lang::{keys, tr};
-use quill::voice::format_voice_duration;
+use oxi::lang::{keys, tr};
+use oxi::voice::format_voice_duration;
 
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
@@ -21,23 +21,23 @@ mod tests;
 
 pub(in crate::ui) fn album_tile(
     message: &HistoryMessage,
-    part: &quill::album::AlbumRect,
+    part: &oxi::album::AlbumRect,
     mosaic: (i32, i32),
     mosaic_corners: MediaCorners,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     // Which item of the message the tile is (a bought paid-media album
     // holds several under one message id); 0 for ordinary albums.
     item_offset: usize,
     // What a press on the tile that moves picks up, when it may.
-    drag: Option<quill::forward_drag::ForwardDrag>,
+    drag: Option<oxi::forward_drag::ForwardDrag>,
     // The tile's spoiler cover, while it shows (`spoiler_fx::media_cover`).
     cover: Option<MediaCover>,
     // A history album's tile: where presses find it, and whether it is
     // selected on its own (`album_select`).
     select: Option<TileSelect>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_id = (message.id.0 as u64)
         .wrapping_mul(64)
@@ -174,8 +174,8 @@ fn plain_tile(
     row_id: u64,
     (w, h): (Pixels, Pixels),
     corners: MediaCorners,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
 ) -> AnyElement {
     let local_path = |ids: &[FileId]| {

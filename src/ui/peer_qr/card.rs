@@ -4,8 +4,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::peer_qr::color::Rgb;
-use quill::peer_qr::layout::{
+use oxi::peer_qr::color::Rgb;
+use oxi::peer_qr::layout::{
     CardLayout, SHADOW_ALPHA, SHADOW_RADIUS, SHADOW_SHIFT, USERNAME_SKIP, UsernameFit, fit_username,
 };
 use std::sync::Arc;

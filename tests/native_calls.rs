@@ -1,11 +1,11 @@
 //! Opt-in checks of the real call engine (`libquill_calls`). Never contacts Telegram or captures media.
-use quill::calls::engine::{CallEngine, MediaDeviceKind, TgcallsEngine, await_call_teardown};
+use oxi::calls::engine::{CallEngine, MediaDeviceKind, TgcallsEngine, await_call_teardown};
 use std::time::{Duration, Instant};
 
 #[test]
 fn native_protocol_and_device_enumeration() {
-    if std::env::var_os("QUILL_VERIFY_NATIVE_CALLS").is_none() {
-        eprintln!("SKIP: set QUILL_VERIFY_NATIVE_CALLS=1 to check the native sidecar");
+    if std::env::var_os("OXI_VERIFY_NATIVE_CALLS").is_none() {
+        eprintln!("SKIP: set OXI_VERIFY_NATIVE_CALLS=1 to check the native sidecar");
         return;
     }
     let engine = TgcallsEngine::load().expect("Native call engine must load");
@@ -29,7 +29,7 @@ fn native_protocol_and_device_enumeration() {
 
 #[test]
 fn native_p2p_creation_and_teardown() {
-    if std::env::var_os("QUILL_VERIFY_NATIVE_CALLS").is_none() {
+    if std::env::var_os("OXI_VERIFY_NATIVE_CALLS").is_none() {
         return;
     }
     let mut engine = TgcallsEngine::load().expect("Native call engine must load");

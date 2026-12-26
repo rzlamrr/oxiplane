@@ -363,7 +363,7 @@ fn the_global_record_refuses_while_paused_or_stopped() {
     assert_eq!(super::refusal(), None);
     super::pause(PauseReason::Input);
     assert!(super::paused());
-    assert!(super::refusal().is_some_and(|text| text.contains("quill_status")));
+    assert!(super::refusal().is_some_and(|text| text.contains("oxi_status")));
     super::let_continue();
     assert!(!super::paused());
     super::stop_driving();

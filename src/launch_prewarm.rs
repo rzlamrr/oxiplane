@@ -12,7 +12,7 @@
 #[cfg(target_os = "macos")]
 pub fn start() {
     let _ = std::thread::Builder::new()
-        .name("quill-launch-prewarm".into())
+        .name("oxi-launch-prewarm".into())
         .spawn(|| {
             #[link(name = "CoreGraphics", kind = "framework")]
             unsafe extern "C" {
@@ -149,7 +149,7 @@ pub fn chat_list_drawn() {
     if !matches!(*save, GlyphSave::Unwritten) {
         return;
     }
-    let started = crate::thread_guard::spawn_guarded("quill-glyph-cache", || {
+    let started = crate::thread_guard::spawn_guarded("oxi-glyph-cache", || {
         let _end = SaveEnd;
         crate::launch_lines::save();
         if let Some(path) = glyph_cache_path() {

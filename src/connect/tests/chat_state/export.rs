@@ -158,9 +158,9 @@ fn chat_export_worker_requests_flow_through_the_driver() {
             assert_eq!(value["chat_id"], 16);
             assert_eq!(value["from_message_id"], 0);
             assert_eq!(value["limit"], 100);
-            let extra = value["@extra"]["quill_account_export"].clone();
+            let extra = value["@extra"]["oxi_account_export"].clone();
             let reply = format!(
-                r#"{{"@type":"messages","@extra":{{"quill_account_export":{extra}}},"total_count":0,"messages":[]}}"#
+                r#"{{"@type":"messages","@extra":{{"oxi_account_export":{extra}}},"total_count":0,"messages":[]}}"#
             );
             driver
                 .ingest(copy_and_parse(&reply, &seq, &dyn_sink).unwrap())
@@ -212,12 +212,12 @@ fn account_export_worker_requests_flow_through_the_driver() {
         let sent: Vec<String> = recorder
             .snapshot()
             .into_iter()
-            .filter(|j| j.contains("quill_account_export"))
+            .filter(|j| j.contains("oxi_account_export"))
             .collect();
         if sent.len() > answered {
             assert_eq!(sent.len(), answered + 1, "one request at a time");
             let value: Value = serde_json::from_str(&sent[answered]).unwrap();
-            let extra = value["@extra"]["quill_account_export"].clone();
+            let extra = value["@extra"]["oxi_account_export"].clone();
             let body = match value["@type"].as_str().unwrap() {
                 "getMe" => r#""@type":"user","id":1,"first_name":"Fixture""#.to_string(),
                 "getActiveSessions" => r#""@type":"sessions","sessions":[]"#.to_string(),
@@ -226,7 +226,7 @@ fn account_export_worker_requests_flow_through_the_driver() {
                 }
                 other => panic!("unexpected request {other}"),
             };
-            let reply = format!(r#"{{{body},"@extra":{{"quill_account_export":{extra}}}}}"#);
+            let reply = format!(r#"{{{body},"@extra":{{"oxi_account_export":{extra}}}}}"#);
             driver
                 .ingest(copy_and_parse(&reply, &seq, &dyn_sink).unwrap())
                 .unwrap();
@@ -462,7 +462,7 @@ fn open_chat_shows_a_file_the_export_holds(arrives: PageArrives, photo: &str) ->
 
 #[test]
 fn an_export_leaves_a_file_the_open_chat_shows_until_the_chat_closes() {
-    let dir = crate::scratch::unique_dir("quill-export-finished");
+    let dir = crate::scratch::unique_dir("oxi-export-finished");
     let photo = dir.join("photo.jpg");
     std::fs::write(&photo, b"jpeg").unwrap();
     // Goes into the JSON text of a file, where a Windows `\` needs escaping.

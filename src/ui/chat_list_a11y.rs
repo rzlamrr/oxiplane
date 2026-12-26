@@ -2,7 +2,7 @@
 //! row actions, and anchored row context menus.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, QuillApp};
+use super::app::{PaneMode, OxiApp};
 use super::chat_list_keys::{ListRow, ListViewFocus, Scope, list_rows};
 use super::chat_list_state::SidebarTab;
 use super::communities::RowMenu;
@@ -12,7 +12,7 @@ use gpui_kit::*;
 
 /// Install focus-in / focus-out listeners on `#chat-rows`'s `FocusHandle`.
 ///
-/// Both listeners defer via [`QuillApp::defer_screen_in`] because GPUI fires
+/// Both listeners defer via [`OxiApp::defer_screen_in`] because GPUI fires
 /// focus listeners inside `Window::draw()`, where a direct `notify` does not
 /// schedule a follow-up frame. Notifying the cached sidebar slice on both
 /// focus-in and focus-out prevents `A11y::replay` from replaying a stale
@@ -20,7 +20,7 @@ use gpui_kit::*;
 pub(super) fn install_chat_list_focus(
     handle: &FocusHandle,
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> [Subscription; 2] {
     let on_in = cx.on_focus_in(handle, window, |this, window, cx| {
         this.defer_screen_in(window, cx, |this, window, cx| {
@@ -55,7 +55,7 @@ pub(in crate::ui) fn chat_list_aux_row_role(row: Stateful<Div>, selecting: bool)
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Focus `#chat-rows` when the chat list is active, falling back to the
     /// outer sidebar root (`focus_sidebar`) on Contacts / Calls / Newsfeed /
     /// Search / Auth.

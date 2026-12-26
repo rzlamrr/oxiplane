@@ -5,19 +5,19 @@
 //! emoji in the corner for one with it. A search keeps the effects whose
 //! emoji matched; nothing left reads "No effects found."
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::strip::Motion;
 use super::{SendMenu, tracker};
 use gpui_kit::component::input::Input;
 use gpui_kit::component::*;
 use gpui_kit::{TestSupportExt, *};
-use quill::lang::{keys, tr, tr_with};
-use quill::message_effects::MessageEffect;
-use quill::message_effects_picker::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::message_effects::MessageEffect;
+use oxi::message_effects_picker::{
     SEARCH_ROW, SECTION_HEADER, STRIP_IMAGE, STRIP_SIZE, STRIP_SKIP, emoji_columns, emoji_key,
     locked, panel_min_height, panel_rect, picker_lists, sticker_grid,
 };
-use quill::power_saving::Flag;
+use oxi::power_saving::Flag;
 use std::collections::HashSet;
 
 /// tdesktop `emojiPremiumLock` over a locked emoji effect: small, in the
@@ -48,11 +48,11 @@ fn lock(size: f32) -> AnyElement {
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The emoji a search for `query` matched: the catalog's names, and
     /// the keyword answer for other languages.
     fn effect_search_emoji(&self, query: &str) -> HashSet<String> {
-        let mut found: HashSet<String> = quill::emoji_catalog::search(None, query)
+        let mut found: HashSet<String> = oxi::emoji_catalog::search(None, query)
             .map(|entry| emoji_key(entry.emoji))
             .collect();
         if let Some(session) = self.session() {

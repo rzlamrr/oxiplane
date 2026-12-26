@@ -3,13 +3,13 @@
 //! A row opens the bot's main app in the mini app window.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::search_ui::search_result_row;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
 
 /// One row of the tab.
 struct AppRow {
@@ -18,7 +18,7 @@ struct AppRow {
     subtitle: String,
 }
 
-impl QuillApp {
+impl OxiApp {
     fn app_row(&self, bot_id: i64) -> Option<AppRow> {
         let session = self.session()?;
         let user = session.users.get(&bot_id)?;
@@ -122,7 +122,7 @@ impl QuillApp {
                             move |this, _, cx| this.open_main_web_app(bot_id, "", cx),
                         )
                         // A bot's chat id is its user id.
-                        .a11y_tag(quill::agent::ui_driver::redact::chat_tag(bot_id)),
+                        .a11y_tag(oxi::agent::ui_driver::redact::chat_tag(bot_id)),
                     );
                 }
                 section

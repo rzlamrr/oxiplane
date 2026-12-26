@@ -2,18 +2,18 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::ids::ChatMessage;
-use quill::media_viewer::MediaViewer;
-use quill::media_viewer::SwipeNav;
-use quill::media_viewer::ViewerZoom;
-use quill::media_viewer::WheelNav;
+use oxi::ids::ChatMessage;
+use oxi::media_viewer::MediaViewer;
+use oxi::media_viewer::SwipeNav;
+use oxi::media_viewer::ViewerZoom;
+use oxi::media_viewer::WheelNav;
 
 /// The editor opens on the photo of render `render` once it lands, unless
 /// the user has left the chat view `view` it was asked for in.
 #[derive(Clone, PartialEq, Eq)]
 pub(super) struct DeferredOpen {
-    pub(super) render: quill::composer::RenderToken,
-    pub(super) view: quill::ids::ViewGeneration,
+    pub(super) render: oxi::composer::RenderToken,
+    pub(super) view: oxi::ids::ViewGeneration,
 }
 
 pub(crate) struct ViewerUi {
@@ -61,14 +61,14 @@ pub(crate) struct ViewerUi {
     /// HDR rendition of the current picture file (macOS).
     pub(super) hdr: super::hdr_image::HdrViewer,
     /// The header's album Pin or Unpin, kept while the history is unchanged.
-    pub(super) album_pin: quill::album_pin::AlbumPins,
+    pub(super) album_pin: oxi::album_pin::AlbumPins,
     /// A media-timestamp link opened this message's video; the viewer
     /// starts it at the given second once the clip is ready.
     /// Keyed by chat and message: a bare id matched a later clip of
     /// another chat with the same id.
     pub(super) pending_seek: Option<(ChatMessage, f64)>,
     /// Last mouse movement over the viewer (controls auto-hide clock).
-    pub(super) last_activity: quill::clock::Instant,
+    pub(super) last_activity: oxi::clock::Instant,
     /// Toolbar, arrows and caption: up, or faded out after the idle wait.
     pub(super) visibility: super::viewer_parts::ControlsVisibility,
     /// The video controller's sliders, drag previews, scrubber hover and
@@ -76,7 +76,7 @@ pub(crate) struct ViewerUi {
     pub(super) controls: super::video_player::controls::VideoControlsState,
     /// Where the video controller rests and the drag moving it; kept
     /// from one open to the next, so a moved controller stays moved.
-    pub(super) controller: quill::media_viewer::ControllerPlace,
+    pub(super) controller: oxi::media_viewer::ControllerPlace,
 }
 
 /// The PiP window plays the old account's video: it closes. A window
@@ -87,15 +87,15 @@ pub(crate) struct ViewerUi {
 /// so it never runs again to clear them.
 impl super::on_screen::Farewell for ViewerUi {
     fn farewell(
-        app: &mut super::app::QuillApp,
+        app: &mut super::app::OxiApp,
         window: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<super::app::QuillApp>,
+        cx: &mut gpui_kit::Context<super::app::OxiApp>,
     ) {
         app.close_video_pip(cx);
         app.viewer_leave_video_fullscreen();
         app.viewer_follow_window_fullscreen(window);
         app.leave_viewer_edr(window);
-        quill::media_session::clear();
+        oxi::media_session::clear();
     }
 }
 
@@ -108,7 +108,7 @@ impl ViewerUi {
     /// Every field is named, so one added to [`ViewerUi`] does not compile
     /// here until it is decided. The window's pause of a looping clip is
     /// the clip's own (`ViewerClip::Playing`), so it needs no reset.
-    pub(super) fn new_item(&mut self, orientation: quill::media_viewer::ViewerOrientation) {
+    pub(super) fn new_item(&mut self, orientation: oxi::media_viewer::ViewerOrientation) {
         let Self {
             state: _,
             extra,
@@ -210,7 +210,7 @@ impl ViewerUi {
             reorient: Default::default(),
             hdr: Default::default(),
             pending_seek: None,
-            last_activity: quill::clock::Instant::now(),
+            last_activity: oxi::clock::Instant::now(),
             visibility: Default::default(),
             album_pin: Default::default(),
             controls: Default::default(),

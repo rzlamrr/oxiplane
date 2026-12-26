@@ -46,14 +46,14 @@ fn summary(text: &str) -> String {
 }
 
 pub fn cli_exit_code(login: bool) -> i32 {
-    let (Some(creds), Ok(_)) = (credentials::load(), std::env::var("QUILL_TDJSON_PATH")) else {
+    let (Some(creds), Ok(_)) = (credentials::load(), std::env::var("OXI_TDJSON_PATH")) else {
         println!("PROBE_BLOCKED setup");
         return 1;
     };
     let sink = std::sync::Arc::new(crate::diagnostics::MemorySink::new());
     let started = if login {
         // A throwaway, signed-out TDLib database: no account, no keychain.
-        let dir = std::env::temp_dir().join(format!("quill-passkey-probe-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-passkey-probe-{}", std::process::id()));
         let store = crate::platform::MemorySecretStore::default();
         crate::connect::prepare_connect(&dir, crate::ids::AccountKey::primary(), &store, &creds)
             .and_then(|prepared| {

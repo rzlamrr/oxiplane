@@ -7,10 +7,10 @@
 //! 1970 to 2037 is allowed (`min = 1`, `max = 2114380800`).
 //!
 //! In the field the date is a link to `tg://time?unix=N`
-//! (`quill::composer::date_link`), sent as `textEntityTypeDateTime`.
+//! (`oxi::composer::date_link`), sent as `textEntityTypeDateTime`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_field::field_doc;
 use super::scheduled::{TimePicker, picked_unix};
 use crate::ui::status_note::StatusNote;
@@ -19,14 +19,14 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::date_picker::{DatePicker, DatePickerState};
 use gpui_kit::component::time_field::{HourCycle, TimePrecision};
 use gpui_kit::{TestSupportExt, *};
-use quill::composer::{FormatAction, apply_format_markup, date_link, date_link_time};
-use quill::composer_doc::ComposerTag;
-use quill::lang::{keys, tr};
+use oxi::composer::{FormatAction, apply_format_markup, date_link, date_link_time};
+use oxi::composer_doc::ComposerTag;
+use oxi::lang::{keys, tr};
 use std::ops::Range;
 
 super::screenshot_demo::register_demos![
     super::screenshot_demo::DemoSpec::chat_list("ready-composer-date")
-        .setup(QuillApp::demo_composer_date),
+        .setup(OxiApp::demo_composer_date),
 ];
 
 /// The latest date the box takes (tdesktop `.max`).
@@ -51,7 +51,7 @@ fn midday_today(clock: &WallClock) -> i64 {
     now - now.rem_euclid(60) - since_midnight + 12 * 3600
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The date under the composer's caret or selection: its range and
     /// time.
     pub(super) fn composer_date_at_caret(&self, cx: &App) -> Option<(Range<usize>, i32)> {
@@ -171,10 +171,10 @@ impl QuillApp {
             input.set_value(tr(keys::Q_CHAT_SEE_YOU_TONIGHT), window, cx);
             input.set_selected_range(8..15, cx);
         });
-        // `QUILL_DEMO_COMPOSER_BOX=link` opens the Add Link box instead,
+        // `OXI_DEMO_COMPOSER_BOX=link` opens the Add Link box instead,
         // `code` the Code Language box over a fenced block, `contact` the
         // contact chooser.
-        match std::env::var("QUILL_DEMO_COMPOSER_BOX").as_deref() {
+        match std::env::var("OXI_DEMO_COMPOSER_BOX").as_deref() {
             Ok("link") => self.open_composer_link_dialog(window, cx),
             Ok("code") => {
                 self.chat_ui.rich.set_editor(true);
@@ -238,11 +238,11 @@ impl QuillApp {
 
 /// Three address-book contacts with phone numbers for the contact chooser.
 pub(super) fn demo_contacts(
-    session: &mut quill::state::Session,
-    sink: &std::sync::Arc<quill::diagnostics::MemorySink>,
+    session: &mut oxi::state::Session,
+    sink: &std::sync::Arc<oxi::diagnostics::MemorySink>,
     seq: &std::sync::atomic::AtomicU64,
 ) {
-    use quill::diagnostics::DiagnosticSink;
+    use oxi::diagnostics::DiagnosticSink;
     let sink: std::sync::Arc<dyn DiagnosticSink> = sink.clone();
     seq.store(session.last_seq, std::sync::atomic::Ordering::SeqCst);
     let people = [
@@ -254,12 +254,12 @@ pub(super) fn demo_contacts(
         let json = format!(
             r#"{{"@type":"updateUser","user":{{"@type":"user","id":{id},"first_name":"{first}","last_name":"{last}","phone_number":"155501000{id}","is_contact":true,"type":{{"@type":"userTypeRegular"}}}}}}"#
         );
-        if let Some(owned) = quill::telegram::client::copy_and_parse(&json, seq, &sink) {
+        if let Some(owned) = oxi::telegram::client::copy_and_parse(&json, seq, &sink) {
             session.apply(owned);
         }
     }
     session.users_state.contacts =
-        quill::state::fetch::Fetch::Ready(people.iter().map(|(id, _, _)| *id).collect());
+        oxi::state::fetch::Fetch::Ready(people.iter().map(|(id, _, _)| *id).collect());
 }
 
 #[cfg(test)]

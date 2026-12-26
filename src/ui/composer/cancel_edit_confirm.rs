@@ -3,11 +3,11 @@
 //! first; the header's X and an unchanged edit cancel at once.
 
 use super::*;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::dialog::Dialog;
-use quill::composer::edit_text_changed;
+use oxi::composer::edit_text_changed;
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the field differs from the message being edited.
     fn edit_text_is_changed(&self, cx: &App) -> bool {
         let Some(edit) = self.chat_ui.pending_edit() else {
@@ -47,13 +47,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_cancel_edit_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CancelEditConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CancelEditConfirm, |this, _, cx| {
                 this.close_cancel_edit_confirm(cx);
             });
         app.update(cx, |_, cx| {
@@ -110,7 +110,7 @@ crate::ui::shell::register_dialogs! {
     CancelEditConfirm => DialogSpec::new(
         7625,
         |app| app.chat_ui.cancel_edit_confirm_open(),
-        QuillApp::build_cancel_edit_dialog,
+        OxiApp::build_cancel_edit_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_cancel_edit_confirm(cx)),

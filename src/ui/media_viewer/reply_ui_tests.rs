@@ -2,33 +2,33 @@
 //! while it shows its composer, it closes the viewer and arms the composer's reply
 //! (needs the `demo-capture` feature for gpui-kit's test support). Show in
 //! Chat and View all act on the item's chat, not the one on screen.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
 
 const CHAT: ChatId = ChatId(11);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -37,14 +37,14 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn add_photo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64, pending: bool) {
+fn add_photo(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64, pending: bool) {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         session.open_chat(CHAT);
         let history = session.histories.get_mut(&CHAT.0).expect("history");
         let mut message = history.messages.get(&101).expect("a message").clone();
         message.id = MessageId(id);
-        message.send = quill::state::SendState::from_flags(pending, false, false);
+        message.send = oxi::state::SendState::from_flags(pending, false, false);
         message.content = MessageContent::Photo(PhotoContent {
             caption: String::new(),
             caption_entities: Vec::new(),
@@ -65,7 +65,7 @@ fn add_photo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64, pendi
     });
 }
 
-fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64) {
+fn open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64) {
     app.update_in(vcx, |app, _, cx| {
         app.open_media_viewer(CHAT, MessageId(id), cx);
     });
@@ -113,7 +113,7 @@ fn a_chat_without_write_rights_offers_no_reply(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let chat = session.chats.get_mut(&CHAT.0).expect("chat");
-        chat.kind = quill::telegram::envelope::ChatKind::Supergroup {
+        chat.kind = oxi::telegram::envelope::ChatKind::Supergroup {
             supergroup_id: 1,
             is_channel: true,
         };
@@ -133,7 +133,7 @@ fn a_chat_without_write_rights_offers_no_reply(cx: &mut TestAppContext) {
 const OTHER: ChatId = ChatId(12);
 
 /// The viewer shows `CHAT`'s photo `id` while the window shows `OTHER`.
-fn open_over_other_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64) {
+fn open_over_other_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64) {
     add_photo(app, vcx, id, false);
     open(app, vcx, id);
     app.update_in(vcx, |app, _, cx| {

@@ -16,7 +16,7 @@ use std::collections::{BTreeSet, HashSet};
 /// Editor model for the create/edit folder dialog (tdesktop-like): a name,
 /// include-type flags, always-included / never-included chat sets, and the
 /// exclude-muted/read/archived flags. Pinned chats are not managed here
-/// (Quill has no per-folder pin UI yet) — edits preserve the existing
+/// (Oxiplane has no per-folder pin UI yet) — edits preserve the existing
 /// `pinned_chat_ids`.
 #[derive(Debug, Clone)]
 pub struct FolderEditor {

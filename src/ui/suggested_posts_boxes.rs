@@ -2,8 +2,8 @@
 //! `ChooseSuggestPriceBox`, `ChooseSuggestTimeBox`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::suggested_posts_state::{BalanceFor, PriceBox, SuggestTarget, TimeBox, TimeTarget};
 use super::suggested_posts_ui::price_amount;
 use crate::ui::status_note::StatusNote;
@@ -14,8 +14,8 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::suggested_posts::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::suggested_posts::{
     BarKind, DATE_ABOUT, PriceCheck, STARS_WARNING, SuggestBar, SuggestMode, SuggestTerms,
     SuggestedPrice, field_text, price_about_member, price_section_title, price_submit_label,
     shortfall,
@@ -23,7 +23,7 @@ use quill::suggested_posts::{
 use std::cell::Cell;
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     /// Opens the "Suggest a Message" box with `terms`.
     pub(super) fn open_suggest_price(
         &mut self,
@@ -81,7 +81,7 @@ impl QuillApp {
         cx.notify();
     }
 
-    fn suggest_limits(&self) -> quill::suggested_posts::SuggestedPostLimits {
+    fn suggest_limits(&self) -> oxi::suggested_posts::SuggestedPostLimits {
         self.session()
             .map(|session| session.payments.suggested_posts.limits)
             .unwrap_or_default()
@@ -99,10 +99,10 @@ impl QuillApp {
         shortfall(price, stars, grams)
     }
 
-    /// A member can't pay: Stars open the Stars screen (Quill can't buy
+    /// A member can't pay: Stars open the Stars screen (Oxiplane can't buy
     /// Stars in-app yet), Grams show the Grams Needed box. `price` is the
     /// full price in Stars and the missing part in Grams
-    /// (`quill::suggested_posts::shortfall`).
+    /// (`oxi::suggested_posts::shortfall`).
     pub(super) fn ask_for_balance(
         &mut self,
         price: SuggestedPrice,
@@ -419,13 +419,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_suggest_price_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::SuggestPrice, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::SuggestPrice, |this, _, cx| {
                 this.close_suggest_price(cx);
             });
         app.update(cx, |this, cx| {
@@ -449,13 +449,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_suggest_time_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::SuggestTime, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::SuggestTime, |this, _, cx| {
                 this.close_suggest_time(cx);
             });
         app.update(cx, |this, cx| {
@@ -532,14 +532,14 @@ crate::ui::shell::register_dialogs! {
     SuggestTime => DialogSpec::new(
         3960,
         |app| app.suggested_posts.time().is_some(),
-        QuillApp::build_suggest_time_dialog,
+        OxiApp::build_suggest_time_dialog,
     )
     .close(|app, _, cx| app.close_suggest_time(cx)),
     /// "Suggest a Message" / "Suggest Changes".
     SuggestPrice => DialogSpec::new(
         3968,
         |app| app.suggested_posts.price().is_some(),
-        QuillApp::build_suggest_price_dialog,
+        OxiApp::build_suggest_price_dialog,
     )
     .close(|app, _, cx| app.close_suggest_price(cx)),
 }

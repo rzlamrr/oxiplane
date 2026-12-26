@@ -2,10 +2,10 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::connect::ConnectSendError;
-use quill::lang::{keys, tr};
+use oxi::connect::ConnectSendError;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn history_row_seek_bar(
         &self,
         message: &HistoryMessage,
@@ -28,8 +28,8 @@ impl QuillApp {
         let shared = &self.history.shared;
         // File state is read from the session at row-render time rather
         // than copied into a per-render snapshot.
-        let no_files = quill::state::FileMap::default();
-        let no_ids = quill::state::DownloadIntents::default();
+        let no_files = oxi::state::FileMap::default();
+        let no_ids = oxi::state::DownloadIntents::default();
         let session = self.session();
         let files = session.map_or(&no_files, |s| &s.media.files);
         let downloading = session.map_or(&no_ids, |s| &s.media.downloads);
@@ -54,7 +54,7 @@ impl QuillApp {
                 let sender_status = refs.first().and_then(|first| {
                     self.sender_status_element(
                         chrome.sender.as_ref(),
-                        quill::ids::ChatMessage::new(first.chat_id, first.id),
+                        oxi::ids::ChatMessage::new(first.chat_id, first.id),
                         cx,
                     )
                 });
@@ -80,8 +80,8 @@ impl QuillApp {
                 });
                 let kind = refs
                     .first()
-                    .and_then(|first| quill::album::album_kind(&first.content));
-                let ids: Vec<quill::ids::MessageId> = refs.iter().map(|m| m.id).collect();
+                    .and_then(|first| oxi::album::album_kind(&first.content));
+                let ids: Vec<oxi::ids::MessageId> = refs.iter().map(|m| m.id).collect();
                 let select = crate::ui::history::AlbumSelect {
                     hits: self.history.tile_hits.clone(),
                     marks: refs
@@ -94,12 +94,12 @@ impl QuillApp {
                     .map(|first| super::album_row_frame::AlbumFrame {
                         chat: first.chat_id,
                         ids: ids.clone(),
-                        right: quill::chat_wide::has_right_layout(first.is_outgoing, look.wide),
+                        right: oxi::chat_wide::has_right_layout(first.is_outgoing, look.wide),
                         wide_right: look
                             .wide
                             .then(|| self.selection_check_right(first, &look, cx)),
                     });
-                let row = if kind != Some(quill::album::AlbumKind::Media) {
+                let row = if kind != Some(oxi::album::AlbumKind::Media) {
                     let seek_bars = refs
                         .iter()
                         .map(|message| self.history_row_seek_bar(message))
@@ -175,7 +175,7 @@ impl QuillApp {
                 self.tick_media_spoiler(message, cx);
                 let sender_status = self.sender_status_element(
                     chrome.sender.as_ref(),
-                    quill::ids::ChatMessage::new(message.chat_id, message.id),
+                    oxi::ids::ChatMessage::new(message.chat_id, message.id),
                     cx,
                 );
                 let avatar = self.history_sender_avatar(chrome, message.sender, cx);
@@ -212,7 +212,7 @@ impl QuillApp {
                             // tdesktop `Sticker::mirrorHorizontal`.
                             let mirror = crate::ui::sticker_player::mirrors(
                                 sticker.premium_animation().is_some(),
-                                quill::chat_wide::has_right_layout(message.is_outgoing, look.wide),
+                                oxi::chat_wide::has_right_layout(message.is_outgoing, look.wide),
                             );
                             let (w, h) = crate::ui::message_media::sticker_box(
                                 sticker.width,
@@ -272,7 +272,7 @@ impl QuillApp {
                     (selection.overlay, selection.tint, selection.slide);
                 // The side the bubble sits on (`hasRightLayout`): the wide
                 // layout keeps outgoing messages on the left.
-                let right = quill::chat_wide::has_right_layout(message.is_outgoing, look.wide);
+                let right = oxi::chat_wide::has_right_layout(message.is_outgoing, look.wide);
                 let vanishing = inputs
                     .vanishing
                     .then(|| self.vanish_progress(row_chat, row_msg))
@@ -281,7 +281,7 @@ impl QuillApp {
                 let failed = message.failed();
                 let element = div()
                     .relative()
-                    .child(super::vanish::row_tracker(quill::ids::ChatMessage::new(
+                    .child(super::vanish::row_tracker(oxi::ids::ChatMessage::new(
                         row_chat, row_msg,
                     )))
                     .when(inputs.run_start, |this| {

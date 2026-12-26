@@ -5,16 +5,16 @@
 //! waits for these reads.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::image_decode::{self, DecodeSize};
 use super::send_box_thumbnails::{GIVE_UP_AFTER, write_jpeg};
 use gpui_kit::*;
-use quill::composer::{
+use oxi::composer::{
     AttachmentKind, ComposerAttachment, PHOTO_SIDE_LARGE, PhotoPrep, fitted_photo_size,
     media_dimensions_valid, photo_needs_jpeg,
 };
-use quill::media_viewer::READ_BYTES_LIMIT;
-use quill::scratch::TempFile;
+use oxi::media_viewer::READ_BYTES_LIMIT;
+use oxi::scratch::TempFile;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 
@@ -56,7 +56,7 @@ impl MediaCheck {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Start reading each photo and video in any tray that has not been read.
     pub(super) fn check_tray_media(&mut self, cx: &mut Context<Self>) {
         let unread: Vec<(PathBuf, AttachmentKind)> = self
@@ -165,7 +165,7 @@ fn needs_media_check(attachment: &ComposerAttachment) -> bool {
 
 /// tdesktop `CheckForVideo` and `ValidVideoForAlbum`.
 fn check_video(path: &Path) -> MediaCheck {
-    match quill::video::probe_local_video(path) {
+    match oxi::video::probe_local_video(path) {
         Ok(probe)
             if media_dimensions_valid(
                 u32::try_from(probe.width).unwrap_or(0),
@@ -209,7 +209,7 @@ pub(super) fn check_photo(path: &Path) -> MediaCheck {
     }
     let (fit_w, fit_h) = fitted_photo_size(width, height, PHOTO_SIDE_LARGE);
     let fitted = image::imageops::thumbnail(&picture, fit_w, fit_h);
-    let dir = quill::scratch::temp_work_dir("quill-send-photos");
+    let dir = oxi::scratch::temp_work_dir("oxi-send-photos");
     write_jpeg(&fitted, &dir).map_or(MediaCheck::FileOnly, |jpeg| {
         MediaCheck::Jpeg(TempFile::new(jpeg))
     })
@@ -219,7 +219,7 @@ fn is_animated_webp(path: &Path) -> bool {
     let Ok(file) = std::fs::File::open(path) else {
         return false;
     };
-    quill::thread_guard::run_guarded(|| {
+    oxi::thread_guard::run_guarded(|| {
         image::codecs::webp::WebPDecoder::new(BufReader::new(file))
             .is_ok_and(|decoder| decoder.has_animation())
     })
@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn a_picture_is_kept_as_it_is_or_refused_by_what_it_holds() {
-        let dir = quill::scratch::temp_work_dir("quill-send-photos");
+        let dir = oxi::scratch::temp_work_dir("oxi-send-photos");
         std::fs::create_dir_all(&dir).expect("a folder");
         let plain = dir.join("plain.png");
         image::RgbaImage::new(40, 30).save(&plain).expect("a PNG");

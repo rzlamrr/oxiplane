@@ -5,8 +5,8 @@
 
 use super::PasscodeView;
 use gpui_kit::Task;
-use quill::clock::Instant;
-use quill::passcode::MasterKey;
+use oxi::clock::Instant;
+use oxi::passcode::MasterKey;
 use std::time::Duration;
 
 /// How long the wrong-passcode shake runs.
@@ -90,7 +90,7 @@ pub(crate) struct PasscodeBox {
 
 /// Locked or not, with the number of locks so far (a locked start counts).
 /// Something parked for later records the count, and a lock in between
-/// drops it (`PasscodeUi::locked_since`), whether or not Quill is still
+/// drops it (`PasscodeUi::locked_since`), whether or not Oxiplane is still
 /// locked when it lands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum LockState {

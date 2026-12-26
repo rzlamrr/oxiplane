@@ -1,25 +1,25 @@
 //! Screenshot demo of screen sharing in a voice chat (no live Telegram, no
 //! real capture): you share a window that is hidden, so your tile is
 //! paused, and the chooser is open over four made-up sources.
-//! `QUILL_DEMO_SCREEN_DENIED=1` shows the privacy box instead;
-//! `QUILL_DEMO_SCREEN_AUDIO=1` adds Windows' "Share System Audio" box,
-//! ticked for the running share. `QUILL_DEMO_CALL_CROWD=<people>` adds that
+//! `OXI_DEMO_SCREEN_DENIED=1` shows the privacy box instead;
+//! `OXI_DEMO_SCREEN_AUDIO=1` adds Windows' "Share System Audio" box,
+//! ticked for the running share. `OXI_DEMO_CALL_CROWD=<people>` adds that
 //! many listeners and opens the member list scrolled down.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::calls::demo_feed::{DemoFeed, demo_feed};
 use super::screen_share_state::{DemoShare, ScreenFor};
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::calls::capture::screen::{
+use oxi::calls::capture::screen::{
     PreviewSlot, ScreenAccess, ScreenBackend, ScreenCapture, ScreenOptions, ScreenSource, SourceId,
     SourceKind, Thumbnail,
 };
-use quill::calls::capture::{CaptureError, FrameSink, VideoFrame as CaptureFrame};
-use quill::calls::live_video::LiveKey;
-use quill::state::ActiveGroupCall;
-use quill::telegram::envelope::{GroupCallVideoInfo, MessageSender, ParsedGroupCallParticipant};
+use oxi::calls::capture::{CaptureError, FrameSink, VideoFrame as CaptureFrame};
+use oxi::calls::live_video::LiveKey;
+use oxi::state::ActiveGroupCall;
+use oxi::telegram::envelope::{GroupCallVideoInfo, MessageSender, ParsedGroupCallParticipant};
 use std::sync::Arc;
 
 register_demos![
@@ -27,17 +27,17 @@ register_demos![
         "ready-call-screen-share",
         "screenshot demo — screen source chooser and a paused screen tile"
     )
-    .setup(QuillApp::demo_call_screen_share)
+    .setup(OxiApp::demo_call_screen_share)
     .timing(2500, 4000),
 ];
 
-impl QuillApp {
-    /// `QUILL_DEMO_THEME=high-contrast`: the call demos switch the app to
+impl OxiApp {
+    /// `OXI_DEMO_THEME=high-contrast`: the call demos switch the app to
     /// the high-contrast theme (the generic demo prefs only know dark).
     #[cfg(feature = "demo-capture")]
     pub(in crate::ui) fn demo_high_contrast(&mut self, cx: &mut Context<Self>) {
-        if std::env::var("QUILL_DEMO_THEME").as_deref() == Ok("high-contrast") {
-            self.appearance.theme = quill::settings::ThemeChoice::HighContrast;
+        if std::env::var("OXI_DEMO_THEME").as_deref() == Ok("high-contrast") {
+            self.appearance.theme = oxi::settings::ThemeChoice::HighContrast;
             self.apply_appearance(cx);
         }
     }
@@ -202,13 +202,13 @@ fn feed(variant: usize, repeat: bool, cx: &mut App) -> Option<DemoFeed> {
     demo_feed(&rgba, width, height, repeat, cx)
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_call_screen_share(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(feature = "demo-capture")]
         self.demo_high_contrast(cx);
-        let denied = std::env::var_os("QUILL_DEMO_SCREEN_DENIED").is_some();
-        let audio = std::env::var_os("QUILL_DEMO_SCREEN_AUDIO").is_some();
-        let crowd = std::env::var("QUILL_DEMO_CALL_CROWD")
+        let denied = std::env::var_os("OXI_DEMO_SCREEN_DENIED").is_some();
+        let audio = std::env::var_os("OXI_DEMO_SCREEN_AUDIO").is_some();
+        let crowd = std::env::var("OXI_DEMO_CALL_CROWD")
             .ok()
             .and_then(|people| people.parse::<usize>().ok())
             .unwrap_or(0);
@@ -226,7 +226,7 @@ impl QuillApp {
         participants.extend((0..crowd).map(listener));
         session.calls.active_group_call = Some(ActiveGroupCall {
             is_joined: true,
-            screen_share: quill::state::GroupScreenShare::Paused,
+            screen_share: oxi::state::GroupScreenShare::Paused,
             participants: participants.into(),
             ..ActiveGroupCall::fresh(7)
         });

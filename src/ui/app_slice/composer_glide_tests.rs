@@ -2,7 +2,7 @@
 //! bar moves, with the layout's glide off, or with animations off.
 
 use super::ComposerGlide;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 const MS: u16 = 250;
@@ -13,7 +13,7 @@ fn at(start: Instant, ms: u64) -> Instant {
 
 #[test]
 fn a_new_line_glides_the_rows_to_the_new_height() {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let start = Instant::now();
     let mut glide = ComposerGlide::new(56., start);
     assert_eq!(glide.follow(80., MS, start), 56.);
@@ -26,7 +26,7 @@ fn a_new_line_glides_the_rows_to_the_new_height() {
 
 #[test]
 fn the_first_measure_is_where_the_rows_start() {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let start = Instant::now();
     let mut glide = ComposerGlide::new(0., start);
     assert_eq!(glide.follow(56., MS, start), 56.);
@@ -35,7 +35,7 @@ fn the_first_measure_is_where_the_rows_start() {
 
 #[test]
 fn classic_follows_at_once() {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let start = Instant::now();
     let mut glide = ComposerGlide::new(56., start);
     assert_eq!(glide.follow(80., 0, start), 80.);
@@ -44,7 +44,7 @@ fn classic_follows_at_once() {
 
 #[test]
 fn a_moving_bar_snaps_and_a_quiet_one_glides_again() {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let start = Instant::now();
     let mut glide = ComposerGlide::new(56., start);
     glide.bar_moved(start);
@@ -63,10 +63,10 @@ fn a_moving_bar_snaps_and_a_quiet_one_glides_again() {
 
 #[test]
 fn with_animations_off_the_rows_follow_at_once() {
-    quill::power_saving::isolate_for_tests();
-    quill::power_saving::set_force_all(true);
+    oxi::power_saving::isolate_for_tests();
+    oxi::power_saving::set_force_all(true);
     let start = Instant::now();
     let mut glide = ComposerGlide::new(56., start);
     assert_eq!(glide.follow(80., MS, start), 80.);
-    quill::power_saving::set_force_all(false);
+    oxi::power_saving::set_force_all(false);
 }

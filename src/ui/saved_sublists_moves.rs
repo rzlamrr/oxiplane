@@ -3,15 +3,15 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::Context;
-use quill::ids::{ChatId, TopicId};
-use quill::lang::{keys, tr};
+use oxi::ids::{ChatId, TopicId};
+use oxi::lang::{keys, tr};
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::recording_leave::MoveTo;
 use super::saved_sublists::restart_saved_topics;
 use super::status_note::StatusNote;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn saved_back(&mut self, cx: &mut Context<Self>) {
         let tag_filter = self
             .session()

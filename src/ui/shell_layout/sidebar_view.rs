@@ -5,7 +5,7 @@
 
 use super::ShellLayout;
 use crate::ui::actions::ToggleSidebar;
-use crate::ui::app::{PaneMode, QuillApp};
+use crate::ui::app::{PaneMode, OxiApp};
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::sidebar_reveal::{LEAVE_GRACE, Peek, REVEAL_EDGE_WIDTH};
 use gpui_kit::assets::IconName;
@@ -13,16 +13,16 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::time::Duration;
 
 /// Motion follows the OS reduce-motion preference and the "Interface
 /// animations" power-saving switch.
 pub(super) fn animate() -> bool {
-    !quill::power_saving::reduce_motion_now()
+    !oxi::power_saving::reduce_motion_now()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the chat list column can be hidden in this layout: the
     /// signed-in main window, with the list beside the chat.
     fn sidebar_hideable(&self, layout: &ShellLayout) -> bool {
@@ -56,7 +56,7 @@ impl QuillApp {
                     .sidebar
                     .set_hidden(false, animate(), self.frame.sidebar.now());
                 self.schedule_window_state_save(window, cx);
-                quill::wake::CHROME.poke();
+                oxi::wake::CHROME.poke();
                 cx.notify();
             }
         }
@@ -105,7 +105,7 @@ impl QuillApp {
         }
         self.schedule_window_state_save(window, cx);
         // The View menu's Hide / Show Sidebar follows.
-        quill::wake::CHROME.poke();
+        oxi::wake::CHROME.poke();
         cx.notify();
     }
 

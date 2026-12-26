@@ -5,31 +5,31 @@
 //! never closes on the send, never takes another box's answer, and a failed
 //! request ends in the error the box draws, not in "Loading".
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::{
     AddContactDialog, AddContactStage, ContactSave, CopyMark, EditContactDialog,
     FolderDeleteConfirm, FolderEditorDialog, FolderInviteDialog, FolderLoad, FolderShareDialog,
     FolderShareView, InviteStage, LinkForm, LinkOp,
 };
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::RequestId;
-use quill::state::RequestPurpose;
-use quill::telegram::client::copy_and_parse;
+use oxi::ids::RequestId;
+use oxi::state::RequestPurpose;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1000.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().expect("app");
@@ -37,7 +37,7 @@ fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 }
 
 /// A request the demo session registered, as a box would have sent it.
-fn sent(app: &mut QuillApp, purpose: RequestPurpose, folder: Option<i32>) -> RequestId {
+fn sent(app: &mut OxiApp, purpose: RequestPurpose, folder: Option<i32>) -> RequestId {
     let session = app.demo_session.as_mut().expect("demo session");
     match folder {
         Some(id) => session.request_for_folder(purpose, id),
@@ -46,7 +46,7 @@ fn sent(app: &mut QuillApp, purpose: RequestPurpose, folder: Option<i32>) -> Req
 }
 
 /// The folder's spec fetch waits for `request`, as the driver records it.
-fn spec_waits_for(app: &mut QuillApp, folder_id: i32, request: RequestId) {
+fn spec_waits_for(app: &mut OxiApp, folder_id: i32, request: RequestId) {
     if let Some(session) = app.demo_session.as_mut() {
         let fetch = session.chat_list.folder_specs.fetch_mut(folder_id);
         fetch.begin_with(request);
@@ -54,12 +54,12 @@ fn spec_waits_for(app: &mut QuillApp, folder_id: i32, request: RequestId) {
 }
 
 /// What TDLib answers: `json` with the request's `@extra` filled in.
-fn answer(app: &mut QuillApp, request: RequestId, body: &str) {
-    let sink: Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+fn answer(app: &mut OxiApp, request: RequestId, body: &str) {
+    let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
     let json = format!(r#"{{{body},"@extra":"{}"}}"#, request.0);
     let mut owned = copy_and_parse(&json, &app.demo_ui.seq, &sink).expect("parses");
     // A local answer: it does not depend on the demo session's counter.
-    owned.seq = quill::telegram::client::LOCAL_ANSWER_SEQ;
+    owned.seq = oxi::telegram::client::LOCAL_ANSWER_SEQ;
     app.demo_session.as_mut().expect("demo").apply(owned);
 }
 
@@ -240,7 +240,7 @@ fn a_save_after_the_folder_changed_goes_onto_the_fresh_folder(cx: &mut TestAppCo
     app.update_in(&mut vcx, |app, window, cx| {
         // The form was filled from a folder with chats 1 and 2; the person
         // adds chat 5 and presses Save, which finds the folder changed.
-        let base = quill::telegram::envelope::ChatFolderSpec {
+        let base = oxi::telegram::envelope::ChatFolderSpec {
             name: "Work".into(),
             included_chat_ids: vec![1, 2],
             ..Default::default()
@@ -276,7 +276,7 @@ fn a_save_after_the_folder_changed_goes_onto_the_fresh_folder(cx: &mut TestAppCo
     });
 }
 
-fn edit_contact_save(app: &QuillApp) -> Option<ContactSave> {
+fn edit_contact_save(app: &OxiApp) -> Option<ContactSave> {
     match &app.dialogs.profile_dialog {
         Some(crate::ui::dialogs::ProfileDialog::EditContact(dialog)) => Some(dialog.save.clone()),
         _ => None,
@@ -381,7 +381,7 @@ fn a_save_waiting_for_the_fresh_folder_ends_when_its_own_request_is_gone(cx: &mu
     });
 }
 
-fn shared_delete_box(app: &mut QuillApp) -> RequestId {
+fn shared_delete_box(app: &mut OxiApp) -> RequestId {
     app.folders.delete_confirm = Some(FolderDeleteConfirm {
         folder_id: 5,
         name: "Work".into(),
@@ -566,8 +566,8 @@ fn another_link_does_not_replace_an_add_in_flight(cx: &mut TestAppContext) {
     let (app, mut vcx) = open(cx);
     app.update_in(&mut vcx, |app, _, cx| {
         let request = sent(app, RequestPurpose::AddChatFolderByInviteLink, None);
-        let info = Box::new(quill::telegram::envelope::ChatFolderInviteLinkInfo {
-            folder: quill::telegram::envelope::ChatFolderInfo {
+        let info = Box::new(oxi::telegram::envelope::ChatFolderInviteLinkInfo {
+            folder: oxi::telegram::envelope::ChatFolderInfo {
                 id: 0,
                 name: "Work".into(),
                 icon_name: String::new(),
@@ -604,8 +604,8 @@ fn closing_the_add_folder_box_keeps_the_adds_answer(cx: &mut TestAppContext) {
     let (app, mut vcx) = open(cx);
     app.update_in(&mut vcx, |app, _, cx| {
         let request = sent(app, RequestPurpose::AddChatFolderByInviteLink, None);
-        let info = Box::new(quill::telegram::envelope::ChatFolderInviteLinkInfo {
-            folder: quill::telegram::envelope::ChatFolderInfo {
+        let info = Box::new(oxi::telegram::envelope::ChatFolderInviteLinkInfo {
+            folder: oxi::telegram::envelope::ChatFolderInfo {
                 id: 0,
                 name: "Work".into(),
                 icon_name: String::new(),
@@ -877,10 +877,10 @@ mod queued_invite {
     const ADDED: &str = r#""@type":"ok""#;
     const LIMIT: &str = r#""@type":"error","code":400,"message":"CHATLISTS_TOO_MUCH""#;
 
-    fn start_add(app: &mut QuillApp) -> RequestId {
+    fn start_add(app: &mut OxiApp) -> RequestId {
         let request = sent(app, RequestPurpose::AddChatFolderByInviteLink, None);
-        let info = Box::new(quill::telegram::envelope::ChatFolderInviteLinkInfo {
-            folder: quill::telegram::envelope::ChatFolderInfo {
+        let info = Box::new(oxi::telegram::envelope::ChatFolderInviteLinkInfo {
+            folder: oxi::telegram::envelope::ChatFolderInfo {
                 id: 0,
                 name: "Work".into(),
                 icon_name: String::new(),
@@ -902,11 +902,11 @@ mod queued_invite {
         request
     }
 
-    fn opened_link(app: &QuillApp) -> Option<&str> {
+    fn opened_link(app: &OxiApp) -> Option<&str> {
         app.folders.invite.as_ref().map(|d| d.link.as_str())
     }
 
-    fn notes_error(app: &QuillApp) -> bool {
+    fn notes_error(app: &OxiApp) -> bool {
         !app.screen.connection.status_note().is_empty()
     }
 
@@ -962,8 +962,8 @@ mod queued_invite {
 
 /// A dialog whose add is out, with `next` queued behind it.
 fn adding(link: &str, request: RequestId, next: Option<&str>) -> FolderInviteDialog {
-    let info = Box::new(quill::telegram::envelope::ChatFolderInviteLinkInfo {
-        folder: quill::telegram::envelope::ChatFolderInfo {
+    let info = Box::new(oxi::telegram::envelope::ChatFolderInviteLinkInfo {
+        folder: oxi::telegram::envelope::ChatFolderInfo {
             id: 0,
             name: "Work".into(),
             icon_name: String::new(),

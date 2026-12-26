@@ -5,28 +5,28 @@
 //! which holds a spare window-sized drawable on macOS. Over the demo;
 //! nothing reaches Telegram.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::frames_over as frames;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn open(cx: &mut TestAppContext, kind: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, kind: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(kind);
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     vcx.update(|window, cx| window.render_frame(cx));
@@ -38,7 +38,7 @@ fn activate(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn focus_composer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn focus_composer(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.composer
             .update(cx, |composer, cx| composer.focus(window, cx));
@@ -118,7 +118,7 @@ fn a_paused_track_draws_nothing(cx: &mut TestAppContext) {
         app.active_playback_id().is_some() && !app.is_playing()
     });
     assert!(paused, "the voice note is paused, its bar still up");
-    let at = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let at = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.active_position_secs())
     };
     // The demo starts the 12 s note at 4.8 s.

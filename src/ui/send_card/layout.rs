@@ -3,8 +3,8 @@
 //! files as rows under them. Pure, so it is tested without a window.
 #![deny(clippy::indexing_slicing)]
 
-use quill::album::{ALBUM_MIN_WIDTH, AlbumRect, layout_bounds, layout_media_group, scale_layout};
-use quill::composer::{AttachmentKind, ComposerAttachment};
+use oxi::album::{ALBUM_MIN_WIDTH, AlbumRect, layout_bounds, layout_media_group, scale_layout};
+use oxi::composer::{AttachmentKind, ComposerAttachment};
 
 /// The widest a mosaic grows: the room inside the box.
 pub(super) const MOSAIC_WIDTH: i32 = 400;

@@ -5,18 +5,18 @@
 //! All chats on the same rows all show.
 use super::tests::{grant, new_app, read_tree, settle, turn_on};
 use crate::ui::agent_state::TEST_LOCK;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::agent::activity;
-use quill::agent::grants::{self, Scope};
-use quill::agent::ui_driver::tree::UiTree;
-use quill::composer::ComposerReplyTo;
-use quill::ids::{AccountKey, ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::search_filters::GlobalSearchFilters;
-use quill::search_tabs::SearchTab;
-use quill::state::{PublicPostLimits, SearchMessageHit};
-use quill::telegram::envelope::MessageContent;
+use oxi::agent::activity;
+use oxi::agent::grants::{self, Scope};
+use oxi::agent::ui_driver::tree::UiTree;
+use oxi::composer::ComposerReplyTo;
+use oxi::ids::{AccountKey, ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::search_filters::GlobalSearchFilters;
+use oxi::search_tabs::SearchTab;
+use oxi::state::{PublicPostLimits, SearchMessageHit};
+use oxi::telegram::envelope::MessageContent;
 
 const GRANTED: &str = "Demo chat A";
 const UNGRANTED: &str = "Demo chat B";
@@ -64,7 +64,7 @@ fn text_of(tree: &UiTree) -> String {
 /// Show the global search on `tab` with the demo session's results: hits
 /// in chats 11 (granted) and 12 (not), a finished download of a file no
 /// loaded message carries, and the spent public-posts quota.
-fn show_search_tab(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, tab: SearchTab) {
+fn show_search_tab(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, tab: SearchTab) {
     app.update_in(vcx, |app, window, cx| {
         if !app.search_is_open() {
             app.open_search_ui(window, cx);
@@ -78,7 +78,7 @@ fn show_search_tab(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, tab: Sea
         } else {
             "demo".to_string()
         };
-        search.surface = quill::state::SearchSurface::Query;
+        search.surface = oxi::state::SearchSurface::Query;
         search.filters = tab.apply(GlobalSearchFilters::default());
         search.messages = vec![hit(12, 1, "top secret post"), hit(11, 2, "granted hit")];
         search.accept_messages(search.messages.clone(), false);
@@ -102,7 +102,7 @@ fn show_search_tab(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, tab: Sea
 
 #[gpui_kit::test]
 fn list_parts_hide_rows_of_ungranted_chats_and_untagged_rows(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();

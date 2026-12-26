@@ -1,6 +1,6 @@
 //! Message widgets are off until the user turns them on. A widget is a
-//! program a bot sends, and it runs inside Quill: a flaw in the widget
-//! engine is a way into Quill and the computer, and such flaws have been
+//! program a bot sends, and it runs inside Oxiplane: a flaw in the widget
+//! engine is a way into Oxiplane and the computer, and such flaws have been
 //! found before. While widgets are off no widget's code is loaded
 //! (`start_widget` refuses, and the bubble never notes the widget), and the
 //! bubble shows a notice with a button that opens the warning. Widgets turn
@@ -10,9 +10,9 @@
 //! (`ChatPrefs::message_widgets`). docs/decisions/message-widgets.md.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_media::MediaCorners;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::widgets_state::{Consent, Presence};
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -20,12 +20,12 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::message_widget::Permission;
+use oxi::lang::{keys, tr};
+use oxi::message_widget::Permission;
 use std::cell::Cell;
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     /// Widgets may run: the user turned them on past the warning.
     pub(in crate::ui) fn widgets_allowed(&self) -> bool {
         self.chat_prefs.message_widgets == Permission::On
@@ -185,19 +185,19 @@ impl QuillApp {
     }
 
     fn build_widget_consent_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::WidgetConsent, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::WidgetConsent, |this, _, cx| {
                 this.close_widget_consent(cx);
             });
         let understood = app.read(cx).widgets.consent == Consent::Understood;
         app.update(cx, |_, cx| {
             let danger = cx.theme().danger;
-            let paragraph = |id: &'static str, key: quill::lang::Key| {
+            let paragraph = |id: &'static str, key: oxi::lang::Key| {
                 div()
                     .id(id)
                     .text_sm()
@@ -311,7 +311,7 @@ crate::ui::shell::register_dialogs! {
     WidgetConsent => DialogSpec::new(
         3797,
         |app| app.widget_consent_open(),
-        QuillApp::build_widget_consent_dialog,
+        OxiApp::build_widget_consent_dialog,
     )
     .close(|app, _, cx| app.close_widget_consent(cx)),
 }

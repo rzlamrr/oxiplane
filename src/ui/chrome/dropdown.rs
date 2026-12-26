@@ -7,7 +7,7 @@
 use super::menu_shape::menu_shadow;
 use gpui_kit::component::theme::Theme;
 use gpui_kit::*;
-use quill::layout_style::{ChromeMetrics, Look};
+use oxi::layout_style::{ChromeMetrics, Look};
 
 /// Web K's emoji dropdown corner radius.
 const DROPDOWN_RADIUS: f32 = 20.;

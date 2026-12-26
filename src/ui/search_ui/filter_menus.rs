@@ -7,10 +7,10 @@
 
 use super::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenu, PopupMenuItem};
-use quill::lang::{keys, tr};
-use quill::search_filters::GlobalSearchFilters;
+use oxi::lang::{keys, tr};
+use oxi::search_filters::GlobalSearchFilters;
 
-impl QuillApp {
+impl OxiApp {
     /// A menu button that reads quietly at its default and stands out once
     /// it narrows the search.
     fn filter_menu_button(id: &'static str, label: SharedString, narrowed: bool) -> Button {
@@ -23,7 +23,7 @@ impl QuillApp {
     }
 
     fn edit_search_filters(
-        owner: &WeakEntity<QuillApp>,
+        owner: &WeakEntity<OxiApp>,
         edit: impl Fn(&mut GlobalSearchFilters) + 'static,
     ) -> impl Fn(&ClickEvent, &mut Window, &mut App) + 'static {
         let owner = owner.clone();

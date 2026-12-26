@@ -4,25 +4,25 @@
 //! test window APIs).
 
 use crate::ui::agent_state::TEST_LOCK;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demos::shared_media::tab_messages;
 use crate::ui::demos::video_fixtures::apply_ready_video_viewer;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::status_note::NoteKind;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Focusable, Modifiers, TestAppContext, VisualTestContext, point, px, size,
 };
-use quill::agent::ui_driver::guard;
-use quill::composer::{AttachmentKind, ComposerAttachment};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::{MediaMenuItem, MenuFileView, SharedMediaTab, media_menu_items};
-use quill::telegram::envelope::LocalFileState;
+use oxi::agent::ui_driver::guard;
+use oxi::composer::{AttachmentKind, ComposerAttachment};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::{MediaMenuItem, MenuFileView, SharedMediaTab, media_menu_items};
+use oxi::telegram::envelope::LocalFileState;
 use std::cell::OnceCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -36,7 +36,7 @@ struct TempDir(PathBuf);
 impl TempDir {
     fn new() -> Self {
         let dir = std::env::temp_dir().join(format!(
-            "quill-quick-look-test-{}-{}",
+            "oxi-quick-look-test-{}-{}",
             std::process::id(),
             NEXT_DIR.fetch_add(1, Ordering::Relaxed)
         ));
@@ -56,19 +56,19 @@ impl Drop for TempDir {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     cx.update(|cx| cx.set_reduce_motion(true));
-    let slot: Rc<OnceCell<Entity<QuillApp>>> = Rc::new(OnceCell::new());
+    let slot: Rc<OnceCell<Entity<OxiApp>>> = Rc::new(OnceCell::new());
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1200.), px(1200.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         let _ = slot_in.set(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.get().cloned().expect("demo window created");
@@ -78,15 +78,15 @@ fn open_demo(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, 
     (app, vcx)
 }
 
-fn open_story_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_story_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     cx.update(|cx| cx.set_reduce_motion(true));
-    let slot: Rc<OnceCell<Entity<QuillApp>>> = Rc::new(OnceCell::new());
+    let slot: Rc<OnceCell<Entity<OxiApp>>> = Rc::new(OnceCell::new());
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1200.), px(1200.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -103,7 +103,7 @@ fn open_story_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestCont
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         let _ = slot_in.set(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.get().cloned().expect("story demo window created");
@@ -131,7 +131,7 @@ fn click_selector(vcx: &mut VisualTestContext, selector: &'static str) {
 }
 
 fn set_local_file_path(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     file_id: i32,
     path: &Path,
@@ -326,7 +326,7 @@ fn media_viewer_space_triggers_quick_look_only_for_non_video_local_card(cx: &mut
 }
 
 fn push_pdf_message(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     message_id: i64,
     file_id: i32,
@@ -421,9 +421,9 @@ fn push_pdf_message(
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             let seq = std::sync::atomic::AtomicU64::new(session.last_seq);
-            let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+            let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                 app.demo_ui.sink.clone();
-            if let Some(parsed) = quill::telegram::client::copy_and_parse(&update, &seq, &sink) {
+            if let Some(parsed) = oxi::telegram::client::copy_and_parse(&update, &seq, &sink) {
                 session.apply(parsed);
             }
             app.demo_ui
@@ -697,7 +697,7 @@ fn quick_look_refused_while_passcode_locked(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn quick_look_refused_while_agent_injecting(cx: &mut TestAppContext) {
-    let _lock = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _lock = oxi::locks::lock_or_recover(&TEST_LOCK);
     let _reset = InjectReset;
     let _ = guard::take_refusals();
 

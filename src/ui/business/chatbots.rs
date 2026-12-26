@@ -1,21 +1,21 @@
 //! The Chatbots screen ("Chat Automation", tdesktop
 //! `settings_chatbots.cpp`): find a bot by username, add it, choose the
 //! chats it reaches and its rights, or remove it. Saved when the screen is
-//! left. Rules and requests: `quill::business_bots`.
+//! left. Rules and requests: `oxi::business_bots`.
 
 use super::{BotLink, BotNotice, ChatbotDraft, Leave, LookupDebounce, Recipients};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Input, InputEvent};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::business_bots::{
+use oxi::business_bots::{
     BotRight, BotRights, ConnectedBot, RIGHT_GROUPS, merge_found_bots, parse_username_query,
 };
-use quill::business_settings::BusinessRecipients;
-use quill::lang::{keys, tr, tr_with};
+use oxi::business_settings::BusinessRecipients;
+use oxi::lang::{keys, tr, tr_with};
 use std::time::Duration;
 
 fn about() -> &'static str {
@@ -53,7 +53,7 @@ fn apply_server_bot(draft: &mut ChatbotDraft, server: Option<ConnectedBot>) {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn new_chatbot_draft(
         &mut self,
         window: &mut Window,

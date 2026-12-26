@@ -7,7 +7,7 @@
 //!   `pipewire_dl` streams. The portal session closing (the desktop's
 //!   "Stop sharing", the source going away) ends the share, and the
 //!   stream pausing pauses it.
-//! - **X11**: Quill's chooser lists screens and windows and captures them
+//! - **X11**: Oxiplane's chooser lists screens and windows and captures them
 //!   itself (`screen_x11`).
 //!
 //! GPUI picks Wayland when `WAYLAND_DISPLAY` is set; so does this.
@@ -35,7 +35,7 @@ use std::sync::Arc;
 pub enum LinuxScreen {
     /// Wayland: the screen cast portal picks and PipeWire streams.
     Portal,
-    /// X11: Quill lists and captures.
+    /// X11: Oxiplane lists and captures.
     X11,
 }
 
@@ -123,7 +123,7 @@ fn start_portal(
         return Err(unsupported());
     }
     let (stop, stopped) = oneshot::channel();
-    crate::thread_guard::spawn_guarded("quill-screen-portal", move || {
+    crate::thread_guard::spawn_guarded("oxi-screen-portal", move || {
         let events = sink.clone();
         let outcome = async_io::block_on(portal_session(options, sink, preview, stopped));
         match outcome {
@@ -137,7 +137,7 @@ fn start_portal(
 }
 
 enum Outcome {
-    /// Quill stopped the share.
+    /// Oxiplane stopped the share.
     Stopped,
     /// The picker was cancelled or the session closed.
     Ended,

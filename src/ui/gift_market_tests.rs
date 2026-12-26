@@ -3,31 +3,31 @@
 //! chat-list bar (needs the `demo-capture` feature for gpui-kit's test
 //! support). Nothing reaches Telegram: the app has no connection.
 use super::{AUCTION_GIFT, ME, RESALE_GIFT, SECOND_RESALE_GIFT};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::gift_market_state::{MarketBox, OpeningFrom};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::component::slider::{SliderEvent, SliderValue};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::gift_market::{
+use oxi::gift_market::{
     AttributeId, AttributeKind, BID_SLIDER_STEPS, BuyStep, ResaleSort, auction_about_shown,
     set_auction_about_shown,
 };
 
-fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     // The "About shown" pref stays in memory, never in the app's files.
-    quill::gift_market::set_gift_market_persistence(false);
+    oxi::gift_market::set_gift_market_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -47,7 +47,7 @@ fn the_resale_box_filters_and_sorts_the_listings(cx: &mut TestAppContext) {
         assert_eq!(app.gift_market.top(), Some(&MarketBox::Resale));
         let view = app.resale_box(cx);
         assert_eq!(view.title.as_ref(), "Plush Pepe");
-        let filter = |app: &QuillApp| {
+        let filter = |app: &OxiApp| {
             app.session()
                 .and_then(|s| s.payments.gift_market.resale.as_ref())
                 .map(|search| search.filter.clone())
@@ -133,7 +133,7 @@ fn closing_the_buy_box_mid_purchase_keeps_the_purchase(cx: &mut TestAppContext) 
         assert!(
             app.session()
                 .and_then(|s| s.payments.gift_market.buy.as_ref())
-                .is_some_and(|buy| buy.waits_for(quill::ids::RequestId(41))),
+                .is_some_and(|buy| buy.waits_for(oxi::ids::RequestId(41))),
             "the purchase in flight stays for its answer"
         );
     });
@@ -242,7 +242,7 @@ fn the_about_box_leads_to_the_info_box(cx: &mut TestAppContext) {
         // No bid for this recipient yet and the about box unseen: About.
         if let Some(market) = app.gift_market_mut()
             && let Some(state) = market.auctions.get_mut(&AUCTION_GIFT)
-            && let quill::gift_market::AuctionPhase::Active(active) = &mut state.phase
+            && let oxi::gift_market::AuctionPhase::Active(active) = &mut state.phase
         {
             active.my = None;
         }
@@ -282,7 +282,7 @@ fn the_chat_list_bar_shows_while_a_bid_runs(cx: &mut TestAppContext) {
             .map(|s| {
                 s.payments
                     .gift_market
-                    .active_auctions(quill::local_time::now_unix())
+                    .active_auctions(oxi::local_time::now_unix())
             })
             .unwrap_or_default();
         assert_eq!(list.len(), 1);
@@ -317,8 +317,8 @@ fn two_failed_answers_in_one_frame_both_toast(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, window, cx| {
         if let Some(market) = app.gift_market_mut() {
             market.events = vec![
-                quill::gift_market::MarketEvent::Note("Purchase failed".into()),
-                quill::gift_market::MarketEvent::Note("Craft failed".into()),
+                oxi::gift_market::MarketEvent::Note("Purchase failed".into()),
+                oxi::gift_market::MarketEvent::Note("Craft failed".into()),
             ];
         }
         app.gift_market_frame_upkeep(window, cx);
@@ -368,18 +368,18 @@ fn clearing_the_boxes_ends_a_pending_open_and_forgets_the_recipient(cx: &mut Tes
         market.stack = vec![MarketBox::ActiveAuctions];
         market
             .flow
-            .set_recipient(Some(quill::gift_manage::GiftRecipient {
-                sender: quill::telegram::envelope::MessageSender::User { user_id: 5 },
+            .set_recipient(Some(oxi::gift_manage::GiftRecipient {
+                sender: oxi::telegram::envelope::MessageSender::User { user_id: 5 },
                 name: "Maya".into(),
                 is_self: false,
                 is_channel: false,
             }));
         market
             .flow
-            .begin_opening(quill::ids::RequestId(9), OpeningFrom::SendBox);
+            .begin_opening(oxi::ids::RequestId(9), OpeningFrom::SendBox);
         assert_eq!(
             market.flow.opening(),
-            Some((quill::ids::RequestId(9), OpeningFrom::SendBox))
+            Some((oxi::ids::RequestId(9), OpeningFrom::SendBox))
         );
         market.clear();
         assert_eq!(market.flow.opening(), None);
@@ -398,10 +398,10 @@ fn another_asks_auction_answer_does_not_open_this_asks_box(cx: &mut TestAppConte
         app.gift_market.stack = vec![MarketBox::ActiveAuctions];
         app.gift_market
             .flow
-            .begin_opening(quill::ids::RequestId(7), OpeningFrom::Elsewhere);
-        let other = quill::gift_market::AuctionFetch::Ready {
+            .begin_opening(oxi::ids::RequestId(7), OpeningFrom::Elsewhere);
+        let other = oxi::gift_market::AuctionFetch::Ready {
             gift_id: AUCTION_GIFT,
-            request: quill::ids::RequestId(8),
+            request: oxi::ids::RequestId(8),
         };
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.gift_market.auction = other;
@@ -445,8 +445,8 @@ fn a_link_open_ignores_a_raised_bids_recipient(cx: &mut TestAppContext) {
         app.gift_market.stack = vec![MarketBox::ActiveAuctions];
         app.gift_market
             .flow
-            .set_recipient(Some(quill::gift_manage::GiftRecipient {
-                sender: quill::telegram::envelope::MessageSender::User { user_id: 5 },
+            .set_recipient(Some(oxi::gift_manage::GiftRecipient {
+                sender: oxi::telegram::envelope::MessageSender::User { user_id: 5 },
                 name: "Maya".into(),
                 is_self: false,
                 is_channel: false,
@@ -456,16 +456,16 @@ fn a_link_open_ignores_a_raised_bids_recipient(cx: &mut TestAppContext) {
         // Its pending open is not dropped for want of a send box.
         app.gift_market
             .flow
-            .begin_opening(quill::ids::RequestId(3), OpeningFrom::Elsewhere);
+            .begin_opening(oxi::ids::RequestId(3), OpeningFrom::Elsewhere);
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.gift_market.auction = quill::gift_market::AuctionFetch::Loading {
-                request: quill::ids::RequestId(3),
+            session.payments.gift_market.auction = oxi::gift_market::AuctionFetch::Loading {
+                request: oxi::ids::RequestId(3),
             };
         }
         app.gift_market_frame_upkeep(window, cx);
         assert_eq!(
             app.gift_market.flow.opening(),
-            Some((quill::ids::RequestId(3), OpeningFrom::Elsewhere))
+            Some((oxi::ids::RequestId(3), OpeningFrom::Elsewhere))
         );
     });
 }
@@ -491,7 +491,7 @@ fn the_resale_box_query_reverse_order_multi_collection_and_zero_rarity(cx: &mut 
         assert!(search.filter.reverse_order);
         assert!(
             search
-                .shown_rarity(quill::premium_hub::upgraded::Rarity::PerMille(0))
+                .shown_rarity(oxi::premium_hub::upgraded::Rarity::PerMille(0))
                 .is_some()
         );
         // Add a second collection: reaches max=2, drops model attributes, hides 0-per-mille rarity.
@@ -508,7 +508,7 @@ fn the_resale_box_query_reverse_order_multi_collection_and_zero_rarity(cx: &mut 
         assert_eq!(search.filter.selected(AttributeKind::Model), 0);
         assert!(
             search
-                .shown_rarity(quill::premium_hub::upgraded::Rarity::PerMille(0))
+                .shown_rarity(oxi::premium_hub::upgraded::Rarity::PerMille(0))
                 .is_none()
         );
         // Home collection cannot be removed.

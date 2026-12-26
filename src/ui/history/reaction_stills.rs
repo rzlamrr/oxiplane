@@ -6,7 +6,7 @@
 
 use crate::ui::lru::Lru;
 use gpui_kit::RenderImage;
-use quill::ids::{AccountKey, FileId};
+use oxi::ids::{AccountKey, FileId};
 use std::sync::Arc;
 
 /// Frames kept at most. The largest a chip draws is 32px, 64 KB at 2x.

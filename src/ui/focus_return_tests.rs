@@ -3,11 +3,11 @@
 //! Hand-drawn layers give focus back to the composer when they close,
 //! whether by Escape, by their close button, or by a direct close call.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::media_panel::PanelTab;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
@@ -19,25 +19,25 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats-composer");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
 }
 
-fn focus_composer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn focus_composer(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.composer.update(cx, |input, cx| input.focus(window, cx));
     });
@@ -45,7 +45,7 @@ fn focus_composer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 }
 
 /// Something inside the open layer takes focus, as its search field does.
-fn focus_search(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn focus_search(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.pickers
             .reaction_search_input
@@ -54,7 +54,7 @@ fn focus_search(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     frames(vcx);
 }
 
-fn composer_focused(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn composer_focused(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update_in(vcx, |app, window, cx| {
         app.composer.read(cx).focus_handle(cx).is_focused(window)
     })

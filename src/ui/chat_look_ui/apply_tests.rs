@@ -2,29 +2,29 @@
 //! "Apply for me", and "Apply for me and {user}" that a free account
 //! unlocks through the Premium preview.
 use super::demo::{demo_private_chat, seed_backgrounds};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::premium_hub::PremiumFeature;
-use quill::premium_hub::promo::{PreviewOpen, PromoPage};
+use oxi::premium_hub::PremiumFeature;
+use oxi::premium_hub::promo::{PreviewOpen, PromoPage};
 
-fn new_app(cx: &mut TestAppContext, premium: bool) -> (Entity<QuillApp>, VisualTestContext, i64) {
+fn new_app(cx: &mut TestAppContext, premium: bool) -> (Entity<OxiApp>, VisualTestContext, i64) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-chats");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app view");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app view");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     let chat = app.update(&mut vcx, |app, cx| {
         let session = app.demo_session.as_mut()?;
@@ -57,7 +57,7 @@ fn click(vcx: &mut VisualTestContext, id: &'static str) {
     frames(vcx);
 }
 
-fn chat_wallpaper(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64) -> Option<i64> {
+fn chat_wallpaper(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: i64) -> Option<i64> {
     app.read_with(vcx, |app, _| {
         app.session()?
             .chats_state
@@ -67,7 +67,7 @@ fn chat_wallpaper(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64
     })
 }
 
-fn look_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn look_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.dialogs.chat_look_dialog.is_some())
 }
 

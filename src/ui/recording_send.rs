@@ -9,18 +9,18 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::account_job::StartedOn;
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_sends::SendSlot;
 use super::composer_state::Reservation;
 use super::recording_state::{CaptureFor, CaptureMedia, StartId};
 use super::status_note::StatusNote;
 use gpui_kit::*;
-use quill::composer::{AttachmentKind, ComposerAttachment, ComposerReplyTo};
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr};
-use quill::telegram::SendReply;
-use quill::video::{VideoNoteCapture, VideoNoteDraft};
-use quill::voice::{VoiceCapture, VoiceDraft};
+use oxi::composer::{AttachmentKind, ComposerAttachment, ComposerReplyTo};
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr};
+use oxi::telegram::SendReply;
+use oxi::video::{VideoNoteCapture, VideoNoteDraft};
+use oxi::voice::{VoiceCapture, VoiceDraft};
 
 /// Where a recording goes, fixed when Send is tapped.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,7 +35,7 @@ pub(super) struct SendTarget {
     /// file is ready.
     slot: SendSlot,
     /// The topic and thread inside the chat, fixed at the tap too.
-    place: quill::connect::SendPlace,
+    place: oxi::connect::SendPlace,
     reply: Option<ComposerReplyTo>,
     caption: String,
     /// The draft clear held for this recording from the tap until its send
@@ -69,7 +69,7 @@ impl SendTarget {
     }
 
     /// The topic and thread of the chat the send goes to.
-    fn at(mut self, place: quill::connect::SendPlace) -> Self {
+    fn at(mut self, place: oxi::connect::SendPlace) -> Self {
         self.place = place;
         self
     }
@@ -112,7 +112,7 @@ struct Restore {
     reply: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The conversation the recording was started in is the one shown: its
     /// composer's caption goes with the message and is cleared with it.
     fn recording_shown(&self) -> bool {
@@ -288,7 +288,7 @@ impl QuillApp {
         &mut self,
         target: &SendTarget,
         path: Option<std::path::PathBuf>,
-        window_closed: quill::lang::Key,
+        window_closed: oxi::lang::Key,
         cx: &mut Context<Self>,
     ) {
         if let Some(path) = path {
@@ -660,8 +660,8 @@ mod tests {
     use super::{Restore, SendTarget};
     use crate::ui::account_job::StartedOn;
     use crate::ui::composer_sends::SendSlot;
-    use quill::composer::{ComposerReplyTo, DraftKey, DraftTopic};
-    use quill::ids::{AccountKey, ChatId, MessageId};
+    use oxi::composer::{ComposerReplyTo, DraftKey, DraftTopic};
+    use oxi::ids::{AccountKey, ChatId, MessageId};
 
     fn slot_in(chat: i64) -> SendSlot {
         SendSlot {

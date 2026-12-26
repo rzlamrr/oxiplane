@@ -4,7 +4,7 @@
 //! access summary on each render.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::agent_tools::tool_name;
 use super::rows::{group, switch_row};
 use crate::ui::agent_labels::{agent_label, since_label};
@@ -14,9 +14,9 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::agent::summary::{AccessSummary, Agent};
-use quill::agent::{access, activity};
-use quill::lang::{keys, tr, tr_with};
+use oxi::agent::summary::{AccessSummary, Agent};
+use oxi::agent::{access, activity};
+use oxi::lang::{keys, tr, tr_with};
 
 /// A row with a title and caption on the left and one control on the
 /// right.
@@ -65,7 +65,7 @@ pub(super) fn empty_line(id: &'static str, text: &'static str, cx: &App) -> AnyE
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn agent_connection_section(
         &self,
         summary: &AccessSummary,
@@ -82,7 +82,7 @@ impl QuillApp {
         );
         let mut rows = vec![self.setting_spot(&["agent_access.allow"], allow, cx)];
         if on {
-            // Right under the switch: without it `quill agent` is "command
+            // Right under the switch: without it `oxi agent` is "command
             // not found" in a terminal.
             rows.push(self.agent_terminal_command_row(cx));
             let reset = action_row(
@@ -151,10 +151,10 @@ impl QuillApp {
     }
 
     /// "Connect an agent": a line per app, with Copy. The Claude Desktop
-    /// and Cursor lines run `quill agent connect`, which writes the app's
+    /// and Cursor lines run `oxi agent connect`, which writes the app's
     /// MCP config.
     pub(super) fn agent_connect_section(&self, cx: &mut Context<Self>) -> AnyElement {
-        let lines = quill::agent::cli::setup_lines();
+        let lines = oxi::agent::cli::setup_lines();
         let connect = group(
             None,
             [
@@ -257,9 +257,9 @@ impl QuillApp {
     }
 
     /// The prompt that has an agent connect itself, the same text
-    /// `quill agent setup-prompt` prints.
+    /// `oxi agent setup-prompt` prints.
     fn agent_setup_prompt_row(&self, cx: &mut Context<Self>) -> AnyElement {
-        let prompt = quill::agent::cli::setup_prompt();
+        let prompt = oxi::agent::cli::setup_prompt();
         let copied = prompt.clone();
         let muted = cx.theme().muted_foreground;
         div()
@@ -318,7 +318,7 @@ impl QuillApp {
 
     /// Reset token, once the user said yes in its dialog.
     pub(in crate::ui) fn confirm_agent_token_reset(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_if_injecting("reset the agent token") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("reset the agent token") {
             return;
         }
         self.agent_ui.close_reset();
@@ -329,7 +329,7 @@ impl QuillApp {
 }
 
 /// One connected agent: who, since when, the tools it used, and Revoke.
-fn connected_row(index: usize, agent: &Agent, cx: &mut Context<QuillApp>) -> AnyElement {
+fn connected_row(index: usize, agent: &Agent, cx: &mut Context<OxiApp>) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     let tools = if agent.tools.is_empty() {
         tr(keys::Q_AGENT_PAGE_AGENT_TOOLS_NONE).to_string()

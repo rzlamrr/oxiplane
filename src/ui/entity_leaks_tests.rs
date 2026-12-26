@@ -9,22 +9,22 @@
 //! Counts come from gpui's test-support hooks
 //! (`docs/decisions/entity-leaks.md`).
 use crate::ui::actions::CloseWindow;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::esc_stack::ESC_LAYERS;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::media_panel::PanelTab;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::{Root, WindowExt};
 use gpui_kit::{
     AnyWindowHandle, AppContext, Context, Entity, Focusable, TestAppContext, VisualTestContext,
     Window, point, px, size,
 };
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::new_chat::NewChatKind;
-use quill::settings_catalog::Page;
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::{MessageContent, MessageSender, PhotoContent, PhotoSizeView};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::new_chat::NewChatKind;
+use oxi::settings_catalog::Page;
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::{MessageContent, MessageSender, PhotoContent, PhotoSizeView};
 use std::collections::BTreeMap;
 use std::time::Duration;
 
@@ -45,7 +45,7 @@ const QUIET: Duration = Duration::from_secs(60);
 type Counts = BTreeMap<String, usize>;
 
 pub(in crate::ui) struct Harness {
-    pub(in crate::ui) app: Entity<QuillApp>,
+    pub(in crate::ui) app: Entity<OxiApp>,
     main: AnyWindowHandle,
     pub(in crate::ui) vcx: VisualTestContext,
 }
@@ -64,14 +64,14 @@ pub(in crate::ui) fn new_app(cx: &mut TestAppContext, demo: &'static str) -> Har
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot
+    let app: Entity<OxiApp> = slot
         .borrow()
         .clone()
         .expect("the window builder fills the slot");
@@ -114,7 +114,7 @@ impl Harness {
     /// Change the app as a click or key would; [`Harness::settle`] draws it.
     pub(in crate::ui) fn act(
         &mut self,
-        f: impl FnOnce(&mut QuillApp, &mut Window, &mut Context<QuillApp>),
+        f: impl FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>),
     ) {
         let app = self.app.clone();
         self.vcx
@@ -153,7 +153,7 @@ impl Harness {
     /// windows.
     fn shown(&mut self) -> Vec<String> {
         let mut shown: Vec<String> = self.app.read_with(&self.vcx, |app, _| {
-            let dialogs = QuillShell::open_dialog_names(app).into_iter();
+            let dialogs = OxiShell::open_dialog_names(app).into_iter();
             let layers = ESC_LAYERS
                 .iter()
                 .filter(|layer| (layer.is_open)(app))
@@ -441,9 +441,9 @@ const MAIN_WINDOW: &[Surface] = &[
         name: "forward box",
         open: |h| {
             h.act(|app, window, cx| {
-                app.share.forward = quill::composer::ForwardDraft::from_message(
+                app.share.forward = oxi::composer::ForwardDraft::from_message(
                     ChatId(11),
-                    quill::ids::TopicId::None,
+                    oxi::ids::TopicId::None,
                     MessageId(101),
                     false,
                 )
@@ -632,7 +632,7 @@ fn a_surface_that_keeps_what_it_made_is_named(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn leaving_a_settings_page_lets_go_of_what_it_made(cx: &mut TestAppContext) {
     // The System page asks `xdg-mime` for the `tg:` handler; every test app
-    // pins the answer (`QuillApp::new_with_demo`), so no process starts.
+    // pins the answer (`OxiApp::new_with_demo`), so no process starts.
     let mut h = new_app(cx, "ready-chats");
     let mut failures = Vec::new();
     // One table row per page: `Surface` takes plain functions.
@@ -716,7 +716,7 @@ fn closing_the_story_viewer_lets_go_of_what_it_made(cx: &mut TestAppContext) {
             name: "story viewer",
             open: |h| {
                 h.act(|app, _, cx| {
-                    let scope = quill::story_viewer::StoryOpenScope::Tray;
+                    let scope = oxi::story_viewer::StoryOpenScope::Tray;
                     app.open_story_viewer(ChatId(105), 3, scope, cx)
                 })
             },
@@ -736,7 +736,7 @@ fn closing_the_call_window_lets_go_of_what_it_made(cx: &mut TestAppContext) {
     });
     // The call ends (its window closes) and starts again.
     thread_local! {
-        static CALL: std::cell::RefCell<Option<quill::state::ActiveCall>> =
+        static CALL: std::cell::RefCell<Option<oxi::state::ActiveCall>> =
             const { std::cell::RefCell::new(None) };
     }
     CALL.with(|slot| *slot.borrow_mut() = Some(call));
@@ -787,12 +787,12 @@ fn closing_the_live_stream_window_lets_go_of_what_it_made(cx: &mut TestAppContex
             name: "live stream window",
             open: |h| {
                 h.act(|app, _, cx| {
-                    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+                    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                         app.demo_ui.sink.clone();
                     let session = app.demo_session.as_mut().expect("demo session");
                     crate::ui::group_call_stream_layout::demo::seed_rtmp_stream(
                         session,
-                        quill::calls::engine::StreamState::Live,
+                        oxi::calls::engine::StreamState::Live,
                         &sink,
                         &app.demo_ui.seq,
                     );

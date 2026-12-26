@@ -19,7 +19,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::Task;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 #[cfg(test)]
@@ -268,7 +268,7 @@ impl ControlsFade {
 #[cfg(test)]
 mod tests {
     use super::{ControlsFade, HIDE_TIMEOUT, SLIDE};
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     #[test]

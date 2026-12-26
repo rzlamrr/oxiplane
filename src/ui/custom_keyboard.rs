@@ -1,7 +1,7 @@
 //! custom reply keyboards.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::request_share::RequestShareKind;
 use super::*;
 use crate::ui::dialogs::poll::QuizLock;
@@ -11,11 +11,11 @@ use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::composer::ComposerReplyTo;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::ForceReplyTarget;
-use quill::telegram::envelope::{ChatKind, KeyboardButton, KeyboardButtonType, ReplyKeyboard};
+use oxi::composer::ComposerReplyTo;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::ForceReplyTarget;
+use oxi::telegram::envelope::{ChatKind, KeyboardButton, KeyboardButtonType, ReplyKeyboard};
 
 /// tdesktop `botKbButton.height`.
 const KEYBOARD_BUTTON_HEIGHT: f32 = 38.;
@@ -23,7 +23,7 @@ const KEYBOARD_BUTTON_HEIGHT: f32 = 38.;
 /// `historyComposeFieldMaxHeight` (224px) less a one-line field.
 const KEYBOARD_MAX_HEIGHT: f32 = 176.;
 
-impl QuillApp {
+impl OxiApp {
     /// B1: the active custom keyboard for the open chat, if any (live or
     /// demo session).
     pub(super) fn open_chat_custom_keyboard(&self) -> Option<(ChatId, MessageId, ReplyKeyboard)> {
@@ -40,7 +40,7 @@ impl QuillApp {
         let hidden = self
             .message_ui
             .collapsed_keyboards
-            .contains(&quill::ids::ChatMessage::new(chat_id, message_id));
+            .contains(&oxi::ids::ChatMessage::new(chat_id, message_id));
         let label = if hidden {
             tr(keys::BOT_KEYBOARD_SHOW)
         } else {
@@ -57,7 +57,7 @@ impl QuillApp {
                 .tooltip(label)
                 .accessibility_label(label)
                 .on_click(cx.listener(move |this, _, _, cx| {
-                    let key = quill::ids::ChatMessage::new(chat_id, message_id);
+                    let key = oxi::ids::ChatMessage::new(chat_id, message_id);
                     if !this.message_ui.collapsed_keyboards.remove(&key) {
                         this.message_ui.collapsed_keyboards.insert(key);
                     }
@@ -75,7 +75,7 @@ impl QuillApp {
         if let Some(toggle) = self.keyboard_toggle_button(cx) {
             return Some(toggle);
         }
-        if !self.shows_composer_button(quill::oxi::look::ComposerButton::Commands) {
+        if !self.shows_composer_button(oxi::oxi::look::ComposerButton::Commands) {
             return None;
         }
         let session = self.session()?;
@@ -123,7 +123,7 @@ impl QuillApp {
         if self
             .message_ui
             .collapsed_keyboards
-            .contains(&quill::ids::ChatMessage::new(chat_id, message_id))
+            .contains(&oxi::ids::ChatMessage::new(chat_id, message_id))
         {
             return None;
         }
@@ -240,7 +240,7 @@ impl QuillApp {
     ) {
         self.message_ui
             .dismissed_keyboards
-            .insert(quill::ids::ChatMessage::new(chat_id, message_id));
+            .insert(oxi::ids::ChatMessage::new(chat_id, message_id));
         if let Some(live) = self.live.as_mut() {
             let _ = live.driver.delete_chat_reply_markup(chat_id, message_id);
         }
@@ -294,7 +294,7 @@ impl QuillApp {
         button_index: usize,
         button: &KeyboardButton,
         one_time: bool,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Button {
         let element = Button::new(format!(
             "kbd-btn-{}-{row_index}-{button_index}",

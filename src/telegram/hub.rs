@@ -3,7 +3,7 @@
 //! `td_receive` is process-wide: it hands back the next response or update
 //! of *any* client made with `td_create_client_id`, tagged with
 //! `@client_id`. Two receive threads would steal each other's updates, so
-//! Quill runs exactly one ([`TdHub`]) and routes every envelope to the
+//! Oxiplane runs exactly one ([`TdHub`]) and routes every envelope to the
 //! channel of the client it belongs to. Each live account (the one on screen
 //! and every background account) registers its client id here before its
 //! first request and reads a [`ReceiveBridge`] the hub feeds.
@@ -91,7 +91,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 /// `@extra` of the chat page the receive thread asks for on
 /// `authorizationStateReady` (`requests::load_chats_untracked`). Its answer
 /// ends the first frame's wait in [`LAUNCH_CHATS`].
-pub const LAUNCH_CHATS_EXTRA: &str = "quill-launch-chats";
+pub const LAUNCH_CHATS_EXTRA: &str = "oxi-launch-chats";
 
 /// Where the launch's first chat page is. The first frame waits a little
 /// for it once TDLib is ready: the page then comes 9 to 15 ms later, and on
@@ -542,7 +542,7 @@ impl TdHub {
             let routes = routes.clone();
             let seq = seq.clone();
             let run = run.clone();
-            crate::thread_guard::spawn_guarded("quill-td-receive", move || {
+            crate::thread_guard::spawn_guarded("oxi-td-receive", move || {
                 let _guard = guard;
                 let _ended = ended_tx;
                 receive_loop(source, &routes, &seq, &run, &sink);

@@ -5,10 +5,10 @@
 //! "Do you still remember your password?" check.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{danger, text_muted};
 use super::privacy::PrivacyEditorTarget;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::button::*;
@@ -19,13 +19,13 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::ui_driver::guard;
-use quill::file_prefs::{self, OpenWarning};
-use quill::lang::{keys, tr, tr_with};
-use quill::privacy::GiftSettings;
-use quill::state::{PasswordCheck, PrivacyControl};
-use quill::telegram::requests::PrivacyWho;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::agent::ui_driver::guard;
+use oxi::file_prefs::{self, OpenWarning};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::privacy::GiftSettings;
+use oxi::state::{PasswordCheck, PrivacyControl};
+use oxi::telegram::requests::PrivacyWho;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -54,7 +54,7 @@ pub(crate) struct PrivacyUi {
 }
 
 impl PrivacyUi {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let file_ext_input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_PREFS_PDF_TXT_LOG))
@@ -67,14 +67,14 @@ impl PrivacyUi {
             file_open: None,
             rename_input: cx.new(|cx| {
                 gpui_kit::component::input::InputState::new(window, cx)
-                    .placeholder(quill::settings::DEFAULT_DEVICE_MODEL)
+                    .placeholder(oxi::settings::DEFAULT_DEVICE_MODEL)
             }),
             network_reset: Default::default(),
         }
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A radio-style row: a dot, a label, an optional second line.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn choice_row(
@@ -84,7 +84,7 @@ impl QuillApp {
         label: &'static str,
         about: Option<String>,
         selected: bool,
-        on_pick: impl Fn(&mut QuillApp, &mut Context<QuillApp>) + 'static,
+        on_pick: impl Fn(&mut OxiApp, &mut Context<OxiApp>) + 'static,
     ) -> AnyElement {
         let mut text = div().flex().flex_col().child(div().text_sm().child(label));
         if let Some(about) = about {
@@ -604,13 +604,13 @@ impl QuillApp {
 
     /// kit `Dialog` for the file-open warning (`DialogKind::FileOpenConfirm`).
     pub(super) fn build_file_open_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::FileOpenConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::FileOpenConfirm, |this, _, cx| {
                 this.privacy.extra.file_open = None;
                 cx.notify();
             });
@@ -743,7 +743,7 @@ impl QuillApp {
             .and_then(|n| n.to_str())
             .unwrap_or("file")
             .to_string();
-        let dir = quill::media_viewer::downloads_dir().unwrap_or_else(|| PathBuf::from("."));
+        let dir = oxi::media_viewer::downloads_dir().unwrap_or_else(|| PathBuf::from("."));
         let picker = cx.prompt_for_new_path(&dir, Some(&name));
         self.spawn_scoped(cx, async move |this, cx| {
             let Ok(Ok(Some(dest))) = picker.await else {
@@ -924,7 +924,7 @@ impl QuillApp {
         } else if let Some(demo) = self.demo_session.as_mut() {
             demo.chat_list
                 .suggestions
-                .remove_action(quill::chatlist_suggestions::ACTION_PASSWORD);
+                .remove_action(oxi::chatlist_suggestions::ACTION_PASSWORD);
             demo.settings.privacy_data.password_check = PasswordCheck::Idle;
         }
         cx.notify();
@@ -937,7 +937,7 @@ crate::ui::shell::register_dialogs! {
     FileOpenConfirm => DialogSpec::new(
         3400,
         |app| app.privacy.extra.file_open.is_some(),
-        QuillApp::build_file_open_dialog,
+        OxiApp::build_file_open_dialog,
     )
     .close(|app, _, cx| { app.privacy.extra.file_open = None; cx.notify(); }),
 }
@@ -945,10 +945,10 @@ crate::ui::shell::register_dialogs! {
 #[cfg(test)]
 mod tests {
     use crate::ui::privacy::new_chat_privacy_value;
-    use quill::diagnostics::{DiagnosticSink, MemorySink};
-    use quill::ids::AccountKey;
-    use quill::privacy::{NewChatPrivacy, NewChatPrivacyState};
-    use quill::state::Session;
+    use oxi::diagnostics::{DiagnosticSink, MemorySink};
+    use oxi::ids::AccountKey;
+    use oxi::privacy::{NewChatPrivacy, NewChatPrivacyState};
+    use oxi::state::Session;
     use std::sync::Arc;
 
     fn session() -> Session {
@@ -977,33 +977,33 @@ mod tests {
     }
 }
 
-/// Effects of the privacy actions on a demo `QuillApp` (needs the
+/// Effects of the privacy actions on a demo `OxiApp` (needs the
 /// `demo-capture` feature for gpui-kit's test support).
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 mod dispatch_tests {
     use super::FileOpenConfirm;
-    use crate::ui::app::QuillApp;
+    use crate::ui::app::OxiApp;
     use crate::ui::keybindings::bind_keys;
     use crate::ui::privacy::ExceptionFlag;
     use crate::ui::privacy::{PrivacyEditorTarget, PrivacyExceptionKind};
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use gpui_kit::component::Root;
     use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-    use quill::file_prefs::{self, FilePrefs, OpenWarning};
-    use quill::privacy::NewChatPrivacyState;
-    use quill::telegram::requests::PrivacyWho;
-    use quill::telegram::requests_privacy::PrivacySettingKey;
+    use oxi::file_prefs::{self, FilePrefs, OpenWarning};
+    use oxi::privacy::NewChatPrivacyState;
+    use oxi::telegram::requests::PrivacyWho;
+    use oxi::telegram::requests_privacy::PrivacySettingKey;
 
-    fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+    fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(
+                OxiApp::new_with_demo(
                     window,
                     cx,
                     None,
@@ -1011,15 +1011,15 @@ mod dispatch_tests {
                 )
             });
             *slot_in.borrow_mut() = Some(view.clone());
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+        let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
         let vcx = VisualTestContext::from_window(handle.into(), cx);
         (app, vcx)
     }
 
-    fn rule_who(app: &QuillApp, key: PrivacySettingKey) -> Option<PrivacyWho> {
+    fn rule_who(app: &OxiApp, key: PrivacySettingKey) -> Option<PrivacyWho> {
         app.demo_session
             .as_ref()?
             .settings
@@ -1033,7 +1033,7 @@ mod dispatch_tests {
     fn gift_settings_need_premium_and_apply_in_the_demo(cx: &mut TestAppContext) {
         let (app, mut vcx) = new_app(cx);
         let vcx = &mut vcx;
-        let limited = |app: &QuillApp| {
+        let limited = |app: &OxiApp| {
             app.demo_session
                 .as_ref()
                 .and_then(|s| s.my_gift_settings())
@@ -1061,7 +1061,7 @@ mod dispatch_tests {
         let (app, mut vcx) = new_app(cx);
         let vcx = &mut vcx;
         app.update_in(vcx, |app, _, cx| {
-            app.pick_messages_policy(quill::paid_messages::MessagesPolicy::Everybody, cx);
+            app.pick_messages_policy(oxi::paid_messages::MessagesPolicy::Everybody, cx);
             app.set_sensitive_content(true, cx);
         });
         app.read_with(vcx, |app, _| {
@@ -1077,7 +1077,7 @@ mod dispatch_tests {
             if let Some(session) = app.demo_session.as_mut() {
                 session.payments.premium_option = Some(false);
             }
-            app.pick_messages_policy(quill::paid_messages::MessagesPolicy::ContactsAndPremium, cx);
+            app.pick_messages_policy(oxi::paid_messages::MessagesPolicy::ContactsAndPremium, cx);
         });
         app.read_with(vcx, |app, _| {
             let data = &app.demo_session.as_ref().unwrap().settings.privacy_data;
@@ -1213,7 +1213,7 @@ mod dispatch_tests {
             let set = |input: &Entity<gpui_kit::component::input::InputState>,
                        text: &str,
                        window: &mut gpui_kit::Window,
-                       cx: &mut gpui_kit::Context<QuillApp>| {
+                       cx: &mut gpui_kit::Context<OxiApp>| {
                 input.update(cx, |input, cx| input.set_value(text, window, cx));
             };
             set(

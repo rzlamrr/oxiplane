@@ -1,7 +1,7 @@
 //! Characters dropped before shaping leave every style and click range on
 //! the text it belongs to.
 use super::paragraph_text;
-use quill::text::{LinkTarget, RunStyle, TextRun};
+use oxi::text::{LinkTarget, RunStyle, TextRun};
 use std::collections::HashMap;
 
 fn run(text: &str, style: RunStyle, link: Option<LinkTarget>) -> TextRun {

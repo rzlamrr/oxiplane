@@ -1,7 +1,7 @@
 //! chat-list behavior: tabs, folders, select mode, archive/pin/unread, community hub.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::app::{ChatListFilter, PaneMode};
 use super::chat_row::PinnedChatDrag;
 use super::chat_row::{
@@ -19,17 +19,17 @@ use gpui_kit::component::*;
 use gpui_kit::gpui::Size as ItemSize;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::auth::AuthView;
-use quill::community_mode;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::{ChatSummary, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{
+use oxi::auth::AuthView;
+use oxi::community_mode;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::{ChatSummary, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{
     AuthorizationState, ChatKind, ChatNotificationSettings, MUTE_FOREVER,
 };
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
@@ -115,7 +115,7 @@ pub(super) fn apply_ready_pin(session: &mut Session, sink: &Arc<MemorySink>, seq
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Slice CL: the long-press delay before the peek preview opens
     /// (600 ms keeps quick taps unmistakably clicks).
     pub(super) const CHAT_PREVIEW_LONG_PRESS: Duration = Duration::from_millis(600);
@@ -248,8 +248,8 @@ impl QuillApp {
             // (`Session::keep_all_histories`): a saved position is in the
             // window already.
             session.open_chat(chat_id);
-            if let quill::state::HistoryOpen::Message(message_id) = open {
-                session.begin_jump_from(message_id, quill::state::JumpOrigin::Outside);
+            if let oxi::state::HistoryOpen::Message(message_id) = open {
+                session.begin_jump_from(message_id, oxi::state::JumpOrigin::Outside);
             }
         }
         if reselect {
@@ -644,7 +644,7 @@ impl QuillApp {
     /// Pinned drag, pointer moved (tdesktop `updateReorderPinned`): the
     /// first move starts the reorder, later ones swap rows live.
     pub(super) fn pin_drag_move(&mut self, drag: &PinnedChatDrag, y: f32, cx: &mut Context<Self>) {
-        let now = quill::clock::Instant::now();
+        let now = oxi::clock::Instant::now();
         // The view moved on under the drag (a folder, the archive): its
         // pinned list is off screen, so the drag goes, unsaved.
         if !self.pinned_list_shown(drag.archived) {
@@ -660,7 +660,7 @@ impl QuillApp {
                 return;
             };
             let ids = session.pinned_chat_ids(drag.archived);
-            let names = quill::folder_limits::tag_names(&session.chat_list.chat_folders);
+            let names = oxi::folder_limits::tag_names(&session.chat_list.chat_folders);
             let tags = session.chat_list.are_folder_tags_enabled;
             let viewing = self.chat_list.view.folder();
             let setting = self.appearance.preview_lines;
@@ -678,7 +678,7 @@ impl QuillApp {
                 .collect();
             let press = self.chat_list.pin.take_press(drag.chat_id.0).unwrap_or(y);
             let stage =
-                quill::pin_reorder::PinReorder::begin(ids, heights, drag.chat_id.0, press, now)
+                oxi::pin_reorder::PinReorder::begin(ids, heights, drag.chat_id.0, press, now)
                     .map_or(crate::ui::chat_list_state::PinStage::Idle, |mut reorder| {
                         reorder.drag_to(y, now);
                         crate::ui::chat_list_state::PinStage::Dragging(
@@ -709,7 +709,7 @@ impl QuillApp {
     /// `savePinnedOrder`): the dragged row slides into its slot and the
     /// full order goes out as `setPinnedChats`.
     pub(super) fn finish_pin_drag(&mut self, cx: &mut Context<Self>) {
-        let Some((archived, dragged)) = self.chat_list.pin.release(quill::clock::Instant::now())
+        let Some((archived, dragged)) = self.chat_list.pin.release(oxi::clock::Instant::now())
         else {
             return;
         };
@@ -720,7 +720,7 @@ impl QuillApp {
             Some(session) => session.pinned_chat_ids(archived),
             None => dragged.clone(),
         };
-        let ids = quill::pin_reorder::merge_order(&dragged, &now_pinned);
+        let ids = oxi::pin_reorder::merge_order(&dragged, &now_pinned);
         if let Some(live) = self.live.as_mut() {
             if let Err(err) = live.driver.set_pinned_chat_order(archived, ids) {
                 self.set_note(StatusNote::error(user_error_for(

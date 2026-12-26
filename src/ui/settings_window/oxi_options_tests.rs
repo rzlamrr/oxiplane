@@ -1,16 +1,16 @@
 //! The small options on the Oxi page of Settings.
 use super::{ASKED, Row, SHOWN};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::task_rig_tests::{demo_app, frames};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{TestAppContext, VisualTestContext, px, size};
-use quill::oxi::options::{self, PeerIdDisplay, SmallOptions};
-use quill::settings_catalog::Page;
+use oxi::oxi::options::{self, PeerIdDisplay, SmallOptions};
+use oxi::settings_catalog::Page;
 
 fn page(cx: &mut TestAppContext) -> VisualTestContext {
-    let root = quill::scratch::process_dir("quill-oxi-options-ui");
+    let root = oxi::scratch::process_dir("oxi-oxi-options-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     let (app, mut vcx) = demo_app(cx);
     // Tall enough for the whole page.
     vcx.simulate_resize(size(px(1200.), px(4800.)));
@@ -28,7 +28,7 @@ fn click(vcx: &mut VisualTestContext, id: &'static str) {
 }
 
 fn saved() -> SmallOptions {
-    options::load(&QuillApp::appearance_paths())
+    options::load(&OxiApp::appearance_paths())
 }
 
 #[gpui_kit::test]

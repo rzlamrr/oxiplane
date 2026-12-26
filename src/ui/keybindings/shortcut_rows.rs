@@ -34,7 +34,7 @@ pub fn shortcut_rows() -> Vec<ShortcutRow> {
         // General.
         row(
             primary!("q"),
-            tr(keys::Q_PREFS_QUIT_QUILL),
+            tr(keys::Q_PREFS_QUIT_OXI),
             tr(keys::Q_PREFS_GENERAL),
             QuitApp,
         ),
@@ -50,7 +50,7 @@ pub fn shortcut_rows() -> Vec<ShortcutRow> {
         // minimize; F11 / Cmd+Ctrl+F fullscreen).
         row(
             primary!("l"),
-            tr(keys::Q_PREFS_LOCK_QUILL),
+            tr(keys::Q_PREFS_LOCK_OXI),
             tr(keys::Q_PREFS_GENERAL),
             LockApp,
         ),

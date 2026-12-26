@@ -1,13 +1,13 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::checklist::{
+use oxi::checklist::{
     CHECKLIST_TASKS_MAX, ChecklistDraft, ChecklistEditDraft, ChecklistTaskDraft,
 };
-use quill::ids::{ChatId, MessageId, RequestId};
-use quill::lang::{keys, tr};
-use quill::state::{Answer, RequestAcks};
-use quill::telegram::envelope::Checklist;
+use oxi::ids::{ChatId, MessageId, RequestId};
+use oxi::lang::{keys, tr};
+use oxi::state::{Answer, RequestAcks};
+use oxi::telegram::envelope::Checklist;
 
 /// Where a dialog's Create / Add stands. The dialog stays open, with what
 /// was typed, while its request is out: the matching answer closes it, a
@@ -42,8 +42,8 @@ impl DialogSend {
 #[cfg(test)]
 mod tests {
     use super::DialogSend;
-    use quill::ids::RequestId;
-    use quill::state::{Answer, RequestAcks};
+    use oxi::ids::RequestId;
+    use oxi::state::{Answer, RequestAcks};
 
     #[test]
     fn a_refusal_returns_the_dialog_to_editing_and_only_its_own_answer_counts() {
@@ -118,7 +118,7 @@ impl ChecklistDialog {
     pub(crate) fn new(
         add_to: Option<(ChatId, MessageId)>,
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Self {
         let mode = match add_to {
             Some((chat_id, message_id)) => ChecklistMode::AddTasks {
@@ -154,7 +154,7 @@ impl ChecklistDialog {
         message_id: MessageId,
         list: &Checklist,
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Self {
         let title_input = Self::textarea(window, cx, tr(keys::Q_MEDIA_TITLE));
         title_input.update(cx, |input, cx| {
@@ -196,7 +196,7 @@ impl ChecklistDialog {
 
     /// Clear the shown refusal when the user edits a field, so a corrected
     /// list is not still marked wrong.
-    fn watch(input: &Entity<TextareaState>, cx: &mut Context<QuillApp>) -> Subscription {
+    fn watch(input: &Entity<TextareaState>, cx: &mut Context<OxiApp>) -> Subscription {
         // window-scope: held by the dialog in this window's chat_ui, dropped with it
         cx.subscribe(input, |app, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change)
@@ -208,7 +208,7 @@ impl ChecklistDialog {
         })
     }
 
-    fn watch_all(&mut self, cx: &mut Context<QuillApp>) {
+    fn watch_all(&mut self, cx: &mut Context<OxiApp>) {
         let inputs =
             std::iter::once(&self.title_input).chain(self.task_rows.iter().map(|(_, input)| input));
         self.watchers = inputs.map(|input| Self::watch(input, cx)).collect();
@@ -216,7 +216,7 @@ impl ChecklistDialog {
 
     fn textarea(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         placeholder: &str,
     ) -> Entity<TextareaState> {
         cx.new(|cx| {
@@ -228,7 +228,7 @@ impl ChecklistDialog {
     }
 
     /// One more empty task row (until the 30-task limit).
-    pub(crate) fn push_task_row(&mut self, window: &mut Window, cx: &mut Context<QuillApp>) {
+    pub(crate) fn push_task_row(&mut self, window: &mut Window, cx: &mut Context<OxiApp>) {
         if self.task_rows.len() < CHECKLIST_TASKS_MAX {
             let row = Self::textarea(window, cx, tr(keys::Q_MEDIA_ADD_A_TASK));
             self.watchers.push(Self::watch(&row, cx));

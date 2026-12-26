@@ -21,7 +21,7 @@
 
 use crate::ui::window_control;
 use gpui_kit::*;
-use quill::media_viewer::pip::panel::{PipPoint, PipRect};
+use oxi::media_viewer::pip::panel::{PipPoint, PipRect};
 #[allow(unused_imports)]
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
@@ -184,7 +184,7 @@ mod platform {
         });
     }
 
-    /// Stay visible when Quill is in the background and over full-screen
+    /// Stay visible when Oxiplane is in the background and over full-screen
     /// apps, on every Space; no traffic lights (GPUI's window without a
     /// titlebar is still a titled `NSWindow`, for its rounded corners and
     /// shadow).
@@ -213,7 +213,7 @@ mod platform {
 
 #[cfg(target_os = "windows")]
 mod platform {
-    //! The frame Quill works with is the client area (the picture). A
+    //! The frame Oxiplane works with is the client area (the picture). A
     //! top-level window keeps a thin frame around it even with GPUI's
     //! titlebar hidden (`WM_NCCALCSIZE` keeps the left, right and bottom
     //! borders), so `SetWindowPos` gets the client rectangle grown by the
@@ -407,7 +407,7 @@ mod platform {
     pub(super) fn frame(window: &Window) -> Option<PipRect> {
         let x_window = x_window(window)?;
         let scale = window.scale_factor();
-        let conn = quill::locks::lock_or_recover(connection()?);
+        let conn = oxi::locks::lock_or_recover(connection()?);
         let (conn, root) = (&conn.0, conn.1);
         let origin = conn
             .translate_coordinates(x_window, root, 0, 0)
@@ -426,7 +426,7 @@ mod platform {
     pub(super) fn cursor(window: &Window) -> Option<PipPoint> {
         x_window(window)?;
         let scale = window.scale_factor();
-        let conn = quill::locks::lock_or_recover(connection()?);
+        let conn = oxi::locks::lock_or_recover(connection()?);
         let (conn, root) = (&conn.0, conn.1);
         let pointer = conn.query_pointer(root).ok()?.reply().ok()?;
         Some(PipPoint::new(
@@ -446,7 +446,7 @@ mod platform {
         let Some(conn) = connection() else {
             return;
         };
-        let conn = quill::locks::lock_or_recover(conn);
+        let conn = oxi::locks::lock_or_recover(conn);
         let device = |value: i32| (value as f32 * target.scale).round() as i32;
         let side = |value: i32| u32::try_from(device(value)).unwrap_or(1).max(1);
         let aux = ConfigureWindowAux::new()
@@ -488,7 +488,7 @@ mod platform {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use quill::media_viewer::pip::panel::PipRect;
+    use oxi::media_viewer::pip::panel::PipRect;
     use std::cell::RefCell;
 
     thread_local! {

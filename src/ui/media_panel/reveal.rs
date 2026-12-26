@@ -12,7 +12,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::{PANEL_HEIGHT, PANEL_WIDTH};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::surface_reveal::{self, MeasureSize};
 use gpui_kit::*;
 
@@ -36,7 +36,7 @@ pub(super) fn opening(shown: f32) -> (f32, f32, f32) {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The panel over the composer this frame: the open one, or the one
     /// fading out after it closed. `None` once it is gone.
     pub(in crate::ui) fn media_panel_reveal(

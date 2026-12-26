@@ -20,7 +20,7 @@ fn bad(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message.to_string())
 }
 
-/// `quill-linux-x86_64/lib/x` becomes `lib/x`; every archive entry must share
+/// `oxi-linux-x86_64/lib/x` becomes `lib/x`; every archive entry must share
 /// the one top-level directory, and only plain names are accepted (no `..`,
 /// roots, drive prefixes). Returns `None` for the top-level directory itself.
 fn strip_root(path: &Path, root: &mut Option<OsString>) -> io::Result<Option<PathBuf>> {
@@ -181,7 +181,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     fn scratch(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("quill-bundle-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-bundle-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
@@ -209,16 +209,16 @@ mod tests {
         let archive = root.join("p.tar.gz");
         tar_gz(
             &archive,
-            &[("pkg/quill", b"exe"), ("pkg/lib/libtdjson.so", b"td")],
+            &[("pkg/oxi", b"exe"), ("pkg/lib/libtdjson.so", b"td")],
         );
         let out = root.join("out");
         extract(&archive, ArchiveKind::TarGz, &out).unwrap();
-        assert_eq!(fs::read(out.join("quill")).unwrap(), b"exe");
+        assert_eq!(fs::read(out.join("oxi")).unwrap(), b"exe");
         assert_eq!(fs::read(out.join("lib/libtdjson.so")).unwrap(), b"td");
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            let mode = fs::metadata(out.join("quill"))
+            let mode = fs::metadata(out.join("oxi"))
                 .unwrap()
                 .permissions()
                 .mode();
@@ -277,15 +277,15 @@ mod tests {
         let good = root.join("g.zip");
         write_zip(
             &good,
-            &["pkg/quill.exe", "pkg\\tdjson.dll", "pkg/licenses/a.txt"],
+            &["pkg/oxi.exe", "pkg\\tdjson.dll", "pkg/licenses/a.txt"],
         );
         let out = root.join("out");
         extract(&good, ArchiveKind::Zip, &out).unwrap();
-        assert!(out.join("quill.exe").is_file());
+        assert!(out.join("oxi.exe").is_file());
         assert!(out.join("tdjson.dll").is_file());
         assert!(out.join("licenses/a.txt").is_file());
         let evil = root.join("b.zip");
-        write_zip(&evil, &["pkg/quill.exe", "pkg/../../evil"]);
+        write_zip(&evil, &["pkg/oxi.exe", "pkg/../../evil"]);
         assert!(extract(&evil, ArchiveKind::Zip, &root.join("o3")).is_err());
         fs::remove_dir_all(root).unwrap();
     }
@@ -303,7 +303,7 @@ mod tests {
             ("pkg\\", &b""[..]),
             ("pkg\\licenses\\", b""),
             ("pkg\\licenses\\a.txt", b"a"),
-            ("pkg\\quill.exe", b"exe"),
+            ("pkg\\oxi.exe", b"exe"),
         ] {
             writer.start_file(name, options).unwrap();
             writer.write_all(data).unwrap();
@@ -313,7 +313,7 @@ mod tests {
         extract(&archive, ArchiveKind::Zip, &out).unwrap();
         assert!(out.join("licenses").is_dir());
         assert_eq!(fs::read(out.join("licenses/a.txt")).unwrap(), b"a");
-        assert_eq!(fs::read(out.join("quill.exe")).unwrap(), b"exe");
+        assert_eq!(fs::read(out.join("oxi.exe")).unwrap(), b"exe");
         fs::remove_dir_all(root).unwrap();
     }
 }

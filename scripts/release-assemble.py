@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble a Quill GitHub release: checksums, release notes and latest.json.
+"""Assemble an Oxiplane GitHub release: checksums, release notes and latest.json.
 
     scripts/release-assemble.py --assets DIR --version X.Y.Z --repo OWNER/NAME \
         --changes CHANGES.md [--curated release-notes/vX.Y.Z.md] \
@@ -33,7 +33,7 @@ from pathlib import Path
 
 # Matches src/about.rs DISCLAIMER (shortened to one line for the release body).
 DISCLAIMER = (
-    "Quill is an independent, unofficial Telegram client. It is not affiliated with, "
+    "Oxiplane is an independent, unofficial Telegram client. It is not affiliated with, "
     "endorsed by, or sponsored by Telegram. It is early, experimental software provided "
     "under the MIT License, without warranty of any kind."
 )
@@ -41,104 +41,62 @@ DISCLAIMER = (
 # Release packages, keyed by the platform id the manifest exposes.
 PACKAGES = [
     {
-        "id": "macos-aarch64-dmg",
-        "asset": "quill-macos-aarch64.dmg",
-        "label": "macOS 14 or later, Apple Silicon (disk image)",
-        "kind": "dmg",
-    },
-    {
-        "id": "macos-aarch64",
-        "asset": "quill-macos-aarch64.zip",
-        "label": "macOS 14 or later, Apple Silicon (zip)",
-        "kind": "app-zip",
-    },
-    {
         "id": "linux-x86_64",
-        "asset": "quill-linux-x86_64-bundle.tar.gz",
+        "asset": "oxi-linux-x86_64-bundle.tar.gz",
         "label": "Linux x86_64 (glibc 2.35 or later)",
         "kind": "tarball",
     },
     {
         "id": "linux-aarch64",
-        "asset": "quill-linux-aarch64-bundle.tar.gz",
+        "asset": "oxi-linux-aarch64-bundle.tar.gz",
         "label": "Linux arm64 (glibc 2.35 or later)",
         "kind": "tarball",
     },
     {
         "id": "windows-x86_64-setup",
-        "asset": "quill-windows-x86_64-setup.exe",
+        "asset": "oxi-windows-x86_64-setup.exe",
         "label": "Windows 10 or later, x86_64 (installer)",
         "kind": "setup",
     },
     {
         "id": "windows-x86_64",
-        "asset": "quill-windows-x86_64.zip",
+        "asset": "oxi-windows-x86_64.zip",
         "label": "Windows 10 or later, x86_64 (zip)",
         "kind": "zip",
     },
 ]
 # Bare executables the in-app updater swaps in place (src/updater.rs
-# binary_asset_name: quill-<os>-<arch>). Only the Linux package can self-update.
-UPDATE_BINARIES = {"linux-x86_64": "quill-linux-x86_64", "linux-aarch64": "quill-linux-aarch64"}
+# binary_asset_name: oxi-<os>-<arch>). Only the Linux package can self-update.
+UPDATE_BINARIES = {"linux-x86_64": "oxi-linux-x86_64", "linux-aarch64": "oxi-linux-aarch64"}
 
 INSTALL = """\
 ## Installing
 
-**macOS (Apple Silicon, macOS 14+).** Download `quill-macos-aarch64.dmg`, open
-it and drag Quill to Applications. Quill is signed with a Developer ID and
-notarized by Apple, so it opens without a warning. With Homebrew:
-
-```sh
-brew install --cask shinycake/tap/quill-app
-```
-
-Or paste this into Terminal to install or update Quill in Applications:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/shinycake/quill/main/scripts/macos-install.sh | bash
-```
-
 **Windows (x86_64, Windows 10+).** Download and run
-`quill-windows-x86_64-setup.exe`. It installs Quill for your user, with no
-administrator rights, adds a Start menu shortcut and lists Quill in
-Settings > Apps. The installer is not code-signed yet, so SmartScreen may warn
-the first time: choose **More info > Run anyway**. With Chocolatey:
+`oxi-windows-x86_64-setup.exe`. It installs Oxiplane for your user, with no
+administrator rights, adds a Start menu shortcut and lists Oxiplane in
+Settings > Apps. Or use the PowerShell installer:
 
 ```powershell
-choco install quill
+irm https://raw.githubusercontent.com/rzlamrr/oxiplane/main/scripts/windows-install.ps1 | iex
 ```
 
-Or paste this into PowerShell, which installs the same way without the
-SmartScreen prompt:
-
-```powershell
-irm https://raw.githubusercontent.com/shinycake/quill/main/scripts/windows-install.ps1 | iex
-```
-
-`quill-windows-x86_64.zip` is the same app unpacked: unzip it anywhere and run
-`quill.exe`. No Visual C++ Redistributable is needed.
+`oxi-windows-x86_64.zip` is the same app unpacked: unzip it anywhere and run
+`oxi.exe`. No Visual C++ Redistributable is needed.
 
 **Linux (x86_64 or arm64, glibc).** Paste this into a terminal to install or
-update Quill for your user, with no root needed:
+update Oxiplane for your user, with no root needed:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/shinycake/quill/main/scripts/linux-web-install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/rzlamrr/oxiplane/main/scripts/linux-web-install.sh | bash
 ```
 
-Or install it from Quill's own Flatpak repository, which updates with your
-other Flatpak apps:
-
-```sh
-flatpak install --user https://shinycake.github.io/quill/flatpak/quill.flatpakref
-```
-
-It picks the package for your CPU (`quill-linux-x86_64-bundle.tar.gz` or
-`quill-linux-aarch64-bundle.tar.gz`), checks its SHA-256, installs it under
+The script picks the package for your CPU (`oxi-linux-x86_64-bundle.tar.gz` or
+`oxi-linux-aarch64-bundle.tar.gz`), checks its SHA-256, installs it under
 `~/.local` with a desktop entry, and names any system library that is missing.
 To do it by hand, unpack the tarball with `tar -xzf`, then run
-`quill-linux-<arch>/quill` in place or `quill-linux-<arch>/install.sh` (pass a
-prefix to install elsewhere). Quill can update this package in place from
-Settings.
+`oxi-linux-<arch>/oxi` in place or `oxi-linux-<arch>/install.sh` (pass a
+prefix to install elsewhere).
 """
 
 
@@ -168,7 +126,7 @@ CURATED_CREDIT = re.compile(
     r"(?:(?:^| )(?:Thanks to|Reported by) @[A-Za-z0-9-]+(?:(?:, |,? and )@[A-Za-z0-9-]+)*(?: in #\d+)?\.)+$"
 )
 # The owner's own PRs need no credit in the list; contributors keep theirs.
-OWNER_CREDIT = re.compile(r" by @shinycake(?= in https://\S+$)", flags=re.M)
+OWNER_CREDIT = re.compile(r" by @rzlamrr(?= in https://\S+$)", flags=re.M)
 FIRST_CONTRIBUTION = re.compile(r"^\* @[A-Za-z0-9-]+ made their first contribution in https://\S+$")
 
 
@@ -245,7 +203,7 @@ def build(args: argparse.Namespace) -> None:
     embedded = args.credentials == "embedded"
     manifest = {
         "schema": 1,
-        "name": "Quill",
+        "name": "Oxiplane",
         "version": version,
         "tag": tag,
         # When the draft was assembled; the GitHub release's published_at is the publish date.
@@ -259,7 +217,7 @@ def build(args: argparse.Namespace) -> None:
         },
         "update_binaries": {k: entry(v) for k, v in UPDATE_BINARIES.items()},
         "sources": [
-            entry(n) for n in sorted(info) if n.startswith("quill-source-") or n == "LGPL-SOURCES.txt"
+            entry(n) for n in sorted(info) if n.startswith("oxi-source-") or n == "LGPL-SOURCES.txt"
         ],
         "disclaimer": DISCLAIMER,
     }
@@ -274,16 +232,16 @@ def build(args: argparse.Namespace) -> None:
 
     if embedded:
         cred = (
-            "This build includes Quill's own Telegram API credentials, so it connects "
+            "This build includes Oxiplane's own Telegram API credentials, so it connects "
             "without any setup. `TELEGRAM_API_ID` / `TELEGRAM_API_HASH` in the environment "
-            "(or a `quill.local.env` file) still take precedence."
+            "(or a `oxi.local.env` file) still take precedence."
         )
     else:
         cred = (
             "**This is a credential-free build.** It does not include Telegram API "
             "credentials: set `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` (from "
             "https://my.telegram.org) in the environment, or put them in a "
-            "`quill.local.env` file in the working directory, before starting Quill."
+            "`oxi.local.env` file in the working directory, before starting Oxiplane."
         )
 
     rows = "\n".join(
@@ -299,7 +257,7 @@ def build(args: argparse.Namespace) -> None:
 |---|---|---|
 {rows}
 
-`quill-linux-x86_64` and `quill-linux-aarch64` are the bare executables the in-app
+`oxi-linux-x86_64` and `oxi-linux-aarch64` are the bare executables the in-app
 updater installs into an existing Linux package. `latest.json` is a machine-readable summary of this release.
 
 {INSTALL}
@@ -309,13 +267,13 @@ updater installs into an existing Linux package. `latest.json` is a machine-read
 
 ## Source code and licenses
 
-Quill is MIT-licensed; the source is this tag. Each package lists its
+Oxiplane is MIT-licensed; the source is this tag. Each package lists its
 third-party components in `THIRD_PARTY.md`. The LGPL libraries it ships (FFmpeg
-and the tgcalls inside libquill_calls) are attached as `quill-source-*`
+and the tgcalls inside libquill_calls) are attached as `oxi-source-*`
 archives; `LGPL-SOURCES.txt` has the exact upstream URLs and commits and a
 written offer for the corresponding source.
 
-If Quill is useful to you, a star on the [repository](https://github.com/{repo}) helps more people find it, and bugs and ideas go to [its issues](https://github.com/{repo}/issues).
+If Oxiplane is useful to you, a star on the [repository](https://github.com/{repo}) helps more people find it, and bugs and ideas go to [its issues](https://github.com/{repo}/issues).
 
 ## Checksums (SHA-256)
 

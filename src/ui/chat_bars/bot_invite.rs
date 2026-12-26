@@ -5,7 +5,7 @@
 //! option and no messages, as TDLib documents for this bar.
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn bot_invite_bar(
         &self,
         chat_id: ChatId,

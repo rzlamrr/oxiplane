@@ -1,4 +1,4 @@
-//! What tgcalls tells Quill about a 1:1 call, from its own threads: the
+//! What tgcalls tells Oxiplane about a 1:1 call, from its own threads: the
 //! `qc_p2p_callbacks` trampolines and the per-call context they read.
 //! `qc_p2p_destroy` returns only once no callback can run, and the reaper
 //! keeps the context alive until then.
@@ -6,7 +6,7 @@ use super::super::{CallbackShared, EngineEvent, RemoteVideoState, TransportState
 use super::SoundSlot;
 use crate::calls::live_video::{LiveFrame, LiveKey, LiveRotation};
 use crate::locks::LockExt;
-use quill_calls_sys::{
+use oxi_calls_sys::{
     QC_P2P_ESTABLISHED, QC_P2P_FAILED, QC_P2P_RECONNECTING, QC_P2P_WAIT_INIT, QC_P2P_WAIT_INIT_ACK,
     QC_VIDEO_ACTIVE, QC_VIDEO_PAUSED, qc_p2p_callbacks, qc_video_frame,
 };
@@ -63,7 +63,7 @@ impl CallContext {
     }
 }
 
-/// tgcalls' `State` as Quill's transport state.
+/// tgcalls' `State` as Oxiplane's transport state.
 pub(super) fn transport_state(state: i32) -> Option<TransportState> {
     match state {
         QC_P2P_WAIT_INIT | QC_P2P_WAIT_INIT_ACK => Some(TransportState::Establishing),

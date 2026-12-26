@@ -4,7 +4,7 @@
 //! its MTProto sockets take `QNetworkProxy::DefaultProxy`, which Qt fills
 //! from the operating system's proxy configuration
 //! (`Sandbox::refreshGlobalProxy`, `QNetworkProxyFactory::
-//! setUseSystemConfiguration(true)`). TDLib has no such hook, so Quill
+//! setUseSystemConfiguration(true)`). TDLib has no such hook, so Oxiplane
 //! reads the OS configuration itself ([`detect`]) and hands the proxy it
 //! finds to TDLib as one extra entry of the proxy list, tagged with
 //! [`SYSTEM_PROXY_COMMENT`]. That entry never shows in the proxy list
@@ -24,7 +24,7 @@
 //! A SOCKS5 proxy wins over an HTTPS one, which wins over an HTTP one;
 //! TDLib reaches the servers through an HTTP proxy with `CONNECT`.
 //! Proxy auto-config scripts (PAC, WPAD) are not evaluated: with only a
-//! PAC URL configured Quill connects directly.
+//! PAC URL configured Oxiplane connects directly.
 #![deny(clippy::indexing_slicing)]
 
 mod platform;
@@ -45,7 +45,7 @@ use std::time::Duration;
 /// How long a step TDLib refused waits before it is sent again.
 pub const RETRY: std::time::Duration = std::time::Duration::from_secs(300);
 
-pub const SYSTEM_PROXY_COMMENT: &str = "Quill: system proxy";
+pub const SYSTEM_PROXY_COMMENT: &str = "Oxiplane: system proxy";
 
 const REREAD_EVERY: Duration = Duration::from_secs(15);
 
@@ -168,7 +168,7 @@ fn reader() -> &'static Reader {
         let writer = detected.clone();
         // The reader lives as long as the process; a failed spawn leaves
         // the slot at `Unknown`, which keeps the system mode inert.
-        let _ = crate::thread_guard::spawn_guarded("quill-system-proxy", move || {
+        let _ = crate::thread_guard::spawn_guarded("oxi-system-proxy", move || {
             let read = || detect().map_or(Detected::Direct, Detected::Proxy);
             serve(&requests, read, |found| {
                 let mut slot = lock_or_recover(&writer);
@@ -236,7 +236,7 @@ pub enum SystemProxyStep {
 /// made yet); a custom proxy that is enabled overrides it, as tdesktop's
 /// `Settings::Enabled` does. `system` holds the tagged entries, oldest
 /// first. One step at a time: TDLib takes one proxy change at a time in
-/// Quill and every change refetches the list.
+/// Oxiplane and every change refetches the list.
 pub fn plan_system_proxy(
     use_system: bool,
     custom_enabled: bool,

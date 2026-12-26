@@ -3,8 +3,8 @@
 //! the rating says about the person and what changes it.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::app::OxiApp;
+use super::super::shell::{DialogKind, OxiShell};
 use super::{RatingMode, bold_marked};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -14,8 +14,8 @@ use gpui_kit::component::tag::Tag;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr, tr_with, trn, trn_decimal, trn_with};
-use quill::stars_rating::{PendingRating, StarsRating, bubble_count};
+use oxi::lang::{Key, keys, tr, tr_with, trn, trn_decimal, trn_with};
+use oxi::stars_rating::{PendingRating, StarsRating, bubble_count};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -69,7 +69,7 @@ impl RatingView {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The person and rating of the open box; `None` closes it.
     fn rating_box_target(&self) -> Option<RatingView> {
         let user_id = self.profile_cover.rating_box?.user_id;
@@ -99,13 +99,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_rating_box(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StarsRating, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StarsRating, |this, _, cx| {
                 this.close_rating_box(cx)
             });
         let target = app.read(cx).rating_box_target();
@@ -150,13 +150,13 @@ impl QuillApp {
     }
 }
 
-fn rating_body(view: &RatingView, cx: &mut Context<QuillApp>) -> AnyElement {
+fn rating_body(view: &RatingView, cx: &mut Context<OxiApp>) -> AnyElement {
     let theme = cx.theme();
     let (muted, danger, accent) = (theme.muted_foreground, theme.danger, theme.primary);
     let shown = view.shown();
     let bar = shown.bar();
     let negative = shown.is_negative();
-    let name = view.name.as_deref().map(quill::lang::format::unmarked);
+    let name = view.name.as_deref().map(oxi::lang::format::unmarked);
     let negative_text = match &name {
         None if shown.rating < 0 => trn_decimal(keys::STARS_RATING_NEGATIVE_YOUR, -shown.rating),
         _ => tr_with(
@@ -260,14 +260,14 @@ fn pending_row(
     pending: PendingRating,
     current: StarsRating,
     preview: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let points = pending.points_over(current);
     let when = trn(
         keys::STARS_RATING_UPDATES,
-        pending.days_left(quill::local_time::now_unix()),
+        pending.days_left(oxi::local_time::now_unix()),
     );
-    let grouped = quill::premium_hub::group_digits(points);
+    let grouped = oxi::premium_hub::group_digits(points);
     let text = trn_with(
         keys::STARS_RATING_PENDING,
         points,

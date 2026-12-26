@@ -7,10 +7,10 @@ register_demos![
         "ready-file-album",
         "screenshot demo — a received two-file album in one bubble"
     )
-    .setup(QuillApp::demo_file_album),
+    .setup(OxiApp::demo_file_album),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_file_album(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let sink: std::sync::Arc<dyn DiagnosticSink> = self.demo_ui.sink.clone();
         let Some(session) = self.demo_session.as_mut() else {
@@ -19,10 +19,10 @@ impl QuillApp {
         self.demo_ui
             .seq
             .store(session.last_seq, std::sync::atomic::Ordering::SeqCst);
-        // `QUILL_DEMO_FILE_ALBUM=select` picks the first file alone, so
+        // `OXI_DEMO_FILE_ALBUM=select` picks the first file alone, so
         // every file shows its own check; `=own-select` makes the album
         // the account's own first.
-        let mode = std::env::var("QUILL_DEMO_FILE_ALBUM").unwrap_or_default();
+        let mode = std::env::var("OXI_DEMO_FILE_ALBUM").unwrap_or_default();
         let outgoing = mode.starts_with("own");
         for (id, name, caption) in [
             (9301, "Quarterly report.pdf", ""),
@@ -38,7 +38,7 @@ impl QuillApp {
         }
         session.open_chat(ChatId(11));
         if mode.ends_with("select") {
-            self.set_selection(ChatId(11), vec![quill::ids::MessageId(9301)], cx);
+            self.set_selection(ChatId(11), vec![oxi::ids::MessageId(9301)], cx);
         }
         cx.notify();
     }

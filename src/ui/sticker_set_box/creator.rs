@@ -5,14 +5,14 @@
 use super::state::{CreateSticker, PickExisting};
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::ids::FileId;
-use quill::lang::{keys, tr};
-use quill::sticker_image::{Corners, prepared_sticker_image};
-use quill::sticker_set_box::{
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr};
+use oxi::sticker_image::{Corners, prepared_sticker_image};
+use oxi::sticker_set_box::{
     EMOJI_REQUIRED_NOTE, MAX_EMOJIS, OPEN_FAILED_NOTE, emoji_or_default, joined_emojis,
     valid_set_name,
 };
-use quill::telegram::envelope::StickerFormat;
+use oxi::telegram::envelope::StickerFormat;
 use std::path::PathBuf;
 
 /// What the chooser says when a sticker cannot join the set
@@ -32,7 +32,7 @@ fn already_note(kind: SetKind) -> &'static str {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Edit Stickers" / "Reorder": cells drag to a new place.
     pub(super) fn begin_edit_stickers(&mut self, cx: &mut Context<Self>) {
         self.sticker_box.editing.begin_reordering();
@@ -336,7 +336,7 @@ impl QuillApp {
                 .is_err()
             {
                 self.set_note(StatusNote::error(
-                    quill::sticker_set_box::UPLOAD_FAILED_NOTE,
+                    oxi::sticker_set_box::UPLOAD_FAILED_NOTE,
                 ));
                 cx.notify();
                 return false;
@@ -547,7 +547,7 @@ impl QuillApp {
                 .is_err()
             {
                 self.set_note(StatusNote::error(
-                    quill::sticker_set_box::ADD_EXISTING_FAILED_NOTE,
+                    oxi::sticker_set_box::ADD_EXISTING_FAILED_NOTE,
                 ));
             }
         } else {

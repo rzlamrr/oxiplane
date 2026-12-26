@@ -1,7 +1,7 @@
 //! Batch 4: online presence. The window reports its last input to a
 //! process-wide clock (an invisible canvas listening to mouse, scroll and
 //! key events); the poll loop turns "window active and not idle"
-//! (`quill::presence`, tdesktop's `updateOnline`) into TDLib's `online`
+//! (`oxi::presence`, tdesktop's `updateOnline`) into TDLib's `online`
 //! option, sent only when it changes.
 //!
 //! The OS idle time is not used: while this window is active it receives
@@ -9,11 +9,11 @@
 //! macOS, Windows and Linux, without a per-platform backend.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::agent::ui_driver::takeover::RealInput;
-use quill::clock::Instant;
-use quill::presence::should_be_online;
+use oxi::agent::ui_driver::takeover::RealInput;
+use oxi::clock::Instant;
+use oxi::presence::should_be_online;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -44,11 +44,11 @@ pub(super) fn idle_ms() -> u64 {
 /// (it neither keeps them online nor counts as their activity); the user's
 /// own input pauses an agent driving the window (`agent_takeover`).
 fn note_real_input(input: RealInput, window: &Window) {
-    if quill::agent::ui_driver::guard::injecting() {
+    if oxi::agent::ui_driver::guard::injecting() {
         return;
     }
     note_input();
-    quill::agent::ui_driver::bridge::note_real_input();
+    oxi::agent::ui_driver::bridge::note_real_input();
     super::agent_takeover::note_real_input(input, window);
 }
 
@@ -86,7 +86,7 @@ pub(super) fn input_probe() -> impl IntoElement {
     .size_0()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Send `online` when "window active and not idle" changed. Restarts
     /// of the connection (auth not Ready) forget what was sent.
     pub(super) fn sync_presence(&mut self) {
@@ -96,7 +96,7 @@ impl QuillApp {
         };
         if !matches!(
             live.driver.session.auth,
-            quill::telegram::envelope::AuthorizationState::Ready
+            oxi::telegram::envelope::AuthorizationState::Ready
         ) {
             self.connection.presence.reset();
             return;
@@ -104,7 +104,7 @@ impl QuillApp {
         // A locked window is not in use: offline until unlocked.
         // Ghost mode never says so.
         let desired = should_be_online(active && !self.account.passcode.is_locked(), idle_ms())
-            && !quill::oxi::hides(quill::oxi::Hide::Online);
+            && !oxi::oxi::hides(oxi::oxi::Hide::Online);
         if let Some(value) = self.screen.connection.presence.next(desired)
             && live.driver.set_online(value).is_err()
         {

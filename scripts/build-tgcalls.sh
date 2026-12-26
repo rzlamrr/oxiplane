@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Build libquill_calls: Telegram's call engine (tgcalls, LGPL-3.0) on
-# Telegram's WebRTC fork (tg_owt, BSD-3), behind Quill's own C API
-# (native/quill-calls), the library Quill's calls run on
+# Telegram's WebRTC fork (tg_owt, BSD-3), behind Oxiplane's own C API
+# (native/quill-calls), the library Oxiplane's calls run on
 # (docs/decisions/tgcalls-engine.md).
 #
 # Everything is built from source at the commits and tags Telegram Desktop
 # pins (tdesktop Telegram/build/prepare/prepare.py and the
 # Telegram/ThirdParty/tgcalls submodule), with the same tg_owt options:
-#   tg_owt   b0f60203  static, no audio backends (Quill brings its own device module)
+#   tg_owt   b0f60203  static, no audio backends (Oxiplane brings its own device module)
 #   tgcalls  dfd598e4
 #   Opus 1.6.1 (DRED + weights file), dav1d 1.5.5, libvpx 1.14.1, OpenH264 2.6.0, mozjpeg 4.1.5, rnnoise d8ea2b0, all static
 # FFmpeg comes from scripts/build-ffmpeg.sh (shared, LGPL) and OpenSSL 3 from
@@ -18,7 +18,7 @@
 # solution, OpenH264 with its MSVC makefile, the CMake projects with cl, and
 # OpenSSL 3 and zlib static from vcpkg (x64-windows-static, as
 # scripts/build-tdlib-windows.ps1 takes them). FFmpeg stays the MinGW-built
-# DLLs Quill already ships; the library links them through MSVC import
+# DLLs Oxiplane already ships; the library links them through MSVC import
 # libraries made here from the DLLs' exports. Run it from MSYS2 bash
 # (UCRT64, for make and nasm) with an MSVC developer environment inherited
 # (MSYS2_PATH_TYPE=inherit after vcvars64 or ilammy/msvc-dev-cmd), and vcpkg
@@ -41,12 +41,12 @@ esac
 # leaves alone when it passes arguments on.
 winpath() { if [[ "$OS" == windows ]]; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
 ROOT="$(winpath "$ROOT")"
-DEST="$(winpath "${QUILL_CALLS_DEST:-$ROOT/vendor/quill-calls}")"
-WORK="$(winpath "${QUILL_CALLS_WORK:-$DEST/work}")"
+DEST="$(winpath "${OXI_CALLS_DEST:-$ROOT/vendor/quill-calls}")"
+WORK="$(winpath "${OXI_CALLS_WORK:-$DEST/work}")"
 DEPS="$WORK/deps"
 # The C API library's own build tree; separate trees let checkouts share $WORK.
-BUILD="$(winpath "${QUILL_CALLS_BUILD:-$WORK/quill-calls}")"
-FFMPEG_PREFIX="$(winpath "${QUILL_FFMPEG_PREFIX:-$ROOT/vendor/ffmpeg/prefix}")"
+BUILD="$(winpath "${OXI_CALLS_BUILD:-$WORK/quill-calls}")"
+FFMPEG_PREFIX="$(winpath "${OXI_FFMPEG_PREFIX:-$ROOT/vendor/ffmpeg/prefix}")"
 JOBS="${JOBS:-$( (nproc || sysctl -n hw.ncpu) 2>/dev/null || echo 4)}"
 # DAV1D_TAG, DAV1D_COMMIT and dav1d_build, shared with scripts/build-ffmpeg.sh.
 # shellcheck source=scripts/dav1d.sh
@@ -80,7 +80,7 @@ sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum 
 slib() { if [[ "$OS" == windows ]]; then echo "$1.lib"; else echo "lib$1.a"; fi; }
 
 [[ -d "$FFMPEG_PREFIX/include/libavcodec" ]] || {
-  echo "error: FFmpeg headers not found in $FFMPEG_PREFIX; run scripts/build-ffmpeg.sh first or set QUILL_FFMPEG_PREFIX" >&2
+  echo "error: FFmpeg headers not found in $FFMPEG_PREFIX; run scripts/build-ffmpeg.sh first or set OXI_FFMPEG_PREFIX" >&2
   exit 2
 }
 
@@ -387,7 +387,7 @@ build_vcpkg_deps() {
 
 # Windows: MSVC import libraries for the MinGW-built FFmpeg DLLs, made from
 # the names each DLL exports, so quill_calls.dll imports avcodec-N.dll and
-# the rest by the names Quill ships them under.
+# the rest by the names Oxiplane ships them under.
 ffmpeg_import_libs() {
   local out="$WORK/ffmpeg-msvc" name dll
   rm -rf "$out"
@@ -487,19 +487,19 @@ build_mozjpeg
 build_rnnoise
 build_tg_owt
 fetch tgcalls https://github.com/TelegramMessenger/tgcalls.git "$TGCALLS_COMMIT"
-# Quill's fixes to tgcalls (native/quill-calls/patches), each applied once.
+# Oxiplane's fixes to tgcalls (native/quill-calls/patches), each applied once.
 apply_patches tgcalls "$ROOT"/native/quill-calls/patches/tgcalls-*.patch
 
 cmake -S "$ROOT/native/quill-calls" -B "$BUILD" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX="$DEST" \
-  -DQUILL_CALLS_DEPS="$DEPS" \
-  -DQUILL_CALLS_TGCALLS="$WORK/tgcalls" \
-  -DQUILL_CALLS_FFMPEG="$FFMPEG_PREFIX" \
-  -DQUILL_CALLS_OPENSSL_INCLUDE="$OPENSSL_INCLUDE" \
+  -DOXI_CALLS_DEPS="$DEPS" \
+  -DOXI_CALLS_TGCALLS="$WORK/tgcalls" \
+  -DOXI_CALLS_FFMPEG="$FFMPEG_PREFIX" \
+  -DOXI_CALLS_OPENSSL_INCLUDE="$OPENSSL_INCLUDE" \
   ${OPENSSL_ROOT_DIR:+-DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR"} \
   $([[ "$OS" == macos ]] && echo "-DCMAKE_OSX_ARCHITECTURES=$ARCH") \
-  $([[ "$OS" == windows ]] && echo "-DQUILL_CALLS_FFMPEG_LIB=$WORK/ffmpeg-msvc") \
+  $([[ "$OS" == windows ]] && echo "-DOXI_CALLS_FFMPEG_LIB=$WORK/ffmpeg-msvc") \
   ${CMAKE_EXTRA[@]+"${CMAKE_EXTRA[@]}"}
 cmake --build "$BUILD" --parallel "$JOBS"
 cmake --install "$BUILD"
@@ -516,7 +516,7 @@ openh264 https://github.com/cisco/openh264             $OPENH264_TAG ($OPENH264_
 mozjpeg  https://github.com/mozilla/mozjpeg            $MOZJPEG_TAG ($MOZJPEG_COMMIT)
 rnnoise  https://github.com/desktop-app/rnnoise        $RNNOISE_COMMIT
 pipewire https://github.com/PipeWire/pipewire        $PIPEWIRE_TAG ($PIPEWIRE_COMMIT), headers only, Linux
-quill-calls (the C API)  native/quill-calls in https://github.com/shinycake/quill  $(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)
+quill-calls (the C API)  native/quill-calls in https://github.com/rzlamrr/oxiplane  $(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)
 EOF
 if [[ "$OS" == windows ]]; then
   {

@@ -1,25 +1,25 @@
 //! Typing a phone number on the sign-in screen: the field regroups the
 //! digits as they come, and the cursor stays after the last one typed, so
 //! the number is never entered backwards.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn phone_step(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn phone_step(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("wait-phone")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("wait-phone")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let Some(app) = slot.borrow().clone() else {
@@ -31,7 +31,7 @@ fn phone_step(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) 
     (app, vcx)
 }
 
-fn field(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn field(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| {
         app.auth_ui.phone_input.read(cx).value().to_string()
     })
@@ -45,11 +45,11 @@ fn a_number_types_in_order_after_the_picked_country(cx: &mut TestAppContext) {
         app.signin_pick_country("FR", window, cx);
     });
     vcx.run_until_parked();
-    assert_eq!(quill::phone::digits_only(&field(&app, &mut vcx)), "33");
+    assert_eq!(oxi::phone::digits_only(&field(&app, &mut vcx)), "33");
     vcx.simulate_keystrokes("6 1 2 3 4 5 6 7 8");
     vcx.run_until_parked();
     assert_eq!(
-        quill::phone::digits_only(&field(&app, &mut vcx)),
+        oxi::phone::digits_only(&field(&app, &mut vcx)),
         "33612345678",
         "typed in order: {}",
         field(&app, &mut vcx)
@@ -77,7 +77,7 @@ fn backspace_after_a_space_steps_over_it(cx: &mut TestAppContext) {
     else {
         panic!("the number is grouped: {text}");
     };
-    let before = quill::phone::digits_only(text.get(..space).unwrap_or_default());
+    let before = oxi::phone::digits_only(text.get(..space).unwrap_or_default());
     let input = app.read_with(&vcx, |app, _| app.auth_ui.phone_input.clone());
     input.update(&mut vcx, |input, cx| {
         input.set_selected_range(space + 1..space + 1, cx);
@@ -85,7 +85,7 @@ fn backspace_after_a_space_steps_over_it(cx: &mut TestAppContext) {
     vcx.simulate_keystrokes("backspace");
     vcx.run_until_parked();
     assert_eq!(
-        quill::phone::digits_only(&field(&app, &mut vcx)),
+        oxi::phone::digits_only(&field(&app, &mut vcx)),
         "33612345678",
         "every digit stays: {}",
         field(&app, &mut vcx)
@@ -101,5 +101,5 @@ fn backspace_after_a_space_steps_over_it(cx: &mut TestAppContext) {
         all.get(..gone).unwrap_or_default(),
         all.get(gone + 1..).unwrap_or_default()
     );
-    assert_eq!(quill::phone::digits_only(&field(&app, &mut vcx)), expected);
+    assert_eq!(oxi::phone::digits_only(&field(&app, &mut vcx)), expected);
 }

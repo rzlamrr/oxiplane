@@ -4,10 +4,10 @@
 //! zoomable item on a transparent square canvas, the crop is the whole
 //! canvas (or the image's own ratio with "Keep original aspect ratio"), and
 //! a menu picks how round the corners come out. The pixels are in
-//! `quill::sticker_image`; this is the editor state and its tools.
+//! `oxi::sticker_image`; this is the editor state and its tools.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::photo_edit::{CropRect, Orientation, Placed, Stroke, overlay_item, render};
 use super::photo_editor::{
     EditorPurpose, Gesture, HANDLE_GRAB, KeepRatio, PhotoEditor, SetEdit, preview_of,
@@ -18,12 +18,12 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::*;
 use image::RgbaImage;
-use quill::lang::{keys, tr, tr_with};
-use quill::sticker_image::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::sticker_image::{
     CANVAS_SIDE, CORNERS_ABOUT, Corners, KEEP_RATIO_LABEL, accepts_image, fitted_width,
     keep_ratio_crop, original_ratio,
 };
-use quill::sticker_set_box::SetKind;
+use oxi::sticker_set_box::SetKind;
 
 /// How much one wheel pixel scales the picked image.
 const ZOOM_PER_PX: f32 = 0.002;
@@ -251,7 +251,7 @@ impl SetRenderJob {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Crop-mode tools of the Set mode: Rotate, Flip and the corners menu
     /// (`lng_photo_editor_corners_*`, plus "Keep original aspect ratio"
     /// when the image isn't square).
@@ -333,8 +333,8 @@ impl QuillApp {
 mod tests {
     use super::super::photo_editor::PhotoEditor;
     use image::RgbaImage;
-    use quill::sticker_image::Corners;
-    use quill::sticker_set_box::SetKind;
+    use oxi::sticker_image::Corners;
+    use oxi::sticker_set_box::SetKind;
 
     fn editor(width: u32, height: u32, kind: SetKind) -> PhotoEditor {
         let image = RgbaImage::from_pixel(width, height, image::Rgba([10, 20, 30, 255]));
@@ -384,7 +384,7 @@ mod tests {
         wide.toggle_keep_ratio();
         assert_eq!(wide.crop, super::CropRect::FULL);
 
-        let prepared = quill::sticker_image::prepared_sticker_image(&kept, 512, Corners::Large);
+        let prepared = oxi::sticker_image::prepared_sticker_image(&kept, 512, Corners::Large);
         assert_eq!(prepared.get_pixel(0, 0)[3], 0, "rounded corner");
         assert_eq!(prepared.get_pixel(256, 128)[3], 255);
     }

@@ -2,31 +2,31 @@
 //! ready chat list (injected, no live Telegram).
 //!
 //! `ready-gift-resale` opens the resale box of "Plush Pepe" with two models
-//! picked; `QUILL_DEMO_MARKET=buy` or `confirm` opens the buy box above it,
+//! picked; `OXI_DEMO_MARKET=buy` or `confirm` opens the buy box above it,
 //! `multi` searches "Plush Pepe" and "Lol Pop" together (no model filter,
 //! merged attributes without rarity).
 //! `ready-gift-send` opens the send-gift box for Maya with two new gifts
 //! and two sold-out ones on resale.
 //! `ready-gift-auction` shows the chat-list bar of a running auction the
-//! user bid in; `QUILL_DEMO_MARKET` opens a box over it: `bid`, `info`,
+//! user bid in; `OXI_DEMO_MARKET` opens a box over it: `bid`, `info`,
 //! `about`, `send`, `active` or `bought`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::demo::{demo_file_json, demo_media_allowlist, seed_ready_chats_session};
 use super::gift_market_state::{MarketBox, ResaleCollection};
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::gift_manage::{GiftListFetch, GiftRecipient, SendGiftState, parse_available_gifts};
-use quill::gift_market::{
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::gift_manage::{GiftListFetch, GiftRecipient, SendGiftState, parse_available_gifts};
+use oxi::gift_market::{
     AttributeId, AuctionState, BuyStep, ResaleBuy, ResaleFilter, ResaleSearch, ResaleSort,
     parse_acquired_gifts, parse_resale_page,
 };
-use quill::local_time::now_unix;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::MessageSender;
+use oxi::local_time::now_unix;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::MessageSender;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
@@ -37,19 +37,19 @@ register_demos![
         seed_gift_market_session,
         "screenshot demo — gift resale: listings with sort and attribute filters (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_gift_resale),
+    .setup(OxiApp::demo_gift_resale),
     DemoSpec::ready(
         "ready-gift-send",
         seed_gift_market_session,
         "screenshot demo — send-gift box with NEW gift badges and resale tiles (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_gift_send),
+    .setup(OxiApp::demo_gift_send),
     DemoSpec::ready(
         "ready-gift-auction",
         seed_gift_market_session,
         "screenshot demo — gift auction: chat-list bar, bid, info and about boxes (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_gift_auction),
+    .setup(OxiApp::demo_gift_auction),
 ];
 
 /// The signed-in user.
@@ -300,7 +300,7 @@ pub(super) fn seed_gift_market_session(sink: Arc<MemorySink>) -> Session {
     }
     market.acquired.insert(
         AUCTION_GIFT,
-        quill::state::fetch::Fetch::Ready(parse_acquired_gifts(&json!({"@type": "giftAuctionAcquiredGifts", "gifts": [
+        oxi::state::fetch::Fetch::Ready(parse_acquired_gifts(&json!({"@type": "giftAuctionAcquiredGifts", "gifts": [
             {"@type": "giftAuctionAcquiredGift",
                 "receiver_id": {"@type": "messageSenderUser", "user_id": 502},
                 "date": now - 5_000, "star_count": 3_900, "bid_date": now - 5_400,
@@ -313,7 +313,7 @@ pub(super) fn seed_gift_market_session(sink: Arc<MemorySink>) -> Session {
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_gift_send(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             let mut send = SendGiftState::opened_for(GiftRecipient {
@@ -335,7 +335,7 @@ impl QuillApp {
     fn demo_gift_resale(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.gift_market.stack = vec![MarketBox::Resale];
         self.install_resale_box_ui(demo_collections(), window, cx);
-        let mode = std::env::var("QUILL_DEMO_MARKET").unwrap_or_default();
+        let mode = std::env::var("OXI_DEMO_MARKET").unwrap_or_default();
         if mode == "multi"
             && let Some(search) = self
                 .gift_market_mut()
@@ -343,7 +343,7 @@ impl QuillApp {
         {
             let mut filter = search.filter.clone();
             filter.gift_ids.push(SECOND_RESALE_GIFT);
-            search.set_filter(filter, quill::gift_market::RESALE_SEARCH_GIFT_COUNT_DEFAULT);
+            search.set_filter(filter, oxi::gift_market::RESALE_SEARCH_GIFT_COUNT_DEFAULT);
             search.apply(parse_resale_page(&merged_resale_page()), Some(ME), false);
         }
         let step = match mode.as_str() {
@@ -377,7 +377,7 @@ impl QuillApp {
 
     fn demo_gift_auction(&mut self, _: &mut Window, cx: &mut Context<Self>) {
         let gift_id = AUCTION_GIFT;
-        let next = match std::env::var("QUILL_DEMO_MARKET")
+        let next = match std::env::var("OXI_DEMO_MARKET")
             .unwrap_or_default()
             .as_str()
         {

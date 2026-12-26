@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex};
 use thiserror::Error;
 use zeroize::{Zeroize, ZeroizeOnDrop};
 
-pub const KEYCHAIN_SERVICE: &str = "org.shinycake.quill";
+pub const KEYCHAIN_SERVICE: &str = "id.my.rzlamrr.oxi";
 
 #[derive(Clone, Zeroize, ZeroizeOnDrop)]
 pub struct DatabaseKey(Vec<u8>);
@@ -437,7 +437,7 @@ pub fn os_secret_store() -> Box<dyn SecretStore> {
     {
         // Fail closed: with no platform data directory there is no safe
         // home for the database key — every operation errors instead of
-        // falling back to a committable ./quill-data.
+        // falling back to a committable ./oxi-data.
         match crate::settings::safe_app_root() {
             Some(root) => Box::new(FileSecretStore::new(root)),
             None => Box::new(UnavailableSecretStore),
@@ -577,7 +577,7 @@ pub fn open_mailto(address: &str) -> OsOpen {
     }
 }
 
-/// Open the mail client on a `mailto:` URL Quill built (address, subject
+/// Open the mail client on a `mailto:` URL Oxiplane built (address, subject
 /// and body already percent-encoded). Anything else is refused, like
 /// [`open_external_url`] refuses what is not a web link.
 pub fn open_mailto_url(url: &str) -> OsOpen {
@@ -607,7 +607,7 @@ pub fn open_system_settings(target: &str) -> OsOpen {
 
 /// Hand a URL or path to the OS default handler: the one door every helper
 /// here goes through. Never while the agent UI driver injects input
-/// (`ui_driver::guard::refuse_outside_if_injecting`): what leaves Quill
+/// (`ui_driver::guard::refuse_outside_if_injecting`): what leaves Oxiplane
 /// for the OS stays with the user, whichever link, button or file the
 /// agent reached. `what` is the verb phrase the refusal names.
 fn os_open(target: &std::ffi::OsStr, what: &str) -> OsOpen {
@@ -750,7 +750,7 @@ fn answer_on_exit(child: std::process::Child) -> OsOpen {
     // still here to be handed to the reaper instead of dropped unwaited.
     let slot = std::sync::Arc::new(std::sync::Mutex::new(Some(child)));
     let worker = slot.clone();
-    let waiter = crate::thread_guard::spawn_guarded("quill-os-open-wait", move || {
+    let waiter = crate::thread_guard::spawn_guarded("oxi-os-open-wait", move || {
         let child = crate::locks::lock_or_recover(&worker).take();
         let success = child.is_some_and(|mut child| child.wait().is_ok_and(|s| s.success()));
         let _ = answer.send(success);
@@ -917,7 +917,7 @@ mod tests {
 
     #[test]
     fn revealing_a_path_that_is_gone_fails_before_any_helper() {
-        let gone = std::env::temp_dir().join("quill-no-such-folder/at/all.txt");
+        let gone = std::env::temp_dir().join("oxi-no-such-folder/at/all.txt");
         let launches = os_launch_attempts();
         assert!(!block_on(reveal_in_file_manager(&gone).opened()));
         assert_eq!(os_launch_attempts(), launches, "nothing ran");
@@ -964,7 +964,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn windows_a_failing_shell_execute_answers_not_opened() {
-        let gone = crate::scratch::unique_dir("quill-shell-execute").join("missing-file.pdf");
+        let gone = crate::scratch::unique_dir("oxi-shell-execute").join("missing-file.pdf");
         assert!(!gone.exists());
         assert!(!shell_execute(gone.as_os_str()));
         let answer = pending(open_off_thread(gone.as_os_str(), shell_execute));
@@ -1100,7 +1100,7 @@ mod tests {
 
     fn tmp_app_root(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "quill-file-store-{}-{}-{}",
+            "oxi-file-store-{}-{}-{}",
             tag,
             std::process::id(),
             crate::clock::SystemTime::now()

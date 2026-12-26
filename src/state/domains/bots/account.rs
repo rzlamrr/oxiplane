@@ -2,7 +2,7 @@
 //!
 //! TDLib lists no chats and serves no history to a bot (`loadChats`,
 //! `getChatHistory`: 400 "The method is not available to bots"). It does
-//! send `updateNewMessage` and answers `getMessages`, so Quill remembers
+//! send `updateNewMessage` and answers `getMessages`, so Oxiplane remembers
 //! which messages it saw in which chat, per account and across restarts,
 //! and builds the chat list and the history from them.
 use crate::ids::{ChatId, MessageId, RequestId};

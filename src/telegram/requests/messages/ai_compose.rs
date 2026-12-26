@@ -149,7 +149,7 @@ pub fn fix_recognized_text_with_ai(
 
 /// `fixRecognizedRichMessageWithAi message:inputRichMessage = RichMessage`
 /// (`schema/td_api.tl:14011`). `message` is the `inputRichMessage` object
-/// built by `quill::rich::input_rich_message`. Must not be used in secret chats.
+/// built by `oxi::rich::input_rich_message`. Must not be used in secret chats.
 pub fn fix_recognized_rich_message_with_ai(extra: RequestId, message: &Value) -> String {
     json!({
         "@type": "fixRecognizedRichMessageWithAi",

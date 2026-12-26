@@ -3,13 +3,13 @@
 //! opens the contact chooser; "Location" opens `ui/location_picker`). The
 //! dice has no menu item: like
 //! tdesktop, a message that is just a dice emoji rolls a die
-//! (`quill::telegram::requests::dice_emoji`).
+//! (`oxi::telegram::requests::dice_emoji`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialog_focus::focus_after_mount;
 use super::pressable::PressableDiv;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -18,9 +18,9 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::requests::ContactShare;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::requests::ContactShare;
 
 /// tdesktop `boxWidth`.
 const BOX_WIDTH: f32 = 380.;
@@ -28,7 +28,7 @@ const BOX_WIDTH: f32 = 380.;
 /// Most contacts listed in the chooser at once; the search narrows them.
 const CONTACT_LIST_MAX: usize = 8;
 
-impl QuillApp {
+impl OxiApp {
     /// The chat a share can go to: the open chat when the user may post.
     pub(super) fn share_target(&self) -> Option<ChatId> {
         let session = self.session()?;
@@ -175,7 +175,7 @@ impl QuillApp {
                 .session()
                 .and_then(|s| s.user_photo_path(user_id))
                 .and_then(|path| {
-                    quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+                    oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
                 });
             list = list.child(
                 div()
@@ -243,13 +243,13 @@ impl QuillApp {
     }
 
     fn build_share_contact_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ShareContact, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ShareContact, |this, _, cx| {
                 this.close_share_content_dialog(cx);
             });
         let footer = app.update(cx, |_, cx| {
@@ -288,7 +288,7 @@ crate::ui::shell::register_dialogs! {
     ShareContact => DialogSpec::new(
         2947,
         |app| app.chat_ui.contact_dialog.is_some(),
-        QuillApp::build_share_contact_dialog,
+        OxiApp::build_share_contact_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_share_content_dialog(cx)),

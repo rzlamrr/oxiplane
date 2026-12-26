@@ -4,8 +4,8 @@
 use super::paid_media::{paid_album_card, paid_media_card};
 use super::story_card::story_card;
 use super::*;
-use quill::state::{HistoryMessage, message_story_key};
-use quill::telegram::envelope::{MessageContent, PaidMediaPreview, ServiceAction};
+use oxi::state::{HistoryMessage, message_story_key};
+use oxi::telegram::envelope::{MessageContent, PaidMediaPreview, ServiceAction};
 
 /// A locked `messagePaidMedia`: price, locked previews, caption.
 pub(in crate::ui) fn locked_paid_media(
@@ -58,12 +58,12 @@ pub(in crate::ui) fn is_bubble_card(content: &MessageContent) -> bool {
 pub(in crate::ui) fn action_card(
     message: &HistoryMessage,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     // The widest the card's picture may be (`BubbleRoom::media`).
     width_max: i32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     if let Some((stars, locked, caption)) = locked_paid_media(&message.content) {
         return Some(paid_media_card(
@@ -104,7 +104,7 @@ pub(in crate::ui) fn action_card(
 #[cfg(test)]
 mod tests {
     use super::{forwarded_story, is_bubble_card, locked_paid_media};
-    use quill::telegram::envelope::{MessageContent, PaidMediaPreview, ServiceAction};
+    use oxi::telegram::envelope::{MessageContent, PaidMediaPreview, ServiceAction};
 
     fn action(action: ServiceAction) -> MessageContent {
         MessageContent::Action(Box::new(action))

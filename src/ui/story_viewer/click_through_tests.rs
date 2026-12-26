@@ -2,10 +2,10 @@
 //! around it closes the viewer (tdesktop closes on a click outside the
 //! content). Over the `ready-story-viewer` demo; nothing reaches Telegram.
 use super::open_tests::{frames, open_app};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Entity, Modifiers, TestAppContext, VisualTestContext, point, px};
 
-fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.stories.viewer.is_open())
 }
 

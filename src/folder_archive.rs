@@ -535,7 +535,7 @@ mod tests {
 
     fn scratch(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "quill-archive-{tag}-{}-{:?}",
+            "oxi-archive-{tag}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

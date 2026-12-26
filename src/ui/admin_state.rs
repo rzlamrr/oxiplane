@@ -4,7 +4,7 @@
 use super::*;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 /// The recent-actions search box of one page: it shows that chat's stored
 /// query from the moment it is built, and goes with the page.
@@ -151,9 +151,9 @@ impl EventLogPage {
 /// timer, and the answer would be lost.
 impl crate::ui::on_screen::Farewell for AdminUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         app.flush_and_close_community_box(cx);
         if app

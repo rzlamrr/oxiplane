@@ -2,7 +2,7 @@
 //! timeline of real message bubbles, Go-to-Message action, and footer bar.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::chrome::WallpaperSeat;
 use super::super::chrome::bars::BarLine;
 use super::super::chrome::frame::HistoryInsets;
@@ -21,11 +21,11 @@ use gpui_kit::component::*;
 use gpui_kit::gpui::StyleRefinement;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::go_to_message::{MessageListContext, go_to_message_offered};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, trn};
-use quill::state::{ChatSummary, HistoryMessage, PinnedOlder};
-use quill::telegram::envelope::ChatKind;
+use oxi::go_to_message::{MessageListContext, go_to_message_offered};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, trn};
+use oxi::state::{ChatSummary, HistoryMessage, PinnedOlder};
+use oxi::telegram::envelope::ChatKind;
 use std::hash::{Hash, Hasher};
 
 fn pinned_rows_signature(
@@ -55,7 +55,7 @@ fn pinned_rows_signature(
     hasher.finish()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Header bar for the full-pane Pinned Messages view: Back button (`←`)
     /// and localized pinned-message count title.
     pub(in crate::ui) fn pinned_messages_header(
@@ -128,7 +128,7 @@ impl QuillApp {
                     confirm(
                         window,
                         cx,
-                        quill::selection_pin::UNPIN_ALL_QUESTION,
+                        oxi::selection_pin::UNPIN_ALL_QUESTION,
                         tr(keys::CONTEXT_UNPIN_FROM_TOP),
                         move |cx| {
                             let _ = app.update(cx, |this, cx| {
@@ -204,7 +204,7 @@ impl QuillApp {
         let media_roots = self.media_display_roots();
         let mark = self.chrome_mark();
         let wide = self.chat_wide();
-        let today = quill::local_time::civil_local(quill::local_time::now_unix()).day_number();
+        let today = oxi::local_time::civil_local(oxi::local_time::now_unix()).day_number();
         let signature = pinned_rows_signature(chat_id, &messages, mark.epoch, wide, today);
         let media_signature = self.history_media_signature();
 

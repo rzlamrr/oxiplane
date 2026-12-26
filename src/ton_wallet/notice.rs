@@ -1,4 +1,4 @@
-//! Open or closed state of the shared "not supported in Quill" notice.
+//! Open or closed state of the shared "not supported in Oxiplane" notice.
 
 use super::TonWalletState;
 

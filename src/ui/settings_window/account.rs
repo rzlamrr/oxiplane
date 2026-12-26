@@ -3,15 +3,15 @@
 //! contacts, and Log out at the end.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::rows::{danger_row, group, link_row, switch_row};
 use crate::ui::navigation::NavigationAction as Nav;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::peer_color::PeerColorTab;
+use oxi::lang::{keys, tr};
+use oxi::peer_color::PeerColorTab;
 
 /// What the profile rows show, read once per render.
 #[derive(Default)]
@@ -25,7 +25,7 @@ struct Profile {
     photo: Option<std::path::PathBuf>,
 }
 
-impl QuillApp {
+impl OxiApp {
     fn account_profile(&self) -> Option<Profile> {
         let session = self.session()?;
         let me = session.my_user_id?;
@@ -51,7 +51,7 @@ impl QuillApp {
                 .map(crate::ui::group_panels::format_birthday),
             channel,
             photo: session.user_photo_path(me).and_then(|path| {
-                quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+                oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
             }),
         })
     }

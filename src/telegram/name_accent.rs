@@ -145,7 +145,7 @@ fn resolve(id: i32, entry: Option<&NameAccentColor>, dark: bool) -> u32 {
             .unwrap_or_default()
     };
     if (0..BUILT_IN_COUNT).contains(&id) {
-        // Built-ins keep Quill's tuned legibility values.
+        // Built-ins keep Oxiplane's tuned legibility values.
         return built_in(id);
     }
     let Some(entry) = entry else {

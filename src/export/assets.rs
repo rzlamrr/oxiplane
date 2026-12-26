@@ -1,5 +1,5 @@
 //! The stylesheet and script every HTML export carries in `css/style.css`
-//! and `js/script.js`, where tdesktop puts its own. Both are Quill's own,
+//! and `js/script.js`, where tdesktop puts its own. Both are Oxiplane's own,
 //! written for this export.
 use std::fs;
 use std::io;
@@ -128,7 +128,7 @@ mod tests {
 
     #[test]
     fn assets_land_where_pages_expect_them() {
-        let dir = std::env::temp_dir().join(format!("quill-export-assets-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-export-assets-{}", std::process::id()));
         write(&dir).unwrap();
         assert_eq!(
             fs::read_to_string(dir.join("css/style.css")).unwrap(),

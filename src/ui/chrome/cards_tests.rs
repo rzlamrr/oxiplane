@@ -1,17 +1,17 @@
 //! The Floating cards and the drawer through GPUI: where the list card
 //! sits, and every way the drawer opens and closes in an 800 px window.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::sidebar_reveal::{Peek, SLIDE_DURATION};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::ChatId;
-use quill::layout_style::LayoutStyle;
+use oxi::ids::ChatId;
+use oxi::layout_style::LayoutStyle;
 use std::time::Duration;
 
 fn frames(vcx: &mut VisualTestContext) {
@@ -21,7 +21,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn slide(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn slide(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, _| {
         app.frame
             .sidebar
@@ -34,7 +34,7 @@ fn open(
     cx: &mut TestAppContext,
     width: f32,
     layout: LayoutStyle,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     open_demo(cx, width, layout, "ready-chats")
 }
 
@@ -43,7 +43,7 @@ fn open_demo(
     width: f32,
     layout: LayoutStyle,
     demo: &str,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -51,12 +51,12 @@ fn open_demo(
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(width), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, cx| {
         app.frame.sidebar.pin();
@@ -66,7 +66,7 @@ fn open_demo(
     (app, vcx)
 }
 
-fn held(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn held(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.frame.sidebar.pointer() == Peek::Held)
 }
 
@@ -77,7 +77,7 @@ fn click_at(vcx: &mut VisualTestContext, x: f32, y: f32) {
 
 #[gpui_kit::test]
 fn the_list_card_sits_inside_its_gutter(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-cards-gutter");
+    let _prefs = own_appearance_prefs("oxi-cards-gutter");
     let (_app, mut vcx) = open(cx, 1440., LayoutStyle::Floating);
     let title = vcx.debug_bounds("conversation-slot").expect("chat").top();
     let card = vcx.debug_bounds("sidebar-card").expect("card");
@@ -87,7 +87,7 @@ fn the_list_card_sits_inside_its_gutter(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn the_classic_list_fills_its_column(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-cards-classic");
+    let _prefs = own_appearance_prefs("oxi-cards-classic");
     let (_app, mut vcx) = open(cx, 1440., LayoutStyle::Classic);
     let title = vcx.debug_bounds("conversation-slot").expect("chat").top();
     let card = vcx.debug_bounds("sidebar-card").expect("card");
@@ -97,7 +97,7 @@ fn the_classic_list_fills_its_column(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn the_drawer_opens_from_the_button_and_closes_every_way(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-cards-drawer");
+    let _prefs = own_appearance_prefs("oxi-cards-drawer");
     let (app, mut vcx) = open(cx, 800., LayoutStyle::Floating);
     let vcx = &mut vcx;
     assert!(app.read_with(vcx, |app, _| app.shell_layout().drawer()));
@@ -151,7 +151,7 @@ fn the_drawer_opens_from_the_button_and_closes_every_way(cx: &mut TestAppContext
 #[gpui_kit::test]
 fn the_update_button_sits_beside_the_strip_buttons(cx: &mut TestAppContext) {
     use gpui_kit::component::ActiveTheme;
-    use quill::density::Density;
+    use oxi::density::Density;
     for (layout, width, density) in [
         (LayoutStyle::Floating, 1440., Density::Standard),
         (LayoutStyle::Floating, 950., Density::Standard),
@@ -161,7 +161,7 @@ fn the_update_button_sits_beside_the_strip_buttons(cx: &mut TestAppContext) {
         (LayoutStyle::Classic, 1440., Density::Standard),
         (LayoutStyle::Classic, 1440., Density::Compact),
     ] {
-        let _prefs = own_appearance_prefs("quill-cards-strip-actions");
+        let _prefs = own_appearance_prefs("oxi-cards-strip-actions");
         let (app, mut vcx) = open_demo(cx, width, layout, "ready-update-staged");
         app.update(&mut vcx, |app, cx| {
             app.set_appearance(cx, |appearance| appearance.density = density);
@@ -187,7 +187,7 @@ fn the_update_button_sits_beside_the_strip_buttons(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn leaving_the_band_drops_the_drawer(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-cards-band");
+    let _prefs = own_appearance_prefs("oxi-cards-band");
     let (app, mut vcx) = open(cx, 800., LayoutStyle::Floating);
     let vcx = &mut vcx;
     app.update_in(vcx, |app, window, cx| app.toggle_sidebar(window, cx));
@@ -202,7 +202,7 @@ fn leaving_the_band_drops_the_drawer(cx: &mut TestAppContext) {
 /// Whether one render of the (active) window asks the frame clock to
 /// redraw the whole app, which is how the shell's slides tick (a slice's
 /// own animations ask for their slice only).
-fn asks_app_frames(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn asks_app_frames(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update(vcx, |app, cx| {
         app.frame.animation_targets.take();
         cx.notify();
@@ -216,10 +216,10 @@ fn asks_app_frames(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool 
 /// The drawer asks the frame clock for every frame of its slide on its
 /// own, with no pointer moving, and lets it go once it lands. (A demo
 /// window launched from a terminal is never active, so the clock gate
-/// holds its slide still: captures need `QUILL_ASSUME_ACTIVE=1`.)
+/// holds its slide still: captures need `OXI_ASSUME_ACTIVE=1`.)
 #[gpui_kit::test]
 fn the_drawer_slides_on_the_frame_clock(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-cards-drawer-clock");
+    let _prefs = own_appearance_prefs("oxi-cards-drawer-clock");
     let (app, mut vcx) = open(cx, 800., LayoutStyle::Floating);
     let vcx = &mut vcx;
     vcx.update(|window, _| window.activate_window());

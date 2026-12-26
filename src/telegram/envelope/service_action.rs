@@ -111,15 +111,15 @@ pub enum ServiceAction {
     },
     JoinByLink,
     JoinByRequest,
-    /// Quill-local, never parsed: the "You joined this channel" notice
+    /// Oxiplane-local, never parsed: the "You joined this channel" notice
     /// Telegram Desktop generates for a channel you joined
     /// (`GenerateJoinedMessage`), which hosts the similar-channels strip.
     YouJoinedChannel,
-    /// Quill-local, never parsed: the "New Thread" card under the history
+    /// Oxiplane-local, never parsed: the "New Thread" card under the history
     /// of a bot that lets users create threads (tdesktop
     /// `AboutView::makeNewBotThread`).
     NewBotThread,
-    /// Quill-local, never parsed: the divider between a thread's root post
+    /// Oxiplane-local, never parsed: the divider between a thread's root post
     /// and its replies (tdesktop `RepliesList::injectRootDivider`):
     /// "Discussion started" with replies, "No comments here yet..." without.
     ThreadDivider {
@@ -258,7 +258,7 @@ pub enum ServiceAction {
     },
     /// `messageUpgradedGiftOnChainPurchaseOffer` (TDLib 1.8.71): an offer
     /// paid from a TON wallet. Shown as text only: answering it moves TON,
-    /// which Quill never does.
+    /// which Oxiplane never does.
     GiftOnChainOffer {
         name: String,
         price: Money,
@@ -373,7 +373,7 @@ pub enum ServiceAction {
     /// under it (`crate::ton_wallet`, read-only).
     TonWalletTransfer(Box<crate::ton_wallet::TonWalletTransfer>),
     /// `messageTonConnectRequest`: a service line naming the dApp and the
-    /// request state; Quill never answers it.
+    /// request state; Oxiplane never answers it.
     TonConnectRequest(crate::ton_wallet::TonConnectRequest),
 }
 

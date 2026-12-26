@@ -1,13 +1,13 @@
 //! Navigation keeps chat rows in the sidebar and preferences in Settings.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::ui_driver::guard::{self, HardSurface};
-use quill::new_chat::NewChatKind;
-use quill::settings_catalog::Page;
-use quill::telegram::envelope::ChatKind;
+use oxi::agent::ui_driver::guard::{self, HardSurface};
+use oxi::new_chat::NewChatKind;
+use oxi::settings_catalog::Page;
+use oxi::telegram::envelope::ChatKind;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) enum NavigationAction {
@@ -111,7 +111,7 @@ impl NavigationAction {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn navigate(
         &mut self,
         action: NavigationAction,
@@ -191,7 +191,7 @@ impl QuillApp {
             NavigationAction::Calls => self.open_calls_tab(cx),
             NavigationAction::NightMode => {
                 let dark = self.night_mode_on();
-                let (theme, auto_night) = quill::main_menu::night_mode_toggle(dark);
+                let (theme, auto_night) = oxi::main_menu::night_mode_toggle(dark);
                 self.set_appearance(cx, |a| {
                     a.theme = theme;
                     a.auto_night = auto_night;
@@ -228,13 +228,13 @@ impl QuillApp {
                     let chat = s.chats.get(&s.open_chat_id()?.0)?;
                     match chat.kind {
                         ChatKind::Private { user_id } if user_id.0 > 0 => {
-                            Some(quill::telegram::envelope::MessageSender::User {
+                            Some(oxi::telegram::envelope::MessageSender::User {
                                 user_id: user_id.0,
                             })
                         }
                         ChatKind::Supergroup {
                             is_channel: true, ..
-                        } => Some(quill::telegram::envelope::MessageSender::Chat {
+                        } => Some(oxi::telegram::envelope::MessageSender::Chat {
                             chat_id: chat.id.0,
                         }),
                         _ => None,
@@ -283,7 +283,7 @@ impl QuillApp {
     }
     /// Whether a dark theme is in effect (the Night Mode switch).
     pub(super) fn night_mode_on(&self) -> bool {
-        quill::main_menu::night_mode_on(
+        oxi::main_menu::night_mode_on(
             self.preferences
                 .appearance_applied
                 .as_ref()
@@ -304,7 +304,7 @@ impl Render for SidebarResize {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The chat list's right edge: drag to resize, double-click to reset.
     pub(super) fn sidebar_resize_handle(&self, cx: &mut Context<Self>) -> impl IntoElement {
         div()
@@ -330,7 +330,7 @@ impl QuillApp {
                     .on_click(cx.listener(|this, event: &ClickEvent, window, cx| {
                         if event.click_count() == 2 {
                             this.set_sidebar_width(
-                                px(quill::settings::DEFAULT_SIDEBAR_WIDTH),
+                                px(oxi::settings::DEFAULT_SIDEBAR_WIDTH),
                                 window,
                                 cx,
                             );
@@ -348,8 +348,8 @@ impl QuillApp {
         // The conversation keeps its minimum beside the list.
         let max = self
             .max_list_width()
-            .min(px(quill::settings::MAX_SIDEBAR_WIDTH));
-        let width = width.min(max).max(px(quill::settings::MIN_SIDEBAR_WIDTH));
+            .min(px(oxi::settings::MAX_SIDEBAR_WIDTH));
+        let width = width.min(max).max(px(oxi::settings::MIN_SIDEBAR_WIDTH));
         if width != self.frame.sidebar_width {
             self.frame.sidebar_width = width;
             self.schedule_window_state_save(window, cx);
@@ -379,7 +379,7 @@ impl QuillApp {
                 .await;
             let _ = this.update_in(cx, |this, window, _| {
                 this.stage_window_state(window);
-                quill::settings::save_staged_window_state();
+                oxi::settings::save_staged_window_state();
             });
             // Idle whether or not the window was still there, so the next
             // move can schedule again.
@@ -394,19 +394,19 @@ impl QuillApp {
     fn stage_window_state(&self, window: &Window) {
         // Demo windows run on an isolated app root; nothing to protect.
         if let Some(state) = self.window_state(window).sanitized() {
-            quill::settings::stage_window_state(state);
+            oxi::settings::stage_window_state(state);
         }
     }
 
     /// What `window_state.json` gets for this window now.
-    pub(super) fn window_state(&self, window: &Window) -> quill::settings::WindowState {
+    pub(super) fn window_state(&self, window: &Window) -> oxi::settings::WindowState {
         let (bounds, maximized) = match window.window_bounds() {
             WindowBounds::Windowed(bounds) => (bounds, false),
             WindowBounds::Maximized(bounds) => (bounds, true),
             // Fullscreen is not restored; keep the windowed geometry.
             WindowBounds::Fullscreen(bounds) => (bounds, false),
         };
-        quill::settings::WindowState {
+        oxi::settings::WindowState {
             x: f32::from(bounds.origin.x),
             y: f32::from(bounds.origin.y),
             width: f32::from(bounds.size.width),
@@ -423,8 +423,8 @@ impl QuillApp {
 /// be saved.
 pub(crate) fn flush_settings_on_quit(cx: &mut App) {
     after_windows_on_quit(cx, || {
-        quill::settings::flush_window_state();
-        quill::settings::flush_deferred_writes();
+        oxi::settings::flush_window_state();
+        oxi::settings::flush_deferred_writes();
     });
 }
 

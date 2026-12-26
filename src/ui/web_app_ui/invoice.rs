@@ -11,13 +11,13 @@
 //!   (`_sendFormPending`).
 //! - `cancelled`: closed without paying.
 //!
-//! The checkout is Quill's payment dialog in the main window, so opening it
+//! The checkout is Oxiplane's payment dialog in the main window, so opening it
 //! brings that window in front of the mini app's.
 
 use super::*;
-use quill::ids::RequestId;
-use quill::payment_invoice::invoice_link_invoice;
-use quill::state::PaymentVerdict;
+use oxi::ids::RequestId;
+use oxi::payment_invoice::invoice_link_invoice;
+use oxi::state::PaymentVerdict;
 
 /// The checkout a mini app opened, by the invoice slug it was opened for.
 #[derive(Default, Debug, PartialEq, Eq)]
@@ -70,9 +70,9 @@ impl InvoiceWatch {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// `web_app_open_invoice`: open the checkout at render time (it needs the
-    /// window) and bring Quill in front of the mini app.
+    /// window) and bring Oxiplane in front of the mini app.
     pub(super) fn request_mini_app_invoice(&mut self, slug: String, cx: &mut Context<Self>) {
         self.mini_apps
             .render_actions
@@ -156,8 +156,8 @@ impl QuillApp {
 mod tests {
     // No `super::*`: the kit's glob brings its own `test` attribute.
     use super::{CheckoutView, InvoiceWatch, PayStage};
-    use quill::ids::RequestId;
-    use quill::state::PaymentVerdict;
+    use oxi::ids::RequestId;
+    use oxi::state::PaymentVerdict;
 
     fn look(dialog_open: bool, stage: PayStage) -> Option<&'static str> {
         InvoiceWatch::verdict(CheckoutView { dialog_open, stage })
@@ -210,21 +210,21 @@ mod flow_tests;
 mod demo {
     use super::*;
     use crate::ui::screenshot_demo::{DemoSpec, register_demos};
-    use quill::telegram::envelope::{PaymentFormData, PaymentFormTypeData};
+    use oxi::telegram::envelope::{PaymentFormData, PaymentFormTypeData};
 
     register_demos![
         DemoSpec::chats(
             "ready-mini-app-invoice",
             "screenshot demo - the checkout a mini app opened (injected form, nothing is paid)"
         )
-        .setup(QuillApp::demo_mini_app_invoice),
+        .setup(OxiApp::demo_mini_app_invoice),
     ];
 
-    impl QuillApp {
+    impl OxiApp {
         fn demo_mini_app_invoice(&mut self, window: &mut Window, cx: &mut Context<Self>) {
             if let Some(session) = self.demo_session.as_mut() {
                 // box-host: demo
-                session.payments.checkout = quill::state::CheckoutForm::ready(
+                session.payments.checkout = oxi::state::CheckoutForm::ready(
                     PaymentFormData {
                         id: 1,
                         form_type: PaymentFormTypeData::Stars { star_count: 50 },
@@ -232,8 +232,8 @@ mod demo {
                         product_title: "Premium skin pack".into(),
                         product_description: "Ordered from the Quillbot mini app.".into(),
                     },
-                    quill::state::PaymentRequest {
-                        invoice: quill::payment_invoice::InputInvoice::Name("demo".into()),
+                    oxi::state::PaymentRequest {
+                        invoice: oxi::payment_invoice::InputInvoice::Name("demo".into()),
                     },
                 );
             }

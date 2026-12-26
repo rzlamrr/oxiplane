@@ -16,11 +16,11 @@ use crate::ui::group_call_panel::BG as GROUP_CALL_BG;
 use crate::ui::message_text::custom_emoji_paths;
 use crate::ui::video_player::controls::live_pill;
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
-use quill::live_story::{MAX_TOP_SHOWN, level_for_stars};
-use quill::premium_hub::group_digits;
-use quill::state::Session;
-use quill::telegram::envelope::{GroupCallMessageLevel, ParsedGroupCallMessage};
-use quill::text::{TextEntity, TextEntityKind};
+use oxi::live_story::{MAX_TOP_SHOWN, level_for_stars};
+use oxi::premium_hub::group_digits;
+use oxi::state::Session;
+use oxi::telegram::envelope::{GroupCallMessageLevel, ParsedGroupCallMessage};
+use oxi::text::{TextEntity, TextEntityKind};
 use std::sync::{Arc, OnceLock};
 
 /// tdesktop `groupCallMessagePadding` and `groupCallMessageSkip`.
@@ -141,7 +141,7 @@ pub(super) fn comment_line(
     (line, out)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The comments over the lower half of the frame, newest at the
     /// bottom (tdesktop: left 8, width frame − 16, at most half the frame).
     pub(super) fn live_comments(
@@ -283,7 +283,7 @@ fn comment_row(
     message: &ParsedGroupCallMessage,
     levels: &[GroupCallMessageLevel],
     body: AnyElement,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let stars = message.paid_message_star_count;
     let admin = message.is_from_owner;
@@ -323,9 +323,9 @@ fn comment_row(
     let sender = message.sender_id;
     let text = message.text.clone();
     let can_delete = message.can_be_deleted;
-    let when = quill::message_menu::sent_label(
-        &quill::local_time::civil_local(i64::from(message.date)),
-        &quill::local_time::civil_local(quill::local_time::now_unix()),
+    let when = oxi::message_menu::sent_label(
+        &oxi::local_time::civil_local(i64::from(message.date)),
+        &oxi::local_time::civil_local(oxi::local_time::now_unix()),
     );
     let failed = session
         .stories
@@ -403,7 +403,7 @@ fn comment_row(
 pub(super) fn live_pinned_strip(
     session: &Session,
     pinned: &[Pinned],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let pills = pinned.iter().map(|pin| {
         let name = session.sender_label(pin.sender);
@@ -461,7 +461,7 @@ pub(super) fn live_pinned_strip(
 #[cfg(test)]
 mod tests {
     use super::{comment_line, crown_id, crown_svg};
-    use quill::text::{TextEntity, TextEntityKind};
+    use oxi::text::{TextEntity, TextEntityKind};
 
     #[test]
     fn the_line_is_the_crown_the_bold_name_and_the_text() {

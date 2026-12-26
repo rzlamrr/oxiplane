@@ -1,10 +1,10 @@
 //! The inline bot results panel above the composer: the justified media
 //! grid, list rows, the bot's button on top and scroll-to-load paging
 //! (tdesktop `inline_bots/inline_results_inner.cpp`). The packing maths is
-//! in `quill::inline_grid`; this file draws it and wires the clicks.
+//! in `oxi::inline_grid`; this file draws it and wires the clicks.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::inline_mode::{InlineView, inline_view};
 use super::inline_players::Panel;
 use super::pressable::PressableDiv;
@@ -13,16 +13,16 @@ use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::inline_query_trigger;
-use quill::inline_grid::{
+use oxi::composer::inline_query_trigger;
+use oxi::inline_grid::{
     BUTTON_HEIGHT, ButtonAction, CellKind, MAX_PANEL_HEIGHT, MEDIA_HEIGHT, PANEL_PADDING,
     PANEL_WIDTH, Placed, SKIP, STICKER_SIZE, button_action, content_height, grid_top,
     layout_results, scroll_to_reveal, should_load_more,
 };
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::state::{DeepLinkAction, InlineBotResolve, InlineMore, InlineQueryFetch};
-use quill::telegram::envelope::{InlineQueryResultSummary, InlineQueryResultsButton};
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::{DeepLinkAction, InlineBotResolve, InlineMore, InlineQueryFetch};
+use oxi::telegram::envelope::{InlineQueryResultSummary, InlineQueryResultsButton};
 use std::path::PathBuf;
 
 /// Row title: the result title, falling back to a capitalized kind label
@@ -51,11 +51,11 @@ fn initial(title: &str) -> String {
         .unwrap_or_default()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Path of a downloaded panel file the display roots allow.
     pub(super) fn inline_image_path(
         &self,
-        file_id: quill::ids::FileId,
+        file_id: oxi::ids::FileId,
         roots: &[PathBuf],
     ) -> Option<PathBuf> {
         if file_id.0 == 0 {
@@ -100,7 +100,7 @@ impl QuillApp {
     pub(super) fn panel_clip_player(
         &self,
         panel: Panel,
-        clip: quill::ids::FileId,
+        clip: oxi::ids::FileId,
         tile: super::inline_video::InlineTile,
         roots: &[PathBuf],
         cx: &mut Context<Self>,
@@ -476,7 +476,7 @@ impl QuillApp {
     fn inline_panel_geometry(
         &self,
         cx: &Context<Self>,
-    ) -> Option<(quill::inline_grid::Mosaic, bool)> {
+    ) -> Option<(oxi::inline_grid::Mosaic, bool)> {
         match inline_view(self, cx)? {
             InlineView::Results { results, button } => {
                 Some((layout_results(&results), button.is_some()))
@@ -583,7 +583,7 @@ impl QuillApp {
         // A refused send is a failed page like a failed answer: it is not
         // asked again on every poll batch.
         if refused
-            && let Some(quill::state::InlineQuerySlot {
+            && let Some(oxi::state::InlineQuerySlot {
                 fetch: InlineQueryFetch::Loaded { more, .. },
                 ..
             }) = self

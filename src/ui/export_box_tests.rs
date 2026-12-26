@@ -1,23 +1,23 @@
 //! The export box opens, edits its draft and renders every view without
 //! panicking (needs the `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::export_box::DateField;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::export::{ExportFormat, MediaKind};
-use quill::ids::ChatId;
+use oxi::export::{ExportFormat, MediaKind};
+use oxi::ids::ChatId;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -25,10 +25,10 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     (app, vcx)
 }
@@ -50,7 +50,7 @@ fn the_box_edits_its_draft_and_shows_both_views(cx: &mut TestAppContext) {
             let draft = app.dialogs.chat_export.draft_mut().unwrap();
             draft.page = super::ExportPage::Calendar {
                 field,
-                month: quill::search_filters::YearMonth::of(1_700_000_000),
+                month: oxi::search_filters::YearMonth::of(1_700_000_000),
             };
             cx.notify();
         });
@@ -93,16 +93,16 @@ fn closing_the_box_drops_the_draft(cx: &mut TestAppContext) {
 fn a_hidden_export_stays_hidden_until_the_box_is_asked_for_again(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let dir = std::env::temp_dir().join(format!("quill-chat-box-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-chat-box-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let settings = quill::export::ExportSettings::new(16, "Export".into(), dir.clone());
+    let settings = oxi::export::ExportSettings::new(16, "Export".into(), dir.clone());
     // A worker nobody answers: it stays at its first step.
-    let export = quill::export::ChatExport::start(settings, dir.clone(), None).unwrap();
+    let export = oxi::export::ChatExport::start(settings, dir.clone(), None).unwrap();
     app.update_in(vcx, |app, _, cx| {
         app.demo_session.as_mut().unwrap().settings.chat_export = Some(export);
         cx.notify();
     });
-    let shown = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let shown = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.dialogs.chat_export.is_progress())
     };
     assert!(!shown(&app, vcx));
@@ -122,10 +122,10 @@ fn a_hidden_export_stays_hidden_until_the_box_is_asked_for_again(cx: &mut TestAp
 fn closing_the_box_leaves_a_running_export_going(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let dir = std::env::temp_dir().join(format!("quill-chat-draft-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-chat-draft-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let settings = quill::export::ExportSettings::new(16, "Export".into(), dir.clone());
-    let export = quill::export::ChatExport::start(settings, dir.clone(), None).unwrap();
+    let settings = oxi::export::ExportSettings::new(16, "Export".into(), dir.clone());
+    let export = oxi::export::ChatExport::start(settings, dir.clone(), None).unwrap();
     // A draft is open when an export starts elsewhere.
     app.update_in(vcx, |app, _, cx| app.start_chat_export(ChatId(1), cx));
     app.update_in(vcx, |app, _, _| {

@@ -141,7 +141,7 @@ fn what_is_not_a_list_says_so() {
 
 #[test]
 fn a_damaged_file_is_kept_aside() {
-    let root = crate::scratch::process_dir("quill-filter-rules");
+    let root = crate::scratch::process_dir("oxi-filter-rules");
     std::fs::create_dir_all(&root).unwrap();
     let paths = crate::settings::app_prefs_paths(&root);
     std::fs::create_dir_all(&paths.root).unwrap();

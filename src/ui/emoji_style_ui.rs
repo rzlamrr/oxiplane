@@ -6,7 +6,7 @@
 //! downloaded one switches at once. The download keeps going when the box
 //! closes, as tdesktop's global loader does.
 //!
-//! The core (sets, packs, download) is `quill::emoji_sets_style`; the
+//! The core (sets, packs, download) is `oxi::emoji_sets_style`; the
 //! pictures are drawn through `emoji_sprites`.
 #![deny(clippy::indexing_slicing)]
 
@@ -14,10 +14,10 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::folder_share::finish_dialog;
 use super::pressable::PressableDiv;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::progress::ProgressCircle;
@@ -25,12 +25,12 @@ use gpui_kit::component::radio::Radio;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::emoji_sets_style::catalog::{
+use oxi::emoji_sets_style::catalog::{
     EmojiSetId, SetRowView, has_saved_choice, load_current, save_current, set_dir,
 };
-use quill::emoji_sets_style::download::Progress;
-use quill::emoji_sets_style::pack::{SpritePack, is_ready};
-use quill::lang::{keys, tr, tr_with};
+use oxi::emoji_sets_style::download::Progress;
+use oxi::emoji_sets_style::pack::{SpritePack, is_ready};
+use oxi::lang::{keys, tr, tr_with};
 
 /// The four faces of tdesktop's set previews (`setN_preview.webp`).
 const PREVIEW: [&str; 4] = ["\u{1f603}", "\u{1f609}", "\u{1f614}", "\u{1f630}"];
@@ -157,29 +157,29 @@ pub(super) struct EmojiStyleUi {
 
 /// `<app data>`, where `emoji-sets/` lives.
 fn app_root() -> Option<PathBuf> {
-    quill::settings::safe_app_root()
+    oxi::settings::safe_app_root()
 }
 
-/// Screenshot demos only: install the packs in `QUILL_DEMO_EMOJI_PACKS`
+/// Screenshot demos only: install the packs in `OXI_DEMO_EMOJI_PACKS`
 /// (the builder's output folder) into the demo's throwaway data root and
-/// pick `QUILL_DEMO_EMOJI_SET`.
+/// pick `OXI_DEMO_EMOJI_SET`.
 fn demo_install(root: &std::path::Path) {
-    if let Ok(dir) = std::env::var("QUILL_DEMO_EMOJI_PACKS") {
+    if let Ok(dir) = std::env::var("OXI_DEMO_EMOJI_PACKS") {
         for id in EmojiSetId::DOWNLOADABLE {
             if let Ok(zip) =
                 std::fs::read(PathBuf::from(&dir).join(format!("emoji-set-{}.zip", id.key())))
             {
-                let _ = quill::emoji_sets_style::download::install(root, id, &zip);
+                let _ = oxi::emoji_sets_style::download::install(root, id, &zip);
             }
         }
     }
-    if let Ok(custom_zip) = std::env::var("QUILL_DEMO_CUSTOM_EMOJI_PACK") {
-        let _ = quill::emoji_sets_style::download::install_file(
+    if let Ok(custom_zip) = std::env::var("OXI_DEMO_CUSTOM_EMOJI_PACK") {
+        let _ = oxi::emoji_sets_style::download::install_file(
             root,
             std::path::Path::new(&custom_zip),
         );
     }
-    if let Some(id) = std::env::var("QUILL_DEMO_EMOJI_SET")
+    if let Some(id) = std::env::var("OXI_DEMO_EMOJI_SET")
         .ok()
         .and_then(|key| EmojiSetId::from_key(&key))
     {
@@ -240,7 +240,7 @@ fn load_state(root: &std::path::Path, wanted: Option<EmojiSetId>) -> Loaded {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Apply the saved set once, at the first frame.
     pub(super) fn sync_emoji_style(&mut self, cx: &mut Context<Self>) {
         let state = &mut self.preferences.emoji_style;
@@ -257,9 +257,9 @@ impl QuillApp {
             if demo {
                 demo_install(&root);
             }
-            let fallback = quill::emoji_sets_style::font_probe::fallback_set(
+            let fallback = oxi::emoji_sets_style::font_probe::fallback_set(
                 has_saved_choice(&root),
-                quill::emoji_sets_style::font_probe::color_emoji_font_installed(),
+                oxi::emoji_sets_style::font_probe::color_emoji_font_installed(),
             );
             let mut loaded = load_state(&root, fallback);
             if fallback.is_some() && loaded.current != EmojiSetId::Noto {
@@ -322,7 +322,7 @@ impl QuillApp {
             .stage
             .replace(SetStage::Failed {
                 id,
-                why: tr(keys::Q_MEDIA_COULDNT_OPEN_QUILLS_DATA_FOLDER).to_string(),
+                why: tr(keys::Q_MEDIA_COULDNT_OPEN_OXIS_DATA_FOLDER).to_string(),
             });
         cx.notify();
     }
@@ -456,7 +456,7 @@ impl QuillApp {
         let worker = cx.background_spawn(async move {
             // Dropped with this job, however it ends: the download is over.
             let _ended = ended;
-            quill::emoji_sets_style::download::download(&root, id, &worker_progress)
+            oxi::emoji_sets_style::download::download(&root, id, &worker_progress)
         });
         let task = cx.spawn(async move |this, cx| {
             let result = worker.await;
@@ -473,10 +473,10 @@ impl QuillApp {
                         state.stage.finish(SetStage::Idle);
                         this.switch_emoji_set(id, true, cx);
                     }
-                    Err(quill::emoji_sets_style::download::DownloadError::Cancelled) => {
+                    Err(oxi::emoji_sets_style::download::DownloadError::Cancelled) => {
                         state.stage.finish(SetStage::Idle);
                     }
-                    Err(quill::emoji_sets_style::download::DownloadError::Message(why)) => {
+                    Err(oxi::emoji_sets_style::download::DownloadError::Message(why)) => {
                         state.stage.finish(SetStage::Failed { id, why })
                     }
                 }
@@ -490,12 +490,12 @@ impl QuillApp {
     }
 
     /// "Install from file…": a zip the user downloaded from the landing
-    /// page (for machines that can't reach the release). Quill-only; the
+    /// page (for machines that can't reach the release). Oxiplane-only; the
     /// file's hash picks the set, then it is switched to like a download.
     fn install_emoji_set_file(&mut self, cx: &mut Context<Self>) {
         let Some(root) = app_root() else {
             self.preferences.emoji_style.file =
-                FileInstall::Refused(tr(keys::Q_MEDIA_COULDNT_OPEN_QUILLS_DATA_FOLDER).into());
+                FileInstall::Refused(tr(keys::Q_MEDIA_COULDNT_OPEN_OXIS_DATA_FOLDER).into());
             cx.notify();
             return;
         };
@@ -511,7 +511,7 @@ impl QuillApp {
                     Some(path) => Some(
                         cx.background_executor()
                             .spawn(async move {
-                                quill::emoji_sets_style::download::install_file(&root, &path)
+                                oxi::emoji_sets_style::download::install_file(&root, &path)
                             })
                             .await,
                     ),
@@ -558,7 +558,7 @@ impl QuillApp {
             if let Some(earlier) = earlier {
                 earlier.await;
             }
-            let _ = quill::emoji_sets_style::download::remove_custom(&root);
+            let _ = oxi::emoji_sets_style::download::remove_custom(&root);
             load_state(&root, None)
         });
         let task = cx.spawn(async move |this, cx| {
@@ -696,13 +696,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_emoji_set_style_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EmojiSetStyle, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EmojiSetStyle, |this, _, cx| {
                 this.close_emoji_set_style(cx);
             });
         app.update(cx, |this, cx| {
@@ -842,7 +842,7 @@ fn preview_images(id: EmojiSetId) -> Option<Vec<Arc<RenderImage>>> {
     }) {
         return Some(found);
     }
-    let strip = quill::thread_guard::run_guarded(|| {
+    let strip = oxi::thread_guard::run_guarded(|| {
         image::load_from_memory_with_format(bytes, image::ImageFormat::Png)
             .ok()
             .map(|image| image.to_rgba8())
@@ -875,7 +875,7 @@ crate::ui::shell::register_dialogs! {
     EmojiSetStyle => DialogSpec::new(
         7250,
         |app| app.preferences.emoji_style.open,
-        QuillApp::build_emoji_set_style_dialog,
+        OxiApp::build_emoji_set_style_dialog,
     )
     .close(|app, _, cx| app.close_emoji_set_style(cx)),
 }

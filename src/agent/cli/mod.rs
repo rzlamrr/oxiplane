@@ -1,10 +1,10 @@
-//! `quill agent …`: the command line for scripts and agents that don't
+//! `oxi agent …`: the command line for scripts and agents that don't
 //! speak MCP. It is a thin client: every tool command sends one `tools/call`
-//! to the running Quill over the same socket and token as `quill mcp`
+//! to the running Oxiplane over the same socket and token as `oxi mcp`
 //! ([`super::link`]), and the commands, flags and help come from the tool
 //! registry ([`super::tools::catalog`]), so they cannot drift from it.
 //!
-//! Exit codes are [`Exit`]; `quill agent --help` and the guide list them.
+//! Exit codes are [`Exit`]; `oxi agent --help` and the guide list them.
 
 #[cfg(not(target_arch = "wasm32"))]
 mod client;
@@ -43,7 +43,7 @@ use std::io::Write;
 pub use setup_prompt::setup_prompt;
 
 /// The setup lines the Agent access page shows, built like the ones
-/// `quill agent connect` prints. Each is `(shell label, line)`; the label is
+/// `oxi agent connect` prints. Each is `(shell label, line)`; the label is
 /// empty unless PowerShell and Command Prompt need different lines.
 pub struct SetupLines {
     pub claude_code: Vec<(&'static str, String)>,
@@ -52,7 +52,7 @@ pub struct SetupLines {
     pub mcp: Vec<(&'static str, String)>,
 }
 
-/// [`SetupLines`] for this Quill.
+/// [`SetupLines`] for this Oxiplane.
 pub fn setup_lines() -> SetupLines {
     let windows = cfg!(windows);
     let (gui, cli) = executables(windows);
@@ -66,18 +66,18 @@ pub fn setup_lines() -> SetupLines {
     }
 }
 
-/// This Quill's executable, and the one to run `quill agent` with: on
-/// Windows the console helper next to `quill.exe`, which waits and passes
+/// This Oxiplane's executable, and the one to run `oxi agent` with: on
+/// Windows the console helper next to `oxi.exe`, which waits and passes
 /// the exit code on.
 fn executables(windows: bool) -> (String, String) {
     let exe = super::link::shown_executable();
     let gui = exe
         .as_ref()
         .map(|path| path.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "quill".into());
+        .unwrap_or_else(|| "oxi".into());
     let cli = match &exe {
         Some(path) if windows => path
-            .with_file_name("quill-cli.exe")
+            .with_file_name("oxi-cli.exe")
             .to_string_lossy()
             .into_owned(),
         _ => gui.clone(),
@@ -85,7 +85,7 @@ fn executables(windows: bool) -> (String, String) {
     (gui, cli)
 }
 
-/// How `quill agent` ended. The numbers are part of its interface.
+/// How `oxi agent` ended. The numbers are part of its interface.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Exit {
     Ok,
@@ -93,16 +93,16 @@ pub enum Exit {
     ToolError,
     /// The command line was wrong.
     Usage,
-    /// Quill is not running (pass --start to start it).
+    /// Oxiplane is not running (pass --start to start it).
     NotRunning,
-    /// Agent access is off in Quill.
+    /// Agent access is off in Oxiplane.
     AccessOff,
     /// This client could not authenticate: no token on disk, a refused
-    /// token, no data folder, or another user's Quill.
+    /// token, no data folder, or another user's Oxiplane.
     Token,
-    /// "Let agents drive Quill's window" is off (UI tools only).
+    /// "Let agents drive Oxiplane's window" is off (UI tools only).
     WindowControlOff,
-    /// Quill closed the connection or did not answer.
+    /// Oxiplane closed the connection or did not answer.
     Connection,
     /// A local file could not be read or written, or holds edits that
     /// --force would replace.
@@ -158,7 +158,7 @@ impl Exit {
             Exit::ToolError => {
                 "The tool answered with an error, such as \"Chat not granted\". The message says what to do next."
             }
-            Exit::Usage => "The command or its flags are wrong. See quill agent help <command>.",
+            Exit::Usage => "The command or its flags are wrong. See oxi agent help <command>.",
             Exit::NotRunning => {
                 "Oxiplane is not running. Open Oxiplane, or pass --start to start it."
             }
@@ -208,13 +208,13 @@ impl Failure {
 pub(crate) struct Global {
     /// Print JSON instead of text.
     pub json: bool,
-    /// Start Quill when it is not running.
+    /// Start Oxiplane when it is not running.
     pub start: bool,
     /// Asked for help.
     pub help: bool,
     /// Where to save images a tool returns (take_screenshot).
     pub images: Option<String>,
-    /// The name Quill shows the user for this client.
+    /// The name Oxiplane shows the user for this client.
     pub client: Option<String>,
 }
 
@@ -224,7 +224,7 @@ pub(crate) enum Output {
     Json(Value),
 }
 
-/// Run `quill agent` with the arguments after `agent`. Returns the exit code.
+/// Run `oxi agent` with the arguments after `agent`. Returns the exit code.
 pub fn run(args: &[String]) -> i32 {
     let (global, rest) = match flags::split_global(args) {
         Ok(split) => split,
@@ -262,7 +262,7 @@ fn dispatch(global: &Global, rest: &[String]) -> Result<Output, Failure> {
         "connect" => connect::run(global, tail),
         "call" => {
             let (tool, flag_args) = tail.split_first().ok_or_else(|| {
-                Failure::usage("Name the tool: quill agent call <tool> --json '{…}'. quill agent --help lists the tools.")
+                Failure::usage("Name the tool: oxi agent call <tool> --json '{…}'. oxi agent --help lists the tools.")
             })?;
             let tool = flags::find_tool(tool).ok_or_else(|| unknown(tool))?;
             run_tool(global, &tool, flag_args)
@@ -276,7 +276,7 @@ fn dispatch(global: &Global, rest: &[String]) -> Result<Output, Failure> {
 
 fn unknown(command: &str) -> Failure {
     Failure::usage(format!(
-        "quill agent has no command or tool named {command}. Run quill agent --help to see them."
+        "oxi agent has no command or tool named {command}. Run oxi agent --help to see them."
     ))
 }
 
@@ -289,7 +289,7 @@ fn help_for(topic: &str) -> Result<String, Failure> {
         .ok_or_else(|| unknown(topic))
 }
 
-/// Parse the flags against the tool's schema, call it in Quill and shape
+/// Parse the flags against the tool's schema, call it in Oxiplane and shape
 /// the answer.
 fn run_tool(
     global: &Global,
@@ -339,7 +339,7 @@ fn save_images(global: &Global, result: &Value) -> Result<Vec<String>, Failure> 
         let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(data) else {
             continue;
         };
-        let path = dir.join(format!("quill-{stamp}-{}.png", n.saturating_add(1)));
+        let path = dir.join(format!("oxi-{stamp}-{}.png", n.saturating_add(1)));
         std::fs::write(&path, bytes).map_err(|e| {
             Failure::new(
                 Exit::LocalFile,

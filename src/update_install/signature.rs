@@ -54,7 +54,7 @@ pub(super) fn verifies(
 fn trusted_key() -> String {
     #[cfg(feature = "demo-capture")]
     if crate::updater::fixture_base().is_some()
-        && let Ok(key) = std::env::var("QUILL_UPDATE_FIXTURE_KEY")
+        && let Ok(key) = std::env::var("OXI_UPDATE_FIXTURE_KEY")
     {
         return key;
     }
@@ -117,25 +117,25 @@ mod tests {
 
     #[test]
     fn a_package_signature_verifies_only_for_its_own_release_and_file() {
-        let (key, sig) = signed("2026.1122.7000", "quill-linux-x86_64-bundle.tar.gz", SHA);
+        let (key, sig) = signed("2026.1122.7000", "oxi-linux-x86_64-bundle.tar.gz", SHA);
         assert!(verifies(
             &key,
             "2026.1122.7000",
-            "quill-linux-x86_64-bundle.tar.gz",
+            "oxi-linux-x86_64-bundle.tar.gz",
             SHA,
             &sig
         ));
         assert!(!verifies(
             &key,
             "2026.1122.7001",
-            "quill-linux-x86_64-bundle.tar.gz",
+            "oxi-linux-x86_64-bundle.tar.gz",
             SHA,
             &sig
         ));
         assert!(!verifies(
             &key,
             "2026.1122.7000",
-            "quill-windows-x86_64.zip",
+            "oxi-windows-x86_64.zip",
             SHA,
             &sig
         ));
@@ -143,7 +143,7 @@ mod tests {
         assert!(!verifies(
             &key,
             "2026.1122.7000",
-            "quill-linux-x86_64-bundle.tar.gz",
+            "oxi-linux-x86_64-bundle.tar.gz",
             &other,
             &sig
         ));
@@ -151,33 +151,33 @@ mod tests {
 
     #[test]
     fn another_key_or_garbage_never_verifies() {
-        let (_, sig) = signed("1.0.0", "quill-windows-x86_64.zip", SHA);
-        let (other_key, _) = signed("1.0.0", "quill-windows-x86_64.zip", SHA);
+        let (_, sig) = signed("1.0.0", "oxi-windows-x86_64.zip", SHA);
+        let (other_key, _) = signed("1.0.0", "oxi-windows-x86_64.zip", SHA);
         assert!(!verifies(
             &other_key,
             "1.0.0",
-            "quill-windows-x86_64.zip",
+            "oxi-windows-x86_64.zip",
             SHA,
             &sig
         ));
         assert!(!verifies(
             &trusted_key(),
             "1.0.0",
-            "quill-windows-x86_64.zip",
+            "oxi-windows-x86_64.zip",
             SHA,
             &sig
         ));
         assert!(!verifies(
             &trusted_key(),
             "1.0.0",
-            "quill-windows-x86_64.zip",
+            "oxi-windows-x86_64.zip",
             SHA,
             b"not base64!"
         ));
         assert!(!verifies(
             &trusted_key(),
             "1.0.0",
-            "quill-windows-x86_64.zip",
+            "oxi-windows-x86_64.zip",
             SHA,
             b""
         ));
@@ -203,11 +203,11 @@ mod tests {
 
     #[test]
     fn the_digest_is_signed_in_lowercase() {
-        let (key, sig) = signed("1.0.0", "quill-macos-aarch64.zip", SHA);
+        let (key, sig) = signed("1.0.0", "oxi-macos-aarch64.zip", SHA);
         assert!(verifies(
             &key,
             "1.0.0",
-            "quill-macos-aarch64.zip",
+            "oxi-macos-aarch64.zip",
             &SHA.to_ascii_uppercase(),
             &sig
         ));

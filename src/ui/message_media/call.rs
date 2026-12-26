@@ -4,8 +4,8 @@
 //! icon in the corner that calls back.
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::CallDiscardReason;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::CallDiscardReason;
 
 /// `historyCallWidth`: the call card's bubble width.
 pub(in crate::ui) const CALL_WIDTH: i32 = 240;
@@ -96,12 +96,12 @@ pub(in crate::ui) fn call_card(
     date: i32,
     peer: Option<i64>,
     plain: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     use gpui_kit::assets::IconName;
     let row = message_id.0 as u64;
     let title = call_title(is_video, reason, outgoing);
-    let time = quill::state::message_time_hhmm(date).unwrap_or_default();
+    let time = oxi::state::message_time_hhmm(date).unwrap_or_default();
     let status = call_status(&time, reason, duration);
     let missed = call_missed(reason);
     let (arrow_color, accent) = call_colors(outgoing, missed, plain, cx);
@@ -191,7 +191,7 @@ pub(in crate::ui) fn call_card(
 #[cfg(test)]
 mod tests {
     use super::{call_missed, call_status, call_title, duration_words};
-    use quill::telegram::envelope::CallDiscardReason::*;
+    use oxi::telegram::envelope::CallDiscardReason::*;
 
     #[test]
     fn titles_follow_telegram_desktop() {

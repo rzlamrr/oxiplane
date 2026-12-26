@@ -5,16 +5,16 @@
 //! plays too and the earlier still photo stays still in the strip.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::{ChatPhotosFetch, InfoPanelTarget, ProfilePhotosFetch, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::MessageSender;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::{ChatPhotosFetch, InfoPanelTarget, ProfilePhotosFetch, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::MessageSender;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -23,17 +23,17 @@ register_demos![
         "ready-info-video-avatar",
         "screenshot demo — group info panel, video group photo"
     )
-    .setup(QuillApp::demo_info_video_avatar_group),
+    .setup(OxiApp::demo_info_video_avatar_group),
     DemoSpec::chats(
         "ready-info-video-avatar-user",
         "screenshot demo — contact info panel, video profile photo"
     )
-    .setup(QuillApp::demo_info_video_avatar_user),
+    .setup(OxiApp::demo_info_video_avatar_user),
     DemoSpec::chats(
         "ready-profile-modal-photo",
         "screenshot demo — contact profile layer over the chat; its avatar opens the viewer"
     )
-    .setup(QuillApp::demo_profile_modal_photo),
+    .setup(OxiApp::demo_profile_modal_photo),
 ];
 
 /// Used as both the chat and the supergroup id, like the other demos.
@@ -160,7 +160,7 @@ fn apply_user(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
     apply_all(session, sink, seq, &jsons);
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_info_video_avatar_group(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

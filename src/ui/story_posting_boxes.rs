@@ -3,9 +3,9 @@
 //! composer's close prompt (`DiscardPrompt`) and Stop uploading.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::confirm_boxes::{Ask, confirm_box};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::story_posting::{DraftsFor, PostingBox};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -13,10 +13,10 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::local_time::civil_local;
-use quill::message_menu_origin::original_date_text;
-use quill::story_drafts::{DraftMedia, StoryDraft};
+use oxi::lang::{keys, tr};
+use oxi::local_time::civil_local;
+use oxi::message_menu_origin::original_date_text;
+use oxi::story_drafts::{DraftMedia, StoryDraft};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -40,12 +40,12 @@ fn draft_subtitle(draft: &StoryDraft, poster_name: Option<String>) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// One row of the drafts box: thumbnail, date, subtitle and ✕.
     fn story_draft_row(
         &self,
         draft: &StoryDraft,
-        now: &quill::local_time::CivilTime,
+        now: &oxi::local_time::CivilTime,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let id = draft.id;
@@ -130,13 +130,13 @@ impl QuillApp {
     }
 
     fn build_story_drafts_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StoryDrafts, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StoryDrafts, |this, _, cx| {
                 this.close_posting_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -205,8 +205,8 @@ impl QuillApp {
     }
 
     fn build_story_draft_delete_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -231,13 +231,13 @@ impl QuillApp {
     /// The composer's close prompt: Save Draft (Keep Draft for a draft),
     /// Cancel, and Discard (Delete Draft).
     fn build_story_discard_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StoryDiscard, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StoryDiscard, |this, _, cx| {
                 this.close_posting_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -296,8 +296,8 @@ impl QuillApp {
     }
 
     fn build_story_stop_upload_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -325,13 +325,13 @@ crate::ui::shell::register_dialogs! {
     StoryDrafts => DialogSpec::new(
         3970,
         |app| matches!(app.stories.posting.boxed, PostingBox::Drafts(_)),
-        QuillApp::build_story_drafts_dialog,
+        OxiApp::build_story_drafts_dialog,
     )
     .close(|app, _, cx| app.close_posting_box(cx)),
     StoryDraftDelete => DialogSpec::new(
         3971,
         |app| matches!(app.stories.posting.boxed, PostingBox::DeleteDraft { .. }),
-        QuillApp::build_story_draft_delete_dialog,
+        OxiApp::build_story_draft_delete_dialog,
     )
     .close(|app, _, cx| app.answer_delete_story_draft(false, cx)),
     /// The story composer's close prompt.
@@ -341,13 +341,13 @@ crate::ui::shell::register_dialogs! {
             app.stories.posting.boxed,
             PostingBox::Discard { composer } if composer == app.stories.composer.id
         ),
-        QuillApp::build_story_discard_dialog,
+        OxiApp::build_story_discard_dialog,
     )
     .close(|app, _, cx| app.close_posting_box(cx)),
     StoryStopUpload => DialogSpec::new(
         3973,
         |app| matches!(app.stories.posting.boxed, PostingBox::StopUpload(_)),
-        QuillApp::build_story_stop_upload_dialog,
+        OxiApp::build_story_stop_upload_dialog,
     )
     .close(|app, _, cx| app.close_posting_box(cx)),
 }

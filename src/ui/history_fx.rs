@@ -3,11 +3,11 @@
 //! messages at the bottom (`motion.rs` holds the timing).
 //!
 //! Both are driven by stored `Instant`s and the shared frame clock
-//! (`QuillApp::request_animation_tick`) only while they are visible — never
+//! (`OxiApp::request_animation_tick`) only while they are visible — never
 //! GPUI `with_animation`, which would redraw the app at display rate.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::motion::{
     MotionState, PULSE_ARRIVE_DURATION, PULSE_HOLD_DURATION, PULSE_RELEASE_DURATION,
     PULSE_STATIC_HOLD_DURATION, PulseMotion, ui_motion_enabled,
@@ -15,7 +15,7 @@ use super::motion::{
 use gpui_kit::component::theme::ActiveTheme as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -299,7 +299,7 @@ impl ScrollDate {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Highlight tint for a jump target at render time: asks for frames only
     /// while the pulse runs (and zero ticks under reduced motion). `None` once finished.
     pub(super) fn jump_highlight_alpha(&self, cx: &mut Context<Self>) -> Option<f32> {
@@ -339,7 +339,7 @@ impl QuillApp {
     /// and scroll preload.
     pub(super) fn observe_history_scroll(
         history: &super::history_state::HistoryUi,
-        window: Option<quill::ids::ChatId>,
+        window: Option<oxi::ids::ChatId>,
         cx: &mut Context<Self>,
     ) {
         cx.observe(&history.scroller, move |this, _, cx| {
@@ -364,7 +364,7 @@ impl QuillApp {
     /// scrolled (or its rows moved): refresh its pill. Observed on that
     /// list's scroller, so it puts that window's state in place whatever
     /// state is there; a closed window's list runs nothing.
-    fn note_history_scroll(&mut self, window: Option<quill::ids::ChatId>, cx: &mut Context<Self>) {
+    fn note_history_scroll(&mut self, window: Option<oxi::ids::ChatId>, cx: &mut Context<Self>) {
         self.in_window_scope(window, cx, |this, cx| {
             // A link tooltip belongs to the text under the pointer: the rows
             // moved, and a wheel sends no mouse move to end it.
@@ -472,7 +472,7 @@ impl QuillApp {
             .top(self.history_insets().top + px(8.))
             .left_0();
         let column = if self.chat_wide() {
-            column.w(px(quill::chat_wide::WIDE_CHAT_WIDTH))
+            column.w(px(oxi::chat_wide::WIDE_CHAT_WIDTH))
         } else {
             column.right_0()
         };
@@ -519,7 +519,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use crate::ui::history_fx::{DateMotion, ScrollDate, jump_fade, jump_fade_active};
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     fn ms(n: u64) -> Duration {

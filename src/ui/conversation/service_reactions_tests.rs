@@ -72,10 +72,10 @@ fn a_click_on_a_tag_searches_it_and_keeps_it(cx: &mut TestAppContext) {
         let searched = session.threads.saved.tag_search.as_ref().map(|s| &s.tag);
         assert_eq!(
             searched,
-            Some(&quill::telegram::envelope::ReactionType::emoji("🎉"))
+            Some(&oxi::telegram::envelope::ReactionType::emoji("🎉"))
         );
         let message = session
-            .loaded_message(quill::ids::ChatId(31), quill::ids::MessageId(210))
+            .loaded_message(oxi::ids::ChatId(31), oxi::ids::MessageId(210))
             .expect("loaded");
         assert!(message.chosen_emoji("🎉"), "the tag stays on");
     });
@@ -107,7 +107,7 @@ fn without_premium_a_click_on_a_tag_offers_it_and_keeps_the_tag(cx: &mut TestApp
         assert!(session.payments.hub.premium_box.is_some(), "offered");
         assert!(session.threads.saved.tag_search.is_none());
         let message = session
-            .loaded_message(quill::ids::ChatId(31), quill::ids::MessageId(210))
+            .loaded_message(oxi::ids::ChatId(31), oxi::ids::MessageId(210))
             .expect("loaded");
         assert!(message.chosen_emoji("🎉"), "the tag stays on");
     });

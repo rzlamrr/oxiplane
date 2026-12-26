@@ -3,7 +3,7 @@
 //! (`ParseJoinResponse`), and which participant videos to receive at what
 //! quality (`GroupCall::updateRequestedVideoChannels`).
 use super::super::{GroupCallMode, GroupVideoSource, StreamQuality};
-use quill_calls_sys::{QC_GROUP_QUALITY_FULL, QC_GROUP_QUALITY_THUMBNAIL};
+use oxi_calls_sys::{QC_GROUP_QUALITY_FULL, QC_GROUP_QUALITY_THUMBNAIL};
 use serde_json::{Value, json};
 
 /// The endpoint of an RTMP stream's video (tdesktop's
@@ -49,7 +49,7 @@ pub(super) struct RequestedVideo<'a> {
 /// The qualities to ask for, as tdesktop asks them of a tile
 /// (`Viewport::setTileGeometry`, `GroupCall::updateRequestedVideoChannels`).
 /// tdesktop's small tiles are Thumbnail below 240 px or with others beside
-/// them, and Quill's are at most 120 px tall.
+/// them, and Oxiplane's are at most 120 px tall.
 pub(super) fn requested_videos(sources: &[GroupVideoSource]) -> Vec<RequestedVideo<'_>> {
     sources
         .iter()

@@ -15,14 +15,14 @@ use super::live_state::{StarsBoxMode, level_color, pin_label};
 use super::live_view::sender_avatar;
 use super::*;
 use crate::ui::os_open::open_link_in;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::slider::Slider;
-use quill::lang::trn;
-use quill::live_story::level_for_stars;
-use quill::premium_hub::group_digits;
-use quill::telegram::envelope::GroupCallMessageLevel;
+use oxi::lang::trn;
+use oxi::live_story::level_for_stars;
+use oxi::premium_hub::group_digits;
+use oxi::telegram::envelope::GroupCallMessageLevel;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -67,15 +67,15 @@ fn level_blocks(level: &GroupCallMessageLevel) -> Div {
         ))
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn build_live_stars_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::LiveStoryStars, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::LiveStoryStars, |this, _, cx| {
                 this.close_live_stars_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -258,13 +258,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_live_delete_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::LiveStoryDelete, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::LiveStoryDelete, |this, _, cx| {
                 this.stories.live.delete = None;
                 cx.notify();
             });
@@ -362,14 +362,14 @@ crate::ui::shell::register_dialogs! {
     LiveStoryStars => DialogSpec::new(
         3852,
         |app| app.stories.live.stars.boxed().is_some(),
-        QuillApp::build_live_stars_dialog,
+        OxiApp::build_live_stars_dialog,
     )
     .close(|app, _, cx| app.close_live_stars_box(cx)),
     /// Deleting a live story comment.
     LiveStoryDelete => DialogSpec::new(
         3853,
         |app| app.stories.live.delete.is_some(),
-        QuillApp::build_live_delete_dialog,
+        OxiApp::build_live_delete_dialog,
     )
     .close(|app, _, cx| {
             app.stories.live.delete = None;

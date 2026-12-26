@@ -1,10 +1,10 @@
 //! contacts list, import/add dialogs.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::pressable::PressableDiv;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::chat_list_state::SidebarTab;
 use crate::ui::dialogs::AddContactStage;
@@ -15,20 +15,20 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{ContactRow, InfoPanelTarget};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{ContactRow, InfoPanelTarget};
 
-impl QuillApp {
+impl OxiApp {
     /// kit Phase 2 (redo): import contacts hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_import_contacts_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ImportContacts, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ImportContacts, |this, _, cx| {
                 this.close_import_contacts_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -78,8 +78,8 @@ impl QuillApp {
     /// kit Phase 2 (redo): add contact hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_add_contact_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -93,7 +93,7 @@ impl QuillApp {
             return Self::build_new_contact_dialog(app, shell, dialog, cx);
         }
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::AddContact, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::AddContact, |this, _, cx| {
                 this.close_add_contact_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -259,13 +259,13 @@ impl QuillApp {
     /// Contacts list for the Contacts tab: loading / error / empty / rows
     /// under their section headers. A tap opens the user info panel. The
     /// items are direct children of the scroll container, at the fixed
-    /// heights `quill::contacts_index` uses for the index bar.
+    /// heights `oxi::contacts_index` uses for the index bar.
     pub(super) fn contacts_list(
         &self,
-        items: Vec<quill::contacts_index::ListItem>,
+        items: Vec<oxi::contacts_index::ListItem>,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        use quill::contacts_index::{HEADER_HEIGHT, ListItem, ROW_HEIGHT};
+        use oxi::contacts_index::{HEADER_HEIGHT, ListItem, ROW_HEIGHT};
         let failed = self
             .session()
             .is_some_and(|s| s.users_state.contacts.error().is_some());
@@ -283,7 +283,7 @@ impl QuillApp {
         let mut list = div()
             .id("contacts-list")
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::PART_RESULTS)
+            .a11y_tag(oxi::agent::ui_driver::redact::PART_RESULTS)
             .flex()
             .flex_col();
         if failed {
@@ -386,7 +386,7 @@ impl QuillApp {
             .session()
             .and_then(|s| s.user_photo_path(user_id))
             .and_then(|path| {
-                quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+                oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
             });
         let selected = self.session().and_then(|s| s.users_state.open_info_panel)
             == Some(InfoPanelTarget::User(user_id));
@@ -396,7 +396,7 @@ impl QuillApp {
             .is_some_and(|user| !user.is_bot && user.status.is_online());
         div()
             .id(("contact-row", user_id as u64))
-            .a11y_tag(quill::agent::ui_driver::redact::chat_tag(user_id))
+            .a11y_tag(oxi::agent::ui_driver::redact::chat_tag(user_id))
             .h_full()
             .px_2()
             .flex()
@@ -522,7 +522,7 @@ impl QuillApp {
         let answer = self.session_mut().and_then(|s| {
             s.chat_list.dialog_answers.take(request).or_else(|| {
                 s.requests.get(request).is_none().then(|| {
-                    quill::state::DialogAnswer::Failed(tr(keys::Q_OPS_ERR_REQUEST_LOST).to_string())
+                    oxi::state::DialogAnswer::Failed(tr(keys::Q_OPS_ERR_REQUEST_LOST).to_string())
                 })
             })
         });
@@ -530,14 +530,14 @@ impl QuillApp {
             return false;
         };
         match answer {
-            quill::state::DialogAnswer::Failed(line) => {
+            oxi::state::DialogAnswer::Failed(line) => {
                 if let Some(dialog) = self.dialogs.add_contact_dialog.as_mut() {
                     dialog.stage = AddContactStage::Failed(line);
                 }
             }
-            quill::state::DialogAnswer::Done
-            | quill::state::DialogAnswer::Checked(_)
-            | quill::state::DialogAnswer::LimitHit => {
+            oxi::state::DialogAnswer::Done
+            | oxi::state::DialogAnswer::Checked(_)
+            | oxi::state::DialogAnswer::LimitHit => {
                 self.dialogs.add_contact_dialog = None;
                 self.set_note(StatusNote::silent(tr(keys::Q_PEOPLE_CONTACT_ADD_REQUESTED)));
             }
@@ -555,7 +555,7 @@ impl QuillApp {
     }
 
     /// Submit the add-contact dialog. The phone field is required —
-    /// `addContact` needs an `importedContact`, and Quill does not offer
+    /// `addContact` needs an `importedContact`, and Oxiplane does not offer
     /// adding by bare user id.
     pub(super) fn submit_add_contact_dialog(
         &mut self,
@@ -610,14 +610,14 @@ crate::ui::shell::register_dialogs! {
     ImportContacts => DialogSpec::new(
         5900,
         |app| app.dialogs.import_contacts_dialog.is_some(),
-        QuillApp::build_import_contacts_dialog,
+        OxiApp::build_import_contacts_dialog,
     )
     .close(|app, _, cx| app.close_import_contacts_dialog(cx)),
 
     AddContact => DialogSpec::new(
         6200,
         |app| app.dialogs.add_contact_dialog.is_some(),
-        QuillApp::build_add_contact_dialog,
+        OxiApp::build_add_contact_dialog,
     )
     .close(|app, _, cx| app.close_add_contact_dialog(cx)),
 }

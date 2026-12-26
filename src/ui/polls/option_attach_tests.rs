@@ -2,24 +2,24 @@
 //! panel, a picked photo, removal, and the rows shifting with their media.
 
 use super::AttachTarget;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::OptionMediaSlot;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::FileId;
-use quill::poll::PollOptionInput;
+use oxi::ids::FileId;
+use oxi::poll::PollOptionInput;
 use std::path::PathBuf;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1000.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| crate::ui::shell::QuillShell::new(view));
+        let shell = cx.new(|_| crate::ui::shell::OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().unwrap();
@@ -28,7 +28,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 
 /// What the slot holds, comparable: a read in progress shows as `None`
 /// here (`preparing` tells it apart).
-fn slot(app: &QuillApp, index: usize) -> Option<PollOptionInput> {
+fn slot(app: &OxiApp, index: usize) -> Option<PollOptionInput> {
     app.chat_ui.poll_dialog.as_ref().unwrap().options[index]
         .attach
         .media
@@ -36,7 +36,7 @@ fn slot(app: &QuillApp, index: usize) -> Option<PollOptionInput> {
         .cloned()
 }
 
-fn preparing(app: &QuillApp, index: usize) -> Option<String> {
+fn preparing(app: &OxiApp, index: usize) -> Option<String> {
     match &app.chat_ui.poll_dialog.as_ref().unwrap().options[index]
         .attach
         .media
@@ -173,7 +173,7 @@ fn removing_a_row_keeps_the_media_with_its_option(cx: &mut TestAppContext) {
 fn the_option_added_to_a_sent_poll_takes_media_too(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
-        app.open_poll_add_option(quill::ids::ChatId(11), quill::ids::MessageId(1), window, cx);
+        app.open_poll_add_option(oxi::ids::ChatId(11), oxi::ids::MessageId(1), window, cx);
         app.start_poll_option_link(AttachTarget::Added, window, cx);
         let input = app
             .message_ui

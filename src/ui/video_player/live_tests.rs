@@ -4,8 +4,8 @@ use super::super::{PlayState, Present};
 use super::*;
 // `gpui_kit::*` above brings its own `test` attribute; these are plain.
 use core::prelude::v1::test;
-use quill::calls::live_video::convert::gradient_frame;
-use quill::calls::live_video::{LiveRotation, LiveSource};
+use oxi::calls::live_video::convert::gradient_frame;
+use oxi::calls::live_video::{LiveRotation, LiveSource};
 
 const MS: Duration = Duration::from_millis(1);
 

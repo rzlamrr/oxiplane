@@ -1,7 +1,7 @@
-//! Deterministic GPUI UI tests and full UI permutation matrix for Quill's
+//! Deterministic GPUI UI tests and full UI permutation matrix for Oxiplane's
 //! shared explicit-state micro-interactions.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::chrome::menu_pop::POP_MS;
 use crate::ui::keybindings::bind_keys;
@@ -13,23 +13,23 @@ use crate::ui::motion::{
 };
 use crate::ui::newsfeed_state::CompactInterestsDrawer;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::surface_reveal::{ActionBarShown, enable_test_motion, now_in};
 use gpui_kit::component::Root;
 use gpui_kit::component::ThemeMode;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
-use quill::density::Density;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::folder_icons::FolderTabsView;
-use quill::glass::{GlassCoverage, GlassGroups, Glassiness, Material};
-use quill::ids::{ChatId, MessageId};
-use quill::layout_style::LayoutStyle;
-use quill::settings::{AutoNight, ThemeChoice};
-use quill::state::{ChatSearchJump, PinnedOlder};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{ChatActionBar, ConnectionState};
-use quill::updater::{ChangelogBanner, ReleaseInfo, UpdateState};
+use oxi::density::Density;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::folder_icons::FolderTabsView;
+use oxi::glass::{GlassCoverage, GlassGroups, Glassiness, Material};
+use oxi::ids::{ChatId, MessageId};
+use oxi::layout_style::LayoutStyle;
+use oxi::settings::{AutoNight, ThemeChoice};
+use oxi::state::{ChatSearchJump, PinnedOlder};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{ChatActionBar, ConnectionState};
+use oxi::updater::{ChangelogBanner, ReleaseInfo, UpdateState};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::time::Duration;
@@ -40,11 +40,11 @@ fn new_motion_app(
     demo: &'static str,
     width: f32,
     height: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir(tag);
+) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir(tag);
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
@@ -52,11 +52,11 @@ fn new_motion_app(
     let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
         window.set_test_snapshots_supported(true);
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().expect("app view");
@@ -88,7 +88,7 @@ fn sample_release() -> ReleaseInfo {
     }
 }
 
-fn seed_pinned_for_open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
+fn seed_pinned_for_open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ChatId {
     let chat_id = app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.open_chat_id())
@@ -98,11 +98,11 @@ fn seed_pinned_for_open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::default());
         let seq = AtomicU64::new(60_000);
         let session = app.demo_session.as_mut().expect("demo session");
-        let extra = session.request(quill::state::RequestPurpose::GetPinnedMessages, Some(chat_id));
+        let extra = session.request(oxi::state::RequestPurpose::GetPinnedMessages, Some(chat_id));
         session
             .messages
             .pinned_messages
-            .entry((chat_id.0, quill::ids::TopicId::None))
+            .entry((chat_id.0, oxi::ids::TopicId::None))
             .or_default()
             .begin_with(extra);
         let json = format!(
@@ -115,7 +115,7 @@ fn seed_pinned_for_open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext
         let owned = copy_and_parse(&json, &seq, &sink).expect("foundChatMessages");
         session.apply(owned);
         assert_eq!(
-            session.messages.pinned_page(chat_id.0, quill::ids::TopicId::None).map(|p| p.older),
+            session.messages.pinned_page(chat_id.0, oxi::ids::TopicId::None).map(|p| p.older),
             Some(PinnedOlder::Complete)
         );
         cx.notify();
@@ -126,10 +126,10 @@ fn seed_pinned_for_open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext
 
 #[gpui_kit::test]
 fn chat_search_bar_opens_reverses_settles_and_snaps_on_reduced_motion(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-motion-search-bar");
+    let _prefs = own_appearance_prefs("oxi-motion-search-bar");
     let _motion = enable_test_motion();
-    quill::power_saving::isolate_for_tests();
-    let (app, mut vcx) = new_motion_app(cx, "quill-motion-search", "ready-chats", 1180., 800.);
+    oxi::power_saving::isolate_for_tests();
+    let (app, mut vcx) = new_motion_app(cx, "oxi-motion-search", "ready-chats", 1180., 800.);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(false));
 
@@ -215,7 +215,7 @@ fn chat_search_bar_opens_reverses_settles_and_snaps_on_reduced_motion(cx: &mut T
     vcx.executor().advance_clock(BAR_EXIT_DURATION + ms(20));
     step_frames(vcx, 2);
 
-    quill::power_saving::set_force_all(true);
+    oxi::power_saving::set_force_all(true);
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| app.open_chat_search_ui(window, cx));
     });
@@ -226,15 +226,15 @@ fn chat_search_bar_opens_reverses_settles_and_snaps_on_reduced_motion(cx: &mut T
         let p = app.frame.surfaces.chat_search_bar.borrow();
         assert!(!p.moving(now));
     });
-    quill::power_saving::set_force_all(false);
+    oxi::power_saving::set_force_all(false);
 }
 
 #[gpui_kit::test]
 fn action_bar_update_and_connection_banners_animate_and_settle(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-motion-banners");
+    let _prefs = own_appearance_prefs("oxi-motion-banners");
     let _motion = enable_test_motion();
-    quill::power_saving::isolate_for_tests();
-    let (app, mut vcx) = new_motion_app(cx, "quill-motion-banners", "ready-auto-spam", 1180., 800.);
+    oxi::power_saving::isolate_for_tests();
+    let (app, mut vcx) = new_motion_app(cx, "oxi-motion-banners", "ready-auto-spam", 1180., 800.);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(false));
 
@@ -310,10 +310,10 @@ fn action_bar_update_and_connection_banners_animate_and_settle(cx: &mut TestAppC
 
 #[gpui_kit::test]
 fn left_folder_rail_indicator_glides_reverses_and_respects_reduced_motion(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-motion-rail");
+    let _prefs = own_appearance_prefs("oxi-motion-rail");
     let _motion = enable_test_motion();
-    quill::power_saving::isolate_for_tests();
-    let (app, mut vcx) = new_motion_app(cx, "quill-motion-rail", "ready-folder-tabs", 1180., 800.);
+    oxi::power_saving::isolate_for_tests();
+    let (app, mut vcx) = new_motion_app(cx, "oxi-motion-rail", "ready-folder-tabs", 1180., 800.);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(false));
 
@@ -398,10 +398,10 @@ fn left_folder_rail_indicator_glides_reverses_and_respects_reduced_motion(cx: &m
 
 #[gpui_kit::test]
 fn menus_and_reaction_grid_reveal_cleanly_in_classic_glass_and_floating(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-motion-menus");
+    let _prefs = own_appearance_prefs("oxi-motion-menus");
     let _motion = enable_test_motion();
-    quill::power_saving::isolate_for_tests();
-    let (app, mut vcx) = new_motion_app(cx, "quill-motion-menus", "ready-chats", 1200., 800.);
+    oxi::power_saving::isolate_for_tests();
+    let (app, mut vcx) = new_motion_app(cx, "oxi-motion-menus", "ready-chats", 1200., 800.);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(false));
 
@@ -533,10 +533,10 @@ fn menus_and_reaction_grid_reveal_cleanly_in_classic_glass_and_floating(cx: &mut
 
 #[gpui_kit::test]
 fn jump_pulse_pinned_view_and_compact_interests_reveal(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-motion-surfaces");
+    let _prefs = own_appearance_prefs("oxi-motion-surfaces");
     let _motion = enable_test_motion();
-    quill::power_saving::isolate_for_tests();
-    let (app, mut vcx) = new_motion_app(cx, "quill-motion-surfaces", "ready-chats", 1200., 800.);
+    oxi::power_saving::isolate_for_tests();
+    let (app, mut vcx) = new_motion_app(cx, "oxi-motion-surfaces", "ready-chats", 1200., 800.);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(false));
 
@@ -705,10 +705,10 @@ fn jump_pulse_pinned_view_and_compact_interests_reveal(cx: &mut TestAppContext) 
 
 #[gpui_kit::test]
 fn full_ui_permutation_matrix_across_animated_surfaces(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-motion-matrix");
+    let _prefs = own_appearance_prefs("oxi-motion-matrix");
     let _motion = enable_test_motion();
-    quill::power_saving::isolate_for_tests();
-    let (app, mut vcx) = new_motion_app(cx, "quill-motion-matrix", "ready-chats", 1280., 840.);
+    oxi::power_saving::isolate_for_tests();
+    let (app, mut vcx) = new_motion_app(cx, "oxi-motion-matrix", "ready-chats", 1280., 840.);
     let vcx = &mut vcx;
     vcx.update(|_, cx| cx.set_reduce_motion(false));
 

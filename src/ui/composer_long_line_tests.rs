@@ -10,7 +10,7 @@ use gpui_base::input::DisplayPoint;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{App, AppContext as _, Entity, Pixels, Window, px};
-use quill::composer_doc::{ComposerDoc, ComposerTag, DocSpan};
+use oxi::composer_doc::{ComposerDoc, ComposerTag, DocSpan};
 
 /// A line of this many bytes wraps without shaping and is laid out by viewport.
 const LONG: usize = 32 * 1024;

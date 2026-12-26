@@ -1,5 +1,5 @@
 //! Animated stickers and custom emoji on screen: the UI half of the
-//! streaming player (`quill::sticker_playback::player` draws the frames).
+//! streaming player (`oxi::sticker_playback::player` draws the frames).
 //!
 //! A [`StickerView`] is one place a clip shows: a history row, a panel
 //! cell, an emoji in text, an effect. It has its own play head (`HeadId`),
@@ -36,9 +36,9 @@ pub(super) use view::StickerView;
 use super::image_budget::PaintStamp;
 use futures_channel::oneshot;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::sticker_playback::player::{
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::sticker_playback::player::{
     AHEAD, ClipKey, ClipView, Engine, PlayHead, PlayMode, Timeline, edge_for,
 };
 use smallvec::SmallVec;
@@ -70,7 +70,7 @@ const OPENING_FPS: u32 = 30;
 
 fn trace_stickers() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("QUILL_TRACE_STICKERS").is_some_and(|v| v == "1"))
+    *ON.get_or_init(|| std::env::var_os("OXI_TRACE_STICKERS").is_some_and(|v| v == "1"))
 }
 
 /// Whether views in `window` (`None`: the main window) may play on the
@@ -78,10 +78,10 @@ fn trace_stickers() -> bool {
 fn high_rate(window: Option<ChatId>, window_active: bool) -> bool {
     window_active
         && display_of(window).hz > 61.0
-        && !quill::power_saving::on(quill::power_saving::Flag::Animations)
+        && !oxi::power_saving::on(oxi::power_saving::Flag::Animations)
 }
 
-/// What the player did on screen, for `QUILL_TRACE_STICKERS` and tests.
+/// What the player did on screen, for `OXI_TRACE_STICKERS` and tests.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct ScreenStats {
     /// Views drawn.
@@ -230,7 +230,7 @@ pub(super) struct Closed {
 /// Frames a test gives a file in place of its own, at an edge.
 #[cfg(test)]
 pub(super) type Fixture =
-    Arc<dyn Fn(u32) -> quill::sticker_playback::player::DecodedFrames + Send + Sync>;
+    Arc<dyn Fn(u32) -> oxi::sticker_playback::player::DecodedFrames + Send + Sync>;
 
 /// The player shared by every view of the app.
 pub(crate) struct Player {
@@ -345,7 +345,7 @@ impl Player {
     }
 
     /// Where the frames of `spec` at `edge` come from.
-    fn origin(&self, spec: &ClipSpec, edge: u32) -> quill::sticker_playback::player::Origin {
+    fn origin(&self, spec: &ClipSpec, edge: u32) -> oxi::sticker_playback::player::Origin {
         #[cfg(test)]
         if let Some(fixture) = self
             .fixtures
@@ -353,7 +353,7 @@ impl Player {
             .ok()
             .and_then(|fixtures| fixtures.get(&spec.file.0).cloned())
         {
-            return quill::sticker_playback::player::Origin::Decoded(Box::new(move |_, frames| {
+            return oxi::sticker_playback::player::Origin::Decoded(Box::new(move |_, frames| {
                 fixture(edge).feed(frames)
             }));
         }
@@ -546,7 +546,7 @@ impl Player {
                         ..
                     } = entry;
                     let pick = match mode {
-                        PlayMode::At(_) => quill::sticker_playback::player::head::pick(
+                        PlayMode::At(_) => oxi::sticker_playback::player::head::pick(
                             Duration::ZERO,
                             mode,
                             timeline,
@@ -825,7 +825,7 @@ impl Player {
             .is_ok_and(|inner| !inner.clips.is_empty())
     }
 
-    /// `QUILL_TRACE_STICKERS=1`: the closer closed `clips`; what is left.
+    /// `OXI_TRACE_STICKERS=1`: the closer closed `clips`; what is left.
     fn trace_closed(&self, clips: usize) {
         if clips == 0 || !trace_stickers() {
             return;
@@ -838,7 +838,7 @@ impl Player {
         }
     }
 
-    /// `QUILL_TRACE_STICKERS=1`: once a second, what the player did.
+    /// `OXI_TRACE_STICKERS=1`: once a second, what the player did.
     fn trace(&self, screen: ScreenStats) {
         let stats = self.engine.stats();
         let avg = |time: Duration, count: u64| {

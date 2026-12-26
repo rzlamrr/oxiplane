@@ -1,13 +1,13 @@
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::{HistoryMessage, Session};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::{HistoryMessage, Session};
 
 const CARD_MAX_WIDTH: f32 = 272.;
 const BULLET: f32 = 7.;
@@ -15,7 +15,7 @@ const BULLET: f32 = 7.;
 pub(in crate::ui) fn sharing_request_row(
     message: &HistoryMessage,
     session: Option<&Session>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let session = session?;
     let view = session.sharing_request_view(message)?;
@@ -141,7 +141,7 @@ fn named_title(template: &str, name: &str) -> StyledText {
     StyledText::new(text).with_highlights([(before.len()..before.len() + name.len(), bold)])
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn answer_sharing_request(
         &mut self,
         chat_id: ChatId,

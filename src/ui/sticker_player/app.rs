@@ -2,19 +2,19 @@
 //! in text and the chat list, panels and effects.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::{
     CLOSE_SLACK, ClipSpec, HeadId, Leaving, Part, Place, StickerView, Upkeep, display_of, edge_for,
 };
 use futures_channel::oneshot;
 use gpui_kit::*;
-use quill::ids::{ChatId, FileId};
-use quill::local_path::sandboxed_display_path;
-use quill::locks::lock_or_recover;
-use quill::power_saving;
-use quill::sticker_playback::player::{ClipKey, PlayMode, Rest, grid_hz};
-use quill::sticker_playback::{FitzType, Tint};
-use quill::telegram::envelope::{DicePhase, StickerFormat};
+use oxi::ids::{ChatId, FileId};
+use oxi::local_path::sandboxed_display_path;
+use oxi::locks::lock_or_recover;
+use oxi::power_saving;
+use oxi::sticker_playback::player::{ClipKey, PlayMode, Rest, grid_hz};
+use oxi::sticker_playback::{FitzType, Tint};
+use oxi::telegram::envelope::{DicePhase, StickerFormat};
 use std::collections::HashMap;
 use std::future::Future;
 use std::rc::Rc;
@@ -134,7 +134,7 @@ pub(in crate::ui) fn mirrors(has_premium_effect: bool, right_aligned: bool) -> b
     has_premium_effect && !right_aligned
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Close every clip and forget every head and every lone emoji played,
     /// in every window: another account, the loop setting changed, the app
     /// goes.
@@ -158,7 +158,7 @@ impl QuillApp {
         window: Option<ChatId>,
         chat: Option<ChatId>,
         what: Leaving,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) {
         let frames = self.players.stickers.leave(window, what);
         // Lone emoji plays are kept by chat, which may still show in
@@ -201,7 +201,7 @@ impl QuillApp {
     pub(in crate::ui) fn sticker_path(
         &self,
         file: FileId,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<std::path::PathBuf> {
         let session = self.session()?;
         let path = session
@@ -231,7 +231,7 @@ impl QuillApp {
     pub(in crate::ui) fn sticker_view(
         &self,
         ask: ViewAsk,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<StickerView> {
         let view = self.resting_sticker_view(ask, cx)?;
         if super::super::anim_layer::current().is_none() {
@@ -249,7 +249,7 @@ impl QuillApp {
     pub(in crate::ui) fn sticker_still(
         &self,
         ask: ViewAsk,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<Arc<RenderImage>> {
         let ask = ViewAsk {
             mode: PlayMode::At(Duration::ZERO),
@@ -263,7 +263,7 @@ impl QuillApp {
     fn resting_sticker_view(
         &self,
         ask: ViewAsk,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<StickerView> {
         if !matches!(ask.format, StickerFormat::Tgs | StickerFormat::Webm) || ask.file.0 == 0 {
             return None;
@@ -301,7 +301,7 @@ impl QuillApp {
 
     /// Whether a view of `ask` is only waiting for its clip to open: the
     /// format plays, the file is here and the clip has not failed.
-    pub(in crate::ui) fn sticker_opening(&self, ask: ViewAsk, cx: &mut Context<QuillApp>) -> bool {
+    pub(in crate::ui) fn sticker_opening(&self, ask: ViewAsk, cx: &mut Context<OxiApp>) -> bool {
         matches!(ask.format, StickerFormat::Tgs | StickerFormat::Webm)
             && ask.file.0 != 0
             && self.sticker_file(ask.file, cx).is_some()
@@ -312,7 +312,7 @@ impl QuillApp {
     }
 
     /// Where `file` is for a clip to open, downloading it when missing.
-    fn sticker_file(&self, file: FileId, cx: &mut Context<QuillApp>) -> Option<std::path::PathBuf> {
+    fn sticker_file(&self, file: FileId, cx: &mut Context<OxiApp>) -> Option<std::path::PathBuf> {
         #[cfg(test)]
         if self.players.stickers.has_fixture(file.0) {
             return Some(std::path::PathBuf::new());
@@ -325,7 +325,7 @@ impl QuillApp {
     pub(in crate::ui) fn opened_sticker_view(
         &self,
         ask: ViewAsk,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<StickerView> {
         if !self
             .players
@@ -347,7 +347,7 @@ impl QuillApp {
 
     /// A window starts a frame, before anything in it renders (`None`: the
     /// main window).
-    pub(in crate::ui) fn sticker_frame_starts(&self, cx: &mut Context<QuillApp>) {
+    pub(in crate::ui) fn sticker_frame_starts(&self, cx: &mut Context<OxiApp>) {
         self.players.stickers.frame_starts();
         self.ensure_sticker_closer(cx);
     }
@@ -359,7 +359,7 @@ impl QuillApp {
     /// frames, after the next frame of any window or when the next clip
     /// off screen is due (each plus `CLOSE_SLACK`), and ends once no clip
     /// is open.
-    fn ensure_sticker_closer(&self, cx: &mut Context<QuillApp>) {
+    fn ensure_sticker_closer(&self, cx: &mut Context<OxiApp>) {
         let player = &self.players.stickers;
         if player
             .closer
@@ -415,7 +415,7 @@ impl QuillApp {
 
     /// Starts the task that redraws the app when a clip opened or its first
     /// frame is ready (views then switch from the still to the animation).
-    fn ensure_sticker_pump(&self, cx: &mut Context<QuillApp>) {
+    fn ensure_sticker_pump(&self, cx: &mut Context<OxiApp>) {
         let player = &self.players.stickers;
         // Tests run GPUI's deterministic scheduler, which a wake from a
         // worker thread would trip; they take frames with `Player::settle`.
@@ -478,11 +478,11 @@ impl QuillApp {
     /// own head (it plays once per row when looping is off).
     pub(in crate::ui) fn history_sticker(
         &self,
-        message: &quill::state::HistoryMessage,
-        sticker: &quill::telegram::envelope::StickerContent,
+        message: &oxi::state::HistoryMessage,
+        sticker: &oxi::telegram::envelope::StickerContent,
         mirror: bool,
         side: f32,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<StickerView> {
         // Battery and animations: stickers in messages stay still (the
         // row shows the preview image).
@@ -506,11 +506,11 @@ impl QuillApp {
     /// setting says. A dice always plays (tdesktop: not a sticker autoplay).
     pub(in crate::ui) fn history_dice_sticker(
         &self,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         index: usize,
-        sticker: &quill::telegram::envelope::StickerContent,
+        sticker: &oxi::telegram::envelope::StickerContent,
         phase: DicePhase,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<StickerView> {
         let (mode, phase_id) = match phase {
             DicePhase::Rolling => (PlayMode::Loop, 0u8),
@@ -520,7 +520,7 @@ impl QuillApp {
             Part::Chat,
             ("dice", message.chat_id.0, message.id.0, index, phase_id),
         );
-        let side = quill::bubble_layout::DICE_SIZE as f32;
+        let side = oxi::bubble_layout::DICE_SIZE as f32;
         self.sticker_view(
             ViewAsk::sticker(sticker.file_id, sticker.format, head, mode, side),
             cx,
@@ -532,11 +532,11 @@ impl QuillApp {
     /// their still meanwhile.
     pub(in crate::ui) fn message_custom_emoji_frames(
         &self,
-        message: &quill::state::HistoryMessage,
-        cx: &mut Context<QuillApp>,
+        message: &oxi::state::HistoryMessage,
+        cx: &mut Context<OxiApp>,
     ) -> HashMap<i64, StickerView> {
-        use quill::telegram::envelope::MessageContent;
-        use quill::text::TextEntityKind;
+        use oxi::telegram::envelope::MessageContent;
+        use oxi::text::TextEntityKind;
         let mut out = HashMap::new();
         let MessageContent::Text(text) = &message.content else {
             return out;
@@ -593,8 +593,8 @@ impl QuillApp {
     /// their ticks don't rebuild the list.
     pub(in crate::ui) fn preview_emoji_images(
         &self,
-        chat: &quill::state::ChatSummary,
-        cx: &mut Context<QuillApp>,
+        chat: &oxi::state::ChatSummary,
+        cx: &mut Context<OxiApp>,
     ) -> PreviewEmoji {
         self.sidebar_emoji_images(&chat.last_preview_style().entities, cx)
     }
@@ -604,14 +604,14 @@ impl QuillApp {
     pub(in crate::ui) fn topic_icon_images(
         &self,
         icons: &[i64],
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> PreviewEmoji {
-        let entities: Vec<quill::text::TextEntity> = icons
+        let entities: Vec<oxi::text::TextEntity> = icons
             .iter()
-            .map(|id| quill::text::TextEntity {
+            .map(|id| oxi::text::TextEntity {
                 utf8_start: 0,
                 utf8_end: 0,
-                kind: quill::text::TextEntityKind::CustomEmoji {
+                kind: oxi::text::TextEntityKind::CustomEmoji {
                     custom_emoji_id: *id,
                 },
             })
@@ -624,11 +624,11 @@ impl QuillApp {
     /// own `icon_side` (the preview's 14pt frames would blur at that size).
     pub(in crate::ui) fn topic_row_emoji(
         &self,
-        topic: &quill::telegram::envelope::ForumTopic,
+        topic: &oxi::telegram::envelope::ForumTopic,
         icon_side: f32,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> (PreviewEmoji, Option<ImageSource>) {
-        let preview: Vec<quill::text::TextEntity> = topic
+        let preview: Vec<oxi::text::TextEntity> = topic
             .last_message
             .iter()
             .flat_map(|m| m.style.entities.iter().cloned())
@@ -641,10 +641,10 @@ impl QuillApp {
         let id = topic.icon_custom_emoji_id;
         let icon = (!topic.is_general && id > 0)
             .then(|| {
-                let entity = quill::text::TextEntity {
+                let entity = oxi::text::TextEntity {
                     utf8_start: 0,
                     utf8_end: 0,
-                    kind: quill::text::TextEntityKind::CustomEmoji {
+                    kind: oxi::text::TextEntityKind::CustomEmoji {
                         custom_emoji_id: id,
                     },
                 };
@@ -657,8 +657,8 @@ impl QuillApp {
 
     fn sidebar_emoji_images(
         &self,
-        entities: &[quill::text::TextEntity],
-        cx: &mut Context<QuillApp>,
+        entities: &[oxi::text::TextEntity],
+        cx: &mut Context<OxiApp>,
     ) -> PreviewEmoji {
         if !self.slices.in_sidebar()
             || super::super::anim_layer::current().is_none()
@@ -669,7 +669,7 @@ impl QuillApp {
                 layered: HashMap::new(),
             };
         }
-        use quill::text::TextEntityKind;
+        use oxi::text::TextEntityKind;
         let mut out = PreviewEmoji::default();
         let Some(session) = self.session() else {
             return out;
@@ -713,12 +713,12 @@ impl QuillApp {
     /// still meanwhile; unresolved ones are absent.
     pub(in crate::ui) fn custom_emoji_images(
         &self,
-        entities: &[quill::text::TextEntity],
+        entities: &[oxi::text::TextEntity],
         side: EmojiSide,
         part: Part,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> HashMap<i64, ImageSource> {
-        use quill::text::TextEntityKind;
+        use oxi::text::TextEntityKind;
         let mut out = HashMap::new();
         let Some(session) = self.session() else {
             return out;
@@ -764,7 +764,7 @@ impl QuillApp {
         format: StickerFormat,
         side: f32,
         part: Part,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<Arc<RenderImage>> {
         self.custom_emoji_view(id, format, side, part, cx)?
             .frame_now()
@@ -778,7 +778,7 @@ impl QuillApp {
         format: StickerFormat,
         side: f32,
         part: Part,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<StickerView> {
         let head = HeadId::of(part, ("emoji-image", id.0));
         let mode = self.sticker_mode();
@@ -793,7 +793,7 @@ impl QuillApp {
         format: StickerFormat,
         side: f32,
         part: Part,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<Arc<RenderImage>> {
         let head = HeadId::of(part, ("emoji-image", id.0));
         let at = PlayMode::At(Duration::ZERO);
@@ -810,7 +810,7 @@ impl QuillApp {
         format: StickerFormat,
         head: HeadId,
         side: f32,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<Arc<RenderImage>> {
         // Battery and animations: the sticker panel shows stills.
         if power_saving::on(power_saving::Flag::StickersPanel) {
@@ -828,7 +828,7 @@ impl QuillApp {
         id: FileId,
         format: StickerFormat,
         side: f32,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<Arc<RenderImage>> {
         let head = panel_sticker_head(id);
         let mode = PlayMode::At(Duration::ZERO);

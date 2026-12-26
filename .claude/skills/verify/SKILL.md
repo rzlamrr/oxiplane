@@ -1,54 +1,50 @@
 ---
 name: verify
-description: Drive the real Quill desktop app (Rust/GPUI Telegram client) and capture a PNG of a feature, to prove a UI change works before calling it ready. Uses the offline screenshot demos (--screenshot-demo) with in-process capture, scripted clicks, hovers and keys. Use on macOS for any UI feature or fix; in a headless Linux cloud session use quill-run instead.
+description: Drive the real Oxiplane desktop app (Rust/GPUI Telegram client) and capture a PNG of a feature, to prove a UI change works before calling it ready. Uses the offline screenshot demos (--screenshot-demo) with in-process capture, scripted clicks, hovers and keys. Use on Windows or Linux for UI changes. In a headless Linux session use quill-run.
 ---
 
-# Verify a Quill feature in the real app
+# Verify an Oxiplane feature in the real app
 
-Quill has no live-account test path for agents. Every feature is proven through
-a **screenshot demo**: the real `QuillApp` and window, started over an injected
+Oxiplane has no live-account test path for agents. Every feature is proven through
+a **screenshot demo**: the real `OxiApp` and window, started over an injected
 offline session (no TDLib, no Telegram account, no network), then captured from
-inside the process with `Window::render_to_image`. `screencapture` does not work
-here (no Screen Recording permission), so never use it.
+inside the process with `Window::render_to_image`.
 
 ## Launch
 
-From the checkout root (builds go to the SSD, see quill-tools/rules.txt):
+Build the offline demonstration binary from the checkout root.
 
-```bash
-bash /Users/idan/Developer/Projects/quill-tools/ssd-target.sh
-cargo build --features demo-capture --bin quill
+```sh
+cargo build --features demo-capture --locked --bin oxi
 ```
 
-Copy the binary out before anything else rebuilds `target/debug/quill` (a core
-`cargo test` without features overwrites it):
+On Windows, the launch smoke runs the real app and saves the selected demo.
 
-```bash
-OUT=/Volumes/Idan1TB/quill-work/scratch/$(git branch --show-current)/verify
-mkdir -p "$OUT" && cp target/debug/quill "$OUT/quill"
+```powershell
+scripts/ci-launch-smoke.ps1 target/debug/oxi.exe target/verify
 ```
 
-Run one demo. It opens a window, waits `ready_after_ms`, runs the scripted
-input, writes the PNG, drops `$OUT/.quill-ready-<kind>`, then quits on its own:
+On Linux, launch a demo from a graphical session and save a frame.
 
-```bash
+```sh
+OUT="$PWD/target/verify"
+mkdir -p "$OUT"
 KIND=ready-video-controls
-QUILL_DEMO_CAPTURE="$OUT/$KIND.png" QUILL_DEMO_WINDOW_SIZE=1200x800 \
-  "$OUT/quill" --screenshot-demo "$KIND" "$OUT"
+OXI_DEMO_CAPTURE="$OUT/$KIND.png" OXI_DEMO_WINDOW_SIZE=1200x800 \
+  target/debug/oxi --screenshot-demo "$KIND" "$OUT"
 ```
 
-Ready means the marker file exists and the PNG is non-empty. Each run gets a
-throwaway data root in `$TMPDIR/quill-demo-<pid>`, so it never touches the
-user's real Quill settings or accounts.
+The demo writes a PNG and an `.oxi-ready-<kind>` marker. It uses its own
+temporary data directory.
 
 ## Doctor
 
 Before driving, and whenever output looks off:
 
 ```bash
-"$OUT/quill" --screenshot-demo no-such-kind "$OUT" 2>&1 | head -3   # lists every kind; exit 2
+target/debug/oxi --screenshot-demo no-such-kind "$OUT" 2>&1 | head -3   # lists every kind; exit 2
 pgrep -fl -- "--screenshot-demo"                                   # no stale demo windows
-df -h / /Volumes/Idan1TB | tail -2                                  # 30 GB floor on both
+df -h .
 ```
 
 If the kind list does not include the demo you expect, the binary is stale or
@@ -61,7 +57,7 @@ exists, add a `DemoSpec` next to the feature's code with `register_demos!`
 (src/ui/screenshot_demo.rs) only when it will be reused; otherwise drive an
 existing one with input.
 
-Scripted input, `QUILL_DEMO_CLICK` (window points, `;`-separated, run in
+Scripted input, `OXI_DEMO_CLICK` (window points, `;`-separated, run in
 order after the window is ready):
 
 | Step | Meaning |
@@ -79,11 +75,11 @@ order after the window is ready):
 | `z:x,y,delta` | one trackpad pinch centred on the point (positive `delta` zooms in) |
 | `p:ms` | pause |
 
-Other switches: `QUILL_DEMO_THEME=dark|high-contrast`,
-`QUILL_DEMO_WINDOW_SIZE=WxH`, `QUILL_DEMO_LINGER_MS`,
-`QUILL_DEMO_CAPTURE_WINDOWS=1` (also writes `<png>.window<N>.png` for PiP and
-call windows), `QUILL_DEMO_CLICK_LOG=path`. Feature-specific `QUILL_DEMO_*`
-flags are documented in the demo file that reads them (`rg QUILL_DEMO_ src`).
+Other switches: `OXI_DEMO_THEME=dark|high-contrast`,
+`OXI_DEMO_WINDOW_SIZE=WxH`, `OXI_DEMO_LINGER_MS`,
+`OXI_DEMO_CAPTURE_WINDOWS=1` (also writes `<png>.window<N>.png` for PiP and
+call windows), `OXI_DEMO_CLICK_LOG=path`. Feature-specific `OXI_DEMO_*`
+flags are documented in the demo file that reads them (`rg OXI_DEMO_ src`).
 
 Coordinates are logical points; the PNG is 2x on Retina. Find a target's point
 by reading the PNG and halving pixel positions. Crop with
@@ -94,7 +90,7 @@ by reading the PNG and halving pixel positions. Crop with
 A proof is the PNG of the state after the user action, read back with the Read
 tool and checked against the feature's expected end state, in light and dark.
 For a click path, capture before and after (two runs, one without
-`QUILL_DEMO_CLICK`). State in the report what the capture could not show:
+`OXI_DEMO_CLICK`). State in the report what the capture could not show:
 real TDLib data, OS full screen, real video decode on other platforms, sound.
 
 Evidence stays in `$OUT` for the review. Never commit screenshots and never

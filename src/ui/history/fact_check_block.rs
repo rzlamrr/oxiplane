@@ -4,16 +4,16 @@
 //! a chevron to expand, and, expanded, the footer naming the assigning
 //! country. "what's this?" explains the block in the status line.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::message_text::fact_check_text;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{HistoryMessage, Session};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{HistoryMessage, Session};
 
 /// tdesktop `kFactcheckCollapsedLines`.
 const COLLAPSED_LINES: f32 = 3.;
@@ -47,7 +47,7 @@ pub(in crate::ui) fn fact_check_block(
     revealed: &crate::ui::message_text::revealed::Revealed,
     font: Pixels,
     session: Option<&Session>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let check = message.extras.fact_check.as_ref()?;
     let (chat_id, message_id) = (message.chat_id, message.id);
@@ -163,7 +163,7 @@ pub(in crate::ui) fn fact_check_block(
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The chevron: expand or collapse one message's fact check.
     pub(in crate::ui) fn toggle_fact_check(
         &mut self,

@@ -40,8 +40,8 @@ impl Forum {
     /// No interface animations: a new row would otherwise rise into place
     /// on the wall clock.
     fn still(&mut self) {
-        quill::power_saving::isolate_for_tests();
-        quill::power_saving::set(quill::power_saving::Flag::Animations.bit());
+        oxi::power_saving::isolate_for_tests();
+        oxi::power_saving::set(oxi::power_saving::Flag::Animations.bit());
         self.vcx.update(|_, cx| cx.set_reduce_motion(true));
     }
 

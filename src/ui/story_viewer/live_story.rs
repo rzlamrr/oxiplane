@@ -17,13 +17,13 @@ use crate::ui::media_panel::PanelTab;
 use crate::ui::status_note::StatusNote;
 use crate::ui::stories_state::PanelKind;
 use gpui_kit::component::slider::{SliderEvent, SliderState};
-use quill::calls::engine::StreamState;
-use quill::lang::trn_with;
-use quill::live_story::{DEFAULT_STARS, QUICK_STARS, comment_text};
-use quill::paid_reaction::{SLIDER_STEPS, amount_for_step, step_for_amount};
-use quill::premium_hub::group_digits;
-use quill::state::{Session, unix_ms_now};
-use quill::telegram::envelope::StoryContentView;
+use oxi::calls::engine::StreamState;
+use oxi::lang::trn_with;
+use oxi::live_story::{DEFAULT_STARS, QUICK_STARS, comment_text};
+use oxi::paid_reaction::{SLIDER_STEPS, amount_for_step, step_for_amount};
+use oxi::premium_hub::group_digits;
+use oxi::state::{Session, unix_ms_now};
+use oxi::telegram::envelope::StoryContentView;
 
 /// The live story under the viewer: `(poster, story)` when the current
 /// item is one.
@@ -32,7 +32,7 @@ pub(super) fn live_item(item: Option<&StoryViewerItem>) -> Option<(ChatId, i32)>
         .map(|item| (item.chat_id, item.story_id))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The live story to be watching: the one the viewer shows, else the
     /// one in Picture-in-Picture.
     pub(super) fn live_story_target(&self) -> Option<(ChatId, i32)> {
@@ -352,7 +352,7 @@ impl QuillApp {
             .as_mut()
             .and_then(|s| s.stories.live.as_mut())
         {
-            live.pending_reaction = Some(quill::live_story::PendingLiveReaction::add(
+            live.pending_reaction = Some(oxi::live_story::PendingLiveReaction::add(
                 live.pending_reaction,
                 stars,
                 now,
@@ -362,15 +362,15 @@ impl QuillApp {
     }
 
     /// Not enough Stars (tdesktop `MaybeRequestBalanceIncrease`): "N Stars
-    /// Needed" and Quill's Stars top-up, the Stars box with its packs open.
+    /// Needed" and Oxiplane's Stars top-up, the Stars box with its packs open.
     /// The comment or reaction stays for another try once the balance is
     /// up.
     /// Whether the top-up opened (it is refused for an agent's input).
     fn live_top_up(&mut self, stars: i64, cx: &mut Context<Self>) -> bool {
         // The Stars box is a payment surface: refused for an agent's input
         // (`open_stars` would say the same), and nothing opens behind it.
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Payments,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Payments,
         ) {
             return false;
         }
@@ -584,12 +584,12 @@ impl QuillApp {
             );
             match result {
                 Ok(()) => {}
-                Err(quill::connect::LiveDeleteFailed::Delete(_)) => {
+                Err(oxi::connect::LiveDeleteFailed::Delete(_)) => {
                     self.set_note(StatusNote::error(tr(
                         keys::Q_MEDIA_COULD_NOT_SEND_THE_REQUEST,
                     )));
                 }
-                Err(quill::connect::LiveDeleteFailed::Ban(_)) => self.surface_live_note(),
+                Err(oxi::connect::LiveDeleteFailed::Ban(_)) => self.surface_live_note(),
             }
         } else if let Some(call) = self
             .demo_session

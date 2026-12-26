@@ -133,7 +133,7 @@ impl AccountGrants {
         }
     }
 
-    /// The grants as agents read them (`quill_status`, `quill://grants`):
+    /// The grants as agents read them (`oxi_status`, `oxi://grants`):
     /// each class with All chats counted, as calls are checked.
     pub fn describe(&self) -> serde_json::Value {
         let word = |scope: Option<Scope>| scope.map_or("off", Scope::as_str);
@@ -195,7 +195,7 @@ fn load() -> BTreeMap<String, AccountGrants> {
         .unwrap_or_default()
 }
 
-/// The account Quill has open: the one agents' tools and the window driver
+/// The account Oxiplane has open: the one agents' tools and the window driver
 /// act on.
 pub fn open_account() -> AccountKey {
     crate::settings::safe_app_root()
@@ -339,7 +339,7 @@ fn change_all_saving(
         accounts: all.clone(),
     });
     if let Err(err) = &saved {
-        eprintln!("quill: could not save {GRANTS_FILE}: {err}");
+        eprintln!("oxi: could not save {GRANTS_FILE}: {err}");
         if direction == Direction::Widen {
             return Err(SaveError(err.clone()));
         }

@@ -124,7 +124,7 @@ pub fn fragment_url(delivery: &CodeDelivery) -> Option<&str> {
         .then_some(delivery.detail.url.as_str())
 }
 
-/// Explainer for `authorizationStateWaitPremiumPurchase`. Quill never takes
+/// Explainer for `authorizationStateWaitPremiumPurchase`. Oxiplane never takes
 /// the purchase, so this only says what Telegram asks and where to go.
 pub fn premium_explainer(premium_day_count: i32) -> String {
     let grant = if premium_day_count > 0 {

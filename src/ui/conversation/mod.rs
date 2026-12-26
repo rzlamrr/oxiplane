@@ -1,7 +1,7 @@
 //! conversation header, typing indicators.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, QuillApp, pane_placeholder};
+use super::app::{PaneMode, OxiApp, pane_placeholder};
 use super::group_panels::SupergroupHeaderExtras;
 use super::history::HistoryShared;
 use super::history::{album_history_row, history_skeleton, session_history_row};
@@ -17,17 +17,17 @@ use gpui_kit::gpui::StyleRefinement;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::poll::chat_allows_polls;
-use quill::state::{
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::poll::chat_allows_polls;
+use oxi::state::{
     ChatSearchJump, ChatSummary, HistoryMessage, InfoPanelTarget, OutboxReceiptView, Session,
 };
-use quill::subsection_tabs::SubsectionTabsMode;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{ChatKind, MessageContent, MessageSender};
+use oxi::subsection_tabs::SubsectionTabsMode;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{ChatKind, MessageContent, MessageSender};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
@@ -45,7 +45,7 @@ pub(super) fn apply_ready_typing(session: &mut Session, sink: &Arc<MemorySink>, 
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn conversation_header(
         &self,
         title: &str,
@@ -149,7 +149,7 @@ impl QuillApp {
         });
         // Peer activity line: typing wins over other actions, as in
         // tdesktop's `SendActionPainter`.
-        let activity_line: Option<quill::state::ActivityLine> =
+        let activity_line: Option<oxi::state::ActivityLine> =
             actions.and_then(|(chat_id, _, _, _)| {
                 self.session()
                     .and_then(|s| s.chats.get(&chat_id.0))
@@ -178,7 +178,7 @@ impl QuillApp {
         let meta_line = extras.as_ref().and_then(|ex| {
             let mut meta: Vec<String> = Vec::new();
             if let Some(count) = ex.member_count.filter(|count| *count > 0) {
-                let line = quill::inline_members::member_status_line(
+                let line = oxi::inline_members::member_status_line(
                     count,
                     ex.is_channel,
                     ex.online_count,
@@ -202,7 +202,7 @@ impl QuillApp {
             Some(
                 activity_line
                     .as_ref()
-                    .map_or(quill::state::ActivityIndicator::Dots, |l| l.indicator),
+                    .map_or(oxi::state::ActivityIndicator::Dots, |l| l.indicator),
             )
         } else {
             None
@@ -397,7 +397,7 @@ fn unread_divider(
     wide: bool,
     a11y_focused: bool,
     probe: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
-    metrics: &quill::layout_style::ChromeMetrics,
+    metrics: &oxi::layout_style::ChromeMetrics,
     cx: &App,
 ) -> impl IntoElement {
     let text = tr(keys::UNREAD_BAR_SOME);
@@ -432,7 +432,7 @@ fn unread_divider(
 
 /// Centered local-day pill between history rows ("Today", "12 March").
 /// Clicking it opens the "Jump to date" calendar, like tdesktop.
-pub(in crate::ui) fn day_separator(label: &str, cx: &mut Context<QuillApp>) -> impl IntoElement {
+pub(in crate::ui) fn day_separator(label: &str, cx: &mut Context<OxiApp>) -> impl IntoElement {
     div()
         .w_full()
         .flex()
@@ -443,7 +443,7 @@ pub(in crate::ui) fn day_separator(label: &str, cx: &mut Context<QuillApp>) -> i
 }
 
 /// A day pill that opens the calendar box.
-pub(super) fn date_pill_button(label: &str, cx: &mut Context<QuillApp>) -> Stateful<Div> {
+pub(super) fn date_pill_button(label: &str, cx: &mut Context<OxiApp>) -> Stateful<Div> {
     pill_label(label, cx)
         .cursor_pointer()
         .on_click(cx.listener(|this, _, _, cx| this.open_jump_date_ui(cx)))
@@ -466,7 +466,7 @@ pub(in crate::ui) fn pill_label(label: &str, cx: &App) -> Stateful<Div> {
         .child(label.to_string())
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Report the history rows whose bottom edge was on screen at the last
     /// paint as seen (`viewMessages` through the driver), so only messages
     /// the reader could see are marked read. Skipped while the window is inactive —
@@ -517,9 +517,9 @@ impl QuillApp {
         }
         // Before `viewMessages`, while the rows still count as unread: an
         // incoming lone emoji plays its interaction effect as it is read.
-        let paused = quill::power_saving::on(quill::power_saving::Flag::EmojiChat);
+        let paused = oxi::power_saving::on(oxi::power_saving::Flag::EmojiChat);
         if let Some(live) = self.live.as_mut() {
-            let now_ms = quill::state::unix_ms_now();
+            let now_ms = oxi::state::unix_ms_now();
             let _ = live
                 .driver
                 .autoplay_emoji_effects(chat_id, &ids, paused, now_ms);
@@ -548,7 +548,7 @@ impl QuillApp {
     }
 }
 
-/// Which part of the conversation column `QuillApp::conversation` builds.
+/// Which part of the conversation column `OxiApp::conversation` builds.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum ConversationPart {
     /// Call bars, history, bottom tabs and banners: all but the composer.
@@ -599,7 +599,7 @@ mod bottom_align_tests;
 #[path = "thread_root_jump_tests.rs"]
 mod thread_root_jump_tests;
 
-impl QuillApp {
+impl OxiApp {
     /// A note in place of a topic's history: Classic's placeholder, or a
     /// service bubble over cards (`chrome::history_parts::pane_note`).
     pub(super) fn pane_note(

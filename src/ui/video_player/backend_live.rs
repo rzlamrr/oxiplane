@@ -41,9 +41,9 @@ use super::transport::{BackendStatus, FeedEnd, LiveStatus, Want};
 use super::{Backend, ErrorKind, Picture, PlayerError, Present, Pulled, Purpose, VideoPlayer};
 use crate::ui::inline_video::INLINE_MAX_EDGE;
 use gpui_kit::*;
-use quill::calls::live_video::convert::{mirror_raster, paused_raster};
-use quill::calls::live_video::{LiveEnd, LiveFrame, LiveSink, LiveSnapshot, LiveState};
-use quill::clock::Instant;
+use oxi::calls::live_video::convert::{mirror_raster, paused_raster};
+use oxi::calls::live_video::{LiveEnd, LiveFrame, LiveSink, LiveSnapshot, LiveState};
+use oxi::clock::Instant;
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::rc::{Rc, Weak};
@@ -168,7 +168,7 @@ fn large(frame: &LiveFrame) -> bool {
 }
 
 /// A converted frame, its sequence number and what converting it took
-/// (the `QUILL_TRACE_VIDEO` `VF` line).
+/// (the `OXI_TRACE_VIDEO` `VF` line).
 pub(super) struct Landed {
     pub(super) seq: u64,
     pub(super) prepared: Prepared,
@@ -612,7 +612,7 @@ impl Drop for LiveCore {
 
 /// Screenshot captures convert every frame at once.
 fn capture_mode() -> bool {
-    cfg!(feature = "demo-capture") && std::env::var_os("QUILL_DEMO_CAPTURE").is_some()
+    cfg!(feature = "demo-capture") && std::env::var_os("OXI_DEMO_CAPTURE").is_some()
 }
 
 struct LiveBackend {

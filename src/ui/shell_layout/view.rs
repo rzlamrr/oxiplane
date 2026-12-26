@@ -1,4 +1,4 @@
-//! `QuillApp` side of the main window's columns: the inputs read from
+//! `OxiApp` side of the main window's columns: the inputs read from
 //! state, the shell row built from [`ShellLayout`], and the chat header's
 //! back button for one-column windows.
 
@@ -7,18 +7,18 @@ use super::{
     SHARED_MEDIA_PANEL_WIDTH, ShellInput, ShellLayout, chat_pane_width, max_list_width,
     shell_layout,
 };
-use crate::ui::app::{PaneMode, QuillApp};
+use crate::ui::app::{PaneMode, OxiApp};
 use crate::ui::navigation::SidebarResize;
 use crate::ui::panel_reveal::PanelSet;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::auth::AuthView;
-use quill::lang::{keys, tr};
-use quill::state::ForumColumn;
+use oxi::auth::AuthView;
+use oxi::lang::{keys, tr};
+use oxi::state::ForumColumn;
 
-impl QuillApp {
+impl OxiApp {
     /// The main window's columns this frame.
     pub(in crate::ui) fn shell_layout(&self) -> ShellLayout {
         shell_layout(self.shell_input())
@@ -110,7 +110,7 @@ impl QuillApp {
     }
 
     /// The info panel that is open (not one sliding out after it closed).
-    pub(in crate::ui) fn open_info_target(&self) -> Option<quill::state::InfoPanelTarget> {
+    pub(in crate::ui) fn open_info_target(&self) -> Option<oxi::state::InfoPanelTarget> {
         self.open_panels().info
     }
 
@@ -187,7 +187,7 @@ impl QuillApp {
         let row = div()
             .id("side-panels")
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_PANELS)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_PANELS)
             .flex()
             .h_full()
             .children(panels);
@@ -216,7 +216,7 @@ impl QuillApp {
             pane => Some(self.forum_column_view(open, pane, cx)),
         };
         div()
-            .id("quill-shell")
+            .id("oxi-shell")
             .relative()
             .flex()
             .flex_1()

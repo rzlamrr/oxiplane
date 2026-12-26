@@ -3,15 +3,15 @@
 //! under the toggle, standard emoji only, and a picked emoji goes in at the
 //! cursor.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::media_panel::{PanelMode, PanelTab};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::{Selectable, Sizable};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// The emoji panel is open for the Edit box's name field. Only the
     /// main window draws the box, so a chat window's panel is never its.
     pub(in crate::ui) fn group_title_emoji_active(&self) -> bool {

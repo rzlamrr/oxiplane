@@ -1,4 +1,4 @@
-//! Quill's own call tones, synthesized in code (48 kHz mono `f32` PCM).
+//! Oxiplane's own call tones, synthesized in code (48 kHz mono `f32` PCM).
 //!
 //! Telegram's call sounds are GPL and can't ship in an MIT app, and the
 //! system sounds differ per OS, so every platform plays these. Pure maths,
@@ -167,14 +167,14 @@ mod tests {
         ]
     }
 
-    /// Dev tool, not run by default: `cargo test --features ui --bin quill
+    /// Dev tool, not run by default: `cargo test --features ui --bin oxi
     /// export_wavs -- --ignored` writes every tone as a 16-bit WAV into
-    /// `$QUILL_TONES_OUT` (looping tones as two cycles with their gap).
+    /// `$OXI_TONES_OUT` (looping tones as two cycles with their gap).
     #[test]
     #[ignore = "writes files for listening"]
     fn export_wavs() {
         use super::{INCOMING_GAP_MS, RINGBACK_GAP_MS};
-        let Some(dir) = std::env::var_os("QUILL_TONES_OUT") else {
+        let Some(dir) = std::env::var_os("OXI_TONES_OUT") else {
             return;
         };
         let twice = |tone: Vec<f32>, gap_ms: u64| {

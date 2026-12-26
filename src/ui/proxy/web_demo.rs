@@ -5,24 +5,24 @@
 
 use super::*;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
-use quill::proxy::ProxyState;
+use oxi::proxy::ProxyState;
 
 register_demos![
     DemoSpec::chats(
         "ready-proxy-web-list",
         "screenshot demo — the proxy list with a web proxy in use"
     )
-    .setup(QuillApp::demo_proxy_web_list),
+    .setup(OxiApp::demo_proxy_web_list),
     DemoSpec::chats(
         "ready-proxy-web-unhosted",
         "screenshot demo — a web proxy in use where no web view can run"
     )
-    .setup(QuillApp::demo_proxy_web_unhosted),
+    .setup(OxiApp::demo_proxy_web_unhosted),
     DemoSpec::chats(
         "ready-proxy-web-form",
         "screenshot demo — the proxy box with the WEB type"
     )
-    .setup(QuillApp::demo_proxy_web_form),
+    .setup(OxiApp::demo_proxy_web_form),
 ];
 
 /// A made-up secret for the demo (assembled at runtime).
@@ -40,7 +40,7 @@ fn entry(id: i32, enabled: bool, draft: ProxyDraft) -> ProxyEntry {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_proxy_web_list(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.demo_proxy_web_rows(true, cx);
     }
@@ -57,7 +57,7 @@ impl QuillApp {
         mtproto.server = "mt.example.net".into();
         mtproto.port = 443;
         mtproto.secret = demo_secret();
-        let web = ProxyDraft::web("relay.example.com/quill", &demo_secret())
+        let web = ProxyDraft::web("relay.example.com/oxi", &demo_secret())
             .validated()
             .unwrap_or_else(|_| ProxyDraft::empty(ProxyKind::Web));
         if let Some(session) = self.demo_session.as_mut() {
@@ -68,14 +68,14 @@ impl QuillApp {
                     entry(3, true, web),
                 ]),
                 // The live client gets this from its carrier host.
-                carriers: quill::proxy_carrier::Carriers {
+                carriers: oxi::proxy_carrier::Carriers {
                     hosting,
                     ..Default::default()
                 },
                 ..ProxyState::default()
             };
         }
-        self.open_settings(Some(quill::settings_catalog::Page::Connection), cx);
+        self.open_settings(Some(oxi::settings_catalog::Page::Connection), cx);
         cx.notify();
     }
 
@@ -84,7 +84,7 @@ impl QuillApp {
         if let Some(editor) = self.settings.proxy.editor.as_mut() {
             editor.kind = ProxyKind::Web;
             editor.web_host.update(cx, |input, cx| {
-                input.set_value("relay.example.com/quill", window, cx)
+                input.set_value("relay.example.com/oxi", window, cx)
             });
             editor
                 .secret

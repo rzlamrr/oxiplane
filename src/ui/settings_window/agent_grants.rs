@@ -2,11 +2,11 @@
 //! for, the default for each class of chat, contacts, the chats the user
 //! added (with when an agent last used each) and "Add a chat". The rows
 //! read the access summary on every render and write through
-//! `QuillApp::choose_agent_scope` and friends; "All other chats" opens the
+//! `OxiApp::choose_agent_scope` and friends; "All other chats" opens the
 //! consent dialog first (`ui/agent_dialogs.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::agent_access::{action_row, empty_line};
 use super::agent_page::Spot;
 use super::rows::{group, switch_row};
@@ -19,11 +19,11 @@ use gpui_kit::component::select::Select;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::grants::{self, ChatClass, ChatGrant, Scope};
-use quill::agent::summary::{AccessSummary, AddedChat};
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{chat_list_stamp, civil_local};
+use oxi::agent::grants::{self, ChatClass, ChatGrant, Scope};
+use oxi::agent::summary::{AccessSummary, AddedChat};
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{chat_list_stamp, civil_local};
 
 /// The segments of a scope control, in order.
 const SCOPES: [(&str, Option<Scope>); 3] = [
@@ -65,7 +65,7 @@ fn scope_source(grants: &grants::AccountGrants, chat_id: i64, class: ChatClass) 
     ))
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn agent_chats_section(
         &self,
         summary: &AccessSummary,
@@ -383,7 +383,7 @@ impl QuillApp {
     /// The account the grants below belong to, as a menu button.
     fn agent_account_row(
         &self,
-        accounts: &[quill::settings::AccountRecord],
+        accounts: &[oxi::settings::AccountRecord],
         selected: &AccountKey,
         cx: &mut Context<Self>,
     ) -> AnyElement {
@@ -464,8 +464,8 @@ fn grant_row(
 fn scope_control(
     id: String,
     current: Option<Scope>,
-    on_pick: impl Fn(&mut QuillApp, Option<Scope>, &mut Context<QuillApp>) + 'static,
-    cx: &mut Context<QuillApp>,
+    on_pick: impl Fn(&mut OxiApp, Option<Scope>, &mut Context<OxiApp>) + 'static,
+    cx: &mut Context<OxiApp>,
 ) -> ButtonGroup {
     let segments = SCOPES.iter().map(|&(name, scope)| {
         Button::new(SharedString::from(format!("{id}-{name}")))

@@ -3,16 +3,16 @@
 //! text field; an empty text removes the fact check.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -28,7 +28,7 @@ pub(super) struct FactCheckDialog {
     pub(super) input: Entity<TextareaState>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the dialog for a message (`existing` is its current fact check).
     pub(super) fn open_fact_check(
         &mut self,
@@ -113,7 +113,7 @@ impl QuillApp {
                         .map(|check| check.country_code.clone())
                         .unwrap_or_default();
                     message.extras.fact_check = (!text.is_empty()).then(|| {
-                        quill::telegram::envelope::FactCheck::plain(text.clone(), country)
+                        oxi::telegram::envelope::FactCheck::plain(text.clone(), country)
                     });
                 }
                 self.set_note(StatusNote::silent(tr(keys::Q_MISC_FACT_CHECK_SAVED_DEMO)));
@@ -126,13 +126,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_fact_check_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::FactCheck, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::FactCheck, |this, _, cx| {
                 this.close_fact_check(cx);
             });
         app.update(cx, |this, cx| {
@@ -207,7 +207,7 @@ crate::ui::shell::register_dialogs! {
     FactCheck => DialogSpec::new(
         5400,
         |app| app.message_ui.fact_check_dialog.is_some(),
-        QuillApp::build_fact_check_dialog,
+        OxiApp::build_fact_check_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_fact_check(cx)),

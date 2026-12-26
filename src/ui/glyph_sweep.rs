@@ -1,4 +1,4 @@
-//! Glyphs a window no longer draws leave the GPU once Quill goes idle: color
+//! Glyphs a window no longer draws leave the GPU once Oxiplane goes idle: color
 //! emoji first, text glyphs only when many have piled up.
 //!
 //! GPUI rasterizes each emoji once per size and keeps the tile in the

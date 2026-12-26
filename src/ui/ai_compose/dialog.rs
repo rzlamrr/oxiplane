@@ -4,8 +4,8 @@
 
 use super::pill_radius;
 use crate::ui::ai_compose_state::AiComposeView;
-use crate::ui::app::QuillApp;
-use crate::ui::shell::{DialogKind, QuillShell, dialog_heading, scrollable_dialog_content};
+use crate::ui::app::OxiApp;
+use crate::ui::shell::{DialogKind, OxiShell, dialog_heading, scrollable_dialog_content};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -14,8 +14,8 @@ use gpui_kit::component::tag::Tag;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ai_compose::FooterAction;
-use quill::lang::{keys, tr};
+use oxi::ai_compose::FooterAction;
+use oxi::lang::{keys, tr};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -24,15 +24,15 @@ const LIMIT_BADGE: &str = "x50";
 
 const CLOSE_BUTTON_ROOM: f32 = 28.;
 
-impl QuillApp {
+impl OxiApp {
     fn build_ai_compose_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::AiCompose, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::AiCompose, |this, _, cx| {
                 this.ai_compose_dismissed(cx);
             });
         app.update(cx, |this, cx| {
@@ -179,7 +179,7 @@ impl QuillApp {
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.close_ai_compose(cx);
                         this.open_premium_at(
-                            quill::premium_hub::PremiumFeature::TextComposition,
+                            oxi::premium_hub::PremiumFeature::TextComposition,
                             cx,
                         );
                         this.close_kit_dialog_if_done(DialogKind::AiCompose, window, cx);
@@ -245,7 +245,7 @@ crate::ui::shell::register_dialogs! {
     AiCompose => DialogSpec::new(
         7720,
         |app| app.ai_compose.open.is_some(),
-        QuillApp::build_ai_compose_dialog,
+        OxiApp::build_ai_compose_dialog,
     )
     .close(|app, _, cx| app.close_ai_compose(cx)),
 }

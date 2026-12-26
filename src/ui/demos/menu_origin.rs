@@ -1,4 +1,4 @@
-//! Screenshot demo: the message menu's origin rows. `QUILL_DEMO_ORIGIN` picks
+//! Screenshot demo: the message menu's origin rows. `OXI_DEMO_ORIGIN` picks
 //! the open chat: `forward` (a forwarded message), `gift` (a gift service
 //! message you sent), `replies` (the Replies chat) or `times` (messages from
 //! 2024, from earlier this year and from today, the last one edited: day
@@ -6,11 +6,11 @@
 //! of the last message with its read time; `read-hidden` does the same with
 //! your read time hidden ("show when").
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ids::MessageId;
-use quill::state::Session;
+use oxi::ids::MessageId;
+use oxi::state::Session;
 
 use crate::ui::message_menu_ui::origin_rows::{FORWARD_CHAT, GIFT_CHAT, REPLIES_CHAT, TIMES_CHAT};
 
@@ -21,13 +21,13 @@ register_demos![
         "ready-origin-menus",
         "screenshot demo — message menu over a forward, a gift and a reply in the Replies chat (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_origin_menus),
+    .setup(OxiApp::demo_origin_menus),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_origin_menus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         use std::sync::atomic::Ordering;
-        let mode = std::env::var("QUILL_DEMO_ORIGIN").unwrap_or_else(|_| "forward".into());
+        let mode = std::env::var("OXI_DEMO_ORIGIN").unwrap_or_else(|_| "forward".into());
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_origin_menus(session, &self.demo_ui.sink, &self.demo_ui.seq);
@@ -39,10 +39,10 @@ impl QuillApp {
             });
         }
         let read = match mode.as_str() {
-            "times-menu" => Some(quill::telegram::envelope::MessageReadDate::Read(
+            "times-menu" => Some(oxi::telegram::envelope::MessageReadDate::Read(
                 1_773_504_420,
             )),
-            "read-hidden" => Some(quill::telegram::envelope::MessageReadDate::MyPrivacyRestricted),
+            "read-hidden" => Some(oxi::telegram::envelope::MessageReadDate::MyPrivacyRestricted),
             _ => None,
         };
         if let Some(read) = read {
@@ -60,8 +60,8 @@ impl QuillApp {
                 );
                 if let Some(session) = this.demo_session.as_mut() {
                     let mut audience =
-                        quill::state::MessageAudience::new(TIMES_CHAT, MessageId(71));
-                    audience.read_date = quill::state::Audience::Ready(read);
+                        oxi::state::MessageAudience::new(TIMES_CHAT, MessageId(71));
+                    audience.read_date = oxi::state::Audience::Ready(read);
                     session.messages.message_audience = Some(audience);
                 }
                 cx.notify();
@@ -73,11 +73,11 @@ impl QuillApp {
 
 fn apply_origin_menus(
     session: &mut Session,
-    sink: &std::sync::Arc<quill::diagnostics::MemorySink>,
+    sink: &std::sync::Arc<oxi::diagnostics::MemorySink>,
     seq: &std::sync::atomic::AtomicU64,
 ) {
-    use quill::diagnostics::DiagnosticSink;
-    use quill::telegram::client::copy_and_parse;
+    use oxi::diagnostics::DiagnosticSink;
+    use oxi::telegram::client::copy_and_parse;
     let dyn_sink: std::sync::Arc<dyn DiagnosticSink> = sink.clone();
     let text = |value: &str| {
         format!(
@@ -133,7 +133,7 @@ fn apply_origin_menus(
             .split('|')
             .map(str::to_string),
     );
-    let now = quill::local_time::now_unix();
+    let now = oxi::local_time::now_unix();
     let sample = |id: i64, date: i64, edit_date: i64, value: &str| {
         format!(
             r#"{{"@type":"updateNewMessage","message":{{"id":{id},"chat_id":{chat},"sender_id":{{"@type":"messageSenderUser","user_id":{chat}}},"is_outgoing":false,"date":{date},"edit_date":{edit_date},"content":{}}}}}"#,

@@ -6,7 +6,7 @@
 //! Telegram Desktop's behaviour, described: docs/decisions/message-widgets.md.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::owned_image::OwnedImage;
 use super::status_note::StatusNote;
 use super::widget_runtime::{AreaName, Launch, LinkKind, Runtime, RuntimeEvent, WIDGETS};
@@ -15,29 +15,29 @@ use super::widgets_state::{
     WidgetStorage, prune_hidden, write_pending,
 };
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr_with};
-use quill::message_widget::storage;
-use quill::message_widget::surface::{ContentSafeArea, Surface};
-use quill::message_widget::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr_with};
+use oxi::message_widget::storage;
+use oxi::message_widget::surface::{ContentSafeArea, Surface};
+use oxi::message_widget::{
     Lifecycle, PoolEntry, QueryOutcome, WidgetAnswer, WidgetKey, capacity, card_width,
     initial_height, victim,
 };
 
-use quill::clock::Instant;
-use quill::telegram::envelope::{ChatKind, MessageContent, WidgetContent};
+use oxi::clock::Instant;
+use oxi::telegram::envelope::{ChatKind, MessageContent, WidgetContent};
 use std::time::Duration;
 
 /// Storage writes wait this long for more (Telegram Desktop's debounce).
 const SAVE_AFTER: Duration = Duration::from_secs(1);
 
 impl super::on_screen::Farewell for super::widgets_state::WidgetsUi {
-    fn farewell(app: &mut QuillApp, _window: &mut Window, _cx: &mut Context<QuillApp>) {
+    fn farewell(app: &mut OxiApp, _window: &mut Window, _cx: &mut Context<OxiApp>) {
         app.save_widget_storage();
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The widget message `key` and its content, from the session.
     fn widget_message(&self, key: WidgetKey) -> Option<(&WidgetContent, bool)> {
         let WidgetKey::Message {
@@ -83,8 +83,8 @@ impl QuillApp {
         if self.widgets.storage == WidgetStorage::Forgotten {
             return None;
         }
-        let root = quill::settings::safe_app_root()?;
-        Some(quill::account_data::widget_dir(
+        let root = oxi::settings::safe_app_root()?;
+        Some(oxi::account_data::widget_dir(
             &root,
             &self.web_app_account(),
         ))
@@ -517,7 +517,7 @@ impl QuillApp {
             "width": entry.presence.width().max(1.0),
             "dpr": dpr,
             "visible": entry.presence.is_shown(),
-            "locale": quill::lang::current_pack_id(),
+            "locale": oxi::lang::current_pack_id(),
             "theme": serde_json::from_str::<serde_json::Value>(&theme).unwrap_or_default(),
             "storage": {"local": entry.stored.local, "session": session_area},
             "data": {"chatData": chat_data, "publicData": entry.polled.clone().unwrap_or(public_data)},
@@ -733,7 +733,7 @@ impl QuillApp {
                         {
                             live.runtime.respond(
                                 token,
-                                Err(quill::message_widget::QueryFailure::Failed.code()),
+                                Err(oxi::message_widget::QueryFailure::Failed.code()),
                             );
                         }
                     }
@@ -816,7 +816,7 @@ impl QuillApp {
                             entry.polled = Some(data);
                             period
                         }
-                        None => quill::message_widget::DEFAULT_POLL_PERIOD,
+                        None => oxi::message_widget::DEFAULT_POLL_PERIOD,
                     };
                     entry.poll = Poll::Due(Instant::now() + period);
                 }
@@ -826,12 +826,12 @@ impl QuillApp {
         self.schedule_widget_polls(cx);
     }
 
-    /// The answer to Quill's query `request`, for the runtime that asked:
+    /// The answer to Oxiplane's query `request`, for the runtime that asked:
     /// dropped when that runtime is gone (a restart starts a new list).
     fn answer_widget_query(
         &mut self,
         key: WidgetKey,
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         outcome: Result<String, i32>,
     ) {
         let Some(entry) = self.widgets.entries.get_mut(&key) else {
@@ -874,7 +874,7 @@ impl QuillApp {
             .collect();
         for key in dropped {
             if let Some(entry) = self.widgets.entries.get_mut(&key) {
-                entry.poll = Poll::Due(now + quill::message_widget::DEFAULT_POLL_PERIOD);
+                entry.poll = Poll::Due(now + oxi::message_widget::DEFAULT_POLL_PERIOD);
             }
         }
         let due: Vec<WidgetKey> = self
@@ -895,7 +895,7 @@ impl QuillApp {
                         request,
                         asked: now,
                     },
-                    None => Poll::Due(now + quill::message_widget::DEFAULT_POLL_PERIOD),
+                    None => Poll::Due(now + oxi::message_widget::DEFAULT_POLL_PERIOD),
                 };
             }
         }
@@ -909,7 +909,7 @@ impl QuillApp {
                 // Looked at again when a normal poll period has passed
                 // without the answer.
                 Poll::Asking { asked, .. } => {
-                    let period = quill::message_widget::DEFAULT_POLL_PERIOD;
+                    let period = oxi::message_widget::DEFAULT_POLL_PERIOD;
                     asked
                         .checked_add(period)
                         .filter(|look| *look > now)
@@ -960,7 +960,7 @@ impl QuillApp {
     /// still had to write goes nowhere (the account's goodbye would write it
     /// back), and `sessionStorage` goes with them. The runtimes go too: a
     /// live one would report storage or a height and write the folder back.
-    pub(super) fn forget_widget_storage(&mut self, account: &quill::ids::AccountKey) {
+    pub(super) fn forget_widget_storage(&mut self, account: &oxi::ids::AccountKey) {
         if self.web_app_account() != account.to_string() {
             return;
         }

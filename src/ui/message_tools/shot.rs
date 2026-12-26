@@ -4,14 +4,14 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::shot_picture::{self, CARD_TAG, ShotFrame};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::conversation::day_separator;
 use crate::ui::conversation::row_build::RowBuild;
 use crate::ui::conversation::row_chrome::ChromeInputs;
 use crate::ui::history::CornerActions;
 use crate::ui::history_anchor::HistoryMeasure;
 use crate::ui::history_row::HistoryRow;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use crate::ui::wallpaper::paint_wallpaper;
 use crate::ui::wallpaper_cache::Slot;
@@ -20,13 +20,13 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::bubble_layout::HistoryWidth;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{Key, keys, tr};
-use quill::oxi::tools::{self, ToolPrefs};
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::MessageContent;
-use quill::text::{TextEntity, TextEntityKind};
+use oxi::bubble_layout::HistoryWidth;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{Key, keys, tr};
+use oxi::oxi::tools::{self, ToolPrefs};
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::MessageContent;
+use oxi::text::{TextEntity, TextEntityKind};
 
 /// The card's width: a history just wide enough for a whole bubble beside a
 /// sender photo.
@@ -136,7 +136,7 @@ fn reveal(content: &mut MessageContent) {
 
 /// The name a saved shot starts with.
 fn file_name(unix: i64) -> String {
-    let time = quill::local_time::civil_local(unix);
+    let time = oxi::local_time::civil_local(unix);
     format!(
         "messages_{:04}-{:02}-{:02}_{:02}-{:02}-{:02}.png",
         time.year,
@@ -148,7 +148,7 @@ fn file_name(unix: i64) -> String {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the box over the selection. The selection ends: its checks and
     /// tint would be part of the picture.
     pub(in crate::ui) fn open_message_shot(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -273,7 +273,7 @@ impl QuillApp {
                     .flex()
                     .flex_col()
                     .gap_1()
-                    .px(px(quill::bubble_layout::HISTORY_ROW_INSET as f32))
+                    .px(px(oxi::bubble_layout::HISTORY_ROW_INSET as f32))
                     .py_3()
                     .children(lines),
             )
@@ -360,8 +360,8 @@ impl QuillApp {
                     let _ = app.update(cx, |this, cx| this.note_shot(copied, cx));
                 }
                 ShotTarget::File => {
-                    let dir = quill::media_viewer::downloads_dir().unwrap_or_else(|| ".".into());
-                    let name = file_name(quill::local_time::now_unix());
+                    let dir = oxi::media_viewer::downloads_dir().unwrap_or_else(|| ".".into());
+                    let name = file_name(oxi::local_time::now_unix());
                     let picker = cx.update(|_, cx| cx.prompt_for_new_path(&dir, Some(&name)));
                     let Ok(picker) = picker else { return };
                     let Ok(Ok(Some(path))) = picker.await else {
@@ -394,13 +394,13 @@ impl QuillApp {
     }
 
     fn build_message_shot_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::MessageShot, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::MessageShot, |this, _, cx| {
                 this.close_message_shot(cx);
             });
         app.update(cx, |this, cx| {
@@ -483,7 +483,7 @@ crate::ui::shell::register_dialogs! {
     MessageShot => DialogSpec::new(
         3953,
         |app| app.chat_ui.message_shot.is_some(),
-        QuillApp::build_message_shot_dialog,
+        OxiApp::build_message_shot_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_message_shot(cx)),

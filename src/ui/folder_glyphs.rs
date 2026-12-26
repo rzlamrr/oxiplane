@@ -7,7 +7,7 @@ use gpui_kit::assets::IconName;
 /// The glyph for a `chatFolderIcon` name; unknown names show the generic
 /// folder, as tdesktop's `Custom`.
 pub(super) fn folder_glyph(name: &str) -> IconName {
-    match quill::folder_icons::display_icon_name(name) {
+    match oxi::folder_icons::display_icon_name(name) {
         "Cat" => IconName::Cat,
         "Book" => IconName::Book,
         "Money" => IconName::Banknote,
@@ -48,7 +48,7 @@ mod tests {
     #[test]
     fn every_picker_icon_has_a_distinct_glyph() {
         let mut seen = std::collections::HashSet::new();
-        for name in quill::folder_icons::ICON_NAMES {
+        for name in oxi::folder_icons::ICON_NAMES {
             if name == "Custom" {
                 assert!(matches!(super::folder_glyph(name), IconName::Folder));
                 continue;

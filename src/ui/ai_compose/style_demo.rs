@@ -1,4 +1,4 @@
-//! The `ready-ai-compose` variants for styles (`QUILL_DEMO_AI`): `editor`
+//! The `ready-ai-compose` variants for styles (`OXI_DEMO_AI`): `editor`
 //! (New Style with an icon and a name, Create pressed without
 //! instructions), `edit` (Edit Style of the user's own Pirate), `icon` (the
 //! Style Icon picker), `menu` (the Style tab with Pirate as the user's own
@@ -9,13 +9,13 @@
 
 use super::demo::CREATOR;
 use super::session_mut;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::*;
-use quill::ai_compose::{StyleExample, StyleLimitNotice, TextCompositionStyle};
-use quill::ids::FileId;
-use quill::state::{StyleLookup, StyleNotice, StyleReply};
-use quill::telegram::envelope::{StickerFormat, StickerItem, StickerSetInfo};
-use quill::text::{TextEntity, TextEntityKind};
+use oxi::ai_compose::{StyleExample, StyleLimitNotice, TextCompositionStyle};
+use oxi::ids::FileId;
+use oxi::state::{StyleLookup, StyleNotice, StyleReply};
+use oxi::telegram::envelope::{StickerFormat, StickerItem, StickerSetInfo};
+use oxi::text::{TextEntity, TextEntityKind};
 use std::sync::atomic::Ordering;
 
 const EMOJI: i64 = 4242;
@@ -65,7 +65,7 @@ fn shared_style(installed: bool) -> TextCompositionStyle {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn demo_ai_styles(
         &mut self,
         variant: &str,
@@ -88,7 +88,7 @@ impl QuillApp {
         self.demo_own_pirate();
         self.open_ai_compose(window, cx);
         self.ai_compose_update(window, cx, |ai| {
-            ai.set_mode(quill::ai_compose::AiComposeMode::Style)
+            ai.set_mode(oxi::ai_compose::AiComposeMode::Style)
         });
         match variant {
             "editor" => {
@@ -152,7 +152,7 @@ impl QuillApp {
         let Some(session) = session_mut(self) else {
             return;
         };
-        session.threads.forum_topic_icons = quill::state::fetch::Fetch::Ready(
+        session.threads.forum_topic_icons = oxi::state::fetch::Fetch::Ready(
             (0..8)
                 .map(|ix| emoji_item(5000 + ix, 0, "\u{2B50}", EMOJI_FILE))
                 .collect(),
@@ -234,10 +234,10 @@ impl QuillApp {
         let json = format!(
             r#"{{"@type":"updateNewMessage","message":{{"id":140,"chat_id":11,"is_outgoing":false,"date":1790632400,"content":{{"@type":"messageText","text":{{"@type":"formattedText","text":"Try my style: t.me/addstyle/cheerful","entities":[{{"@type":"textEntity","offset":14,"length":22,"type":{{"@type":"textEntityTypeUrl"}}}}]}},"link_preview":{{"@type":"linkPreview","url":"https://t.me/addstyle/cheerful","display_url":"t.me/addstyle/cheerful","site_name":"Telegram","title":"Cheerful","description":{{"@type":"formattedText","text":"AI style for rewriting messages.","entities":[]}},"author":"","type":{{"@type":"linkPreviewTypeTextCompositionStyle","custom_emoji_id":"{EMOJI}"}},"has_large_media":false,"show_large_media":false,"show_media_above_description":false,"skip_confirmation":true,"show_above_text":false,"instant_view_version":0}},"link_preview_options":null}}}}}}"#
         );
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         let seq = &self.demo_ui.seq;
-        let owned = quill::telegram::client::copy_and_parse(&json, seq, &sink);
+        let owned = oxi::telegram::client::copy_and_parse(&json, seq, &sink);
         if let (Some(owned), Some(session)) = (owned, self.demo_session.as_mut()) {
             session.apply(owned);
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

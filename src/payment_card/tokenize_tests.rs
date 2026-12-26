@@ -57,7 +57,7 @@ impl Transport for Recorded {
 
 fn stripe(need: bool) -> NativeProvider {
     NativeProvider::Stripe {
-        publishable_key: "pk_test_quill".into(),
+        publishable_key: "pk_test_oxi".into(),
         need_country: need,
         need_zip: need,
         need_cardholder_name: need,
@@ -66,7 +66,7 @@ fn stripe(need: bool) -> NativeProvider {
 
 fn smart_glocal(url: &str, is_test: bool) -> NativeProvider {
     NativeProvider::SmartGlocal {
-        public_token: "pub_quill".into(),
+        public_token: "pub_oxi".into(),
         tokenize_url: url.into(),
         is_test,
     }
@@ -96,7 +96,7 @@ fn stripe_form_matches_tdesktops_encoder() {
          &card%5Bexp_month%5D=4&card%5Bexp_year%5D=2030&card%5Bname%5D=JANE%20DOE\
          &card%5Bnumber%5D=4242424242424242"
     );
-    assert!(headers.contains(&("Authorization", "Bearer pk_test_quill".into())));
+    assert!(headers.contains(&("Authorization", "Bearer pk_test_oxi".into())));
     assert!(headers.contains(&("Stripe-Version", "2015-10-12".into())));
     assert!(headers.contains(&(
         "X-Stripe-User-Agent",
@@ -201,7 +201,7 @@ fn smart_glocal_sends_json_with_its_public_token() {
         body,
         r#"{"card":{"expiration_month":"04","expiration_year":"30","number":"4242424242424242","security_code":"123"}}"#
     );
-    assert!(headers.contains(&("X-PUBLIC-TOKEN", "pub_quill".into())));
+    assert!(headers.contains(&("X-PUBLIC-TOKEN", "pub_oxi".into())));
     assert!(headers.contains(&("Content-Type", "application/json".into())));
     assert_eq!(credentials.title(), "visa *4242");
     assert_eq!(

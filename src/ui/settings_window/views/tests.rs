@@ -6,18 +6,18 @@ mod behind;
 mod composer;
 mod place;
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::device_qr::DeviceLink;
 use crate::ui::dialogs::data_extra::NetworkReset;
 use crate::ui::dialogs::local_storage::StorageClear;
 use crate::ui::notification_settings::SoundPickerTarget;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::settings_catalog::Page;
-use quill::telegram::envelope::{
+use oxi::settings_catalog::Page;
+use oxi::telegram::envelope::{
     Background, BackgroundFill, BackgroundType, NotificationSettingsScope,
 };
 
@@ -26,7 +26,7 @@ const NARROW: f32 = 600.;
 const ARROW: &str = "settings-page-back";
 
 struct Ui {
-    app: Entity<QuillApp>,
+    app: Entity<OxiApp>,
     vcx: VisualTestContext,
 }
 
@@ -37,18 +37,18 @@ impl Ui {
     }
 
     fn sized(cx: &mut TestAppContext, width: f32, height: f32, demo: &'static str) -> Self {
-        let root = quill::scratch::process_dir("quill-settings-views");
+        let root = oxi::scratch::process_dir("oxi-settings-views");
         let _ = std::fs::create_dir_all(&root);
-        quill::settings::use_isolated_app_root(root);
+        oxi::settings::use_isolated_app_root(root);
         cx.update(gpui_kit::init);
         cx.update(crate::ui::bind_keys);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo)))
+                OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo)))
             });
-            let shell = cx.new(|_| QuillShell::new(view.clone()));
+            let shell = cx.new(|_| OxiShell::new(view.clone()));
             *slot_in.borrow_mut() = Some(view);
             Root::new(shell, window, cx)
         });
@@ -78,11 +78,11 @@ impl Ui {
         self.vcx.update(|window, _| window.try_find(id).is_some())
     }
 
-    fn read<T>(&mut self, read: impl FnOnce(&QuillApp) -> T) -> T {
+    fn read<T>(&mut self, read: impl FnOnce(&OxiApp) -> T) -> T {
         self.app.read_with(&self.vcx, |app, _| read(app))
     }
 
-    fn set(&mut self, write: impl FnOnce(&mut QuillApp, &mut gpui_kit::Context<QuillApp>)) {
+    fn set(&mut self, write: impl FnOnce(&mut OxiApp, &mut gpui_kit::Context<OxiApp>)) {
         self.app.update(&mut self.vcx, |app, cx| {
             write(app, cx);
             cx.notify();
@@ -123,7 +123,7 @@ impl Ui {
 struct Case {
     name: &'static str,
     open: fn(&mut Ui),
-    is_open: fn(&QuillApp) -> bool,
+    is_open: fn(&OxiApp) -> bool,
     page: Page,
     replaces_page: bool,
 }
@@ -133,7 +133,7 @@ fn download_box(ui: &mut Ui) {
     ui.click("auto-download-open-channels");
 }
 
-fn download_box_open(app: &QuillApp) -> bool {
+fn download_box_open(app: &OxiApp) -> bool {
     app.settings.auto_download_editor.is_open()
 }
 
@@ -142,7 +142,7 @@ fn download_picker(ui: &mut Ui) {
     ui.click("auto-download-exceptions-always");
 }
 
-fn download_picker_open(app: &QuillApp) -> bool {
+fn download_picker_open(app: &OxiApp) -> bool {
     matches!(
         app.settings.auto_download_editor,
         crate::ui::dialogs::auto_download::AutoDownloadEditor::Picking { .. }
@@ -588,7 +588,7 @@ fn escape_closes_an_open_menu_first(cx: &mut TestAppContext) {
 }
 
 /// Focus a kit field of the Appearance page and open it with Enter.
-fn open_field(ui: &mut Ui, focus: fn(&QuillApp, &gpui_kit::App) -> gpui_kit::FocusHandle) {
+fn open_field(ui: &mut Ui, focus: fn(&OxiApp, &gpui_kit::App) -> gpui_kit::FocusHandle) {
     ui.open_page(Page::Appearance);
     let focus = ui.app.read_with(&ui.vcx, focus);
     ui.vcx.update(|window, cx| window.focus(&focus, cx));

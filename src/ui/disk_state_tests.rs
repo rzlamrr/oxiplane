@@ -1,16 +1,16 @@
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AppContext as _, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::connect::ConnectBlocker;
-use quill::disk_guard::FLOORS;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::settings_catalog::Page;
+use oxi::connect::ConnectBlocker;
+use oxi::disk_guard::FLOORS;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::settings_catalog::Page;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     new_demo_app(cx, "ready-chats", 800.)
 }
 
@@ -18,14 +18,14 @@ fn new_demo_app(
     cx: &mut TestAppContext,
     demo: &'static str,
     height: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(height)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -34,24 +34,24 @@ fn new_demo_app(
     (app, vcx)
 }
 
-fn read(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, free: Option<u64>) {
+fn read(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, free: Option<u64>) {
     app.update_in(vcx, |app, _, cx| app.apply_disk_reading(free, cx));
 }
 
-fn at(free: Option<u64>) -> quill::disk_guard::DataReading {
-    quill::disk_guard::DataReading {
+fn at(free: Option<u64>) -> oxi::disk_guard::DataReading {
+    oxi::disk_guard::DataReading {
         free,
         unwritable: false,
     }
 }
 
 /// Two readings below close, as the watcher takes them `CONFIRM_READ` apart.
-fn fill(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, free: Option<u64>) {
+fn fill(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, free: Option<u64>) {
     read(app, vcx, free);
     read(app, vcx, free);
 }
 
-fn shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (bool, bool, u64) {
+fn shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (bool, bool, u64) {
     app.update_in(vcx, |app, _, cx| {
         (
             app.disk_low_banner(cx).is_some(),
@@ -288,18 +288,18 @@ fn recovering_while_locked_connects_at_the_unlock(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_client_opened_on_a_low_disk_holds_automatic_downloads_at_once(cx: &mut TestAppContext) {
-    use quill::connect::{ConnectDriver, RecordingSender, prepare_connect};
-    use quill::credentials::TelegramCredentials;
-    use quill::ids::AccountKey;
-    use quill::platform::MemorySecretStore;
-    use quill::state::Session;
+    use oxi::connect::{ConnectDriver, RecordingSender, prepare_connect};
+    use oxi::credentials::TelegramCredentials;
+    use oxi::ids::AccountKey;
+    use oxi::platform::MemorySecretStore;
+    use oxi::state::Session;
     let (app, mut vcx) = new_app(cx);
     read(&app, &mut vcx, Some(FLOORS.warn - 1));
     let credentials = TelegramCredentials {
         api_id: 99,
         api_hash: "unit-test-hash-not-for-network".into(),
     };
-    let dir = quill::scratch::unique_dir("quill-disk-seed");
+    let dir = oxi::scratch::unique_dir("oxi-disk-seed");
     let prepared = prepare_connect(
         &dir,
         AccountKey::primary(),
@@ -307,8 +307,8 @@ fn a_client_opened_on_a_low_disk_holds_automatic_downloads_at_once(cx: &mut Test
         &credentials,
     )
     .expect("prepare");
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
     let session = Session::new(AccountKey::primary(), sink);
     let mut driver = ConnectDriver::new(
         session,
@@ -324,7 +324,7 @@ fn a_client_opened_on_a_low_disk_holds_automatic_downloads_at_once(cx: &mut Test
 
 #[gpui_kit::test]
 fn more_accounts_need_more_room_on_the_full_screen(cx: &mut TestAppContext) {
-    use quill::disk_guard::{DataUse, DiskFloors};
+    use oxi::disk_guard::{DataUse, DiskFloors};
     let (app, mut vcx) = new_app(cx);
     let six = DiskFloors::for_data(DataUse {
         accounts: 6,
@@ -351,7 +351,7 @@ fn one_low_reading_closes_nothing_until_the_next_agrees(cx: &mut TestAppContext)
     let wait = app.update_in(&mut vcx, |app, _, cx| {
         app.apply_data_reading(at(Some(0)), FLOORS, cx)
     });
-    assert_eq!(wait, quill::disk_guard::CONFIRM_READ);
+    assert_eq!(wait, oxi::disk_guard::CONFIRM_READ);
     assert_eq!(shown(&app, &mut vcx), (false, false, start), "not full yet");
     read(&app, &mut vcx, Some(FLOORS.warn_clear));
     read(&app, &mut vcx, Some(0));
@@ -384,7 +384,7 @@ fn a_disk_falling_fast_is_read_sooner(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_data_folder_that_cannot_be_written_closes_with_its_own_screen(cx: &mut TestAppContext) {
-    use quill::disk_guard::DataReading;
+    use oxi::disk_guard::DataReading;
     let (app, mut vcx) = new_app(cx);
     let start = shown(&app, &mut vcx).2;
     let gone = DataReading {
@@ -426,7 +426,7 @@ fn a_call_held_open_at_full_keeps_the_app_with_the_bar(cx: &mut TestAppContext) 
 #[gpui_kit::test]
 fn each_time_the_disk_fills_sends_one_notice(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
-    let notices = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let notices = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.disk.full_notices)
     };
     fill(&app, &mut vcx, Some(0));
@@ -446,18 +446,18 @@ fn the_full_disk_notice_offers_no_reply_or_mark_as_read() {
     for unwritable in [false, true] {
         let notice = super::full_disk_notice(unwritable);
         assert!(!notice.offers_actions(false), "{notice:?}");
-        assert!(quill::notify::action_buttons(&notice, false).is_empty());
+        assert!(oxi::notify::action_buttons(&notice, false).is_empty());
     }
 }
 
 #[gpui_kit::test]
 fn the_full_screen_links_to_the_cached_files(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_demo_app(cx, "wait-phone", 800.);
-    let folder = quill::scratch::unique_dir("quill-disk-cache");
+    let folder = oxi::scratch::unique_dir("oxi-disk-cache");
     app.update_in(&mut vcx, |app, _, cx| {
         app.note_account_files(
             super::AccountFiles {
-                account: quill::ids::AccountKey::primary(),
+                account: oxi::ids::AccountKey::primary(),
                 cache_folder: Some(folder.clone()),
                 database_bytes: None,
             },
@@ -469,7 +469,7 @@ fn the_full_screen_links_to_the_cached_files(cx: &mut TestAppContext) {
     fill(&app, &mut vcx, Some(0));
     vcx.update(|window, cx| window.render_frame(cx));
     assert!(vcx.update(|window, _| window.try_find("disk-full-reveal").is_some()));
-    quill::platform::script_next_os_open(quill::platform::OsOpen::Answered(false));
+    oxi::platform::script_next_os_open(oxi::platform::OsOpen::Answered(false));
     vcx.update(|window, cx| window.click("disk-full-reveal", cx));
     let note = app.read_with(&vcx, |app, _| app.connection.note().text().to_string());
     assert_eq!(
@@ -480,7 +480,7 @@ fn the_full_screen_links_to_the_cached_files(cx: &mut TestAppContext) {
     app.update_in(&mut vcx, |app, _, cx| {
         app.note_account_files(
             super::AccountFiles {
-                account: quill::ids::AccountKey::primary(),
+                account: oxi::ids::AccountKey::primary(),
                 cache_folder: None,
                 database_bytes: None,
             },
@@ -506,7 +506,7 @@ fn manage_local_storage_shows_the_message_database_size(cx: &mut TestAppContext)
     app.update_in(&mut vcx, |app, _, cx| {
         app.note_account_files(
             super::AccountFiles {
-                account: quill::ids::AccountKey::primary(),
+                account: oxi::ids::AccountKey::primary(),
                 cache_folder: None,
                 database_bytes: Some(3 << 20),
             },
@@ -520,7 +520,7 @@ fn manage_local_storage_shows_the_message_database_size(cx: &mut TestAppContext)
 
 #[gpui_kit::test]
 fn a_reading_for_another_account_is_not_kept(cx: &mut TestAppContext) {
-    use quill::ids::AccountKey;
+    use oxi::ids::AccountKey;
     let (app, mut vcx) = new_app(cx);
     let files = |account: &AccountKey, bytes: u64| super::AccountFiles {
         account: account.clone(),
@@ -531,7 +531,7 @@ fn a_reading_for_another_account_is_not_kept(cx: &mut TestAppContext) {
         .read_with(&vcx, |app, _| app.current_account())
         .expect("an account on screen");
     let other = AccountKey("second".into());
-    let bytes = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let bytes = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.database_bytes())
     };
     app.update_in(&mut vcx, |app, _, cx| {
@@ -546,7 +546,7 @@ fn a_reading_for_another_account_is_not_kept(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_running_update_download_waits_for_space_and_starts_again(cx: &mut TestAppContext) {
-    use quill::updater::{DownloadProgress, ReleaseInfo, UpdateState};
+    use oxi::updater::{DownloadProgress, ReleaseInfo, UpdateState};
     let (app, mut vcx) = new_app(cx);
     let release = ReleaseInfo {
         version: "99.0.0".into(),

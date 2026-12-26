@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy Quill's license and third-party notice files into a package directory.
+# Copy Oxiplane's license and third-party notice files into a package directory.
 #   scripts/stage-licenses.sh <dest-dir>
 # Writes <dest>/LICENSE, THIRD_PARTY.md, THIRD_PARTY_LICENSES.md and
 # <dest>/licenses/ (native-library license texts, ThorVG's notices, the Unicode

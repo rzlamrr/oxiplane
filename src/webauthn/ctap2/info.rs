@@ -1,4 +1,4 @@
-//! `authenticatorGetInfo` (CTAP 2.1 section 6.4): what Quill reads of it.
+//! `authenticatorGetInfo` (CTAP 2.1 section 6.4): what Oxiplane reads of it.
 #![deny(clippy::indexing_slicing)]
 
 use super::cbor::{as_array, as_bool, as_i64, as_text, get_int_key, map};

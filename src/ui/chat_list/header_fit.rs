@@ -38,7 +38,7 @@ impl ListPage {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The row above the list, when what it shows needs one.
     pub(super) fn sidebar_header(
         &self,

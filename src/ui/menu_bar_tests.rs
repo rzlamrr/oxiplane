@@ -1,16 +1,16 @@
 //! Deterministic tests for `AppMenuBar` keyboard navigation, `Alt`/`F10`
-//! activation, `PopupMenu` step-back behavior, mouse/a11y handling, and Quill
+//! activation, `PopupMenu` step-back behavior, mouse/a11y handling, and Oxiplane
 //! main-window integration on Windows and Linux.
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
 #![cfg(not(target_os = "macos"))]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::first_run_state::FirstRun;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::media_panel::PanelTab;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::accesskit::{Action, HasPopup, NodeId, Role};
 use gpui_kit::base::LayoutDirection;
 use gpui_kit::component::menu::{AppMenuBar, PopupMenu, PopupMenuItem};
@@ -25,10 +25,10 @@ use gpui_kit::{
     Styled, Subscription, TestAppContext, TouchEvent, VisualContext, VisualTestContext, Window,
     actions, div, point, px, size,
 };
-use quill::composer::ComposerReplyTo;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
+use oxi::composer::ComposerReplyTo;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
 use std::cell::{Cell, OnceCell};
 use std::rc::Rc;
 
@@ -301,14 +301,14 @@ fn open_harness(
     (view, menu_bar, vcx)
 }
 
-fn open_quill_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    open_quill_demo_named(cx, "ready-chats")
+fn open_oxi_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    open_oxi_demo_named(cx, "ready-chats")
 }
 
-fn open_quill_demo_named(
+fn open_oxi_demo_named(
     cx: &mut TestAppContext,
     demo: &'static str,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     cx.update(crate::ui::setup_app_menus);
@@ -316,9 +316,9 @@ fn open_quill_demo_named(
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(760.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let _ = slot_in.set(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.get().expect("demo app initialized").clone();
@@ -337,11 +337,11 @@ fn open_quill_demo_named(
     (app, vcx)
 }
 
-fn menu_bar_active(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn menu_bar_active(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, cx| app.menu_bar.read(cx).is_active())
 }
 
-fn top_layer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<&'static str> {
+fn top_layer(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<&'static str> {
     app.read_with(vcx, |app, _| {
         app.topmost_esc_layer().map(|layer| layer.name)
     })
@@ -349,7 +349,7 @@ fn top_layer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<&'st
 
 /// `F10` and an `Alt` tap each open the main menu bar over what is on
 /// screen, and Escape closes it again.
-fn assert_menu_bar_opens_over(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, over: &str) {
+fn assert_menu_bar_opens_over(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, over: &str) {
     assert!(
         !app.read_with(vcx, |app, _| app.blocks_menu_bar_activation()),
         "{over} must not block the menu bar"
@@ -1381,8 +1381,8 @@ fn hiding_active_menu_bar_dismisses_on_alt_tap(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn quill_main_window_menu_bar_navigation_and_shortcuts(cx: &mut TestAppContext) {
-    let (app, mut vcx) = open_quill_demo(cx);
+fn oxi_main_window_menu_bar_navigation_and_shortcuts(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open_oxi_demo(cx);
     let composer_focus = app.read_with(&vcx, |app, cx| app.composer.read(cx).focus_handle(cx));
 
     // Alt tap activates the real main-window menu bar without expanded noise and exposes 1-based UIA set info.
@@ -1396,7 +1396,7 @@ fn quill_main_window_menu_bar_navigation_and_shortcuts(cx: &mut TestAppContext) 
     assert_eq!(file_bar_node.position_in_set, Some(0));
     assert_eq!(a11y_focus(&mut vcx), Some(file_bar_node.id));
 
-    // Down expands File and focuses the first item ("Close Window Ctrl+W"); second Down moves to "Quit Quill Ctrl+Q".
+    // Down expands File and focuses the first item ("Close Window Ctrl+W"); second Down moves to "Quit Oxiplane Ctrl+Q".
     vcx.simulate_keystrokes("down");
     draw_frames(&mut vcx);
     let file_menu = find_a11y_node(&mut vcx, Role::Menu, Some("File")).expect("File menu open");
@@ -1475,8 +1475,8 @@ fn quill_main_window_menu_bar_navigation_and_shortcuts(cx: &mut TestAppContext) 
 }
 
 #[gpui_kit::test]
-fn quill_ctrl_tab_ignored_while_menu_bar_active(cx: &mut TestAppContext) {
-    let (app, mut vcx) = open_quill_demo(cx);
+fn oxi_ctrl_tab_ignored_while_menu_bar_active(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open_oxi_demo(cx);
     let initial_chat = app.read_with(&vcx, |app, _| app.session().and_then(|s| s.open_chat_id()));
     assert!(initial_chat.is_some());
 
@@ -1504,8 +1504,8 @@ fn quill_ctrl_tab_ignored_while_menu_bar_active(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn quill_secondary_chat_window_does_not_toggle_main_menu_bar(cx: &mut TestAppContext) {
-    let (app, mut main_vcx) = open_quill_demo(cx);
+fn oxi_secondary_chat_window_does_not_toggle_main_menu_bar(cx: &mut TestAppContext) {
+    let (app, mut main_vcx) = open_oxi_demo(cx);
     let main_id = main_vcx.window_handle().window_id();
 
     app.update_in(&mut main_vcx, |app, window, cx| {
@@ -1541,8 +1541,8 @@ fn quill_secondary_chat_window_does_not_toggle_main_menu_bar(cx: &mut TestAppCon
 }
 
 #[gpui_kit::test]
-fn quill_modal_overlays_block_menu_bar_activation(cx: &mut TestAppContext) {
-    let (app, mut vcx) = open_quill_demo(cx);
+fn oxi_modal_overlays_block_menu_bar_activation(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open_oxi_demo(cx);
 
     // Media viewer.
     app.update(&mut vcx, |app, cx| {
@@ -1651,7 +1651,7 @@ fn quill_modal_overlays_block_menu_bar_activation(cx: &mut TestAppContext) {
     // First-run onboarding active.
     app.update(&mut vcx, |app, cx| {
         app.first_run = FirstRun::Highlights {
-            since: quill::clock::Instant::now(),
+            since: oxi::clock::Instant::now(),
         };
         cx.notify();
     });
@@ -1678,8 +1678,8 @@ fn quill_modal_overlays_block_menu_bar_activation(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn quill_non_modal_layers_leave_menu_bar_activation_open(cx: &mut TestAppContext) {
-    let (app, mut vcx) = open_quill_demo(cx);
+fn oxi_non_modal_layers_leave_menu_bar_activation_open(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open_oxi_demo(cx);
     let vcx = &mut vcx;
     let (chat, message) = app
         .read_with(vcx, |app, _| {
@@ -1772,9 +1772,9 @@ fn quill_non_modal_layers_leave_menu_bar_activation_open(cx: &mut TestAppContext
 }
 
 #[gpui_kit::test]
-fn quill_pending_edit_leaves_menu_bar_activation_open(cx: &mut TestAppContext) {
+fn oxi_pending_edit_leaves_menu_bar_activation_open(cx: &mut TestAppContext) {
     const GROUP: ChatId = ChatId(-2002);
-    let (app, mut vcx) = open_quill_demo_named(cx, "ready-composer-bars");
+    let (app, mut vcx) = open_oxi_demo_named(cx, "ready-composer-bars");
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
@@ -1799,11 +1799,11 @@ fn quill_pending_edit_leaves_menu_bar_activation_open(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn quill_chat_actions_respect_active_menu_bar(cx: &mut TestAppContext) {
-    let (app, mut vcx) = open_quill_demo(cx);
+fn oxi_chat_actions_respect_active_menu_bar(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open_oxi_demo(cx);
     let vcx = &mut vcx;
     let composer_focus = app.read_with(vcx, |app, cx| app.composer.read(cx).focus_handle(cx));
-    let selected_hit = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let selected_hit = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session()
                 .and_then(|session| session.search.chat_search.selected())
@@ -1976,12 +1976,12 @@ fn submenu_hover_transfers_focus_and_escape_steps_back(cx: &mut TestAppContext) 
 }
 
 #[gpui_kit::test]
-fn quill_settings_key_capture_ptt_and_lock_block_menu_bar(cx: &mut TestAppContext) {
-    let (app, mut vcx) = open_quill_demo(cx);
+fn oxi_settings_key_capture_ptt_and_lock_block_menu_bar(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open_oxi_demo(cx);
 
     // Settings open without shortcut capture allows both Alt and F10 to toggle the menu bar.
     app.update(&mut vcx, |app, cx| {
-        app.open_settings_on(quill::settings_catalog::Page::Shortcuts, cx);
+        app.open_settings_on(oxi::settings_catalog::Page::Shortcuts, cx);
     });
     draw_frames(&mut vcx);
     assert!(app.read_with(&vcx, |app, _| app.settings.open()
@@ -2054,9 +2054,9 @@ fn quill_settings_key_capture_ptt_and_lock_block_menu_bar(cx: &mut TestAppContex
 /// the accessibility tree, `Alt`/`F10` neither open it nor take the focus
 /// from the composer, and hiding it while a menu is open closes the menu.
 #[gpui_kit::test]
-fn quill_hidden_menu_bar_ignores_alt_f10_and_closes_an_open_menu(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-hidden-menu-bar");
-    let (app, mut vcx) = open_quill_demo(cx);
+fn oxi_hidden_menu_bar_ignores_alt_f10_and_closes_an_open_menu(cx: &mut TestAppContext) {
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-hidden-menu-bar");
+    let (app, mut vcx) = open_oxi_demo(cx);
     let composer_focus = app.read_with(&vcx, |app, cx| app.composer.read(cx).focus_handle(cx));
     assert!(find_a11y_node(&mut vcx, Role::MenuBar, None).is_some());
 
@@ -2106,11 +2106,11 @@ fn quill_hidden_menu_bar_ignores_alt_f10_and_closes_an_open_menu(cx: &mut TestAp
 /// tapping `Alt` or `F10` temporarily reveals the menu bar strip until
 /// dismissed (as long as "Show menu bar" is still on).
 #[gpui_kit::test]
-fn quill_hidden_title_bar_reveals_menu_bar_on_alt_f10_and_hides_on_dismiss(
+fn oxi_hidden_title_bar_reveals_menu_bar_on_alt_f10_and_hides_on_dismiss(
     cx: &mut TestAppContext,
 ) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-hidden-title-bar");
-    let (app, mut vcx) = open_quill_demo(cx);
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-hidden-title-bar");
+    let (app, mut vcx) = open_oxi_demo(cx);
     let composer_focus = app.read_with(&vcx, |app, cx| app.composer.read(cx).focus_handle(cx));
     assert!(find_a11y_node(&mut vcx, Role::MenuBar, None).is_some());
     assert!(vcx.debug_bounds("title-strip-buttons").is_some());
@@ -2200,12 +2200,12 @@ fn quill_hidden_title_bar_reveals_menu_bar_on_alt_f10_and_hides_on_dismiss(
 /// temporary strip open and closed again; a render between them would mask a
 /// missing activation-time subscription.
 #[gpui_kit::test]
-fn quill_cold_start_hidden_title_bar_toggles_before_first_draw(cx: &mut TestAppContext) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-cold-start-hidden-menu-bar");
-    let mut prefs = QuillApp::load_appearance();
+fn oxi_cold_start_hidden_title_bar_toggles_before_first_draw(cx: &mut TestAppContext) {
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-cold-start-hidden-menu-bar");
+    let mut prefs = OxiApp::load_appearance();
     prefs.show_title_bar = false;
     prefs.show_menu_bar = true;
-    quill::settings::save_appearance_prefs(&QuillApp::appearance_paths(), &prefs);
+    oxi::settings::save_appearance_prefs(&OxiApp::appearance_paths(), &prefs);
 
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
@@ -2214,9 +2214,9 @@ fn quill_cold_start_hidden_title_bar_toggles_before_first_draw(cx: &mut TestAppC
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(760.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let _ = slot_in.set(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.get().expect("demo app initialized").clone();
@@ -2283,16 +2283,16 @@ fn quill_cold_start_hidden_title_bar_toggles_before_first_draw(cx: &mut TestAppC
 }
 
 #[gpui_kit::test]
-fn quill_account_switch_shortcuts_blocked_while_menu_bar_active(cx: &mut TestAppContext) {
-    let (app, mut vcx) = open_quill_demo(cx);
-    let primary = quill::ids::AccountKey::primary();
-    let work = quill::ids::AccountKey::new("account-1").expect("valid account key");
+fn oxi_account_switch_shortcuts_blocked_while_menu_bar_active(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open_oxi_demo(cx);
+    let primary = oxi::ids::AccountKey::primary();
+    let work = oxi::ids::AccountKey::new("account-1").expect("valid account key");
     let accounts = vec![
-        quill::settings::AccountRecord {
+        oxi::settings::AccountRecord {
             key: primary.clone(),
             display_name: "Primary".into(),
         },
-        quill::settings::AccountRecord {
+        oxi::settings::AccountRecord {
             key: work,
             display_name: "Work".into(),
         },

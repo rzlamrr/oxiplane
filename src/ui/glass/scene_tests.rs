@@ -3,32 +3,32 @@
 //! main window stays inside the budget (at most eight lenses in two
 //! bands). Counted from the frame's scene (`Window::rendered_glass`).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_list_keys::ListRow;
 use crate::ui::chat_row::ChatListItem;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, point, px, size};
-use quill::glass::{GlassCoverage, GlassLook, Glassiness, Material, Motion};
-use quill::ids::ChatId;
+use oxi::glass::{GlassCoverage, GlassLook, Glassiness, Material, Motion};
+use oxi::ids::ChatId;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot
+    let app: Entity<OxiApp> = slot
         .borrow()
         .clone()
         .expect("the window builder fills the slot");
@@ -47,7 +47,7 @@ fn glass(vcx: &mut VisualTestContext) -> (usize, usize) {
     vcx.update(|window, _| window.rendered_glass())
 }
 
-fn set_material(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, material: Material) {
+fn set_material(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, material: Material) {
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |appearance| appearance.material = material);
     });
@@ -55,7 +55,7 @@ fn set_material(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, material: M
 }
 
 /// The Glassiness slider on `notch`.
-fn set_notch(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, notch: Glassiness) {
+fn set_notch(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, notch: Glassiness) {
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |appearance| {
             appearance.glassiness = GlassCoverage::Notch(notch);
@@ -64,7 +64,7 @@ fn set_notch(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, notch: Glassin
     frames(vcx);
 }
 
-fn open_archive_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_archive_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, _, cx| {
         app.message_ui.menu.open_archive(point(px(40.), px(80.)));
         cx.notify();
@@ -74,7 +74,7 @@ fn open_archive_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 
 #[gpui_kit::test]
 fn the_solid_look_paints_no_glass(cx: &mut TestAppContext) {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-glass-solid"));
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-glass-solid"));
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     set_material(&app, vcx, Material::Solid);
@@ -86,7 +86,7 @@ fn the_solid_look_paints_no_glass(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn an_open_menu_is_one_lens_with_glass_on(cx: &mut TestAppContext) {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-glass-menu"));
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-glass-menu"));
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     set_material(&app, vcx, Material::Glass);
@@ -103,7 +103,7 @@ fn an_open_menu_is_one_lens_with_glass_on(cx: &mut TestAppContext) {
 }
 
 /// The highlighted chat in the list.
-fn highlighted(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn highlighted(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.update(vcx, |app, _| {
         app.chat_list.items.iter().find_map(|item| match item {
             ChatListItem::Chat { id, .. }
@@ -119,7 +119,7 @@ fn highlighted(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<Ch
 /// Clicks just below `top` (the rows' top edge) and says which chat
 /// opened.
 fn click_below(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     top: gpui_kit::Bounds<gpui_kit::Pixels>,
 ) -> Option<ChatId> {
@@ -133,7 +133,7 @@ fn click_below(
 
 #[gpui_kit::test]
 fn the_glass_header_stays_above_the_rows_on_every_tab(cx: &mut TestAppContext) {
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-glass-bar"));
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-glass-bar"));
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -183,7 +183,7 @@ fn the_glass_header_stays_above_the_rows_on_every_tab(cx: &mut TestAppContext) {
     };
     assert_eq!(scrolled.origin, rows.origin, "scrolled, the rows stay put");
     // Contacts and Calls keep the same bar at the same place.
-    for open in [QuillApp::open_contacts_tab, QuillApp::open_calls_tab] {
+    for open in [OxiApp::open_contacts_tab, OxiApp::open_calls_tab] {
         app.update(vcx, open);
         frames(vcx);
         let Some(tab_bar) = vcx.debug_bounds("chat-list-glass-bar") else {
@@ -197,13 +197,13 @@ fn the_glass_header_stays_above_the_rows_on_every_tab(cx: &mut TestAppContext) {
 fn floating_cards_are_glass_only_at_everything_with_the_look_glass(cx: &mut TestAppContext) {
     // Its own appearance file: the layout it saves never reaches the
     // other tests' shared app root.
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-glass-floating"));
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-glass-floating-prefs");
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-glass-floating"));
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-glass-floating-prefs");
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |appearance| {
-            appearance.layout = quill::layout_style::LayoutStyle::Floating;
+            appearance.layout = oxi::layout_style::LayoutStyle::Floating;
         });
     });
     set_material(&app, vcx, Material::Solid);

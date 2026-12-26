@@ -6,20 +6,20 @@
 //! for every ticked message (`messageProperties`) is offered.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::status_note::StatusNote;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::ForwardDraft;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::{
+use oxi::composer::ForwardDraft;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::{
     MediaMenuFacts, MediaMenuItem, MenuFileView, SelectedMedia, SharedMediaAction, SharedMediaItem,
     SharedMediaState, SharedMediaTab, media_menu_items,
 };
-use quill::telegram::envelope::MessageActions;
+use oxi::telegram::envelope::MessageActions;
 
 /// What makes a gallery row ask for its message's actions.
 #[derive(Clone, Copy)]
@@ -39,7 +39,7 @@ enum Ask {
 }
 
 impl AskFor {
-    fn ask(self, known: &quill::state::MenuActions, chat: ChatId, message: MessageId) -> Ask {
+    fn ask(self, known: &oxi::state::MenuActions, chat: ChatId, message: MessageId) -> Ask {
         if known.is_asked(chat, message) {
             return Ask::None;
         }
@@ -54,8 +54,8 @@ impl AskFor {
 #[cfg(test)]
 mod ask_tests {
     use super::{Ask, AskFor};
-    use quill::ids::{ChatId, MessageId, RequestId};
-    use quill::state::MenuActions;
+    use oxi::ids::{ChatId, MessageId, RequestId};
+    use oxi::state::MenuActions;
 
     #[test]
     fn a_refusal_stops_the_hover_but_a_tick_asks_again() {
@@ -70,7 +70,7 @@ mod ask_tests {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn shared_media_gallery_mut(&mut self) -> Option<&mut SharedMediaState> {
         if self.live.is_some() {
             self.live
@@ -84,9 +84,9 @@ impl QuillApp {
     }
 
     /// The account and chat the open gallery shows.
-    fn shared_media_gallery_owner(&self) -> Option<quill::ids::AccountChat> {
+    fn shared_media_gallery_owner(&self) -> Option<oxi::ids::AccountChat> {
         let session = self.session()?;
-        Some(quill::ids::AccountChat::new(
+        Some(oxi::ids::AccountChat::new(
             session.account.clone(),
             session.media.shared_media.chat_id()?,
         ))

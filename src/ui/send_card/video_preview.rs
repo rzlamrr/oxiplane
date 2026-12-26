@@ -6,9 +6,9 @@
 //! like a photo, and removed when its file leaves every tray.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::*;
-use quill::composer::AttachmentKind;
+use oxi::composer::AttachmentKind;
 use std::path::{Path, PathBuf};
 
 /// What reading a tray video found; either part may be missing (a file the
@@ -28,7 +28,7 @@ pub(crate) struct Frame {
     pub(crate) height: u32,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Start reading every tray video (and round video) that has not been
     /// read. Like the other tray reads, the answer is kept by path for
     /// every tray and window.
@@ -94,9 +94,9 @@ pub(in crate::ui) fn read_preview(path: &Path) -> VideoPreview {
 }
 
 fn read_with_ffmpeg(path: &Path) -> VideoPreview {
-    let duration = quill::video_edit::probe_source(path)
+    let duration = oxi::video_edit::probe_source(path)
         .map(|source| i32::try_from((source.duration_ms + 500) / 1000).unwrap_or(i32::MAX));
-    let frame = quill::video_edit::render_frame(path, 0, 0, false)
+    let frame = oxi::video_edit::render_frame(path, 0, 0, false)
         .ok()
         .and_then(frame_at);
     VideoPreview { frame, duration }
@@ -106,11 +106,11 @@ fn read_with_ffmpeg(path: &Path) -> VideoPreview {
 /// its libraries are missing or it can't read the file.
 #[cfg(target_os = "macos")]
 fn read_with_decoder(path: &Path) -> Option<VideoPreview> {
-    if !quill::video_decode::available() {
+    if !oxi::video_decode::available() {
         return None;
     }
     let mut decoder =
-        quill::video_decode::ThumbnailDecoder::open(path, FRAME_SIDE, FRAME_SIDE).ok()?;
+        oxi::video_decode::ThumbnailDecoder::open(path, FRAME_SIDE, FRAME_SIDE).ok()?;
     let duration = decoder
         .info()
         .duration
@@ -119,7 +119,7 @@ fn read_with_decoder(path: &Path) -> Option<VideoPreview> {
     let frame = decoder.frame_at(0.0, false).ok()?;
     let pixels = frame.into_bgra(decoder.bgra_pool())?;
     let (width, height) = (pixels.width, pixels.height);
-    let quill::video_decode::Pixels::Bgra(mut bytes) = pixels.pixels else {
+    let oxi::video_decode::Pixels::Bgra(mut bytes) = pixels.pixels else {
         return None;
     };
     for pixel in bytes.as_chunks_mut::<4>().0 {
@@ -193,7 +193,7 @@ mod macos {
 
     /// The picture as the JPEG a tray shows.
     pub(super) fn write_frame(picture: &image::RgbaImage) -> Option<Frame> {
-        let dir = quill::scratch::temp_work_dir("quill-send-previews");
+        let dir = oxi::scratch::temp_work_dir("oxi-send-previews");
         let jpeg = crate::ui::send_box_thumbnails::write_jpeg(picture, &dir)?;
         super::frame_at(jpeg)
     }
@@ -209,7 +209,7 @@ mod tests {
     /// before the M3).
     #[test]
     fn the_decoder_reads_an_av1_videos_first_frame() {
-        if !quill::video_decode::available() {
+        if !oxi::video_decode::available() {
             return;
         }
         let clip = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/clip-av1-aac.mp4");

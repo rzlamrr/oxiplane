@@ -1,8 +1,8 @@
 //! `ready-story-viewer` screenshot demo: the showcase account's story tray
 //! with a photo behind every story, opened the way a tray tap opens it
-//! (injected, no live Telegram). `QUILL_DEMO_STORY=gone` instead opens a
+//! (injected, no live Telegram). `OXI_DEMO_STORY=gone` instead opens a
 //! linked story the server no longer has, which shows the broken-link
-//! toast, and `QUILL_DEMO_STORY=card` opens Leo's story the way a story
+//! toast, and `OXI_DEMO_STORY=card` opens Leo's story the way a story
 //! card in a message does: alone, with no neighbours. `composer` opens the
 //! story composer instead, and `composer-picked` opens it with a photo
 //! already picked (`composer-music`: and a track). `stealth` opens the Stealth Mode box over the story for
@@ -13,16 +13,16 @@
 //! whose clip is local, so the player opens and plays it.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::showcase_demo::{MAYA, Scene, apply_ready_showcase};
 use crate::ui::stories_state::ViewerPanel;
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::story_viewer::StoryOpenScope;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::story_viewer::StoryOpenScope;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -42,12 +42,12 @@ register_demos![
         "ready-story-viewer",
         "screenshot demo — story viewer opened from the story tray"
     )
-    .setup(QuillApp::demo_story_viewer),
+    .setup(OxiApp::demo_story_viewer),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_story_viewer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let variant = std::env::var("QUILL_DEMO_STORY").unwrap_or_default();
+        let variant = std::env::var("OXI_DEMO_STORY").unwrap_or_default();
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
@@ -59,7 +59,7 @@ impl QuillApp {
             Scene::Hikers,
         );
         let sink: Arc<dyn DiagnosticSink> = self.demo_ui.sink.clone();
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         let own = variant.starts_with("own");
         for (index, (chat, story, picture, caption)) in STORIES.into_iter().enumerate() {
             let flags = story_flags(chat == LEO && story == 3, own);
@@ -101,7 +101,7 @@ impl QuillApp {
             "stealth" | "stealth-free" | "stealth-cooldown" | "stealth-on" => {
                 let now = i32::try_from(now).unwrap_or(0);
                 session.payments.premium_option = Some(variant != "stealth-free");
-                session.stories.stealth = quill::state::StoryStealthMode {
+                session.stories.stealth = oxi::state::StoryStealthMode {
                     active_until_date: if variant == "stealth-on" {
                         now + 1499
                     } else {
@@ -123,8 +123,8 @@ impl QuillApp {
                     self.take_story_media(&[photo], cx);
                 }
                 if variant == "composer-music" {
-                    self.stories.composer.music = quill::story_music::StoryMusicSlot::Picked(
-                        quill::story_music::StoryMusicPick {
+                    self.stories.composer.music = oxi::story_music::StoryMusicSlot::Picked(
+                        oxi::story_music::StoryMusicPick {
                             path: "night-drive.mp3".into(),
                             title: "Night Drive".into(),
                             performer: "The Midnight Owls".into(),
@@ -142,7 +142,7 @@ impl QuillApp {
 /// shaped like TDLib's `storyContentVideo`. `local` says whether the clip
 /// is already downloaded; when not, the viewer waits on it.
 pub(super) fn apply_video_story(
-    session: &mut quill::state::Session,
+    session: &mut oxi::state::Session,
     sink: &Arc<dyn DiagnosticSink>,
     seq: &std::sync::atomic::AtomicU64,
     local: bool,
@@ -157,7 +157,7 @@ pub(super) fn apply_video_story(
         demo_file_json(7191, "", false)
     };
     let flags = story_flags(true, false);
-    let now = quill::local_time::now_unix();
+    let now = oxi::local_time::now_unix();
     let json = format!(
         r#"{{"@type":"updateStory","story":{{"@type":"story","id":3,"poster_chat_id":{LEO},"date":{now},{flags}"content":{{"@type":"storyContentVideo","video":{{"@type":"storyVideo","duration":12.0,"width":640,"height":360,"has_stickers":false,"is_animation":false,"minithumbnail":null,"thumbnail":{{"@type":"thumbnail","format":{{"@type":"thumbnailFormatJpeg"}},"width":1100,"height":740,"file":{thumb}}},"preload_prefix_size":0,"cover_frame_timestamp":0.0,"video":{clip}}},"alternative_video":null}},"caption":{{"@type":"formattedText","text":"Ridge at golden hour","entities":[]}}}}}}"#
     );
@@ -179,17 +179,17 @@ fn story_flags(opened: bool, own: bool) -> &'static str {
 }
 
 /// A viewers list with more pages to come; `loading` shows the spinner row.
-fn demo_viewers(loading: bool) -> quill::state::StoryViewersState {
-    use quill::telegram::envelope::{MessageSender, StoryInteractionKind, StoryInteractionView};
-    let now = i32::try_from(quill::local_time::now_unix()).unwrap_or(0);
+fn demo_viewers(loading: bool) -> oxi::state::StoryViewersState {
+    use oxi::telegram::envelope::{MessageSender, StoryInteractionKind, StoryInteractionView};
+    let now = i32::try_from(oxi::local_time::now_unix()).unwrap_or(0);
     let row = |user_id: i64, minutes: i32, emoji: Option<&str>| StoryInteractionView {
         actor: MessageSender::User { user_id },
         interaction_date: now - minutes * 60,
         reaction: emoji
-            .map(|emoji| quill::telegram::envelope::StoryReaction::Emoji(emoji.to_string())),
+            .map(|emoji| oxi::telegram::envelope::StoryReaction::Emoji(emoji.to_string())),
         kind: StoryInteractionKind::View,
     };
-    quill::state::StoryViewersState {
+    oxi::state::StoryViewersState {
         chat_id: LEO,
         story_id: 3,
         total_count: 128,
@@ -201,11 +201,11 @@ fn demo_viewers(loading: bool) -> quill::state::StoryViewersState {
         ],
         next_offset: "more".to_string(),
         page: if loading {
-            quill::state::PageFetch::Loading {
-                request: quill::ids::RequestId(1),
+            oxi::state::PageFetch::Loading {
+                request: oxi::ids::RequestId(1),
             }
         } else {
-            quill::state::PageFetch::Idle
+            oxi::state::PageFetch::Idle
         },
     }
 }

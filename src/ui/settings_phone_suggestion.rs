@@ -4,16 +4,16 @@
 //! No explains that the number is changed in the official app.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::group_panels::format_phone;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::chatlist_suggestions::{PhoneSuggestion, Suggestion};
-use quill::lang::{keys, tr};
+use oxi::chatlist_suggestions::{PhoneSuggestion, Suggestion};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// The prompt, or `None` when TDLib has no phone suggestion pending.
     pub(super) fn settings_phone_suggestion(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let phone = self.session()?.chat_list.suggestions.phone;
@@ -55,13 +55,13 @@ impl QuillApp {
                     div()
                         .text_sm()
                         .font_semibold()
-                        .child(quill::phone_suggestion::title(&phone)),
+                        .child(oxi::phone_suggestion::title(&phone)),
                 )
                 .child(
                     div()
                         .text_xs()
                         .text_color(muted)
-                        .child(quill::phone_suggestion::ABOUT),
+                        .child(oxi::phone_suggestion::ABOUT),
                 )
                 .child(
                     div().flex().gap_2().pt_1().children([
@@ -88,7 +88,7 @@ impl QuillApp {
                             .small()
                             .ghost()
                             .on_click(cx.listener(|this, _, _, cx| {
-                                this.open_link(quill::phone_suggestion::LEARN_MORE_URL, cx)
+                                this.open_link(oxi::phone_suggestion::LEARN_MORE_URL, cx)
                             }))
                             .into_any_element(),
                     ]),
@@ -98,7 +98,7 @@ impl QuillApp {
                         div()
                             .pt_1()
                             .text_xs()
-                            .child(quill::phone_suggestion::CHANGE_NOTE),
+                            .child(oxi::phone_suggestion::CHANGE_NOTE),
                     )
                 })
                 .into_any_element(),

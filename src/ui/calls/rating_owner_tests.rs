@@ -1,24 +1,24 @@
 //! A rating drafted on one call's end screen belongs to that call: the
 //! next call's end screen neither shows the draft nor submits it.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::state::CallSummary;
+use oxi::state::CallSummary;
 
-fn open_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-chats");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
@@ -33,28 +33,28 @@ fn ended(call_id: i32) -> CallSummary {
         duration_secs: 30,
         had_audio: true,
         end_line: String::new(),
-        end: quill::state::CallEnd::Ended,
-        rating: quill::state::CallRating::Offered,
-        debug_information: quill::state::CallUpload::NotNeeded,
-        log: quill::state::CallUpload::NotNeeded,
+        end: oxi::state::CallEnd::Ended,
+        rating: oxi::state::CallRating::Offered,
+        debug_information: oxi::state::CallUpload::NotNeeded,
+        log: oxi::state::CallUpload::NotNeeded,
         final_transport: None,
         reconnect_attempts: 0,
         muted: false,
     }
 }
 
-fn show(app: &mut QuillApp, call_id: i32) {
+fn show(app: &mut OxiApp, call_id: i32) {
     if let Some(session) = app.demo_session.as_deref_mut() {
         session.calls.summary = Some(ended(call_id));
     }
 }
 
-fn rating_sent(app: &QuillApp) -> Option<bool> {
+fn rating_sent(app: &OxiApp) -> Option<bool> {
     let session = app.demo_session.as_deref()?;
-    Some(session.calls.summary.as_ref()?.rating == quill::state::CallRating::Rated)
+    Some(session.calls.summary.as_ref()?.rating == oxi::state::CallRating::Rated)
 }
 
-fn draft_of(app: &QuillApp) -> Option<quill::state::RatingDraft> {
+fn draft_of(app: &OxiApp) -> Option<oxi::state::RatingDraft> {
     let session = app.demo_session.as_deref()?;
     session.calls.summary.as_ref()?.rating.draft().cloned()
 }
@@ -106,7 +106,7 @@ fn the_editor_edits_the_summarys_own_draft(cx: &mut TestAppContext) {
     });
 }
 
-fn summary_shown(app: &QuillApp) -> bool {
+fn summary_shown(app: &OxiApp) -> bool {
     app.demo_session
         .as_deref()
         .is_some_and(|session| session.calls.summary.is_some())

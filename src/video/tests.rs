@@ -117,7 +117,7 @@ fn round_capture_records_a_square_clip_and_streams_preview_frames() {
     {
         return;
     }
-    let dir = std::env::temp_dir().join(format!("quill-round-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-round-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let clip = dir.join("round.mp4");
     let input = crate::media_tools::CaptureInput {
@@ -171,7 +171,7 @@ fn extraction_cancelled_before_the_child_is_published_leaves_no_orphan() {
         .duration_since(UNIX_EPOCH)
         .expect("time")
         .as_nanos();
-    let cache = std::env::temp_dir().join(format!("quill-extract-prepub-test-{nanos}"));
+    let cache = std::env::temp_dir().join(format!("oxi-extract-prepub-test-{nanos}"));
     let extraction = Extraction::default();
     extraction.cancel();
     let err = extract_frames(&clip, &cache, 8.0, 240, 12, Some(&extraction), None).unwrap_err();
@@ -195,7 +195,7 @@ fn sweep_removes_stale_frame_caches() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("frame-001.png"), b"stale").unwrap();
     // Legacy pre-fix world-readable layout must be migrated away too.
-    let legacy = crate::local_path::cache_temp_dir().join("quill-gif-frames");
+    let legacy = crate::local_path::cache_temp_dir().join("oxi-gif-frames");
     std::fs::create_dir_all(&legacy).unwrap();
     crate::local_path::sweep_media_caches();
     assert!(

@@ -6,9 +6,9 @@ use gpui_kit::component::input::InputEvent;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::composer::should_send_on_enter;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::{AuthorizationState, RegistrationTerms};
+use oxi::composer::should_send_on_enter;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::{AuthorizationState, RegistrationTerms};
 
 /// The sign-in flow's UI for the account on screen: its inputs, the
 /// registration and terms steps, recovery and the QR code. A field of
@@ -57,8 +57,8 @@ macro_rules! submit_on_enter {
                 if let InputEvent::PressEnter { secondary, shift } = event {
                     let marked = state.update(cx, |input, cx| input.marked_text_range(window, cx));
                     if should_send_on_enter(
-                        quill::composer::enter_event_from_kit(*shift, *secondary, marked),
-                        quill::composer::SendKeyMode::Enter,
+                        oxi::composer::enter_event_from_kit(*shift, *secondary, marked),
+                        oxi::composer::SendKeyMode::Enter,
                     ) {
                         $submit(this, window, cx);
                     }
@@ -81,7 +81,7 @@ pub(crate) enum AuthSubmit {
     #[default]
     Idle,
     Out {
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         screen: super::on_screen::ScreenEpoch,
     },
 }
@@ -91,7 +91,7 @@ impl AuthSubmit {
     /// sent from the screen `screen` that is on now.
     pub(super) fn is_out(
         self,
-        requests: &quill::state::RequestRegistry,
+        requests: &oxi::state::RequestRegistry,
         screen: super::on_screen::ScreenEpoch,
     ) -> bool {
         match self {
@@ -109,7 +109,7 @@ impl AuthSubmit {
     /// the next one.
     pub(super) fn settle(
         &mut self,
-        requests: Option<&quill::state::RequestRegistry>,
+        requests: Option<&oxi::state::RequestRegistry>,
         screen: super::on_screen::ScreenEpoch,
     ) {
         if let Self::Out { .. } = *self
@@ -126,8 +126,8 @@ impl AuthSubmit {
         &mut self,
         busy: bool,
         screen: super::on_screen::ScreenEpoch,
-        send: impl FnOnce() -> Result<quill::ids::RequestId, E>,
-    ) -> Option<Result<quill::ids::RequestId, E>> {
+        send: impl FnOnce() -> Result<oxi::ids::RequestId, E>,
+    ) -> Option<Result<oxi::ids::RequestId, E>> {
         if busy {
             return None;
         }
@@ -140,7 +140,7 @@ impl AuthSubmit {
     /// leaves the stage as it was.
     pub(super) fn sent<E>(
         &mut self,
-        result: &Result<quill::ids::RequestId, E>,
+        result: &Result<oxi::ids::RequestId, E>,
         screen: super::on_screen::ScreenEpoch,
     ) {
         if let Ok(request) = result {
@@ -213,7 +213,7 @@ impl AuthUi {
         }
     }
 
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let email_input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_MISC_EMAIL_ADDRESS))
@@ -255,12 +255,12 @@ impl AuthUi {
                 .auto_grow(1, 1)
                 .submit_on_enter(true)
         });
-        submit_on_enter!(&email_input, window, cx, QuillApp::submit_email);
-        submit_on_enter!(&phone_input, window, cx, QuillApp::submit_phone);
-        submit_on_enter!(&code_input, window, cx, QuillApp::submit_code);
-        submit_on_enter!(&password_input, window, cx, QuillApp::submit_password);
+        submit_on_enter!(&email_input, window, cx, OxiApp::submit_email);
+        submit_on_enter!(&phone_input, window, cx, OxiApp::submit_phone);
+        submit_on_enter!(&code_input, window, cx, OxiApp::submit_code);
+        submit_on_enter!(&password_input, window, cx, OxiApp::submit_password);
         let bot_token_input = super::signin_bot::token_input(window, cx);
-        submit_on_enter!(&bot_token_input, window, cx, QuillApp::submit_bot_token);
+        submit_on_enter!(&bot_token_input, window, cx, OxiApp::submit_bot_token);
         auth_recovery::subscribe_recovery_input(&recovery_code_input, window, cx);
         let registration_first_input = cx.new(|cx| {
             TextareaState::new(window, cx)
@@ -297,14 +297,14 @@ impl AuthUi {
 /// Inputs and flags of the sign-in switched away from; a client still
 /// signing in is closed by the retire itself (`background_status`).
 impl super::on_screen::Farewell for AuthUi {
-    fn farewell(app: &mut QuillApp, _window: &mut Window, _cx: &mut Context<QuillApp>) {
+    fn farewell(app: &mut OxiApp, _window: &mut Window, _cx: &mut Context<OxiApp>) {
         app.close_oauth_dialog();
     }
 }
 
 /// The synthetic mode's authorization state (no client, no demo session)
 /// and whether a screenshot demo shows the sign-in inputs. The process's,
-/// next to `demo_session`: a `QuillApp` field (`auth_demo`).
+/// next to `demo_session`: a `OxiApp` field (`auth_demo`).
 pub(crate) struct AuthDemo {
     pub(super) stage: super::connect_ui::ConnectStage,
     /// Screenshot / synthetic demo: show the matching auth field without a live client.
@@ -333,16 +333,16 @@ pub(in crate::ui) mod driver_fixture;
 mod submit_tests {
     use super::AuthSubmit;
     use crate::ui::on_screen::ScreenEpoch;
-    use quill::state::{RequestPurpose, RequestRegistry};
+    use oxi::state::{RequestPurpose, RequestRegistry};
 
     fn screen() -> ScreenEpoch {
         ScreenEpoch::default()
     }
 
-    fn registry_with_reset() -> (RequestRegistry, quill::ids::RequestId) {
+    fn registry_with_reset() -> (RequestRegistry, oxi::ids::RequestId) {
         let mut registry = RequestRegistry::default();
         let id = registry.register(
-            quill::ids::AccountGeneration::default(),
+            oxi::ids::AccountGeneration::default(),
             RequestPurpose::ResetAuthenticationEmail,
             None,
             None,
@@ -366,8 +366,8 @@ mod submit_tests {
     fn driver_in(
         auth: &str,
     ) -> (
-        quill::connect::ConnectDriver<std::sync::Arc<quill::connect::RecordingSender>>,
-        std::sync::Arc<quill::connect::RecordingSender>,
+        oxi::connect::ConnectDriver<std::sync::Arc<oxi::connect::RecordingSender>>,
+        std::sync::Arc<oxi::connect::RecordingSender>,
     ) {
         crate::ui::auth_state::driver_fixture::driver_with(&[format!(
             r#"{{"@type":"updateAuthorizationState","authorization_state":{auth}}}"#
@@ -383,7 +383,7 @@ mod submit_tests {
         );
         let before = recorder.snapshot().len();
         let mut submit = AuthSubmit::Idle;
-        let busy = |submit: AuthSubmit, driver: &quill::connect::ConnectDriver<_>| {
+        let busy = |submit: AuthSubmit, driver: &oxi::connect::ConnectDriver<_>| {
             submit.is_out(&driver.session.requests, screen())
         };
         assert!(!busy(submit, &driver));
@@ -461,7 +461,7 @@ mod submit_tests {
     fn a_refused_send_holds_nothing() {
         let (registry, _) = registry_with_reset();
         let mut submit = AuthSubmit::Idle;
-        submit.sent(&Err::<quill::ids::RequestId, ()>(()), screen());
+        submit.sent(&Err::<oxi::ids::RequestId, ()>(()), screen());
         assert!(!submit.is_out(&registry, screen()));
     }
 

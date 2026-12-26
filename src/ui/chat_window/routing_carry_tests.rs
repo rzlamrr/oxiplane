@@ -4,17 +4,17 @@
 
 use super::super::tests::{Harness, OPEN, OTHER, OTHER_LAST, new_app};
 use super::ChatOpen;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{AnyWindowHandle, AppContext, Context, TestAppContext, Window};
-use quill::composer::ForwardDraft;
-use quill::ids::ChatId;
+use oxi::composer::ForwardDraft;
+use oxi::ids::ChatId;
 
 fn in_window(
     h: &Harness,
     handle: AnyWindowHandle,
     chat: Option<ChatId>,
     cx: &mut TestAppContext,
-    f: impl FnOnce(&mut QuillApp, &mut Window, &mut Context<QuillApp>),
+    f: impl FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>),
 ) {
     let app = h.app.clone();
     cx.update_window(handle, |_, window, cx| {
@@ -46,7 +46,7 @@ fn forward_bar(
 }
 
 fn draft() -> ForwardDraft {
-    ForwardDraft::from_message(OTHER, quill::ids::TopicId::None, OTHER_LAST, false)
+    ForwardDraft::from_message(OTHER, oxi::ids::TopicId::None, OTHER_LAST, false)
         .expect("a forward")
 }
 
@@ -112,7 +112,7 @@ fn a_start_link_for_a_chat_with_its_own_window_prefills_that_window(cx: &mut Tes
     in_window(&h, h.main, None, cx, |app, window, cx| {
         let open = crate::ui::links_state::PendingOpen {
             chat_id: OTHER,
-            action: quill::state::DeepLinkAction::OpenUsername {
+            action: oxi::state::DeepLinkAction::OpenUsername {
                 domain: "somebot".into(),
                 start_param: Some("ref".into()),
                 post: None,

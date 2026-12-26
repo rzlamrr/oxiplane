@@ -20,7 +20,7 @@ const MAX_WANTED: usize = 8;
 const FRAMES_BEFORE_OPEN: u32 = 8;
 
 /// What the engine did, for the decision doc's measurements and
-/// `QUILL_TRACE_STICKERS`.
+/// `OXI_TRACE_STICKERS`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct EngineStats {
     /// Frames ThorVG drew, and the time it took.
@@ -473,7 +473,7 @@ impl Engine {
             let opener = shared.clone();
             let end = WorkerEnd(shared.clone(), Thread::Opener(index));
             let spawned = spawn(
-                format!("quill-sticker-open-{index}"),
+                format!("oxi-sticker-open-{index}"),
                 Box::new(move || {
                     let _end = end;
                     super::opener::run(index, &opener)
@@ -483,7 +483,7 @@ impl Engine {
             let worker = shared.clone();
             let end = WorkerEnd(shared.clone(), Thread::Draw(index));
             let spawned = spawn(
-                format!("quill-sticker-{index}"),
+                format!("oxi-sticker-{index}"),
                 Box::new(move || {
                     let _end = end;
                     super::worker::run(index, &worker)

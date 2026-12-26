@@ -9,18 +9,18 @@
 //! whose overlay (`message_effect_play`) starts the effect. The badge also
 //! notes where it was painted, when all of it is on screen: the effect is
 //! centred on it, and a message that has not played its effect yet
-//! (`quill::message_effect_watch`) starts it the first time its badge
+//! (`oxi::message_effect_watch`) starts it the first time its badge
 //! shows.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::nested_click::SwallowPress;
 use gpui_kit::TestSupportExt;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::message_effects::MessageEffect;
-use quill::state::{HistoryMessage, Session};
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::message_effects::MessageEffect;
+use oxi::state::{HistoryMessage, Session};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -60,7 +60,7 @@ pub(super) struct FooterEffect {
 /// downloaded, its emoji when it has no icon (tdesktop `generateImage`).
 pub(super) fn effect_icon(
     effect: &MessageEffect,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> BadgeIcon {
     match effect.icon_file() {
@@ -80,7 +80,7 @@ pub(super) fn effect_icon(
 pub(super) fn footer_effect(
     message: &HistoryMessage,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
 ) -> Option<FooterEffect> {
     let effect_id = message.extras.effect_id;
@@ -102,9 +102,9 @@ pub(super) fn footer_effect(
                 .stickers
                 .effects
                 .watch
-                .is_unwatched(quill::ids::ChatMessage::new(
-                    quill::ids::ChatId(key.0),
-                    quill::ids::MessageId(key.1),
+                .is_unwatched(oxi::ids::ChatMessage::new(
+                    oxi::ids::ChatId(key.0),
+                    oxi::ids::MessageId(key.1),
                 ))
         }),
         icon,
@@ -124,7 +124,7 @@ pub(super) struct Seen {
 thread_local! {
     static BADGES: RefCell<HashMap<Key, Seen>> = RefCell::new(HashMap::new());
     static REPLAYS: RefCell<Vec<Key>> = const { RefCell::new(Vec::new()) };
-    static APP: RefCell<Option<WeakEntity<QuillApp>>> = const { RefCell::new(None) };
+    static APP: RefCell<Option<WeakEntity<OxiApp>>> = const { RefCell::new(None) };
 }
 
 /// What these registries know is one account's screen's: the badges as
@@ -153,7 +153,7 @@ impl Drop for EffectNotes {
 }
 
 /// Remember the app, so a click on a badge can wake it.
-pub(super) fn set_app(app: WeakEntity<QuillApp>) {
+pub(super) fn set_app(app: WeakEntity<OxiApp>) {
     APP.with(|slot| {
         if let Ok(mut slot) = slot.try_borrow_mut() {
             *slot = Some(app);

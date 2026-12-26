@@ -5,8 +5,8 @@
 use super::super::navigation::wheel_ui_tests::{add_photo, new_app, open};
 use crate::ui::forward_stage::{ForwardStage, ShareAt};
 use crate::ui::play_intent::{PlayIntent, PlayTarget};
-use quill::composer::ForwardDraft;
-use quill::ids::{ChatId, ChatMessage, FileId, MessageId, TopicId};
+use oxi::composer::ForwardDraft;
+use oxi::ids::{ChatId, ChatMessage, FileId, MessageId, TopicId};
 
 #[gpui_kit::test]
 fn closing_the_viewer_drops_a_timestamp_start(cx: &mut gpui_kit::TestAppContext) {

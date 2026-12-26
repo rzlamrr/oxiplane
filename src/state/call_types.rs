@@ -55,7 +55,7 @@ pub struct ActiveCall {
     pub remote_audio_muted: bool,
     /// The peer's battery is low (tdesktop `RemoteBatteryState::Low`,
     /// "{user}'s battery level is low"), from the engine; `false` until
-    /// it says so. Quill never sends its own battery state, as tdesktop.
+    /// it says so. Oxiplane never sends its own battery state, as tdesktop.
     pub remote_battery_low: bool,
     /// The connection quality, 0 to 4 bars (tdesktop `Calls::SignalBars`),
     /// from the engine; `None` until it reports.
@@ -393,7 +393,7 @@ pub struct LiveGroupCall {
 /// program). State follows TDLib's `groupCall` (schema 1.8.67, line
 /// 7154) and its participant updates (`updateGroupCall` 10819,
 /// `updateGroupCallParticipant` 10824, `updateGroupCallParticipants`
-/// Phase C2f: group-call rejoins Quill tries on its own after
+/// Phase C2f: group-call rejoins Oxiplane tries on its own after
 /// `need_rejoin` (the C2d 1:1 reconnect discipline). Past them only the
 /// manual Rejoin is left.
 pub const MAX_GROUP_CALL_REJOIN_ATTEMPTS: usize = 3;
@@ -418,7 +418,7 @@ pub struct ActiveGroupCall {
     pub is_video_chat: bool,
     pub is_live_story: bool,
     pub is_joined: bool,
-    /// Where Quill's own rejoin after a network loss stands (the
+    /// Where Oxiplane's own rejoin after a network loss stands (the
     /// C2d 1:1 reconnect discipline, at most
     /// `MAX_GROUP_CALL_REJOIN_ATTEMPTS`). Reset by a joined
     /// `updateGroupCall` without `need_rejoin`, and when a new call takes

@@ -3,8 +3,8 @@
 //! so a failure leaves only the failed change to send again and an answer
 //! of another dialog is never counted.
 use super::LookChange;
-use quill::ids::RequestId;
-use quill::state::{Answer, RequestAcks};
+use oxi::ids::RequestId;
+use oxi::state::{Answer, RequestAcks};
 
 /// One change Apply sent and where it is.
 #[derive(Debug, Clone, PartialEq, Eq)]

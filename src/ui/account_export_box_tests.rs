@@ -1,30 +1,30 @@
 //! The "Export Telegram data" box opens, edits its draft, and renders both
 //! the options and a running export's progress without panicking (needs
 //! the `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::export::account::{AccountSettings, Section, Sections};
-use quill::export::{ExportFormat, MediaKind};
+use oxi::export::account::{AccountSettings, Section, Sections};
+use oxi::export::{ExportFormat, MediaKind};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -91,12 +91,12 @@ fn the_box_opens_with_tdesktops_defaults_and_edits_its_draft(cx: &mut TestAppCon
 fn a_running_export_shows_its_progress_and_hides(cx: &mut TestAppContext) {
     let (app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let dir = std::env::temp_dir().join(format!("quill-account-box-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-account-box-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut settings = AccountSettings::new(dir.clone());
     settings.sections = Sections::of(&[Section::Sessions]);
     // A worker nobody answers: it stays at its first step.
-    let export = quill::export::AccountExport::start(settings, dir.clone(), None).unwrap();
+    let export = oxi::export::AccountExport::start(settings, dir.clone(), None).unwrap();
     app.update_in(vcx, |app, _, cx| {
         app.demo_session.as_mut().unwrap().settings.account_export = Some(export);
         app.open_account_export(cx);

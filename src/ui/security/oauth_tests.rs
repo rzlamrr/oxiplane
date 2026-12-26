@@ -1,35 +1,35 @@
 //! GPUI UI tests for Telegram OAuth approval, Two-Step recovery & login email UI,
 //! and mandatory UI permutation matrix coverage across layout/glass/density/rail/theme/width.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::density::Density;
-use quill::folder_icons::FolderTabsView;
-use quill::glass::{GlassCoverage, GlassGroups, Glassiness};
-use quill::layout_style::LayoutStyle;
-use quill::settings::ThemeChoice;
+use oxi::density::Density;
+use oxi::folder_icons::FolderTabsView;
+use oxi::glass::{GlassCoverage, GlassGroups, Glassiness};
+use oxi::layout_style::LayoutStyle;
+use oxi::settings::ThemeChoice;
 
 fn open_demo(
     cx: &mut TestAppContext,
     demo_name: &'static str,
     width: f32,
     height: f32,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo_name)))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo_name)))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -38,7 +38,7 @@ fn open_demo(
     (app, shell, vcx)
 }
 
-fn settle(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn settle(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     vcx.run_until_parked();
     vcx.executor()
         .advance_clock(std::time::Duration::from_millis(400));
@@ -48,7 +48,7 @@ fn settle(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<Dia
 
 #[gpui_kit::test]
 fn oauth_dialog_renders_details_accepts_and_declines(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-oauth-dialog-basic");
+    let _prefs = own_appearance_prefs("oxi-oauth-dialog-basic");
     let (app, shell, mut vcx) = open_demo(cx, "ready-oauth", 1100., 800.);
     let vcx = &mut vcx;
     assert_eq!(settle(&shell, vcx), Some(DialogKind::OauthApproval));
@@ -67,7 +67,7 @@ fn oauth_dialog_renders_details_accepts_and_declines(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn oauth_match_code_first_advances_to_confirming(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-oauth-match-code");
+    let _prefs = own_appearance_prefs("oxi-oauth-match-code");
     let (_app, shell, mut vcx) = open_demo(cx, "ready-oauth-match-code", 1100., 800.);
     let vcx = &mut vcx;
     assert_eq!(settle(&shell, vcx), Some(DialogKind::OauthApproval));
@@ -86,7 +86,7 @@ fn oauth_match_code_first_advances_to_confirming(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn oauth_ton_request_shows_non_ton_policy_banner(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-oauth-ton-banner");
+    let _prefs = own_appearance_prefs("oxi-oauth-ton-banner");
     let (_app, shell, mut vcx) = open_demo(cx, "ready-oauth-ton", 1100., 800.);
     let vcx = &mut vcx;
     assert_eq!(settle(&shell, vcx), Some(DialogKind::OauthApproval));
@@ -101,7 +101,7 @@ fn oauth_ton_request_shows_non_ton_policy_banner(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn oauth_twofa_and_login_email_render_across_ui_permutation_matrix(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-oauth-ui-matrix");
+    let _prefs = own_appearance_prefs("oxi-oauth-ui-matrix");
     let matrix = [
         (
             "classic-standard-wide-top-light-noglass",

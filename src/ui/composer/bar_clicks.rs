@@ -1,13 +1,13 @@
 //! Clicks on the edit and reply bars (tdesktop `FieldHeader`): the rules
-//! are `quill::composer::bar_click_action`; this runs what they pick.
+//! are `oxi::composer::bar_click_action`; this runs what they pick.
 
 use super::*;
 use crate::ui::composer_ui::BarClicks;
-use quill::composer::{BarAction, BarKind};
-use quill::reply_options::ReplyOption;
+use oxi::composer::{BarAction, BarKind};
+use oxi::reply_options::ReplyOption;
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     /// Click handling for a bar. `jump_to` is the message a jump scrolls to
     /// (none for a scheduled edit, which is not in the history).
     pub(in crate::ui) fn bar_clicks(

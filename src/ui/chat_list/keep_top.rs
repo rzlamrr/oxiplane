@@ -48,7 +48,7 @@ fn heights(items: &[ChatListItem]) -> impl Iterator<Item = f32> + '_ {
     items.iter().map(|item| f32::from(item.height()))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Note the row at the top of the chat list before its rows change
     /// height. A list at its top stays there with nothing to note.
     pub(in crate::ui) fn keep_chat_list_top(&mut self) {

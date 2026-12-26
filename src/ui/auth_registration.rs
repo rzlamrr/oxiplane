@@ -1,16 +1,16 @@
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::AuthorizationState;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::AuthorizationState;
 use zeroize::Zeroize;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn registration_form(&self, cx: &mut Context<Self>) -> AnyElement {
         let AuthorizationState::WaitRegistration { terms } = self.current_auth() else {
             return div().into_any_element();

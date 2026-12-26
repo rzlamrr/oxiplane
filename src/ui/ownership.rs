@@ -6,9 +6,9 @@
 //! field as soon as it is sent and never stored or logged.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::{OwnershipDialog, OwnershipStage};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -16,11 +16,11 @@ use gpui_kit::component::input::{Input, InputContentType};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::moderation::{GroupFlavor, OwnerCandidate, owner_choices};
-use quill::state::{MemberListFilter, OwnerLookup, SupergroupMembersFetch, transfer_block_reason};
-use quill::telegram::envelope::{CanTransferOwnershipResult, MessageSender, ParsedChatMember};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::moderation::{GroupFlavor, OwnerCandidate, owner_choices};
+use oxi::state::{MemberListFilter, OwnerLookup, SupergroupMembersFetch, transfer_block_reason};
+use oxi::telegram::envelope::{CanTransferOwnershipResult, MessageSender, ParsedChatMember};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -32,7 +32,7 @@ enum PoolView {
     Failed(String),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Chats the transfer applies to: basic groups, supergroups and
     /// channels the viewer owns.
     fn can_offer_ownership(&self, chat_id: ChatId) -> bool {
@@ -280,13 +280,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_ownership_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Ownership, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Ownership, |this, _, cx| {
                 this.close_ownership_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -655,7 +655,7 @@ crate::ui::shell::register_dialogs! {
     Ownership => DialogSpec::new(
         4700,
         |app| app.admin.ownership_dialog.is_some(),
-        QuillApp::build_ownership_dialog,
+        OxiApp::build_ownership_dialog,
     )
     .close(|app, _, cx| app.close_ownership_dialog(cx)),
 }

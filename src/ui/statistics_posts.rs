@@ -5,7 +5,7 @@
 //! forwards).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::chat_theme::{danger, text_muted};
 use super::statistics::{divider, row_text, section_title, stats_row};
@@ -17,18 +17,18 @@ use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::local_time::{civil_local, full_stamp};
-use quill::stat_chart::{ChartKind, format_short};
-use quill::state::story_thumb_candidates;
-use quill::state::{
+use oxi::ids::FileId;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::local_time::{civil_local, full_stamp};
+use oxi::stat_chart::{ChartKind, format_short};
+use oxi::state::story_thumb_candidates;
+use oxi::state::{
     ChatStatisticsFetch, MessageStatsFetch, PollStatsFetch, PostLookup, StatsPage, StoryStatsFetch,
     private_share_count,
 };
-use quill::telegram::envelope::{
+use oxi::telegram::envelope::{
     ChannelStatistics, ChatStatistics, ChatStatisticsObject, PublicForwardKind, PublicForwardView,
 };
 
@@ -41,7 +41,7 @@ fn stamp(date: i32) -> String {
 }
 
 /// Fetch a recent post's preview once (the driver skips repeats).
-fn request_post(app: &QuillApp, chat_id: i64, message_id: i64, cx: &mut Context<QuillApp>) {
+fn request_post(app: &OxiApp, chat_id: i64, message_id: i64, cx: &mut Context<OxiApp>) {
     app.defer_screen(cx, move |this, cx| {
         if let Some(live) = this.live.as_mut()
             && matches!(
@@ -56,7 +56,7 @@ fn request_post(app: &QuillApp, chat_id: i64, message_id: i64, cx: &mut Context<
 }
 
 /// Ask once for a poll's votes chart.
-fn request_poll_votes(app: &QuillApp, chat_id: i64, message_id: i64, cx: &mut Context<QuillApp>) {
+fn request_poll_votes(app: &OxiApp, chat_id: i64, message_id: i64, cx: &mut Context<OxiApp>) {
     app.defer_screen(cx, move |this, cx| {
         let is_dark = super::chat_theme::is_dark_palette();
         if let Some(live) = this.live.as_mut()
@@ -99,7 +99,7 @@ fn post_counts(views: i32, forwards: i32, reactions: i32) -> Div {
         .child(bottom)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Recent posts": ten first, thirty more per "Show more"; a row
     /// opens that post's or story's statistics.
     pub(super) fn recent_posts_section(
@@ -244,7 +244,7 @@ impl QuillApp {
         }
     }
 
-    fn stats_session(&mut self) -> Option<&mut quill::state::Session> {
+    fn stats_session(&mut self) -> Option<&mut oxi::state::Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
             None => self.demo_session.as_deref_mut(),
@@ -268,7 +268,7 @@ impl QuillApp {
             return;
         }
         self.open_info_panel_target(
-            quill::state::InfoPanelTarget::Statistics(chat_id.0),
+            oxi::state::InfoPanelTarget::Statistics(chat_id.0),
             window,
             cx,
         );
@@ -792,7 +792,7 @@ impl QuillApp {
             let is_group = chat.is_some_and(|c| {
                 matches!(
                     c.kind,
-                    quill::telegram::envelope::ChatKind::Supergroup {
+                    oxi::telegram::envelope::ChatKind::Supergroup {
                         is_channel: false,
                         ..
                     }

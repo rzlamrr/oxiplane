@@ -4,20 +4,20 @@
 //! sets the speed.
 
 use super::{Script, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::round_speed::SPEED_PILL;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{
     AnyWindowHandle, AppContext, Bounds, Entity, Modifiers, MouseButton, Pixels, TestAppContext,
     VisualTestContext, px, size,
 };
-use quill::composer::ComposerReplyTo;
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::envelope::MessageContent;
+use oxi::composer::ComposerReplyTo;
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::envelope::MessageContent;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -30,7 +30,7 @@ const PILL: (&str, usize) = (SPEED_PILL, 0);
 /// The dial's 0.5× preset row.
 const SLOW_ROW: (&str, usize) = (SPEED_PILL, 5);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
@@ -38,14 +38,14 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     // Tall enough that the chat window (3/4 of it) shows the round video.
     let handle = cx.open_window(size(px(1100.), px(1400.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-video-inline")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -90,7 +90,7 @@ fn right_click(chat: &mut VisualTestContext, at: Bounds<Pixels>) {
 }
 
 /// The chat window's pending reply, the note heard, and the app's speed.
-fn state(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (bool, bool, f64) {
+fn state(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (bool, bool, f64) {
     app.update_in(vcx, |app, _, cx| {
         let reply = app
             .in_window_scope(Some(CHAT), cx, |app, _| app.chat_ui.has_reply())
@@ -100,7 +100,7 @@ fn state(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (bool, bool, f6
     })
 }
 
-fn open_chat_window(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> AnyWindowHandle {
+fn open_chat_window(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> AnyWindowHandle {
     // Read, so it opens at the bottom, where the round video is.
     app.update(vcx, |app, _| {
         if let Some(chat) = app

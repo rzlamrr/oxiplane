@@ -9,7 +9,7 @@ use super::GeoPoint;
 use crate::ids::RequestId;
 
 /// The weather bot (tdesktop's default for the `weather_search_username`
-/// app config value, which Quill does not read).
+/// app config value, which Oxiplane does not read).
 pub const WEATHER_BOT: &str = "izweatherbot";
 /// A cached answer serves the same place (to this many parts of a degree)
 /// within the same hour.

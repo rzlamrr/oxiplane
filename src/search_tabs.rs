@@ -4,7 +4,7 @@
 //! tab a set of search filters means, and the filters a tab stands for.
 //!
 //! tdesktop also lists a Downloads tab between Videos and Links, shown only
-//! while the download manager has entries; Quill keeps downloads in their
+//! while the download manager has entries; Oxiplane keeps downloads in their
 //! own list and leaves that tab out.
 #![deny(clippy::indexing_slicing)]
 

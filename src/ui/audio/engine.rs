@@ -15,7 +15,7 @@
 //! in a playing track is a new build too, never a seek on the audio thread.
 #![deny(clippy::indexing_slicing)]
 
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -26,7 +26,7 @@ use std::sync::mpsc::Receiver;
 use std::sync::mpsc::{self, TryRecvError};
 use std::time::Duration;
 
-use quill::playback::PlaybackClock;
+use oxi::playback::PlaybackClock;
 
 use super::engine_build::{
     BuildEnd, Building, Built, CancelOnDrop, Landing, Track, build_paused_player,
@@ -496,7 +496,7 @@ impl AudioEngine {
         let cancel = CancelOnDrop(cancelled.clone());
         #[cfg(test)]
         let (gate, panics) = (self.build_gate.clone(), self.build_panics);
-        let thread = quill::thread_guard::spawn_guarded("quill-audio-build", move || {
+        let thread = oxi::thread_guard::spawn_guarded("oxi-audio-build", move || {
             #[cfg(test)]
             if let Some(gate) = gate {
                 let _ = gate.lock().map(|gate| gate.recv());
@@ -863,7 +863,7 @@ pub(in crate::ui) mod test_support {
     }
 
     pub(in crate::ui) fn track_at(name: &str, seconds: u32, rate: u32) -> PathBuf {
-        let dir = quill::scratch::process_dir("quill-engine-test");
+        let dir = oxi::scratch::process_dir("oxi-engine-test");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(name);
         std::fs::write(&path, wav(seconds, rate)).unwrap();
@@ -931,7 +931,7 @@ mod tests {
     #[test]
     fn start_of_a_missing_file_fails_when_the_build_lands() {
         let (mut engine, _device) = rig();
-        let path = std::env::temp_dir().join("quill-engine-test-missing.wav");
+        let path = std::env::temp_dir().join("oxi-engine-test-missing.wav");
         engine.start(&path, 1.5, 1.0, 1.0, 2.0).unwrap();
         assert_eq!(engine.state(), EngineView::Loading);
         engine.await_landing();

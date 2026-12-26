@@ -5,19 +5,19 @@
 //! poll?" box, as tdesktop's `CreatePollBox` asks before it closes.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::app::OxiApp;
+use super::super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// tdesktop `boxWideWidth`.
 const WIDE_WIDTH: f32 = 420.;
 /// tdesktop `boxWidth`.
 const BOX_WIDTH: f32 = 380.;
 
-impl QuillApp {
+impl OxiApp {
     fn poll_box_title(&self) -> &'static str {
         let quiz = self
             .chat_ui
@@ -44,14 +44,14 @@ impl QuillApp {
     }
 
     fn build_poll_create_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let title = app.read(cx).poll_box_title();
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PollCreate, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PollCreate, |this, _, cx| {
                 this.request_close_poll_dialog(cx);
             });
         let body_app = app.clone();
@@ -95,12 +95,12 @@ impl QuillApp {
     }
 
     fn build_poll_discard_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, DialogKind::PollDiscard, keep_editing);
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::PollDiscard, keep_editing);
         app.update(cx, |_, cx| {
             let footer = div()
                 .flex()
@@ -136,7 +136,7 @@ impl QuillApp {
     }
 }
 
-fn keep_editing(this: &mut QuillApp, _: &mut Window, cx: &mut Context<QuillApp>) {
+fn keep_editing(this: &mut OxiApp, _: &mut Window, cx: &mut Context<OxiApp>) {
     if let Some(dialog) = this.chat_ui.poll_dialog.as_mut()
         && dialog.confirming_discard()
     {
@@ -149,7 +149,7 @@ crate::ui::shell::register_dialogs! {
     PollDiscard => DialogSpec::new(
         2935,
         |app| app.chat_ui.poll_dialog.as_ref().is_some_and(|d| d.confirming_discard()),
-        QuillApp::build_poll_discard_dialog,
+        OxiApp::build_poll_discard_dialog,
     )
     .per_window()
     .close(|app, _, cx| {
@@ -159,7 +159,7 @@ crate::ui::shell::register_dialogs! {
     PollCreate => DialogSpec::new(
         2936,
         |app| app.chat_ui.poll_dialog.is_some(),
-        QuillApp::build_poll_create_dialog,
+        OxiApp::build_poll_create_dialog,
     )
     .per_window()
     .close(|app, _, cx| {

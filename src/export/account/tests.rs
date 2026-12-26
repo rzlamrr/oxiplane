@@ -16,7 +16,7 @@ static COUNTER: AtomicU64 = AtomicU64::new(0);
 
 fn scratch(label: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "quill-account-export-{label}-{}-{}",
+        "oxi-account-export-{label}-{}-{}",
         std::process::id(),
         COUNTER.fetch_add(1, Ordering::Relaxed)
     ));
@@ -334,7 +334,7 @@ impl Tdlib for Account {
                 json!({"@type": "audios", "audios": audios})
             }
             "getQuillSavedContacts" if self.saved_contacts => {
-                json!({"@type": "quillSavedContacts", "contacts": [
+                json!({"@type": "oxiSavedContacts", "contacts": [
                     {"phone_number": "15550009", "first_name": "zed", "last_name": "", "date": 1_650_000_000},
                     {"phone_number": "15550008", "first_name": "Amy", "last_name": "Z", "date": 1_650_000_001}]})
             }

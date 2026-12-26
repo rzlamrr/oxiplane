@@ -166,7 +166,7 @@ fn a_newer_switch_drops_the_older_answers() {
 #[test]
 fn unofficial_packs_are_added_first_and_english_needs_no_strings() {
     let mut f = Fixture::new();
-    let mut custom = pack("x-quill", "");
+    let mut custom = pack("x-oxi", "");
     custom.is_official = false;
     f.driver.switch_language(custom).unwrap();
     assert_eq!(f.sent()[0]["@type"], "addCustomServerLanguagePack");
@@ -479,7 +479,7 @@ fn the_about_box_waits_for_the_saved_flags_and_saves_without_overwriting() {
     use crate::psa_about::{load_seen_from, merge_save};
     use std::collections::BTreeSet;
 
-    let dir = std::env::temp_dir().join(format!("quill-psa-driver-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-psa-driver-{}", std::process::id()));
     let file = dir.join("psa_about_seen.json");
     // Another session already saved chat 9.
     merge_save(&file, &BTreeSet::from([9]));

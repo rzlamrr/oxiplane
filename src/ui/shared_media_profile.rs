@@ -4,7 +4,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::accent;
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::playlist_manage::PlaylistDrag;
 use super::premium_ui::sticker_tile;
 use super::pressable::{PressableDiv, action_row};
@@ -17,20 +17,20 @@ use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::MessageId;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::state::{
+use oxi::ids::MessageId;
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::{
     SharedMediaAction, SharedMediaItem, SharedMediaTab, SharedMediaVisual, playlist_message_id,
     track_name,
 };
-use quill::telegram::envelope::{ChatKind, MessageSender};
+use oxi::telegram::envelope::{ChatKind, MessageSender};
 use std::rc::Rc;
 
 /// Tile side in the Stories and Gifts grids (three per row in the panel).
 const TILE: f32 = 96.;
 
-impl QuillApp {
+impl OxiApp {
     /// Bring the open gallery (or the next one) in line with the option.
     pub(super) fn apply_profile_media_tabs_option(&mut self, cx: &mut Context<Self>) {
         let split = self.chat_prefs.profile_media_tabs_expanded;
@@ -115,7 +115,7 @@ impl QuillApp {
                 _ => None,
             })
             .collect();
-        let items = quill::story_viewer::collect_found_story_items(&keys, &session.stories.stories);
+        let items = oxi::story_viewer::collect_found_story_items(&keys, &session.stories.stories);
         if let Some(index) = items.iter().position(|item| item.story_id == story_id) {
             self.begin_story_viewer(items, index, cx);
         } else {
@@ -124,7 +124,7 @@ impl QuillApp {
             self.open_story_viewer(
                 chat_id,
                 story_id,
-                quill::story_viewer::StoryOpenScope::Single,
+                oxi::story_viewer::StoryOpenScope::Single,
                 cx,
             );
         }
@@ -273,7 +273,7 @@ impl QuillApp {
                 } else {
                     cx.theme().foreground
                 };
-                let empty = quill::state::FileMap::default();
+                let empty = oxi::state::FileMap::default();
                 backdrop
                     .flex()
                     .flex_col()
@@ -357,7 +357,7 @@ impl QuillApp {
         cx.notify();
     }
 
-    fn session_mut_for_playlist(&mut self) -> Option<&mut quill::state::Session> {
+    fn session_mut_for_playlist(&mut self) -> Option<&mut oxi::state::Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
             None => self.demo_session.as_deref_mut(),
@@ -376,7 +376,7 @@ impl QuillApp {
         let playlist = session.and_then(|s| s.media.playlists.get(&user_id));
         let chat = session
             .and_then(|s| s.open_chat_id())
-            .unwrap_or(quill::ids::ChatId(0));
+            .unwrap_or(oxi::ids::ChatId(0));
         // The track playing for this chat: the same file in another chat
         // shares the id, not the row.
         let playing = self

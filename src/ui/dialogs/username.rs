@@ -1,7 +1,7 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 /// Slice G1: what a `UsernameDialog` text prompt edits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TextPromptKind {
@@ -15,13 +15,13 @@ pub struct UsernameDialog {
     pub(crate) kind: TextPromptKind,
     pub(crate) input: Entity<TextareaState>,
     /// The last Save: the box closes on its answer, stays on its error.
-    pub(crate) submit: quill::state::Submit,
+    pub(crate) submit: oxi::state::Submit,
 }
 
 impl UsernameDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         kind: TextPromptKind,
         current: &str,
         placeholder: &str,

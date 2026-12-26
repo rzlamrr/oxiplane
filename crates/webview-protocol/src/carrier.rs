@@ -1,10 +1,10 @@
 //! Wire types and rules of the web proxy carrier mode
-//! (`quill-webview --carrier`, `parity:data-proxy-web`).
+//! (`oxi-webview --carrier`, `parity:data-proxy-web`).
 //!
 //! TDLib 1.8.69 carries a web proxy's MTProto traffic through an HTTPS
 //! relay page that the app loads in a hidden web view
 //! (`updateWebProxyCarrierOpened`). The helper process hosts one carrier
-//! per process: Quill sends [`CarrierCommand::Open`] as the first line,
+//! per process: Oxiplane sends [`CarrierCommand::Open`] as the first line,
 //! then the bytes TDLib wants delivered; the helper answers with what the
 //! page posted to the bridge object and with failures. Binary data stays
 //! base64 end to end (TDLib's JSON `bytes`), so neither side decodes it.
@@ -16,8 +16,8 @@
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
-// What happens after Quill sends `close`, in order, and the deadlines that
-// keep each step from cutting the one before it short. Quill hangs up
+// What happens after Oxiplane sends `close`, in order, and the deadlines that
+// keep each step from cutting the one before it short. Oxiplane hangs up
 // right after `close`.
 //
 // 1. The page gets `{"t":"close"}` and [`PAGE_CLOSE_NOTICE`] to finish.
@@ -27,7 +27,7 @@ use std::time::Duration;
 //    for WebView2's browser process to let go of the data folder.
 // 4. Its stdin watchdog ends it [`CLOSED_HANGUP_GRACE`] after the hangup,
 //    should the loop be stuck.
-// 5. Quill kills it [`CLOSED_HELPER_DEADLINE`] after the close; that is
+// 5. Oxiplane kills it [`CLOSED_HELPER_DEADLINE`] after the close; that is
 //    also the most a shutdown waits for its helpers.
 
 /// How long the page gets to end its relay session after `{"t":"close"}`
@@ -38,10 +38,10 @@ pub const VIEW_TEARDOWN: Duration = Duration::from_millis(500);
 /// The most a closing helper waits for WebView2's browser process to exit
 /// (`CarrierCommand::Close::last`). On CI it took 156 ms to 1.2 s.
 pub const BROWSER_EXIT_WAIT: Duration = Duration::from_secs(2);
-/// How long a helper that has read `close` keeps going after Quill hangs
+/// How long a helper that has read `close` keeps going after Oxiplane hangs
 /// up before it ends itself.
 pub const CLOSED_HANGUP_GRACE: Duration = Duration::from_millis(2750);
-/// When Quill kills a closed helper that has not gone, and the most a
+/// When Oxiplane kills a closed helper that has not gone, and the most a
 /// shutdown waits for its helpers in all.
 pub const CLOSED_HELPER_DEADLINE: Duration = Duration::from_millis(3500);
 
@@ -61,13 +61,13 @@ const _: () = assert!(
 /// Longest binary message the page may post, decoded. TDLib coalesces at
 /// most 1 MiB per update (`MAX_CARRIER_DATA_SIZE`); the page's frames are
 /// bounded the same way, so twice that leaves room without letting a page
-/// make Quill hold arbitrary amounts.
+/// make Oxiplane hold arbitrary amounts.
 pub const MAX_PAGE_BINARY_BYTES: usize = 2 * 1024 * 1024;
 
 /// Longest text message the page may post (TDLib `MAX_CARRIER_TEXT_SIZE`).
 pub const MAX_PAGE_TEXT_BYTES: usize = 64 * 1024;
 
-/// Longest delivery Quill passes to the page, decoded (TDLib sends at most
+/// Longest delivery Oxiplane passes to the page, decoded (TDLib sends at most
 /// 1 MiB per `updateWebProxyCarrierData`; a little slack for headers).
 pub const MAX_DELIVERY_BYTES: usize = 1024 * 1024 + 4096;
 
@@ -88,7 +88,7 @@ pub const fn base64_len(bytes: usize) -> usize {
 pub const MAX_LINE_BYTES: usize = base64_len(MAX_PAGE_BINARY_BYTES) + 1024;
 
 /// Why a carrier failed, in the shape of TDLib's `WebProxyCarrierError`
-/// (`Paused` and `Refused` are Quill's own decisions, never the helper's).
+/// (`Paused` and `Refused` are Oxiplane's own decisions, never the helper's).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum CarrierFailure {
@@ -99,7 +99,7 @@ pub enum CarrierFailure {
     /// is for TDLib's log and never contains the URL.
     LoadFailed { message: String },
     /// The web view or its renderer died or stopped answering, or the
-    /// relay between Quill and the page broke.
+    /// relay between Oxiplane and the page broke.
     Terminated,
 }
 
@@ -126,7 +126,7 @@ impl std::fmt::Debug for SecretUrl {
     }
 }
 
-/// Quill → helper, one JSON line each.
+/// Oxiplane → helper, one JSON line each.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum CarrierCommand {
@@ -137,7 +137,7 @@ pub enum CarrierCommand {
         origin: String,
         path_prefix: String,
         bridge_object_name: String,
-        /// A folder of Quill's for what the web view must keep on disk:
+        /// A folder of Oxiplane's for what the web view must keep on disk:
         /// WebView2's user data folder on Windows, the compiled content
         /// rules on macOS and Linux. Without one the helper uses none
         /// where it can and fails where it cannot.
@@ -145,7 +145,7 @@ pub enum CarrierCommand {
         data_dir: Option<String>,
     },
     /// Instead of `open`: start the web view and its lockdown as a carrier
-    /// would, say `ready`, and exit. Quill's capability check.
+    /// would, say `ready`, and exit. Oxiplane's capability check.
     Probe {
         #[serde(default)]
         data_dir: Option<String>,
@@ -165,7 +165,7 @@ pub enum CarrierCommand {
     },
 }
 
-/// Helper → Quill, one JSON line each.
+/// Helper → Oxiplane, one JSON line each.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum CarrierEvent {

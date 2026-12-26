@@ -5,13 +5,13 @@
 //! media, cropped to fill and rounded by `ImageRoundRadius::Small` (4 px).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_media::photo_display_path;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::local_path::sandboxed_display_path;
-use quill::telegram::envelope::{MessageContent, MiniThumbnail};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::local_path::sandboxed_display_path;
+use oxi::telegram::envelope::{MessageContent, MiniThumbnail};
 
 /// `st::historyReplyPreview`.
 const PREVIEW_SIZE: f32 = 32.;
@@ -27,7 +27,7 @@ pub(crate) struct ThumbSources<'a> {
 
 /// The picture sources of media a reply or edit can point at; none for
 /// text, files without a preview, and spoiler or secret media (tdesktop
-/// covers those; Quill shows no preview rather than leak one).
+/// covers those; Oxiplane shows no preview rather than leak one).
 pub(crate) fn thumb_sources(content: &MessageContent) -> ThumbSources<'_> {
     let ids = |ids: &[Option<FileId>]| ids.iter().flatten().copied().collect();
     match content {
@@ -62,7 +62,7 @@ pub(crate) fn thumb_sources(content: &MessageContent) -> ThumbSources<'_> {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The 32 px preview for the reply / edit bar of `(chat_id,
     /// message_id)`, when that message is media with a picture to show.
     pub(super) fn bar_thumbnail(
@@ -134,7 +134,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use crate::ui::composer_thumb::{ThumbSources, thumb_sources};
-    use quill::telegram::envelope::MessageContent;
+    use oxi::telegram::envelope::MessageContent;
 
     #[test]
     fn text_has_no_preview() {

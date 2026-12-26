@@ -4,7 +4,7 @@
 //! `MESSAGE_WALLET_TONCONNECT_REQUEST*` push strings.
 //!
 //! TDLib hands these only to clients that feed it push payloads
-//! (`processPushNotification`, `notificationTypeNewPushMessage`). Quill
+//! (`processPushNotification`, `notificationTypeNewPushMessage`). Oxiplane
 //! gets its notifications from `updateNewMessage`, where
 //! [`super::TonWalletTransfer::received_preview`] words them; this is the
 //! wording for a push path, should one be added.

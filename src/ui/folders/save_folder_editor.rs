@@ -3,9 +3,9 @@
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn save_folder_editor(&mut self, cx: &mut Context<Self>) {
         let (name, folder_id) = match self.folders.editor.as_ref() {
             // The folder is still loading: its spec would go out blank.
@@ -73,7 +73,7 @@ impl QuillApp {
     pub(in crate::ui) fn send_folder_editor_spec(
         &mut self,
         folder_id: Option<i32>,
-        spec: quill::telegram::envelope::ChatFolderSpec,
+        spec: oxi::telegram::envelope::ChatFolderSpec,
         cx: &mut Context<Self>,
     ) {
         // tdesktop checks the chosen-chat limits before saving.
@@ -245,7 +245,7 @@ impl QuillApp {
         if self.folders.deletes.is_empty() {
             return false;
         }
-        let waiting: Vec<quill::ids::RequestId> = self.folders.deletes.iter().copied().collect();
+        let waiting: Vec<oxi::ids::RequestId> = self.folders.deletes.iter().copied().collect();
         let mut changed = false;
         for request in waiting {
             let Some(answer) = self
@@ -255,7 +255,7 @@ impl QuillApp {
                 continue;
             };
             self.folders.deletes.remove(&request);
-            use quill::state::DialogAnswer;
+            use oxi::state::DialogAnswer;
             self.set_note(match answer {
                 DialogAnswer::Failed(line) => StatusNote::error(line),
                 DialogAnswer::Done | DialogAnswer::Checked(_) | DialogAnswer::LimitHit => {
@@ -295,7 +295,7 @@ impl QuillApp {
 
     pub(in crate::ui) fn send_folder_order(
         &mut self,
-        order: &quill::folder_order::FolderOrder,
+        order: &oxi::folder_order::FolderOrder,
         cx: &mut Context<Self>,
     ) {
         let result = match self.live.as_mut() {
@@ -386,7 +386,7 @@ impl QuillApp {
                 },
                 |f| f.name.clone(),
             );
-        quill::folders::folder_membership_toast(&chat, &folder, added)
+        oxi::folders::folder_membership_toast(&chat, &folder, added)
     }
 
     pub(in crate::ui) fn add_open_chat_to_folder(

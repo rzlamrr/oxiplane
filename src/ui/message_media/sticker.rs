@@ -1,16 +1,16 @@
 //! Sticker attachments.
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 pub(in crate::ui) fn sticker_attachment(
     row_id: u64,
-    sticker: &quill::telegram::envelope::StickerContent,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    sticker: &oxi::telegram::envelope::StickerContent,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     animated: Option<crate::ui::sticker_player::StickerView>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     // Telegram Desktop `Sticker::Size`: the sticker's own size, downscaled
     // into `maxStickerSize` (224).
@@ -109,11 +109,11 @@ pub(in crate::ui) fn sticker_attachment(
 
 /// The box a sticker of `width`x`height` pixels draws in.
 pub(in crate::ui) fn sticker_box(width: i32, height: i32) -> (Pixels, Pixels) {
-    let size = quill::bubble_layout::sticker_size(quill::bubble_layout::Size::new(width, height));
+    let size = oxi::bubble_layout::sticker_size(oxi::bubble_layout::Size::new(width, height));
     (px(size.w as f32), px(size.h as f32))
 }
 
-pub(in crate::ui) fn sticker_label(sticker: &quill::telegram::envelope::StickerContent) -> String {
+pub(in crate::ui) fn sticker_label(sticker: &oxi::telegram::envelope::StickerContent) -> String {
     if sticker.emoji.is_empty() {
         tr(keys::IN_DLG_STICKER).into()
     } else {

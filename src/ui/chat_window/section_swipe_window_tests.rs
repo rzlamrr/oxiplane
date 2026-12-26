@@ -49,7 +49,7 @@ fn a_right_swipe_in_a_narrow_forum_window_goes_back_to_the_topics(cx: &mut TestA
                     .get(&FORUM_CHAT.0)
                     .and_then(|history| history.messages.values().next().cloned())
                     .expect("the forum's message");
-                let mut history = quill::state::TopicHistory::default();
+                let mut history = oxi::state::TopicHistory::default();
                 history.messages.insert(message.id.0, message);
                 session
                     .threads

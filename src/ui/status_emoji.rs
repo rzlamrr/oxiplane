@@ -14,11 +14,11 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::anim_layer;
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::sticker_player::{HeadId, Part, StickerView, ViewAsk};
 use gpui_kit::*;
-use quill::power_saving;
-use quill::sticker_playback::player::PlayMode;
+use oxi::power_saving;
+use oxi::sticker_playback::player::PlayMode;
 use std::path::PathBuf;
 
 /// tdesktop `kPlayStatusLimit`.
@@ -59,7 +59,7 @@ pub(super) enum StatusGlyph {
     Still(PathBuf),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The glyph of status `id` for `owner` on `surface`: the animation when
     /// it may play here, else the still, `None` while the file is missing
     /// (the caller then shows the star).
@@ -103,7 +103,7 @@ pub(super) fn status_head(surface: StatusSurface, owner: impl std::hash::Hash, i
     HeadId::of(surface.part(), ("status", surface, owner, id))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What follows a group message's sender name (tdesktop
     /// `Message::paintFromName`): the sender's animated status, or the
     /// Premium star in the name's color at 45% opacity until the status
@@ -111,7 +111,7 @@ impl QuillApp {
     pub(super) fn sender_status_element(
         &self,
         sender: Option<&super::history_row::SenderLabel>,
-        message: quill::ids::ChatMessage,
+        message: oxi::ids::ChatMessage,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let label = sender?;

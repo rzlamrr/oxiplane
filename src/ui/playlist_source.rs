@@ -1,8 +1,8 @@
 //! Which list a voice note or song was started from. Previous, Next and the
 //! advance after a track ends stay in it, wherever the view goes meanwhile.
-use super::app::QuillApp;
-use quill::ids::{ChatId, MessageId};
-use quill::state::HistoryMessages;
+use super::app::OxiApp;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::HistoryMessages;
 
 /// The list of the active track.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -18,7 +18,7 @@ pub(super) enum PlaylistSource {
     SavedTopic(i64),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The list a press on `id` in the view in place starts from.
     pub(super) fn playlist_source_in_view(&self, chat: ChatId, id: MessageId) -> PlaylistSource {
         let Some(session) = self.session() else {

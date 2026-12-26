@@ -12,7 +12,7 @@ pub enum CallsPayload {
     /// was created or information about a call was updated.
     UpdateCall { call: ParsedCall },
     /// Phase C1: `updateNewCallSignalingData` (schema 1.8.67, line
-    /// 10862) — new call signaling data arrived. Quill has no media
+    /// 10862) — new call signaling data arrived. Oxiplane has no media
     /// transport yet (C2), so the session queues it honestly; nothing
     /// consumes it.
     UpdateNewCallSignalingData { call_id: i32, data: Vec<u8> },

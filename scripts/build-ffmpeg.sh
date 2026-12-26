@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Build the pinned FFmpeg (LGPL-2.1+, shared libraries) with the ffmpeg and
-# ffprobe programs, and the quillvideo shim (native/quillvideo) that Quill loads
+# ffprobe programs, and the quillvideo shim (native/quillvideo) that Oxiplane loads
 # at runtime for in-process video playback on Linux and Windows
-# (docs/decisions/codex-video-cross-platform.md). The programs are what Quill's
+# (docs/decisions/codex-video-cross-platform.md). The programs are what Oxiplane's
 # video editor, photo downscale, round-video recording and camera preview run
 # (src/media_tools.rs; docs/decisions/sweep-ffmpeg-tools-bundled.md).
 #
-# Runs on Linux, macOS and Windows under MSYS2 UCRT64 (MinGW-w64 GCC). Quill.app
+# Runs on Linux, macOS and Windows under MSYS2 UCRT64 (MinGW-w64 GCC). Oxiplane.app
 # plays video with AVPlayer and hands a video macOS can't decode to these
 # libraries (docs/decisions/claude-av1-video-1729.md). Output, all under
 # vendor/ffmpeg/prefix:
@@ -19,12 +19,12 @@
 # the ones named here (--disable-autodetect), dynamic linking of FFmpeg only.
 # AV1 is dav1d (BSD-2-Clause, scripts/dav1d.sh), linked statically into
 # libavcodec, so there is no extra library to install. Telegram Desktop builds
-# FFmpeg's release/8.1 branch (Telegram/build/prepare/prepare.py); Quill follows FFmpeg
+# FFmpeg's release/8.1 branch (Telegram/build/prepare/prepare.py); Oxiplane follows FFmpeg
 # releases (docs/dependency-updates.md).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEST="${QUILL_FFMPEG_DEST:-$ROOT/vendor/ffmpeg}"
+DEST="${OXI_FFMPEG_DEST:-$ROOT/vendor/ffmpeg}"
 PREFIX="$DEST/prefix"
 TAG=n9.1
 COMMIT=74e4393595cf2b5857f0da925c4e0dd74ea306e5
@@ -55,7 +55,7 @@ fi
 DECODERS=h264,hevc,vp8,vp9,mpeg4,gif,aac,aac_latm,mp3,mp3float,opus,vorbis,flac,alac,pcm_s16le,pcm_s16be,pcm_s24le,pcm_f32le,pcm_u8,pcm_alaw,pcm_mulaw,mjpeg,png,apng,webp,bmp,tiff,rawvideo,mpeg1video,mpeg2video,h263,msmpeg4v3,wmv2,wmv3,vc1,prores,ac3,mp2,mp2float,wmav2,amrnb,amrwb,wrapped_avframe
 DEMUXERS=mov,matroska,gif,ogg,mp3,aac,flac,wav,image2,image2pipe,image_jpeg_pipe,image_png_pipe,image_webp_pipe,image_bmp_pipe,image_tiff_pipe,avi,asf,flv,mpegts,mpegps,ac3,amr,lavfi
 PARSERS=h264,hevc,vp8,vp9,mpeg4video,aac,aac_latm,mpegaudio,opus,vorbis,flac,gif,mjpeg,png,webp,bmp,h263,mpegvideo,ac3
-# What Quill's command lines write and filter: JPEG/PNG stills, MPEG-4 Part 2
+# What Oxiplane's command lines write and filter: JPEG/PNG stills, MPEG-4 Part 2
 # and AAC (FFmpeg's own, LGPL), MP4/MOV, raw frames for the previews. No H.264
 # encoder here: libx264 is GPL, so the programs use the operating system's
 # (h264_mf on Windows), else an ffmpeg already on the machine (src/video_encoder.rs).
@@ -155,7 +155,7 @@ cp "$SRC/COPYING.LGPLv2.1" "$SRC/LICENSE.md" "$SHARE/"
 cp "$DEST/dav1d/COPYING" "$SHARE/DAV1D-COPYING"
 {
   echo "FFmpeg $TAG (commit $COMMIT), unmodified, from https://github.com/FFmpeg/FFmpeg"
-  echo "Built by Quill's scripts/build-ffmpeg.sh as shared libraries plus the ffmpeg and ffprobe"
+  echo "Built by Oxiplane's scripts/build-ffmpeg.sh as shared libraries plus the ffmpeg and ffprobe"
   echo "programs, LGPL-2.1-or-later (no --enable-gpl, no --enable-nonfree)."
   echo "Source: https://github.com/FFmpeg/FFmpeg/tree/$TAG"
   echo "        https://ffmpeg.org/releases/ffmpeg-${TAG#n}.tar.xz"
@@ -165,7 +165,7 @@ cp "$DEST/dav1d/COPYING" "$SHARE/DAV1D-COPYING"
   echo "linked statically into libavcodec, built by scripts/dav1d.sh."
   echo "Source: https://code.videolan.org/videolan/dav1d/-/tree/$DAV1D_TAG"
   echo
-  echo "The quillvideo shim (quillvideo.c, MIT) is Quill source: native/quillvideo/."
+  echo "The quillvideo shim (quillvideo.c, MIT) is Oxiplane source: native/quillvideo/."
   echo "Replace the FFmpeg libraries with a compatible build of your own to relink."
 } >"$SHARE/FFMPEG-SOURCE.txt"
 # Both programs must exist (the package scripts copy them).

@@ -198,7 +198,7 @@ pub struct Story {
 
 /// The story archive, newest first, as `stories/story_N@….jpg|mp4` (and a
 /// `_thumb.jpg` next to videos). Stories that can't be forwarded are left
-/// out, as Quill never copies protected content.
+/// out, as Oxiplane never copies protected content.
 pub fn stories<T: Tdlib>(
     tdlib: &mut T,
     files: &Files<'_>,
@@ -340,7 +340,7 @@ pub struct Contact {
 }
 
 /// The saved phone contacts, sorted by name like tdesktop's
-/// `SortedContactsIndices`. They come from Quill's TDLib extension
+/// `SortedContactsIndices`. They come from Oxiplane's TDLib extension
 /// `getQuillSavedContacts` (Telegram's `contacts.getSaved`, which needs a
 /// takeout session). When that is refused (an unextended TDLib, or
 /// Telegram's takeout delay) the Telegram contacts stand in, without dates;
@@ -351,7 +351,7 @@ pub fn contacts<T: Tdlib>(tdlib: &mut T) -> Result<(Vec<Contact>, bool), ExportE
         crate::export::worker::QUERY_TIMEOUT,
     )?;
     let mut list = Vec::new();
-    let complete = saved.at("@type") == "quillSavedContacts";
+    let complete = saved.at("@type") == "oxiSavedContacts";
     if complete {
         for contact in saved.at("contacts").as_array().cloned().unwrap_or_default() {
             let text = |key: &str| contact.at(key).as_str().unwrap_or_default().to_string();

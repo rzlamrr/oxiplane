@@ -1,7 +1,7 @@
 //! The proxy list's rows (`parity:proxy-settings`, `parity:data-proxy-web`).
 
 use super::*;
-use quill::proxy_web::WebRowView;
+use oxi::proxy_web::WebRowView;
 
 /// What the list row shows under the title: `SOCKS5 · available (ping:
 /// 42 ms)`; untested proxies show only their type. A web proxy is never
@@ -36,7 +36,7 @@ pub(crate) fn row_title(entry: &ProxyEntry) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn proxy_row(
         &self,
         entry: &ProxyEntry,
@@ -185,7 +185,7 @@ impl QuillApp {
         let link = self
             .session()
             .and_then(|session| session.settings.proxy.find(id))
-            .and_then(quill::proxy_extras::qr_share_link);
+            .and_then(oxi::proxy_extras::qr_share_link);
         match link {
             Some(link) => {
                 self.open_custom_qr_box(link, keys::PROXY_EDIT_SHARE_QR_BOX_TITLE, None, cx);

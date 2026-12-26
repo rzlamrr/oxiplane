@@ -12,11 +12,11 @@
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
-use quill::community_mode::{community_member_ids, retain_community_chats};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::AccountKey;
-use quill::state::{ChatSummary, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::community_mode::{community_member_ids, retain_community_chats};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::AccountKey;
+use oxi::state::{ChatSummary, Session};
+use oxi::telegram::client::copy_and_parse;
 
 fn feed(session: &mut Session, seq: &AtomicU64, sink: &Arc<dyn DiagnosticSink>, json: &str) {
     let owned = copy_and_parse(json, seq, sink).expect("test json parses");

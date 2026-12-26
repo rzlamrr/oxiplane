@@ -1,6 +1,6 @@
 //! Developer frame profiling (cargo feature `frame-profiler`, off by default).
 //!
-//! With `QUILL_FRAME_PROFILE=<path>` set, the first frame turns on GPUI's
+//! With `OXI_FRAME_PROFILE=<path>` set, the first frame turns on GPUI's
 //! profiler tracing and its detailed debug frame overlay, and every two
 //! seconds the window's frame histograms (draw time, dirty-to-present,
 //! present interval while animating) are written to `<path>` as percentile
@@ -8,13 +8,13 @@
 //! line tables to see which code a slow frame spent its time in.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-/// The profiler's one stage. `Off` without `QUILL_FRAME_PROFILE`; `Armed`
+/// The profiler's one stage. `Off` without `OXI_FRAME_PROFILE`; `Armed`
 /// until the first frame turns tracing on; then `Running`, writing a report
 /// every two seconds. The process ends it.
 enum Profiler {
@@ -27,14 +27,14 @@ static STATE: OnceLock<std::sync::Mutex<Profiler>> = OnceLock::new();
 
 fn state() -> &'static std::sync::Mutex<Profiler> {
     STATE.get_or_init(|| {
-        std::sync::Mutex::new(match std::env::var("QUILL_FRAME_PROFILE") {
+        std::sync::Mutex::new(match std::env::var("OXI_FRAME_PROFILE") {
             Ok(path) if !path.is_empty() => Profiler::Armed { path },
             _ => Profiler::Off,
         })
     })
 }
 
-// The histograms are `hdrhistogram::Histogram`, which Quill doesn't name;
+// The histograms are `hdrhistogram::Histogram`, which Oxiplane doesn't name;
 // a macro reads them without adding the crate.
 macro_rules! line {
     ($name:expr, $h:expr) => {{
@@ -52,7 +52,7 @@ macro_rules! line {
     }};
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Called once per frame from `frame_upkeep`.
     pub(super) fn frame_profile_tick(&mut self, window: &mut Window) {
         let Ok(mut stage) = state().lock() else {

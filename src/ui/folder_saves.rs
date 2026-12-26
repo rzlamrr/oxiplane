@@ -7,20 +7,20 @@
 //! keeps working; Open and Show in folder prefer the saved copy.
 //!
 //! The target is chosen at the click and travels with the download intent
-//! (`quill::state::SaveTarget`, `DownloadIntents::save_to`). This module
+//! (`oxi::state::SaveTarget`, `DownloadIntents::save_to`). This module
 //! owns the two stages that run in the UI: the save dialog and the copy
 //! (`FolderCopies`), each holding its task, so a newer one for the same
 //! file or the account leaving the screen cancels it.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_media::DocOrigin;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::lang::{keys, tr_with};
-use quill::state::{FolderSaveDue, SaveTarget};
-use quill::telegram::envelope::MessageContent;
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr_with};
+use oxi::state::{FolderSaveDue, SaveTarget};
+use oxi::telegram::envelope::MessageContent;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -93,21 +93,21 @@ fn run_copy_with_default(
             if !dir.is_dir() && os_default != Some(dir.as_path()) {
                 return CopyOutcome::NoFolder;
             }
-            quill::media_viewer::save_file_in_dir_as(source, &dir, &name)
+            oxi::media_viewer::save_file_in_dir_as(source, &dir, &name)
         }
         SaveTarget::Exact(dest) => std::fs::copy(source, &dest).map(|_| dest),
     };
     match copied {
         Ok(dest) => CopyOutcome::Saved {
             dest,
-            downloads: quill::media_viewer::downloads_dir(),
+            downloads: oxi::media_viewer::downloads_dir(),
         },
         Err(err) => CopyOutcome::Failed(err),
     }
 }
 
 fn run_copy(source: &Path, target: SaveTarget) -> CopyOutcome {
-    let os_dir = quill::media_viewer::os_downloads_dir();
+    let os_dir = oxi::media_viewer::os_downloads_dir();
     run_copy_with_default(source, target, os_dir.as_deref())
 }
 
@@ -130,7 +130,7 @@ fn plan_document_download(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The download disc (or name) of a document row: download it, and
     /// copy it where the user saves files once it finishes.
     pub(super) fn request_document_download(
@@ -139,8 +139,8 @@ impl QuillApp {
         origin: DocOrigin,
         cx: &mut Context<Self>,
     ) {
-        let prefs = quill::file_prefs::current();
-        let target_dir = quill::media_viewer::downloads_dir();
+        let prefs = oxi::file_prefs::current();
+        let target_dir = oxi::media_viewer::downloads_dir();
         let wants_copy = prefs.ask_download_path || target_dir.is_some();
         let name = if wants_copy {
             self.savable_document_name(origin)
@@ -206,12 +206,12 @@ impl QuillApp {
         }
         // No stat here: the dialog itself copes with a folder that is gone.
         let dir = dir
-            .or_else(quill::media_viewer::os_downloads_dir)
+            .or_else(oxi::media_viewer::os_downloads_dir)
             .unwrap_or_else(|| PathBuf::from("."));
         let suggested = if name.is_empty() {
             "file".to_string()
         } else {
-            quill::export::names::safe_file_name(name)
+            oxi::export::names::safe_file_name(name)
         };
         let picker = cx.prompt_for_new_path(&dir, Some(&suggested));
         // screen-scope: the dialog belongs to the account on screen, and
@@ -278,7 +278,7 @@ impl QuillApp {
 
     /// Resolve a document path for an explicit user click (Open, Show in
     /// folder, Save As), pruning a stale entry if the user deleted or moved
-    /// the saved file outside Quill.
+    /// the saved file outside Oxiplane.
     pub(super) fn document_local_path_or_prune(
         &mut self,
         file_id: FileId,
@@ -328,7 +328,7 @@ impl QuillApp {
                     .saved_by_remote_snapshot();
                 cx.background_executor()
                     .spawn(async move {
-                        let _ = quill::state::save_saved_documents(&root, &snapshot);
+                        let _ = oxi::state::save_saved_documents(&root, &snapshot);
                     })
                     .detach();
                 cx.notify();
@@ -383,7 +383,7 @@ impl QuillApp {
         self.folder_copies.finish(file_id);
         let note = match outcome {
             CopyOutcome::Saved { dest, downloads } => {
-                let note = quill::media_viewer::saved_note(&dest, downloads.as_deref());
+                let note = oxi::media_viewer::saved_note(&dest, downloads.as_deref());
                 if let Some(live) = self.live.as_mut() {
                     let remote = live
                         .driver
@@ -405,7 +405,7 @@ impl QuillApp {
                         .saved_by_remote_snapshot();
                     cx.background_executor()
                         .spawn(async move {
-                            let _ = quill::state::save_saved_documents(&root, &snapshot);
+                            let _ = oxi::state::save_saved_documents(&root, &snapshot);
                         })
                         .detach();
                     // Release TDLib's duplicate cache file now that the saved
@@ -457,9 +457,9 @@ mod tests {
     #[test]
     fn run_copy_creates_missing_default_dir_but_rejects_missing_custom_dir() {
         let base = std::env::temp_dir().join(format!(
-            "quill-run-copy-{}",
-            quill::clock::SystemTime::now()
-                .duration_since(quill::clock::UNIX_EPOCH)
+            "oxi-run-copy-{}",
+            oxi::clock::SystemTime::now()
+                .duration_since(oxi::clock::UNIX_EPOCH)
                 .map_or(0, |d| d.as_nanos())
         ));
         assert!(std::fs::create_dir_all(&base).is_ok());

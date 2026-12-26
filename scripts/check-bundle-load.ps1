@@ -34,7 +34,7 @@ foreach ($m in [System.Diagnostics.Process]::GetCurrentProcess().Modules) {
         $inPkg = $m.FileName.StartsWith($Dir, [System.StringComparison]::OrdinalIgnoreCase)
         Write-Host ("{0,-28} {1}" -f $m.ModuleName, $m.FileName)
         # pwsh itself loads vcruntime/msvcp from its own directory, so only the
-        # libraries that exist solely for Quill must come from the package.
+        # libraries that exist solely for Oxiplane must come from the package.
         if (-not $inPkg -and $m.ModuleName -match '^(av(codec|format|util)-|sw(scale|resample)-)') { $bad += $m.FileName }
         if ($m.ModuleName -match '^(libssl-3|libcrypto-3|z\.dll)') { $bad += "$($m.FileName) (tdjson.dll should link it statically)" }
     }

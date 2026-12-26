@@ -35,7 +35,7 @@ pub struct ToolOutput {
     pub text: String,
     pub data: Value,
     /// Image content blocks that follow the text (screenshots); dropped
-    /// when Quill locked during the call.
+    /// when Oxiplane locked during the call.
     pub images: Vec<Value>,
 }
 
@@ -62,10 +62,10 @@ impl From<TdError> for ToolError {
                 ToolError::new(format!("Telegram returned error {code}: {message}."))
             }
             TdError::Timeout => ToolError::new(
-                "Oxiplane got no answer from Telegram within 30 seconds. Call quill_status to check the connection, then retry.",
+                "Oxiplane got no answer from Telegram within 30 seconds. Call oxi_status to check the connection, then retry.",
             ),
             TdError::Send => ToolError::new(
-                "Oxiplane could not pass the request to Telegram. Call quill_status, then retry.",
+                "Oxiplane could not pass the request to Telegram. Call oxi_status, then retry.",
             ),
         }
     }
@@ -120,7 +120,7 @@ pub enum ToolGroup {
     Write,
     /// `td_call`.
     Raw,
-    /// Driving Quill's window.
+    /// Driving Oxiplane's window.
     Window,
 }
 
@@ -132,7 +132,7 @@ impl ToolGroup {
         ToolGroup::Window,
     ];
 
-    /// The word agents read (`quill_status`).
+    /// The word agents read (`oxi_status`).
     pub fn as_str(self) -> &'static str {
         match self {
             ToolGroup::Read => "read",
@@ -180,7 +180,7 @@ struct Tool {
 
 const READ_TOOLS: &[Tool] = &[
     Tool {
-        name: "quill_status",
+        name: "oxi_status",
         title: "Oxiplane status",
         description: "Start here. Shows whether Oxiplane is signed in, which account agents act on, \
 which chats this agent may read or write (grants), and which tools work right now. \
@@ -409,17 +409,17 @@ impl Drop for CallScope {
     }
 }
 
-/// What a write answers when Quill locked while it waited its turn: the
+/// What a write answers when Oxiplane locked while it waited its turn: the
 /// check runs before anything goes out, so nothing did.
 pub(crate) const LOCKED_BEFORE_SENDING_MESSAGE: &str = "Oxiplane was locked while this waited its turn, so nothing was sent or changed. Ask the user to unlock Oxiplane, then retry.";
 
 /// What a write answers when the user changed which chats agents may use
 /// while it waited (at the confirm prompt or in the paced queue): the grant
 /// it was let through on may no longer hold, so nothing went out.
-pub(crate) const GRANTS_CHANGED_MESSAGE: &str = "The user changed which chats agents may use while this waited, so nothing was sent or changed. Call quill_status to see the grants now, then retry if the chat is still granted for writing.";
+pub(crate) const GRANTS_CHANGED_MESSAGE: &str = "The user changed which chats agents may use while this waited, so nothing was sent or changed. Call oxi_status to see the grants now, then retry if the chat is still granted for writing.";
 
 /// Refuses once Agent access went off (or the strip's Revoke was clicked,
-/// or the token was reset) after the current call began, Quill locked
+/// or the token was reset) after the current call began, Oxiplane locked
 /// since then, the user changed the grants since then, or the user revoked
 /// this agent's connection: a write that waited in the queue or at the
 /// confirm prompt must not go out.
@@ -449,7 +449,7 @@ pub(crate) fn still_allowed() -> Result<(), ToolError> {
     Ok(())
 }
 
-/// Quill is locked, or locked at some point since the current call began:
+/// Oxiplane is locked, or locked at some point since the current call began:
 /// a step with an effect outside the answer (a send, a file copy) must not
 /// run, since [`withheld_if_locked`] hides only the answer.
 pub(crate) fn locked_since_call_began() -> bool {
@@ -488,7 +488,7 @@ pub fn catalog() -> Vec<Value> {
         .collect()
 }
 
-/// The `quill://unread` resource: what `list_unread` returns, as JSON.
+/// The `oxi://unread` resource: what `list_unread` returns, as JSON.
 pub fn unread_resource() -> Result<Value, ToolError> {
     let output = chats::list_unread(&json!({}))?;
     Ok(json!({"contents": [{
@@ -522,7 +522,7 @@ pub fn granted_message_arrived(
     Ok(!arrived.is_empty())
 }
 
-/// The names of every tool, for `quill_status`.
+/// The names of every tool, for `oxi_status`.
 pub(crate) fn names() -> Vec<&'static str> {
     all_tools().map(|tool| tool.name).collect()
 }
@@ -539,7 +539,7 @@ pub fn call_on(conn: u64, name: &str, arguments: &Value, agent: &str) -> Value {
     let locks = start.locks;
     let _call = CallScope::begin(start, agent);
     let result = match all_tools().find(|tool| tool.name == name) {
-        // Locked: no read, send or window step, `quill_status` included
+        // Locked: no read, send or window step, `oxi_status` included
         // (it reads the account).
         Some(_) if crate::agent::access::paused_by_lock() => {
             Err(ToolError::new(crate::agent::access::LOCKED_MESSAGE))
@@ -549,14 +549,14 @@ pub fn call_on(conn: u64, name: &str, arguments: &Value, agent: &str) -> Value {
             withheld_if_locked(tool.read_only, locks, (tool.run)(arguments))
         }
         None => Err(ToolError::new(format!(
-            "There is no tool named {name}. Call tools/list, or quill_status, to see the tools."
+            "There is no tool named {name}. Call tools/list, or oxi_status, to see the tools."
         ))),
     };
     match result {
         Ok(output) => {
             let mut content = vec![json!({"type": "text", "text": output.text})];
             // Screenshots ride along as image blocks after the text, never
-            // once Quill has locked.
+            // once Oxiplane has locked.
             if !crate::agent::access::locked_since(locks) {
                 content.extend(output.images);
             }
@@ -578,7 +578,7 @@ pub(crate) fn changes_things(name: &str) -> bool {
     all_tools().any(|tool| tool.name == name && !tool.read_only)
 }
 
-/// A tool's result, unless Quill locked at any point since `locks` was
+/// A tool's result, unless Oxiplane locked at any point since `locks` was
 /// read: the lock holds for the whole call, so what a read found (a wait
 /// that ended at the lock included) is withheld, and a write says it may
 /// have been done.
@@ -630,12 +630,12 @@ mod tests {
     use super::{all_tools, call, catalog};
     use crate::agent::access;
 
-    /// A write that waited in the paced queue while Quill locked is refused
+    /// A write that waited in the paced queue while Oxiplane locked is refused
     /// at its turn, with a message that says nothing went out.
     #[test]
     fn a_lock_while_a_write_waits_stops_it() {
         let _guard = crate::locks::lock_or_recover(&access::TEST_LOCK);
-        // The switch stays in memory: `quill agent` tests read it from disk.
+        // The switch stays in memory: `oxi agent` tests read it from disk.
         crate::fast_buttons::set_persistence(false);
         access::set_enabled(true);
         access::set_paused_by_lock(false);
@@ -740,7 +740,7 @@ mod tests {
         access::set_enabled(false);
     }
 
-    /// Locked, the `quill://unread` watcher's look fails at once, so the
+    /// Locked, the `oxi://unread` watcher's look fails at once, so the
     /// watcher sleeps between looks instead of spinning.
     #[test]
     fn a_locked_watch_look_fails_without_waiting() {

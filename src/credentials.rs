@@ -26,23 +26,23 @@ impl fmt::Debug for TelegramCredentials {
     }
 }
 
-/// Read credentials from process environment only (`TELEGRAM_*`, then `QUILL_*` aliases).
+/// Read credentials from process environment only (`TELEGRAM_*`, then `OXI_*` aliases).
 pub fn load_from_env() -> Option<TelegramCredentials> {
-    let api_id = env_i32("TELEGRAM_API_ID").or_else(|| env_i32("QUILL_API_ID"));
-    let api_hash = env_string("TELEGRAM_API_HASH").or_else(|| env_string("QUILL_API_HASH"));
+    let api_id = env_i32("TELEGRAM_API_ID").or_else(|| env_i32("OXI_API_ID"));
+    let api_hash = env_string("TELEGRAM_API_HASH").or_else(|| env_string("OXI_API_HASH"));
     finish(api_id, api_hash)
 }
 
 /// Credentials compiled into this binary, if the build embedded a valid pair.
-/// The release workflow sets `QUILL_BUILD_TELEGRAM_API_ID` /
-/// `QUILL_BUILD_TELEGRAM_API_HASH` from the `TELEGRAM_API_ID` /
+/// The release workflow sets `OXI_BUILD_TELEGRAM_API_ID` /
+/// `OXI_BUILD_TELEGRAM_API_HASH` from the `TELEGRAM_API_ID` /
 /// `TELEGRAM_API_HASH` repository secrets for the release `cargo build` only
 /// (docs/decisions/codex-release-pipeline.md). Every other build leaves them
 /// unset or empty and embeds nothing.
 pub fn embedded() -> Option<TelegramCredentials> {
     parse_embedded(
-        option_env!("QUILL_BUILD_TELEGRAM_API_ID"),
-        option_env!("QUILL_BUILD_TELEGRAM_API_HASH"),
+        option_env!("OXI_BUILD_TELEGRAM_API_ID"),
+        option_env!("OXI_BUILD_TELEGRAM_API_HASH"),
     )
 }
 
@@ -59,7 +59,7 @@ fn parse_embedded(api_id: Option<&str>, api_hash: Option<&str>) -> Option<Telegr
     finish(api_id, api_hash)
 }
 
-/// Prefer process env; fill missing values from `.env` / `quill.local.env` under
+/// Prefer process env; fill missing values from `.env` / `oxi.local.env` under
 /// `CARGO_MANIFEST_DIR` and the process current directory. When that yields no
 /// complete pair, use the credentials embedded at build time (release builds only).
 pub fn load() -> Option<TelegramCredentials> {
@@ -67,18 +67,18 @@ pub fn load() -> Option<TelegramCredentials> {
 }
 
 fn load_runtime() -> Option<TelegramCredentials> {
-    let mut api_id = env_i32("TELEGRAM_API_ID").or_else(|| env_i32("QUILL_API_ID"));
-    let mut api_hash = env_string("TELEGRAM_API_HASH").or_else(|| env_string("QUILL_API_HASH"));
+    let mut api_id = env_i32("TELEGRAM_API_ID").or_else(|| env_i32("OXI_API_ID"));
+    let mut api_hash = env_string("TELEGRAM_API_HASH").or_else(|| env_string("OXI_API_HASH"));
 
     if api_id.is_none() || api_hash.is_none() {
         let file_map = load_file_map();
         if api_id.is_none() {
             api_id = map_i32(&file_map, "TELEGRAM_API_ID")
-                .or_else(|| map_i32(&file_map, "QUILL_API_ID"));
+                .or_else(|| map_i32(&file_map, "OXI_API_ID"));
         }
         if api_hash.is_none() {
             api_hash = map_string(&file_map, "TELEGRAM_API_HASH")
-                .or_else(|| map_string(&file_map, "QUILL_API_HASH"));
+                .or_else(|| map_string(&file_map, "OXI_API_HASH"));
         }
     }
 
@@ -118,7 +118,7 @@ fn map_i32(map: &HashMap<String, String>, key: &str) -> Option<i32> {
 
 fn candidate_env_files() -> Vec<PathBuf> {
     let mut paths = Vec::new();
-    let names = [".env", "quill.local.env"];
+    let names = [".env", "oxi.local.env", "quill.local.env"];
     if let Ok(manifest) = env::var("CARGO_MANIFEST_DIR") {
         let base = PathBuf::from(manifest);
         for name in names {
@@ -234,8 +234,8 @@ mod tests {
     const ENV_KEYS: &[&str] = &[
         "TELEGRAM_API_ID",
         "TELEGRAM_API_HASH",
-        "QUILL_API_ID",
-        "QUILL_API_HASH",
+        "OXI_API_ID",
+        "OXI_API_HASH",
     ];
 
     #[test]
@@ -257,21 +257,21 @@ mod tests {
     }
 
     #[test]
-    fn load_from_env_quill_aliases_when_telegram_unset() {
+    fn load_from_env_oxi_aliases_when_telegram_unset() {
         let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let guard = EnvGuard::capture(ENV_KEYS);
         for k in ENV_KEYS {
             guard.remove(k);
         }
-        guard.set("QUILL_API_ID", "42");
-        guard.set("QUILL_API_HASH", "alias-hash-value");
+        guard.set("OXI_API_ID", "42");
+        guard.set("OXI_API_HASH", "alias-hash-value");
         let creds = load_from_env().expect("alias credentials");
         assert_eq!(creds.api_id, 42);
         assert_eq!(creds.api_hash, "alias-hash-value");
     }
 
     #[test]
-    fn telegram_names_win_over_quill_aliases() {
+    fn telegram_names_win_over_oxi_aliases() {
         let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let guard = EnvGuard::capture(ENV_KEYS);
         for k in ENV_KEYS {
@@ -279,8 +279,8 @@ mod tests {
         }
         guard.set("TELEGRAM_API_ID", "99");
         guard.set("TELEGRAM_API_HASH", "telegram-hash");
-        guard.set("QUILL_API_ID", "1");
-        guard.set("QUILL_API_HASH", "quill-hash");
+        guard.set("OXI_API_ID", "1");
+        guard.set("OXI_API_HASH", "oxi-hash");
         let creds = load_from_env().expect("telegram wins");
         assert_eq!(creds.api_id, 99);
         assert_eq!(creds.api_hash, "telegram-hash");
@@ -306,7 +306,7 @@ mod tests {
             guard.remove(k);
         }
 
-        let dir = env::temp_dir().join(format!("quill-cred-test-{}", std::process::id()));
+        let dir = env::temp_dir().join(format!("oxi-cred-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("temp dir");
         let env_path = dir.join(".env");

@@ -5,9 +5,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::dialog::Dialog;
-use quill::emoji_status_selector::{format_mute_for, picker_start_index, time_picker_values};
+use oxi::emoji_status_selector::{format_mute_for, picker_start_index, time_picker_values};
 use std::cell::Cell;
 
 /// `st::historyMessagesTTLPickerHeight` and `...ItemHeight`.
@@ -25,7 +25,7 @@ pub(in crate::ui) struct StatusUntil {
     focus: FocusHandle,
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_status_time_box(
         &mut self,
         id: i64,
@@ -71,11 +71,11 @@ impl QuillApp {
         };
         let secs = time_picker_values().get(until.index).copied().unwrap_or(0);
         let premium = self.session().is_some_and(|s| s.has_paid_premium());
-        match quill::emoji_status_selector::pick(Some(until.id), secs, premium) {
-            quill::emoji_status_selector::StatusPick::Set { id, secs } => {
+        match oxi::emoji_status_selector::pick(Some(until.id), secs, premium) {
+            oxi::emoji_status_selector::StatusPick::Set { id, secs } => {
                 self.change_emoji_status_for(Some(id), secs, cx);
             }
-            _ => self.open_premium_at(quill::premium_hub::PremiumFeature::EmojiStatus, cx),
+            _ => self.open_premium_at(oxi::premium_hub::PremiumFeature::EmojiStatus, cx),
         }
         cx.notify();
     }
@@ -171,13 +171,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_status_time_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::EmojiStatusUntil, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::EmojiStatusUntil, |this, _, cx| {
                 this.close_status_time_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -225,7 +225,7 @@ crate::ui::shell::register_dialogs! {
     EmojiStatusUntil => DialogSpec::new(
         5150,
         |app| app.pickers.media_panel.until.is_some(),
-        QuillApp::build_status_time_dialog,
+        OxiApp::build_status_time_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_status_time_box(cx)),

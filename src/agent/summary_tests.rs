@@ -409,7 +409,7 @@ fn connected_agents_list_their_tools_and_name_the_claim() {
             id: 3,
             agent: "Claude Code".into(),
             since: 100,
-            tools: vec!["quill_status".into(), "list_chats".into()],
+            tools: vec!["oxi_status".into(), "list_chats".into()],
         }],
         refused: vec!["Cursor".into()],
         ..inputs()

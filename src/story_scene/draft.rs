@@ -1,7 +1,7 @@
 //! The scene as a story draft keeps it, in tdesktop's draft shape
 //! (`editor/scene/scene_draft.cpp`): a `scene` array of items with a
 //! `kind`, the placement as eight numbers in `"p"`, colours as `#AARRGGBB`
-//! and files as indexes into the draft's scene files. Around it Quill adds
+//! and files as indexes into the draft's scene files. Around it Oxiplane adds
 //! `"v"` (tdesktop has no version), the Transform edits and the background,
 //! which tdesktop keeps in the draft record next to the scene.
 //!

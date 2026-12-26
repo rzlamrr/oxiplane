@@ -107,11 +107,11 @@ fn call_history_and_settings_shapes_match_1_8_67() {
     // = Ok` (schema 1.8.67 line 14240); only inputFileLocal /
     // inputFileGenerated are supported.
     let v: serde_json::Value =
-        serde_json::from_str(&send_call_log(RequestId(12), 77, "/tmp/quill-call-77.log")).unwrap();
+        serde_json::from_str(&send_call_log(RequestId(12), 77, "/tmp/oxi-call-77.log")).unwrap();
     assert_eq!(v["@type"], "sendCallLog");
     assert_eq!(v["call_id"]["@type"], "inputCallDiscarded");
     assert_eq!(v["log_file"]["@type"], "inputFileLocal");
-    assert_eq!(v["log_file"]["path"], "/tmp/quill-call-77.log");
+    assert_eq!(v["log_file"]["path"], "/tmp/oxi-call-77.log");
 
     // Everybody / Contacts / Nobody map to AllowAll / AllowContacts /
     // RestrictAll; TDLib strips trailing RestrictAll (returning `[]` or

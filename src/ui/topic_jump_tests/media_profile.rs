@@ -98,7 +98,7 @@ fn a_session_on_its_way_out_is_not_paged(cx: &mut TestAppContext) {
         let live = app.live.as_mut().expect("live");
         let auth = std::mem::replace(
             &mut live.driver.session.auth,
-            quill::telegram::envelope::AuthorizationState::LoggingOut,
+            oxi::telegram::envelope::AuthorizationState::LoggingOut,
         );
         app.shared_media_upkeep(cx, false);
         app.live.as_mut().expect("live").driver.session.auth = auth;

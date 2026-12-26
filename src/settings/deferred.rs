@@ -202,7 +202,7 @@ impl DeferredWriter {
     fn spawn_writer(&self) -> Option<std::thread::JoinHandle<()>> {
         let this = self.clone();
         std::thread::Builder::new()
-            .name("quill-settings-writer".into())
+            .name("oxi-settings-writer".into())
             .spawn(move || this.drain())
             .ok()
     }
@@ -562,7 +562,7 @@ mod tests {
 
     #[test]
     fn writes_reach_disk_atomically_and_flush_on_quit() {
-        let dir = std::env::temp_dir().join(format!("quill-deferred-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-deferred-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let path = dir.join("prefs.json");
         let writer = DeferredWriter::new(Box::new(|path, bytes| {

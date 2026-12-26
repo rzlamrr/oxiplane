@@ -234,7 +234,7 @@ fn stripe_form(extra: &Value) -> String {
             },
             "payment_provider_user_id": 5,
             "payment_provider": {
-                "@type": "paymentProviderStripe", "publishable_key": "pk_test_quill",
+                "@type": "paymentProviderStripe", "publishable_key": "pk_test_oxi",
                 "need_country": false, "need_postal_code": false, "need_cardholder_name": false
             },
             "additional_payment_options": [], "saved_order_info": null,

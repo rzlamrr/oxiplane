@@ -218,7 +218,7 @@ pub fn parse_web_url(url: &str) -> Option<DeepLinkAction> {
     })
 }
 
-/// Any Telegram link Quill can resolve locally (`tg://` or web form).
+/// Any Telegram link Oxiplane can resolve locally (`tg://` or web form).
 pub fn parse_deep_link_url(url: &str) -> Option<DeepLinkAction> {
     parse_tg_url(url).or_else(|| parse_web_url(url))
 }
@@ -657,23 +657,23 @@ mod tests {
     #[test]
     fn detects_link_schemes_and_skips_flags() {
         assert_eq!(
-            detect_deep_link_arg(&args(&["quill", "tg://resolve?domain=durov"])),
+            detect_deep_link_arg(&args(&["oxi", "tg://resolve?domain=durov"])),
             Some("tg://resolve?domain=durov".into())
         );
         assert_eq!(
-            detect_deep_link_arg(&args(&["quill", "--connect-smoke", "https://t.me/durov"])),
+            detect_deep_link_arg(&args(&["oxi", "--connect-smoke", "https://t.me/durov"])),
             Some("https://t.me/durov".into())
         );
         assert_eq!(
-            detect_deep_link_arg(&args(&["quill", "http://telegram.me/durov/42"])),
+            detect_deep_link_arg(&args(&["oxi", "http://telegram.me/durov/42"])),
             Some("http://telegram.me/durov/42".into())
         );
         assert_eq!(
-            detect_deep_link_arg(&args(&["quill", "--connect-smoke"])),
+            detect_deep_link_arg(&args(&["oxi", "--connect-smoke"])),
             None
         );
-        assert_eq!(detect_deep_link_arg(&args(&["quill"])), None);
+        assert_eq!(detect_deep_link_arg(&args(&["oxi"])), None);
         // Not a link arg.
-        assert_eq!(detect_deep_link_arg(&args(&["quill", "notes.txt"])), None);
+        assert_eq!(detect_deep_link_arg(&args(&["oxi", "notes.txt"])), None);
     }
 }

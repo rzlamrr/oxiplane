@@ -5,11 +5,11 @@
 //! `boxes/filters/edit_filter_box.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{accent, peer_name_color, text_menu};
 use super::context_menu_keys::context_menu_item;
 use super::folder_share::{chat_title, finish_dialog};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::menu_surface::MenuSurface;
@@ -22,11 +22,11 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::folder_limits::{
+use oxi::folder_limits::{
     FolderLimitKind, TAG_COLOR_COUNT, limit_box_text, new_chats_bar_text, tag_choice_allowed,
     tag_picker_visible, tag_shown_choice,
 };
-use quill::lang::{keys, tr, tr_with, trn};
+use oxi::lang::{keys, tr, tr_with, trn};
 use std::collections::HashSet;
 
 /// Which tab a folder context menu targets.
@@ -52,7 +52,7 @@ pub(super) enum JoinStage {
     /// `processChatFolderNewChats` is out. Its answer closes the box (the
     /// offer is gone), or sends it back to `Choosing` with the ticks
     /// kept (the request failed and the offer stands).
-    Joining { request: quill::ids::RequestId },
+    Joining { request: oxi::ids::RequestId },
 }
 
 /// The join dialog of a shared folder's new chats.
@@ -95,7 +95,7 @@ pub(super) fn tag_chip(text: String, color_id: i32) -> Div {
         .child(text)
 }
 
-impl QuillApp {
+impl OxiApp {
     fn is_premium(&self) -> bool {
         self.session().is_some_and(|s| s.has_paid_premium())
     }
@@ -117,7 +117,7 @@ impl QuillApp {
     }
 
     /// The menu itself, in tdesktop's order: Edit folder, Mark as read,
-    /// Remove (plus Share folder, which Quill keeps beside Edit). The All
+    /// Remove (plus Share folder, which Oxiplane keeps beside Edit). The All
     /// tab offers Mark all as read and the folder settings.
     pub(super) fn folder_tab_menu_overlay(
         &self,
@@ -128,8 +128,8 @@ impl QuillApp {
                     icon: IconName,
                     label: &'static str,
                     attention: bool,
-                    on_click: Box<dyn Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)>,
-                    cx: &mut Context<QuillApp>| {
+                    on_click: Box<dyn Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)>,
+                    cx: &mut Context<OxiApp>| {
             let color = if attention {
                 Hsla::from(danger_dark())
             } else {
@@ -228,7 +228,7 @@ impl QuillApp {
         let panel = div()
             .id("folder-tab-menu-panel")
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_MENU)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_MENU)
             .occlude()
             .flex()
             .flex_col()
@@ -475,13 +475,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_folder_new_chats_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::FolderNewChats, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::FolderNewChats, |this, _, cx| {
                 this.close_folder_new_chats(cx);
             });
         app.update(cx, |this, cx| {
@@ -655,9 +655,9 @@ impl QuillApp {
     /// The folder box that sent `request` (the one waiting on its answer).
     /// A request no open box owns (it was closed meanwhile) goes to the
     /// editor's window, as the limit box is the editor's follow-up.
-    fn folder_box_of_request(&self, request: Option<quill::ids::RequestId>) -> DialogKind {
+    fn folder_box_of_request(&self, request: Option<oxi::ids::RequestId>) -> DialogKind {
         use crate::ui::dialogs::{FolderLoad, InviteStage, LinkOp};
-        let owns = |wanted: Option<quill::ids::RequestId>| request.is_some() && request == wanted;
+        let owns = |wanted: Option<oxi::ids::RequestId>| request.is_some() && request == wanted;
         let invite = self.folders.invite.as_ref().and_then(|d| match d.stage {
             InviteStage::Adding { request, .. } => Some(request),
             _ => None,
@@ -686,13 +686,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_folder_limit_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::FolderLimit, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::FolderLimit, |this, _, cx| {
                 this.folders.limit_box = None;
                 cx.notify();
             });
@@ -781,7 +781,7 @@ impl QuillApp {
                             match kind.premium_ref() {
                                 Some(start_ref) => this.open_premium_from(&start_ref, cx),
                                 None => this.open_premium_to_buy(
-                                    quill::premium_hub::BusinessFeature::ChatFolderTags,
+                                    oxi::premium_hub::BusinessFeature::ChatFolderTags,
                                     cx,
                                 ),
                             }
@@ -814,7 +814,7 @@ impl QuillApp {
                 .is_some_and(|s| s.chat_list.are_folder_tags_enabled),
         );
         if !premium {
-            self.open_premium_to_buy(quill::premium_hub::BusinessFeature::ChatFolderTags, cx);
+            self.open_premium_to_buy(oxi::premium_hub::BusinessFeature::ChatFolderTags, cx);
             return;
         }
         if !tag_choice_allowed(premium, tags_enabled) {
@@ -959,7 +959,7 @@ crate::ui::shell::register_dialogs! {
     FolderLimit => DialogSpec::new(
         1300,
         |app| app.folders.limit_box.is_some(),
-        QuillApp::build_folder_limit_dialog,
+        OxiApp::build_folder_limit_dialog,
     )
     .close(|app, _, cx| {
             app.folders.limit_box = None;
@@ -970,7 +970,7 @@ crate::ui::shell::register_dialogs! {
     FolderNewChats => DialogSpec::new(
         2200,
         |app| app.folders.new_chats_dialog.is_some(),
-        QuillApp::build_folder_new_chats_dialog,
+        OxiApp::build_folder_new_chats_dialog,
     )
     .close(|app, _, cx| app.close_folder_new_chats(cx)),
 }

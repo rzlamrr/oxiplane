@@ -31,13 +31,13 @@ fn gate_blocks_without_credentials() {
 #[test]
 fn gate_blocks_without_tdjson_when_credentials_present() {
     let _lock = TDJSON_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let previous = std::env::var("QUILL_TDJSON_PATH").ok();
+    let previous = std::env::var("OXI_TDJSON_PATH").ok();
     // SAFETY: exclusive lock; restored below.
-    unsafe { std::env::remove_var("QUILL_TDJSON_PATH") };
+    unsafe { std::env::remove_var("OXI_TDJSON_PATH") };
     let gate = evaluate_gate(true);
     if let Some(v) = previous {
         // SAFETY: still under the exclusive lock taken above.
-        unsafe { std::env::set_var("QUILL_TDJSON_PATH", v) };
+        unsafe { std::env::set_var("OXI_TDJSON_PATH", v) };
     }
     assert_eq!(gate, ConnectGate::Blocked(ConnectBlocker::MissingTdjson));
 }
@@ -79,7 +79,7 @@ fn set_tdlib_parameters_shape_includes_hash_but_debug_redacts_credentials() {
 }
 
 /// The `testmode` code's accounts connect to the test environment; every
-/// other account does not (an unset `QUILL_USE_TEST_DC` assumed).
+/// other account does not (an unset `OXI_USE_TEST_DC` assumed).
 #[test]
 fn test_environment_accounts_connect_with_use_test_dc() {
     let store = MemorySecretStore::new();
@@ -89,7 +89,7 @@ fn test_environment_accounts_connect_with_use_test_dc() {
         let params = build_set_tdlib_parameters(&creds, paths, &prepared.database_key, "en", "");
         serde_json::from_str::<Value>(&params.to_json(RequestId(1))).unwrap()
     };
-    if std::env::var_os("QUILL_USE_TEST_DC").is_none() {
+    if std::env::var_os("OXI_USE_TEST_DC").is_none() {
         assert_eq!(params_for(&prepared.paths)["use_test_dc"], false);
         crate::advanced::test_environment::mark_test_environment(&prepared.paths).unwrap();
         assert_eq!(params_for(&prepared.paths)["use_test_dc"], true);

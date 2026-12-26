@@ -2,15 +2,15 @@
 //! and what it says when a create cannot be sent. Driven through a real
 //! `ConnectDriver` over a recording sender: nothing leaves the process.
 use super::{Release, created};
-use quill::connect::{ConnectDriver, RecordingSender, prepare_connect};
-use quill::credentials::TelegramCredentials;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{AccountKey, ChatId, RequestId};
-use quill::lang::{keys, tr};
-use quill::new_chat::{NewChatKind, NewChatRequest, NewChatStage, TypeSaveStage};
-use quill::platform::MemorySecretStore;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
+use oxi::connect::{ConnectDriver, RecordingSender, prepare_connect};
+use oxi::credentials::TelegramCredentials;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{AccountKey, ChatId, RequestId};
+use oxi::lang::{keys, tr};
+use oxi::new_chat::{NewChatKind, NewChatRequest, NewChatStage, TypeSaveStage};
+use oxi::platform::MemorySecretStore;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -20,7 +20,7 @@ fn ready_driver() -> ConnectDriver<Arc<RecordingSender>> {
         api_id: 99,
         api_hash: "unit-test-hash-not-for-network".into(),
     };
-    let dir = quill::scratch::unique_dir("quill-new-chat-release");
+    let dir = oxi::scratch::unique_dir("oxi-new-chat-release");
     let prepared = prepare_connect(
         &dir,
         AccountKey::primary(),

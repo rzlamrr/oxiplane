@@ -5,9 +5,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::ui::demo::{demo_file_json, demo_media_allowlist, demo_thumb_png_path};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::state::{RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::state::{RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -250,11 +250,11 @@ pub(in crate::ui) fn apply_ready_video_viewer(
     }
 }
 
-/// `QUILL_DEMO_VIEWER_CLIP=<w>x<h>:<path>`: the viewer demos play that
+/// `OXI_DEMO_VIEWER_CLIP=<w>x<h>:<path>`: the viewer demos play that
 /// clip (a bright, dark or vertical picture for a capture) instead of the
 /// 12 s test pattern.
 fn demo_viewer_clip() -> Option<((u32, u32), String)> {
-    let value = std::env::var("QUILL_DEMO_VIEWER_CLIP").ok()?;
+    let value = std::env::var("OXI_DEMO_VIEWER_CLIP").ok()?;
     let (size, path) = value.split_once(':')?;
     let (width, height) = size.split_once('x')?;
     Some((

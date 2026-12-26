@@ -1,20 +1,20 @@
 //! `ready-event-log`: the recent-actions page of a channel the viewer
 //! administers, with a first page loaded and older events still to come
-//! (the spinner row at the end). `QUILL_DEMO_EVENT_LOG=exhausted` shows
+//! (the spinner row at the end). `OXI_DEMO_EVENT_LOG=exhausted` shows
 //! the end of the log without the spinner, `=empty` a log with no events. Injected, no live Telegram.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::demo::seed_ready_chats_session;
 use super::dialogs::group_admin_settings::GroupSettingsView;
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::local_time::now_unix;
-use quill::state::{GroupsPurpose, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::ChannelMemberStatus;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::local_time::now_unix;
+use oxi::state::{GroupsPurpose, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::ChannelMemberStatus;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -24,7 +24,7 @@ register_demos![
         seed_event_log_session,
         "screenshot demo — a channel's recent actions (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_event_log),
+    .setup(OxiApp::demo_event_log),
 ];
 
 const CHANNEL: ChatId = ChatId(13);
@@ -64,7 +64,7 @@ fn seed_event_log_session(sink: Arc<MemorySink>) -> Session {
         "Poll closes on Friday.",
     ];
     let mut events = Vec::new();
-    let count = match std::env::var("QUILL_DEMO_EVENT_LOG").as_deref() {
+    let count = match std::env::var("OXI_DEMO_EVENT_LOG").as_deref() {
         Ok("exhausted") => 48,
         Ok("empty") => 0,
         _ => 100,
@@ -109,7 +109,7 @@ fn seed_event_log_session(sink: Arc<MemorySink>) -> Session {
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_event_log(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.ensure_event_log_search(CHANNEL, window, cx);
         self.open_group_settings_view(CHANNEL, GroupSettingsView::RecentActions, cx);

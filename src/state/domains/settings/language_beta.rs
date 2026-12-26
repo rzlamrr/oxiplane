@@ -7,7 +7,7 @@ use crate::state::fetch::Fetch;
 use crate::state::*;
 use crate::telegram::envelope::LanguagePackInfoData;
 
-/// The beta packs Quill asks about, by link id. Checked 2026-11-14: each
+/// The beta packs Oxiplane asks about, by link id. Checked 2026-11-14: each
 /// was at least 20% translated for Telegram Desktop. Which ones show is
 /// decided by how far each is translated now ([`BetaPack::listed`]).
 pub const BETA_LANGUAGE_PACKS: &[&str] = &[

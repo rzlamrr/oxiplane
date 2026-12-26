@@ -5,9 +5,9 @@ use super::history::HistoryShared;
 use super::*;
 use gpui_kit::component::message_scroller::MessageScrollerState;
 use gpui_kit::*;
-use quill::ids::MessageId;
-use quill::ids::{AccountChat, ChatId};
-use quill::state::HistoryViewId;
+use oxi::ids::MessageId;
+use oxi::ids::{AccountChat, ChatId};
+use oxi::state::HistoryViewId;
 use std::collections::HashMap;
 
 /// A place the reader asked the history to go that may have to wait for
@@ -135,7 +135,7 @@ pub(crate) struct HistoryUi {
     /// tell appends apart from prepends without re-scanning.
     pub(super) ends: Option<(MessageId, MessageId)>,
     /// Where each chat, topic or thread was left away from the tail.
-    pub(super) scroll_memory: quill::state::ScrollMemory,
+    pub(super) scroll_memory: oxi::state::ScrollMemory,
     /// The window stopped short of the latest message at the last render:
     /// rows appended since are a newer page, not live messages.
     pub(super) had_newer: bool,
@@ -199,10 +199,10 @@ pub(crate) struct HistoryUi {
     pub(super) palette: std::cell::Cell<Option<super::chat_palette::ChatPalette>>,
     /// Pinned bar position per chat: index into the pinned list, newest
     /// first. A click on the bar jumps there and steps to the next older.
-    pub(super) pinned_cursor: HashMap<(AccountChat, quill::ids::TopicId), usize>,
+    pub(super) pinned_cursor: HashMap<(AccountChat, oxi::ids::TopicId), usize>,
     /// Chats whose pinned bar was hidden, with the newest pinned message
     /// at the time: the bar returns when a newer message is pinned.
-    pub(super) hidden_pinned: HashMap<(AccountChat, quill::ids::TopicId), MessageId>,
+    pub(super) hidden_pinned: HashMap<(AccountChat, oxi::ids::TopicId), MessageId>,
     /// Middle-click autoscroll over the history (`autoscroll_ui`).
     pub(super) autoscroll: super::autoscroll_ui::AutoscrollUi,
     /// Smooth reveal of a bot's streaming reply (`bot_stream`).
@@ -211,7 +211,7 @@ pub(crate) struct HistoryUi {
     pub(super) vanishing: std::cell::RefCell<Vec<super::vanish::Vanishing>>,
     /// The instant the rows being worked out are judged at, so the rows key
     /// and the build agree on how far each dissolve has got.
-    pub(super) vanish_now: std::cell::Cell<Option<quill::clock::Instant>>,
+    pub(super) vanish_now: std::cell::Cell<Option<oxi::clock::Instant>>,
     /// Frames in a row the dissolve list was borrowed elsewhere
     /// (`vanish::conflict_keeps_running`).
     pub(super) vanish_conflicts: std::cell::Cell<u16>,
@@ -246,9 +246,9 @@ pub(super) struct SubsectionTabsScroll {
 /// client (`leave_chat_for_switch`).
 impl super::on_screen::Farewell for HistoryUi {
     fn farewell(
-        app: &mut super::app::QuillApp,
+        app: &mut super::app::OxiApp,
         window: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<super::app::QuillApp>,
+        cx: &mut gpui_kit::Context<super::app::OxiApp>,
     ) {
         app.leave_chat_for_switch(window, cx);
     }

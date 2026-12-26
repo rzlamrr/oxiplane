@@ -5,26 +5,26 @@
 //! close.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::confirm_boxes::{Ask, confirm_box_sending};
 use super::dialog_focus::focus_after_mount;
 use super::dialogs::{AdminDialog, AdminDialogKind};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::Submit;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::Submit;
 
 /// tdesktop `boxWideWidth`: two columns of rights checkboxes.
 const BOX_WIDTH: f32 = 440.;
 
-fn admin_kind(app: &QuillApp) -> Option<&AdminDialogKind> {
+fn admin_kind(app: &OxiApp) -> Option<&AdminDialogKind> {
     app.admin.admin_dialog.as_ref().map(|dialog| &dialog.kind)
 }
 
-impl QuillApp {
+impl OxiApp {
     fn admin_user_name(&self, user_id: i64) -> String {
         self.session()
             .and_then(|session| session.user(user_id))
@@ -63,14 +63,14 @@ impl QuillApp {
     /// The box frame shared by promote and edit rights: title, scrolling
     /// body, footer; Enter submits, Escape and ✕ cancel.
     fn admin_box(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         kind: DialogKind,
         (title, label, ready): (SharedString, SharedString, bool),
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, kind, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, kind, |this, _, cx| {
             this.close_admin_dialog(cx);
         });
         let footer = app.update(cx, |this, cx| this.admin_box_footer(label, ready, cx));
@@ -156,8 +156,8 @@ impl QuillApp {
     }
 
     fn build_admin_promote_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -177,8 +177,8 @@ impl QuillApp {
     }
 
     fn build_admin_rights_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -196,8 +196,8 @@ impl QuillApp {
     }
 
     fn build_admin_demote_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -246,34 +246,34 @@ crate::ui::shell::register_dialogs! {
     AdminPromote => DialogSpec::new(
         2948,
         |app| matches!(admin_kind(app), Some(AdminDialogKind::Promote { .. })),
-        QuillApp::build_admin_promote_dialog,
+        OxiApp::build_admin_promote_dialog,
     )
     .close(|app, _, cx| app.close_admin_dialog(cx)),
     AdminRights => DialogSpec::new(
         2949,
         |app| matches!(admin_kind(app), Some(AdminDialogKind::EditRights { .. })),
-        QuillApp::build_admin_rights_dialog,
+        OxiApp::build_admin_rights_dialog,
     )
     .close(|app, _, cx| app.close_admin_dialog(cx)),
     AdminDemote => DialogSpec::new(
         2951,
         |app| matches!(admin_kind(app), Some(AdminDialogKind::DemoteConfirm { .. })),
-        QuillApp::build_admin_demote_dialog,
+        OxiApp::build_admin_demote_dialog,
     )
     .close(|app, _, cx| app.close_admin_dialog(cx)),
 }
 
 super::screenshot_demo::register_demos![
-    // `QUILL_DEMO_ADMIN=promote` (default) picks a member to promote,
+    // `OXI_DEMO_ADMIN=promote` (default) picks a member to promote,
     // `rights` edits an admin's rights, `demote` confirms a demotion.
-    super::screenshot_demo::DemoSpec::chat_list("ready-admin-box").setup(QuillApp::demo_admin_box),
+    super::screenshot_demo::DemoSpec::chat_list("ready-admin-box").setup(OxiApp::demo_admin_box),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_admin_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        use quill::ids::ChatId;
-        use quill::state::{MemberListFilter, SupergroupMembersFetch};
-        use quill::telegram::envelope::{ChatAdminRights, MessageSender, ParsedChatMember};
+        use oxi::ids::ChatId;
+        use oxi::state::{MemberListFilter, SupergroupMembersFetch};
+        use oxi::telegram::envelope::{ChatAdminRights, MessageSender, ParsedChatMember};
         let chat = ChatId(12);
         if let Some(session) = self.demo_session.as_mut() {
             session.open_chat(chat);
@@ -282,7 +282,7 @@ impl QuillApp {
                 .into_iter()
                 .map(|user_id| ParsedChatMember {
                     member_id: MessageSender::User { user_id },
-                    standing: quill::telegram::envelope::MemberStatus::Member,
+                    standing: oxi::telegram::envelope::MemberStatus::Member,
                     tag: String::new(),
                     inviter_user_id: 0,
                     joined_chat_date: 0,
@@ -296,7 +296,7 @@ impl QuillApp {
                 },
             );
         }
-        self.admin.admin_dialog = Some(match std::env::var("QUILL_DEMO_ADMIN").as_deref() {
+        self.admin.admin_dialog = Some(match std::env::var("OXI_DEMO_ADMIN").as_deref() {
             Ok("rights") => AdminDialog::edit_rights(chat, 42, Some(ChatAdminRights::all())),
             Ok("demote") => AdminDialog::demote_confirm(chat, 43),
             _ => {

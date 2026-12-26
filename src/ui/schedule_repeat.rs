@@ -10,7 +10,7 @@
 //! has no repeat) or when several messages are forwarded.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::scheduled::{ScheduleTarget, using_test_dc};
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::status_note::StatusNote;
@@ -18,10 +18,10 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::schedule::{repeat_choice_for, repeat_choices};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::schedule::{repeat_choice_for, repeat_choices};
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the picker for `target` offers a repeat period.
     pub(super) fn repeat_offered(&self, target: ScheduleTarget) -> bool {
         match target {

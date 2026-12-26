@@ -1,16 +1,16 @@
 //! A click on a reaction's notification goes to the message reacted to.
 use super::*;
-use quill::notify::NotificationAction;
-use quill::notify::custom::NotifyPlatform;
+use oxi::notify::NotificationAction;
+use oxi::notify::custom::NotifyPlatform;
 
 /// `OLD_PHOTO` of "Photos" got a reaction while nothing was open; its
 /// notification is up.
 fn notified(cx: &mut TestAppContext) -> Forum {
-    let root = quill::scratch::process_dir("quill-notified");
+    let root = oxi::scratch::process_dir("oxi-notified");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     let mut forum = Forum::new(cx);
-    // Quill's own notification windows: nothing leaves the process.
+    // Oxiplane's own notification windows: nothing leaves the process.
     forum.app.update(&mut forum.vcx, |app, _| {
         app.delivery.windows.platform = NotifyPlatform::Windows;
     });

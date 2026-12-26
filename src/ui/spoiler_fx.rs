@@ -10,7 +10,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::sync::{Arc, LazyLock, OnceLock};
 
 /// Tile side, in points.
@@ -442,7 +442,7 @@ const SPECKS_FPS: u32 = 30;
 /// Battery and animations: "Animated spoiler effect" is off, so the specks
 /// hold still and nothing asks for redraws.
 pub(super) fn still() -> bool {
-    quill::power_saving::on(quill::power_saving::Flag::ChatSpoiler)
+    oxi::power_saving::on(oxi::power_saving::Flag::ChatSpoiler)
 }
 
 /// The rate the specks are redrawn at: 0 while they hold still.
@@ -558,8 +558,8 @@ pub(super) fn reveal_fade(key: RevealKey) -> Option<f32> {
 
 /// The reveal key of a message's media spoiler (photo, video or GIF).
 pub(super) fn media_key(
-    chat_id: quill::ids::ChatId,
-    message_id: quill::ids::MessageId,
+    chat_id: oxi::ids::ChatId,
+    message_id: oxi::ids::MessageId,
 ) -> RevealKey {
     (chat_id.0, message_id.0 as u64, u64::MAX, false)
 }
@@ -576,11 +576,11 @@ pub(super) enum MediaCover {
 /// The cover over `content`'s media spoiler; `None` once it is gone or
 /// when the media has no spoiler.
 pub(super) fn media_cover(
-    content: &quill::telegram::envelope::MessageContent,
+    content: &oxi::telegram::envelope::MessageContent,
     key: RevealKey,
     revealed: &crate::ui::message_text::revealed::Revealed,
 ) -> Option<MediaCover> {
-    if !quill::media_spoiler::has_media_spoiler(content) {
+    if !oxi::media_spoiler::has_media_spoiler(content) {
         None
     } else if revealed.spoiler_shown(&key) {
         reveal_fade(key).map(MediaCover::Fading)

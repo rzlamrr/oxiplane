@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Build the pinned OpenSSL (shared libraries) for the macOS app and call
-# library. Homebrew's bottles target the macOS they were built on, and Quill
+# library. Homebrew's bottles target the macOS they were built on, and Oxiplane
 # supports older releases than the hosted runner runs, so the libraries bundled
-# into Quill.app are built here for MACOSX_DEPLOYMENT_TARGET instead.
+# into Oxiplane.app are built here for MACOSX_DEPLOYMENT_TARGET instead.
 #
 # Output: native/openssl/prefix/{include,lib}. Point OPENSSL_ROOT_DIR at it.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEST="${QUILL_OPENSSL_DEST:-$ROOT/native/openssl}"
+DEST="${OXI_OPENSSL_DEST:-$ROOT/native/openssl}"
 PREFIX="$DEST/prefix"
 VERSION=3.5.9
 SHA256=603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a

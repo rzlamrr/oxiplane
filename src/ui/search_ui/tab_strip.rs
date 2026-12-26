@@ -7,7 +7,7 @@
 
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn search_tab_strip(
         &self,
         active: SearchTab,

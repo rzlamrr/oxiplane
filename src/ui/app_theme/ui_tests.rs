@@ -1,41 +1,41 @@
-//! App themes on a demo `QuillApp`: the applied palette reaches the kit
-//! and Quill's tokens, chats get the theme's bubbles, and the editor
+//! App themes on a demo `OxiApp`: the applied palette reaches the kit
+//! and Oxiplane's tokens, chats get the theme's bubbles, and the editor
 //! previews live and reverts on cancel. Nothing here writes to disk.
 
 use super::editor::{EditorRow, EditorSource};
 use super::installed;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::{AppContext, Entity, Hsla, TestAppContext, VisualTestContext, px, rgb, size};
-use quill::app_theme::{BuiltinTheme, PaletteKey, ThemeId};
+use oxi::app_theme::{BuiltinTheme, PaletteKey, ThemeId};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     (app, vcx)
 }
 
-fn applied_id(app: &QuillApp) -> Option<&ThemeId> {
+fn applied_id(app: &OxiApp) -> Option<&ThemeId> {
     app.preferences.app_theme.applied.as_ref().map(|(id, _)| id)
 }
 
 /// Apply the prefs as they are now, in memory only.
-fn reapply(app: &mut QuillApp, cx: &mut gpui_kit::Context<QuillApp>) {
+fn reapply(app: &mut OxiApp, cx: &mut gpui_kit::Context<OxiApp>) {
     app.preferences.appearance_applied = None;
     app.apply_appearance(cx);
 }
@@ -46,8 +46,8 @@ fn built_in_themes_drive_the_kit_tokens_and_chats(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     app.update_in(vcx, |app, _, cx| {
         app.appearance.night_theme = ThemeId::Builtin(BuiltinTheme::Night);
-        app.appearance.theme = quill::settings::ThemeChoice::Dark;
-        app.appearance.auto_night = quill::settings::AutoNight::Off;
+        app.appearance.theme = oxi::settings::ThemeChoice::Dark;
+        app.appearance.auto_night = oxi::settings::AutoNight::Off;
         reapply(app, cx);
         assert!(cx.theme().is_dark());
         assert_eq!(cx.theme().background, Hsla::from(rgb(0x282e33)));
@@ -63,7 +63,7 @@ fn built_in_themes_drive_the_kit_tokens_and_chats(cx: &mut TestAppContext) {
         assert_eq!(defaults.text_rgb, Some(0xf5f5f5));
         assert_eq!(
             defaults.settings.outgoing_fill,
-            Some(quill::telegram::envelope::BackgroundFill::Solid(0x2a2f33))
+            Some(oxi::telegram::envelope::BackgroundFill::Solid(0x2a2f33))
         );
         assert_eq!(
             app.bubble_look(cx).outgoing_text(),
@@ -82,7 +82,7 @@ fn built_in_themes_drive_the_kit_tokens_and_chats(cx: &mut TestAppContext) {
         assert!(app.theme_wallpaper().is_some());
 
         // An accent recolours the day theme; Classic shows light.
-        app.appearance.theme = quill::settings::ThemeChoice::Light;
+        app.appearance.theme = oxi::settings::ThemeChoice::Light;
         app.appearance.day_theme = ThemeId::Builtin(BuiltinTheme::Classic);
         app.appearance
             .theme_accents
@@ -93,34 +93,34 @@ fn built_in_themes_drive_the_kit_tokens_and_chats(cx: &mut TestAppContext) {
         assert_ne!(installed(PaletteKey::WindowBgActive), Some(0x40a7e3ff));
 
         // High contrast keeps its own palette: nothing is installed.
-        app.appearance.theme = quill::settings::ThemeChoice::HighContrast;
+        app.appearance.theme = oxi::settings::ThemeChoice::HighContrast;
         reapply(app, cx);
         assert_eq!(installed(PaletteKey::WindowBg), None);
         assert!(app.default_chat_theme().is_none());
     });
 }
 
-/// Nobody who keeps the defaults sees a change: Quill Light and Quill Dark
+/// Nobody who keeps the defaults sees a change: Oxiplane Light and Oxiplane Dark
 /// install no palette, so the token pairs, the kit's colours with the old
 /// accent override, the accent bubbles and the plain chat area stay.
 #[gpui_kit::test]
-fn quill_themes_are_the_defaults_and_look_as_before(cx: &mut TestAppContext) {
+fn oxi_themes_are_the_defaults_and_look_as_before(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update_in(vcx, |app, _, cx| {
         for (choice, theme, accent_strong) in [
             (
-                quill::settings::ThemeChoice::Light,
-                BuiltinTheme::QuillLight,
+                oxi::settings::ThemeChoice::Light,
+                BuiltinTheme::OxiLight,
                 0x0969da,
             ),
             (
-                quill::settings::ThemeChoice::Dark,
-                BuiltinTheme::QuillDark,
+                oxi::settings::ThemeChoice::Dark,
+                BuiltinTheme::OxiDark,
                 0x1f6feb,
             ),
         ] {
-            app.appearance = quill::settings::AppearancePrefs {
+            app.appearance = oxi::settings::AppearancePrefs {
                 theme: choice,
                 ..Default::default()
             };
@@ -148,8 +148,8 @@ fn the_editor_previews_live_and_cancel_reverts(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     app.update_in(vcx, |app, window, cx| {
         app.appearance.day_theme = ThemeId::Builtin(BuiltinTheme::Day);
-        app.appearance.theme = quill::settings::ThemeChoice::Light;
-        app.appearance.auto_night = quill::settings::AutoNight::Off;
+        app.appearance.theme = oxi::settings::ThemeChoice::Light;
+        app.appearance.auto_night = oxi::settings::AutoNight::Off;
         reapply(app, cx);
         app.open_theme_editor(EditorSource::Current, window, cx);
         assert!(app.preferences.app_theme.editor.is_some());
@@ -177,7 +177,7 @@ fn the_editor_previews_live_and_cancel_reverts(cx: &mut TestAppContext) {
 fn omarchy_theme_is_followed_until_another_is_chosen(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let root = quill::scratch::process_dir("quill-omarchy-ui");
+    let root = oxi::scratch::process_dir("oxi-omarchy-ui");
     app.update(vcx, |app, cx| {
         app.demo_omarchy(&root);
         app.appearance.follow_omarchy = true;
@@ -228,10 +228,10 @@ fn omarchy_theme_is_followed_until_another_is_chosen(cx: &mut TestAppContext) {
 fn a_custom_theme_is_read_off_the_ui_thread(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let missing = ThemeId::Custom("quill-test-no-such-theme-b9".into());
+    let missing = ThemeId::Custom("oxi-test-no-such-theme-b9".into());
     app.update_in(vcx, |app, _, cx| {
-        app.appearance.theme = quill::settings::ThemeChoice::Light;
-        app.appearance.auto_night = quill::settings::AutoNight::Off;
+        app.appearance.theme = oxi::settings::ThemeChoice::Light;
+        app.appearance.auto_night = oxi::settings::AutoNight::Off;
         app.appearance.day_theme = ThemeId::Builtin(BuiltinTheme::Night);
         reapply(app, cx);
         assert!(cx.theme().is_dark(), "Night shows");
@@ -257,7 +257,7 @@ fn a_custom_theme_is_read_off_the_ui_thread(cx: &mut TestAppContext) {
 fn a_late_custom_read_leaves_a_newer_editor_alone(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let missing = "quill-test-no-such-theme-b9-editor".to_string();
+    let missing = "oxi-test-no-such-theme-b9-editor".to_string();
     let note = app.read_with(vcx, |app, _| app.connection.status_note().to_string());
     app.update_in(vcx, |app, window, cx| {
         app.open_theme_editor(EditorSource::Custom(missing), window, cx);
@@ -278,7 +278,7 @@ fn a_late_custom_read_leaves_a_newer_editor_alone(cx: &mut TestAppContext) {
 fn closing_settings_drops_the_editor_read(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let missing = "quill-test-no-such-theme-b9-closed".to_string();
+    let missing = "oxi-test-no-such-theme-b9-closed".to_string();
     let note = app.read_with(vcx, |app, _| app.connection.status_note().to_string());
     app.update_in(vcx, |app, window, cx| {
         app.open_theme_editor(EditorSource::Custom(missing), window, cx);
@@ -296,28 +296,28 @@ fn closing_settings_drops_the_editor_read(cx: &mut TestAppContext) {
 /// never the other mode's for a moment.
 #[gpui_kit::test]
 fn switching_between_two_custom_themes_never_shows_the_other(cx: &mut TestAppContext) {
-    use quill::app_theme::{ThemeFile, store};
+    use oxi::app_theme::{ThemeFile, store};
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let dir = QuillApp::themes_dir();
-    let day = "quill-test-b9-custom-day".to_string();
-    let night = "quill-test-b9-custom-night".to_string();
+    let dir = OxiApp::themes_dir();
+    let day = "oxi-test-b9-custom-day".to_string();
+    let night = "oxi-test-b9-custom-night".to_string();
     for (name, theme) in [(&day, BuiltinTheme::Day), (&night, BuiltinTheme::Night)] {
         store::save(&dir, name, &ThemeFile::from_palette(&theme.palette())).expect("saved");
     }
-    let show = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, dark: bool| {
+    let show = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, dark: bool| {
         app.update_in(vcx, |app, _, cx| {
             app.appearance.theme = if dark {
-                quill::settings::ThemeChoice::Dark
+                oxi::settings::ThemeChoice::Dark
             } else {
-                quill::settings::ThemeChoice::Light
+                oxi::settings::ThemeChoice::Light
             };
             reapply(app, cx);
             applied_id(app).cloned()
         })
     };
     app.update_in(vcx, |app, _, _| {
-        app.appearance.auto_night = quill::settings::AutoNight::Off;
+        app.appearance.auto_night = oxi::settings::AutoNight::Off;
         app.appearance.day_theme = ThemeId::Custom(day.clone());
         app.appearance.night_theme = ThemeId::Custom(night.clone());
     });
@@ -341,7 +341,7 @@ fn switching_between_two_custom_themes_never_shows_the_other(cx: &mut TestAppCon
 #[test]
 fn a_failed_theme_read_is_read_again_by_the_next_pass() {
     let mut themes = super::AppThemeUi::default();
-    let palette = BuiltinTheme::QuillLight.palette_with_accent(None);
+    let palette = BuiltinTheme::OxiLight.palette_with_accent(None);
     themes.cache_palette("Mine".into(), None);
     assert!(
         themes.cached_palette("Mine").is_some_and(|p| p.is_none()),
@@ -363,7 +363,7 @@ fn a_failed_theme_read_is_read_again_by_the_next_pass() {
 #[gpui_kit::test]
 fn scheduled_auto_night_holds_one_timer_and_off_drops_it(cx: &mut TestAppContext) {
     use crate::ui::appearance::NightClock;
-    use quill::settings::AutoNight;
+    use oxi::settings::AutoNight;
     let (app, mut vcx) = new_app(cx);
     app.update(&mut vcx, |app, cx| {
         app.appearance.auto_night = AutoNight::Scheduled;
@@ -390,11 +390,11 @@ fn scheduled_auto_night_holds_one_timer_and_off_drops_it(cx: &mut TestAppContext
 /// the kit, installed tokens, chat defaults and theme wallpaper.
 #[gpui_kit::test]
 fn reloading_a_custom_theme_updates_palette_live(cx: &mut TestAppContext) {
-    use quill::app_theme::{ThemeFile, store};
+    use oxi::app_theme::{ThemeFile, store};
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let dir = QuillApp::themes_dir();
-    let name = "quill-test-dynamic-reload".to_string();
+    let dir = OxiApp::themes_dir();
+    let name = "oxi-test-dynamic-reload".to_string();
 
     let mut first = ThemeFile::from_palette(&BuiltinTheme::Night.palette());
     first.set_color(PaletteKey::WindowBg, 0x1020_30ff);
@@ -403,8 +403,8 @@ fn reloading_a_custom_theme_updates_palette_live(cx: &mut TestAppContext) {
     store::save(&dir, &name, &first).expect("saved first");
 
     app.update_in(vcx, |app, _, cx| {
-        app.appearance.auto_night = quill::settings::AutoNight::Off;
-        app.appearance.theme = quill::settings::ThemeChoice::Dark;
+        app.appearance.auto_night = oxi::settings::AutoNight::Off;
+        app.appearance.theme = oxi::settings::ThemeChoice::Dark;
         app.appearance.night_theme = ThemeId::Custom(name.clone());
         reapply(app, cx);
     });
@@ -448,19 +448,19 @@ fn reloading_a_custom_theme_updates_palette_live(cx: &mut TestAppContext) {
 /// drops that read, so the older file contents never replace the reload.
 #[gpui_kit::test]
 fn live_reload_drops_an_in_flight_read_of_the_same_theme(cx: &mut TestAppContext) {
-    use quill::app_theme::{ThemeFile, store};
+    use oxi::app_theme::{ThemeFile, store};
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let dir = QuillApp::themes_dir();
-    let name = "quill-test-reload-beats-read".to_string();
+    let dir = OxiApp::themes_dir();
+    let name = "oxi-test-reload-beats-read".to_string();
 
     let mut old = ThemeFile::from_palette(&BuiltinTheme::Night.palette());
     old.set_color(PaletteKey::WindowBg, 0x1020_30ff);
     store::save(&dir, &name, &old).expect("saved old");
 
     app.update_in(vcx, |app, _, cx| {
-        app.appearance.auto_night = quill::settings::AutoNight::Off;
-        app.appearance.theme = quill::settings::ThemeChoice::Dark;
+        app.appearance.auto_night = oxi::settings::AutoNight::Off;
+        app.appearance.theme = oxi::settings::ThemeChoice::Dark;
         app.appearance.night_theme = ThemeId::Builtin(BuiltinTheme::Night);
         reapply(app, cx);
     });

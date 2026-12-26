@@ -3171,7 +3171,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "once_cell",
  "paste",
- "quill-flag-font",
+ "oxi-flag-font",
  "raw-window-handle",
  "regex",
  "resvg 0.49.0",
@@ -3880,8 +3880,8 @@ dependencies = [
  "itertools 0.14.0",
  "log",
  "parking_lot",
- "quill-flag-font",
- "quill-panic-guard",
+ "oxi-flag-font",
+ "oxi-panic-guard",
  "rand 0.9.5",
  "raw-window-handle",
  "smallvec",
@@ -7256,7 +7256,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "quill"
+name = "oxi"
 version = "0.1.0"
 dependencies = [
  "aes",
@@ -7329,11 +7329,11 @@ dependencies = [
  "pbkdf2",
  "pretty_assertions",
  "qrcode",
- "quill",
- "quill-calls-sys",
- "quill-flag-font",
- "quill-panic-guard",
- "quill-webview-protocol",
+ "oxi",
+ "oxi-calls-sys",
+ "oxi-flag-font",
+ "oxi-panic-guard",
+ "oxi-webview-protocol",
  "rand 0.10.5",
  "raw-window-handle",
  "resvg 0.51.0",
@@ -7373,7 +7373,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "quill-calls-sys"
+name = "oxi-calls-sys"
 version = "0.1.0"
 dependencies = [
  "libloading 0.9.1",
@@ -7381,18 +7381,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "quill-flag-font"
+name = "oxi-flag-font"
 version = "0.1.0"
 dependencies = [
  "unicode-bidi",
 ]
 
 [[package]]
-name = "quill-panic-guard"
+name = "oxi-panic-guard"
 version = "0.1.0"
 
 [[package]]
-name = "quill-text-conformance"
+name = "oxi-text-conformance"
 version = "0.1.0"
 dependencies = [
  "gpui",
@@ -7404,7 +7404,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "quill-wasm-demo"
+name = "oxi-wasm-demo"
 version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
@@ -7425,8 +7425,8 @@ dependencies = [
  "log",
  "moxcms",
  "qrcode",
- "quill",
- "quill-webview-protocol",
+ "oxi",
+ "oxi-webview-protocol",
  "rand 0.10.5",
  "raw-window-handle",
  "resvg 0.51.0",
@@ -7447,7 +7447,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "quill-webview"
+name = "oxi-webview"
 version = "0.1.0"
 dependencies = [
  "block2 0.6.2",
@@ -7458,7 +7458,7 @@ dependencies = [
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
  "objc2-web-kit",
- "quill-webview-protocol",
+ "oxi-webview-protocol",
  "serde",
  "serde_json",
  "tao",
@@ -7469,7 +7469,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "quill-webview-protocol"
+name = "oxi-webview-protocol"
 version = "0.1.0"
 dependencies = [
  "serde",

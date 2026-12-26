@@ -6,9 +6,9 @@
 //! probe: the entry owns the job, and only the job's own end (an answer or
 //! unreadable) leaves `Probing`.
 
-use crate::ui::QuillApp;
+use crate::ui::OxiApp;
 use gpui_kit::{AppContext, Context, Task};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
@@ -53,7 +53,7 @@ fn lookup(entry: Option<&Entry>) -> Lookup {
 /// Whether the file at `path` carries HDR data. The first ask starts a
 /// background probe and answers `false`; the bubble repaints when it
 /// lands.
-pub(crate) fn has_hdr(path: &Path, cx: &mut Context<QuillApp>) -> bool {
+pub(crate) fn has_hdr(path: &Path, cx: &mut Context<OxiApp>) -> bool {
     if !cfg!(any(target_os = "macos", windows)) {
         return false;
     }
@@ -101,7 +101,7 @@ pub(crate) fn has_hdr(path: &Path, cx: &mut Context<QuillApp>) -> bool {
 #[cfg(feature = "demo-capture")]
 mod tests {
     use super::{Entry, Lookup, lookup};
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
 
     #[test]
     fn a_running_probe_is_waited_for_never_started_again() {

@@ -1,12 +1,12 @@
 // The cold launch floor: a macOS app with no app code that opens one window
-// the way Quill does (docs/decisions/launch-cold-floor.md). It orders the
+// the way Oxiplane does (docs/decisions/launch-cold-floor.md). It orders the
 // window front, flushes the Core Animation transaction and only then runs
 // NSApp, with an empty main menu installed first so finishLaunching does not
 // build AppKit's default one.
 //
 // Environment (scripts/launch-floor/floorbench.py sets these):
 //   FLOOR_TRACE=path     append "<mark> <unix µs>" lines: exec (the process
-//                        start, as Quill's own trace has it), main, ordered,
+//                        start, as Oxiplane's own trace has it), main, ordered,
 //                        flushed, will_finish, did_finish
 //   FLOOR_BORDERLESS=1   a borderless window (no title bar buttons)
 //   FLOOR_NO_FLUSH=1     skip the flush, as a plain AppKit app does

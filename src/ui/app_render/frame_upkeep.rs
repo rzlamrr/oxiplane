@@ -5,14 +5,14 @@
 //! main window's state in place. Every other step here says why it is the
 //! main window's with `// main-only: <why>` in the comment right above it
 //! (`scripts/check-window-scope.py`). Only notification delivery runs while
-//! Quill is locked.
+//! Oxiplane is locked.
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr};
-use quill::state::StoryManageOutcome;
+use oxi::lang::{keys, tr};
+use oxi::state::StoryManageOutcome;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn frame_upkeep(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(feature = "frame-profiler")]
         self.frame_profile_tick(window);

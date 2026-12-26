@@ -22,7 +22,7 @@ pub struct OxiPrefs {
     pub read_after_reply: bool,
     pub keep_deleted: bool,
     pub keep_edits: bool,
-    /// Keep Quill's windows out of screen capture.
+    /// Keep Oxiplane's windows out of screen capture.
     pub streamer: bool,
 }
 
@@ -54,7 +54,7 @@ pub enum Hide {
 }
 
 impl OxiPrefs {
-    /// Nothing on: how Quill behaves without these features.
+    /// Nothing on: how Oxiplane behaves without these features.
     pub const OFF: Self = Self::from_bits(0);
 
     pub const fn hides(&self, what: Hide) -> bool {
@@ -100,7 +100,7 @@ impl OxiPrefs {
 }
 
 /// Off until the app installs the saved set, so a session built without the
-/// app (tests, the headless connect check) behaves as plain Quill.
+/// app (tests, the headless connect check) behaves as plain Oxiplane.
 static CURRENT: AtomicU32 = AtomicU32::new(0);
 
 thread_local! {

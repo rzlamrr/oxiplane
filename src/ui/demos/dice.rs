@@ -4,29 +4,29 @@
 //! the demo sticker in every role.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::telegram::client::copy_and_parse;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::atomic::Ordering;
 
 register_demos![
     DemoSpec::chats("ready-dice", "screenshot demo — dice messages in history")
-        .setup(QuillApp::demo_dice)
+        .setup(OxiApp::demo_dice)
         .timing(400, 4000)
 ];
 
 /// The first message id the demo uses; files take ids from 7_000.
 const FIRST_MESSAGE: i64 = 9_101;
 
-impl QuillApp {
+impl OxiApp {
     fn demo_dice(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         let root = demo_media_allowlist();
         let mut next_file = 7_000;

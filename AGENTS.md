@@ -1,4 +1,4 @@
-# Working on Quill
+# Working on Oxiplane
 
 Rules every person and coding agent follows in this repository.
 

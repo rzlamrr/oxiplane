@@ -1,24 +1,24 @@
 //! GPUI's accessibility tree, as the UI driver hands it to agents
-//! (`quill::agent::ui_driver::tree::UiTree`). Read from the last frame
+//! (`oxi::agent::ui_driver::tree::UiTree`). Read from the last frame
 //! GPUI built a tree for (`Window::set_a11y_forced` makes it build one
 //! every frame while an agent drives) and cut to the grants at once
-//! (`quill::agent::ui_driver::redact`), in the same update that decided
+//! (`oxi::agent::ui_driver::redact`), in the same update that decided
 //! the surface, so no unredacted tree ever leaves this module.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::accesskit::{NodeId, Toggled};
 use gpui_kit::{A11yNodeSnapshot, Window};
-use quill::agent::ui_driver::redact;
-use quill::agent::ui_driver::surface::{self, Surface};
-use quill::agent::ui_driver::tree::{UiNode, UiTree, id_string};
+use oxi::agent::ui_driver::redact;
+use oxi::agent::ui_driver::surface::{self, Surface};
+use oxi::agent::ui_driver::tree::{UiNode, UiTree, id_string};
 
-impl QuillApp {
+impl OxiApp {
     /// The surface and, unless it is blocked, the tree of the last frame
     /// that built one, cut to the grants. `Err` carries the note the agent
     /// gets instead.
     pub(super) fn agent_tree(&self, window: &Window) -> Result<(Surface, Option<UiTree>), String> {
-        if quill::screen_reader::running() {
+        if oxi::screen_reader::running() {
             return Err(surface::screen_reader_active());
         }
         let surface = self.driver_surface();

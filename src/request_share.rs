@@ -18,7 +18,7 @@ pub struct PeerFacts {
 }
 
 /// Whether a private chat can be offered for `keyboardButtonTypeRequestUsers`.
-/// `user_is_premium` cannot be checked (Quill does not track Premium status
+/// `user_is_premium` cannot be checked (Oxiplane does not track Premium status
 /// of other users): TDLib checks it when sharing.
 pub fn user_candidate(spec: &RequestUsersSpec, peer: PeerFacts) -> bool {
     if !peer.is_user || peer.is_secret {

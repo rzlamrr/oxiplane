@@ -1,24 +1,24 @@
 //! `ready-gift-value`: the value of an upgraded gift over the ready chat
 //! list, from the recorded `upgradedGiftValueInfo` fixtures (injected, no
-//! live Telegram). `QUILL_DEMO_GIFT_VALUE` picks the view: unset or `box`
+//! live Telegram). `OXI_DEMO_GIFT_VALUE` picks the view: unset or `box`
 //! for the value box after a last sale on Fragment, `average` for the box
 //! explained by the average price, `row` for the gift box with its Value
 //! row, `loading` for the row while the value loads, `error` for the row
 //! after a failed request.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::gift_market_demo::{ME, listing, seed_gift_market_session};
 use super::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::MemorySink;
-use quill::premium_hub::gift_value::{
+use oxi::diagnostics::MemorySink;
+use oxi::premium_hub::gift_value::{
     GiftValueInfo, GiftValueLookup, GiftValueStage, parse_gift_value_info,
 };
-use quill::premium_hub::parse_received_gift;
-use quill::state::Session;
-use quill::telegram::envelope::MessageSender;
+use oxi::premium_hub::parse_received_gift;
+use oxi::state::Session;
+use oxi::telegram::envelope::MessageSender;
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -36,7 +36,7 @@ register_demos![
         seed_gift_value_session,
         "screenshot demo — gift value: the Value row and the value box (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_gift_value),
+    .setup(OxiApp::demo_gift_value),
 ];
 
 pub(super) fn fixture(text: &str) -> Option<GiftValueInfo> {
@@ -72,14 +72,14 @@ pub(super) fn seed_gift_value_session(sink: Arc<MemorySink>) -> Session {
     let hub = &mut session.payments.hub;
     hub.received.rows = parse_received_gift(&received_gift()).into_iter().collect();
     hub.received.total = 1;
-    hub.received.page = quill::premium_hub::page_stage::PageStage::Ready;
+    hub.received.page = oxi::premium_hub::page_stage::PageStage::Ready;
     hub.received.owner = Some(MessageSender::User { user_id: ME });
     hub.received.open();
     hub.received.view.select(Some(RECEIVED_ID.into()));
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The demo's gift as a value lookup, filled with `info`.
     pub(super) fn demo_gift_value_lookup(
         &self,
@@ -95,20 +95,20 @@ impl QuillApp {
     }
 
     fn demo_gift_value(&mut self, _: &mut Window, cx: &mut Context<Self>) {
-        let view = std::env::var("QUILL_DEMO_GIFT_VALUE").unwrap_or_default();
+        let view = std::env::var("OXI_DEMO_GIFT_VALUE").unwrap_or_default();
         let lookup = match view.as_str() {
             "row" => None,
             "loading" => self
                 .demo_gift_value_lookup(None)
                 .map(|lookup| GiftValueLookup {
-                    stage: GiftValueStage::Loading(quill::ids::RequestId(0)),
+                    stage: GiftValueStage::Loading(oxi::ids::RequestId(0)),
                     ..lookup
                 }),
             "error" => self
                 .demo_gift_value_lookup(None)
                 .map(|lookup| GiftValueLookup {
-                    stage: GiftValueStage::Failed(quill::lang::tr_with(
-                        quill::lang::keys::Q_GIFT_VALUE_COULDNT_LOAD,
+                    stage: GiftValueStage::Failed(oxi::lang::tr_with(
+                        oxi::lang::keys::Q_GIFT_VALUE_COULDNT_LOAD,
                         &[("reason", "STARGIFT_SLUG_INVALID")],
                     )),
                     ..lookup

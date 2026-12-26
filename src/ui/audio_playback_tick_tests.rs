@@ -2,28 +2,28 @@
 //! in chat 11): four passes a second while it plays, none while it is
 //! paused until something could change what the player shows.
 use super::{AFTER_DRAIN, TICK_PASSES};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 use std::time::Duration;
 
-fn open_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-audio")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-audio")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
@@ -52,14 +52,14 @@ impl Stretch {
 
 fn passes_over(vcx: &mut VisualTestContext, secs: u64) -> Stretch {
     let passes = TICK_PASSES.with(|passes| passes.get());
-    let pokes = quill::wake::CHROME.epoch();
+    let pokes = oxi::wake::CHROME.epoch();
     for _ in 0..secs * 10 {
         vcx.executor().advance_clock(Duration::from_millis(100));
         vcx.run_until_parked();
     }
     Stretch {
         passes: TICK_PASSES.with(|passes| passes.get()) - passes,
-        pokes: quill::wake::CHROME.epoch() - pokes,
+        pokes: oxi::wake::CHROME.epoch() - pokes,
     }
 }
 
@@ -80,7 +80,7 @@ fn a_paused_track_ticks_only_when_something_could_change(cx: &mut TestAppContext
 
     // A media key or a chat-list change pokes `CHROME`: a pass each.
     for _ in 0..2 {
-        quill::wake::CHROME.poke();
+        oxi::wake::CHROME.poke();
         passes_over(vcx, 1).assert_passes(1, 1, "after a poke");
     }
 
@@ -98,9 +98,9 @@ fn a_poke_just_after_the_drain_runs_another_pass(cx: &mut TestAppContext) {
     let _ = passes_over(vcx, 1);
 
     AFTER_DRAIN.with(|hook| {
-        *hook.borrow_mut() = Some(Box::new(|| quill::wake::CHROME.poke()));
+        *hook.borrow_mut() = Some(Box::new(|| oxi::wake::CHROME.poke()));
     });
-    quill::wake::CHROME.poke();
+    oxi::wake::CHROME.poke();
     let drained = passes_over(vcx, 1).passes;
     assert!(drained >= 2, "{drained} passes for a poke after the drain");
 }

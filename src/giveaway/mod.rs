@@ -2,8 +2,8 @@
 //! (tdesktop `info/channel_statistics/boosts/create_giveaway_box.cpp`).
 //! Pure, so it is tested without a window.
 //!
-//! Quill starts prepaid giveaways (`launchPrepaidGiveaway`). Paying for a
-//! new one needs the card checkout, which Quill only has for invoice
+//! Oxiplane starts prepaid giveaways (`launchPrepaidGiveaway`). Paying for a
+//! new one needs the card checkout, which Oxiplane only has for invoice
 //! messages, so a new giveaway stops at the price.
 #![deny(clippy::indexing_slicing)]
 

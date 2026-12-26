@@ -14,12 +14,12 @@
 //! takes over.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, ChatMessage, MessageId, RequestId};
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::MessageContent;
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, ChatMessage, MessageId, RequestId};
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::MessageContent;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -225,7 +225,7 @@ fn conflict_keeps_running(conflicts: &std::cell::Cell<u16>) -> bool {
     conflicts.set(frames);
     if frames == MAX_CONFLICT_FRAMES + 1 {
         // Once per conflict streak: the count is only reset by a clean borrow.
-        eprintln!("quill: vanish: dissolve list stayed borrowed; the tick is stopped");
+        eprintln!("oxi: vanish: dissolve list stayed borrowed; the tick is stopped");
     }
     frames <= MAX_CONFLICT_FRAMES
 }
@@ -286,7 +286,7 @@ impl VanishClock {
 /// The delete a ghost waits on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Deletion {
-    /// A `deleteMessages` Quill sent: its answer (refused: the message
+    /// A `deleteMessages` Oxiplane sent: its answer (refused: the message
     /// stays and the ghost goes) and the message leaving the history
     /// (`message_deleted`) both end the wait.
     Sent(RequestId),
@@ -404,7 +404,7 @@ fn picture_of(message: &HistoryMessage) -> Option<image::RgbaImage> {
     super::image_decode::decode_image(&mini.data, None, super::image_decode::DecodeSize::FULL).ok()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Remember the messages about to be deleted — where they are on
     /// screen and what they look like — so they can crumble once the
     /// deletion lands. `true` when a ghost now holds the request of a
@@ -420,8 +420,8 @@ impl QuillApp {
     ) -> bool {
         // `ThanosEffect::Supported`: not with "Effects in messages" or
         // interface animations saving power.
-        if quill::power_saving::on(quill::power_saving::Flag::ChatEffects)
-            || quill::power_saving::reduce_motion_now()
+        if oxi::power_saving::on(oxi::power_saving::Flag::ChatEffects)
+            || oxi::power_saving::reduce_motion_now()
         {
             return false;
         }
@@ -769,7 +769,7 @@ impl QuillApp {
 
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
-impl QuillApp {
+impl OxiApp {
     /// Give every dissolve a painted row (nothing is painted in a test) so
     /// its row phase lasts about a second.
     pub(super) fn paint_vanishing_for_test(&self) {
@@ -781,7 +781,7 @@ impl QuillApp {
     }
 
     /// Settle the dissolves with `acks`, as the poll does with the session's.
-    pub(super) fn settle_ghosts_for_test(&self, acks: &mut quill::state::RequestAcks) {
+    pub(super) fn settle_ghosts_for_test(&self, acks: &mut oxi::state::RequestAcks) {
         settle::settle_ghosts(&self.history.vanishing, self.vanish_clock_now(), acks);
     }
 

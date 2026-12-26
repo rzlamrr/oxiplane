@@ -1,12 +1,12 @@
 //! The composer's Formatting > Date box and "Insert Unicode control
-//! character" on a demo `QuillApp` ("hello from composer" in the field).
+//! character" on a demo `OxiApp` ("hello from composer" in the field).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::composer_unicode::CONTROL_CHARACTERS;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::scheduled::picker_value;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::wall_clock::WallClock;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
@@ -21,26 +21,26 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats-composer");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
 }
 
 /// Select `part` of the draft and focus the field.
-fn select(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, part: &str) {
+fn select(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, part: &str) {
     app.update_in(vcx, |app, window, cx| {
         let text = app.composer.read(cx).value().to_string();
         let start = text.find(part).expect("part");
@@ -69,7 +69,7 @@ fn the_date_box_turns_the_selection_into_a_date(cx: &mut TestAppContext) {
     assert!(vcx.update(|window, _| window.try_find("composer-date-dialog").is_some()));
     vcx.update(|window, cx| {
         window.draw(cx).clear(cx);
-        let expected = quill::lang::tr(quill::lang::keys::Q_CHAT_PICK_A_DATE_AND_TIME_2);
+        let expected = oxi::lang::tr(oxi::lang::keys::Q_CHAT_PICK_A_DATE_AND_TIME_2);
         let named = gpui_base::test_support::snapshots(window)
             .into_iter()
             .any(|node| {
@@ -154,8 +154,8 @@ fn the_date_box_goes_with_its_chat(cx: &mut TestAppContext) {
             .chats
             .keys()
             .copied()
-            .find(|id| Some(quill::ids::ChatId(*id)) != session.open_chat_id())
-            .map(quill::ids::ChatId)
+            .find(|id| Some(oxi::ids::ChatId(*id)) != session.open_chat_id())
+            .map(oxi::ids::ChatId)
             .expect("a second chat")
     });
     app.update_in(vcx, |app, window, cx| {

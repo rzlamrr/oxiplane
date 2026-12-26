@@ -1,17 +1,17 @@
 //! `ready-rich-draft`: the open chat's rich draft shown in place of the
-//! field. `QUILL_DEMO_RICH_DRAFT` picks what else shows: `preview` (the
+//! field. `OXI_DEMO_RICH_DRAFT` picks what else shows: `preview` (the
 //! default, a Premium account), `discard` (the discard box), `editor` (the
 //! draft opened in the rich editor), `choice` (Remove Formatting, without
 //! Premium), `toast` (the Premium toast for a draft with a table),
 //! `paste` (the paste notice with Open) or `paste-locked` (the notice
 //! without Premium).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -21,7 +21,7 @@ register_demos![
         crate::ui::demo::seed_ready_chats_session,
         "screenshot demo — a rich draft shown in place of the message field"
     )
-    .setup(QuillApp::demo_rich_draft),
+    .setup(OxiApp::demo_rich_draft),
 ];
 
 const BLOCKS: &str = r#"[
@@ -50,9 +50,9 @@ const TABLE: &str = r#"[
 
 const PASTED: &str = "# Release notes\n- [x] Rich drafts\n- [ ] Paste notice";
 
-impl QuillApp {
+impl OxiApp {
     fn demo_rich_draft(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let variant = std::env::var("QUILL_DEMO_RICH_DRAFT").unwrap_or_default();
+        let variant = std::env::var("OXI_DEMO_RICH_DRAFT").unwrap_or_default();
         let premium = !matches!(variant.as_str(), "choice" | "toast" | "paste-locked");
         let paste = variant.starts_with("paste");
         let blocks = if variant == "toast" { TABLE } else { BLOCKS };

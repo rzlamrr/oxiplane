@@ -12,21 +12,21 @@
 mod sections;
 mod usernames;
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::group_type::{
+use oxi::group_type::{
     CHECK_DELAY_MS, GroupTypeData, LinkLine, LinkProblem, USERNAME_MAX, check_outcome,
     join_approval_applies, link_status, local_link_status,
 };
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, trn};
-use quill::premium_limits::PremiumLimitKind;
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, trn};
+use oxi::premium_limits::PremiumLimitKind;
+use oxi::telegram::envelope::ChatKind;
 use std::time::Duration;
 
 /// The open Type box: the draft it edits and its link field.
@@ -98,7 +98,7 @@ impl GroupTypeBox {
     }
 
     /// The line under the link field.
-    pub(super) fn status(&self, app: &QuillApp, facts: &TypeBoxFacts, cx: &App) -> LinkLine {
+    pub(super) fn status(&self, app: &OxiApp, facts: &TypeBoxFacts, cx: &App) -> LinkLine {
         let text = self.link_text(cx);
         let verdict = app
             .session()
@@ -117,7 +117,7 @@ impl GroupTypeBox {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(crate) fn group_type_box(&self) -> Option<&GroupTypeBox> {
         match self.group_edit_box() {
             Some(edit) => edit.type_box(),
@@ -406,7 +406,7 @@ impl QuillApp {
 
     /// Save of a changed join approval asks about the existing invite
     /// links, so it needs their count first. tdesktop asks for the count at
-    /// Save and waits for the answer (`requestInviteLinksCount`); Quill
+    /// Save and waits for the answer (`requestInviteLinksCount`); Oxiplane
     /// asks when the box opens, and Save waits while that is still out. A
     /// count that failed saves without the question, as tdesktop's `fail`
     /// handler does (`done(0)`).
@@ -519,13 +519,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_group_type_box_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GroupTypeBox, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GroupTypeBox, |this, _, cx| {
                 this.close_group_type_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -591,7 +591,7 @@ crate::ui::shell::register_dialogs! {
     GroupTypeBox => DialogSpec::new(
         7650,
         |app| app.group_type_box_dialog_open(),
-        QuillApp::build_group_type_box_dialog,
+        OxiApp::build_group_type_box_dialog,
     )
     .close(|app, _, cx| app.close_group_type_box(cx)),
 }

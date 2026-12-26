@@ -5,14 +5,14 @@
 
 use super::StoryEditor;
 use super::raster::LoopFrames;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
 use image::RgbaImage;
-use quill::ids::FileId;
-use quill::lang::{keys, tr};
-use quill::story_scene::{ItemKind, SceneFile, VideoItem};
-use quill::video_edit::VideoSource;
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr};
+use oxi::story_scene::{ItemKind, SceneFile, VideoItem};
+use oxi::video_edit::VideoSource;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -47,8 +47,8 @@ impl CutClip {
 
 /// Probe `path` and cut its frames. Blocks; call it off the UI thread.
 pub(super) fn cut_clip(path: &std::path::Path) -> Option<CutClip> {
-    let info = quill::video_edit::probe_source(path)?;
-    let frames = quill::story_video::loop_frames(path, FRAME_EDGE, FRAME_RATE, LOOP_MS).ok()?;
+    let info = oxi::video_edit::probe_source(path)?;
+    let frames = oxi::story_video::loop_frames(path, FRAME_EDGE, FRAME_RATE, LOOP_MS).ok()?;
     Some(CutClip { info, frames })
 }
 
@@ -100,7 +100,7 @@ impl StoryEditor {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A GIF picked in the panel. `true` when it went to the editor; one
     /// not downloaded yet is fetched first.
     pub(in crate::ui) fn route_story_editor_gif(
@@ -155,7 +155,7 @@ impl QuillApp {
                     .usable_path()
                     .map(str::to_string)
             })
-            .and_then(|path| quill::local_path::sandboxed_display_path(&path, &roots))
+            .and_then(|path| oxi::local_path::sandboxed_display_path(&path, &roots))
     }
 
     /// The GIF waited for landed: place it.
@@ -186,7 +186,7 @@ impl QuillApp {
                 match (editor, clip) {
                     (Some(editor), Some(clip)) => editor.place_clip(path, clip),
                     (Some(_), None) => {
-                        this.set_note(StatusNote::error(tr(keys::Q_AV_QUILL_CANT_PLAY_THIS_VIDEO)))
+                        this.set_note(StatusNote::error(tr(keys::Q_AV_OXI_CANT_PLAY_THIS_VIDEO)))
                     }
                     (None, _) => {}
                 }

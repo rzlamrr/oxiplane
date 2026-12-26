@@ -1,8 +1,8 @@
-//! Quill's own rejoin of a group call that needs one (split out of
+//! Oxiplane's own rejoin of a group call that needs one (split out of
 //! `call_types.rs` for the file-size limit).
 use super::*;
 
-/// Quill's own rejoin of a group call that TDLib (or a stream feeder)
+/// Oxiplane's own rejoin of a group call that TDLib (or a stream feeder)
 /// says needs one, and the leave that ends it. One value, so "a rejoin is
 /// due", "the banner shows" and "the user left" cannot drift apart: the
 /// driver sends a rejoin only from `Wanted`, a repeated `need_rejoin`
@@ -111,7 +111,7 @@ impl GroupCallRejoin {
 
     /// TDLib reports the call joined again after it was not: a join went
     /// through, so whatever was due or spent is over. A joined update that
-    /// follows a joined one says nothing about a rejoin Quill started on
+    /// follows a joined one says nothing about a rejoin Oxiplane started on
     /// its own (a stream's part fetch) and is not this.
     pub fn rejoined(&mut self) {
         *self = GroupCallRejoin::Idle;

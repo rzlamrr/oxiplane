@@ -3,15 +3,15 @@
 //! settled strictly by `RequestId` so switching chats or losing a request
 //! never leaves a stuck composer or sends stale text.
 use super::session_mut;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ai_compose::AiBoxError;
-use quill::composer::entities_to_markup;
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::ChatKind;
+use oxi::ai_compose::AiBoxError;
+use oxi::composer::entities_to_markup;
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::ChatKind;
 
 /// Auto-rewrite lifecycle for the open composer slot (`ChatUi::ai_auto_rewrite`).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -27,7 +27,7 @@ pub(in crate::ui) enum AutoRewriteStage {
     },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Intercepts plain-text sends when `chat_id` has active per-chat AI
     /// composition parameters (excluding secret chats and `/bot` commands).
     /// Returns `true` when the send is now awaiting rewrite.
@@ -47,7 +47,7 @@ impl QuillApp {
         {
             return false;
         }
-        let plain = quill::composer::parse_format_markup(markup).0;
+        let plain = oxi::composer::parse_format_markup(markup).0;
         if plain.trim_start().starts_with('/') {
             return false;
         }
@@ -80,9 +80,9 @@ impl QuillApp {
                 .ok(),
             None => self.demo_session.as_mut().map(|session| {
                 session.request(
-                    quill::state::RequestPurpose::Messages(
-                        quill::state::MessagesPurpose::AiCompose(
-                            quill::state::AiComposePurpose::AutoRewrite { chat_id },
+                    oxi::state::RequestPurpose::Messages(
+                        oxi::state::MessagesPurpose::AiCompose(
+                            oxi::state::AiComposePurpose::AutoRewrite { chat_id },
                         ),
                     ),
                     Some(chat_id),

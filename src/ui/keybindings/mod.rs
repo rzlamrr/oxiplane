@@ -19,8 +19,8 @@ use super::actions::{HideApp, HideOtherApps};
 use super::host_os::HOST_OS;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::settings::CustomKeybinding;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::settings::CustomKeybinding;
 
 /// The platform's primary modifier plus a key, as a keystroke literal:
 /// `cmd-` on macOS, `ctrl-` elsewhere (GPUI's `secondary`). Every app
@@ -38,7 +38,7 @@ macro_rules! primary {
 }
 
 /// The default chords of the account switch actions. tdesktop
-/// lists `ShowAccount1..6` with no keys; Quill binds Alt+N, as asked, and
+/// lists `ShowAccount1..6` with no keys; Oxiplane binds Alt+N, as asked, and
 /// Ctrl+N on macOS, where Option+digit types a character and Cmd+N opens
 /// the pinned chats.
 macro_rules! account_action {
@@ -75,20 +75,20 @@ pub(in crate::ui) const SIDEBAR_CHORD: &str = "ctrl-shift-s";
 
 /// Key context of the composer's Textarea wrapper (see
 /// [`composer_bindings`]).
-pub(super) const COMPOSER_CONTEXT: &str = "QuillComposer";
+pub(super) const COMPOSER_CONTEXT: &str = "OxiComposer";
 
 /// Where the link chord applies: the Textarea (kit context `Input`) inside
 /// the composer wrapper. It matches at the same depth as the unscoped
 /// quick-switch binding, so it must be added after it (a later binding wins
 /// a depth tie), which `apply_custom_bindings` and `shortcut_rows` do.
-const COMPOSER_INPUT_CONTEXT: &str = "QuillComposer > Input";
+const COMPOSER_INPUT_CONTEXT: &str = "OxiComposer > Input";
 
 /// Parity slice (platform-custom-keybindings): a user-rebindable action.
 pub struct RebindableAction {
     /// Stable id used in persisted prefs (e.g. "focus-composer").
     pub id: &'static str,
     /// Display label in the shortcuts settings section.
-    pub label: quill::lang::Key,
+    pub label: oxi::lang::Key,
     /// Default keystrokes (all platforms).
     pub defaults: &'static [&'static str],
 }
@@ -410,7 +410,7 @@ fn fixed_bindings() -> Vec<KeyBinding> {
     .collect()
 }
 
-/// The macOS app menu's Hide Quill (Cmd+H) and Hide Others (Cmd+Opt+H).
+/// The macOS app menu's Hide Oxiplane (Cmd+H) and Hide Others (Cmd+Opt+H).
 /// GPUI gives AppKit's standard commands no default chord, so without these
 /// the keys did nothing.
 fn app_menu_bindings() -> Vec<KeyBinding> {
@@ -480,7 +480,7 @@ pub enum KeybindingConflict {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedKeybinding {
     pub id: &'static str,
-    pub label: quill::lang::Key,
+    pub label: oxi::lang::Key,
     pub live: Vec<String>,
     pub rejected: Option<KeybindingConflict>,
 }
@@ -686,11 +686,11 @@ pub fn bind_keys(cx: &mut App) {
     trace_keys(cx);
 }
 
-/// `QUILL_TRACE_KEYS=1`: log every keystroke the window receives (what GPUI
+/// `OXI_TRACE_KEYS=1`: log every keystroke the window receives (what GPUI
 /// made of the OS event) and the action it resolved to, to stderr. For
 /// finding the real spelling of a chord on a given keyboard layout.
 fn trace_keys(cx: &mut App) {
-    if std::env::var_os("QUILL_TRACE_KEYS").is_none() {
+    if std::env::var_os("OXI_TRACE_KEYS").is_none() {
         return;
     }
     cx.observe_keystrokes(|event, _, _| {
@@ -719,8 +719,8 @@ pub fn apply_custom_bindings(cx: &mut App, customs: &[CustomKeybinding]) -> bool
     // Review fix (#242 defect 1): `clear_key_bindings` wipes the whole app
     // keymap, including kit-internal bindings (List / command-palette
     // navigation) registered by `gpui_kit::init`. Keep everything that isn't
-    // Quill-managed — Quill's own set is rebuilt below. Every Quill action
-    // lives in the `quill_ui` actions! namespace (src/ui/actions.rs).
+    // Oxiplane-managed — Oxiplane's own set is rebuilt below. Every Oxiplane action
+    // lives in the `oxi_ui` actions! namespace (src/ui/actions.rs).
     // A keymap that is borrowed elsewhere is left as it is: replacing it
     // from a partial list would drop the kit's own bindings.
     let kept = cx.key_bindings();
@@ -729,7 +729,7 @@ pub fn apply_custom_bindings(cx: &mut App, customs: &[CustomKeybinding]) -> bool
     };
     let mut bindings: Vec<KeyBinding> = keymap
         .bindings()
-        .filter(|kb| !kb.action().name().starts_with("quill_ui::"))
+        .filter(|kb| !kb.action().name().starts_with("oxi_ui::"))
         .cloned()
         .collect();
     drop(keymap);
@@ -778,7 +778,7 @@ mod tests {
         composer_scoped_bindings, conflict_message, context_menu_captures_key, default_bindings,
         fixed_keystrokes, keybinding_conflict, resolve_keybindings,
     };
-    use quill::settings::CustomKeybinding;
+    use oxi::settings::CustomKeybinding;
 
     /// `keybinding_for` in a test app.
     #[cfg(feature = "demo-capture")]
@@ -886,11 +886,11 @@ mod tests {
     }
 
     #[test]
-    fn quill_action_names_match_preserve_filter() {
+    fn oxi_action_names_match_preserve_filter() {
         // apply_custom_bindings keeps bindings whose action name does NOT
         // start with this prefix; if the actions! namespace ever changes,
         // the filter must change with it.
-        assert!(QuitApp.name().starts_with("quill_ui::"));
+        assert!(QuitApp.name().starts_with("oxi_ui::"));
     }
 
     #[test]
@@ -959,21 +959,21 @@ mod tests {
     fn settings_chord_is_in_the_startup_keymap() {
         assert_eq!(
             resolve(&primary(","), &[]).as_deref(),
-            Some("quill_ui::OpenSettings")
+            Some("oxi_ui::OpenSettings")
         );
     }
 
     #[test]
     #[cfg(target_os = "macos")]
     fn cmd_h_hides_and_cmd_alt_h_hides_others() {
-        assert_eq!(resolve("cmd-h", &[]).as_deref(), Some("quill_ui::HideApp"));
+        assert_eq!(resolve("cmd-h", &[]).as_deref(), Some("oxi_ui::HideApp"));
         assert_eq!(
-            resolve("cmd-alt-h", &["Workspace", "QuillComposer", "Input"]).as_deref(),
-            Some("quill_ui::HideOtherApps")
+            resolve("cmd-alt-h", &["Workspace", "OxiComposer", "Input"]).as_deref(),
+            Some("oxi_ui::HideOtherApps")
         );
         assert_eq!(
-            resolve("cmd-h", &["Workspace", "QuillComposer", "Input"]).as_deref(),
-            Some("quill_ui::HideApp")
+            resolve("cmd-h", &["Workspace", "OxiComposer", "Input"]).as_deref(),
+            Some("oxi_ui::HideApp")
         );
     }
 
@@ -1149,23 +1149,23 @@ mod tests {
 
     #[test]
     fn composer_shortcuts_resolve_to_their_format_actions() {
-        use quill::composer::COMPOSER_SHORTCUTS;
+        use oxi::composer::COMPOSER_SHORTCUTS;
         let expected = [
-            ("b", false, "quill_ui::FormatBold"),
-            ("i", false, "quill_ui::FormatItalic"),
-            ("u", false, "quill_ui::FormatUnderline"),
-            ("x", true, "quill_ui::FormatStrikethrough"),
-            ("m", true, "quill_ui::FormatMonospace"),
-            ("p", true, "quill_ui::FormatSpoiler"),
-            ("n", true, "quill_ui::FormatClear"),
-            ("k", false, "quill_ui::ComposerEditLink"),
-            ("d", true, "quill_ui::ComposerEditDate"),
+            ("b", false, "oxi_ui::FormatBold"),
+            ("i", false, "oxi_ui::FormatItalic"),
+            ("u", false, "oxi_ui::FormatUnderline"),
+            ("x", true, "oxi_ui::FormatStrikethrough"),
+            ("m", true, "oxi_ui::FormatMonospace"),
+            ("p", true, "oxi_ui::FormatSpoiler"),
+            ("n", true, "oxi_ui::FormatClear"),
+            ("k", false, "oxi_ui::ComposerEditLink"),
+            ("d", true, "oxi_ui::ComposerEditDate"),
         ];
         assert_eq!(expected.len() + 1, COMPOSER_SHORTCUTS.len());
         for (key, shift, action) in expected {
             let chord = primary(&format!("{}{key}", if shift { "shift-" } else { "" }));
             assert_eq!(
-                resolve(&chord, &["Workspace", "QuillComposer", "Input"]).as_deref(),
+                resolve(&chord, &["Workspace", "OxiComposer", "Input"]).as_deref(),
                 Some(action),
                 "{chord}"
             );
@@ -1176,7 +1176,7 @@ mod tests {
     /// (events.rs `parse_keystroke`); Linux/Windows may report either form.
     #[test]
     fn quote_chord_matches_the_keystroke_each_platform_reports() {
-        let stack: Vec<gpui_kit::KeyContext> = ["QuillComposer", "Input"]
+        let stack: Vec<gpui_kit::KeyContext> = ["OxiComposer", "Input"]
             .iter()
             .map(|c| gpui_kit::KeyContext::parse(c).unwrap())
             .collect();
@@ -1199,7 +1199,7 @@ mod tests {
             let (found, _) = keymap().bindings_for_input(std::slice::from_ref(&form), &stack);
             assert_eq!(
                 found.first().map(|b| b.action().name()),
-                Some("quill_ui::FormatBlockQuote"),
+                Some("oxi_ui::FormatBlockQuote"),
                 "{form:?}"
             );
         }
@@ -1209,7 +1209,7 @@ mod tests {
     fn plain_paste_chord_is_bound() {
         assert_eq!(
             resolve(&primary("shift-v"), &["Input"]).as_deref(),
-            Some("quill_ui::ComposerPastePlain")
+            Some("oxi_ui::ComposerPastePlain")
         );
     }
 
@@ -1217,16 +1217,16 @@ mod tests {
     fn link_chord_beats_quick_switch_only_inside_the_composer() {
         let chord = primary("k");
         assert_eq!(
-            resolve(&chord, &["Workspace", "QuillComposer", "Input"]).as_deref(),
-            Some("quill_ui::ComposerEditLink")
+            resolve(&chord, &["Workspace", "OxiComposer", "Input"]).as_deref(),
+            Some("oxi_ui::ComposerEditLink")
         );
         assert_eq!(
             resolve(&chord, &["Workspace"]).as_deref(),
-            Some("quill_ui::OpenSearch")
+            Some("oxi_ui::OpenSearch")
         );
         assert_eq!(
             resolve(&chord, &[]).as_deref(),
-            Some("quill_ui::OpenSearch")
+            Some("oxi_ui::OpenSearch")
         );
     }
 
@@ -1264,7 +1264,7 @@ mod tests {
         for (chord, action) in cases {
             assert_eq!(
                 resolve(&chord, &[]).as_deref(),
-                Some(format!("quill_ui::{action}").as_str()),
+                Some(format!("oxi_ui::{action}").as_str()),
                 "{chord}"
             );
         }
@@ -1285,7 +1285,7 @@ mod tests {
         // Focus chat list moved off Cmd/Ctrl+1 to make room.
         assert_eq!(
             resolve(&primary("alt-1"), &[]).as_deref(),
-            Some("quill_ui::FocusSidebar")
+            Some("oxi_ui::FocusSidebar")
         );
     }
 
@@ -1324,7 +1324,7 @@ mod tests {
         let mut bindings = default_bindings();
         bindings.extend(composer_bindings());
         let keymap = gpui_kit::Keymap::new(bindings);
-        let stack: Vec<gpui_kit::KeyContext> = ["QuillComposer", "Input"]
+        let stack: Vec<gpui_kit::KeyContext> = ["OxiComposer", "Input"]
             .iter()
             .map(|c| gpui_kit::KeyContext::parse(c).unwrap())
             .collect();
@@ -1339,7 +1339,7 @@ mod tests {
             let (found, _) = keymap.bindings_for_input(&input, &stack);
             assert_eq!(
                 found[0].action().name(),
-                format!("quill_ui::{action}"),
+                format!("oxi_ui::{action}"),
                 "{chord}"
             );
         }
@@ -1376,12 +1376,12 @@ mod tests {
         let mut bindings = vec![binding_for("open-search", "cmd-p").unwrap()];
         bindings.extend(composer_bindings());
         let keymap = gpui_kit::Keymap::new(bindings);
-        let stack: Vec<gpui_kit::KeyContext> = ["QuillComposer", "Input"]
+        let stack: Vec<gpui_kit::KeyContext> = ["OxiComposer", "Input"]
             .iter()
             .map(|c| gpui_kit::KeyContext::parse(c).unwrap())
             .collect();
         let (found, _) = keymap.bindings_for_input(&[Keystroke::parse("cmd-p").unwrap()], &stack);
-        assert_eq!(found[0].action().name(), "quill_ui::OpenSearch");
+        assert_eq!(found[0].action().name(), "oxi_ui::OpenSearch");
     }
 
     #[test]
@@ -1389,7 +1389,7 @@ mod tests {
     fn quick_look_space_binding_resolves_after_default_and_custom_apply() {
         assert_eq!(
             resolve("space", &[]).as_deref(),
-            Some("quill_ui::ViewerQuickLook")
+            Some("oxi_ui::ViewerQuickLook")
         );
         assert!(
             resolve_keybindings(&[])
@@ -1399,7 +1399,7 @@ mod tests {
         assert!(
             default_bindings()
                 .iter()
-                .any(|binding| binding.action().name() == "quill_ui::StoryTogglePause")
+                .any(|binding| binding.action().name() == "oxi_ui::StoryTogglePause")
         );
         let cx = gpui_kit::TestAppContext::single();
         cx.update(|cx| {
@@ -1410,12 +1410,12 @@ mod tests {
             let (found, _) = keymap.bindings_for_input(&input, &[]);
             assert_eq!(
                 found.first().map(|binding| binding.action().name()),
-                Some("quill_ui::ViewerQuickLook")
+                Some("oxi_ui::ViewerQuickLook")
             );
             assert!(
                 keymap
                     .bindings()
-                    .any(|binding| binding.action().name() == "quill_ui::StoryTogglePause")
+                    .any(|binding| binding.action().name() == "oxi_ui::StoryTogglePause")
             );
         });
     }

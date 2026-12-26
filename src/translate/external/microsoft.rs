@@ -14,7 +14,7 @@ const APP: &str = "MSTranslatorAndroidApp";
 const SIGNING_KEY: &str =
     "oik6PdDdMnOXemTbwvMn9de/h9lFnfBaCWbGMMZqqoSaQaqUOqjVGm5NqsmjcBI1x+sS9ugjB55HEJWRiFXYFw";
 
-/// Microsoft's code for a language of Quill's table, or `None` for one it
+/// Microsoft's code for a language of Oxiplane's table, or `None` for one it
 /// does not translate
 /// (<https://learn.microsoft.com/azure/ai-services/translator/language-support>).
 fn language(code: &str) -> Option<&str> {

@@ -576,7 +576,7 @@ fn telegram_links_are_told_apart_from_the_web() {
         "http://telegram.me/addstickers/Pack",
         "https://telegram.dog/durov",
         "https://durov.t.me/",
-        "t.me/quill",
+        "t.me/oxi",
     ] {
         assert!(is_telegram_link(link), "{link}");
     }
@@ -608,7 +608,7 @@ fn an_instant_view_link_opens_the_reader_with_its_fallback() {
 }
 
 #[test]
-fn a_link_quill_has_no_screen_for_opens_its_web_page() {
+fn a_link_oxi_has_no_screen_for_opens_its_web_page() {
     let link = parsed(json!({"@type": "internalLinkTypeSomethingNew"}));
     assert_eq!(
         route(&link, "https://t.me/new/thing"),

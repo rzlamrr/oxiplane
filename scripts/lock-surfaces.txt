@@ -12,7 +12,7 @@
 
 # Closed by the lock.
 src/ui/video_player/controls/pip/open.rs::open_pip_window | close_every_video_pip | a video PiP plays the account's media; it opens only from a viewer, which the lock closes too
-src/ui/notify_windows/mod.rs::open_popup | close_all_notify_windows | Quill's notification windows show senders and text; one shown while locked hides the sender (`hide_sender`)
+src/ui/notify_windows/mod.rs::open_popup | close_all_notify_windows | Oxiplane's notification windows show senders and text; one shown while locked hides the sender (`hide_sender`)
 src/ui/device_qr.rs::start | leave_device_link | the device-linking camera scanner is a helper window with the camera on, opened from Settings > Devices; the lock ends a scan or a consent and keeps only a link request already out
 src/profile_photo_camera.rs::start | close_cameras_for_lock | the profile or group photo camera; `start_camera` refuses a new start while locked
 src/media_tools.rs::spawn_capture | via:start_video_capture |the round video recorder; the lock cancels a running one (`cancel_recording`)
@@ -66,7 +66,7 @@ src/ui/sticker_set_box/demo.rs::demo_owned_sticker_set | - | screenshot demo onl
 src/ui/background_accounts/calls.rs::answer_background_call | - | a ringing call's Answer switches to the call's account even while locked: calls stay usable under the lock, as tdesktop's call panel does
 src/ui/chat_window/mod.rs::new | - | the interceptor only notes the window an input came from; it acts on nothing, and the lock field uses the note
 src/ui/agent_takeover_state.rs::new | - | Esc ends an agent's takeover of the window: it gives control back to the user and shows nothing
-src/ui/keybindings/mod.rs::trace_keys | - | prints keys only with QUILL_TRACE_KEYS set, a debug switch
+src/ui/keybindings/mod.rs::trace_keys | - | prints keys only with OXI_TRACE_KEYS set, a debug switch
 src/ui/keybindings/pinned_chat_rows.rs::setup_app_menus | - | Hide, Hide Others and Show All: window management only
 src/ui/os_menus/mod.rs::register_actions | - | every Dock and menu-bar item runs through `on_app` into a method that tests the gate (`run_window_menu` through `os_menu_session_usable`, `open_dock_account`) or touches no account (notifications toggle, player, Quit, as tdesktop's Dock menu)
 src/ui/profile_photo_sources/mod.rs::run_ffmpeg | - | converts a photo or video the user picked into the profile picture; no device, no window
@@ -87,17 +87,17 @@ src/media_tools.rs::runs | - | checks that a media tool runs
 src/child_timeout.rs::stdout_within | - | runs a short probe command and reads its output
 src/platform.rs::os_open_now | - | every open goes through src/ui/os_open.rs (clippy.toml disallows the raw opens elsewhere), whose opens refuse while locked, listed above
 src/platform.rs::reveal_now | - | as os_open_now
-src/link_handler.rs::run_xdg_mime | - | registers Quill as the tg: link handler on Linux at startup
+src/link_handler.rs::run_xdg_mime | - | registers Oxiplane as the tg: link handler on Linux at startup
 src/notify/mod.rs::run_notification_command | - | a Linux notification; its text follows the lock (the sender hidden while locked, `deliver.rs`)
 src/notify_call.rs::run_call_command | - | an incoming call's Linux notification: calls stay usable under the lock
 src/proxy_carrier/helper.rs::spawn | - | the proxy carrier helper process: networking only, nothing shown
-src/agent/link.rs::launch_quill | - | `quill --mcp` starting Quill for an agent; a locked Quill starts locked
-src/cli_shim.rs::main | - | the command-line shim that starts Quill
+src/agent/link.rs::launch_oxi | - | `oxi --mcp` starting Oxiplane for an agent; a locked Oxiplane starts locked
+src/cli_shim.rs::main | - | the command-line shim that starts Oxiplane
 src/update_install.rs::launch_helper | - | the updater's install helper: nothing of the account
 src/update_install.rs::probe_binary | - | the updater checks a downloaded binary runs
-src/update_install.rs::spawn_app | - | the updater restarts Quill, which starts locked
+src/update_install.rs::spawn_app | - | the updater restarts Oxiplane, which starts locked
 src/update_install/macos.rs::hdiutil_mounts | - | the updater lists mounted images
-src/update_install/macos.rs::launch | - | the updater restarts Quill, which starts locked
+src/update_install/macos.rs::launch | - | the updater restarts Oxiplane, which starts locked
 src/update_install/macos.rs::unpack | - | the updater unpacks a download
 
 # What runs while locked: the steps of the main frame's upkeep and of the
@@ -112,7 +112,7 @@ src/ui/notifications/mod.rs::poll_live -> set_window_scope | runs-locked | puts 
 src/ui/notifications/mod.rs::poll_live -> looked_at | runs-locked | pure: the `app_active` value, false while locked; starts and shows nothing
 src/ui/notifications/mod.rs::poll_live -> settle_preview_waits | runs-locked | a notification waiting for its photo shows when the photo lands, as `deliver_notifications` shows under the lock; a locked settle shows the generic text with no photo (`settle_preview_wait`) and starts nothing
 src/ui/notifications/mod.rs::poll_live -> polled_chrome | runs-locked | reads the status line to decide a redraw
-src/ui/notifications/mod.rs::poll_live -> sync_presence | runs-locked | online and idle presence; a locked Quill is idle
+src/ui/notifications/mod.rs::poll_live -> sync_presence | runs-locked | online and idle presence; a locked Oxiplane is idle
 src/ui/notifications/mod.rs::poll_live -> apply_pending_keybindings | runs-locked | loads the account's key bindings; binds, starts nothing
 src/ui/notifications/mod.rs::poll_live -> drain_background_clicks | runs-locked | replies and Mark as read typed into an OS notification; a chat open is queued for the render, which only shows the window while locked
 src/ui/notifications/mod.rs::poll_live -> drain_account_clicks | runs-locked | sorts other accounts' notification clicks; the switch they ask for is refused while locked (`switch_account`)
@@ -129,10 +129,10 @@ src/ui/notifications/mod.rs::poll_live -> refetch_open_folder_links | runs-locke
 src/ui/notifications/mod.rs::poll_live -> poll_chat_export_progress | runs-locked | an export's progress, for the redraw; the export keeps running under the lock
 src/ui/notifications/mod.rs::poll_live -> finish_successful_sends | runs-locked | clears the drafts of messages that were sent
 src/ui/notifications/mod.rs::poll_live -> progress_inline_mode | runs-locked | sends an inline query that waited for its bot; its results are drawn after the unlock
-src/ui/notifications/mod.rs::poll_live -> deliver_notifications | runs-locked | notifications and sounds go on under the lock, with the sender hidden; a locked Quill counts as not looked at (`app_active`)
+src/ui/notifications/mod.rs::poll_live -> deliver_notifications | runs-locked | notifications and sounds go on under the lock, with the sender hidden; a locked Oxiplane counts as not looked at (`app_active`)
 src/ui/notifications/mod.rs::poll_live -> redraw_polled | runs-locked | asks for a redraw, which draws only the lock screen
 src/ui/notifications/mod.rs::poll_live -> discard_stopped_media_playback | runs-locked | drops a parked play whose download failed
 src/ui/notifications/mod.rs::poll_live -> resume_play_intent | runs-locked | starts a voice note or song parked for its download, as tdesktop's player streams it from the click and plays on while locked; the lock dropped every parked clip (`drop_play_intents_for_lock`), and nothing is drawn
 src/ui/notifications/mod.rs::poll_live -> restart_live_connection | runs-locked | a remote log out under the lock: the old client closes, and the new connection waits for the unlock (`connect_waits_for_unlock`)
 src/ui/notifications/mod.rs::poll_live -> set_note | runs-locked | the status note of an answer (a failed send, a lost connection), as `connection.set_note` did before round 15; it opens and starts nothing, and the lock screen draws no toast over the chats
-src/agent/cli/command.rs::run_script | - | installs the quill command link through osascript from Settings > Agent access or `quill agent install-command`; it shows no account data, and Settings is closed while locked
+src/agent/cli/command.rs::run_script | - | installs the oxi command link through osascript from Settings > Agent access or `oxi agent install-command`; it shows no account data, and Settings is closed while locked

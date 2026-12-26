@@ -3,7 +3,7 @@
 use super::*;
 use crate::ui::selectable_text::CopyBreaks;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::cell::Cell;
 
 /// `rich_text_line`, optionally ending the last paragraph with `reserve`
@@ -21,7 +21,7 @@ pub(in crate::ui) fn rich_text_reserving(
     // Animated custom emoji for the animation layer (see `paint_text_run`).
     layered: &HashMap<i64, StickerView>,
     reserve: Option<Pixels>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     text_at(
         &Cell::new(0),
@@ -48,7 +48,7 @@ pub(in crate::ui) fn fact_check_text(
     msg_key: (i64, u64),
     revealed: &super::revealed::Revealed,
     font: Pixels,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let pieces = Cell::new(super::super::selectable_text::FACT_CHECK_PIECE);
     let part = RichPart {
@@ -85,7 +85,7 @@ pub(in crate::ui) fn rich_text_full_width(
     font: Pixels,
     emoji_paths: &HashMap<i64, ImageSource>,
     layered: &HashMap<i64, StickerView>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     text_at(
         &Cell::new(0),
@@ -113,7 +113,7 @@ pub(super) fn rich_part_line(
     msg_key: (i64, u64),
     revealed: &super::revealed::Revealed,
     font: Pixels,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     text_at(
         part.pieces,
@@ -179,7 +179,7 @@ fn text_at(
     emoji_paths: &HashMap<i64, ImageSource>,
     layered: &HashMap<i64, StickerView>,
     reserve: Option<Pixels>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let runs = styled_runs(text, entities);
     let mut column = div()
@@ -322,7 +322,7 @@ pub(super) fn inline_paragraph(
     layered: &HashMap<i64, StickerView>,
     font: Pixels,
     reserve: Option<Pixels>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let ParagraphText {
         mut text,
@@ -346,8 +346,8 @@ pub(super) fn inline_paragraph(
     // photo is narrower than its bubble: when it holds right-to-left text it
     // spans the bubble, so each of its paragraphs (Hebrew and English mixed)
     // rests against its own reading edge.
-    let rtl = quill::text::is_rtl_text(&text);
-    let fill = (is_caption || fill_all) && quill::text::has_rtl_text(&text);
+    let rtl = oxi::text::is_rtl_text(&text);
+    let fill = (is_caption || fill_all) && oxi::text::has_rtl_text(&text);
     if let Some(reserve) = reserve {
         // Em spaces track the font size, so `reserve / font` of them span
         // the footer's width at any text size.
@@ -447,12 +447,12 @@ pub(super) fn inline_paragraph(
 /// chat id because message ids are only unique within a chat.
 pub(in crate::ui) fn message_text_block(
     msg_key: (i64, u64),
-    text: &quill::telegram::envelope::TextContent,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    text: &oxi::telegram::envelope::TextContent,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     // Resolved custom emoji stickers for inline rendering (EmojiPanel cache).
-    custom_emoji: Option<&quill::emoji::CustomEmojiStickers>,
+    custom_emoji: Option<&oxi::emoji::CustomEmojiStickers>,
     // Animated frames of this message's custom emoji, when decoded; they
     // replace the still images.
     animated_emoji: &HashMap<i64, super::super::sticker_player::StickerView>,
@@ -467,7 +467,7 @@ pub(in crate::ui) fn message_text_block(
     room: crate::ui::history::bubble_width::BubbleRoom,
     // A streamed bot reply appearing line by line (`bot_stream`).
     reveal: Option<crate::ui::text_reveal::TextReveal>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     if reveal.is_some() {
         return crate::ui::text_reveal::revealing(reveal, || {
@@ -491,10 +491,10 @@ pub(in crate::ui) fn message_text_block(
     }
     let row_id = msg_key.1;
     let font = if big_emoji && text.link_preview.is_none() {
-        match quill::emoji_catalog::big_emoji_count_with_entities(&text.text, &text.entities) {
+        match oxi::emoji_catalog::big_emoji_count_with_entities(&text.text, &text.entities) {
             // Telegram Desktop `largeEmojiSize`: the same size for one,
             // two or three emoji.
-            Some(1..=3) => font.max(px(quill::bubble_layout::LARGE_EMOJI_SIZE as f32)),
+            Some(1..=3) => font.max(px(oxi::bubble_layout::LARGE_EMOJI_SIZE as f32)),
             _ => font,
         }
     } else {
@@ -564,7 +564,7 @@ pub(in crate::ui) fn message_text_block(
     if big_emoji
         && text.link_preview.is_none()
         && text.entities.is_empty()
-        && quill::emoji_catalog::big_emoji_count(&text.text) == Some(1)
+        && oxi::emoji_catalog::big_emoji_count(&text.text) == Some(1)
     {
         let glyph = f32::from(font);
         return super::super::emoji_effect::tappable(block, msg_key, Some(glyph), cx);
@@ -597,15 +597,15 @@ fn card_text(msg_key: (i64, u64), part: u64, above: bool, text: String) -> AnyEl
 
 pub(in crate::ui) fn link_preview_card(
     msg_key: (i64, u64),
-    preview: &quill::telegram::envelope::LinkPreview,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    preview: &oxi::telegram::envelope::LinkPreview,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
-    custom_emoji: Option<&quill::emoji::CustomEmojiStickers>,
+    custom_emoji: Option<&oxi::emoji::CustomEmojiStickers>,
     // Settings → Appearance: message font size.
     font: Pixels,
     room: crate::ui::history::bubble_width::BubbleRoom,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_id = msg_key.1;
     let above = preview.show_above_text;
@@ -629,7 +629,7 @@ pub(in crate::ui) fn link_preview_card(
     // thumbnail (schema:4434/:4443/:4452). Tap opens the embed URL in
     // the browser — inline playback is out of slice (DECISIONS.md MED4).
     let thumb = match &preview.kind {
-        quill::telegram::envelope::LinkPreviewKind::EmbeddedPlayer {
+        oxi::telegram::envelope::LinkPreviewKind::EmbeddedPlayer {
             duration_secs,
             audio,
             ..
@@ -678,7 +678,7 @@ pub(in crate::ui) fn link_preview_card(
     // MED4: album previews (`linkPreviewTypeAlbum`, schema:4392) show a
     // strip of up to 4 thumbnails under the card copy.
     let album_strip: Option<AnyElement> = match &preview.kind {
-        quill::telegram::envelope::LinkPreviewKind::Album { thumbnails }
+        oxi::telegram::envelope::LinkPreviewKind::Album { thumbnails }
             if !thumbnails.is_empty() =>
         {
             let mut strip = div()
@@ -820,7 +820,7 @@ pub(in crate::ui) fn link_preview_card(
         }))
         .child(body)
         .when_some(
-            preview.button_label(quill::local_time::now_unix()),
+            preview.button_label(oxi::local_time::now_unix()),
             |this, label| {
                 // Telegram Desktop's call-to-action under entity previews. The
                 // whole card is the click target, so this is a label.
@@ -848,8 +848,8 @@ pub(in crate::ui) fn link_preview_card(
 /// the copy beside it up to five lines and at most square
 /// (`bubble_width::article_thumb`).
 fn preview_frame(
-    preview: &quill::telegram::envelope::LinkPreview,
-    photo: &quill::telegram::envelope::PhotoContent,
+    preview: &oxi::telegram::envelope::LinkPreview,
+    photo: &oxi::telegram::envelope::PhotoContent,
     font: Pixels,
     small: Pixels,
     room: crate::ui::history::bubble_width::BubbleRoom,
@@ -901,13 +901,13 @@ pub(in crate::ui) fn message_rich_block(
     msg_key: (i64, u64),
     chat_id: ChatId,
     message_id: MessageId,
-    rich: &quill::telegram::envelope::RichMessageContent,
+    rich: &oxi::telegram::envelope::RichMessageContent,
     revealed: &super::revealed::Revealed,
     // Whether "Load full message" of this message is out (the button waits).
     loading_full: bool,
     // Settings → Appearance: message font size.
     font: Pixels,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_id = msg_key.1;
     let mut stack = div()

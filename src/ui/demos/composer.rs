@@ -1,31 +1,31 @@
 //! Screenshot demos: composer.
 
 use super::attachments;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::seed_ready_send_media_session;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::composer::AttachmentKind;
-use quill::ids::ChatId;
+use oxi::composer::AttachmentKind;
+use oxi::ids::ChatId;
 
 register_demos![
-    DemoSpec::chat_list("ready-chats").setup(QuillApp::demo_ready_chats),
-    DemoSpec::chat_list("ready-chats-composer").setup(QuillApp::demo_ready_chats_composer),
+    DemoSpec::chat_list("ready-chats").setup(OxiApp::demo_ready_chats),
+    DemoSpec::chat_list("ready-chats-composer").setup(OxiApp::demo_ready_chats_composer),
     // The rich editor over formatted block markup, with its live preview.
-    // `QUILL_DEMO_RICH_BYTES` sets how much text it holds (default a short draft).
-    DemoSpec::chat_list("ready-rich-editor").setup(QuillApp::demo_ready_rich_editor),
+    // `OXI_DEMO_RICH_BYTES` sets how much text it holds (default a short draft).
+    DemoSpec::chat_list("ready-rich-editor").setup(OxiApp::demo_ready_rich_editor),
     // Composer attachment chip + outgoing photo/document (injected, no live Telegram).
     DemoSpec::ready(
         "ready-send-media",
         seed_ready_send_media_session,
         "screenshot demo — outgoing photo/document send (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_ready_send_media)
+    .setup(OxiApp::demo_ready_send_media)
     .attachments(|| attachments(&[("demo-notes.txt", AttachmentKind::Document)])),
     // A photo and a video in the tray, their send waiting on the background
     // read of the files (`send_prep.rs`): the tray says it is preparing.
     DemoSpec::chat_list("ready-send-preparing")
-        .setup(QuillApp::demo_ready_send_preparing)
+        .setup(OxiApp::demo_ready_send_preparing)
         .attachments(|| {
             attachments(&[
                 ("demo-thumb.png", AttachmentKind::Photo),
@@ -45,13 +45,13 @@ register_demos![
         }),
     // A HEIC dragged over the chat: the drop zones it offers.
     DemoSpec::chat_list("ready-drop-heic").setup(|app, _, _| {
-        let heic = quill::drop_modes::DragEntry::probe(std::path::Path::new("ridge.heic"));
-        if let Some(state) = quill::drop_modes::classify(&[heic]) {
+        let heic = oxi::drop_modes::DragEntry::probe(std::path::Path::new("ridge.heic"));
+        if let Some(state) = oxi::drop_modes::classify(&[heic]) {
             app.composer_ui.file_drag = crate::ui::drop_zones::FileDrag::Preview(state);
         }
     }),
     // Ready chat draft with typos underlined (red wavy);
-    // `QUILL_DEMO_SPELL_TEXT` sets the draft.
+    // `OXI_DEMO_SPELL_TEXT` sets the draft.
     DemoSpec::chat_list("ready-spellcheck").setup(|app, window, cx| app.demo_spellcheck(
         SpellcheckDemo::Spellcheck,
         window,
@@ -64,22 +64,22 @@ register_demos![
         cx
     )),
     // The `/` menu in a group with two bots: userpics, `/command@bot` rows
-    // and the bot that wrote last first. `QUILL_DEMO_COMMAND_TEXT` sets the
+    // and the bot that wrote last first. `OXI_DEMO_COMMAND_TEXT` sets the
     // typed text (default `/`).
     DemoSpec::chats(
         "ready-group-commands",
         "screenshot demo — the / menu in a group with bots (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_group_commands),
+    .setup(OxiApp::demo_group_commands),
     // The reply and edit bars, the "Cancel editing?" box and the field's
-    // placeholders. `QUILL_DEMO_BARS` is `reply`, `edit`, `confirm`,
+    // placeholders. `OXI_DEMO_BARS` is `reply`, `edit`, `confirm`,
     // `stars`, `broadcast`, `silent`, `anonymous`, `inline`, `topic`,
     // `topic-reply`, `keyboard` or `offthread`.
     DemoSpec::chats(
         "ready-composer-bars",
         "screenshot demo — reply and edit bars, placeholders (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_composer_bars),
+    .setup(OxiApp::demo_composer_bars),
 ];
 
 /// Block markup of at least `bytes` bytes, formatted on every line.
@@ -103,12 +103,12 @@ enum SpellcheckDemo {
     SpellcheckPanel,
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_chats(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
-        // `QUILL_DEMO_HISTORY_ANIM=…,panel|menu|select`: something over the
+        // `OXI_DEMO_HISTORY_ANIM=…,panel|menu|select`: something over the
         // animated history, to check what the animation layer draws under it.
         use crate::ui::demo::demo_history_extra;
-        let sticker = quill::ids::MessageId(crate::ui::demo::HISTORY_ANIM_STICKER);
+        let sticker = oxi::ids::MessageId(crate::ui::demo::HISTORY_ANIM_STICKER);
         if demo_history_extra("panel") {
             self.set_media_panel_mode(crate::ui::media_panel::PanelMode::Compose);
             self.pickers
@@ -136,7 +136,7 @@ impl QuillApp {
     }
 
     fn demo_ready_rich_editor(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let bytes = std::env::var("QUILL_DEMO_RICH_BYTES")
+        let bytes = std::env::var("OXI_DEMO_RICH_BYTES")
             .ok()
             .and_then(|bytes| bytes.parse().ok())
             .unwrap_or(0);
@@ -153,7 +153,7 @@ impl QuillApp {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_group_commands(session, &self.demo_ui.sink, &self.demo_ui.seq);
         }
-        let text = std::env::var("QUILL_DEMO_COMMAND_TEXT").unwrap_or_else(|_| "/".into());
+        let text = std::env::var("OXI_DEMO_COMMAND_TEXT").unwrap_or_else(|_| "/".into());
         self.composer.update(cx, |input, cx| {
             input.set_value(&text, window, cx);
             input.focus(window, cx);
@@ -165,7 +165,7 @@ impl QuillApp {
 
     fn demo_composer_bars(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         use std::sync::atomic::Ordering;
-        let mode = std::env::var("QUILL_DEMO_BARS").unwrap_or_else(|_| "reply".into());
+        let mode = std::env::var("OXI_DEMO_BARS").unwrap_or_else(|_| "reply".into());
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_composer_bars(session, &self.demo_ui.sink, &self.demo_ui.seq);
@@ -184,9 +184,9 @@ impl QuillApp {
         match mode.as_str() {
             "reply" => {
                 self.chat_ui
-                    .set_reply(Some(quill::composer::ComposerReplyTo::new(
+                    .set_reply(Some(oxi::composer::ComposerReplyTo::new(
                         ChatId(-2002),
-                        quill::ids::MessageId(10),
+                        oxi::ids::MessageId(10),
                     )));
             }
             "edit" | "confirm" => {
@@ -206,9 +206,9 @@ impl QuillApp {
             "silent" => self.toggle_composer_silent(),
             "topic-reply" => {
                 self.chat_ui
-                    .set_reply(Some(quill::composer::ComposerReplyTo::new(
+                    .set_reply(Some(oxi::composer::ComposerReplyTo::new(
                         FORUM_CHAT,
-                        quill::ids::MessageId(20),
+                        oxi::ids::MessageId(20),
                     )));
             }
             "inline" => {
@@ -251,7 +251,7 @@ impl QuillApp {
         // Off macOS the fixture must not depend on the host's dictionaries.
         #[cfg(not(target_os = "macos"))]
         {
-            self.spell.checker = std::sync::Arc::new(quill::spellcheck::SpellChecker::wordlist());
+            self.spell.checker = std::sync::Arc::new(oxi::spellcheck::SpellChecker::wordlist());
         }
         // `-panel`: a multi-line draft proving the skip rules — the
         // link, mention, hashtag, command and code stay unmarked.
@@ -262,8 +262,8 @@ impl QuillApp {
         } else {
             "Teh quick brown fox has a speling error"
         };
-        // `QUILL_DEMO_SPELL_TEXT` replaces the draft (mixed-direction checks).
-        let custom = std::env::var("QUILL_DEMO_SPELL_TEXT").ok();
+        // `OXI_DEMO_SPELL_TEXT` replaces the draft (mixed-direction checks).
+        let custom = std::env::var("OXI_DEMO_SPELL_TEXT").ok();
         let draft = custom.as_deref().unwrap_or(draft);
         self.composer.update(cx, |input, cx| {
             input.set_value(draft, window, cx);
@@ -275,12 +275,12 @@ impl QuillApp {
 /// A basic group (id -2001) with a member and two bots whose commands come
 /// with the group's full info; the second bot wrote last.
 fn apply_group_commands(
-    session: &mut quill::state::Session,
-    sink: &std::sync::Arc<quill::diagnostics::MemorySink>,
+    session: &mut oxi::state::Session,
+    sink: &std::sync::Arc<oxi::diagnostics::MemorySink>,
     seq: &std::sync::atomic::AtomicU64,
 ) {
-    use quill::diagnostics::DiagnosticSink;
-    use quill::telegram::client::copy_and_parse;
+    use oxi::diagnostics::DiagnosticSink;
+    use oxi::telegram::client::copy_and_parse;
     let dyn_sink: std::sync::Arc<dyn DiagnosticSink> = sink.clone();
     session.open_chat(ChatId(-2001));
     let bot = |id: i64, name: &str, username: &str| {
@@ -335,12 +335,12 @@ pub(crate) const RELEASES_TOPIC: i32 = 5;
 /// own message, a private chat whose user charges 25 Stars per message and
 /// a channel the account owns.
 fn apply_composer_bars(
-    session: &mut quill::state::Session,
-    sink: &std::sync::Arc<quill::diagnostics::MemorySink>,
+    session: &mut oxi::state::Session,
+    sink: &std::sync::Arc<oxi::diagnostics::MemorySink>,
     seq: &std::sync::atomic::AtomicU64,
 ) {
-    use quill::diagnostics::DiagnosticSink;
-    use quill::telegram::client::copy_and_parse;
+    use oxi::diagnostics::DiagnosticSink;
+    use oxi::telegram::client::copy_and_parse;
     let dyn_sink: std::sync::Arc<dyn DiagnosticSink> = sink.clone();
     let message = |id: i64, chat: i64, sender: i64, outgoing: bool, text: &str| {
         format!(
@@ -374,20 +374,20 @@ fn apply_composer_bars(
     apply_placeholder_chats(session, &dyn_sink, seq);
     if let Some(chat) = session.chats.get_mut(&-1002000000001) {
         chat.set_member_status(
-            quill::telegram::envelope::ChannelMemberStatus::Creator,
+            oxi::telegram::envelope::ChannelMemberStatus::Creator,
             None,
         );
     }
     session
         .bots
-        .set_inline_bot(quill::state::InlineBotResolve::Resolved {
+        .set_inline_bot(oxi::state::InlineBotResolve::Resolved {
             username: "gifbot".into(),
             user_id: 61,
             is_inline: Some(true),
         });
     session.payments.paid_messages.record_answer(
         51,
-        quill::paid_messages::CanSend::HasPaidMessages { stars: 25 },
+        oxi::paid_messages::CanSend::HasPaidMessages { stars: 25 },
         1,
         false,
     );
@@ -396,11 +396,11 @@ fn apply_composer_bars(
 /// A forum supergroup with General and Releases topics, a bot whose keyboard
 /// carries its own placeholder, and a bot that makes its own topics.
 fn apply_placeholder_chats(
-    session: &mut quill::state::Session,
-    sink: &std::sync::Arc<dyn quill::diagnostics::DiagnosticSink>,
+    session: &mut oxi::state::Session,
+    sink: &std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink>,
     seq: &std::sync::atomic::AtomicU64,
 ) {
-    use quill::telegram::client::copy_and_parse;
+    use oxi::telegram::client::copy_and_parse;
     let bot = |id: i64, name: &str, topics: bool| {
         format!(
             r#"{{"@type":"updateUser","user":{{"id":{id},"first_name":"{name}","type":{{"@type":"userTypeBot","has_topics":{topics},"allows_users_to_create_topics":false,"is_inline":false}},"status":{{"@type":"userStatusOffline","was_online":1}}}}}}"#
@@ -439,7 +439,7 @@ fn apply_placeholder_chats(
             r#"{{"info":{{"@type":"forumTopicInfo","chat_id":{forum},"forum_topic_id":{id},"name":"{name}","icon":{{"@type":"forumTopicIcon","color":16766590,"custom_emoji_id":"0"}},"is_general":{general},"is_closed":false,"is_hidden":false}},"order":"{id}","is_pinned":false,"unread_count":0,"last_read_inbox_message_id":0,"notification_settings":{{"@type":"chatNotificationSettings","use_default_mute_for":true,"mute_for":0}}}}"#
         )
     };
-    let apply = |session: &mut quill::state::Session, json: &str| {
+    let apply = |session: &mut oxi::state::Session, json: &str| {
         if let Some(owned) = copy_and_parse(json, seq, sink) {
             session.apply(owned);
         }

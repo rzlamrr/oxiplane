@@ -2,16 +2,16 @@
 //! the next photo opens (needs the `demo-capture` feature for gpui-kit's
 //! test support).
 use super::super::navigation::wheel_ui_tests::{new_app, open, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Entity, RenderImage, TestAppContext, VisualTestContext};
-use quill::ids::{FileId, MessageId};
-use quill::media_viewer::ViewerOrientation;
-use quill::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
+use oxi::ids::{FileId, MessageId};
+use oxi::media_viewer::ViewerOrientation;
+use oxi::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
 use smallvec::SmallVec;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-fn add_photo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64) {
+fn add_photo(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64) {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let history = session.histories.get_mut(&11).expect("history");

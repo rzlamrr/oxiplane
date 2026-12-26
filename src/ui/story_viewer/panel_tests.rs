@@ -3,7 +3,7 @@
 use super::open_tests::{frames, open_app};
 use crate::ui::stories_state::{PanelKind, ViewerPanel};
 use gpui_kit::TestAppContext;
-use quill::state::{StoryReportFlow, StoryReportStage};
+use oxi::state::{StoryReportFlow, StoryReportStage};
 
 #[gpui_kit::test]
 fn moving_to_another_story_closes_its_report_and_viewers_panels(cx: &mut TestAppContext) {
@@ -14,7 +14,7 @@ fn moving_to_another_story_closes_its_report_and_viewers_panels(cx: &mut TestApp
             open.show(ViewerPanel::Report);
         }
         if let Some(session) = app.demo_session.as_mut() {
-            session.begin_story_report(105, 3, quill::ids::RequestId(1));
+            session.begin_story_report(105, 3, oxi::ids::RequestId(1));
             session
                 .stories
                 .manage
@@ -47,7 +47,7 @@ fn a_report_flow_is_matched_by_poster_and_story() {
         chat_id: 105,
         story_id: 3,
         stage: StoryReportStage::Checking {
-            request: quill::ids::RequestId(1),
+            request: oxi::ids::RequestId(1),
         },
     };
     assert!(flow.is_for(105, 3));
@@ -60,7 +60,7 @@ fn a_report_flow_is_matched_by_poster_and_story() {
 fn opening_one_panel_closes_the_others(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     let vcx = &mut vcx;
-    let open_panels = |app: &gpui_kit::Entity<crate::ui::app::QuillApp>,
+    let open_panels = |app: &gpui_kit::Entity<crate::ui::app::OxiApp>,
                        vcx: &mut gpui_kit::VisualTestContext| {
         app.read_with(vcx, |app, _| {
             let ui = app.stories.viewer_ui();
@@ -103,16 +103,16 @@ fn opening_one_panel_closes_the_others(cx: &mut TestAppContext) {
 /// back to try again, a success closes the editor.
 #[gpui_kit::test]
 fn the_close_friends_save_leaves_saving_with_its_answer(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
-    use quill::story_extras::{CloseFriendsEdit, CloseFriendsStage};
-    use quill::story_page::{StoryPageOp, StoryPageOpState};
+    use oxi::ids::RequestId;
+    use oxi::story_extras::{CloseFriendsEdit, CloseFriendsStage};
+    use oxi::story_page::{StoryPageOp, StoryPageOpState};
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     let vcx = &mut vcx;
-    let set_op = |app: &mut crate::ui::app::QuillApp, state| {
+    let set_op = |app: &mut crate::ui::app::OxiApp, state| {
         if let Some(session) = app.demo_session.as_deref_mut() {
-            session.stories.close_friends = quill::state::CloseFriendsList::NotLoaded;
+            session.stories.close_friends = oxi::state::CloseFriendsList::NotLoaded;
             session.stories.page_ops.begin(StoryPageOp {
-                kind: quill::story_page::StoryPageOpKind::SaveCloseFriends,
+                kind: oxi::story_page::StoryPageOpKind::SaveCloseFriends,
                 state,
                 chat_id: None,
             });
@@ -172,8 +172,8 @@ fn the_close_friends_save_leaves_saving_with_its_answer(cx: &mut TestAppContext)
 /// decides, so a list that arrives after a failed load opens the editor.
 #[gpui_kit::test]
 fn an_awaiting_close_friends_editor_follows_the_sessions_list(cx: &mut TestAppContext) {
-    use quill::state::CloseFriendsList;
-    use quill::story_extras::CloseFriendsStage;
+    use oxi::state::CloseFriendsList;
+    use oxi::story_extras::CloseFriendsStage;
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -251,7 +251,7 @@ fn a_story_media_save_belongs_to_its_story(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_manage_call_sent_stays_tracked_across_a_step(cx: &mut TestAppContext) {
     use crate::ui::stories_state::{ManageCall, ManageKind};
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {

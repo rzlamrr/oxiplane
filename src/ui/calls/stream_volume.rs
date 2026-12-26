@@ -4,12 +4,12 @@
 //! `videoVolume` and writes back to it).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::video_player::controls::VolumePart;
 use gpui_kit::component::slider::{SliderEvent, SliderState};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
 use std::time::Duration;
 
 pub(crate) const KEY_STEP: f32 = 0.05;
@@ -131,11 +131,11 @@ impl VolumePill {
     }
 }
 
-/// Up and Down while a live story plays through Quill: its volume, 5 %
+/// Up and Down while a live story plays through Oxiplane: its volume, 5 %
 /// at a time, as in the stream window. Intercepted, because Up and Down
 /// are already bound (message selection) and bindings match before
 /// `on_key_down`. Only the window that holds the story viewer.
-pub(crate) fn intercept_live_story_volume_keys(cx: &mut Context<QuillApp>) {
+pub(crate) fn intercept_live_story_volume_keys(cx: &mut Context<OxiApp>) {
     let app = cx.weak_entity();
     crate::ui::passcode::intercept_keys_unlocked(cx, move |event, window, cx| {
         let keystroke = &event.keystroke;
@@ -159,7 +159,7 @@ pub(crate) fn intercept_live_story_volume_keys(cx: &mut Context<QuillApp>) {
     .detach();
 }
 
-impl QuillApp {
+impl OxiApp {
     fn stream_volume_percent(&self) -> f32 {
         (self.players.volume() * 100.0).round()
     }
@@ -265,7 +265,7 @@ mod tests {
     use super::{LEAVE_PILL, LEAVE_TOGGLE, VolumePill};
     use crate::ui::video_player::controls::VolumePart;
     use gpui_kit::Task;
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     fn timer(_: Duration) -> Task<()> {

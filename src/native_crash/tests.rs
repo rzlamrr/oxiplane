@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 fn temp_root(name: &str) -> PathBuf {
     let dir =
-        std::env::temp_dir().join(format!("quill-native-crash-{name}-{}", std::process::id()));
+        std::env::temp_dir().join(format!("oxi-native-crash-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     dir
 }
@@ -130,7 +130,7 @@ mod fault {
     use crate::crash_log;
     use std::fs;
 
-    const CHILD_DIR: &str = "QUILL_TEST_NATIVE_FAULT_DIR";
+    const CHILD_DIR: &str = "OXI_TEST_NATIVE_FAULT_DIR";
 
     #[inline(never)]
     fn fault_here_for_the_report() -> u32 {
@@ -197,7 +197,7 @@ mod fault {
         assert!(frames.lines().count() >= 3, "frames are listed:\n{report}");
         #[cfg(unix)]
         assert!(report.contains("fault address: 0x20"), "{report}");
-        // Linux names only exported symbols; its frames are `quill(+offset)`.
+        // Linux names only exported symbols; its frames are `oxi(+offset)`.
         #[cfg(target_os = "macos")]
         {
             assert!(report.contains("load address: 0x"), "{report}");

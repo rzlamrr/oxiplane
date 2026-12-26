@@ -1,6 +1,6 @@
 //! The tray icon's menu: what it offers, in which words, and what a click
 //! on it asks for. The same on every platform (tdesktop's tray menu:
-//! Open / Disable notifications / Quit, plus Quill's lock and sounds rows);
+//! Open / Disable notifications / Quit, plus Oxiplane's lock and sounds rows);
 //! the backends in `super` and [`crate::tray_sni`] only draw it.
 //!
 //! A click arrives on whatever thread and in whatever native callback the
@@ -19,15 +19,15 @@ pub enum TrayAction {
     Lock,
     /// tdesktop tray "Disable notifications" / "Enable notifications".
     ToggleNotifications,
-    /// Quill's "Disable/Enable notification sounds" (tdesktop "Play sound").
+    /// Oxiplane's "Disable/Enable notification sounds" (tdesktop "Play sound").
     ToggleSounds,
     /// Quit for good: never hides to the tray, whatever closing does.
     Quit,
 }
 
 /// The tray menu's two notification toggles: shown with the labels of the
-/// settings they flip, or left out while Quill is locked (tdesktop hides
-/// the notifications toggle under the lock; a locked Quill changes no
+/// settings they flip, or left out while Oxiplane is locked (tdesktop hides
+/// the notifications toggle under the lock; a locked Oxiplane changes no
 /// setting).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayToggles {
@@ -88,8 +88,8 @@ pub struct TrayMenuTexts {
 impl TrayMenuTexts {
     pub fn new(toggles: TrayToggles) -> Self {
         Self {
-            open: tr(keys::Q_MISC_OPEN_QUILL),
-            lock: tr(keys::Q_PREFS_LOCK_QUILL),
+            open: tr(keys::Q_MISC_OPEN_OXI),
+            lock: tr(keys::Q_PREFS_LOCK_OXI),
             toggles: match toggles {
                 TrayToggles::Hidden => None,
                 TrayToggles::Shown {
@@ -100,19 +100,19 @@ impl TrayMenuTexts {
                     sounds: sounds_label(sounds),
                 }),
             },
-            quit: tr(keys::Q_MISC_QUIT_QUILL),
+            quit: tr(keys::Q_MISC_QUIT_OXI),
         }
     }
 }
 
 /// Ids of the native menu's items (`tray-icon` on macOS and Windows).
-pub const OPEN_ID: &str = "quill-tray-open";
-pub const LOCK_ID: &str = "quill-tray-lock";
-pub const NOTIFICATIONS_ID: &str = "quill-tray-notifications";
-pub const SOUNDS_ID: &str = "quill-tray-sounds";
-pub const QUIT_ID: &str = "quill-tray-quit";
+pub const OPEN_ID: &str = "oxi-tray-open";
+pub const LOCK_ID: &str = "oxi-tray-lock";
+pub const NOTIFICATIONS_ID: &str = "oxi-tray-notifications";
+pub const SOUNDS_ID: &str = "oxi-tray-sounds";
+pub const QUIT_ID: &str = "oxi-tray-quit";
 
-/// The action of the native menu item `id`; none for an id not Quill's.
+/// The action of the native menu item `id`; none for an id not Oxiplane's.
 pub fn menu_action(id: &str) -> Option<TrayAction> {
     match id {
         OPEN_ID => Some(TrayAction::Open),

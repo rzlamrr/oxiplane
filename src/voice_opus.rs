@@ -433,7 +433,7 @@ mod tests {
             return;
         }
         let (file, _) = encode(&sine(300.0, 1.5, 0.4), 480);
-        let path = std::env::temp_dir().join(format!("quill-voice-{}.ogg", std::process::id()));
+        let path = std::env::temp_dir().join(format!("oxi-voice-{}.ogg", std::process::id()));
         std::fs::write(&path, &file).unwrap();
         let out = crate::media_tools::command("ffprobe")
             .args([

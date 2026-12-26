@@ -1,4 +1,4 @@
-//! What Quill tells TDLib about the network.
+//! What Oxiplane tells TDLib about the network.
 //!
 //! TDLib holds on to its connections until it notices silence, which takes
 //! over two minutes for a client that is not `online`. `setNetworkType` is
@@ -322,7 +322,7 @@ impl Tracker {
 }
 
 /// The thread that listens to the OS (`platform::watch`). The stage holds
-/// it: on Linux and macOS the listener runs for as long as Quill does, so a
+/// it: on Linux and macOS the listener runs for as long as Oxiplane does, so a
 /// finished thread (the socket closed, or the listener panicked) is replaced
 /// by the next [`tracker`] call, no sooner than [`WATCH_RESTART_AFTER`] after
 /// the last start. On Windows the listener hands over to system threads and
@@ -415,7 +415,7 @@ impl Watcher {
                 quick_ends,
             },
             Err(error) => {
-                eprintln!("quill: no network watcher: {error}");
+                eprintln!("oxi: no network watcher: {error}");
                 Watcher::Refused {
                     at: now,
                     quick_ends,
@@ -433,7 +433,7 @@ fn tracker() -> &'static Mutex<Tracker> {
         // while no listener ran (a replaced one) is not waited for. This runs
         // on the listener's own thread, never under the WATCHER lock
         // (`network_changed` takes TRACKER and calls `tracker()`).
-        crate::thread_guard::spawn_guarded("quill-net-watch", || platform::watch(network_changed))
+        crate::thread_guard::spawn_guarded("oxi-net-watch", || platform::watch(network_changed))
     });
     TRACKER.get_or_init(|| Mutex::new(Tracker::new(route_now())))
 }

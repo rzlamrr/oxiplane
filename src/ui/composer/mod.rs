@@ -5,7 +5,7 @@ use super::actions::{
     FormatBlockQuote, FormatBold, FormatClear, FormatItalic, FormatMonospace, FormatSpoiler,
     FormatStrikethrough, FormatUnderline,
 };
-use super::app::{PaneMode, QuillApp};
+use super::app::{PaneMode, OxiApp};
 use super::demo::demo_media_allowlist;
 use super::nested_click::SwallowPress;
 use super::scheduled::ScheduleTarget;
@@ -16,21 +16,21 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::{
+use oxi::composer::{
     AttachmentKind, CommandMenuItem, ComposerAttachment, ComposerEdit, ComposerReplyTo,
     ComposerScheduling, ComposerSnapshot, FormatAction, SendOptions, apply_format_markup,
     begin_edit_keeping_reply, cancel_edit_draft, cancel_edit_keeping_reply, cancel_reply_draft,
     clear_format_markup, command_menu_trigger, filter_command_menu_items,
 };
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::schedule::ScheduleKind;
-use quill::send_rights::SendKind;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::ChatKind;
-use quill::telegram::requests::SelfDestructSend;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::schedule::ScheduleKind;
+use oxi::send_rights::SendKind;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::ChatKind;
+use oxi::telegram::requests::SelfDestructSend;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
@@ -42,7 +42,7 @@ pub(super) fn apply_ready_reply(session: &mut Session, sink: &Arc<MemorySink>, s
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A message passed every refusal and is on its way: sending returns
     /// the reader to the latest messages (the position left behind is not
     /// where the chat reopens) and its hashtags join the recent ones. A
@@ -69,7 +69,7 @@ impl QuillApp {
             PaneMode::Ready => {
                 // An agent driving the window never sends from here: the
                 // message goes through the agent write path.
-                if quill::agent::ui_driver::guard::injecting() {
+                if oxi::agent::ui_driver::guard::injecting() {
                     self.agent_route_send(text, cx);
                     return;
                 }
@@ -121,7 +121,7 @@ impl QuillApp {
                 }
                 // M2: the rich editor sends blocks, not text.
                 if self.chat_ui.rich.editor_open() {
-                    let blocks = quill::rich::markup_to_blocks(&text);
+                    let blocks = oxi::rich::markup_to_blocks(&text);
                     self.submit_rich_composer(blocks, once, window, cx);
                     return;
                 }
@@ -304,11 +304,11 @@ impl QuillApp {
                     // the reply rides the first part only.
                     let mut split = None;
                     if let [only] = snaps.as_slice()
-                        && only.content == quill::composer::SendContent::Text
+                        && only.content == oxi::composer::SendContent::Text
                     {
                         let limit = self.text_length_limit();
-                        if quill::text_split::units_over_limit(&only.text, limit) > 0 {
-                            let mut cut = quill::text_split::SplitText::of(&only.text, limit);
+                        if oxi::text_split::units_over_limit(&only.text, limit) > 0 {
+                            let mut cut = oxi::text_split::SplitText::of(&only.text, limit);
                             let parts = std::mem::take(&mut cut.parts);
                             if parts.is_empty() {
                                 self.set_note(StatusNote::silent(tr(
@@ -387,7 +387,7 @@ impl QuillApp {
                     self.note_message_leaving(&text);
                     if attachments.iter().any(|att| {
                         att.kind == AttachmentKind::VideoNote
-                            && quill::video::probe_local_video_note(&att.path).is_err()
+                            && oxi::video::probe_local_video_note(&att.path).is_err()
                     }) {
                         self.set_note(StatusNote::silent(tr(keys::Q_CHAT_VIDEO_NOTE_MUST_BE_A)));
                         cx.notify();
@@ -458,7 +458,7 @@ impl QuillApp {
     /// lost) and the error surfaces as a status note — never as success.
     pub(super) fn submit_rich_composer(
         &mut self,
-        mut blocks: Vec<quill::rich::RichBlock>,
+        mut blocks: Vec<oxi::rich::RichBlock>,
         once: crate::ui::composer_sends::SendOnce,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -484,7 +484,7 @@ impl QuillApp {
         let premium = session.has_paid_premium();
         if !premium {
             let parsed = blocks.into_iter().map(std::sync::Arc::new).collect();
-            match quill::rich::RichDraft::from_parsed(parsed) {
+            match oxi::rich::RichDraft::from_parsed(parsed) {
                 Some(rich) => self.refuse_rich_send(&rich, window, cx),
                 None => {
                     self.set_note(StatusNote::info(tr(
@@ -517,7 +517,7 @@ impl QuillApp {
             .iter()
             .find(|attachment| attachment.kind == AttachmentKind::Document)
         {
-            blocks.push(quill::rich::RichBlock::Document {
+            blocks.push(oxi::rich::RichBlock::Document {
                 file_name: attachment.file_name.clone(),
                 caption: String::new(),
                 local_path: Some(attachment.path.clone()),
@@ -528,11 +528,11 @@ impl QuillApp {
         // local-path rule as above.
         for attachment in self.pending_attachments() {
             match attachment.kind {
-                AttachmentKind::Photo => blocks.push(quill::rich::RichBlock::Photo {
+                AttachmentKind::Photo => blocks.push(oxi::rich::RichBlock::Photo {
                     caption: String::new(),
                     local_path: Some(attachment.photo_file().to_path_buf()),
                 }),
-                AttachmentKind::Video => blocks.push(quill::rich::RichBlock::Video {
+                AttachmentKind::Video => blocks.push(oxi::rich::RichBlock::Video {
                     caption: String::new(),
                     local_path: Some(attachment.path.clone()),
                 }),
@@ -542,18 +542,18 @@ impl QuillApp {
         // Rich-text max length (same status-note pattern as the caption
         // limit): refuse over-limit drafts before the emptiness check so
         // the note names the limit instead of "type a message".
-        if quill::rich::rich_blocks_char_len(&blocks) > quill::rich::RICH_TEXT_MAX_CHARS {
+        if oxi::rich::rich_blocks_char_len(&blocks) > oxi::rich::RICH_TEXT_MAX_CHARS {
             self.set_note(StatusNote::silent(tr_with(
                 keys::Q_CHAT_RICH_MESSAGE_TOO_LONG_MAX,
                 &[(
-                    "quill_rich_rich_text_max_chars",
-                    &(quill::rich::RICH_TEXT_MAX_CHARS).to_string(),
+                    "oxi_rich_rich_text_max_chars",
+                    &(oxi::rich::RICH_TEXT_MAX_CHARS).to_string(),
                 )],
             )));
             cx.notify();
             return;
         }
-        if quill::rich::input_rich_message(&blocks).is_none() {
+        if oxi::rich::input_rich_message(&blocks).is_none() {
             self.set_note(StatusNote::silent(tr(
                 keys::Q_CHAT_TYPE_A_MESSAGE_OR_ATTACH,
             )));
@@ -648,7 +648,7 @@ impl QuillApp {
         // The pasteboard is read directly below, past the platform's
         // clipboard guard: refuse here too, and take the paste so the text
         // paste under it does not run.
-        if quill::agent::ui_driver::guard::refuse_clipboard_if_injecting() {
+        if oxi::agent::ui_driver::guard::refuse_clipboard_if_injecting() {
             return true;
         }
         // GPUI's macOS clipboard reads only text and image data; files
@@ -700,7 +700,7 @@ impl QuillApp {
             ImageFormat::Ico => "ico",
             ImageFormat::Pnm => "pnm",
         };
-        match quill::composer::clipboard_image_attachment(&image.bytes, extension) {
+        match oxi::composer::clipboard_image_attachment(&image.bytes, extension) {
             // B5: a pasted image replaces the edited message's media.
             Some(att) if self.chat_ui.is_editing() => {
                 self.attach_dropped_files(std::slice::from_ref(&att.path), cx);

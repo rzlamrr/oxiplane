@@ -1,15 +1,15 @@
 //! Screenshot demos: chat list.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_list::apply_ready_chat_list_3;
 use crate::ui::conversation::apply_ready_typing;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use crate::ui::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, UserId};
-use quill::telegram::envelope::{ChatFolderInfo, ChatKind, ParsedUser};
+use oxi::ids::{ChatId, UserId};
+use oxi::telegram::envelope::{ChatFolderInfo, ChatKind, ParsedUser};
 use std::sync::atomic::Ordering;
 
 register_demos![
@@ -21,35 +21,35 @@ register_demos![
         "ready-chat-list-3",
         "screenshot demo — chat list: mentions · reactions · multi-select"
     )
-    .setup(QuillApp::demo_ready_chat_list3),
+    .setup(OxiApp::demo_ready_chat_list3),
     // Slice CL2: sidebar search with an empty result (injected, no
     // live Telegram).
     DemoSpec::chats(
         "ready-chat-list-search",
         "screenshot demo — chat list: search empty state"
     )
-    .setup(QuillApp::demo_ready_chat_list_search),
+    .setup(OxiApp::demo_ready_chat_list_search),
     // Peer `chatActionTyping` in the open-chat header and sidebar row.
     DemoSpec::chats(
         "ready-typing",
         "screenshot demo — peer typing (injected updateChatAction)"
     )
-    .setup(QuillApp::demo_ready_typing),
+    .setup(OxiApp::demo_ready_typing),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_chat_list3(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         // Slice CL3: select mode (chats 11 + 12 checked, select bar),
         // the @ mention badge on chat 11, the ♥ reaction badge on chat
         // 12, and the row menu open on chat 11 showing Report / Block
         // user / Select. The menu sits below the rows so both badges
         // and the select bar stay visible (capture at
-        // QUILL_DEMO_WINDOW_SIZE=1200x1250 on a 1400x1400 display).
+        // OXI_DEMO_WINDOW_SIZE=1200x1250 on a 1400x1400 display).
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_ready_chat_list_3(session, &self.demo_ui.sink, &self.demo_ui.seq);
         }
-        if let Ok(variant) = std::env::var("QUILL_DEMO_DELETE_CHAT_DIALOG") {
+        if let Ok(variant) = std::env::var("OXI_DEMO_DELETE_CHAT_DIALOG") {
             self.apply_demo_matrix_env(cx);
             self.demo_delete_chat_dialog(&variant, cx);
             return;
@@ -124,7 +124,7 @@ impl QuillApp {
                             secret_chat_id: 11,
                             user_id: UserId(11),
                         };
-                        chat.secret_state = Some(quill::telegram::envelope::SecretChatState::Ready);
+                        chat.secret_state = Some(oxi::telegram::envelope::SecretChatState::Ready);
                         chat.title = "Alice Park".into();
                         chat.can_be_deleted_only_for_self = false;
                         chat.can_be_deleted_for_all_users = true;
@@ -135,7 +135,7 @@ impl QuillApp {
                             user_id: UserId(11),
                         };
                         chat.secret_state =
-                            Some(quill::telegram::envelope::SecretChatState::Closed);
+                            Some(oxi::telegram::envelope::SecretChatState::Closed);
                         chat.title = "Alice Park".into();
                         chat.can_be_deleted_only_for_self = true;
                         chat.can_be_deleted_for_all_users = false;
@@ -170,16 +170,16 @@ impl QuillApp {
     }
 
     /// The row menu for a capture of one chat kind or submenu, chosen by
-    /// `QUILL_DEMO_CHAT_MENU_SUBMENU` (`mute`, `folders`),
-    /// `QUILL_DEMO_CHAT_MENU_KIND` (`group`, `channel`) and
-    /// `QUILL_DEMO_CHAT_MENU_CHAT` (`12`, the muted chat). The account gets
+    /// `OXI_DEMO_CHAT_MENU_SUBMENU` (`mute`, `folders`),
+    /// `OXI_DEMO_CHAT_MENU_KIND` (`group`, `channel`) and
+    /// `OXI_DEMO_CHAT_MENU_CHAT` (`12`, the muted chat). The account gets
     /// two folders and the menu sits right of the list so no row is hidden.
     /// `None` when none is set: the demo keeps its default menu.
     fn demo_chat_menu_variant(&mut self) -> Option<ChatMenuState> {
         use crate::ui::menu_states::ChatMenuSubmenu;
-        let submenu = std::env::var("QUILL_DEMO_CHAT_MENU_SUBMENU").ok();
-        let kind = std::env::var("QUILL_DEMO_CHAT_MENU_KIND").ok();
-        let target = std::env::var("QUILL_DEMO_CHAT_MENU_CHAT").ok();
+        let submenu = std::env::var("OXI_DEMO_CHAT_MENU_SUBMENU").ok();
+        let kind = std::env::var("OXI_DEMO_CHAT_MENU_KIND").ok();
+        let target = std::env::var("OXI_DEMO_CHAT_MENU_CHAT").ok();
         if submenu.is_none() && kind.is_none() && target.is_none() {
             return None;
         }
@@ -193,7 +193,7 @@ impl QuillApp {
                 session
                     .chat_list
                     .chat_folders
-                    .push(quill::telegram::envelope::ChatFolderInfo {
+                    .push(oxi::telegram::envelope::ChatFolderInfo {
                         id,
                         name: name.to_string(),
                         icon_name: String::new(),
@@ -206,10 +206,10 @@ impl QuillApp {
                 match kind.as_deref() {
                     Some("group") => {
                         chat.kind =
-                            quill::telegram::envelope::ChatKind::BasicGroup { basic_group_id: 11 };
+                            oxi::telegram::envelope::ChatKind::BasicGroup { basic_group_id: 11 };
                     }
                     Some("channel") => {
-                        chat.kind = quill::telegram::envelope::ChatKind::Supergroup {
+                        chat.kind = oxi::telegram::envelope::ChatKind::Supergroup {
                             supergroup_id: 11,
                             is_channel: true,
                         };

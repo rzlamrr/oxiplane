@@ -2,7 +2,7 @@
 //! and resized with the pointer, and the strip they are picked from
 //! (split from `photo_editor.rs`).
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::photo_edit::Placed;
 use super::photo_editor::{EditorMode, Gesture, HANDLE_GRAB, PhotoEditor, preview_of};
 use crate::ui::status_note::StatusNote;
@@ -11,7 +11,7 @@ use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use image::RgbaImage;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// Emoji offered in the editor's Stickers mode (the common set Telegram
 /// Desktop's panel opens with).
@@ -147,7 +147,7 @@ impl PhotoEditor {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Stickers mode: an emoji row, your recent and favorite stickers, and
     /// Delete for the selected one.
     pub(super) fn photo_editor_sticker_tools(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -159,7 +159,7 @@ impl QuillApp {
         let roots = self.media_display_roots();
         let mut seen = std::collections::HashSet::new();
         // Thumbnails not on disk yet: fetch them; the strip fills in.
-        let missing: Vec<quill::ids::FileId> = self
+        let missing: Vec<oxi::ids::FileId> = self
             .session()
             .map(|session| {
                 session
@@ -202,7 +202,7 @@ impl QuillApp {
                             .chain([item.file_id])
                             .find_map(|id| session.media.files.get(&id.0)?.usable_path())
                             .and_then(|path| {
-                                quill::local_path::sandboxed_display_path(path, &roots)
+                                oxi::local_path::sandboxed_display_path(path, &roots)
                             })?;
                         Some((item.file_id, item.format, thumb))
                     })
@@ -278,8 +278,8 @@ impl QuillApp {
     /// needed (click again once it has arrived).
     pub(super) fn place_editor_sticker(
         &mut self,
-        file_id: quill::ids::FileId,
-        format: quill::telegram::envelope::StickerFormat,
+        file_id: oxi::ids::FileId,
+        format: oxi::telegram::envelope::StickerFormat,
         cx: &mut Context<Self>,
     ) {
         let roots = self.media_display_roots();
@@ -293,7 +293,7 @@ impl QuillApp {
                     .usable_path()
                     .map(str::to_string)
             })
-            .and_then(|path| quill::local_path::sandboxed_display_path(&path, &roots));
+            .and_then(|path| oxi::local_path::sandboxed_display_path(&path, &roots));
         let Some(path) = path else {
             if let Some(live) = self.live.as_mut() {
                 let _ = live.driver.download_file(file_id, 16);

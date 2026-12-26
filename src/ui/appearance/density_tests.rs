@@ -3,22 +3,22 @@
 //! height), the chat list keeps its top row, and the sizes the sidebar header
 //! fit reckons with are the ones the kit draws.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::chat_list_keys::ListRow;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::{ActiveTheme, Root};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Bounds, Entity, Pixels, TestAppContext, VisualTestContext, px, size};
-use quill::density::Density;
-use quill::ids::ChatId;
-use quill::settings_catalog::Page;
+use oxi::density::Density;
+use oxi::ids::ChatId;
+use oxi::settings_catalog::Page;
 
-fn new_app(cx: &mut TestAppContext, height: f32) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, height: f32) -> (Entity<OxiApp>, VisualTestContext) {
     // Saved to a scratch root, never the installed app's settings.
-    quill::settings::use_isolated_app_root(quill::scratch::process_dir("quill-density-ui"));
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-density-ui"));
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -26,12 +26,12 @@ fn new_app(cx: &mut TestAppContext, height: f32) -> (Entity<QuillApp>, VisualTes
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(height)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -58,7 +58,7 @@ fn chat_row(chat: i64) -> (&'static str, u64) {
 }
 
 /// The height the chat list declared to its `VirtualList` for `chat`'s row.
-fn declared(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64) -> Pixels {
+fn declared(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: i64) -> Pixels {
     app.read_with(vcx, |app, _| {
         app.chat_list
             .items
@@ -69,7 +69,7 @@ fn declared(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64) -> P
     })
 }
 
-fn set_density(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, density: Density) {
+fn set_density(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, density: Density) {
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |appearance| appearance.density = density);
     });
@@ -78,7 +78,7 @@ fn set_density(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, density: Den
 
 #[gpui_kit::test]
 fn the_compact_switch_saves_the_density_and_the_app_follows_it(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-density-switch");
+    let _prefs = own_appearance_prefs("oxi-density-switch");
     // Tall enough for the Appearance page down to the compact switch.
     let (app, mut vcx) = new_app(cx, 1900.);
     let vcx = &mut vcx;
@@ -86,7 +86,7 @@ fn the_compact_switch_saves_the_density_and_the_app_follows_it(cx: &mut TestAppC
     assert_eq!(standard_row, declared(&app, vcx, 11));
     assert_eq!(
         bounds(vcx, "title-bar").size.height,
-        px(quill::density::STANDARD.title_bar)
+        px(oxi::density::STANDARD.title_bar)
     );
 
     app.update(vcx, |app, cx| app.open_settings(Some(Page::Appearance), cx));
@@ -96,8 +96,8 @@ fn the_compact_switch_saves_the_density_and_the_app_follows_it(cx: &mut TestAppC
 
     // Saved, and the kit draws the title bar (and keeps its overlays clear
     // of it) at the compact height.
-    assert_eq!(QuillApp::load_appearance().density, Density::Compact);
-    let compact = quill::density::COMPACT;
+    assert_eq!(OxiApp::load_appearance().density, Density::Compact);
+    let compact = oxi::density::COMPACT;
     assert_eq!(
         vcx.update(|_, cx| cx.theme().title_bar_height),
         px(compact.title_bar)
@@ -115,19 +115,19 @@ fn the_compact_switch_saves_the_density_and_the_app_follows_it(cx: &mut TestAppC
     frames(vcx);
     vcx.update(|window, cx| window.click("appearance-compact-mode", cx));
     frames(vcx);
-    assert_eq!(QuillApp::load_appearance().density, Density::Standard);
+    assert_eq!(OxiApp::load_appearance().density, Density::Standard);
     vcx.simulate_keystrokes("escape");
     frames(vcx);
     assert_eq!(bounds(vcx, chat_row(11)).size.height, standard_row);
     assert_eq!(
         bounds(vcx, "title-bar").size.height,
-        px(quill::density::STANDARD.title_bar)
+        px(oxi::density::STANDARD.title_bar)
     );
 }
 
 #[gpui_kit::test]
 fn the_chat_list_keeps_its_top_row_through_a_density_change(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-density-top-row");
+    let _prefs = own_appearance_prefs("oxi-density-top-row");
     let (app, mut vcx) = new_app(cx, 600.);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -179,7 +179,7 @@ fn the_chat_list_keeps_its_top_row_through_a_density_change(cx: &mut TestAppCont
 /// off screen) is never put back on top of another folder, category or tab.
 #[gpui_kit::test]
 fn a_noted_top_row_ends_with_the_list_it_was_noted_in(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-density-top-row-view");
+    let _prefs = own_appearance_prefs("oxi-density-top-row-view");
     let (app, mut vcx) = new_app(cx, 600.);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -190,7 +190,7 @@ fn a_noted_top_row_ends_with_the_list_it_was_noted_in(cx: &mut TestAppContext) {
         cx.notify();
     });
     frames(vcx);
-    let scroll_down = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let scroll_down = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, _| {
             app.chat_list
                 .scroll
@@ -198,7 +198,7 @@ fn a_noted_top_row_ends_with_the_list_it_was_noted_in(cx: &mut TestAppContext) {
         });
         frames(vcx);
     };
-    let noted = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let noted = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.chat_list.keep_top.is_some())
     };
     scroll_down(&app, vcx);
@@ -228,7 +228,7 @@ fn a_noted_top_row_ends_with_the_list_it_was_noted_in(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn the_menu_button_heads_the_folders_beside_the_search_field(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-density-header");
+    let _prefs = own_appearance_prefs("oxi-density-header");
     let (app, mut vcx) = new_app(cx, 800.);
     let vcx = &mut vcx;
     for density in [Density::Standard, Density::Compact] {
@@ -244,7 +244,7 @@ fn the_menu_button_heads_the_folders_beside_the_search_field(cx: &mut TestAppCon
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |appearance| {
             appearance.density = Density::Standard;
-            appearance.folder_tabs_view = quill::folder_icons::FolderTabsView::Top;
+            appearance.folder_tabs_view = oxi::folder_icons::FolderTabsView::Top;
         });
     });
     frames(vcx);

@@ -7,21 +7,21 @@
 //! own Escape handling; this table is for everything the app draws by hand.
 //!
 //! The lock screen is deliberately not a row: while locked, Escape does
-//! nothing at all (see `QuillApp::dismiss_topmost_layer`).
+//! nothing at all (see `OxiApp::dismiss_topmost_layer`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// One dismissible layer: how to tell it is open, and how to close it.
 pub(super) struct EscLayer {
     /// Used by tests and diagnostics.
     #[cfg_attr(not(test), allow(dead_code))]
     pub name: &'static str,
-    pub is_open: fn(&QuillApp) -> bool,
-    pub close: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>),
+    pub is_open: fn(&OxiApp) -> bool,
+    pub close: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>),
 }
 
 macro_rules! layer {
@@ -40,7 +40,7 @@ macro_rules! layer {
 pub(super) static ESC_LAYERS: &[EscLayer] = &[
     layer!(
         "first-run-intro",
-        |app| app.first_run.intro_skippable(quill::clock::Instant::now()),
+        |app| app.first_run.intro_skippable(oxi::clock::Instant::now()),
         |app, _, cx| app.skip_first_run_intro(cx)
     ),
     layer!(
@@ -395,7 +395,7 @@ pub(super) static ESC_LAYERS: &[EscLayer] = &[
 /// so while it is open they are out of sight, and its Escape and its typing
 /// leave them as they are. "Reply in Another Chat"'s chooser is a dialog,
 /// drawn over Settings, so `reply-panels` counts only without it
-/// ([`QuillApp::behind_settings`]).
+/// ([`OxiApp::behind_settings`]).
 const UNDER_SETTINGS_LAYERS: &[&str] = &[
     "record-discard-confirm",
     "recording",
@@ -467,7 +467,7 @@ const FOCUS_RETURN_LAYERS: &[&str] = &[
     "forward-picker",
 ];
 
-/// Bookkeeping for [`QuillApp::track_layer_focus`]. Weak handles only: a
+/// Bookkeeping for [`OxiApp::track_layer_focus`]. Weak handles only: a
 /// strong one would keep a closed dialog's focus handle alive.
 pub(super) enum LayerFocus {
     /// No tracked layer was open at the last frame; `base` is the focus
@@ -487,7 +487,7 @@ impl Default for LayerFocus {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether a tracked layer is open in the window in place. A chat
     /// window counts only the layers it draws (`WINDOW_LAYERS`).
     fn focus_return_layer_open(&self) -> bool {
@@ -566,7 +566,7 @@ pub(super) static WINDOW_LAYERS: &[&str] = &[
 pub(super) static CALL_WINDOW_LAYERS: &[&str] =
     &["screen-privacy", "group-call-settings", "group-call-title"];
 
-impl QuillApp {
+impl OxiApp {
     /// Escape in a chat window, with its state in place: close the
     /// topmost of its layers ([`WINDOW_LAYERS`]). Returns whether one was
     /// closed. The lock screen swallows Escape here too.
@@ -707,29 +707,29 @@ mod table_tests {
 }
 
 /// End-to-end: real Escape keystrokes through GPUI's dispatcher into a demo
-/// `QuillApp` (needs the `demo-capture` feature for gpui-kit's test support).
+/// `OxiApp` (needs the `demo-capture` feature for gpui-kit's test support).
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 mod dispatch_tests {
-    use crate::ui::app::QuillApp;
+    use crate::ui::app::OxiApp;
     use crate::ui::keybindings::bind_keys;
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use gpui_kit::component::Root;
     use gpui_kit::test::TestWindowExt;
     use gpui_kit::{
         AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size,
     };
-    use quill::ids::ChatId;
+    use oxi::ids::ChatId;
 
-    fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+    fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(
+                OxiApp::new_with_demo(
                     window,
                     cx,
                     None,
@@ -739,25 +739,25 @@ mod dispatch_tests {
             *slot_in.borrow_mut() = Some(view.clone());
             let focus = view.focus_handle(cx);
             window.focus(&focus, cx);
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+        let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
         let vcx = VisualTestContext::from_window(handle.into(), cx);
         (app, vcx)
     }
 
-    fn top(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<&'static str> {
+    fn top(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<&'static str> {
         app.read_with(cx, |app, _| app.topmost_esc_layer().map(|l| l.name))
     }
 
     fn any_rule() -> crate::ui::privacy::PrivacyEditorTarget {
         crate::ui::privacy::PrivacyEditorTarget::Rule(
-            quill::telegram::requests_privacy::PrivacySettingKey::ShowStatus,
+            oxi::telegram::requests_privacy::PrivacySettingKey::ShowStatus,
         )
     }
 
-    type Opener = fn(&mut QuillApp, &mut gpui_kit::Window, &mut gpui_kit::Context<QuillApp>);
+    type Opener = fn(&mut OxiApp, &mut gpui_kit::Window, &mut gpui_kit::Context<OxiApp>);
 
     /// One opener per hand-drawn overlay, with the layer name it must show.
     fn openers() -> Vec<(&'static str, Opener)> {
@@ -780,7 +780,7 @@ mod dispatch_tests {
             ("link-popup", |app, _, _| {
                 app.chat_ui.link_popup = Some(crate::ui::entity_links::LinkPopup {
                     position: point(px(10.), px(10.)),
-                    link: quill::text::LinkTarget::Mention("@x".into()),
+                    link: oxi::text::LinkTarget::Mention("@x".into()),
                 });
             }),
             ("context-menus", |app, _, _| {
@@ -831,7 +831,7 @@ mod dispatch_tests {
         let vcx = &mut vcx;
         app.update_in(vcx, |app, window, cx| {
             if let Some(session) = app.demo_session.as_mut() {
-                session.calls.active_group_call = Some(quill::state::ActiveGroupCall::fresh(77));
+                session.calls.active_group_call = Some(oxi::state::ActiveGroupCall::fresh(77));
             }
             app.open_call_box(crate::ui::group_call_state::CallBox::Rename(
                 crate::ui::dialogs::group_call::GroupCallTitleDialog::new(window, cx, "x"),
@@ -862,7 +862,7 @@ mod dispatch_tests {
             app.stories.page = Some(crate::ui::story_page::StoryPage::new(ChatId(1), window, cx));
             app.chat_ui.link_popup = Some(crate::ui::entity_links::LinkPopup {
                 position: point(px(10.), px(10.)),
-                link: quill::text::LinkTarget::Mention("@x".into()),
+                link: oxi::text::LinkTarget::Mention("@x".into()),
             });
         });
         assert_eq!(top(&app, vcx), Some("link-popup"));
@@ -904,7 +904,7 @@ mod dispatch_tests {
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(
+                OxiApp::new_with_demo(
                     window,
                     cx,
                     None,
@@ -912,18 +912,18 @@ mod dispatch_tests {
                 )
             });
             *slot_in.borrow_mut() = Some(view.clone());
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
-        let flags: [(&str, fn(&mut QuillApp), fn(&QuillApp) -> bool); 3] = [
+        let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
+        let flags: [(&str, fn(&mut OxiApp), fn(&OxiApp) -> bool); 3] = [
             (
                 "marketplace",
                 // box-host: a test sets the flag directly
                 |a| {
                     a.payments
                         .marketplace
-                        .open_for(quill::ids::ChatId(1), false);
+                        .open_for(oxi::ids::ChatId(1), false);
                 },
                 |a| a.payments.marketplace.is_open(),
             ),
@@ -939,7 +939,7 @@ mod dispatch_tests {
                     // box-host: a test sets the flag directly
                     a.privacy.extra.file_open = Some(crate::ui::privacy_extra::FileOpenConfirm {
                         path: std::path::PathBuf::from("setup.bin"),
-                        warning: quill::file_prefs::OpenWarning::Executable,
+                        warning: oxi::file_prefs::OpenWarning::Executable,
                         remember: false,
                     });
                 },

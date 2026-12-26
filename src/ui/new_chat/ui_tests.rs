@@ -4,16 +4,16 @@
 //! through the crop shown over the dialog and lands on it.
 
 use super::demo::NEW_CHANNEL;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::profile_photo_sources::PhotoTarget;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::new_chat::NewChatStep;
+use oxi::ids::ChatId;
+use oxi::new_chat::NewChatStep;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -25,15 +25,15 @@ fn frames(vcx: &mut VisualTestContext) {
 fn open_demo(
     cx: &mut TestAppContext,
     name: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(name);
     let handle = cx.open_window(size(px(1200.), px(1000.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -43,7 +43,7 @@ fn open_demo(
     (app, shell, vcx)
 }
 
-fn step(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<NewChatStep> {
+fn step(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<NewChatStep> {
     app.read_with(vcx, |app, _| app.new_chat_view().map(|view| view.step))
 }
 
@@ -133,8 +133,8 @@ fn a_picked_photo_opens_the_crop_and_lands_on_the_new_group(cx: &mut TestAppCont
 
 #[gpui_kit::test]
 fn cancel_closes_the_box_while_the_create_request_is_out(cx: &mut TestAppContext) {
-    use quill::new_chat::{NewChatBack, NewChatStage};
-    use quill::state::RequestPurpose;
+    use oxi::new_chat::{NewChatBack, NewChatStage};
+    use oxi::state::RequestPurpose;
     let (app, shell, mut vcx) = open_demo(cx, "ready-new-channel");
     let vcx = &mut vcx;
     app.update(vcx, |app, _| {
@@ -165,8 +165,8 @@ fn cancel_closes_the_box_while_the_create_request_is_out(cx: &mut TestAppContext
 #[gpui_kit::test]
 fn an_account_switch_drops_a_create_still_out(cx: &mut TestAppContext) {
     use crate::ui::on_screen::Farewell;
-    use quill::new_chat::{NewChatBack, NewChatStage};
-    use quill::state::RequestPurpose;
+    use oxi::new_chat::{NewChatBack, NewChatStage};
+    use oxi::state::RequestPurpose;
     let (app, _shell, mut vcx) = open_demo(cx, "ready-new-channel");
     let vcx = &mut vcx;
     app.update(vcx, |app, _| {
@@ -193,8 +193,8 @@ fn an_account_switch_drops_a_create_still_out(cx: &mut TestAppContext) {
 /// the creation row), instead of leaving a hidden dialog behind.
 #[gpui_kit::test]
 fn a_made_group_takes_its_dialog_away(cx: &mut TestAppContext) {
-    use quill::new_chat::{CreationOutcome, NewChatBack, NewChatStage};
-    use quill::state::{NewChatCreation, RequestPurpose};
+    use oxi::new_chat::{CreationOutcome, NewChatBack, NewChatStage};
+    use oxi::state::{NewChatCreation, RequestPurpose};
     let (app, shell, mut vcx) = open_demo(cx, "ready-new-group");
     let vcx = &mut vcx;
     app.update(vcx, |app, _| {

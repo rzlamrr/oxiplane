@@ -1,22 +1,22 @@
 //! UI tests for the `/` menu in a group with bots, over the
 //! `ready-group-commands` demo (gpui-kit's test support needs the
 //! `demo-capture` feature).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -26,10 +26,10 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     for _ in 0..2 {
         vcx.update(|window, cx| window.render_frame(cx));
@@ -38,7 +38,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn type_text(app: &Entity<QuillApp>, cx: &mut VisualTestContext, text: &str, caret: usize) {
+fn type_text(app: &Entity<OxiApp>, cx: &mut VisualTestContext, text: &str, caret: usize) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.composer.update(cx, |input, cx| {
@@ -51,11 +51,11 @@ fn type_text(app: &Entity<QuillApp>, cx: &mut VisualTestContext, text: &str, car
     cx.run_until_parked();
 }
 
-fn menu_commands(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<String> {
+fn menu_commands(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Vec<String> {
     app.update(cx, |app, cx| {
         app.command_menu_state(cx)
             .map(|(prefix, items)| {
-                let with_username = quill::composer::commands_with_username(&items, &prefix);
+                let with_username = oxi::composer::commands_with_username(&items, &prefix);
                 items
                     .iter()
                     .map(|item| item.command_text(with_username))
@@ -65,7 +65,7 @@ fn menu_commands(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<Stri
     })
 }
 
-fn composer_text(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> (String, usize) {
+fn composer_text(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> (String, usize) {
     app.read_with(cx, |app, cx| {
         let input = app.composer.read(cx);
         (input.value().to_string(), input.selected_range().start)
@@ -129,9 +129,9 @@ fn enter_sends_the_command_alone_and_keeps_the_rest_of_the_field(cx: &mut TestAp
     let photo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("docs/screenshots/fixtures/demo-thumb.png");
     app.update(vcx, |app, _| {
-        let attachment = quill::composer::ComposerAttachment::pick(
+        let attachment = oxi::composer::ComposerAttachment::pick(
             &photo,
-            quill::composer::AttachmentKind::Photo,
+            oxi::composer::AttachmentKind::Photo,
         );
         app.seed_demo_attachments(attachment.into_iter().collect());
     });
@@ -172,7 +172,7 @@ fn enter_sends_the_command_alone_and_keeps_the_rest_of_the_field(cx: &mut TestAp
     assert!(menu_commands(&app, vcx).is_empty());
 }
 
-fn sent_texts(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<String> {
+fn sent_texts(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Vec<String> {
     app.read_with(cx, |app, _| {
         let Some(session) = app.session() else {
             return Vec::new();
@@ -189,7 +189,7 @@ fn sent_texts(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<String>
                     .values()
                     .filter(|message| message.is_outgoing)
                     .filter_map(|message| match &message.content {
-                        quill::telegram::envelope::MessageContent::Text(text) => {
+                        oxi::telegram::envelope::MessageContent::Text(text) => {
                             Some(text.text.clone())
                         }
                         _ => None,
@@ -224,8 +224,8 @@ fn the_slash_menu_stays_closed_while_a_message_is_edited(cx: &mut TestAppContext
         if let Some(session) = app.demo_session.as_mut() {
             seq.store(session.last_seq, Ordering::SeqCst);
             let json = r#"{"@type":"updateNewMessage","message":{"id":99,"chat_id":-2001,"sender_id":{"@type":"messageSenderUser","user_id":1},"is_outgoing":true,"date":1700000099,"content":{"@type":"messageText","text":{"@type":"formattedText","text":"please hurry","entities":[]}}}}"#;
-            if let Some(owned) = quill::telegram::client::copy_and_parse(json, seq, &{
-                let dyn_sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = sink;
+            if let Some(owned) = oxi::telegram::client::copy_and_parse(json, seq, &{
+                let dyn_sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = sink;
                 dyn_sink
             }) {
                 session.apply(owned);
@@ -236,7 +236,7 @@ fn the_slash_menu_stays_closed_while_a_message_is_edited(cx: &mut TestAppContext
         app.update(cx, |app, cx| {
             let edit = app
                 .session()
-                .and_then(|session| session.last_editable_message(quill::ids::ChatId(-2001)));
+                .and_then(|session| session.last_editable_message(oxi::ids::ChatId(-2001)));
             assert!(edit.is_some(), "the group has an own message to edit");
             if let Some(edit) = edit {
                 app.begin_edit(edit, window, cx);

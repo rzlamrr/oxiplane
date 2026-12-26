@@ -1,27 +1,27 @@
 //! The platform spell engine is built on a background task and swapped in
 //! when ready: starting a build never waits for it, and the wordlist keeps
 //! answering until then.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::spell_state::EngineBuilder;
 use crate::ui::spellcheck_ui::SpellInfo;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::spell_dict::EngineKind;
-use quill::spellcheck::SpellChecker;
+use oxi::spell_dict::EngineKind;
+use oxi::spellcheck::SpellChecker;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Condvar, Mutex};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(900.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -29,7 +29,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| crate::ui::shell::QuillShell::new(view));
+        let shell = cx.new(|_| crate::ui::shell::OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().expect("app built");
@@ -135,7 +135,7 @@ fn words_learned_while_loading_survive_the_swap(cx: &mut TestAppContext) {
 
 #[test]
 fn provisional_checker_is_the_wordlist_with_no_dictionary_calls() {
-    let (checker, info, _) = QuillApp::provisional_spellchecker();
+    let (checker, info, _) = OxiApp::provisional_spellchecker();
     assert!(checker.is_correct("hello"));
     assert!(info.active.is_empty() && info.available.is_empty());
 }
@@ -143,8 +143,8 @@ fn provisional_checker_is_the_wordlist_with_no_dictionary_calls() {
 /// Judges every word wrong and counts how often it was asked.
 struct CountingBackend(std::sync::atomic::AtomicUsize);
 
-impl quill::spellcheck::SpellBackend for CountingBackend {
-    fn handles(&self, _: quill::spellcheck::Script, _: &str) -> bool {
+impl oxi::spellcheck::SpellBackend for CountingBackend {
+    fn handles(&self, _: oxi::spellcheck::Script, _: &str) -> bool {
         true
     }
     fn is_correct(&self, _: &str) -> bool {
@@ -161,7 +161,7 @@ impl quill::spellcheck::SpellBackend for CountingBackend {
 #[gpui_kit::test]
 fn ignoring_a_word_does_not_ask_the_backend_on_the_ui_thread(cx: &mut TestAppContext) {
     use crate::ui::actions::SpellingIgnore;
-    use quill::spellcheck::Misspelling;
+    use oxi::spellcheck::Misspelling;
     let (app, mut vcx) = new_app(cx);
     let backend = Arc::new(CountingBackend(Default::default()));
     app.update_in(&mut vcx, |app, _, cx| {
@@ -196,7 +196,7 @@ fn ignoring_a_word_does_not_ask_the_backend_on_the_ui_thread(cx: &mut TestAppCon
 /// the misspelled words, and the Check spelling switch takes them away.
 #[gpui_kit::test]
 fn misspellings_are_the_composers_wavy_decorations(cx: &mut TestAppContext) {
-    use quill::spellcheck::Misspelling;
+    use oxi::spellcheck::Misspelling;
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.chat_prefs.spellcheck_enabled = true;

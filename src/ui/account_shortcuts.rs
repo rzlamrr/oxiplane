@@ -3,11 +3,11 @@
 //! `SessionController` only while no box is shown and the window is not
 //! locked. The Nth account is the Nth row of the Accounts list.
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::AccountKey;
-use quill::settings::{AccountRecord, active_account, list_accounts, safe_app_root};
+use oxi::ids::AccountKey;
+use oxi::settings::{AccountRecord, active_account, list_accounts, safe_app_root};
 
 /// The account a switch shortcut for `index` goes to: the `index`th of
 /// `accounts`, unless it is the one on screen or there is none.
@@ -22,7 +22,7 @@ pub(super) fn account_shortcut_target(
         .cloned()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// True when account switch shortcuts must be ignored because the app is
     /// locked, an overlay/viewer/dialog is open, or the main-window menu bar
     /// is active.
@@ -79,8 +79,8 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::account_shortcut_target;
-    use quill::ids::AccountKey;
-    use quill::settings::AccountRecord;
+    use oxi::ids::AccountKey;
+    use oxi::settings::AccountRecord;
 
     fn record(key: &str, name: &str) -> AccountRecord {
         AccountRecord {

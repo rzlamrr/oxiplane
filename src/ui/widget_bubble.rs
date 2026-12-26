@@ -13,17 +13,17 @@
 //! the widget holds the press for a menu of its own.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_media::MediaCorners;
 use super::widget_runtime::Input;
 use super::widgets_state::Contact;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::message_widget::{Lifecycle, WidgetKey};
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::MessageContent;
+use oxi::lang::{keys, tr};
+use oxi::message_widget::{Lifecycle, WidgetKey};
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::MessageContent;
 use std::sync::Arc;
 
 /// What the card shows.
@@ -54,7 +54,7 @@ pub(in crate::ui) fn time_over_widget(message: &HistoryMessage, bottom_bar: bool
     let tail = super::history::bubble_width::caption_tail(
         message,
         bottom_bar,
-        quill::state::unix_ms_now(),
+        oxi::state::unix_ms_now(),
     );
     let caption_below = !content.caption.is_empty() && !tail.above_media;
     tail.dated
@@ -74,13 +74,13 @@ pub(in crate::ui) fn widget_width(
     let MessageContent::Widget(widget) = content else {
         return None;
     };
-    Some(px(QuillApp::widget_card_width(
+    Some(px(OxiApp::widget_card_width(
         widget,
         room.widget(led) as f32,
     )))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The card of the widget message `message` in a bubble that leaves it
     /// at most `room` CSS px; `None` for other messages.
     pub(super) fn widget_bubble(
@@ -119,7 +119,7 @@ impl QuillApp {
             },
         };
         let height = entry.map_or_else(
-            || quill::message_widget::initial_height(content.height, None),
+            || oxi::message_widget::initial_height(content.height, None),
             |entry| entry.height * frame_scale(entry.presence.width(), width),
         );
         let app = cx.weak_entity();
@@ -273,7 +273,7 @@ impl QuillApp {
 
 /// The layer over a running widget's frame that hands it the mouse.
 pub(in crate::ui) fn widget_input_layer(
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     key: WidgetKey,
     cursor: Option<CursorStyle>,
     scale: f32,
@@ -419,9 +419,9 @@ pub(in crate::ui) fn fallback_card(id: u64) -> AnyElement {
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The widget's theme (`WidgetTheme` JSON) on its bubble or profile page,
-    /// and the surface background color, from Quill's theme (every color
+    /// and the surface background color, from Oxiplane's theme (every color
     /// flattened onto the surface).
     pub(super) fn widget_theme_for(
         &self,

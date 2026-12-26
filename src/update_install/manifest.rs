@@ -56,10 +56,10 @@ mod tests {
     use std::fs;
 
     fn tree(tag: &str) -> std::path::PathBuf {
-        let root = crate::scratch::process_dir(&format!("quill-manifest-{tag}"));
+        let root = crate::scratch::process_dir(&format!("oxi-manifest-{tag}"));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join("lib")).unwrap();
-        fs::write(root.join("quill"), b"app").unwrap();
+        fs::write(root.join("oxi"), b"app").unwrap();
         fs::write(root.join("lib/libtdjson.so"), b"td").unwrap();
         root
     }
@@ -80,9 +80,9 @@ mod tests {
         fs::write(root.join("lib/libtdjson.so"), b"tx").unwrap();
         assert!(verify(&root, &manifest).is_err(), "same size, other bytes");
         fs::write(root.join("lib/libtdjson.so"), b"td").unwrap();
-        fs::remove_file(root.join("quill")).unwrap();
+        fs::remove_file(root.join("oxi")).unwrap();
         assert!(verify(&root, &manifest).is_err(), "missing file");
-        fs::write(root.join("quill"), b"app").unwrap();
+        fs::write(root.join("oxi"), b"app").unwrap();
         fs::write(root.join("extra"), b"x").unwrap();
         assert!(verify(&root, &manifest).is_err(), "added file");
         fs::remove_file(root.join("extra")).unwrap();

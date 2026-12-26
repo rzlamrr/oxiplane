@@ -3,15 +3,15 @@
 //! delete-sticker box and "Delete for Everyone". The demo has no sender, so
 //! edits land in its own session.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::state::StickerSetViewStage;
-use quill::telegram::envelope::StickerItem;
+use oxi::state::StickerSetViewStage;
+use oxi::telegram::envelope::StickerItem;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -20,7 +20,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     open_demo_sized(cx, 1200., 1000.)
 }
 
@@ -28,15 +28,15 @@ fn open_demo_sized(
     cx: &mut TestAppContext,
     width: f32,
     height: f32,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-sticker-set-owned");
     let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -46,7 +46,7 @@ fn open_demo_sized(
     (app, shell, vcx)
 }
 
-fn viewed_ids(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i32> {
+fn viewed_ids(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<i32> {
     app.read_with(vcx, |app, _| {
         match &app
             .demo_session
@@ -63,7 +63,7 @@ fn viewed_ids(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i32> {
     })
 }
 
-fn viewed_title(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn viewed_title(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, _| {
         match &app
             .demo_session
@@ -213,7 +213,7 @@ fn a_set_image_is_padded_to_a_square_and_the_corners_cut(cx: &mut TestAppContext
         let image = image::RgbaImage::from_pixel(400, 200, image::Rgba([10, 20, 30, 255]));
         app.edit_pixels_for_set(
             78,
-            quill::sticker_set_box::SetKind::Stickers,
+            oxi::sticker_set_box::SetKind::Stickers,
             Some(image),
             cx,
         );
@@ -240,7 +240,7 @@ fn a_set_image_is_padded_to_a_square_and_the_corners_cut(cx: &mut TestAppContext
         .expect("create");
     assert_eq!(
         create.format,
-        quill::telegram::envelope::StickerFormat::Webp
+        oxi::telegram::envelope::StickerFormat::Webp
     );
     let written = image::open(&create.path).expect("png").to_rgba8();
     assert_eq!(written.dimensions(), (512, 512));
@@ -259,7 +259,7 @@ fn a_set_image_that_lands_after_the_box_moved_on_opens_nothing(cx: &mut TestAppC
         let image = image::RgbaImage::from_pixel(300, 300, image::Rgba([10, 20, 30, 255]));
         app.edit_pixels_for_set(
             79,
-            quill::sticker_set_box::SetKind::Stickers,
+            oxi::sticker_set_box::SetKind::Stickers,
             Some(image),
             cx,
         );
@@ -278,14 +278,14 @@ fn an_image_the_editor_refuses_toasts_could_not_load(cx: &mut TestAppContext) {
         let long = image::RgbaImage::from_pixel(20, 400, image::Rgba([1, 1, 1, 255]));
         app.edit_pixels_for_set(
             78,
-            quill::sticker_set_box::SetKind::Stickers,
+            oxi::sticker_set_box::SetKind::Stickers,
             Some(long),
             cx,
         );
         assert!(app.viewer.photo_editor.is_none());
         assert_eq!(
             app.connection.status_note(),
-            quill::sticker_set_box::OPEN_FAILED_NOTE
+            oxi::sticker_set_box::OPEN_FAILED_NOTE
         );
     });
 }
@@ -300,7 +300,7 @@ fn the_photo_editor_takes_the_box_aside_until_it_closes(cx: &mut TestAppContext)
         let image = image::RgbaImage::from_pixel(300, 300, image::Rgba([10, 20, 30, 255]));
         app.edit_pixels_for_set(
             78,
-            quill::sticker_set_box::SetKind::Stickers,
+            oxi::sticker_set_box::SetKind::Stickers,
             Some(image),
             cx,
         );
@@ -318,9 +318,9 @@ fn the_photo_editor_takes_the_box_aside_until_it_closes(cx: &mut TestAppContext)
             .into_set_render_job();
         app.finish_set_image(
             78,
-            quill::sticker_set_box::SetKind::Stickers,
+            oxi::sticker_set_box::SetKind::Stickers,
             job,
-            quill::sticker_image::Corners::None,
+            oxi::sticker_image::Corners::None,
             cx,
         );
     });
@@ -338,8 +338,8 @@ fn the_photo_editor_takes_the_box_aside_until_it_closes(cx: &mut TestAppContext)
 #[gpui_kit::test]
 fn a_video_sticker_adapts_through_the_video_editor(cx: &mut TestAppContext) {
     use crate::ui::sticker_set_box::state::PickExisting;
-    use quill::sticker_set_box::SetKind;
-    use quill::telegram::envelope::StickerFormat;
+    use oxi::sticker_set_box::SetKind;
+    use oxi::telegram::envelope::StickerFormat;
     let (app, shell, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     let pick = PickExisting {
@@ -390,7 +390,7 @@ fn a_video_sticker_adapts_through_the_video_editor(cx: &mut TestAppContext) {
     // or GIF choice.
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
-            let info = quill::video_edit::VideoSource {
+            let info = oxi::video_edit::VideoSource {
                 duration_ms: 10_000,
                 width: 640,
                 height: 480,
@@ -448,8 +448,8 @@ fn a_video_sticker_adapts_through_the_video_editor(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_still_sticker_decodes_off_the_ui_thread_before_the_editor_opens(cx: &mut TestAppContext) {
     use crate::ui::sticker_set_box::state::PickExisting;
-    use quill::sticker_set_box::SetKind;
-    use quill::telegram::envelope::StickerFormat;
+    use oxi::sticker_set_box::SetKind;
+    use oxi::telegram::envelope::StickerFormat;
     let (app, _shell, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -487,15 +487,15 @@ fn a_still_sticker_decodes_off_the_ui_thread_before_the_editor_opens(cx: &mut Te
 }
 
 fn adapt_pick(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> (
     Vec<StickerItem>,
     crate::ui::sticker_set_box::state::PickExisting,
 ) {
     use crate::ui::sticker_set_box::state::PickExisting;
-    use quill::sticker_set_box::SetKind;
-    use quill::telegram::envelope::StickerFormat;
+    use oxi::sticker_set_box::SetKind;
+    use oxi::telegram::envelope::StickerFormat;
     let pick = PickExisting {
         set_id: 78,
         kind: SetKind::Stickers,
@@ -520,7 +520,7 @@ fn adapt_pick(
 }
 
 fn choose(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     pick: crate::ui::sticker_set_box::state::PickExisting,
     item: &StickerItem,
@@ -589,7 +589,7 @@ fn the_later_pick_wins_when_the_earlier_decode_lands_last(cx: &mut TestAppContex
 #[gpui_kit::test]
 fn a_still_decoding_behind_a_later_animated_pick_opens_no_editor(cx: &mut TestAppContext) {
     use crate::ui::sticker_set_box::state::{PendingVideo, PickedFile};
-    use quill::telegram::envelope::StickerFormat;
+    use oxi::telegram::envelope::StickerFormat;
     let (app, _shell, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     let (items, pick) = adapt_pick(&app, vcx);
@@ -628,7 +628,7 @@ fn a_still_decoding_behind_a_later_animated_pick_opens_no_editor(cx: &mut TestAp
 
 #[gpui_kit::test]
 fn a_video_the_editor_cannot_take_closes_it_with_the_bad_video_toast(cx: &mut TestAppContext) {
-    use quill::sticker_set_box::SetKind;
+    use oxi::sticker_set_box::SetKind;
     let (app, shell, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     vcx.update(|window, cx| {
@@ -644,7 +644,7 @@ fn a_video_the_editor_cannot_take_closes_it_with_the_bad_video_toast(cx: &mut Te
     frames(vcx);
     assert!(app.read_with(vcx, |app, _| {
         app.composer_ui.send_box.video_editor.is_none()
-            && app.connection.status_note() == quill::sticker_video::BAD_VIDEO_NOTE
+            && app.connection.status_note() == oxi::sticker_video::BAD_VIDEO_NOTE
     }));
     assert!(shell.read_with(vcx, |shell, _| shell.open_dialog
         == Some(DialogKind::StickerSet)));
@@ -653,7 +653,7 @@ fn a_video_the_editor_cannot_take_closes_it_with_the_bad_video_toast(cx: &mut Te
 #[gpui_kit::test]
 fn a_chosen_video_still_downloading_opens_the_editor_when_it_arrives(cx: &mut TestAppContext) {
     use crate::ui::sticker_set_box::state::{PendingVideo, PickExisting, PickedFile};
-    use quill::sticker_set_box::SetKind;
+    use oxi::sticker_set_box::SetKind;
     let (app, shell, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     let pick = PickExisting {
@@ -721,8 +721,8 @@ fn a_chosen_video_still_downloading_opens_the_editor_when_it_arrives(cx: &mut Te
 #[gpui_kit::test]
 fn a_download_that_ends_without_the_file_ends_the_wait_with_a_note(cx: &mut TestAppContext) {
     use crate::ui::sticker_set_box::state::{PendingVideo, PickExisting, PickWait, PickedFile};
-    use quill::ids::FileId;
-    use quill::sticker_set_box::SetKind;
+    use oxi::ids::FileId;
+    use oxi::sticker_set_box::SetKind;
     let (app, _shell, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     let file_id = FileId(48_001);
@@ -767,8 +767,8 @@ fn a_download_that_ends_without_the_file_ends_the_wait_with_a_note(cx: &mut Test
 #[gpui_kit::test]
 fn a_pick_whose_download_sent_nothing_ends_the_wait_with_a_note(cx: &mut TestAppContext) {
     use crate::ui::sticker_set_box::state::{PendingVideo, PickExisting, PickWait, PickedFile};
-    use quill::ids::FileId;
-    use quill::sticker_set_box::SetKind;
+    use oxi::ids::FileId;
+    use oxi::sticker_set_box::SetKind;
     let (app, _shell, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     let file_id = FileId(48_002);
@@ -796,16 +796,16 @@ fn a_pick_whose_download_sent_nothing_ends_the_wait_with_a_note(cx: &mut TestApp
 #[gpui_kit::test]
 fn the_chooser_lists_saved_gifs_except_when_adapting(cx: &mut TestAppContext) {
     use crate::ui::sticker_set_box::state::PickExisting;
-    use quill::ids::FileId;
-    use quill::sticker_set_box::SetKind;
-    use quill::telegram::envelope::AnimationItem;
+    use oxi::ids::FileId;
+    use oxi::sticker_set_box::SetKind;
+    use oxi::telegram::envelope::AnimationItem;
     let (app, shell, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.stickers.gifs.saved_asked(quill::ids::RequestId(1));
+            session.stickers.gifs.saved_asked(oxi::ids::RequestId(1));
             session.stickers.gifs.saved_answered(
-                Some(quill::ids::RequestId(1)),
+                Some(oxi::ids::RequestId(1)),
                 vec![AnimationItem {
                     duration: 2,
                     width: 320,
@@ -813,7 +813,7 @@ fn the_chooser_lists_saved_gifs_except_when_adapting(cx: &mut TestAppContext) {
                     file_name: "dance.mp4".into(),
                     mime_type: "video/mp4".into(),
                     file_id: FileId(9_001),
-                    thumb: quill::telegram::envelope::Thumb::of(None, 0, 0, true),
+                    thumb: oxi::telegram::envelope::Thumb::of(None, 0, 0, true),
                     minithumbnail: None,
                 }],
             );
@@ -882,9 +882,9 @@ fn the_new_sticker_box_needs_an_emoji_and_takes_at_most_seven(cx: &mut TestAppCo
             .begin_create(super::state::CreateSticker {
                 video: None,
                 set_id: 78,
-                kind: quill::sticker_set_box::SetKind::Stickers,
+                kind: oxi::sticker_set_box::SetKind::Stickers,
                 path: std::path::PathBuf::from(crate::ui::demo::demo_thumb_png_path()),
-                format: quill::telegram::envelope::StickerFormat::Webp,
+                format: oxi::telegram::envelope::StickerFormat::Webp,
                 preview: None,
                 emojis: Vec::new(),
             });
@@ -900,7 +900,7 @@ fn the_new_sticker_box_needs_an_emoji_and_takes_at_most_seven(cx: &mut TestAppCo
     assert!(app.read_with(vcx, |app, _| app.sticker_box.editing.create().is_some()));
     assert_eq!(
         app.read_with(vcx, |app, _| app.connection.status_note().to_string()),
-        quill::sticker_set_box::EMOJI_REQUIRED_NOTE
+        oxi::sticker_set_box::EMOJI_REQUIRED_NOTE
     );
     // The first grid cell toggles its emoji on and off.
     vcx.update(|window, cx| window.click(("sticker-create-emoji", 0u64), cx));
@@ -935,7 +935,7 @@ fn the_new_sticker_box_needs_an_emoji_and_takes_at_most_seven(cx: &mut TestAppCo
             .editing
             .create()
             .map(|c| c.emojis.len())),
-        Some(quill::sticker_set_box::MAX_EMOJIS)
+        Some(oxi::sticker_set_box::MAX_EMOJIS)
     );
     frames(vcx);
     vcx.update(|window, cx| window.click("sticker-create-done", cx));
@@ -950,7 +950,7 @@ fn add_an_existing_sticker_opens_the_chooser_and_cancel_returns(cx: &mut TestApp
     let (app, shell, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
-        app.open_pick_existing(78, quill::sticker_set_box::SetKind::Stickers, false, cx);
+        app.open_pick_existing(78, oxi::sticker_set_box::SetKind::Stickers, false, cx);
     });
     frames(vcx);
     assert!(shell.read_with(vcx, |shell, _| shell.open_dialog
@@ -959,7 +959,7 @@ fn add_an_existing_sticker_opens_the_chooser_and_cancel_returns(cx: &mut TestApp
     let candidates = app.read_with(vcx, |app, _| {
         app.pick_candidates(super::state::PickExisting {
             set_id: 78,
-            kind: quill::sticker_set_box::SetKind::Stickers,
+            kind: oxi::sticker_set_box::SetKind::Stickers,
             adapt: false,
         })
     });
@@ -1000,8 +1000,8 @@ fn delete_for_myself_asks_with_the_set_title(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_set_less_sticker_message_lists_the_owned_sets_to_join(cx: &mut TestAppContext) {
-    use quill::ids::{ChatId, FileId, MessageId};
-    use quill::telegram::envelope::{MessageContent, StickerContent, StickerFormat};
+    use oxi::ids::{ChatId, FileId, MessageId};
+    use oxi::telegram::envelope::{MessageContent, StickerContent, StickerFormat};
     let (app, shell, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -1052,7 +1052,7 @@ fn a_set_less_sticker_message_lists_the_owned_sets_to_join(cx: &mut TestAppConte
 
 #[gpui_kit::test]
 fn the_set_box_fits_the_narrowest_window(cx: &mut TestAppContext) {
-    // 380 px is the smallest window Quill allows; the box and its grid are
+    // 380 px is the smallest window Oxiplane allows; the box and its grid are
     // wider than that by design and must shrink to it.
     let (_app, shell, mut vcx) = open_demo_sized(cx, 380., 600.);
     let vcx = &mut vcx;

@@ -3,17 +3,17 @@
 //! injected sessions: nothing connects, and every action that would talk to
 //! Telegram ends in the demo-mode note instead.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Bounds, Entity, Modifiers, Pixels, TestAppContext, VisualTestContext, point, px,
     size,
 };
-use quill::earn::{BoxSend, LinkBox, RevokeBox, SetupConfirm};
+use oxi::earn::{BoxSend, LinkBox, RevokeBox, SetupConfirm};
 
 const DEMO_NOTE: &str = "Demo mode: this needs a live session.";
 
@@ -29,7 +29,7 @@ fn frames(vcx: &mut VisualTestContext) {
 fn open_demo(
     cx: &mut TestAppContext,
     kind: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
@@ -37,8 +37,8 @@ fn open_demo(
     // Tall enough that a whole page is on screen.
     let handle = cx.open_window(size(px(1200.), px(2400.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -74,11 +74,11 @@ fn click(vcx: &mut VisualTestContext, selector: &'static str) {
     frames(vcx);
 }
 
-fn open_dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn open_dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
-fn note(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn note(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, _| app.connection.status_note().to_string())
 }
 
@@ -284,26 +284,26 @@ fn the_setup_button_stays_pinned_under_the_page(cx: &mut TestAppContext) {
     assert!(save.origin.y >= page.bottom());
 }
 
-fn park_a_join_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn park_a_join_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, _| {
         let Some(session) = app.demo_session.as_mut() else {
             return;
         };
-        session.payments.earn.recipients = quill::earn::Recipients::Loading {
+        session.payments.earn.recipients = oxi::earn::Recipients::Loading {
             waiting: Vec::new(),
             found: Vec::new(),
-            join: Some(quill::earn::JoinBox {
+            join: Some(oxi::earn::JoinBox {
                 bot_user_id: 5,
                 info: Default::default(),
-                recipient: quill::earn::EarnPeer::User(1),
+                recipient: oxi::earn::EarnPeer::User(1),
                 choose_recipient: true,
-                stage: quill::earn::JoinStage::Open,
+                stage: oxi::earn::JoinStage::Open,
             }),
         };
     });
 }
 
-fn parked_join_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn parked_join_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.demo_session
             .as_ref()
@@ -358,13 +358,13 @@ fn a_withdrawal_larger_than_the_balance_is_brought_down_to_it(cx: &mut TestAppCo
 
 #[gpui_kit::test]
 fn a_reopened_link_box_plays_its_icon_from_the_start(cx: &mut TestAppContext) {
-    use quill::earn::LinkIcon;
+    use oxi::earn::LinkIcon;
     let mut link = LinkBox::new(
         super::fixture::joined_program(),
-        quill::earn::EarnPeer::User(1),
+        oxi::earn::EarnPeer::User(1),
     );
     assert_eq!(link.icon, LinkIcon::Unseen);
-    let first = quill::clock::Instant::now();
+    let first = oxi::clock::Instant::now();
     link.note_drawn(first);
     link.note_drawn(first + std::time::Duration::from_secs(1));
     assert_eq!(link.icon, LinkIcon::Playing { since: first });

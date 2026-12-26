@@ -12,7 +12,7 @@ use super::{Authenticator, Control, CtapError, command};
 use crate::webauthn::options::{CreationOptions, RequestOptions, UserVerification};
 use ciborium::Value;
 
-/// What makeCredential returned that Quill keeps.
+/// What makeCredential returned that Oxiplane keeps.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MadeCredential {
     pub credential_id: Vec<u8>,

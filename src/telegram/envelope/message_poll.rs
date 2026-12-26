@@ -4,7 +4,7 @@ use crate::text::TextEntity;
 use serde_json::Value;
 
 /// `pollOption` (TDLib 1.8.68, `schema/td_api.tl:456`). `recent_voter_ids`
-/// and `is_being_chosen` are not kept — Quill renders the text, the picture,
+/// and `is_being_chosen` are not kept — Oxiplane renders the text, the picture,
 /// the bar, the count, and the chosen mark; `author` and `addition_date`
 /// feed the option menu's "Added by" row.
 /// Note: `id` is a string identifier for the option, while `setPollAnswer`

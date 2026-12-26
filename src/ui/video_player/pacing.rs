@@ -13,7 +13,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::super::frame_grid::{Cadence, ContentGrid};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::collections::VecDeque;
 use std::time::Duration;
 
@@ -248,7 +248,7 @@ pub(crate) fn request_policy(
 #[cfg(test)]
 mod tests {
     use super::{FrameRequest, PresentEstimator, request_policy};
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     fn hz(rate: f64) -> Duration {

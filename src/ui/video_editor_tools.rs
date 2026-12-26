@@ -6,16 +6,16 @@
 //! Flip live here too. The strip is `video_editor_timeline.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::video_editor::{VideoEditorDialog, palette};
 use super::video_editor_timeline::{Drag, StagePress};
 use super::video_player::{PlayState, Purpose, VideoPlayer, supported, video_frame};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::sticker_video::square_crop;
-use quill::video_edit::{Crop, quality_levels, turned_size};
-use quill::video_timeline::{CropArea, crop_dragged, crop_grab_at};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::sticker_video::square_crop;
+use oxi::video_edit::{Crop, quality_levels, turned_size};
+use oxi::video_timeline::{CropArea, crop_dragged, crop_grab_at};
 
 /// `photoEditorCropPointSize`: the corner brackets are twice this long.
 const BRACKET: f32 = 20.0;
@@ -32,7 +32,7 @@ const GRID_MS: u64 = 200;
 /// Decoded pictures are kept at most this large on their longer side.
 const PLAYER_EDGE: u32 = 2048;
 
-impl QuillApp {
+impl OxiApp {
     /// An encode failed (the tray, the edit box or a profile avatar): the
     /// editor is ready again with the line, and its looping preview comes
     /// back. The one failure transition every encode caller uses.
@@ -73,7 +73,7 @@ impl QuillApp {
             // A line that is already there (why an encode failed) says more
             // than this one, so it stays.
             Err(_) if editor.note().is_none() => {
-                editor.set_note(tr(keys::Q_AV_QUILL_CANT_PLAY_THIS_VIDEO).into());
+                editor.set_note(tr(keys::Q_AV_OXI_CANT_PLAY_THIS_VIDEO).into());
             }
             Err(_) => {}
         }
@@ -97,7 +97,7 @@ impl QuillApp {
             .is_some_and(|video| video.state() == PlayState::Failed)
         {
             editor.set_player(None);
-            editor.set_note(tr(keys::Q_AV_QUILL_CANT_PLAY_THIS_VIDEO).into());
+            editor.set_note(tr(keys::Q_AV_OXI_CANT_PLAY_THIS_VIDEO).into());
         }
         if !held && let Some(video) = editor.player().cloned() {
             match video.state() {

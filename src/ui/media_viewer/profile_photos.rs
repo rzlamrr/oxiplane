@@ -4,9 +4,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use quill::media_viewer::{PhotoHeaderOwner, profile_photo_header};
-use quill::state::{GalleryPhoto, PhotoActions, PhotoDelete, PhotoGallery, PhotoOwner};
-use quill::telegram::envelope::ChatKind;
+use oxi::media_viewer::{PhotoHeaderOwner, profile_photo_header};
+use oxi::state::{GalleryPhoto, PhotoActions, PhotoDelete, PhotoGallery, PhotoOwner};
+use oxi::telegram::envelope::ChatKind;
 
 /// The header and actions of the photo on screen.
 pub(in crate::ui) struct ProfilePhotoFacts {
@@ -17,7 +17,7 @@ pub(in crate::ui) struct ProfilePhotoFacts {
     revoke: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The gallery the viewer pages over and its entry on screen.
     fn viewer_gallery_photo(&self) -> Option<(PhotoGallery, GalleryPhoto)> {
         let owner = self.viewer.state.source().profile_owner()?;

@@ -1,23 +1,23 @@
 //! UI tests for the bot Menu button's command list, over the
 //! `ready-bot-chat` demo (a bot with /start, /help and /ping).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, EntityInputHandler, Focusable, TestAppContext, VisualTestContext, px, size,
 };
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -27,10 +27,10 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     for _ in 0..2 {
         vcx.update(|window, cx| window.render_frame(cx));
@@ -39,7 +39,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn set_text(app: &Entity<QuillApp>, cx: &mut VisualTestContext, text: &str) {
+fn set_text(app: &Entity<OxiApp>, cx: &mut VisualTestContext, text: &str) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.composer.update(cx, |input, cx| {
@@ -53,14 +53,14 @@ fn set_text(app: &Entity<QuillApp>, cx: &mut VisualTestContext, text: &str) {
     cx.run_until_parked();
 }
 
-fn press_menu(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn press_menu(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         app.update(cx, |app, cx| app.toggle_button_command_menu(window, cx));
     });
     cx.run_until_parked();
 }
 
-fn menu_commands(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<String> {
+fn menu_commands(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Vec<String> {
     app.update(cx, |app, cx| {
         app.command_menu_state(cx)
             .map(|(_, items)| items.iter().map(|item| item.command_text(false)).collect())
@@ -68,11 +68,11 @@ fn menu_commands(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<Stri
     })
 }
 
-fn composer_text(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> String {
+fn composer_text(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> String {
     app.read_with(cx, |app, cx| app.composer.read(cx).value().to_string())
 }
 
-fn last_sent(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<String> {
+fn last_sent(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<String> {
     app.read_with(cx, |app, _| {
         let session = app.session()?;
         let history = session.histories.get(&session.open_chat_id()?.0)?;
@@ -81,7 +81,7 @@ fn last_sent(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<Strin
             .values()
             .filter(|message| message.is_outgoing)
             .filter_map(|message| match &message.content {
-                quill::telegram::envelope::MessageContent::Text(text) => Some(text.text.clone()),
+                oxi::telegram::envelope::MessageContent::Text(text) => Some(text.text.clone()),
                 _ => None,
             })
             .next_back()

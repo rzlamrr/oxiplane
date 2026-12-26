@@ -188,7 +188,7 @@ fn read_all_in_thread<R: Read + Send + 'static>(mut pipe: R) -> io::Result<Reade
     let sink = Arc::clone(&bytes);
     let (tx, done) = mpsc::channel();
     std::thread::Builder::new()
-        .name("quill-child-output".into())
+        .name("oxi-child-output".into())
         .spawn(move || {
             let mut chunk = [0u8; 8192];
             loop {

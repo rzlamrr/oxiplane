@@ -21,13 +21,13 @@ use crate::ui::video_player::controls::{
 use crate::ui::video_player::{VideoPlayer, follow_live_slot, video_frame};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::slider::SliderState;
-use quill::calls::live_video::LiveSink;
-use quill::lang::format::split_bold;
-use quill::lang::{trn, trn_with};
-use quill::premium_hub::group_digits;
-use quill::state::ActiveGroupCall;
-use quill::state::{Session, unix_ms_now};
-use quill::telegram::envelope::ParsedGroupCallMessage;
+use oxi::calls::live_video::LiveSink;
+use oxi::lang::format::split_bold;
+use oxi::lang::{trn, trn_with};
+use oxi::premium_hub::group_digits;
+use oxi::state::ActiveGroupCall;
+use oxi::state::{Session, unix_ms_now};
+use oxi::telegram::envelope::ParsedGroupCallMessage;
 use std::rc::Rc;
 
 /// The story frame (the viewer's media box).
@@ -46,7 +46,7 @@ pub(super) fn sender_avatar(session: &Session, sender: MessageSender, size: f32)
     kit_avatar_element(&name, photo.map(std::path::Path::new), px(size))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The stream being watched when it is the story the viewer shows, not
     /// one playing on in Picture-in-Picture behind another story.
     pub(in crate::ui) fn live_story_shown(&self) -> Option<(ChatId, i32)> {

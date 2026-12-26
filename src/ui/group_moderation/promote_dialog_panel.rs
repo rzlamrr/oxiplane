@@ -1,9 +1,9 @@
 //! Methods moved out of `group_moderation.rs` to keep files under 1000 lines.
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Phase D3b: the promote member picker — search field, member rows
     /// (click to select; already-admin members are excluded), rights
     /// checkboxes, Promote / Cancel.

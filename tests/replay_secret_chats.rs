@@ -12,7 +12,7 @@ use replay_common::*;
 #[test]
 fn replay_secret_chat_lifecycle_states() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -44,8 +44,8 @@ fn replay_secret_chat_lifecycle_states() {
     assert!(peer.supported());
     assert!(peer.kind.gate_reason().is_none());
     assert!(peer.can_post());
-    assert_eq!(session.bot_user_id_for_chat(quill::ids::ChatId(32)), None);
-    assert!(session.bot_info_for_chat(quill::ids::ChatId(32)).is_none());
+    assert_eq!(session.bot_user_id_for_chat(oxi::ids::ChatId(32)), None);
+    assert!(session.bot_info_for_chat(oxi::ids::ChatId(32)).is_none());
 }
 
 /// Phase B1: a secret chat whose state has never been seen (e.g. loaded
@@ -55,7 +55,7 @@ fn replay_secret_chat_lifecycle_states() {
 #[test]
 fn replay_secret_chat_unknown_state_queues_get_secret_chat() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -95,7 +95,7 @@ fn replay_secret_chat_unknown_state_queues_get_secret_chat() {
 #[test]
 fn replay_secret_chat_pending_to_ready_to_closed() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(

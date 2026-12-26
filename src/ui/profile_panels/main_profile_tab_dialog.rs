@@ -1,13 +1,13 @@
 //! "Main tab" chooser on your own profile (`setMainProfileTab`).
-//! tdesktop picks the tab from the profile's tab strip; Quill lists the
+//! tdesktop picks the tab from the profile's tab strip; Oxiplane lists the
 //! choices in a dialog next to the other profile settings rows.
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
-use quill::profile_tab::ProfileTab;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::profile_tab::ProfileTab;
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn open_main_tab_dialog(&mut self, cx: &mut Context<Self>) {
         self.open_profile_dialog(ProfileDialog::MainTab);
         cx.notify();

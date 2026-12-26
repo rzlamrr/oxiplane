@@ -31,7 +31,7 @@ pub(crate) fn parse_chats_payload(
         // lines 10567/10570). Reading a mention or a reaction reports the
         // chat's new counter on `updateMessageMentionRead` /
         // `updateMessageUnreadReactions` instead (lines 10443/10450);
-        // Quill keeps no per-message unread flags, so both fold into the
+        // Oxiplane keeps no per-message unread flags, so both fold into the
         // chat counter (Telegram X `Tdlib.updateMessageMentionRead` /
         // `Tdlib.updateMessageUnreadReactions`).
         "updateChatUnreadMentionCount" | "updateMessageMentionRead" => Ok(EnvelopePayload::Chats(

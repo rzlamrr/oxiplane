@@ -1,13 +1,13 @@
-//! The Star reaction shows Quill's Star picture, and sending Stars bursts
+//! The Star reaction shows Oxiplane's Star picture, and sending Stars bursts
 //! around its chip (Telegram Desktop `animateReaction` on a paid add).
 
 use super::reaction_chip_tests::{bounds, open, play_for, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::topic_jump_tests::{FORUM, Forum};
 use gpui_kit::{Entity, Modifiers, TestAppContext, VisualTestContext, point, px};
-use quill::ids::{ChatId, MessageId};
-use quill::state::{MessageReactionOptions, MessageReactionsState, ReactionChoice};
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::{MessageReactionOptions, MessageReactionsState, ReactionChoice};
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::time::Duration;
@@ -18,21 +18,21 @@ const STAR: &str = "paid-reaction-star-9603";
 const BURST: &str = "paid-reaction-9603-around";
 
 /// TDLib's update: the message now has five Star reactions beside 👍.
-fn with_stars(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn with_stars(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let json = r#"{"@type":"updateMessageInteractionInfo","chat_id":11,"message_id":9603,"interaction_info":{"@type":"messageInteractionInfo","view_count":0,"forward_count":0,"reply_info":null,"reactions":{"@type":"messageReactions","reactions":[{"@type":"messageReaction","type":{"@type":"reactionTypePaid"},"total_count":5,"is_chosen":false,"used_sender_id":null,"recent_sender_ids":[]}],"are_tags":false,"paid_reactors":[],"can_get_added_reactions":false}}}"#;
-        let sink: Arc<dyn quill::diagnostics::DiagnosticSink> =
-            Arc::new(quill::diagnostics::MemorySink::new());
+        let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> =
+            Arc::new(oxi::diagnostics::MemorySink::new());
         let seq = std::sync::atomic::AtomicU64::new(session.last_seq);
-        let parsed = quill::telegram::client::copy_and_parse(json, &seq, &sink);
+        let parsed = oxi::telegram::client::copy_and_parse(json, &seq, &sink);
         session.apply(parsed.expect("an update"));
         cx.notify();
     });
     settle(app, vcx);
 }
 
-fn send_a_star(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn send_a_star(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.tap_paid_reaction(CHAT, MessageId(COUNTS), cx);
     });
@@ -56,10 +56,10 @@ fn the_star_chip_shows_the_star_picture_and_bursts_when_stars_are_sent(cx: &mut 
 
 #[gpui_kit::test]
 fn with_effects_off_sending_stars_stays_still(cx: &mut TestAppContext) {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let (app, mut vcx) = open(cx);
     with_stars(&app, &mut vcx);
-    quill::power_saving::set(quill::power_saving::Flag::ChatEffects.bit());
+    oxi::power_saving::set(oxi::power_saving::Flag::ChatEffects.bit());
     send_a_star(&app, &mut vcx);
     assert!(bounds(&mut vcx, STAR).is_some());
     assert!(bounds(&mut vcx, BURST).is_none());
@@ -79,7 +79,7 @@ fn an_unfocused_window_ends_the_star_burst(cx: &mut TestAppContext) {
 }
 
 /// The options TDLib answers for a chat that takes Star reactions.
-fn offer_stars(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn offer_stars(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         for message in 9_601..9_605 {

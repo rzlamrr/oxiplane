@@ -4,7 +4,7 @@ b6b55fef1e8636b540a6d016a4729ca8cdf2e60b), Copyright Twitter, Inc. and other
 contributors, licensed under CC-BY 4.0
 (https://creativecommons.org/licenses/by/4.0/).
 
-Changes by the Quill project: the flag SVGs were converted into a COLRv0
+Changes by the Oxiplane project: the flag SVGs were converted into a COLRv0
 OpenType font named "Quill Flags" (scripts/build-flag-font.py).
 
 The full license follows.

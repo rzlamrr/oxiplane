@@ -1,27 +1,27 @@
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::premium_hub::PremiumFeature;
-use quill::premium_hub::promo::{PreviewOpen, PromoPage};
-use quill::state::StoryStealthMode;
-use quill::stories_menu::StoryMenuAction;
+use oxi::ids::ChatId;
+use oxi::premium_hub::PremiumFeature;
+use oxi::premium_hub::promo::{PreviewOpen, PromoPage};
+use oxi::state::StoryStealthMode;
+use oxi::stories_menu::StoryMenuAction;
 
 const LEO: i64 = 105;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-story-viewer");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -49,16 +49,16 @@ fn click(vcx: &mut VisualTestContext, selector: &'static str) {
     frames(vcx);
 }
 
-fn dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
 fn now() -> i32 {
-    i32::try_from(quill::local_time::now_unix()).unwrap_or(0)
+    i32::try_from(oxi::local_time::now_unix()).unwrap_or(0)
 }
 
 fn seed(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     premium: bool,
     mode: StoryStealthMode,
@@ -73,16 +73,16 @@ fn seed(
     frames(vcx);
 }
 
-fn open_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, open_after: Option<ChatId>) {
+fn open_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, open_after: Option<ChatId>) {
     app.update(vcx, |app, cx| app.setup_story_stealth(open_after, cx));
     frames(vcx);
 }
 
-fn box_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn box_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.stories.stealth_box.is_some())
 }
 
-fn toast(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(Option<String>, String)> {
+fn toast(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<(Option<String>, String)> {
     app.read_with(vcx, |app, _| {
         app.stories.viewer_ui().stealth_toast.as_ref().map(|shown| {
             (
@@ -93,12 +93,12 @@ fn toast(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(Option<
     })
 }
 
-fn button_label(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn button_label(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, _| {
         let session = app.session().expect("session");
-        quill::story_stealth::StealthButton::of(
+        oxi::story_stealth::StealthButton::of(
             session.stories.stealth,
-            quill::local_time::now_unix(),
+            oxi::local_time::now_unix(),
             session.my_is_premium(),
             app.stories
                 .stealth_box
@@ -294,7 +294,7 @@ fn view_anonymously_on_a_tile_opens_the_stories_once_on(cx: &mut TestAppContext)
 #[gpui_kit::test]
 fn a_refused_activation_shows_its_reason_and_asks_again(cx: &mut TestAppContext) {
     use crate::ui::story_stealth_ui::StealthStage;
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     seed(&app, vcx, true, StoryStealthMode::default());
@@ -309,7 +309,7 @@ fn a_refused_activation_shows_its_reason_and_asks_again(cx: &mut TestAppContext)
                 let generation = session.account_generation;
                 session.requests.register(
                     generation,
-                    quill::state::RequestPurpose::ActivateStoryStealthMode,
+                    oxi::state::RequestPurpose::ActivateStoryStealthMode,
                     None,
                     None,
                 )
@@ -357,7 +357,7 @@ fn a_refused_activation_shows_its_reason_and_asks_again(cx: &mut TestAppContext)
 #[gpui_kit::test]
 fn a_lost_activation_request_leaves_activating(cx: &mut TestAppContext) {
     use crate::ui::story_stealth_ui::StealthStage;
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     seed(&app, vcx, true, StoryStealthMode::default());
@@ -393,7 +393,7 @@ fn the_frame_clock_runs_only_while_the_box_shows_a_countdown(cx: &mut TestAppCon
             frames(vcx);
         }
     }
-    fn clock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+    fn clock(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
         app.read_with(vcx, |app, _| app.frame.clock_running())
     }
     let (app, _shell, mut vcx) = new_app(cx);

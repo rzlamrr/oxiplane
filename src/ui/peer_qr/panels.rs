@@ -4,7 +4,7 @@
 //! (`PeerQrFreeController`) and the toast.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::card::hsla;
 use super::surface::rgba;
 use super::view_model::QrView;
@@ -14,16 +14,16 @@ use gpui_kit::component::*;
 use gpui_kit::gpui::Size as ItemSize;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::peer_qr::color::{Rgb, contrast};
-use quill::peer_qr::free::{FreeMenuItem, FreeMode};
-use quill::peer_qr::layout::{
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::peer_qr::color::{Rgb, contrast};
+use oxi::peer_qr::free::{FreeMenuItem, FreeMode};
+use oxi::peer_qr::layout::{
     BOX_WIDTH, BUTTON, BUTTON_SKIP, PANEL_MARGIN, PANEL_PADDING, PANEL_RADIUS, PILL_HEIGHT,
     SWATCH_SKIP, content_in, swatch_size,
 };
-use quill::peer_qr::link::countdown_text;
-use quill::peer_qr::pattern::Rect;
-use quill::peer_qr::state::{QrAction, QrPanel, QrToast};
+use oxi::peer_qr::link::countdown_text;
+use oxi::peer_qr::pattern::Rect;
+use oxi::peer_qr::state::{QrAction, QrPanel, QrToast};
 use std::rc::Rc;
 use std::sync::OnceLock;
 
@@ -45,7 +45,7 @@ const HAIRLINE_ALPHA: f32 = 0.15;
 fn emoji_list() -> &'static [&'static str] {
     static LIST: OnceLock<Vec<&'static str>> = OnceLock::new();
     LIST.get_or_init(|| {
-        quill::emoji_catalog::catalog()
+        oxi::emoji_catalog::catalog()
             .map(|entry| entry.emoji)
             .collect()
     })
@@ -81,7 +81,7 @@ pub(super) fn toast_text(toast: &QrToast) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The glass growing out of the island, `rect` for this frame, with
     /// the panel's content fading in once it has room.
     pub(super) fn qr_panel(
@@ -161,8 +161,8 @@ impl QuillApp {
             .children(view.swatches.iter().map(|swatch| {
                 let key = swatch.key;
                 let id = match key {
-                    quill::peer_qr::appearance::SwatchKey::Default => -1,
-                    quill::peer_qr::appearance::SwatchKey::Backdrop(id) => i64::from(id),
+                    oxi::peer_qr::appearance::SwatchKey::Default => -1,
+                    oxi::peer_qr::appearance::SwatchKey::Backdrop(id) => i64::from(id),
                 };
                 let selected = chosen == Some(key);
                 let hairline = [swatch.center, swatch.edge]
@@ -226,7 +226,7 @@ impl QuillApp {
             cx.entity(),
             "peer-qr-emoji-grid",
             sizes,
-            move |_this: &mut QuillApp, range, _window, cx| {
+            move |_this: &mut OxiApp, range, _window, cx| {
                 range
                     .map(|row| {
                         let start = row * EMOJI_COLUMNS;

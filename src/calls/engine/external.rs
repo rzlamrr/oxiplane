@@ -1,4 +1,4 @@
-//! External capture sources: Quill captures the microphone and the screen
+//! External capture sources: Oxiplane captures the microphone and the screen
 //! itself and hands the engine ready frames; the call library opens no
 //! audio device and no screen. Design: `docs/decisions/call-capture.md`.
 //!
@@ -78,7 +78,7 @@ pub fn external_capture_enabled() -> bool {
     cfg!(feature = "ui")
 }
 
-/// Whether calls can send a screen: only where Quill has a screen backend
+/// Whether calls can send a screen: only where Oxiplane has a screen backend
 /// (macOS, Windows and Linux, `calls::capture::screen`).
 pub fn external_screen_capture_enabled() -> bool {
     external_capture_enabled()

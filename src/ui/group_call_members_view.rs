@@ -5,10 +5,10 @@
 //! are in the call.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::frame_clock::{follow_app, trace_slice_render};
 use gpui_kit::*;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::ops::Range;
 
 pub(super) const ROW_HEIGHT: f32 = 56.;
@@ -31,12 +31,12 @@ pub(super) struct RowsPlace {
 }
 
 pub(super) struct GroupCallMembers {
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     _observe: Subscription,
 }
 
 impl GroupCallMembers {
-    pub(super) fn new(owner: &Entity<QuillApp>, cx: &mut Context<Self>) -> Self {
+    pub(super) fn new(owner: &Entity<OxiApp>, cx: &mut Context<Self>) -> Self {
         Self {
             owner: owner.downgrade(),
             _observe: follow_app(owner, cx),
@@ -55,7 +55,7 @@ impl Render for GroupCallMembers {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Which of `count` rows the scrolled list shows now. A cached view
     /// renders during prepaint, after the area's own layout, so the
     /// numbers are this frame's.

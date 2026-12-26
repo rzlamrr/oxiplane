@@ -5,16 +5,16 @@
 
 use super::tests::{Harness, OTHER, new_app};
 use crate::ui::actions::LockApp;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::media_panel::PanelTab;
 use gpui_kit::{AnyWindowHandle, AppContext, Context, TestAppContext, point, px};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 fn scoped<R>(
     h: &Harness,
     chat: Option<ChatId>,
     cx: &mut TestAppContext,
-    f: impl FnOnce(&mut QuillApp, &mut Context<QuillApp>) -> R,
+    f: impl FnOnce(&mut OxiApp, &mut Context<OxiApp>) -> R,
 ) -> R {
     h.app
         .update(cx, |app, cx| app.in_window_scope(chat, cx, f))
@@ -28,7 +28,7 @@ fn render(handle: AnyWindowHandle, cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn lock_from_a_chat_window_locks_quill(cx: &mut TestAppContext) {
+fn lock_from_a_chat_window_locks_oxi(cx: &mut TestAppContext) {
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
     h.settle(cx);
@@ -151,8 +151,8 @@ fn each_window_scrolls_its_own_subsection_tabs(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn each_saved_view_has_its_own_history_key(cx: &mut TestAppContext) {
-    use quill::state::{SavedSublistView, SavedTagSearch, TopicHistory};
-    use quill::telegram::envelope::ReactionType;
+    use oxi::state::{SavedSublistView, SavedTagSearch, TopicHistory};
+    use oxi::telegram::envelope::ReactionType;
     let h = new_app(cx);
     let scopes = h.app.update(cx, |app, _| {
         let mut scopes = Vec::new();
@@ -245,8 +245,8 @@ fn each_window_owns_the_timer_of_its_typed_chat_search(cx: &mut TestAppContext) 
 /// the sublist's own rows, not the main Saved history.
 #[gpui_kit::test]
 fn a_saved_sublist_selection_reads_the_sublists_rows(cx: &mut TestAppContext) {
-    use quill::ids::MessageId;
-    use quill::state::{SavedSublistView, TopicHistory};
+    use oxi::ids::MessageId;
+    use oxi::state::{SavedSublistView, TopicHistory};
     let h = new_app(cx);
     let (shown, selectable, sending, main_shown) = h.app.update(cx, |app, _| {
         let Some(session) = app.demo_session.as_mut() else {

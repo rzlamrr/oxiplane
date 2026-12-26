@@ -1,4 +1,4 @@
-//! Input events that `QUILL_DEMO_CLICK` steps send to a screenshot demo.
+//! Input events that `OXI_DEMO_CLICK` steps send to a screenshot demo.
 #![cfg(feature = "demo-capture")]
 
 use std::time::Duration;
@@ -9,18 +9,18 @@ use gpui_kit::gpui::{
     ScrollDelta, ScrollEvent, TouchPhase, point, px,
 };
 
-/// Runs the `QUILL_DEMO_CLICK=step[;step…]` script against the demo window,
+/// Runs the `OXI_DEMO_CLICK=step[;step…]` script against the demo window,
 /// one step at a time; does nothing when the variable is unset.
 ///
 /// Through the untyped handle: the typed one leases the root view while the
 /// event dispatches, and a handler reading it (a kit button) panicked.
 pub(crate) async fn run_steps(demo_window: AnyWindowHandle, cx: &mut AsyncApp) {
-    let Ok(script) = std::env::var("QUILL_DEMO_CLICK") else {
+    let Ok(script) = std::env::var("OXI_DEMO_CLICK") else {
         return;
     };
-    // `QUILL_DEMO_CLICK_LOG=path` records when each step ran
+    // `OXI_DEMO_CLICK_LOG=path` records when each step ran
     // (Unix ms), so a recording can be lined up with it.
-    let mut step_log = std::env::var_os("QUILL_DEMO_CLICK_LOG").and_then(|path| {
+    let mut step_log = std::env::var_os("OXI_DEMO_CLICK_LOG").and_then(|path| {
         std::fs::OpenOptions::new()
             .create(true)
             .append(true)
@@ -30,8 +30,8 @@ pub(crate) async fn run_steps(demo_window: AnyWindowHandle, cx: &mut AsyncApp) {
     for step in script.split(';') {
         if let Some(log) = step_log.as_mut() {
             use std::io::Write;
-            let now = quill::clock::SystemTime::now()
-                .duration_since(quill::clock::UNIX_EPOCH)
+            let now = oxi::clock::SystemTime::now()
+                .duration_since(oxi::clock::UNIX_EPOCH)
                 .map(|d| d.as_millis())
                 .unwrap_or_default();
             let _ = writeln!(log, "{now} {}", step.trim());

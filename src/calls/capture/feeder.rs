@@ -328,7 +328,7 @@ impl CaptureFeeder {
         let stats = Arc::new(FeederStats::default());
         let worker = {
             let (mode, stats, sink) = (mode.clone(), stats.clone(), sink.clone());
-            crate::thread_guard::spawn_guarded("quill-call-feeder", move || {
+            crate::thread_guard::spawn_guarded("oxi-call-feeder", move || {
                 run(&sink, sender.as_ref(), &mode, &stats);
             })?
         };
@@ -444,7 +444,7 @@ impl Forwarder {
                     .is_none_or(|at| at.elapsed() >= ERROR_LOG_EVERY)
                 {
                     self.last_log = Some(Instant::now());
-                    eprintln!("quill: call capture: {text}");
+                    eprintln!("oxi: call capture: {text}");
                 }
                 *stats.last_error.lock_or_recover() = Some(text);
             }

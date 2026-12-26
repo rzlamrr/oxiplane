@@ -17,7 +17,7 @@ pub(crate) struct AccountUi {
 }
 
 impl AccountUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         Self {
             accounts: AccountsUiState::new(window, cx),
             passcode: super::passcode::PasscodeUi::new(window, cx),
@@ -41,7 +41,7 @@ pub(crate) struct AccountBoxes {
 }
 
 /// The account notice the user has open. It ends with its box, and with
-/// the condition that asked for it (`QuillApp::drain_account_notices`).
+/// the condition that asked for it (`OxiApp::drain_account_notices`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) enum OpenNotice {
     #[default]
@@ -63,7 +63,7 @@ impl OpenNotice {
 }
 
 impl AccountBoxes {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         Self {
             lifecycle: AccountLifecycleState::new(window, cx),
             notice: OpenNotice::None,

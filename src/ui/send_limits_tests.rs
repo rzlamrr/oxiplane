@@ -1,42 +1,42 @@
 //! A user who accepts no voice or video messages (tdesktop
 //! `VoiceMessagesForbidden`): the record button is drawn forbidden and a
 //! click names the refusal instead of starting a recording. On a demo
-//! `QuillApp` (gpui-kit's test support needs the `demo-capture` feature).
+//! `OxiApp` (gpui-kit's test support needs the `demo-capture` feature).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::send_button::SendButtonKind;
-use quill::send_rights::SendKind;
+use oxi::ids::ChatId;
+use oxi::send_button::SendButtonKind;
+use oxi::send_rights::SendKind;
 
 /// "Demo chat A", the private chat with user 11.
 const CHAT: ChatId = ChatId(11);
 
-fn new_app(cx: &mut TestAppContext, kind: &str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, kind: &str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(kind);
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("demo app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("demo app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, cx| window.render_frame(cx));
     vcx.run_until_parked();
     (app, vcx)
 }
 
-fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.select_listed_chat(CHAT, window, cx);
     });

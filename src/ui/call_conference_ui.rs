@@ -7,18 +7,18 @@
 //!   who else joined, Decline or Join.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::call_panel::{CallPhase, CallSnap};
 use super::link_info_boxes::finish;
 use super::screen_chooser::bold_marked;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with, trn_with};
-use quill::state::{CallSummary, Session};
+use oxi::lang::{keys, tr, tr_with, trn_with};
+use oxi::state::{CallSummary, Session};
 
 /// The call window's key for a ringing invitation: never a call id (those
 /// are positive), and stable for the invitation's chat and message, so
@@ -77,7 +77,7 @@ fn joined_line(names: &[String]) -> Option<String> {
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     fn user_name(&self, user_id: i64) -> String {
         self.session()
             .and_then(|session| session.user(user_id))
@@ -90,7 +90,7 @@ impl QuillApp {
         let session = self.session()?;
         let invite = session.calls.conference_invite.clone()?;
         let photo = session.user_photo_path(invite.user_id).and_then(|path| {
-            quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+            oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
         });
         let others: Vec<String> = invite
             .others
@@ -160,7 +160,7 @@ impl QuillApp {
             .calls
             .invite_results()
             .filter(|r| r.is_done() && r.group_call_id == current)?;
-        let text = quill::state::conference_invite_toast(results, |user_id| {
+        let text = oxi::state::conference_invite_toast(results, |user_id| {
             session
                 .user(user_id)
                 .map(|user| user.first_name.clone())
@@ -198,7 +198,7 @@ impl QuillApp {
     /// (tdesktop's invite box for a conference starts with the link).
     pub(super) fn conference_link_row(
         &self,
-        call: &quill::state::ActiveGroupCall,
+        call: &oxi::state::ActiveGroupCall,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         if !call.is_conference() || call.invite_link.is_empty() {
@@ -253,7 +253,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Join Group Call" on a conference call's link.
     fn join_conference_link(&mut self, cx: &mut Context<Self>) {
         let Some(link) = self.call_boxes.conference_link.take() else {
@@ -274,13 +274,13 @@ impl QuillApp {
 
     /// tdesktop's confirmation for a call link (`lng_confcall_join_*`).
     pub(super) fn build_conference_link_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ConferenceLink, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ConferenceLink, |this, _, cx| {
                 this.call_boxes.conference_link = None;
                 cx.notify();
             });
@@ -329,7 +329,7 @@ crate::ui::shell::register_dialogs! {
     ConferenceLink => DialogSpec::new(
         2961,
         |app| app.call_boxes.conference_link.is_some(),
-        QuillApp::build_conference_link_dialog,
+        OxiApp::build_conference_link_dialog,
     )
     .close(|app, _, cx| {
             app.call_boxes.conference_link = None;
@@ -340,7 +340,7 @@ crate::ui::shell::register_dialogs! {
 /// A conference call's encryption under its title (tdesktop
 /// `lng_confcall_e2e_badge_small` and the emoji it shows once verified):
 /// the four emoji every participant should see the same.
-pub(super) fn e2e_badge(call: &quill::state::ActiveGroupCall) -> Option<AnyElement> {
+pub(super) fn e2e_badge(call: &oxi::state::ActiveGroupCall) -> Option<AnyElement> {
     if !call.is_conference() {
         return None;
     }

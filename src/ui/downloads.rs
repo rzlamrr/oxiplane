@@ -1,7 +1,7 @@
 //! media download queue panel.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_media::{download_display_name, format_bytes};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -9,9 +9,9 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, FileId};
-use quill::lang::{keys, tr, tr_with};
-use quill::platform::OsOpen;
+use oxi::ids::{ChatId, FileId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::platform::OsOpen;
 
 /// Which list a downloads-manager row is in: one value, so a row is never
 /// both running and failed.
@@ -22,7 +22,7 @@ pub(super) enum DownloadRowKind {
     Recent,
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn request_media_download(
         &mut self,
         file_id: FileId,
@@ -61,7 +61,7 @@ impl QuillApp {
         &mut self,
         file_id: FileId,
         sponsored: Option<(ChatId, i64)>,
-        target: Option<quill::state::SaveTarget>,
+        target: Option<oxi::state::SaveTarget>,
         cx: &mut Context<Self>,
     ) {
         if file_id.0 == 0 {
@@ -149,7 +149,7 @@ impl QuillApp {
         }
     }
 
-    /// Preview a downloaded file with native Quick Look (`QuillApp::preview_file`).
+    /// Preview a downloaded file with native Quick Look (`OxiApp::preview_file`).
     pub(super) fn preview_downloaded_file(
         &mut self,
         file_id: FileId,
@@ -590,7 +590,7 @@ impl QuillApp {
         let chat_tag = session
             .as_ref()
             .and_then(|s| s.media.downloads.chat_of(file_id))
-            .map(|chat| quill::agent::ui_driver::redact::chat_tag(chat.0));
+            .map(|chat| oxi::agent::ui_driver::redact::chat_tag(chat.0));
         div()
             .id(("download-row", file_id as u64))
             .role(gpui_kit::Role::Group)

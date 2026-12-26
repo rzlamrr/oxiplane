@@ -1,10 +1,10 @@
 //! The business bot manage bar above a private chat's history (tdesktop
 //! `BusinessBotStatus`): the bot's photo and name, a status line, a
 //! "Stop" / "Start" button and a menu with "Manage bot" and "Remove bot from
-//! this chat". The state and texts live in `quill::business_bot_bar`.
+//! this chat". The state and texts live in `oxi::business_bot_bar`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::*;
 use crate::ui::status_note::StatusNote;
@@ -13,10 +13,10 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// The bar for the open chat, or `None` when no bot manages it.
     pub(super) fn business_bot_bar_view(
         &self,

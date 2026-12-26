@@ -7,12 +7,12 @@
 
 use super::pip::{open_pip_on, pip_of, pip_player, settle};
 use super::{Script, calls};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AppContext as _, Entity, TestAppContext, VisualContext as _, VisualTestContext};
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::{AccountKey, ChatId, FileId, MessageId};
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::{AccountKey, ChatId, FileId, MessageId};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -26,9 +26,9 @@ fn ready_script() -> Rc<RefCell<Script>> {
 }
 
 /// Apply a TDLib update to the demo session.
-fn apply_json(app: &mut QuillApp, json: &str) {
+fn apply_json(app: &mut OxiApp, json: &str) {
     let sink: Arc<dyn DiagnosticSink> = app.demo_ui.sink.clone();
-    let owned = quill::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink)
+    let owned = oxi::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink)
         .expect("a valid update");
     app.demo_session
         .as_mut()
@@ -38,7 +38,7 @@ fn apply_json(app: &mut QuillApp, json: &str) {
 
 /// The chat's loaded history window moves away (paging, a jump to a
 /// date or a reply): its messages leave memory without being deleted.
-fn unload_history(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn unload_history(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(history) = app
             .demo_session
@@ -52,12 +52,12 @@ fn unload_history(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     settle(vcx);
 }
 
-fn pip_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn pip_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.viewer.pip.is_some())
 }
 
 /// Click the window's back-to-viewer button.
-fn enlarge(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, cx: &mut TestAppContext) {
+fn enlarge(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, cx: &mut TestAppContext) {
     let (window, view) = pip_of(app, vcx);
     drop(view);
     let mut pip = VisualTestContext::from_window(window.into(), cx);
@@ -115,7 +115,7 @@ fn back_to_the_viewer_works_when_the_message_is_no_longer_loaded(cx: &mut TestAp
 }
 
 #[gpui_kit::test]
-fn locking_quill_closes_pip_without_a_main_window_render(cx: &mut TestAppContext) {
+fn locking_oxi_closes_pip_without_a_main_window_render(cx: &mut TestAppContext) {
     let script = ready_script();
     let (app, mut vcx, player) = open_pip_on(cx, &script, |_| {}, MessageId(204), 0);
     drop(player);
@@ -236,7 +236,7 @@ fn switching_accounts_keeps_pip_and_its_own_logout_closes_it(cx: &mut TestAppCon
 
 /// A bought paid-media album (message 205) with two videos, files 98 and
 /// 99, both the demo clip.
-fn album(app: &mut QuillApp) {
+fn album(app: &mut OxiApp) {
     let path = demo_media_allowlist()
         .join("demo-clip-12s.mp4")
         .to_string_lossy()

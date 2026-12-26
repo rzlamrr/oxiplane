@@ -1,8 +1,8 @@
-//! Quill's live host against the real `quill-webview --carrier` and a
+//! Oxiplane's live host against the real `oxi-webview --carrier` and a
 //! local echo page. Needs a desktop session and a debug helper build:
 //!
-//! `cargo build -p quill-webview && QUILL_CARRIER_HELPER=target/debug/quill-webview
-//!  QUILL_WEBVIEW_CARRIER_LOOPBACK=1 cargo test --no-default-features --lib
+//! `cargo build -p oxi-webview && OXI_CARRIER_HELPER=target/debug/oxi-webview
+//!  OXI_WEBVIEW_CARRIER_LOOPBACK=1 cargo test --no-default-features --lib
 //!  helper_live -- --ignored`
 use super::helper::{Capability, HelperCarrierHost, HelperConfig};
 use super::*;
@@ -139,9 +139,9 @@ fn a_page_that_never_relays_fails_after_some_keep_alives() {
 }
 
 #[test]
-#[ignore = "needs a desktop session and QUILL_CARRIER_HELPER"]
+#[ignore = "needs a desktop session and OXI_CARRIER_HELPER"]
 fn helper_live_relay_round_trip() {
-    let program = std::env::var_os("QUILL_CARRIER_HELPER").expect("QUILL_CARRIER_HELPER");
+    let program = std::env::var_os("OXI_CARRIER_HELPER").expect("OXI_CARRIER_HELPER");
     let port = serve();
     let origin = format!("http://127.0.0.1:{port}");
     let data_dir = crate::scratch::process_dir("helper-live").join("carrier");
@@ -199,9 +199,9 @@ fn helper_live_relay_round_trip() {
 }
 
 #[test]
-#[ignore = "needs a desktop session and QUILL_CARRIER_HELPER"]
+#[ignore = "needs a desktop session and OXI_CARRIER_HELPER"]
 fn helper_live_capability_check_passes() {
-    let program = std::env::var_os("QUILL_CARRIER_HELPER").expect("QUILL_CARRIER_HELPER");
+    let program = std::env::var_os("OXI_CARRIER_HELPER").expect("OXI_CARRIER_HELPER");
     let data_dir = crate::scratch::process_dir("helper-live").join("probe");
     let started = Instant::now();
     assert_eq!(

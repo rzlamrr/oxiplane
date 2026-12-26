@@ -9,7 +9,7 @@ use crate::proxy::{ProxyEntry, ProxyState};
 
 /// The value shown on the "Connection type" row. tdesktop shows
 /// "Default (…used)" / "{transport} with proxy"; TDLib does not expose the
-/// transport, so Quill shows the mode and, with a proxy, the endpoint.
+/// transport, so Oxiplane shows the mode and, with a proxy, the endpoint.
 pub fn connection_type_label(state: &ProxyState, connected: bool) -> String {
     match state.enabled() {
         None if connected => "Default".into(),

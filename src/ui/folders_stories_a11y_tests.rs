@@ -9,7 +9,7 @@
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::{ChatListFilter, QuillApp};
+use crate::ui::app::{ChatListFilter, OxiApp};
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::chat_ui_state::A11yFocus;
 use crate::ui::folder_extras::FolderTabTarget;
@@ -18,7 +18,7 @@ use crate::ui::frame_clock::take_slice_renders;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::media_panel::PanelTab;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::accesskit::{HasPopup, Role};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
@@ -27,10 +27,10 @@ use gpui_kit::{
     MouseButton, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase, VisualTestContext, point,
     px, size,
 };
-use quill::folder_icons::{FolderTabsMode, FolderTabsView};
-use quill::ids::{ChatId, RequestId};
-use quill::telegram::OwnedEnvelope;
-use quill::telegram::envelope::parse_envelope;
+use oxi::folder_icons::{FolderTabsMode, FolderTabsView};
+use oxi::ids::{ChatId, RequestId};
+use oxi::telegram::OwnedEnvelope;
+use oxi::telegram::envelope::parse_envelope;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
@@ -42,7 +42,7 @@ fn frames(vcx: &mut VisualTestContext) {
 }
 
 /// Choose a tab as a click on it does; the focus stays where it is.
-fn show_slot(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, kind: FolderSlotKind) {
+fn show_slot(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, kind: FolderSlotKind) {
     app.update(vcx, |app, cx| app.select_folder_slot(kind, cx));
     frames(vcx);
 }
@@ -72,8 +72,8 @@ fn open_demo(
     cx: &mut TestAppContext,
     width: f32,
     height: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::lang::isolate_thread();
+) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::lang::isolate_thread();
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -81,12 +81,12 @@ fn open_demo(
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app entity");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app entity");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, _| window.activate_window());
     app.update(&mut vcx, |app, _| app.frame.sidebar.pin());
@@ -105,7 +105,7 @@ fn draw_a11y_tree(vcx: &mut VisualTestContext) -> A11yTreeSnapshot {
     })
 }
 
-fn apply_json(session: &mut quill::state::Session, seq: &AtomicU64, json: &str) {
+fn apply_json(session: &mut oxi::state::Session, seq: &AtomicU64, json: &str) {
     let n = seq.fetch_add(1, Ordering::Relaxed) + 1;
     let envelope = parse_envelope(json).expect("valid test TDLib JSON");
     session.apply(OwnedEnvelope {
@@ -115,7 +115,7 @@ fn apply_json(session: &mut quill::state::Session, seq: &AtomicU64, json: &str) 
     });
 }
 
-fn seed_folders_and_badges(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, count: usize) {
+fn seed_folders_and_badges(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, count: usize) {
     let seq = AtomicU64::new(71_000);
     app.update_in(vcx, |app, _, cx| {
         app.chat_prefs.show_newsfeed = true;
@@ -159,7 +159,7 @@ fn seed_folders_and_badges(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, 
 }
 
 fn seed_stories(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     posters: &[(i64, i32, i32, bool, bool)],
 ) {
@@ -254,7 +254,7 @@ fn swipe(
     frames(vcx);
 }
 
-fn tray_focused(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn tray_focused(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     vcx.update(|window, cx| {
         app.read(cx)
             .stories
@@ -266,7 +266,7 @@ fn tray_focused(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
 
 #[gpui_kit::test]
 fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-m4-folder-tabs");
+    let _prefs = own_appearance_prefs("oxi-m4-folder-tabs");
     let (app, mut vcx) = open_demo(cx, 1100., 800.);
     let vcx = &mut vcx;
     seed_folders_and_badges(&app, vcx, 10);
@@ -323,7 +323,7 @@ fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppCont
     // test overflow scroll (`End` / `Home`) + `Shift+F10` context menu.
     let tree = draw_a11y_tree(vcx);
     let group = find_node(&tree, |n| {
-        n.tag.as_deref() == Some(quill::agent::ui_driver::redact::PART_FOLDERS)
+        n.tag.as_deref() == Some(oxi::agent::ui_driver::redact::PART_FOLDERS)
     })
     .expect("PART_FOLDERS group");
     assert_eq!(group.role, Role::Group);
@@ -577,7 +577,7 @@ fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppCont
     });
     frames(vcx);
 
-    // RTL check for `QuillApp::folder_tabs()`: overflow scroll (`End`/`Home`),
+    // RTL check for `OxiApp::folder_tabs()`: overflow scroll (`End`/`Home`),
     // logical `Left` navigation, and `Shift+F10` menu anchor inside the strip
     // viewport, always restoring `LayoutDirection::Ltr` afterward.
     vcx.update(|_, cx| gpui_kit::base::LayoutDirection::Rtl.set_global(cx));
@@ -647,7 +647,7 @@ fn folder_tabs_a11y_labels_overflow_scroll_and_context_menu(cx: &mut TestAppCont
 
 #[gpui_kit::test]
 fn folder_rail_vertical_tabs_scroll_labels_and_context_menu(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-m4-folder-rail");
+    let _prefs = own_appearance_prefs("oxi-m4-folder-rail");
     // Short window so 12+ vertical rail items genuinely overflow.
     let (app, mut vcx) = open_demo(cx, 1100., 360.);
     let vcx = &mut vcx;
@@ -668,7 +668,7 @@ fn folder_rail_vertical_tabs_scroll_labels_and_context_menu(cx: &mut TestAppCont
     .expect("vertical Chat folders TabList");
     assert_eq!(
         tablist.tag.as_deref(),
-        Some(quill::agent::ui_driver::redact::PART_FOLDERS)
+        Some(oxi::agent::ui_driver::redact::PART_FOLDERS)
     );
     // 12 folders + All + Newsfeed = 14 slots.
     assert_eq!(tablist.size_of_set, Some(14));
@@ -889,7 +889,7 @@ fn folder_rail_vertical_tabs_scroll_labels_and_context_menu(cx: &mut TestAppCont
 
 #[gpui_kit::test]
 fn story_compact_keyboard_expand_escape_round_trip_and_mouse_invariance(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-m4-story-compact");
+    let _prefs = own_appearance_prefs("oxi-m4-story-compact");
     let (app, mut vcx) = open_demo(cx, 1100., 800.);
     let vcx = &mut vcx;
     // 12 posters: 2 unseen + 10 seen -> overflows `#story-tray` so `End` ->
@@ -1113,7 +1113,7 @@ fn story_compact_keyboard_expand_escape_round_trip_and_mouse_invariance(cx: &mut
 
 #[gpui_kit::test]
 fn story_tray_nav_prerender_scroll_replay_actions_and_menu(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-m4-story-tray");
+    let _prefs = own_appearance_prefs("oxi-m4-story-tray");
     let (app, mut vcx) = open_demo(cx, 1100., 800.);
     let vcx = &mut vcx;
     // 12 peer posters -> 13 tiles including "My Story", overflowing `#story-tray`.
@@ -1141,7 +1141,7 @@ fn story_tray_nav_prerender_scroll_replay_actions_and_menu(cx: &mut TestAppConte
     })
     .expect("horizontal Stories Toolbar");
     let chat_rows = find_node(&tree, |n| {
-        n.tag.as_deref() == Some(quill::agent::ui_driver::redact::PART_ROWS)
+        n.tag.as_deref() == Some(oxi::agent::ui_driver::redact::PART_ROWS)
     })
     .expect("#chat-rows node");
     let common_parent = tree
@@ -1491,7 +1491,7 @@ fn story_tray_nav_prerender_scroll_replay_actions_and_menu(cx: &mut TestAppConte
 
 #[gpui_kit::test]
 fn story_tray_mouse_clicks_on_scrolled_unfocused_tray_do_not_snap_scroll(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-m4-story-mouse-click");
+    let _prefs = own_appearance_prefs("oxi-m4-story-mouse-click");
     let (app, mut vcx) = open_demo(cx, 1100., 800.);
     let vcx = &mut vcx;
     let posters: Vec<(i64, i32, i32, bool, bool)> = (0..12)
@@ -1610,7 +1610,7 @@ fn story_tray_mouse_clicks_on_scrolled_unfocused_tray_do_not_snap_scroll(cx: &mu
 
 #[gpui_kit::test]
 fn story_tray_scroll_culls_on_frame0_and_hands_focus_to_chat_rows(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-m4-story-scroll-collapse");
+    let _prefs = own_appearance_prefs("oxi-m4-story-scroll-collapse");
     let (app, mut vcx) = open_demo(cx, 1100., 600.);
     let vcx = &mut vcx;
     seed_stories(
@@ -1659,7 +1659,7 @@ fn story_tray_scroll_culls_on_frame0_and_hands_focus_to_chat_rows(cx: &mut TestA
     );
     assert!(
         app.read_with(vcx, |app, _| {
-            app.chat_list_scroll_top() >= quill::stories_strip::FULL_HEIGHT
+            app.chat_list_scroll_top() >= oxi::stories_strip::FULL_HEIGHT
         }),
         "End in #chat-rows must scroll past FULL_HEIGHT on Frame 0"
     );
@@ -1778,7 +1778,7 @@ fn story_tray_scroll_culls_on_frame0_and_hands_focus_to_chat_rows(cx: &mut TestA
 
 #[gpui_kit::test]
 fn story_tray_blank_click_and_middle_click_do_not_steal_focus(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-m4-story-no-focus-steal");
+    let _prefs = own_appearance_prefs("oxi-m4-story-no-focus-steal");
     let (app, mut vcx) = open_demo(cx, 1100., 800.);
     let vcx = &mut vcx;
     // Only 1 peer poster (+ My Story = 2 tiles), leaving blank space on the right

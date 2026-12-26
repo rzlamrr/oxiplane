@@ -5,9 +5,9 @@
 //! window's appearance and activation observers re-apply them
 //! (`app_demo.rs`).
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::*;
-use quill::settings::{AutoNight, local_minutes_since_midnight, secs_until_night_change};
+use oxi::settings::{AutoNight, local_minutes_since_midnight, secs_until_night_change};
 use std::time::Duration;
 
 /// The timer of the schedule, owned by the preferences. Replacing or
@@ -21,14 +21,14 @@ pub(in crate::ui) enum NightClock {
     Waiting { _task: Task<()> },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Arm the wake for the next boundary of the schedule, or stop waiting
     /// when auto-night is not scheduled. Called from every appearance pass.
     pub(in crate::ui) fn sync_night_clock(&mut self, cx: &mut Context<Self>) {
         let appearance = &self.appearance;
         let wake = (appearance.auto_night == AutoNight::Scheduled)
             .then(|| {
-                let now = quill::local_time::now_unix();
+                let now = oxi::local_time::now_unix();
                 secs_until_night_change(
                     appearance.night_start_minutes,
                     appearance.night_end_minutes,

@@ -4,28 +4,28 @@
 
 use super::CountryHost;
 use super::demo::shipping_form;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1000.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| crate::ui::shell::QuillShell::new(view));
+        let shell = cx.new(|_| crate::ui::shell::OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().unwrap();
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
-fn search(app: &QuillApp, host: CountryHost, cx: &gpui_kit::App) -> String {
+fn search(app: &OxiApp, host: CountryHost, cx: &gpui_kit::App) -> String {
     let country_box = match host {
         CountryHost::Payment => app.payments.dialog.as_ref().unwrap().country_box(),
         CountryHost::PaymentCard => app.card_form().unwrap().country_box.as_ref(),
@@ -39,10 +39,10 @@ fn the_shipping_country_is_picked_from_the_list(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.checkout = quill::state::CheckoutForm::ready(
+            session.payments.checkout = oxi::state::CheckoutForm::ready(
                 shipping_form(),
-                quill::state::PaymentRequest {
-                    invoice: quill::payment_invoice::InputInvoice::Name("demo".into()),
+                oxi::state::PaymentRequest {
+                    invoice: oxi::payment_invoice::InputInvoice::Name("demo".into()),
                 },
             );
         }
@@ -78,10 +78,10 @@ fn cancelling_keeps_the_shipping_country(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.checkout = quill::state::CheckoutForm::ready(
+            session.payments.checkout = oxi::state::CheckoutForm::ready(
                 shipping_form(),
-                quill::state::PaymentRequest {
-                    invoice: quill::payment_invoice::InputInvoice::Name("demo".into()),
+                oxi::state::PaymentRequest {
+                    invoice: oxi::payment_invoice::InputInvoice::Name("demo".into()),
                 },
             );
         }
@@ -139,7 +139,7 @@ fn the_poll_takes_several_countries_up_to_the_limit(cx: &mut TestAppContext) {
     });
 }
 
-fn dialog_codes(app: &QuillApp) -> Vec<String> {
+fn dialog_codes(app: &OxiApp) -> Vec<String> {
     app.chat_ui
         .poll_dialog
         .as_ref()
@@ -153,7 +153,7 @@ fn the_poll_limit_falls_back_to_tdesktops_until_tdlib_reports_it(cx: &mut TestAp
     app.update_in(&mut vcx, |app, _, _| {
         assert_eq!(
             app.poll_countries_max(),
-            quill::country_select::POLL_COUNTRIES_FALLBACK
+            oxi::country_select::POLL_COUNTRIES_FALLBACK
         );
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.poll_countries_max = Some(7);
@@ -167,10 +167,10 @@ fn both_boxes_render_their_rows_and_buttons(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, window, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.checkout = quill::state::CheckoutForm::ready(
+            session.payments.checkout = oxi::state::CheckoutForm::ready(
                 shipping_form(),
-                quill::state::PaymentRequest {
-                    invoice: quill::payment_invoice::InputInvoice::Name("demo".into()),
+                oxi::state::PaymentRequest {
+                    invoice: oxi::payment_invoice::InputInvoice::Name("demo".into()),
                 },
             );
         }

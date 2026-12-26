@@ -1,7 +1,7 @@
 //! info panels (user/supergroup/community).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::initials_avatar;
 use super::chat_row::{compact_count, shaped_chat_avatar};
 use super::pressable::action_row;
@@ -15,12 +15,12 @@ use gpui_kit::component::menu::ContextMenuExt as _;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn, trn_with};
-use quill::local_path::sandboxed_display_path;
-use quill::state::{InfoPanelTarget, SupergroupMembersFetch};
-use quill::state::{ProfileChatsKind, Session};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn, trn_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::{InfoPanelTarget, SupergroupMembersFetch};
+use oxi::state::{ProfileChatsKind, Session};
+use oxi::telegram::envelope::ChatKind;
 use std::path::PathBuf;
 /// Parity slice: data for the channel/supergroup conversation header —
 /// primary @username, subscriber/member count, and the linked discussion
@@ -33,7 +33,7 @@ pub(super) struct SupergroupHeaderExtras {
     pub(super) online_count: i32,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Slice G2: the info panel's Boost button opens the boost box, where
     /// the boost itself needs one more click.
     pub(super) fn boost_channel(&mut self, chat_id: ChatId, cx: &mut Context<Self>) {
@@ -85,7 +85,7 @@ impl QuillApp {
 
     /// What a panel opened from this window is about: a chat window's chat
     /// and topic, or (in the main window) whatever the view shows.
-    pub(super) fn panel_subject_here(&self) -> Option<(ChatId, quill::ids::TopicId)> {
+    pub(super) fn panel_subject_here(&self) -> Option<(ChatId, oxi::ids::TopicId)> {
         self.windows.scope?;
         let session = self.session()?;
         let chat_id = session.open_chat_id()?;
@@ -96,7 +96,7 @@ impl QuillApp {
     pub(super) fn open_info_panel_for(
         &mut self,
         target: InfoPanelTarget,
-        subject: Option<(ChatId, quill::ids::TopicId)>,
+        subject: Option<(ChatId, oxi::ids::TopicId)>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -215,7 +215,7 @@ impl QuillApp {
                         }
                         // B10: similar channels (cached and deduped by the
                         // driver; best-effort, the section just stays out).
-                        if is_channel && !quill::oxi::options::current().hide_similar_channels {
+                        if is_channel && !oxi::oxi::options::current().hide_similar_channels {
                             let _ = live.driver.fetch_similar_chats(chat_id);
                         }
                         // Slice G2: welcome-message pack for admins who may
@@ -301,7 +301,7 @@ impl QuillApp {
         groups_in_common: i32,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        use quill::state::SharedMediaTab;
+        use oxi::state::SharedMediaTab;
         let session = self.session()?;
         // The counts belong to the open chat: they describe the panel's
         // peer only when the panel is that chat's own (not a group
@@ -336,7 +336,7 @@ impl QuillApp {
             SharedMediaTab::Gifs,
         ];
         let mut rows: Vec<AnyElement> = Vec::new();
-        for (index, (_, key)) in quill::telegram::requests::MEDIA_COUNT_FILTERS
+        for (index, (_, key)) in oxi::telegram::requests::MEDIA_COUNT_FILTERS
             .iter()
             .enumerate()
         {
@@ -367,7 +367,7 @@ impl QuillApp {
                 action_row(
                     "info-groups-in-common",
                     Some(IconName::Users),
-                    quill::lang::trn(keys::PROFILE_COMMON_GROUPS, groups_in_common),
+                    oxi::lang::trn(keys::PROFILE_COMMON_GROUPS, groups_in_common),
                     false,
                     cx,
                 )
@@ -391,7 +391,7 @@ impl QuillApp {
     /// Open the shared-media gallery on `tab`.
     pub(super) fn open_shared_media_tab(
         &mut self,
-        tab: quill::state::SharedMediaTab,
+        tab: oxi::state::SharedMediaTab,
         cx: &mut Context<Self>,
     ) {
         if let Some(live) = self.live.as_mut() {
@@ -618,11 +618,11 @@ pub(in crate::ui) fn format_phone(raw: &str) -> String {
 }
 
 /// "July 30, 1965 (61 years old)" — Telegram Desktop's birthday row.
-pub(super) fn format_birthday(date: quill::telegram::envelope::Birthdate) -> String {
-    let month = quill::local_time::month_name(date.month);
+pub(super) fn format_birthday(date: oxi::telegram::envelope::Birthdate) -> String {
+    let month = oxi::local_time::month_name(date.month);
     match date.year {
         Some(year) => {
-            let today = quill::local_time::civil_local(quill::local_time::now_unix());
+            let today = oxi::local_time::civil_local(oxi::local_time::now_unix());
             let mut age = today.year as i32 - year;
             if (today.month, today.day) < (date.month, date.day) {
                 age -= 1;
@@ -658,7 +658,7 @@ mod user_info_panel;
 /// The info panel title of a person (`Info::Profile::Widget::title`):
 /// Bot Info for a bot, else User Info, yourself included (Saved Messages
 /// titles only the Saved Messages chat's info).
-pub(super) fn person_info_title(session: &Session, user_id: i64) -> quill::lang::Key {
+pub(super) fn person_info_title(session: &Session, user_id: i64) -> oxi::lang::Key {
     if session
         .user(user_id)
         .is_some_and(|u| u.is_bot && !u.is_support)
@@ -670,7 +670,7 @@ pub(super) fn person_info_title(session: &Session, user_id: i64) -> quill::lang:
 }
 
 /// Group Info for a supergroup, Channel Info for a broadcast channel.
-pub(super) fn supergroup_info_title(session: &Session, supergroup_id: i64) -> quill::lang::Key {
+pub(super) fn supergroup_info_title(session: &Session, supergroup_id: i64) -> oxi::lang::Key {
     if session.supergroup_is_channel(supergroup_id) {
         keys::INFO_CHANNEL_TITLE
     } else {
@@ -684,13 +684,13 @@ mod tests {
 
     #[test]
     fn a_birthday_reads_with_and_without_a_year() {
-        let yearless = quill::telegram::envelope::Birthdate {
+        let yearless = oxi::telegram::envelope::Birthdate {
             day: 1,
             month: 1,
             year: None,
         };
         assert_eq!(format_birthday(yearless), "January 1");
-        let dated = quill::telegram::envelope::Birthdate {
+        let dated = oxi::telegram::envelope::Birthdate {
             day: 1,
             month: 1,
             year: Some(2000),

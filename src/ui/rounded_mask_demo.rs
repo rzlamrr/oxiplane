@@ -9,13 +9,13 @@
 //! underline, glass; then a card in a card (contained, exact), a card
 //! crossing its parent's rounding (the one inexact nesting), a scrolled
 //! list in a card, and a list whose rows highlight on hover (move the
-//! pointer over its bottom row with `QUILL_DEMO_CLICK=m:x,y`; the cut-away
-//! corner does not hover it). `QUILL_DEMO_ROUNDED_MASK=off` draws the same
+//! pointer over its bottom row with `OXI_DEMO_CLICK=m:x,y`; the cut-away
+//! corner does not hover it). `OXI_DEMO_ROUNDED_MASK=off` draws the same
 //! cards without `clip_rounded`, to see (and time) the frame without the
 //! masks.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::theme::ActiveTheme;
@@ -33,13 +33,13 @@ register_demos![
         "ready-rounded-mask",
         "screenshot demo — rounded content masks, one card per primitive kind"
     )
-    .setup(QuillApp::demo_ready_rounded_mask)
+    .setup(OxiApp::demo_ready_rounded_mask)
     .timing(2000, 3000)
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_rounded_mask(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let clip = std::env::var("QUILL_DEMO_ROUNDED_MASK").as_deref() != Ok("off");
+        let clip = std::env::var("OXI_DEMO_ROUNDED_MASK").as_deref() != Ok("off");
         window.defer(cx, move |window, cx| show(clip, window, cx));
     }
 }

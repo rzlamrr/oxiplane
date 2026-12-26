@@ -6,9 +6,9 @@ use super::backend::Resources;
 use super::ffi::{Native, Shared};
 use super::{Frame, Inbox, Input, Launch, Outbox, RuntimeEvent, WIDGETS, clock_ms, paint};
 use gpui_kit::RenderImage;
-use quill::clock::Instant;
-use quill::message_widget::link::{self, LinkKind};
-use quill::message_widget::storage;
+use oxi::clock::Instant;
+use oxi::message_widget::link::{self, LinkKind};
+use oxi::message_widget::storage;
 use serde_json::Value;
 use smallvec::SmallVec;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
@@ -73,7 +73,7 @@ pub(super) fn run(
         resources: resources.clone(),
     };
     let publish = |event: RuntimeEvent| {
-        quill::locks::lock_or_recover(&outbox).events.push(event);
+        oxi::locks::lock_or_recover(&outbox).events.push(event);
         WIDGETS.poke();
     };
     let mut native = match Native::create(&launch.html, &launch.options, events) {
@@ -115,7 +115,7 @@ pub(super) fn run(
         if canvas.shown && (state.dirty || canvas.whole) {
             let frame = paint_frame(&mut native, &resources, &mut canvas);
             if let Some(frame) = frame {
-                quill::locks::lock_or_recover(&outbox).frame = Some(frame);
+                oxi::locks::lock_or_recover(&outbox).frame = Some(frame);
                 WIDGETS.poke();
             }
         }
@@ -123,7 +123,7 @@ pub(super) fn run(
         deadline = (!wants_frames && state.next_tick_in.is_finite() && state.next_tick_in >= 0.0)
             .then(|| Instant::now() + Duration::from_secs_f64(state.next_tick_in.min(3600.0)));
         let cursor = std::mem::take(&mut canvas.hovered).then(|| native.cursor());
-        let mut out = quill::locks::lock_or_recover(&outbox);
+        let mut out = oxi::locks::lock_or_recover(&outbox);
         if let Some(cursor) = cursor
             && out.cursor != cursor
         {
@@ -339,7 +339,7 @@ pub(super) fn paint_frame(
     let pixmap = canvas.pixmap.as_mut()?;
     let [r, g, b] = canvas.background;
     {
-        let resources = quill::locks::lock_or_recover(resources);
+        let resources = oxi::locks::lock_or_recover(resources);
         paint::paint(
             &resources,
             list,

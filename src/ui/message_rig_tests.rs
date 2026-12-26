@@ -4,7 +4,7 @@
 
 use super::task_rig_tests::*;
 use gpui_kit::TestAppContext;
-use quill::ids::MessageId;
+use oxi::ids::MessageId;
 use serde_json::json;
 
 pub(super) const FIRST: i64 = 1_048_576;

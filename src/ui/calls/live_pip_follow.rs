@@ -8,12 +8,12 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::live_pip::LivePipSource;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::video_player::{follow_live_feed, shows_feed};
 use gpui_kit::*;
-use quill::calls::live_video::LiveSink;
+use oxi::calls::live_video::LiveSink;
 
-impl QuillApp {
+impl OxiApp {
     /// The feed the PiP's source plays now: the stream of the call's
     /// chat, or the watched live story's (its stream, or the presenter's
     /// camera or screen). `None` between a feed's end and the next.

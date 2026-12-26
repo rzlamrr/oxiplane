@@ -3,7 +3,7 @@
 //! `native/quill-calls/include/quill_calls.h`.
 //!
 //! **License (LGPL-3.0 sidecar).** tgcalls is LGPL-3.0, so the library is
-//! never linked into Quill: `scripts/build-tgcalls.sh` builds it and
+//! never linked into Oxiplane: `scripts/build-tgcalls.sh` builds it and
 //! [`Loader`] opens it at runtime, which lets users rebuild and replace it.
 //!
 //! Every declaration mirrors `quill_calls.h`; [`QC_API_VERSION`] must match
@@ -267,7 +267,7 @@ impl fmt::Display for LoadError {
                     }
                     write!(f, "{}", path.display())?;
                 }
-                write!(f, " (run scripts/build-tgcalls.sh or set QUILL_CALLS_LIB)")
+                write!(f, " (run scripts/build-tgcalls.sh or set OXI_CALLS_LIB)")
             }
             LoadError::SymbolMissing { symbol } => write!(
                 f,

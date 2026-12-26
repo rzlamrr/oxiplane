@@ -5,7 +5,7 @@
 //! (`gift_transfer_ui`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::gift_manage_ui::{hint, panel, stars};
 use super::message_text::format_unix_date_time;
 use gpui_kit::component::button::*;
@@ -13,12 +13,12 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::gift_manage::{PinGate, ResaleGate, TransferGate, parse_stars_input, pinned_ids};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::now_unix;
-use quill::premium_hub::ReceivedGift;
-use quill::premium_hub::gift_view::GiftForm;
-use quill::state::Session;
+use oxi::gift_manage::{PinGate, ResaleGate, TransferGate, parse_stars_input, pinned_ids};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::now_unix;
+use oxi::premium_hub::ReceivedGift;
+use oxi::premium_hub::gift_view::GiftForm;
+use oxi::state::Session;
 
 /// The owner's actions for the gift on screen, below the show/hide and
 /// convert buttons of the gift page. `price_text` is what the resale price
@@ -29,7 +29,7 @@ pub(super) fn gift_owner_actions(
     mine: bool,
     price_input: &Entity<InputState>,
     price_text: &str,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let hub = &session.payments.hub;
     let manage = &session.payments.gifts_manage;
@@ -163,10 +163,10 @@ fn pin_section(
     col: Div,
     gift: &ReceivedGift,
     mine: bool,
-    manage: &quill::gift_manage::GiftManageState,
+    manage: &oxi::gift_manage::GiftManageState,
     gifts: &[ReceivedGift],
     busy: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Div {
     // Only the unfiltered list has every pin loaded.
     if manage.active_collection != 0 {
@@ -211,7 +211,7 @@ fn upgrade_section(
     too_poor: bool,
     balance_line: &str,
     busy: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Div {
     let id = gift.id.clone();
     let Some(GiftForm::Upgrade { keep_details, .. }) = form else {
@@ -283,7 +283,7 @@ fn upgrade_section(
 }
 
 /// "Transfer": opens the transfer picker (tdesktop `ShowTransferGiftBox`).
-fn transfer_button(gift: &ReceivedGift, busy: bool, cx: &mut Context<QuillApp>) -> Button {
+fn transfer_button(gift: &ReceivedGift, busy: bool, cx: &mut Context<OxiApp>) -> Button {
     let id = gift.id.clone();
     Button::new("gift-transfer")
         .label(tr(keys::GIFT_TRANSFER_BUTTON))
@@ -295,12 +295,12 @@ fn transfer_button(gift: &ReceivedGift, busy: bool, cx: &mut Context<QuillApp>) 
 fn resale_section(
     col: Div,
     gift: &ReceivedGift,
-    manage: &quill::gift_manage::GiftManageState,
+    manage: &oxi::gift_manage::GiftManageState,
     form: Option<&GiftForm>,
     price_input: &Entity<InputState>,
     price_text: &str,
     busy: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Div {
     let id = gift.id.clone();
     let listed = gift.manage.listed;

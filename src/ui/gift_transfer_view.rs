@@ -4,7 +4,7 @@
 //! `TransferPasswordError`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::fragment_password::{PasswordBox, PasswordView, SecurityCheck};
 use super::gift_market_ui::collectible_tile;
 use super::gift_resale_buy::attribute_row;
@@ -16,16 +16,16 @@ use gpui_kit::component::input::Input;
 use gpui_kit::component::list::ListItem;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::gift_manage::{
+use oxi::gift_manage::{
     ExportSend, ExportState, TransferCandidate, TransferGate, TransferPicker, TransferStage,
     UnlockIn, transfer_candidates,
 };
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::local_time::now_unix;
-use quill::premium_hub::ReceivedGift;
-use quill::state::Session;
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::local_time::now_unix;
+use oxi::premium_hub::ReceivedGift;
+use oxi::state::Session;
+use oxi::telegram::envelope::ChatKind;
 use std::rc::Rc;
 
 /// Rows drawn at once; the search narrows the rest.
@@ -45,7 +45,7 @@ fn footer() -> Div {
     div().flex().justify_end().gap_2()
 }
 
-fn cancel_button(id: &'static str, cx: &mut Context<QuillApp>) -> Button {
+fn cancel_button(id: &'static str, cx: &mut Context<OxiApp>) -> Button {
     Button::new(id)
         .label(tr(keys::CANCEL))
         .ghost()
@@ -57,7 +57,7 @@ fn text_block(text: impl Into<SharedString>) -> Div {
 }
 
 /// The step of the open picker, `None` when no picker is open.
-pub(super) fn stage_view(app: &QuillApp, cx: &mut Context<QuillApp>) -> Option<StageView> {
+pub(super) fn stage_view(app: &OxiApp, cx: &mut Context<OxiApp>) -> Option<StageView> {
     let session = app.session()?;
     let picker = session.payments.gifts_manage.transfer()?;
     let gift = session
@@ -112,7 +112,7 @@ pub(super) struct CandidateCache {
     people: Rc<Vec<TransferCandidate>>,
 }
 
-fn cached_candidates(app: &QuillApp, session: &Session, query: &str) -> Rc<Vec<TransferCandidate>> {
+fn cached_candidates(app: &OxiApp, session: &Session, query: &str) -> Rc<Vec<TransferCandidate>> {
     // Never panics: a busy cache (it cannot be, render is not re-entrant)
     // just rebuilds.
     let Ok(mut cache) = app.payments.transfer_people.try_borrow_mut() else {
@@ -196,11 +196,11 @@ pub(super) fn candidates(session: &Session, query: &str) -> Vec<TransferCandidat
 }
 
 fn pick_view(
-    app: &QuillApp,
+    app: &OxiApp,
     session: &Session,
     picker: &TransferPicker,
     gift: Option<&ReceivedGift>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> StageView {
     let muted = cx.theme().muted_foreground;
     let query = app.payments.pick_search.read(cx).value().to_string();
@@ -233,7 +233,7 @@ fn pick_view(
     for person in people.iter().take(ROWS_MAX).cloned() {
         let photo = session
             .user_photo_path(person.user_id)
-            .and_then(|path| quill::local_path::sandboxed_display_path(path, &roots));
+            .and_then(|path| oxi::local_path::sandboxed_display_path(path, &roots));
         let user_id = person.user_id;
         let name = person.name.clone();
         list = list.child(
@@ -292,7 +292,7 @@ fn pick_view(
 /// tdesktop `ExportRow`: the TON userpic, "Send via Blockchain" (or "Move to
 /// My Wallet" while the wallet is on for the account) and, while locked,
 /// "unlocks in ..." under it.
-fn export_row(state: ExportState, to_wallet: bool, cx: &mut Context<QuillApp>) -> AnyElement {
+fn export_row(state: ExportState, to_wallet: bool, cx: &mut Context<OxiApp>) -> AnyElement {
     let status = match state {
         ExportState::Locked { hours } => Some(match UnlockIn::of(hours) {
             UnlockIn::Days(days) => trn(keys::GIFT_TRANSFER_UNLOCKS_DAYS, days),
@@ -347,14 +347,14 @@ fn export_row(state: ExportState, to_wallet: bool, cx: &mut Context<QuillApp>) -
 /// tdesktop `ShowTransferToBox`: the gift, an arrow and the recipient, the
 /// question, the gift's attributes and Transfer / Cancel.
 fn confirm_peer_view(
-    app: &QuillApp,
+    app: &OxiApp,
     session: &Session,
     gift: Option<&ReceivedGift>,
     gift_name: &str,
     user_id: i64,
     to: &str,
     error: Option<&str>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> StageView {
     let star_count = match gift.map(|g| g.transfer_gate(true, now_unix())) {
         Some(TransferGate::Ready { star_count }) => star_count,
@@ -368,7 +368,7 @@ fn confirm_peer_view(
     let collectible = gift.and_then(|g| g.gift.collectible.as_deref());
     let photo = session
         .user_photo_path(user_id)
-        .and_then(|path| quill::local_path::sandboxed_display_path(path, &roots));
+        .and_then(|path| oxi::local_path::sandboxed_display_path(path, &roots));
     let mut pair = h_flex().justify_center().items_center().gap_4();
     if let Some(c) = collectible {
         pair = pair.child(collectible_tile(
@@ -455,7 +455,7 @@ fn confirm_peer_view(
 }
 
 /// tdesktop's inform box "Unlocking in progress".
-fn locked_view(hours: i64, cx: &mut Context<QuillApp>) -> StageView {
+fn locked_view(hours: i64, cx: &mut Context<OxiApp>) -> StageView {
     let when = match UnlockIn::of(hours) {
         UnlockIn::Days(days) => trn(keys::GIFT_TRANSFER_UNLOCKS_WHEN_DAYS, days),
         UnlockIn::Hours(hours) => trn(keys::GIFT_TRANSFER_UNLOCKS_WHEN_HOURS, hours),
@@ -482,7 +482,7 @@ fn locked_view(hours: i64, cx: &mut Context<QuillApp>) -> StageView {
 
 /// tdesktop `ConfirmExportBox`; `probing` while the password-less try
 /// after "Open Fragment" is out.
-fn confirm_export_view(gift_name: &str, probing: bool, cx: &mut Context<QuillApp>) -> StageView {
+fn confirm_export_view(gift_name: &str, probing: bool, cx: &mut Context<OxiApp>) -> StageView {
     StageView {
         title: Some(tr(keys::GIFT_TRANSFER_CONFIRM_TITLE).to_string()),
         body: text_block(tr_with(
@@ -509,19 +509,19 @@ fn confirm_export_view(gift_name: &str, probing: bool, cx: &mut Context<QuillApp
 /// tdesktop `PasscodeBox` with the gift's custom title, description and
 /// Submit (`fragment_password::PasswordBox`).
 fn password_view(
-    app: &QuillApp,
+    app: &OxiApp,
     session: &Session,
     entry: PasswordView<'_>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> StageView {
     let (body, footer) = PasswordBox {
         id: "gift-transfer",
         input: &app.payments.gift_export_password,
         description: tr(keys::GIFT_TRANSFER_PASSWORD_DESCRIPTION),
         entry,
-        on_submit: QuillApp::submit_gift_export_password,
-        on_cancel: QuillApp::transfer_step_back,
-        on_forgot: QuillApp::forgot_gift_export_password,
+        on_submit: OxiApp::submit_gift_export_password,
+        on_cancel: OxiApp::transfer_step_back,
+        on_forgot: OxiApp::forgot_gift_export_password,
     }
     .render(session, cx);
     StageView {
@@ -532,13 +532,13 @@ fn password_view(
 }
 
 /// tdesktop `TransferPasswordError` with the gift's about line.
-fn security_check_view(later: bool, cx: &mut Context<QuillApp>) -> StageView {
+fn security_check_view(later: bool, cx: &mut Context<OxiApp>) -> StageView {
     let (body, footer) = SecurityCheck {
         id: "gift-transfer",
         about: tr(keys::GIFT_TRANSFER_PASSWORD_ABOUT),
         later,
-        on_close: QuillApp::transfer_step_back,
-        on_set_password: QuillApp::set_password_for_export,
+        on_close: OxiApp::transfer_step_back,
+        on_set_password: OxiApp::set_password_for_export,
     }
     .render(cx);
     StageView {
@@ -549,7 +549,7 @@ fn security_check_view(later: bool, cx: &mut Context<QuillApp>) -> StageView {
 }
 
 /// tdesktop `ShowActionLocked`.
-fn action_locked_view(cx: &mut Context<QuillApp>) -> StageView {
+fn action_locked_view(cx: &mut Context<OxiApp>) -> StageView {
     StageView {
         title: Some(tr(keys::GIFT_TRANSFER_LOCKED_TITLE).to_string()),
         body: text_block(tr(keys::GIFT_TRANSFER_LOCKED_TEXT)).into_any_element(),

@@ -6,9 +6,9 @@
 use super::*;
 use crate::ui::dialogs::{ContactNote, ContactSave};
 use crate::ui::user_error::user_error_for;
-use quill::state::DialogAnswer;
+use oxi::state::DialogAnswer;
 
-impl QuillApp {
+impl OxiApp {
     /// Save the edit-contact box. Only the note changed: `setUserNote`;
     /// otherwise `addContact` with the current note so the note is not
     /// cleared. Returns whether the box is done and closes now; a save

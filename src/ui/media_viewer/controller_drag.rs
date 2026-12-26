@@ -1,5 +1,5 @@
 //! Dragging the video controller around the viewer
-//! (`quill::media_viewer::ControllerPlace`): a press on the panel's
+//! (`oxi::media_viewer::ControllerPlace`): a press on the panel's
 //! background picks it up, it follows the pointer inside the safe area,
 //! snaps back onto its home spot close to it, and a double-click puts it
 //! home from anywhere. Away from home the caption rides on top of it.
@@ -7,7 +7,7 @@
 
 use super::*;
 use crate::ui::video_player::controls::PanelPress;
-use quill::media_viewer::ViewRect;
+use oxi::media_viewer::ViewRect;
 use std::rc::Rc;
 
 /// Where the controller is drawn and the area it may go: both from the
@@ -22,7 +22,7 @@ fn point_of(at: Point<Pixels>) -> (f32, f32) {
     (at.x.as_f32(), at.y.as_f32())
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The panel's handler for a press on its background.
     pub(super) fn viewer_controller_press(
         &self,

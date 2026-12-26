@@ -2,32 +2,32 @@
 //! the remove confirmation (needs the `demo-capture` feature for
 //! gpui-kit's test support).
 use super::{PlaylistMenu, removed_toast};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::FileId;
-use quill::telegram::envelope::ProfileAudio;
+use oxi::ids::FileId;
+use oxi::telegram::envelope::ProfileAudio;
 
 const ME: i64 = 7;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -47,7 +47,7 @@ fn track(id: i32) -> ProfileAudio {
 }
 
 /// Your own playlist with tracks 1, 2 and 3, open on the page.
-fn open_playlist(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_playlist(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         session.my_user_id = Some(ME);
@@ -59,7 +59,7 @@ fn open_playlist(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn order(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i32> {
+fn order(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<i32> {
     app.read_with(vcx, |app, _| {
         app.session().expect("session").media.playlists[&ME]
             .tracks()
@@ -219,7 +219,7 @@ fn closing_the_playlist_goes_back_to_the_gallery_under_it(cx: &mut TestAppContex
             .expect("demo session")
             .media
             .shared_media;
-        shared.open_for(quill::ids::ChatId(5));
+        shared.open_for(oxi::ids::ChatId(5));
         shared.open_playlist(ME);
         app.close_playlist_ui(cx);
     });
@@ -227,6 +227,6 @@ fn closing_the_playlist_goes_back_to_the_gallery_under_it(cx: &mut TestAppContex
         let shared = &app.session().expect("session").media.shared_media;
         assert_eq!(shared.playlist_user(), None);
         assert!(shared.open(), "the gallery stays");
-        assert_eq!(shared.chat_id(), Some(quill::ids::ChatId(5)));
+        assert_eq!(shared.chat_id(), Some(oxi::ids::ChatId(5)));
     });
 }

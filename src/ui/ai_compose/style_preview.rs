@@ -8,9 +8,9 @@ use super::style_menu::ai_apply_shortcut_text;
 use super::style_notices::text_toast;
 use super::{attention_button, pill_radius, session_mut};
 use crate::ui::ai_compose_state::{AiStylePreview, PreviewStage};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::message_text::rich_text_line;
-use crate::ui::shell::{DialogKind, QuillShell, scrollable_dialog_content};
+use crate::ui::shell::{DialogKind, OxiShell, scrollable_dialog_content};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -19,12 +19,12 @@ use gpui_kit::component::skeleton::Skeleton;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ai_compose::{StyleExample, StyleExamples, TextCompositionStyle};
-use quill::clock::Instant;
-use quill::lang::{keys, tr, tr_with, trn_with};
-use quill::state::StyleError;
-use quill::telegram::envelope::MessageSender;
-use quill::text::TextEntity;
+use oxi::ai_compose::{StyleExample, StyleExamples, TextCompositionStyle};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr, tr_with, trn_with};
+use oxi::state::StyleError;
+use oxi::telegram::envelope::MessageSender;
+use oxi::text::TextEntity;
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -51,7 +51,7 @@ fn ease_out_back(t: f32) -> f32 {
     1. + c3 * (t - 1.).powi(3) + c1 * (t - 1.).powi(2)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn open_ai_style_preview(
         &mut self,
         name: String,
@@ -65,7 +65,7 @@ impl QuillApp {
             None => self
                 .demo_session
                 .as_mut()
-                .map(|session| session.request(quill::state::RequestPurpose::Other, None)),
+                .map(|session| session.request(oxi::state::RequestPurpose::Other, None)),
         };
         let Some(request) = sent else {
             self.push_ai_toast(text_toast(tr(keys::AI_COMPOSE_TONE_INVALID)), window, cx);
@@ -254,13 +254,13 @@ impl QuillApp {
     }
 
     fn build_ai_style_preview_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::AiStylePreview, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::AiStylePreview, |this, _, cx| {
                 this.ai_compose.preview = None;
                 cx.notify();
             });
@@ -584,7 +584,7 @@ crate::ui::shell::register_dialogs! {
     AiStylePreview => DialogSpec::new(
         7725,
         |app| app.ai_compose.preview.is_some(),
-        QuillApp::build_ai_style_preview_dialog,
+        OxiApp::build_ai_style_preview_dialog,
     )
     .close(|app, _, cx| {
             app.ai_compose.preview = None;

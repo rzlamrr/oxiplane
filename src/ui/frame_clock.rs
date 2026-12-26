@@ -18,11 +18,11 @@
 //! timer where it does not.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::frame_grid::{self, Lattice, Source, Vsync};
 use super::frame_state::ClockLoop;
 use gpui_kit::*;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
@@ -163,7 +163,7 @@ impl ClockRun {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Ask for another frame within `1 / fps` seconds. Animated content
     /// calls this each time it renders; the clock stops after two ticks in
     /// a row in which nothing asked.
@@ -173,7 +173,7 @@ impl QuillApp {
         self.request_animation_tick_for(target, fps, cx);
     }
 
-    /// [`Self::request_animation_tick`] for what `QuillApp` builds itself
+    /// [`Self::request_animation_tick`] for what `OxiApp` builds itself
     /// around the slices (the tap effect, the sent sticker's flight): it
     /// renders, and every slice replays.
     #[track_caller]
@@ -285,7 +285,7 @@ impl QuillApp {
         if target.is_some_and(|id| self.windows.holds_view(id, cx)) {
             return;
         }
-        // `QUILL_TRACE_TICKS=1`: log who keeps the clock running (once a
+        // `OXI_TRACE_TICKS=1`: log who keeps the clock running (once a
         // second per call site), to hunt idle redraws.
         if trace_ticks() {
             trace_caller(
@@ -497,7 +497,7 @@ impl QuillApp {
     }
 
     /// Note the main window's display, its refresh period and how far
-    /// ahead of its present time this frame started (`QuillApp::render`),
+    /// ahead of its present time this frame started (`OxiApp::render`),
     /// for the clock's content grid ([`ClockTiming::sample`]).
     pub(super) fn note_frame_timing(&self, window: &Window, cx: &App) {
         self.frame.main_refresh.set(window.refresh_interval(cx));
@@ -591,7 +591,7 @@ impl TickDraw {
 }
 
 /// An app tick that needs no draw while `still` holds, with the rate to
-/// keep ticking at ([`QuillApp::request_app_tick_unless`]).
+/// keep ticking at ([`OxiApp::request_app_tick_unless`]).
 pub(super) struct StillTick {
     fps: u32,
     still: Rc<dyn Fn(TickDraw) -> bool>,
@@ -711,18 +711,18 @@ fn tick_period(fps: u32) -> Duration {
 }
 
 /// A frame-clock tick for the whole app that leaves the main window out:
-/// sent while the active chat window covers it (`QuillApp::tick_app`), to
+/// sent while the active chat window covers it (`OxiApp::tick_app`), to
 /// the views that follow the app ([`follow_app`]).
 pub(in crate::ui) struct AppTick;
 
-impl EventEmitter<AppTick> for QuillApp {}
+impl EventEmitter<AppTick> for OxiApp {}
 
 /// Follow the app from a view in a window other than the main one: redraw
 /// on each change to the app and on each [`AppTick`], so content there that
 /// asks for whole-app ticks keeps animating while the main window does not
 /// redraw. A cached view that follows the app redraws with it.
 pub(in crate::ui) fn follow_app<V: 'static>(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut Context<V>,
 ) -> Subscription {
     Subscription::join(
@@ -731,11 +731,11 @@ pub(in crate::ui) fn follow_app<V: 'static>(
     )
 }
 
-/// The app's animation gate as `QuillApp::follow_windows` last set it, for
+/// The app's animation gate as `OxiApp::follow_windows` last set it, for
 /// the clips' frame requests, which only have their own window at hand.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct AppGate {
-    /// A Quill window is active: `FrameState::window_active` itself, the
+    /// A Oxiplane window is active: `FrameState::window_active` itself, the
     /// same cell, not a copy of it.
     pub(super) active: std::rc::Rc<std::cell::Cell<bool>>,
     /// The windows whose own content holds still meanwhile: those the
@@ -756,7 +756,7 @@ impl AppGate {
 
     /// Whether the window in focus, if any, is one the clock ticks for.
     /// Asked of the platform, not of `active`, which is false for a moment
-    /// while focus moves from one Quill window to another.
+    /// while focus moves from one Oxiplane window to another.
     pub(super) fn focused(cx: &App) -> bool {
         cx.active_window().is_some_and(|window| {
             cx.try_global::<AppGate>()
@@ -773,9 +773,9 @@ impl AppGate {
 
 /// [`follow_app`] for a chat window in `window`, which skips the redraws
 /// while the active window hides it whole: nobody sees them.
-/// `QuillApp::follow_windows` redraws it once it shows again.
+/// `OxiApp::follow_windows` redraws it once it shows again.
 pub(in crate::ui) fn follow_app_unless_held<V: 'static>(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     window: WindowId,
     cx: &mut Context<V>,
 ) -> Subscription {
@@ -817,12 +817,12 @@ pub(super) fn focused(cx: &App) -> bool {
     assume_active() || AppGate::focused(cx)
 }
 
-/// `QUILL_ASSUME_ACTIVE=1`: animate as if the window had focus, so CPU can
+/// `OXI_ASSUME_ACTIVE=1`: animate as if the window had focus, so CPU can
 /// be measured on a demo window launched from a terminal (which macOS does
 /// not bring to the front).
 pub(super) fn assume_active() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("QUILL_ASSUME_ACTIVE").is_some())
+    *ON.get_or_init(|| std::env::var_os("OXI_ASSUME_ACTIVE").is_some())
 }
 
 #[path = "frame_clips.rs"]
@@ -868,7 +868,7 @@ mod tests {
     fn a_video_request_is_in_flight_for_its_own_view_until_it_is_lost() {
         use super::video_request_in_flight;
         use gpui_kit::EntityId;
-        use quill::clock::Instant;
+        use oxi::clock::Instant;
         use std::time::Duration;
         let now = Instant::now();
         let view = EntityId::from(1u64);
@@ -929,7 +929,7 @@ mod tests {
         let other = EntityId::from(u64::MAX);
         requested.set(Some((
             other,
-            quill::clock::Instant::now() + Duration::from_secs(1),
+            oxi::clock::Instant::now() + Duration::from_secs(1),
         )));
         vcx.update(|window, cx| request_video_frame(target, ask(&requested), window, cx));
         assert!(requested.get().is_some_and(|(view, _)| view == target));
@@ -944,7 +944,7 @@ mod tests {
         use super::{VideoFrameAsk, forget_video_requests, request_video_frame, video_request};
         use crate::ui::video_player::FrameRequested;
         use gpui_kit::{Context, IntoElement, ParentElement, Render, Window, div};
-        use quill::clock::Instant;
+        use oxi::clock::Instant;
         use std::time::Duration;
 
         struct Blank;

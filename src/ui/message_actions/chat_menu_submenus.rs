@@ -11,10 +11,10 @@ use crate::ui::menu_states::{ChatMenuState, ChatMenuSubmenu};
 use crate::ui::menu_surface::MenuRowCorners as _;
 use gpui_kit::TestSupportExt;
 use gpui_kit::assets::IconName;
-use quill::chatlist_menu::{ExitEntry, exit_entry, mute_offered};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::ChatSummary;
-use quill::telegram::envelope::{
+use oxi::chatlist_menu::{ExitEntry, exit_entry, mute_offered};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::ChatSummary;
+use oxi::telegram::envelope::{
     ChannelMemberStatus, MUTE_FOR_1_HOUR, MUTE_FOR_2_DAYS, MUTE_FOR_8_HOURS, MUTE_FOREVER,
 };
 
@@ -63,7 +63,7 @@ pub(super) fn menu_row<I: Into<ElementId>>(
         .child(div().flex_1().child(label))
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn open_chat_submenu(
         &mut self,
         which: ChatMenuSubmenu,
@@ -221,7 +221,7 @@ impl QuillApp {
                 .to_string(),
             )
             .on_click(cx.listener(move |this, _, _, cx| {
-                let (use_default, sound_id) = quill::mute_menu::sound_toggle_target(sound_off);
+                let (use_default, sound_id) = oxi::mute_menu::sound_toggle_target(sound_off);
                 this.apply_chat_sound(chat_id, use_default, sound_id, cx);
                 this.close_chat_menu(cx);
             }))
@@ -244,7 +244,7 @@ impl QuillApp {
                         keys::MUTE_MENU_DURATION_ANY,
                         &[(
                             "duration",
-                            quill::mute_menu::mute_period_text(seconds).as_str(),
+                            oxi::mute_menu::mute_period_text(seconds).as_str(),
                         )],
                     ),
                 )
@@ -439,7 +439,7 @@ impl QuillApp {
         };
         if let Some(topic_id) = forum.jump
             && let Some(topic) = forum.topics.iter().find(|t| t.id == topic_id)
-            && let Some(topic_name) = quill::chat_row_a11y::clean_forum_topic_name(&topic.name)
+            && let Some(topic_name) = oxi::chat_row_a11y::clean_forum_topic_name(&topic.name)
         {
             let already_open = self.open_chat_id() == Some(chat_id)
                 && self.session().and_then(|s| s.open_forum_topic()) == Some(topic_id);
@@ -471,7 +471,7 @@ impl QuillApp {
                 ));
             }
         }
-        if matches!(forum.topics, quill::state::RowTopicsView::Failed) {
+        if matches!(forum.topics, oxi::state::RowTopicsView::Failed) {
             rows.push((
                 8,
                 menu_row(

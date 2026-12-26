@@ -65,21 +65,21 @@ jobs:
       # step, as compile-time env read by option_env! (src/credentials.rs).
       - name: build release ui
         env:
-          QUILL_RELEASE_VERSION: ${{ inputs.version }}
-          QUILL_BUILD_TELEGRAM_API_ID: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_ID || '' }}
-          QUILL_BUILD_TELEGRAM_API_HASH: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_HASH || '' }}
+          OXI_RELEASE_VERSION: ${{ inputs.version }}
+          OXI_BUILD_TELEGRAM_API_ID: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_ID || '' }}
+          OXI_BUILD_TELEGRAM_API_HASH: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_HASH || '' }}
         run: cargo build --release --features ui --locked
       - name: build mini-app helper
-        run: cargo build --release --locked -p quill-webview
-      # The executables ship together: the package step reads quill-cli.exe
-      # and quill-webview.exe next to quill.exe (scripts/windows-package.ps1).
+        run: cargo build --release --locked -p oxi-webview
+      # The executables ship together: the package step reads oxi-cli.exe
+      # and oxi-webview.exe next to oxi.exe (scripts/windows-package.ps1).
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-windows-exe
+          name: oxi-windows-exe
           path: |
-            target/release/quill.exe
-            target/release/quill-cli.exe
-            target/release/quill-webview.exe
+            target/release/oxi.exe
+            target/release/oxi-cli.exe
+            target/release/oxi-webview.exe
           retention-days: 3
           if-no-files-found: error
 
@@ -131,7 +131,7 @@ jobs:
           key: tdlib-windows-mt-${{ runner.arch }}-${{ hashFiles('src/pins.rs', 'scripts/build-tdlib-windows.ps1', 'scripts/windows-common.ps1', 'native/patches/*') }}
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-windows-native
+          name: oxi-windows-native
           path: |
             native/prefix/bin/tdjson.dll
           retention-days: 3
@@ -179,7 +179,7 @@ jobs:
           path: vendor/ffmpeg/prefix
           key: ffmpeg-windows-${{ runner.arch }}-${{ hashFiles('scripts/build-ffmpeg.sh', 'scripts/dav1d.sh', 'native/quillvideo/*') }}
       # The decoder tests against this shim (the NV12 paths among them):
-      # QUILL_REQUIRE_VIDEO_LIB turns a missing shim into a failure. The
+      # OXI_REQUIRE_VIDEO_LIB turns a missing shim into a failure. The
       # tests find vendor/ffmpeg/prefix/bin/quillvideo.dll from the test
       # binary's ancestors (src/video_decode/ffi.rs).
       - uses: dtolnay/rust-toolchain@master
@@ -192,11 +192,11 @@ jobs:
       - name: decoder tests against the built FFmpeg
         shell: pwsh
         env:
-          QUILL_REQUIRE_VIDEO_LIB: '1'
+          OXI_REQUIRE_VIDEO_LIB: '1'
         run: cargo test --no-default-features --locked --lib video_decode -- --nocapture
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-windows-ffmpeg
+          name: oxi-windows-ffmpeg
           path: |
             vendor/ffmpeg/prefix/bin/*.dll
             vendor/ffmpeg/prefix/bin/ffmpeg.exe
@@ -219,13 +219,13 @@ jobs:
           arch: x64
       - uses: actions/download-artifact@v8
         with:
-          name: quill-windows-exe
+          name: oxi-windows-exe
           path: target/release
       # A single-file artifact is stored at its root, so the download names
       # the directory the package script reads tdjson.dll from.
       - uses: actions/download-artifact@v8
         with:
-          name: quill-windows-native
+          name: oxi-windows-native
           path: native/prefix/bin
       # The call library (lib/, include/, share/) from quill-calls.yml, built
       # against the same FFmpeg (same cache key) whose DLLs ship beside it.
@@ -235,7 +235,7 @@ jobs:
           path: vendor/quill-calls
       - uses: actions/download-artifact@v8
         with:
-          name: quill-windows-ffmpeg
+          name: oxi-windows-ffmpeg
           path: vendor/ffmpeg/prefix
       - name: package
         shell: pwsh
@@ -243,13 +243,13 @@ jobs:
       - name: check package (PE dependencies, no VC++ runtime DLLs)
         shell: pwsh
         run: |
-          scripts/check-bundle-pe.ps1 dist/windows/quill-windows-x86_64
-          $vc = @(Get-ChildItem -File dist/windows/quill-windows-x86_64 | Where-Object { $_.Name -match '^(vcruntime|msvcp|concrt)' })
+          scripts/check-bundle-pe.ps1 dist/windows/oxi-windows-x86_64
+          $vc = @(Get-ChildItem -File dist/windows/oxi-windows-x86_64 | Where-Object { $_.Name -match '^(vcruntime|msvcp|concrt)' })
           if ($vc.Count) { throw "package ships VC++ runtime DLLs: $($vc.Name -join ', ')" }
       - name: checker negative test (unbundled FFmpeg DLL must fail)
         shell: pwsh
         run: |
-          Copy-Item -Recurse dist/windows/quill-windows-x86_64 "$env:RUNNER_TEMP/neg"
+          Copy-Item -Recurse dist/windows/oxi-windows-x86_64 "$env:RUNNER_TEMP/neg"
           Get-ChildItem "$env:RUNNER_TEMP/neg" -Filter 'avutil-*.dll' | Remove-Item
           pwsh -NoProfile -File scripts/check-bundle-pe.ps1 "$env:RUNNER_TEMP/neg"
           if ($LASTEXITCODE -eq 0) { throw 'checker accepted a package missing avutil' }
@@ -260,53 +260,55 @@ jobs:
           WANT_EMBED: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_ID != '' && secrets.TELEGRAM_API_HASH != '' }}
         run: |
           $x = Join-Path $env:RUNNER_TEMP 'extract'
-          Expand-Archive dist/windows/quill-windows-x86_64.zip $x
-          $dir = Join-Path $x 'quill-windows-x86_64'
+          Expand-Archive dist/windows/oxi-windows-x86_64.zip $x
+          $dir = Join-Path $x 'oxi-windows-x86_64'
           . scripts/windows-common.ps1
-          $v = Invoke-QuillExe (Join-Path $dir 'quill.exe') @('--version')
+          $v = Invoke-OxiExe (Join-Path $dir 'oxi.exe') @('--version')
           Write-Host $v
           if ($v -notmatch '^Oxiplane \d') { throw "unexpected --version output: $v" }
-          $info = Invoke-QuillExe (Join-Path $dir 'quill.exe') @('--build-info')
+          $product = (Get-Item (Join-Path $dir 'oxi.exe')).VersionInfo
+          if ($product.ProductName -ne 'Oxiplane' -or "$($product.ProductName) $($product.ProductVersion)" -ne $v.Trim()) { throw "unexpected Windows product metadata: $product" }
+          $info = Invoke-OxiExe (Join-Path $dir 'oxi.exe') @('--build-info')
           if ($info -ne 'ui') { throw "unexpected --build-info output: $info" }
-          $embedded = Invoke-QuillExe (Join-Path $dir 'quill.exe') @('--embedded-credentials')
+          $embedded = Invoke-OxiExe (Join-Path $dir 'oxi.exe') @('--embedded-credentials')
           $want = if ($env:WANT_EMBED -eq 'true') { 'embedded' } else { 'none' }
           Write-Host "embedded credentials: $embedded"
           if ($embedded -ne $want) { throw "embedded credentials: got $embedded, want $want" }
           pwsh -NoProfile -File scripts/check-bundle-load.ps1 $dir
           if ($LASTEXITCODE -ne 0) { throw 'bundle load check failed' }
           foreach ($clip in 'tests/fixtures/clip-h264-aac.mp4', 'tests/fixtures/clip-vp9.webm', 'tests/fixtures/clip-av1-aac.mp4') {
-            $probe = Invoke-QuillExe (Join-Path $dir 'quill.exe') @('--video-probe', (Resolve-Path $clip).Path)
+            $probe = Invoke-OxiExe (Join-Path $dir 'oxi.exe') @('--video-probe', (Resolve-Path $clip).Path)
             Write-Host $probe
             $want = if ($clip -like '*av1*') { 'frames=15' } else { 'frames=10' }
             if ($probe -notmatch $want) { throw "video probe failed for ${clip}: $probe" }
           }
-      # quill-cli.exe (src/cli_shim.rs) called the way people do at a prompt,
+      # oxi-cli.exe (src/cli_shim.rs) called the way people do at a prompt,
       # with no redirection helper: the shell must wait, get the output and
-      # see quill agent's exit code (2 is a usage error).
-      - name: quill-cli waits and passes the exit code on
+      # see oxi agent's exit code (2 is a usage error).
+      - name: oxi-cli waits and passes the exit code on
         shell: pwsh
         run: |
-          $cli = Join-Path $env:RUNNER_TEMP 'extract/quill-windows-x86_64/quill-cli.exe'
+          $cli = Join-Path $env:RUNNER_TEMP 'extract/oxi-windows-x86_64/oxi-cli.exe'
           $describe = (& $cli agent describe) -join "`n"
-          if ($LASTEXITCODE -ne 0) { throw "quill-cli agent describe exited with $LASTEXITCODE" }
-          if (($describe | ConvertFrom-Json).name -ne 'quill') { throw "unexpected describe output: $describe" }
+          if ($LASTEXITCODE -ne 0) { throw "oxi-cli agent describe exited with $LASTEXITCODE" }
+          if (($describe | ConvertFrom-Json).name -ne 'oxi') { throw "unexpected describe output: $describe" }
           & $cli agent no-such-command 2>$null
           if ($LASTEXITCODE -ne 2) { throw "usage error: want exit 2, got $LASTEXITCODE" }
           # RUNNER_TEMP has no spaces, so the path needs no quotes inside cmd.
           cmd /c "$cli agent no-such-command 2>nul"
           if ($LASTEXITCODE -ne 2) { throw "cmd: want exit 2, got $LASTEXITCODE" }
           $global:LASTEXITCODE = 0
-      # The ffmpeg.exe/ffprobe.exe Quill runs (src/media_tools.rs finds them
-      # next to quill.exe): from the extracted zip, started with nothing but
+      # The ffmpeg.exe/ffprobe.exe Oxiplane runs (src/media_tools.rs finds them
+      # next to oxi.exe): from the extracted zip, started with nothing but
       # the DLLs beside them. A missing tool or DLL fails the build.
       - name: bundled ffmpeg and ffprobe run from the extracted zip
         shell: bash
         run: |
-          bash scripts/check-ffmpeg-tools.sh "$(cygpath -u "$RUNNER_TEMP")/extract/quill-windows-x86_64" \
+          bash scripts/check-ffmpeg-tools.sh "$(cygpath -u "$RUNNER_TEMP")/extract/oxi-windows-x86_64" \
             --expect-encoder h264_mf --expect-encoder mpeg4 --expect-encoder aac \
             --expect-encoder mjpeg --expect-encoder png
       # The setup.exe the website and Chocolatey offer: a per-user Inno Setup
-      # install of the same folder (packaging/windows/quill.iss). Installed,
+      # install of the same folder (packaging/windows/oxi.iss). Installed,
       # run and uninstalled silently here, the way Chocolatey drives it.
       - name: installer
         shell: pwsh
@@ -314,23 +316,23 @@ jobs:
           $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y | Out-Null }
           . scripts/windows-common.ps1
-          $pkg = (Resolve-Path dist/windows/quill-windows-x86_64).Path
-          $version = ((Invoke-QuillExe (Join-Path $pkg 'quill.exe') @('--version')) -replace '^Oxiplane ', '').Trim()
+          $pkg = (Resolve-Path dist/windows/oxi-windows-x86_64).Path
+          $version = ((Invoke-OxiExe (Join-Path $pkg 'oxi.exe') @('--version')) -replace '^Oxiplane ', '').Trim()
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "unexpected version '$version'" }
-          & $iscc /Q "/DVersion=$version" "/DPackage=$pkg" "/DOutputDir=$((Resolve-Path dist/windows).Path)" packaging/windows/quill.iss
+          & $iscc /Q "/DVersion=$version" "/DPackage=$pkg" "/DOutputDir=$((Resolve-Path dist/windows).Path)" packaging/windows/oxi.iss
           if ($LASTEXITCODE -ne 0) { throw "iscc exited with $LASTEXITCODE" }
-          $setup = 'dist/windows/quill-windows-x86_64-setup.exe'
-          (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLowerInvariant() + '  quill-windows-x86_64-setup.exe' |
+          $setup = 'dist/windows/oxi-windows-x86_64-setup.exe'
+          (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLowerInvariant() + '  oxi-windows-x86_64-setup.exe' |
             Set-Content -NoNewline -Encoding ascii "$setup.sha256"
           $p = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "setup exited with $($p.ExitCode)" }
-          $app = Join-Path $env:LOCALAPPDATA 'Programs\Quill'
-          $v = Invoke-QuillExe (Join-Path $app 'quill.exe') @('--version')
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\Oxiplane'
+          $v = Invoke-OxiExe (Join-Path $app 'oxi.exe') @('--version')
           if ($v -ne "Oxiplane $version") { throw "installed --version: $v" }
-          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Quill_is1'
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\id.my.rzlamrr.oxi_is1'
           $entry = Get-ItemProperty $key
           if ($entry.DisplayVersion -ne $version) { throw "uninstall entry version: $($entry.DisplayVersion)" }
-          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Quill.lnk'))) { throw 'no Start menu shortcut' }
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Oxiplane.lnk'))) { throw 'no Start menu shortcut' }
           $un = Start-Process -FilePath (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
           if ($un.ExitCode -ne 0) { throw "uninstall exited with $($un.ExitCode)" }
           for ($i = 0; $i -lt 20 -and (Test-Path $app); $i++) { Start-Sleep -Milliseconds 500 }
@@ -339,10 +341,10 @@ jobs:
           Get-Item $setup | Format-Table Name, Length
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-windows-x86_64
+          name: oxi-windows-x86_64
           path: |
-            dist/windows/quill-windows-x86_64.zip
-            dist/windows/quill-windows-x86_64.zip.sha256
-            dist/windows/quill-windows-x86_64-setup.exe
-            dist/windows/quill-windows-x86_64-setup.exe.sha256
+            dist/windows/oxi-windows-x86_64.zip
+            dist/windows/oxi-windows-x86_64.zip.sha256
+            dist/windows/oxi-windows-x86_64-setup.exe
+            dist/windows/oxi-windows-x86_64-setup.exe.sha256
           if-no-files-found: error

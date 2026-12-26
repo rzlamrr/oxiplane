@@ -5,10 +5,10 @@
 //! the window's left edge peeks the column over the chat until the pointer
 //! leaves it or Escape.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::{SIDEBAR_CHORD, bind_keys};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::sidebar_reveal::{LEAVE_GRACE, Peek, SLIDE_DURATION};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
@@ -26,29 +26,29 @@ fn frames(vcx: &mut VisualTestContext) {
 }
 
 /// Wait for a slide to land (the motion runs on the wall clock).
-fn slide(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn slide(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     advance(app, vcx, SLIDE_DURATION + Duration::from_millis(60));
     frames(vcx);
 }
 
 /// Move the column's clock, which the test holds still.
-fn advance(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, by: Duration) {
+fn advance(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, by: Duration) {
     app.update(vcx, |app, _| app.frame.sidebar.advance(by));
 }
 
-fn open(cx: &mut TestAppContext, width: f32) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, width: f32) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(width), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, _| app.frame.sidebar.pin());
     frames(&mut vcx);
@@ -56,7 +56,7 @@ fn open(cx: &mut TestAppContext, width: f32) -> (Entity<QuillApp>, VisualTestCon
 }
 
 /// The shortcut, pressed while typing in the composer.
-fn toggle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn toggle(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.composer.update(cx, |input, cx| input.focus(window, cx));
     });
@@ -78,7 +78,7 @@ fn move_to(vcx: &mut VisualTestContext, x: f32) {
     frames(vcx);
 }
 
-fn hidden_saved(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn hidden_saved(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update_in(vcx, |app, window, _| {
         app.window_state(window).sidebar_hidden
     })

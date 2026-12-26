@@ -1,19 +1,19 @@
 //! Thumbnails for pictures sent as files (tdesktop `PrepareFileThumbnail` /
 //! `FinalizeFileThumbnail`). Telegram makes the thumbnail of a small JPEG,
 //! PNG, GIF or WebP file itself; for a HEIC, AVIF, JPEG XL or large picture
-//! the sender uploads one, or the chat shows a plain file row. Quill makes
+//! the sender uploads one, or the chat shows a plain file row. Oxiplane makes
 //! it in the background when the file joins the tray: the picture decoded
 //! at 320 px on its long side, JPEG quality 87. The file itself is sent as
 //! it is.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::image_decode::{self, DecodeSize};
 use gpui_kit::*;
-use quill::composer::{
+use oxi::composer::{
     AttachmentKind, FILE_THUMBNAIL_SIDE, FileThumbnail, file_thumbnail_upload_required,
 };
-use quill::media_viewer::is_image_file;
+use oxi::media_viewer::is_image_file;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -24,7 +24,7 @@ const QUALITY: u8 = 87;
 /// file must not hold the batch.
 pub(super) const GIVE_UP_AFTER: Duration = Duration::from_secs(15);
 
-impl QuillApp {
+impl OxiApp {
     /// Start a thumbnail for each picture in the tray that goes as a file
     /// and needs one. Sending waits for them, like it waits for the video
     /// sound checks.
@@ -48,7 +48,7 @@ impl QuillApp {
             let source = path.clone();
             // The folder is the asking account's, read now: the worker may
             // run after a switch.
-            let dir = quill::local_path::media_cache_base().join("file-thumbs");
+            let dir = oxi::local_path::media_cache_base().join("file-thumbs");
             let worker = cx.background_spawn(async move { write_file_thumbnail(&source, &dir) });
             let timer = cx.background_executor().timer(GIVE_UP_AFTER);
             let waited = path.clone();
@@ -115,8 +115,8 @@ pub(super) fn write_jpeg(picture: &image::RgbaImage, dir: &Path) -> Option<PathB
         let over = |c: u8| ((u16::from(c) * u16::from(a) + 255 * (255 - u16::from(a))) / 255) as u8;
         image::Rgb([over(r), over(g), over(b)])
     });
-    quill::local_path::secure_create_dir(dir).ok()?;
-    let dest = dir.join(format!("{}.jpg", quill::scratch::unique_stamp()));
+    oxi::local_path::secure_create_dir(dir).ok()?;
+    let dest = dir.join(format!("{}.jpg", oxi::scratch::unique_stamp()));
     let file = std::fs::File::create(&dest).ok()?;
     let mut encoder =
         image::codecs::jpeg::JpegEncoder::new_with_quality(std::io::BufWriter::new(file), QUALITY);
@@ -124,7 +124,7 @@ pub(super) fn write_jpeg(picture: &image::RgbaImage, dir: &Path) -> Option<PathB
         let _ = std::fs::remove_file(&dest);
         return None;
     }
-    let _ = quill::local_path::restrict_file(&dest);
+    let _ = oxi::local_path::restrict_file(&dest);
     Some(dest)
 }
 
@@ -163,7 +163,7 @@ mod tests {
     #[test]
     fn pictures_telegram_cannot_thumbnail_get_a_jpeg() {
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/images/halves.jxl");
-        let dir = quill::local_path::media_cache_base().join("file-thumbs");
+        let dir = oxi::local_path::media_cache_base().join("file-thumbs");
         let thumb = write_file_thumbnail(&source, &dir).expect("a thumbnail");
         // The 32×16 picture is not enlarged.
         assert_eq!((thumb.width, thumb.height), (32, 16));
@@ -171,7 +171,7 @@ mod tests {
         assert_eq!(decoded.width(), 32);
         let _ = std::fs::remove_file(&thumb.path);
         // A small PNG gets its thumbnail from the server.
-        let png = std::env::temp_dir().join(format!("quill-thumb-{}.png", std::process::id()));
+        let png = std::env::temp_dir().join(format!("oxi-thumb-{}.png", std::process::id()));
         image::RgbaImage::new(4, 4).save(&png).expect("a PNG");
         assert!(write_file_thumbnail(&png, &dir).is_none());
         let _ = std::fs::remove_file(&png);

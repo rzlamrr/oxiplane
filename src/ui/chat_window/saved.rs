@@ -3,13 +3,13 @@
 //! at the next launch, once the account is ready, the user is asked once
 //! whether to restore them, and from then on the answer decides.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::on_screen::ScreenEpoch;
 use gpui_kit::component::WindowExt;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::settings::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::settings::{
     ChatWindowsState, RestoreAnswer, SavedChatWindow, load_chat_windows, save_chat_windows,
 };
 
@@ -121,7 +121,7 @@ fn bounds_of(window: &SavedChatWindow) -> Bounds<Pixels> {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The account key the saved windows are filed under (live sessions
     /// only: demos and tests never touch the file).
     fn saved_windows_account(&self) -> Option<String> {
@@ -134,7 +134,7 @@ impl QuillApp {
     /// outgoing account's windows close: their places are saved under that
     /// account first, and the incoming account's saved windows come back
     /// once it is ready (switching back reopens these). Telegram Desktop
-    /// keeps each window on its own account instead; Quill's windows have
+    /// keeps each window on its own account instead; Oxiplane's windows have
     /// no session of their own.
     pub(in crate::ui) fn close_chat_windows_for_switch(&mut self, cx: &mut Context<Self>) {
         let windows = self.windows.window_handles();
@@ -300,7 +300,7 @@ impl QuillApp {
             let closed = app.clone();
             alert
                 .title(tr(keys::Q_MISC_RESTORE_CHAT_WINDOWS))
-                .description(tr(keys::Q_MISC_QUILL_CAN_BRING_BACK_THE))
+                .description(tr(keys::Q_MISC_OXI_CAN_BRING_BACK_THE))
                 .ok_text(tr(keys::RESTORE_WINDOW))
                 .cancel_text(tr(keys::Q_MISC_NOT_NOW))
                 .show_cancel(true)
@@ -352,8 +352,8 @@ mod tests {
     // Not a glob: `gpui_kit::*` would shadow the built-in `#[test]`.
     use super::{Restore, split_ready, to_restore, windows_to_save};
     use gpui_kit::{point, px, size};
-    use quill::ids::ChatId;
-    use quill::settings::{ChatWindowsState, RestoreAnswer, SavedChatWindow};
+    use oxi::ids::ChatId;
+    use oxi::settings::{ChatWindowsState, RestoreAnswer, SavedChatWindow};
 
     fn saved(chat_id: i64) -> SavedChatWindow {
         SavedChatWindow {

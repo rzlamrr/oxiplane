@@ -2,12 +2,12 @@
 //! Desktop `MakeVerifyPeersBox`, `boxes/peers/verify_peers_box.cpp`): a list
 //! of chats; picking one confirms verifying it with the bot, with an optional
 //! description when the bot may customise it, or removing the verification
-//! the bot already gave. Rules and requests: `quill::bot_verification`.
+//! the bot already gave. Rules and requests: `oxi::bot_verification`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::action_row;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -15,14 +15,14 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::bot_verification::{
+use oxi::bot_verification::{
     DESCRIPTION_LIMIT_DEFAULT, VerifyTarget, description_to_send, verified_by_bot,
 };
-use quill::ids::RequestId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::ChatSummary;
-use quill::telegram::envelope::ChatKind;
-use quill::telegram::requests::MessageSenderRef;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::ChatSummary;
+use oxi::telegram::envelope::ChatKind;
+use oxi::telegram::requests::MessageSenderRef;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -60,10 +60,10 @@ enum Step {
 
 impl Step {
     /// The step after the answer to what `Sending` sent for `chat`.
-    fn answered(chat: i64, act: Act, answer: quill::state::Answer) -> Self {
+    fn answered(chat: i64, act: Act, answer: oxi::state::Answer) -> Self {
         match answer {
-            quill::state::Answer::Done => Self::Pick,
-            quill::state::Answer::Failed(reason) => Self::Refused { chat, act, reason },
+            oxi::state::Answer::Done => Self::Pick,
+            oxi::state::Answer::Failed(reason) => Self::Refused { chat, act, reason },
         }
     }
 }
@@ -92,7 +92,7 @@ fn sender_for(chat: &ChatSummary) -> Option<(MessageSenderRef, VerifyTarget)> {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The profile row shown only for a bot the viewer can verify with.
     pub(super) fn bot_verify_accounts_row(
         &self,
@@ -100,7 +100,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let params = self.session()?.bot_verification_parameters(bot_id)?;
-        if !quill::bot_verification::offers_verify_accounts(Some(params)) {
+        if !oxi::bot_verification::offers_verify_accounts(Some(params)) {
             return None;
         }
         Some(
@@ -330,13 +330,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_bot_verify_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::BotVerify, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::BotVerify, |this, _, cx| {
                 this.close_bot_verify(cx);
             });
         app.update(cx, |this, cx| {
@@ -578,7 +578,7 @@ crate::ui::shell::register_dialogs! {
     BotVerify => DialogSpec::new(
         5410,
         |app| app.dialogs.bot_verify_dialog.is_some(),
-        QuillApp::build_bot_verify_dialog,
+        OxiApp::build_bot_verify_dialog,
     )
     .close(|app, _, cx| app.close_bot_verify(cx)),
 }

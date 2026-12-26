@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use super::{IconName, PANEL_OPACITY, SliderDrag, VideoControlsState, volume_icon};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 #[test]
@@ -83,8 +83,8 @@ mod ui {
         Pixels, Render, RenderImage, Size, Styled as _, Window, div, px, size,
     };
     use gpui_kit::{TestAppContext, VisualTestContext};
-    use quill::clock::Instant;
-    use quill::media_viewer::seek_preview::{PreviewBox, PreviewClampBounds};
+    use oxi::clock::Instant;
+    use oxi::media_viewer::seek_preview::{PreviewBox, PreviewClampBounds};
     use smallvec::SmallVec;
     use std::cell::Cell;
     use std::rc::Rc;

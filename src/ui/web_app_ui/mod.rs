@@ -1,9 +1,9 @@
 //! Mini apps, the window side (docs/decisions/codex-miniapp-webview.md).
 //!
-//! Every mini app runs in `quill-webview`, a helper process next to the
-//! Quill executable that owns the system web view. This module starts it,
+//! Every mini app runs in `oxi-webview`, a helper process next to the
+//! Oxiplane executable that owns the system web view. This module starts it,
 //! feeds it commands over its stdin and reads its events from its stdout
-//! (`quill-webview-protocol`), and is the only place that decides what a
+//! (`oxi-webview-protocol`), and is the only place that decides what a
 //! bridge event may do: links go through the link policy, consent prompts
 //! are shown and answered here, TDLib is called from here.
 //!
@@ -15,9 +15,9 @@
 //! app. Payments (`web_app_open_invoice`) are out of scope and refused.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::attach_bots::AttachMenuEntry;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use awaited::Awaited;
 use gpui_kit::component::button::*;
@@ -26,19 +26,19 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
 use popups::{PopupId, PopupOwner, PopupPurpose, Shown};
-use quill::deep_link_types::is_telegram_link;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::link_policy::{OpenDecision, open_decision};
-use quill::state::{DeepLinkAction, WebAppOpenResult, WriteAccessResult, WriteAnswer};
-use quill::telegram::envelope::{AttachChatKind, AttachmentMenuBot, ChatKind, MessageSender};
-use quill::text::LinkTarget;
-use quill::web_app::bridge::{
+use oxi::deep_link_types::is_telegram_link;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::link_policy::{OpenDecision, open_decision};
+use oxi::state::{DeepLinkAction, WebAppOpenResult, WriteAccessResult, WriteAnswer};
+use oxi::telegram::envelope::{AttachChatKind, AttachmentMenuBot, ChatKind, MessageSender};
+use oxi::text::LinkTarget;
+use oxi::web_app::bridge::{
     BridgeReply, ColorSpec, WebAppEvent, parse_event, refused_request_reply,
 };
-use quill::web_app::theme::{Rgb, ThemeParams};
-use quill::web_app::{LaunchSource, MINI_APP_TERMS_URL, WebAppLaunch, menu_items, trust};
-use quill_webview_protocol::{
+use oxi::web_app::theme::{Rgb, ThemeParams};
+use oxi::web_app::{LaunchSource, MINI_APP_TERMS_URL, WebAppLaunch, menu_items, trust};
+use oxi_webview_protocol::{
     BottomButton, HelperEvent, HostCommand, MenuItem, Popup, PopupButton, ShellEvent, decode,
     encode,
 };
@@ -156,7 +156,7 @@ pub(super) struct MiniAppWindow {
     invoice: Option<invoice::InvoiceWatch>,
 }
 
-/// Everything mini-app related on [`QuillApp`].
+/// Everything mini-app related on [`OxiApp`].
 /// The open app's `closeWebApp` goes to its own client, and its helper
 /// window closes. The open calls still waiting in the session (which goes
 /// to the background with the client) are dropped there, and an answer
@@ -164,9 +164,9 @@ pub(super) struct MiniAppWindow {
 /// the value.
 impl crate::ui::on_screen::Farewell for MiniApps {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         app.close_mini_app_window(cx);
         if let Some(live) = app.live.as_mut() {
@@ -186,19 +186,19 @@ pub(super) struct MiniApps {
     /// Bots whose "Emoji Status" switch the person turned off on the open
     /// profile, so it stays to turn on again (`bot_permissions`); cleared
     /// when the profile panel changes or closes.
-    pub(super) emoji_access_shown: std::collections::HashSet<quill::ids::OfAccount<i64>>,
+    pub(super) emoji_access_shown: std::collections::HashSet<oxi::ids::OfAccount<i64>>,
     /// The `sendWebAppData` requests this account's apps sent and whose
     /// outcome is still to be reported: an outcome of any other request is
     /// not reported here.
-    data_sends: Vec<quill::ids::RequestId>,
+    data_sends: Vec<oxi::ids::RequestId>,
     /// The poll task, alive while a window is.
     poll: Option<Task<()>>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The window the mini-app flow runs for (`None`: the main window).
     #[cfg(test)]
-    pub(in crate::ui) fn mini_app_window(&self) -> Option<quill::ids::ChatId> {
+    pub(in crate::ui) fn mini_app_window(&self) -> Option<oxi::ids::ChatId> {
         self.mini_apps
             .window
             .as_ref()
@@ -207,7 +207,7 @@ impl QuillApp {
 
     /// The chat window `chat` closed: a mini-app flow started there goes
     /// on as the main window's (its boxes and toasts show there).
-    pub(in crate::ui) fn mini_app_window_closed(&mut self, chat: quill::ids::ChatId) {
+    pub(in crate::ui) fn mini_app_window_closed(&mut self, chat: oxi::ids::ChatId) {
         if let Some(window) = self.mini_apps.window.as_mut()
             && window.launch_window == Some(chat)
         {
@@ -224,11 +224,11 @@ impl QuillApp {
     }
 }
 
-/// Where the helper executable is: next to Quill's own (the app bundle's
+/// Where the helper executable is: next to Oxiplane's own (the app bundle's
 /// `Contents/MacOS`, the Linux and Windows package directories, and
 /// `target/<profile>` for developer runs).
 pub(super) fn helper_path() -> Option<std::path::PathBuf> {
-    quill::proxy_carrier::helper::helper_program()
+    oxi::proxy_carrier::helper::helper_program()
 }
 
 /// The web view's storage for one bot of one account: cookies and local
@@ -236,15 +236,15 @@ pub(super) fn helper_path() -> Option<std::path::PathBuf> {
 /// WebView2 and WebKitGTK take a directory; WKWebView takes a 128-bit
 /// data-store identifier ([`data_store_id`]), so both are passed.
 fn data_dir(account: &str, bot_id: i64) -> Option<std::path::PathBuf> {
-    let root = quill::settings::safe_app_root()?;
-    Some(quill::account_data::webview_dir(&root, account).join(format!("bot-{bot_id}")))
+    let root = oxi::settings::safe_app_root()?;
+    Some(oxi::account_data::webview_dir(&root, account).join(format!("bot-{bot_id}")))
 }
 
 /// The WebKit data store of one bot of one account, salted per signed-in
-/// user ([`quill::account_data::webview_store_id`]).
+/// user ([`oxi::account_data::webview_store_id`]).
 fn data_store_id(account: &str, bot_id: i64) -> String {
-    let root = quill::settings::safe_app_root();
-    quill::account_data::webview_store_id(root.as_deref(), account, bot_id)
+    let root = oxi::settings::safe_app_root();
+    oxi::account_data::webview_store_id(root.as_deref(), account, bot_id)
 }
 
 fn hsla_rgb(color: Hsla) -> Rgb {
@@ -292,7 +292,7 @@ fn popup(title: &str, message: String, buttons: Vec<(&str, &str, &str)>) -> Popu
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     // Launch points ----------------------------------------------------------
 
     /// The bot's menu button (`botMenuButton.url`).
@@ -323,7 +323,7 @@ impl QuillApp {
     pub(super) fn open_inline_web_app(
         &mut self,
         chat_id: ChatId,
-        message_id: quill::ids::MessageId,
+        message_id: oxi::ids::MessageId,
         url: &str,
         cx: &mut Context<Self>,
     ) {
@@ -553,7 +553,7 @@ impl QuillApp {
         }
         if helper_path().is_none() {
             self.set_status_note(
-                StatusNote::silent(tr(keys::Q_MEDIA_THE_MINI_APP_WINDOW_QUILL)),
+                StatusNote::silent(tr(keys::Q_MEDIA_THE_MINI_APP_WINDOW_OXI)),
                 cx,
             );
             return;
@@ -578,7 +578,7 @@ impl QuillApp {
 
     /// The window a launch pressed now opens its app in: the chat window
     /// of the press (`None`: the main window).
-    fn launch_window(&self) -> Option<quill::ids::ChatId> {
+    fn launch_window(&self) -> Option<oxi::ids::ChatId> {
         self.asking_window().flatten()
     }
 
@@ -731,13 +731,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_web_app_confirm_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::WebAppConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::WebAppConfirm, |this, _, cx| {
                 this.mini_apps.flow.clear_confirm();
                 cx.notify();
             });
@@ -746,7 +746,7 @@ impl QuillApp {
             let Some(confirm) = this.mini_apps.flow.confirm().cloned() else {
                 return dialog;
             };
-            let bot_name = |this: &QuillApp, bot_id: i64| {
+            let bot_name = |this: &OxiApp, bot_id: i64| {
                 this.session()
                     .and_then(|session| session.users.get(&bot_id))
                     .map(|user| user.display_name())
@@ -873,7 +873,7 @@ impl QuillApp {
     // The window ----------------------------------------------------------------
 }
 
-fn bottom_button(setup: quill::web_app::bridge::ButtonSetup) -> BottomButton {
+fn bottom_button(setup: oxi::web_app::bridge::ButtonSetup) -> BottomButton {
     BottomButton {
         visible: setup.visible,
         active: setup.active,
@@ -904,7 +904,7 @@ crate::ui::shell::register_dialogs! {
     WebAppConfirm => DialogSpec::new(
         2550,
         |app| app.mini_apps.flow.confirm().is_some(),
-        QuillApp::build_web_app_confirm_dialog,
+        OxiApp::build_web_app_confirm_dialog,
     )
     .close(|app, _, cx| { app.mini_apps.flow.clear_confirm(); cx.notify(); }),
 }
@@ -913,7 +913,7 @@ crate::ui::shell::register_dialogs! {
 mod tests {
     // No `super::*`: the kit's glob brings its own `test` attribute.
     use super::hsla_rgb;
-    use quill::web_app::theme::Rgb;
+    use oxi::web_app::theme::Rgb;
 
     #[test]
     fn colors_convert_to_rgb_bytes() {

@@ -10,8 +10,8 @@ use crate::ui::menu_aim::{MenuAimPanel as _, MenuAimRow as _};
 use crate::ui::menu_states::ChatMenuState;
 use crate::ui::menu_surface::MenuSurface;
 use gpui_kit::assets::IconName as Lucide;
-use quill::lang::{keys, tr};
-use quill::state::SearchConfirm;
+use oxi::lang::{keys, tr};
+use oxi::state::SearchConfirm;
 
 /// Gives a row a selector the UI tests find it by (a no-op outside them).
 fn selectable(row: AnyElement, selector: &'static str) -> AnyElement {
@@ -21,7 +21,7 @@ fn selectable(row: AnyElement, selector: &'static str) -> AnyElement {
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The popup frame of a chat menu: a backdrop that closes it and the
     /// panel at `position`, kept inside the window. The panel is tagged
     /// with `chat_id`'s row as well as a menu, so the UI driver cuts it
@@ -37,7 +37,7 @@ impl QuillApp {
             .id("chat-menu-panel")
             .debug_selector(|| "chat-menu-panel".into())
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_MENU)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_MENU)
             .occlude()
             .flex()
             .flex_col()
@@ -60,7 +60,7 @@ impl QuillApp {
             div()
                 .id("chat-menu-chat")
                 .role(gpui_kit::Role::Group)
-                .a11y_tag(quill::agent::ui_driver::redact::chat_tag(chat_id.0))
+                .a11y_tag(oxi::agent::ui_driver::redact::chat_tag(chat_id.0))
                 .child(panel),
             self.look(),
             cx,

@@ -1,5 +1,5 @@
-//! Windows: the app icon on the Quill windows' class and on every open
-//! Quill window (`WM_SETICON`), which the taskbar and Alt-Tab show.
+//! Windows: the app icon on the Oxiplane windows' class and on every open
+//! Oxiplane window (`WM_SETICON`), which the taskbar and Alt-Tab show.
 #![deny(clippy::indexing_slicing)]
 
 use windows::Win32::Foundation::E_INVALIDARG;
@@ -59,9 +59,9 @@ mod shown {
     };
 
     /// GPUI's window class (`gpui_platform_windows` `WINDOW_CLASS_NAME`): the
-    /// windows whose icon is Quill's. Others on the UI thread (the tray's
+    /// windows whose icon is Oxiplane's. Others on the UI thread (the tray's
     /// hidden window) keep theirs.
-    const QUILL_WINDOW_CLASS: &str = "Zed::Window";
+    const OXI_WINDOW_CLASS: &str = "Zed::Window";
 
     /// What the windows show besides the class's own icon.
     #[derive(Clone, Copy)]
@@ -80,7 +80,7 @@ mod shown {
     }
 
     /// The top-level windows of this (the UI) thread with GPUI's class.
-    fn quill_windows() -> Vec<HWND> {
+    fn oxi_windows() -> Vec<HWND> {
         unsafe extern "system" fn each(hwnd: HWND, found: LPARAM) -> windows::core::BOOL {
             let mut name = [0u16; 32];
             // SAFETY: `hwnd` is a live window handed over by the enumeration.
@@ -88,7 +88,7 @@ mod shown {
             let len = usize::try_from(len).unwrap_or(0);
             if name
                 .get(..len)
-                .is_some_and(|name| String::from_utf16_lossy(name) == QUILL_WINDOW_CLASS)
+                .is_some_and(|name| String::from_utf16_lossy(name) == OXI_WINDOW_CLASS)
             {
                 // SAFETY: `found` is the `Vec` borrowed for the enumeration
                 // below, which runs this callback synchronously.
@@ -119,13 +119,13 @@ mod shown {
         icon_from_rgba(rgba.as_raw(), side, side).ok()
     }
 
-    /// Show `artwork` on the Quill windows. False when there is no Quill
+    /// Show `artwork` on the Oxiplane windows. False when there is no Oxiplane
     /// window yet or the icon could not be made.
     pub(in crate::app_icon) fn apply(artwork: &Artwork) -> bool {
         if artwork.is_built_in_icon() && matches!(SHOWN.get(), Shown::Built) {
             return true;
         }
-        let windows = quill_windows();
+        let windows = oxi_windows();
         let Some(&first) = windows.first() else {
             return false;
         };

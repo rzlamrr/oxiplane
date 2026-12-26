@@ -1,5 +1,5 @@
 /* The mini-app window's chrome and overlay layers. Every color comes from
-   the theme Quill sends (`set_theme`), as CSS variables; the app may replace
+   the theme Oxiplane sends (`set_theme`), as CSS variables; the app may replace
    the header, background and bottom bar colors through the bridge. */
 :root {
   --bg: #ffffff;

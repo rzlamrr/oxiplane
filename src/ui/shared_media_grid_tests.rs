@@ -1,30 +1,30 @@
 //! The Media tab grid in a real window (needs the `demo-capture` feature for
 //! gpui-kit's test support): tiles render, a click opens the viewer over the
 //! tab, and a long tab builds only the rows on screen.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demos::shared_media::photo_message;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::state::SharedMediaTab;
+use oxi::state::SharedMediaTab;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(1400.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-shared-media")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -35,7 +35,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 
 /// Fill the Media tab with `count` photos, newest first (ids `base` + count
 /// down to `base` + 1).
-fn show_photos(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, base: i64, count: i64) {
+fn show_photos(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, base: i64, count: i64) {
     let messages = (0..count)
         .map(|n| photo_message(base + count - n, n / 4, ""))
         .collect();
@@ -84,7 +84,7 @@ fn another_page_starts_at_the_top_and_the_same_page_keeps_its_place(cx: &mut Tes
         cx.notify();
     });
     vcx.run_until_parked();
-    let offset = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let offset = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.shared_media_grid.offset_y(SharedMediaTab::Media)
         })
@@ -103,7 +103,7 @@ fn another_page_starts_at_the_top_and_the_same_page_keeps_its_place(cx: &mut Tes
             session
                 .media
                 .shared_media
-                .remove_messages(chat, &[quill::ids::MessageId(1400)]);
+                .remove_messages(chat, &[oxi::ids::MessageId(1400)]);
         }
         cx.notify();
     });
@@ -119,7 +119,7 @@ fn another_page_starts_at_the_top_and_the_same_page_keeps_its_place(cx: &mut Tes
                 .chat_id()
                 .map_or(1, |chat| chat.0);
             session.media.shared_media.view =
-                quill::state::SharedMediaView::Gallery(quill::ids::ChatId(chat + 1));
+                oxi::state::SharedMediaView::Gallery(oxi::ids::ChatId(chat + 1));
         }
         cx.notify();
     });

@@ -113,7 +113,7 @@ pub fn parse_payload(type_name: &str, value: &Value) -> Option<GiftMarketPayload
     }
 }
 
-/// The toast for a refused request. Quill keeps only the error's class,
+/// The toast for a refused request. Oxiplane keeps only the error's class,
 /// never TDLib's text (it can carry private data).
 pub fn error_note(purpose: GiftMarketPurpose, reason: &str) -> String {
     let what = match purpose {

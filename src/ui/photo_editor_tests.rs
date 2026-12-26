@@ -1,7 +1,7 @@
 //! "Done" renders and encodes off the UI thread, and Rotate / Flip turn
 //! only the preview until then.
 use super::{EditorPurpose, PhotoEditor};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::photo_edit::{CropRect, Placed, Stroke, flip, render, rotate_ccw};
 use crate::ui::screenshot_demo::ScreenshotDemo;
@@ -9,15 +9,15 @@ use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 use image::{Rgba, RgbaImage};
-use quill::composer::{AttachmentExtras, AttachmentKind, ComposerAttachment};
+use oxi::composer::{AttachmentExtras, AttachmentKind, ComposerAttachment};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     new_app_in(cx, "ready-privacy")
 }
 
-fn new_app_in(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app_in(cx: &mut TestAppContext, demo: &str) -> (Entity<OxiApp>, VisualTestContext) {
     let demo = demo.to_string();
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
@@ -25,10 +25,10 @@ fn new_app_in(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualT
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(900.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(&demo)))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(&demo)))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| crate::ui::shell::QuillShell::new(view));
+        let shell = cx.new(|_| crate::ui::shell::OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().expect("app built");
@@ -38,7 +38,7 @@ fn new_app_in(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualT
 /// A picture with a size no other test uses, so its PNG can be told apart
 /// in the shared edits folder.
 fn picture(name: &str, width: u32, height: u32) -> PathBuf {
-    let dir = quill::scratch::process_dir("quill-photo-editor");
+    let dir = oxi::scratch::process_dir("oxi-photo-editor");
     std::fs::create_dir_all(&dir).expect("scratch dir");
     let path = dir.join(name);
     RgbaImage::from_fn(width, height, |x, y| Rgba([x as u8, y as u8, 9, 255]))
@@ -49,7 +49,7 @@ fn picture(name: &str, width: u32, height: u32) -> PathBuf {
 
 /// Edited PNGs of `size` in the edits folder.
 fn edited_of_size(size: (u32, u32)) -> HashSet<PathBuf> {
-    let dir = quill::scratch::temp_work_dir("quill-edits");
+    let dir = oxi::scratch::temp_work_dir("oxi-edits");
     std::fs::read_dir(dir)
         .map(|entries| {
             entries
@@ -61,7 +61,7 @@ fn edited_of_size(size: (u32, u32)) -> HashSet<PathBuf> {
         .unwrap_or_default()
 }
 
-fn open_on(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, path: &Path) {
+fn open_on(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, path: &Path) {
     let path = path.to_path_buf();
     app.update_in(vcx, |app, _, cx| {
         let picked = vec![ComposerAttachment {
@@ -80,7 +80,7 @@ fn open_on(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, path: &Path) {
     app.update_in(vcx, |app, _, _| assert!(app.viewer.photo_editor.is_some()));
 }
 
-fn tray_path(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<PathBuf> {
+fn tray_path(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<PathBuf> {
     app.update_in(vcx, |app, _, _| {
         app.pending_attachments().first().map(|a| a.path.clone())
     })
@@ -179,12 +179,12 @@ fn pending_turns_render_the_same_pixels_and_preview() {
 }
 
 /// The demo's open chat, and the path of the photo its newest message sent.
-fn newest_sent_photo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<String> {
+fn newest_sent_photo(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<String> {
     app.update_in(vcx, |app, _, _| {
         let session = app.demo_session.as_ref()?;
         let chat = session.open_chat_id()?;
         let newest = session.histories.get(&chat.0)?.ordered().last().copied()?;
-        let quill::telegram::envelope::MessageContent::Photo(photo) = &newest.content else {
+        let oxi::telegram::envelope::MessageContent::Photo(photo) = &newest.content else {
             return None;
         };
         let size = photo.sizes.first()?;
@@ -194,7 +194,7 @@ fn newest_sent_photo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Opt
 
 /// The editor opened again on tray item 0 as it is now, without waiting
 /// for a decode, so the next Done starts while the last one renders.
-fn reopen_now(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, original: &Path) {
+fn reopen_now(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, original: &Path) {
     let pixels = image::open(original).expect("decodes").to_rgba8();
     app.update_in(vcx, |app, _, _| {
         let item = app.tray_item(0).expect("a tray item");
@@ -323,7 +323,7 @@ fn a_held_send_whose_chat_closed_says_it_did_not_go(cx: &mut TestAppContext) {
         let other = session
             .chats
             .keys()
-            .map(|&chat| quill::ids::ChatId(chat))
+            .map(|&chat| oxi::ids::ChatId(chat))
             .find(|&chat| chat != open)
             .expect("another chat");
         session.open_chat(other);
@@ -334,7 +334,7 @@ fn a_held_send_whose_chat_closed_says_it_did_not_go(cx: &mut TestAppContext) {
     app.update_in(&mut vcx, |app, _, _| {
         assert_eq!(
             app.connection.note().text(),
-            quill::lang::tr(quill::lang::keys::Q_MISC_NOT_SENT_THE_CHAT_CLOSED_BEFORE_THE_PHOTO)
+            oxi::lang::tr(oxi::lang::keys::Q_MISC_NOT_SENT_THE_CHAT_CLOSED_BEFORE_THE_PHOTO)
         );
     });
     app.update_in(&mut vcx, |app, _, cx| {
@@ -419,7 +419,7 @@ fn tap_mid_render_then(
     cx: &mut TestAppContext,
     name: &str,
     height: u32,
-    then: impl FnOnce(&mut QuillApp, &mut gpui_kit::Context<QuillApp>),
+    then: impl FnOnce(&mut OxiApp, &mut gpui_kit::Context<OxiApp>),
 ) {
     let (app, mut vcx) = new_app(cx);
     let original = picture(name, 83, height);
@@ -450,7 +450,7 @@ fn a_tap_mid_render_then_a_chat_change_opens_nothing(cx: &mut TestAppContext) {
         let other = session
             .chats
             .keys()
-            .map(|&chat| quill::ids::ChatId(chat))
+            .map(|&chat| oxi::ids::ChatId(chat))
             .find(|&chat| chat != open)
             .expect("another chat");
         session.open_chat(other);
@@ -535,7 +535,7 @@ fn a_tap_while_a_send_waits_opens_no_editor(cx: &mut TestAppContext) {
         assert!(app.viewer.photo_editor.deferred().is_none());
         assert_eq!(
             app.connection.note().text(),
-            quill::lang::tr(quill::lang::keys::Q_OPS_PHOTOS_ARE_SENDING)
+            oxi::lang::tr(oxi::lang::keys::Q_OPS_PHOTOS_ARE_SENDING)
         );
     });
     vcx.run_until_parked();
@@ -569,10 +569,10 @@ fn a_send_cancels_a_tap_on_a_rendering_card(cx: &mut TestAppContext) {
         app.save_photo_editor(window, cx);
         // The second card's Done is still rendering when the first lands.
         app.update_pending_attachments(|tray| {
-            let token = quill::composer::RenderToken::new();
+            let token = oxi::composer::RenderToken::new();
             tray[1]
                 .extras
-                .begin_render(quill::composer::RenderJob::new(token, ()))
+                .begin_render(oxi::composer::RenderJob::new(token, ()))
         })
         .expect("an open chat");
         app.open_photo_editor(0, cx);

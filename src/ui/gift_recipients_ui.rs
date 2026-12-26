@@ -3,13 +3,13 @@
 //! around today, frequent contacts and the other contacts. A row opens the
 //! gift picker for that person. Opened by the birthday suggestion when
 //! several contacts celebrate, and by Settings > Premium Gifting. Who is
-//! listed, and in what order, is `quill::gift_recipients`.
+//! listed, and in what order, is `oxi::gift_recipients`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::folder_share::finish_dialog;
 use super::message_text::kit_avatar_element;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -17,20 +17,20 @@ use gpui_kit::component::input::Input;
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::gift_recipients::{Heading, People, RowStatusIcon, Section, sections};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::Session;
-use quill::telegram::envelope::ChatKind;
+use oxi::gift_recipients::{Heading, People, RowStatusIcon, Section, sections};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::Session;
+use oxi::telegram::envelope::ChatKind;
 
 /// The avatar beside each name.
 const AVATAR: f32 = 32.;
 /// Rows drawn at once; the search narrows the rest.
 const ROWS_MAX: usize = 200;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_gift_recipients(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Payments,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Payments,
         ) {
             return;
         }
@@ -72,13 +72,13 @@ impl QuillApp {
     }
 
     fn build_gift_recipients_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GiftRecipients, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GiftRecipients, |this, _, cx| {
                 this.close_gift_recipients(cx);
             });
         app.update(cx, |this, cx| {
@@ -165,7 +165,7 @@ impl QuillApp {
 
 /// The chooser's sections from what the session knows today.
 fn recipient_sections(session: &Session, query: &str) -> Vec<Section> {
-    let today = quill::local_time::civil_local(quill::local_time::now_unix());
+    let today = oxi::local_time::civil_local(oxi::local_time::now_unix());
     let frequent: Vec<i64> = if session.search.search.top_chats_disabled {
         Vec::new()
     } else {
@@ -226,7 +226,7 @@ fn recipient_row(
     session: &Session,
     user_id: i64,
     status: RowStatusIcon,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let name = session
         .user(user_id)
@@ -287,7 +287,7 @@ crate::ui::shell::register_dialogs! {
     GiftRecipients => DialogSpec::new(
         3760,
         |app| app.payments.gift_recipients_open,
-        QuillApp::build_gift_recipients_dialog,
+        OxiApp::build_gift_recipients_dialog,
     )
     .close(|app, _, cx| app.close_gift_recipients(cx)),
 }

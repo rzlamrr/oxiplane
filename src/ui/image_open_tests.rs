@@ -1,24 +1,24 @@
 //! Picture files open off the UI thread: the call returns at once and the
 //! editor / status note appears when the decode task resolves.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::composer::{AttachmentExtras, AttachmentKind, ComposerAttachment};
-use quill::ids::FileId;
-use quill::sticker_set_box::SetKind;
-use quill::telegram::envelope::{LocalFileState, ParsedFile, StickerFormat};
+use oxi::composer::{AttachmentExtras, AttachmentKind, ComposerAttachment};
+use oxi::ids::FileId;
+use oxi::sticker_set_box::SetKind;
+use oxi::telegram::envelope::{LocalFileState, ParsedFile, StickerFormat};
 use std::path::{Path, PathBuf};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(900.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -26,7 +26,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| crate::ui::shell::QuillShell::new(view));
+        let shell = cx.new(|_| crate::ui::shell::OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().expect("app built");
@@ -40,7 +40,7 @@ fn fixture(name: &str) -> PathBuf {
         .join(name)
 }
 
-fn attach(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, path: PathBuf) {
+fn attach(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, path: PathBuf) {
     app.update_in(vcx, |app, _, _| {
         let picked = vec![ComposerAttachment {
             id: Default::default(),
@@ -56,7 +56,7 @@ fn attach(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, path: PathBuf) {
 }
 
 fn scratch(name: &str) -> PathBuf {
-    let dir = quill::scratch::process_dir("quill-image-open");
+    let dir = oxi::scratch::process_dir("oxi-image-open");
     std::fs::create_dir_all(&dir).expect("scratch dir");
     dir.join(Path::new(name))
 }
@@ -92,13 +92,13 @@ fn photo_editor_failure_shows_the_status_note(cx: &mut TestAppContext) {
         assert!(app.viewer.photo_editor.is_none());
         assert_eq!(
             app.connection.status_note().to_string(),
-            quill::lang::tr(quill::lang::keys::Q_MISC_COULDNT_OPEN_THIS_IMAGE_FOR).to_string()
+            oxi::lang::tr(oxi::lang::keys::Q_MISC_COULDNT_OPEN_THIS_IMAGE_FOR).to_string()
         );
     });
 }
 
 fn editor_with_sticker_file(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     path: &str,
 ) -> FileId {
@@ -158,7 +158,7 @@ fn a_sticker_that_will_not_decode_shows_the_status_note(cx: &mut TestAppContext)
         assert!(editor.placed.is_empty());
         assert_eq!(
             app.connection.status_note().to_string(),
-            quill::lang::tr(quill::lang::keys::Q_MISC_COULDNT_USE_THAT_STICKER).to_string()
+            oxi::lang::tr(oxi::lang::keys::Q_MISC_COULDNT_USE_THAT_STICKER).to_string()
         );
     });
 }

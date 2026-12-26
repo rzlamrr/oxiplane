@@ -3,12 +3,12 @@
 //! `paid_messages_channel.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_sends::SendSlot;
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::paid_messages::PaidConfirm;
+use oxi::ids::ChatId;
+use oxi::paid_messages::PaidConfirm;
 
 /// The confirmation before a composer send, and the chat it was asked in:
 /// Pay sends only there.
@@ -102,9 +102,9 @@ pub(crate) struct PaidMessagesUi {
 /// sender (`cancel_paid_confirm`): it is the old account's message.
 impl crate::ui::on_screen::Farewell for PaidMessagesUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         app.cancel_paid_confirm(cx);
     }

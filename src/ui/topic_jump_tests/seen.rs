@@ -98,7 +98,7 @@ impl Forum {
     fn in_pane<R>(
         &mut self,
         pane: Pane,
-        f: impl FnOnce(&mut QuillApp, &mut Window, &mut Context<QuillApp>) -> R,
+        f: impl FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>) -> R,
     ) -> R {
         let app = self.app.clone();
         let out = self
@@ -236,7 +236,7 @@ fn leaving_a_thread_of_a_marked_group_in_its_window_reads_none_of_it(cx: &mut Te
 }
 
 /// Talk's rows, newer than Photos', are never sent for another view.
-fn leave_talk_for(cx: &mut TestAppContext, leave: fn(&mut QuillApp, &mut Context<QuillApp>)) {
+fn leave_talk_for(cx: &mut TestAppContext, leave: fn(&mut OxiApp, &mut Context<OxiApp>)) {
     let mut forum = Forum::new(cx);
     forum.custom = Some(Box::new(|ask| {
         (ask["@type"] == "viewMessages").then(|| json!({"@type": "ok"}))

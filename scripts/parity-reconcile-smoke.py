@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 source = pathlib.Path(__file__).resolve().parent
-with tempfile.TemporaryDirectory(prefix="quill-parity-check-") as scratch:
+with tempfile.TemporaryDirectory(prefix="oxi-parity-check-") as scratch:
     root = pathlib.Path(scratch)
 
     def run(*args, success=True):

@@ -5,11 +5,11 @@
 //! list, so the chats are chosen with the forwarded messages in view.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::share_box::forward_bar_lines;
+use oxi::share_box::forward_bar_lines;
 
 /// The forward box's pictures (tdesktop's 32 px reply preview is the
 /// bar's; the box has room for larger ones).
@@ -17,7 +17,7 @@ const BOX_THUMB: f32 = 44.;
 /// The bar's pictures (`st::historyReplyPreview`).
 const BAR_THUMB: f32 = 32.;
 
-impl QuillApp {
+impl OxiApp {
     /// Who the forwarded messages are from and what they are: the sender
     /// line ("Sender names removed" when hidden) and the first message's
     /// preview, or the count when there are several.

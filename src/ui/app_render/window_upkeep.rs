@@ -7,9 +7,9 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// One window's frame upkeep, with that window's state in place.
     pub(in crate::ui) fn per_window_upkeep(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // The history's area is reported again by this frame's paint, if it
@@ -346,7 +346,7 @@ impl QuillApp {
         // The window that asked takes the answer, whichever windows show
         // the same chat; one whose window closed since has no taker.
         let here = session.view_in_place();
-        let ours = |window: Option<ChatId>, session: &quill::state::Session| {
+        let ours = |window: Option<ChatId>, session: &oxi::state::Session| {
             window == here || window.is_some_and(|chat| !session.window_chats.contains(&chat))
         };
         // Answers of this window's asks; those of another window wait for
@@ -367,13 +367,13 @@ impl QuillApp {
     /// begun after the ask keeps the field as it is.
     fn apply_ai_answer(
         &mut self,
-        answer: quill::state::AiAnswer,
+        answer: oxi::state::AiAnswer,
         open_chat: Option<ChatId>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         use crate::ui::composer::AiAsk;
-        use quill::state::AiResult;
+        use oxi::state::AiResult;
         if open_chat != Some(answer.chat) {
             return;
         }
@@ -403,7 +403,7 @@ impl QuillApp {
                 StatusNote::silent(tr(keys::Q_REST_AI_UPDATED_THE_DRAFT)),
             ),
             AiResult::Blocks(rich, note) => (
-                quill::rich::RichDraft::from_message(&rich.blocks)
+                oxi::rich::RichDraft::from_message(&rich.blocks)
                     .map(|draft| draft.markup())
                     .unwrap_or_default(),
                 StatusNote::info(note),

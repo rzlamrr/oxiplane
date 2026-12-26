@@ -1,4 +1,4 @@
-//! The one cursor call Quill makes that GPUI's `App` does not expose:
+//! The one cursor call Oxiplane makes that GPUI's `App` does not expose:
 //! hide the cursor until the mouse moves (the platform's
 //! `hide_cursor_until_mouse_moves`, implemented on macOS, Windows, X11
 //! and Wayland). `ZoomPlatform` (`interface_zoom.rs`) wraps the OS

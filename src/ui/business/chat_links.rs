@@ -1,19 +1,19 @@
 //! The Links to Chat screens (tdesktop `settings_chat_links.cpp`): the
 //! list with its menu (Copy, Get QR Code, Edit, Delete), the new / edit
 //! link box and a link's QR code. Rules and requests:
-//! `quill::business_chat_links`.
+//! `oxi::business_chat_links`.
 
 use super::{LinkEditDraft, LinkSave, View};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Input, InputState, Textarea, TextareaState};
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::business_chat_links::{ChatLink, plain_links};
-use quill::lang::{keys, tr};
-use quill::state::ChatLinkAnswer;
+use oxi::business_chat_links::{ChatLink, plain_links};
+use oxi::lang::{keys, tr};
+use oxi::state::ChatLinkAnswer;
 
 fn name_about() -> &'static str {
     tr(keys::CHAT_LINK_NAME_ABOUT)
@@ -22,7 +22,7 @@ fn copied() -> &'static str {
     tr(keys::CHAT_LINK_COPIED)
 }
 
-impl QuillApp {
+impl OxiApp {
     fn business_chat_links(&self) -> Option<Vec<ChatLink>> {
         self.session()
             .and_then(|s| s.settings.business_extra.chat_links.data().cloned())
@@ -89,7 +89,7 @@ impl QuillApp {
 
     fn business_links_max(&self) -> usize {
         self.session()
-            .map_or(quill::business_chat_links::LINKS_MAX, |s| {
+            .map_or(oxi::business_chat_links::LINKS_MAX, |s| {
                 s.settings.business_extra.chat_links_max()
             })
     }
@@ -112,7 +112,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         if link.is_none() && !self.business_premium() {
-            self.open_premium_to_buy(quill::premium_hub::BusinessFeature::AccountLinks, cx);
+            self.open_premium_to_buy(oxi::premium_hub::BusinessFeature::AccountLinks, cx);
             return;
         }
         let text = cx.new(|cx| {
@@ -124,7 +124,7 @@ impl QuillApp {
         let name = cx.new(|cx| InputState::new(window, cx).placeholder(tr(keys::CHAT_LINK_NAME)));
         if let Some(link) = &link {
             let (markup, title) = (
-                quill::composer::strip_barrier(&link.markup),
+                oxi::composer::strip_barrier(&link.markup),
                 link.title.clone(),
             );
             text.update(cx, |input, cx| input.set_value(markup, window, cx));
@@ -266,10 +266,10 @@ impl QuillApp {
                     .dropdown_menu(move |menu, _, _| {
                         let item = |label: &'static str,
                                     action: fn(
-                            &mut QuillApp,
+                            &mut OxiApp,
                             &ChatLink,
                             &mut Window,
-                            &mut Context<QuillApp>,
+                            &mut Context<OxiApp>,
                         )| {
                             let owner = owner.clone();
                             let link = for_menu.clone();

@@ -1,33 +1,33 @@
 //! Settings → My Grams in a real window (needs the `demo-capture` feature
 //! for gpui-kit's test support): the screen, the tabs, the receipt and the
 //! Settings row, from the recorded fixture.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::gift_manage::ExportError;
-use quill::premium_hub::TxFilter;
-use quill::premium_hub::ton::{GramWithdraw, PeerAsk, PeerKey, WithdrawOutcome};
+use oxi::gift_manage::ExportError;
+use oxi::premium_hub::TxFilter;
+use oxi::premium_hub::ton::{GramWithdraw, PeerAsk, PeerKey, WithdrawOutcome};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, _shell, vcx) = new_app_with_shell(cx);
     (app, vcx)
 }
 
 fn new_app_with_shell(
     cx: &mut TestAppContext,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(2400.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-grams")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-grams")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -36,7 +36,7 @@ fn new_app_with_shell(
     (app, shell, vcx)
 }
 
-fn grams_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn grams_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.session()
             .is_some_and(|s| s.payments.hub.grams.is_open())
@@ -92,7 +92,7 @@ fn the_screen_shows_balance_withdrawal_and_every_row(cx: &mut TestAppContext) {
 fn settings_lists_my_grams_only_with_a_balance(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let row = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let row = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update_in(vcx, |app, _, cx| {
             app.grams_settings_row(|_, _| {}, cx).is_some()
         })
@@ -118,7 +118,7 @@ fn settings_lists_my_grams_only_with_a_balance(cx: &mut TestAppContext) {
 fn an_unknown_peer_shows_a_placeholder_then_a_name(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let title = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let title = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             let session = app.session()?;
             let tx = session
@@ -160,14 +160,14 @@ fn an_unknown_peer_shows_a_placeholder_then_a_name(cx: &mut TestAppContext) {
     assert_eq!(title(&app, vcx), Some("Deleted Account".to_string()));
 }
 
-fn withdraw(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<GramWithdraw> {
+fn withdraw(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<GramWithdraw> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.payments.hub.grams.withdraw().cloned())
     })
 }
 
-fn password_value(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn password_value(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| {
         app.payments
             .grams_withdraw_password
@@ -244,7 +244,7 @@ fn the_withdrawal_url_opens_only_through_the_link_policy(cx: &mut TestAppContext
     let vcx = &mut vcx;
     app.update_in(vcx, |app, _, cx| app.open_grams(cx));
     vcx.run_until_parked();
-    let hand_over = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, url: &str| {
+    let hand_over = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, url: &str| {
         let url = url.to_string();
         app.update_in(vcx, |app, _, cx| {
             if let Some(grams) = app.demo_session.as_mut().map(|s| &mut s.payments.hub.grams) {
@@ -256,12 +256,12 @@ fn the_withdrawal_url_opens_only_through_the_link_policy(cx: &mut TestAppContext
     };
     // Not https: never opened, the status line says so.
     hand_over(&app, vcx, "http://fragment.com/withdraw");
-    assert_eq!(quill::platform::os_opened_last(), None);
+    assert_eq!(oxi::platform::os_opened_last(), None);
     // A look-alike address (Cyrillic "а") asks first: the link box opens,
     // the browser does not.
     let look_alike = "https://fr\u{0430}gment.com/withdraw";
     hand_over(&app, vcx, look_alike);
-    assert_eq!(quill::platform::os_opened_last(), None);
+    assert_eq!(oxi::platform::os_opened_last(), None);
     let asked = app.read_with(vcx, |app, _| {
         app.message_ui
             .open_link_confirm
@@ -276,7 +276,7 @@ fn the_withdrawal_url_opens_only_through_the_link_policy(cx: &mut TestAppContext
     // Fragment's https page opens in the browser, once.
     hand_over(&app, vcx, "https://fragment.com/withdraw?token=1");
     assert_eq!(
-        quill::platform::os_opened_last().as_deref(),
+        oxi::platform::os_opened_last().as_deref(),
         Some("https://fragment.com/withdraw?token=1")
     );
     let left = app.read_with(vcx, |app, _| {
@@ -303,7 +303,7 @@ fn a_failed_page_is_drawn_with_a_retry_and_a_shut_box_takes_no_receipt(cx: &mut 
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.hub.grams.load =
-                quill::gift_market::PageLoad::Failed("Couldn't load.".into());
+                oxi::gift_market::PageLoad::Failed("Couldn't load.".into());
         }
         cx.notify();
     });

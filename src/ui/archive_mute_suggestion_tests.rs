@@ -1,26 +1,26 @@
 //! "Hide new chats?" over the demo account, and the archive-and-mute
 //! switch in Privacy and Security (needs the `demo-capture` feature for
 //! gpui-kit's test support). Nothing reaches Telegram.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::archive_mute::ACTION;
-use quill::settings_catalog::Page;
-use quill::telegram::envelope::OptionValue;
+use oxi::archive_mute::ACTION;
+use oxi::settings_catalog::Page;
+use oxi::telegram::envelope::OptionValue;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-archive-mute-suggestion");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -31,7 +31,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, Vi
 
 /// The kit dialog that shows, once its open animation has finished so
 /// clicks land where the controls are drawn.
-fn shown_dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn shown_dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     vcx.run_until_parked();
     vcx.executor()
         .advance_clock(std::time::Duration::from_millis(400));
@@ -39,7 +39,7 @@ fn shown_dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Opti
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
-fn suggested(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn suggested(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.demo_session
             .as_ref()
@@ -47,7 +47,7 @@ fn suggested(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
     })
 }
 
-fn on_privacy_page(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn on_privacy_page(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.settings.open() && app.settings.page() == Some(Page::Privacy)
     })

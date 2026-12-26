@@ -4,17 +4,17 @@
 #![cfg(feature = "demo-capture")]
 
 use super::tests::{Harness, OPEN, OTHER, OTHER_LAST, new_app, new_demo_app};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AnyWindowHandle, AppContext, Context, TestAppContext, Window};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 fn in_window<R>(
     h: &Harness,
     handle: AnyWindowHandle,
     chat: Option<ChatId>,
     cx: &mut TestAppContext,
-    f: impl FnOnce(&mut QuillApp, &mut Window, &mut Context<QuillApp>) -> R,
+    f: impl FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>) -> R,
 ) -> R {
     let app = h.app.clone();
     let result = cx
@@ -40,7 +40,7 @@ fn read<R>(
     h: &Harness,
     chat: Option<ChatId>,
     cx: &mut TestAppContext,
-    f: impl FnOnce(&mut QuillApp, &mut Context<QuillApp>) -> R,
+    f: impl FnOnce(&mut OxiApp, &mut Context<OxiApp>) -> R,
 ) -> R {
     h.app
         .update(cx, |app, cx| app.in_window_scope(chat, cx, f))
@@ -52,7 +52,7 @@ fn a_link_clicked_in_a_chat_window_asks_there(cx: &mut TestAppContext) {
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
     in_window(&h, chat_window, Some(OTHER), cx, |app, _, cx| {
-        let link = quill::text::LinkTarget::Url {
+        let link = oxi::text::LinkTarget::Url {
             url: "https://example.com/offer".into(),
             label: Some("a prize".into()),
         };
@@ -84,9 +84,9 @@ fn a_topic_switch_in_a_forum_window_leaves_the_old_topics_text(cx: &mut TestAppC
             field.set_value("about the chat", window, cx)
         });
         app.chat_ui
-            .set_reply(Some(quill::composer::ComposerReplyTo::new(
+            .set_reply(Some(oxi::composer::ComposerReplyTo::new(
                 FORUM_CHAT,
-                quill::ids::MessageId(20),
+                oxi::ids::MessageId(20),
             )));
         app.select_topic_ui(RELEASES_TOPIC, cx);
     });
@@ -99,14 +99,14 @@ fn a_topic_switch_in_a_forum_window_leaves_the_old_topics_text(cx: &mut TestAppC
     assert_eq!(text, "", "the topic's own (empty) draft is in the field");
 }
 
-const ASK: quill::ids::RequestId = quill::ids::RequestId(77);
+const ASK: oxi::ids::RequestId = oxi::ids::RequestId(77);
 
-fn ai_text(window: Option<ChatId>, text: &str) -> quill::state::AiAnswer {
-    quill::state::AiAnswer {
+fn ai_text(window: Option<ChatId>, text: &str) -> oxi::state::AiAnswer {
+    oxi::state::AiAnswer {
         request: ASK,
         window,
         chat: OTHER,
-        result: quill::state::AiResult::Text(text.into()),
+        result: oxi::state::AiResult::Text(text.into()),
     }
 }
 
@@ -182,7 +182,7 @@ fn an_ai_answer_goes_to_the_window_that_asked(cx: &mut TestAppContext) {
 fn escape_in_a_chat_window_drops_its_reply_only(cx: &mut TestAppContext) {
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
-    let reply = |chat| quill::composer::ComposerReplyTo::new(chat, OTHER_LAST);
+    let reply = |chat| oxi::composer::ComposerReplyTo::new(chat, OTHER_LAST);
     read(&h, None, cx, |app, _| {
         app.chat_ui.set_reply(Some(reply(OPEN)))
     });
@@ -203,7 +203,7 @@ fn escape_in_a_chat_window_drops_its_reply_only(cx: &mut TestAppContext) {
 fn each_window_lifts_its_own_corner_buttons(cx: &mut TestAppContext) {
     let h = new_app(cx);
     let _chat_window = h.open_in_new_window(OTHER, cx);
-    let now = quill::clock::Instant::now();
+    let now = oxi::clock::Instant::now();
     read(&h, Some(OTHER), cx, |app, _| {
         app.frame.surfaces.corner_lift.borrow_mut().go(
             1.,
@@ -256,10 +256,10 @@ fn a_forward_from_a_chat_window_answers_there(cx: &mut TestAppContext) {
     let h = new_app(cx);
     let _chat_window = h.open_in_new_window(OTHER, cx);
     read(&h, None, cx, |app, _| {
-        app.share.forward = quill::composer::ForwardDraft::from_message(
+        app.share.forward = oxi::composer::ForwardDraft::from_message(
             OPEN,
-            quill::ids::TopicId::None,
-            quill::ids::MessageId(101),
+            oxi::ids::TopicId::None,
+            oxi::ids::MessageId(101),
             false,
         )
         .map_or(
@@ -267,13 +267,13 @@ fn a_forward_from_a_chat_window_answers_there(cx: &mut TestAppContext) {
             crate::ui::forward_stage::ForwardStage::Selecting,
         );
     });
-    let result = quill::state::ForwardResult {
+    let result = oxi::state::ForwardResult {
         dest_chat_id: OPEN,
         dest_title: "A".into(),
         from_chat_id: OTHER,
-        from_topic: quill::ids::TopicId::None,
+        from_topic: oxi::ids::TopicId::None,
         requested: 1,
-        forwarded_ids: vec![quill::ids::MessageId(1)],
+        forwarded_ids: vec![oxi::ids::MessageId(1)],
     };
     h.app
         .update(cx, |app, cx| app.present_forward_answer(result, cx));
@@ -332,8 +332,8 @@ fn a_send_that_waited_keeps_its_one_time_options(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_chat_windows_reply_bar_fetches_its_own_message(cx: &mut TestAppContext) {
     use crate::ui::composer_targets::REPLY_FETCHES;
-    use quill::composer::ComposerReplyTo;
-    use quill::ids::MessageId;
+    use oxi::composer::ComposerReplyTo;
+    use oxi::ids::MessageId;
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
     let unloaded = MessageId(987_654);
@@ -410,7 +410,7 @@ fn a_saved_messages_window_is_titled_saved_messages(cx: &mut TestAppContext) {
         }
         app.chat_window_title(OTHER, cx)
     });
-    let saved = quill::lang::tr(quill::lang::keys::SAVED_MESSAGES).to_string();
+    let saved = oxi::lang::tr(oxi::lang::keys::SAVED_MESSAGES).to_string();
     assert!(title.starts_with(&saved), "{title:?}");
 }
 

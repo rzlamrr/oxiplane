@@ -4,7 +4,7 @@
 
 use super::super::navigation::wheel_ui_tests::{add_photo, open as open_viewer};
 use crate::ui::anim_layer::layer_tick_tests::open_stickers;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::frames_over;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
 use std::collections::BTreeMap;
@@ -21,7 +21,7 @@ fn frames_not_from_the_fade(drawn: &BTreeMap<&'static str, u32>) -> u32 {
     count(drawn, "(window frame)").saturating_sub(count(drawn, "(next frame)"))
 }
 
-fn clock_runs(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> bool {
+fn clock_runs(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.frame.clock_running())
 }
 

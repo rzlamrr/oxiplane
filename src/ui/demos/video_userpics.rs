@@ -1,21 +1,21 @@
 //! Screenshot demo: video userpics. A group whose members are Premium
 //! users with video profile photos, open: each sender's userpic beside
 //! their messages plays its clip, and so does the chat-list row of a
-//! private chat with one of them. `QUILL_DEMO_USERPICS=still` gives the
+//! private chat with one of them. `OXI_DEMO_USERPICS=still` gives the
 //! same chat with still photos only (the baseline for measuring the
 //! clips' cost); `window` opens the group in a window of its own (capture
-//! it with `QUILL_DEMO_CAPTURE_WINDOWS=1`).
+//! it with `OXI_DEMO_CAPTURE_WINDOWS=1`).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::{RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::{RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -24,7 +24,7 @@ register_demos![
         "ready-group-video-userpics",
         "screenshot demo — group of Premium members with video userpics"
     )
-    .setup(QuillApp::demo_group_video_userpics),
+    .setup(OxiApp::demo_group_video_userpics),
 ];
 
 /// The group (chat and supergroup id).
@@ -97,9 +97,9 @@ fn member_jsons(
     ]
 }
 
-/// `QUILL_DEMO_USERPICS=still`: the photos are not videos.
+/// `OXI_DEMO_USERPICS=still`: the photos are not videos.
 fn still_only() -> bool {
-    std::env::var("QUILL_DEMO_USERPICS").is_ok_and(|mode| mode == "still")
+    std::env::var("OXI_DEMO_USERPICS").is_ok_and(|mode| mode == "still")
 }
 
 fn apply_group(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
@@ -139,14 +139,14 @@ fn apply_group(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_group_video_userpics(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_group(session, &self.demo_ui.sink, &self.demo_ui.seq);
             session.open_chat(ChatId(USERPIC_GROUP));
         }
-        if std::env::var("QUILL_DEMO_USERPICS").is_ok_and(|mode| mode == "window") {
+        if std::env::var("OXI_DEMO_USERPICS").is_ok_and(|mode| mode == "window") {
             self.open_chat_in_new_window(ChatId(USERPIC_GROUP), window, cx);
         }
         self.set_note(StatusNote::silent(

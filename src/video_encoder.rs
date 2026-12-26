@@ -1,7 +1,7 @@
-//! Which ffmpeg writes H.264 (or VP9) for Quill's command lines.
+//! Which ffmpeg writes H.264 (or VP9) for Oxiplane's command lines.
 //!
 //! The command lines name `libx264`, the encoder every distro and Homebrew
-//! ffmpeg has. The ffmpeg Quill ships is LGPL-only and so cannot contain
+//! ffmpeg has. The ffmpeg Oxiplane ships is LGPL-only and so cannot contain
 //! libx264 (GPL): on Windows it carries Media Foundation's `h264_mf`, on
 //! Linux no H.264 encoder at all. So the encoder comes from the first ffmpeg
 //! (the bundled one, then `PATH`) that has one, and the `-c:v libx264 -preset
@@ -36,7 +36,7 @@ pub struct EncodeJob {
 /// The ffmpeg and arguments that encode `args` (which name `libx264`) as
 /// H.264, `pixels` being the output's width times height (it sizes the
 /// bitrate where the encoder has no constant-quality mode). `what` starts
-/// the error message ("{what}: Quill needs an ffmpeg ...").
+/// the error message ("{what}: Oxiplane needs an ffmpeg ...").
 pub fn h264_job(what: &str, args: &[String], pixels: u32) -> Result<EncodeJob, String> {
     let tools = candidates("ffmpeg");
     if tools.is_empty() {

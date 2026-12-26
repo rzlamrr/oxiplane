@@ -4,9 +4,9 @@ use super::reaction_chip_art::around_head;
 use super::reaction_chip_tests::{
     add_thumb, bounds, layer_draws_at_rest, only, open, open_with, play_for, settle,
 };
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext, px};
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 use std::time::Duration;
 
 const CHAT: ChatId = ChatId(11);
@@ -14,7 +14,7 @@ const COUNTS: i64 = 9_603;
 const CUSTOM: i64 = 9_602;
 const AROUND_FILE: i32 = 7_605;
 
-fn played(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> Option<(Duration, Duration)> {
+fn played(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> Option<(Duration, Duration)> {
     app.read_with(vcx, |app, _| {
         app.players
             .stickers
@@ -43,7 +43,7 @@ fn an_added_reaction_bursts_around_its_chip_once(cx: &mut TestAppContext) {
 /// Move the executor's clock, which a `ticking` demo plays on, a frame at a
 /// time: a head advances from paint to paint, and the player is let finish
 /// its drawing at each.
-fn ticking_for(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, by: Duration) {
+fn ticking_for(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, by: Duration) {
     vcx.update(|window, _| window.activate_window());
     for _ in 0..by.as_millis() / 50 {
         vcx.executor().advance_clock(Duration::from_millis(50));
@@ -63,16 +63,16 @@ fn the_effect_over_leaves_nothing_ticking(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn with_effects_off_no_burst(cx: &mut TestAppContext) {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let (app, mut vcx) = open(cx);
-    quill::power_saving::set(quill::power_saving::Flag::ChatEffects.bit());
+    oxi::power_saving::set(oxi::power_saving::Flag::ChatEffects.bit());
     add_thumb(&app, &mut vcx);
     assert!(bounds(&mut vcx, "reaction-art-9603-0").is_some());
     assert!(bounds(&mut vcx, "reaction-art-9603-0-around").is_none());
 }
 
 /// The `updateFile` of the effect's file: there, or not yet.
-fn effect_file(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, there: bool) {
+fn effect_file(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, there: bool) {
     app.update(vcx, |app, cx| {
         let path = crate::ui::demo::demo_media_allowlist().join("demo-star-burst.tgs");
         let path = if there {
@@ -84,14 +84,14 @@ fn effect_file(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, there: bool)
             r#"{{"@type":"updateFile","file":{}}}"#,
             crate::ui::demo::demo_file_json(AROUND_FILE, &path, there)
         );
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-        let update = quill::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let update = oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
             .expect("parses");
         app.demo_session.as_mut().expect("demo").apply(update);
         if there {
             app.players.stickers.set_fixture(
                 AROUND_FILE,
-                std::sync::Arc::new(|edge| quill::sticker_playback::player::DecodedFrames {
+                std::sync::Arc::new(|edge| oxi::sticker_playback::player::DecodedFrames {
                     frames: vec![vec![9; (edge as usize).pow(2) * 4]; 30],
                     fps: 30.0,
                 }),
@@ -104,7 +104,7 @@ fn effect_file(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, there: bool)
 }
 
 /// Add 👍 without the effect's file and let the center animation end.
-fn added_without_the_effect(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn added_without_the_effect(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = open_with(cx, true);
     only(&app, &mut vcx, &[COUNTS]);
     effect_file(&app, &mut vcx, false);
@@ -136,7 +136,7 @@ fn an_effect_that_arrives_late_does_not_burst(cx: &mut TestAppContext) {
 }
 
 /// Long after: a row is built now and then, as a chat left open would be.
-fn rebuilt_for(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, minutes: u64) {
+fn rebuilt_for(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, minutes: u64) {
     for _ in 0..minutes {
         app.read_with(vcx, |app, _| {
             app.players.stickers.skip(Duration::from_secs(60));
@@ -163,11 +163,11 @@ fn an_old_add_never_plays_its_effect_again(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn effects_turned_on_after_an_add_play_nothing(cx: &mut TestAppContext) {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let (app, mut vcx) = open(cx);
-    quill::power_saving::set(quill::power_saving::Flag::ChatEffects.bit());
+    oxi::power_saving::set(oxi::power_saving::Flag::ChatEffects.bit());
     add_thumb(&app, &mut vcx);
-    quill::power_saving::set(0);
+    oxi::power_saving::set(0);
     app.update(&mut vcx, |_, cx| cx.notify());
     settle(&app, &mut vcx);
     assert!(bounds(&mut vcx, "reaction-art-9603-0-around").is_none());
@@ -189,7 +189,7 @@ fn the_last_frame_goes_with_nothing_else_redrawing(cx: &mut TestAppContext) {
 
 /// Play the one-second clips to 900ms, painting on the way: a head advances
 /// only between paints less than 200ms apart.
-fn to_just_before_the_end(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn to_just_before_the_end(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for _ in 0..6 {
         app.read_with(vcx, |app, _| {
             app.players.stickers.skip(Duration::from_millis(150));
@@ -226,9 +226,9 @@ fn an_effect_ending_just_short_of_its_length_leaves_no_frame(cx: &mut TestAppCon
 
 #[gpui_kit::test]
 fn a_play_ending_just_short_of_its_length_is_over(cx: &mut TestAppContext) {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let (app, mut vcx) = open(cx);
-    quill::power_saving::set(quill::power_saving::Flag::ChatEffects.bit());
+    oxi::power_saving::set(oxi::power_saving::Flag::ChatEffects.bit());
     only(&app, &mut vcx, &[COUNTS]);
     vcx.update(|window, _| window.activate_window());
     add_thumb(&app, &mut vcx);
@@ -253,7 +253,7 @@ fn an_effect_that_cannot_reopen_stops_asking_for_draws(cx: &mut TestAppContext) 
         app.players.stickers.close_file(AROUND_FILE);
         app.players.stickers.set_fixture(
             AROUND_FILE,
-            std::sync::Arc::new(|_| quill::sticker_playback::player::DecodedFrames {
+            std::sync::Arc::new(|_| oxi::sticker_playback::player::DecodedFrames {
                 frames: Vec::new(),
                 fps: 30.0,
             }),
@@ -282,7 +282,7 @@ fn a_finished_effect_is_not_opened_again(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn the_effect_goes_when_quill_loses_focus(cx: &mut TestAppContext) {
+fn the_effect_goes_when_oxi_loses_focus(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_with(cx, true);
     only(&app, &mut vcx, &[COUNTS]);
     vcx.update(|window, _| window.activate_window());

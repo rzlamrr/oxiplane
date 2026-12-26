@@ -117,7 +117,7 @@ impl MediaPanel {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open a selector (reactions, statuses): its mode, on the emoji tab,
     /// from the first section. The GIF gate follows the tab, so a panel
     /// that was on the GIFs tab stops downloading them.

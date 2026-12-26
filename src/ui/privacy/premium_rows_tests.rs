@@ -1,23 +1,23 @@
 //! The privacy editor's Premium upsells over the `ready-privacy` demo: the
 //! Subscribe rows of Last seen and Voice messages, the locked voice choice
 //! and the one-time last seen warning.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::privacy::PrivacyEditorTarget;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::privacy::prefs::{last_seen_warning_seen, set_privacy_hints_persistence};
-use quill::privacy::{PrivacyKeyState, PrivacyRuleDetail};
-use quill::telegram::requests::PrivacyWho;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::privacy::prefs::{last_seen_warning_seen, set_privacy_hints_persistence};
+use oxi::privacy::{PrivacyKeyState, PrivacyRuleDetail};
+use oxi::telegram::requests::PrivacyWho;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 
 fn new_app(
     cx: &mut TestAppContext,
     premium: bool,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     set_privacy_hints_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
@@ -25,8 +25,8 @@ fn new_app(
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-privacy");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -54,7 +54,7 @@ fn has(vcx: &mut VisualTestContext, id: &'static str) -> bool {
     vcx.update(|window, _| window.try_find(id).is_some())
 }
 
-fn show_last_seen_to_everybody(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn show_last_seen_to_everybody(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.settings.privacy.insert(
@@ -75,7 +75,7 @@ fn click(vcx: &mut VisualTestContext, id: &'static str) {
     frames(vcx);
 }
 
-fn open_editor(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, key: PrivacySettingKey) {
+fn open_editor(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, key: PrivacySettingKey) {
     app.update(vcx, |app, cx| {
         app.privacy
             .layer
@@ -86,7 +86,7 @@ fn open_editor(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, key: Privacy
 }
 
 fn rule_who(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     key: PrivacySettingKey,
 ) -> Option<PrivacyWho> {
@@ -98,7 +98,7 @@ fn rule_who(
     })
 }
 
-fn premium_page(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(bool, String)> {
+fn premium_page(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<(bool, String)> {
     app.read_with(vcx, |app, _| {
         app.session().map(|session| {
             (
@@ -109,12 +109,12 @@ fn premium_page(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(
     })
 }
 
-fn dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
 fn choose(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     key: PrivacySettingKey,
     who: PrivacyWho,
@@ -198,7 +198,7 @@ fn leaving_settings_closes_the_last_seen_warning(cx: &mut TestAppContext) {
     assert_eq!(dialog(&shell, vcx), Some(DialogKind::LastSeenWarning));
     app.update(vcx, |app, cx| {
         app.settings.nav =
-            crate::ui::settings_window::SettingsNav::Page(quill::settings_catalog::Page::Privacy);
+            crate::ui::settings_window::SettingsNav::Page(oxi::settings_catalog::Page::Privacy);
         app.close_settings();
         cx.notify();
     });
@@ -251,7 +251,7 @@ fn the_exception_picker_closes_only_when_the_edit_went_out(cx: &mut TestAppConte
     let vcx = &mut vcx;
     let key = PrivacySettingKey::ShowStatus;
     let target = PrivacyEditorTarget::Rule(key);
-    let add = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let add = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, cx| {
             app.privacy
                 .layer

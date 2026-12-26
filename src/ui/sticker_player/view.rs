@@ -4,9 +4,9 @@
 use super::super::frame_clock::TickDraw;
 use super::{ClipSpec, HeadId, OPENING_FPS, Player, display_of, high_rate, open_gave_up};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::sticker_playback::player::{PlayMode, edge_for};
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::sticker_playback::player::{PlayMode, edge_for};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -23,10 +23,10 @@ enum ViewState {
 }
 
 struct Open {
-    head: quill::sticker_playback::player::PlayHead,
+    head: oxi::sticker_playback::player::PlayHead,
     /// The frame it showed last.
     shown: Option<u32>,
-    timeline: quill::sticker_playback::player::Timeline,
+    timeline: oxi::sticker_playback::player::Timeline,
     /// The display may play the fine grid.
     display_high: bool,
     /// The view plays the fine grid.
@@ -135,7 +135,7 @@ impl StickerView {
         };
         open.head.started().then(|| {
             let hz = display_of(self.window).hz;
-            quill::sticker_playback::player::head::over(
+            oxi::sticker_playback::player::head::over(
                 open.head.pos(),
                 open.timeline,
                 open.high,
@@ -189,7 +189,7 @@ impl StickerView {
         let timeline = open.timeline;
         let hz = display_of(self.window).hz;
         let pick = match self.mode {
-            PlayMode::At(_) => quill::sticker_playback::player::head::pick(
+            PlayMode::At(_) => oxi::sticker_playback::player::head::pick(
                 Duration::ZERO,
                 self.mode,
                 timeline,

@@ -5,7 +5,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::admin_state::{EventLogAutoload, EventLogPage, EventLogPoll, EventLogSearch};
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::group_admin_settings::GroupSettingsView;
 use super::event_log_rows::{LogEntry, render_entry};
 use crate::ui::status_note::StatusNote;
@@ -14,10 +14,10 @@ use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::event_log_list::{ListSync, plan_sync};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{AdminListFetch, ChatEventLogFetch, ChatEventLogPage, OlderEvents};
+use oxi::event_log_list::{ListSync, plan_sync};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{AdminListFetch, ChatEventLogFetch, ChatEventLogPage, OlderEvents};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -31,7 +31,7 @@ const TOP_SLACK: f32 = 2.;
 /// Rows kept laid out beyond the visible part of the list.
 const LIST_OVERDRAW: f32 = 400.;
 
-impl QuillApp {
+impl OxiApp {
     /// The search box of `chat_id`'s page, built on first use with the
     /// chat's stored query. The page owns it, so another chat's page has a
     /// box of its own.
@@ -402,7 +402,7 @@ impl QuillApp {
             div()
                 .text_xs()
                 .text_color(muted)
-                .child(quill::admin_extras::event_log_about(is_channel)),
+                .child(oxi::admin_extras::event_log_about(is_channel)),
         );
 
         let content = match fetch {

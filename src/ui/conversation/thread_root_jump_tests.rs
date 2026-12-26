@@ -2,19 +2,19 @@
 //! page that reaches the root lands in the rows and the view goes to the
 //! root, instead of the view hold putting the reader back where they were.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase,
     VisualTestContext, point, px, size,
 };
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::state::RequestPurpose;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::RequestPurpose;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -39,7 +39,7 @@ fn reply(id: i64) -> String {
 }
 
 struct Sim {
-    app: Entity<QuillApp>,
+    app: Entity<OxiApp>,
     vcx: VisualTestContext,
 }
 
@@ -52,12 +52,12 @@ impl Sim {
         let slot_in = slot.clone();
         let demo = ScreenshotDemo::named("ready-chats");
         let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             *slot_in.borrow_mut() = Some(view.clone());
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+        let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
         let vcx = VisualTestContext::from_window(handle.into(), cx);
         let mut sim = Sim { app, vcx };
         let info = sim.session(|s| s.begin_thread(CHANNEL, POST));
@@ -78,7 +78,7 @@ impl Sim {
         sim
     }
 
-    fn session<R>(&mut self, f: impl FnOnce(&mut quill::state::Session) -> R) -> R {
+    fn session<R>(&mut self, f: impl FnOnce(&mut oxi::state::Session) -> R) -> R {
         self.app.update(&mut self.vcx, |app, cx| {
             cx.notify();
             f(app.demo_session.as_mut().expect("demo session"))

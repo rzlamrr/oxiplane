@@ -3,39 +3,39 @@
 //! one; a duplicate sign-in goes to the account it duplicates and leaves
 //! that account as it was. Every test works in a temporary app root with
 //! an in-memory keychain holding no keys, so no TDLib client opens.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::sign_in_exit::DuplicateSignIn;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::credentials::TelegramCredentials;
-use quill::ids::AccountKey;
-use quill::platform::MemorySecretStore;
-use quill::settings::{
+use oxi::credentials::TelegramCredentials;
+use oxi::ids::AccountKey;
+use oxi::platform::MemorySecretStore;
+use oxi::settings::{
     AccountPaths, active_account, add_account_to_sign_in, is_signing_in, list_accounts,
     pending_deletes, set_active_account,
 };
-use quill::telegram::envelope::AuthorizationState;
+use oxi::telegram::envelope::AuthorizationState;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("wait-password")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -61,7 +61,7 @@ fn database(root: &Path, key: &AccountKey) {
 fn root_adding() -> (PathBuf, AccountKey) {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let root = std::env::temp_dir().join(format!(
-        "quill-sign-in-exit-{}-{}",
+        "oxi-sign-in-exit-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::SeqCst)
     ));
@@ -76,7 +76,7 @@ fn root_adding() -> (PathBuf, AccountKey) {
 
 /// Point `app` at `root`, with `key` on screen in `auth`.
 fn show(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     root: &Path,
     key: &AccountKey,
@@ -93,7 +93,7 @@ fn show(
             api_hash: "unit-test-hash-not-for-network".into(),
         });
         let mut session =
-            quill::state::Session::new(key, Arc::new(quill::diagnostics::MemorySink::new()));
+            oxi::state::Session::new(key, Arc::new(oxi::diagnostics::MemorySink::new()));
         session.auth = auth;
         session.my_user_id = Some(5);
         app.demo_session = Some(Box::new(session));
@@ -190,7 +190,7 @@ fn a_duplicate_sign_in_goes_to_the_existing_account(cx: &mut TestAppContext) {
         assert!(app.background.duplicate_sign_in.is_none());
         assert_eq!(
             app.connection.note().text(),
-            quill::lang::tr(quill::lang::keys::Q_MISC_ACCOUNT_ALREADY_SIGNED_IN)
+            oxi::lang::tr(oxi::lang::keys::Q_MISC_ACCOUNT_ALREADY_SIGNED_IN)
         );
     });
     assert_eq!(active_account(&root), AccountKey::primary());
@@ -228,21 +228,21 @@ fn root_listed() -> (PathBuf, AccountKey) {
     let (root, _) = root_adding();
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
-    let other = quill::settings::add_account(&root, "Second").unwrap();
+    let other = oxi::settings::add_account(&root, "Second").unwrap();
     set_active_account(&root, &other).unwrap();
     database(&root, &AccountKey::primary());
     database(&root, &other);
-    quill::account_data::write_owner(&root, &AccountKey::primary(), 5).unwrap();
+    oxi::account_data::write_owner(&root, &AccountKey::primary(), 5).unwrap();
     (root, other)
 }
 
 /// `account-1` reached Ready as user 5 by `origin`.
 fn signed_in(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     root: &Path,
     key: &AccountKey,
-    origin: quill::account_data::SignInOrigin,
+    origin: oxi::account_data::SignInOrigin,
 ) {
     show(app, vcx, root, key, AuthorizationState::Ready);
     app.update_in(vcx, |app, _, _| {
@@ -270,7 +270,7 @@ fn a_fresh_duplicate_on_a_listed_account_keeps_its_slot(cx: &mut TestAppContext)
         &mut vcx,
         &root,
         &other,
-        quill::account_data::SignInOrigin::Fresh,
+        oxi::account_data::SignInOrigin::Fresh,
     );
     app.update_in(&mut vcx, |app, window, cx| {
         assert_eq!(
@@ -300,7 +300,7 @@ fn a_resumed_session_is_not_checked_for_duplicates(cx: &mut TestAppContext) {
         &mut vcx,
         &root,
         &other,
-        quill::account_data::SignInOrigin::Resumed,
+        oxi::account_data::SignInOrigin::Resumed,
     );
     app.read_with(&vcx, |app, _| {
         assert!(app.background.duplicate_sign_in.is_none());
@@ -317,7 +317,7 @@ fn signed_out_accounts_are_not_duplicates(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let (root, other) = root_listed();
     show(&app, &mut vcx, &root, &other, AuthorizationState::Ready);
-    let keys = |app: &QuillApp| -> Vec<AccountKey> {
+    let keys = |app: &OxiApp| -> Vec<AccountKey> {
         app.signed_in_others(&other)
             .into_iter()
             .map(|account| account.key)
@@ -364,7 +364,7 @@ fn a_new_account_that_signs_in_stays(cx: &mut TestAppContext) {
         assert!(app.sign_in_escape().is_none(), "signed in: no Back");
     });
     assert!(!is_signing_in(&root, &added));
-    assert!(quill::settings::abandon_sign_ins(&root).unwrap().is_empty());
+    assert!(oxi::settings::abandon_sign_ins(&root).unwrap().is_empty());
     assert_eq!(active_account(&root), added);
     let _ = std::fs::remove_dir_all(&root);
 }

@@ -5,14 +5,14 @@
 //! motion and power saving show it settled.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::peer_qr::gift_pattern::{
+use oxi::clock::Instant;
+use oxi::peer_qr::gift_pattern::{
     ENTRY_MS, GiftMetrics, SYMBOL_ALPHA, gift_models, gift_symbols, model_scale, symbol_opacity,
 };
-use quill::peer_qr::pattern::{Falloff, LAYER_BAND, Rect, drift_offset, overlaps};
-use quill::peer_qr::theme::ThemeGift;
+use oxi::peer_qr::pattern::{Falloff, LAYER_BAND, Rect, drift_offset, overlaps};
+use oxi::peer_qr::theme::ThemeGift;
 use std::sync::Arc;
 
 /// Symbols are drawn in this many opacity steps: GPUI paints images at
@@ -53,7 +53,7 @@ fn ms(from: Instant, till: Instant) -> i64 {
     i64::try_from(till.saturating_duration_since(from).as_millis()).unwrap_or(i64::MAX)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn qr_gift_frame(&self, args: GiftArgs<'_>) -> GiftFrame {
         let drift = if args.animate {
             ms(args.opened, args.now)

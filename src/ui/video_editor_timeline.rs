@@ -3,16 +3,16 @@
 //! that picks the cover frame, the cover dot above it and the duration and
 //! size line; plus the cover bubble that follows the head and the flight of
 //! the picture into it when the head is let go (`VideoEditor::updateBubble`,
-//! `startCapture`). The rules are `quill::video_timeline`; the state shared
+//! `startCapture`). The rules are `oxi::video_timeline`; the state shared
 //! by the layer's parts is [`EditorMotion`].
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::video_editor::{EditorTarget, VideoEditorDialog, palette};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::video_timeline::{
+use oxi::clock::Instant;
+use oxi::video_timeline::{
     DOT_ACTIVE_SIZE, DOT_SIZE, GRIP_HEIGHT, GRIP_WIDTH, Grab, HEIGHT, LABEL_HEIGHT, LABEL_SKIP,
     Moved, PLAYHEAD_OUTLINE, PLAYHEAD_OVERFLOW, PLAYHEAD_WIDTH, RADIUS, SIZE_SKIP, STRIP_HEIGHT,
     Timeline, estimated_size,
@@ -99,8 +99,8 @@ impl Fade {
 #[derive(Clone, Copy)]
 pub(super) struct StagePress {
     pub(super) at: Point<Pixels>,
-    pub(super) grab: Option<quill::video_timeline::CropGrab>,
-    pub(super) start: quill::video_timeline::CropArea,
+    pub(super) grab: Option<oxi::video_timeline::CropGrab>,
+    pub(super) start: oxi::video_timeline::CropArea,
 }
 
 /// Everything the layer's parts track between frames: drags, animations,
@@ -327,18 +327,18 @@ fn size_label(editor: &VideoEditorDialog) -> Option<String> {
         // A sticker's encoder fits the set's byte cap whatever the clip.
         EditorTarget::Set { .. } => return None,
         EditorTarget::Avatar => (
-            quill::profile_photo_video::estimated_size(&editor.edits()),
+            oxi::profile_photo_video::estimated_size(&editor.edits()),
             true,
         ),
         EditorTarget::Tray(_) | EditorTarget::MessageEdit => {
             estimated_size(&editor.edits(), &editor.info()?)?
         }
     };
-    let text = quill::telegram::envelope::format_size_text(i64::try_from(bytes).ok()?);
+    let text = oxi::telegram::envelope::format_size_text(i64::try_from(bytes).ok()?);
     Some(if estimate { format!("~{text}") } else { text })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Cut the strip's frames for the width it was painted at, when that
     /// changed (`reloadFrames`).
     pub(super) fn video_editor_reload_frames(&mut self, cx: &mut Context<Self>) {
@@ -372,7 +372,7 @@ impl QuillApp {
                 let frame = cx
                     .background_spawn(async move {
                         let path =
-                            quill::video_edit::render_strip_frame(&source, at, height).ok()?;
+                            oxi::video_edit::render_strip_frame(&source, at, height).ok()?;
                         let still = super::video_editor::load_still(&path);
                         let _ = std::fs::remove_file(path);
                         still
@@ -673,7 +673,7 @@ impl QuillApp {
         let strip = editor.motion.timeline_bounds.get()?;
         timeline.width = f32::from(strip.size.width);
         let crop = editor.motion.crop_bounds.get();
-        let crop_area = quill::video_timeline::CropArea::of(editor.edits().crop);
+        let crop_area = oxi::video_timeline::CropArea::of(editor.edits().crop);
         let round = editor.target.round();
         Some(
             canvas(
@@ -702,7 +702,7 @@ impl QuillApp {
 /// inside the window, with the cropped still's aspect.
 fn bubble_rect(
     still: &Arc<RenderImage>,
-    crop: quill::video_timeline::CropArea,
+    crop: oxi::video_timeline::CropArea,
     strip: Bounds<Pixels>,
     dot_x: f32,
     window: &Window,
@@ -723,7 +723,7 @@ fn bubble_rect(
 /// Paint the cropped part of `still` into `rect`.
 fn paint_cropped(
     still: &Arc<RenderImage>,
-    crop: quill::video_timeline::CropArea,
+    crop: oxi::video_timeline::CropArea,
     rect: Bounds<Pixels>,
     radius: Pixels,
     window: &mut Window,
@@ -744,7 +744,7 @@ fn paint_cropped(
 /// The bubble growing out of the cover dot (`_bubble` paint).
 fn paint_bubble(
     still: &Arc<RenderImage>,
-    crop: quill::video_timeline::CropArea,
+    crop: oxi::video_timeline::CropArea,
     target: Bounds<Pixels>,
     dot: Point<Pixels>,
     shown: f32,
@@ -780,7 +780,7 @@ fn shape_radius(rect: Bounds<Pixels>, round: bool) -> Pixels {
 /// where it left (`_capture` paint).
 fn paint_capture(
     still: &Arc<RenderImage>,
-    crop: quill::video_timeline::CropArea,
+    crop: oxi::video_timeline::CropArea,
     (from, to): (Bounds<Pixels>, Bounds<Pixels>),
     value: f32,
     round: bool,
@@ -885,9 +885,9 @@ fn paint_timeline(
     }
     // The selection frame: thick sides with grips, thin top and bottom.
     let frame = Bounds::new(
-        at(left - quill::video_timeline::HANDLE_WIDTH, top),
+        at(left - oxi::video_timeline::HANDLE_WIDTH, top),
         size(
-            px(right - left + quill::video_timeline::HANDLE_WIDTH * 2.0),
+            px(right - left + oxi::video_timeline::HANDLE_WIDTH * 2.0),
             px(STRIP_HEIGHT),
         ),
     );
@@ -898,15 +898,15 @@ fn paint_timeline(
         Edges {
             top: px(GRIP_WIDTH),
             bottom: px(GRIP_WIDTH),
-            left: px(quill::video_timeline::HANDLE_WIDTH),
-            right: px(quill::video_timeline::HANDLE_WIDTH),
+            left: px(oxi::video_timeline::HANDLE_WIDTH),
+            right: px(oxi::video_timeline::HANDLE_WIDTH),
         },
         palette::text(),
         BorderStyle::Solid,
     ));
     let grip_h = GRIP_HEIGHT.min(STRIP_HEIGHT / 2.0);
     let grip_y = top + (STRIP_HEIGHT - grip_h) / 2.0;
-    let handle = quill::video_timeline::HANDLE_WIDTH;
+    let handle = oxi::video_timeline::HANDLE_WIDTH;
     for grip_x in [
         left - handle + (handle - GRIP_WIDTH) / 2.0,
         right + (handle - GRIP_WIDTH) / 2.0,
@@ -1014,7 +1014,7 @@ mod tests {
         let press = StagePress {
             at: Point::default(),
             grab: None,
-            start: quill::video_timeline::CropArea::FULL,
+            start: oxi::video_timeline::CropArea::FULL,
         };
         assert_eq!(Drag::Idle.release(), None);
         assert_eq!(Drag::Quality.release(), Some(Release::Quality));

@@ -1,4 +1,4 @@
-//! Quill's own notification windows (`parity:notify-desktop-options`),
+//! Oxiplane's own notification windows (`parity:notify-desktop-options`),
 //! tdesktop's `Window::Notifications::Default::Manager`
 //! (`window/notifications_manager_default.cpp`): a stack of small
 //! always-on-top windows in the chosen screen corner, at most "Notifications
@@ -8,7 +8,7 @@
 //! keeps them all up; the Reply button opens a field right in the window.
 //!
 //! Where they are used instead of the system's notifications is decided by
-//! `quill::notify::custom` (Windows by default, X11 when the daemon falls
+//! `oxi::notify::custom` (Windows by default, X11 when the daemon falls
 //! short, never on macOS or Wayland unless forced). The pure stacking and
 //! queue rules live there; this module owns the windows and their clocks.
 //!
@@ -26,17 +26,17 @@ mod popup;
 mod position;
 mod view;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
 use hold::{Clock, Hold};
 use popup::{Anim, Pending, Popup, PopupWindow, Shown, Stage};
-use quill::clock::Instant;
-use quill::ids::{AccountKey, ChatId};
-use quill::notify::custom::{
+use oxi::clock::Instant;
+use oxi::ids::{AccountKey, ChatId};
+use oxi::notify::custom::{
     self, DELTA_Y, FAST_ANIM_MS, HIDE_ALL_HEIGHT, INPUT_CHECK_MS, MIN_HEIGHT, NativeService,
     NotifyPlatform, NotifyQueue, Rect, ScreenCorner, WAIT_LONG_HIDE_MS, WIDTH,
 };
-use quill::notify::{NotificationAction, OsNotification};
+use oxi::notify::{NotificationAction, OsNotification};
 use std::path::PathBuf;
 use std::time::Duration;
 pub(in crate::ui) use view::NotifyView;
@@ -67,7 +67,7 @@ pub(crate) struct NotifyWindows {
     /// The main window's windowing system and display, noted every frame.
     pub(super) platform: NotifyPlatform,
     pub(super) main_display: Option<DisplayId>,
-    /// The OS idle clock (`quill::passcode::os_idle_ms`); a test swaps it.
+    /// The OS idle clock (`oxi::passcode::os_idle_ms`); a test swaps it.
     pub(super) idle_ms: fn() -> Option<u64>,
 }
 
@@ -84,7 +84,7 @@ impl NotifyWindows {
             clock: Clock::Stopped,
             platform: NotifyPlatform::Other,
             main_display: None,
-            idle_ms: quill::passcode::os_idle_ms,
+            idle_ms: oxi::passcode::os_idle_ms,
         }
     }
 
@@ -133,7 +133,7 @@ pub(super) fn platform_of(window: &Window) -> NotifyPlatform {
 
 /// tdesktop's "Force non-native notifications availability" option.
 fn force_custom() -> bool {
-    std::env::var("QUILL_CUSTOM_NOTIFICATIONS").is_ok_and(|v| v == "1")
+    std::env::var("OXI_CUSTOM_NOTIFICATIONS").is_ok_and(|v| v == "1")
 }
 
 /// What the system's notification service can do, as far as known.
@@ -147,18 +147,18 @@ pub(super) fn native_service(platform: NotifyPlatform) -> NativeService {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// tdesktop's native-notification rules for this platform.
     pub(in crate::ui) fn native_notify_support(&self) -> custom::NativeSupport {
         let platform = self.delivery.windows.platform;
         custom::native_support(platform, native_service(platform), force_custom())
     }
 
-    /// Whether notifications go to Quill's own windows right now.
+    /// Whether notifications go to Oxiplane's own windows right now.
     pub(in crate::ui) fn custom_notifications_active(&self) -> bool {
         let platform = self.delivery.windows.platform;
         custom::use_custom(
-            quill::notify_prefs::current().native,
+            oxi::notify_prefs::current().native,
             self.native_notify_support(),
             native_service(platform),
         )
@@ -168,7 +168,7 @@ impl QuillApp {
     /// in the settings, else the main window's (tdesktop
     /// `NotificationDisplayRect`).
     fn notify_display(&self, cx: &App) -> Option<(DisplayId, Rect)> {
-        let wanted = quill::notify_prefs::current().display;
+        let wanted = oxi::notify_prefs::current().display;
         let displays = cx.displays();
         let picked = displays
             .iter()
@@ -272,7 +272,7 @@ impl QuillApp {
     /// Open windows for queued notifications while there is room, then
     /// restack (tdesktop `showNextFromQueue` + `moveWidgets`).
     fn notify_show_next(&mut self, cx: &mut Context<Self>) {
-        let limit = custom::clamp_count(quill::notify_prefs::current().count);
+        let limit = custom::clamp_count(oxi::notify_prefs::current().count);
         let free = limit.saturating_sub(self.delivery.windows.live());
         // With no display to show them on, they wait for one to be
         // connected (`custom_notify_displays_changed`; tdesktop keeps its
@@ -325,7 +325,7 @@ impl QuillApp {
             can_reply: pending.reply && pending.notification.message_id.is_some(),
             reply_inline: self.delivery.windows.platform != NotifyPlatform::X11,
         };
-        let corner = quill::notify_prefs::current().corner;
+        let corner = oxi::notify_prefs::current().corner;
         let popup = self.open_popup(id, content, MIN_HEIGHT, 0.0, corner, display_id, area, cx);
         let now = Instant::now();
         self.delivery.windows.shown.push(Shown {
@@ -434,7 +434,7 @@ impl QuillApp {
                 }
             }
             Err(_) => {
-                eprintln!("quill: could not open a notification window");
+                eprintln!("oxi: could not open a notification window");
                 let windows = &mut self.delivery.windows;
                 windows.shown.retain(|s| s.id != id);
                 if windows.hide_all.as_ref().is_some_and(|p| p.id == id) {
@@ -475,7 +475,7 @@ impl QuillApp {
         let wanted = custom::hide_all_wanted(heights.len(), windows.queue.len());
         if wanted {
             if windows.hide_all.is_none() {
-                let corner = quill::notify_prefs::current().corner;
+                let corner = oxi::notify_prefs::current().corner;
                 if let Some((display_id, area)) = self.notify_display(cx) {
                     self.delivery.windows.next_id += 1;
                     let id = self.delivery.windows.next_id;
@@ -505,7 +505,7 @@ impl QuillApp {
     /// Settings changed: corner or display (restack in place), count
     /// (close the oldest over the limit, or show queued ones).
     pub(in crate::ui) fn custom_notify_settings_changed(&mut self, cx: &mut Context<Self>) {
-        let limit = custom::clamp_count(quill::notify_prefs::current().count);
+        let limit = custom::clamp_count(oxi::notify_prefs::current().count);
         let now = Instant::now();
         let mut allow = limit;
         for shown in self.delivery.windows.shown.iter_mut().rev() {
@@ -628,10 +628,10 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         self.queue_account_click(
-            quill::notify_accounts::ChatClick::new(key.0.clone(), key.1, action),
+            oxi::notify_accounts::ChatClick::new(key.0.clone(), key.1, action),
             cx,
         );
-        quill::wake::UPDATES.poke();
+        oxi::wake::UPDATES.poke();
     }
 
     fn unlink_notification(&mut self, id: u64, cx: &mut Context<Self>) {
@@ -710,7 +710,7 @@ impl QuillApp {
         let demo = windows.demo.value(now);
         let mut animating = !windows.demo.done(now);
         let display = self.notify_display(cx);
-        let corner = quill::notify_prefs::current().corner;
+        let corner = oxi::notify_prefs::current().corner;
         let mut closed = false;
         let windows = &mut self.delivery.windows;
         let popups = windows
@@ -844,11 +844,11 @@ pub(super) fn display_checksum(display: &dyn PlatformDisplay) -> u64 {
     }
 }
 
-/// `QUILL_TRACE_TOASTS=1`: print how long opening each notification window
+/// `OXI_TRACE_TOASTS=1`: print how long opening each notification window
 /// held the UI thread (on Windows that includes the window's renderer).
 fn trace_open(took: Duration) {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if *ON.get_or_init(|| std::env::var_os("QUILL_TRACE_TOASTS").is_some()) {
+    if *ON.get_or_init(|| std::env::var_os("OXI_TRACE_TOASTS").is_some()) {
         eprintln!(
             "toast window opened in {:.1} ms",
             took.as_secs_f64() * 1000.

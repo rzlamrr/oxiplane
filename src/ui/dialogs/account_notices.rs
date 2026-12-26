@@ -6,8 +6,8 @@
 //! (`updateTermsOfService`, tdesktop `TermsBox`).
 
 use super::super::account_state::OpenNotice;
-use super::super::app::QuillApp;
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::app::OxiApp;
+use super::super::shell::{DialogKind, OxiShell};
 use super::super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -16,8 +16,8 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{LoginReview, prevented_login_message, unconfirmed_login_message};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{LoginReview, prevented_login_message, unconfirmed_login_message};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -56,7 +56,7 @@ pub(crate) struct TermsPrompt {
     stage: TermsStage,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The stage of the prompt for terms `terms_id`.
     fn terms_stage(&self, terms_id: &str) -> TermsStage {
         match &self.auth_ui.terms_prompt {
@@ -93,7 +93,7 @@ fn prevented_warning() -> &'static str {
     tr(keys::UNCONFIRMED_AUTH_DENIED_WARNING)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The notice to show, if any.
     pub(crate) fn account_notice(&self) -> Option<AccountNotice> {
         let session = self.session()?;
@@ -292,13 +292,13 @@ impl QuillApp {
 
     /// One dialog for the three notices; the front one is shown.
     pub(crate) fn build_account_notice_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::AccountNotice, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::AccountNotice, |this, _, cx| {
                 this.dismiss_account_notice(cx)
             });
         app.update(cx, |this, cx| {
@@ -545,7 +545,7 @@ impl QuillApp {
                                         .is_err()
                                 {
                                     live.driver.session.settings.account_write =
-                                        quill::state::AccountWrite::Refused(
+                                        oxi::state::AccountWrite::Refused(
                                             tr(keys::Q_PEOPLE_COULDNT_REACH_TELEGRAM_TRY_AGAIN)
                                                 .to_string(),
                                         );
@@ -598,7 +598,7 @@ impl QuillApp {
                         let sent = this.live.as_mut().map(|live| {
                             if !matches!(
                                 live.driver.session.auth,
-                                quill::telegram::envelope::AuthorizationState::Ready
+                                oxi::telegram::envelope::AuthorizationState::Ready
                             ) {
                                 live.driver.session.dismiss_service_notice();
                                 return Ok(());
@@ -688,7 +688,7 @@ crate::ui::shell::register_dialogs! {
         // Batch 4: what the server says about the account comes first.
         100,
         |app| app.account_notice().is_some(),
-        QuillApp::build_account_notice_dialog,
+        OxiApp::build_account_notice_dialog,
     )
     .close(|app, _, cx| app.dismiss_account_notice(cx)),
 }

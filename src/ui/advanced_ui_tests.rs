@@ -3,44 +3,44 @@
 //! `demo-capture` feature for gpui-kit's test support). Nothing leaves the
 //! app: no connection, and the app data root is a temp directory.
 use crate::ui::advanced_state::DebugConfirm;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::settings_window::SubPage;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Focusable, Keystroke, Modifiers, TestAppContext, VisualTestContext, px,
     size,
 };
-use quill::advanced::experimental::{self, Imported, Values};
-use quill::settings_catalog::Page;
+use oxi::advanced::experimental::{self, Imported, Values};
+use oxi::settings_catalog::Page;
 
 /// The experimental options are process-wide; the tests that set them take
 /// this lock so parallel tests don't flip them under each other.
 static EXPERIMENTAL_OPTIONS: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     new_app_on(cx, "ready-privacy")
 }
 
 fn new_app_on(
     cx: &mut TestAppContext,
     demo: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-advanced-ui");
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-advanced-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
-    quill::fast_buttons::set_persistence(false);
+    oxi::settings::use_isolated_app_root(root);
+    oxi::fast_buttons::set_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -59,7 +59,7 @@ fn typed(text: &str) -> Vec<Keystroke> {
         .collect()
 }
 
-fn type_into(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &str) {
+fn type_into(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, text: &str) {
     for keystroke in typed(text) {
         app.update_in(vcx, |app, window, cx| {
             app.feed_secret_code(&keystroke, window, cx)
@@ -81,7 +81,7 @@ fn debugmode_typed_in_settings_asks_before_turning_the_logs_on(cx: &mut TestAppC
         assert_eq!(
             app.preferences.advanced.debug_confirm,
             DebugConfirm::Open {
-                logs_on: quill::advanced::debug_mode::enabled()
+                logs_on: oxi::advanced::debug_mode::enabled()
             }
         );
     });
@@ -89,13 +89,13 @@ fn debugmode_typed_in_settings_asks_before_turning_the_logs_on(cx: &mut TestAppC
         assert_eq!(shell.open_dialog, Some(DialogKind::DebugModeConfirm));
     });
     // Cancel keeps the mode as it was and clears the question.
-    let was = quill::advanced::debug_mode::enabled();
+    let was = oxi::advanced::debug_mode::enabled();
     app.update_in(vcx, |app, _, cx| {
         app.preferences.advanced.debug_confirm.close();
         cx.notify();
     });
     vcx.run_until_parked();
-    assert_eq!(quill::advanced::debug_mode::enabled(), was);
+    assert_eq!(oxi::advanced::debug_mode::enabled(), was);
     shell.read_with(vcx, |shell, _| {
         assert_ne!(shell.open_dialog, Some(DialogKind::DebugModeConfirm));
     });
@@ -167,8 +167,8 @@ fn numberbuttons_switches_fast_buttons_mode_and_lists_it_on_the_page(cx: &mut Te
         assert!(app.experimental_values().fast_buttons_mode);
     });
     // The per-bot switch only works while the option is on.
-    quill::fast_buttons::set_enabled(4242, true);
-    assert!(quill::fast_buttons::is_enabled(4242));
+    oxi::fast_buttons::set_enabled(4242, true);
+    assert!(oxi::fast_buttons::is_enabled(4242));
     type_into(&app, vcx, "numberbuttons");
     app.read_with(vcx, |app, _| {
         assert!(!experimental::fast_buttons_mode());
@@ -177,8 +177,8 @@ fn numberbuttons_switches_fast_buttons_mode_and_lists_it_on_the_page(cx: &mut Te
             experimental::FAST_BUTTONS_DISABLED_TOAST
         );
     });
-    assert!(!quill::fast_buttons::is_enabled(4242));
-    quill::fast_buttons::set_enabled(4242, false);
+    assert!(!oxi::fast_buttons::is_enabled(4242));
+    oxi::fast_buttons::set_enabled(4242, false);
 }
 
 #[gpui_kit::test]
@@ -243,7 +243,7 @@ fn the_experimental_page_changes_restores_exports_and_imports(cx: &mut TestAppCo
 
 #[gpui_kit::test]
 fn the_hardware_video_switch_on_the_advanced_page_flips_the_setting(cx: &mut TestAppContext) {
-    use quill::advanced::hardware_video;
+    use oxi::advanced::hardware_video;
     let (app, _shell, mut vcx) = new_app_on(cx, "ready-settings-advanced");
     let vcx = &mut vcx;
     hardware_video::set_enabled(true);
@@ -265,23 +265,23 @@ fn the_hardware_video_switch_on_the_advanced_page_flips_the_setting(cx: &mut Tes
 
 /// A signed-out screen with no connection: the screenshot demo of the
 /// phone step.
-fn sign_in_screen(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn sign_in_screen(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     sign_in_screen_on(cx, "wait-phone")
 }
 
 fn sign_in_screen_on(
     cx: &mut TestAppContext,
     demo: &'static str,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let Some(app) = slot.borrow().clone() else {
@@ -301,7 +301,7 @@ fn test_mode_label_shown(vcx: &mut VisualTestContext) -> bool {
 
 #[gpui_kit::test]
 fn testmode_typed_on_the_sign_in_screen_shows_the_test_mode_label(cx: &mut TestAppContext) {
-    use quill::advanced::test_environment::{SWITCHED_TO_PRODUCTION, SWITCHED_TO_TEST};
+    use oxi::advanced::test_environment::{SWITCHED_TO_PRODUCTION, SWITCHED_TO_TEST};
     let (app, mut vcx) = sign_in_screen(cx);
     let vcx = &mut vcx;
     assert!(!test_mode_label_shown(vcx), "production at first");
@@ -350,8 +350,8 @@ fn a_password_holding_testmode_does_not_switch_environments(cx: &mut TestAppCont
 /// itself; a copy a package manager owns only shows it.
 #[gpui_kit::test]
 fn a_release_the_check_finds_downloads_on_its_own(cx: &mut TestAppContext) {
-    use quill::updater::{RELEASES_URL, ReleaseAsset, ReleaseInfo, UpdateState};
-    let _forced = quill::update_install::force_answers();
+    use oxi::updater::{RELEASES_URL, ReleaseAsset, ReleaseInfo, UpdateState};
+    let _forced = oxi::update_install::force_answers();
     let (app, _shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let release = ReleaseInfo {
@@ -361,14 +361,14 @@ fn a_release_the_check_finds_downloads_on_its_own(cx: &mut TestAppContext) {
         asset: Some(ReleaseAsset {
             url: format!(
                 "{RELEASES_URL}/download/v999.0.0/{}",
-                quill::updater::update_asset_name()
+                oxi::updater::update_asset_name()
             ),
             size: 100,
             sha256: "a".repeat(64),
         }),
     };
-    quill::update_install::force_self_update_available(Some(Err(
-        quill::update_install::Unavailable::PackageManager,
+    oxi::update_install::force_self_update_available(Some(Err(
+        oxi::update_install::Unavailable::PackageManager,
     )));
     app.update_in(vcx, |app, _, cx| {
         app.apply_check_result(UpdateState::Available(release.clone()), cx);
@@ -378,7 +378,7 @@ fn a_release_the_check_finds_downloads_on_its_own(cx: &mut TestAppContext) {
         );
     });
     // Forced: the download in the background refuses at once, offline.
-    quill::update_install::force_self_update_available(Some(Ok(())));
+    oxi::update_install::force_self_update_available(Some(Ok(())));
     app.update_in(vcx, |app, _, cx| {
         app.preferences.update_state = UpdateState::Idle;
         app.apply_check_result(UpdateState::Available(release.clone()), cx);
@@ -403,8 +403,8 @@ fn a_release_the_check_finds_downloads_on_its_own(cx: &mut TestAppContext) {
 /// release, still the latest, downloads again from the check's answer.
 #[gpui_kit::test]
 fn the_timer_checks_again_after_a_failed_download(cx: &mut TestAppContext) {
-    use quill::updater::{RELEASES_URL, ReleaseAsset, ReleaseInfo, UpdateState};
-    let _forced = quill::update_install::force_answers();
+    use oxi::updater::{RELEASES_URL, ReleaseAsset, ReleaseInfo, UpdateState};
+    let _forced = oxi::update_install::force_answers();
     let (app, _shell, mut vcx) = new_app(cx);
     let valid = ReleaseInfo {
         version: "999.0.0".into(),
@@ -413,14 +413,14 @@ fn the_timer_checks_again_after_a_failed_download(cx: &mut TestAppContext) {
         asset: Some(ReleaseAsset {
             url: format!(
                 "{RELEASES_URL}/download/v999.0.0/{}",
-                quill::updater::update_asset_name()
+                oxi::updater::update_asset_name()
             ),
             size: 100,
             sha256: "a".repeat(64),
         }),
     };
-    quill::update_install::force_self_update_available(Some(Ok(())));
-    quill::updater::force_latest_release(Some(valid.clone()));
+    oxi::update_install::force_self_update_available(Some(Ok(())));
+    oxi::updater::force_latest_release(Some(valid.clone()));
     app.update_in(&mut vcx, |app, _, cx| {
         app.preferences.update_state = UpdateState::DownloadFailed(valid.clone(), "stopped");
         app.recheck_for_updates(cx);
@@ -442,9 +442,9 @@ fn the_timer_checks_again_after_a_failed_download(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_low_disk_holds_the_update_download_until_it_is_healthy(cx: &mut TestAppContext) {
-    use quill::disk_guard::FLOORS;
-    use quill::updater::{RELEASES_URL, ReleaseAsset, ReleaseInfo, UpdateState};
-    let _forced = quill::update_install::force_answers();
+    use oxi::disk_guard::FLOORS;
+    use oxi::updater::{RELEASES_URL, ReleaseAsset, ReleaseInfo, UpdateState};
+    let _forced = oxi::update_install::force_answers();
     let (app, _shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let release = ReleaseInfo {
@@ -454,13 +454,13 @@ fn a_low_disk_holds_the_update_download_until_it_is_healthy(cx: &mut TestAppCont
         asset: Some(ReleaseAsset {
             url: format!(
                 "{RELEASES_URL}/download/v999.0.0/{}",
-                quill::updater::update_asset_name()
+                oxi::updater::update_asset_name()
             ),
             size: 100,
             sha256: "a".repeat(64),
         }),
     };
-    quill::update_install::force_self_update_available(Some(Ok(())));
+    oxi::update_install::force_self_update_available(Some(Ok(())));
     app.update_in(vcx, |app, _, cx| {
         app.apply_disk_reading(Some(FLOORS.warn - 1), cx);
         app.apply_check_result(UpdateState::Available(release.clone()), cx);
@@ -494,7 +494,7 @@ fn click_id(vcx: &mut VisualTestContext, id: &'static str) {
 /// banner asks the same.
 #[gpui_kit::test]
 fn a_staged_update_asks_for_a_restart_from_the_title_bar(cx: &mut TestAppContext) {
-    let _forced = quill::update_install::force_answers();
+    let _forced = oxi::update_install::force_answers();
     let (app, _shell, mut vcx) = new_app_on(cx, "ready-update-staged");
     let vcx = &mut vcx;
     // The demo opens Settings over the chat list.
@@ -503,8 +503,8 @@ fn a_staged_update_asks_for_a_restart_from_the_title_bar(cx: &mut TestAppContext
     assert!(shown(vcx, "title-bar-update"));
     assert!(!shown(vcx, "dismiss-update-banner"));
     app.update_in(vcx, |app, _, _| {
-        assert_eq!(app.update_control(), quill::updater::UpdateControl::Restart);
-        app.preferences.update_state = quill::updater::UpdateState::UpToDate;
+        assert_eq!(app.update_control(), oxi::updater::UpdateControl::Restart);
+        app.preferences.update_state = oxi::updater::UpdateState::UpToDate;
     });
     assert!(
         !shown(vcx, "title-bar-update"),
@@ -512,12 +512,12 @@ fn a_staged_update_asks_for_a_restart_from_the_title_bar(cx: &mut TestAppContext
     );
 }
 
-/// "Update Quill" in the title bar starts the download; the button follows
+/// "Update Oxiplane" in the title bar starts the download; the button follows
 /// it (offline here, so the download fails and offers the update again).
 #[gpui_kit::test]
-fn update_quill_in_the_title_bar_downloads_the_release(cx: &mut TestAppContext) {
-    use quill::updater::{UpdateControl, UpdateState};
-    let _forced = quill::update_install::force_answers();
+fn update_oxi_in_the_title_bar_downloads_the_release(cx: &mut TestAppContext) {
+    use oxi::updater::{UpdateControl, UpdateState};
+    let _forced = oxi::update_install::force_answers();
     let (app, _shell, mut vcx) = new_app_on(cx, "ready-update-install");
     let vcx = &mut vcx;
     app.update(vcx, |app, _| app.close_settings());

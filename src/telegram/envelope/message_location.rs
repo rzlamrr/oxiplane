@@ -195,7 +195,7 @@ pub struct LocationContent {
 }
 
 /// `venue` (TDLib 1.8.67, `schema/td_api.tl:663`). `id` and `type` are
-/// provider-database identifiers and are not kept — Quill renders the
+/// provider-database identifiers and are not kept — Oxiplane renders the
 /// human-readable `title` + `address` and the map link from `location`.
 /// `provider` (e.g. "foursquare", "gplaces") is kept for the subtitle.
 #[derive(Debug, Clone, PartialEq, Eq)]

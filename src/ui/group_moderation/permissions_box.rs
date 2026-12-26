@@ -3,14 +3,14 @@
 //! "Send media" group with its ten sub-permissions, the rows after it,
 //! the boosters and slow mode sliders, the broadcast group offer and the
 //! exceptions and removed users lists. The rules live in
-//! `quill::permissions_box`; this file draws the staged dialog state.
+//! `oxi::permissions_box`; this file draws the staged dialog state.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::dialogs::{GroupConfirmAction, MemberTab};
 use super::super::dialogs::{PermissionsDialog, PermissionsSubmit};
 use super::super::pressable::action_row;
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::shell::{DialogKind, OxiShell};
 use super::stops_slider::{
     BOOSTS_KEYS, SLOW_MODE_KEYS, StopsSlider, slow_mode_about, slow_mode_label,
 };
@@ -25,21 +25,21 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::permissions_box::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::permissions_box::{
     BOOSTS_STOPS, MEDIA, Permission, PermissionsPart, PermissionsSave, PermissionsSent,
     SLOW_MODE_STOPS, bottom_rows, has_send_restrictions, initial, lock, media_on, set_media,
     suggests_broadcast_group, toggle,
 };
-use quill::state::SubmitView;
-use quill::telegram::envelope::ChatPermissions;
+use oxi::state::SubmitView;
+use oxi::telegram::envelope::ChatPermissions;
 
 fn boosts_label(boosts: i32) -> String {
     boosts.to_string()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the box on a group the viewer may edit, seeded from the chat.
     pub(in crate::ui) fn open_permissions_dialog(
         &mut self,
@@ -201,13 +201,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_permissions_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::Permissions, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::Permissions, |this, _, cx| {
                 this.close_permissions_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -617,7 +617,7 @@ crate::ui::shell::register_dialogs! {
     Permissions => DialogSpec::new(
         4400,
         |app| app.admin.permissions_dialog.is_some(),
-        QuillApp::build_permissions_dialog,
+        OxiApp::build_permissions_dialog,
     )
     .close(|app, _, cx| app.close_permissions_dialog(cx)),
 }

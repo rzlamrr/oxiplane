@@ -3,10 +3,10 @@
 //! the Escape layers, so the arrow, Escape, a Cancel and a pick all do it.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::views::SettingsView;
 use gpui_kit::{Pixels, Point};
-use quill::settings_catalog::Page;
+use oxi::settings_catalog::Page;
 
 #[derive(Default)]
 pub(in crate::ui) struct ViewScroll {
@@ -52,7 +52,7 @@ impl ViewScroll {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Before `page` is drawn.
     pub(super) fn restore_view_scroll(&mut self, page: Page) {
         let open = self.settings_views();

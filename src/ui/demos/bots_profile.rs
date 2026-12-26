@@ -1,7 +1,7 @@
 //! Screenshot demos: bots profile.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::bots::{apply_ready_bot_chat, apply_ready_bot_keyboard};
 use crate::ui::profile::apply_ready_profile_edit;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
@@ -18,7 +18,7 @@ register_demos![
         "ready-bot-chat",
         "screenshot demo — bot chat with info panel"
     )
-    .setup(QuillApp::demo_ready_bot_chat),
+    .setup(OxiApp::demo_ready_bot_chat),
     // Inline keyboard demo (injected, no live Telegram): like
     // `ReadyBotChat`, but the bot message carries a
     // `replyMarkupInlineKeyboard` with URL / callback / switchInline /
@@ -27,7 +27,7 @@ register_demos![
         "ready-bot-keyboard",
         "screenshot demo — B1 bot keyboards: inline buttons, custom keyboard, force reply"
     )
-    .setup(QuillApp::demo_ready_bot_keyboard),
+    .setup(OxiApp::demo_ready_bot_keyboard),
     // Slice A5: profile management (injected, no live Telegram) — the
     // "Edit profile" dialog open on the current user (id 777) with a
     // seeded name, bio, usernames and profile-photo id.
@@ -35,38 +35,38 @@ register_demos![
         "ready-profile-edit",
         "screenshot demo — edit profile dialog (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_profile_edit),
-    // The Contacts "Import" box with no file chosen; `QUILL_DEMO_VCF=<path>`
+    .setup(OxiApp::demo_profile_edit),
+    // The Contacts "Import" box with no file chosen; `OXI_DEMO_VCF=<path>`
     // loads that file as if it had been chosen.
     DemoSpec::chats(
         "ready-contacts-import",
         "screenshot demo — Contacts import box (choose a .vcf file)"
     )
-    .setup(QuillApp::demo_contacts_import),
+    .setup(OxiApp::demo_contacts_import),
     // The bot chat with a "Share location" keyboard as its newest message;
-    // `QUILL_DEMO_LOCATION=found|denied|unavailable|locating` is what the
+    // `OXI_DEMO_LOCATION=found|denied|unavailable|locating` is what the
     // platform answers when the button is pressed.
     DemoSpec::chats(
         "ready-bot-location-request",
         "screenshot demo — bot keyboard with a Share location button"
     )
-    .setup(QuillApp::demo_bot_location_request),
+    .setup(OxiApp::demo_bot_location_request),
     // A bot chat with no messages yet: the "What can this bot do?" card
     // with the bot's description, its link and /commands clickable.
     DemoSpec::chats(
         "ready-bot-about",
         "screenshot demo — empty bot chat with the bot's description"
     )
-    .setup(QuillApp::demo_bot_about),
+    .setup(OxiApp::demo_bot_about),
     // The same card with a description clip in place of the photo.
     DemoSpec::chats(
         "ready-bot-about-clip",
         "screenshot demo — empty bot chat with the bot's description clip"
     )
-    .setup(QuillApp::demo_bot_about_clip),
+    .setup(OxiApp::demo_bot_about_clip),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_bot_chat(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -92,10 +92,10 @@ impl QuillApp {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_ready_bot_chat(session, &self.demo_ui.sink, &self.demo_ui.seq);
-            let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+            let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                 self.demo_ui.sink.clone();
             if let Some(owned) =
-                quill::telegram::client::copy_and_parse(keyboard, &self.demo_ui.seq, &sink)
+                oxi::telegram::client::copy_and_parse(keyboard, &self.demo_ui.seq, &sink)
             {
                 session.apply(owned);
             }
@@ -127,12 +127,12 @@ impl QuillApp {
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
         apply_ready_bot_chat(session, &self.demo_ui.sink, &self.demo_ui.seq);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         // The bot's full info again, now with a description photo.
         let extra = session.request(
-            quill::state::RequestPurpose::GetUserFullInfo,
-            Some(quill::ids::ChatId(21)),
+            oxi::state::RequestPurpose::GetUserFullInfo,
+            Some(oxi::ids::ChatId(21)),
         );
         let full_info = format!(
             r#"{{"@type":"userFullInfo","@extra":"{}","bot_info":{{"@type":"botInfo","short_description":"A demo bot","description":"Demo Bot answers questions and shows how the info panel looks. It understands /start, /help and /ping.",{media},"commands":[]}}}}"#,
@@ -140,7 +140,7 @@ impl QuillApp {
         );
         for json in [clear, full_info.as_str()] {
             if let Some(owned) =
-                quill::telegram::client::copy_and_parse(json, &self.demo_ui.seq, &sink)
+                oxi::telegram::client::copy_and_parse(json, &self.demo_ui.seq, &sink)
             {
                 session.apply(owned);
             }
@@ -153,10 +153,10 @@ impl QuillApp {
                 .into_iter()
                 .filter_map(|command| {
                     let start = text.find(command)?;
-                    Some(quill::text::TextEntity {
+                    Some(oxi::text::TextEntity {
                         utf8_start: start,
                         utf8_end: start + command.len(),
-                        kind: quill::text::TextEntityKind::BotCommand,
+                        kind: oxi::text::TextEntityKind::BotCommand,
                     })
                 })
                 .collect();

@@ -11,14 +11,14 @@
 //!   Server URL and Stream Key with their copy buttons and the "…" Revoke
 //!   for managers once the URL is known, mute for me, and End Live Stream
 //!   for managers. tdesktop's volume slider here is the bar's slider in
-//!   Quill (`calls::stream_volume`).
+//!   Oxiplane (`calls::stream_volume`).
 //! - The Stream Key is hidden until a click and a warning, as tdesktop's
 //!   spoiler (`FillRtmpRows`).
 //! - Leave (`LeaveBox`): managers choose between leaving and ending the
 //!   stream; viewers leave at once (`Panel::endCall`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::call_panel_devices::DeviceMenuTarget;
 use super::dialogs::rtmp_stream::{RtmpRows, rtmp_info_rows};
 use super::dismiss_layer::DismissLayer;
@@ -34,8 +34,8 @@ use gpui_kit::component::radio::Radio;
 use gpui_kit::component::{ActiveTheme, Icon, Sizable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::engine::MediaDeviceKind;
-use quill::lang::{keys, tr, tr_with};
+use oxi::calls::engine::MediaDeviceKind;
+use oxi::lang::{keys, tr, tr_with};
 
 /// The box over the stream window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,7 +55,7 @@ pub(crate) enum StreamOverlay {
     KeyWarning,
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_stream_overlay(&mut self, overlay: StreamOverlay, cx: &mut Context<Self>) {
         // A box over the call window waits for no one under the lock
         // (`calls::lock_layers`). Leave and End reveal nothing, and a
@@ -113,7 +113,7 @@ impl QuillApp {
             .accessibility_label(tr(keys::PROFILE_ACTION_SHORT_MORE))
             .dropdown_menu(move |menu, _, _| {
                 let item = |label: &str,
-                            action: fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>)| {
+                            action: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
                     let owner = owner.clone();
                     PopupMenuItem::new(label.to_string()).on_click(move |_, window, cx| {
                         let _ = owner.update(cx, |this, cx| action(this, window, cx));
@@ -337,7 +337,7 @@ impl QuillApp {
     /// Server URL and Stream Key for managers, once the URL is known.
     fn stream_rtmp_rows(&self, key_shown: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
         let call = self.session()?.calls.active_group_call.as_ref()?;
-        let quill::calls::rtmp_start::RtmpInfo { url, key } =
+        let oxi::calls::rtmp_start::RtmpInfo { url, key } =
             call.rtmp.clone().filter(|rtmp| !rtmp.url.is_empty())?;
         Some(rtmp_info_rows(
             RtmpRows {
@@ -543,8 +543,8 @@ fn confirm_box(
     text: SharedString,
     confirm: &'static str,
     attention: bool,
-    cx: &mut Context<QuillApp>,
-    on_confirm: impl Fn(&mut QuillApp, &mut Context<QuillApp>) + 'static,
+    cx: &mut Context<OxiApp>,
+    on_confirm: impl Fn(&mut OxiApp, &mut Context<OxiApp>) + 'static,
 ) -> AnyElement {
     div()
         .flex()

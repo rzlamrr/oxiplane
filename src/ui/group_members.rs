@@ -1,10 +1,10 @@
 //! member-management dialog.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::action_row;
 use super::shell::DialogKind;
-use super::shell::QuillShell;
+use super::shell::OxiShell;
 use super::*;
 use crate::ui::scroll_load::scrolled_near_end;
 use crate::ui::status_note::StatusNote;
@@ -18,18 +18,18 @@ use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::add_special::SpecialRole;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{ContactRow, MemberListFilter, SupergroupMembersFetch};
-use quill::telegram::envelope::{ChannelMemberStatus, ChatKind, MessageSender};
+use oxi::add_special::SpecialRole;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{ContactRow, MemberListFilter, SupergroupMembersFetch};
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatKind, MessageSender};
 
 /// How close to the end of a member list the next page is asked for.
 /// A picker row's userpic (tdesktop `peerListItem.photoSize` is 42; the
 /// rows here are compact).
 const PICKER_AVATAR: f32 = 28.;
 
-impl QuillApp {
+impl OxiApp {
     /// Slice G1: open the member-management dialog and kick off the
     /// member fetch for the current tab.
     pub(super) fn open_member_dialog(
@@ -208,12 +208,12 @@ impl QuillApp {
     /// kit Phase 2 (redo): member dialog hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_member_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, DialogKind::Member, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Member, |this, _, cx| {
             this.close_member_dialog(cx);
         });
         app.update(cx, |this, cx| {
@@ -735,7 +735,7 @@ impl QuillApp {
     pub(super) fn member_row(
         &self,
         chat_id: ChatId,
-        member: &quill::telegram::envelope::ParsedChatMember,
+        member: &oxi::telegram::envelope::ParsedChatMember,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let user_id = match member.member_id {
@@ -803,7 +803,7 @@ impl QuillApp {
             });
         // The member menu (tdesktop `rowContextMenu`): right-click the row
         // or use the "more" button. Which items appear is decided by
-        // `quill::moderation::member_menu_actions` from the viewer's rights.
+        // `oxi::moderation::member_menu_actions` from the viewer's rights.
         let build = self.member_menu_build(chat_id, member, cx);
         match build {
             Some(build) => {
@@ -829,7 +829,7 @@ crate::ui::shell::register_dialogs! {
     Member => DialogSpec::new(
         4300,
         |app| app.admin.member_dialog.is_some(),
-        QuillApp::build_member_dialog,
+        OxiApp::build_member_dialog,
     )
     .close(|app, _, cx| app.close_member_dialog(cx)),
 }

@@ -46,18 +46,18 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new(
         "system.open_links",
         P,
-        keys::Q_PREFS_OPEN_TELEGRAM_LINKS_WITH_QUILL,
+        keys::Q_PREFS_OPEN_TELEGRAM_LINKS_WITH_OXI,
     )
     .keywords(&["tg://", "default app", "url handler"]),
     Entry::new(
         "system.send_to_menu",
         P,
-        keys::Q_PREFS_PLACE_QUILL_IN_THE_SEND,
+        keys::Q_PREFS_PLACE_OXI_IN_THE_SEND,
     )
     .keywords(&["explorer", "context menu"])
     .only(Platforms::WINDOWS),
     Entry::new("system.check_updates", P, keys::Q_OPS_CHECK_FOR_UPDATES)
-        .section(keys::Q_OPS_QUILL_UPDATES)
+        .section(keys::Q_OPS_OXI_UPDATES)
         .keywords(&["upgrade", "new version"]),
     Entry::new("system.release_notes", P, keys::Q_OPS_RELEASE_NOTES).keywords(&["changelog"]),
 ];

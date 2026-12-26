@@ -1,5 +1,5 @@
 name: aur
-# The AUR package quill-bin (packaging/aur/): written for a published
+# The AUR package oxi-bin (packaging/aur/): written for a published
 # release, built, installed and run in an Arch Linux container, then pushed to
 # aur.archlinux.org when AUR_SSH_KEY is set (a stable release, or a manual run
 # with push=true). A pull request that changes the package tests it against
@@ -71,24 +71,24 @@ jobs:
         run: |
           useradd -m builder
           echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
-          python packaging/aur/make-pkgbuild.py '${{ steps.v.outputs.version }}' /home/builder/quill-bin
-          chown -R builder /home/builder/quill-bin
-          cd /home/builder/quill-bin
+          python packaging/aur/make-pkgbuild.py '${{ steps.v.outputs.version }}' /home/builder/oxi-bin
+          chown -R builder /home/builder/oxi-bin
+          cd /home/builder/oxi-bin
           sudo -u builder makepkg --printsrcinfo > .SRCINFO
           cat PKGBUILD
       - name: build, install and run
         run: |
-          cd /home/builder/quill-bin
+          cd /home/builder/oxi-bin
           # mesa provides vulkan-driver, the one virtual dependency.
           pacman -S --noconfirm --needed mesa
           sudo -u builder makepkg --syncdeps --noconfirm
-          pacman -U --noconfirm quill-bin-*.pkg.tar.zst
-          v="$(quill --version)"
-          [ "$v" = 'Quill ${{ steps.v.outputs.version }}' ] || { echo "installed --version: $v"; exit 1; }
-          test -f /usr/share/applications/org.shinycake.quill.desktop
-          test -f /usr/share/icons/hicolor/256x256/apps/quill.png
-          pacman -R --noconfirm quill-bin
-          test ! -e /usr/lib/quill
+          pacman -U --noconfirm oxi-bin-*.pkg.tar.zst
+          v="$(oxi --version)"
+          [ "$v" = 'Oxiplane ${{ steps.v.outputs.version }}' ] || { echo "installed --version: $v"; exit 1; }
+          test -f /usr/share/applications/id.my.rzlamrr.oxi.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/oxi.png
+          pacman -R --noconfirm oxi-bin
+          test ! -e /usr/lib/oxi
       - name: push
         if: ${{ github.event_name == 'repository_dispatch' || inputs.push }}
         env:
@@ -99,11 +99,11 @@ jobs:
           printf '%s\n' "$AUR_SSH_KEY" > ~/.ssh/aur && chmod 600 ~/.ssh/aur
           ssh-keyscan -t ed25519 aur.archlinux.org >> ~/.ssh/known_hosts
           export GIT_SSH_COMMAND='ssh -i ~/.ssh/aur -o IdentitiesOnly=yes'
-          git clone ssh://aur@aur.archlinux.org/quill-bin.git aur
-          cp /home/builder/quill-bin/PKGBUILD /home/builder/quill-bin/.SRCINFO aur/
+          git clone ssh://aur@aur.archlinux.org/oxi-bin.git aur
+          cp /home/builder/oxi-bin/PKGBUILD /home/builder/oxi-bin/.SRCINFO aur/
           cd aur
-          git config user.name 'shinycake'
-          git config user.email '20040202+shinycake@users.noreply.github.com'
+          git config user.name 'rzlamrr'
+          git config user.email 'rzlamrr@users.noreply.github.com'
           git add PKGBUILD .SRCINFO
           if git diff --cached --quiet; then echo 'AUR already has this version'; exit 0; fi
           git commit -m 'Update to ${{ steps.v.outputs.version }}'

@@ -1,6 +1,6 @@
 //! Is a color emoji font installed? Linux ships none by default, so minimal
 //! installs draw tofu for every emoji with the "System" set. tdesktop avoids
-//! this by shipping its own emoji art everywhere; Quill falls back to its
+//! this by shipping its own emoji art everywhere; Oxiplane falls back to its
 //! downloadable Noto pack when no color font is found and the user has not
 //! chosen a set.
 #![deny(clippy::indexing_slicing)]

@@ -1,10 +1,10 @@
 //! The faulting thread's frames for the text report, as module and offset
-//! (`quill.exe+0x1a2b3c`), so a report symbolicates against that release's
+//! (`oxi.exe+0x1a2b3c`), so a report symbolicates against that release's
 //! build even when the minidump is not sent along.
 //!
 //! Runs on the dump thread while the faulting thread waits in the filter,
 //! so it may allocate and call DbgHelp (which is not thread-safe: nothing
-//! else in Quill calls it).
+//! else in Oxiplane calls it).
 
 use std::fmt::Write as _;
 use std::ptr;

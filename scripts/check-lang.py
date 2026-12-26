@@ -39,7 +39,7 @@ ENGLISH_PAIR = re.compile(
 SKIP_PATH = re.compile(r'test|demo|fixture')
 SKIP_LINE = re.compile(
     r'^\s*(#\[|//)|\b(debug|info|warn|error|trace|log|eprintln|println|panic|unreachable|todo|assert\w*)!'
-    r'|\.expect\(|\bQUILL_|concat!|include_str!'
+    r'|\.expect\(|\bOXI_|concat!|include_str!'
 )
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 TEXT = re.compile(r"^[A-Z][a-z']+[,]? [A-Za-z'{}]+")
@@ -48,7 +48,7 @@ TEXT = re.compile(r"^[A-Z][a-z']+[,]? [A-Za-z'{}]+")
 def ui_files():
     for root, _, names in os.walk('src/ui'):
         for name in sorted(names):
-            path = os.path.join(root, name)
+            path = os.path.join(root, name).replace(os.sep, '/')
             if name.endswith('.rs') and not SKIP_PATH.search(path):
                 yield path
 

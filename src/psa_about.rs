@@ -8,7 +8,7 @@
 //!
 //! tdesktop remembers the box as shown on the `History` object only (a
 //! `seen^` prefix on the promotion type), so it comes back after a restart.
-//! Quill keeps the same per-chat flag but saves it, so the box really is
+//! Oxiplane keeps the same per-chat flag but saves it, so the box really is
 //! one-time. The file is read and written on a background thread, and a
 //! save merges with what is on disk, so two accounts or two processes do
 //! not drop each other's flags. A chat opened before the saved flags are
@@ -211,7 +211,7 @@ impl PsaAbout {
         let Some(path) = self.file_path() else {
             return Some(self.ready(BTreeSet::new()));
         };
-        let Some(job) = Job::spawn("quill-psa-about-read", move || load_seen_from(&path)) else {
+        let Some(job) = Job::spawn("oxi-psa-about-read", move || load_seen_from(&path)) else {
             return Some(self.ready(BTreeSet::new()));
         };
         self.stage = Stage::Reading { job, waiting };
@@ -270,7 +270,7 @@ impl PsaAbout {
         let written = self.seen.clone();
         let flags = written.clone();
         // No thread: the flags stay unsaved and the next sync asks again.
-        if let Some(job) = Job::spawn("quill-psa-about-save", move || merge_save(&path, &flags)) {
+        if let Some(job) = Job::spawn("oxi-psa-about-save", move || merge_save(&path, &flags)) {
             *save = Save::Writing { job, written };
         }
     }
@@ -485,7 +485,7 @@ mod tests {
     }
 
     fn temp_file(tag: &str) -> (PathBuf, PathBuf) {
-        let dir = std::env::temp_dir().join(format!("quill-psa-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-psa-{tag}-{}", std::process::id()));
         let file = dir.join(FILE_NAME);
         (dir, file)
     }

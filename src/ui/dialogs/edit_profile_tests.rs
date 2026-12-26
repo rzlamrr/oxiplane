@@ -5,8 +5,8 @@
 //! in it, and a refusal stays until a newer operation replaces it.
 
 use crate::ui::dialogs::edit_profile::SectionOp;
-use quill::ids::RequestId;
-use quill::state::{Answer, RequestAcks};
+use oxi::ids::RequestId;
+use oxi::state::{Answer, RequestAcks};
 
 fn answered(id: u64, answer: Answer) -> RequestAcks {
     let mut acks = RequestAcks::default();

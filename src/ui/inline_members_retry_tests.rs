@@ -1,24 +1,24 @@
 //! A failed members page is asked for again at the next scroll; an empty
 //! one is not (round 12, area B, finding 6).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, px, size};
-use quill::state::{InfoPanelTarget, MemberList, MemberListFilter, MoreMembers};
-use quill::telegram::envelope::ChatKind;
+use oxi::state::{InfoPanelTarget, MemberList, MemberListFilter, MoreMembers};
+use oxi::telegram::envelope::ChatKind;
 
-fn demo(cx: &mut TestAppContext) -> Entity<QuillApp> {
+fn demo(cx: &mut TestAppContext) -> Entity<OxiApp> {
     demo_window(cx).0
 }
 
-fn demo_window(cx: &mut TestAppContext) -> (Entity<QuillApp>, gpui_kit::WindowHandle<Root>) {
+fn demo_window(cx: &mut TestAppContext) -> (Entity<OxiApp>, gpui_kit::WindowHandle<Root>) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         Root::new(view, window, cx)
@@ -30,7 +30,7 @@ fn demo_window(cx: &mut TestAppContext) -> (Entity<QuillApp>, gpui_kit::WindowHa
 
 /// Opens the info panel of the demo's first supergroup or channel;
 /// returns its chat id.
-fn open_group_panel(app: &Entity<QuillApp>, cx: &mut TestAppContext) -> i64 {
+fn open_group_panel(app: &Entity<OxiApp>, cx: &mut TestAppContext) -> i64 {
     app.update(cx, |app, _| {
         let session = app.session_mut().expect("the demo session");
         let (chat, supergroup) = session
@@ -51,7 +51,7 @@ fn a_failed_page_is_asked_for_again_at_the_next_scroll(cx: &mut TestAppContext) 
     let app = demo(cx);
     let chat = open_group_panel(&app, cx);
     let key = (chat, MemberListFilter::Recent);
-    let set = |app: &Entity<QuillApp>, cx: &mut TestAppContext, more: MoreMembers| {
+    let set = |app: &Entity<OxiApp>, cx: &mut TestAppContext, more: MoreMembers| {
         app.update(cx, |app, _| {
             if let Some(session) = app.session_mut() {
                 session
@@ -61,7 +61,7 @@ fn a_failed_page_is_asked_for_again_at_the_next_scroll(cx: &mut TestAppContext) 
                     .or_insert_with(|| {
                         MemberList::of(
                             "",
-                            quill::state::SupergroupMembersFetch::Loaded {
+                            oxi::state::SupergroupMembersFetch::Loaded {
                                 members: Vec::new(),
                                 total_count: 0,
                             },
@@ -71,7 +71,7 @@ fn a_failed_page_is_asked_for_again_at_the_next_scroll(cx: &mut TestAppContext) 
             }
         })
     };
-    let blocked = |app: &Entity<QuillApp>, cx: &mut TestAppContext| {
+    let blocked = |app: &Entity<OxiApp>, cx: &mut TestAppContext| {
         app.read_with(cx, |app, _| {
             app.session()
                 .and_then(|s| s.groups.member_more_blocked(key))
@@ -99,7 +99,7 @@ fn the_administrators_fallback_is_asked_once_until_retry(cx: &mut TestAppContext
     let app = demo(cx);
     let chat = open_group_panel(&app, cx);
     let admins = (chat, MemberListFilter::Administrators);
-    let held = |app: &Entity<QuillApp>, cx: &mut TestAppContext| {
+    let held = |app: &Entity<OxiApp>, cx: &mut TestAppContext| {
         app.read_with(cx, |app, _| {
             app.session()
                 .is_some_and(|s| s.groups.supergroup_members.contains_key(&admins))
@@ -109,7 +109,7 @@ fn the_administrators_fallback_is_asked_once_until_retry(cx: &mut TestAppContext
         if let Some(session) = app.session_mut() {
             session.groups.set_member_fetch(
                 (chat, MemberListFilter::Recent),
-                quill::state::SupergroupMembersFetch::Failed("CHANNEL_PRIVATE".into()),
+                oxi::state::SupergroupMembersFetch::Failed("CHANNEL_PRIVATE".into()),
             );
         }
         app.maybe_load_more_inline(false, cx);
@@ -120,7 +120,7 @@ fn the_administrators_fallback_is_asked_once_until_retry(cx: &mut TestAppContext
         if let Some(session) = app.session_mut() {
             session.groups.set_member_fetch(
                 admins,
-                quill::state::SupergroupMembersFetch::Failed("CHANNEL_PRIVATE".into()),
+                oxi::state::SupergroupMembersFetch::Failed("CHANNEL_PRIVATE".into()),
             );
         }
         app.maybe_load_more_inline(false, cx);
@@ -165,7 +165,7 @@ fn the_block_starts_over_each_time_the_panel_opens(cx: &mut TestAppContext) {
     });
     let chat = chat.expect("the open group");
     let key = (chat, MemberListFilter::Recent);
-    let stale = |app: &Entity<QuillApp>, cx: &mut TestAppContext| {
+    let stale = |app: &Entity<OxiApp>, cx: &mut TestAppContext| {
         app.update(cx, |app, _| {
             if let Some(session) = app.session_mut() {
                 session
@@ -175,7 +175,7 @@ fn the_block_starts_over_each_time_the_panel_opens(cx: &mut TestAppContext) {
                     .or_insert_with(|| {
                         MemberList::of(
                             "",
-                            quill::state::SupergroupMembersFetch::Loaded {
+                            oxi::state::SupergroupMembersFetch::Loaded {
                                 members: Vec::new(),
                                 total_count: 0,
                             },
@@ -184,13 +184,13 @@ fn the_block_starts_over_each_time_the_panel_opens(cx: &mut TestAppContext) {
                     .more = MoreMembers::Failed { offset: 40 };
                 session.groups.set_member_fetch(
                     (chat, MemberListFilter::Administrators),
-                    quill::state::SupergroupMembersFetch::Failed("gone".into()),
+                    oxi::state::SupergroupMembersFetch::Failed("gone".into()),
                 );
             }
             app.inline_members.shown = 120;
         });
     };
-    let fresh = |app: &Entity<QuillApp>, cx: &mut TestAppContext| {
+    let fresh = |app: &Entity<OxiApp>, cx: &mut TestAppContext| {
         app.read_with(cx, |app, _| {
             let session = app.session().expect("the demo session");
             assert_eq!(session.groups.member_more_blocked(key), None);
@@ -200,7 +200,7 @@ fn the_block_starts_over_each_time_the_panel_opens(cx: &mut TestAppContext) {
                     .supergroup_members
                     .contains_key(&(chat, MemberListFilter::Administrators))
             );
-            assert_eq!(app.inline_members.shown, quill::inline_members::ROWS_STEP);
+            assert_eq!(app.inline_members.shown, oxi::inline_members::ROWS_STEP);
         });
     };
     stale(&app, cx);
@@ -208,7 +208,7 @@ fn the_block_starts_over_each_time_the_panel_opens(cx: &mut TestAppContext) {
         app.close_info_panel(cx);
     });
     app.read_with(cx, |app, _| {
-        assert_eq!(app.inline_members.shown, quill::inline_members::ROWS_STEP)
+        assert_eq!(app.inline_members.shown, oxi::inline_members::ROWS_STEP)
     });
 
     // Opening the same panel again starts over too.
@@ -228,9 +228,9 @@ fn the_block_starts_over_each_time_the_panel_opens(cx: &mut TestAppContext) {
 fn a_locally_refused_send_keeps_the_recent_list(cx: &mut TestAppContext) {
     let app = demo(cx);
     let chat = open_group_panel(&app, cx);
-    let filter_after = |app: &Entity<QuillApp>,
+    let filter_after = |app: &Entity<OxiApp>,
                         cx: &mut TestAppContext,
-                        fetch: quill::state::SupergroupMembersFetch| {
+                        fetch: oxi::state::SupergroupMembersFetch| {
         app.update(cx, |app, _| {
             let shape = app.inline_members_current().expect("the open group");
             if let Some(session) = app.session_mut() {
@@ -245,7 +245,7 @@ fn a_locally_refused_send_keeps_the_recent_list(cx: &mut TestAppContext) {
         filter_after(
             &app,
             cx,
-            quill::state::SupergroupMembersFetch::NotSent("offline".into())
+            oxi::state::SupergroupMembersFetch::NotSent("offline".into())
         ),
         MemberListFilter::Recent
     );
@@ -253,7 +253,7 @@ fn a_locally_refused_send_keeps_the_recent_list(cx: &mut TestAppContext) {
         filter_after(
             &app,
             cx,
-            quill::state::SupergroupMembersFetch::Failed("CHANNEL_PRIVATE".into())
+            oxi::state::SupergroupMembersFetch::Failed("CHANNEL_PRIVATE".into())
         ),
         MemberListFilter::Administrators
     );
@@ -269,7 +269,7 @@ fn the_poll_refreshes_the_shown_list_not_the_typed_text(cx: &mut TestAppContext)
         .update(cx, |_, window, cx| {
             app.update(cx, |app, cx| {
                 app.open_member_dialog_on(
-                    quill::ids::ChatId(chat),
+                    oxi::ids::ChatId(chat),
                     crate::ui::dialogs::member::MemberTab::All,
                     window,
                     cx,

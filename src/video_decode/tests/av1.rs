@@ -27,7 +27,7 @@ fn a_file_that_is_no_video_reads_as_damaged() {
     if !decoder() {
         return;
     }
-    let junk = std::env::temp_dir().join(format!("quill-junk-{}.mp4", std::process::id()));
+    let junk = std::env::temp_dir().join(format!("oxi-junk-{}.mp4", std::process::id()));
     std::fs::write(&junk, [0x5Au8; 4096]).expect("write");
     let err = super::super::ffi::FfiDemuxer::open(&junk, &OpenOptions::viewer()).err();
     let _ = std::fs::remove_file(&junk);
@@ -194,7 +194,7 @@ fn av1_plays_on_past_one_damaged_packet() {
     let mut bytes = std::fs::read(fixture(CLIP)).expect("fixture");
     // One bit of the picture at 0.6 s (ffprobe's packet `pos` 4117).
     bytes[4117] ^= 0x08;
-    let copy = std::env::temp_dir().join(format!("quill-av1-damaged-{}.mp4", std::process::id()));
+    let copy = std::env::temp_dir().join(format!("oxi-av1-damaged-{}.mp4", std::process::id()));
     std::fs::write(&copy, bytes).expect("write the copy");
     let mut demuxer =
         super::super::ffi::FfiDemuxer::open(&copy, &OpenOptions::viewer()).expect("the file opens");

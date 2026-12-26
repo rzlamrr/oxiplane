@@ -1,4 +1,4 @@
-//! Panic containment: `spawn_guarded`, the one way Quill starts a thread
+//! Panic containment: `spawn_guarded`, the one way Oxiplane starts a thread
 //! (`docs/contributing/panic-safety.md`, rule 11), and `ffi_boundary`, the
 //! wrapper around every Rust function C calls (rule 9).
 //!
@@ -7,12 +7,12 @@
 //! has already written the report by the time the unwind is caught; it asks
 //! [`panic_will_be_caught`] so it can file the report as a caught panic,
 //! which does not bring up the "closed unexpectedly" notice next launch.
-//! The count lives in `quill-panic-guard`, which the vendored Windows
+//! The count lives in `oxi-panic-guard`, which the vendored Windows
 //! platform crate's vsync thread uses too.
 #![deny(clippy::indexing_slicing)]
 
-use quill_panic_guard::guarded;
-pub use quill_panic_guard::panic_will_be_caught;
+use oxi_panic_guard::guarded;
+pub use oxi_panic_guard::panic_will_be_caught;
 use std::io;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -38,7 +38,7 @@ pub fn run_guarded<T>(body: impl FnOnce() -> T) -> Option<T> {
     guarded(body).ok()
 }
 
-/// Run the body of an `extern "C"` / `extern "system"` function Quill
+/// Run the body of an `extern "C"` / `extern "system"` function Oxiplane
 /// implements. A panic must not unwind into the C caller (that aborts the
 /// process), so it is caught here and the callback returns `default`. The
 /// panic hook has already logged it.
@@ -95,7 +95,7 @@ mod tests {
     fn a_panicking_thread_gives_its_slot_back() {
         let counter = Arc::new(AtomicUsize::new(0));
         let slot = InflightSlot::acquire(&counter, 1);
-        let handle = spawn_guarded("quill-test-slot-panic", move || {
+        let handle = spawn_guarded("oxi-test-slot-panic", move || {
             let _slot = slot;
             panic!("boom");
         })
@@ -106,11 +106,11 @@ mod tests {
 
     #[test]
     fn returns_the_value_and_the_name() {
-        let handle = spawn_guarded("quill-test-ok", || {
+        let handle = spawn_guarded("oxi-test-ok", || {
             std::thread::current().name().map(str::to_owned)
         })
         .unwrap();
-        assert_eq!(handle.join().unwrap(), Some(Some("quill-test-ok".into())));
+        assert_eq!(handle.join().unwrap(), Some(Some("oxi-test-ok".into())));
     }
 
     #[test]
@@ -131,7 +131,7 @@ mod tests {
         )));
         ffi_boundary((), || panic!("unwinds out of the guard"));
         assert!(!panic_will_be_caught(), "the count drops after a panic too");
-        let handle = spawn_guarded("quill-test-caught", panic_will_be_caught).unwrap();
+        let handle = spawn_guarded("oxi-test-caught", panic_will_be_caught).unwrap();
         assert_eq!(handle.join().unwrap(), Some(true));
     }
 }

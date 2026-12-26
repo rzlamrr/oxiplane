@@ -3,34 +3,34 @@
 //! group link with a custom date and limit, and the Custom date picker.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::local_time::now_unix;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::ParsedChatInviteLink;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::local_time::now_unix;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::ParsedChatInviteLink;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 register_demos![
     DemoSpec::chats("ready-invite-link-new", "screenshot demo — New Link box")
-        .setup(QuillApp::demo_invite_link_new),
+        .setup(OxiApp::demo_invite_link_new),
     DemoSpec::chats(
         "ready-invite-link-fee",
         "screenshot demo — New Link box, monthly fee"
     )
-    .setup(QuillApp::demo_invite_link_fee),
+    .setup(OxiApp::demo_invite_link_fee),
     DemoSpec::chats("ready-invite-link-edit", "screenshot demo — Edit Link box")
-        .setup(QuillApp::demo_invite_link_edit),
+        .setup(OxiApp::demo_invite_link_edit),
     DemoSpec::chats(
         "ready-invite-link-custom-date",
         "screenshot demo — link expiry date picker"
     )
-    .setup(QuillApp::demo_invite_link_custom_date),
+    .setup(OxiApp::demo_invite_link_custom_date),
 ];
 
 const CHANNEL: i64 = 81;
@@ -87,7 +87,7 @@ pub(super) fn demo_link() -> ParsedChatInviteLink {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_invite_link(
         &mut self,
         chat: i64,

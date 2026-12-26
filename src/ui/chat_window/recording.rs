@@ -9,14 +9,14 @@
 //! out by itself), its "recording…" chat action goes to that chat, and it
 //! ends when that window closes.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use crate::ui::recording_state::CaptureFor;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// A recording runs and belongs to the window whose state is in place:
     /// its record bar shows here, and Esc, a chat switch or the media
     /// panel here end it.

@@ -6,12 +6,12 @@
 use super::state::CreateSticker;
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::sticker_video::{ENCODING_NOTE, VideoStickerJob, encode_sticker};
+use oxi::sticker_video::{ENCODING_NOTE, VideoStickerJob, encode_sticker};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-impl QuillApp {
+impl OxiApp {
     /// Encode `job` for `create`, then upload. "Done" is disabled while it
     /// runs; closing the box stops it between quality steps. Returns
     /// whether the box closes now (never: the upload closes it).
@@ -35,7 +35,7 @@ impl QuillApp {
             // Owned from the worker on: a step already running when the
             // box closes still finishes, and dropping the result removes it.
             encode_sticker(&job.source, &job.edits, &job.info, kind, &cancel)
-                .map(|encoded| quill::scratch::OwnedFile::new(encoded.path))
+                .map(|encoded| oxi::scratch::OwnedFile::new(encoded.path))
         });
         let job = self.spawn_screen_in(window, cx, async move |this, cx| {
             let result = worker.await;

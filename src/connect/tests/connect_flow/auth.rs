@@ -862,7 +862,7 @@ fn the_request_sweep_leaves_the_parameters_request_waiting() {
 fn a_cancelled_key_prompt_can_be_tried_again() {
     let store = MemorySecretStore::new();
     store.lock();
-    let dir = crate::scratch::unique_dir("quill-connect");
+    let dir = crate::scratch::unique_dir("oxi-connect");
     let open = || prepare_connect(&dir, AccountKey::primary(), &store, &test_credentials());
     let blocker = open().map(drop).expect_err("the store is locked");
     assert_eq!(blocker, ConnectBlocker::LockedStore);
@@ -875,7 +875,7 @@ fn a_cancelled_key_prompt_can_be_tried_again() {
 #[test]
 fn a_data_folder_that_cannot_be_made_is_not_called_a_key_problem() {
     let store = MemorySecretStore::new();
-    let dir = crate::scratch::unique_dir("quill-connect");
+    let dir = crate::scratch::unique_dir("oxi-connect");
     let paths = crate::settings::AccountPaths::for_root(&dir, &AccountKey::primary());
     std::fs::create_dir_all(paths.root.parent().unwrap()).unwrap();
     std::fs::write(&paths.root, b"not a folder").unwrap();
@@ -892,7 +892,7 @@ fn a_data_folder_that_cannot_be_made_is_not_called_a_key_problem() {
 #[test]
 fn missing_tdjson_message_is_actionable() {
     let msg = ConnectBlocker::MissingTdjson.user_message();
-    assert!(msg.contains("QUILL_TDJSON_PATH"));
+    assert!(msg.contains("OXI_TDJSON_PATH"));
     assert!(msg.contains("never searched"));
     assert!(msg.contains("native-bundle"));
 }

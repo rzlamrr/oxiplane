@@ -1,10 +1,10 @@
 //! The colors a mini app gets: TDLib's `themeParameters` (int32 RGB, sent
 //! with every open call) and the bridge's `theme_params` (`#rrggbb`
 //! strings). Telegram Desktop fills both from its palette
-//! (`Window::Theme::WebViewParams`); Quill fills them from the kit theme in
+//! (`Window::Theme::WebViewParams`); Oxiplane fills them from the kit theme in
 //! `ui/web_app_ui.rs`.
 
-use quill_webview_protocol::ThemeColors;
+use oxi_webview_protocol::ThemeColors;
 use serde_json::{Value, json};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -7,11 +7,11 @@
 use super::owned_image::OwnedImage;
 use super::widget_runtime::Runtime;
 use gpui_kit::{EntityId, Task};
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::message_widget::storage::{Area, Stored};
-use quill::message_widget::surface::ContentSafeArea;
-use quill::message_widget::{Lifecycle, WidgetKey};
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::message_widget::storage::{Area, Stored};
+use oxi::message_widget::surface::ContentSafeArea;
+use oxi::message_widget::{Lifecycle, WidgetKey};
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -38,7 +38,7 @@ pub(super) enum Poll {
     /// or the request leaving flight with none (dropped by the stale sweep
     /// or a reconnect), which a look after `asked` finds.
     Asking {
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         asked: Instant,
     },
 }
@@ -236,7 +236,7 @@ pub(super) struct Live<R = Runtime> {
     /// Queries with TDLib: the request of each, to the token this runtime
     /// gave it. A new runtime starts empty, so a late answer to the
     /// runtime before never reaches it.
-    pub queries: HashMap<quill::ids::RequestId, u64>,
+    pub queries: HashMap<oxi::ids::RequestId, u64>,
     /// The theme and bubble color the runtime has, to send only changes.
     pub theme: (String, [u8; 3]),
     /// Profile surface layout (`viewport_height`, `content_safe_area`) last
@@ -516,7 +516,7 @@ pub(super) fn write_pending(unsaved: &mut bool, save: impl FnOnce() -> std::io::
     }
     match save() {
         Ok(()) => *unsaved = false,
-        Err(err) => eprintln!("quill: could not save a widget's storage: {err}"),
+        Err(err) => eprintln!("oxi: could not save a widget's storage: {err}"),
     }
 }
 

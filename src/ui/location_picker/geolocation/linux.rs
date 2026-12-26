@@ -2,13 +2,13 @@
 //! uses libgeoclue's `gclue_simple` at exact accuracy; this speaks the same
 //! D-Bus API with zbus, so no GLib is needed). A refused agent reads as
 //! denied; a missing service or no fix within the timeout as unavailable.
-//! Linux has no keyless geocoder Quill can use (tdesktop returns no
+//! Linux has no keyless geocoder Oxiplane can use (tdesktop returns no
 //! address here either).
 
 use super::locale_region;
 use super::{Receiver, channel};
 use futures_lite::StreamExt;
-use quill::location_picker::{GeoOutcome, GeoPoint};
+use oxi::location_picker::{GeoOutcome, GeoPoint};
 use std::time::Duration;
 use zbus::zvariant::OwnedObjectPath;
 
@@ -64,7 +64,7 @@ async fn lookup(cancelled: futures_channel::oneshot::Receiver<()>) -> GeoOutcome
     };
     let setup = async {
         client
-            .set_property("DesktopId", quill::desktop_app_id::get())
+            .set_property("DesktopId", oxi::desktop_app_id::get())
             .await?;
         client
             .set_property("RequestedAccuracyLevel", ACCURACY_EXACT)
@@ -105,7 +105,7 @@ pub(super) fn locate(
 ) -> Receiver<GeoOutcome> {
     let (answer, receiver) = channel();
     let fallback = answer.clone();
-    let spawned = quill::thread_guard::spawn_guarded("quill-geolocation", move || {
+    let spawned = oxi::thread_guard::spawn_guarded("oxi-geolocation", move || {
         let _ = answer.send(zbus::block_on(lookup(cancelled)));
     });
     if spawned.is_err() {
@@ -116,14 +116,14 @@ pub(super) fn locate(
 
 pub(super) fn reverse_geocode(
     _point: GeoPoint,
-) -> Option<Receiver<Option<quill::location_picker::GeoAddress>>> {
+) -> Option<Receiver<Option<oxi::location_picker::GeoAddress>>> {
     None
 }
 
 /// tdesktop takes the region of the system locale (Qt reads `LC_ALL`,
 /// `LC_MESSAGES`, then `LANG`).
 pub(super) fn system_country() -> Option<String> {
-    quill::emoji::system_locale().and_then(|locale| locale_region(&locale))
+    oxi::emoji::system_locale().and_then(|locale| locale_region(&locale))
 }
 
 /// Nothing to do here: dropping the `Locating` drops the lookup's cancel

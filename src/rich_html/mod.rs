@@ -6,7 +6,7 @@
 //! blocks, and the photos, videos, audio and inline images it shows in a
 //! `media/` folder next to it, linked by relative paths. The HTML uses
 //! tdesktop's tags and classes (`figure.media`, `tg-spoiler`,
-//! `tg-collage`, `pre.code`, ...) with a stylesheet written for Quill.
+//! `tg-collage`, `pre.code`, ...) with a stylesheet written for Oxiplane.
 //!
 //! The page is rendered from TDLib's own `richMessage` JSON
 //! (`schema/td_api.tl` `richMessage`, `pageBlock*`, `richText*`), not from

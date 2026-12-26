@@ -1,10 +1,10 @@
 //! `parity:notify-all-accounts`: every signed-in account stays connected,
 //! like Telegram Desktop's `Main::Domain` keeps every account's session.
 //!
-//! The account on screen is `QuillApp::live`. Every other registered
+//! The account on screen is `OxiApp::live`. Every other registered
 //! account with a local database gets a TDLib client of its own here
-//! (`quill::connect::start_background_live_connect`; all clients share the
-//! one receive thread of `quill::telegram::hub`). A background client
+//! (`oxi::connect::start_background_live_connect`; all clients share the
+//! one receive thread of `oxi::telegram::hub`). A background client
 //! receives updates and keeps a full `Session`, so it can raise
 //! notifications (when Settings > Notifications > "All accounts" is on),
 //! count its unread chats for the account list and the app badge, and be
@@ -16,23 +16,23 @@
 //! signing in runs on screen.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::export_progress::take_ended_exports;
 use super::selection_html::rich_html_note;
 use super::status_note::StatusNote;
 use super::wake_wait::{PassEnd, PollPace, backlog_hold, run_poll_loop};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::connect::{ClosingSet, ConnectBlocker, LiveConnect, start_background_live_connect};
-use quill::diagnostics::DiscardSink;
-use quill::ids::{AccountKey, ChatId};
-use quill::lang::{keys, tr};
-use quill::notify::NotificationAction;
-use quill::notify_accounts::{
+use oxi::clock::Instant;
+use oxi::connect::{ClosingSet, ConnectBlocker, LiveConnect, start_background_live_connect};
+use oxi::diagnostics::DiscardSink;
+use oxi::ids::{AccountKey, ChatId};
+use oxi::lang::{keys, tr};
+use oxi::notify::NotificationAction;
+use oxi::notify_accounts::{
     AccountUnread, BackgroundStatus, ChatClick, NotifyDrain, background_status, drain_background,
     set_other_accounts_unread,
 };
-use quill::settings::{
+use oxi::settings::{
     AccountPaths, active_account, list_accounts, pending_deletes, safe_app_root,
 };
 use std::collections::HashSet;
@@ -50,7 +50,7 @@ mod restart;
 mod switch;
 
 /// Clicks on notifications, each with the account it was shown for, queued
-/// by the OS callback, Quill's notification windows and the Linux
+/// by the OS callback, Oxiplane's notification windows and the Linux
 /// notification threads. `drain_account_clicks` hands the ones for the
 /// account on screen to `notify.notify_clicks` and runs the rest on their
 /// own account.
@@ -416,13 +416,13 @@ impl Drop for BackgroundAccounts {
     /// normally done it already; otherwise every client closes together
     /// under the one quit deadline.
     fn drop(&mut self) {
-        self.close_all_within(quill::connect::deadline_after(
-            quill::connect::QUIT_CLOSE_DEADLINE,
+        self.close_all_within(oxi::connect::deadline_after(
+            oxi::connect::QUIT_CLOSE_DEADLINE,
         ));
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Start a background client for every registered account that is not
     /// on screen and has a local database; forget clients of accounts that
     /// were removed or are on screen now. Idempotent: runs after every
@@ -438,7 +438,7 @@ impl QuillApp {
         let Some(credentials) = self.credentials.clone() else {
             return;
         };
-        self.background.notify_from_all = quill::settings::notify_from_all(&root);
+        self.background.notify_from_all = oxi::settings::notify_from_all(&root);
         let active = active_account(&root);
         let accounts = list_accounts(&root);
         let pending = pending_deletes(&root);
@@ -504,7 +504,7 @@ impl QuillApp {
             let secrets = self.background.secrets.clone();
             // The database key comes from the OS keychain: off the UI thread.
             let prepared = cx.background_executor().spawn(async move {
-                quill::connect::prepare_connect(
+                oxi::connect::prepare_connect(
                     &prepare_root,
                     prepare_key,
                     secrets().as_ref(),
@@ -534,8 +534,8 @@ impl QuillApp {
         key: AccountKey,
         token: &Arc<()>,
         root: std::path::PathBuf,
-        credentials: quill::credentials::TelegramCredentials,
-        prepared: Result<quill::connect::PreparedConnect, ConnectBlocker>,
+        credentials: oxi::credentials::TelegramCredentials,
+        prepared: Result<oxi::connect::PreparedConnect, ConnectBlocker>,
         cx: &mut Context<Self>,
     ) {
         self.apply_background_prepare(key, token, root, credentials, prepared, cx);
@@ -549,8 +549,8 @@ impl QuillApp {
         key: AccountKey,
         token: &Arc<()>,
         root: std::path::PathBuf,
-        credentials: quill::credentials::TelegramCredentials,
-        prepared: Result<quill::connect::PreparedConnect, ConnectBlocker>,
+        credentials: oxi::credentials::TelegramCredentials,
+        prepared: Result<oxi::connect::PreparedConnect, ConnectBlocker>,
         cx: &mut Context<Self>,
     ) {
         // A stop since left the start `Cancelled`: it is not wanted.
@@ -589,7 +589,7 @@ impl QuillApp {
         let stage = match started {
             Ok(mut live) => {
                 self.disk.seed(&mut live.driver);
-                live.bridge.wake_with(&quill::wake::BACKGROUND_UPDATES);
+                live.bridge.wake_with(&oxi::wake::BACKGROUND_UPDATES);
                 ClientStage::Connecting(live)
             }
             Err(ConnectBlocker::DiskFull) => {
@@ -659,7 +659,7 @@ impl QuillApp {
             let hold = backlog_hold(&executor);
             run_poll_loop(
                 executor,
-                &quill::wake::BACKGROUND_UPDATES,
+                &oxi::wake::BACKGROUND_UPDATES,
                 POLL_PACE,
                 hold,
                 || {
@@ -701,7 +701,7 @@ impl QuillApp {
 
     /// The app's proxy list and IPv6 choice: the account on screen's, once
     /// it is loaded and no change of it is in flight.
-    fn app_proxy_list(&self) -> Option<(Vec<quill::proxy::ProxyEntry>, bool)> {
+    fn app_proxy_list(&self) -> Option<(Vec<oxi::proxy::ProxyEntry>, bool)> {
         let proxy = &self.live.as_ref()?.driver.session.settings.proxy;
         if proxy.busy() {
             return None;
@@ -713,11 +713,11 @@ impl QuillApp {
     /// notifications. Returns whether a budget left updates queued.
     fn poll_background(&mut self, cx: &mut Context<Self>) -> bool {
         let notify_from_all = self.background.notify_from_all;
-        // A background account's chats are never the open one, so Quill is
+        // A background account's chats are never the open one, so Oxiplane is
         // never looking at them, focused or not. tdesktop's
         // `System::computeSkipState` has no window-focus test: only the open
         // chat of the active window drops its notifications
-        // (`clearFromHistory`), so a message for another account while Quill
+        // (`clearFromHistory`), so a message for another account while Oxiplane
         // has the focus still rings. (`looked_at` is for the account on screen.)
         let app_active = false;
         let now = Instant::now();
@@ -754,12 +754,12 @@ impl QuillApp {
             ingested |= live
                 .driver
                 .poll_ticks(
-                    quill::connect::TickScope::Background,
+                    oxi::connect::TickScope::Background,
                     now,
-                    quill::net_watch::latest(),
+                    oxi::net_watch::latest(),
                 )
                 .progressed;
-            // One proxy list for the app (`quill::proxy_sync`; tdesktop keeps
+            // One proxy list for the app (`oxi::proxy_sync`; tdesktop keeps
             // proxies app-wide): follow the account on screen, whose
             // auto-switch picks the proxy for everyone.
             if let Some((list, prefer_ipv6)) = &proxy_target {

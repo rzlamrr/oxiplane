@@ -10,7 +10,7 @@
 //! This module holds the carrier table the reducer owns ([`Carriers`]: one
 //! entry per carrier TDLib opened, its phase, and the work the driver still
 //! has to do) and the [`CarrierHost`] seam the driver talks to. The live
-//! host ([`helper::HelperCarrierHost`]) runs one `quill-webview --carrier`
+//! host ([`helper::HelperCarrierHost`]) runs one `oxi-webview --carrier`
 //! process per carrier; tests use a fake. Data never sits in the table:
 //! TDLib's bytes go from the driver straight to the host, and the page's
 //! go from the host straight to TDLib through a [`RelaySink`], tagged with
@@ -24,7 +24,7 @@ use std::sync::Arc;
 
 /// The carrier's URL. It holds the proxy's capability, so `Debug` prints a
 /// placeholder (the schema says it must never be logged or shown).
-pub use quill_webview_protocol::carrier::SecretUrl as CarrierUrl;
+pub use oxi_webview_protocol::carrier::SecretUrl as CarrierUrl;
 
 /// The `@extra` of every `processWebProxyCarrierMessage`. Those requests
 /// go out from the host's reader threads, not through the request table,
@@ -85,7 +85,7 @@ pub enum CarrierMessage {
 /// Where carriers run. The driver owns one per TDLib client.
 pub trait CarrierHost: Send {
     /// Whether carriers can be hosted here: the helper is installed and
-    /// nothing showed this system cannot run one. May change while Quill
+    /// nothing showed this system cannot run one. May change while Oxiplane
     /// runs (a capability check finishing, a carrier finding out).
     fn available(&self) -> bool;
     /// Start a hidden web view for `request`.
@@ -157,7 +157,7 @@ pub enum OpenVerdict {
 
 impl Carriers {
     /// `updateWebProxyCarrierOpened`. Temporary carriers (a ping or a
-    /// test) are refused: tdesktop never tests web proxies and Quill hides
+    /// test) are refused: tdesktop never tests web proxies and Oxiplane hides
     /// their check button, so hosting them would only spin up a web view
     /// for nothing.
     pub fn opened(&mut self, request: CarrierRequest) -> OpenVerdict {

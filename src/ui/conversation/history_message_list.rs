@@ -6,7 +6,7 @@ use crate::ui::chrome::frame::HistoryInsets;
 use crate::ui::history_state::ScrollGoal;
 use crate::ui::hover_reaction;
 use crate::ui::section_swipe_ui::SwipeSurface;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// The open thread's window, read once per render: it drives the unread
 /// divider, the jump button's badge, forward paging and scroll anchoring
@@ -19,7 +19,7 @@ struct ThreadWindow {
     window_epoch: u64,
     /// The older end of the replies: complete once they are loaded down
     /// to the root post.
-    older: quill::state::OlderEnd,
+    older: oxi::state::OlderEnd,
 }
 
 /// The reader's scroll goal in this render (`HistoryUi::aim`).
@@ -33,7 +33,7 @@ enum GoalCheckResult {
     Stale,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// kit Phase 3: the shared history row list used by both chat history
     /// and per-topic history, virtualized through the kit `MessageScroller`
     /// — only visible rows build elements. `messages` are oldest-first.
@@ -128,7 +128,7 @@ impl QuillApp {
                     .unwrap_or(chat.unread_count)
             }),
         };
-        let rows_started = quill::clock::Instant::now();
+        let rows_started = oxi::clock::Instant::now();
         let mark = self.chrome_mark();
         let (build, splice, patch) = match messages {
             RowsInput::Build(messages) => (Some(messages), None, Vec::new()),
@@ -250,7 +250,7 @@ impl QuillApp {
                                 })
                                 .collect()
                         };
-                        quill::state::row_window_shift(&ids(&self.history.rows), &ids(&rows))
+                        oxi::state::row_window_shift(&ids(&self.history.rows), &ids(&rows))
                     })
                     .flatten()
                     .filter(|shift| shift.front_removed + shift.tail_removed > 0);
@@ -879,7 +879,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// New rows at the tail: tail-follow keeps the view pinned when the
     /// user is at the bottom (a newer page is held in place by the view
     /// hold instead). `outgoing`: one of the new rows is the user's own.
@@ -909,7 +909,7 @@ impl QuillApp {
         {
             self.frame
                 .motion
-                .start_reveal(prev_count, quill::clock::Instant::now());
+                .start_reveal(prev_count, oxi::clock::Instant::now());
         }
         // A sent message turns a freeform wallpaper.
         if following && !newer_page && outgoing {
@@ -924,7 +924,7 @@ impl QuillApp {
             (None, _) => GoalCheckResult::Waiting,
             (Some(ScrollGoal::ThreadRoot { thread_id }), Some(thread))
                 if thread.thread_id == thread_id
-                    && thread.older == quill::state::OlderEnd::Complete =>
+                    && thread.older == oxi::state::OlderEnd::Complete =>
             {
                 GoalCheckResult::Due
             }
@@ -959,7 +959,7 @@ impl QuillApp {
     /// new window and scroll to a new jump target.
     fn rows_replaced(
         &mut self,
-        history_key: quill::state::ScrollKey,
+        history_key: oxi::state::ScrollKey,
         jump: Option<(u64, MessageId)>,
         cx: &mut Context<Self>,
     ) {

@@ -3,35 +3,35 @@
 //! its message box (needs the `demo-capture` feature for gpui-kit's test
 //! support). Nothing reaches Telegram: the app has no connection.
 use super::LINK_COPIED;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::calls::share_links::{InviteRowAction, ShareLink, VideoChatShareLinks};
-use quill::ids::ChatId;
-use quill::state::{ActiveGroupCall, DeepLinkAction, VideoChatInfo};
-use quill::telegram::envelope::ChatKind;
+use oxi::calls::share_links::{InviteRowAction, ShareLink, VideoChatShareLinks};
+use oxi::ids::ChatId;
+use oxi::state::{ActiveGroupCall, DeepLinkAction, VideoChatInfo};
+use oxi::telegram::envelope::ChatKind;
 
-const LISTENER: &str = "https://t.me/quillchat?videochat";
-const SPEAKER: &str = "https://t.me/quillchat?videochat=abc";
+const LISTENER: &str = "https://t.me/oxichat?videochat";
+const SPEAKER: &str = "https://t.me/oxichat?videochat=abc";
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -42,7 +42,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 
 /// A public supergroup's video chat with both links known. Returns the
 /// chat a link can be shared to.
-fn video_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, speaker: &str) -> ChatId {
+fn video_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, speaker: &str) -> ChatId {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let chat_id = *session.chats.keys().min().expect("a chat");
@@ -56,7 +56,7 @@ fn video_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, speaker: &str
             has_participants: true,
             default_participant_id: None,
         });
-        session.set_supergroup_username(4242, "quillchat".into());
+        session.set_supergroup_username(4242, "oxichat".into());
         session.calls.active_group_call = Some(ActiveGroupCall {
             is_video_chat: true,
             can_be_managed: true,
@@ -71,7 +71,7 @@ fn video_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, speaker: &str
     })
 }
 
-fn overlay_shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn overlay_shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update_in(vcx, |app, _, cx| {
         let call = app
             .session()
@@ -123,7 +123,7 @@ fn the_box_copies_the_speaker_or_listener_link(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, _, cx| app.close_group_call_share_links(cx));
     assert!(!overlay_shown(&app, vcx));
     assert_eq!(
-        quill::lang::tr(LINK_COPIED),
+        oxi::lang::tr(LINK_COPIED),
         "Invite link copied to clipboard."
     );
 }

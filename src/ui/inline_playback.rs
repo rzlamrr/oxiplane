@@ -3,7 +3,7 @@
 //! play on the shared player (`video_player`, `inline_video`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::gif_clip::{GifClip, GifError};
 use super::inline_players::Demand;
 use super::inline_video::InlineTile;
@@ -12,11 +12,11 @@ use super::play_intent::{PlayKind, PlayTarget};
 use super::playback_state::{ChatMessage, GifPlayback, GifRun, PlayingGif};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::telegram::envelope::MessageContent;
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::telegram::envelope::MessageContent;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -34,7 +34,7 @@ pub(super) fn row_gif_file(content: &MessageContent) -> Option<FileId> {
         }
         MessageContent::Document(doc)
             if doc.mime_type.eq_ignore_ascii_case("image/gif")
-                && quill::media_viewer::shows_as_photo(doc)
+                && oxi::media_viewer::shows_as_photo(doc)
                 && doc.file_id.0 != 0 =>
         {
             Some(doc.file_id)
@@ -43,7 +43,7 @@ pub(super) fn row_gif_file(content: &MessageContent) -> Option<FileId> {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn maybe_autoplay_gif(&mut self, ix: usize, cx: &mut Context<Self>) {
         if self.playback.animation.playing().is_some()
             || self.playback.intent.is_some()
@@ -401,7 +401,7 @@ impl QuillApp {
 
     /// A recording or its preview started: wake it at once, then at its
     /// own deadlines (`record_wake.rs`). The wake-up is a timer the recording
-    /// holds, not a window's frame, which stops while Quill is behind another
+    /// holds, not a window's frame, which stops while Oxiplane is behind another
     /// app; the bar's time and level come from the frame clock while it draws.
     pub(super) fn begin_record_tick(&mut self, cx: &mut Context<Self>) {
         let now = cx.background_executor().now();
@@ -425,7 +425,7 @@ impl QuillApp {
     }
 
     /// The one wake-up task, due at `due`; it replaces the task that ran.
-    fn arm_record_timer(&mut self, due: quill::clock::Instant, cx: &mut Context<Self>) {
+    fn arm_record_timer(&mut self, due: oxi::clock::Instant, cx: &mut Context<Self>) {
         // window-scope: the step runs as the window the recording was made in (`recording_tick_in_window`).
         // screen-scope: the recording is the app's alone and ends with the account switch (its farewell cancels it).
         let task = cx.spawn(async move |this, cx| {
@@ -440,8 +440,8 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::row_gif_file;
-    use quill::ids::FileId;
-    use quill::telegram::envelope::{AlbumCoverThumb, DocumentContent, MessageContent};
+    use oxi::ids::FileId;
+    use oxi::telegram::envelope::{AlbumCoverThumb, DocumentContent, MessageContent};
 
     fn picture_file(name: &str, mime: &str, size: i64) -> DocumentContent {
         DocumentContent {
@@ -463,7 +463,7 @@ mod tests {
     #[test]
     fn a_gif_sent_as_a_picture_file_loops_in_its_row() {
         let gif = picture_file("loop.gif", "image/gif", 2 << 20);
-        assert!(quill::media_viewer::shows_as_photo(&gif));
+        assert!(oxi::media_viewer::shows_as_photo(&gif));
         assert_eq!(
             row_gif_file(&MessageContent::Document(gif)),
             Some(FileId(7))
@@ -475,7 +475,7 @@ mod tests {
     #[test]
     fn a_gif_file_too_large_for_the_viewer_keeps_its_file_row_and_does_not_play() {
         let huge = picture_file("huge.gif", "image/gif", 65 << 20);
-        assert!(!quill::media_viewer::shows_as_photo(&huge));
+        assert!(!oxi::media_viewer::shows_as_photo(&huge));
         assert_eq!(row_gif_file(&MessageContent::Document(huge)), None);
     }
 }

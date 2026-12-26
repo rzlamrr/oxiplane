@@ -4,32 +4,32 @@
 //! for gpui-kit's test support). Nothing reaches Telegram: the app has no
 //! connection, so neither Transfer nor Submit can send anything.
 use super::DEMO_GIFT;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::fragment_password::export_error_text;
 use crate::ui::gift_transfer_view::{candidates, stage_view};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::gift_manage::{ExportError, ExportSend, TransferStage};
+use oxi::gift_manage::{ExportError, ExportSend, TransferStage};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
-    quill::gift_market::set_gift_market_persistence(false);
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
+    oxi::gift_market::set_gift_market_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-gift-transfer")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -38,7 +38,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, Vi
     (app, shell, vcx)
 }
 
-fn stage(app: &QuillApp) -> Option<TransferStage> {
+fn stage(app: &OxiApp) -> Option<TransferStage> {
     app.session()
         .and_then(|s| s.payments.gifts_manage.transfer())
         .map(|p| p.stage.clone())
@@ -107,7 +107,7 @@ fn the_open_private_chat_is_listed_first(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     vcx.run_until_parked();
     app.update_in(vcx, |app, _, _| {
-        let ids = |app: &QuillApp| -> Vec<i64> {
+        let ids = |app: &OxiApp| -> Vec<i64> {
             app.session()
                 .map(|s| candidates(s, "").iter().map(|c| c.user_id).collect())
                 .unwrap_or_default()
@@ -115,14 +115,14 @@ fn the_open_private_chat_is_listed_first(cx: &mut TestAppContext) {
         // Otherwise the contacts in their list order, Maya (502) last.
         assert_eq!(ids(app), vec![503, 504, 505, 502]);
         if let Some(session) = app.demo_session.as_mut() {
-            session.open_chat(quill::ids::ChatId(502));
+            session.open_chat(oxi::ids::ChatId(502));
         }
         // The chat with Maya is open: one click from the top row.
         assert_eq!(ids(app), vec![502, 503, 504, 505]);
     });
 }
 
-fn open_password_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_password_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(manage) = app.gift_manage_mut() {
             if let Some(picker) = manage.transfer_mut() {

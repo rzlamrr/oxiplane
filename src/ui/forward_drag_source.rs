@@ -1,18 +1,18 @@
 //! The source side of dragging messages onto a chat row (Telegram Desktop
 //! `ListWidget::prepareDrag`): which presses may start the drag, what it
 //! carries, and the picture that follows the pointer. The rules are in
-//! [`quill::forward_drag`]; the chat list accepts the drop in
+//! [`oxi::forward_drag`]; the chat list accepts the drop in
 //! `chat_list::drop_on_row`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::forward_drag::ForwardDrag;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, trn};
-use quill::selection_drag::START_DRAG_DISTANCE;
-use quill::state::{HistoryMessage, Session};
+use oxi::forward_drag::ForwardDrag;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, trn};
+use oxi::selection_drag::START_DRAG_DISTANCE;
+use oxi::state::{HistoryMessage, Session};
 
 /// Whether the message can be forwarded as far as the session knows:
 /// sent, not self-destructing, and not refused by its properties.
@@ -80,7 +80,7 @@ pub(super) fn drag_for_media(
     message: &HistoryMessage,
 ) -> Option<ForwardDrag> {
     let session = session?;
-    if !quill::forward_drag::media_press_drags(&message.content) {
+    if !oxi::forward_drag::media_press_drags(&message.content) {
         return None;
     }
     drag_for(session, message.chat_id, message.id, &[])
@@ -127,7 +127,7 @@ pub(super) fn forward_lift_live(cx: &App) -> bool {
     cx.active_drag_is::<ForwardDrag>()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The drag a press on a row of the standing selection starts
     /// (`uponSelected`): the whole selection, when all of it can go.
     pub(super) fn selection_forward_drag(

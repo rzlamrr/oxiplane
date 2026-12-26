@@ -3,17 +3,17 @@
 //! it read, once.
 
 use super::UNREAD_MESSAGE;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::emoji_effect::{emoji_effects_on, move_anchor};
 use crate::ui::frame_clock::take_slice_renders;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::sticker_playback::player::DecodedFrames;
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::sticker_playback::player::DecodedFrames;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -32,7 +32,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn settle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn settle(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for _ in 0..4 {
         frames(vcx);
         app.read_with(vcx, |app, _| app.players.stickers.settle());
@@ -41,19 +41,19 @@ fn settle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     frames(vcx);
 }
 
-fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     open_demo_at(cx, 30.0)
 }
 
 /// The demo with its stickers at `fps`, their heads on the test clock.
-fn open_demo_at(cx: &mut TestAppContext, fps: f64) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo_at(cx: &mut TestAppContext, fps: f64) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-emoji-read-effect");
     let handle = cx.open_window(size(px(1000.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         view.read(cx)
             .players
             .stickers
@@ -69,7 +69,7 @@ fn open_demo_at(cx: &mut TestAppContext, fps: f64) -> (Entity<QuillApp>, VisualT
                 }),
             );
         }
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -98,7 +98,7 @@ fn an_unread_lone_emoji_plays_its_effect_when_read(cx: &mut TestAppContext) {
     });
 }
 
-fn app_draws(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, steps: u32) -> u32 {
+fn app_draws(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, steps: u32) -> u32 {
     let beside = vcx.update(|_, cx| cx.new(|_| ()).entity_id());
     let _ = take_slice_renders();
     for _ in 0..steps {
@@ -113,7 +113,7 @@ fn app_draws(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, steps: u32) ->
 
 /// Runs the effect just past its second frame (the first draws with the
 /// clock's start): nothing is due for a while.
-fn past_a_frame(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn past_a_frame(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for _ in 0..2 {
         let drew = (0..40).any(|_| app_draws(app, vcx, 1) > 0);
         assert!(drew, "it plays");

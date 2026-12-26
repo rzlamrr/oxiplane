@@ -1,33 +1,33 @@
 //! Edit contact opened before the full user info arrives: Save never sends
 //! the empty field as the note, and the note goes in once it lands (needs
 //! the `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::dialogs::{ContactNote, ProfileDialog};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::state::UserFullInfoData;
+use oxi::state::UserFullInfoData;
 
 const USER: i64 = 81;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-profile-user")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -44,7 +44,7 @@ fn frame(vcx: &mut VisualTestContext) {
 }
 
 fn note_state(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> Option<(ContactNote, String)> {
     app.read_with(vcx, |app, cx| match &app.dialogs.profile_dialog {
@@ -187,7 +187,7 @@ fn a_birthday_refusal_goes_when_a_field_is_corrected(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn replacing_a_saving_edit_contact_box_drops_its_wait(cx: &mut TestAppContext) {
     use crate::ui::dialogs::ContactSave;
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update_in(vcx, |app, window, cx| {
@@ -211,7 +211,7 @@ fn replacing_a_saving_edit_contact_box_drops_its_wait(cx: &mut TestAppContext) {
 
 #[test]
 fn a_box_is_found_again_by_its_kind_and_person() {
-    use quill::profile_forms::PersonalPhotoMode;
+    use oxi::profile_forms::PersonalPhotoMode;
     let photo = |user_id| ProfileDialog::PersonalPhoto {
         user_id,
         mode: PersonalPhotoMode::Set,

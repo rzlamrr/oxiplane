@@ -1,9 +1,9 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr};
-use quill::state::{Answer, RequestAcks};
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr};
+use oxi::state::{Answer, RequestAcks};
 /// One-line fields.
 const SINGLE_LINE: (usize, usize) = (1, 1);
 /// The bio shows at least three lines and grows with its content, so a
@@ -28,7 +28,7 @@ pub struct EditProfileDialog {
     pub(crate) sources: crate::ui::profile_photo_sources::PhotoSources,
     /// The last Save: the box closes when TDLib has answered the name and
     /// bio requests, and stays with the reason when one is refused.
-    pub(crate) save: quill::state::Submit,
+    pub(crate) save: oxi::state::Submit,
     /// The last username or photo operation of the box.
     pub(crate) op: SectionOp,
 }
@@ -86,7 +86,7 @@ impl SectionOp {
 impl EditProfileDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         first_name: &str,
         last_name: &str,
         bio: &str,
@@ -94,7 +94,7 @@ impl EditProfileDialog {
     ) -> Self {
         pub(crate) fn field(
             window: &mut Window,
-            cx: &mut Context<QuillApp>,
+            cx: &mut Context<OxiApp>,
             placeholder: &str,
             value: &str,
             rows: (usize, usize),

@@ -3,7 +3,7 @@
 //! `window/window_peer_menu.cpp` runs, for the chat history: mute, new topic,
 //! info, view as topics, manage, boost, create poll, set wallpaper, discussion,
 //! export, report. The profile section adds statistics, auto-delete and gifts.
-//! Quill's own entries (archive, folders, shared media, new window, close
+//! Oxiplane's own entries (archive, folders, shared media, new window, close
 //! secret chat) follow.
 #![deny(clippy::indexing_slicing)]
 
@@ -42,7 +42,7 @@ pub enum HeaderEntry {
     /// `lng_wallet_profile_send_money`: opens the shared wallet notice.
     SendMoney,
     NewWindow,
-    /// Quill: the Agent access page at this chat, while Agent access is on.
+    /// Oxiplane: the Agent access page at this chat, while Agent access is on.
     AgentAccess,
     /// The message filters that apply here, while filters are on.
     MessageFilters,

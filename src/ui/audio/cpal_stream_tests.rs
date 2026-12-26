@@ -1,15 +1,15 @@
-//! Tests for `quill::cpal_stream` (see its module docs for why they live
+//! Tests for `oxi::cpal_stream` (see its module docs for why they live
 //! in the app target).
 
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::sync::mpsc::{Sender, channel};
 use std::thread::ThreadId;
 use std::time::Duration;
 
 use cpal::ErrorKind;
-use quill::cpal_stream::*;
+use oxi::cpal_stream::*;
 
-/// Every `ErrorKind` cpal 0.18.2 has, with the severity Quill gives it.
+/// Every `ErrorKind` cpal 0.18.2 has, with the severity Oxiplane gives it.
 const KINDS: [(ErrorKind, Severity); 14] = [
     (ErrorKind::Xrun, Severity::Glitch),
     (ErrorKind::DeviceChanged, Severity::Notice),

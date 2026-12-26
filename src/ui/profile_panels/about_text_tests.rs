@@ -1,20 +1,20 @@
 //! The channel and group descriptions are linkified blocks in the info panel.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn open(cx: &mut TestAppContext, kind: &'static str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, kind: &'static str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(kind);
     let handle = cx.open_window(size(px(1200.), px(1000.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -28,7 +28,7 @@ fn open(cx: &mut TestAppContext, kind: &'static str) -> (Entity<QuillApp>, Visua
 }
 
 fn stored_links(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     supergroup: i64,
 ) -> Vec<String> {
@@ -69,7 +69,7 @@ fn a_group_description_shows_only_telegram_links(cx: &mut TestAppContext) {
             .session()
             .and_then(|s| s.groups.supergroup_full_infos.get(&72))?;
         let kept =
-            quill::text::about::strip_external_links(&info.description, &info.description_entities);
+            oxi::text::about::strip_external_links(&info.description, &info.description_entities);
         Some(
             kept.iter()
                 .filter_map(|e| info.description.get(e.utf8_start..e.utf8_end))
@@ -80,9 +80,9 @@ fn a_group_description_shows_only_telegram_links(cx: &mut TestAppContext) {
     assert_eq!(
         shown,
         Some(vec![
-            "https://t.me/quillapp".to_string(),
-            "@quill_app".to_string(),
-            "#quill".to_string()
+            "https://t.me/oxiapp".to_string(),
+            "@oxi_app".to_string(),
+            "#oxi".to_string()
         ])
     );
 }
@@ -96,11 +96,11 @@ fn a_users_bio_offers_translate_unless_the_button_is_off(cx: &mut TestAppContext
             .and_then(|s| s.user_full_info(74).map(|i| i.bio.clone()))
     });
     assert_eq!(stored.as_deref(), Some(bio));
-    let chat = quill::ids::ChatId(74);
+    let chat = oxi::ids::ChatId(74);
     let plan = app.read_with(&vcx, |app, _| app.about_menu_plan(chat, bio, None));
     assert_eq!(
         plan.copy,
-        Some(quill::translate::about_menu::AboutCopy::Text(bio.into()))
+        Some(oxi::translate::about_menu::AboutCopy::Text(bio.into()))
     );
     assert!(plan.translate.is_some_and(|t| !t.selected));
     app.update(&mut vcx, |app, _| {

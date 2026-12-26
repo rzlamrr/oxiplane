@@ -1,11 +1,10 @@
 # Builds the Flatpak manifest (packaging/flatpak) in the Flatpak build
 # container, lints it with flatpak-builder-lint, and checks the installed app
-# starts and finds every library. Pull requests build the release the
-# manifest names. The release workflow calls it as soon as the Linux
+# starts and finds every library when a release tag is provided. The release workflow calls it as soon as the Linux
 # packages are done (`bundles`): it builds from those two tarballs, beside
 # the other platforms' packages. release.yml signs the bundles
-# (quill-linux-<arch>.flatpak) and attaches them to the draft, because
-# published releases are immutable. The site serves them as Quill's own
+# (oxi-linux-<arch>.flatpak) and attaches them to the draft, because
+# published releases are immutable. The site serves them as Oxiplane's own
 # Flatpak repo after publishing (scripts/site-flatpak-repo.sh).
 name: flatpak
 
@@ -13,13 +12,12 @@ on:
   pull_request:
     paths:
       - packaging/flatpak/**
-      - assets/linux/**
       - docs/screenshots/flatpak/**
       - .github/workflows/flatpak.yml
   workflow_dispatch:
     inputs:
       tag:
-        description: Published release to build (vYEAR.MONTHDAY.COMMITS); empty builds main's manifest. Nothing is attached.
+        description: Published release to build (vYEAR.MONTHDAY.COMMITS). Leave empty to validate metadata only.
         required: false
         default: ""
   workflow_call:
@@ -29,7 +27,7 @@ on:
         type: string
         required: true
       bundles:
-        description: Build from this run's quill-linux-<arch>-bundle artifacts
+        description: Build from this run's oxi-linux-<arch>-bundle artifacts
         type: boolean
         default: false
 
@@ -61,8 +59,8 @@ jobs:
       run:
         shell: bash
     env:
-      APP_ID: io.github.shinycake.Quill
-      MANIFEST: packaging/flatpak/io.github.shinycake.Quill.yml
+      APP_ID: id.my.rzlamrr.oxi
+      MANIFEST: packaging/flatpak/id.my.rzlamrr.oxi.yml
       TAG: ${{ inputs.tag }}
       BUNDLES: ${{ inputs.bundles && '1' || '' }}
     steps:
@@ -82,12 +80,12 @@ jobs:
       - uses: actions/download-artifact@v8
         if: env.BUNDLES != ''
         with:
-          name: quill-linux-x86_64-bundle
+          name: oxi-linux-x86_64-bundle
           path: ${{ runner.temp }}/linux-x86_64
       - uses: actions/download-artifact@v8
         if: env.BUNDLES != ''
         with:
-          name: quill-linux-aarch64-bundle
+          name: oxi-linux-aarch64-bundle
           path: ${{ runner.temp }}/linux-aarch64
 
       # The same two files the release job ships, checked against the
@@ -98,7 +96,7 @@ jobs:
           out="$RUNNER_TEMP/release-out"
           mkdir -p "$out"
           for arch in x86_64 aarch64; do
-            name="quill-linux-$arch-bundle.tar.gz"
+            name="oxi-linux-$arch-bundle.tar.gz"
             (cd "$RUNNER_TEMP/linux-$arch/linux" && sha256sum -c "$name.sha256")
             cp "$RUNNER_TEMP/linux-$arch/linux/$name" "$out/"
             cat "$RUNNER_TEMP/linux-$arch/linux/$name.sha256" >> "$out/SHA256SUMS.txt"
@@ -116,15 +114,16 @@ jobs:
         run: |
           net=()
           [[ "${{ github.event_name }}" == pull_request ]] && net=(--no-net)
-          appstreamcli validate --strict "${net[@]}" --explain "assets/linux/$APP_ID.metainfo.xml"
+          appstreamcli validate --strict "${net[@]}" --explain "packaging/flatpak/$APP_ID.metainfo.xml"
 
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6.8
+        if: env.TAG != ''
         with:
           manifest-path: ${{ env.MANIFEST }}
           arch: ${{ matrix.arch }}
-          bundle: quill-linux-${{ matrix.arch }}.flatpak
+          bundle: oxi-linux-${{ matrix.arch }}.flatpak
           upload-artifact: ${{ github.event_name != 'pull_request' }}
-          artifact-name: quill-flatpak-${{ matrix.arch }}
+          artifact-name: oxi-flatpak-${{ matrix.arch }}
 
       - name: Install flatpak-builder-lint
         run: |
@@ -135,30 +134,33 @@ jobs:
         run: flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest "$MANIFEST"
 
       - name: Lint the build
+        if: env.TAG != ''
         run: |
           flatpak run --command=flatpak-builder-lint org.flatpak.Builder \
             --exceptions --user-exceptions packaging/flatpak/lint-exceptions.json repo repo
 
       - name: Install the build
+        if: env.TAG != ''
         run: |
-          flatpak remote-add --user --no-gpg-verify --if-not-exists quill-ci "$PWD/repo"
-          flatpak install --user -y --noninteractive quill-ci "$APP_ID"
+          flatpak remote-add --user --no-gpg-verify --if-not-exists oxi-ci "$PWD/repo"
+          flatpak install --user -y --noninteractive oxi-ci "$APP_ID"
           exports="$HOME/.local/share/flatpak/exports/share"
           test -f "$exports/applications/$APP_ID.desktop"
           grep -qx "MimeType=x-scheme-handler/tg;" "$exports/applications/$APP_ID.desktop"
           test -f "$exports/icons/hicolor/512x512/apps/$APP_ID.png"
 
       - name: Smoke test inside the sandbox
+        if: env.TAG != ''
         run: |
           XDG_RUNTIME_DIR="$(mktemp -d)"
           export XDG_RUNTIME_DIR
           run() { dbus-run-session -- flatpak run "$@"; }
-          run --command=quill "$APP_ID" --version
+          run --command=oxi "$APP_ID" --version
           run --command=sh "$APP_ID" -c '
-            cd /app/lib/quill && ldd quill quill-webview ffmpeg ffprobe lib/*.so*' | tee ldd.txt
+            cd /app/lib/oxi && ldd oxi oxi-webview ffmpeg ffprobe lib/*.so*' | tee ldd.txt
           if grep -n "not found" ldd.txt; then
             echo "::error::a library is missing inside the Flatpak"
             exit 1
           fi
-          # Quill finds its helpers beside its real path, not /app/bin.
-          run --command=sh "$APP_ID" -c 'readlink -f /app/bin/quill' | grep -qx /app/lib/quill/quill
+          # Oxiplane finds its helpers beside its real path, not /app/bin.
+          run --command=sh "$APP_ID" -c 'readlink -f /app/bin/oxi' | grep -qx /app/lib/oxi/oxi

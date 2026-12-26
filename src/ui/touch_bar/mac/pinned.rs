@@ -21,7 +21,7 @@ use objc2_app_kit::{
     NSPressGestureRecognizer, NSStringDrawing, NSTouchTypeMask, NSView,
 };
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSTimer};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::{Cell, RefCell};
 use std::ptr::NonNull;
 use std::time::Duration;
@@ -134,7 +134,7 @@ enum Anim {
 define_class!(
     #[unsafe(super(NSImageView))]
     #[thread_kind = MainThreadOnly]
-    #[name = "QuillTouchBarPinnedPanel"]
+    #[name = "OxiTouchBarPinnedPanel"]
     #[ivars = Ivars]
     pub(super) struct PinnedPanel;
 

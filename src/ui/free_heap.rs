@@ -1,11 +1,11 @@
-//! Free heap pages go back to the system once Quill goes idle.
+//! Free heap pages go back to the system once Oxiplane goes idle.
 
-/// Hand the allocator's free pages back to the system once Quill goes
+/// Hand the allocator's free pages back to the system once Oxiplane goes
 /// idle (decoded images and their decode buffers are large, short-lived
 /// blocks; without this the freed space stays resident as allocator free
 /// lists).
 /// - macOS: `malloc_zone_pressure_relief` on every zone. Blocks of 64 KiB
-///   and up already went back when freed (`quill::large_alloc`). Measured
+///   and up already went back when freed (`oxi::large_alloc`). Measured
 ///   as a no-op on macOS 27, which appears to run xzone malloc
 ///   (docs/decisions/idle-heap-return.md).
 /// - Linux (glibc): `malloc_trim`.

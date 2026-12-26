@@ -12,11 +12,11 @@ use super::{
     CLOSE_AFTER, ClipSpec, HEAD_TTL, HeadId, Leaving, OPENING_FPS, Part, Place, Player, ViewAsk,
 };
 use gpui_kit::EntityId;
-use quill::clock::Instant;
-use quill::ids::{ChatId, FileId};
-use quill::sticker_playback::FitzType;
-use quill::sticker_playback::player::{DecodedFrames, PlayMode, Rest, edge_for};
-use quill::telegram::envelope::StickerFormat;
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, FileId};
+use oxi::sticker_playback::FitzType;
+use oxi::sticker_playback::player::{DecodedFrames, PlayMode, Rest, edge_for};
+use oxi::telegram::envelope::StickerFormat;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;

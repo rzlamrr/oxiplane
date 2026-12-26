@@ -16,7 +16,7 @@ use zbus::interface;
 use zbus::zvariant::{ObjectPath, OwnedValue, Value};
 
 const PATH: &str = "/org/mpris/MediaPlayer2";
-const NAME: &str = "org.mpris.MediaPlayer2.quill";
+const NAME: &str = "org.mpris.MediaPlayer2.oxi";
 const PLAYER: &str = "org.mpris.MediaPlayer2.Player";
 
 /// What the interfaces answer from; written by the worker: the track that
@@ -103,7 +103,7 @@ fn metadata(info: &NowPlaying) -> HashMap<String, OwnedValue> {
             map.insert(key.to_string(), owned);
         }
     };
-    if let Ok(track) = ObjectPath::try_from("/org/quill/track/current") {
+    if let Ok(track) = ObjectPath::try_from("/org/oxi/track/current") {
         put("mpris:trackid", Value::ObjectPath(track));
     }
     put(

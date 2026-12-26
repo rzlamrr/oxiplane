@@ -1,15 +1,15 @@
 //! Screenshot demo of a channel's statistics panel (injected, no live
 //! Telegram): the overview and one chart of every kind.
-//! `QUILL_DEMO_FIRST_CHART=<n>` starts the page at the n-th chart, so the
+//! `OXI_DEMO_FIRST_CHART=<n>` starts the page at the n-th chart, so the
 //! later charts fit a capture.
 #![deny(clippy::indexing_slicing)]
 
 use super::fixture::seed_channel_statistics;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::groups::apply_ready_channels;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::state::InfoPanelTarget;
+use oxi::state::InfoPanelTarget;
 use std::sync::atomic::Ordering;
 
 /// The demo channel.
@@ -20,10 +20,10 @@ register_demos![
         "ready-statistics",
         "screenshot demo — channel statistics charts"
     )
-    .setup(QuillApp::demo_statistics),
+    .setup(OxiApp::demo_statistics),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_statistics(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -34,12 +34,12 @@ impl QuillApp {
     }
 }
 
-/// The chart the page starts at (`QUILL_DEMO_FIRST_CHART`), 0 for the
+/// The chart the page starts at (`OXI_DEMO_FIRST_CHART`), 0 for the
 /// whole page.
 pub(super) fn first_chart() -> usize {
     static FIRST: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
     *FIRST.get_or_init(|| {
-        std::env::var("QUILL_DEMO_FIRST_CHART")
+        std::env::var("OXI_DEMO_FIRST_CHART")
             .ok()
             .and_then(|n| n.parse().ok())
             .unwrap_or(0)

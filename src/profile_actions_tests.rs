@@ -277,7 +277,7 @@ fn agent_access_sits_after_add_to_folder() {
 }
 
 #[test]
-fn quill_call_entries_sit_after_the_contact_entries() {
+fn oxi_call_entries_sit_after_the_contact_entries() {
     let entries = profile_menu_entries(&MenuFacts {
         is_contact: true,
         can_video_call: true,

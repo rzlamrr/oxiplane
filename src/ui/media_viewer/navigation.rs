@@ -3,9 +3,9 @@
 
 use super::*;
 use crate::ui::viewer_parts::{Pointer, SwipeTimer};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 4.5: open the fullscreen media viewer on the clicked message.
     /// Items are the chat's photo/video messages (oldest first); the clicked
     /// message becomes the current item. When nothing viewable is local yet
@@ -34,7 +34,7 @@ impl QuillApp {
         let timed = self
             .session()
             .and_then(|session| session.loaded_message(chat_id, message_id))
-            .and_then(quill::media_viewer::timed_viewer_item);
+            .and_then(oxi::media_viewer::timed_viewer_item);
         if let Some(item) = timed {
             self.viewer.state = MediaViewer::open(vec![item], 0);
             self.mark_timed_media_read(chat_id, message_id);
@@ -230,7 +230,7 @@ impl QuillApp {
             .viewer
             .state
             .current()
-            .map(|item| quill::ids::ChatMessage::new(item.chat_id, item.message_id));
+            .map(|item| oxi::ids::ChatMessage::new(item.chat_id, item.message_id));
         let _ = self
             .viewer
             .pending_seek
@@ -268,7 +268,7 @@ impl QuillApp {
         if let Some(item) = self.viewer.state.current().cloned()
             && !self.viewer.state.source().is_profile()
         {
-            let now_ms = quill::state::unix_ms_now();
+            let now_ms = oxi::state::unix_ms_now();
             let should_expire = self
                 .session()
                 .and_then(|s| s.loaded_message(item.chat_id, item.message_id))
@@ -277,19 +277,19 @@ impl QuillApp {
                         && m.self_destruct.is_some_and(|sd| {
                             matches!(
                                 sd.kind,
-                                quill::telegram::envelope::SelfDestructKind::Immediately
-                            ) || quill::media_viewer::viewer_ttl(&sd, now_ms)
+                                oxi::telegram::envelope::SelfDestructKind::Immediately
+                            ) || oxi::media_viewer::viewer_ttl(&sd, now_ms)
                                 .is_some_and(|ttl| ttl.left_ms == Some(0))
                         })
                 });
             if should_expire {
                 let expired_kind = match item.kind {
-                    quill::media_viewer::MediaViewerKind::Video => {
-                        quill::telegram::envelope::ExpiredKind::Video
+                    oxi::media_viewer::MediaViewerKind::Video => {
+                        oxi::telegram::envelope::ExpiredKind::Video
                     }
-                    _ => quill::telegram::envelope::ExpiredKind::Photo,
+                    _ => oxi::telegram::envelope::ExpiredKind::Photo,
                 };
-                let expire = |session: &mut quill::state::Session| {
+                let expire = |session: &mut oxi::state::Session| {
                     // Every loaded copy: a topic keeps its own rows.
                     let chat = item.chat_id.0;
                     let topics = session
@@ -303,8 +303,8 @@ impl QuillApp {
                     for rows in main.into_iter().chain(topics) {
                         if let Some(msg) = rows.get_mut(&item.message_id.0) {
                             msg.content =
-                                quill::telegram::envelope::MessageContent::Action(Box::new(
-                                    quill::telegram::envelope::ServiceAction::Expired(expired_kind),
+                                oxi::telegram::envelope::MessageContent::Action(Box::new(
+                                    oxi::telegram::envelope::ServiceAction::Expired(expired_kind),
                                 ));
                             msg.self_destruct = None;
                             expired = true;
@@ -351,9 +351,9 @@ impl QuillApp {
 
     /// The message the viewer shows, to tell a step that moved from one that
     /// did not (the first item's Left, the last item's Right).
-    pub(in crate::ui) fn viewer_item_key(&self) -> Option<quill::ids::ChatMessage> {
+    pub(in crate::ui) fn viewer_item_key(&self) -> Option<oxi::ids::ChatMessage> {
         let item = self.viewer.state.current()?;
-        Some(quill::ids::ChatMessage::new(item.chat_id, item.message_id))
+        Some(oxi::ids::ChatMessage::new(item.chat_id, item.message_id))
     }
 
     pub(in crate::ui) fn step_media_viewer(&mut self, delta: i32, cx: &mut Context<Self>) {
@@ -538,7 +538,7 @@ impl QuillApp {
         let Some(item) = self.viewer.state.current().cloned() else {
             return;
         };
-        // A file downloads only when opened as a picture Quill shows (a
+        // A file downloads only when opened as a picture Oxiplane shows (a
         // thumbnail being local is not enough), and only under tdesktop's
         // `kReadBytesLimit`; other files wait for the card's Download.
         if matches!(
@@ -629,7 +629,7 @@ impl QuillApp {
 /// videos and GIFs of the others.
 fn shared_tab_items(tab: SharedMediaTab, messages: &[HistoryMessage]) -> Vec<MediaViewerItem> {
     if tab == SharedMediaTab::Files {
-        quill::media_viewer::collect_file_items(messages)
+        oxi::media_viewer::collect_file_items(messages)
     } else {
         collect_media_items(messages)
     }

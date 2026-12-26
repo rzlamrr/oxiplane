@@ -5,15 +5,15 @@
 
 use super::paint::new_scene_file;
 use super::{Panel, StoryEditor, TextEdit};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::media_panel::PanelTab;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
 use image::RgbaImage;
-use quill::lang::{keys, tr};
-use quill::story_scene::geometry::media_item_width;
-use quill::story_scene::{ImageItem, ItemKind, ReactionId, StickerItem as SceneSticker};
-use quill::telegram::envelope::StickerItem;
+use oxi::lang::{keys, tr};
+use oxi::story_scene::geometry::media_item_width;
+use oxi::story_scene::{ImageItem, ItemKind, ReactionId, StickerItem as SceneSticker};
+use oxi::telegram::envelope::StickerItem;
 use std::sync::Arc;
 
 /// Emoji are drawn this many pixels wide.
@@ -25,7 +25,7 @@ impl StoryEditor {
         let (w, h) = pixels.dimensions();
         let aspect = f64::from(h.max(1)) / f64::from(w.max(1));
         let width =
-            media_item_width(aspect).min(quill::story_scene::geometry::default_item_width());
+            media_item_width(aspect).min(oxi::story_scene::geometry::default_item_width());
         self.add_centered(kind, aspect, width);
         self.trim_cache();
     }
@@ -50,19 +50,19 @@ impl StoryEditor {
 /// them, the editor's own text drawing elsewhere.
 pub(super) fn emoji_pixels(emoji: &str) -> Option<RgbaImage> {
     crate::ui::editor_art::rasterize_emoji(emoji, EMOJI_EDGE).or_else(|| {
-        let text = quill::story_scene::TextItem {
+        let text = oxi::story_scene::TextItem {
             text: emoji.to_owned(),
-            color: quill::story_scene::Rgba::WHITE,
+            color: oxi::story_scene::Rgba::WHITE,
             font_size: EMOJI_EDGE * 0.8,
-            style: quill::story_scene::TextStyle::Plain,
-            typeface: quill::story_scene::Typeface::Default,
-            align: quill::story_scene::Alignment::Center,
+            style: oxi::story_scene::TextStyle::Plain,
+            typeface: oxi::story_scene::Typeface::Default,
+            align: oxi::story_scene::Alignment::Center,
         };
         super::raster::pixmap_to_rgba(&super::text_draw::draw_text(&text, 1.0)?)
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Picks from the panel go to the editor.
     pub(in crate::ui) fn story_editor_panel_active(&self) -> bool {
         self.story_editor_in_front()
@@ -161,7 +161,7 @@ impl QuillApp {
                     .usable_path()
                     .map(str::to_string)
             })
-            .and_then(|path| quill::local_path::sandboxed_display_path(&path, &roots));
+            .and_then(|path| oxi::local_path::sandboxed_display_path(&path, &roots));
         let Some(path) = path else {
             if let Some(live) = self.live.as_mut() {
                 let _ = live.driver.download_file(item.file_id, 16);

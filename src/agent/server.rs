@@ -1,6 +1,6 @@
-//! The agent side of Quill's local socket.
+//! The agent side of Oxiplane's local socket.
 //!
-//! After the `quill-agent 1` header line, the client speaks line-delimited
+//! After the `oxi-agent 1` header line, the client speaks line-delimited
 //! JSON-RPC 2.0. Its first request must be `auth` with this launch's token
 //! (`{"method": "auth", "params": {"token": "…"}}`); anything else, or a
 //! wrong token, ends the connection. Then it may call `tools/call`,
@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 /// The header line that selects this protocol.
-pub const HEADER: &str = "quill-agent 1";
+pub const HEADER: &str = "oxi-agent 1";
 /// Upper bound on one request line.
 const MAX_LINE_BYTES: usize = 4 * 1024 * 1024;
 /// Agent connections served at once.
@@ -126,7 +126,7 @@ pub(super) fn same_user(stream: &Stream) -> bool {
         .is_some_and(|uid| uid == me)
 }
 
-/// The other end of the pipe runs as this user (Windows). Quill's own pipe
+/// The other end of the pipe runs as this user (Windows). Oxiplane's own pipe
 /// admits only this user already (`pipe_security`); the bridge needs the
 /// check because another user could have created the pipe name first.
 #[cfg(windows)]
@@ -259,7 +259,7 @@ pub fn serve(connection: Connection) {
     };
     if write_line(
         &mut out,
-        &result_line(&auth_id, json!({"quill_version": crate::version::APP})),
+        &result_line(&auth_id, json!({"oxi_version": crate::version::APP})),
     )
     .is_err()
     {
@@ -353,7 +353,7 @@ impl Drop for StopOnDrop {
     }
 }
 
-/// `resources/subscribe` and `resources/unsubscribe`: only `quill://unread`
+/// `resources/subscribe` and `resources/unsubscribe`: only `oxi://unread`
 /// can be watched. While subscribed, a watcher thread sends
 /// `notifications/resources/updated` whenever a message arrives in a granted
 /// chat.
@@ -373,7 +373,7 @@ fn subscription<W: Write + Send + 'static>(
         return error_line(
             id,
             code::INVALID,
-            "Only quill://unread can be subscribed to. For one chat, call wait_for_message.",
+            "Only oxi://unread can be subscribed to. For one chat, call wait_for_message.",
         );
     }
     let subscribe = request.get("method").and_then(Value::as_str) == Some("resources/subscribe");
@@ -384,7 +384,7 @@ fn subscription<W: Write + Send + 'static>(
     if let Some(mine) = watching.start() {
         let send = send.clone();
         let flag = watching.clone();
-        let started = crate::thread_guard::spawn_guarded("quill-agent-watch", move || {
+        let started = crate::thread_guard::spawn_guarded("oxi-agent-watch", move || {
             let note = json!({
                 "jsonrpc": "2.0",
                 "method": "notifications/resources/updated",
@@ -402,7 +402,7 @@ fn subscription<W: Write + Send + 'static>(
                     }
                     Ok(false) => {}
                     // Signed out, not connected yet or locked: park until a
-                    // message arrives, Quill unlocks or the watcher stops.
+                    // message arrives, Oxiplane unlocks or the watcher stops.
                     Err(_) => super::events::park(WATCH_PARK, || {
                         flag.is_current(mine) && conn.ended().is_none()
                     }),
@@ -552,7 +552,7 @@ fn dispatch<W: Write + Send + 'static>(
     };
     let agent = agent.to_string();
     // A failed spawn drops the closure, and with it `reply`, which answers.
-    let _ = crate::thread_guard::spawn_guarded("quill-agent-request", move || {
+    let _ = crate::thread_guard::spawn_guarded("oxi-agent-request", move || {
         let _ = reply
             .line
             .insert(answer(&request, &reply.id, &agent, reply.conn.id));
@@ -579,7 +579,7 @@ fn answer(request: &Value, id: &Value, agent: &str, conn: u64) -> String {
                 .and_then(Value::as_str)
                 .unwrap_or_default();
             // Locked, only the guide answers: every other resource reads
-            // the account (`quill://grants` names the granted chats).
+            // the account (`oxi://grants` names the granted chats).
             if uri != super::guide::GUIDE_URI && super::access::paused_by_lock() {
                 return error_line(id, code::ACCESS_OFF, super::access::LOCKED_MESSAGE);
             }

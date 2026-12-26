@@ -3,12 +3,12 @@
 //! resets the accounts, and only a wipe that really started lifts the lock.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::path::PathBuf;
 
-impl QuillApp {
+impl OxiApp {
     /// The confirm of the lock screen's Log out.
     pub(crate) fn confirm_lock_logout(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let root = self.passcode_root();
@@ -21,7 +21,7 @@ impl QuillApp {
     /// close without freezing the window, and a quit before then finishes
     /// the wipe on the next start.
     ///
-    /// Quill stays locked unless the wipe began: with no data folder, or
+    /// Oxiplane stays locked unless the wipe began: with no data folder, or
     /// when the deletion record cannot be written, the data and the
     /// passcode both stay, and lifting the lock would show them without a
     /// passcode.
@@ -51,7 +51,7 @@ impl QuillApp {
         // wiped accounts again when it answered.
         self.account.passcode.job.cancel();
         self.account.passcode.enabled = false;
-        quill::wake::PASSCODE.poke();
+        oxi::wake::PASSCODE.poke();
         self.account.passcode.system_unlock = super::SystemUnlock::Off;
         self.account.passcode.screen = super::lock_screen::LockScreen::Entry;
         self.account.passcode.connect_at_unlock = None;

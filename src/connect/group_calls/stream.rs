@@ -118,7 +118,7 @@ impl<S: JsonSender> StreamPort for DriverStreamPort<'_, S> {
         if let Some(engine) = self.engine.as_deref_mut()
             && let Err(err) = engine.answer_broadcast_time(chat_id, request, timestamp_ms)
         {
-            eprintln!("quill: stream time answer for chat {chat_id} failed: {err}");
+            eprintln!("oxi: stream time answer for chat {chat_id} failed: {err}");
         }
     }
 
@@ -126,7 +126,7 @@ impl<S: JsonSender> StreamPort for DriverStreamPort<'_, S> {
         if let Some(engine) = self.engine.as_deref_mut()
             && let Err(err) = engine.answer_broadcast_part(chat_id, &answer)
         {
-            eprintln!("quill: stream part answer for chat {chat_id} failed: {err}");
+            eprintln!("oxi: stream part answer for chat {chat_id} failed: {err}");
         }
     }
 }
@@ -180,14 +180,14 @@ impl<S: JsonSender> ConnectDriver<S> {
                 }
             }
             if events.send(event).is_err() {
-                eprintln!("quill: stream request after the driver closed; ignored");
+                eprintln!("oxi: stream request after the driver closed; ignored");
             }
             crate::wake::UPDATES.poke();
         }));
         engine.set_stream_volume(self.group_call_streams.volume);
     }
 
-    /// The volume of every stream Quill plays (the media viewer's volume,
+    /// The volume of every stream Oxiplane plays (the media viewer's volume,
     /// as tdesktop's stream starts at `videoVolume`), now and for later
     /// joins.
     pub fn set_stream_volume(&mut self, volume: f32) {
@@ -205,7 +205,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         self.group_call_streams.volume
     }
 
-    /// Whether Quill has an output open for group call `group_call_id`'s
+    /// Whether Oxiplane has an output open for group call `group_call_id`'s
     /// stream, so its volume can change (without one there is mute only).
     pub fn stream_has_volume(&self, group_call_id: i32) -> bool {
         self.call_engine
@@ -244,12 +244,12 @@ impl<S: JsonSender> ConnectDriver<S> {
             let line = format!(
                 "stream sound: reopening the output for group call {group_call_id} ({reason:?})"
             );
-            eprintln!("quill: warning: {line}");
+            eprintln!("oxi: warning: {line}");
             crate::advanced::debug_mode::debug_log(&line);
             if let Err(err) = engine.reopen_stream_sound(group_call_id) {
                 watch.reopen_failed(now);
                 eprintln!(
-                    "quill: reopening the stream sound output for group call {group_call_id} failed: {err}"
+                    "oxi: reopening the stream sound output for group call {group_call_id} failed: {err}"
                 );
             }
         }

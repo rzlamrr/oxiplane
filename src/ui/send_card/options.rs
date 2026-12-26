@@ -5,7 +5,7 @@
 //! self-destruct timer's five values.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -14,9 +14,9 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::{AttachmentKind, ComposerAttachment};
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::telegram::requests::SelfDestructSend;
+use oxi::composer::{AttachmentKind, ComposerAttachment};
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::telegram::requests::SelfDestructSend;
 
 /// How the photos and videos of the tray go out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,7 +64,7 @@ struct Choices {
     paid: Option<i64>,
 }
 
-impl QuillApp {
+impl OxiApp {
     fn send_card_choices(&self) -> Choices {
         let tray = self.pending_attachments();
         let several = tray.len() >= 2;
@@ -276,7 +276,7 @@ impl QuillApp {
             .dropdown_caret(true)
             .tooltip(tr(keys::Q_CHAT_SELF_DESTRUCT_TIMER))
             .dropdown_menu(move |mut menu, _, _| {
-                for choice in QuillApp::SELF_DESTRUCT_CHOICES {
+                for choice in OxiApp::SELF_DESTRUCT_CHOICES {
                     let owner = owner.clone();
                     menu = menu.item(
                         PopupMenuItem::new(timer_label(choice))
@@ -300,7 +300,7 @@ impl QuillApp {
 fn option_row(
     name: &'static str,
     control: impl IntoElement,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     div()
         .flex()

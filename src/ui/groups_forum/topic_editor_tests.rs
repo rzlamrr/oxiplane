@@ -1,25 +1,25 @@
 //! A save in flight keeps its editor: opening the form again must not
 //! replace the stage its answer lands in.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::state::{RequestPurpose, Submit};
+use oxi::ids::ChatId;
+use oxi::state::{RequestPurpose, Submit};
 
-fn open_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-chats");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
@@ -82,7 +82,7 @@ fn cancel_waits_for_a_create_in_flight(cx: &mut TestAppContext) {
             .as_mut()
             .map(|session| session.request(RequestPurpose::CreateForumTopic, Some(chat)))
             .expect("the demo session");
-        fn editor(app: &mut QuillApp) -> Option<&mut Submit> {
+        fn editor(app: &mut OxiApp) -> Option<&mut Submit> {
             app.admin
                 .forum_manage_dialog
                 .as_mut()
@@ -136,14 +136,14 @@ fn closing_the_manage_dialog_keeps_a_create_in_flight(cx: &mut TestAppContext) {
         app.settle_topic_editor(cx);
         assert_eq!(app.admin.closed_topic_sends.len(), 1);
         // The refusal ends it in a toast.
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
         let json = format!(
             r#"{{"@type":"error","code":400,"message":"TOPIC_TITLE_EMPTY","@extra":"{}"}}"#,
             request.0
         );
         let mut owned =
-            quill::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink).unwrap();
-        owned.seq = quill::telegram::client::LOCAL_ANSWER_SEQ;
+            oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink).unwrap();
+        owned.seq = oxi::telegram::client::LOCAL_ANSWER_SEQ;
         app.demo_session.as_mut().unwrap().apply(owned);
         app.settle_topic_editor(cx);
         assert!(app.admin.closed_topic_sends.is_empty());
@@ -151,7 +151,7 @@ fn closing_the_manage_dialog_keeps_a_create_in_flight(cx: &mut TestAppContext) {
         assert!(!note.is_empty(), "the refusal is told");
         assert_ne!(
             note,
-            quill::lang::tr(quill::lang::keys::Q_PEOPLE_TOPIC_CREATED),
+            oxi::lang::tr(oxi::lang::keys::Q_PEOPLE_TOPIC_CREATED),
             "not as a success"
         );
         // A dialog closed with nothing out keeps nothing.

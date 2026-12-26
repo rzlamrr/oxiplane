@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Read-only native accessibility checks of injected fixtures.
 set -euo pipefail
-BIN="${1:-target/debug/quill}"
-OUT="${2:-/tmp/quill-accessibility-evidence}"
-TMP="$(mktemp -d /tmp/quill-accessibility-check.XXXXXX)"
+BIN="${1:-target/debug/oxi}"
+OUT="${2:-/tmp/oxi-accessibility-evidence}"
+TMP="$(mktemp -d /tmp/oxi-accessibility-check.XXXXXX)"
 PID=''
 cleanup() { if [[ -n "$PID" ]]; then kill "$PID" 2>/dev/null || true; fi; cat "$TMP"/*.log 2>/dev/null || true; rm -rf "$TMP"; }
 trap cleanup EXIT
@@ -27,7 +27,7 @@ let expected: [String]
 switch CommandLine.arguments[2] {
 case "wait-phone": expected=["Phone number"]
 case "wait-code": expected=["Sign-in code"]
-case "wait-premium": expected=["Premium required for sign-in","Sign in with QR code","Quill cannot process store payments"]
+case "wait-premium": expected=["Premium required for sign-in","Sign in with QR code","Oxiplane cannot process store payments"]
 case "wait-password": expected=["Two-step verification password"]
 case "ready-profile-edit": expected=["First name","Last name","Public username","Bio","Edit profile"]
 case "ready-sessions": expected=["Active Sessions","Current session","Other sessions"]
@@ -51,11 +51,11 @@ print("PASS: native \(CommandLine.arguments[2]) accessible titles and controls")
 SWIFT
 swiftc "$TMP/check.swift" -o "$TMP/check"
 for DEMO in wait-phone wait-code wait-password wait-premium ready-profile-edit ready-sessions ready-storage-usage; do
-  rm -f "$OUT/.quill-ready-$DEMO"
-  QUILL_DEMO_LINGER_MS=30000 "$BIN" --screenshot-demo "$DEMO" "$OUT" > "$TMP/$DEMO.log" 2>&1 &
+  rm -f "$OUT/.oxi-ready-$DEMO"
+  OXI_DEMO_LINGER_MS=30000 "$BIN" --screenshot-demo "$DEMO" "$OUT" > "$TMP/$DEMO.log" 2>&1 &
   PID=$!
   for _ in {1..100}; do
-    [[ -f "$OUT/.quill-ready-$DEMO" ]] && break
+    [[ -f "$OUT/.oxi-ready-$DEMO" ]] && break
     sleep 0.1
   done
   "$TMP/check" "$PID" "$DEMO" "$OUT"

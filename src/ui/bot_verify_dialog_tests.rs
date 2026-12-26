@@ -2,22 +2,22 @@
 //! default, so text typed for one chat is never sent for the next (needs
 //! the `demo-capture` feature for gpui-kit's test support).
 use super::{Act, Step};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let Some(app) = slot.borrow().clone() else {
@@ -26,7 +26,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
-fn description(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn description(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| {
         app.dialogs
             .bot_verify_dialog
@@ -59,7 +59,7 @@ fn a_description_typed_for_one_chat_does_not_carry_to_the_next(cx: &mut TestAppC
 
 #[test]
 fn the_answer_to_a_verification_returns_to_the_list_and_a_refusal_keeps_the_box() {
-    use quill::state::Answer;
+    use oxi::state::Answer;
     assert!(Step::answered(7, Act::Verify, Answer::Done) == Step::Pick);
     let refused = Step::answered(7, Act::Remove, Answer::Failed("BOT_INVALID".into()));
     assert!(

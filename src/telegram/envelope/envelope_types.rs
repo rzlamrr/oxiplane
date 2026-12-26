@@ -151,7 +151,7 @@ pub fn parse_envelope(json: &str) -> Result<Envelope, ParseError> {
     let export_extra = raw
         .extra
         .as_ref()
-        .and_then(|v| v.get("quill_account_export"));
+        .and_then(|v| v.get("oxi_account_export"));
     let extra = parse_extra(export_extra.or(raw.extra.as_ref()));
     let payload = if export_extra.is_some() {
         EnvelopePayload::Common(CommonPayload::AccountExport(

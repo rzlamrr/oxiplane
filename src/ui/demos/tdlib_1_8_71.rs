@@ -12,14 +12,14 @@
 //!   text only.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::seed_ready_chats_session;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -34,13 +34,13 @@ register_demos![
         seed_owned_bot,
         "screenshot demo — Invite to Bot box (TDLib 1.8.71)"
     )
-    .setup(QuillApp::demo_invite_to_bot_box),
+    .setup(OxiApp::demo_invite_to_bot_box),
     DemoSpec::ready(
         "ready-bot-invite-profile",
         seed_owned_bot,
         "screenshot demo — an owned bot's profile with Invite to Bot (TDLib 1.8.71)"
     )
-    .setup(QuillApp::demo_owned_bot_profile),
+    .setup(OxiApp::demo_owned_bot_profile),
     DemoSpec::ready(
         "ready-gift-on-chain",
         seed_gift_on_chain,
@@ -184,9 +184,9 @@ fn seed_gift_on_chain(sink: Arc<MemorySink>) -> Session {
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_owned_bot_profile(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.open_info_panel_target(quill::state::InfoPanelTarget::User(BOT), window, cx);
+        self.open_info_panel_target(oxi::state::InfoPanelTarget::User(BOT), window, cx);
         cx.notify();
     }
 

@@ -2,16 +2,16 @@
 //! `translateMessageRichMessage`, tone pills, whole-chat in-place replacement).
 use super::TranslateSource;
 use super::dialog_state::{TranslateAsk, TranslateStage};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::state::Translation;
-use quill::telegram::envelope::RichMessageContent;
-use quill::translate::TranslationTone;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::Translation;
+use oxi::telegram::envelope::RichMessageContent;
+use oxi::translate::TranslationTone;
 use serde_json::json;
 
 const CHANNEL: ChatId = ChatId(13);
@@ -25,14 +25,14 @@ fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chat-translate");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -47,7 +47,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
         prefs.translate_chats = true;
         prefs.translate_to.clear();
         prefs.skip_languages.clear();
-        prefs.set_bar_hidden(&quill::ids::AccountKey::primary(), CHANNEL.0, false);
+        prefs.set_bar_hidden(&oxi::ids::AccountKey::primary(), CHANNEL.0, false);
     });
     (app, vcx)
 }
@@ -69,7 +69,7 @@ fn rich_content(text: &str) -> RichMessageContent {
         "blocks": [{"@type": "pageBlockParagraph", "text": {"@type": "richTextPlain", "text": text}}],
         "is_full": true
     });
-    let (blocks, is_full) = quill::rich::parse_rich_message(&val);
+    let (blocks, is_full) = oxi::rich::parse_rich_message(&val);
     RichMessageContent {
         blocks,
         is_full,
@@ -77,7 +77,7 @@ fn rich_content(text: &str) -> RichMessageContent {
     }
 }
 
-fn inject_rich_post(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64, text: &str) {
+fn inject_rich_post(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64, text: &str) {
     let raw = json!({
         "@type": "updateNewMessage",
         "message": {
@@ -102,8 +102,8 @@ fn inject_rich_post(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64
         app.demo_ui
             .seq
             .fetch_max(last, std::sync::atomic::Ordering::Relaxed);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-        let owned = quill::telegram::client::copy_and_parse(&raw, &app.demo_ui.seq, &sink)
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let owned = oxi::telegram::client::copy_and_parse(&raw, &app.demo_ui.seq, &sink)
             .expect("valid rich message");
         if let Some(session) = app.demo_session.as_mut() {
             session.apply(owned);
@@ -132,7 +132,7 @@ fn rich_message_translate_eligibility_and_dialog_tones(cx: &mut TestAppContext) 
         app.open_translate_message(CHANNEL, MessageId(299), window, cx);
         let to = app.translate.dialog.as_ref().expect("dialog open").to;
         let req = app.demo_session.as_mut().unwrap().begin_translation(
-            quill::state::TranslateTarget::RichMessage {
+            oxi::state::TranslateTarget::RichMessage {
                 chat_id: CHANNEL.0,
                 message_id: 299,
                 tone: TranslationTone::Neutral,
@@ -178,7 +178,7 @@ fn whole_chat_translation_replaces_rich_message_in_place(cx: &mut TestAppContext
             .expect("chat translation enabled")
             .to_string();
         let req = app.demo_session.as_mut().unwrap().begin_translation(
-            quill::state::TranslateTarget::RichMessage {
+            oxi::state::TranslateTarget::RichMessage {
                 chat_id: CHANNEL.0,
                 message_id: 300,
                 tone: TranslationTone::Neutral,
@@ -219,7 +219,7 @@ fn rich_draft_translate_opens_and_applies_to_composer(cx: &mut TestAppContext) {
         app.set_composer_markup("# Titulo\nHola amigos", window, cx);
         app.open_translate_rich_draft(window, cx);
         let job = app.demo_session.as_mut().unwrap().begin_translation(
-            quill::state::TranslateTarget::RichDraft,
+            oxi::state::TranslateTarget::RichDraft,
             "en",
             Some(CHANNEL),
         );
@@ -261,7 +261,7 @@ fn rich_draft_translate_apply_skips_when_open_chat_changed(cx: &mut TestAppConte
         app.set_composer_markup("# Titulo\nHola amigos", window, cx);
         app.open_translate_rich_draft(window, cx);
         let job = app.demo_session.as_mut().unwrap().begin_translation(
-            quill::state::TranslateTarget::RichDraft,
+            oxi::state::TranslateTarget::RichDraft,
             "en",
             Some(CHANNEL),
         );

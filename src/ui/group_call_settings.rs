@@ -3,20 +3,20 @@
 //! `calls_group_settings.cpp`). It holds the "Enable Noise Suppression"
 //! switch, the only place it lives as in tdesktop, applied to your
 //! group call microphone at once (1:1 calls always denoise). The other
-//! rows of tdesktop's box live where Quill already has them: devices in
+//! rows of tdesktop's box live where Oxiplane already has them: devices in
 //! the call window's device menus, the microphone test and push-to-talk
 //! in Settings > Calls.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::group_call_state::CallBox;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::switch::Switch;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_group_call_settings(&mut self, cx: &mut Context<Self>) {
         // A box over the call window waits for no one under the lock
         // (`calls::lock_layers`).

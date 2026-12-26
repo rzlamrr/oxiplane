@@ -6,18 +6,18 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::EditSub;
-use crate::ui::app::QuillApp;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::app::OxiApp;
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::group_manage::history_hidden_about;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::ChatKind;
+use oxi::group_manage::history_hidden_about;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::ChatKind;
 
-impl QuillApp {
+impl OxiApp {
     fn history_box_choice(&self) -> Option<bool> {
         self.group_edit_box()?.history_box()
     }
@@ -83,13 +83,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_group_history_box(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GroupHistoryBox, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GroupHistoryBox, |this, _, cx| {
                 this.close_history_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -164,7 +164,7 @@ crate::ui::shell::register_dialogs! {
     GroupHistoryBox => DialogSpec::new(
         7690,
         |app| app.group_edit_box().is_some_and(|edit| edit.history_box().is_some()),
-        QuillApp::build_group_history_box,
+        OxiApp::build_group_history_box,
     )
     .close(|app, _, cx| app.close_history_box(cx)),
 }

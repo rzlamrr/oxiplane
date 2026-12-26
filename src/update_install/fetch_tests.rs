@@ -9,7 +9,7 @@ fn package() -> Vec<u8> {
 }
 
 fn folder() -> PathBuf {
-    crate::scratch::unique_dir("quill-update-fetch")
+    crate::scratch::unique_dir("oxi-update-fetch")
 }
 
 fn serve(answers: Vec<Vec<u8>>) -> (String, std::thread::JoinHandle<Vec<String>>) {

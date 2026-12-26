@@ -2,38 +2,38 @@
 //! ticks and the button's numbers follow the taps.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::story_page::StoryPage;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::story_album_picker::AlbumPickerTarget;
+use oxi::ids::ChatId;
+use oxi::story_album_picker::AlbumPickerTarget;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     new_app_with(cx, "ready-chats")
 }
 
 fn new_app_with(
     cx: &mut TestAppContext,
     demo: &'static str,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the window made the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the window made the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     (app, vcx)
 }
@@ -77,10 +77,10 @@ fn the_grid_has_more_while_the_archive_is_not_fully_loaded(cx: &mut TestAppConte
         if let Some(session) = app.demo_session.as_mut() {
             session.stories.archived_stories.insert(
                 1,
-                quill::story_page::ArchivedStories {
+                oxi::story_page::ArchivedStories {
                     story_ids: vec![1, 2],
                     total_count: 5,
-                    page: quill::story_page::StoryPaging::More { next: 1 },
+                    page: oxi::story_page::StoryPaging::More { next: 1 },
                 },
             );
         }
@@ -101,7 +101,7 @@ fn the_grid_has_more_while_the_archive_is_not_fully_loaded(cx: &mut TestAppConte
 /// page's own, change nothing.
 #[gpui_kit::test]
 fn a_story_page_is_loading_for_its_own_chat_only(cx: &mut TestAppContext) {
-    use quill::state::RequestPurpose;
+    use oxi::state::RequestPurpose;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update_in(vcx, |app, window, cx| {
@@ -109,7 +109,7 @@ fn a_story_page_is_loading_for_its_own_chat_only(cx: &mut TestAppContext) {
         if let Some(session) = app.demo_session.as_mut() {
             let other = session.request(RequestPurpose::GetChatArchivedStories, Some(ChatId(2)));
             session.begin_story_page_check(
-                quill::story_page::story_page_op_label(RequestPurpose::GetChatArchivedStories),
+                oxi::story_page::story_page_op_label(RequestPurpose::GetChatArchivedStories),
                 other,
             );
         }
@@ -119,13 +119,13 @@ fn a_story_page_is_loading_for_its_own_chat_only(cx: &mut TestAppContext) {
         if let Some(session) = app.demo_session.as_mut() {
             let own = session.request(RequestPurpose::GetChatArchivedStories, Some(ChatId(1)));
             session.begin_story_page_check(
-                quill::story_page::story_page_op_label(RequestPurpose::GetChatArchivedStories),
+                oxi::story_page::story_page_op_label(RequestPurpose::GetChatArchivedStories),
                 own,
             );
             // Another op takes the page's one status slot.
             session.begin_story_page_op(
-                quill::story_page::StoryPageOpKind::Other,
-                quill::ids::RequestId(0),
+                oxi::story_page::StoryPageOpKind::Other,
+                oxi::ids::RequestId(0),
             );
         }
     });
@@ -138,7 +138,7 @@ fn the_cover_picker_opens_and_closes(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app_with(cx, "ready-story-cover-strip");
     let vcx = &mut vcx;
     vcx.run_until_parked();
-    let open = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let open = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.stories.viewer_ui().cover().is_some())
     };
     assert!(open(&app, vcx), "the demo opens it over the viewer");

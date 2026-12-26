@@ -1,4 +1,4 @@
-//! Tools that change how a chat sits in the user's Quill: draft, read
+//! Tools that change how a chat sits in the user's Oxiplane: draft, read
 //! state, notifications, archive and folders.
 
 use super::super::target::{chat_schema, require};

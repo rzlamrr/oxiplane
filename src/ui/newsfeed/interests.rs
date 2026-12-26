@@ -3,7 +3,7 @@
 //! `NewsfeedItem::InterestCategories` appears and from the header Interests button.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::newsfeed_state::CompactInterestsDrawer;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -11,12 +11,12 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::state::InterestSave;
-use quill::state::fetch::Fetch;
+use oxi::lang::{keys, tr};
+use oxi::state::InterestSave;
+use oxi::state::fetch::Fetch;
 use std::collections::HashSet;
 
-impl QuillApp {
+impl OxiApp {
     /// Current effective selection: draft edits if the user clicked a chip,
     /// otherwise TDLib's saved `selected_category_ids`.
     pub(super) fn selected_newsfeed_interests(&self) -> HashSet<i32> {

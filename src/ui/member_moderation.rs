@@ -4,21 +4,21 @@
 //! Mirrors tdesktop's `ParticipantsBoxController::rowContextMenu`
 //! (`boxes/peers/edit_participants_box.cpp`) and `FillSenderUserpicMenu`
 //! (`window/window_peer_menu.cpp`). What the menu offers comes from
-//! [`quill::moderation::member_menu_actions`], which is unit tested.
+//! [`oxi::moderation::member_menu_actions`], which is unit tested.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::{AdminDialog, AdminDialogKind, GroupConfirmAction};
 use super::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::moderation::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::moderation::{
     GroupFlavor, MemberAction, MemberMenuContext, append_mention, member_menu_actions, mention_text,
 };
-use quill::telegram::envelope::{ChatKind, MessageSender, ParsedChatMember};
+use oxi::telegram::envelope::{ChatKind, MessageSender, ParsedChatMember};
 use std::rc::Rc;
 
 /// A built menu body, shared by the row's right-click menu and its "more"
@@ -59,7 +59,7 @@ fn action_label(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn group_flavor(&self, chat_id: ChatId) -> Option<GroupFlavor> {
         match self.session()?.chats.get(&chat_id.0)?.kind {
             ChatKind::BasicGroup { .. } => Some(GroupFlavor::BasicGroup),

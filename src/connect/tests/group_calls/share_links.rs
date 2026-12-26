@@ -73,9 +73,9 @@ fn admin_gets_speaker_and_listener_links() {
     answer(
         &mut driver,
         &requests[1],
-        "https://t.me/quill?videochat=speak",
+        "https://t.me/oxi?videochat=speak",
     );
-    answer(&mut driver, &requests[0], "https://t.me/quill?videochat");
+    answer(&mut driver, &requests[0], "https://t.me/oxi?videochat");
     let links = &driver
         .session
         .calls
@@ -84,10 +84,10 @@ fn admin_gets_speaker_and_listener_links() {
         .unwrap()
         .share_links;
     assert!(links.ready(), "{links:?}");
-    assert_eq!(links.listener_link(), Some("https://t.me/quill?videochat"));
+    assert_eq!(links.listener_link(), Some("https://t.me/oxi?videochat"));
     assert_eq!(
         links.speaker_link(),
-        Some("https://t.me/quill?videochat=speak")
+        Some("https://t.me/oxi?videochat=speak")
     );
 
     // Ready: the box opens without new requests.
@@ -105,7 +105,7 @@ fn members_and_rtmp_streams_ask_only_for_the_listener_link() {
         let requests: Vec<Value> = sent(&recorder).split_off(before);
         assert_eq!(requests.len(), 1);
         assert_eq!(requests[0]["can_self_unmute"], false);
-        answer(&mut driver, &requests[0], "https://t.me/quill?livestream");
+        answer(&mut driver, &requests[0], "https://t.me/oxi?livestream");
         let links = &driver
             .session
             .calls
@@ -126,7 +126,7 @@ fn failed_speaker_link_still_opens_with_the_listener_link() {
     driver.request_video_chat_share_links().unwrap();
     let requests: Vec<Value> = sent(&recorder).split_off(before);
     fail(&mut driver, &requests[1]);
-    answer(&mut driver, &requests[0], "https://t.me/quill?videochat");
+    answer(&mut driver, &requests[0], "https://t.me/oxi?videochat");
     let call = driver.session.calls.active_group_call.as_ref().unwrap();
     assert!(call.share_links.ready());
     assert_eq!(call.share_links.speaker_link(), None);
@@ -143,7 +143,7 @@ fn failed_listener_link_is_reported_and_retried() {
     answer(
         &mut driver,
         &requests[1],
-        "https://t.me/quill?videochat=speak",
+        "https://t.me/oxi?videochat=speak",
     );
     fail(&mut driver, &requests[0]);
     assert!(driver.session.calls.group_call_error.is_some());

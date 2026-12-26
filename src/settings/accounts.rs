@@ -61,7 +61,7 @@ enum AccountEntry {
     /// In the account list.
     Listed(AccountRecord),
     /// In the list, added from the Accounts list and not signed in yet.
-    /// Leaving it (Back, a switch, a quit) removes it, and Quill goes back
+    /// Leaving it (Back, a switch, a quit) removes it, and Oxiplane goes back
     /// to `back_to` ([`sign_in`]).
     SigningIn {
         record: AccountRecord,
@@ -452,7 +452,7 @@ fn load_registry_via(
             if !owed.is_empty()
                 && let Err(err) = save_registry(app_root, &registry)
             {
-                eprintln!("quill: could not keep the pending account wipes: {err}");
+                eprintln!("oxi: could not keep the pending account wipes: {err}");
             }
             return registry;
         }
@@ -549,13 +549,13 @@ fn quarantine_registry(path: &Path, rename: &dyn Fn(&Path, &Path) -> std::io::Re
     match rename(path, &backup) {
         Ok(()) => {
             eprintln!(
-                "quill: accounts.json is unreadable; moved it to {} and starting from defaults",
+                "oxi: accounts.json is unreadable; moved it to {} and starting from defaults",
                 backup.display()
             );
             true
         }
         Err(err) => {
-            eprintln!("quill: accounts.json is unreadable and could not be backed up: {err}");
+            eprintln!("oxi: accounts.json is unreadable and could not be backed up: {err}");
             false
         }
     }
@@ -759,7 +759,7 @@ pub fn remove_account(app_root: &Path, key: &AccountKey) -> Result<(), RemoveAcc
 }
 
 /// Platform data directory, or `None` when the OS provides none. There is
-/// deliberately no `./quill-data` fallback: live startup must refuse rather
+/// deliberately no `./oxi-data` fallback: live startup must refuse rather
 /// than scatter account databases and encryption keys under whatever
 /// directory the process was launched from (a broad `git add` there would
 /// commit them).
@@ -767,10 +767,10 @@ pub fn safe_app_root() -> Option<PathBuf> {
     if let Some(root) = ISOLATED_APP_ROOT.get() {
         return Some(root.clone());
     }
-    // Test installs of the self-updater run beside the user's own Quill with
+    // Test installs of the self-updater run beside the user's own Oxiplane with
     // their own data root. Release builds have no such switch.
     #[cfg(feature = "demo-capture")]
-    if let Some(root) = std::env::var_os("QUILL_DATA_ROOT").filter(|root| !root.is_empty()) {
+    if let Some(root) = std::env::var_os("OXI_DATA_ROOT").filter(|root| !root.is_empty()) {
         return Some(PathBuf::from(root));
     }
     // Test processes (the lib's tests and, through the self dev-dependency,
@@ -779,7 +779,7 @@ pub fn safe_app_root() -> Option<PathBuf> {
     // per-process temp folder.
     #[cfg(any(test, feature = "test-support"))]
     {
-        Some(crate::scratch::process_dir("quill-test-root"))
+        Some(crate::scratch::process_dir("oxi-test-root"))
     }
     #[cfg(not(any(test, feature = "test-support")))]
     {
@@ -790,7 +790,7 @@ pub fn safe_app_root() -> Option<PathBuf> {
 /// The platform data directory. Never reached in a test process.
 #[cfg_attr(any(test, feature = "test-support"), allow(dead_code))]
 fn real_app_root() -> Option<PathBuf> {
-    directories::ProjectDirs::from("org", "shinycake", APP_DIR_NAME)
+    directories::ProjectDirs::from("id.my", "rzlamrr", APP_DIR_NAME)
         .map(|dirs| dirs.data_dir().to_path_buf())
 }
 
@@ -823,7 +823,7 @@ mod tests {
     #[test]
     #[cfg(debug_assertions)]
     fn a_debug_build_never_reaches_the_release_data_folder() {
-        let release = directories::ProjectDirs::from("org", "shinycake", "Quill")
+        let release = directories::ProjectDirs::from("id.my", "rzlamrr", "Oxiplane")
             .map(|dirs| dirs.data_dir().to_path_buf());
         assert!(release.is_some());
         assert_ne!(real_app_root(), release);
@@ -833,7 +833,7 @@ mod tests {
     /// by the default registry on the next save.
     #[test]
     fn an_unreadable_registry_is_not_overwritten() {
-        let dir = std::env::temp_dir().join(format!("quill-unreadable-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-unreadable-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         // A directory in the file's place: it exists and fs::read fails.
         fs::create_dir_all(registry_path(&dir)).unwrap();
@@ -845,7 +845,7 @@ mod tests {
 
     #[test]
     fn empty_dir_is_not_an_existing_database() {
-        let dir = std::env::temp_dir().join(format!("quill-empty-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-empty-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join("accounts/primary/tdlib")).unwrap();
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
@@ -862,7 +862,7 @@ mod tests {
             fs::read(format!("{}/.gitignore", env!("CARGO_MANIFEST_DIR"))).expect(".gitignore");
         let ignore = String::from_utf8(ignore).expect("utf8");
         for entry in [
-            "quill-data/",
+            "oxi-data/",
             "db-encryption.key",
             "td.binlog",
             "db.sqlite",
@@ -883,7 +883,7 @@ mod account_registry_tests {
 
     fn tmp_root(tag: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("quill-accounts-test-{tag}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-accounts-test-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }
@@ -1159,7 +1159,7 @@ mod account_registry_tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// The registry is kept between reads; an edit made outside Quill
+    /// The registry is kept between reads; an edit made outside Oxiplane
     /// still shows on the next one.
     #[test]
     fn a_registry_edited_on_disk_is_read_again() {
@@ -1183,7 +1183,7 @@ mod account_registry_tests {
     }
 
     /// With no file the default is kept between reads; a file written
-    /// outside Quill afterwards shows on the next one.
+    /// outside Oxiplane afterwards shows on the next one.
     #[test]
     fn a_registry_that_appears_on_disk_is_read() {
         let root = tmp_root("appears");
@@ -1224,7 +1224,7 @@ mod account_registry_tests {
 
     #[test]
     fn account_paths_are_isolated_per_account() {
-        let root = PathBuf::from("/tmp/quill-accounts-test-isolation");
+        let root = PathBuf::from("/tmp/oxi-accounts-test-isolation");
         let p1 = AccountPaths::for_root(&root, &AccountKey::primary());
         let p2 = AccountPaths::for_root(&root, &AccountKey::new("account-1").unwrap());
         assert!(p1.tdlib_database.ends_with("accounts/primary/tdlib"));

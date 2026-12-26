@@ -11,7 +11,7 @@
 //!   only icons keeps 3:1.
 //!
 //! (High contrast never draws glass: it resolves to the solid look,
-//! `quill::glass::resolve`.)
+//! `oxi::glass::resolve`.)
 
 use super::*;
 
@@ -209,7 +209,7 @@ fn a_card_keeps_a_quieter_rim_than_a_menu() {
 /// value together, and media glass keeps its frost whatever the dial.
 #[test]
 fn the_dials_scale_the_shipped_look() {
-    use quill::glass_tuning::GlassDial;
+    use oxi::glass_tuning::GlassDial;
     fn radial(style: &LensStyle) -> Option<f32> {
         match style.material {
             LensMaterial::Clear {

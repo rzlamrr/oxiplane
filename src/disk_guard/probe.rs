@@ -242,7 +242,7 @@ mod tests {
     #[test]
     fn a_deleted_folder_reads_its_nearest_parent() {
         let temp = std::env::temp_dir();
-        let deleted = temp.join("quill-no-such-folder/accounts");
+        let deleted = temp.join("oxi-no-such-folder/accounts");
         assert_eq!(nearest_existing(&deleted), temp);
         assert_eq!(nearest_existing(&temp), temp);
         assert!(available_bytes(&deleted).is_some());
@@ -252,7 +252,7 @@ mod tests {
     fn a_real_folder_has_a_reading_and_a_missing_one_is_unwritable() {
         assert!(read_available(&std::env::temp_dir()).free().is_some());
         assert_eq!(
-            read_available(Path::new("/no/such/quill/folder/at/all")),
+            read_available(Path::new("/no/such/oxi/folder/at/all")),
             Volume::Unwritable
         );
     }

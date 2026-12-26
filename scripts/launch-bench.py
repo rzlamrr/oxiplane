@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Time Quill's macOS launch to a painted chat list.
+"""Time Oxiplane's macOS launch to a painted chat list.
 
-    scripts/launch-bench.py [--runs N] [--cold | --recycle] [--template dist/Quill.app] LABEL=BINARY ...
+    scripts/launch-bench.py [--runs N] [--cold | --recycle] [--template dist/Oxiplane.app] LABEL=BINARY ...
 
-Each BINARY (a `--features ui --release` quill) is copied into its own
-signed Quill.app under ~/Library/Caches/quill-launch-bench/LABEL, built from
+Each BINARY (a `--features ui --release` oxi) is copied into its own
+signed Oxiplane.app under ~/Library/Caches/oxi-launch-bench/LABEL, built from
 the template bundle (its Frameworks hold TDLib and the other libraries). A
-BINARY that is itself a Quill.app (a release download, say) is copied whole
+BINARY that is itself a Oxiplane.app (a release download, say) is copied whole
 and left as signed, so it stays notarized. The
 bundles are launched N times each, alternating, through LaunchServices with a
 clean environment (as a Finder double click is), against the real account in
-the default data folder, with QUILL_STARTUP_TRACE set (src/startup_trace.rs).
+the default data folder, with OXI_STARTUP_TRACE set (src/startup_trace.rs).
 Every milestone is printed as the median, min and max ms after `open` was
 called; `chat_list` is the first frame that draws the chat list.
 
-`--onscreen` adds `onscreen`, the moment WindowServer first lists Quill's
+`--onscreen` adds `onscreen`, the moment WindowServer first lists Oxiplane's
 window as on screen, seen from outside by scripts/winwatch.swift (built
 with swiftc on first use). It polls every 2 ms.
 
@@ -23,25 +23,25 @@ allow it without a password) before every launch, as after a reboot. The
 shared system libraries stay mapped, so this is close to, not exactly, a
 first launch after boot.
 
-`--recycle` makes the system forget Quill's files before every launch, the
+`--recycle` makes the system forget Oxiplane's files before every launch, the
 way a restart or a long build does: it looks at more unrelated files than the
 kernel remembers (kern.maxvnodes), which takes about 20 s. `--cold` does not
 do this. macOS checks each Mach-O file of a notarized app for malware when
 it is first mapped after being forgotten, 7 to 9 ms per MB, so only this mode
-shows that cost, and only for a notarized bundle (LABEL=Quill.app): a bundle
+shows that cost, and only for a notarized bundle (LABEL=Oxiplane.app): a bundle
 this script signs is checked once and remembered
 (docs/decisions/launch-first-load-check.md).
 
-Environment: QUILL_CODESIGN_IDENTITY signs the bundles (use the identity the
-keychain already trusts for Quill's database key, or the keychain asks on
+Environment: OXI_CODESIGN_IDENTITY signs the bundles (use the identity the
+keychain already trusts for Oxiplane's database key, or the keychain asks on
 every launch). TELEGRAM_API_ID and TELEGRAM_API_HASH are passed to the app;
-QUILL_ENV_FILE (default: quill.local.env next to this repository) fills them
+OXI_ENV_FILE (default: oxi.local.env next to this repository) fills them
 when unset.
 
 Each bundle's folder is made read-only, so the app cannot update itself
 there, and the script stops if a bundle's executable changes anyway.
 
-Quit any running Quill first: a second Quill hands its launch to the first.
+Quit any running Oxiplane first: a second Oxiplane hands its launch to the first.
 Bundles and trace files stay on the internal disk: an app that LaunchServices
 starts from a removable volume waits on a consent prompt.
 """
@@ -55,14 +55,14 @@ import subprocess
 import sys
 import time
 
-WORK = pathlib.Path.home() / "Library/Caches/quill-launch-bench"
+WORK = pathlib.Path.home() / "Library/Caches/oxi-launch-bench"
 REPO = pathlib.Path(__file__).resolve().parent.parent
-DEFAULT_DATA = pathlib.Path.home() / "Library/Application Support/org.shinycake.Quill"
+DEFAULT_DATA = pathlib.Path.home() / "Library/Application Support/id.my.rzlamrr.Oxiplane"
 
 
 def credentials():
     found = {k: os.environ.get(k) for k in ("TELEGRAM_API_ID", "TELEGRAM_API_HASH")}
-    env_file = pathlib.Path(os.environ.get("QUILL_ENV_FILE", REPO / "quill.local.env"))
+    env_file = pathlib.Path(os.environ.get("OXI_ENV_FILE", REPO / "oxi.local.env"))
     if not all(found.values()) and env_file.is_file():
         for line in env_file.read_text().splitlines():
             key, _, value = line.partition("=")
@@ -72,7 +72,7 @@ def credentials():
 
 
 def make_bundle(label, binary, template):
-    app = WORK / label / "Quill.app"
+    app = WORK / label / "Oxiplane.app"
     if app.parent.is_dir():
         app.parent.chmod(0o755)
     shutil.rmtree(app.parent, ignore_errors=True)
@@ -82,14 +82,14 @@ def make_bundle(label, binary, template):
         subprocess.run(["ditto", binary, app], check=True)
     else:
         subprocess.run(["ditto", template, app], check=True)
-        exe = app / "Contents/MacOS/quill"
+        exe = app / "Contents/MacOS/oxi"
         shutil.copy2(binary, exe)
         subprocess.run(["install_name_tool", "-add_rpath", "@executable_path/../Frameworks", exe],
                        capture_output=True)
-        identity = os.environ.get("QUILL_CODESIGN_IDENTITY", "-")
+        identity = os.environ.get("OXI_CODESIGN_IDENTITY", "-")
         subprocess.run(["codesign", "--force", "--deep", "-s", identity, app],
                        check=True, capture_output=True)
-    # Quill does not update itself in a folder it cannot write to. A local
+    # Oxiplane does not update itself in a folder it cannot write to. A local
     # build reports Cargo's version, older than any release, so one signed
     # like the release would download the latest release during the runs
     # and could swap it in for the binary under test.
@@ -99,18 +99,18 @@ def make_bundle(label, binary, template):
 
 def stamp(app):
     """What tells one executable file from another at the same path."""
-    info = (app / "Contents/MacOS/quill").stat()
+    info = (app / "Contents/MacOS/oxi").stat()
     return info.st_ino, info.st_size, info.st_mtime_ns
 
 
 def running(pattern=None):
-    """Whether a process matches `pattern`, or with none, whether a Quill app runs.
+    """Whether a process matches `pattern`, or with none, whether a Oxiplane app runs.
 
-    `quill mcp` and `quill agent` are command-line clients of the app (src/dev_cli.rs),
+    `oxi mcp` and `oxi agent` are command-line clients of the app (src/dev_cli.rs),
     not a second app a launch would hand off to, so they do not count."""
     if pattern:
         return subprocess.run(["pgrep", "-f", pattern], capture_output=True).returncode == 0
-    pids = subprocess.run(["pgrep", "-x", "quill"], capture_output=True, text=True).stdout.split()
+    pids = subprocess.run(["pgrep", "-x", "oxi"], capture_output=True, text=True).stdout.split()
     for pid in pids:
         exe = subprocess.run(["ps", "-o", "comm=", "-p", pid], capture_output=True, text=True).stdout.strip()
         args = subprocess.run(["ps", "-o", "args=", "-p", pid], capture_output=True, text=True).stdout.strip()
@@ -120,12 +120,12 @@ def running(pattern=None):
     return False
 
 
-def quit_quill(app):
-    # Only the bundle this script launched: another Quill (the user's, or
+def quit_oxi(app):
+    # Only the bundle this script launched: another Oxiplane (the user's, or
     # one started outside this script) is left alone. It is asked to quit
     # the way the Dock asks, so it records a clean exit: a signal would
     # leave a crash notice for the account's next launch.
-    pattern = str(app / "Contents/MacOS/quill")
+    pattern = str(app / "Contents/MacOS/oxi")
     pids = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True).stdout.split()
     for pid in pids:
         script = ("ObjC.import('AppKit'); "
@@ -147,7 +147,7 @@ def quit_quill(app):
 def evict(paths):
     """Drop the files under `paths` from the file cache and leave the rest of the
     system (the dyld shared cache, other apps) cached, as on a Dock click a while
-    after Quill last ran. `--cold` runs `purge`, which empties everything."""
+    after Oxiplane last ran. `--cold` runs `purge`, which empties everything."""
     import ctypes
     libc = ctypes.CDLL(None, use_errno=True)
     libc.mmap.restype = ctypes.c_void_p
@@ -183,7 +183,7 @@ RECYCLE_ROOTS = ["/System/Library", "/usr", "/Library", "/Applications", "/opt"]
 
 
 def recycle():
-    """Make the kernel forget every file it is not using, Quill's included, by
+    """Make the kernel forget every file it is not using, Oxiplane's included, by
     looking at more other files than it keeps (kern.maxvnodes). Returns how
     many it looked at. The file cache stays: only the per-file state goes, with
     the verdicts of the system's first-load checks."""
@@ -198,7 +198,7 @@ def recycle():
         except OSError:
             continue
         for name in names:
-            if "Quill" in name:
+            if "Oxiplane" in name:
                 continue
             path = folder + "/" + name
             try:
@@ -236,11 +236,11 @@ def launch(app, trace, creds, cold=False, timeout=40.0, data_root=None, until="c
     elif evict_paths:
         evict([app, *evict_paths])
         time.sleep(1)
-    args = ["/usr/bin/open", "-n", "-a", app, "--env", f"QUILL_STARTUP_TRACE={trace}"]
+    args = ["/usr/bin/open", "-n", "-a", app, "--env", f"OXI_STARTUP_TRACE={trace}"]
     for key, value in creds.items():
         args += ["--env", f"{key}={value}"]
     if data_root:
-        args += ["--env", f"QUILL_DATA_ROOT={data_root}"]
+        args += ["--env", f"OXI_DATA_ROOT={data_root}"]
     for pair in extra_env:
         args += ["--env", pair]
     env = {"HOME": os.environ["HOME"], "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"}
@@ -275,7 +275,7 @@ def launch(app, trace, creds, cold=False, timeout=40.0, data_root=None, until="c
     # and keep the marks it wrote (did_finish comes after chat_list).
     time.sleep(3)
     read_marks()
-    quit_quill(app)
+    quit_oxi(app)
     return marks
 
 
@@ -284,11 +284,11 @@ def main():
     parser.add_argument("--runs", type=int, default=7)
     parser.add_argument("--cold", action="store_true", help="empty the file cache before every launch")
     parser.add_argument("--recycle", action="store_true",
-                        help="make the system forget Quill's files before every launch (about 20 s each)")
+                        help="make the system forget Oxiplane's files before every launch (about 20 s each)")
     parser.add_argument("--evict", action="store_true",
                         help="drop only the bundle and the data folder from the file cache before every launch")
-    parser.add_argument("--template", default=str(REPO / "dist/Quill.app"))
-    parser.add_argument("--data-root", help="QUILL_DATA_ROOT for the launches (default: the real account)")
+    parser.add_argument("--template", default=str(REPO / "dist/Oxiplane.app"))
+    parser.add_argument("--data-root", help="OXI_DATA_ROOT for the launches (default: the real account)")
     parser.add_argument("--until", default="chat_list",
                         help="the milestone that ends a launch (first_render for a signed-out data root)")
     parser.add_argument("--onscreen", action="store_true",
@@ -297,7 +297,7 @@ def main():
     parser.add_argument("sides", nargs="+", metavar="LABEL=BINARY")
     opts = parser.parse_args()
     if running() and not opts.data_root:
-        sys.exit("a Quill is running; quit it first (or pass --data-root)")
+        sys.exit("a Oxiplane is running; quit it first (or pass --data-root)")
     creds = credentials()
     sides = []
     envs = {}
@@ -315,7 +315,7 @@ def main():
     results = {label: [] for label, _ in sides}
     evict_paths = [opts.data_root or DEFAULT_DATA] if opts.evict else []
     # One unrecorded launch each: a newly signed binary is assessed by the
-    # system on its first launch (~0.7 s), which is not Quill's launch time.
+    # system on its first launch (~0.7 s), which is not Oxiplane's launch time.
     for label, app in sides:
         launch(app, WORK / f"trace-{label}.txt", given.get(label, creds), data_root=opts.data_root,
                until=opts.until, extra_env=envs[label], onscreen=opts.onscreen)

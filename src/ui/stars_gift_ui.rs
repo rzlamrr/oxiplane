@@ -4,19 +4,19 @@
 //! (`ui/invoice_checkout.rs`); nothing is paid until Pay there.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::link_info_boxes::finish;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::premium_hub::group_digits;
-use quill::stars_gift::can_gift_stars;
-use quill::telegram::envelope::{ChatKind, format_payment_price};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::premium_hub::group_digits;
+use oxi::stars_gift::can_gift_stars;
+use oxi::telegram::envelope::{ChatKind, format_payment_price};
 
 fn title() -> &'static str {
     tr(keys::GIFT_STARS_SUBTITLE)
@@ -25,7 +25,7 @@ fn title() -> &'static str {
 const ROWS_MAX: usize = 100;
 
 /// The "Gift Stars" button under the Stars dialog's packs.
-pub(super) fn gift_stars_button(cx: &mut Context<QuillApp>) -> AnyElement {
+pub(super) fn gift_stars_button(cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("stars-gift-open")
         .label(tr(keys::GIFT_STARS_SUBTITLE))
         .small()
@@ -34,7 +34,7 @@ pub(super) fn gift_stars_button(cx: &mut Context<QuillApp>) -> AnyElement {
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the Gift Stars dialog.
     pub(super) fn open_stars_gift_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.payments
@@ -88,7 +88,7 @@ impl QuillApp {
         let invoice = self.session().and_then(|s| {
             let gift = &s.payments.stars_gift;
             let pack = gift.options().get(index)?;
-            quill::payment_invoice::gifted_stars_invoice(pack, gift.target()?.user_id)
+            oxi::payment_invoice::gifted_stars_invoice(pack, gift.target()?.user_id)
         });
         match invoice {
             Some(invoice) => self.start_invoice_checkout(invoice, window, cx),
@@ -100,13 +100,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_stars_gift_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StarsGift, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StarsGift, |this, _, cx| {
                 this.close_stars_gift_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -307,7 +307,7 @@ crate::ui::shell::register_dialogs! {
     StarsGift => DialogSpec::new(
         3750,
         |app| app.session().is_some_and(|s| s.payments.stars_gift.is_open()),
-        QuillApp::build_stars_gift_dialog,
+        OxiApp::build_stars_gift_dialog,
     )
     .close(|app, _, cx| app.close_stars_gift_dialog(cx)),
 }

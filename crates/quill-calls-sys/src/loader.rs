@@ -139,7 +139,7 @@ impl Loader {
 
     /// Searches the standard locations and loads the first library found.
     ///
-    /// Order: the `QUILL_CALLS_LIB` env var; on Windows, the executable's own
+    /// Order: the `OXI_CALLS_LIB` env var; on Windows, the executable's own
     /// directory (the Windows package); `lib/` beside the executable (the
     /// Linux package); `Frameworks/` or `vendor/quill-calls/lib` at any
     /// ancestor of the executable (the macOS bundle, `cargo run`); then the
@@ -153,7 +153,7 @@ impl Loader {
     pub fn load_default_after(found: impl Fn(&std::path::Path)) -> Result<Self, LoadError> {
         let mut searched: Vec<PathBuf> = Vec::new();
 
-        if let Some(path) = std::env::var_os("QUILL_CALLS_LIB").map(PathBuf::from) {
+        if let Some(path) = std::env::var_os("OXI_CALLS_LIB").map(PathBuf::from) {
             searched.push(path.clone());
             found(&path);
             if let Ok(loader) = Self::load(&path) {

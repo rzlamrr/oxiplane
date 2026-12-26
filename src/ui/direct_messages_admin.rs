@@ -5,21 +5,21 @@
 //! monoforum, `Filler::fillMonoforumPeerActions`, `DeleteSublistBox`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::direct_messages_state::{DirectConfirm, DirectConfirmKind};
 use super::direct_messages_tabs::{direct_ban_target, sender_userpic};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::StyledExt as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::paid_messages::stars_text;
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::MessageSender;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::paid_messages::stars_text;
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::MessageSender;
 
 pub(super) struct AdminHeader {
     /// The open chat's person; `None` keeps the channel's name.
@@ -29,7 +29,7 @@ pub(super) struct AdminHeader {
     pub target: Option<InfoPanelTarget>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// tdesktop `TopBarWidget::paintTopBar` for a monoforum admin: "N
     /// chats" / "No chats" in All, the person and "N messages" in a chat.
     pub(super) fn direct_admin_header(&self) -> Option<AdminHeader> {
@@ -267,13 +267,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_direct_confirm_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::DirectConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::DirectConfirm, |this, _, cx| {
                 this.close_direct_confirm(cx);
             });
         app.update(cx, |this, cx| {
@@ -345,7 +345,7 @@ crate::ui::shell::register_dialogs! {
     DirectConfirm => DialogSpec::new(
         3856,
         |app| app.direct_messages.confirm.is_some(),
-        QuillApp::build_direct_confirm_dialog,
+        OxiApp::build_direct_confirm_dialog,
     )
     .close(|app, _, cx| app.close_direct_confirm(cx)),
 }

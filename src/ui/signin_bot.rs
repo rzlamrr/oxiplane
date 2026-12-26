@@ -2,19 +2,19 @@
 //! the phone step, the only one where TDLib takes a token.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Input, InputContentType, InputEditsEvent, InputState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::auth::{AuthView, is_bot_token};
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::AuthorizationState;
+use oxi::auth::{AuthView, is_bot_token};
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::AuthorizationState;
 use zeroize::Zeroize;
 
 /// Which form the phone step shows. Leaving the step, by a sign-in or any
-/// other way, ends in `Phone` ([`QuillApp::sync_bot_sign_in`]).
+/// other way, ends in `Phone` ([`OxiApp::sync_bot_sign_in`]).
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum BotSignIn {
     /// The phone form, with a link to the other.
@@ -27,7 +27,7 @@ pub(crate) enum BotSignIn {
 }
 
 /// The token field. Masked: a token is a password.
-pub(super) fn token_input(window: &mut Window, cx: &mut Context<QuillApp>) -> Entity<InputState> {
+pub(super) fn token_input(window: &mut Window, cx: &mut Context<OxiApp>) -> Entity<InputState> {
     let input = cx.new(|cx| {
         InputState::new(window, cx)
             .masked(true)
@@ -50,7 +50,7 @@ pub(super) fn token_input(window: &mut Window, cx: &mut Context<QuillApp>) -> En
     input
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The token form is on screen.
     pub(super) fn bot_form_visible(&self, state: &AuthorizationState) -> bool {
         matches!(state, AuthorizationState::WaitPhoneNumber)

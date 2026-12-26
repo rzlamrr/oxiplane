@@ -1,13 +1,13 @@
 //! UI integration tests: a chat opened in its own window against the demo
-//! `QuillApp` (gpui-kit's test support needs the `demo-capture` feature).
+//! `OxiApp` (gpui-kit's test support needs the `demo-capture` feature).
 #![cfg(feature = "demo-capture")]
 
 use crate::ui::actions::{CloseWindow, ReopenClosedWindow};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::recording_state::{CaptureFor, CaptureMedia};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::test::TestWindowExt;
@@ -15,8 +15,8 @@ use gpui_kit::{
     AnyWindowHandle, AppContext, Entity, Focusable, Modifiers, MouseButton, TestAppContext,
     VisualTestContext, px, size,
 };
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::envelope::MessageContent;
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::envelope::MessageContent;
 
 /// The demo's open chat and two more chats from its list.
 pub(super) const OPEN: ChatId = ChatId(11);
@@ -26,8 +26,8 @@ pub(super) const CHANNEL: ChatId = ChatId(13);
 pub(super) const OTHER_LAST: MessageId = MessageId(40);
 
 pub(super) struct Harness {
-    pub(super) app: Entity<QuillApp>,
-    pub(super) shell: Entity<QuillShell>,
+    pub(super) app: Entity<OxiApp>,
+    pub(super) shell: Entity<OxiShell>,
     pub(super) main: AnyWindowHandle,
 }
 
@@ -42,10 +42,10 @@ pub(super) fn new_demo_app(cx: &mut TestAppContext, demo: &'static str) -> Harne
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -275,7 +275,7 @@ fn a_reply_started_in_a_chat_window_stays_in_that_window(cx: &mut TestAppContext
 
 #[gpui_kit::test]
 fn a_chat_windows_reply_to_a_deleted_option_sends_a_plain_reply(cx: &mut TestAppContext) {
-    use quill::composer::{ComposerReplyTo, ReplyItem};
+    use oxi::composer::{ComposerReplyTo, ReplyItem};
     let h = new_app(cx);
     let _chat_window = h.open_in_new_window(OTHER, cx);
     // The window's message has no poll options, so a reply to option "gone"
@@ -674,7 +674,7 @@ fn show_saved_toast(h: &Harness, chat: Option<ChatId>, cx: &mut TestAppContext) 
 }
 
 const TOAST: std::time::Duration =
-    std::time::Duration::from_millis(quill::viewer_extras::SAVED_TOAST_MS);
+    std::time::Duration::from_millis(oxi::viewer_extras::SAVED_TOAST_MS);
 const A_MOMENT: std::time::Duration = std::time::Duration::from_millis(50);
 
 #[gpui_kit::test]
@@ -757,8 +757,8 @@ pub(super) fn record_in_window(
 ) {
     h.app.update(cx, |app, cx| {
         app.in_window_scope(chat, cx, |app, _| {
-            let path = std::env::temp_dir().join("quill-window-recording-test.ogg");
-            let capture = quill::voice::VoiceCapture::preview(path, 3, vec![4, 8, 12]);
+            let path = std::env::temp_dir().join("oxi-window-recording-test.ogg");
+            let capture = oxi::voice::VoiceCapture::preview(path, 3, vec![4, 8, 12]);
             app.hold_capture(CaptureMedia::Voice(capture), purpose);
         })
         .expect("the chat has a window");
@@ -869,7 +869,7 @@ fn closing_a_chat_window_ends_the_recording_made_there(cx: &mut TestAppContext) 
     assert!(!active, "the recording ended with its window");
     assert_eq!(
         note,
-        quill::lang::tr(quill::lang::keys::Q_MISC_RECORDING_DISCARDED_ITS_WINDOW_CLOSED)
+        oxi::lang::tr(oxi::lang::keys::Q_MISC_RECORDING_DISCARDED_ITS_WINDOW_CLOSED)
     );
     // A time limit reported late sends nothing.
     reach_time_limit(&h, cx);
@@ -889,8 +889,8 @@ fn a_microphone_that_comes_up_after_its_window_closed_is_dropped(cx: &mut TestAp
     let chat_window = h.open_in_new_window(OTHER, cx);
     h.app.update(cx, |app, cx| {
         app.recording.open_voice = std::sync::Arc::new(|| {
-            let path = std::env::temp_dir().join("quill-window-recording-test.ogg");
-            Ok(quill::voice::VoiceCapture::preview(path, 3, vec![4]))
+            let path = std::env::temp_dir().join("oxi-window-recording-test.ogg");
+            Ok(oxi::voice::VoiceCapture::preview(path, 3, vec![4]))
         });
         app.in_window_scope(Some(OTHER), cx, |app, cx| {
             app.start_voice_capture(CaptureFor::Message, cx);
@@ -960,7 +960,7 @@ fn a_chat_window_shows_the_placeholder_of_its_own_chat(cx: &mut TestAppContext) 
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.paid_messages.record_answer(
                 OTHER.0,
-                quill::paid_messages::CanSend::HasPaidMessages { stars: 25 },
+                oxi::paid_messages::CanSend::HasPaidMessages { stars: 25 },
                 1,
                 false,
             );
@@ -1021,12 +1021,12 @@ fn a_chat_windows_pictures_go_through_a_cache_of_its_own(cx: &mut TestAppContext
     let receive = |json: &str, cx: &mut TestAppContext| {
         h.settle(cx);
         h.app.update(cx, |app, _| {
-            let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+            let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                 app.demo_ui.sink.clone();
             let session = app.demo_session.as_mut().expect("the demo session");
             // `Session::apply` drops an envelope not newer than the last one.
             let seq = std::sync::atomic::AtomicU64::new(session.last_seq);
-            let parsed = quill::telegram::client::copy_and_parse(json, &seq, &sink);
+            let parsed = oxi::telegram::client::copy_and_parse(json, &seq, &sink);
             session.apply(parsed.expect("the update parses"));
         });
         // Decodes land between frames; the frame after paints them.
@@ -1082,10 +1082,10 @@ fn a_chat_windows_pictures_go_through_a_cache_of_its_own(cx: &mut TestAppContext
 #[gpui_kit::test]
 fn a_photo_edit_whose_chat_window_closed_still_lands_in_its_tray(cx: &mut TestAppContext) {
     use crate::ui::photo_editor::{EditorPurpose, PhotoEditor};
-    use quill::composer::{AttachmentExtras, AttachmentKind, ComposerAttachment};
+    use oxi::composer::{AttachmentExtras, AttachmentKind, ComposerAttachment};
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
-    let dir = quill::scratch::process_dir("quill-chat-window-edit");
+    let dir = oxi::scratch::process_dir("oxi-chat-window-edit");
     std::fs::create_dir_all(&dir).unwrap();
     let original = dir.join("closing.png");
     image::RgbaImage::from_pixel(53, 13, image::Rgba([1, 2, 3, 255]))
@@ -1121,7 +1121,7 @@ fn a_photo_edit_whose_chat_window_closed_still_lands_in_its_tray(cx: &mut TestAp
     .unwrap();
     cx.run_until_parked();
     assert!(h.other_windows(cx).is_empty());
-    let edits = quill::scratch::temp_work_dir("quill-edits");
+    let edits = oxi::scratch::temp_work_dir("oxi-edits");
     let rendered: Vec<_> = std::fs::read_dir(edits)
         .map(|entries| {
             entries
@@ -1166,7 +1166,7 @@ fn a_message_photo_edit_whose_chat_window_closed_leaves_no_png(cx: &mut TestAppC
     .unwrap();
     cx.run_until_parked();
     assert!(h.other_windows(cx).is_empty());
-    let edits = quill::scratch::temp_work_dir("quill-edits");
+    let edits = oxi::scratch::temp_work_dir("oxi-edits");
     let left = std::fs::read_dir(edits)
         .map(|entries| {
             entries
@@ -1185,10 +1185,10 @@ fn a_message_photo_edit_whose_chat_window_closed_leaves_no_png(cx: &mut TestAppC
 #[gpui_kit::test]
 fn a_held_send_whose_chat_window_closed_says_it_did_not_go(cx: &mut TestAppContext) {
     use crate::ui::photo_editor::{EditorPurpose, PhotoEditor};
-    use quill::composer::{AttachmentExtras, AttachmentKind, ComposerAttachment};
+    use oxi::composer::{AttachmentExtras, AttachmentKind, ComposerAttachment};
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
-    let dir = quill::scratch::process_dir("quill-chat-window-edit");
+    let dir = oxi::scratch::process_dir("oxi-chat-window-edit");
     std::fs::create_dir_all(&dir).unwrap();
     let original = dir.join("held-closing.png");
     image::RgbaImage::from_pixel(61, 17, image::Rgba([7, 8, 9, 255]))
@@ -1230,7 +1230,7 @@ fn a_held_send_whose_chat_window_closed_says_it_did_not_go(cx: &mut TestAppConte
     h.app.read_with(cx, |app, _| {
         assert_eq!(
             app.connection.note().text(),
-            quill::lang::tr(quill::lang::keys::Q_MISC_NOT_SENT_THE_CHAT_CLOSED_BEFORE_THE_PHOTO)
+            oxi::lang::tr(oxi::lang::keys::Q_MISC_NOT_SENT_THE_CHAT_CLOSED_BEFORE_THE_PHOTO)
         );
         assert!(app.viewer.photo_editor.is_none(), "no editor opened");
         assert!(
@@ -1239,7 +1239,7 @@ fn a_held_send_whose_chat_window_closed_says_it_did_not_go(cx: &mut TestAppConte
         );
         assert!(!app.composer_sends.holds(&original), "the edit landed");
     });
-    let edits = quill::scratch::temp_work_dir("quill-edits");
+    let edits = oxi::scratch::temp_work_dir("oxi-edits");
     let rendered: Vec<_> = std::fs::read_dir(edits)
         .map(|entries| {
             entries
@@ -1358,7 +1358,7 @@ fn a_late_open_failure_toasts_in_the_window_that_asked(cx: &mut TestAppContext) 
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
     let (answer, answered) = futures_channel::oneshot::channel();
-    quill::platform::script_next_os_open(quill::platform::OsOpen::Pending(answered));
+    oxi::platform::script_next_os_open(oxi::platform::OsOpen::Pending(answered));
     h.app.update(cx, |app, cx| {
         app.note_window_press(Some(OTHER));
         app.open_link("https://example.com/a", cx);
@@ -1430,12 +1430,12 @@ fn a_low_disk_shows_its_bar_in_a_chat_window_until_space_returns(cx: &mut TestAp
     };
     assert!(!bar(cx));
     h.app.update(cx, |app, cx| {
-        app.apply_disk_reading(Some(quill::disk_guard::FLOORS.warn - 1), cx);
+        app.apply_disk_reading(Some(oxi::disk_guard::FLOORS.warn - 1), cx);
     });
     cx.run_until_parked();
     assert!(bar(cx), "the warning is in the chat window too");
     h.app.update(cx, |app, cx| {
-        app.apply_disk_reading(Some(quill::disk_guard::FLOORS.warn_clear), cx);
+        app.apply_disk_reading(Some(oxi::disk_guard::FLOORS.warn_clear), cx);
     });
     cx.run_until_parked();
     assert!(!bar(cx), "and goes once space returns");

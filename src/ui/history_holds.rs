@@ -12,9 +12,9 @@
 //! queue until this runs, so a claim and a chat switch in one event cannot
 //! trim the source.
 use super::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
-impl QuillApp {
+impl OxiApp {
     /// Every window's claims, whichever window's state is in place: the
     /// one in place and each chat window slot's.
     pub(super) fn sync_history_holds(&mut self) {

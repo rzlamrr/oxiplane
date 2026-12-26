@@ -2,8 +2,8 @@
 //!
 //! Telegram Desktop multiplies every style metric by `style::Scale`, so
 //! text, avatars, row heights, paddings and icons all grow together. GPUI
-//! has no such switch, and Quill's views size most things in fixed `px()`.
-//! Instead of rewriting those call sites, Quill wraps GPUI's platform:
+//! has no such switch, and Oxiplane's views size most things in fixed `px()`.
+//! Instead of rewriting those call sites, Oxiplane wraps GPUI's platform:
 //! [`ZoomPlatform`] decorates the OS platform and every window it opens is
 //! a [`ZoomWindow`], which tells GPUI the window is `zoom` times denser
 //! than the display is and `zoom` times smaller in logical pixels:
@@ -50,7 +50,7 @@ use gpui_kit::{
     WindowButtonLayout, WindowControlArea, WindowControls, WindowDecorations, WindowInsets,
     WindowParams, WindowVisibility, WindowingRequest,
 };
-use quill::agent::ui_driver::guard;
+use oxi::agent::ui_driver::guard;
 use raw_window_handle::{
     DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle,
 };
@@ -64,18 +64,18 @@ type AnyResult<T> = gpui_kit::Result<T>;
 
 /// The zoom factor for a stored interface scale percentage.
 pub(crate) fn zoom_for_percent(pct: u16) -> f32 {
-    f32::from(quill::settings::clamp_interface_scale(pct)) / 100.
+    f32::from(oxi::settings::clamp_interface_scale(pct)) / 100.
 }
 
-/// Screenshot demos: `QUILL_DEMO_INTERFACE_SCALE=150` opens the demo at
+/// Screenshot demos: `OXI_DEMO_INTERFACE_SCALE=150` opens the demo at
 /// that interface scale (percent, clamped like the setting).
 pub(crate) fn demo_interface_scale() -> Option<u16> {
-    let pct = std::env::var("QUILL_DEMO_INTERFACE_SCALE")
+    let pct = std::env::var("OXI_DEMO_INTERFACE_SCALE")
         .ok()?
         .trim()
         .parse::<u16>()
         .ok()?;
-    Some(quill::settings::clamp_interface_scale(pct))
+    Some(oxi::settings::clamp_interface_scale(pct))
 }
 
 mod window_zoom;
@@ -323,7 +323,7 @@ impl Platform for ZoomPlatform {
     }
     // Every `cx.open_url`, `cx.reveal_path` and `cx.open_with_system` in
     // the app passes through here: while the agent UI driver injects
-    // input, nothing leaves Quill for the OS (`ui_driver::guard`), whatever
+    // input, nothing leaves Oxiplane for the OS (`ui_driver::guard`), whatever
     // element the agent clicked (a message link, a bot button, a link
     // preview, a custom scheme).
     fn open_url(&self, url: &str) {

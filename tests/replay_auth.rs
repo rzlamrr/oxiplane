@@ -6,7 +6,7 @@ use replay_common::*;
 #[test]
 fn replay_login_to_ready_without_live_network() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     apply_all(
         &mut session,
@@ -22,7 +22,7 @@ fn replay_login_to_ready_without_live_network() {
     );
     assert!(matches!(
         session.auth,
-        quill::telegram::envelope::AuthorizationState::Ready
+        oxi::telegram::envelope::AuthorizationState::Ready
     ));
     assert!(!session.auth_view.blocking);
     let logs = sink.rendered();
@@ -32,7 +32,7 @@ fn replay_login_to_ready_without_live_network() {
 #[test]
 fn replay_premium_purchase_explains_without_a_purchase_flow() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     apply_all(
         &mut session,
@@ -43,16 +43,16 @@ fn replay_premium_purchase_explains_without_a_purchase_flow() {
     );
     assert_eq!(
         session.auth_view.action,
-        quill::auth::AuthAction::PremiumRequired
+        oxi::auth::AuthAction::PremiumRequired
     );
 }
 
 #[test]
 fn logout_invalidates_pending_requests() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
-    let _ = session.request(RequestPurpose::GetHistory, Some(quill::ids::ChatId(1)));
+    let _ = session.request(RequestPurpose::GetHistory, Some(oxi::ids::ChatId(1)));
     assert_eq!(session.requests.len(), 1);
     session.begin_logout();
     assert_eq!(session.requests.len(), 0);
@@ -61,7 +61,7 @@ fn logout_invalidates_pending_requests() {
 #[test]
 fn ordered_bridge_rejects_payload_logging() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let bridge = ReceiveBridge::spawn_injected(dyn_sink).unwrap();
     bridge.inject(r#"{"@type":"error","code":400,"message":"CANARY_PHONE_+1999","@extra":"3"}"#);
     let env = bridge.rx.recv().unwrap();

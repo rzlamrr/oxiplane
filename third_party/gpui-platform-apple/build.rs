@@ -25,11 +25,11 @@ mod apple_build {
         // cost a new user half a second of main thread at first launch. So
         // the metallib is tried whatever the feature says. A machine without
         // the Metal toolchain falls back to compiling the source at run time,
-        // and the release build sets QUILL_REQUIRE_METALLIB to rule that out.
-        println!("cargo:rerun-if-env-changed=QUILL_REQUIRE_METALLIB");
+        // and the release build sets OXI_REQUIRE_METALLIB to rule that out.
+        println!("cargo:rerun-if-env-changed=OXI_REQUIRE_METALLIB");
         println!("cargo::rustc-check-cfg=cfg(quill_metallib)");
         let required = cfg!(not(feature = "runtime_shaders"))
-            || env::var_os("QUILL_REQUIRE_METALLIB").is_some();
+            || env::var_os("OXI_REQUIRE_METALLIB").is_some();
         match compile_metal_shaders(&header_path) {
             Ok(()) => println!("cargo:rustc-cfg=quill_metallib"),
             Err(error) if required => {

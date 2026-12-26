@@ -5,7 +5,7 @@ use crate::ui::oxi_look::{Mark, mark_width};
 
 impl FooterMeta {
     pub(in crate::ui) fn of(
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         receipt: OutboxReceiptView,
         views: Option<i32>,
         signature: Option<String>,
@@ -19,7 +19,7 @@ impl FooterMeta {
             deleted: message.is_deleted(),
             pinned: message.is_pinned,
             imported: message.extras.import_info.is_some(),
-            tooltip: quill::state::footer_tooltip(message, format_unix_date_time),
+            tooltip: oxi::state::footer_tooltip(message, format_unix_date_time),
             effect: None,
             forward_drag: None,
         }
@@ -37,7 +37,7 @@ impl FooterMeta {
     /// The footer's time starts a forward drag of the message.
     pub(in crate::ui) fn with_forward_drag(
         mut self,
-        drag: Option<quill::forward_drag::ForwardDrag>,
+        drag: Option<oxi::forward_drag::ForwardDrag>,
     ) -> Self {
         self.forward_drag = drag;
         self
@@ -101,9 +101,9 @@ mod tests {
         AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, TestAppContext,
         VisualTestContext, Window, div, px, size,
     };
-    use quill::clock_style::ClockStyle;
-    use quill::forward_drag::ForwardDrag;
-    use quill::ids::{ChatId, MessageId};
+    use oxi::clock_style::ClockStyle;
+    use oxi::forward_drag::ForwardDrag;
+    use oxi::ids::{ChatId, MessageId};
 
     struct Footer(FooterMeta);
 

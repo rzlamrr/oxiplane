@@ -25,7 +25,7 @@ use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::{ActiveTheme, Sizable as _, StyledExt as _};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// What shows over the picture.
 pub(crate) enum PictureState {
@@ -118,7 +118,7 @@ const LABEL_SIDES: f32 = 48.;
 /// The stream window's label (tdesktop `setupEmptyRtmp`): semibold
 /// `groupCallMemberNotJoinedStatus` text centered in a rounded box on the
 /// controls backdrop, `min(width - 48, 380) + 24` wide, a third of the
-/// way down. `action` goes under the text (Quill's Join).
+/// way down. `action` goes under the text (Oxiplane's Join).
 pub(crate) fn stream_label_box(
     text: String,
     window_width: f32,

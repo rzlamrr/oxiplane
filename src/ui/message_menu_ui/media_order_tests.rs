@@ -2,35 +2,35 @@
 //! actions: a song with a caption (media actions, Copy Text, Translate), read
 //! from the accessibility tree over the `ready-audio` demo (gpui-kit's test
 //! support needs the `demo-capture` feature).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::envelope::MessageContent;
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::envelope::MessageContent;
 
 const CHAT: ChatId = ChatId(11);
 const SONG: MessageId = MessageId(801);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-audio")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-audio")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot
+    let app: Entity<OxiApp> = slot
         .borrow()
         .clone()
         .expect("the window builder fills the slot");
@@ -70,7 +70,7 @@ fn a_song_menu_lists_media_actions_before_copy_text_and_translate(cx: &mut TestA
         if let Some(session) = app.demo_session.as_mut() {
             session.open_chat(CHAT);
             // The server's tone limits admit the 214 s demo song.
-            session.messages.tone_limits = quill::message_menu::ToneLimits {
+            session.messages.tone_limits = oxi::message_menu::ToneLimits {
                 max_size: i64::MAX,
                 max_duration: 600,
                 max_count: 10,

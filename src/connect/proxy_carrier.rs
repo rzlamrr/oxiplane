@@ -146,6 +146,6 @@ impl<S: JsonSender> ConnectDriver<S> {
         };
         self.session.apply_carrier_hosting(false);
         let _ =
-            crate::thread_guard::spawn_guarded("quill-carrier-teardown", move || host.shutdown());
+            crate::thread_guard::spawn_guarded("oxi-carrier-teardown", move || host.shutdown());
     }
 }

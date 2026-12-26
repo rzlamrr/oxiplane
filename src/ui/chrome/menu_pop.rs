@@ -18,7 +18,7 @@ use crate::ui::glass;
 use gpui_kit::component::popover_shape::MenuEnter;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::*;
-use quill::layout_style::{Curve, Look};
+use oxi::layout_style::{Curve, Look};
 use std::time::Duration;
 
 /// Web K's menu transition.
@@ -73,7 +73,7 @@ pub(in crate::ui) fn menu_pop(
     }
     if menu_entrance(look) != MenuEnter::Pop || glass::draws(glass::GlassRole::Menu, cx) {
         let demo_still = cfg!(feature = "demo-capture")
-            && std::env::var_os("QUILL_DEMO_CAPTURE").is_some()
+            && std::env::var_os("OXI_DEMO_CAPTURE").is_some()
             && !crate::ui::motion::held();
         if demo_still || !crate::ui::surface_reveal::animate(cx) {
             return menu;

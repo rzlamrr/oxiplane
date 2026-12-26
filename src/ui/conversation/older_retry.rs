@@ -1,12 +1,12 @@
 //! The Retry strip over a thread's or topic's rows when an older page
 //! failed (`OlderEnd::Failed`): paging stops there instead of asking again
 //! on every render, and the strip is the way out.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// Which window of rows the strip retries.
 #[derive(Clone, Copy)]
@@ -31,7 +31,7 @@ pub(in crate::ui) enum NewerRetryFor {
 pub(in crate::ui) fn with_newer_retry(
     list: AnyElement,
     failed: Option<NewerRetryFor>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let Some(which) = failed else {
         return list;
@@ -76,7 +76,7 @@ pub(in crate::ui) fn with_newer_retry(
 pub(in crate::ui) fn with_older_retry(
     list: AnyElement,
     failed: Option<OlderRetryFor>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let Some(which) = failed else {
         return list;
@@ -116,7 +116,7 @@ pub(in crate::ui) fn with_older_retry(
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     fn retry_older_page(&mut self, which: OlderRetryFor, cx: &mut Context<Self>) {
         let refused = self.live.as_mut().is_some_and(|live| match which {
             OlderRetryFor::Thread => live.driver.retry_thread_older().is_err(),

@@ -3,7 +3,7 @@
 //! "Tabs appearance" choice (text, icons, both).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{ChatListFilter, QuillApp};
+use super::app::{ChatListFilter, OxiApp};
 use super::chat_theme::{accent, accent_strong, text_on_fill};
 use super::folder_extras::FolderTabTarget;
 use super::folder_rail_indicator::RailIndicatorTrack;
@@ -19,10 +19,10 @@ use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::chat_row_a11y::format_folder_tab_label;
-use quill::folder_icons::{FolderTabsMode, FolderTabsView};
-use quill::lang::{keys, tr};
-use quill::state::FolderBadge;
+use oxi::chat_row_a11y::format_folder_tab_label;
+use oxi::folder_icons::{FolderTabsMode, FolderTabsView};
+use oxi::lang::{keys, tr};
+use oxi::state::FolderBadge;
 
 /// Column width (tdesktop `windowFiltersWidth`).
 pub(super) const RAIL_WIDTH: f32 = 72.;
@@ -31,8 +31,8 @@ pub(super) const RAIL_WIDTH_ICONS: f32 = 52.;
 const RAIL_NAME_WIDTH: f32 = 64.;
 /// Key contexts over the tabs, so the history shortcuts can tell that the
 /// focused control moves with these keys itself.
-pub(super) const FOLDER_TABS_CONTEXT: &str = "QuillFolderTabs";
-pub(super) const FOLDER_RAIL_CONTEXT: &str = "QuillFolderRail";
+pub(super) const FOLDER_TABS_CONTEXT: &str = "OxiFolderTabs";
+pub(super) const FOLDER_RAIL_CONTEXT: &str = "OxiFolderRail";
 
 /// The unread-chats counter on a folder tab: accent when something unmuted
 /// is unread, muted gray when every counted chat is muted. On the solid
@@ -86,10 +86,10 @@ fn folder_tab_menu_target(kind: FolderSlotKind) -> Option<FolderTabTarget> {
 /// `gpui_base::Tabs`'s Bubble `on_key_down` and `Div`'s `Enter`/`Space`
 /// keyboard click activation.
 fn block_folder_tabs_key_under_overlay(
-    this: &mut QuillApp,
+    this: &mut OxiApp,
     event: &KeyDownEvent,
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) {
     if !event.keystroke.modifiers.modified()
         && matches!(
@@ -110,8 +110,8 @@ fn block_folder_tabs_key_under_overlay(
 fn folder_menu_action<E: InteractiveElement>(
     element: E,
     menu_target: Option<FolderTabTarget>,
-    anchor: impl Fn(&QuillApp, &App) -> Point<Pixels> + 'static,
-    cx: &mut Context<QuillApp>,
+    anchor: impl Fn(&OxiApp, &App) -> Point<Pixels> + 'static,
+    cx: &mut Context<OxiApp>,
 ) -> E {
     element.on_action(cx.listener(move |this, _: &ShowContextMenu, window, cx| {
         if this.sidebar_overlay_blocked(window, cx) {
@@ -138,8 +138,8 @@ fn folder_tab(
     show_icon: bool,
     show_text: bool,
     premium: bool,
-    weak: &WeakEntity<QuillApp>,
-    cx: &mut Context<QuillApp>,
+    weak: &WeakEntity<OxiApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Tab {
     let a11y_label = format_folder_tab_label(&slot.name, slot.badge);
     let mut tab = Tab::new().label(slot.name.clone()).aria_label(a11y_label);
@@ -203,7 +203,7 @@ fn folder_tabs_fade(start: bool, width: f32, color: Hsla) -> Div {
 fn folder_tabs_more(
     slots: &[FolderSlot],
     selected: usize,
-    weak: &WeakEntity<QuillApp>,
+    weak: &WeakEntity<OxiApp>,
 ) -> AnyElement {
     let menu_kinds: Vec<FolderSlotKind> = slots.iter().map(|s| s.kind).collect();
     let menu_labels: Vec<SharedString> = slots
@@ -244,7 +244,7 @@ fn folder_tabs_more(
 
 /// The gear that opens Settings > Folders.
 #[inline(never)]
-fn folder_manage_button(weak: WeakEntity<QuillApp>) -> AnyElement {
+fn folder_manage_button(weak: WeakEntity<OxiApp>) -> AnyElement {
     Button::new("folder-manage")
         .icon(IconName::Settings)
         .small()
@@ -271,8 +271,8 @@ fn folder_rail_item(
     premium: bool,
     use_layered_indicator: bool,
     indicator: &RailIndicatorTrack,
-    weak: &WeakEntity<QuillApp>,
-    cx: &mut Context<QuillApp>,
+    weak: &WeakEntity<OxiApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let color = if active {
         Hsla::from(accent())
@@ -380,7 +380,7 @@ fn folder_rail_item(
     folder_tab_drag(item, kind, slot.name.clone().into(), premium, weak).into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the Newsfeed tab appears in the folder picker and channel
     /// News/Chats actions are shown.
     pub(in crate::ui) fn newsfeed_tab_visible(&self) -> bool {
@@ -574,7 +574,7 @@ impl QuillApp {
         div()
             .id("folder-tabs-row")
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::PART_FOLDERS)
+            .a11y_tag(oxi::agent::ui_driver::redact::PART_FOLDERS)
             .flex()
             .items_center()
             .gap_0p5()
@@ -789,7 +789,7 @@ impl QuillApp {
         let mut list = BaseTabs::new("folder-rail-scroll")
             .axis(Axis::Vertical)
             .aria_label(tr(keys::Q_CHATLIST_CHAT_FOLDERS))
-            .a11y_tag(quill::agent::ui_driver::redact::PART_FOLDERS)
+            .a11y_tag(oxi::agent::ui_driver::redact::PART_FOLDERS)
             .flex()
             .flex_col()
             .flex_1()

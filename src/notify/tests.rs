@@ -337,8 +337,8 @@ fn notification_tag_roundtrips() {
 #[test]
 fn aumid_key_is_under_classes_appusermodelid() {
     assert_eq!(
-        aumid_registry_key("org.shinycake.quill"),
-        r"Software\Classes\AppUserModelId\org.shinycake.quill"
+        aumid_registry_key("id.my.rzlamrr.oxi"),
+        r"Software\Classes\AppUserModelId\id.my.rzlamrr.oxi"
     );
 }
 
@@ -385,7 +385,7 @@ fn linux_command_passes_the_avatar_icon_before_the_separator() {
 #[test]
 fn failed_spawn_never_clicks() {
     let cmd = NotificationCommand {
-        program: "quill-definitely-not-a-real-binary".to_string(),
+        program: "oxi-definitely-not-a-real-binary".to_string(),
         args: Vec::new(),
         report_click: true,
     };

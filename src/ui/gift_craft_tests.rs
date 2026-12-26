@@ -2,35 +2,35 @@
 //! chances, "Select Gifts" and its gates, the forge and the result (needs
 //! the `demo-capture` feature for gpui-kit's test support). Nothing
 //! reaches Telegram: the app has no connection.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::gift_craft_ui::FORGE_SECONDS;
 use crate::ui::gift_market_state::MarketBox;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::clock::Instant;
-use quill::gift_market::CraftResult;
+use oxi::clock::Instant;
+use oxi::gift_market::CraftResult;
 use std::time::Duration;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::gift_market::set_gift_market_persistence(false);
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::gift_market::set_gift_market_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-gift-craft")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -39,7 +39,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn slot_ids(app: &QuillApp) -> Vec<String> {
+fn slot_ids(app: &OxiApp) -> Vec<String> {
     app.craft_session()
         .map(|craft| {
             craft
@@ -182,9 +182,9 @@ fn the_forge_ends_in_the_result(cx: &mut TestAppContext) {
 }
 
 /// Ends the running forge with `result` as if `craftGift` had answered.
-fn answer_forge(app: &mut QuillApp, result: CraftResult) {
+fn answer_forge(app: &mut OxiApp, result: CraftResult) {
     if let Some(craft) = app.craft_mut() {
-        craft.run = quill::gift_market::CraftRun::Done(result);
+        craft.run = oxi::gift_market::CraftRun::Done(result);
     }
     if let Some(since) = Instant::now().checked_sub(Duration::from_secs_f32(FORGE_SECONDS + 0.1)) {
         app.gift_market.craft.start_forge(since);

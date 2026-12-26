@@ -1,4 +1,4 @@
-//! Quill's TLS setup: the crypto provider, and where a `ureq` agent's
+//! Oxiplane's TLS setup: the crypto provider, and where a `ureq` agent's
 //! configuration starts.
 //!
 //! The provider is `ring`; `aws-lc-rs` would add a C library to the build.

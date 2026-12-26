@@ -12,7 +12,7 @@
 
 use super::rotate;
 use gpui_kit::{RenderImage, SurfaceFormat, SurfaceFrame};
-use quill::video_decode::{Pixels, VideoFrame};
+use oxi::video_decode::{Pixels, VideoFrame};
 use std::sync::Arc;
 
 /// Whether this platform's renderer draws NV12 surfaces: all but macOS.
@@ -26,13 +26,13 @@ pub(crate) fn idle_bgra_buffers() -> usize {
     if NV12_SURFACES {
         0
     } else {
-        quill::video_decode::BGRA_KEPT
+        oxi::video_decode::BGRA_KEPT
     }
 }
 
 /// The decoder's colour description as the GPUI core's.
-pub(super) fn gpui_color(color: quill::video_decode::YuvColor) -> gpui_kit::YuvColor {
-    use quill::video_decode::YuvMatrix as Core;
+pub(super) fn gpui_color(color: oxi::video_decode::YuvColor) -> gpui_kit::YuvColor {
+    use oxi::video_decode::YuvMatrix as Core;
     gpui_kit::YuvColor {
         matrix: match color.matrix {
             Core::Bt601 => gpui_kit::YuvMatrix::Bt601,
@@ -43,9 +43,9 @@ pub(super) fn gpui_color(color: quill::video_decode::YuvColor) -> gpui_kit::YuvC
 }
 
 /// The GPUI core's colour description as the decoder's.
-fn core_color(color: gpui_kit::YuvColor) -> quill::video_decode::YuvColor {
-    use quill::video_decode::YuvMatrix as Core;
-    quill::video_decode::YuvColor {
+fn core_color(color: gpui_kit::YuvColor) -> oxi::video_decode::YuvColor {
+    use oxi::video_decode::YuvMatrix as Core;
+    oxi::video_decode::YuvColor {
         matrix: match color.matrix {
             gpui_kit::YuvMatrix::Bt601 => Core::Bt601,
             gpui_kit::YuvMatrix::Bt709 => Core::Bt709,
@@ -117,7 +117,7 @@ pub(super) fn frame_image(frame: &SurfaceFrame) -> Option<Arc<RenderImage>> {
     if frame.format() != SurfaceFormat::Nv12 {
         return None;
     }
-    let bgra = quill::video_decode::nv12_to_bgra(
+    let bgra = oxi::video_decode::nv12_to_bgra(
         frame.bytes(),
         frame.width(),
         frame.height(),
@@ -192,7 +192,7 @@ pub(super) fn draw_state(surface: &super::SurfaceHandle) -> gpui_kit::SurfaceDra
 mod tests {
     use super::{frame_image, gpui_color, surface_frame, turn_frame};
     use gpui_kit::{SurfaceDrawState, SurfaceFormat, SurfaceFrame, SurfaceFrameError};
-    use quill::video_decode::{Pixels, VideoFrame, YuvColor, YuvMatrix};
+    use oxi::video_decode::{Pixels, VideoFrame, YuvColor, YuvMatrix};
     use std::sync::Arc;
 
     fn bytes(len: usize) -> Arc<[u8]> {

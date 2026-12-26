@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 
 /// The work folder of the upload copies (`crate::scratch`).
-pub const WORK_NAME: &str = "quill-resend";
+pub const WORK_NAME: &str = "oxi-resend";
 
 /// `sendMessageAlbum` takes at most this many.
 const ALBUM_MAX: usize = 10;

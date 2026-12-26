@@ -1,10 +1,10 @@
 //! Which raw TDLib requests `td_call` passes through, and on what terms.
 //!
-//! Every method falls in one class. Quill's own plumbing, raw file access,
+//! Every method falls in one class. Oxiplane's own plumbing, raw file access,
 //! signing out, deleting the account and the TON wallet never run for an
 //! agent. Requests that touch the
 //! account or can spend Stars, TON or money run only after the user clicks
-//! Allow in Quill, once per call. Reads run under the chat grants. A change
+//! Allow in Oxiplane, once per call. Reads run under the chat grants. A change
 //! runs under the grants only when the schema says it acts on one chat (a
 //! top-level `chat_id`); every other change asks the user.
 
@@ -16,7 +16,7 @@ use crate::agent::prompts::Risk;
 pub enum Class {
     /// Never for agents; the text says why.
     Blocked(&'static str),
-    /// Runs once the user allows it in Quill.
+    /// Runs once the user allows it in Oxiplane.
     Ask(Risk),
     /// Runs under the chat grants at this scope.
     Granted(Scope),
@@ -25,7 +25,7 @@ pub enum Class {
     Send,
 }
 
-/// Quill's own plumbing, and reads that would show what agents may not see.
+/// Oxiplane's own plumbing, and reads that would show what agents may not see.
 const BLOCKED: &[(&str, &str)] = &[
     ("setTdlibParameters", "Oxiplane sets up TDLib itself."),
     ("close", "Only Oxiplane closes its Telegram connection."),
@@ -100,7 +100,7 @@ const BLOCKED: &[(&str, &str)] = &[
     ),
 ];
 
-/// The sign-in flow: Quill's own screens drive it.
+/// The sign-in flow: Oxiplane's own screens drive it.
 const SIGN_IN_PREFIXES: &[&str] = &[
     "setAuthentication",
     "checkAuthentication",
@@ -111,7 +111,7 @@ const SIGN_IN_PREFIXES: &[&str] = &[
     "confirmQrCodeAuthentication",
 ];
 
-/// Words that mark the TON wallet, which Quill never handles.
+/// Words that mark the TON wallet, which Oxiplane never handles.
 const TON_WALLET: &[&str] = &[
     "TonWallet",
     "TonConnect",

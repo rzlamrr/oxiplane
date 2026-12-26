@@ -3,7 +3,7 @@
 //! row at the top from the moment that row is painted. Over the demo;
 //! nothing reaches Telegram.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::take_slice_renders;
 use crate::ui::history::demo_chat::{A, frames, open, select};
 use gpui_kit::{
@@ -17,7 +17,7 @@ const CLEAR_OF_SEPARATOR: usize = 30;
 const PAST_DAY_CHANGE_HOLD_MS: u64 = 3200;
 const BEFORE_SCROLL_BAR_HIDES_MS: u64 = 900;
 
-fn opened(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn opened(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = open(cx, ROWS);
     select(&app, &mut vcx, A);
     vcx.update(|window, _| window.activate_window());
@@ -25,7 +25,7 @@ fn opened(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn scroll_to(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, row: usize) {
+fn scroll_to(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, row: usize) {
     app.update(vcx, |app, cx| {
         app.history.scroller.update(cx, |state, cx| {
             state.scroll_to_offset(
@@ -40,7 +40,7 @@ fn scroll_to(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, row: usize) {
     vcx.run_until_parked();
 }
 
-fn day_start(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> usize {
+fn day_start(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> usize {
     app.read_with(vcx, |app, _| {
         let rows = &app.history.rows;
         (2 * CLEAR_OF_SEPARATOR..rows.len().saturating_sub(2 * CLEAR_OF_SEPARATOR))
@@ -49,7 +49,7 @@ fn day_start(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> usize {
     })
 }
 
-fn day_of(app: &Entity<QuillApp>, vcx: &VisualTestContext, row: usize) -> String {
+fn day_of(app: &Entity<OxiApp>, vcx: &VisualTestContext, row: usize) -> String {
     app.read_with(vcx, |app, _| {
         let rows = app.history.rows.get(..=row).expect("the row");
         rows.iter()
@@ -59,7 +59,7 @@ fn day_of(app: &Entity<QuillApp>, vcx: &VisualTestContext, row: usize) -> String
     })
 }
 
-fn date_up(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, day: &str) -> bool {
+fn date_up(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, day: &str) -> bool {
     let label = app.read_with(vcx, |app, _| app.history.scroll_date.top_label.clone());
     vcx.debug_bounds("floating-date").is_some() && label.as_deref() == Some(day)
 }
@@ -210,7 +210,7 @@ fn a_scroll_that_stays_scrolled_up_still_drives_the_date_and_saved_place(cx: &mu
     frames(vcx);
     // Let the pill shown by these scrolls fade out.
     advance(vcx, PAST_DAY_CHANGE_HOLD_MS + 2000);
-    let saved = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let saved = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update(vcx, |app, _| {
             app.history
                 .scroll_memory
@@ -227,7 +227,7 @@ fn a_scroll_that_stays_scrolled_up_still_drives_the_date_and_saved_place(cx: &mu
     app.update(vcx, |app, cx| {
         app.set_link_tooltip(Some((at, "https://x.test".into())), cx);
     });
-    let top = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let top = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, cx| {
             let top = app.history.scroller.read(cx).logical_scroll_top();
             (top.item_ix, f32::from(top.offset_in_item))

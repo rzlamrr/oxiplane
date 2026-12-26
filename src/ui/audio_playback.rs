@@ -1,7 +1,7 @@
 //! shared audio/voice player.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::demo::{demo_file_json, demo_media_allowlist, demo_thumb_png_path};
 use super::play_intent::PlayTarget;
 use super::playback_state::{
@@ -13,8 +13,8 @@ use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::slider::{SliderEvent, SliderState, SliderValue};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, FileId, MessageId};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, FileId, MessageId};
 
 /// How often the progress tick runs while a track plays.
 const PLAYBACK_TICK: Duration = Duration::from_millis(250);
@@ -29,16 +29,16 @@ thread_local! {
     pub(super) static AFTER_DRAIN: std::cell::RefCell<Option<Box<dyn FnOnce()>>> =
         const { std::cell::RefCell::new(None) };
 }
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
-use quill::voice::{self, format_voice_duration};
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
+use oxi::voice::{self, format_voice_duration};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::time::Duration;
 
-static AUDIO_BUILT: quill::wake::Signal = quill::wake::Signal::new();
+static AUDIO_BUILT: oxi::wake::Signal = oxi::wake::Signal::new();
 
 pub(super) fn apply_ready_audio(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
     let dyn_sink: Arc<dyn DiagnosticSink> = sink.clone();
@@ -90,7 +90,7 @@ pub(super) fn apply_ready_voice(session: &mut Session, sink: &Arc<MemorySink>, s
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn kill_shared_player(&mut self) {
         self.players.audio.stop();
     }
@@ -131,7 +131,7 @@ impl QuillApp {
         {
             self.playback.positions.insert(key, position);
         }
-        quill::wake::CHROME.poke();
+        oxi::wake::CHROME.poke();
         self.playback.player.sliders.clear();
     }
 
@@ -182,7 +182,7 @@ impl QuillApp {
         let _ = self.recording.take_preview();
         self.viewer.clip.clear_error();
         let playing = self.start_player(path, offset_secs, duration_secs, cx);
-        quill::wake::CHROME.poke();
+        oxi::wake::CHROME.poke();
         let slider = cx.new(|_| {
             SliderState::new()
                 .label(tr(keys::Q_AV_PLAYBACK_POSITION))
@@ -237,8 +237,8 @@ impl QuillApp {
             .demo_session
             .is_some()
             .then(|| super::audio::Simulation {
-                fail: std::env::var_os("QUILL_DEMO_AUDIO_FAIL").is_some(),
-                stall: std::env::var_os("QUILL_DEMO_AUDIO_STALL").is_some(),
+                fail: std::env::var_os("OXI_DEMO_AUDIO_FAIL").is_some(),
+                stall: std::env::var_os("OXI_DEMO_AUDIO_STALL").is_some(),
             });
         if simulation.is_none() {
             self.watch_audio_builds(cx);
@@ -306,7 +306,7 @@ impl QuillApp {
         {
             self.playback.positions.insert(key, position);
         }
-        quill::wake::CHROME.poke();
+        oxi::wake::CHROME.poke();
     }
 
     /// Resume the active track from where the sound is. A failure leaves the
@@ -322,7 +322,7 @@ impl QuillApp {
         // A failure is kept by the engine (`audio.error()`).
         let _ = self.players.audio.resume(position);
         // The progress tick sleeps while the track is paused.
-        quill::wake::CHROME.poke();
+        oxi::wake::CHROME.poke();
     }
 
     /// `SliderEvent` sink for the active row's seek slider.
@@ -362,7 +362,7 @@ impl QuillApp {
         }
         // A failure is kept by the engine (`audio.error()`).
         let _ = self.players.audio.seek(offset, was_playing);
-        quill::wake::CHROME.poke();
+        oxi::wake::CHROME.poke();
         if was_playing {
             self.set_note(StatusNote::silent(format!(
                 "{} — seek {}",
@@ -384,38 +384,38 @@ impl QuillApp {
     pub(super) fn spawn_playback_tick(&mut self, cx: &mut Context<Self>) {
         if self.playback.tick.is_running() {
             // A new track on a paused tick: it plays now.
-            quill::wake::CHROME.poke();
+            oxi::wake::CHROME.poke();
             return;
         }
         // window-scope: the track is the screen's; the bar it moves is redrawn in every window.
         let task = self.spawn_screen(cx, async move |this, cx| {
             let mut wait = Some(PLAYBACK_TICK);
-            let mut seen = quill::wake::CHROME.epoch();
+            let mut seen = oxi::wake::CHROME.epoch();
             loop {
                 match wait {
                     Some(wait) => {
                         super::wake_wait::sleep_or_wake(
                             cx.background_executor(),
-                            &quill::wake::CHROME,
+                            &oxi::wake::CHROME,
                             seen,
                             wait,
                         )
                         .await
                     }
                     None => {
-                        let _ = quill::wake::CHROME.wait_since(seen).await;
+                        let _ = oxi::wake::CHROME.wait_since(seen).await;
                     }
                 }
                 // Read before the pass drains the media commands, so a key
                 // pushed after the drain still ends the next wait.
-                seen = quill::wake::CHROME.epoch();
+                seen = oxi::wake::CHROME.epoch();
                 let next = this
                     .update(cx, |this, cx| {
                         #[cfg(test)]
                         TICK_PASSES.with(|passes| passes.set(passes.get() + 1));
                         let active = this.active_playback_id().is_some();
                         if !active {
-                            quill::media_session::publish(None);
+                            oxi::media_session::publish(None);
                             return None;
                         }
                         // Media keys and the OS Now Playing widget.
@@ -425,7 +425,7 @@ impl QuillApp {
                             hook();
                         }
                         if this.active_playback_id().is_none() {
-                            quill::media_session::publish(None);
+                            oxi::media_session::publish(None);
                             return None;
                         }
                         // The sound is the authority on where the track
@@ -836,7 +836,7 @@ impl QuillApp {
                 .session
                 .loaded_message(chat_id, message_id)
                 .is_some_and(|message| message.self_destruct.is_some());
-            if timed || !quill::oxi::hides(quill::oxi::Hide::Read) {
+            if timed || !oxi::oxi::hides(oxi::oxi::Hide::Read) {
                 let _ = live.driver.open_voice_content(chat_id, message_id);
             }
             return;

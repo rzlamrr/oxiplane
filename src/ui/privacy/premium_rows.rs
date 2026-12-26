@@ -5,8 +5,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::ui::ai_compose::marked_link;
-use crate::ui::app::QuillApp;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::app::OxiApp;
+use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::assets::IconName;
@@ -15,12 +15,12 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::privacy::prefs::{
+use oxi::lang::{Key, keys, tr};
+use oxi::privacy::prefs::{
     last_seen_warning_due, last_seen_warning_seen, set_last_seen_warning_seen,
 };
-use quill::privacy::{PrivacyKeyState, PrivacyRuleDetail};
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::privacy::{PrivacyKeyState, PrivacyRuleDetail};
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 
 /// One "Subscribe to Telegram Premium" row and the note under it.
 pub(super) struct SubscribeRow {
@@ -52,7 +52,7 @@ pub(super) const VOICE_SUBSCRIBE: SubscribeRow = SubscribeRow {
 
 const VOICE_PREMIUM_REF: &str = "voice_restrictions_require_premium";
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn privacy_premium(&self) -> bool {
         self.session().is_some_and(|s| s.has_paid_premium())
     }
@@ -166,13 +166,13 @@ impl QuillApp {
     }
 
     fn build_last_seen_warning(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::LastSeenWarning, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::LastSeenWarning, |this, _, cx| {
                 this.dismiss_last_seen_warning(cx)
             });
         app.update(cx, |_, cx| {
@@ -221,7 +221,7 @@ crate::ui::shell::register_dialogs! {
     LastSeenWarning => DialogSpec::new(
         3796,
         |app| app.privacy.layer.last_seen_warning().is_some(),
-        QuillApp::build_last_seen_warning,
+        OxiApp::build_last_seen_warning,
     )
     .close(|app, _, cx| app.dismiss_last_seen_warning(cx)),
 }

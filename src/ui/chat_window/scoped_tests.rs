@@ -1,23 +1,23 @@
 //! Work started on one screen does not run on the next.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::AccountKey;
+use oxi::ids::AccountKey;
 use std::cell::Cell;
 use std::rc::Rc;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -27,7 +27,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn switch(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn switch(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.switch_account(&AccountKey("other".into()), "", window, cx);
     });
@@ -41,7 +41,7 @@ type Outcome = Rc<Cell<Option<bool>>>;
 /// Start a screen task that waits for `go`, then records whether its
 /// update ran.
 fn start_screen_task(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> (futures_channel::oneshot::Sender<()>, Outcome) {
     let (go, wait) = futures_channel::oneshot::channel::<()>();
@@ -88,7 +88,7 @@ fn an_app_task_runs_across_a_switch(cx: &mut TestAppContext) {
     let outcome: Outcome = Rc::default();
     let seen = outcome.clone();
     app.update(&mut vcx, |_, cx| {
-        QuillApp::spawn_app(cx, async move |this, cx| {
+        OxiApp::spawn_app(cx, async move |this, cx| {
             let _ = wait.await;
             seen.set(Some(this.update(cx, |_, _| ()).is_ok()));
         })

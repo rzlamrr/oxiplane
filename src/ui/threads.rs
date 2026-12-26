@@ -4,7 +4,7 @@
 //! post bar, the loading / error pane and navigation.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::history_state::ScrollGoal;
 use super::message_text::kit_avatar_element;
 use super::nested_click::SwallowPress;
@@ -17,16 +17,16 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::TopicId;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::state::{
+use oxi::ids::TopicId;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::{
     OlderEnd, Session, ThreadAsker, ThreadStatus, comments_bar_label, effective_preview,
     replies_link_label,
 };
-use quill::telegram::envelope::ChatKind;
-use quill::telegram::envelope::{MessageReplyInfo, MessageSender};
+use oxi::telegram::envelope::ChatKind;
+use oxi::telegram::envelope::{MessageReplyInfo, MessageSender};
 use std::path::PathBuf;
 
 /// Which wording and icon the bar under a message uses.
@@ -53,7 +53,7 @@ pub(super) fn reply_bar(
     info: &MessageReplyInfo,
     outgoing: bool,
     avatars: Vec<(String, Option<PathBuf>)>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let label = match kind {
         ReplyBarKind::Comments => comments_bar_label(info.reply_count),
@@ -121,7 +121,7 @@ pub(super) fn reply_bar(
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the comment / reply thread of a message: TDLib resolves it
     /// (`getMessageThread`), then the view moves to the thread's chat.
     pub(super) fn open_thread_view(
@@ -612,7 +612,7 @@ fn thread_asker_is_here(
 mod tests {
     use super::{ThreadAsker, thread_asker_is_here};
     use crate::ui::history_state::ScrollGoal;
-    use quill::ids::ChatId;
+    use oxi::ids::ChatId;
 
     #[test]
     fn a_goal_for_another_thread_is_dropped() {

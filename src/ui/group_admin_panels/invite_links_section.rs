@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::lean_buttons::{ghost_icon_button, ghost_text_button};
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Phase D3a: invite-link management section for the channel/group
     /// info panel. Shown only to admins who may manage links
     /// (`ChatSummary::can_invite_users`). Honest states: loading /
@@ -150,7 +150,7 @@ impl QuillApp {
         &self,
         chat_id: ChatId,
         index: usize,
-        link: quill::telegram::envelope::ParsedChatInviteLink,
+        link: oxi::telegram::envelope::ParsedChatInviteLink,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let name = if !link.name.is_empty() {

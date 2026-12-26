@@ -86,7 +86,7 @@ mod fallback_tests;
 
 /// tdesktop `Images::kReadBytesLimit` (lib_ui `ui/image/image_prepare.h`):
 /// bigger image files open in another app instead of the viewer.
-pub(crate) const READ_BYTES_LIMIT: i64 = quill::media_viewer::READ_BYTES_LIMIT;
+pub(crate) const READ_BYTES_LIMIT: i64 = oxi::media_viewer::READ_BYTES_LIMIT;
 
 /// tdesktop `Images::kReadMaxArea`: pictures with more pixels than this are
 /// not decoded at all.
@@ -288,7 +288,7 @@ fn platform(bytes: &[u8], size: DecodeSize) -> Result<image::RgbaImage, DecodeEr
     {
         macos::decode(bytes, size).or_else(|err| match err {
             DecodeError::TooLarge => Err(err),
-            // ImageIO reads HEIF and AVIF on every macOS Quill runs on;
+            // ImageIO reads HEIF and AVIF on every macOS Oxiplane runs on;
             // libheif (Homebrew) only helps on systems where it does not.
             _ => libheif::decode(bytes, size).map_err(|_| err),
         })
@@ -338,15 +338,15 @@ pub(crate) fn contained<T>(
     decode: impl FnOnce() -> Result<T, DecodeError>,
 ) -> Result<T, DecodeError> {
     // `run_guarded` also files the report as a caught panic, so a damaged
-    // file does not bring up "Quill closed unexpectedly" at the next launch.
-    quill::thread_guard::run_guarded(decode)
+    // file does not bring up "Oxiplane closed unexpectedly" at the next launch.
+    oxi::thread_guard::run_guarded(decode)
         .unwrap_or_else(|| Err(DecodeError::Failed("decoder panicked".into())))
 }
 
 /// A picture file's width and height from its header, without decoding it.
 /// `None` when the header cannot be read, or the reader panicked on it.
 pub(crate) fn dimensions(path: &Path) -> Option<(u32, u32)> {
-    quill::thread_guard::run_guarded(|| image::image_dimensions(path).ok()).flatten()
+    oxi::thread_guard::run_guarded(|| image::image_dimensions(path).ok()).flatten()
 }
 
 /// Undo premultiplied alpha in place (CoreGraphics and WIC hand pixels

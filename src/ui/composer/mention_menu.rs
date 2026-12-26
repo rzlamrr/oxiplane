@@ -4,7 +4,7 @@
 
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     /// The composer's `@` suggestions as `(user_id, name, username)`:
     /// group members matching the `@query` being typed.
     pub(in crate::ui) fn mention_menu_items(
@@ -44,7 +44,7 @@ impl QuillApp {
             // still shown from an earlier query must match it here
             // (tdesktop filters its members as the name grows).
             let current = search.query == typed
-                && matches!(search.members, quill::state::fetch::Fetch::Ready(_));
+                && matches!(search.members, oxi::state::fetch::Fetch::Ready(_));
             let wanted = typed.to_lowercase();
             for user in search.user_ids().iter().filter_map(|id| session.user(*id)) {
                 let matches = current
@@ -75,7 +75,7 @@ impl QuillApp {
             return None;
         }
         let text = input.value();
-        let token = quill::composer::mention_trigger(&text, caret.start)?;
+        let token = oxi::composer::mention_trigger(&text, caret.start)?;
         Some((token.range, token.query.to_string()))
     }
 

@@ -1,18 +1,18 @@
 //! Agent access's master switch while it is off: one row on Advanced, the
-//! only trace of agents anywhere in Quill. Turning it on brings back the
+//! only trace of agents anywhere in Oxiplane. Turning it on brings back the
 //! Agent access page and every agent surface and opens the page; turning
 //! it off on that page comes back here. The row reads
-//! `quill::agent::access::enabled` on each render, the one source of truth
+//! `oxi::agent::access::enabled` on each render, the one source of truth
 //! (`docs/decisions/agent-access.md`, "Master switch").
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use gpui_kit::*;
-use quill::agent::access;
-use quill::lang::{keys, tr};
-use quill::settings_catalog::{AGENT_SWITCH, Page};
+use oxi::agent::access;
+use oxi::lang::{keys, tr};
+use oxi::settings_catalog::{AGENT_SWITCH, Page};
 
-impl QuillApp {
+impl OxiApp {
     /// Advanced's "Agent access" row, shown only while access is off.
     pub(in crate::ui) fn agent_access_advanced_row(
         &self,
@@ -76,8 +76,8 @@ crate::ui::screenshot_demo::register_demos![
     // in the sidebar.
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-agent-off").setup(
         |app, _, cx| {
-            quill::fast_buttons::set_persistence(false);
-            quill::agent::access::set_enabled(false);
+            oxi::fast_buttons::set_persistence(false);
+            oxi::agent::access::set_enabled(false);
             app.demo_settings(Page::Advanced, cx);
         }
     ),

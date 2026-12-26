@@ -10,7 +10,7 @@ use crate::telegram::envelope::UsernameCheckResult;
 fn a_send_error_later_in_the_ingest_keeps_the_captured_answer() {
     let (_dir, mut driver, sender, sink, seq) = toggle_driver();
     driver.session.my_user_id = Some(7);
-    let extra = driver.check_username("quill").expect("sent");
+    let extra = driver.check_username("oxi").expect("sent");
     // A step that runs in every ingest and must send (it fails below):
     // the open supergroup's membership probe.
     let chat = r#"{"@type":"updateNewChat","chat":{"id":-1001,"title":"G","type":{"@type":"chatTypeSupergroup","supergroup_id":1,"is_channel":false}}}"#;
@@ -30,7 +30,7 @@ fn a_send_error_later_in_the_ingest_keeps_the_captured_answer() {
             .session
             .users_state
             .username_check
-            .verdict_for("quill"),
+            .verdict_for("oxi"),
         Some(UsernameCheckResult::Available),
         "the verdict is stashed before the failing step"
     );

@@ -16,17 +16,17 @@
 //! animation has downloaded and decoded.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::sticker_player::{HeadId, Part};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::emoji_interaction::EmojiEffect;
-use quill::ids::{AccountKey, ChatId, FileId, MessageId};
-use quill::lang::{keys, tr};
-use quill::power_saving;
-use quill::telegram::envelope::{StickerContent, StickerFormat, StickerItem};
+use oxi::clock::Instant;
+use oxi::emoji_interaction::EmojiEffect;
+use oxi::ids::{AccountKey, ChatId, FileId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::power_saving;
+use oxi::telegram::envelope::{StickerContent, StickerFormat, StickerItem};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
@@ -215,7 +215,7 @@ pub(super) fn wrap(
     message_id: i64,
     outgoing: bool,
     attachment: AnyElement,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let set_id = sticker.set_id;
     let premium = sticker.premium_animation().filter(|_| !pending);
@@ -298,7 +298,7 @@ fn effect_for(key: Key, animation: FileId) -> EmojiEffect {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A click on a Premium sticker: play its effect again, or show the
     /// hint while it still plays.
     pub(super) fn premium_sticker_clicked(
@@ -427,8 +427,8 @@ mod tests {
             Seen {
                 bounds: Bounds::new(point(px(0.), px(0.)), size(px(10.), px(10.))),
                 outgoing: false,
-                animation: quill::ids::FileId(1),
-                at: quill::clock::Instant::now(),
+                animation: oxi::ids::FileId(1),
+                at: oxi::clock::Instant::now(),
             },
         );
         notes.keep_shown(Some(&first), &[7]);

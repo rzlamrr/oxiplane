@@ -165,7 +165,7 @@ impl<S: JsonSender> ConnectDriver<S> {
                     return true;
                 }
                 let (made, receiver) = std::sync::mpsc::channel();
-                let spawned = crate::thread_guard::spawn_guarded("quill-resend", move || {
+                let spawned = crate::thread_guard::spawn_guarded("oxi-resend", move || {
                     // The job may have been cancelled: nobody listens then.
                     let _ = made.send(resend::make_uploads(ready));
                 });

@@ -3,8 +3,8 @@
 
 use super::*;
 use crate::ui::dialogs::InviteStage;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::state::DialogAnswer;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::state::DialogAnswer;
 
 /// The toast of a shared folder that was added, with the chats joined.
 pub(super) fn folder_added_note(folder: &str, joined: usize) -> StatusNote {
@@ -15,7 +15,7 @@ pub(super) fn folder_added_note(folder: &str, joined: usize) -> StatusNote {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// `addlist` link opened: show the box and check the link. A check that
     /// cannot be sent ends the box in the error, not in "Checking link...".
     pub(in crate::ui) fn open_folder_invite(&mut self, link: String, cx: &mut Context<Self>) {

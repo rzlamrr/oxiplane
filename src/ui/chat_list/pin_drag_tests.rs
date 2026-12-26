@@ -5,15 +5,15 @@
 //! the archive, end it unsaved, so its release never sends an order for a
 //! list the user cannot see.
 
-use crate::ui::app::{ChatListFilter, QuillApp};
+use crate::ui::app::{ChatListFilter, OxiApp};
 use crate::ui::chat_list_state::SidebarTab;
 use crate::ui::chat_row::PinnedChatDrag;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -23,19 +23,19 @@ fn frames(vcx: &mut VisualTestContext) {
 }
 
 /// The ready chat list with its first two main-list chats pinned; their ids.
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, Vec<i64>) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext, Vec<i64>) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     // A drag only runs in an active window: one that is not ends it.
     vcx.update(|window, _| window.activate_window());
@@ -63,7 +63,7 @@ fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext, Vec<i6
     (app, vcx, pinned)
 }
 
-fn drag(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64, y: f32) {
+fn drag(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: i64, y: f32) {
     app.update(vcx, |app, cx| {
         let drag = PinnedChatDrag {
             chat_id: ChatId(chat),
@@ -73,7 +73,7 @@ fn drag(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: i64, y: f32) 
     });
 }
 
-fn pinned_order(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
+fn pinned_order(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
     app.read_with(vcx, |app, _| {
         app.demo_session
             .as_ref()
@@ -262,7 +262,7 @@ fn a_press_during_the_release_slide_starts_its_drag_under_the_pointer(cx: &mut T
         app.chat_list.pin.held().map(|drag| {
             assert_eq!(drag.reorder.dragged(), second);
             drag.reorder
-                .offset(second, quill::clock::Instant::now(), true)
+                .offset(second, oxi::clock::Instant::now(), true)
         })
     });
     assert!(

@@ -5,7 +5,7 @@
 //! `selection_drag` and `shortcut_pack`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_ui_state::A11yFocus;
 use super::motion::{self, CheckOf};
 use super::select_check;
@@ -14,12 +14,12 @@ use crate::ui::vanish::Deletion;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::telegram::envelope::effective_content;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::telegram::envelope::effective_content;
 
 /// A history row's selection-mode decoration (see
-/// [`QuillApp::selection_row`]).
+/// [`OxiApp::selection_row`]).
 #[derive(Default)]
 pub(super) struct SelectionRow {
     pub(super) overlay: Option<AnyElement>,
@@ -29,7 +29,7 @@ pub(super) struct SelectionRow {
     pub(super) slide: f32,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The row a Shift+click or Shift+arrow range runs from: the selection's
     /// own, so it is gone with the selection.
     pub(super) fn selection_anchor(&self) -> Option<MessageId> {
@@ -69,7 +69,7 @@ impl QuillApp {
     /// (`0..=1`) and the top bar slide (`0..=1`). Asks the frame clock for
     /// frames while either moves. An inactive window snaps.
     pub(super) fn selection_motion(&self, chat_id: ChatId, cx: &mut Context<Self>) -> (f32, f32) {
-        let now = quill::clock::Instant::now();
+        let now = oxi::clock::Instant::now();
         // A drag that is about to select rows shows the mode already.
         let on = self.selection_visible_in(chat_id);
         let count = on.then(|| self.selection_shown_count(chat_id));
@@ -99,7 +99,7 @@ impl QuillApp {
                     check,
                     selected,
                     self.selection_animates(),
-                    quill::clock::Instant::now(),
+                    oxi::clock::Instant::now(),
                 )
             },
         )
@@ -272,7 +272,7 @@ impl QuillApp {
         let Some(draft) = self.share.forward.selection_mut() else {
             return;
         };
-        let room = quill::selection_pin::room_for(draft.count());
+        let room = oxi::selection_pin::room_for(draft.count());
         let fresh: Vec<_> = ids
             .into_iter()
             .filter(|id| !draft.contains(*id))
@@ -295,11 +295,11 @@ impl QuillApp {
             return;
         };
         let ids = self.loaded_selectable_ids(chat_id);
-        let span = quill::selection_pin::up_to(
+        let span = oxi::selection_pin::up_to(
             &ids,
             &draft.message_ids,
             message_id,
-            quill::selection_pin::room_for(draft.count()),
+            oxi::selection_pin::room_for(draft.count()),
         );
         // Albums on the way join whole (`changeSelectionAsGroup`).
         let span = self.with_whole_albums(chat_id, span);
@@ -318,8 +318,8 @@ impl QuillApp {
         };
         draft.from_chat_id == chat_id
             && !draft.contains(message_id)
-            && quill::selection_pin::room_for(draft.count()) > 0
-            && !quill::selection_pin::up_to(
+            && oxi::selection_pin::room_for(draft.count()) > 0
+            && !oxi::selection_pin::up_to(
                 &self.loaded_selectable_ids(chat_id),
                 &draft.message_ids,
                 message_id,
@@ -359,7 +359,7 @@ impl QuillApp {
     }
 
     /// The media messages of the selection, oldest first.
-    fn selected_media(&self) -> Vec<(MessageId, quill::message_menu::MediaTarget)> {
+    fn selected_media(&self) -> Vec<(MessageId, oxi::message_menu::MediaTarget)> {
         let Some(draft) = self.forward_draft() else {
             return Vec::new();
         };
@@ -371,7 +371,7 @@ impl QuillApp {
         ids.into_iter()
             .filter_map(|id| {
                 let message = messages.get(&id.0)?;
-                let target = quill::message_menu::media_target(effective_content(
+                let target = oxi::message_menu::media_target(effective_content(
                     &message.content,
                     message.ephemeral.as_ref(),
                 ))?;
@@ -386,7 +386,7 @@ impl QuillApp {
     }
 
     /// Files of the selected media that are not on disk yet.
-    pub(super) fn selection_missing_files(&self, chat_id: ChatId) -> Vec<quill::ids::FileId> {
+    pub(super) fn selection_missing_files(&self, chat_id: ChatId) -> Vec<oxi::ids::FileId> {
         if !self.selecting_in(chat_id) {
             return Vec::new();
         }
@@ -470,14 +470,14 @@ impl QuillApp {
         let mut ids = draft.message_ids.clone();
         ids.sort_by_key(|id| id.0);
         let messages: Vec<_> = ids.iter().filter_map(|id| shown.get(&id.0)).collect();
-        let body = |message: &quill::state::HistoryMessage| {
+        let body = |message: &oxi::state::HistoryMessage| {
             Self::message_copyable_text(effective_content(
                 &message.content,
                 message.ephemeral.as_ref(),
             ))
             .filter(|text| !text.is_empty())
             // Media without text reads as its kind ("Sticker", "Video"…).
-            .unwrap_or_else(|| quill::state::effective_preview(message))
+            .unwrap_or_else(|| oxi::state::effective_preview(message))
         };
         let text = match messages.as_slice() {
             [] => return None,
@@ -485,7 +485,7 @@ impl QuillApp {
             many => many
                 .iter()
                 .map(|message| {
-                    let date = quill::local_time::civil_local(i64::from(message.date));
+                    let date = oxi::local_time::civil_local(i64::from(message.date));
                     format!(
                         "[{:02}.{:02}.{:02} {:02}:{:02}] {}: {}",
                         date.day,
@@ -549,7 +549,7 @@ impl QuillApp {
         let revoke_label =
             (offer_revoke && !session.is_secret_chat(chat_id)).then(|| {
                 match session.chats.get(&chat_id.0).map(|chat| &chat.kind) {
-                    Some(quill::telegram::envelope::ChatKind::Private { user_id }) => session
+                    Some(oxi::telegram::envelope::ChatKind::Private { user_id }) => session
                         .user(user_id.0)
                         .map(|user| {
                             tr_with(

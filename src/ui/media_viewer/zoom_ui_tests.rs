@@ -3,17 +3,17 @@
 //! (Ctrl) + wheel still zooms continuously (needs the `demo-capture`
 //! feature for gpui-kit's test support).
 use super::wheel_ui_tests::{new_app, notch, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::ids::{FileId, MessageId};
-use quill::media_viewer::{ZoomLevels, wheel_zoom_factor};
-use quill::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
+use oxi::ids::{FileId, MessageId};
+use oxi::media_viewer::{ZoomLevels, wheel_zoom_factor};
+use oxi::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
 
 /// A photo larger than the window's media area: it fits between levels -1
 /// and 0.
 const WIDE: (i32, i32) = (1600, 1000);
 
-fn add_photo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64, size: (i32, i32)) {
+fn add_photo(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64, size: (i32, i32)) {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let history = session.histories.get_mut(&11).expect("history");
@@ -41,7 +41,7 @@ fn add_photo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64, size:
 
 /// Open photo `id` with the chat list focused, as after a click on a
 /// message, so the app's key bindings dispatch.
-fn open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64) {
+fn open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64) {
     super::wheel_ui_tests::open(app, vcx, id);
     app.update_in(vcx, |app, window, cx| window.focus(&app.focus_sidebar, cx));
     settle(vcx);
@@ -52,17 +52,17 @@ fn press(vcx: &mut VisualTestContext, keys: &str) {
     settle(vcx);
 }
 
-fn levels(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ZoomLevels {
+fn levels(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ZoomLevels {
     app.read_with(vcx, |app, _| app.viewer.zoom.levels.expect("a zoom ladder"))
 }
 
 /// The zoom against the photo's natural size.
-fn scale(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> f32 {
+fn scale(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> f32 {
     let fit = levels(app, vcx).fit();
     app.read_with(vcx, |app, _| app.viewer.zoom.zoom * fit)
 }
 
-fn label(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> i32 {
+fn label(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> i32 {
     app.read_with(vcx, |app, _| app.viewer.zoom.percent().round() as i32)
 }
 
@@ -144,7 +144,7 @@ fn primary_zero() -> &'static str {
     }
 }
 
-fn at_fit(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn at_fit(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.viewer.zoom.zoom == 1.0)
 }
 

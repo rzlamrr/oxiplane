@@ -4,17 +4,17 @@
 //! still and moves only when a test moves it.
 
 use super::reaction_chip_art::reaction_head;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::frames_over;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Bounds, Entity, Pixels, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::state::ReactionChoice;
-use quill::sticker_playback::player::DecodedFrames;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::ReactionChoice;
+use oxi::sticker_playback::player::DecodedFrames;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -35,7 +35,7 @@ pub(super) fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-pub(super) fn settle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn settle(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for _ in 0..3 {
         frames(vcx);
         app.read_with(vcx, |app, _| app.players.stickers.settle());
@@ -44,7 +44,7 @@ pub(super) fn settle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     frames(vcx);
 }
 
-pub(super) fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+pub(super) fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     open_with(cx, false)
 }
 
@@ -53,14 +53,14 @@ pub(super) fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestCont
 pub(super) fn open_with(
     cx: &mut TestAppContext,
     ticking: bool,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-reaction-chips");
     let handle = cx.open_window(size(px(1000.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         // One-second clips.
         for file in [CENTER_FILE, CUSTOM_FILE, 7_603, 7_605, 7_606, 7_607] {
             view.read(cx).players.stickers.set_fixture(
@@ -81,7 +81,7 @@ pub(super) fn open_with(
         } else {
             view.read(cx).players.stickers.freeze();
         }
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -94,7 +94,7 @@ pub(super) fn open_with(
     (app, vcx)
 }
 
-pub(super) fn play_for(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, by: Duration) {
+pub(super) fn play_for(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, by: Duration) {
     let step = Duration::from_millis(50);
     let mut left = by;
     while !left.is_zero() {
@@ -121,7 +121,7 @@ fn square(side: f32, bounds: Option<Bounds<Pixels>>) {
 /// The frame `head` of the standard reaction's clip is at, `None` before
 /// it started.
 fn position(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &VisualTestContext,
     message: i64,
     emoji: &str,
@@ -135,7 +135,7 @@ fn position(
     })
 }
 
-pub(super) fn add_thumb(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn add_thumb(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.toggle_reaction(
             CHAT,
@@ -198,9 +198,9 @@ fn an_added_reaction_plays_once_and_rests(cx: &mut TestAppContext) {
 fn a_reaction_from_someone_else_plays_when_it_arrives_unread(cx: &mut TestAppContext) {
     let (app, mut vcx) = open(cx);
     app.update(&mut vcx, |app, cx| {
-        let sink: Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
         let json = r#"{"@type":"updateMessageUnreadReactions","chat_id":11,"message_id":9601,"unread_reactions":[{"@type":"unreadReaction","type":{"@type":"reactionTypeEmoji","emoji":"✍"},"sender_id":{"@type":"messageSenderUser","user_id":11},"is_big":false}],"unread_reaction_count":1}"#;
-        let update = quill::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink)
+        let update = oxi::telegram::client::copy_and_parse(json, &app.demo_ui.seq, &sink)
             .expect("parses");
         app.demo_session.as_mut().expect("demo").apply(update);
         cx.notify();
@@ -216,7 +216,7 @@ fn a_custom_emoji_loops(cx: &mut TestAppContext) {
         crate::ui::sticker_player::Part::Chat,
         ("reaction-emoji", CUSTOM_ID),
     );
-    let at = |app: &Entity<QuillApp>, vcx: &VisualTestContext| {
+    let at = |app: &Entity<OxiApp>, vcx: &VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.players.stickers.head_progress(head, CUSTOM_FILE)
         })
@@ -280,7 +280,7 @@ fn a_still_custom_emoji_is_decoded_at_the_chip_size(cx: &mut TestAppContext) {
             .cloned()
             .expect("the demo custom emoji");
         let mut still = sticker;
-        still.format = quill::telegram::envelope::StickerFormat::Webp;
+        still.format = oxi::telegram::envelope::StickerFormat::Webp;
         app.demo_session
             .as_mut()
             .expect("demo")
@@ -299,8 +299,8 @@ fn a_still_custom_emoji_is_decoded_at_the_chip_size(cx: &mut TestAppContext) {
             r#"{{"@type":"updateFile","file":{}}}"#,
             crate::ui::demo::demo_file_json(CUSTOM_FILE, &path.to_string_lossy(), true)
         );
-        let sink: Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-        let update = quill::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
+        let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let update = oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
             .expect("parses");
         app.demo_session.as_mut().expect("demo").apply(update);
         cx.notify();
@@ -323,7 +323,7 @@ fn a_still_custom_emoji_is_decoded_at_the_chip_size(cx: &mut TestAppContext) {
 }
 
 /// Keep only `ids` in the chat, so nothing else on screen animates.
-pub(super) fn only(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, ids: &[i64]) {
+pub(super) fn only(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, ids: &[i64]) {
     app.update(vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo");
         if let Some(history) = session.histories.get_mut(&CHAT.0) {
@@ -335,7 +335,7 @@ pub(super) fn only(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, ids: &[i
 
 /// Draws of the animation layer over a second in an active window, once
 /// the chips have had time to come to rest.
-pub(super) fn layer_draws_at_rest(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> u32 {
+pub(super) fn layer_draws_at_rest(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> u32 {
     vcx.update(|window, _| window.activate_window());
     settle(app, vcx);
     let _ = frames_over(vcx, 1);
@@ -367,24 +367,24 @@ fn under_reduced_motion_no_chip_draws_on_ticks(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn with_animated_emoji_off_no_chip_draws_on_ticks(cx: &mut TestAppContext) {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let (app, mut vcx) = open_with(cx, true);
     only(&app, &mut vcx, &[MINE, CUSTOM, COUNTS]);
-    quill::power_saving::set(quill::power_saving::Flag::EmojiChat.bit());
+    oxi::power_saving::set(oxi::power_saving::Flag::EmojiChat.bit());
     assert_eq!(layer_draws_at_rest(&app, &mut vcx), 0);
     for name in ["reaction-art-9601-0", "reaction-art-9602-0"] {
         assert!(bounds(&mut vcx, name).is_some(), "{name} still drawn");
     }
 }
 
-fn open_in_main(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) {
+fn open_in_main(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| app.select_listed_chat(chat, window, cx));
     });
 }
 
 /// Leave the chat for long enough that every clip closes.
-fn leave_until_the_clips_close(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn leave_until_the_clips_close(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     open_in_main(app, vcx, ChatId(12));
     settle(app, vcx);
     assert!(bounds(vcx, "reaction-art-9601-0").is_none(), "left");
@@ -455,10 +455,10 @@ fn another_sizes_picture_is_not_kept_while_a_clip_opens(cx: &mut TestAppContext)
                 "still-test",
             );
             let ask = crate::ui::sticker_player::ViewAsk::sticker(
-                quill::ids::FileId(CENTER_FILE),
-                quill::telegram::envelope::StickerFormat::Tgs,
+                oxi::ids::FileId(CENTER_FILE),
+                oxi::telegram::envelope::StickerFormat::Tgs,
                 head,
-                quill::sticker_playback::player::PlayMode::At(Duration::ZERO),
+                oxi::sticker_playback::player::PlayMode::At(Duration::ZERO),
                 side,
             );
             app.sticker_still(ask, cx)

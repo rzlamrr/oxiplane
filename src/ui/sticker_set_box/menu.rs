@@ -1,10 +1,10 @@
 //! The set box's ⋯ menu and the owned set's "+" cell (tdesktop
 //! `StickerSetBox::prepare` menu and `Inner::paintAddCell`).
 use super::*;
-use quill::lang::{keys, tr};
-use quill::sticker_set_box::{AddEntry, STICKERS_BOT_LINK};
+use oxi::lang::{keys, tr};
+use oxi::sticker_set_box::{AddEntry, STICKERS_BOT_LINK};
 
-impl QuillApp {
+impl OxiApp {
     /// The ⋯ button: Share, Copy Link, then for the creator "Edit name"
     /// and "Reorder", Archive for an installed sticker set, and the
     /// creator's "Delete Pack" with a pointer to the @stickers bot.

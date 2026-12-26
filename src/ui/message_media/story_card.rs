@@ -9,10 +9,10 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr};
-use quill::service_text::{Seg, ServiceText};
-use quill::state::{StoryCardView, StoryPreview};
-use quill::story_viewer::StoryOpenScope;
+use oxi::lang::{keys, tr};
+use oxi::service_text::{Seg, ServiceText};
+use oxi::state::{StoryCardView, StoryPreview};
+use oxi::story_viewer::StoryOpenScope;
 
 /// Side of the round picture of a story mention (`st::storyMentionSize`).
 const MENTION_SIDE: f32 = 72.0;
@@ -20,7 +20,7 @@ const MENTION_SIDE: f32 = 72.0;
 /// First downloaded picture of a story preview inside the media roots.
 fn picture_path(
     preview: &StoryPreview,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     roots: &[PathBuf],
 ) -> Option<PathBuf> {
     preview.picture_ids.iter().find_map(|id| {
@@ -78,7 +78,7 @@ pub(in crate::ui) fn expired_mention_text(mention: &ServiceText, outgoing: bool)
     ServiceText { segs }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A press on a story message: the viewer opens on that story. An
     /// expired one only says so.
     pub(in crate::ui) fn open_message_story(
@@ -104,10 +104,10 @@ pub(in crate::ui) fn story_card(
     poster: ChatId,
     story_id: i32,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
     width_max: i32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let state = session.map_or(StoryCardView::Loading, |s| {
         s.story_card_state(poster.0, story_id)
@@ -220,9 +220,9 @@ pub(in crate::ui) fn story_mention_extras(
     poster: ChatId,
     story_id: i32,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let state = session?.story_card_state(poster.0, story_id);
     if state == StoryCardView::Expired {
@@ -235,7 +235,7 @@ pub(in crate::ui) fn story_mention_extras(
     let dims = preview.as_ref().map(|p| (p.width, p.height));
     // tdesktop draws the ring in both states: the unread gradient, or the
     // thinner muted outline once read (`StoryMention::draw`).
-    let ring = quill::story_ring::StoryRing {
+    let ring = oxi::story_ring::StoryRing {
         count: 1,
         unread: usize::from(session.is_some_and(|s| s.story_is_unread(poster.0, story_id))),
     };
@@ -301,8 +301,8 @@ pub(in crate::ui) fn story_mention_extras(
 #[cfg(test)]
 mod tests {
     use super::expired_mention_text;
-    use quill::service_text::{Seg, ServiceLink, ServiceText};
-    use quill::telegram::envelope::MessageSender;
+    use oxi::service_text::{Seg, ServiceLink, ServiceText};
+    use oxi::telegram::envelope::MessageSender;
 
     fn mention() -> ServiceText {
         ServiceText {

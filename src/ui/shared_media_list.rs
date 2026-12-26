@@ -4,7 +4,7 @@
 //! the tab from there.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::PressableDiv;
 use super::scroll_load::watch_scroll;
 use super::shared_media_grid_state::PageKey;
@@ -14,12 +14,12 @@ use gpui_kit::component::menu::ContextMenuExt as _;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{SharedMediaAction, SharedMediaTab, calendar_media, month_sections};
-use quill::text::LinkTarget;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{SharedMediaAction, SharedMediaTab, calendar_media, month_sections};
+use oxi::text::LinkTarget;
 
-impl QuillApp {
+impl OxiApp {
     /// The `Ready` body of a tab: items under their month headers.
     pub(super) fn shared_media_ready_list(
         &self,
@@ -208,7 +208,7 @@ impl QuillApp {
         let session = self.session()?;
         let day = session.media.shared_media.tab_at(tab)?.anchor_day?;
         let title =
-            quill::search_filters::YearMonth::of(quill::search_filters::local_midnight(day))
+            oxi::search_filters::YearMonth::of(oxi::search_filters::local_midnight(day))
                 .title();
         Some(
             div()
@@ -269,7 +269,7 @@ impl QuillApp {
                 )));
             }
         } else if let Some(session) = self.demo_session.as_mut() {
-            session.open_shared_media_calendar(quill::local_time::now_unix());
+            session.open_shared_media_calendar(oxi::local_time::now_unix());
         }
         cx.notify();
     }
@@ -278,14 +278,14 @@ impl QuillApp {
 /// A Music or Voice row's track: what a press on the row plays.
 #[derive(Clone, Copy)]
 pub(super) struct SharedTrack {
-    file: quill::ids::FileId,
+    file: oxi::ids::FileId,
     voice: bool,
     duration: f64,
 }
 
 impl SharedTrack {
-    pub(super) fn of(item: &quill::state::SharedMediaItem) -> Option<Self> {
-        use quill::state::SharedMediaMeta;
+    pub(super) fn of(item: &oxi::state::SharedMediaItem) -> Option<Self> {
+        use oxi::state::SharedMediaMeta;
         let (voice, duration) = match &item.meta {
             SharedMediaMeta::Music { duration, .. } => (false, *duration),
             SharedMediaMeta::Voice { duration, .. } => (true, *duration),
@@ -299,7 +299,7 @@ impl SharedTrack {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn press_shared_track(
         &mut self,
         chat: ChatId,

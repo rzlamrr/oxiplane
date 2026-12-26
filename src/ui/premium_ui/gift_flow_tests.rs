@@ -3,18 +3,18 @@
 //! "Buy a collectible by name" from the Send Gift box buys for that
 //! box's recipient, not the chat open behind it.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use gpui_kit::{TestAppContext, WindowHandle};
-use quill::gift_manage::GiftRecipient;
-use quill::ids::ChatId;
-use quill::premium_hub::gift_view::GiftForm;
-use quill::telegram::envelope::MessageSender;
+use oxi::gift_manage::GiftRecipient;
+use oxi::ids::ChatId;
+use oxi::premium_hub::gift_view::GiftForm;
+use oxi::telegram::envelope::MessageSender;
 
-fn demo(cx: &mut TestAppContext) -> WindowHandle<QuillApp> {
+fn demo(cx: &mut TestAppContext) -> WindowHandle<OxiApp> {
     cx.update(gpui_kit::init);
     cx.add_window(|window, cx| {
-        QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+        OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
     })
 }
 
@@ -29,7 +29,7 @@ fn another_gift_drops_the_first_gifts_upgrade_box(cx: &mut TestAppContext) {
             app.select_gift(Some("first".into()), cx);
             app.set_gift_form(Some(GiftForm::upgrade(true)), window, cx);
             let form =
-                |app: &mut QuillApp| app.hub_mut().and_then(|h| h.received.view.form().cloned());
+                |app: &mut OxiApp| app.hub_mut().and_then(|h| h.received.view.form().cloned());
             assert!(form(app).is_some(), "the box opens");
             app.select_gift(Some("first".into()), cx);
             assert!(form(app).is_some(), "the same gift keeps its box");
@@ -50,7 +50,7 @@ fn buy_by_name_from_send_gift_buys_for_its_recipient(cx: &mut TestAppContext) {
             if let Some(session) = app.demo_session.as_mut() {
                 session.open_chat(ChatId(11));
                 session.payments.gifts_manage.send =
-                    quill::gift_manage::SendGiftState::opened_for(GiftRecipient {
+                    oxi::gift_manage::SendGiftState::opened_for(GiftRecipient {
                         sender: MessageSender::User { user_id: 501 },
                         name: "Ada".into(),
                         is_self: false,
@@ -74,13 +74,13 @@ fn a_purchase_on_its_way_is_not_taken_over_by_another_chats_box(cx: &mut TestApp
     window
         .update(cx, |app, window, cx| {
             if let Some(session) = app.demo_session.as_mut() {
-                session.payments.marketplace_gift = Some(quill::marketplace::GiftPurchase {
+                session.payments.marketplace_gift = Some(oxi::marketplace::GiftPurchase {
                     chat_id: ChatId(501),
                     recipient: MessageSender::User { user_id: 501 },
                     recipient_name: "Ada".into(),
                     requested_name: "plush".into(),
-                    asked: quill::ids::RequestId(1),
-                    stage: quill::marketplace::GiftPurchaseStage::Loading(quill::ids::RequestId(1)),
+                    asked: oxi::ids::RequestId(1),
+                    stage: oxi::marketplace::GiftPurchaseStage::Loading(oxi::ids::RequestId(1)),
                 });
             }
             app.payments.marketplace.open_for(ChatId(501), false);
@@ -102,13 +102,13 @@ fn a_fresh_box_hides_the_purchase_of_an_earlier_one(cx: &mut TestAppContext) {
     window
         .update(cx, |app, window, cx| {
             if let Some(session) = app.demo_session.as_mut() {
-                session.payments.marketplace_gift = Some(quill::marketplace::GiftPurchase {
+                session.payments.marketplace_gift = Some(oxi::marketplace::GiftPurchase {
                     chat_id: ChatId(501),
                     recipient: MessageSender::User { user_id: 501 },
                     recipient_name: "Ada".into(),
                     requested_name: "plush".into(),
-                    asked: quill::ids::RequestId(1),
-                    stage: quill::marketplace::GiftPurchaseStage::Failed("old".into()),
+                    asked: oxi::ids::RequestId(1),
+                    stage: oxi::marketplace::GiftPurchaseStage::Failed("old".into()),
                 });
             }
             app.open_marketplace_for(Some(ChatId(501)), window, cx);

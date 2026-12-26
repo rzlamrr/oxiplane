@@ -13,19 +13,19 @@
 //! End move in it; Up and Down leave it; Enter and Space pick.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::sticker_player::{HeadId, Part, StickerView, ViewAsk};
 use super::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::power_saving;
-use quill::state::{HistoryMessage, ReactionChoice};
-use quill::sticker_playback::player::{PlayMode, Rest};
-use quill::telegram::envelope::StickerItem;
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::power_saving;
+use oxi::state::{HistoryMessage, ReactionChoice};
+use oxi::sticker_playback::player::{PlayMode, Rest};
+use oxi::telegram::envelope::StickerItem;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -253,7 +253,7 @@ struct CellArt {
     select: StickerItem,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the strip neither moves nor grows: reduced motion, "Animated
     /// emoji" in chats off, or power saving for reactions.
     fn strip_still(&self, cx: &App) -> bool {

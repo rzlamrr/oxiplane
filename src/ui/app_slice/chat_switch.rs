@@ -10,7 +10,7 @@
 //! The stage is the window's (`WindowSlices::chat_switch`, a
 //! `page_cross::PageStage`); the slot settles it before it draws.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::motion::interface_animations_off;
 use super::super::page_cross::CrossLook;
 use crate::ui::chrome::PageSwitch;
@@ -44,7 +44,7 @@ pub(in crate::ui) fn arriving(t: f32, _width: f32, _forward: bool) -> SnapshotDr
     SnapshotDraw::moved(point(px(SWITCH_TRAVEL * (1. - t)), px(0.))).faded(t)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The main window's conversation slot, crossing from the chat it drew
     /// last when the layout says so.
     pub(in crate::ui) fn chat_switch_slot(

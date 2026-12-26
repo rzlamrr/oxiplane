@@ -1,4 +1,4 @@
-//! Every glass look Quill draws, in one place. A surface names its role;
+//! Every glass look Oxiplane draws, in one place. A surface names its role;
 //! the optics (tint, frost, bend, rim, shadow) live here, so the whole app
 //! is tuned in this file.
 //!
@@ -6,7 +6,7 @@
 //! lightly blurred tint edge to edge, a thin band at the rim that bends
 //! the backdrop in, the kit's rim light and top sheen, and a fine line on
 //! dark glass. The constants below are the dials' references; the
-//! person's tuning dials (`quill::glass_tuning`) scale them, each by its
+//! person's tuning dials (`oxi::glass_tuning`) scale them, each by its
 //! share of its reference. The contrast test beside it holds the limits
 //! for the default dials
 //! (docs/decisions/glass-effects.md, "Recipes" and "Tuning").
@@ -17,8 +17,8 @@ use gpui_kit::{
     Hsla, LENS_DESIGN_HEIGHT, LensBend, LensBorder, LensDetail, LensMaterial, LensStyle, LensTune,
     Rgba, point, px,
 };
-use quill::glass::Glassiness;
-use quill::glass_tuning::{GlassDial, GlassTuning};
+use oxi::glass::Glassiness;
+use oxi::glass_tuning::{GlassDial, GlassTuning};
 
 /// What a surface is, which decides its look. The list is closed: a new
 /// glass surface needs a reason and a place in the budget.

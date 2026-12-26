@@ -7,7 +7,7 @@ use gpui_kit::component::chart::AreaChart;
 use gpui_kit::component::slider::{Slider, SliderState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::stat_chart::ChartKind;
+use oxi::stat_chart::ChartKind;
 
 /// Height of the small chart over the slider.
 const PREVIEW_HEIGHT: f32 = 32.;

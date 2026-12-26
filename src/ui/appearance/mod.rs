@@ -1,14 +1,14 @@
 //! Settings → Appearance slice: the dialog plus the load/save/apply
 //! funnel. Everything here is client-side — theme, auto-night, accent,
 //! wallpaper, message font size and bubble style live in
-//! `appearance_prefs.json` (see `quill::settings::AppearancePrefs`);
+//! `appearance_prefs.json` (see `oxi::settings::AppearancePrefs`);
 //! there is no TDLib setting for any of it. The exception is the
 //! Language section (slice parity:settings-language): its tag is the
 //! `system_language_code` sent in `setTdlibParameters`, persisted in
 //! `language_prefs.json` and applied on restart.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::chat_theme::{set_high_contrast, set_theme_mode};
 use super::pressable::PressableDiv;
 use super::synthetic::BubbleLook;
@@ -20,8 +20,8 @@ use gpui_kit::component::theme::{ActiveTheme, Theme, ThemeMode};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::settings::{
+use oxi::lang::{Key, keys, tr};
+use oxi::settings::{
     AccountPaths, AppearancePrefs, AutoNight, ChatPrefs, ThemeChoice, clamp_font_size,
     load_appearance_prefs, load_chat_prefs, save_appearance_prefs, save_chat_prefs,
 };
@@ -62,14 +62,14 @@ const WALLPAPER_PRESETS: &[(u32, Key)] = &[
     (0x141414, keys::Q_LEFTOVERS_WALLPAPER_NEAR_BLACK),
 ];
 
-impl QuillApp {
-    /// Closing the window keeps Quill running in the tray.
+impl OxiApp {
+    /// Closing the window keeps Oxiplane running in the tray.
     pub(crate) fn run_in_background(&self) -> bool {
         self.appearance.close_behavior.runs_in_background()
     }
     pub(super) fn open_settings_on(
         &mut self,
-        page: quill::settings_catalog::Page,
+        page: oxi::settings_catalog::Page,
         cx: &mut Context<Self>,
     ) {
         self.open_settings(Some(page), cx);
@@ -78,14 +78,14 @@ impl QuillApp {
     /// Shortcuts take keystrokes for rebinding only while their page is up.
     pub(super) fn keybinding_capture_active(&mut self) -> bool {
         let shown = self.settings.open()
-            && self.settings.page() == Some(quill::settings_catalog::Page::Shortcuts);
+            && self.settings.page() == Some(oxi::settings_catalog::Page::Shortcuts);
         self.preferences.keybinding.capture_active(shown)
     }
 
     /// Read-only check for whether shortcut capture is waiting while Shortcuts settings are open.
     pub(in crate::ui) fn keybinding_capture_waiting(&self) -> bool {
         self.settings.open()
-            && self.settings.page() == Some(quill::settings_catalog::Page::Shortcuts)
+            && self.settings.page() == Some(oxi::settings_catalog::Page::Shortcuts)
             && self.preferences.keybinding.waiting().is_some()
     }
 
@@ -94,30 +94,30 @@ impl QuillApp {
     /// lives outside every account's folder and survives removing one.
     pub(crate) fn appearance_paths() -> AccountPaths {
         #[cfg(test)]
-        return quill::settings::app_prefs_paths(&test_prefs::root());
+        return oxi::settings::app_prefs_paths(&test_prefs::root());
         #[cfg(not(test))]
         {
-            // `safe_app_root` has no `./quill-data` fallback (security: never
+            // `safe_app_root` has no `./oxi-data` fallback (security: never
             // scatter account state under the launch directory); without a
             // platform data dir the prefs fall back to the temp dir.
-            let root = quill::settings::safe_app_root().unwrap_or_else(|| {
+            let root = oxi::settings::safe_app_root().unwrap_or_else(|| {
                 #[cfg(target_arch = "wasm32")]
                 {
                     std::path::PathBuf::from("/wasm-appearance")
                 }
                 #[cfg(not(target_arch = "wasm32"))]
                 {
-                    std::env::temp_dir().join("quill-appearance")
+                    std::env::temp_dir().join("oxi-appearance")
                 }
             });
-            quill::settings::app_prefs_paths(&root)
+            oxi::settings::app_prefs_paths(&root)
         }
     }
 
     /// Load persisted prefs (defaults when the file is missing/corrupt).
     pub(crate) fn load_appearance() -> AppearancePrefs {
         let prefs = load_appearance_prefs(&Self::appearance_paths());
-        quill::tray::monochrome::set_monochrome(prefs.tray_icon_monochrome);
+        oxi::tray::monochrome::set_monochrome(prefs.tray_icon_monochrome);
         prefs
     }
 
@@ -142,12 +142,12 @@ impl QuillApp {
         // with night mode); high contrast keeps its own palette.
         let night = hc || self.night_mode_now(cx);
         let (theme_id, palette) = self.resolve_app_theme(night, cx);
-        // Quill Light and Quill Dark (and high contrast) are drawn by the
+        // Oxiplane Light and Oxiplane Dark (and high contrast) are drawn by the
         // token pairs: no palette is installed for them.
         let painted = !hc
             && !theme_id
                 .builtin()
-                .is_some_and(quill::app_theme::BuiltinTheme::is_quill);
+                .is_some_and(oxi::app_theme::BuiltinTheme::is_oxi);
         let dark = hc || palette.is_dark();
         let mode = if dark {
             ThemeMode::Dark
@@ -157,15 +157,15 @@ impl QuillApp {
         // Power saving: the switches gate animations as they are drawn; the
         // interface-animations one also folds into GPUI's reduced motion.
         #[cfg(test)]
-        quill::power_saving::isolate_for_tests();
-        quill::power_saving::set(self.appearance.power_saving);
-        let ignored_before = quill::battery_saving::ignored();
-        quill::battery_saving::set_ignore(self.appearance.battery_saver.ignores());
+        oxi::power_saving::isolate_for_tests();
+        oxi::power_saving::set(self.appearance.power_saving);
+        let ignored_before = oxi::battery_saving::ignored();
+        oxi::battery_saving::set_ignore(self.appearance.battery_saver.ignores());
         if ignored_before != self.appearance.battery_saver.ignores() {
             // The probe task parks while the switch is off.
-            quill::wake::BATTERY.poke();
+            oxi::wake::BATTERY.poke();
         }
-        quill::battery_saving::apply();
+        oxi::battery_saving::apply();
         cx.set_low_power_frame_cap(!self.appearance.battery_saver.ignores());
         if self.demo_session.is_none() {
             super::battery_watch::watch(cx);
@@ -180,8 +180,8 @@ impl QuillApp {
             hc || super::chat_theme::high_contrast(),
             cx,
         );
-        // Quill's themes and high contrast take the single accent of old.
-        let accent = quill::system_accent::effective(
+        // Oxiplane's themes and high contrast take the single accent of old.
+        let accent = oxi::system_accent::effective(
             self.appearance.accent_rgb,
             self.appearance.system_accent,
             self.preferences.system_accent.color(),
@@ -215,7 +215,7 @@ impl QuillApp {
                 super::app_theme::kit_colors::apply(colors, &palette);
             } else {
                 if !hc {
-                    super::app_theme::kit_colors::apply_quill(colors, &palette);
+                    super::app_theme::kit_colors::apply_oxi(colors, &palette);
                 }
                 // Primary buttons draw from their own tokens: point them at
                 // the accent too, or Send and other primary actions stay
@@ -259,11 +259,11 @@ impl QuillApp {
         self.set_appearance(cx, |appearance| {
             appearance.theme = ThemeChoice::Dark;
             appearance.auto_night = AutoNight::Off;
-            appearance.layout = quill::layout_style::LayoutStyle::Floating;
-            appearance.density = quill::density::Density::Compact;
-            appearance.material = quill::glass::Material::Glass;
+            appearance.layout = oxi::layout_style::LayoutStyle::Floating;
+            appearance.density = oxi::density::Density::Compact;
+            appearance.material = oxi::glass::Material::Glass;
             appearance.glassiness =
-                quill::glass::GlassCoverage::Notch(quill::glass::Glassiness::Full);
+                oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
             appearance.font_family = "Inter".into();
         });
     }
@@ -273,9 +273,9 @@ impl QuillApp {
     pub(crate) fn set_floating_layout(&mut self, floating: bool, cx: &mut Context<Self>) {
         self.set_appearance(cx, |appearance| {
             appearance.layout = if floating {
-                quill::layout_style::LayoutStyle::Floating
+                oxi::layout_style::LayoutStyle::Floating
             } else {
-                quill::layout_style::LayoutStyle::Classic
+                oxi::layout_style::LayoutStyle::Classic
             };
         });
     }
@@ -299,17 +299,17 @@ impl QuillApp {
         let (app, tray, picture) = &icons;
         let picture_changed = self.appearance.app_icon_custom != *picture;
         if self.appearance.app_icon != *app
-            || (picture_changed && self.appearance.app_icon == quill::app_icon::AppIcon::Custom)
+            || (picture_changed && self.appearance.app_icon == oxi::app_icon::AppIcon::Custom)
         {
-            quill::app_icon::apply(app_icon_row::app_icon_artwork(&self.appearance));
+            oxi::app_icon::apply(app_icon_row::app_icon_artwork(&self.appearance));
         }
         if self.appearance.tray_icon != *tray
-            || (picture_changed && self.appearance.tray_icon == quill::app_icon::AppIcon::Custom)
+            || (picture_changed && self.appearance.tray_icon == oxi::app_icon::AppIcon::Custom)
         {
-            quill::app_icon::apply_tray(&app_icon_row::tray_icon_artwork(&self.appearance));
+            oxi::app_icon::apply_tray(&app_icon_row::tray_icon_artwork(&self.appearance));
         }
-        quill::tray::set_tray_enabled(self.appearance.work_mode.has_tray());
-        quill::tray::monochrome::set_monochrome(self.appearance.tray_icon_monochrome);
+        oxi::tray::set_tray_enabled(self.appearance.work_mode.has_tray());
+        oxi::tray::monochrome::set_monochrome(self.appearance.tray_icon_monochrome);
         if (!self.appearance.show_title_bar || !self.appearance.show_menu_bar)
             && self.menu_bar.read(cx).is_active()
         {
@@ -363,7 +363,7 @@ impl QuillApp {
         // the chat composers, every window's (other inputs always submit
         // on Enter). A chat window built its composer with the mode then
         // in force.
-        let submit = self.chat_prefs.send_key_mode == quill::composer::SendKeyMode::Enter;
+        let submit = self.chat_prefs.send_key_mode == oxi::composer::SendKeyMode::Enter;
         self.in_every_window(cx, |app, cx| {
             app.composer.update(cx, |input, cx| {
                 input.set_submit_on_enter(submit, cx);
@@ -497,7 +497,7 @@ impl QuillApp {
         label: impl Into<SharedString>,
         selected: bool,
         cx: &mut Context<Self>,
-        on_click: impl Fn(&mut QuillApp, &mut Context<QuillApp>) + 'static,
+        on_click: impl Fn(&mut OxiApp, &mut Context<OxiApp>) + 'static,
     ) -> AnyElement {
         let theme = cx.theme();
         let label = label.into();
@@ -531,7 +531,7 @@ impl QuillApp {
         name: &str,
         selected: bool,
         cx: &mut Context<Self>,
-        on_click: impl Fn(&mut QuillApp, &mut Context<QuillApp>) + 'static,
+        on_click: impl Fn(&mut OxiApp, &mut Context<OxiApp>) + 'static,
     ) -> AnyElement {
         use gpui_kit::TestSupportExt;
         let id: SharedString = id.into();
@@ -621,7 +621,7 @@ impl QuillApp {
         // Tray-dependent switches only exist while a tray icon does:
         // a hidden window with no tray to reopen it from would
         // strand the user (Linux without a StatusNotifier host).
-        let tray = quill::tray::tray_setting_switches(
+        let tray = oxi::tray::tray_setting_switches(
             tray_available,
             this.appearance.work_mode.has_tray(),
         );
@@ -633,10 +633,10 @@ impl QuillApp {
                     this.appearance_toggle_section(
                         cx,
                         tr(keys::Q_PREFS_START_IN_TRAY),
-                        tr(keys::Q_PREFS_OPEN_QUILL_FROM_ITS_TRAY),
+                        tr(keys::Q_PREFS_OPEN_OXI_FROM_ITS_TRAY),
                         Switch::new("general-start-in-tray")
                             .checked(this.appearance.start_in_tray)
-                            .accessibility_label(tr(keys::Q_PREFS_START_QUILL_IN_THE_SYSTEM))
+                            .accessibility_label(tr(keys::Q_PREFS_START_OXI_IN_THE_SYSTEM))
                             .on_click(cx.listener(|this, &on, _, cx| {
                                 this.set_appearance(cx, |a| a.start_in_tray = on)
                             }))
@@ -683,7 +683,7 @@ impl QuillApp {
         })
     }
 
-    /// Whether Quill draws its in-window title bar. Always true on macOS,
+    /// Whether Oxiplane draws its in-window title bar. Always true on macOS,
     /// where the traffic lights sit in that strip; on Linux and Windows it
     /// follows Settings > System "Show title bar".
     pub(in crate::ui) fn shows_title_bar(&self) -> bool {
@@ -745,10 +745,10 @@ impl QuillApp {
             .children([
                 Radio::new("appearance-close-background")
                     .label(tr(keys::SETTINGS_RUN_IN_BACKGROUND)),
-                Radio::new("appearance-close-quit").label(tr(keys::Q_PREFS_QUIT_QUILL)),
+                Radio::new("appearance-close-quit").label(tr(keys::Q_PREFS_QUIT_OXI)),
             ])
             .on_click(cx.listener(|this, &ix, _, cx| {
-                use quill::tray::close_behavior::CloseBehavior;
+                use oxi::tray::close_behavior::CloseBehavior;
                 this.set_appearance(cx, |a| {
                     a.close_behavior = if ix == 0 {
                         CloseBehavior::RunInBackground
@@ -757,7 +757,7 @@ impl QuillApp {
                     };
                 });
             }));
-        let hint = tr(keys::Q_PREFS_QUILL_KEEPS_RUNNING_AND_REOPENS);
+        let hint = tr(keys::Q_PREFS_OXI_KEEPS_RUNNING_AND_REOPENS);
         self.appearance_section(
             cx,
             tr(keys::Q_PREFS_WHEN_THE_WINDOW_IS_CLOSED),

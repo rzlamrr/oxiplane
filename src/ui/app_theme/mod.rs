@@ -1,6 +1,6 @@
 //! App themes in the UI (tdesktop `settings_chat.cpp` theme chooser,
 //! `window_theme.cpp`, `window_theme_editor*.cpp`): which theme is shown,
-//! the palette installed for Quill's tokens and the kit, the defaults the
+//! the palette installed for Oxiplane's tokens and the kit, the defaults the
 //! theme gives chats (outgoing bubbles, the chat background), the chooser
 //! in Settings → Appearance and the palette editor.
 //!
@@ -19,22 +19,22 @@ mod omarchy;
 mod omarchy_demo;
 mod reads;
 
-use super::QuillApp;
+use super::OxiApp;
 use crate::ui::image_decode::{DecodeSize, decode_image};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::app_theme::{
+use oxi::app_theme::{
     BuiltinTheme, Palette, PaletteKey, ThemeBackground, ThemeFile, ThemeId, custom_palette, store,
 };
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::{BackgroundFill, ThemeSettings};
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::{BackgroundFill, ThemeSettings};
 use std::path::PathBuf;
 
-/// The installed palette Quill's tokens read. One per process; one per
+/// The installed palette Oxiplane's tokens read. One per process; one per
 /// thread in tests, like the light/dark flag (`chat_theme`).
 #[cfg(not(test))]
 mod installed_state {
-    use quill::app_theme::PaletteKey;
+    use oxi::app_theme::PaletteKey;
     use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
     static ACTIVE: AtomicBool = AtomicBool::new(false);
@@ -65,7 +65,7 @@ mod installed_state {
 
 #[cfg(test)]
 mod installed_state {
-    use quill::app_theme::PaletteKey;
+    use oxi::app_theme::PaletteKey;
     use std::cell::Cell;
 
     thread_local! {
@@ -113,7 +113,7 @@ impl ChatDefaults {
     fn from_palette(palette: &Palette) -> Self {
         let out = palette.rgb(PaletteKey::MsgOutBg);
         let fg = palette.rgb(PaletteKey::WindowFg);
-        let text_rgb = (quill::theme_colorize::contrast(fg, out) >= quill::theme_colorize::WCAG_AA)
+        let text_rgb = (oxi::theme_colorize::contrast(fg, out) >= oxi::theme_colorize::WCAG_AA)
             .then_some(fg);
         Self {
             settings: ThemeSettings {
@@ -122,7 +122,7 @@ impl ChatDefaults {
                 outgoing_fill: Some(BackgroundFill::Solid(out)),
                 outgoing_accent_color: Some(palette.rgb(PaletteKey::MsgOutServiceFg)),
             },
-            dark: quill::theme_colorize::Hsl::of(out).lightness < 0.5,
+            dark: oxi::theme_colorize::Hsl::of(out).lightness < 0.5,
             text_rgb,
             background: palette.background.clone(),
         }
@@ -247,7 +247,7 @@ impl AppThemeUi {
 /// a decoded image.
 fn image_color(file: &ThemeFile) -> Option<u32> {
     let image = file.background.as_ref()?;
-    if let Some(rgb) = quill::app_theme::png::solid_color(&image.bytes) {
+    if let Some(rgb) = oxi::app_theme::png::solid_color(&image.bytes) {
         return Some(rgb);
     }
     let decoded = decode_image(&image.bytes, None, DecodeSize::FULL).ok()?;
@@ -263,7 +263,7 @@ pub(crate) fn file_palette(file: &ThemeFile) -> Palette {
     custom_palette(file, image_color(file))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The folder custom themes are stored in.
     pub(crate) fn themes_dir() -> PathBuf {
         store::themes_dir(&Self::appearance_paths().root)
@@ -272,7 +272,7 @@ impl QuillApp {
     /// Whether night mode is on now: the manual choice, or auto-night
     /// (the OS appearance, or the scheduled window) while it is enabled.
     pub(crate) fn night_mode_now(&self, cx: &App) -> bool {
-        use quill::settings::{AutoNight, ThemeChoice, local_minutes_since_midnight, night_active};
+        use oxi::settings::{AutoNight, ThemeChoice, local_minutes_since_midnight, night_active};
         match self.appearance.auto_night {
             AutoNight::Off => self.appearance.theme != ThemeChoice::Light,
             // On Linux without a desktop portal this reports Light; the mode
@@ -335,7 +335,7 @@ impl QuillApp {
                 } else {
                     ThemeId::default_day()
                 };
-                let theme = fallback.builtin().unwrap_or(BuiltinTheme::QuillLight);
+                let theme = fallback.builtin().unwrap_or(BuiltinTheme::OxiLight);
                 (
                     fallback,
                     theme.palette_with_accent(self.theme_accent(theme)),
@@ -345,9 +345,9 @@ impl QuillApp {
     }
 
     /// Record the applied theme (`None` under high contrast). When
-    /// `painted`, its palette drives Quill's tokens and chats get its
-    /// defaults; Quill Light and Quill Dark are not painted, so they look
-    /// exactly as Quill did before themes (token pairs, kit colours, accent
+    /// `painted`, its palette drives Oxiplane's tokens and chats get its
+    /// defaults; Oxiplane Light and Oxiplane Dark are not painted, so they look
+    /// exactly as Oxiplane did before themes (token pairs, kit colours, accent
     /// bubbles, no theme wallpaper).
     pub(crate) fn install_app_theme(&mut self, applied: Option<(ThemeId, Palette)>, painted: bool) {
         let painted = applied.as_ref().filter(|_| painted).map(|(_, p)| p);
@@ -399,7 +399,7 @@ impl QuillApp {
     /// auto-night would switch straight back, it is turned off, as
     /// tdesktop's "Disable" answer to its auto-night warning does.
     pub(crate) fn choose_app_theme(&mut self, id: ThemeId, night: bool, cx: &mut Context<Self>) {
-        use quill::settings::AutoNight;
+        use oxi::settings::AutoNight;
         let auto_disagrees =
             self.appearance.auto_night != AutoNight::Off && self.night_mode_now(cx) != night;
         if auto_disagrees {
@@ -409,7 +409,7 @@ impl QuillApp {
     }
 
     /// tdesktop's accent circles: `accent` (0xRRGGBB) for the built-in
-    /// `theme`; turns "System accent color" off. Quill's two themes share
+    /// `theme`; turns "System accent color" off. Oxiplane's two themes share
     /// the single accent they always had, and their own accent is stored
     /// as "default".
     pub(crate) fn set_theme_accent(
@@ -419,7 +419,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         self.set_appearance(cx, |a| {
-            if theme.is_quill() {
+            if theme.is_oxi() {
                 a.accent_rgb = if accent == theme.accent() { 0 } else { accent };
             } else {
                 a.theme_accents.insert(theme.id().to_string(), accent);
@@ -441,7 +441,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::ChatDefaults;
-    use quill::app_theme::BuiltinTheme;
+    use oxi::app_theme::BuiltinTheme;
 
     #[test]
     fn chat_defaults_come_from_the_outgoing_keys() {
@@ -456,10 +456,10 @@ mod tests {
         // Custom muted foreground stays on outgoing bubbles when AA-readable,
         // and falls back to None when contrast is too low.
         let mut custom = BuiltinTheme::Tinted.palette();
-        custom.set(quill::app_theme::PaletteKey::MsgOutBg, 0x2f215eff);
-        custom.set(quill::app_theme::PaletteKey::WindowFg, 0xc2c2cfff);
+        custom.set(oxi::app_theme::PaletteKey::MsgOutBg, 0x2f215eff);
+        custom.set(oxi::app_theme::PaletteKey::WindowFg, 0xc2c2cfff);
         assert_eq!(ChatDefaults::from_palette(&custom).text_rgb, Some(0xc2c2cf));
-        custom.set(quill::app_theme::PaletteKey::WindowFg, 0x3a3066ff);
+        custom.set(oxi::app_theme::PaletteKey::WindowFg, 0x3a3066ff);
         assert_eq!(ChatDefaults::from_palette(&custom).text_rgb, None);
     }
 }

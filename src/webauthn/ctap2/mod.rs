@@ -21,7 +21,7 @@ mod tests;
 pub use ctaphid::{Channel, Control, HidDevice, HidError};
 pub use info::Info;
 
-/// CTAP2 status codes Quill tells apart (CTAP 2.1 section 8.2).
+/// CTAP2 status codes Oxiplane tells apart (CTAP 2.1 section 8.2).
 pub mod status {
     pub const OK: u8 = 0x00;
     pub const INVALID_COMMAND: u8 = 0x01;

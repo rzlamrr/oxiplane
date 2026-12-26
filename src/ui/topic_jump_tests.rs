@@ -5,17 +5,17 @@
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
-use crate::ui::shell::QuillShell;
+use crate::ui::app::OxiApp;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext as _, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::connect::{LiveConnect, prepare_connect};
-use quill::credentials::TelegramCredentials;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{AccountKey, ChatId, FileId, MessageId};
-use quill::platform::MemorySecretStore;
-use quill::state::SharedMediaTab;
-use quill::telegram::client::copy_and_parse;
+use oxi::connect::{LiveConnect, prepare_connect};
+use oxi::credentials::TelegramCredentials;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{AccountKey, ChatId, FileId, MessageId};
+use oxi::platform::MemorySecretStore;
+use oxi::state::SharedMediaTab;
+use oxi::telegram::client::copy_and_parse;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
@@ -95,9 +95,9 @@ fn topic(id: i32, name: &str) -> Value {
 }
 
 pub(crate) struct Forum {
-    pub(crate) app: Entity<QuillApp>,
+    pub(crate) app: Entity<OxiApp>,
     pub(crate) vcx: VisualTestContext,
-    answers: std::sync::mpsc::Sender<quill::telegram::client::OwnedEnvelope>,
+    answers: std::sync::mpsc::Sender<oxi::telegram::client::OwnedEnvelope>,
     seq: AtomicU64,
     sink: Arc<dyn DiagnosticSink>,
     served: usize,
@@ -137,18 +137,18 @@ impl Forum {
         let slot_in = slot.clone();
         let demo = crate::ui::screenshot_demo::ScreenshotDemo::named("ready-chats");
         let handle = cx.open_window(size(px(1500.), px(800.)), move |window, cx| {
-            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             *slot_in.borrow_mut() = Some(view.clone());
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+        let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
         let mut vcx = VisualTestContext::from_window(handle.into(), cx);
         // The reporter looks at the window: an inactive one redraws late.
         vcx.update(|window, _| window.activate_window());
         vcx.run_until_parked();
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
-        let dir = quill::scratch::unique_dir("quill-topic-jump");
+        let dir = oxi::scratch::unique_dir("oxi-topic-jump");
         let credentials = TelegramCredentials {
             api_id: 99,
             api_hash: "unit-test-hash-not-for-network".into(),
@@ -265,7 +265,7 @@ impl Forum {
 
     pub(crate) fn update<R>(
         &mut self,
-        f: impl FnOnce(&mut QuillApp, &mut gpui_kit::Window, &mut gpui_kit::Context<QuillApp>) -> R,
+        f: impl FnOnce(&mut OxiApp, &mut gpui_kit::Window, &mut gpui_kit::Context<OxiApp>) -> R,
     ) -> R {
         let out = self.app.update_in(&mut self.vcx, f);
         self.serve();
@@ -431,7 +431,7 @@ fn go_to_from_gallery(forum: &mut Forum, tab: SharedMediaTab, id: i64) {
     forum.open_group_media(tab);
     forum.update(|app, window, cx| {
         app.shared_media_menu_action(
-            quill::state::MediaMenuItem::GoToMessage,
+            oxi::state::MediaMenuItem::GoToMessage,
             MessageId(id),
             FileId(id as i32),
             window,
@@ -476,7 +476,7 @@ fn gallery_go_to_message_opens_another_topic(cx: &mut TestAppContext) {
             .as_mut()
             .expect("live")
             .driver
-            .set_panel_scope(quill::state::PanelScope::WholeChat);
+            .set_panel_scope(oxi::state::PanelScope::WholeChat);
         cx.notify();
     });
     go_to_from_gallery(&mut forum, SharedMediaTab::Gifs, 1_002);
@@ -555,7 +555,7 @@ fn the_mention_button_of_a_topic_scrolls_to_its_mention(cx: &mut TestAppContext)
     assert_eq!(corner_counts(&mut forum), (0, 0, 0), "no button in Talk");
     forum.open_topic(PHOTOS);
     assert_eq!(corner_counts(&mut forum), (1, 0, 0));
-    forum.update(|app, _, cx| app.jump_to_unread_marker(quill::state::UnreadJumpKind::Mention, cx));
+    forum.update(|app, _, cx| app.jump_to_unread_marker(oxi::state::UnreadJumpKind::Mention, cx));
     forum.assert_shows(PHOTOS, OLD_PHOTO + 3);
 }
 
@@ -661,7 +661,7 @@ fn the_mention_button_scrolls_the_one_list_to_the_mention(cx: &mut TestAppContex
     );
     forum.open_forum();
     assert_eq!(corner_counts(&mut forum), (1, 0, 0));
-    forum.update(|app, _, cx| app.jump_to_unread_marker(quill::state::UnreadJumpKind::Mention, cx));
+    forum.update(|app, _, cx| app.jump_to_unread_marker(oxi::state::UnreadJumpKind::Mention, cx));
     assert_in_the_list(&mut forum, OLD_PHOTO + 3);
 }
 
@@ -778,7 +778,7 @@ fn a_refused_jump_keeps_the_messages_and_says_so(cx: &mut TestAppContext) {
     assert_eq!(rows, before);
     assert_eq!(
         note,
-        quill::lang::tr(quill::lang::keys::Q_CHAT_THIS_MESSAGE_IS_UNAVAILABLE)
+        oxi::lang::tr(oxi::lang::keys::Q_CHAT_THIS_MESSAGE_IS_UNAVAILABLE)
     );
 }
 

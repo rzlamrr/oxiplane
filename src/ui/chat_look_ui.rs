@@ -10,10 +10,10 @@
 //! (`setChatBackground.only_for_self`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::bubble_theme::{OutgoingFill, outgoing_bubble_color};
 use super::pressable::action_row;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::wallpaper::{paint_wallpaper, session_wallpaper};
 use super::wallpaper_cache::Slot;
 use crate::ui::status_note::StatusNote;
@@ -24,8 +24,8 @@ use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
 use std::path::{Path, PathBuf};
 
 mod apply;
@@ -131,7 +131,7 @@ pub(super) fn plan_changes(
 }
 
 /// The chat's own wallpaper id and dimming.
-pub(super) fn own_wallpaper(session: &quill::state::Session, chat_id: i64) -> Option<(i64, i32)> {
+pub(super) fn own_wallpaper(session: &oxi::state::Session, chat_id: i64) -> Option<(i64, i32)> {
     session
         .chats_state
         .chat_backgrounds
@@ -147,7 +147,7 @@ pub(super) fn is_wallpaper_image(path: &Path) -> bool {
         .is_some_and(|e| matches!(e.as_str(), "jpg" | "jpeg" | "png" | "webp"))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the picker for a private chat.
     pub(super) fn open_chat_look_dialog(&mut self, chat_id: i64, cx: &mut Context<Self>) {
         let Some(session) = self.session() else {
@@ -360,7 +360,7 @@ impl QuillApp {
                                 if let Some(background) = found {
                                     session.set_chat_background(
                                         chat_id,
-                                        Some(quill::telegram::envelope::ChatBackground {
+                                        Some(oxi::telegram::envelope::ChatBackground {
                                             background,
                                             dark_theme_dimming: dimming,
                                         }),
@@ -645,13 +645,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_chat_look_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ChatLook, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ChatLook, |this, _, cx| {
                 this.close_chat_look_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -856,7 +856,7 @@ crate::ui::shell::register_dialogs! {
     ChatLook => DialogSpec::new(
         2100,
         |app| app.dialogs.chat_look_dialog.is_some(),
-        QuillApp::build_chat_look_dialog,
+        OxiApp::build_chat_look_dialog,
     )
     .close(|app, _, cx| app.close_chat_look_dialog(cx)),
 }

@@ -25,7 +25,7 @@ const MAX_QUEUED: usize = 8;
 /// Hosts whose `http(s)` links Telegram treats as its own.
 const WEB_HOSTS: [&str; 3] = ["t.me", "telegram.me", "telegram.dog"];
 
-/// Normalizes one external string into a link Quill may act on, or `None`.
+/// Normalizes one external string into a link Oxiplane may act on, or `None`.
 ///
 /// Accepts `tg://…` (and the `tg:…` shorthand, rewritten to `tg://…`) and
 /// `http(s)://t.me|telegram.me|telegram.dog/<path>`. Rejects anything with
@@ -95,7 +95,7 @@ pub struct ActivationAsk {
 struct Inbox {
     links: VecDeque<String>,
     activation: Option<ActivationAsk>,
-    /// A later launch asked this Quill to quit (`--quit`).
+    /// A later launch asked this Oxiplane to quit (`--quit`).
     quit: bool,
     /// Links turned away because the queue was full, until the UI says so.
     dropped: u32,

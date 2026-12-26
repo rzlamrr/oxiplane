@@ -1,5 +1,5 @@
 //! The mini-app poll: it sleeps until the helper's reader thread or an
-//! applied mini-app answer pokes [`quill::wake::MINI_APPS`], so a hidden or
+//! applied mini-app answer pokes [`oxi::wake::MINI_APPS`], so a hidden or
 //! idle app costs no wake-ups. Only the stages that watch other state
 //! (a suggested emoji lookup, the phone and payment flows) tick on a short
 //! timer while they last.
@@ -7,7 +7,7 @@
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::wake_wait::{PassEnd, PollPace, backlog_hold, run_poll_loop};
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// A poke is applied after at most `gap`; `ceiling` is the longest an
 /// answer with no poke of its own can wait.
@@ -18,7 +18,7 @@ const POLL_PACE: PollPace = PollPace {
 /// How often a stage that watches other state looks again.
 const WATCH_TICK: Duration = Duration::from_millis(250);
 
-impl QuillApp {
+impl OxiApp {
     /// Poll the helper and the session's mini-app answers while something
     /// is going on; stops by itself when nothing is left.
     pub(in crate::ui) fn ensure_mini_app_poll(&mut self, cx: &mut Context<Self>) {
@@ -29,7 +29,7 @@ impl QuillApp {
         let task = self.spawn_screen(cx, async move |this, cx| {
             let executor = cx.background_executor().clone();
             let hold = backlog_hold(&executor);
-            run_poll_loop(executor, &quill::wake::MINI_APPS, POLL_PACE, hold, || {
+            run_poll_loop(executor, &oxi::wake::MINI_APPS, POLL_PACE, hold, || {
                 this.update(cx, |this, cx| {
                     let from = this.mini_app_asker();
                     let keep = this.as_asked_by(from, |this| this.poll_mini_apps(cx));
@@ -55,7 +55,7 @@ impl QuillApp {
     /// The window the open app's flow started in: its answers and events
     /// open their boxes and links there (`None`: the main window, also
     /// while no app is open).
-    fn mini_app_asker(&self) -> Option<quill::ids::ChatId> {
+    fn mini_app_asker(&self) -> Option<oxi::ids::ChatId> {
         self.mini_apps
             .window
             .as_ref()
@@ -78,7 +78,7 @@ impl QuillApp {
         self.end_lost_data_sends(cx);
         self.end_lost_write_access();
         let overdue = self.mini_apps.window.as_ref().is_some_and(|window| {
-            window.helper.start_due_in(quill::clock::Instant::now()) == Some(Duration::ZERO)
+            window.helper.start_due_in(oxi::clock::Instant::now()) == Some(Duration::ZERO)
         });
         if overdue {
             // The helper started but never said ready: close the launch.
@@ -124,7 +124,7 @@ impl QuillApp {
     /// its next look: while one is open.
     fn mini_app_watch_due(&self) -> Option<Duration> {
         let window = self.mini_apps.window.as_ref()?;
-        if let Some(due) = window.helper.start_due_in(quill::clock::Instant::now()) {
+        if let Some(due) = window.helper.start_due_in(oxi::clock::Instant::now()) {
             return Some(due.max(WATCH_TICK));
         }
         let tick =

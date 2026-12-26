@@ -4,13 +4,13 @@
 //! request is sent.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::groups::apply_ready_channels;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::calls::rtmp_start::{RtmpInfo, RtmpStart};
-use quill::ids::{ChatId, RequestId};
-use quill::telegram::envelope::{ChannelMemberStatus, ChatKind};
+use oxi::calls::rtmp_start::{RtmpInfo, RtmpStart};
+use oxi::ids::{ChatId, RequestId};
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatKind};
 use std::sync::atomic::Ordering;
 
 /// The demo channel.
@@ -21,10 +21,10 @@ register_demos![
         "ready-rtmp-start-box",
         "screenshot demo — Stream with other apps"
     )
-    .setup(QuillApp::demo_rtmp_start_box)
+    .setup(OxiApp::demo_rtmp_start_box)
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_rtmp_start_box(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -40,7 +40,7 @@ pub(super) const REQUEST: RequestId = RequestId(7);
 
 /// The viewer administers the demo channel with the video chat right, as
 /// `updateSupergroup` reports it, and the channel has no video chat.
-pub(super) fn seed_manager(session: &mut quill::state::Session) {
+pub(super) fn seed_manager(session: &mut oxi::state::Session) {
     let Some(chat) = session.chats.get_mut(&CHANNEL) else {
         return;
     };
@@ -58,7 +58,7 @@ pub(super) fn seed_manager(session: &mut quill::state::Session) {
 }
 
 /// The answer is in: the box has its Server URL and Stream Key.
-pub(super) fn seed_rtmp_start(session: &mut quill::state::Session) {
+pub(super) fn seed_rtmp_start(session: &mut oxi::state::Session) {
     seed_manager(session);
     let mut start = RtmpStart::new(ChatId(CHANNEL), REQUEST);
     start.accept(

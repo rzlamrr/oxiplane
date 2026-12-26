@@ -113,7 +113,7 @@ pub fn save_staged_window_state() {
     };
     SAVER.start_writer(|| {
         std::thread::Builder::new()
-            .name("quill-window-state".into())
+            .name("oxi-window-state".into())
             .spawn(move || SAVER.run_writer(&path))
     });
 }
@@ -144,7 +144,7 @@ mod tests {
 
     #[test]
     fn only_the_newest_staged_state_is_written() {
-        let dir = crate::scratch::process_dir("quill-window-save");
+        let dir = crate::scratch::process_dir("oxi-window-save");
         let path = dir.join("window_state.json");
         let saver = Saver {
             staged: Mutex::new(None),
@@ -166,7 +166,7 @@ mod tests {
 
     #[test]
     fn a_failed_write_keeps_the_state_staged_and_reports_it() {
-        let dir = crate::scratch::process_dir("quill-window-save-failed");
+        let dir = crate::scratch::process_dir("oxi-window-save-failed");
         let blocker = dir.join("not-a-folder");
         std::fs::write(&blocker, b"x").ok();
         let path = blocker.join("window_state.json");
@@ -199,7 +199,7 @@ mod tests {
 
     #[test]
     fn saves_while_the_writer_runs_start_no_second_thread() {
-        let dir = crate::scratch::process_dir("quill-window-save-writer");
+        let dir = crate::scratch::process_dir("oxi-window-save-writer");
         let path = dir.join("window_state.json");
         let saver = Saver {
             staged: Mutex::new(None),
@@ -275,7 +275,7 @@ mod tests {
 
     #[test]
     fn a_failed_write_ends_the_writer_with_the_state_staged() {
-        let dir = crate::scratch::process_dir("quill-window-save-writer-failed");
+        let dir = crate::scratch::process_dir("oxi-window-save-writer-failed");
         let blocker = dir.join("not-a-folder");
         std::fs::write(&blocker, b"x").ok();
         let saver = Saver {

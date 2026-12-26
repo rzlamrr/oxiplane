@@ -8,9 +8,9 @@
 
 use super::topic_fit::{FittedTitles, Picture, Title};
 use super::*;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::sticker_player::PreviewEmoji;
-use quill::state::{RowForum, RowTopic, RowTopicsView};
+use oxi::state::{RowForum, RowTopic, RowTopicsView};
 
 /// A forum row's data: the state's view of it and the images of the topic
 /// icons (custom emoji).
@@ -58,7 +58,7 @@ pub(super) fn forum_topics_line(
     selecting: bool,
     muted_fg: Hsla,
     badges: Option<AnyElement>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement + use<> {
     let forum = &line.forum;
     let unread_fg = cx.theme().foreground;
@@ -132,7 +132,7 @@ fn chip_fill(muted_fg: Hsla) -> Hsla {
 fn on_jump(
     chat_id: ChatId,
     topic_id: i32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl Fn(&ClickEvent, &mut Window, &mut App) + 'static {
     cx.listener(move |this, event: &ClickEvent, window, cx| {
         cx.stop_propagation();
@@ -156,7 +156,7 @@ fn retry_chip(
     chat_id: ChatId,
     selecting: bool,
     muted_fg: Hsla,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement + use<> {
     div()
         .id(("forum-retry", chat_id.0 as u64))
@@ -177,7 +177,7 @@ fn retry_chip(
         })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The row's topic list is asked for again after it failed.
     pub(in crate::ui) fn retry_forum_topics(&mut self, chat_id: ChatId, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut() {
@@ -195,7 +195,7 @@ fn title_chip(
     selecting: bool,
     unread_fg: Hsla,
     muted_fg: Hsla,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement + use<> {
     let topic_id = topic.id;
     let icon = picture(topic.icon, &line.emoji)
@@ -235,7 +235,7 @@ pub(super) fn jump_message(
     selecting: bool,
     muted_fg: Hsla,
     message: AnyElement,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement + use<> {
     div()
         .id(("forum-jump-message", chat_id.0 as u64))

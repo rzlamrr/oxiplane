@@ -5,7 +5,7 @@
 //! float, extended-range drawable while one shows.
 //!
 //! The decode options (`kCGImageSourceDecodeRequest`, `DecodeToHDR`) are
-//! macOS 14 symbols, which is Quill's minimum system.
+//! macOS 14 symbols, which is Oxiplane's minimum system.
 
 use super::{HDR_MAX_PIXELS, HdrPixels, Headroom};
 use crate::ui::image_decode::{DecodeError, area_allowed, file_cut_short};
@@ -33,7 +33,7 @@ use std::path::Path;
 
 /// The pixel buffer attachment the renderer reads the display headroom
 /// from (see `hdr_headroom` in the vendored Metal renderer).
-const HEADROOM_KEY: &str = "QuillHdrHeadroom";
+const HEADROOM_KEY: &str = "OxiHdrHeadroom";
 
 /// The brightest channel must clear SDR white by this much before a decode
 /// counts as HDR (rounding in the half-float drawing lands near 1.0).
@@ -110,7 +110,7 @@ fn probe_metadata(path: &Path) -> Option<bool> {
     // SAFETY: `source` is a live image source.
     let index = unsafe { source.primary_image_index() };
     // `kCGImageAuxiliaryDataTypeISOGainMap` is a macOS 15 symbol; linking
-    // it would keep Quill from launching on 14, so its value is spelled
+    // it would keep Oxiplane from launching on 14, so its value is spelled
     // out (an older ImageIO answers "no such data").
     let iso_gain_map = CFString::from_static_str("kCGImageAuxiliaryDataTypeISOGainMap");
     // SAFETY: reading a framework constant.

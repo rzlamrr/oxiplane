@@ -1,4 +1,4 @@
-//! A call's sound played by Quill: the call library has no audio devices
+//! A call's sound played by Oxiplane: the call library has no audio devices
 //! (as Telegram Desktop builds tgcalls), so every call's sound comes out
 //! here, and streams get a volume.
 //!

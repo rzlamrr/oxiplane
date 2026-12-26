@@ -134,7 +134,7 @@ pub fn start(key: &str, sink: Sink) -> Result<Handle, StartError> {
         active: active.clone(),
         ended: ended.clone(),
     };
-    crate::thread_guard::spawn_guarded("quill-ptt-record", move || {
+    crate::thread_guard::spawn_guarded("oxi-ptt-record", move || {
         let mut filters: Vec<(u8, KeyFilter)> = codes
             .into_iter()
             .map(|code| (code, KeyFilter::new(u32::from(code))))

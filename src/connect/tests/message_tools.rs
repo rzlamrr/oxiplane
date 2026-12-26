@@ -45,7 +45,7 @@ fn forward(h: &mut Harness, ids: &[MessageId]) {
 
 /// The photo's file arrives, and the job runs to its end.
 fn photo_arrives(h: &mut Harness) -> PathBuf {
-    let dir = crate::scratch::unique_dir("quill-oxi-resend-test");
+    let dir = crate::scratch::unique_dir("oxi-oxi-resend-test");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("photo.jpg");
     std::fs::write(&path, b"jpeg").unwrap();

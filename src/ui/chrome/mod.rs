@@ -1,5 +1,5 @@
 //! The window layout in the UI (docs/decisions/floating-layout.md): the
-//! chrome a window draws this frame, read through [`QuillApp::chrome`], and
+//! chrome a window draws this frame, read through [`OxiApp::chrome`], and
 //! the helpers render sites pass their elements through. Render sites never
 //! ask which layout is on (`scripts/check-layout-style.py`).
 #![deny(clippy::indexing_slicing)]
@@ -15,11 +15,11 @@ pub(in crate::ui) mod menu_shape;
 pub(in crate::ui) mod miniature;
 pub(in crate::ui) mod radius;
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::layout_style::{
+use oxi::layout_style::{
     BackdropKind, Chrome, ChromeMetrics, Contrast, LayoutStyle, Look, Power, Readings,
     contrast_ratio, look_for, metrics_of, resolve,
 };
@@ -60,12 +60,12 @@ const MENU_TARGET_TINT: f32 = 0.35;
 /// Web K's composer height glide.
 const COMPOSER_GLIDE_MS: u16 = 250;
 
-impl QuillApp {
-    /// The layout in force: the `QUILL_DEMO_LAYOUT` override when set, else
+impl OxiApp {
+    /// The layout in force: the `OXI_DEMO_LAYOUT` override when set, else
     /// the Appearance choice. The Settings card and the onboarding card
     /// show this one, so a demo run with the override shows it selected.
     pub(in crate::ui) fn layout_choice(&self) -> LayoutStyle {
-        quill::layout_style::choice(self.appearance.layout, LayoutStyle::demo_override())
+        oxi::layout_style::choice(self.appearance.layout, LayoutStyle::demo_override())
     }
 
     /// How one page gives way to the next in this window (a chat switch,
@@ -87,7 +87,7 @@ impl QuillApp {
     }
 
     /// How the open chat's row is drawn in this window.
-    pub(in crate::ui) fn selected_row(&self) -> quill::layout_style::SelectedRow {
+    pub(in crate::ui) fn selected_row(&self) -> oxi::layout_style::SelectedRow {
         self.look().selected_row()
     }
 
@@ -257,7 +257,7 @@ impl QuillApp {
     /// A chat row's fill: [`Self::list_row_fill`], with the hover fill
     /// over it in Floating while the row's menu is open, so the menu shows
     /// which chat it is for (Web K marks the row under its menu).
-    pub(in crate::ui) fn row_fill_under_menu(&self, chat: quill::ids::ChatId, cx: &App) -> Hsla {
+    pub(in crate::ui) fn row_fill_under_menu(&self, chat: oxi::ids::ChatId, cx: &App) -> Hsla {
         let fill = self.list_row_fill(cx);
         let target = self
             .message_ui
@@ -295,8 +295,8 @@ impl QuillApp {
     /// marks it, so the menu shows whose it is); none in Classic.
     pub(in crate::ui) fn menu_target_tint(
         &self,
-        chat: quill::ids::ChatId,
-        message: quill::ids::MessageId,
+        chat: oxi::ids::ChatId,
+        message: oxi::ids::MessageId,
         cx: &App,
     ) -> Option<Hsla> {
         let target = self
@@ -333,7 +333,7 @@ impl QuillApp {
             } else {
                 Contrast::Normal
             },
-            power: if quill::battery_saving::forcing() {
+            power: if oxi::battery_saving::forcing() {
                 Power::Saver
             } else {
                 Power::Normal

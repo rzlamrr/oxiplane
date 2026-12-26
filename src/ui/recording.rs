@@ -1,7 +1,7 @@
 //! voice/video-note recording.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::demo::demo_file_json;
 use super::message_media::waveform_row;
 use super::recording_leave::Question;
@@ -12,14 +12,14 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::ComposerReplyTo;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::playback::PlaybackClock;
-use quill::send_rights::SendKind;
-use quill::telegram::client::copy_and_parse;
-use quill::voice::{RecordBarFacts, RecordControl, format_voice_duration, record_controls};
+use oxi::composer::ComposerReplyTo;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::playback::PlaybackClock;
+use oxi::send_rights::SendKind;
+use oxi::telegram::client::copy_and_parse;
+use oxi::voice::{RecordBarFacts, RecordControl, format_voice_duration, record_controls};
 use std::sync::Arc;
 /// MED2: the record button's mode (TGX `preferVideoMode`, persisted in
 /// `MediaPrefs`). Desktop mapping of TGX's hold-to-record / tap-to-switch:
@@ -41,7 +41,7 @@ impl RecordMode {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// MED2: the record button's mode (TGX `preferVideoMode`, persisted in
     /// `MediaPrefs`). Desktop mapping of TGX's hold-to-record /
     /// tap-to-switch: click records in the current mode, right-click
@@ -92,7 +92,7 @@ impl QuillApp {
     }
 
     pub(super) fn start_recording(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_if_injecting("record a voice or video message") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("record a voice or video message") {
             return;
         }
         match self.record_mode() {
@@ -276,7 +276,7 @@ impl QuillApp {
     /// The voice capture, for a send: its preview stops first, since the
     /// preview's clock goes with the capture and nothing would end the
     /// player after it.
-    pub(super) fn take_voice_capture(&mut self) -> Option<quill::voice::VoiceCapture> {
+    pub(super) fn take_voice_capture(&mut self) -> Option<oxi::voice::VoiceCapture> {
         self.stop_record_preview();
         self.recording.take_voice()
     }
@@ -314,7 +314,7 @@ impl QuillApp {
             {
                 let at = clock.elapsed_secs();
                 // The progress tick sleeps while the track is paused.
-                quill::wake::CHROME.poke();
+                oxi::wake::CHROME.poke();
                 if self.players.audio.resume(at).is_ok() {
                     clock.resume();
                     resumed_preview = true;
@@ -382,7 +382,7 @@ impl QuillApp {
             .is_some_and(|chat| {
                 matches!(
                     chat.kind,
-                    quill::telegram::envelope::ChatKind::Private { .. }
+                    oxi::telegram::envelope::ChatKind::Private { .. }
                 )
             })
     }
@@ -413,15 +413,15 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         let locked = self.session().is_some_and(|s| {
-            quill::state::speech_trial_locked(
+            oxi::state::speech_trial_locked(
                 s.sync.speech_trial,
                 s.has_paid_premium(),
-                quill::local_time::now_unix(),
+                oxi::local_time::now_unix(),
             )
         });
         if locked {
             // tdesktop `ShowPremiumPreviewBox(PremiumFeature::VoiceToText)`.
-            self.open_premium_at(quill::premium_hub::PremiumFeature::VoiceRecognition, cx);
+            self.open_premium_at(oxi::premium_hub::PremiumFeature::VoiceRecognition, cx);
             return;
         }
         if let Some(live) = self.live.as_mut() {
@@ -455,7 +455,7 @@ impl QuillApp {
 
     pub(super) fn apply_demo_voice(
         &mut self,
-        draft: &quill::voice::VoiceDraft,
+        draft: &oxi::voice::VoiceDraft,
         caption: &str,
         reply: Option<&ComposerReplyTo>,
     ) {
@@ -526,8 +526,8 @@ impl QuillApp {
             .voice()
             .is_some_and(|capture| !capture.is_paused());
         let video = self.recording.video().is_some();
-        let now_ms = quill::clock::SystemTime::now()
-            .duration_since(quill::clock::UNIX_EPOCH)
+        let now_ms = oxi::clock::SystemTime::now()
+            .duration_since(oxi::clock::UNIX_EPOCH)
             .map(|d| d.as_millis() as u64)
             .unwrap_or(0);
         // The recording's own window decides the chat, not the main

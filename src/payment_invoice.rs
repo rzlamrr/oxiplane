@@ -1,4 +1,4 @@
-//! The invoices Quill's checkout can pay: `InputInvoice` in TDLib
+//! The invoices Oxiplane's checkout can pay: `InputInvoice` in TDLib
 //! (`schema/td_api.tl`, `inputInvoiceMessage` / `inputInvoiceName` /
 //! `inputInvoiceTelegram`) and the `TelegramPaymentPurpose` behind a
 //! payment toward Telegram.

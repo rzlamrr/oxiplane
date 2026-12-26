@@ -113,7 +113,7 @@ pub trait StreamPort {
     fn request_streams(&mut self, group_call_id: i32) -> Option<RequestId>;
     /// Sends `getGroupCallStreamSegment`; `None` when the send failed.
     fn request_segment(&mut self, fetch: &SegmentFetch) -> Option<RequestId>;
-    /// The server's Unix time in ms, as well as Quill knows it.
+    /// The server's Unix time in ms, as well as Oxiplane knows it.
     fn server_time_ms(&self) -> i64;
     /// `CallEngine::answer_broadcast_time`.
     fn answer_time(&mut self, chat_id: i64, request: BroadcastRequestId, timestamp_ms: i64);
@@ -517,7 +517,7 @@ impl StreamFeeder {
         }
         // tdesktop answers with the reply's server time
         // (`TimestampFromMsgId`); TDLib does not pass that on, so it is
-        // the server's time as Quill knows it now.
+        // the server's time as Oxiplane knows it now.
         let response_time = port.server_time_ms() as f64 / 1000.0;
         port.answer_part(
             self.chat_id,
@@ -544,7 +544,7 @@ fn part_error_status(error: StreamFetchError) -> (BroadcastPartStatus, ReplyOutc
     }
 }
 
-/// `QUILL_TRACE_VIDEO=1` also traces stream segments on stderr:
+/// `OXI_TRACE_VIDEO=1` also traces stream segments on stderr:
 /// `VS,<chat>,req,<request>,<channel>,<quality>,<scale>,<timestamp_ms>`
 /// when a segment is asked of TDLib and
 /// `VS,<chat>,ans,<request>,<status>,<elapsed_ms>,<bytes>` when the
@@ -552,7 +552,7 @@ fn part_error_status(error: StreamFetchError) -> (BroadcastPartStatus, ReplyOutc
 /// to TDLib).
 fn trace_stream() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("QUILL_TRACE_VIDEO").is_some())
+    *ON.get_or_init(|| std::env::var_os("OXI_TRACE_VIDEO").is_some())
 }
 
 #[cfg(test)]

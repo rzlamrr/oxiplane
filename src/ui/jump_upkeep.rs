@@ -6,10 +6,10 @@ use super::*;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::Context;
-use quill::ids::MessageId;
-use quill::lang::{keys, tr};
+use oxi::ids::MessageId;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Run by every window's frame with that window's state in place.
     pub(in crate::ui) fn jump_upkeep(&mut self, cx: &mut Context<Self>) {
         self.advance_unread_seek(cx);
@@ -79,7 +79,7 @@ impl QuillApp {
                 },
             );
         } else if let Some(session) = self.demo_session.as_mut() {
-            session.begin_jump_from(message_id, quill::state::JumpOrigin::Outside);
+            session.begin_jump_from(message_id, oxi::state::JumpOrigin::Outside);
             self.screen
                 .connection
                 .set_note_for(&self.screen.windows, chat_search_jump_note(session));

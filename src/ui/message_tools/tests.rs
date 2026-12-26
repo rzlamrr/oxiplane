@@ -1,41 +1,41 @@
 //! The message tools in the window (gpui-kit's test support needs the
 //! `demo-capture` feature).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::message_menu_state::MessageMenuPage;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::oxi::tools::{ToolPrefs, prefs, set_prefs};
+use oxi::ids::{ChatId, MessageId};
+use oxi::oxi::tools::{ToolPrefs, prefs, set_prefs};
 
 const CHAT: ChatId = crate::ui::message_menu_ui::origin_rows::TIMES_CHAT;
 const MESSAGE: MessageId = MessageId(71);
 
 struct Ui {
-    app: Entity<QuillApp>,
-    shell: Entity<QuillShell>,
+    app: Entity<OxiApp>,
+    shell: Entity<OxiShell>,
     cx: VisualTestContext,
 }
 
 impl Ui {
     fn new(cx: &mut TestAppContext) -> Self {
-        let root = quill::scratch::process_dir("quill-oxi-tools-ui");
+        let root = oxi::scratch::process_dir("oxi-oxi-tools-ui");
         let _ = std::fs::create_dir_all(&root);
-        quill::settings::use_isolated_app_root(root);
+        oxi::settings::use_isolated_app_root(root);
         cx.update(gpui_kit::init);
         cx.update(bind_keys);
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
             let demo = ScreenshotDemo::named("ready-origin-menus");
-            let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+            let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             let focus = view.focus_handle(cx);
             window.focus(&focus, cx);
-            let shell = cx.new(|_| QuillShell::new(view.clone()));
+            let shell = cx.new(|_| OxiShell::new(view.clone()));
             *slot_in.borrow_mut() = Some((view, shell.clone()));
             Root::new(shell, window, cx)
         });
@@ -180,6 +180,6 @@ fn the_box_remembers_its_options(cx: &mut TestAppContext) {
     assert_eq!(ui.dialog(), Some(DialogKind::MessageShot));
     ui.click("message-shot-reactions");
     assert!(prefs().shot_reactions);
-    let saved = quill::oxi::tools::load(&QuillApp::appearance_paths());
+    let saved = oxi::oxi::tools::load(&OxiApp::appearance_paths());
     assert!(saved.shot_reactions, "kept for the next start");
 }

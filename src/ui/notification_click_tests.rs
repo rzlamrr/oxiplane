@@ -3,17 +3,17 @@
 //! A click on a message notification ends in the chat with the keys in its
 //! composer, as in Telegram Desktop (`Manager::openNotificationMessage`).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::locks::LockExt;
-use quill::notify::NotificationAction;
-use quill::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::locks::LockExt;
+use oxi::notify::NotificationAction;
+use oxi::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -22,26 +22,26 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext, kind: &str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext, kind: &str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(kind);
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
 }
 
 /// A chat that is not the open one, and the first that can be written to.
-fn other_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
+fn other_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ChatId {
     app.read_with(vcx, |app, _| {
         let open = app.open_chat_id();
         app.session()
@@ -54,13 +54,13 @@ fn other_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
     })
 }
 
-fn click(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) {
+fn click(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) {
     app.update(vcx, |app, cx| {
         let account = app.notification_account(None);
         app.delivery
             .notify_clicks
             .lock_or_recover()
-            .push(quill::notify_accounts::ChatClick::new(
+            .push(oxi::notify_accounts::ChatClick::new(
                 account,
                 chat,
                 NotificationAction::Open,
@@ -70,7 +70,7 @@ fn click(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) {
     frames(vcx);
 }
 
-fn composer_focused(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn composer_focused(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update_in(vcx, |app, window, cx| {
         app.composer.read(cx).focus_handle(cx).is_focused(window)
     })

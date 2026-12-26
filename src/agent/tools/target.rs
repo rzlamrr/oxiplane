@@ -423,7 +423,7 @@ mod tests {
     fn usernames_come_from_handles_and_links() {
         assert_eq!(username_of("@durov"), Some("durov"));
         assert_eq!(username_of("https://t.me/telegram/12"), Some("telegram"));
-        assert_eq!(username_of("t.me/quill_app?start=1"), Some("quill_app"));
+        assert_eq!(username_of("t.me/oxi_app?start=1"), Some("oxi_app"));
         assert_eq!(username_of("Ann Lee"), None);
         assert_eq!(username_of("@a b"), None);
     }

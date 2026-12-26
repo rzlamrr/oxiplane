@@ -12,9 +12,9 @@ import time
 binary = pathlib.Path(sys.argv[1]).resolve()
 assert subprocess.check_output([binary, "--build-info"], text=True, timeout=5).strip() == "core", "Use a core build without UI for this check"
 asset_name = subprocess.check_output([binary, "--release-asset-name"], text=True).strip()
-with tempfile.TemporaryDirectory(prefix="quill-update-proof-") as root:
+with tempfile.TemporaryDirectory(prefix="oxi-update-proof-") as root:
     root = pathlib.Path(root).resolve()
-    target = root / "quill"
+    target = root / "oxi"
     staged = root / "new"
     marker = root / "relaunched"
     plan = root / "plan.json"

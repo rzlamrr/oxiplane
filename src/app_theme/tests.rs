@@ -3,7 +3,7 @@ use crate::theme_colorize::{Hsl, Hsv};
 
 fn scratch(name: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "quill-app-theme-{name}-{}-{:?}",
+        "oxi-app-theme-{name}-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -65,33 +65,33 @@ fn accent_recolours_the_palette_like_tdesktop() {
     let night = BuiltinTheme::Tinted.palette_with_accent(Some(0x050510));
     let l = Hsl::of(night.rgb(PaletteKey::WindowBgActive)).lightness * 255.0;
     assert!(l >= 40.0, "{l}");
-    // Accent lists have the tdesktop eight; Quill's keep its seven presets.
+    // Accent lists have the tdesktop eight; Oxiplane's keep its seven presets.
     for theme in BuiltinTheme::ALL {
-        let expected = if theme.is_quill() { 7 } else { 8 };
+        let expected = if theme.is_oxi() { 7 } else { 8 };
         assert_eq!(theme.accent_choices().len(), expected, "{theme:?}");
     }
 }
 
 #[test]
-fn quill_themes_are_the_defaults_and_keep_their_look() {
+fn oxi_themes_are_the_defaults_and_keep_their_look() {
     assert_eq!(
         ThemeId::default_day(),
-        ThemeId::Builtin(BuiltinTheme::QuillLight)
+        ThemeId::Builtin(BuiltinTheme::OxiLight)
     );
     assert_eq!(
         ThemeId::default_night(),
-        ThemeId::Builtin(BuiltinTheme::QuillDark)
+        ThemeId::Builtin(BuiltinTheme::OxiDark)
     );
     assert_eq!(
         BuiltinTheme::ALL[..2],
-        [BuiltinTheme::QuillLight, BuiltinTheme::QuillDark]
+        [BuiltinTheme::OxiLight, BuiltinTheme::OxiDark]
     );
-    let light = BuiltinTheme::QuillLight.palette();
-    assert!(!light.is_dark() && BuiltinTheme::QuillDark.palette().is_dark());
+    let light = BuiltinTheme::OxiLight.palette();
+    assert!(!light.is_dark() && BuiltinTheme::OxiDark.palette().is_dark());
     // No theme wallpaper: the window shows through, as before.
     assert_eq!(light.background, None);
     // An accent only re-points the primary fills; nothing else moves.
-    let purple = BuiltinTheme::QuillDark.palette_with_accent(Some(0x8957e5));
+    let purple = BuiltinTheme::OxiDark.palette_with_accent(Some(0x8957e5));
     assert_eq!(purple.rgb(PaletteKey::WindowBgActive), 0x8957e5);
     assert_eq!(
         purple.rgb(PaletteKey::MsgOutBg),
@@ -100,7 +100,7 @@ fn quill_themes_are_the_defaults_and_keep_their_look() {
     );
     assert_eq!(
         purple.rgb(PaletteKey::WindowActiveTextFg),
-        BuiltinTheme::QuillDark
+        BuiltinTheme::OxiDark
             .palette()
             .rgb(PaletteKey::WindowActiveTextFg)
     );
@@ -156,7 +156,7 @@ fn theme_files_round_trip_through_the_zip() {
     let restored = custom_palette(&back, None);
     assert_eq!(restored, palette);
     assert!(restored.is_dark());
-    // Edits replace a key's value and keep keys Quill does not use.
+    // Edits replace a key's value and keep keys Oxiplane does not use.
     let mut edited = ThemeFile::parse(b"windowBg: #000000; historyPeer1NameFg: #ff0000;").unwrap();
     edited.set_color(PaletteKey::WindowBg, 0x123456ff);
     edited.set_background(0x0e1621);
@@ -240,7 +240,7 @@ fn theme_ids_serialize_leniently() {
     }
     assert_eq!(
         serde_json::to_string(&ThemeId::default_day()).unwrap(),
-        "\"quill_light\""
+        "\"oxi_light\""
     );
     assert_eq!(
         serde_json::from_str::<ThemeId>("\"custom:../evil\"").unwrap(),
@@ -264,7 +264,7 @@ fn custom_themes_are_stored_by_name() {
     // A second import gets a new name instead of replacing the first.
     let (again, _) = store::import(&themes, &theme, &store::list(&themes)).unwrap();
     assert_eq!(again, "Ocean Blue 2");
-    // A file with nothing Quill uses is refused.
+    // A file with nothing Oxiplane uses is refused.
     let useless = source.join("x.tdesktop-palette");
     std::fs::write(&useless, b"historyPeer1NameFg: #ff0000;").unwrap();
     assert!(matches!(

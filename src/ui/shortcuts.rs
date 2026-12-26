@@ -5,13 +5,13 @@
 //! bindings. Help → Keyboard Shortcuts opens that page.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::keybindings::shortcut_rows;
 use gpui_kit::component::kbd::Kbd;
 use gpui_kit::component::*;
 use gpui_kit::*;
 
-impl QuillApp {
+impl OxiApp {
     /// Every shortcut, grouped by section, with its keys.
     pub(crate) fn shortcuts_reference(&self, cx: &mut Context<Self>) -> AnyElement {
         // Group rows by (section, label); rows sharing a label

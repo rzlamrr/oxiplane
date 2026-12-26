@@ -1,7 +1,7 @@
 //! Photo, GIF and video attachments.
 
 use super::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// How a looping GIF's Pause disc learns the pointer is on it.
 #[derive(Clone, Copy)]
@@ -14,9 +14,9 @@ enum DiscHover {
 
 pub(in crate::ui) fn photo_attachment(
     row_id: u64,
-    photo: &quill::telegram::envelope::PhotoContent,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    photo: &oxi::telegram::envelope::PhotoContent,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     sponsored: Option<(ChatId, i64)>,
     // Phase 4.5: `(chat_id, message_id)` when a click should open the
@@ -29,7 +29,7 @@ pub(in crate::ui) fn photo_attachment(
     caption_width: i32,
     // The widest the bubble lets the picture be (`BubbleRoom::media`).
     width_max: i32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let open_id = photo.open_file_id().unwrap_or(FileId(0));
     let (frame_w, frame_h) = photo
@@ -199,9 +199,9 @@ pub(in crate::ui) fn photo_attachment(
 
 pub(in crate::ui) fn animation_attachment(
     message_id: MessageId,
-    animation: &quill::telegram::envelope::AnimationContent,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    animation: &oxi::telegram::envelope::AnimationContent,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     playing: bool,
     // The `image/gif` file looping in the row (`gif_clip`).
@@ -215,7 +215,7 @@ pub(in crate::ui) fn animation_attachment(
     // The caption's longest line (0 without one); see `media_frame_for`.
     caption_width: i32,
     width_max: i32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_id = message_id.0 as u64;
     let play_id = animation.play_file_id().unwrap_or(FileId(0));
@@ -440,9 +440,9 @@ pub(in crate::ui) fn animation_attachment(
 
 pub(in crate::ui) fn video_attachment(
     message_id: MessageId,
-    video: &quill::telegram::envelope::VideoContent,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    video: &oxi::telegram::envelope::VideoContent,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     inline: Option<crate::ui::inline_video::InlineFrame>,
     sponsored: Option<(ChatId, i64)>,
@@ -454,7 +454,7 @@ pub(in crate::ui) fn video_attachment(
     // The caption's longest line (0 without one); see `media_frame_for`.
     caption_width: i32,
     width_max: i32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_id = message_id.0 as u64;
     let play_id = video.play_file_id().unwrap_or(FileId(0));

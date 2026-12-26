@@ -2,10 +2,10 @@
 //! is really out, redraws what its frames changed, and starts again from
 //! what resumes the story. Over the `ready-story-viewer` demo.
 use super::open_tests::{frames, open_app};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::stories_state::ViewerPanel;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::story_extras::CloseFriendsStage;
+use oxi::story_extras::CloseFriendsStage;
 use std::time::Duration;
 
 /// One frame of the clock: it wakes, redraws the app, and the upkeep asks
@@ -16,7 +16,7 @@ fn wake(vcx: &mut VisualTestContext) {
     frames(vcx);
 }
 
-fn running(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn running(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.frame.clock_running())
 }
 
@@ -28,16 +28,16 @@ fn settle(vcx: &mut VisualTestContext) {
 }
 
 /// Held with Space.
-fn hold(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn hold(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| app.toggle_story_pause(cx));
 }
 
 /// The close-friends panel open over a held story, with the session's list
 /// in the state `list` says.
 fn open_close_friends(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
-    list: quill::state::CloseFriendsList,
+    list: oxi::state::CloseFriendsList,
 ) {
     app.update(vcx, |app, cx| {
         app.stories.with_viewer_ui(|open| {
@@ -55,8 +55,8 @@ fn open_close_friends(
 fn a_close_friends_list_arriving_under_the_open_panel_shows_without_other_input(
     cx: &mut TestAppContext,
 ) {
-    use quill::ids::RequestId;
-    use quill::state::CloseFriendsList;
+    use oxi::ids::RequestId;
+    use oxi::state::CloseFriendsList;
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     let vcx = &mut vcx;
     open_close_friends(
@@ -110,7 +110,7 @@ fn a_close_friends_list_arriving_under_the_open_panel_shows_without_other_input(
 
 #[gpui_kit::test]
 fn a_close_friends_panel_with_no_load_out_lets_the_clock_rest(cx: &mut TestAppContext) {
-    use quill::state::CloseFriendsList;
+    use oxi::state::CloseFriendsList;
     for list in [
         CloseFriendsList::NotLoaded,
         CloseFriendsList::Failed { stale: None },
@@ -165,7 +165,7 @@ fn the_window_becoming_active_starts_the_tick_of_a_story_held_behind_another_app
 #[gpui_kit::test]
 fn a_showing_stealth_toast_keeps_the_tick_until_it_is_cleared(cx: &mut TestAppContext) {
     use crate::ui::story_stealth_ui::ShownStealthToast;
-    use quill::story_stealth::StealthToast;
+    use oxi::story_stealth::StealthToast;
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     let vcx = &mut vcx;
     hold(&app, vcx);
@@ -174,7 +174,7 @@ fn a_showing_stealth_toast_keeps_the_tick_until_it_is_cleared(cx: &mut TestAppCo
         until,
     };
     app.update(vcx, |app, cx| {
-        let until = quill::clock::Instant::now() + Duration::from_secs(3600);
+        let until = oxi::clock::Instant::now() + Duration::from_secs(3600);
         app.stories
             .with_viewer_ui(|open| open.stealth_toast = Some(toast(until)));
         app.ensure_story_tick(cx);
@@ -183,7 +183,7 @@ fn a_showing_stealth_toast_keeps_the_tick_until_it_is_cleared(cx: &mut TestAppCo
     wake(vcx);
     assert!(running(&app, vcx), "a toast on screen is waited on");
     app.update(vcx, |app, _| {
-        let past = quill::clock::Instant::now();
+        let past = oxi::clock::Instant::now();
         app.stories
             .with_viewer_ui(|open| open.stealth_toast = Some(toast(past)));
     });
@@ -208,9 +208,9 @@ fn a_held_story_with_a_custom_emoji_that_never_resolves_rests(cx: &mut TestAppCo
     // The reaction the story shows is a custom emoji no sticker is known for.
     app.update(vcx, |app, _| {
         if let Some(session) = app.demo_session.as_deref_mut() {
-            session.stories.available_reactions = quill::state::fetch::Fetch::Ready(vec![
-                quill::telegram::envelope::StoryAvailableReactionView {
-                    kind: quill::telegram::envelope::StoryAvailableReactionKind::CustomEmoji(7),
+            session.stories.available_reactions = oxi::state::fetch::Fetch::Ready(vec![
+                oxi::telegram::envelope::StoryAvailableReactionView {
+                    kind: oxi::telegram::envelope::StoryAvailableReactionKind::CustomEmoji(7),
                     needs_premium: false,
                 },
             ]);

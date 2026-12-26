@@ -1,15 +1,15 @@
 //! Voice and round video recording.
 #![deny(clippy::indexing_slicing)]
 
-use quill::composer::DraftTopic;
+use oxi::composer::DraftTopic;
 use std::sync::Arc;
 
-use quill::ids::ChatId;
-use quill::playback::PlaybackClock;
-use quill::video::VideoNoteCapture;
-use quill::voice::VoiceCapture;
+use oxi::ids::ChatId;
+use oxi::playback::PlaybackClock;
+use oxi::video::VideoNoteCapture;
+use oxi::voice::VoiceCapture;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::recording_leave::{Home, Question};
 
 /// What is being recorded.
@@ -77,7 +77,7 @@ pub(crate) enum CaptureFor {
 /// A recording in progress. Its window and purpose travel with it: taking
 /// or dropping the capture takes them too, so a finished recording leaves
 /// nothing behind for the next one to inherit. Built only by
-/// [`QuillApp::hold_capture`].
+/// [`OxiApp::hold_capture`].
 pub(crate) struct Capture {
     media: CaptureMedia,
     /// The chat window it was started in (`None`: the main window). It is
@@ -148,7 +148,7 @@ enum RecordWake {
     Armed {
         /// Read by the tests that watch when the wake-up falls.
         #[cfg_attr(not(test), allow(dead_code))]
-        due: quill::clock::Instant,
+        due: oxi::clock::Instant,
         _task: gpui_kit::Task<()>,
     },
 }
@@ -157,9 +157,9 @@ enum RecordWake {
 /// file would be the old account's message.
 impl super::on_screen::Farewell for RecordingUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         if app.recording_busy() {
             app.cancel_recording(cx);
@@ -380,7 +380,7 @@ impl RecordingUi {
     /// one that ran before is dropped. `false` when nothing records.
     pub(super) fn set_wake(
         &mut self,
-        due: quill::clock::Instant,
+        due: oxi::clock::Instant,
         task: gpui_kit::Task<()>,
     ) -> bool {
         let Some(capture) = self.capture_mut() else {
@@ -393,7 +393,7 @@ impl RecordingUi {
     /// The wait until the capture's next deadline, `None` when it has none.
     pub(super) fn wake_in(&self) -> Option<std::time::Duration> {
         let capture = self.capture()?;
-        let now = quill::clock::Instant::now();
+        let now = oxi::clock::Instant::now();
         let (acting, limit) = match &capture.media {
             CaptureMedia::Voice(voice) => (!voice.is_paused(), None),
             // At the limit with a question up, the answer decides what
@@ -425,7 +425,7 @@ impl RecordingUi {
 
     /// When the next wake-up is due, if one is armed.
     #[cfg(test)]
-    pub(super) fn wake_due(&self) -> Option<quill::clock::Instant> {
+    pub(super) fn wake_due(&self) -> Option<oxi::clock::Instant> {
         match &self.capture()?.wake {
             RecordWake::Armed { due, .. } => Some(*due),
             RecordWake::Stopped => None,
@@ -573,7 +573,7 @@ impl RecordingUi {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The capture for `start` is coming up, waited on by `opening`, for the
     /// window whose state is in place.
     pub(super) fn begin_capture_start(

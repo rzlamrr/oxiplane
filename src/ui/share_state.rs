@@ -4,7 +4,7 @@
 use super::*;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 pub(crate) struct ShareUi {
     /// The forward being built: the selection, the share box over it, the
@@ -23,7 +23,7 @@ pub(crate) struct ShareUi {
 impl ShareUi {
     /// Destinations ticked in the open share box: they live in its stage
     /// (`ForwardStage::Picking`), so every way out of the box drops them.
-    pub(super) fn is_ticked(&self, chat: quill::ids::ChatId) -> bool {
+    pub(super) fn is_ticked(&self, chat: oxi::ids::ChatId) -> bool {
         self.forward
             .ticks()
             .is_some_and(|ticks| ticks.contains(chat))
@@ -32,18 +32,18 @@ impl ShareUi {
     pub(super) fn tick_count(&self) -> usize {
         self.forward
             .ticks()
-            .map_or(0, quill::share_box::ShareSelection::len)
+            .map_or(0, oxi::share_box::ShareSelection::len)
     }
 
     /// The one ticked destination, when exactly one is.
-    pub(super) fn single_tick(&self) -> Option<quill::ids::ChatId> {
+    pub(super) fn single_tick(&self) -> Option<oxi::ids::ChatId> {
         self.forward
             .ticks()
-            .and_then(quill::share_box::ShareSelection::single)
+            .and_then(oxi::share_box::ShareSelection::single)
     }
 
     /// Tick or untick `chat` in the open box; nothing when no box is open.
-    pub(super) fn toggle_tick(&mut self, chat: quill::ids::ChatId) {
+    pub(super) fn toggle_tick(&mut self, chat: oxi::ids::ChatId) {
         if let Some(ticks) = self.forward.ticks_mut() {
             ticks.toggle(chat);
         }
@@ -51,7 +51,7 @@ impl ShareUi {
 
     pub(super) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         forward_search_input: Entity<TextareaState>,
     ) -> Self {
         let share_comment_input = cx.new(|cx| {
@@ -70,7 +70,7 @@ impl ShareUi {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The share box's inputs follow the box: once neither it nor the reply
     /// chooser (which draws the same box and types in the same search field)
     /// is open, what was typed in it goes too (per frame, in every window:

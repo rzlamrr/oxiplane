@@ -255,7 +255,7 @@ fn media_cache_scope() -> String {
 }
 
 /// Account-scoped base for decrypted media scratch (GIF/video/viewer frames,
-/// video-note thumbnails): `{temp}/quill-media-cache/{account}`. Create with
+/// video-note thumbnails): `{temp}/oxi-media-cache/{account}`. Create with
 /// [`secure_create_dir`] — never world-readable, never through a symlink.
 pub fn media_cache_base() -> PathBuf {
     media_cache_base_of(&media_cache_scope())
@@ -266,14 +266,14 @@ pub fn media_cache_base() -> PathBuf {
 ///
 /// [`AccountKey`]: crate::ids::AccountKey
 fn media_cache_base_of(scope: &str) -> PathBuf {
-    cache_temp_dir().join("quill-media-cache").join(scope)
+    cache_temp_dir().join("oxi-media-cache").join(scope)
 }
 
 // Unit-test sweeps must not remove media owned by a live app or UI demo.
 pub(crate) fn cache_temp_dir() -> PathBuf {
     #[cfg(any(test, feature = "test-support"))]
     {
-        crate::scratch::process_dir("quill-test-cache")
+        crate::scratch::process_dir("oxi-test-cache")
     }
     #[cfg(not(any(test, feature = "test-support")))]
     {
@@ -290,7 +290,7 @@ pub(crate) fn cache_temp_dir() -> PathBuf {
     }
 }
 
-/// Tests that create or delete `{temp}/quill-media-cache` must hold this for
+/// Tests that create or delete `{temp}/oxi-media-cache` must hold this for
 /// the whole test: a test that sweeps the account base asserts it is gone
 /// afterwards, and a parallel test recreating a cache root under that base
 /// (`gif-frames`, used by webm stickers) makes the assertion flake.
@@ -322,11 +322,11 @@ fn sweep_media_caches_now() -> Option<std::thread::JoinHandle<Option<()>>> {
     let temp = cache_temp_dir();
     let mut tombs = Vec::new();
     for name in [
-        "quill-media-cache",
-        "quill-gif-frames",
-        "quill-video-frames",
-        "quill-viewer-frames",
-        "quill-video-note-thumbs",
+        "oxi-media-cache",
+        "oxi-gif-frames",
+        "oxi-video-frames",
+        "oxi-viewer-frames",
+        "oxi-video-note-thumbs",
     ] {
         if let Some(tomb) = tombstone(&temp, name) {
             tombs.push(tomb);
@@ -335,7 +335,7 @@ fn sweep_media_caches_now() -> Option<std::thread::JoinHandle<Option<()>>> {
     // The directories can hold thousands of files: delete them off the
     // calling thread (the startup sweep runs before the window opens).
     // Leftovers of an interrupted run are picked up too.
-    crate::thread_guard::spawn_guarded("quill-cache-sweep", move || {
+    crate::thread_guard::spawn_guarded("oxi-cache-sweep", move || {
         for tomb in tombs {
             let _ = std::fs::remove_dir_all(tomb);
         }
@@ -345,7 +345,7 @@ fn sweep_media_caches_now() -> Option<std::thread::JoinHandle<Option<()>>> {
 }
 
 /// Remove only `account`'s media scratch
-/// (`{temp}/quill-media-cache/{account}`), as its log-out does: another
+/// (`{temp}/oxi-media-cache/{account}`), as its log-out does: another
 /// signed-in account's frames and recordings stay where they are. The
 /// memos about paths under it are forgotten; the others keep theirs.
 pub fn sweep_account_media_cache(account: &crate::ids::AccountKey) {
@@ -368,8 +368,8 @@ fn sweep_account_media_cache_now(
         verdicts.retain(|path, _| !Path::new(path).starts_with(&base));
     }
     let temp = cache_temp_dir();
-    let tomb = tombstone_dir(&temp, &base, "quill-account-cache")?;
-    crate::thread_guard::spawn_guarded("quill-cache-sweep", move || {
+    let tomb = tombstone_dir(&temp, &base, "oxi-account-cache")?;
+    crate::thread_guard::spawn_guarded("oxi-cache-sweep", move || {
         let _ = std::fs::remove_dir_all(tomb);
     })
     .ok()
@@ -411,7 +411,7 @@ fn remove_stale_tombstones(temp: &Path) {
     for entry in entries.flatten() {
         let name = entry.file_name();
         let name = name.to_string_lossy();
-        if name.starts_with("quill-") && name.contains(TOMB_MARK) {
+        if name.starts_with("oxi-") && name.contains(TOMB_MARK) {
             let _ = std::fs::remove_dir_all(entry.path());
         }
     }
@@ -510,9 +510,9 @@ mod tests {
             crate::ids::AccountKey("scope-b".into()),
         );
         set_media_cache_scope(&a);
-        assert!(media_cache_base().ends_with("quill-media-cache/scope-a"));
+        assert!(media_cache_base().ends_with("oxi-media-cache/scope-a"));
         set_media_cache_scope(&b);
-        assert!(media_cache_base().ends_with("quill-media-cache/scope-b"));
+        assert!(media_cache_base().ends_with("oxi-media-cache/scope-b"));
         set_media_cache_scope(&crate::ids::AccountKey::primary());
     }
 
@@ -665,14 +665,14 @@ mod tests {
         fs::create_dir_all(base.join("x")).unwrap();
         fs::write(base.join("x").join("f"), b"1").unwrap();
         let tombstones = sweep_media_caches_now();
-        assert!(!cache_temp_dir().join("quill-media-cache").exists());
+        assert!(!cache_temp_dir().join("oxi-media-cache").exists());
         // The tombstones disappear once the sweep thread has run.
         assert!(tombstones.is_some_and(|thread| thread.join().is_ok()));
         let temp = cache_temp_dir();
         let has_tomb = fs::read_dir(&temp).is_ok_and(|rd| {
             rd.flatten().any(|e| {
                 let n = e.file_name().to_string_lossy().into_owned();
-                n.starts_with("quill-media-cache") && n.contains(TOMB_MARK)
+                n.starts_with("oxi-media-cache") && n.contains(TOMB_MARK)
             })
         });
         assert!(!has_tomb);
@@ -682,8 +682,8 @@ mod tests {
     #[test]
     fn a_check_that_began_before_a_sweep_keeps_no_verdict() {
         let _guard = lock_shared_media_cache();
-        let candidate = "/quill-test/swept-away.png";
-        let roots = roots_key(&[PathBuf::from("/quill-test")]);
+        let candidate = "/oxi-test/swept-away.png";
+        let roots = roots_key(&[PathBuf::from("/oxi-test")]);
         let began = SWEEP_GENERATION.load(Ordering::Acquire);
         let _ = sweep_account_media_cache_now(&crate::ids::AccountKey("sweep-gen".into()));
         remember_verdict(candidate, roots, began, None, VERDICT_TTL_PLAIN);
@@ -700,7 +700,7 @@ mod tests {
             .expect("time")
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "quill-sandbox-{}-{}-{}",
+            "oxi-sandbox-{}-{}-{}",
             label,
             std::process::id(),
             nanos
@@ -719,7 +719,7 @@ mod tests {
     #[cfg(unix)]
     fn secure_create_dir_is_owner_only() {
         let target = std::env::temp_dir().join(format!(
-            "quill-secure-{}-{}",
+            "oxi-secure-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -735,7 +735,7 @@ mod tests {
     #[cfg(unix)]
     fn secure_create_dir_repairs_loose_permissions() {
         let target = std::env::temp_dir().join(format!(
-            "quill-repair-{}-{}",
+            "oxi-repair-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -757,7 +757,7 @@ mod tests {
         return;
         let victim = scratch("victim");
         let link = std::env::temp_dir().join(format!(
-            "quill-link-{}-{}",
+            "oxi-link-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -785,7 +785,7 @@ mod tests {
 
     #[test]
     fn secure_create_dir_rejects_paths_outside_temp() {
-        for outside in ["/quill-secure-outside-temp-test", "/"] {
+        for outside in ["/oxi-secure-outside-temp-test", "/"] {
             assert!(
                 secure_create_dir(Path::new(outside)).is_err(),
                 "must not manage directories outside the temp dir: {outside}"
@@ -795,20 +795,20 @@ mod tests {
 
     #[test]
     fn secure_create_dir_rejects_parent_traversal() {
-        // Shares `{temp}/quill-media-cache` with the viewer-cache sweep test.
+        // Shares `{temp}/oxi-media-cache` with the viewer-cache sweep test.
         let _guard = lock_shared_media_cache();
-        // `temp/quill-media-cache/../evil` strips to an under-temp path, but
+        // `temp/oxi-media-cache/../evil` strips to an under-temp path, but
         // `..` must never reach symlink_metadata's resolution.
         let traversal = cache_temp_dir()
-            .join("quill-media-cache")
+            .join("oxi-media-cache")
             .join("..")
-            .join("quill-evil-traversal");
+            .join("oxi-evil-traversal");
         assert!(
             secure_create_dir(&traversal).is_err(),
             "parent traversal must fail closed"
         );
         assert!(
-            !cache_temp_dir().join("quill-evil-traversal").exists(),
+            !cache_temp_dir().join("oxi-evil-traversal").exists(),
             "traversal must not create anything outside the cache tree"
         );
     }
@@ -855,7 +855,7 @@ mod tests {
     fn rejects_empty_and_missing() {
         assert_eq!(sandboxed_display_path("", &[PathBuf::from("/tmp")]), None);
         assert_eq!(
-            sandboxed_display_path("/no/such/quill-media.png", &[PathBuf::from("/tmp")]),
+            sandboxed_display_path("/no/such/oxi-media.png", &[PathBuf::from("/tmp")]),
             None
         );
     }

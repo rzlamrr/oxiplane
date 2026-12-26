@@ -7,13 +7,13 @@
 //!   "AI summary" strip.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::groups::apply_ready_channels;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -22,12 +22,12 @@ register_demos![
         "ready-post-summary",
         "screenshot demo — a long channel post with its AI summary button"
     )
-    .setup(QuillApp::demo_post_summary),
+    .setup(OxiApp::demo_post_summary),
     DemoSpec::chats(
         "ready-post-summary-shown",
         "screenshot demo — a long channel post shown as its AI summary"
     )
-    .setup(QuillApp::demo_post_summary_shown),
+    .setup(OxiApp::demo_post_summary_shown),
 ];
 
 const CHANNEL: i64 = 13;
@@ -35,7 +35,7 @@ const POST: i64 = 260;
 
 const TEXT: &str = "The riverside park reopens on Saturday after eight months of work. The old playground is gone, and in its place there is a larger one with shade sails, a splash pad and a fenced corner for toddlers.\n\nCycling gets its own lane along the water for the first time. Walkers keep the inner path, and the two only meet at the two new crossings near the boathouse.\n\nThe café by the north gate stays closed until spring while the kitchen is rebuilt. Until then a coffee cart will park by the fountain on weekends from nine to four.\n\nParking is still tight on opening day, so the city asks everyone who can to come by bus or bike. Extra buses run on line 14 all weekend.";
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn demo_post_summary(
         &mut self,
         _window: &mut Window,

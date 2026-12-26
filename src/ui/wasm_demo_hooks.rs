@@ -1,25 +1,25 @@
-//! Browser WASM demo hooks on `QuillApp`: rich offline showcase seeding
+//! Browser WASM demo hooks on `OxiApp`: rich offline showcase seeding
 //! (Weekend Hikers + varied built-in chat wallpapers, Newsfeed with Navigator
 //! and Collapsed/Expanded posts, Full-Pane Pinned Messages) and scripted
 //! attract-mode tour actions.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::seed_ready_chats_session;
 use crate::ui::screenshot_demo::{DemoSpec, ScreenshotDemo, register_demos};
 #[allow(unused_imports)]
-pub(crate) use crate::ui::shell::QuillShell;
+pub(crate) use crate::ui::shell::OxiShell;
 use crate::ui::showcase_demo::{
     HIKERS, HIKERS_PHOTO_MESSAGE, LUNCH, MAYA, PHOTO_CHANNEL, Scene, apply_ready_showcase,
 };
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::settings::{AutoNight, NewsfeedViewMode, ThemeChoice};
-use quill::state::fetch::Fetch;
-use quill::state::{ChannelFeed, FeedCursor, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::settings::{AutoNight, NewsfeedViewMode, ThemeChoice};
+use oxi::state::fetch::Fetch;
+use oxi::state::{ChannelFeed, FeedCursor, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{
     Background, BackgroundFill, BackgroundType, EnvelopePayload, NewsfeedInterestCategories,
     NewsfeedInterestCategory, NewsfeedItem, NewsfeedRecommendations, ParsedMessage,
 };
@@ -123,10 +123,10 @@ pub(crate) fn seed_wasm_website_session(sink: Arc<MemorySink>) -> Session {
     session
         .messages
         .pinned_messages
-        .entry((HIKERS, quill::ids::TopicId::None))
+        .entry((HIKERS, oxi::ids::TopicId::None))
         .or_default()
         .begin_with(extra);
-    let now = quill::local_time::now_unix();
+    let now = oxi::local_time::now_unix();
     let pinned_json = format!(
         r#"{{"@type":"foundChatMessages","@extra":"{}","total_count":3,"next_from_message_id":0,"messages":[
             {{"id":99003,"chat_id":{HIKERS},"is_outgoing":false,"is_pinned":true,"date":{t3},"sender_id":{{"@type":"messageSenderUser","user_id":102}},"content":{{"@type":"messageText","text":{{"@type":"formattedText","text":"Trailhead parking & carpool map: https://example.com/ridge-trail","entities":[]}},"link_preview":{{"@type":"linkPreview","url":"https://example.com/ridge-trail","display_url":"example.com/ridge-trail","site_name":"TrailGuide","title":"North Ridge Loop — 9.4 km","description":{{"@type":"formattedText","text":"Moderate climb, panoramic summit view, cafe stop at the trailhead.","entities":[]}},"type":{{"@type":"linkPreviewTypeArticle"}}}}}}}},
@@ -150,7 +150,7 @@ pub(crate) fn seed_wasm_website_session(sink: Arc<MemorySink>) -> Session {
         let env = copy_and_parse(&json, &seq, &dyn_sink)?;
         match env.envelope.payload {
             EnvelopePayload::Messages(
-                quill::telegram::envelope::MessagesPayload::UpdateNewMessage(msg),
+                oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(msg),
             ) => Some(msg),
             _ => None,
         }
@@ -240,7 +240,7 @@ pub(crate) fn seed_wasm_website_session(sink: Arc<MemorySink>) -> Session {
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Post-construction setup for the browser WASM demo: enables Newsfeed,
     /// starts in Dark Floating Glass with Compact density matching the hero
     /// poster, and ensures an unfiltered chat list.
@@ -367,7 +367,7 @@ impl QuillApp {
             if !already_present {
                 let seq = AtomicU64::new(session.last_seq.saturating_add(1));
                 let sink: Arc<dyn DiagnosticSink> = self.demo_ui.sink.clone();
-                let now = quill::local_time::now_unix();
+                let now = oxi::local_time::now_unix();
                 let escaped = serde_json::to_string(&reply).unwrap_or_default();
                 let json = format!(
                     r#"{{"@type":"updateNewMessage","message":{{"id":{DEMO_REPLY_MESSAGE_ID},"chat_id":{MAYA},"is_outgoing":true,"date":{now},"content":{{"@type":"messageText","text":{{"@type":"formattedText","text":{escaped},"entities":[]}}}}}}}}"#

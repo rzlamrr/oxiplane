@@ -41,7 +41,7 @@ impl Session {
                 unread_count,
                 unread_unmuted_count,
             } => {
-                if std::env::var_os("QUILL_TRACE_STATUS").is_some() {
+                if std::env::var_os("OXI_TRACE_STATUS").is_some() {
                     eprintln!(
                         "status: unread totals messages list={list:?} unread_count={unread_count} unread_unmuted_count={unread_unmuted_count}"
                     );
@@ -61,7 +61,7 @@ impl Session {
                 marked_as_unread_count,
                 marked_as_unread_unmuted_count,
             } => {
-                if std::env::var_os("QUILL_TRACE_STATUS").is_some() {
+                if std::env::var_os("OXI_TRACE_STATUS").is_some() {
                     eprintln!(
                         "status: unread totals chats list={list:?} total_count={total_count} unread_count={unread_count} unread_unmuted_count={unread_unmuted_count} marked_as_unread_count={marked_as_unread_count} marked_as_unread_unmuted_count={marked_as_unread_unmuted_count}"
                     );

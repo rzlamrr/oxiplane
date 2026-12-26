@@ -414,7 +414,7 @@ fn stored_frames_unpack_to_the_same_pixels() {
 }
 
 /// A packed frame of a few KB freed on its own stays in malloc's small
-/// regions on macOS, charged to Quill after its clip closed; a clip's
+/// regions on macOS, charged to Oxiplane after its clip closed; a clip's
 /// frames packed into one large block go back to the system with it.
 #[test]
 fn a_clips_frames_share_one_large_block() {
@@ -593,7 +593,7 @@ fn decoded_clips_play_from_the_store_tinted_and_mirrored() {
 
 /// A gzipped copy of a Lottie fixture (TGS).
 fn tgs_fixture(json: &Path, name: &str) -> std::path::PathBuf {
-    let out = std::env::temp_dir().join(format!("quill-player-{}-{name}.tgs", std::process::id()));
+    let out = std::env::temp_dir().join(format!("oxi-player-{}-{name}.tgs", std::process::id()));
     let mut gzip = flate2::write::GzEncoder::new(
         std::fs::File::create(&out).unwrap(),
         flate2::Compression::fast(),
@@ -699,13 +699,13 @@ fn a_closed_clip_is_gone_with_its_frames() {
 }
 
 /// Packing and drawing costs on real stickers, for the decision doc:
-/// `QUILL_STICKER_BENCH_DIR=<dir of .tgs> cargo test --release --lib
+/// `OXI_STICKER_BENCH_DIR=<dir of .tgs> cargo test --release --lib
 /// --no-default-features sticker_store_bench -- --ignored --nocapture`.
 #[test]
 #[ignore = "benchmark; needs a directory of TGS files"]
 fn sticker_store_bench() {
-    let Some(dir) = std::env::var_os("QUILL_STICKER_BENCH_DIR") else {
-        panic!("set QUILL_STICKER_BENCH_DIR");
+    let Some(dir) = std::env::var_os("OXI_STICKER_BENCH_DIR") else {
+        panic!("set OXI_STICKER_BENCH_DIR");
     };
     let mut files: Vec<_> = std::fs::read_dir(dir)
         .unwrap()
@@ -830,7 +830,7 @@ fn a_clip_decoding_holds_back_no_frames_of_other_clips() {
     let thread = decoding.recv().unwrap();
     assert_eq!(
         thread.as_deref(),
-        Some("quill-sticker-open-0"),
+        Some("oxi-sticker-open-0"),
         "B decodes off the worker"
     );
     engine.want(&a, &[1]);
@@ -964,7 +964,7 @@ fn video_stickers_open_when_no_opener_thread_starts() {
     let started = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let kept = started.clone();
     let spawn = move |name: String, body: Box<dyn FnOnce() + Send>| {
-        if name.starts_with("quill-sticker-open") {
+        if name.starts_with("oxi-sticker-open") {
             return Err(std::io::Error::other("no more threads"));
         }
         crate::locks::lock_or_recover(&kept).push(body);
@@ -992,7 +992,7 @@ fn only_the_worker_that_took_a_clip_lands_its_open() {
     let started = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let kept = started.clone();
     let spawn = move |name: String, body: Box<dyn FnOnce() + Send>| {
-        if name.starts_with("quill-sticker-open") {
+        if name.starts_with("oxi-sticker-open") {
             return Err(std::io::Error::other("no more threads"));
         }
         crate::locks::lock_or_recover(&kept).push(body);
@@ -1046,7 +1046,7 @@ fn a_frame_that_cannot_be_drawn_fails_the_clip_instead_of_being_asked_again() {
     let started = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let kept = started.clone();
     let spawn = move |name: String, body: Box<dyn FnOnce() + Send>| {
-        if name.starts_with("quill-sticker-open") {
+        if name.starts_with("oxi-sticker-open") {
             return Err(std::io::Error::other("no more threads"));
         }
         crate::locks::lock_or_recover(&kept).push(body);
@@ -1101,7 +1101,7 @@ fn clips_of_an_ended_worker_fail_and_new_clips_go_to_the_others() {
     let started = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let kept = started.clone();
     let spawn = move |name: String, body: Box<dyn FnOnce() + Send>| {
-        if name.starts_with("quill-sticker-open") {
+        if name.starts_with("oxi-sticker-open") {
             return Err(std::io::Error::other("no more threads"));
         }
         crate::locks::lock_or_recover(&kept).push((name, body));
@@ -1117,7 +1117,7 @@ fn clips_of_an_ended_worker_fail_and_new_clips_go_to_the_others() {
         let mut bodies = crate::locks::lock_or_recover(&started);
         let at = bodies
             .iter()
-            .position(|(name, _)| name == "quill-sticker-0");
+            .position(|(name, _)| name == "oxi-sticker-0");
         at.map(|at| bodies.remove(at))
     };
     drop(ended);
@@ -1155,7 +1155,7 @@ fn a_late_open_does_not_bring_back_a_clip_its_ended_opener_failed() {
         let mut bodies = crate::locks::lock_or_recover(&started);
         let at = bodies
             .iter()
-            .position(|(name, _)| name.starts_with("quill-sticker-open"));
+            .position(|(name, _)| name.starts_with("oxi-sticker-open"));
         at.map(|at| bodies.remove(at))
     };
     drop(ended);

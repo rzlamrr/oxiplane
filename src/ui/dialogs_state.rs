@@ -4,7 +4,7 @@
 use super::*;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 pub(crate) struct DialogUi {
     /// The statistics page's "Export to File…" (`ui/statistics_export.rs`).
@@ -39,7 +39,7 @@ pub(crate) struct DialogUi {
     /// "Do you want to delete this photo?" for a photo deleted from the
     /// profile photo viewer, with whether an earlier photo's message goes
     /// for everyone.
-    pub(super) photo_delete: Option<(quill::state::PhotoDelete, bool)>,
+    pub(super) photo_delete: Option<(oxi::state::PhotoDelete, bool)>,
     /// Phase 6: add-contact dialog (phone + first/last name) opened from
     /// the user info panel.
     pub(super) add_contact_dialog: Option<AddContactDialog>,
@@ -49,7 +49,7 @@ pub(crate) struct DialogUi {
     /// Batch 8: "Block {name}" box opened from the chat action bar.
     pub(super) block_bar_dialog: Option<super::chat_bars::BlockBarDialog>,
     /// "Invite to Bot" for a bot the user owns (`invite_to_bot_box`).
-    pub(super) invite_to_bot: Option<quill::invite_to_bot::InviteToBot>,
+    pub(super) invite_to_bot: Option<oxi::invite_to_bot::InviteToBot>,
     /// Theme and wallpaper picker for a chat.
     pub(super) chat_look_dialog: Option<super::chat_look_ui::ChatLookDialog>,
     /// The account wallpaper preview (gallery, `bg/` link, file).
@@ -58,16 +58,16 @@ pub(crate) struct DialogUi {
     /// They outlive the preview box (it closes at Apply, like tdesktop's),
     /// so the answer still flips the appearance; the account leaving the
     /// screen drops them with this struct.
-    pub(super) wallpaper_applies: Vec<quill::ids::RequestId>,
+    pub(super) wallpaper_applies: Vec<oxi::ids::RequestId>,
     /// An installed wallpaper waiting for "Delete" to be confirmed.
     pub(super) wallpaper_remove: Option<i64>,
     /// The "Export chat history" box.
     pub(super) chat_export:
-        super::export_state::ExportBox<super::export_box::ChatExportDraft, quill::export::Progress>,
+        super::export_state::ExportBox<super::export_box::ChatExportDraft, oxi::export::Progress>,
     /// The "Export Telegram data" box (full account export).
     pub(super) account_export: super::export_state::ExportBox<
         super::account_export_box::AccountExportDraft,
-        quill::export::account::AccountProgress,
+        oxi::export::account::AccountProgress,
     >,
     /// The Saved Messages sublist list, which pages near its end
     /// (`scroll_load`).
@@ -80,7 +80,7 @@ pub(crate) struct DialogUi {
     /// Business hours row of a profile: expanded schedule and time zone.
     pub(super) business_hours: super::profile_business::BusinessHoursUi,
     /// The Disable Sharing box for this private chat.
-    pub(super) disable_sharing: Option<quill::ids::ChatId>,
+    pub(super) disable_sharing: Option<oxi::ids::ChatId>,
     /// The message filters box (`ui/oxi_filters.rs`).
     pub(super) message_filters: Option<super::oxi_filters::FiltersBox>,
     /// The Add-bot and Share-game boxes waiting for their request's answer.
@@ -93,9 +93,9 @@ pub(crate) struct DialogUi {
 /// member's profile; the other boxes hold only flags.
 impl crate::ui::on_screen::Farewell for DialogUi {
     fn farewell(
-        app: &mut QuillApp,
+        app: &mut OxiApp,
         window: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<QuillApp>,
+        cx: &mut gpui_kit::Context<OxiApp>,
     ) {
         let _ = app.close_business_saving(false, window, cx);
         app.dismiss_profile_modal();
@@ -124,7 +124,7 @@ impl crate::ui::on_screen::Farewell for DialogUi {
 }
 
 impl DialogUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         // Phase C2i: comment field for the call-rating detail card.
         let rating_comment_input = cx.new(|cx| {
             TextareaState::new(window, cx)

@@ -2,7 +2,7 @@ use crate::ids::{ChatId, MessageId, RequestId};
 use serde_json::{Value, json};
 
 /// The `chatFolder` constructor body (TDLib 1.8.67, `schema/td_api.tl:3476`)
-/// for `createChatFolder` / `editChatFolder`. Quill sends `icon: null`
+/// for `createChatFolder` / `editChatFolder`. Oxiplane sends `icon: null`
 /// (default icon; `getChatFolderDefaultIconName` is an async TDLib call
 /// clients may use — the null default is what the schema allows),
 /// rendering and folder invite links are out of scope. Folder names are

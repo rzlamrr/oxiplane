@@ -171,7 +171,7 @@ pub struct MessagesState {
     /// (chat, topic) slot. Remote `updateChatDraftMessage` /
     /// `updateForumTopic` must not replace it (schema comment).
     pub(crate) draft_dirty: HashSet<DraftKey>,
-    /// Quill's own `setChatDraftMessage` requests TDLib has not answered,
+    /// Oxiplane's own `setChatDraftMessage` requests TDLib has not answered,
     /// with the slot each one saves. TDLib reports a save as
     /// `updateChatDraftMessage` before it answers `ok`, in its own
     /// spelling of the text (tabs and control characters become spaces,
@@ -179,7 +179,7 @@ pub struct MessagesState {
     /// with a save out is that save coming back, never another client's
     /// (tdesktop `History::skipCloudDraftUpdate`).
     pub(crate) draft_saves: HashMap<RequestId, DraftKey>,
-    /// The date TDLib stamped on the newest of Quill's own saves of each
+    /// The date TDLib stamped on the newest of Oxiplane's own saves of each
     /// slot, read off its report while the save was out. TDLib sends a
     /// save to the server a second later (`MIN_SAVE_DRAFT_DELAY`), and the
     /// server's copy, or an earlier save's, can come back after the answer

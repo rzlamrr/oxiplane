@@ -5,7 +5,7 @@
 //! executable. Linux stages the package beside the install directory and
 //! swaps the directories; macOS does the same with the app bundle, after a
 //! strict code-signature check (`macos.rs`); Windows renames each running
-//! file aside and moves the new one in (`swap.rs`). Locations Quill cannot
+//! file aside and moves the new one in (`swap.rs`). Locations Oxiplane cannot
 //! rewrite without elevation or a package manager keep the "install the
 //! release package from GitHub" path, each with its own reason.
 #![deny(clippy::indexing_slicing)]
@@ -77,7 +77,7 @@ pub struct InstallPlan {
 /// published.
 #[cfg(not(target_os = "macos"))]
 const BUNDLE_UPDATES: bool = cfg!(any(target_os = "linux", windows));
-const PACKAGE_EXE: &str = if cfg!(windows) { "quill.exe" } else { "quill" };
+const PACKAGE_EXE: &str = if cfg!(windows) { "oxi.exe" } else { "oxi" };
 #[cfg(not(target_os = "macos"))]
 const PACKAGE_SENTINEL: &str = if cfg!(windows) {
     "tdjson.dll"
@@ -120,7 +120,7 @@ impl InstallResult {
 /// update section.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Unavailable {
-    /// Not a package Quill updates: a plain cargo build, a renamed
+    /// Not a package Oxiplane updates: a plain cargo build, a renamed
     /// executable, a platform without a release package.
     NotPackaged,
     /// macOS runs the app from a random read-only copy (App Translocation).
@@ -156,7 +156,7 @@ impl Unavailable {
         }
     }
 
-    /// The `QUILL_DEMO_SELF_UPDATE` names screenshot demos use.
+    /// The `OXI_DEMO_SELF_UPDATE` names screenshot demos use.
     #[cfg(any(test, feature = "demo-capture"))]
     pub fn from_demo_name(name: &str) -> Option<Self> {
         Some(match name {
@@ -189,7 +189,7 @@ fn finish_previous_update() {
         let _ = can_install_here();
         return;
     };
-    let spawned = crate::thread_guard::spawn_guarded("quill-update-cleanup", move || {
+    let spawned = crate::thread_guard::spawn_guarded("oxi-update-cleanup", move || {
         // First, so the Settings rows stop saying "checking" at once; render
         // never computes it (`availability_now`).
         let _ = can_install_here();
@@ -211,7 +211,7 @@ fn finish_previous_update() {
 
 /// What the last update left for this start, shown once: the receipt is
 /// removed as it is read, so a later start opens on `Idle` and the "Updated
-/// to Quill X" banner does not come back.
+/// to Oxiplane X" banner does not come back.
 pub fn startup_state() -> UpdateState {
     finish_previous_update();
     let result = result_path().and_then(|p| take_receipt(&p));
@@ -361,7 +361,7 @@ fn probe_binary(path: &Path, version: &str) -> std::io::Result<()> {
     Ok(())
 }
 
-/// Whether the install at `exe` can be rewritten by Quill itself, and why
+/// Whether the install at `exe` can be rewritten by Oxiplane itself, and why
 /// not.
 fn installable(exe: &Path) -> Result<(), Unavailable> {
     let layout = Layout::of(exe).ok_or(Unavailable::NotPackaged)?;
@@ -520,11 +520,11 @@ fn verify_staged(layout: &Layout, staged: &Path, release: &ReleaseInfo) -> Resul
     match macos::codesign::verify(&layout.install, staged, &release.version) {
         Ok(()) => {}
         Err(macos::codesign::Rejection::Mismatch(detail)) => {
-            eprintln!("quill: update refused: {detail}");
+            eprintln!("oxi: update refused: {detail}");
             return Err(Refusal::SignedDifferently);
         }
         Err(macos::codesign::Rejection::Invalid(detail)) => {
-            eprintln!("quill: update refused: {detail}");
+            eprintln!("oxi: update refused: {detail}");
             return Err(Refusal::Invalid);
         }
     }
@@ -788,7 +788,7 @@ fn launch_helper(plan: &Path) -> std::io::Result<()> {
     helper.spawn().map(|_| ())
 }
 
-/// How the helper starts Quill again: the executable at `target` with
+/// How the helper starts Oxiplane again: the executable at `target` with
 /// `args`.
 type Starter = fn(&Path, &[String]) -> std::io::Result<()>;
 
@@ -871,8 +871,8 @@ fn read_plan(plan_path: &Path) -> std::io::Result<InstallPlan> {
 /// Entry point runs before GPUI, credentials, or any account is opened.
 ///
 /// Once this helper has taken the claim over, every way out deletes the
-/// claim and starts Quill again (the new version, or the old one with a
-/// failed receipt), so an update is tried once and never keeps Quill from
+/// claim and starts Oxiplane again (the new version, or the old one with a
+/// failed receipt), so an update is tried once and never keeps Oxiplane from
 /// opening.
 pub fn apply_update(plan_path: &Path) -> std::io::Result<()> {
     let exe = std::env::current_exe()?;
@@ -889,7 +889,7 @@ fn apply_claimed(
     match taken {
         Ok((claim, plan)) => apply_plan(claim, plan, target, start),
         // Another helper has it, or a start found it abandoned and opened
-        // Quill itself: nothing is left to do here.
+        // Oxiplane itself: nothing is left to do here.
         Err(claim::Refused::Taken(error)) => Err(error),
         Err(claim::Refused::Unreadable(claim, error)) => {
             claim.release();
@@ -938,7 +938,7 @@ fn apply_plan(
     // the helper waits as long as the launch holds its lock.
     let parent_gone = wait_for_launch(&mut claim);
     let mut claim = Some(claim);
-    // The claim goes right before Quill starts, so that Quill never finds it.
+    // The claim goes right before Oxiplane starts, so that Oxiplane never finds it.
     let mut relaunch = || {
         if let Some(claim) = claim.take() {
             claim.release();

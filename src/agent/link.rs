@@ -1,6 +1,6 @@
-//! Reaching the running Quill from another process: connect to its socket,
-//! start it when asked, and authenticate. `quill mcp` ([`super::mcp`]) and
-//! `quill agent` ([`super::cli`]) both connect through here.
+//! Reaching the running Oxiplane from another process: connect to its socket,
+//! start it when asked, and authenticate. `oxi mcp` ([`super::mcp`]) and
+//! `oxi agent` ([`super::cli`]) both connect through here.
 
 use super::server::{self, HEADER, code};
 use crate::clock::Instant;
@@ -12,21 +12,21 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-/// How long to wait for a Quill this process started to open its socket.
+/// How long to wait for a Oxiplane this process started to open its socket.
 const LAUNCH_WAIT: Duration = Duration::from_secs(45);
 const CONNECT_POLL: Duration = Duration::from_millis(250);
 
-/// Why Quill could not be reached or would not let this client in.
+/// Why Oxiplane could not be reached or would not let this client in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refused {
     /// Nothing listens on the socket.
     NotRunning,
-    /// Agent access is off (read from disk, or Quill said so).
+    /// Agent access is off (read from disk, or Oxiplane said so).
     Off,
-    /// Quill runs, but no token is on disk: it is still starting, or it was
+    /// Oxiplane runs, but no token is on disk: it is still starting, or it was
     /// started before the switch could publish one.
     NoToken,
-    /// The token on disk is not this launch's: a Quill that just started
+    /// The token on disk is not this launch's: a Oxiplane that just started
     /// writes its own once its socket listens.
     StaleToken,
     /// The socket belongs to another user.
@@ -53,8 +53,8 @@ impl Refused {
 /// from a mount that goes away with its process, so it is the AppImage file.
 ///
 /// On macOS `current_exe` keeps the path it was started by, so through the
-/// `quill` command (`/usr/local/bin/quill`, Homebrew's link) it names the
-/// link; resolved, it names the app bundle, which is what Quill must be
+/// `oxi` command (`/usr/local/bin/oxi`, Homebrew's link) it names the
+/// link; resolved, it names the app bundle, which is what Oxiplane must be
 /// started from and what configs should name.
 pub fn executable() -> Option<PathBuf> {
     let current = std::env::current_exe().ok();
@@ -81,7 +81,7 @@ pub fn shown_executable() -> Option<PathBuf> {
 
 /// `$APPIMAGE`, but only when `exe` runs from inside `$APPDIR`, the mount of
 /// that AppImage. Other AppImages (Cursor is one) pass both variables on to
-/// the programs they start, where they name that app, not Quill.
+/// the programs they start, where they name that app, not Oxiplane.
 pub fn appimage_file(
     exe: &Path,
     appimage: Option<&OsStr>,
@@ -94,9 +94,9 @@ pub fn appimage_file(
     exe.starts_with(&appdir).then(|| PathBuf::from(appimage))
 }
 
-/// Start Quill detached from this process: no shared stdio (it would corrupt
+/// Start Oxiplane detached from this process: no shared stdio (it would corrupt
 /// an MCP stream) and its own process group, so it outlives the caller.
-fn launch_quill() -> Result<(), Refused> {
+fn launch_oxi() -> Result<(), Refused> {
     let exe = executable()
         .ok_or_else(|| Refused::Other("Could not find Oxiplane to start it.".into()))?;
     let mut command = std::process::Command::new(exe);
@@ -116,7 +116,7 @@ fn launch_quill() -> Result<(), Refused> {
         const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
         command.creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP);
         // Windows passes every inheritable handle to the child, and the MCP
-        // client's pipes on our stdio are usually inheritable: a Quill that
+        // client's pipes on our stdio are usually inheritable: a Oxiplane that
         // kept them open would keep the client waiting for EOF.
         use windows_sys::Win32::Foundation::{HANDLE_FLAG_INHERIT, SetHandleInformation};
         use windows_sys::Win32::System::Console::{
@@ -137,20 +137,20 @@ fn launch_quill() -> Result<(), Refused> {
     })
 }
 
-/// Connect to the running Quill; with `start`, start it first when it is
+/// Connect to the running Oxiplane; with `start`, start it first when it is
 /// not running and wait for its socket.
 pub fn connect(root: &Path, endpoint: &Endpoint, start: bool) -> Result<Stream, Refused> {
     if let Ok(stream) = crate::single_instance::connect(endpoint) {
         return Ok(stream);
     }
-    // Starting Quill would only end in the same refusal.
+    // Starting Oxiplane would only end in the same refusal.
     if !super::access::enabled_on_disk(root) {
         return Err(Refused::Off);
     }
     if !start {
         return Err(Refused::NotRunning);
     }
-    launch_quill()?;
+    launch_oxi()?;
     let deadline = Instant::now() + LAUNCH_WAIT;
     while Instant::now() < deadline {
         std::thread::sleep(CONNECT_POLL);
@@ -164,7 +164,7 @@ pub fn connect(root: &Path, endpoint: &Endpoint, start: bool) -> Result<Stream, 
 }
 
 /// Check who owns the socket, then send the header and this launch's token
-/// with `client` (the name Quill shows the user).
+/// with `client` (the name Oxiplane shows the user).
 pub fn handshake(root: &Path, stream: Stream, client: Option<&str>) -> Result<Stream, Refused> {
     // The socket may sit in a shared temp folder; only talk to our own user.
     if !server::same_user(&stream) {
@@ -207,7 +207,7 @@ pub fn handshake(root: &Path, stream: Stream, client: Option<&str>) -> Result<St
     Ok(stream)
 }
 
-/// Connect and authenticate, retrying once when the token is stale (a Quill
+/// Connect and authenticate, retrying once when the token is stale (a Oxiplane
 /// that just started).
 pub fn open(
     root: &Path,

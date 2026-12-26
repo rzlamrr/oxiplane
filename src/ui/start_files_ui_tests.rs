@@ -1,32 +1,32 @@
-//! Files handed to Quill from outside open the "Forward to…" chooser; a
+//! Files handed to Oxiplane from outside open the "Forward to…" chooser; a
 //! chat that takes no files refuses them, any other opens with the files in
 //! its composer (needs the `demo-capture` feature for gpui-kit's test
 //! support). Nothing is sent: the app has no connection.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::telegram::envelope::{ChatKind, ChatPermissions};
+use oxi::ids::ChatId;
+use oxi::telegram::envelope::{ChatKind, ChatPermissions};
 use std::path::PathBuf;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -36,12 +36,12 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, Vi
 }
 
 fn a_file() -> PathBuf {
-    let path = quill::scratch::process_dir("quill-start-ui").join("file.txt");
+    let path = oxi::scratch::process_dir("oxi-start-ui").join("file.txt");
     std::fs::write(&path, b"hello").unwrap();
     path
 }
 
-fn first_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
+fn first_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ChatId {
     app.update_in(vcx, |app, _, _| {
         let session = app.demo_session.as_ref().expect("demo session");
         ChatId(*session.chats.keys().min().expect("a chat"))
@@ -126,9 +126,9 @@ fn a_chat_that_does_not_open_keeps_the_files_in_the_chooser(cx: &mut TestAppCont
     app.update_in(vcx, |app, window, cx| {
         // A driver that is not granted the chat cannot open it: the list
         // does not open it either.
-        quill::agent::ui_driver::guard::set_injecting(true);
+        oxi::agent::ui_driver::guard::set_injecting(true);
         app.choose_start_files_chat(chat, window, cx);
-        quill::agent::ui_driver::guard::set_injecting(false);
+        oxi::agent::ui_driver::guard::set_injecting(false);
         assert_eq!(app.start_files.choosing.files().len(), 1, "the files wait");
         assert!(app.pending_attachments().is_empty());
         // Picking the chat again, now that it can open, attaches them.

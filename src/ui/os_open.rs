@@ -1,20 +1,20 @@
 //! Opens handed to the OS, and the way back: only a failure says
 //! anything, once the OS answered (Telegram Desktop shows no note when a
-//! link or file opens). The raw `quill::platform` opens are disallowed
+//! link or file opens). The raw `oxi::platform` opens are disallowed
 //! everywhere else (clippy.toml), so no open can skip the failure note.
 #![allow(clippy::disallowed_methods)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::status_note::StatusNote;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::notification::Notification;
 use gpui_kit::{App, Context, SharedString, WeakEntity, Window};
-use quill::lang::{keys, tr};
-use quill::platform::OsOpen;
+use oxi::lang::{keys, tr};
+use oxi::platform::OsOpen;
 
-impl QuillApp {
-    /// Open a link the user pressed: a Telegram link in Quill, a web link
-    /// in the browser, a `mailto:` link in the mail client. Every link Quill opens goes
+impl OxiApp {
+    /// Open a link the user pressed: a Telegram link in Oxiplane, a web link
+    /// in the browser, a `mailto:` link in the mail client. Every link Oxiplane opens goes
     /// through here, so a refused or failed open is never silent. While
     /// locked, every open here waits for the unlock (`wait_for_unlock`).
     pub(in crate::ui) fn open_link(&mut self, url: &str, cx: &mut Context<Self>) {
@@ -25,13 +25,13 @@ impl QuillApp {
             self.wait_for_unlock(move |this, cx| this.open_link(&url, cx));
             return;
         }
-        // Telegram's own links open in Quill, as tdesktop converts them
+        // Telegram's own links open in Oxiplane, as tdesktop converts them
         // with `TryConvertUrlToLocal` before anything reaches the browser.
-        if self.live.is_some() && quill::deep_link_types::is_telegram_link(url) {
+        if self.live.is_some() && oxi::deep_link_types::is_telegram_link(url) {
             self.queue_deep_link(url.trim().to_string());
             cx.notify();
         } else if url.starts_with("mailto:") {
-            let open = quill::platform::open_mailto_url(url);
+            let open = oxi::platform::open_mailto_url(url);
             self.report_failed_open(open, tr(keys::Q_OPS_COULD_NOT_OPEN_THE_MAIL), cx);
         } else {
             self.open_web_link(url, tr(keys::Q_CHAT_COULD_NOT_OPEN_LINK), cx);
@@ -53,7 +53,7 @@ impl QuillApp {
             self.wait_for_unlock(move |this, cx| this.open_web_link(&url, failure, cx));
             return;
         }
-        let open = quill::platform::open_external_url(url);
+        let open = oxi::platform::open_external_url(url);
         self.report_failed_open(open, failure, cx);
     }
 
@@ -66,7 +66,7 @@ impl QuillApp {
             self.wait_for_unlock(move |this, cx| this.open_mail_to(&address, cx));
             return;
         }
-        let open = quill::platform::open_mailto(address);
+        let open = oxi::platform::open_mailto(address);
         self.report_failed_open(open, tr(keys::Q_OPS_COULD_NOT_OPEN_THE_MAIL), cx);
     }
 
@@ -84,7 +84,7 @@ impl QuillApp {
             self.wait_for_unlock(move |this, cx| this.open_file(&path, failure, cx));
             return;
         }
-        let open = quill::platform::open_local_file(path);
+        let open = oxi::platform::open_local_file(path);
         self.report_failed_open(open, failure, cx);
     }
 
@@ -101,7 +101,7 @@ impl QuillApp {
             self.wait_for_unlock(move |this, cx| this.open_file_then(&path, cx, answered));
             return;
         }
-        let open = quill::platform::open_local_file(path);
+        let open = oxi::platform::open_local_file(path);
         self.when_os_answers(open, cx, answered);
     }
 
@@ -122,7 +122,7 @@ impl QuillApp {
             });
             return;
         }
-        let open = quill::platform::open_system_settings(target);
+        let open = oxi::platform::open_system_settings(target);
         self.report_failed_open(open, failure, cx);
     }
 
@@ -149,7 +149,7 @@ impl QuillApp {
             self.wait_for_unlock(move |this, cx| this.reveal_in_folder_or(&path, failure, cx));
             return;
         }
-        let open = quill::platform::reveal_in_file_manager(path);
+        let open = oxi::platform::reveal_in_file_manager(path);
         self.report_failed_open(open, failure, cx);
     }
 
@@ -166,7 +166,7 @@ impl QuillApp {
         if self.refused_while_locked() {
             return;
         }
-        if quill::agent::ui_driver::guard::refuse_outside_if_injecting(
+        if oxi::agent::ui_driver::guard::refuse_outside_if_injecting(
             "preview a file with Quick Look",
         ) {
             return;
@@ -233,7 +233,7 @@ pub(in crate::ui) fn reveal_from<T: 'static>(
     if super::passcode::lock_layer::app_locked(cx) {
         return;
     }
-    let open = quill::platform::reveal_in_file_manager(path);
+    let open = oxi::platform::reveal_in_file_manager(path);
     cx.spawn_in(window, async move |_, cx| {
         if open.opened().await {
             return;
@@ -245,8 +245,8 @@ pub(in crate::ui) fn reveal_from<T: 'static>(
     .detach();
 }
 
-/// [`QuillApp::open_link`] from a handler that holds only the app.
-pub(in crate::ui) fn open_link_in(app: &WeakEntity<QuillApp>, url: &str, cx: &mut App) {
+/// [`OxiApp::open_link`] from a handler that holds only the app.
+pub(in crate::ui) fn open_link_in(app: &WeakEntity<OxiApp>, url: &str, cx: &mut App) {
     let _ = app.update(cx, |app, cx| app.open_link(url, cx));
 }
 

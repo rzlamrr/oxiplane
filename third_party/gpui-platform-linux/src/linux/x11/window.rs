@@ -403,7 +403,7 @@ impl X11FrameIdle {
     /// After the refresh timer's frame request; returns whether the timer
     /// should park (stop until the frame waker restarts it).
     fn after_frame(&self, keep_running: bool) -> bool {
-        // Never parks with the kill switch (`QUILL_IDLE_FRAMES=0`) or
+        // Never parks with the kill switch (`OXI_IDLE_FRAMES=0`) or
         // without a way to resume.
         let frame = Frame {
             drew: self.drew.take(),

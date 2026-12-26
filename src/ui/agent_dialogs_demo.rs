@@ -3,17 +3,17 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::agent_state::{AgentBox, AllChatsConsent};
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::agent::grants::Scope;
-use quill::agent::prompts::Ask;
+use oxi::agent::grants::Scope;
+use oxi::agent::prompts::Ask;
 
-/// `QUILL_DEMO_AGENT` picks the request: `chat` (default), `write`,
+/// `OXI_DEMO_AGENT` picks the request: `chat` (default), `write`,
 /// `secret`, `all`, `all-write` or `contacts`.
-fn demo_request(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
-    quill::fast_buttons::set_persistence(false);
-    quill::agent::access::set_enabled(true);
-    let mode = std::env::var("QUILL_DEMO_AGENT").unwrap_or_default();
+fn demo_request(_: &mut OxiApp, _: &mut Window, _: &mut Context<OxiApp>) {
+    oxi::fast_buttons::set_persistence(false);
+    oxi::agent::access::set_enabled(true);
+    let mode = std::env::var("OXI_DEMO_AGENT").unwrap_or_default();
     let chat = |chat_id: i64, title: &str, secret: bool, scope: Scope| Ask::Chat {
         chat_id,
         title: title.to_string(),
@@ -30,7 +30,7 @@ fn demo_request(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
         "contacts" => Ask::Contacts,
         _ => chat(7, "Ann Lee", false, Scope::Read),
     };
-    let _ = quill::agent::prompts::file(
+    let _ = oxi::agent::prompts::file(
         super::agent_state::active_account(),
         "Claude Code".into(),
         ask,
@@ -39,11 +39,11 @@ fn demo_request(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
 }
 
 /// `ready-agent-write-request`: an agent asks to send a message.
-fn demo_write_request(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
-    quill::fast_buttons::set_persistence(false);
-    quill::agent::access::set_enabled(true);
-    quill::agent::access::set_confirm_sends(true);
-    let _ = quill::agent::prompts::file(
+fn demo_write_request(_: &mut OxiApp, _: &mut Window, _: &mut Context<OxiApp>) {
+    oxi::fast_buttons::set_persistence(false);
+    oxi::agent::access::set_enabled(true);
+    oxi::agent::access::set_confirm_sends(true);
+    let _ = oxi::agent::prompts::file(
         super::agent_state::active_account(),
         "Claude Code".into(),
         Ask::Write {
@@ -58,10 +58,10 @@ fn demo_write_request(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp
 }
 
 /// The consent for "All other chats" over the Agent access page.
-fn demo_consent(app: &mut QuillApp, _: &mut Window, cx: &mut Context<QuillApp>) {
-    quill::fast_buttons::set_persistence(false);
-    quill::agent::access::set_enabled(true);
-    app.open_settings(Some(quill::settings_catalog::Page::AgentAccess), cx);
+fn demo_consent(app: &mut OxiApp, _: &mut Window, cx: &mut Context<OxiApp>) {
+    oxi::fast_buttons::set_persistence(false);
+    oxi::agent::access::set_enabled(true);
+    app.open_settings(Some(oxi::settings_catalog::Page::AgentAccess), cx);
     app.agent_ui.shown = AgentBox::Consent(AllChatsConsent {
         account: super::agent_state::active_account(),
         scope: Scope::Read,
@@ -69,15 +69,15 @@ fn demo_consent(app: &mut QuillApp, _: &mut Window, cx: &mut Context<QuillApp>) 
 }
 
 /// `ready-agent-raw-request`: an agent asks to run a deny-listed TDLib call.
-fn demo_raw_request(_: &mut QuillApp, _: &mut Window, _: &mut Context<QuillApp>) {
-    quill::fast_buttons::set_persistence(false);
-    quill::agent::access::set_enabled(true);
-    let _ = quill::agent::prompts::file(
+fn demo_raw_request(_: &mut OxiApp, _: &mut Window, _: &mut Context<OxiApp>) {
+    oxi::fast_buttons::set_persistence(false);
+    oxi::agent::access::set_enabled(true);
+    let _ = oxi::agent::prompts::file(
         super::agent_state::active_account(),
         "Claude Code".into(),
         Ask::Raw {
             method: "terminateSession".into(),
-            risk: quill::agent::prompts::Risk::Account,
+            risk: oxi::agent::prompts::Risk::Account,
             preview:
                 "{\n  \"@type\": \"terminateSession\",\n  \"session_id\": \"5281930266421836\"\n}"
                     .into(),

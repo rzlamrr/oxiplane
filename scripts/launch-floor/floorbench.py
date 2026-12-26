@@ -2,26 +2,26 @@
 """The cold launch floor: how long macOS takes to put a plain AppKit window on screen.
 
     python3 -I scripts/launch-floor/floorbench.py [--runs N] [--cold]
-        [--quill LABEL=BUNDLE ...] [titled] [borderless] [noflush] [linked] [trimmed] [binds] [opnew]
+        [--oxi LABEL=BUNDLE ...] [titled] [borderless] [noflush] [linked] [trimmed] [binds] [opnew]
         [preload] [preload2]
 
-Builds FloorApp.app from floor.m under ~/Library/Caches/quill-launch-bench
-(signed with QUILL_CODESIGN_IDENTITY when set) and launches each variant in
+Builds FloorApp.app from floor.m under ~/Library/Caches/oxi-launch-bench
+(signed with OXI_CODESIGN_IDENTITY when set) and launches each variant in
 turn: `titled` (a standard window), `borderless` (no title bar buttons),
 `noflush` (a titled window without the Core Animation flush before
 `[NSApp run]`, as a plain AppKit app), `linked` (the titled window in a
-binary that also links every system framework the first `--quill` bundle's
-executable links, to tell the frameworks' load cost from Quill's own),
-`trimmed` (`linked` without the frameworks in `DEFERRABLE`, which Quill does
+binary that also links every system framework the first `--oxi` bundle's
+executable links, to tell the frameworks' load cost from Oxiplane's own),
+`trimmed` (`linked` without the frameworks in `DEFERRABLE`, which Oxiplane does
 not need before its first frame),
 `binds` (`linked`, plus a pointer to every symbol that executable binds, so
 dyld resolves the same imports at launch), `opnew` (`titled`, plus replacements
 of C++ operator new and delete, as ThorVG defines them), `preload` (`titled`,
 loading WritingToolsUI on a background thread from `main`, which AppKit
 otherwise loads on the main thread during `finishLaunching`), `preload2`
-(`preload`, with SwiftUI, which the title bar buttons need, loaded first). `--quill` adds a Quill bundle that
+(`preload`, with SwiftUI, which the title bar buttons need, loaded first). `--oxi` adds a Oxiplane bundle that
 launch-bench.py already made, launched the way launch-bench.py launches it,
-so the floor and Quill alternate in one session. Every side gets one
+so the floor and Oxiplane alternate in one session. Every side gets one
 unrecorded launch first. `--cold` runs `sudo -n /usr/sbin/purge` before every
 launch. Prints each side's marks as medians of ms after `open`; `onscreen` is
 when WindowServer first lists the window (scripts/winwatch.swift).
@@ -57,8 +57,8 @@ VARIANTS = {
     "linked-deferwt": ("FloorLinked", ["FLOOR_DEFER_WT=1"]),
     "linked-borderless-deferwt": ("FloorLinked", ["FLOOR_BORDERLESS=1", "FLOOR_DEFER_WT=1"]),
     "deferwt": ("FloorApp", ["FLOOR_DEFER_WT=1"]),
-    "qbundle": ("FloorInQuill", ["FLOOR_DEFER_WT=1"]),
-    "qplist": ("FloorQuillPlist", ["FLOOR_DEFER_WT=1"]),
+    "qbundle": ("FloorInOxiplane", ["FLOOR_DEFER_WT=1"]),
+    "qplist": ("FloorOxiPlist", ["FLOOR_DEFER_WT=1"]),
     "linked-staged-swiftui": ("FloorLinked", ["FLOOR_STAGED=" + SWIFT_UI_INSTALL]),
     "linked-then-titled": ("FloorLinked", ["FLOOR_THEN_TITLED=1"]),
     "linked-big": ("FloorBig", []),
@@ -77,7 +77,7 @@ PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>{name}</string>
-<key>CFBundleIdentifier</key><string>dev.quill.launch-floor.{name}</string>
+<key>CFBundleIdentifier</key><string>dev.oxi.launch-floor.{name}</string>
 <key>CFBundleName</key><string>{name}</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
@@ -109,7 +109,7 @@ def bind_table(executable, out):
             if symbol not in symbols:
                 symbols.append(symbol)
     lines = [f'extern char s{i} __asm__("{symbol}");' for i, symbol in enumerate(symbols)]
-    lines.append("__attribute__((used)) void *const quill_binds[] = {")
+    lines.append("__attribute__((used)) void *const oxi_binds[] = {")
     lines += [f"    &s{i}," for i in range(len(symbols))]
     lines.append("};")
     out.write_text("\n".join(lines) + "\n")
@@ -124,24 +124,24 @@ def build(name, frameworks, sources=()):
     subprocess.run(["clang", "-O2", "-fobjc-arc", "-mmacosx-version-min=14.0", HERE / "floor.m",
                     *sources, *flags, "-liconv", "-lc++", "-o", binary], check=True)
     (app / "Contents/Info.plist").write_text(PLIST.format(name=name))
-    identity = os.environ.get("QUILL_CODESIGN_IDENTITY", "-")
+    identity = os.environ.get("OXI_CODESIGN_IDENTITY", "-")
     subprocess.run(["codesign", "-f", "-s", identity, app], check=True, capture_output=True)
     return app
 
 
-def in_quill_bundle(name, floor_app, quill_bundle, whole):
-    """`floor_app`'s executable as the executable of a copy of `quill_bundle`:
+def in_oxi_bundle(name, floor_app, oxi_bundle, whole):
+    """`floor_app`'s executable as the executable of a copy of `oxi_bundle`:
     with its frameworks and resources (`whole`), or with its Info.plist alone."""
-    app = bench.WORK / name / "Quill.app"
+    app = bench.WORK / name / "Oxiplane.app"
     shutil.rmtree(app.parent, ignore_errors=True)
     app.parent.mkdir(parents=True)
     if whole:
-        subprocess.run(["ditto", quill_bundle, app], check=True)
+        subprocess.run(["ditto", oxi_bundle, app], check=True)
     else:
         (app / "Contents/MacOS").mkdir(parents=True)
-        shutil.copy2(pathlib.Path(quill_bundle) / "Contents/Info.plist", app / "Contents/Info.plist")
-    shutil.copy2(floor_app / "Contents/MacOS" / floor_app.stem, app / "Contents/MacOS/quill")
-    identity = os.environ.get("QUILL_CODESIGN_IDENTITY", "-")
+        shutil.copy2(pathlib.Path(oxi_bundle) / "Contents/Info.plist", app / "Contents/Info.plist")
+    shutil.copy2(floor_app / "Contents/MacOS" / floor_app.stem, app / "Contents/MacOS/oxi")
+    identity = os.environ.get("OXI_CODESIGN_IDENTITY", "-")
     subprocess.run(["codesign", "--force", "--deep", "-s", identity, app], check=True, capture_output=True)
     return app
 
@@ -179,7 +179,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=8)
     parser.add_argument("--cold", action="store_true", help="empty the file cache before every launch")
-    parser.add_argument("--quill", action="append", default=[], metavar="LABEL=BUNDLE")
+    parser.add_argument("--oxi", action="append", default=[], metavar="LABEL=BUNDLE")
     parser.add_argument("--shuffle", action="store_true", help="a new order of the sides every round")
     parser.add_argument("--json", metavar="PATH", help="also write every run's marks to PATH")
     parser.add_argument("variants", nargs="*", default=["titled"], choices=sorted(VARIANTS))
@@ -189,14 +189,14 @@ def main():
         apps["FloorOpNew"] = build("FloorOpNew", BASE_FRAMEWORKS, [HERE / "opnew.cpp"])
     if {"linked", "trimmed", "binds", "qbundle", "qplist"} & set(opts.variants) or any(
             v.startswith("linked") for v in opts.variants):
-        if not opts.quill:
-            parser.error("linked and binds need a --quill bundle to copy the frameworks from")
-        executable = pathlib.Path(opts.quill[0].partition("=")[2]) / "Contents/MacOS/quill"
+        if not opts.oxi:
+            parser.error("linked and binds need a --oxi bundle to copy the frameworks from")
+        executable = pathlib.Path(opts.oxi[0].partition("=")[2]) / "Contents/MacOS/oxi"
         frameworks = sorted(set(BASE_FRAMEWORKS + linked_frameworks(executable)))
         apps["FloorLinked"] = build("FloorLinked", frameworks)
         apps["FloorTrimmed"] = build("FloorTrimmed", [f for f in frameworks if f not in DEFERRABLE])
         if "linked-big" in opts.variants:
-            # FloorLinked padded to the size of Quill's executable, so its
+            # FloorLinked padded to the size of Oxiplane's executable, so its
             # code signature covers as many pages.
             pad = bench.WORK / "floor-pad.bin"
             with open(pad, "wb") as out:
@@ -205,15 +205,15 @@ def main():
             apps["FloorBig"] = build("FloorBig", frameworks, [f"-Wl,-sectcreate,__TEXT,__pad,{pad}"])
         table = bind_table(executable, bench.WORK / "floor-binds.c")
         apps["FloorBinds"] = build("FloorBinds", frameworks, [table])
-        quill_bundle = opts.quill[0].partition("=")[2]
-        apps["FloorInQuill"] = in_quill_bundle("floor-in-quill", apps["FloorLinked"], quill_bundle, True)
-        apps["FloorQuillPlist"] = in_quill_bundle("floor-quill-plist", apps["FloorLinked"], quill_bundle, False)
+        oxi_bundle = opts.oxi[0].partition("=")[2]
+        apps["FloorInOxiplane"] = in_oxi_bundle("floor-in-oxi", apps["FloorLinked"], oxi_bundle, True)
+        apps["FloorOxiPlist"] = in_oxi_bundle("floor-oxi-plist", apps["FloorLinked"], oxi_bundle, False)
     creds = bench.credentials()
     sides = []
     for name in opts.variants:
         app, env = VARIANTS[name]
         sides.append((name, lambda cold, app=apps[app], env=env: launch_floor(app, env, cold)))
-    for pair in opts.quill:
+    for pair in opts.oxi:
         label, _, bundle = pair.partition("=")
         trace = bench.WORK / f"trace-{label}.txt"
         sides.append((label, lambda cold, app=pathlib.Path(bundle), trace=trace:

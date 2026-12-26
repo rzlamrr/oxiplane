@@ -1,9 +1,9 @@
-//! `quill-webview`: the window a Telegram mini app runs in.
+//! `oxi-webview`: the window a Telegram mini app runs in.
 //!
-//! Quill (GPUI) has no web view and, on Linux, no GTK main loop, so the
-//! system web view lives here, in a helper process Quill starts per mini
+//! Oxiplane (GPUI) has no web view and, on Linux, no GTK main loop, so the
+//! system web view lives here, in a helper process Oxiplane starts per mini
 //! app. The two talk over this process's stdin (commands) and stdout
-//! (events), one JSON line each (`quill-webview-protocol`).
+//! (events), one JSON line each (`oxi-webview-protocol`).
 //!
 //! The window layers three isolated web views:
 //! - `chrome` (base, full window): trusted HTML shell ([`shell::INDEX_URL`])
@@ -16,11 +16,11 @@
 //!   ([`shell::OVERLAY_URL`]) drawing menus and popups, hidden except while
 //!   one is open.
 //!
-//! Exit: when Quill closes its end of the pipe, when Quill sends `close`,
+//! Exit: when Oxiplane closes its end of the pipe, when Oxiplane sends `close`,
 //! or when a web view cannot be created (an `error` event explains).
 
-// A GUI program on Windows: started from Quill (which has no console) a
-// console program would get a console window of its own. Quill still
+// A GUI program on Windows: started from Oxiplane (which has no console) a
+// console program would get a console window of its own. Oxiplane still
 // pipes stdin and stdout to it.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
@@ -34,7 +34,7 @@ use builders::{
 use layout::{
     BotLoadCallbacks, LoadHookGuard, PlatformContainers, WindowLayout, install_bot_load_error_hook,
 };
-use quill_webview_protocol::{
+use oxi_webview_protocol::{
     BottomButton, HelperEvent, HostCommand, MenuItem, ShellEvent, ThemeColors,
 };
 use stage::{
@@ -389,7 +389,7 @@ impl AppState {
             }
             HostCommand::BackgroundColor { color } => {
                 // Only `chrome` and `bot` take app-supplied background colors;
-                // `overlay` stays strictly on Quill's theme so consent popups stay readable.
+                // `overlay` stays strictly on Oxiplane's theme so consent popups stay readable.
                 self.shell_cache.background_color = Some(color.clone());
                 self.apply_bot_background();
                 send_to_shell(
@@ -837,7 +837,7 @@ fn main() -> std::process::ExitCode {
     #[cfg(target_os = "macos")]
     {
         use tao::platform::macos::{ActivationPolicy, EventLoopExtMacOS};
-        // No second Dock icon: the window belongs to Quill in spirit.
+        // No second Dock icon: the window belongs to Oxiplane in spirit.
         event_loop.set_activation_policy(ActivationPolicy::Accessory);
         event_loop.set_activate_ignoring_other_apps(true);
     }

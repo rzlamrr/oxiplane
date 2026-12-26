@@ -5,7 +5,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use image::{RgbaImage, imageops};
-use quill::story_scene::{Background, MediaEdits, Rgba};
+use oxi::story_scene::{Background, MediaEdits, Rgba};
 
 /// The longest side of the screen copy.
 const PREVIEW_SIDE: u32 = 1600;

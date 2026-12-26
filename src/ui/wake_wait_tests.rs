@@ -1,7 +1,7 @@
 //! The poll loops' pacing, on the test scheduler's clock.
 use super::{CHROME_PACE, NextPass, PassEnd, PollPace, RestTimer, run_poll_loop};
 use gpui_kit::{ActivityGuard, TestAppContext};
-use quill::wake::Signal;
+use oxi::wake::Signal;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;

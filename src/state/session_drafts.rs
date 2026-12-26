@@ -3,7 +3,7 @@
 use super::*;
 use crate::composer::DraftTopic;
 
-/// How long after Quill's own save a draft reported for the slot is still
+/// How long after Oxiplane's own save a draft reported for the slot is still
 /// that save coming back, in `draftMessage.date` seconds, ends included
 /// (tdesktop `kSkipCloudDraftsFor`): TDLib stamps the save with whole
 /// seconds, sends it to the server a second later, and the server stamps
@@ -148,9 +148,9 @@ impl Session {
         self.messages.draft_dirty.contains(&topic.key(chat_id.0))
     }
 
-    /// Quill's own save of `topic` in `chat_id` went out as `request`:
+    /// Oxiplane's own save of `topic` in `chat_id` went out as `request`:
     /// until TDLib answers it, drafts TDLib reports for that slot are the
-    /// save coming back and leave the slot as Quill stored it.
+    /// save coming back and leave the slot as Oxiplane stored it.
     pub fn note_draft_save(&mut self, request: RequestId, chat_id: ChatId, topic: DraftTopic) {
         self.messages
             .draft_saves
@@ -164,14 +164,14 @@ impl Session {
         self.messages.draft_saves.remove(&request);
     }
 
-    /// Whether Quill's own save of the slot is still unanswered.
+    /// Whether Oxiplane's own save of the slot is still unanswered.
     fn draft_save_out(&self, chat_id: ChatId, topic: DraftTopic) -> bool {
         let key = topic.key(chat_id.0);
         self.messages.draft_saves.values().any(|slot| *slot == key)
     }
 
     /// Whether a draft dated `date` reported for the slot is one of
-    /// Quill's own saves coming back from the server.
+    /// Oxiplane's own saves coming back from the server.
     fn is_own_draft_echo(&self, chat_id: ChatId, topic: DraftTopic, date: i64) -> bool {
         date > 0
             && self
@@ -182,7 +182,7 @@ impl Session {
     }
 
     /// Whether the slot keeps the draft it has over `draft` from TDLib:
-    /// the composer has unsaved changes, Quill's own save of the slot is
+    /// the composer has unsaved changes, Oxiplane's own save of the slot is
     /// unanswered, or `draft` is that save coming back.
     pub(crate) fn keeps_local_draft(
         &self,
@@ -210,7 +210,7 @@ impl Session {
     /// A draft from TDLib (`chat.draft_message`, `updateChatDraftMessage`,
     /// `forumTopic` / `updateForumTopic`, `messageThreadInfo`). Skipped
     /// while the composer has unsaved changes for that slot, and while
-    /// Quill's own save of it is unanswered: that draft is the save
+    /// Oxiplane's own save of it is unanswered: that draft is the save
     /// itself, in TDLib's spelling, and taking it would put the composer's
     /// text back with the caret at the start (#1583).
     pub(crate) fn set_remote_draft(

@@ -334,7 +334,7 @@ impl Sim {
                     r#"{{"@type":"updateChatLastMessage","chat_id":{chat},"last_message":{message},"positions":[]}}"#
                 ));
             }
-            8 if std::env::var_os("QUILL_SIM_NO_GAPS").is_none() => {
+            8 if std::env::var_os("OXI_SIM_NO_GAPS").is_none() => {
                 // Missed while offline or after a long gap: TDLib moves the
                 // chat's last message without an `updateNewMessage` for each
                 // message in between.
@@ -507,7 +507,7 @@ fn run_long(seed: u64, rounds: usize) {
 
 #[test]
 fn history_paging_never_stalls() {
-    let seeds: u64 = std::env::var("QUILL_SIM_SEEDS")
+    let seeds: u64 = std::env::var("OXI_SIM_SEEDS")
         .ok()
         .and_then(|s| s.parse().ok())
         .unwrap_or(200);
@@ -516,7 +516,7 @@ fn history_paging_never_stalls() {
 
 #[test]
 fn paging_past_the_window_cap_under_live_messages_never_stalls() {
-    let seeds: u64 = std::env::var("QUILL_SIM_SEEDS")
+    let seeds: u64 = std::env::var("OXI_SIM_SEEDS")
         .ok()
         .and_then(|s| s.parse().ok())
         .map_or(4, |seeds: u64| (seeds / 40).max(1));

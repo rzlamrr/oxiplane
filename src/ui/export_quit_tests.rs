@@ -1,18 +1,18 @@
 use super::super::actions::QuitApp;
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::export_progress::take_ended_exports;
 use super::super::keybindings::bind_keys;
 use super::super::screenshot_demo::ScreenshotDemo;
-use super::super::shell::QuillShell;
+use super::super::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{
     AppContext, Entity, KeyDownEvent, KeyUpEvent, Keystroke, QuitAnswer, TestAppContext,
     VisualContext, VisualTestContext, px, size,
 };
-use quill::clock::Instant;
-use quill::export::account::{AccountSettings, Section, Sections};
-use quill::export::{AccountExport, ChatExport, ExportSettings};
-use quill::rich_html::{PageLabels, RichHtmlExport, RichHtmlRequest};
+use oxi::clock::Instant;
+use oxi::export::account::{AccountSettings, Section, Sections};
+use oxi::export::{AccountExport, ChatExport, ExportSettings};
+use oxi::rich_html::{PageLabels, RichHtmlExport, RichHtmlRequest};
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::pin::pin;
@@ -22,16 +22,16 @@ use std::task::{Context, Wake, Waker};
 use std::thread::Thread;
 use std::time::Duration;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -40,7 +40,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 }
 
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("quill-export-quit-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-export-quit-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }
@@ -68,11 +68,11 @@ fn wait_for_the_end(ended: impl Fn() -> bool) {
     let waker = Waker::from(Arc::new(Unpark(std::thread::current())));
     let mut poll = Context::from_waker(&waker);
     loop {
-        let seen = quill::wake::UPDATES.epoch();
+        let seen = oxi::wake::UPDATES.epoch();
         if ended() {
             return;
         }
-        let mut wait = pin!(quill::wake::UPDATES.wait_since(seen));
+        let mut wait = pin!(oxi::wake::UPDATES.wait_since(seen));
         while wait.as_mut().poll(&mut poll).is_pending() {
             std::thread::park();
         }
@@ -107,7 +107,7 @@ fn confirm_alert(vcx: &mut VisualTestContext) {
     settle(vcx);
 }
 
-fn ask(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Rc<Cell<bool>> {
+fn ask(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Rc<Cell<bool>> {
     settle(vcx);
     let exited = Rc::new(Cell::new(false));
     let done = exited.clone();
@@ -118,13 +118,13 @@ fn ask(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Rc<Cell<bool>> {
     exited
 }
 
-fn app_wide_actions(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn app_wide_actions(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let main = vcx.window_handle();
     let weak = app.downgrade();
     vcx.update(|_, cx| crate::ui::os_menus::register_actions(main, weak, cx));
 }
 
-fn box_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn box_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.main_window.quit_gate.is_held())
 }
 
@@ -277,8 +277,8 @@ fn an_export_that_ended_holds_nothing_and_reports_from_off_screen(cx: &mut TestA
 
 fn running_rich_html_export(dir: &Path) -> RichHtmlExport {
     let request = RichHtmlRequest {
-        chat_id: quill::ids::ChatId(16),
-        message_id: quill::ids::MessageId(5),
+        chat_id: oxi::ids::ChatId(16),
+        message_id: oxi::ids::MessageId(5),
         base_dir: dir.to_path_buf(),
         fallback_title: "Chat".into(),
         labels: PageLabels::current(),

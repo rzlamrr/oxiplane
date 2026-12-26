@@ -2,9 +2,9 @@
 //! messages.
 
 use super::{QuickRepliesDialog, View};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::pressable::action_row;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -12,12 +12,12 @@ use gpui_kit::component::input::{Input, Textarea};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::quick_replies::{self as qr, NAME_MAX};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::quick_replies::{self as qr, NAME_MAX};
 use std::cell::Cell;
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     fn quick_replies_list_body(&mut self, premium: bool, cx: &mut Context<Self>) -> Div {
         let muted = cx.theme().muted_foreground;
         let rows: Vec<(String, String, i32)> = self
@@ -65,7 +65,7 @@ impl QuillApp {
             .when(!premium || full, |row| row.opacity(0.5))
             .on_click(cx.listener(move |this, _, window, cx| {
                 if !premium {
-                    this.open_premium_to_buy(quill::premium_hub::BusinessFeature::QuickReplies, cx);
+                    this.open_premium_to_buy(oxi::premium_hub::BusinessFeature::QuickReplies, cx);
                 } else if full {
                     this.quick_replies_error_line(tr(keys::Q_OPS_YOU_HAVE_REACHED_THE_LIMIT), cx);
                 } else {
@@ -363,13 +363,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_quick_replies_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::QuickReplies, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::QuickReplies, |this, _, cx| {
                 this.close_quick_replies(cx);
             });
         app.update(cx, |this, cx| {
@@ -462,7 +462,7 @@ crate::ui::shell::register_dialogs! {
     QuickReplies => DialogSpec::new(
         5437,
         |app| app.dialogs.quick_replies_dialog.is_some(),
-        QuillApp::build_quick_replies_dialog,
+        OxiApp::build_quick_replies_dialog,
     )
     .close(|app, _, cx| app.close_quick_replies(cx)),
 }

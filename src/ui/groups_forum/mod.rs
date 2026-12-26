@@ -1,11 +1,11 @@
 //! forum topics.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::unread_badge;
 use super::dialogs::TopicEditor;
 use super::pressable::PressableDiv;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::status_note::StatusNote;
@@ -17,14 +17,14 @@ use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::state::{Submit, SubmitView};
-use quill::telegram::envelope::ForumTopic;
-use quill::telegram::requests::TOPIC_ICON_COLORS;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::{Submit, SubmitView};
+use oxi::telegram::envelope::ForumTopic;
+use oxi::telegram::requests::TOPIC_ICON_COLORS;
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the open dialog's topic editor has a submit on its way: its
     /// answer lands in that editor, so the dialog must not be replaced.
     fn forum_editor_sending(&self) -> bool {
@@ -396,13 +396,13 @@ impl QuillApp {
     /// kit Phase 2 (redo): forum manage hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_forum_manage_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ForumManage, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ForumManage, |this, _, cx| {
                 this.close_forum_manage_dialog(cx);
             });
         app.update(cx, |this, _| {
@@ -495,7 +495,7 @@ impl QuillApp {
                     .find(|sticker| sticker.custom_emoji_id == Some(id))
             })
         };
-        let path_for = |sticker: &quill::telegram::envelope::StickerItem| {
+        let path_for = |sticker: &oxi::telegram::envelope::StickerItem| {
             sticker
                 .display_file_id()
                 .and_then(|id| session.and_then(|s| s.media.files.get(&id.0)))
@@ -923,7 +923,7 @@ crate::ui::shell::register_dialogs! {
     ForumManage => DialogSpec::new(
         5200,
         |app| app.admin.forum_manage_dialog.is_some(),
-        QuillApp::build_forum_manage_dialog,
+        OxiApp::build_forum_manage_dialog,
     )
     .close(|app, _, cx| app.close_forum_manage_dialog(cx)),
 }
@@ -937,7 +937,7 @@ pub(super) use closed_sends::ClosedTopicSend;
 #[cfg(test)]
 mod forum_editor_tests {
     use super::{next_topic_color, topic_letter};
-    use quill::telegram::requests::TOPIC_ICON_COLORS;
+    use oxi::telegram::requests::TOPIC_ICON_COLORS;
 
     #[test]
     fn colors_cycle_through_the_six_defaults() {

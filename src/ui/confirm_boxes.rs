@@ -3,18 +3,18 @@
 //! the composer. Enter confirms and Escape cancels, as in tdesktop.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use gpui_base::Disableable;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// tdesktop `boxWidth`.
 const BOX_WIDTH: f32 = 380.;
 
-pub(super) type Step = fn(&mut QuillApp, &mut Context<QuillApp>);
+pub(super) type Step = fn(&mut OxiApp, &mut Context<OxiApp>);
 
 /// What a confirm box asks: its title, the line under it and the button.
 pub(super) struct Ask {
@@ -27,8 +27,8 @@ pub(super) struct Ask {
 /// button; Enter confirms, Escape and ✕ cancel. The open flag clears in
 /// `confirm` or `cancel`, and the shell closes the box from it.
 pub(super) fn confirm_box(
-    app: &Entity<QuillApp>,
-    shell: &Entity<QuillShell>,
+    app: &Entity<OxiApp>,
+    shell: &Entity<OxiShell>,
     dialog: Dialog,
     kind: DialogKind,
     ask: Ask,
@@ -42,8 +42,8 @@ pub(super) fn confirm_box(
 /// its spinner and waits for the answer; Cancel stays live.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn confirm_box_sending(
-    app: &Entity<QuillApp>,
-    shell: &Entity<QuillShell>,
+    app: &Entity<OxiApp>,
+    shell: &Entity<OxiShell>,
     dialog: Dialog,
     kind: DialogKind,
     ask: Ask,
@@ -51,7 +51,7 @@ pub(super) fn confirm_box_sending(
     sending: bool,
     cx: &mut App,
 ) -> Dialog {
-    let on_close = QuillShell::on_close_kind(app, shell, kind, move |this, _, cx| cancel(this, cx));
+    let on_close = OxiShell::on_close_kind(app, shell, kind, move |this, _, cx| cancel(this, cx));
     let footer = app.update(cx, |_, cx| {
         div()
             .flex()
@@ -97,11 +97,11 @@ pub(super) fn confirm_box_sending(
         .on_close(on_close)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// TGX `StopPollWarn` / `StopQuizWarn`: nobody can vote afterwards.
     fn build_stop_poll_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -137,8 +137,8 @@ impl QuillApp {
     /// TGX `DeleteSecretChat{Pending,Closed,}Confirm`, keyed on the secret
     /// chat's state.
     fn build_close_secret_chat_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
@@ -167,14 +167,14 @@ crate::ui::shell::register_dialogs! {
     StopPollConfirm => DialogSpec::new(
         2944,
         |app| app.chat_ui.pending_stop_poll.is_some(),
-        QuillApp::build_stop_poll_dialog,
+        OxiApp::build_stop_poll_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.cancel_stop_poll(cx)),
     CloseSecretChat => DialogSpec::new(
         2945,
         |app| app.chat_list.pending_close_secret_chat.is_some(),
-        QuillApp::build_close_secret_chat_dialog,
+        OxiApp::build_close_secret_chat_dialog,
     )
     .close(|app, _, cx| app.cancel_close_secret_chat(cx)),
 }

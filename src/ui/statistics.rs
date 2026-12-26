@@ -4,7 +4,7 @@
 //! (`statistics_posts.rs`). tdesktop: `info/statistics/`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::chat_theme::text_muted;
 use super::statistics_graph::{OverviewCell, overview_grid, stat_graph_block};
@@ -15,12 +15,12 @@ use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::stat_chart::{ChartKind, chart_slots, day_month_year, percent_label};
-use quill::state::{ChatStatisticsFetch, InfoPanelTarget, StatsPage};
-use quill::telegram::envelope::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::stat_chart::{ChartKind, chart_slots, day_month_year, percent_label};
+use oxi::state::{ChatStatisticsFetch, InfoPanelTarget, StatsPage};
+use oxi::telegram::envelope::{
     ChannelStatistics, ChatKind, ChatStatistics, StatisticalGraph, SupergroupStatistics,
 };
 
@@ -55,7 +55,7 @@ pub(super) fn format_stat_count(value: f64) -> String {
 pub(super) fn stats_graph_row(
     label: &str,
     graph: &StatisticalGraph,
-    _cx: &mut Context<QuillApp>,
+    _cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let id = format!("graph-{}", label.to_lowercase().replace(' ', "-"));
     stat_graph_block(&id, label, graph, ChartKind::Linear)
@@ -63,7 +63,7 @@ pub(super) fn stats_graph_row(
 
 /// `1 message` / `2 messages`.
 pub(super) fn plural(count: i32, one: &str, other: &str) -> String {
-    let count_text = quill::stat_chart::format_decimal(i64::from(count));
+    let count_text = oxi::stat_chart::format_decimal(i64::from(count));
     if count == 1 {
         format!("{count_text} {one}")
     } else {
@@ -89,7 +89,7 @@ pub(super) fn divider(cx: &App) -> Div {
     div().h(px(1.)).w_full().bg(cx.theme().border)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The statistics panel of `chat_id`: the overview, or the page of a
     /// post or story opened from it.
     pub(super) fn chat_statistics_panel(&self, chat_id: i64, cx: &mut Context<Self>) -> AnyElement {

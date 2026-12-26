@@ -7,11 +7,11 @@ use super::*;
 use crate::ui::pressable::action_row;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
-use quill::earn::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::premium_hub::StarAmount;
-use quill::telegram::envelope::ChatKind;
+use oxi::earn::*;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::premium_hub::StarAmount;
+use oxi::telegram::envelope::ChatKind;
 
 /// A balance row's right side: the TON and Stars amounts that are above
 /// zero (tdesktop's `CreateRightLabel` on the profile's Balance row).
@@ -41,7 +41,7 @@ fn positive_stars(stars: Option<StarAmount>) -> bool {
     stars.is_some_and(|a| a.stars > 0 || a.nanos > 0)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A bot edit row's click: the page opens in the info panel and the
     /// box closes (tdesktop `showSection` from the box).
     fn leave_bot_edit_for(
@@ -489,7 +489,7 @@ impl QuillApp {
                     .earn
                     .balance_asks
                     .entry(peer)
-                    .or_insert(quill::state::fetch::BatchAsk::Failed);
+                    .or_insert(oxi::state::fetch::BatchAsk::Failed);
             }
         }
     }

@@ -5,7 +5,7 @@
 //! `photo_edit`; this is the overlay, its canvas and the mouse handling.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_sends::TrayItem;
 use super::owned_image::OwnedImage;
 use super::photo_edit::{CropRect, Orientation, Placed, RenderJob, Stroke, flip, rotate_ccw};
@@ -16,9 +16,9 @@ use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use image::RgbaImage;
-use quill::lang::{keys, tr};
-use quill::sticker_image::Corners as StickerCorners;
-use quill::sticker_set_box::SetKind;
+use oxi::lang::{keys, tr};
+use oxi::sticker_image::Corners as StickerCorners;
+use oxi::sticker_set_box::SetKind;
 use smallvec::SmallVec;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -417,7 +417,7 @@ impl PhotoEditor {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the editor on a pending photo attachment.
     pub(super) fn open_photo_editor(&mut self, index: usize, cx: &mut Context<Self>) {
         let Some(item) = self.tray_item(index) else {
@@ -426,8 +426,8 @@ impl QuillApp {
         // A held Send takes the tray once its renders land, which would
         // close this editor and lose its edits without a word.
         if self.pending_send().send_is_held() {
-            self.set_note(super::status_note::StatusNote::silent(quill::lang::tr(
-                quill::lang::keys::Q_OPS_PHOTOS_ARE_SENDING,
+            self.set_note(super::status_note::StatusNote::silent(oxi::lang::tr(
+                oxi::lang::keys::Q_OPS_PHOTOS_ARE_SENDING,
             )));
             cx.notify();
             return;

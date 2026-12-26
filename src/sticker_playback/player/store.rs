@@ -11,7 +11,7 @@
 //!
 //! A clip's frames are packed one after another into blocks of [`BLOCK`]
 //! bytes. A packed frame takes up to about 50 KB, and on macOS freed blocks
-//! of a few KB and up stay in malloc's small regions, charged to Quill,
+//! of a few KB and up stay in malloc's small regions, charged to Oxiplane,
 //! after their clip closed; a block of 64 KiB or more goes back to the
 //! system when it is freed (`large_alloc`).
 //! docs/decisions/sticker-clip-memory.md.

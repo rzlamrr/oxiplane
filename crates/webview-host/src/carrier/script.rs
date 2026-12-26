@@ -2,7 +2,7 @@
 //! settings, the Content-Security-Policy, and the WebKit content rules that
 //! enforce the same scope natively (macOS and Linux).
 
-use quill_webview_protocol::carrier::CarrierScope;
+use oxi_webview_protocol::carrier::CarrierScope;
 
 /// The secrets and names one carrier's bridge script needs.
 pub(super) struct BridgeKeys {
@@ -19,7 +19,7 @@ impl BridgeKeys {
     pub(super) fn random() -> Option<Self> {
         Some(Self {
             token: random_hex(16)?,
-            hook: format!("__quillCarrier{}", random_hex(8)?),
+            hook: format!("__oxiCarrier{}", random_hex(8)?),
             key: random_hex(16)?,
         })
     }
@@ -138,7 +138,7 @@ mod tests {
     fn keys() -> BridgeKeys {
         BridgeKeys {
             token: "00112233445566778899aabbccddeeff".into(),
-            hook: "__quillCarrier0011".into(),
+            hook: "__oxiCarrier0011".into(),
             key: "ffeeddccbbaa99887766554433221100".into(),
         }
     }
@@ -167,7 +167,7 @@ mod tests {
     fn hook_calls_carry_the_key() {
         assert_eq!(
             hook_call(&keys(), "probe", ""),
-            r#"window["__quillCarrier0011"] && window["__quillCarrier0011"].probe("ffeeddccbbaa99887766554433221100");"#
+            r#"window["__oxiCarrier0011"] && window["__oxiCarrier0011"].probe("ffeeddccbbaa99887766554433221100");"#
         );
         assert!(
             hook_call(&keys(), "deliver", "7, 'b', 'AQID'")

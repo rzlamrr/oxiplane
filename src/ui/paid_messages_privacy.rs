@@ -7,7 +7,7 @@
 //! nothing is charged by a stray click.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{danger, text_muted, warning};
 use super::paid_messages_state::PriceSlider;
 use super::privacy::{PrivacyEditorTarget, PrivacyExceptionKind};
@@ -18,22 +18,22 @@ use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::paid_messages::{
+use oxi::lang::{keys, tr};
+use oxi::paid_messages::{
     DEFAULT_PRIVATE_PRICE, MessagesPolicy, price_about, price_steps, stars_text, step_for_price,
 };
-use quill::premium_hub::group_digits;
-use quill::privacy::{NewChatPrivacy, NewChatPrivacyState};
-use quill::state::PrivacyControl;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::premium_hub::group_digits;
+use oxi::privacy::{NewChatPrivacy, NewChatPrivacyState};
+use oxi::state::PrivacyControl;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 
 /// A slider over `steps` (see `price_steps`) that reports each pick to
 /// `apply`. The returned value keeps the steps and the current price.
 pub(super) fn price_slider(
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     steps: Vec<i64>,
     price: i64,
-    apply: fn(&mut QuillApp, i64),
+    apply: fn(&mut OxiApp, i64),
 ) -> PriceSlider {
     let last = steps.len().saturating_sub(1);
     let start = step_for_price(&steps, price);
@@ -61,7 +61,7 @@ pub(super) fn price_slider(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The Messages row of the Privacy screen was pressed.
     pub(crate) fn open_new_chat_editor(&mut self, cx: &mut Context<Self>) {
         self.privacy.layer.open_editor(PrivacyEditorTarget::NewChat);
@@ -205,7 +205,7 @@ impl QuillApp {
                 |this, cx| this.open_charge_draft(cx),
             ));
         }
-        let per_mille = paid.map_or(quill::paid_messages::FALLBACK_PER_MILLE, |p| p.per_mille());
+        let per_mille = paid.map_or(oxi::paid_messages::FALLBACK_PER_MILLE, |p| p.per_mille());
         let current_price = match policy {
             MessagesPolicy::Charge(stars) => Some(stars),
             _ => None,
@@ -433,7 +433,7 @@ impl QuillApp {
         };
         let max = self
             .session()
-            .map_or(quill::paid_messages::FALLBACK_MAX_STARS, |s| {
+            .map_or(oxi::paid_messages::FALLBACK_MAX_STARS, |s| {
                 s.payments.paid_messages.max()
             });
         let price = saved.unwrap_or(DEFAULT_PRIVATE_PRICE).clamp(1, max);

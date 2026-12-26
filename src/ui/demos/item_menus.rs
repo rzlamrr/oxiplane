@@ -1,15 +1,15 @@
 //! Screenshot demo: the message menu over a poll option, a checklist task, a
 //! shared contact and a post sent on behalf of a channel.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::message_menu_ui::item_rows::{CHANNEL, GROUP};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::state::Session;
+use oxi::state::Session;
 
 register_demos![
     // The message menu's item rows (injected, no live Telegram).
-    // `QUILL_DEMO_ITEMS` is `poll`, `task`, `contact` or `author`: which
+    // `OXI_DEMO_ITEMS` is `poll`, `task`, `contact` or `author`: which
     // message the menu facts (what TDLib allowed) are injected for.
     // `checklist`, `add-tasks`, `add-option` and `stop-poll` open the New
     // Checklist, Add Tasks, poll Add an Option and Stop Poll boxes instead
@@ -18,13 +18,13 @@ register_demos![
         "ready-item-menus",
         "screenshot demo — menu over a poll option, task, contact and post author (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_item_menus),
+    .setup(OxiApp::demo_item_menus),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_item_menus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         use std::sync::atomic::Ordering;
-        let mode = std::env::var("QUILL_DEMO_ITEMS").unwrap_or_else(|_| "poll".into());
+        let mode = std::env::var("OXI_DEMO_ITEMS").unwrap_or_else(|_| "poll".into());
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_item_menus(session, &self.demo_ui.sink, &self.demo_ui.seq);
@@ -39,17 +39,17 @@ impl QuillApp {
                 self.chat_ui.checklist_dialog = Some(ChecklistDialog::new(None, window, cx));
             }
             "add-tasks" => {
-                let add_to = Some((GROUP, quill::ids::MessageId(21)));
+                let add_to = Some((GROUP, oxi::ids::MessageId(21)));
                 self.chat_ui.checklist_dialog = Some(ChecklistDialog::new(add_to, window, cx));
             }
             "edit-checklist" => {
-                self.open_checklist_edit(GROUP, quill::ids::MessageId(21), window, cx);
+                self.open_checklist_edit(GROUP, oxi::ids::MessageId(21), window, cx);
             }
             "stop-poll" => {
-                self.begin_stop_poll(GROUP, quill::ids::MessageId(20), false, cx);
+                self.begin_stop_poll(GROUP, oxi::ids::MessageId(20), false, cx);
             }
             "add-option" => {
-                self.open_poll_add_option(GROUP, quill::ids::MessageId(20), window, cx);
+                self.open_poll_add_option(GROUP, oxi::ids::MessageId(20), window, cx);
             }
             _ => {}
         }
@@ -61,11 +61,11 @@ impl QuillApp {
 /// a post whose real author is a member.
 fn apply_item_menus(
     session: &mut Session,
-    sink: &std::sync::Arc<quill::diagnostics::MemorySink>,
+    sink: &std::sync::Arc<oxi::diagnostics::MemorySink>,
     seq: &std::sync::atomic::AtomicU64,
 ) {
-    use quill::diagnostics::DiagnosticSink;
-    use quill::telegram::client::copy_and_parse;
+    use oxi::diagnostics::DiagnosticSink;
+    use oxi::telegram::client::copy_and_parse;
     let dyn_sink: std::sync::Arc<dyn DiagnosticSink> = sink.clone();
     let text =
         |value: &str| format!(r#"{{"@type":"formattedText","text":"{value}","entities":[]}}"#);
@@ -137,7 +137,7 @@ fn apply_item_menus(
     }
     if let Some(chat) = session.chats.get_mut(&CHANNEL.0) {
         chat.set_member_status(
-            quill::telegram::envelope::ChannelMemberStatus::Creator,
+            oxi::telegram::envelope::ChannelMemberStatus::Creator,
             None,
         );
     }

@@ -31,15 +31,15 @@
 //! them, because they must work while the focus is still outside the menu.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::menu_aim::MenuAimRow as _;
 use super::menu_states::ChatMenuSubmenu;
 use super::menu_surface::MenuRowCorners as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, ChatMessage, MessageId};
-use quill::layout_style::Look;
+use oxi::ids::{ChatId, ChatMessage, MessageId};
+use oxi::layout_style::Look;
 use std::cell::Cell;
 
 /// Run `f` on the vector in `cell`: taken out, changed, put back. A `Cell`
@@ -93,7 +93,7 @@ pub(super) struct MenuFocus {
 
 /// The focus hand-off of one menu: closed, or open with the focus to give
 /// back when it closes. Whether a menu is open is read from the menus
-/// themselves every frame ([`QuillApp::context_menu_open`]); this keeps
+/// themselves every frame ([`OxiApp::context_menu_open`]); this keeps
 /// only what no menu holds, the focus it took the keyboard from, and
 /// changes only in [`MenuFocus::settle`].
 enum MenuFocusStage {
@@ -429,7 +429,7 @@ pub(super) fn context_menu_item(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The window in place's focus hand-off, run at the top of each
     /// window's frame (`per_window_upkeep`), before its menus draw: the
     /// menu's items claim their handles afresh; a menu that just opened

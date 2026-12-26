@@ -137,12 +137,12 @@ pub fn with_capture_root(mut roots: Vec<PathBuf>) -> Vec<PathBuf> {
     roots
 }
 
-/// A new recording's file: `{capture_root}/quill-{kind}-{pid}-{nanos}.{ext}`.
+/// A new recording's file: `{capture_root}/oxi-{kind}-{pid}-{nanos}.{ext}`.
 pub(crate) fn capture_path(kind: &str, ext: &str) -> PathBuf {
     let root = capture_root();
     crate::local_path::ensure_private_dir(&root);
     root.join(format!(
-        "quill-{kind}-{}-{}.{ext}",
+        "oxi-{kind}-{}-{}.{ext}",
         std::process::id(),
         crate::clock::SystemTime::now()
             .duration_since(crate::clock::UNIX_EPOCH)
@@ -416,7 +416,7 @@ impl VoiceCapture {
         let control = Arc::new(Control::default());
         let worker = {
             let (levels, samples, control) = (levels.clone(), samples.clone(), control.clone());
-            crate::thread_guard::spawn_guarded("quill-voice-encoder", move || {
+            crate::thread_guard::spawn_guarded("oxi-voice-encoder", move || {
                 let result = (|| -> Result<u64, String> {
                     let mut sent = 0;
                     let mut paused = false;
@@ -810,7 +810,7 @@ fn end_source(_source: Source) -> Option<Worker> {
 
 impl Drop for VoiceCapture {
     /// A capture dropped without `finish`, `close_microphone` or `discard`
-    /// (the account switched, the composer went, Quill quit while
+    /// (the account switched, the composer went, Oxiplane quit while
     /// recording) belongs to nobody: its file goes once the encoder ends,
     /// like a video note's. A fixture's file is kept, and one handed on
     /// (its path taken) is not ours. The microphone closes on the thread
@@ -830,7 +830,7 @@ impl Drop for VoiceCapture {
         }
         // The encoder is still writing the file: close the microphone and
         // let it end first, off this thread (joining waits on the disk).
-        let _ = crate::thread_guard::spawn_guarded("quill-voice-discard", move || {
+        let _ = crate::thread_guard::spawn_guarded("oxi-voice-discard", move || {
             let _ = join_worker(end_source(source));
             let _ = fs::remove_file(&path);
         });
@@ -839,7 +839,7 @@ impl Drop for VoiceCapture {
 
 impl Drop for VoiceFinish {
     /// A finish dropped before `complete` took its file (the window went,
-    /// the account switched, Quill quit): the recording belongs to nobody,
+    /// the account switched, Oxiplane quit): the recording belongs to nobody,
     /// so its file goes once the encoder ends, as a capture's does. A
     /// fixture's file is kept, and a file `complete` handed on is not ours.
     fn drop(&mut self) {
@@ -853,7 +853,7 @@ impl Drop for VoiceFinish {
             }
             Ending::Encoder(worker) => {
                 // The encoder may still be writing: end it off this thread.
-                let _ = crate::thread_guard::spawn_guarded("quill-voice-discard", move || {
+                let _ = crate::thread_guard::spawn_guarded("oxi-voice-discard", move || {
                     let _ = join_worker(Some(worker));
                     let _ = fs::remove_file(&path);
                 });
@@ -892,7 +892,7 @@ pub struct RecordBarFacts {
 
 /// The bar's controls, left to right. Tdesktop swaps the lock for a pause
 /// button once locked and shows the play button on a paused recording;
-/// Quill keeps the lock beside them and puts the one-time switch before
+/// Oxiplane keeps the lock beside them and puts the one-time switch before
 /// the delete button.
 pub fn record_controls(facts: RecordBarFacts) -> Vec<RecordControl> {
     let mut controls = Vec::new();
@@ -941,7 +941,7 @@ mod tests {
     use super::*;
 
     fn scratch_file(name: &str) -> PathBuf {
-        let path = crate::scratch::unique_dir("quill-voice-drop").join(name);
+        let path = crate::scratch::unique_dir("oxi-voice-drop").join(name);
         fs::write(&path, b"ogg").expect("write the file");
         path
     }
@@ -1129,7 +1129,7 @@ mod tests {
 
     #[test]
     fn a_fixture_pauses_and_previews_without_a_microphone() {
-        let path = PathBuf::from("/tmp/quill-fixture.ogg");
+        let path = PathBuf::from("/tmp/oxi-fixture.ogg");
         let mut capture = VoiceCapture::preview(path.clone(), 4, vec![1, 2]);
         assert!(!capture.is_paused());
         assert_eq!(capture.preview_path(), None);

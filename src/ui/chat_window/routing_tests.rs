@@ -4,9 +4,9 @@
 use super::super::tests::{Harness, OPEN, OTHER, OTHER_LAST, new_app, new_demo_app};
 use super::ChatOpen;
 use gpui_kit::{AnyWindowHandle, AppContext, TestAppContext};
-use quill::composer::ComposerReplyTo;
-use quill::ids::{ChatId, MessageId};
-use quill::state::ChatSearchJump;
+use oxi::composer::ComposerReplyTo;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::ChatSearchJump;
 
 /// The newest message of the main window's chat.
 fn open_chat_message(h: &Harness, cx: &mut TestAppContext) -> MessageId {
@@ -48,9 +48,9 @@ fn in_window(
     chat: Option<ChatId>,
     cx: &mut TestAppContext,
     f: impl FnOnce(
-        &mut super::super::super::app::QuillApp,
+        &mut super::super::super::app::OxiApp,
         &mut gpui_kit::Window,
-        &mut gpui_kit::Context<super::super::super::app::QuillApp>,
+        &mut gpui_kit::Context<super::super::super::app::OxiApp>,
     ),
 ) {
     let app = h.app.clone();

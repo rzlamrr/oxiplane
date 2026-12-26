@@ -1,4 +1,4 @@
-//! The self-healing rule: a stream that plays through Quill but sends no
+//! The self-healing rule: a stream that plays through Oxiplane but sends no
 //! sound within 5 s of going live, or whose output stops, gets its output
 //! reopened, once. A reopen that fails (the device is not back yet) is
 //! tried again a few times, [`REOPEN_RETRY`] apart.
@@ -211,7 +211,7 @@ mod tests {
     }
 
     #[test]
-    fn sound_keeps_the_stream_on_quills_output() {
+    fn sound_keeps_the_stream_on_oxis_output() {
         let start = Instant::now();
         let mut watch = PlaybackWatch::default();
         let playing = PlaybackHealth {

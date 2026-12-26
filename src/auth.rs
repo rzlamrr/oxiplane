@@ -156,7 +156,7 @@ pub enum AuthAction {
     EnterPassword,
     WaitOtherDevice,
     /// `authorizationStateWaitPremiumPurchase`: explain, offer QR sign-in
-    /// and the support address. Quill takes no store purchase.
+    /// and the support address. Oxiplane takes no store purchase.
     PremiumRequired,
     UnsupportedHalt {
         reason: &'static str,
@@ -197,7 +197,7 @@ pub fn view_for(state: &AuthorizationState) -> AuthView {
         AuthorizationState::WaitPassword { has_recovery_email } => AuthView {
             title: "Enter your password",
             body: if *has_recovery_email {
-                // Slice A10: recovery runs inside Quill now — "Forgot
+                // Slice A10: recovery runs inside Oxiplane now — "Forgot
                 // password?" emails a recovery code via
                 // requestAuthenticationPasswordRecovery.
                 "Enter your two-step verification password, or choose \"Forgot password?\" to get a recovery code by email.".into()
@@ -473,7 +473,7 @@ mod device_login_qr_tests {
     fn only_storage_messages_reach_the_card_and_without_their_paths() {
         assert_eq!(
             super::database_error_detail(
-                "Can't open database \"/home/ana/.local/share/quill/db.sqlite\": disk I/O error"
+                "Can't open database \"/home/ana/.local/share/oxi/db.sqlite\": disk I/O error"
             )
             .as_deref(),
             Some("Can't open database: disk I/O error")

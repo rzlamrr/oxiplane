@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 pub const LINKS_MAX: usize = 100;
 
 /// `businessChatLink`. The message keeps its formatting as composer
-/// markup (`**bold**`, ...), the form Quill's text fields edit.
+/// markup (`**bold**`, ...), the form Oxiplane's text fields edit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatLink {
     pub link: String,

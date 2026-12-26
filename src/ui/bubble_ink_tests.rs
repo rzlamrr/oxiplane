@@ -2,7 +2,7 @@
 //! bubble really has, for every built-in theme and accent color and for
 //! chat themes' solid and gradient fills.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::bubble_ink::{MARK_MIN, over};
 use crate::ui::bubble_theme::OutgoingFill;
 use crate::ui::chat_palette::{
@@ -11,12 +11,12 @@ use crate::ui::chat_palette::{
 use crate::ui::keybindings::bind_keys;
 use crate::ui::message_media::{bubble_accent, call_colors, disc_colors};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{App, AppContext, Entity, Hsla, Rgba, TestAppContext, VisualTestContext, px, size};
-use quill::app_theme::{BuiltinTheme, ThemeId};
-use quill::telegram::envelope::{BackgroundFill, ThemeSettings};
-use quill::theme_colorize::{MIN_ACCEPTABLE_CONTRAST, contrast};
+use oxi::app_theme::{BuiltinTheme, ThemeId};
+use oxi::telegram::envelope::{BackgroundFill, ThemeSettings};
+use oxi::theme_colorize::{MIN_ACCEPTABLE_CONTRAST, contrast};
 
 /// The unplayed waveform and the seek track are faded on purpose; they
 /// only have to be told apart from the fill (tdesktop `kMinAcceptableContrast`).
@@ -24,19 +24,19 @@ const FADED_MIN: f64 = MIN_ACCEPTABLE_CONTRAST;
 /// The scrubber's track opacities (`message_media::scrubber`).
 const UNPLAYED: [f32; 2] = [0.35, 0.25];
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     (app, vcx)
 }
@@ -138,13 +138,13 @@ fn controls_show_on_every_built_in_theme_and_accent(cx: &mut TestAppContext) {
         for theme in BuiltinTheme::ALL {
             let accents = std::iter::once(None).chain(theme.accent_choices().iter().map(Some));
             for accent in accents {
-                app.appearance = quill::settings::AppearancePrefs {
+                app.appearance = oxi::settings::AppearancePrefs {
                     theme: if theme.is_dark() {
-                        quill::settings::ThemeChoice::Dark
+                        oxi::settings::ThemeChoice::Dark
                     } else {
-                        quill::settings::ThemeChoice::Light
+                        oxi::settings::ThemeChoice::Light
                     },
-                    auto_night: quill::settings::AutoNight::Off,
+                    auto_night: oxi::settings::AutoNight::Off,
                     day_theme: ThemeId::Builtin(theme),
                     night_theme: ThemeId::Builtin(theme),
                     ..Default::default()
@@ -246,14 +246,14 @@ fn the_blue_and_incoming_bubbles_are_unchanged(cx: &mut TestAppContext) {
 /// bubbles alike, so they get the same controls.
 #[gpui_kit::test]
 fn layout_density_and_glass_do_not_change_the_fill(cx: &mut TestAppContext) {
-    use quill::density::Density;
-    use quill::glass::Material;
-    use quill::layout_style::LayoutStyle;
+    use oxi::density::Density;
+    use oxi::glass::Material;
+    use oxi::layout_style::LayoutStyle;
     let (app, mut vcx) = new_app(cx);
     app.update_in(&mut vcx, |app, _, cx| {
         app.appearance.day_theme = ThemeId::Builtin(BuiltinTheme::Classic);
-        app.appearance.theme = quill::settings::ThemeChoice::Light;
-        app.appearance.auto_night = quill::settings::AutoNight::Off;
+        app.appearance.theme = oxi::settings::ThemeChoice::Light;
+        app.appearance.auto_night = oxi::settings::AutoNight::Off;
         let mut seen = Vec::new();
         for layout in [LayoutStyle::Classic, LayoutStyle::Floating] {
             for density in [Density::Standard, Density::Compact] {
@@ -281,7 +281,7 @@ fn layout_density_and_glass_do_not_change_the_fill(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn controls_show_on_the_wallpaper_without_bubbles(cx: &mut TestAppContext) {
     use gpui_kit::component::theme::ActiveTheme;
-    use quill::settings::WallpaperSource;
+    use oxi::settings::WallpaperSource;
     let (app, mut vcx) = new_app(cx);
     let mut failures = Vec::new();
     app.update_in(&mut vcx, |app, _, cx| {
@@ -290,13 +290,13 @@ fn controls_show_on_the_wallpaper_without_bubbles(cx: &mut TestAppContext) {
             let accents = std::iter::once(None).chain(theme.accent_choices().iter().map(Some));
             for accent in accents {
                 for wallpaper in chosen {
-                    app.appearance = quill::settings::AppearancePrefs {
+                    app.appearance = oxi::settings::AppearancePrefs {
                         theme: if theme.is_dark() {
-                            quill::settings::ThemeChoice::Dark
+                            oxi::settings::ThemeChoice::Dark
                         } else {
-                            quill::settings::ThemeChoice::Light
+                            oxi::settings::ThemeChoice::Light
                         },
-                        auto_night: quill::settings::AutoNight::Off,
+                        auto_night: oxi::settings::AutoNight::Off,
                         day_theme: ThemeId::Builtin(theme),
                         night_theme: ThemeId::Builtin(theme),
                         bubbles: false,

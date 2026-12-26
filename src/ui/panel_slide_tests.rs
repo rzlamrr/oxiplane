@@ -4,16 +4,16 @@
 //! opened profile slides in beside the chat, and a closed one keeps being
 //! drawn, without taking clicks, until it is out.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::shell_layout::INFO_PANEL_WIDTH;
 use crate::ui::sidebar_reveal::SLIDE_DURATION;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::clock::Instant;
-use quill::state::InfoPanelTarget;
+use oxi::clock::Instant;
+use oxi::state::InfoPanelTarget;
 use std::time::Duration;
 
 const HALF: Duration = Duration::from_millis(100);
@@ -25,24 +25,24 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1400.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
 }
 
-fn at(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, now: Instant) {
+fn at(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, now: Instant) {
     app.update(vcx, |app, cx| {
         app.frame.panels.clock = Some(now);
         cx.notify();
@@ -50,7 +50,7 @@ fn at(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, now: Instant) {
     frames(vcx);
 }
 
-fn panel_column(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> f32 {
+fn panel_column(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> f32 {
     app.read_with(vcx, |app, _| app.shell_layout().panel_column())
 }
 

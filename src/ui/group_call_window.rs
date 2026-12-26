@@ -10,7 +10,7 @@
 //! ends closes the window (tdesktop closes the panel with the call).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::calls::stream_view::StreamPictureView;
 use super::frame_clock::{follow_app, trace_slice_render};
 use super::group_call_members_view::GroupCallMembers;
@@ -24,10 +24,10 @@ use gpui_kit::component::notification::Notification;
 use gpui_kit::component::{Root, WindowExt};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::engine::StreamState;
-use quill::lang::{keys, tr};
+use oxi::calls::engine::StreamState;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Close the window of a call you haven't joined.
     pub(super) fn close_group_call_window(&mut self, cx: &mut Context<Self>) {
         if let Some(id) = self
@@ -283,7 +283,7 @@ impl QuillApp {
         self.group_call.window = CallWindow::Opening { _open: opening };
     }
 
-    pub(super) fn group_call_large_tile(&self) -> Option<quill::calls::tile_pin::TileKey> {
+    pub(super) fn group_call_large_tile(&self) -> Option<oxi::calls::tile_pin::TileKey> {
         let seen = self.group_call.window.is_visible();
         self.call_pin().pinned().filter(|_| seen)
     }
@@ -320,7 +320,7 @@ impl QuillApp {
 /// under the panel as two cached views, so a new frame redraws only the
 /// picture and the panel's chrome replays.
 pub(in crate::ui) struct GroupCallRoot {
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     _observe: Subscription,
     panel: Entity<GroupCallPanel>,
     picture: Entity<StreamPictureView>,
@@ -371,7 +371,7 @@ impl Render for GroupCallRoot {
 }
 
 pub(super) struct GroupCallPanel {
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     _observe: Subscription,
     /// Takes keyboard focus so push-to-talk key events reach the window.
     focus: FocusHandle,
@@ -384,7 +384,7 @@ pub(super) struct GroupCallPanel {
     members: Entity<GroupCallMembers>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The call window's content: a stream's, the video stage or the panel.
     /// Returns it, whether it animates, and the stream's title.
     fn group_call_window_body(
@@ -467,7 +467,7 @@ impl Render for GroupCallPanel {
                     return;
                 };
                 let key = event.keystroke.key.clone();
-                let exits = quill::calls::tile_pin::exits_fullscreen(&key);
+                let exits = oxi::calls::tile_pin::exits_fullscreen(&key);
                 if exits && owner.update(cx, |app, cx| app.group_call_window_escape(cx)) {
                     cx.stop_propagation();
                     return;

@@ -2,11 +2,11 @@
 //!
 //! tdesktop prints times with `QLocale().toString(time, ShortFormat)`, which
 //! takes the style from the system: the user's time format on Windows, the
-//! "24-hour time" setting on macOS, the `LC_TIME` locale on Linux. Quill
+//! "24-hour time" setting on macOS, the `LC_TIME` locale on Linux. Oxiplane
 //! reads the same three sources and keeps the answer for a few seconds so
 //! a frame that formats a hundred stamps asks the OS once.
 //!
-//! Precedence: a thread pin (tests), then `QUILL_CLOCK_FORMAT=12|24`, then
+//! Precedence: a thread pin (tests), then `OXI_CLOCK_FORMAT=12|24`, then
 //! the system.
 #![deny(clippy::indexing_slicing)]
 
@@ -21,7 +21,7 @@ use crate::local_time::CivilTime;
 const REFRESH: Duration = Duration::from_secs(10);
 
 /// Environment override: `12` or `24`.
-pub const ENV_OVERRIDE: &str = "QUILL_CLOCK_FORMAT";
+pub const ENV_OVERRIDE: &str = "OXI_CLOCK_FORMAT";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ClockStyle {

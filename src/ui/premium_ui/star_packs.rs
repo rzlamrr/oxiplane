@@ -6,10 +6,10 @@
 //! checkout (`ui/invoice_checkout.rs`); nothing is paid until Pay there.
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::format_payment_price;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::format_payment_price;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn toggle_star_packs(&mut self, cx: &mut Context<Self>) {
         let open = self.hub_mut().is_some_and(|hub| hub.stars.toggle_packs());
         if open && let Some(live) = self.live.as_mut() {
@@ -20,7 +20,7 @@ impl QuillApp {
 }
 
 /// The "Buy more Stars" button and, when open, the pack list.
-pub(super) fn star_packs_section(session: &Session, cx: &mut Context<QuillApp>) -> AnyElement {
+pub(super) fn star_packs_section(session: &Session, cx: &mut Context<OxiApp>) -> AnyElement {
     let packs = &session.payments.star_packs;
     let expanded = session.payments.hub.stars.packs_expanded();
     let muted = cx.theme().muted_foreground;

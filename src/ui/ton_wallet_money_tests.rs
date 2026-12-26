@@ -1,44 +1,44 @@
-//! TON wallet, the own side, on a demo `QuillApp`: the Money page with its
+//! TON wallet, the own side, on a demo `OxiApp`: the Money page with its
 //! balance, fiat value, history and collectibles; the profile's wallet
 //! address with copy; a transfer card opening its transaction; and the
 //! "Your first Grams!" hint. Nothing shows while the wallet option is off.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::{MessageContent, ServiceAction};
-use quill::ton_wallet::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::{MessageContent, ServiceAction};
+use oxi::ton_wallet::{
     FIRST_TRANSFER_HINT, OwnWallet, ProfileAddress, TonWalletTransfer, TxKind, WalletNft, WalletTx,
 };
 
 const OPEN: ChatId = ChatId(11);
 const ADDRESS: &str = "EQAHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHB8Jh";
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     (app, vcx)
 }
 
 fn frames(vcx: &mut VisualTestContext) {
-    // QuillApp resets reduce-motion when it is built; dialog entrances run
+    // OxiApp resets reduce-motion when it is built; dialog entrances run
     // on the wall clock, so a click aimed at a mid-slide button misses
     // under load. At rest the layout is the same on every run.
     vcx.update(|_, cx| cx.set_reduce_motion(true));
@@ -77,12 +77,12 @@ fn transfer(id: &str, amount: i64) -> WalletTx {
 }
 
 /// Turns the wallet on with a balance, a rate, two transfers and an NFT.
-fn seed_wallet(app: &mut QuillApp) {
+fn seed_wallet(app: &mut OxiApp) {
     let session = app.demo_session.as_mut().expect("demo session");
     let wallet = &mut session.ton_wallet;
     wallet.set_can_use(true);
     wallet.ton_usd_rate = Some(3.0);
-    wallet.own = quill::state::fetch::Fetch::Ready(OwnWallet {
+    wallet.own = oxi::state::fetch::Fetch::Ready(OwnWallet {
         address: ADDRESS.into(),
         gram_amount: 12_500_000_000,
         is_being_created: false,
@@ -91,7 +91,7 @@ fn seed_wallet(app: &mut QuillApp) {
 }
 
 /// What the open Money page shows: two transfers and an NFT.
-fn seed_money_lists(app: &mut QuillApp) {
+fn seed_money_lists(app: &mut OxiApp) {
     let Some(money) = app
         .demo_session
         .as_mut()
@@ -149,7 +149,7 @@ fn money_page_shows_balance_history_and_collectibles(cx: &mut TestAppContext) {
 
     app.update_in(vcx, |app, _, cx| {
         app.money_back(cx);
-        app.set_money_tab(quill::ton_wallet::MoneyTab::Collectibles, cx);
+        app.set_money_tab(oxi::ton_wallet::MoneyTab::Collectibles, cx);
     });
     frames(vcx);
     assert!(find(vcx, "money-nft-0"));
@@ -174,7 +174,7 @@ fn profile_shows_the_wallet_address_and_copies_it(cx: &mut TestAppContext) {
         let session = app.demo_session.as_mut().unwrap();
         session.users.insert(
             user_id,
-            quill::telegram::envelope::ParsedUser {
+            oxi::telegram::envelope::ParsedUser {
                 id: user_id,
                 first_name: "Dana".into(),
                 last_name: "Cole".into(),

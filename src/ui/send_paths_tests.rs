@@ -4,8 +4,8 @@
 
 use super::task_rig_tests::*;
 use gpui_kit::TestAppContext;
-use quill::composer::ComposerReplyTo;
-use quill::ids::{FileId, MessageId};
+use oxi::composer::ComposerReplyTo;
+use oxi::ids::{FileId, MessageId};
 use serde_json::json;
 use std::time::Duration;
 
@@ -103,10 +103,10 @@ fn a_silent_channels_gif_and_voice_message_are_silent(cx: &mut TestAppContext) {
     });
     let sent = rig.sent("sendMessage").pop().unwrap();
     assert_eq!(sent["options"]["disable_notification"], true, "GIF: {sent}");
-    let path = quill::scratch::unique_dir("quill-silent-voice").join("v.ogg");
+    let path = oxi::scratch::unique_dir("oxi-silent-voice").join("v.ogg");
     std::fs::write(&path, b"ogg").unwrap();
     rig.app.update(&mut rig.vcx, |app, _| {
-        let draft = quill::voice::VoiceDraft {
+        let draft = oxi::voice::VoiceDraft {
             path,
             duration_secs: 1,
             bars: vec![1, 2],
@@ -142,10 +142,10 @@ fn a_forward_into_a_silent_channel_makes_no_sound(cx: &mut TestAppContext) {
         "content": {"@type": "messageText", "text":
             {"@type": "formattedText", "text": "post", "entities": []}}}}),
     );
-    let draft = quill::composer::ForwardDraft::from_message(
+    let draft = oxi::composer::ForwardDraft::from_message(
         GROUP,
-        quill::ids::TopicId::None,
-        quill::ids::MessageId(1_048_576),
+        oxi::ids::TopicId::None,
+        oxi::ids::MessageId(1_048_576),
         false,
     );
     assert!(draft.is_some());

@@ -9,7 +9,7 @@
 //! user locale), as tdesktop's `SystemLanguages()`, filtered by
 //! `ISpellCheckerFactory::IsSupported`.
 //!
-//! Learned words stay in Quill's own list (the caller persists them):
+//! Learned words stay in Oxiplane's own list (the caller persists them):
 //! `ISpellChecker` can't report which words were added, so adding to the
 //! shared Windows dictionary would leave "Remove from Dictionary"
 //! unable to know what to undo.
@@ -163,7 +163,7 @@ impl WindowsSpellBackend {
         let (ready_tx, ready_rx) = mpsc::channel::<Option<(Vec<String>, Vec<String>)>>();
         let locales = locales.to_vec();
         let chosen = chosen.to_vec();
-        crate::thread_guard::spawn_guarded("quill-spell-com", move || {
+        crate::thread_guard::spawn_guarded("oxi-spell-com", move || {
             // SAFETY: balanced with `CoUninitialize` below.
             let hr = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
             let initialized = hr.is_ok();

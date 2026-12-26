@@ -79,7 +79,7 @@ impl RichHtmlExport {
         let (link, mut tdlib) = WorkerLink::pair(leftovers);
         let (sender, done) = channel();
         let worker_request = request.clone();
-        crate::thread_guard::spawn_guarded("quill-rich-html", move || {
+        crate::thread_guard::spawn_guarded("oxi-rich-html", move || {
             let slot = OutcomeSlot(Some(sender));
             let date = |unix: i64| {
                 let time = crate::local_time::civil_local(unix);

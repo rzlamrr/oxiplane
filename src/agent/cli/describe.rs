@@ -1,4 +1,4 @@
-//! `quill agent describe`: everything an agent needs to drive Quill, as
+//! `oxi agent describe`: everything an agent needs to drive Oxiplane, as
 //! JSON, generated from the tool registry so it cannot drift.
 
 use super::Exit;
@@ -31,11 +31,11 @@ pub fn describe() -> Value {
     let mcp = crate::agent::link::shown_executable()
         .map(|exe| json!({"command": exe.to_string_lossy(), "args": ["mcp"]}));
     json!({
-        "name": "quill",
+        "name": "oxi",
         "version": crate::version::APP,
         "about": concat!("Oxiplane is a desktop Telegram client. With Agent access on (Oxiplane: ", switch_place!(), "), agents on this computer use the user's Telegram account through the running Oxiplane, under the user's grants."),
         "transport": {
-            "cli": "quill agent <command> [flags] [--json]; quill agent call <tool> --json '{…}' reaches every tool.",
+            "cli": "oxi agent <command> [flags] [--json]; oxi agent call <tool> --json '{…}' reaches every tool.",
             "mcp": mcp,
             "socket": {
                 "protocol": crate::agent::server::HEADER,

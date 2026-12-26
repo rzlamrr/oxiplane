@@ -64,7 +64,7 @@ pub fn observe(json: &str) {
     }
 }
 
-/// How a message Quill handed to Telegram ended.
+/// How a message Oxiplane handed to Telegram ended.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Sent {
     /// Delivered; the message with its final id.
@@ -76,7 +76,7 @@ pub enum Sent {
 /// Outcomes kept for waiters.
 const SENT_BUFFER: usize = 256;
 
-/// How one message Quill handed to Telegram ended, as the update said.
+/// How one message Oxiplane handed to Telegram ended, as the update said.
 struct Outcome {
     /// Increases by one per outcome, across clients.
     seq: u64,
@@ -277,7 +277,7 @@ pub(crate) fn forget_client(client_id: i32) {
     }
 }
 
-/// Nobody is reading the buffers any more (the last agent left, or Quill
+/// Nobody is reading the buffers any more (the last agent left, or Oxiplane
 /// locked): drop the message bodies and outcomes they hold. Sequence
 /// numbers go on, so a waiter's cursor stays valid.
 pub(crate) fn clear_buffers() {
@@ -304,13 +304,13 @@ pub fn latest_seq() -> u64 {
         .map_or(0, |state| state.next_seq)
 }
 
-/// Wake every [`wait_for`]: Quill locked, and a waiter must end now.
+/// Wake every [`wait_for`]: Oxiplane locked, and a waiter must end now.
 pub(crate) fn wake_waiters() {
     let _guard = crate::locks::lock_or_recover(&MESSAGES);
     ARRIVED.notify_all();
 }
 
-/// Sleep until something wakes the waiters (a message, Quill locking or
+/// Sleep until something wakes the waiters (a message, Oxiplane locking or
 /// unlocking, a watcher stopping) or `timeout` passes. For a watcher that
 /// has nothing to look at (locked, signed out) so it does not wake on a
 /// timer of its own. `still_wanted` is checked under the lock the wake-ups
@@ -326,14 +326,14 @@ pub(crate) fn park(timeout: Duration, still_wanted: impl Fn() -> bool) {
     });
 }
 
-/// Quill locked: wake every waiter and drop what the buffers hold.
+/// Oxiplane locked: wake every waiter and drop what the buffers hold.
 pub(crate) fn locked() {
     wake_waiters();
     clear_buffers();
 }
 
 /// Messages of `client_id` after `since` that `keep` accepts, waiting up to
-/// `timeout` for the first one. Ends with nothing when Quill locks. Returns as soon as any arrive, with the
+/// `timeout` for the first one. Ends with nothing when Oxiplane locks. Returns as soon as any arrive, with the
 /// sequence number checked up to, which the next wait should start from.
 pub fn wait_for(
     client_id: i32,
@@ -449,7 +449,7 @@ mod tests {
 
     #[test]
     fn waiters_see_messages_that_arrive_after_they_start() {
-        // Locking Quill in another test wakes and empties the buffers.
+        // Locking Oxiplane in another test wakes and empties the buffers.
         let _guard = crate::locks::lock_or_recover(&crate::agent::access::TEST_LOCK);
         let since = super::latest_seq();
         let (checked_tx, checked_rx) = std::sync::mpsc::channel();

@@ -5,17 +5,17 @@
 //! each opens an inline confirmation that names the price.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::gift_manage::{GiftFlow, GiftManageState};
-use quill::lang::{keys, tr, tr_with};
-use quill::premium_hub::gift_view::GiftForm;
-use quill::premium_hub::group_digits;
-use quill::state::Session;
+use oxi::gift_manage::{GiftFlow, GiftManageState};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::premium_hub::gift_view::GiftForm;
+use oxi::premium_hub::group_digits;
+use oxi::state::Session;
 
 pub(super) fn stars(n: i64) -> String {
     tr_with(
@@ -41,7 +41,7 @@ pub(super) fn hint(text: impl Into<SharedString>, cx: &App) -> Div {
         .child(text.into())
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn gift_manage_mut(&mut self) -> Option<&mut GiftManageState> {
         if let Some(live) = self.live.as_mut() {
             Some(&mut live.driver.session.payments.gifts_manage)
@@ -272,7 +272,7 @@ pub(super) fn gift_collection_tabs(
     session: &Session,
     mine: bool,
     name_input: &Entity<InputState>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let manage = &session.payments.gifts_manage;
     let busy = session.payments.hub.received.op.is_mutating();
@@ -425,7 +425,7 @@ fn collection_name_form(
     rename: Option<i32>,
     busy: bool,
     name_input: &Entity<InputState>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement {
     panel(cx)
         .child(div().text_sm().child(if rename.is_some() {

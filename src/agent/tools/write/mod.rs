@@ -2,7 +2,7 @@
 //! read_write. Sends go through one paced queue and wait for delivery;
 //! every write is logged for the user (Settings > Agent access); with
 //! "Confirm each send" on, sends, edits, deletes, reactions and pins wait
-//! for the user's click in Quill.
+//! for the user's click in Oxiplane.
 
 mod change;
 pub(super) mod common;

@@ -11,8 +11,8 @@ use crate::ui::chat_row::{ROW_TEXT, row_text_lines};
 use crate::ui::pressable::PressableDiv;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
-use quill::lang::trn_with;
-use quill::local_path::sandboxed_display_path;
+use oxi::lang::trn_with;
+use oxi::local_path::sandboxed_display_path;
 
 /// Strip to the left of the userpic the cards peek into (`kPeek`).
 const PEEK: f32 = 0.3;
@@ -213,7 +213,7 @@ pub(super) fn with_cards(tile: AnyElement, size: f32, surface: Hsla, cx: &App) -
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The downloaded `community.photo`, inside the media roots.
     fn community_photo(&self, community_id: i64) -> Option<std::path::PathBuf> {
         let roots = self.media_display_roots();
@@ -351,7 +351,7 @@ fn mention_badge() -> AnyElement {
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn community_row_summary(&self, community_id: i64) -> Option<CommunityRowSummary> {
         self.listed_community_rows()
             .into_iter()
@@ -375,8 +375,8 @@ impl QuillApp {
         let badge = summary.badge();
         let mentioned = summary.mentioned;
         let joined_names = summary.joined_names();
-        let date_audio = quill::local_time::list_audio_stamp(summary.date);
-        let row_label = quill::chat_row_a11y::format_community_row_label(
+        let date_audio = oxi::local_time::list_audio_stamp(summary.date);
+        let row_label = oxi::chat_row_a11y::format_community_row_label(
             &summary.name,
             summary.unread_chats,
             mentioned,
@@ -440,7 +440,7 @@ impl QuillApp {
                                             .child(summary.name.clone()),
                                     )
                                     .when_some(
-                                        quill::local_time::list_stamp(summary.date),
+                                        oxi::local_time::list_stamp(summary.date),
                                         |line, stamp| {
                                             line.child(
                                                 div()

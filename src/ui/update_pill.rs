@@ -1,18 +1,18 @@
 //! The update in the title bar, left of search, while there is one to act
 //! on (tdesktop puts "Update Telegram" under the chat list; a pill here
 //! takes no row). One pill of one size walks the whole update: Update
-//! Quill, then a track that an inset capsule fills with the download under
+//! Oxiplane, then a track that an inset capsule fills with the download under
 //! its percentage, then the percentage fades into Restart to update.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
-use quill::updater::UpdateControl;
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
+use oxi::updater::UpdateControl;
 use std::time::Duration;
 
 /// How long the fill eases to a new download share.
@@ -189,7 +189,7 @@ fn pill_box() -> Div {
         .opacity(0.)
         .children(
             [
-                (IconName::Download, tr(keys::Q_OPS_UPDATE_QUILL)),
+                (IconName::Download, tr(keys::Q_OPS_UPDATE_OXI)),
                 (IconName::RotateCw, tr(keys::Q_OPS_RESTART_TO_UPDATE)),
             ]
             .map(|(icon, text)| {
@@ -209,7 +209,7 @@ fn pill_box() -> Div {
         .child(widest)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn sync_update_pill(&mut self) {
         let control = self.update_control();
         self.update_pill.follow(&control, Instant::now());
@@ -246,11 +246,11 @@ impl QuillApp {
         let ready = matches!(control, UpdateControl::Restart | UpdateControl::Restarting);
         let label = Self::update_control_label(&control);
         // A release page this copy cannot install over itself still reads
-        // "Update Quill"; the accessible name says where it goes.
+        // "Update Oxiplane"; the accessible name says where it goes.
         let (icon, action): (IconName, SharedString) = if ready {
             (IconName::RotateCw, tr(keys::Q_OPS_RESTART_TO_UPDATE).into())
         } else {
-            (IconName::Download, tr(keys::Q_OPS_UPDATE_QUILL).into())
+            (IconName::Download, tr(keys::Q_OPS_UPDATE_OXI).into())
         };
         let mix = if downloading {
             0.0
@@ -373,8 +373,8 @@ impl QuillApp {
 mod tests {
     // Not a glob: gpui's `test` attribute would shadow the std one.
     use super::{FILL, SWAP, UpdatePill};
-    use quill::clock::Instant;
-    use quill::updater::{DownloadProgress, UpdateControl};
+    use oxi::clock::Instant;
+    use oxi::updater::{DownloadProgress, UpdateControl};
 
     fn downloading(bytes: u64) -> UpdateControl {
         let progress = DownloadProgress::default();

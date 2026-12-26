@@ -1,9 +1,9 @@
 //! Settings -> Telegram Business: the hub and its screens (greeting and
 //! away messages, opening hours, location, start page, links to chat,
 //! chatbots), with the shared recipients picker. Rules and requests:
-//! `quill::business_settings`, `quill::business_hours_edit`,
-//! `quill::business_start_page`, `quill::business_chat_links` and
-//! `quill::business_bots`. Behaviour follows tdesktop's
+//! `oxi::business_settings`, `oxi::business_hours_edit`,
+//! `oxi::business_start_page`, `oxi::business_chat_links` and
+//! `oxi::business_bots`. Behaviour follows tdesktop's
 //! `settings/sections/settings_business.cpp` and `settings/business/`;
 //! see `docs/decisions/codex-business-settings.md` and `-2.md`.
 //!
@@ -35,12 +35,12 @@ pub(crate) use state::{
     ScheduleChoice, StartPageDraft, View,
 };
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
-use quill::business_info::BusinessInfo;
-use quill::lang::{keys, tr, tr_with};
-use quill::premium_hub::BusinessFeature;
+use oxi::business_info::BusinessInfo;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::premium_hub::BusinessFeature;
 
 /// Whether a screen may be left after its save ran.
 pub(super) enum Leave {
@@ -54,7 +54,7 @@ pub(super) enum Leave {
 /// address counter).
 pub(super) fn live_input(
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     placeholder: &'static str,
 ) -> Entity<InputState> {
     let input = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
@@ -71,7 +71,7 @@ pub(super) fn live_input(
 /// `setMaxLength`).
 pub(super) fn limited_input(
     window: &mut Window,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     placeholder: &'static str,
     value: &str,
     max: usize,
@@ -98,7 +98,7 @@ pub(super) fn limited_input(
     input
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_business(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let zone_search = live_input(window, cx, tr(keys::Q_OPS_SEARCH));
         self.dialogs.business_dialog = Some(BusinessDialog {
@@ -410,7 +410,7 @@ impl QuillApp {
     pub(super) fn business_send(
         &mut self,
         what: &str,
-        send: impl FnOnce(&mut quill::connect::ConnectDriver<quill::connect::LiveSender>) -> bool,
+        send: impl FnOnce(&mut oxi::connect::ConnectDriver<oxi::connect::LiveSender>) -> bool,
     ) -> Leave {
         match self.live.as_mut() {
             None => Leave::Go(Some(Self::DEMO_LINE.into())),
@@ -470,7 +470,7 @@ crate::ui::shell::register_dialogs! {
     Business => DialogSpec::new(
         5438,
         |app| app.dialogs.business_dialog.is_some(),
-        QuillApp::build_business_dialog,
+        OxiApp::build_business_dialog,
     )
     .close(|app, window, cx| {
         app.close_business_saving(false, window, cx);

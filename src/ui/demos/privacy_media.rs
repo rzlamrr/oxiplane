@@ -2,7 +2,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::attachments;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demos::video_fixtures::{apply_ready_video_note_send, apply_ready_video_send};
 use crate::ui::drafts::apply_ready_drafts;
 use crate::ui::history::apply_ready_albums;
@@ -11,9 +11,9 @@ use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use crate::ui::*;
 use gpui_kit::*;
-use quill::composer::AttachmentKind;
-use quill::ids::{ChatId, MessageId};
-use quill::settings::ThemeChoice;
+use oxi::composer::AttachmentKind;
+use oxi::ids::{ChatId, MessageId};
+use oxi::settings::ThemeChoice;
 use std::sync::atomic::Ordering;
 
 register_demos![
@@ -23,31 +23,31 @@ register_demos![
         "ready-albums",
         "screenshot demo — received album and own-sent album"
     )
-    .setup(QuillApp::demo_ready_albums),
+    .setup(OxiApp::demo_ready_albums),
     // Restored private-chat composer draft (`draftMessage`).
     DemoSpec::chats(
         "ready-drafts",
         "screenshot demo — restored private-chat draft"
     )
-    .setup(QuillApp::demo_ready_drafts),
+    .setup(OxiApp::demo_ready_drafts),
     // Link entities + web page (`linkPreview`) card (injected, no live Telegram).
     DemoSpec::chats(
         "ready-link-preview",
         "screenshot demo — link + web page preview"
     )
-    .setup(QuillApp::demo_ready_link_preview),
+    .setup(OxiApp::demo_ready_link_preview),
     // Slice S3: Privacy overlay (Settings → Privacy) — five rules,
     // read-date setting, blocked list (injected, no live Telegram).
     DemoSpec::chats(
         "ready-privacy",
         "screenshot demo — privacy settings (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_privacy),
+    .setup(OxiApp::demo_privacy),
     // README showcase scene: a populated account (generated avatars and
-    // photos, a lively group conversation); `QUILL_DEMO_SHOWCASE` picks
+    // photos, a lively group conversation); `OXI_DEMO_SHOWCASE` picks
     // the view.
     DemoSpec::chats("ready-showcase", "screenshot demo — showcase")
-        .setup(QuillApp::demo_ready_showcase),
+        .setup(OxiApp::demo_ready_showcase),
     // Text-entity demo (injected, no live Telegram): a message with mixed
     // entities (bold/italic/underline/strikethrough/spoiler/code/pre, incl.
     // nested runs) plus a photo whose caption carries entities (Phase 4.1).
@@ -55,36 +55,36 @@ register_demos![
         "ready-text-entities",
         "screenshot demo — text entities in text + caption"
     )
-    .setup(QuillApp::demo_ready_text_entities),
+    .setup(OxiApp::demo_ready_text_entities),
     DemoSpec::chats(
         "ready-unsupported-message",
         "screenshot demo — unsupported message (no live Telegram)"
     )
-    .setup(QuillApp::demo_ready_unsupported_message),
+    .setup(OxiApp::demo_ready_unsupported_message),
     // Composer video-note attach chip plus an own-sent round note in history.
     DemoSpec::chats(
         "ready-video-note-send",
         "screenshot demo — local video note attach + own-sent round note"
     )
-    .setup(QuillApp::demo_ready_video_note_send)
+    .setup(OxiApp::demo_ready_video_note_send)
     .attachments(|| attachments(&[("demo-video-note.mp4", AttachmentKind::VideoNote)])),
     // Composer video attach chip plus an own-sent video playing in history.
     DemoSpec::chats(
         "ready-video-send",
         "screenshot demo — local video attach + own-sent playback"
     )
-    .setup(QuillApp::demo_ready_video_send)
+    .setup(OxiApp::demo_ready_video_send)
     .attachments(|| attachments(&[("demo-clip.mp4", AttachmentKind::Video)])),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_albums(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_ready_albums(session, &self.demo_ui.sink, &self.demo_ui.seq);
-            // `QUILL_DEMO_ALBUM_REACTIONS=1`: reactions on the second item
+            // `OXI_DEMO_ALBUM_REACTIONS=1`: reactions on the second item
             // of each album (any item of an album may carry them).
-            if std::env::var_os("QUILL_DEMO_ALBUM_REACTIONS").is_some() {
+            if std::env::var_os("OXI_DEMO_ALBUM_REACTIONS").is_some() {
                 // And a received album without a caption: bubble-less.
                 let bare = crate::ui::demo::demo_file_json(
                     77,
@@ -107,13 +107,13 @@ impl QuillApp {
                         r#"{{"@type":"updateNewMessage","message":{{"id":{id},"chat_id":11,"is_outgoing":{outgoing},"date":1790632500,"media_album_id":"{album}","content":{{"@type":"messagePhoto","photo":{{"@type":"photo","has_stickers":false,"sizes":[{{"@type":"photoSize","type":"m","photo":{bare},"width":320,"height":200,"progressive_sizes":[]}}]}},"caption":{{"@type":"formattedText","text":"","entities":[]}},"has_spoiler":false,"is_secret":false}}{extra}}}}}"#
                     )
                 });
-                let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+                let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                     self.demo_ui.sink.clone();
                 // And a service notice with a reaction under it.
                 let pinned = r#"{"@type":"updateNewMessage","message":{"id":851,"chat_id":11,"is_outgoing":false,"date":1790632560,"content":{"@type":"messagePinMessage","message_id":801}}}"#.to_string();
                 for json in photos.iter().chain([&pinned]) {
                     if let Some(owned) =
-                        quill::telegram::client::copy_and_parse(json, &self.demo_ui.seq, &sink)
+                        oxi::telegram::client::copy_and_parse(json, &self.demo_ui.seq, &sink)
                     {
                         session.apply(owned);
                     }
@@ -130,7 +130,7 @@ impl QuillApp {
                         r#"{{"@type":"updateMessageInteractionInfo","chat_id":11,"message_id":{message_id},"interaction_info":{{"@type":"messageInteractionInfo","view_count":0,"forward_count":0,"reactions":{{"@type":"messageReactions","reactions":[{{"@type":"messageReaction","type":{{"@type":"reactionTypeEmoji","emoji":"{emoji}"}},"total_count":1,"is_chosen":{chosen},"recent_sender_ids":[{{"@type":"messageSenderUser","user_id":11}}]}}],"are_tags":false,"can_get_added_reactions":true}}}}}}"#
                     );
                     if let Some(owned) =
-                        quill::telegram::client::copy_and_parse(&json, &self.demo_ui.seq, &sink)
+                        oxi::telegram::client::copy_and_parse(&json, &self.demo_ui.seq, &sink)
                     {
                         session.apply(owned);
                     }
@@ -140,25 +140,25 @@ impl QuillApp {
         self.composer.update(cx, |input, cx| {
             input.set_value("album caption", window, cx);
         });
-        // `QUILL_DEMO_ALBUM_FORWARD=box`: the received album in the forward
+        // `OXI_DEMO_ALBUM_FORWARD=box`: the received album in the forward
         // box; `=bar`: in the forward bar over this chat's composer.
-        match std::env::var("QUILL_DEMO_ALBUM_FORWARD").as_deref() {
+        match std::env::var("OXI_DEMO_ALBUM_FORWARD").as_deref() {
             Ok("box") => {
                 let album = self.album_of(ChatId(11), MessageId(801));
                 self.begin_forward_group(ChatId(11), album, window, cx);
             }
             Ok("bar") => {
                 let album = self.album_of(ChatId(11), MessageId(801));
-                let mut draft = None::<quill::composer::ForwardDraft>;
+                let mut draft = None::<oxi::composer::ForwardDraft>;
                 for id in album {
                     match draft.as_mut() {
                         Some(draft) => {
-                            draft.toggle(ChatId(11), quill::ids::TopicId::None, id, false)
+                            draft.toggle(ChatId(11), oxi::ids::TopicId::None, id, false)
                         }
                         None => {
-                            draft = quill::composer::ForwardDraft::from_message(
+                            draft = oxi::composer::ForwardDraft::from_message(
                                 ChatId(11),
-                                quill::ids::TopicId::None,
+                                oxi::ids::TopicId::None,
                                 id,
                                 false,
                             )
@@ -192,7 +192,7 @@ impl QuillApp {
             // `=delete`: the moderator's delete box for the received album.
             Ok("delete") => {
                 let album = self.album_of(ChatId(11), MessageId(801));
-                let confirm = quill::composer::DeleteConfirm {
+                let confirm = oxi::composer::DeleteConfirm {
                     chat_id: ChatId(11),
                     message_id: MessageId(801),
                     revoke: false,
@@ -202,7 +202,7 @@ impl QuillApp {
                     chat_id: ChatId(11),
                     user_id: 11,
                     user_name: "Ada".into(),
-                    options: quill::moderation::ModerateOptions {
+                    options: oxi::moderation::ModerateOptions {
                         report_spam: true,
                         delete_all: true,
                         delete_reactions: false,
@@ -249,7 +249,7 @@ impl QuillApp {
 
     fn demo_ready_showcase(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         use crate::ui::showcase_demo as sc;
-        let view = std::env::var("QUILL_DEMO_SHOWCASE").unwrap_or_default();
+        let view = std::env::var("OXI_DEMO_SHOWCASE").unwrap_or_default();
         let scene = match view.as_str() {
             "poll" => sc::Scene::Lunch,
             "poll-gallery" => sc::Scene::PollGallery,
@@ -296,8 +296,8 @@ impl QuillApp {
             "appearance" => {
                 self.appearance.theme = ThemeChoice::Dark;
                 self.appearance.accent_rgb = 0x8b5cf6;
-                self.appearance.wallpaper = quill::settings::WallpaperSource::Color(0x1b1230);
-                self.open_settings_on(quill::settings_catalog::Page::Appearance, cx);
+                self.appearance.wallpaper = oxi::settings::WallpaperSource::Color(0x1b1230);
+                self.open_settings_on(oxi::settings_catalog::Page::Appearance, cx);
             }
             "accent" => {
                 self.appearance.accent_rgb = 0x8b5cf6;
@@ -311,7 +311,7 @@ impl QuillApp {
         self.connection.clear_note();
     }
 
-    /// The look options (`quill::oxi::look`) away from their defaults, on a
+    /// The look options (`oxi::oxi::look`) away from their defaults, on a
     /// chat whose last messages were edited and deleted.
     fn demo_showcase_look(&mut self, chat: ChatId, cx: &mut Context<Self>) {
         let last: Vec<i64> = self
@@ -345,8 +345,8 @@ impl QuillApp {
             look.avatar_corners = 7;
             look.edited_mark = "✎ changed".into();
             look.deleted_mark = "🧹 gone".into();
-            look.show_button(quill::oxi::look::ComposerButton::Emoji, false);
-            look.show_button(quill::oxi::look::ComposerButton::Microphone, false);
+            look.show_button(oxi::oxi::look::ComposerButton::Emoji, false);
+            look.show_button(oxi::oxi::look::ComposerButton::Microphone, false);
         });
     }
 
@@ -361,7 +361,7 @@ impl QuillApp {
     fn demo_ready_unsupported_message(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-            let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+            let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                 self.demo_ui.sink.clone();
             for json in [
                 r#"{"@type":"updateNewMessage","message":{"id":110,"chat_id":11,"is_outgoing":false,"content":{"@type":"messageFutureFeature"}}}"#,
@@ -369,7 +369,7 @@ impl QuillApp {
                 r#"{"@type":"updateNewMessage","message":{"id":112,"chat_id":11,"is_outgoing":false,"date":1700000000,"content":{"@type":"messageWidget","width":320,"height":180,"html":"<p>hi</p>","public_data":"","chat_data":"","widget_id":"7","caption":{"@type":"formattedText","text":"Today's scoreboard","entities":[]},"show_caption_above_media":false,"is_copy":false,"can_send_queries":true,"can_send_background_queries":false}}}"#,
             ] {
                 if let Some(message) =
-                    quill::telegram::client::copy_and_parse(json, &self.demo_ui.seq, &sink)
+                    oxi::telegram::client::copy_and_parse(json, &self.demo_ui.seq, &sink)
                 {
                     session.apply(message);
                 }
@@ -408,7 +408,7 @@ impl QuillApp {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_ready_privacy(session, &self.demo_ui.sink, &self.demo_ui.seq);
         }
-        self.open_settings(Some(quill::settings_catalog::Page::Privacy), cx);
+        self.open_settings(Some(oxi::settings_catalog::Page::Privacy), cx);
         self.set_note(StatusNote::silent(
             "screenshot demo — privacy settings (injected, no live Telegram)",
         ));

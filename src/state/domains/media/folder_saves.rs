@@ -218,7 +218,7 @@ mod tests {
     #[test]
     fn saved_documents_round_trip_and_prune_missing_files() {
         let root = std::env::temp_dir().join(format!(
-            "quill-saved-docs-{}",
+            "oxi-saved-docs-{}",
             crate::clock::SystemTime::now()
                 .duration_since(crate::clock::UNIX_EPOCH)
                 .map_or(0, |d| d.as_nanos())

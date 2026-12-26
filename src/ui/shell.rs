@@ -1,21 +1,21 @@
-//! QuillShell, the dialog registry (DialogKind, `register_dialogs!`), and kit-dialog sync.
+//! OxiShell, the dialog registry (DialogKind, `register_dialogs!`), and kit-dialog sync.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_window::{Shown, ShownDialog};
 use gpui_kit::component::dialog::{Dialog, DialogContent};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
 // kit Phase 2 (redo): dialog/notification shell.
-// Thin view between the kit [`Root`] and [`QuillApp`] that mounts the
+// Thin view between the kit [`Root`] and [`OxiApp`] that mounts the
 // kit-managed dialog and notification layers.
 //
-// Why a shell: `window.open_dialog` builders read live [`QuillApp`]
-// state through `Entity<QuillApp>`, which panics while `QuillApp` is
-// leased — and `QuillApp` is leased for the whole of its own `render`.
+// Why a shell: `window.open_dialog` builders read live [`OxiApp`]
+// state through `Entity<OxiApp>`, which panics while `OxiApp` is
+// leased — and `OxiApp` is leased for the whole of its own `render`.
 // Building the layers here keeps every builder outside that lease.
 // Re-render chaining needs no manual observe: `cx.notify()` on the app
 // marks ancestor views (this shell) dirty, so the layers rebuild on
@@ -50,11 +50,11 @@ impl std::fmt::Debug for DialogKind {
 /// Builder for one dialog kind: `(app, shell, dialog, cx) -> dialog`.
 /// Runs during the shell's render (the app is not leased there), so
 /// `app.update`/`app.read` are safe inside.
-pub type DialogBuilder = fn(&Entity<QuillApp>, &Entity<QuillShell>, Dialog, &mut App) -> Dialog;
+pub type DialogBuilder = fn(&Entity<OxiApp>, &Entity<OxiShell>, Dialog, &mut App) -> Dialog;
 
 /// Clears one dialog's app-side open flag the way its own close does (the
-/// clear its builder hands `QuillShell::on_close_kind`).
-pub type DialogClose = fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>);
+/// clear its builder hands `OxiShell::on_close_kind`).
+pub type DialogClose = fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>);
 
 /// One dialog the shell can show, collected at link time.
 pub(crate) struct DialogSpec {
@@ -65,7 +65,7 @@ pub(crate) struct DialogSpec {
     priority: u32,
     /// The app-side open flag. The passcode lock is checked by the shell,
     /// not here.
-    is_open: fn(&QuillApp) -> bool,
+    is_open: fn(&OxiApp) -> bool,
     build: DialogBuilder,
     /// How the shell closes the dialog without the kit, as its own Cancel
     /// does: when the chat window that shows it closes (`dialog_hosts`),
@@ -77,14 +77,14 @@ pub(crate) struct DialogSpec {
     /// The open flag lives in the window's own state, swapped in with its
     /// slot (`chat_window::dialog_hosts`): each window shows its own.
     /// Without it the flag is the account's and the box shows in the one
-    /// window that asked for it (`QuillApp::open_box`).
+    /// window that asked for it (`OxiApp::open_box`).
     per_window: bool,
 }
 
 impl DialogSpec {
     pub(crate) const fn new(
         priority: u32,
-        is_open: fn(&QuillApp) -> bool,
+        is_open: fn(&OxiApp) -> bool,
         build: DialogBuilder,
     ) -> Self {
         Self {
@@ -134,7 +134,7 @@ inventory::collect!(DialogSpec);
 ///     Example => DialogSpec::new(
 ///         4150,
 ///         |app| app.example_dialog.is_some(),
-///         QuillApp::build_example_dialog,
+///         OxiApp::build_example_dialog,
 ///     )
 ///     .close(|app, _, cx| app.close_example_dialog(cx)),
 /// }
@@ -172,15 +172,15 @@ fn registry() -> &'static [&'static DialogSpec] {
     })
 }
 
-pub struct QuillShell {
-    pub(super) app: Entity<QuillApp>,
+pub struct OxiShell {
+    pub(super) app: Entity<OxiApp>,
     /// The kit dialog is modal: this window shows at most one at a time.
     /// The app's closers move the same cell (`MainWindow::shown_dialogs`).
     pub(crate) open_dialog: ShownDialog,
 }
 
-impl QuillShell {
-    pub fn new(app: Entity<QuillApp>) -> Self {
+impl OxiShell {
+    pub fn new(app: Entity<OxiApp>) -> Self {
         Self {
             app,
             open_dialog: ShownDialog::default(),
@@ -189,7 +189,7 @@ impl QuillShell {
 
     /// The app-side open flag for one dialog kind. Stays in sync with
     /// the render-time overlay conditions the hand-rolled dialogs used.
-    fn dialog_is_open(app: &QuillApp, kind: DialogKind) -> bool {
+    fn dialog_is_open(app: &OxiApp, kind: DialogKind) -> bool {
         // The lock screen covers everything: no dialog stays above it.
         if app.account.passcode.is_locked() {
             return false;
@@ -202,7 +202,7 @@ impl QuillShell {
 
     /// The open dialog that wins by priority (first open flag in
     /// registry order), or `None` when none is open or the app is locked.
-    fn first_open(app: &QuillApp) -> Option<&'static DialogSpec> {
+    fn first_open(app: &OxiApp) -> Option<&'static DialogSpec> {
         if app.account.passcode.is_locked() {
             return None;
         }
@@ -211,7 +211,7 @@ impl QuillShell {
 
     /// The name of the kit dialog that shows now (`register_dialogs!`
     /// name), for the agent UI driver's surface.
-    pub(super) fn open_dialog_name(app: &QuillApp) -> Option<&'static str> {
+    pub(super) fn open_dialog_name(app: &OxiApp) -> Option<&'static str> {
         Self::first_open(app).map(|spec| spec.kind.0)
     }
 
@@ -232,7 +232,7 @@ impl QuillShell {
     }
 
     /// The names of every dialog whose open flag is set, shown or not.
-    pub(super) fn open_dialog_names(app: &QuillApp) -> Vec<&'static str> {
+    pub(super) fn open_dialog_names(app: &OxiApp) -> Vec<&'static str> {
         registry()
             .iter()
             .filter(|spec| (spec.is_open)(app))
@@ -244,7 +244,7 @@ impl QuillShell {
     /// (`agent_driver_surface::block_opened_by_agent`), each dialog with its
     /// own close, before the winner is picked: it never shows.
     fn close_blocked_dialogs(
-        app: &Entity<QuillApp>,
+        app: &Entity<OxiApp>,
         host: Option<ChatId>,
         window: &mut Window,
         cx: &mut App,
@@ -278,7 +278,7 @@ impl QuillShell {
     }
 
     /// Whether `kind`'s flag is set, with the state in place now.
-    fn flag_open(app: &QuillApp, kind: DialogKind) -> bool {
+    fn flag_open(app: &OxiApp, kind: DialogKind) -> bool {
         registry()
             .iter()
             .find(|spec| spec.kind == kind)
@@ -289,7 +289,7 @@ impl QuillShell {
     /// running their close (`dialog_hosts`), each with its own close, so
     /// none moves to the main window. One with no close is free and shows
     /// in the window of the last press.
-    fn close_left_dialogs(app: &Entity<QuillApp>, window: &mut Window, cx: &mut App) {
+    fn close_left_dialogs(app: &Entity<OxiApp>, window: &mut Window, cx: &mut App) {
         let left = app.update(cx, |app, _| app.windows.take_left_dialogs());
         for kind in left {
             let Some(spec) = registry().iter().find(|spec| spec.kind == kind) else {
@@ -301,7 +301,7 @@ impl QuillShell {
 
     /// Run `spec`'s own close until its flag is clear: a close that steps
     /// back (a stacked page) runs again.
-    fn run_close(spec: &DialogSpec, app: &Entity<QuillApp>, window: &mut Window, cx: &mut App) {
+    fn run_close(spec: &DialogSpec, app: &Entity<OxiApp>, window: &mut Window, cx: &mut App) {
         let Some(close) = spec.close else {
             return;
         };
@@ -482,10 +482,10 @@ impl QuillShell {
     /// the app-side open flag and drops the tracked kind — it must NOT
     /// call `close_dialog` again.
     pub(crate) fn on_close_kind(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         kind: DialogKind,
-        clear: impl Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>) + Clone + 'static,
+        clear: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + Clone + 'static,
     ) -> impl Fn(&ClickEvent, &mut Window, &mut App) + Clone + 'static {
         let app = app.clone();
         let shell = shell.clone();
@@ -499,7 +499,7 @@ impl QuillShell {
     }
 }
 
-impl Render for QuillShell {
+impl Render for OxiShell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync_kit_dialogs(window, cx);
         div()
@@ -523,7 +523,7 @@ impl Render for QuillShell {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Slice CL2: the archive auto-settings dialog — the three
     /// schema-backed toggles (schema 1.8.67, line 3512), with TGX's
     /// labels (`SettingsArchiveChatListController`). TGX's fourth
@@ -548,7 +548,7 @@ impl QuillApp {
         if self.refused_while_locked() {
             return;
         }
-        if !QuillShell::dialog_is_open(self, kind)
+        if !OxiShell::dialog_is_open(self, kind)
             && let Some(id) = self
                 .main_window
                 .shown_dialogs
@@ -560,7 +560,7 @@ impl QuillApp {
 
     /// A kit dialog is open (its app-side flag is set).
     pub(super) fn kit_dialog_open(&self) -> bool {
-        QuillShell::first_open(self).is_some()
+        OxiShell::first_open(self).is_some()
     }
 
     /// The chat window `chat` is closing, with `window` its own: each box
@@ -666,7 +666,7 @@ pub(crate) fn dialog_title(title: impl Into<SharedString>) -> SharedString {
 pub(crate) fn dialog_heading(title: impl Into<SharedString>) -> Stateful<Div> {
     let title = title.into();
     div()
-        .id("quill-dialog-title")
+        .id("oxi-dialog-title")
         .role(Role::Heading)
         .aria_label(title.clone())
         .child(title)

@@ -1,6 +1,6 @@
 use super::{Appearing, Frame};
 use crate::ui::text_reveal::{RevealCut, RevealLine};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 fn line(index: usize, width: f32) -> RevealLine {

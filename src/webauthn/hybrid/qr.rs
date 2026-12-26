@@ -17,13 +17,13 @@ use zeroize::Zeroizing;
 pub const SECRET_LEN: usize = 16;
 
 /// The tunnel servers with an assigned number (tdesktop
-/// `kAssignedTunnelDomains`); the QR says how many Quill knows.
+/// `kAssignedTunnelDomains`); the QR says how many Oxiplane knows.
 pub const ASSIGNED_TUNNEL_DOMAINS: [&str; 2] = ["cable.ua5v.com", "cable.auth.com"];
 
 /// Digits per chunk of 0..=7 bytes (tdesktop `BytesToDigits` `kWidths`).
 const DIGIT_WIDTHS: [usize; 8] = [0, 3, 5, 8, 10, 13, 15, 17];
 
-/// What the QR code carries that Quill keeps: the identity key whose
+/// What the QR code carries that Oxiplane keeps: the identity key whose
 /// public half is in the code, and the shared secret.
 pub struct QrKey {
     pub(super) identity: SecretKey,

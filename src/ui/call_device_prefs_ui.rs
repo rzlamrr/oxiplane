@@ -1,20 +1,20 @@
 //! The "Other" rows of Settings > Calls: "Accept calls on this device" for
 //! the current session (`toggleSessionCanAcceptCalls`) and "Open system
-//! sound preferences". Rules in `quill::call_device_prefs`.
+//! sound preferences". Rules in `oxi::call_device_prefs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_base::Disableable;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::{ActiveTheme, Sizable};
 use gpui_kit::*;
-use quill::call_device_prefs::{
+use oxi::call_device_prefs::{
     ACCEPT_CALLS_TITLE, SYSTEM_PREFS_TITLE, current_session_accepts_calls, system_sound_target,
 };
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn call_device_prefs_section(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let settings = self.session().map(|session| &session.settings);
         let current = settings

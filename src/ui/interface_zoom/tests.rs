@@ -224,7 +224,7 @@ fn forwards_every_trait_method() {
     let source = GPUI_PLATFORM_SOURCE;
     let this = include_str!("mod.rs");
     // Methods that only exist for GPUI's own tests, and the Wayland
-    // layer-shell edge (behind a GPUI feature Quill doesn't enable).
+    // layer-shell edge (behind a GPUI feature Oxiplane doesn't enable).
     let skip = ["as_test", "set_exclusive_edge"];
     let mut missing = Vec::new();
     let names: Vec<String> = ["pub trait Platform: 'static", "pub trait PlatformWindow:"]
@@ -284,7 +284,7 @@ fn trait_methods(source: &str, header: &str) -> Vec<String> {
         .collect()
 }
 
-/// GPUI's `platform.rs` as Quill builds it: gpui is vendored
+/// GPUI's `platform.rs` as Oxiplane builds it: gpui is vendored
 /// (`third_party/gpui`, patched in through `[patch.crates-io]`), so
 /// the cargo registry has no copy of it.
 const GPUI_PLATFORM_SOURCE: &str = include_str!("../../../third_party/gpui/src/platform.rs");

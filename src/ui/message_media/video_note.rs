@@ -1,12 +1,12 @@
 //! Round video messages.
 
 use super::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// Round video message diameter.
 /// Telegram Desktop `maxVideoMessageSize`.
 pub(in crate::ui) const VIDEO_NOTE_DIAMETER: f32 =
-    quill::bubble_layout::MAX_VIDEO_MESSAGE_SIZE as f32;
+    oxi::bubble_layout::MAX_VIDEO_MESSAGE_SIZE as f32;
 
 #[allow(clippy::too_many_arguments)]
 pub(in crate::ui) fn video_note_attachment(
@@ -14,19 +14,19 @@ pub(in crate::ui) fn video_note_attachment(
     message_id: MessageId,
     outgoing: bool,
     is_secret: bool,
-    note: &quill::telegram::envelope::VideoNoteContent,
-    transcript_fix: Option<&quill::state::TranscriptFixStage>,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    note: &oxi::telegram::envelope::VideoNoteContent,
+    transcript_fix: Option<&oxi::state::TranscriptFixStage>,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     mut inline: Option<crate::ui::inline_video::InlineFrame>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_id = message_id.0 as u64;
     // Playing with sound: the speed pill beside the time left
-    // (`QuillApp::with_speed_pill`); before it in a right-to-left layout.
+    // (`OxiApp::with_speed_pill`); before it in a right-to-left layout.
     let speed_pill = inline.as_mut().and_then(|inline| inline.speed_pill.take());
-    let rtl = quill::lang::is_rtl();
+    let rtl = oxi::lang::is_rtl();
     let play_id = note.play_file_id().unwrap_or(FileId(0));
     let thumb_id = note.thumb_file_id().unwrap_or(FileId(0));
     // Playing with sound: the time left (Telegram Desktop).
@@ -137,7 +137,7 @@ pub(in crate::ui) fn video_note_attachment(
     // not playing inline (autoplay off, data saver, not downloaded) plays
     // with sound on demand, downloaded first if need be.
     let clicked = note.clone();
-    let toggle = move |this: &mut QuillApp, cx: &mut Context<QuillApp>| {
+    let toggle = move |this: &mut OxiApp, cx: &mut Context<OxiApp>| {
         if !blocked {
             this.play_video_note(chat_id, message_id, &clicked, cx);
         }

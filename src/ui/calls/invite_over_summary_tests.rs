@@ -1,28 +1,28 @@
 //! A conference invitation that rings after a 1:1 call ended (no rating
 //! asked) takes the call window and the ring: an older call's end screen
 //! does not hide it.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::call_panel::CallPhase;
 use crate::ui::call_sounds::CallSound;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
-use quill::state::{CallSummary, ConferenceInvite};
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::{CallSummary, ConferenceInvite};
 
-fn open_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-chats");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.run_until_parked();
     (app, vcx)
@@ -37,10 +37,10 @@ fn ended_without_rating(call_id: i32) -> CallSummary {
         duration_secs: 30,
         had_audio: true,
         end_line: String::new(),
-        end: quill::state::CallEnd::Ended,
-        rating: quill::state::CallRating::NotNeeded,
-        debug_information: quill::state::CallUpload::NotNeeded,
-        log: quill::state::CallUpload::NotNeeded,
+        end: oxi::state::CallEnd::Ended,
+        rating: oxi::state::CallRating::NotNeeded,
+        debug_information: oxi::state::CallUpload::NotNeeded,
+        log: oxi::state::CallUpload::NotNeeded,
         final_transport: None,
         reconnect_attempts: 0,
         muted: false,
@@ -123,8 +123,8 @@ fn an_invitation_alone_keeps_the_call_tick(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_second_call_under_the_lock_rings_and_can_be_declined(cx: &mut TestAppContext) {
     use gpui_kit::test::TestWindowExt;
-    use quill::state::{ActiveCall, SecondCall};
-    use quill::telegram::envelope::CallState;
+    use oxi::state::{ActiveCall, SecondCall};
+    use oxi::telegram::envelope::CallState;
     let (app, mut vcx) = open_app(cx);
     app.update(&mut vcx, |app, cx| {
         app.account.passcode.enabled = true;

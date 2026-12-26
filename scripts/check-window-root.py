@@ -5,7 +5,7 @@ App-wide handlers run for whichever window an event lands in: keystroke
 interceptors ask that window whether a kit dialog is open, and kit toasts
 and dialogs live in its per-window state. A window whose root view is not
 `gpui_kit::component::Root` has no such state, and the first of those calls
-panics (issue #1401: a click on a notification window crashed Quill on
+panics (issue #1401: a click on a notification window crashed Oxiplane on
 Windows). So every `cx.open_window(` under src builds its root with
 `Root::new`.
 

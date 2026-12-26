@@ -1,16 +1,16 @@
 //! Phase 9.7 story-page UI state: the `StoryPage` overlay struct and the
 //! `ReadyStoryAlbums` screenshot-demo seeder. Split out of `ui/mod.rs` per
-//! the file-size directive — `ui/mod.rs` keeps the `QuillApp` field, the
-//! `QuillApp` methods, and the render wiring.
+//! the file-size directive — `ui/mod.rs` keeps the `OxiApp` field, the
+//! `OxiApp` methods, and the render wiring.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use gpui_kit::AppContext;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::gpui::{Context, Entity, ScrollHandle, Window};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::story_album_picker::AlbumPicker;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::story_album_picker::AlbumPicker;
 /// Phase 9.7: the chat story page overlay — story albums (list, open,
 /// create, rename, delete, add/remove/reorder stories, reorder albums),
 /// chat-page stories (pin/unpin), and the paginated archive list for one
@@ -58,7 +58,7 @@ pub(crate) enum AlbumDelete {
     Idle,
     Armed,
     /// `deleteStoryAlbum` sent: the album view goes once it is deleted.
-    Deleting(quill::ids::RequestId),
+    Deleting(oxi::ids::RequestId),
 }
 
 impl AlbumView {
@@ -96,7 +96,7 @@ impl AlbumView {
     }
 
     /// The delete request the view waits on.
-    pub(crate) fn deleting(self) -> Option<quill::ids::RequestId> {
+    pub(crate) fn deleting(self) -> Option<oxi::ids::RequestId> {
         match self {
             Self::Album {
                 delete: AlbumDelete::Deleting(request),
@@ -107,7 +107,7 @@ impl AlbumView {
     }
 
     /// The delete was sent as `request`.
-    pub(crate) fn delete_sent(&mut self, request: quill::ids::RequestId) {
+    pub(crate) fn delete_sent(&mut self, request: oxi::ids::RequestId) {
         if let Self::Album { delete, .. } = self {
             *delete = AlbumDelete::Deleting(request);
         }
@@ -121,24 +121,24 @@ impl AlbumView {
 pub(crate) enum PageWait {
     Idle,
     /// `createStoryAlbum`: the name and the picker go once it is made.
-    Creating(quill::ids::RequestId),
+    Creating(oxi::ids::RequestId),
     /// The picker's adds and removes on album `album_id`.
     SavingPicker {
         album_id: i32,
-        requests: Vec<quill::ids::RequestId>,
+        requests: Vec<oxi::ids::RequestId>,
     },
     /// The picker's adds on album `album_id` went out and its removes
     /// failed to send: the picker stays, and once the adds are answered
     /// `added` count as done, so a retry does not send them again.
     SavingPickerPartly {
         album_id: i32,
-        requests: Vec<quill::ids::RequestId>,
+        requests: Vec<oxi::ids::RequestId>,
         added: Vec<i32>,
     },
 }
 
 impl StoryPage {
-    pub(crate) fn new(chat_id: ChatId, window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(crate) fn new(chat_id: ChatId, window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let mut input = |placeholder: &str| {
             cx.new(|cx| {
                 TextareaState::new(window, cx)

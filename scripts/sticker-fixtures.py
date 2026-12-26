@@ -14,7 +14,7 @@ value = {'v':'5.7.0','tgs':1,'w':128,'h':128,'fr':30,'ip':0,'op':60,'assets':[],
 (out/'demo-sticker.tgs').write_bytes(gzip.compress(json.dumps(value).encode(), mtime=0))
 def chunk(kind, data):
     return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data)&0xffffffff)
-with tempfile.TemporaryDirectory(prefix='quill-sticker-') as tmp:
+with tempfile.TemporaryDirectory(prefix='oxi-sticker-') as tmp:
     for frame in range(60):
         xcenter=64+32*math.sin(frame*math.pi/30)
         rows=[]

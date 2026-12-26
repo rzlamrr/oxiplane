@@ -7,11 +7,11 @@
 //! sound shows the pill and runs at that speed; the muted autoplay loop
 //! always plays at 1× and shows none (tdesktop starts it with no speed).
 //! A click steps through `PILL_SPEEDS`; a right click opens the shared
-//! speed dial (`QuillApp::speed_dial`), which goes with the pill when the
+//! speed dial (`OxiApp::speed_dial`), which goes with the pill when the
 //! note stops playing with sound or its row leaves the history.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::inline_video::InlineFrame;
 use super::video_player::controls::{speed_pill, speed_pill_trigger};
 use gpui_kit::*;
@@ -19,7 +19,7 @@ use gpui_kit::*;
 /// The pill's id: one round video plays with sound at a time.
 pub(super) const SPEED_PILL: &str = "video-note-speed";
 
-impl QuillApp {
+impl OxiApp {
     /// Before a history pass: the dial's speed slider, which the rows
     /// (rendered without `&mut`) take for a pill.
     pub(super) fn prepare_speed_pill(&mut self, cx: &mut Context<Self>) {
@@ -57,7 +57,7 @@ impl QuillApp {
 
     /// A click on the pill: the next of `PILL_SPEEDS`.
     pub(super) fn step_round_speed(&mut self, cx: &mut Context<Self>) {
-        let next = quill::viewer_extras::next_pill_speed(self.players.speed);
+        let next = oxi::viewer_extras::next_pill_speed(self.players.speed);
         self.set_playback_speed(next, cx);
     }
 }

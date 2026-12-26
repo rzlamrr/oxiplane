@@ -33,7 +33,7 @@ pub fn open_default(out: Sender<Vec<f32>>) -> Result<MicStream, String> {
     let error = Arc::new(Mutex::new(None));
     let stream_error = error.clone();
     let device = MicThread::open(
-        "quill-voice-mic",
+        "oxi-voice-mic",
         move || open_stream(out, stream_error),
         |stream: &mut Stream, command| {
             let _ = match command {

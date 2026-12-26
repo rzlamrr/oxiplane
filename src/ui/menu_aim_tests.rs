@@ -6,7 +6,7 @@
 
 use gpui_kit::component::menu::{AimGeometry, AimPointer, SUBMENU_AIM_REST, SubmenuAim};
 use gpui_kit::{Bounds, point, px, size};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::cell::Cell;
 use std::time::Duration;
 

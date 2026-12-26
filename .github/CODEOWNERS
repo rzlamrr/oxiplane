@@ -4,25 +4,25 @@
 
 # For now every change needs the owner (owner's call, 2026-11-23). The
 # entries below stay so this line can be removed later without losing them.
-*                                  @shinycake
+*                                  @rzlamrr
 
-/.github/                          @shinycake
+/.github/                          @rzlamrr
 
 # Run by the release and packaging workflows.
-/scripts/build-*                   @shinycake
-/scripts/check-bundle-*            @shinycake
-/scripts/check-ffmpeg-tools.sh     @shinycake
-/scripts/ensure-metal-toolchain.sh @shinycake
-/scripts/linux-package.sh          @shinycake
-/scripts/macos-*                   @shinycake
-/scripts/release-*                 @shinycake
-/scripts/release_verify.py         @shinycake
-/scripts/legacy-releases.txt       @shinycake
-/scripts/update-install-smoke.py   @shinycake
-/scripts/site-flatpak-repo.sh      @shinycake
-/scripts/site-release-data.py      @shinycake
-/scripts/test_release_assemble.py  @shinycake
-/scripts/windows-common.ps1        @shinycake
-/scripts/windows-package.ps1       @shinycake
-/packaging/                        @shinycake
-/release-notes/                    @shinycake
+/scripts/build-*                   @rzlamrr
+/scripts/check-bundle-*            @rzlamrr
+/scripts/check-ffmpeg-tools.sh     @rzlamrr
+/scripts/ensure-metal-toolchain.sh @rzlamrr
+/scripts/linux-package.sh          @rzlamrr
+/scripts/macos-*                   @rzlamrr
+/scripts/release-*                 @rzlamrr
+/scripts/release_verify.py         @rzlamrr
+/scripts/legacy-releases.txt       @rzlamrr
+/scripts/update-install-smoke.py   @rzlamrr
+/scripts/site-flatpak-repo.sh      @rzlamrr
+/scripts/site-release-data.py      @rzlamrr
+/scripts/test_release_assemble.py  @rzlamrr
+/scripts/windows-common.ps1        @rzlamrr
+/scripts/windows-package.ps1       @rzlamrr
+/packaging/                        @rzlamrr
+/release-notes/                    @rzlamrr

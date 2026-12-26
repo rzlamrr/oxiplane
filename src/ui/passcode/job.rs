@@ -1,9 +1,9 @@
 //! The slow passcode jobs (PBKDF2 off the UI thread) and where their
 //! answer lands.
-use super::{JobFate, JobKind, PasscodeJob, QuillApp};
+use super::{JobFate, JobKind, PasscodeJob, OxiApp};
 use gpui_kit::*;
 
-impl QuillApp {
+impl OxiApp {
     /// Run a slow passcode operation (PBKDF2) off the UI thread. `done`
     /// runs in the window that started it, with that window's state in
     /// place: a wrong passcode empties and refocuses the lock field it was
@@ -31,7 +31,7 @@ impl QuillApp {
                 let answered = asked.take();
                 if fate == JobFate::Cancelled {
                     // A log-out from the lock screen wiped what it checked.
-                    quill::passcode::global_unlock().clear();
+                    oxi::passcode::global_unlock().clear();
                 } else if let Some((out, done)) = answered {
                     this.in_window_of(window, cx, |this, window, cx| done(this, out, window, cx));
                 }
@@ -43,7 +43,7 @@ impl QuillApp {
                     let fate = this.account.passcode.job.finish();
                     let answered = answer.take();
                     if fate == JobFate::Cancelled {
-                        quill::passcode::global_unlock().clear();
+                        oxi::passcode::global_unlock().clear();
                         return;
                     }
                     match answered {

@@ -4,15 +4,15 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::Panel;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::location_picker::{GeoPoint, PickerUse};
-use quill::story_scene::{EntryNumber, ItemKind, LocationItem, PillStyle};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::location_picker::{GeoPoint, PickerUse};
+use oxi::story_scene::{EntryNumber, ItemKind, LocationItem, PillStyle};
 
-impl QuillApp {
+impl OxiApp {
     /// The map picker for a new location pill, or for the one `editing`.
     pub(super) fn pick_story_location(
         &mut self,
@@ -48,10 +48,10 @@ impl QuillApp {
         purpose: PickerUse,
         point: GeoPoint,
         title: String,
-        place: quill::location_picker::GeoAddress,
+        place: oxi::location_picker::GeoAddress,
         cx: &mut Context<Self>,
     ) {
-        let quill::location_picker::GeoAddress {
+        let oxi::location_picker::GeoAddress {
             name: address,
             country_iso2,
             city,
@@ -119,14 +119,14 @@ fn fahrenheit_here() -> bool {
         .is_some_and(|iso| ["US", "BS", "KY", "LR", "BZ"].contains(&iso.to_uppercase().as_str()))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The Weather button's preview (tdesktop shows 🌤 and 24 degrees until
     /// a forecast was fetched).
     pub(super) fn story_weather_chip_label(&self) -> String {
-        let sample = quill::story_scene::WeatherItem {
+        let sample = oxi::story_scene::WeatherItem {
             emoji: "🌤".to_owned(),
             celsius: 24.0,
-            color: quill::story_scene::Rgba::BLACK,
+            color: oxi::story_scene::Rgba::BLACK,
             fahrenheit: fahrenheit_here(),
         };
         format!(
@@ -177,7 +177,7 @@ impl QuillApp {
             Some(point) => self.ask_story_weather(point, cx),
             None => {
                 let task = self.locate_then(cx, |this, outcome, cx| match outcome {
-                    quill::location_picker::GeoOutcome::Found(point) => {
+                    oxi::location_picker::GeoOutcome::Found(point) => {
                         this.ask_story_weather(point, cx)
                     }
                     _ => this.story_weather_failed(cx),
@@ -198,8 +198,8 @@ impl QuillApp {
             self.story_weather_failed(cx);
             return;
         };
-        let now = quill::clock::SystemTime::now()
-            .duration_since(quill::clock::UNIX_EPOCH)
+        let now = oxi::clock::SystemTime::now()
+            .duration_since(oxi::clock::UNIX_EPOCH)
             .map_or(0, |since| since.as_secs() as i64);
         let asked = match self.live.as_mut() {
             Some(live) => {
@@ -273,10 +273,10 @@ impl QuillApp {
         editor.weather = WeatherFetch::Idle;
         match weather {
             Some(info) => {
-                editor.add_area(ItemKind::Weather(quill::story_scene::WeatherItem {
+                editor.add_area(ItemKind::Weather(oxi::story_scene::WeatherItem {
                     emoji: info.emoji,
                     celsius: info.celsius,
-                    color: quill::story_scene::Rgba::BLACK,
+                    color: oxi::story_scene::Rgba::BLACK,
                     fahrenheit: fahrenheit_here(),
                 }));
                 cx.notify();

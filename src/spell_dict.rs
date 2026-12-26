@@ -4,7 +4,7 @@
 //! which drives enchant over the system hunspell dictionaries, and the
 //! hunspell fallback next to `spellcheck/platform/win/spellcheck_win.cpp`).
 //!
-//! Quill uses the pure-Rust `spellbook` crate (Hunspell-compatible,
+//! Oxiplane uses the pure-Rust `spellbook` crate (Hunspell-compatible,
 //! MPL-2.0) instead of dlopen-ing libhunspell/libenchant: nothing to link,
 //! nothing to add to the Linux bundle, and the package starts without any
 //! spelling library installed. Only the dictionary *files* are external
@@ -531,7 +531,7 @@ fn warm_in_background(backend: &Arc<dyn SpellBackend>) -> WarmGuard {
     let backend = Arc::clone(backend);
     let cancel = Arc::new(AtomicBool::new(false));
     let seen = Arc::clone(&cancel);
-    let _ = crate::thread_guard::spawn_guarded("quill-spell-warm", move || backend.warm(&seen));
+    let _ = crate::thread_guard::spawn_guarded("oxi-spell-warm", move || backend.warm(&seen));
     WarmGuard(cancel)
 }
 
@@ -601,7 +601,7 @@ mod tests {
         fn new() -> Self {
             static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
             let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            let dir = std::env::temp_dir().join(format!("quill-spell-{}-{n}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("oxi-spell-{}-{n}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
             Self(dir)
         }

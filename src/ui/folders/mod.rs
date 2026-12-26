@@ -1,8 +1,8 @@
 //! folders.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::settings_window::rows::{group, switch_row};
 use crate::ui::status_note::StatusNote;
@@ -14,25 +14,25 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::folder_picker::PickerMode;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::telegram::envelope::ChatList;
+use oxi::folder_picker::PickerMode;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::telegram::envelope::ChatList;
 
-impl QuillApp {
+impl OxiApp {
     /// kit Phase 2 (redo): folder editor hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     /// The existing `folder_editor_panel` builds the form (stripped of its
     /// old modal chrome/title, which the kit `Dialog` now provides);
     /// Cancel/Save live in the dialog footer.
     pub(super) fn build_folder_editor_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::FolderEditor, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::FolderEditor, |this, _, cx| {
                 this.close_folder_editor(cx);
             });
         app.update(cx, |this, cx| {
@@ -89,13 +89,13 @@ impl QuillApp {
     /// via `window.open_dialog`. Esc / backdrop / ✕ clear state via
     /// `on_close`.
     pub(super) fn build_folder_delete_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::FolderDelete, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::FolderDelete, |this, _, cx| {
                 this.folders.delete_confirm = None;
                 cx.notify();
             });
@@ -352,7 +352,7 @@ impl QuillApp {
                                 r.spec.name.clone(),
                                 r.description.clone(),
                                 r.spec.icon_name.clone().unwrap_or_else(|| {
-                                    quill::folder_icons::default_icon_name(&r.spec).to_string()
+                                    oxi::folder_icons::default_icon_name(&r.spec).to_string()
                                 }),
                                 adding_names.contains(&r.spec.name),
                             )
@@ -647,7 +647,7 @@ impl QuillApp {
         // Icon picker (tdesktop `FilterIconPanel`): six per row. Until one
         // is chosen the folder shows the icon its rules produce.
         let chosen = dialog.editor.icon_name.clone();
-        let default_icon = quill::folder_icons::default_icon_name(&dialog.editor.to_spec());
+        let default_icon = oxi::folder_icons::default_icon_name(&dialog.editor.to_spec());
         let mut icon_header = div().flex().items_center().gap_2().child(
             div()
                 .text_xs()
@@ -667,13 +667,13 @@ impl QuillApp {
             );
         }
         let mut icon_grid = div().id("folder-editor-icons").flex().flex_col().gap_1();
-        for (row_ix, names) in quill::folder_icons::ICON_NAMES
-            .chunks(quill::folder_icons::ICONS_PER_ROW)
+        for (row_ix, names) in oxi::folder_icons::ICON_NAMES
+            .chunks(oxi::folder_icons::ICONS_PER_ROW)
             .enumerate()
         {
             let mut row = div().flex().flex_row().gap_1();
             for (col_ix, name) in names.iter().copied().enumerate() {
-                let ix = row_ix * quill::folder_icons::ICONS_PER_ROW + col_ix;
+                let ix = row_ix * oxi::folder_icons::ICONS_PER_ROW + col_ix;
                 let selected = chosen.as_deref() == Some(name);
                 row = row.child(
                     Button::new(("folder-icon", ix))
@@ -846,13 +846,13 @@ impl QuillApp {
         }
         self.close_folder_editor(cx);
         self.folders.delete_confirm = None;
-        self.open_settings(Some(quill::settings_catalog::Page::Folders), cx);
+        self.open_settings(Some(oxi::settings_catalog::Page::Folders), cx);
         cx.notify();
     }
 
     pub(super) fn open_folder_create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.folders_full() {
-            self.show_folder_limit(quill::folder_limits::FolderLimitKind::Folders, cx);
+            self.show_folder_limit(oxi::folder_limits::FolderLimitKind::Folders, cx);
             return;
         }
         self.folders.editor = Some(FolderEditorDialog::new(
@@ -870,14 +870,14 @@ crate::ui::shell::register_dialogs! {
     FolderEditor => DialogSpec::new(
         1700,
         |app| app.folders.editor.is_some(),
-        QuillApp::build_folder_editor_dialog,
+        OxiApp::build_folder_editor_dialog,
     )
     .close(|app, _, cx| app.close_folder_editor(cx)),
 
     FolderDelete => DialogSpec::new(
         1800,
         |app| app.folders.delete_confirm.is_some(),
-        QuillApp::build_folder_delete_dialog,
+        OxiApp::build_folder_delete_dialog,
     )
     .close(|app, _, cx| {
             app.folders.delete_confirm = None;

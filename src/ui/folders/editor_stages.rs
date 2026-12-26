@@ -3,7 +3,7 @@
 
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     /// Add the recommended folder called `name` from
     /// `Session::recommended_folders` (`createChatFolder` with Telegram's
     /// own spec, as tdesktop's "Add"). A recommendation already being added
@@ -13,7 +13,7 @@ impl QuillApp {
             return;
         }
         if self.folders_full() {
-            self.show_folder_limit(quill::folder_limits::FolderLimitKind::Folders, cx);
+            self.show_folder_limit(oxi::folder_limits::FolderLimitKind::Folders, cx);
             return;
         }
         let Some(spec) = self
@@ -51,7 +51,7 @@ impl QuillApp {
         if self.folders.recommended_adds.is_empty() {
             return false;
         }
-        let waiting: Vec<(String, quill::ids::RequestId)> = self
+        let waiting: Vec<(String, oxi::ids::RequestId)> = self
             .folders
             .recommended_adds
             .iter()
@@ -66,7 +66,7 @@ impl QuillApp {
                 continue;
             };
             self.folders.recommended_adds.remove(&name);
-            use quill::state::DialogAnswer;
+            use oxi::state::DialogAnswer;
             match answer {
                 DialogAnswer::Failed(line) => self.set_note(StatusNote::error(line)),
                 // The limit box says it; no toast on top.
@@ -175,18 +175,18 @@ impl QuillApp {
     pub(super) fn ask_chat_folder(
         &mut self,
         folder_id: i32,
-    ) -> Result<quill::ids::RequestId, String> {
+    ) -> Result<oxi::ids::RequestId, String> {
         let line = |err| user_error_for(keys::Q_NOTES_FAILED_FOLDER, &err);
         let live = self
             .live
             .as_mut()
-            .ok_or_else(|| line(quill::connect::ConnectSendError::Native))?;
+            .ok_or_else(|| line(oxi::connect::ConnectSendError::Native))?;
         let sent = live.driver.fetch_chat_folder(folder_id).map_err(line)?;
         sent.or_else(|| {
             self.session()
                 .and_then(|s| s.chat_list.folder_specs.request(folder_id))
         })
-        .ok_or_else(|| line(quill::connect::ConnectSendError::InvalidRequest))
+        .ok_or_else(|| line(oxi::connect::ConnectSendError::InvalidRequest))
     }
 
     /// Save found no fresh copy of the folder and asked for it as `request`
@@ -196,7 +196,7 @@ impl QuillApp {
     /// Nothing is asked here: the stage only waits for its own request.
     fn settle_folder_editor_merge(
         &mut self,
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         cx: &mut Context<Self>,
     ) {
         let Some(folder_id) = self.folders.editor.as_ref().and_then(|d| d.folder_id) else {
@@ -239,11 +239,11 @@ impl QuillApp {
     /// is saved and the box closes, or the error shows in the box.
     fn settle_folder_editor_save(
         &mut self,
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        use quill::state::DialogAnswer;
+        use oxi::state::DialogAnswer;
         let answer = self
             .session_mut()
             .and_then(|s| s.chat_list.dialog_answers.take(request));

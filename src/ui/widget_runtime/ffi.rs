@@ -1,9 +1,9 @@
-//! The only `unsafe` of the widget runtime: Quill's C ABI over
+//! The only `unsafe` of the widget runtime: Oxiplane's C ABI over
 //! widget-sandbox and TwidgetCore (`native/widget/quill_widget.h`), behind a
 //! safe [`Native`] handle. Every string the C side returns is freed here;
 //! every callback catches a panic before it could cross into C++.
 use super::backend::Resources;
-use quill::message_widget::surface::{ContentSafeArea, SafeArea};
+use oxi::message_widget::surface::{ContentSafeArea, SafeArea};
 use std::ffi::{c_char, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Mutex};
@@ -126,11 +126,11 @@ const VALIDATOR_QBC: &[u8] = include_bytes!(
 );
 
 /// Hands the WidgetJS bundles to the C side, once per process.
-/// The bundle source as shipped. A test process started with `QUILL_WIDGET_CRLF_BUNDLES` gets it
+/// The bundle source as shipped. A test process started with `OXI_WIDGET_CRLF_BUNDLES` gets it
 /// with CRLF line ends, as a Windows checkout without `.gitattributes` made it, so the bundles are
 /// refused (#1425).
 fn bundle_source(js: &'static [u8]) -> std::borrow::Cow<'static, [u8]> {
-    if cfg!(test) && std::env::var_os("QUILL_WIDGET_CRLF_BUNDLES").is_some() {
+    if cfg!(test) && std::env::var_os("OXI_WIDGET_CRLF_BUNDLES").is_some() {
         let crlf = String::from_utf8_lossy(js).replace('\n', "\r\n");
         return std::borrow::Cow::Owned(crlf.into_bytes());
     }
@@ -385,7 +385,7 @@ fn with_resources<T>(ctx: *mut c_void, fallback: T, body: impl FnOnce(&mut Resou
         return fallback;
     };
     guard(fallback, || {
-        let mut resources = quill::locks::lock_or_recover(&shared.resources);
+        let mut resources = oxi::locks::lock_or_recover(&shared.resources);
         body(&mut resources)
     })
 }

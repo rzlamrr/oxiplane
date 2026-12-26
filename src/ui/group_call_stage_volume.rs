@@ -4,20 +4,20 @@
 //! `setGroupCallParticipantVolumeLevel`.
 //!
 //! TDLib applies the level for everyone only when you manage the call;
-//! otherwise the server keeps it for you. Quill's own playback does not
+//! otherwise the server keeps it for you. Oxiplane's own playback does not
 //! follow it: the call library mixes the call's audio itself and has no gain per
 //! source (see `docs/decisions/video-player-live-ui.md`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::{Icon, Sizable};
 use gpui_kit::*;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr_with};
-use quill::state::ActiveGroupCall;
-use quill::telegram::envelope::MessageSender;
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr_with};
+use oxi::state::ActiveGroupCall;
+use oxi::telegram::envelope::MessageSender;
 
 /// TDLib's volume levels: 1 to 20000, 10000 being 100 %.
 const LEVEL_MIN: i32 = 1;
@@ -93,7 +93,7 @@ fn level_for_percent(percent: f32) -> i32 {
         .clamp(LEVEL_MIN, LEVEL_MAX)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The stage closed or shows no slider: the slider goes.
     pub(super) fn clear_stage_volume(&mut self) {
         if let Some(view) = self.call_view_mut() {
@@ -199,7 +199,7 @@ impl QuillApp {
 #[cfg(feature = "demo-capture")]
 mod tests {
     use super::{LEVEL_MAX, LEVEL_MIN, SliderStage, level_for_percent, percent_for_level};
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
 
     #[test]
     fn a_sent_level_snaps_back_once_its_answer_is_in() {

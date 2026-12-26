@@ -5,12 +5,12 @@
 
 use super::*;
 use crate::ui::sticker_player::{HeadId, Part, ViewAsk};
-use quill::clock::Instant;
-use quill::power_saving;
-use quill::reaction_copies::parabola;
-use quill::state::ReactionChoice;
-use quill::sticker_playback::player::head::{PlayMode, Rest};
-use quill::telegram::envelope::{StoryAvailableReactionKind, StoryChosenExtraReaction};
+use oxi::clock::Instant;
+use oxi::power_saving;
+use oxi::reaction_copies::parabola;
+use oxi::state::ReactionChoice;
+use oxi::sticker_playback::player::head::{PlayMode, Rest};
+use oxi::telegram::envelope::{StoryAvailableReactionKind, StoryChosenExtraReaction};
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -79,7 +79,7 @@ fn moving(cx: &App) -> bool {
         && !power_saving::on(power_saving::Flag::ChatEffects)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// `choice` was added to the story on screen, picked at `from`.
     pub(super) fn start_story_flight(
         &mut self,

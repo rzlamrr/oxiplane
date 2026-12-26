@@ -252,7 +252,7 @@ fn capture_patiently(cmd: &mut Command, patience: Patience, stream: Stream) -> O
     };
     let (tx, rx) = std::sync::mpsc::channel();
     let reader = std::thread::Builder::new()
-        .name("quill-device-list".into())
+        .name("oxi-device-list".into())
         .spawn(move || {
             let mut bytes = Vec::new();
             let _ = pipe.read_to_end(&mut bytes);

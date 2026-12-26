@@ -1,13 +1,13 @@
 //! Screenshot demo of the top-people strip in the empty search
-//! (`QUILL_DEMO_TOP_PEOPLE=few` shows a strip that fits one row).
+//! (`OXI_DEMO_TOP_PEOPLE=few` shows a strip that fits one row).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -16,7 +16,7 @@ register_demos![
         "ready-top-people",
         "screenshot demo — search: top people strip"
     )
-    .setup(QuillApp::demo_top_people),
+    .setup(OxiApp::demo_top_people),
 ];
 
 const PEOPLE: [(i64, &str, i32); 9] = [
@@ -31,9 +31,9 @@ const PEOPLE: [(i64, &str, i32); 9] = [
     (39, "Ines Duarte", 0),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_top_people(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
-        let few = std::env::var("QUILL_DEMO_TOP_PEOPLE").is_ok_and(|v| v == "few");
+        let few = std::env::var("OXI_DEMO_TOP_PEOPLE").is_ok_and(|v| v == "few");
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
@@ -60,13 +60,13 @@ impl QuillApp {
         }
         if let Some(chat) = session.chats.get_mut(&33) {
             chat.notification_settings =
-                quill::telegram::envelope::ChatNotificationSettings::default()
-                    .with_mute_for(quill::telegram::envelope::MUTE_FOREVER);
+                oxi::telegram::envelope::ChatNotificationSettings::default()
+                    .with_mute_for(oxi::telegram::envelope::MUTE_FOREVER);
         }
         session.open_search();
-        session.search.search.top_chats = quill::state::fetch::Fetch::Ready(top);
+        session.search.search.top_chats = oxi::state::fetch::Fetch::Ready(top);
         session.search.search.chat_ids = vec![ChatId(11), ChatId(12)];
-        session.search.search.surface = quill::state::SearchSurface::Recents;
+        session.search.search.surface = oxi::state::SearchSurface::Recents;
         self.set_note(StatusNote::silent("screenshot demo — top people strip"));
     }
 }

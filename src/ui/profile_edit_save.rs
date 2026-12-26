@@ -7,12 +7,12 @@
 //! and is uploaded at once.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::state::{Submit, SubmitView};
+use oxi::lang::{keys, tr};
+use oxi::state::{Submit, SubmitView};
 
 /// TDLib's compiled default for `bio_length_max` (Premium raises it).
 pub(crate) const DEFAULT_BIO_LENGTH_MAX: usize = 70;
@@ -74,7 +74,7 @@ impl ProfileFields {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The bio limit: TDLib's `bio_length_max` option.
     pub(super) fn profile_bio_limit(&self) -> usize {
         self.session().map_or(DEFAULT_BIO_LENGTH_MAX, |s| {

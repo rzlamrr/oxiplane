@@ -5,18 +5,18 @@
 //! the chat in that topic with the files attached or the messages waiting
 //! in the forward bar, and Cancel changes nothing.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, ExternalPaths, FileDropEvent, Modifiers, MouseButton, PlatformInput, Point,
     TestAppContext, VisualTestContext, point, px, size,
 };
-use quill::ids::{ChatId, MessageId};
-use quill::suggested_posts::DirectMessagesRole;
+use oxi::ids::{ChatId, MessageId};
+use oxi::suggested_posts::DirectMessagesRole;
 use std::path::PathBuf;
 
 fn frames(vcx: &mut VisualTestContext) {
@@ -26,7 +26,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext, demo: &str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     crate::ui::interface_zoom::set_initial_zoom(1.);
@@ -34,12 +34,12 @@ fn open(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTestCon
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -50,7 +50,7 @@ fn row_centre(vcx: &mut VisualTestContext, chat: u64) -> Point<gpui_kit::Pixels>
 }
 
 fn dropped_file(name: &str) -> PathBuf {
-    let dir = quill::scratch::process_dir("quill-drop-topic");
+    let dir = oxi::scratch::process_dir("oxi-drop-topic");
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join(name);
     let _ = std::fs::write(&path, b"hello");
@@ -78,25 +78,25 @@ fn drop_file_on(vcx: &mut VisualTestContext, chat: u64) {
     file_drop(vcx, FileDropEvent::Submit { position: at });
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.update(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()))
 }
 
-fn open_topic(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<i32> {
+fn open_topic(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<i32> {
     app.update(vcx, |app, _| {
         app.session().and_then(|s| s.open_forum_topic())
     })
 }
 
-fn attached(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
+fn attached(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> usize {
     app.update(vcx, |app, _| app.pending_attachments().len())
 }
 
-fn chooser_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn chooser_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.chat_list.drop_topic.is_some())
 }
 
-fn listed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<String> {
+fn listed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<String> {
     app.read_with(vcx, |app, cx| {
         app.drop_topic_choices(cx)
             .into_iter()
@@ -207,19 +207,19 @@ fn a_chat_that_is_not_a_forum_still_takes_the_drop_straight_away(cx: &mut TestAp
 }
 
 /// Chat 13 of the selection demo turned into a forum with two topics.
-fn forum_of_13(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn forum_of_13(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, _| {
         let Some(session) = app.demo_session.as_mut() else {
             return;
         };
         if let Some(summary) = session.chats.get_mut(&13) {
-            summary.kind = quill::telegram::envelope::ChatKind::Supergroup {
+            summary.kind = oxi::telegram::envelope::ChatKind::Supergroup {
                 supergroup_id: 4242,
                 is_channel: false,
             };
             summary.is_forum = Some(true);
         }
-        let topic = |id: i32, name: &str, order: i64| quill::telegram::envelope::ForumTopic {
+        let topic = |id: i32, name: &str, order: i64| oxi::telegram::envelope::ForumTopic {
             forum_topic_id: id,
             name: name.to_string(),
             is_general: id == 1,
@@ -252,7 +252,7 @@ fn forum_of_13(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 }
 
 fn message_centre(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     id: MessageId,
 ) -> Point<gpui_kit::Pixels> {
@@ -289,7 +289,7 @@ fn message_centre(
 
 /// Lifts the selected messages of the selection demo and drops them on the
 /// row of chat 13.
-fn drop_selection_on_13(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn drop_selection_on_13(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let from = message_centre(app, vcx, MessageId(101));
     let none = Modifiers::default();
     vcx.simulate_mouse_move(from, None, none);
@@ -350,7 +350,7 @@ fn cancelling_a_forward_drop_leaves_the_forward_bar_alone(cx: &mut TestAppContex
 }
 
 fn direct_messages_of_13(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     role: DirectMessagesRole,
 ) {
@@ -359,7 +359,7 @@ fn direct_messages_of_13(
             return;
         };
         if let Some(summary) = session.chats.get_mut(&13) {
-            summary.kind = quill::telegram::envelope::ChatKind::Supergroup {
+            summary.kind = oxi::telegram::envelope::ChatKind::Supergroup {
                 supergroup_id: 4242,
                 is_channel: false,
             };
@@ -395,7 +395,7 @@ fn a_members_direct_messages_take_the_drop_like_any_chat(cx: &mut TestAppContext
     );
 }
 
-fn choose(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, topic: Option<i32>) {
+fn choose(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, topic: Option<i32>) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| app.choose_drop_topic(topic, window, cx));
     });
@@ -464,7 +464,7 @@ fn a_topics_request_that_fails_leaves_loading_for_the_error_line(cx: &mut TestAp
     assert!(!app.read_with(vcx, |app, _| app.drop_topic_failed()));
     // TDLib answers the topics request of the forum with an error.
     app.update(vcx, |app, _| {
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
         if let Some(session) = app.demo_session.as_mut() {
             let extra = session.ask_forum_topics(ChatId(73));
             let json = format!(
@@ -472,7 +472,7 @@ fn a_topics_request_that_fails_leaves_loading_for_the_error_line(cx: &mut TestAp
                 extra.0
             );
             if let Some(parsed) =
-                quill::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
+                oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
             {
                 session.apply(parsed);
             }
@@ -512,9 +512,9 @@ fn a_refused_open_keeps_the_drop_in_the_chooser_with_a_note(cx: &mut TestAppCont
     assert!(chooser_open(&app, vcx));
     // An agent driving the window may open granted chats only: the open of
     // the forum is refused, and the dropped file is not thrown away.
-    quill::agent::ui_driver::guard::set_injecting(true);
+    oxi::agent::ui_driver::guard::set_injecting(true);
     choose(&app, vcx, Some(4));
-    quill::agent::ui_driver::guard::set_injecting(false);
+    oxi::agent::ui_driver::guard::set_injecting(false);
     assert!(chooser_open(&app, vcx), "the chooser still holds the file");
     assert_eq!(open_chat(&app, vcx), chat);
     assert_eq!(attached(&app, vcx), 0);

@@ -1,6 +1,6 @@
 //! `td_call`: any TDLib request, for what the curated tools do not cover.
 //!
-//! The request is checked against the schema Quill is built with
+//! The request is checked against the schema Oxiplane is built with
 //! ([`td_schema`](super::td_schema)): unknown methods are refused, unknown
 //! fields dropped, chat ids made integers. [`td_policy`](super::td_policy)
 //! classes the method. Grants apply to every chat the request names; writes
@@ -13,7 +13,7 @@ use super::td_policy::{self, Class, Shape};
 use super::td_request::{chats_named, has_type, local_paths, pin_uploads, sanitize, spends};
 use super::td_schema;
 use super::write::common::{self, ANSWER_WAIT, log_in, record, take_write_turn};
-use super::write::send::in_quill_data;
+use super::write::send::in_oxi_data;
 use super::{Ctx, Tool, ToolError, ToolOutput, current_agent, still_allowed};
 use super::{td_offset, td_redact};
 use crate::agent::grants::{self, Scope};
@@ -226,12 +226,12 @@ fn shape_sent(
     Ok(answer)
 }
 
-/// Refuses uploads from Quill's own data folder (sign-in keys, the agent
+/// Refuses uploads from Oxiplane's own data folder (sign-in keys, the agent
 /// token, the cache).
 fn check_uploads(request: &Value) -> Result<(), ToolError> {
     let mut paths = Vec::new();
     local_paths(request, &mut paths);
-    match paths.iter().find(|path| in_quill_data(Path::new(path))) {
+    match paths.iter().find(|path| in_oxi_data(Path::new(path))) {
         Some(path) => Err(ToolError::new(format!(
             "{path} is inside Oxiplane's own data folder; agents cannot upload files from there."
         ))),

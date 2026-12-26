@@ -2,7 +2,7 @@
 //! and streamer mode.
 //!
 //! The behavior follows AyuGram Desktop's options (`ayu_settings.h`); the
-//! code is Quill's own. Design and limits: docs/decisions/oxi-features.md.
+//! code is Oxiplane's own. Design and limits: docs/decisions/oxi-features.md.
 //!
 //! - [`prefs`]: the switches. One process-wide set, read by the driver and
 //!   the views wherever a request would go out.

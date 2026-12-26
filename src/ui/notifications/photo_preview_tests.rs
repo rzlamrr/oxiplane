@@ -1,13 +1,13 @@
 //! A notification waiting for its photo: the deadline task belongs to the
 //! wait that made it.
 use super::PreviewWait;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::notifications::viewer_progress_tests::open_app;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::ids::{AccountKey, ChatId, FileId};
+use oxi::ids::{AccountKey, ChatId, FileId};
 use std::time::Duration;
 
-fn wait_for(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, key: &(AccountKey, ChatId)) {
+fn wait_for(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, key: &(AccountKey, ChatId)) {
     app.update(vcx, |app, cx| {
         app.arm_preview_wait(
             key.clone(),
@@ -15,7 +15,7 @@ fn wait_for(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, key: &(AccountK
                 account: key.0.clone(),
                 file: FileId(1),
                 locked: false,
-                notification: quill::notify::OsNotification::about_app("t".into(), "b".into()),
+                notification: oxi::notify::OsNotification::about_app("t".into(), "b".into()),
                 photo: None,
                 _deadline: deadline,
             },
@@ -24,7 +24,7 @@ fn wait_for(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, key: &(AccountK
     });
 }
 
-fn waiting(app: &Entity<QuillApp>, vcx: &VisualTestContext, key: &(AccountKey, ChatId)) -> bool {
+fn waiting(app: &Entity<OxiApp>, vcx: &VisualTestContext, key: &(AccountKey, ChatId)) -> bool {
     app.read_with(vcx, |app, _| app.delivery.preview_waits.contains_key(key))
 }
 
@@ -74,9 +74,9 @@ fn a_wait_keeps_its_account_through_a_switch(cx: &mut TestAppContext) {
 /// account it was queued for, not the one on screen now and not dropped.
 #[gpui_kit::test]
 fn a_wait_settled_after_a_switch_shows_under_its_own_account(cx: &mut TestAppContext) {
-    use quill::diagnostics::{DiagnosticSink, MemorySink};
-    use quill::notify::custom::NotifyPlatform;
-    use quill::state::Session;
+    use oxi::diagnostics::{DiagnosticSink, MemorySink};
+    use oxi::notify::custom::NotifyPlatform;
+    use oxi::state::Session;
     let (app, mut vcx) = open_app(cx, "ready-voice-playing");
     let other = AccountKey::new("account-2").expect("a key");
     let queued_for = app.update(&mut vcx, |app, _| {
@@ -91,7 +91,7 @@ fn a_wait_settled_after_a_switch_shows_under_its_own_account(cx: &mut TestAppCon
                 account: queued_for.clone(),
                 file: FileId(1),
                 locked: false,
-                notification: quill::notify::OsNotification {
+                notification: oxi::notify::OsNotification {
                     chat_id: ChatId(5),
                     message_id: None,
                     reacted_message: None,

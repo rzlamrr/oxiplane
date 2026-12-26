@@ -1,4 +1,4 @@
-//! A security descriptor that admits only the current user, for Quill's
+//! A security descriptor that admits only the current user, for Oxiplane's
 //! named pipe (the default one lets every local user connect).
 #![cfg(windows)]
 

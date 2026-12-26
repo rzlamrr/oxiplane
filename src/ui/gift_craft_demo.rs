@@ -1,24 +1,24 @@
 //! `ready-gift-craft`: crafting "Plush Pepe #1,204" over the ready chat
 //! list (injected, no live Telegram). The craft box opens with three gifts
-//! in the slots; `QUILL_DEMO_MARKET` opens another box instead: `info`,
+//! in the slots; `OXI_DEMO_MARKET` opens another box instead: `info`,
 //! `select`, `forge`, `success`, `failed` or `later`.
 
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::gift_craft_ui::gate_notice;
 use super::gift_market_demo::{ME, RESALE_GIFT, listing, resale_page, seed_gift_market_session};
 use super::gift_market_state::{CraftStage, MarketBox};
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::diagnostics::MemorySink;
-use quill::gift_market::{
+use oxi::clock::Instant;
+use oxi::diagnostics::MemorySink;
+use oxi::gift_market::{
     CraftGate, CraftGift, CraftResult, CraftSession, ResaleFilter, ResaleSearch, parse_resale_page,
 };
-use quill::local_time::now_unix;
-use quill::premium_hub::upgraded::parse_collectible;
-use quill::state::Session;
+use oxi::local_time::now_unix;
+use oxi::premium_hub::upgraded::parse_collectible;
+use oxi::state::Session;
 use serde_json::Value;
 use std::sync::Arc;
 use std::time::Duration;
@@ -29,7 +29,7 @@ register_demos![
         seed_gift_craft_session,
         "screenshot demo — gift crafting: slots, chances, select, forge and result (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_gift_craft),
+    .setup(OxiApp::demo_gift_craft),
 ];
 
 /// (number, model, backdrop, chance per mille) of the user's own gifts.
@@ -80,7 +80,7 @@ pub(super) fn seed_gift_craft_session(sink: Arc<MemorySink>) -> Session {
         craft.add(gift.clone());
     }
     craft.candidates = gifts.iter().skip(1).cloned().collect();
-    craft.candidates_load = quill::gift_market::PageLoad::Ready;
+    craft.candidates_load = oxi::gift_market::PageLoad::Ready;
     craft.probabilities = vec![
         vec![1000],
         vec![600, 1000],
@@ -94,9 +94,9 @@ pub(super) fn seed_gift_craft_session(sink: Arc<MemorySink>) -> Session {
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_gift_craft(&mut self, _: &mut Window, cx: &mut Context<Self>) {
-        let mode = std::env::var("QUILL_DEMO_MARKET").unwrap_or_default();
+        let mode = std::env::var("OXI_DEMO_MARKET").unwrap_or_default();
         self.gift_market.craft = self
             .craft_session()
             .and_then(|craft| craft.slots.first().cloned())
@@ -108,8 +108,8 @@ impl QuillApp {
             "forge" => {
                 // Half way through the forge, still waiting for the answer.
                 if let Some(craft) = self.craft_mut() {
-                    craft.run = quill::gift_market::CraftRun::Crafting {
-                        request: quill::ids::RequestId(0),
+                    craft.run = oxi::gift_market::CraftRun::Crafting {
+                        request: oxi::ids::RequestId(0),
                     };
                 }
                 if let Some(since) = Instant::now().checked_sub(Duration::from_millis(1_400)) {
@@ -131,7 +131,7 @@ impl QuillApp {
                     _ => CraftResult::Fail,
                 };
                 if let Some(craft) = self.craft_mut() {
-                    craft.run = quill::gift_market::CraftRun::Done(result);
+                    craft.run = oxi::gift_market::CraftRun::Done(result);
                 }
                 self.gift_market.stack = vec![MarketBox::CraftResult];
             }

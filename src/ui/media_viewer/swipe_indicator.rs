@@ -6,11 +6,11 @@
 
 use super::geometry::FitArea;
 use super::*;
-use quill::media_viewer::{SwipeDir, SwipeIndicator};
+use oxi::media_viewer::{SwipeDir, SwipeIndicator};
 
 /// tdesktop's 150 px `swipeBackSize` box less a quarter on each side.
 /// Its fill is a dark grey rather than tdesktop's translucent black,
-/// which would vanish on Quill's black backdrop.
+/// which would vanish on Oxiplane's black backdrop.
 const CIRCLE: f32 = 75.0;
 /// The share of the circle past the edge: just outside at the start
 /// (tdesktop `kMaxOuterOffset`), half in once armed (`kMaxInnerOffset`).

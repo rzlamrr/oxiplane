@@ -1,15 +1,15 @@
 //! Screenshot demos: groups admin.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::groups::apply_ready_group_manage;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::state::{GroupsPurpose, InfoPanelTarget, RequestPurpose};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::state::{GroupsPurpose, InfoPanelTarget, RequestPurpose};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -19,18 +19,18 @@ register_demos![
     // `can_change_info`) with the info panel open on its "Manage group"
     // entry.
     DemoSpec::chats("ready-group-info-edit", "screenshot demo — group info edit")
-        .setup(QuillApp::demo_ready_group_info_edit),
+        .setup(OxiApp::demo_ready_group_info_edit),
     // The join-request box of that group after Add to Group was refused.
-    // `QUILL_DEMO_JOIN_ERROR=gone` (default): the request was withdrawn
+    // `OXI_DEMO_JOIN_ERROR=gone` (default): the request was withdrawn
     // or handled elsewhere; `=other`: any other refusal.
     DemoSpec::chats(
         "ready-join-request-refused",
         "screenshot demo — join request refused"
     )
-    .setup(QuillApp::demo_join_request_refused),
+    .setup(OxiApp::demo_join_request_refused),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_group_info_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // The group-management fixture (viewer 777 is an admin with
         // `can_change_info`) with the info panel open instead of the
@@ -45,7 +45,7 @@ impl QuillApp {
     }
 
     fn demo_join_request_refused(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let gone = std::env::var("QUILL_DEMO_JOIN_ERROR").as_deref() != Ok("other");
+        let gone = std::env::var("OXI_DEMO_JOIN_ERROR").as_deref() != Ok("other");
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
             apply_ready_group_manage(session, &self.demo_ui.sink, &self.demo_ui.seq);

@@ -1,40 +1,40 @@
 //! The reply bar, the message selection and the chat-list selection are
 //! derived from the history and the list they point into: a deleted or
 //! hidden item leaves them without anything pruning a copy. Run on a demo
-//! `QuillApp` (gpui-kit's test support needs the `demo-capture` feature).
+//! `OxiApp` (gpui-kit's test support needs the `demo-capture` feature).
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
 
 use crate::ui::app::ChatListFilter;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::composer::ComposerEdit;
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::envelope::MessageContent;
+use oxi::composer::ComposerEdit;
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::envelope::MessageContent;
 
 const CHAT: ChatId = ChatId(11);
 const REPLIED: MessageId = MessageId(101);
 
-fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the window opened the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the window opened the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -49,13 +49,13 @@ fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn reply_text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<String> {
+fn reply_text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<String> {
     app.read_with(vcx, |app, _| {
         let reply = app.chat_ui.reply()?;
         let session = app.session()?;
         session
             .reply_target(reply.chat_id, reply.message_id)
-            .map(quill::state::effective_preview)
+            .map(oxi::state::effective_preview)
     })
 }
 
@@ -115,7 +115,7 @@ fn deleting_the_edited_message_cancels_the_edit(cx: &mut TestAppContext) {
 fn a_deleted_selected_message_leaves_the_count_and_the_actions(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-selection");
     let vcx = &mut vcx;
-    let ids = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let ids = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.forward_draft()
                 .map(|draft| draft.message_ids)
@@ -174,7 +174,7 @@ fn a_toggle_after_a_delete_does_not_revive_the_deleted_id(cx: &mut TestAppContex
     assert_eq!(ids, vec![MessageId(103)], "the stored set holds no ghost");
 }
 
-fn read_and_unread_chats(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (ChatId, ChatId) {
+fn read_and_unread_chats(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (ChatId, ChatId) {
     let (read, unread) = app.read_with(vcx, |app, _| {
         let session = app.session().expect("demo session");
         let listed = session.ordered_chats();
@@ -317,7 +317,7 @@ fn select_unread_checks_only_the_listed_chats(cx: &mut TestAppContext) {
     });
 }
 
-fn history_len(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
+fn history_len(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> usize {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.histories.get(&CHAT.0))
@@ -333,7 +333,7 @@ fn sending_drops_a_reply_to_a_message_deleted_since_the_last_frame(cx: &mut Test
     // Deleted, and no frame ran: the bar still holds the reply.
     app.update(vcx, |app, _| app.demo_delete_message(CHAT, REPLIED));
     assert!(app.read_with(vcx, |app, _| app.chat_ui.has_reply()));
-    let ids = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let ids = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session()
                 .and_then(|s| s.histories.get(&CHAT.0))
@@ -412,7 +412,7 @@ fn an_edit_of_a_message_that_is_not_loaded_does_not_begin(cx: &mut TestAppContex
     );
     assert_eq!(
         app.read_with(vcx, |app, _| app.connection.status_note().to_string()),
-        quill::lang::tr(quill::lang::keys::EDIT_ERROR),
+        oxi::lang::tr(oxi::lang::keys::EDIT_ERROR),
         "the refusal says so (tdesktop lng_edit_error)"
     );
 }

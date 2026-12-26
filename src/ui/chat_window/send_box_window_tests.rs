@@ -6,7 +6,7 @@ use super::tests::{OTHER, new_app};
 use crate::ui::send_box_tests::fixture;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, TestAppContext};
-use quill::composer::{AttachmentKind, ComposerAttachment};
+use oxi::composer::{AttachmentKind, ComposerAttachment};
 
 #[gpui_kit::test]
 fn files_picked_in_a_chat_window_show_their_box_in_that_window_only(cx: &mut TestAppContext) {

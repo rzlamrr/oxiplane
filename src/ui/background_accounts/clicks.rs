@@ -6,16 +6,16 @@
 
 use super::*;
 use crate::ui::recording_leave::MoveTo;
-use quill::locks::LockExt;
-use quill::notify_accounts::{ChatClick, ClickPlan, plan_account_click};
-use quill::notify_focus::{AlertInput, dnd_active, plan_alert};
-use quill::telegram::envelope::AuthorizationState;
+use oxi::locks::LockExt;
+use oxi::notify_accounts::{ChatClick, ClickPlan, plan_account_click};
+use oxi::notify_focus::{AlertInput, dnd_active, plan_alert};
+use oxi::telegram::envelope::AuthorizationState;
 
 /// How long a chat waits to be opened after a notification switched
 /// accounts (a cold start restores the session first).
 const PENDING_OPEN_FOR: Duration = Duration::from_secs(30);
 
-impl QuillApp {
+impl OxiApp {
     /// Show what one background poll queued for `account`.
     pub(super) fn deliver_background(
         &mut self,
@@ -54,7 +54,7 @@ impl QuillApp {
     }
 
     /// A click on a notification, from the macOS and Windows callback or
-    /// Quill's own notification windows: the account on screen runs it,
+    /// Oxiplane's own notification windows: the account on screen runs it,
     /// another account reads in place or switches first.
     pub(in crate::ui) fn queue_account_click(&mut self, click: ChatClick, cx: &mut Context<Self>) {
         let Some(active) = self.current_account() else {
@@ -121,7 +121,7 @@ impl QuillApp {
                     self.dismiss_notification_as(Some(&account), click.chat_id, cx);
                 }
                 ClickPlan::SwitchThenOpen(_) => switches.push(click),
-                // An account Quill no longer runs: never the one on screen.
+                // An account Oxiplane no longer runs: never the one on screen.
                 ClickPlan::Ignore => {}
             }
         }

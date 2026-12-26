@@ -129,7 +129,7 @@ mod tests {
 
     #[test]
     fn a_sender_name_is_kept_inside_the_folder_and_deduplicated() {
-        let root = std::env::temp_dir().join(format!("quill-save-as-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oxi-save-as-{}", std::process::id()));
         let dir = root.join("dl");
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
@@ -171,7 +171,7 @@ mod tests {
 
     #[test]
     fn save_copies_into_downloads_with_dedup_suffix() {
-        let tmp = std::env::temp_dir().join(format!("quill-med1-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("oxi-med1-{}", std::process::id()));
         let src_dir = tmp.join("src");
         std::fs::create_dir_all(&src_dir).unwrap();
         let src = src_dir.join("photo.jpg");
@@ -187,7 +187,7 @@ mod tests {
 
     #[test]
     fn save_never_overwrites_existing_files() {
-        let tmp = std::env::temp_dir().join(format!("quill-med2-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("oxi-med2-{}", std::process::id()));
         let dir = tmp.join("dl");
         std::fs::create_dir_all(&dir).unwrap();
         let src = tmp.join("photo.jpg");

@@ -9,30 +9,30 @@
 
 use super::*;
 use gpui_kit::component::checkbox::Checkbox;
-use quill::message_menu_origin::{
+use oxi::message_menu_origin::{
     RepliesBlock, RepliesSender, original_date, replies_sender, send_another_gift_offered,
 };
-use quill::telegram::envelope::{ChatKind, effective_content};
+use oxi::telegram::envelope::{ChatKind, effective_content};
 
-impl QuillApp {
+impl OxiApp {
     /// The "Original" date line of a forward, in the audience section: above
     /// the read time in a private chat, below the "N Seen" row elsewhere.
     pub(in crate::ui) fn add_origin_rows(
         &self,
         rows: &mut Vec<MenuRow>,
         chat_id: ChatId,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
     ) {
         let Some(date) = original_date(message) else {
             return;
         };
-        let now = quill::local_time::civil_local(quill::local_time::now_unix());
-        let when = quill::local_time::civil_local(i64::from(date));
+        let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
+        let when = oxi::local_time::civil_local(i64::from(date));
         let row = info_row(
             order::AUDIENCE,
             "menu-original-date",
             Some(IconName::Forward),
-            quill::message_menu_origin::original_date_text(&when, &now),
+            oxi::message_menu_origin::original_date_text(&when, &now),
         );
         let private = self
             .session()
@@ -50,7 +50,7 @@ impl QuillApp {
     pub(in crate::ui) fn menu_gift_row(
         &self,
         chat_id: ChatId,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         cx: &mut Context<Self>,
     ) -> Option<MenuRow> {
         let content = effective_content(&message.content, message.ephemeral.as_ref());
@@ -59,7 +59,7 @@ impl QuillApp {
         }
         let session = self.session()?;
         // tdesktop skips the notifications account and deleted accounts.
-        let unreachable = chat_id.0 == quill::ton_wallet::SERVICE_NOTIFICATIONS_CHAT_ID
+        let unreachable = chat_id.0 == oxi::ton_wallet::SERVICE_NOTIFICATIONS_CHAT_ID
             || matches!(
                 session.chats.get(&chat_id.0).map(|chat| &chat.kind),
                 Some(ChatKind::Private { user_id })
@@ -88,7 +88,7 @@ impl QuillApp {
     pub(in crate::ui) fn menu_block_sender_row(
         &self,
         chat_id: ChatId,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         cx: &mut Context<Self>,
     ) -> Option<MenuRow> {
         let session = self.session()?;
@@ -140,7 +140,7 @@ impl QuillApp {
                             .is_some_and(|open| {
                                 matches!(
                                     open.stage,
-                                    quill::message_menu_origin::RepliesBlockStage::Submitting(_)
+                                    oxi::message_menu_origin::RepliesBlockStage::Submitting(_)
                                 )
                             });
                     if !submitting {
@@ -221,13 +221,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_replies_block_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::BlockFromReplies, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::BlockFromReplies, |this, _, cx| {
                 this.close_replies_block(cx);
             });
         app.update(cx, |this, cx| {
@@ -300,7 +300,7 @@ impl QuillApp {
                         .label(tr(keys::BLOCKED_LIST_CONFIRM_OK))
                         .danger()
                         .disabled(
-                            block.stage != quill::message_menu_origin::RepliesBlockStage::Editing,
+                            block.stage != oxi::message_menu_origin::RepliesBlockStage::Editing,
                         )
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.submit_replies_block(cx);
@@ -329,14 +329,14 @@ crate::ui::shell::register_dialogs! {
     BlockFromReplies => DialogSpec::new(
         3951,
         |app| app.session().is_some_and(|s| s.users_state.replies_block.is_some()),
-        QuillApp::build_replies_block_dialog,
+        OxiApp::build_replies_block_dialog,
     )
     .close(|app, _, cx| app.close_replies_block(cx)),
 }
 
 /// The chats of the `ready-origin-menus` demo.
 mod demo_ids {
-    use quill::ids::ChatId;
+    use oxi::ids::ChatId;
     pub(in crate::ui) const FORWARD_CHAT: ChatId = ChatId(41);
     pub(in crate::ui) const GIFT_CHAT: ChatId = ChatId(42);
     pub(in crate::ui) const REPLIES_CHAT: ChatId = ChatId(1_271_266_957);

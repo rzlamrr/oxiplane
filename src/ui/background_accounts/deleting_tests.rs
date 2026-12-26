@@ -6,13 +6,13 @@
 //! an in-memory keychain.
 use super::closing_tests::{Fake, account, run_for};
 use super::tests::new_app;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::clock::Instant;
-use quill::credentials::TelegramCredentials;
-use quill::ids::AccountKey;
-use quill::platform::{DatabaseKey, MemorySecretStore, SecretStore};
-use quill::settings::{AccountPaths, add_account, list_accounts, pending_deletes};
+use oxi::clock::Instant;
+use oxi::credentials::TelegramCredentials;
+use oxi::ids::AccountKey;
+use oxi::platform::{DatabaseKey, MemorySecretStore, SecretStore};
+use oxi::settings::{AccountPaths, add_account, list_accounts, pending_deletes};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -23,7 +23,7 @@ use std::time::Duration;
 pub(super) fn temp_root() -> PathBuf {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let root = std::env::temp_dir().join(format!(
-        "quill-deleting-{}-{}",
+        "oxi-deleting-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::SeqCst)
     ));
@@ -51,7 +51,7 @@ fn registered(root: &Path, key: &AccountKey) -> bool {
 
 /// Point `app` at `root` and an in-memory keychain holding `keys`.
 pub(super) fn isolate(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     root: &Path,
     keys: &[AccountKey],
@@ -194,7 +194,7 @@ fn the_lock_screen_log_out_wipes_only_after_every_client_closed(cx: &mut TestApp
     let (app, mut vcx) = new_app(cx);
     let root = temp_root();
     let store = isolate(&app, &mut vcx, &root, &[AccountKey::primary(), account(1)]);
-    let config = quill::passcode::config_path(&root);
+    let config = oxi::passcode::config_path(&root);
     std::fs::write(&config, b"{}").unwrap();
     let screen = Fake::default();
     let background = Fake::default();
@@ -335,7 +335,7 @@ fn the_startup_sweep_skips_accounts_this_run_still_has_open(cx: &mut TestAppCont
     let (app, mut vcx) = new_app(cx);
     let root = temp_root();
     isolate(&app, &mut vcx, &root, &[]);
-    quill::settings::mark_for_deletion(&root, &[account(1)]).unwrap();
+    oxi::settings::mark_for_deletion(&root, &[account(1)]).unwrap();
     let fake = Fake::default();
     app.update_in(&mut vcx, |app, _, _| {
         app.background.closing.push(account(1), fake.boxed(), false);
@@ -378,7 +378,7 @@ fn a_log_out_that_cannot_be_recorded_keeps_the_passcode_and_says_why(cx: &mut Te
     let (app, mut vcx) = new_app(cx);
     let root = temp_root();
     isolate(&app, &mut vcx, &root, &[]);
-    let config = quill::passcode::config_path(&root);
+    let config = oxi::passcode::config_path(&root);
     std::fs::write(&config, b"{}").unwrap();
     // A folder in the record's place: no write can replace it, not even
     // root's, which a read-only folder would not stop.
@@ -405,7 +405,7 @@ fn a_log_out_that_cannot_be_recorded_keeps_the_passcode_and_says_why(cx: &mut Te
 }
 
 #[gpui_kit::test]
-fn an_unconfirmed_log_out_tells_the_user_to_restart_quill(cx: &mut TestAppContext) {
+fn an_unconfirmed_log_out_tells_the_user_to_restart_oxi(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let root = temp_root();
     isolate(&app, &mut vcx, &root, &[]);
@@ -479,7 +479,7 @@ fn a_removed_account_takes_its_composer_choices_with_it(cx: &mut TestAppContext)
     let _store = isolate(&app, &mut vcx, &root, &[account(1)]);
     let slot = |key: AccountKey| SendSlot {
         account: key,
-        draft: quill::composer::DraftTopic::Chat.key(11),
+        draft: oxi::composer::DraftTopic::Chat.key(11),
     };
     app.update_in(&mut vcx, |app, _, cx| {
         for key in [AccountKey::primary(), account(1)] {
@@ -500,14 +500,14 @@ fn a_removed_account_takes_its_composer_choices_with_it(cx: &mut TestAppContext)
 }
 
 /// Round 13 C finding 1: the lock screen's Log out lifts the lock only when
-/// the wipe started. With the record unwritable nothing is wiped, so Quill
+/// the wipe started. With the record unwritable nothing is wiped, so Oxiplane
 /// stays locked with its passcode, and the lock screen says why.
 #[gpui_kit::test]
 fn a_lock_screen_log_out_that_cannot_start_the_wipe_stays_locked(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let root = temp_root();
     isolate(&app, &mut vcx, &root, &[]);
-    let config = quill::passcode::config_path(&root);
+    let config = oxi::passcode::config_path(&root);
     std::fs::write(&config, b"{}").unwrap();
     let record = root.join("accounts.json");
     std::fs::remove_file(&record).unwrap();

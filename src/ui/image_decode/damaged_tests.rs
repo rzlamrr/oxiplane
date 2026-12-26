@@ -8,12 +8,12 @@ use crate::ui::send_box_media_check::{MediaCheck, check_photo};
 use crate::ui::story_editor::load_photo;
 use crate::ui::wallpaper::Wallpaper;
 use crate::ui::wallpaper_source::Sources;
-use quill::telegram::envelope::StickerFormat;
+use oxi::telegram::envelope::StickerFormat;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 
 fn scratch(name: &str, data: &[u8]) -> PathBuf {
-    let dir = quill::scratch::process_dir("quill-damaged-pictures");
+    let dir = oxi::scratch::process_dir("oxi-damaged-pictures");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(name);
     std::fs::write(&path, data).unwrap();
@@ -125,7 +125,7 @@ fn whole_pictures_still_open_everywhere() {
             sticker_pixels(&path, StickerFormat::Webp).is_some(),
             "{name}: sticker"
         );
-        let icon = quill::app_icon::custom::square_png(&bytes);
+        let icon = oxi::app_icon::custom::square_png(&bytes);
         assert!(icon.is_ok(), "{name}: app icon");
     }
 }
@@ -149,7 +149,7 @@ fn damaged_pictures_are_refused_everywhere() {
             "{name}: sticker"
         );
         assert!(
-            quill::app_icon::custom::square_png(&bytes).is_err(),
+            oxi::app_icon::custom::square_png(&bytes).is_err(),
             "{name}: app icon"
         );
         // The send box only reads the header of a PNG or JPEG name, so a
@@ -172,8 +172,8 @@ fn a_header_asking_for_gigabytes_is_refused_before_allocating() {
     assert!(!wallpaper(&path));
     assert!(matches!(check_photo(&path), MediaCheck::FileOnly));
     assert_eq!(
-        quill::app_icon::custom::square_png(&bytes).err(),
-        Some(quill::app_icon::custom::ImportError::TooLarge)
+        oxi::app_icon::custom::square_png(&bytes).err(),
+        Some(oxi::app_icon::custom::ImportError::TooLarge)
     );
 }
 
@@ -181,7 +181,7 @@ fn a_header_asking_for_gigabytes_is_refused_before_allocating() {
 fn a_decoder_panic_is_an_error_filed_as_caught() {
     let mut caught = false;
     let result: Result<(), _> = contained(|| {
-        caught = quill::thread_guard::panic_will_be_caught();
+        caught = oxi::thread_guard::panic_will_be_caught();
         panic!("decoder bug")
     });
     assert_eq!(result, Err(DecodeError::Failed("decoder panicked".into())));

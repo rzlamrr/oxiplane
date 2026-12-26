@@ -1,4 +1,4 @@
-// Release UI builds on Windows are GUI-subsystem so launching Quill does not
+// Release UI builds on Windows are GUI-subsystem so launching Oxiplane does not
 // open a console window; `attach_parent_console` restores CLI output
 // (`--version`, ...) when started from a terminal.
 #![cfg_attr(
@@ -12,9 +12,9 @@ mod ui;
 use ui::link_inbox::{install_link_inbox, raise_main_window};
 
 #[cfg(feature = "ui")]
-mod quill_assets;
+mod oxi_assets;
 #[cfg(feature = "ui")]
-use quill_assets::QuillAssets;
+use oxi_assets::OxiAssets;
 
 /// A GUI-subsystem process starts without standard handles. When launched from
 /// a terminal, attach to its console and point stdout/stderr at it so CLI flags
@@ -75,12 +75,12 @@ fn refuse_test_build() {
     }
 }
 
-/// `QUILL_SNAPSHOTS=off` paints every snapshot element live, in every
+/// `OXI_SNAPSHOTS=off` paints every snapshot element live, in every
 /// window (docs/decisions/snapshot-transitions.md); unset or unknown leaves
 /// snapshots on.
 #[cfg(feature = "ui")]
 fn apply_snapshot_switch(cx: &mut gpui_kit::App) {
-    if let Some(switch) = std::env::var("QUILL_SNAPSHOTS")
+    if let Some(switch) = std::env::var("OXI_SNAPSHOTS")
         .ok()
         .and_then(|value| gpui_kit::SnapshotSwitch::parse(&value))
     {
@@ -89,18 +89,18 @@ fn apply_snapshot_switch(cx: &mut gpui_kit::App) {
 }
 
 fn main() {
-    quill::startup_trace::mark("main");
-    quill::crash_log::install_panic_hook();
-    quill::fd_limit::raise_open_file_limit();
+    oxi::startup_trace::mark("main");
+    oxi::crash_log::install_panic_hook();
+    oxi::fd_limit::raise_open_file_limit();
     #[cfg(windows)]
     attach_parent_console();
     let args: Vec<String> = std::env::args().collect();
     if args.get(1).is_some_and(|a| a == "--version") {
-        println!("Oxiplane {}", quill::version::APP);
+        println!("Oxiplane {}", oxi::version::APP);
         return;
     }
     if args.get(1).is_some_and(|a| a == "--release-asset-name") {
-        println!("{}", quill::updater::binary_asset_name());
+        println!("{}", oxi::updater::binary_asset_name());
         return;
     }
     if args.get(1).is_some_and(|a| a == "--build-info") {
@@ -115,7 +115,7 @@ fn main() {
         let result = args
             .get(2)
             .ok_or_else(|| std::io::Error::other("Missing update plan"))
-            .and_then(|p| quill::update_install::apply_update(std::path::Path::new(p)));
+            .and_then(|p| oxi::update_install::apply_update(std::path::Path::new(p)));
         if let Err(error) = result {
             eprintln!("Update failed: {error}");
             std::process::exit(1);
@@ -123,22 +123,22 @@ fn main() {
         return;
     }
     if args.get(1).is_some_and(|a| a == "--video-probe") {
-        std::process::exit(quill::video_decode::probe_cli(
+        std::process::exit(oxi::video_decode::probe_cli(
             args.get(2).map(String::as_str),
         ));
     }
-    if let Some(code) = quill::dev_cli::exit_code(&args) {
+    if let Some(code) = oxi::dev_cli::exit_code(&args) {
         std::process::exit(code);
     }
 
     #[cfg(feature = "ui")]
     {
         if args.iter().any(|a| a == "--check-updates") {
-            let state = quill::updater::check_latest_release();
+            let state = oxi::updater::check_latest_release();
             println!("{}", state.label());
             std::process::exit(i32::from(matches!(
                 state,
-                quill::updater::UpdateState::Failed(_)
+                oxi::updater::UpdateState::Failed(_)
             )));
         }
         ui_main(&args);
@@ -146,7 +146,7 @@ fn main() {
 
     #[cfg(not(feature = "ui"))]
     {
-        eprintln!("quill: UI not compiled. Pass --connect-smoke, or rebuild with --features ui.");
+        eprintln!("oxi: UI not compiled. Pass --connect-smoke, or rebuild with --features ui.");
         std::process::exit(2);
     }
 }
@@ -156,7 +156,7 @@ fn main() {
 /// else a centered default.
 #[cfg(feature = "ui")]
 fn restored_window_bounds(
-    state: Option<quill::settings::WindowState>,
+    state: Option<oxi::settings::WindowState>,
     cx: &gpui_kit::App,
 ) -> gpui_kit::WindowBounds {
     use gpui_kit::*;
@@ -190,20 +190,20 @@ fn ui_main(args: &[String]) {
         return;
     }
 
-    quill::launch_prewarm::start();
+    oxi::launch_prewarm::start();
 
     // An update is being installed beside this executable: its helper starts
-    // Quill when it is done.
-    if quill::update_install::update_in_progress() {
+    // Oxiplane when it is done.
+    if oxi::update_install::update_in_progress() {
         return;
     }
 
     // Single instance (tdesktop `Core::Sandbox`): a second launch hands its
-    // links to the running Quill and exits before touching the account
-    // database or the media caches. `--quit` with no Quill running is done.
-    use quill::single_instance::Launch;
+    // links to the running Oxiplane and exits before touching the account
+    // database or the media caches. `--quit` with no Oxiplane running is done.
+    use oxi::single_instance::Launch;
     let instance = single_instance(args);
-    let quit = quill::start_files::quit_requested(args);
+    let quit = oxi::start_files::quit_requested(args);
     if let Some((title, body)) = instance.alert(quit) {
         ui::startup_failure::tell(title, body);
     }
@@ -212,73 +212,73 @@ fn ui_main(args: &[String]) {
     }
 
     // A staged update installs at the next start (tdesktop `checkReadyUpdate`),
-    // only once no other Quill can be running from this install.
-    if instance == Launch::Primary && quill::update_install::apply_on_start(args) {
+    // only once no other Oxiplane can be running from this install.
+    if instance == Launch::Primary && oxi::update_install::apply_on_start(args) {
         return;
     }
 
-    quill::startup_trace::mark("instance_checked");
+    oxi::startup_trace::mark("instance_checked");
     // Crash handlers go in before GPUI, AppKit and TDLib start (crash_log).
-    quill::crash_log::begin_app_run();
+    oxi::crash_log::begin_app_run();
 
     // Demo windows can run beside the live app without touching its private caches.
-    quill::local_path::sweep_media_caches();
-    quill::notify::avatar::sweep_old_icons();
+    oxi::local_path::sweep_media_caches();
+    oxi::notify::avatar::sweep_old_icons();
     // Old editor working files go once per run, here and nowhere else.
-    quill::scratch::sweep_work_dirs_once();
+    oxi::scratch::sweep_work_dirs_once();
 
     // `parity:platform-deep-links`: a `t.me` / `tg:` launch argument is
     // stashed on the app and resolved via `getDeepLinkInfo` once auth is
     // Ready (see `ui::deep_links`).
-    let pending_deep_link = quill::connect::detect_deep_link_arg(args);
-    // Files named on the command line ("Send to", `quill photo.png`) wait
+    let pending_deep_link = oxi::connect::detect_deep_link_arg(args);
+    // Files named on the command line ("Send to", `oxi photo.png`) wait
     // for a chat to be picked (see `ui::start_files_ui`).
-    quill::start_files::push_launch_files(args);
-    quill::startup_trace::mark("sweeps_done");
+    oxi::start_files::push_launch_files(args);
+    oxi::startup_trace::mark("sweeps_done");
 
-    let credentials = quill::credentials::load();
+    let credentials = oxi::credentials::load();
     ui::early_connect::begin(credentials.clone());
-    let appearance = ui::QuillApp::load_appearance();
-    quill::tray::set_tray_enabled(appearance.work_mode.has_tray());
+    let appearance = ui::OxiApp::load_appearance();
+    oxi::tray::set_tray_enabled(appearance.work_mode.has_tray());
     ui::window_frame::set_native(appearance.native_window_frame);
     let start_in_tray =
         args.iter().any(|arg| arg == "--start-minimized") || appearance.start_in_tray;
-    quill::startup_trace::mark("prefs_loaded");
-    let application = quill_application(appearance.interface_scale_pct).with_assets(QuillAssets);
+    oxi::startup_trace::mark("prefs_loaded");
+    let application = oxi_application(appearance.interface_scale_pct).with_assets(OxiAssets);
     // macOS delivers `tg:` / `t.me` URLs (Info.plist CFBundleURLTypes) here,
     // both on cold launch and to the running app; Linux/Windows pass them
     // as argv instead (handled above and via the single-instance socket).
     application.on_open_urls(|urls| {
         for url in urls {
-            if !quill::deep_link_inbox::push_external_link(&url).is_link() {
-                quill::start_files::push_file_url(&url);
+            if !oxi::deep_link_inbox::push_external_link(&url).is_link() {
+                oxi::start_files::push_file_url(&url);
             }
         }
     });
     application.on_reopen(ui::link_inbox::reopen_main_window);
-    quill::startup_trace::mark("app_launch");
+    oxi::startup_trace::mark("app_launch");
     application.run(move |cx| {
-        quill::startup_trace::mark("app_run");
+        oxi::startup_trace::mark("app_run");
         ui::early_connect::open_if_ready();
-        cx.set_app_identity(quill::desktop_app_id::get(), "Oxiplane");
+        cx.set_app_identity(oxi::desktop_app_id::get(), "Oxiplane");
         #[cfg(windows)]
-        quill::notify::register_toast_icon("org.shinycake.quill");
-        // The kit mirrors itself on a Hebrew or Arabic system; Quill, like
+        oxi::notify::register_toast_icon("id.my.rzlamrr.oxi");
+        // The kit mirrors itself on a Hebrew or Arabic system; Oxiplane, like
         // Telegram Desktop, keeps one left-to-right layout and lets each text
         // take its own direction (docs/decisions/rtl-sweep.md).
         gpui_kit::base::LayoutDirection::Ltr.set_global(cx);
         gpui_kit::init(cx);
         apply_snapshot_switch(cx);
         // kit Phase 8: the kit defaults to its light theme on init;
-        // Quill boots dark (kit dialogs match the app from here on).
+        // Oxiplane boots dark (kit dialogs match the app from here on).
         ui::set_theme_mode(ui::startup_theme_mode(), None, cx);
         // stories-high-contrast: screenshot demos can opt into the
-        // high-contrast palette with `QUILL_DEMO_THEME=high-contrast`.
-        ui::set_high_contrast(std::env::var("QUILL_DEMO_THEME").as_deref() == Ok("high-contrast"));
+        // high-contrast palette with `OXI_DEMO_THEME=high-contrast`.
+        ui::set_high_contrast(std::env::var("OXI_DEMO_THEME").as_deref() == Ok("high-contrast"));
         // kit Phase 9: honor the OS reduce-motion preference.
         ui::reduce_motion_probe::apply_at_startup(cx);
         ui::bind_keys(cx);
-        let wake = cx.on_system_wake(|_| quill::net_watch::system_woke());
+        let wake = cx.on_system_wake(|_| oxi::net_watch::system_woke());
         cx.set_global(WakeWatch(wake));
         // kit Phase 7: File / Edit / View / Window / Help — native on
         // macOS, kit `AppMenuBar` data on Linux/Windows. The native menu
@@ -286,7 +286,7 @@ fn ui_main(args: &[String]) {
         #[cfg(not(target_os = "macos"))]
         ui::setup_app_menus(cx);
         ui::flush_settings_on_quit(cx);
-        quill::startup_trace::mark("kit_ready");
+        oxi::startup_trace::mark("kit_ready");
         let launch = MainWindowLaunch {
             credentials,
             pending_deep_link,
@@ -315,17 +315,17 @@ fn ui_main(args: &[String]) {
 /// What opening the main window needs.
 #[cfg(feature = "ui")]
 struct MainWindowLaunch {
-    credentials: Option<quill::credentials::TelegramCredentials>,
+    credentials: Option<oxi::credentials::TelegramCredentials>,
     pending_deep_link: Option<String>,
     start_in_tray: bool,
 }
 
 #[cfg(feature = "ui")]
 fn main_window_options(cx: &mut gpui_kit::App, start_in_tray: bool) -> gpui_kit::WindowOptions {
-    let window_bounds = restored_window_bounds(quill::settings::load_window_state(), cx);
+    let window_bounds = restored_window_bounds(oxi::settings::load_window_state(), cx);
     gpui_kit::WindowOptions {
         window_bounds: Some(window_bounds),
-        app_id: Some(quill::desktop_app_id::get().into()),
+        app_id: Some(oxi::desktop_app_id::get().into()),
         show: !start_in_tray,
         focus: !start_in_tray,
         ..ui::window_frame::window_options("Oxiplane")
@@ -349,17 +349,17 @@ fn build_main_window_shell(
     window: &mut gpui_kit::Window,
     cx: &mut gpui_kit::App,
     launch: MainWindowLaunch,
-) -> gpui_kit::Entity<ui::QuillShell> {
+) -> gpui_kit::Entity<ui::OxiShell> {
     use gpui_kit::*;
-    quill::startup_trace::mark("window_open");
+    oxi::startup_trace::mark("window_open");
     ui::early_connect::open_if_ready();
     ui::crash_notice::install(window, cx);
     let view = cx.new(|cx| {
-        let mut app = ui::QuillApp::new(window, cx, launch.credentials);
+        let mut app = ui::OxiApp::new(window, cx, launch.credentials);
         app.pending_deep_link = launch.pending_deep_link.map(ui::QueuedLink::outside);
         app
     });
-    quill::startup_trace::mark("app_new");
+    oxi::startup_trace::mark("app_new");
     #[cfg(target_os = "macos")]
     install_app_menus(window, cx, launch.start_in_tray);
     install_main_window_tray(window, cx, &view, launch.start_in_tray);
@@ -368,9 +368,9 @@ fn build_main_window_shell(
         window.focus(&view.focus_handle(cx), cx);
     }
     view.update(cx, |app, cx| app.poll_before_first_frame(cx));
-    // The shell adds Quill's dialog hit-test barrier; Root
+    // The shell adds Oxiplane's dialog hit-test barrier; Root
     // hosts the kit dialog and notification layers.
-    cx.new(|_cx| ui::QuillShell::new(view))
+    cx.new(|_cx| ui::OxiShell::new(view))
 }
 
 #[cfg(all(feature = "ui", target_os = "macos"))]
@@ -400,18 +400,18 @@ async fn open_main_window_async(
 }
 
 #[cfg(feature = "ui")]
-fn single_instance(args: &[String]) -> quill::single_instance::Launch {
-    use quill::single_instance::{Endpoint, Launch, acquire};
-    let Some(root) = quill::settings::safe_app_root() else {
+fn single_instance(args: &[String]) -> oxi::single_instance::Launch {
+    use oxi::single_instance::{Endpoint, Launch, acquire};
+    let Some(root) = oxi::settings::safe_app_root() else {
         return Launch::Unchecked;
     };
     let cwd = std::env::current_dir().unwrap_or_default();
-    let forwarded = quill::start_files::forwarded_args(args.get(1..).unwrap_or_default(), &cwd);
+    let forwarded = oxi::start_files::forwarded_args(args.get(1..).unwrap_or_default(), &cwd);
     let acquired = acquire(&Endpoint::for_root(&root), &forwarded, |args| {
-        quill::start_files::handle_forwarded_launch(&args)
+        oxi::start_files::handle_forwarded_launch(&args)
     });
     if let Err(error) = &acquired {
-        eprintln!("quill: single-instance check: {error}");
+        eprintln!("oxi: single-instance check: {error}");
     }
     Launch::after(&acquired)
 }
@@ -439,14 +439,14 @@ fn install_app_menus(window: &mut gpui_kit::Window, cx: &mut gpui_kit::App, star
 fn install_main_window_tray(
     window: &mut gpui_kit::Window,
     cx: &mut gpui_kit::App,
-    view: &gpui_kit::Entity<ui::QuillApp>,
+    view: &gpui_kit::Entity<ui::OxiApp>,
     start_in_tray: bool,
 ) {
     // A window that starts in the tray draws nothing, so its tray cannot
     // wait for a first frame.
     let after_first_frame = !start_in_tray;
     ui::link_inbox::attach_main_window(window, cx, view);
-    quill::notify_focus::warm();
+    oxi::notify_focus::warm();
     // Creating the status item takes ~30 ms of the main thread on a cold
     // launch, and ~100 ms in all, so a shown window's tray waits for the first
     // frame. On macOS it also waits for the launch's Writing Tools load
@@ -492,7 +492,7 @@ fn install_main_window_tray(
             // inaccessible. Registration runs off-thread; each pass looks at
             // its outcome, and the check ends with this loop.
             let mut startup =
-                quill::tray_reveal::StartupWatch::new(start_in_tray, std::time::Instant::now());
+                oxi::tray_reveal::StartupWatch::new(start_in_tray, std::time::Instant::now());
             ui::run_chrome_loop(executor, || {
                 let alive = tray_view
                     .update(cx, |this, _| {
@@ -501,41 +501,41 @@ fn install_main_window_tray(
                         // badge on the app/taskbar icon
                         // (Linux LauncherEntry D-Bus signal,
                         // macOS dock tile, Windows taskbar overlay).
-                        quill::icon_badge::sync_icon_badge(this.session())
+                        oxi::icon_badge::sync_icon_badge(this.session())
                     })
                     .is_ok();
                 if !alive {
                     return None;
                 }
                 let startup_step = startup.step(
-                    quill::tray::tray_available(),
-                    quill::tray::tray_registering(),
+                    oxi::tray::tray_available(),
+                    oxi::tray::tray_registering(),
                     std::time::Instant::now(),
                 );
-                if startup_step == quill::tray_reveal::StartupStep::Reveal {
+                if startup_step == oxi::tray_reveal::StartupStep::Reveal {
                     let _ = tray_window.update(cx, |_, window, cx| {
                         cx.activate(true);
                         window.activate_window();
                     });
                 }
-                tray_waiting.extend(quill::tray::take_tray_actions());
+                tray_waiting.extend(oxi::tray::take_tray_actions());
                 let actions = std::mem::take(&mut tray_waiting);
                 for action in actions {
                     let done = tray_window.update(cx, |_, window, cx| match action {
-                        quill::tray::TrayAction::Open => raise_main_window(window, cx),
-                        quill::tray::TrayAction::Lock => {
+                        oxi::tray::TrayAction::Open => raise_main_window(window, cx),
+                        oxi::tray::TrayAction::Lock => {
                             let _ =
                                 tray_view.update(cx, |this, cx| this.lock_from_tray(window, cx));
                         }
-                        quill::tray::TrayAction::ToggleNotifications => {
+                        oxi::tray::TrayAction::ToggleNotifications => {
                             let _ = tray_view
                                 .update(cx, |this, cx| this.toggle_notifications_from_tray(cx));
                         }
-                        quill::tray::TrayAction::ToggleSounds => {
+                        oxi::tray::TrayAction::ToggleSounds => {
                             let _ =
                                 tray_view.update(cx, |this, cx| this.toggle_sounds_from_tray(cx));
                         }
-                        quill::tray::TrayAction::Quit => {
+                        oxi::tray::TrayAction::Quit => {
                             let _ = tray_view.update(cx, |this, cx| {
                                 this.exit_after_exports(|_, cx| cx.quit(), window, cx);
                             });
@@ -554,8 +554,8 @@ fn install_main_window_tray(
                 }
                 Some(ui::PassEnd {
                     work_left: false,
-                    due: (startup_step == quill::tray_reveal::StartupStep::Waiting)
-                        .then_some(quill::tray_reveal::LOOK_AGAIN),
+                    due: (startup_step == oxi::tray_reveal::StartupStep::Waiting)
+                        .then_some(oxi::tray_reveal::LOOK_AGAIN),
                 })
             })
             .await;
@@ -576,16 +576,16 @@ fn install_main_window_tray(
 /// decorator (`ui::interface_zoom`), so every window draws at
 /// `interface_scale_pct` from its first frame.
 #[cfg(feature = "ui")]
-fn quill_application(interface_scale_pct: u16) -> gpui_kit::Application {
+fn oxi_application(interface_scale_pct: u16) -> gpui_kit::Application {
     use ui::interface_zoom::{ZoomPlatform, set_initial_zoom, zoom_for_percent};
     set_initial_zoom(zoom_for_percent(interface_scale_pct));
     let platform = gpui_kit::platform::current_platform(false);
-    quill::startup_trace::mark("platform_ready");
+    oxi::startup_trace::mark("platform_ready");
     #[cfg(target_os = "macos")]
     {
-        gpui_platform_macos::on_frame_presented(quill::startup_trace::frame_presented);
+        gpui_platform_macos::on_frame_presented(oxi::startup_trace::frame_presented);
         gpui_platform_macos::on_launch_mark(|label| {
-            quill::startup_trace::mark(label);
+            oxi::startup_trace::mark(label);
         });
     }
     // The kit's theme init lists the installed fonts; started now, the list
@@ -596,7 +596,7 @@ fn quill_application(interface_scale_pct: u16) -> gpui_kit::Application {
     );
     let application =
         gpui_kit::Application::with_platform(std::rc::Rc::new(ZoomPlatform::new(platform)));
-    quill::startup_trace::mark("app_built");
+    oxi::startup_trace::mark("app_built");
     application
 }
 
@@ -645,40 +645,40 @@ fn run_screenshot_demo(demo: (ui::ScreenshotDemo, std::path::PathBuf)) {
     let _ = std::fs::create_dir_all(&out_dir);
     // Fixtures must be deterministic and must never touch the user's real
     // settings: give this process a throwaway data root.
-    let demo_root = std::env::temp_dir().join(format!("quill-demo-{}", std::process::id()));
+    let demo_root = std::env::temp_dir().join(format!("oxi-demo-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&demo_root);
-    quill::settings::use_isolated_app_root(demo_root.clone());
-    // `QUILL_DEMO_THEME=dark` captures any fixture in the dark theme (the
-    // default follows the system appearance); `QUILL_DEMO_DENSITY=compact`
+    oxi::settings::use_isolated_app_root(demo_root.clone());
+    // `OXI_DEMO_THEME=dark` captures any fixture in the dark theme (the
+    // default follows the system appearance); `OXI_DEMO_DENSITY=compact`
     // in Compact mode.
     let mut prefs = serde_json::Map::new();
-    if std::env::var("QUILL_DEMO_THEME").as_deref() == Ok("dark") {
+    if std::env::var("OXI_DEMO_THEME").as_deref() == Ok("dark") {
         prefs.insert("theme".into(), "dark".into());
         prefs.insert("auto_night".into(), "off".into());
     }
-    if std::env::var("QUILL_DEMO_DENSITY").as_deref() == Ok("compact") {
+    if std::env::var("OXI_DEMO_DENSITY").as_deref() == Ok("compact") {
         prefs.insert("density".into(), "compact".into());
     }
     if !prefs.is_empty() {
         let paths =
-            quill::settings::AccountPaths::for_root(&demo_root, &quill::ids::AccountKey::primary());
+            oxi::settings::AccountPaths::for_root(&demo_root, &oxi::ids::AccountKey::primary());
         let _ = std::fs::create_dir_all(&paths.root);
         let _ = std::fs::write(
             paths.root.join("appearance_prefs.json"),
             serde_json::Value::Object(prefs).to_string(),
         );
     }
-    let marker = out_dir.join(format!(".quill-ready-{}", kind.kind()));
+    let marker = out_dir.join(format!(".oxi-ready-{}", kind.kind()));
     let _ = std::fs::remove_file(&marker);
     let marker_for_spawn = marker.clone();
 
-    eprintln!("quill screenshot-demo: {kind:?} → {}", out_dir.display());
+    eprintln!("oxi screenshot-demo: {kind:?} → {}", out_dir.display());
 
-    // Demo-only window size override (`QUILL_DEMO_WINDOW_SIZE=1200x1100`)
+    // Demo-only window size override (`OXI_DEMO_WINDOW_SIZE=1200x1100`)
     // for slices whose fixture needs more vertical room than the default
     // 1200x740 (a fixture with many rows). Unset = unchanged, so
     // existing captures are unaffected.
-    let (demo_w, demo_h) = std::env::var("QUILL_DEMO_WINDOW_SIZE")
+    let (demo_w, demo_h) = std::env::var("OXI_DEMO_WINDOW_SIZE")
         .ok()
         .and_then(|value| {
             let (w, h) = value.split_once('x')?;
@@ -687,9 +687,9 @@ fn run_screenshot_demo(demo: (ui::ScreenshotDemo, std::path::PathBuf)) {
             (w > 0.0 && h > 0.0).then_some((w, h))
         })
         .unwrap_or((1200.0, 740.0));
-    // `QUILL_DEMO_WINDOW_ORIGIN=x,y` moves the demo window (points), e.g. to
+    // `OXI_DEMO_WINDOW_ORIGIN=x,y` moves the demo window (points), e.g. to
     // record it somewhere other windows don't open.
-    let (demo_x, demo_y) = std::env::var("QUILL_DEMO_WINDOW_ORIGIN")
+    let (demo_x, demo_y) = std::env::var("OXI_DEMO_WINDOW_ORIGIN")
         .ok()
         .and_then(|value| {
             let (x, y) = value.split_once(',')?;
@@ -697,23 +697,23 @@ fn run_screenshot_demo(demo: (ui::ScreenshotDemo, std::path::PathBuf)) {
         })
         .unwrap_or((20.0, 20.0));
 
-    quill_application(ui::interface_zoom::demo_interface_scale().unwrap_or(100))
-        .with_assets(QuillAssets)
+    oxi_application(ui::interface_zoom::demo_interface_scale().unwrap_or(100))
+        .with_assets(OxiAssets)
         .run(move |cx| {
-            cx.set_app_identity(quill::desktop_app_id::get(), "Oxiplane");
+            cx.set_app_identity(oxi::desktop_app_id::get(), "Oxiplane");
             #[cfg(windows)]
-            quill::notify::register_toast_icon("org.shinycake.quill");
+            oxi::notify::register_toast_icon("id.my.rzlamrr.oxi");
             // One left-to-right layout whatever the system language, as above.
             gpui_kit::base::LayoutDirection::Ltr.set_global(cx);
             gpui_kit::init(cx);
             apply_snapshot_switch(cx);
             // kit Phase 8: the kit defaults to its light theme on init;
-            // Quill boots dark (kit dialogs match the app from here on).
+            // Oxiplane boots dark (kit dialogs match the app from here on).
             ui::set_theme_mode(ui::startup_theme_mode(), None, cx);
             // stories-high-contrast: screenshot demos can opt into the
-            // high-contrast palette with `QUILL_DEMO_THEME=high-contrast`.
+            // high-contrast palette with `OXI_DEMO_THEME=high-contrast`.
             ui::set_high_contrast(
-                std::env::var("QUILL_DEMO_THEME").as_deref() == Ok("high-contrast"),
+                std::env::var("OXI_DEMO_THEME").as_deref() == Ok("high-contrast"),
             );
             // kit Phase 9: honor the OS reduce-motion preference.
             ui::reduce_motion_probe::apply_at_startup(cx);
@@ -727,12 +727,12 @@ fn run_screenshot_demo(demo: (ui::ScreenshotDemo, std::path::PathBuf)) {
                                 origin: point(px(demo_x), px(demo_y)),
                                 size: size(px(demo_w), px(demo_h)),
                             })),
-                            app_id: Some(quill::desktop_app_id::get().into()),
+                            app_id: Some(oxi::desktop_app_id::get().into()),
                             ..ui::window_frame::window_options(kind.window_title())
                         },
                         move |window, cx| {
                             let view = cx.new(|cx| {
-                                ui::QuillApp::new_with_demo(window, cx, None, Some(kind))
+                                ui::OxiApp::new_with_demo(window, cx, None, Some(kind))
                             });
                             if kind.installs_tray() {
                                 install_main_window_tray(window, cx, &view, false);
@@ -740,18 +740,18 @@ fn run_screenshot_demo(demo: (ui::ScreenshotDemo, std::path::PathBuf)) {
                             if window.focused(cx).is_none() {
                                 window.focus(&view.focus_handle(cx), cx);
                             }
-                            // The shell adds Quill's dialog hit-test barrier; Root
+                            // The shell adds Oxiplane's dialog hit-test barrier; Root
                             // hosts the kit dialog and notification layers.
-                            let shell = cx.new(|_cx| ui::QuillShell::new(view));
+                            let shell = cx.new(|_cx| ui::OxiShell::new(view));
                             cx.new(|cx| gpui_kit::component::Root::new(shell, window, cx))
                         },
                     )
                     .await
                     .unwrap_or_else(|error| ui::startup_failure::window_failed(&error));
 
-                // `QUILL_DEMO_BACKGROUND=1`: leave the window behind the
+                // `OXI_DEMO_BACKGROUND=1`: leave the window behind the
                 // frontmost app (inactive), to measure the inactive path.
-                if std::env::var_os("QUILL_DEMO_BACKGROUND").is_none() {
+                if std::env::var_os("OXI_DEMO_BACKGROUND").is_none() {
                     let _ = demo_window.update(cx, |_, window, cx| {
                         cx.activate(true);
                         window.activate_window();
@@ -762,24 +762,24 @@ fn run_screenshot_demo(demo: (ui::ScreenshotDemo, std::path::PathBuf)) {
                 cx.background_executor()
                     .timer(Duration::from_millis(kind.ready_after_ms()))
                     .await;
-                // `QUILL_DEMO_CLICK` (demo-capture only): scripted input
+                // `OXI_DEMO_CLICK` (demo-capture only): scripted input
                 // before the capture, to verify click paths.
                 #[cfg(feature = "demo-capture")]
                 ui::screenshot_demo_input::run_steps(AnyWindowHandle::from(demo_window), cx).await;
                 #[cfg(feature = "demo-capture")]
-                if let Some(path) = std::env::var_os("QUILL_DEMO_CAPTURE") {
+                if let Some(path) = std::env::var_os("OXI_DEMO_CAPTURE") {
                     let captured = demo_window
                         .update(cx, |_, window, _| window.render_to_image())
                         .map_err(|err| err.to_string())
                         .and_then(|image| image.map_err(|err| err.to_string()))
                         .and_then(|image| image.save(&path).map_err(|err| err.to_string()));
                     if let Err(err) = captured {
-                        eprintln!("quill screenshot-demo: capture failed: {err}");
+                        eprintln!("oxi screenshot-demo: capture failed: {err}");
                     }
-                    // `QUILL_DEMO_CAPTURE_WINDOWS=1`: also capture every other
+                    // `OXI_DEMO_CAPTURE_WINDOWS=1`: also capture every other
                     // window (the voice chat window) next to the main shot,
                     // as `<path>.window<N>.png`.
-                    if std::env::var_os("QUILL_DEMO_CAPTURE_WINDOWS").is_some() {
+                    if std::env::var_os("OXI_DEMO_CAPTURE_WINDOWS").is_some() {
                         cx.background_executor()
                             .timer(Duration::from_millis(800))
                             .await;
@@ -808,16 +808,16 @@ fn run_screenshot_demo(demo: (ui::ScreenshotDemo, std::path::PathBuf)) {
                                     image.save(&other).map_err(|err| err.to_string())
                                 });
                             if let Err(err) = result {
-                                eprintln!("quill screenshot-demo: window capture failed: {err}");
+                                eprintln!("oxi screenshot-demo: window capture failed: {err}");
                             }
                         }
                     }
                 }
                 let _ = std::fs::write(&marker_for_spawn, b"ready\n");
-                // `QUILL_DEMO_DEACTIVATE=1`: once ready, a second (blank)
+                // `OXI_DEMO_DEACTIVATE=1`: once ready, a second (blank)
                 // window takes key status, so the demo window goes from
                 // active to inactive, as when another app comes forward.
-                if std::env::var_os("QUILL_DEMO_DEACTIVATE").is_some()
+                if std::env::var_os("OXI_DEMO_DEACTIVATE").is_some()
                     && let Ok(other) = cx
                         .open_window(
                             WindowOptions {
@@ -837,12 +837,12 @@ fn run_screenshot_demo(demo: (ui::ScreenshotDemo, std::path::PathBuf)) {
                     let _ = other.update(cx, |_, window, _| window.activate_window());
                 }
                 // Performance fixture:
-                // `QUILL_DEMO_AUTOSCROLL=<x>,<y>[,<dy>[,<steps>[,<stop>]]]`
+                // `OXI_DEMO_AUTOSCROLL=<x>,<y>[,<dy>[,<steps>[,<stop>]]]`
                 // scrolls whatever sits under that window point with
                 // synthetic wheel events (~60/s, `dy` px each, turning
                 // around every `steps`, stopping after `stop` events when
                 // given), to profile scrolling and what stays after it.
-                let scroll_params = std::env::var("QUILL_DEMO_AUTOSCROLL").ok().and_then(|v| {
+                let scroll_params = std::env::var("OXI_DEMO_AUTOSCROLL").ok().and_then(|v| {
                     let mut parts = v.split(',').map(|p| p.trim().parse::<f32>().ok());
                     let x = parts.next()??;
                     let y = parts.next()??;
@@ -884,7 +884,7 @@ fn run_screenshot_demo(demo: (ui::ScreenshotDemo, std::path::PathBuf)) {
                 });
                 cx.background_executor()
                     .timer(Duration::from_millis(
-                        std::env::var("QUILL_DEMO_LINGER_MS")
+                        std::env::var("OXI_DEMO_LINGER_MS")
                             .ok()
                             .and_then(|v| v.parse::<u64>().ok())
                             .unwrap_or(kind.linger_ms())
@@ -954,7 +954,7 @@ mod demo_kind_tests {
     fn every_demo_kind_parses() {
         for demo in ScreenshotDemo::all() {
             let args = vec![
-                "quill".to_string(),
+                "oxi".to_string(),
                 "--screenshot-demo".to_string(),
                 demo.kind().to_string(),
             ];

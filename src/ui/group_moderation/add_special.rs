@@ -1,29 +1,29 @@
 //! The "Add exception" and "Remove user" pickers over the member dialog
 //! (tdesktop `AddSpecialBoxController`, `add_participants_box.cpp`): the
 //! group's members with live search; a pick opens the restrict box or
-//! removes the member, after the question `quill::add_special` asks.
+//! removes the member, after the question `oxi::add_special` asks.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::dialogs::{AddSpecialDialog, SpecialStage};
 use super::super::pressable::action_row;
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::add_special::{SpecialConfirm, SpecialRole, SpecialStep, confirmed_step, pick_step};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::moderation::GroupFlavor;
-use quill::state::{MemberListFilter, SupergroupMembersFetch};
-use quill::telegram::envelope::{MessageSender, ParsedChatMember};
+use oxi::add_special::{SpecialConfirm, SpecialRole, SpecialStep, confirmed_step, pick_step};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::moderation::GroupFlavor;
+use oxi::state::{MemberListFilter, SupergroupMembersFetch};
+use oxi::telegram::envelope::{MessageSender, ParsedChatMember};
 use std::cell::Cell;
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn open_add_special(
         &mut self,
         chat_id: ChatId,
@@ -196,13 +196,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_add_special_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::AddSpecial, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::AddSpecial, |this, _, cx| {
                 this.close_add_special(cx);
             });
         app.update(cx, |this, cx| {
@@ -413,7 +413,7 @@ crate::ui::shell::register_dialogs! {
     AddSpecial => DialogSpec::new(
         4295,
         |app| app.admin.add_special.is_some(),
-        QuillApp::build_add_special_dialog,
+        OxiApp::build_add_special_dialog,
     )
     .close(|app, _, cx| app.close_add_special(cx)),
 }

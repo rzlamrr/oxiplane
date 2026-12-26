@@ -14,22 +14,22 @@
 //!   stream window back). A live story has no surface but the viewer, so
 //!   closing its PiP leaves it, as closing the viewer does.
 //! - One sound at a time: it closes a file PiP and a file PiP closes it,
-//!   and so does any other sound starting (`QuillApp::sound_starts`).
+//!   and so does any other sound starting (`OxiApp::sound_starts`).
 //! - It goes on lock, on logout of its account, and when its call or
 //!   stream ends. A rejoin or a restart does not close it: the window
 //!   plays the new feed (`live_pip_follow`).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use crate::ui::video_player::VideoPlayer;
 use crate::ui::video_player::controls::pip::{
     LivePip, LivePipFacts, PipHooks, PipOpen, PipWindow, PipWindowStage, open_pip_window,
 };
 use gpui_kit::*;
-use quill::calls::engine::StreamState;
-use quill::ids::{AccountKey, ChatId};
-use quill::lang::{keys, tr};
+use oxi::calls::engine::StreamState;
+use oxi::ids::{AccountKey, ChatId};
+use oxi::lang::{keys, tr};
 use std::rc::Rc;
 
 /// What a live PiP plays.
@@ -51,7 +51,7 @@ pub(crate) struct LivePipLink {
     return_to: Option<AnyWindowHandle>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The live story the PiP plays: the viewer keeps it joined.
     pub(crate) fn live_pip_story(&self) -> Option<(ChatId, i32)> {
         match self.group_call.live_pip.as_ref()?.source {
@@ -232,7 +232,7 @@ impl QuillApp {
                 let items = self
                     .session()
                     .map(|session| {
-                        quill::story_viewer::collect_found_story_items(
+                        oxi::story_viewer::collect_found_story_items(
                             &[(chat_id.0, story_id)],
                             &session.stories.stories,
                         )
@@ -416,7 +416,7 @@ fn close_window(window: PipWindow, detach: bool, cx: &mut App) {
 }
 
 /// What the window tells the app (each deferred by the window).
-fn live_pip_hooks(app: WeakEntity<QuillApp>) -> PipHooks {
+fn live_pip_hooks(app: WeakEntity<OxiApp>) -> PipHooks {
     let closed = app.clone();
     PipHooks {
         closed: Rc::new(move |cx| {
@@ -431,7 +431,7 @@ fn live_pip_hooks(app: WeakEntity<QuillApp>) -> PipHooks {
 }
 
 /// The live controls' facts and mute, read from the app.
-fn live_pip_controls(app: WeakEntity<QuillApp>, source: LivePipSource) -> LivePip {
+fn live_pip_controls(app: WeakEntity<OxiApp>, source: LivePipSource) -> LivePip {
     let facts = app.clone();
     let feed_left = app.clone();
     LivePip {

@@ -4,15 +4,15 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr};
-use quill::premium_hub::PremiumAutoStart;
-use quill::premium_hub::promo::PromoPage;
-use quill::premium_hub::purchase::{PremiumPurchaseRoute, purchase_route};
-use quill::state::DeepLinkAction;
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr};
+use oxi::premium_hub::PremiumAutoStart;
+use oxi::premium_hub::promo::PromoPage;
+use oxi::premium_hub::purchase::{PremiumPurchaseRoute, purchase_route};
+use oxi::state::DeepLinkAction;
+use oxi::telegram::envelope::ChatKind;
 
-impl QuillApp {
+impl OxiApp {
     /// tdesktop `LookupPremiumRef` for the page the dialog is on: the
     /// feature being previewed, the limits page, or the ref the dialog was
     /// opened with.
@@ -54,7 +54,7 @@ impl QuillApp {
                 let request = self
                     .session()
                     .and_then(|s| s.chats_state.deep_link_stage())
-                    .and_then(quill::state::DeepLinkState::request)
+                    .and_then(oxi::state::DeepLinkState::request)
                     .filter(|_| sent != Some(false));
                 if let Some(request) = request
                     && let Some(hub) = self.hub_mut()

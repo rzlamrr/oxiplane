@@ -5,9 +5,9 @@
 //! account wallpaper for the current light or dark theme.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_look_ui::is_wallpaper_image;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::wallpaper::{Wallpaper, session_wallpaper};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
@@ -18,10 +18,10 @@ use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::BackgroundOutcome;
-use quill::telegram::envelope::{Background, BackgroundType};
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::BackgroundOutcome;
+use oxi::telegram::envelope::{Background, BackgroundType};
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -88,7 +88,7 @@ pub(super) fn offers_blur(kind: &BackgroundType) -> bool {
     matches!(kind, BackgroundType::Wallpaper { .. })
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_wallpaper_preview(&mut self, source: PreviewSource, cx: &mut Context<Self>) {
         self.open_wallpaper_preview_at(source, PreviewStage::Editing, cx);
     }
@@ -161,7 +161,7 @@ impl QuillApp {
         self.open_wallpaper_preview(PreviewSource::File(path), cx);
     }
 
-    fn wallpaper_session_mut(&mut self) -> Option<&mut quill::state::Session> {
+    fn wallpaper_session_mut(&mut self) -> Option<&mut oxi::state::Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
             None => self.demo_session.as_deref_mut(),
@@ -192,7 +192,7 @@ impl QuillApp {
     pub(super) fn close_wallpaper_preview(&mut self, cx: &mut Context<Self>) {
         self.dialogs.wallpaper_preview = None;
         if let Some(session) = self.wallpaper_session_mut() {
-            session.chats_state.background_search = quill::state::BackgroundSearch::Idle;
+            session.chats_state.background_search = oxi::state::BackgroundSearch::Idle;
         }
         cx.notify();
     }
@@ -279,7 +279,7 @@ impl QuillApp {
     /// instead of a preset color.
     fn wallpaper_applied(&mut self, cx: &mut Context<Self>) {
         self.set_appearance(cx, |a| {
-            a.wallpaper = quill::settings::WallpaperSource::Telegram;
+            a.wallpaper = oxi::settings::WallpaperSource::Telegram;
             a.disable_chat_wallpaper = false;
         });
     }
@@ -322,7 +322,7 @@ impl QuillApp {
     /// that is no longer this request (the session started another or
     /// cleared it) fails the preview rather than leaving it looking.
     fn drain_background_lookup(&mut self, cx: &mut Context<Self>) -> bool {
-        use quill::state::BackgroundSearch;
+        use oxi::state::BackgroundSearch;
         let Some(PreviewStage::Looking { request }) = self
             .dialogs
             .wallpaper_preview
@@ -414,13 +414,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_wallpaper_preview_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::WallpaperPreview, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::WallpaperPreview, |this, _, cx| {
                 this.close_wallpaper_preview(cx);
             });
         app.update(cx, |this, cx| {
@@ -591,7 +591,7 @@ crate::ui::shell::register_dialogs! {
     WallpaperPreview => DialogSpec::new(
         2110,
         |app| app.dialogs.wallpaper_preview.is_some(),
-        QuillApp::build_wallpaper_preview_dialog,
+        OxiApp::build_wallpaper_preview_dialog,
     )
     .close(|app, _, cx| app.close_wallpaper_preview(cx)),
 }
@@ -599,7 +599,7 @@ crate::ui::shell::register_dialogs! {
 #[cfg(test)]
 mod tests {
     use super::{chosen_type, offers_blur};
-    use quill::telegram::envelope::{BackgroundFill, BackgroundType};
+    use oxi::telegram::envelope::{BackgroundFill, BackgroundType};
 
     #[test]
     fn blur_is_offered_for_photos_and_sent_with_their_type() {

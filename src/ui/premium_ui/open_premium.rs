@@ -4,9 +4,9 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::premium_hub::promo::{PreviewOpen, PromoFeature, PromoPage};
+use oxi::premium_hub::promo::{PreviewOpen, PromoFeature, PromoPage};
 
-impl QuillApp {
+impl OxiApp {
     /// The Premium page (tdesktop `Settings::ShowPremium` with no ref).
     pub(in crate::ui) fn open_premium(&mut self, cx: &mut Context<Self>) {
         self.open_premium_from("", cx);
@@ -41,8 +41,8 @@ impl QuillApp {
     }
 
     fn open_premium_on(&mut self, page: PromoPage, start_ref: &str, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Payments,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Payments,
         ) {
             return;
         }
@@ -107,13 +107,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_premium_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PremiumFeatures, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PremiumFeatures, |this, _, cx| {
                 this.close_premium(cx);
             });
         app.update(cx, |this, cx| {

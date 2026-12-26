@@ -7,7 +7,7 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// the engine's presentation instance yields the payload that
     /// `startGroupCallScreenSharing` (schema 1.8.67, :14303) carries;
     /// its `Text` answer is consumed by the driver pump
-    /// (`connect_screen_share` + Quill's screen capture). Stopping pairs
+    /// (`connect_screen_share` + Oxiplane's screen capture). Stopping pairs
     /// `endGroupCallScreenSharing` (:14309) with `stop_screen_share`.
     /// Requires the joined call and an
     /// available engine; without one the toggle is rejected.
@@ -59,7 +59,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         }
         // Honest gate: the presentation handshake needs a screen-capture
         // source (the engine's `MediaDeviceKind::Screen` list, or the
-        // chooser's pick when Quill captures the screen). Stopping needs
+        // chooser's pick when Oxiplane captures the screen). Stopping needs
         // none: a vanished source must not trap the user in "sharing".
         if !self.group_call_screen_source_available() {
             return Err(ConnectSendError::InvalidRequest);
@@ -329,7 +329,7 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// takes `inviteVideoChatParticipants`; a group call that isn't bound
     /// to a chat takes `inviteGroupCallParticipant` ("for group calls not
     /// bound to a chat only", schema 1.8.68), whose `is_video` is false:
-    /// Quill joins those calls without video.
+    /// Oxiplane joins those calls without video.
     pub fn invite_group_call_participant(
         &mut self,
         user_id: i64,

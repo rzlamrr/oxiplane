@@ -273,7 +273,7 @@ mod story_areas_tests {
             ),
             area(
                 position,
-                r#"{"@type":"storyAreaTypeLink","url":"https://t.me/quill"}"#,
+                r#"{"@type":"storyAreaTypeLink","url":"https://t.me/oxi"}"#,
             ),
             area(
                 position,
@@ -347,7 +347,7 @@ mod story_areas_tests {
                 assert_eq!(
                     story.areas[4].kind,
                     StoryAreaKind::Link {
-                        url: "https://t.me/quill".to_string(),
+                        url: "https://t.me/oxi".to_string(),
                     }
                 );
                 assert_eq!(

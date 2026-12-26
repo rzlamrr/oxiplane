@@ -4,19 +4,19 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::{MenuRow, info_row};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::profile_cover::ShowOrPremium;
 use crate::ui::text_muted;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::local_time::CivilTime;
-use quill::message_menu::read_status_label;
-use quill::telegram::envelope::MessageReadDate;
+use oxi::lang::{keys, tr};
+use oxi::local_time::CivilTime;
+use oxi::message_menu::read_status_label;
+use oxi::telegram::envelope::MessageReadDate;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn read_date_row(
         &self,
         order: u8,

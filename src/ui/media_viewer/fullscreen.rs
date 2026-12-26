@@ -4,7 +4,7 @@
 //! title-bar button, a system shortcut), the viewer leaves the mode too.
 #![deny(clippy::indexing_slicing)]
 
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 /// How long a cancelled entry waits for the OS to finish going full
@@ -49,8 +49,8 @@ impl VideoFullscreen {
     }
 
     /// Turn the mode on over a window that is (or is not) full screen.
-    /// Returns whether to ask the window to go full screen. A window Quill
-    /// made full screen and has not given back yet stays Quill's.
+    /// Returns whether to ask the window to go full screen. A window Oxiplane
+    /// made full screen and has not given back yet stays Oxiplane's.
     pub(in crate::ui) fn enter(self, window_fullscreen: bool) -> (Self, bool) {
         match self {
             Self::Entering | Self::Active | Self::InFullscreenWindow | Self::Reentering { .. } => {
@@ -122,7 +122,7 @@ impl VideoFullscreen {
 #[cfg(test)]
 mod tests {
     use super::{CANCEL_WAIT, VideoFullscreen};
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::time::Duration;
 
     #[test]
@@ -169,7 +169,7 @@ mod tests {
         );
         let (mode, toggle) = mode.follow_window(false, now);
         assert_eq!((mode, toggle), (VideoFullscreen::Entering, true));
-        // A window that never left within the wait stays Quill's.
+        // A window that never left within the wait stays Oxiplane's.
         let (stayed, _) = leaving.enter(true);
         assert_eq!(
             stayed.follow_window(true, now + CANCEL_WAIT),
@@ -250,7 +250,7 @@ mod tests {
     }
 
     #[test]
-    fn entering_again_keeps_the_window_quill_made_full_screen() {
+    fn entering_again_keeps_the_window_oxi_made_full_screen() {
         let now = Instant::now();
         let leaving = VideoFullscreen::Active.leave(now);
         assert_eq!(leaving.enter(true), (VideoFullscreen::Active, false));

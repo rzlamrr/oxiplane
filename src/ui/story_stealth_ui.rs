@@ -1,7 +1,7 @@
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::status_note::StatusNote;
 use super::story_viewer::chrome;
 use super::*;
@@ -11,16 +11,16 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::premium_hub::PremiumFeature;
-use quill::state::StoryStealthMode;
-use quill::story_stealth::{
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::premium_hub::PremiumFeature;
+use oxi::state::StoryStealthMode;
+use oxi::story_stealth::{
     StealthButton, StealthPeriods, StealthPress, StealthToast, about_text, active_left, press,
 };
-use quill::story_tray_walk::story_to_open;
-use quill::story_viewer::StoryOpenScope;
+use oxi::story_tray_walk::story_to_open;
+use oxi::story_viewer::StoryOpenScope;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -46,7 +46,7 @@ pub(super) struct StealthBox {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum StealthStage {
     Idle,
-    Activating(quill::ids::RequestId),
+    Activating(oxi::ids::RequestId),
     Failed(String),
 }
 
@@ -76,7 +76,7 @@ impl StealthFacts {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn stealth_facts(&self) -> StealthFacts {
         let session = self.session();
         StealthFacts {
@@ -242,7 +242,7 @@ impl QuillApp {
             .stealth_toast
             .as_ref()
             .filter(|shown| shown.until > Instant::now())?;
-        let (text, bold) = quill::lang::format::split_bold(&shown.toast.text);
+        let (text, bold) = oxi::lang::format::split_bold(&shown.toast.text);
         let style = HighlightStyle {
             font_weight: Some(FontWeight::SEMIBOLD),
             ..Default::default()
@@ -291,13 +291,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_story_stealth_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::StoryStealth, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::StoryStealth, |this, _, cx| {
                 this.close_stealth_box();
                 cx.notify();
             });
@@ -332,7 +332,7 @@ impl QuillApp {
     }
 }
 
-fn stealth_box_body(facts: &StealthFacts, cx: &mut Context<QuillApp>) -> AnyElement {
+fn stealth_box_body(facts: &StealthFacts, cx: &mut Context<OxiApp>) -> AnyElement {
     let feature = |id: &'static str, icon: IconName, title: &'static str, about: String| {
         h_flex()
             .id(id)
@@ -438,7 +438,7 @@ fn stealth_box_body(facts: &StealthFacts, cx: &mut Context<QuillApp>) -> AnyElem
         .into_any_element()
 }
 
-fn stealth_box_button(button: StealthButton, cx: &mut Context<QuillApp>) -> AnyElement {
+fn stealth_box_button(button: StealthButton, cx: &mut Context<OxiApp>) -> AnyElement {
     let label = button.label();
     let dimmed = matches!(button, StealthButton::Cooldown { .. });
     let locked = matches!(button, StealthButton::Unlock);
@@ -471,7 +471,7 @@ crate::ui::shell::register_dialogs! {
     StoryStealth => DialogSpec::new(
         4030,
         |app| app.stories.stealth_box.is_some(),
-        QuillApp::build_story_stealth_dialog,
+        OxiApp::build_story_stealth_dialog,
     )
     .close(|app, _, cx| {
             app.close_stealth_box();

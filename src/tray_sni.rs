@@ -233,7 +233,7 @@ impl Publisher {
             _stops: StopsOnDrop(stopped.clone()),
             apply,
         };
-        let _ = crate::thread_guard::spawn_guarded("quill-tray-update", move || {
+        let _ = crate::thread_guard::spawn_guarded("oxi-tray-update", move || {
             let worker = &mut worker;
             while let Some(shown) = taking.take() {
                 if within(limit, (worker.apply)(shown)) != Some(true) {
@@ -389,7 +389,7 @@ fn start_registration(unread: u32, texts: TrayMenuTexts) -> Receiver<Option<Hand
     let (sender, receiver) = channel();
     // If the thread cannot spawn, `sender` is dropped with the closure and
     // the receiver reports `Disconnected`, which schedules a retry.
-    let _ = crate::thread_guard::spawn_guarded("quill-tray-sni", move || {
+    let _ = crate::thread_guard::spawn_guarded("oxi-tray-sni", move || {
         let tray = SniTray { unread, texts } // A Flatpak sandbox cannot own the well-known name ksni would take.
             .disable_dbus_name(crate::desktop_app_id::in_flatpak());
         let handle = within(DBUS_LIMIT, tray.spawn()).and_then(Result::ok);

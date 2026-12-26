@@ -11,10 +11,10 @@
 //! Messages or to a file.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::context_menu_keys::context_menu_item;
 use super::folder_share::finish_dialog;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::menu_surface::MenuSurface;
@@ -24,10 +24,10 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::track_name;
-use quill::telegram::envelope::ProfileAudio;
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::track_name;
+use oxi::telegram::envelope::ProfileAudio;
 
 /// Which page of the track menu shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -135,7 +135,7 @@ impl Render for PlaylistDrag {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_playlist_menu(
         &mut self,
         file_id: FileId,
@@ -258,13 +258,13 @@ impl QuillApp {
             .and_then(|n| n.to_str())
             .unwrap_or("file")
             .to_string();
-        let suggested = quill::export::names::safe_file_name(if track.file_name.is_empty() {
+        let suggested = oxi::export::names::safe_file_name(if track.file_name.is_empty() {
             &local_name
         } else {
             &track.file_name
         });
         let dir =
-            quill::media_viewer::downloads_dir().unwrap_or_else(|| std::path::PathBuf::from("."));
+            oxi::media_viewer::downloads_dir().unwrap_or_else(|| std::path::PathBuf::from("."));
         let picker = cx.prompt_for_new_path(&dir, Some(&suggested));
         self.spawn_scoped(cx, async move |this, cx| {
             let Ok(Ok(Some(dest))) = picker.await else {
@@ -374,7 +374,7 @@ impl QuillApp {
                 cx,
             )
         };
-        let close = |this: &mut QuillApp| this.playback.playlist.close_menu();
+        let close = |this: &mut OxiApp| this.playback.playlist.close_menu();
         let mut rows: Vec<AnyElement> = Vec::new();
         if save_to {
             rows.push(
@@ -520,7 +520,7 @@ impl QuillApp {
         let panel = div()
             .id("playlist-menu-panel")
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_MENU)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_MENU)
             .occlude()
             .flex()
             .flex_col()
@@ -542,12 +542,12 @@ impl QuillApp {
     }
 
     fn build_remove_playlist_track_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(
+        let on_close = OxiShell::on_close_kind(
             app,
             shell,
             DialogKind::RemovePlaylistTrack,
@@ -623,7 +623,7 @@ crate::ui::shell::register_dialogs! {
     RemovePlaylistTrack => DialogSpec::new(
         5461,
         |app| app.playback.playlist.remove().is_some(),
-        QuillApp::build_remove_playlist_track_dialog,
+        OxiApp::build_remove_playlist_track_dialog,
     )
     .close(|app, _, cx| {
             app.playback.playlist.clear_remove();

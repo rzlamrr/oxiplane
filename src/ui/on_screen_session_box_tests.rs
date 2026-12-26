@@ -2,29 +2,29 @@
 //! session goes to the background with the account and comes back with
 //! it, so a box left open there would be open again on switch-back.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::boost_box::BoostBoxState;
-use quill::calls::rtmp_start::RtmpStart;
-use quill::collectible_info::{LookupSpec, LookupStage};
-use quill::ids::{AccountKey, ChatId};
-use quill::state::LanguageLinkLookup;
+use oxi::boost_box::BoostBoxState;
+use oxi::calls::rtmp_start::RtmpStart;
+use oxi::collectible_info::{LookupSpec, LookupStage};
+use oxi::ids::{AccountKey, ChatId};
+use oxi::state::LanguageLinkLookup;
 
 const CHAT: ChatId = ChatId(11);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -54,15 +54,15 @@ fn a_switch_closes_the_boxes_whose_flag_is_the_sessions(cx: &mut TestAppContext)
             session.stickers.stickers.open = true;
             session.stickers.manager.covers.show();
             session.stickers.gifs.open = true;
-            session.calls.rtmp_start = Some(RtmpStart::new(CHAT, quill::ids::RequestId(1)));
+            session.calls.rtmp_start = Some(RtmpStart::new(CHAT, oxi::ids::RequestId(1)));
             session.groups.boost_box = Some(BoostBoxState::new(CHAT.0, false));
             session.settings.language_link = Some(LanguageLinkLookup::looking_up(
                 "de".into(),
-                quill::ids::RequestId(1),
+                oxi::ids::RequestId(1),
             ));
             session.payments.hub.collectible = Some(
                 LookupSpec::new("durov", "Pavel", None, String::new())
-                    .into_lookup(LookupStage::Loading(quill::ids::RequestId(1))),
+                    .into_lookup(LookupStage::Loading(oxi::ids::RequestId(1))),
             );
         }
         app.settings.set_box(
@@ -103,8 +103,8 @@ fn a_switch_closes_the_boxes_whose_flag_is_the_sessions(cx: &mut TestAppContext)
 /// without them.
 #[gpui_kit::test]
 fn a_switch_closes_the_earn_layer(cx: &mut TestAppContext) {
-    use quill::earn::{EarnPanel, EarnPeer, EarnScreen};
-    use quill::state::InfoPanelTarget;
+    use oxi::earn::{EarnPanel, EarnPeer, EarnScreen};
+    use oxi::state::InfoPanelTarget;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
@@ -112,7 +112,7 @@ fn a_switch_closes_the_earn_layer(cx: &mut TestAppContext) {
         // Opened from Settings (My Stars), with no chat whose leave would
         // take the column.
         if let Some(session) = app.demo_session.as_mut() {
-            session.open = quill::state::OpenView::of(None);
+            session.open = oxi::state::OpenView::of(None);
         }
         let panel = EarnPanel::Revenue {
             peer: EarnPeer::User(11),
@@ -140,11 +140,11 @@ fn a_switch_closes_the_earn_layer(cx: &mut TestAppContext) {
 /// clean screen instead of a stale refusal.
 #[gpui_kit::test]
 fn a_refused_changes_line_ends_with_its_screen(cx: &mut TestAppContext) {
-    use quill::settings_catalog::Page;
+    use oxi::settings_catalog::Page;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
-    let refuse = |app: &mut QuillApp| {
+    let refuse = |app: &mut OxiApp| {
         if let Some(session) = app.demo_session.as_mut() {
             session.settings.block_note.refused(None, "block refused");
             session
@@ -163,7 +163,7 @@ fn a_refused_changes_line_ends_with_its_screen(cx: &mut TestAppContext) {
                 .refused(None, "masks refused");
         }
     };
-    let notes = |app: &QuillApp| {
+    let notes = |app: &OxiApp| {
         let session = app.demo_session.as_ref().expect("the demo session");
         [
             session.settings.block_note.line().is_some(),
@@ -226,15 +226,15 @@ fn the_farewell_ends_the_websites_refusal(cx: &mut TestAppContext) {
 /// for it), leaves the screen, feeds TDLib's real error envelope for that
 /// request, and returns whether the note shows a line.
 fn refusal_after_leaving(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
-    send: impl FnOnce(&mut quill::state::Session) -> quill::ids::RequestId,
-    leave: impl FnOnce(&mut QuillApp, &mut gpui_kit::Context<QuillApp>),
-    line: impl Fn(&quill::state::Session) -> Option<String>,
-    reopen: impl FnOnce(&mut QuillApp, &mut gpui_kit::Context<QuillApp>),
+    send: impl FnOnce(&mut oxi::state::Session) -> oxi::ids::RequestId,
+    leave: impl FnOnce(&mut OxiApp, &mut gpui_kit::Context<OxiApp>),
+    line: impl Fn(&oxi::state::Session) -> Option<String>,
+    reopen: impl FnOnce(&mut OxiApp, &mut gpui_kit::Context<OxiApp>),
 ) -> Option<String> {
-    use quill::diagnostics::{DiagnosticSink, MemorySink};
-    use quill::telegram::client::copy_and_parse;
+    use oxi::diagnostics::{DiagnosticSink, MemorySink};
+    use oxi::telegram::client::copy_and_parse;
     use std::sync::Arc;
     use std::sync::atomic::AtomicU64;
     let mut request = None;
@@ -262,8 +262,8 @@ fn refusal_after_leaving(
 
 #[gpui_kit::test]
 fn a_block_refused_after_leaving_privacy_is_not_on_the_next_open(cx: &mut TestAppContext) {
-    use quill::settings_catalog::Page;
-    use quill::state::{RequestPurpose, SettingsPurpose};
+    use oxi::settings_catalog::Page;
+    use oxi::state::{RequestPurpose, SettingsPurpose};
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
@@ -290,8 +290,8 @@ fn a_block_refused_after_leaving_privacy_is_not_on_the_next_open(cx: &mut TestAp
 
 #[gpui_kit::test]
 fn a_terminate_refused_after_leaving_devices_is_not_on_the_next_open(cx: &mut TestAppContext) {
-    use quill::settings_catalog::Page;
-    use quill::state::{RequestPurpose, SettingsPurpose};
+    use oxi::settings_catalog::Page;
+    use oxi::state::{RequestPurpose, SettingsPurpose};
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
@@ -318,7 +318,7 @@ fn a_terminate_refused_after_leaving_devices_is_not_on_the_next_open(cx: &mut Te
 fn a_disconnect_refused_after_closing_the_websites_box_is_not_on_the_next_open(
     cx: &mut TestAppContext,
 ) {
-    use quill::state::{RequestPurpose, SettingsPurpose};
+    use oxi::state::{RequestPurpose, SettingsPurpose};
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
@@ -345,7 +345,7 @@ fn a_disconnect_refused_after_closing_the_websites_box_is_not_on_the_next_open(
 fn a_mask_change_refused_after_closing_the_manager_is_not_on_the_next_open(
     cx: &mut TestAppContext,
 ) {
-    use quill::state::StickersPurpose;
+    use oxi::state::StickersPurpose;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     frames(vcx);
@@ -358,7 +358,7 @@ fn a_mask_change_refused_after_closing_the_manager_is_not_on_the_next_open(
             session
                 .stickers
                 .masks
-                .begin_change(id, quill::state::MaskChangeTarget::Reorder);
+                .begin_change(id, oxi::state::MaskChangeTarget::Reorder);
             id
         },
         |app, cx| app.close_mask_sets(cx),

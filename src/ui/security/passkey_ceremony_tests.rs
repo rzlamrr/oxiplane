@@ -3,33 +3,33 @@
 //! support). No security key is touched: the sheets are shown without a
 //! worker, and worker events are fed by hand.
 use super::{CeremonySheet, CeremonyView};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::lang::keys;
-use quill::webauthn::{CeremonyError, CeremonyEvent};
+use oxi::lang::keys;
+use oxi::webauthn::{CeremonyError, CeremonyEvent};
 
 pub(super) fn new_app(
     cx: &mut TestAppContext,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-passkey-ceremony")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -39,7 +39,7 @@ pub(super) fn new_app(
 }
 
 pub(super) fn shown_dialog(
-    shell: &Entity<QuillShell>,
+    shell: &Entity<OxiShell>,
     vcx: &mut VisualTestContext,
 ) -> Option<DialogKind> {
     vcx.run_until_parked();
@@ -49,7 +49,7 @@ pub(super) fn shown_dialog(
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
-pub(super) fn sheet(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<CeremonyView> {
+pub(super) fn sheet(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<CeremonyView> {
     app.read_with(vcx, |app, _| {
         app.privacy
             .passkeys
@@ -156,7 +156,7 @@ fn a_failure_shows_the_error_sheet_and_close_ends_it(cx: &mut TestAppContext) {
     assert_eq!(shown_dialog(&shell, vcx), Some(DialogKind::PasskeysAbout));
 }
 
-/// Windows: while Windows Security runs the ceremony Quill shows one
+/// Windows: while Windows Security runs the ceremony Oxiplane shows one
 /// waiting row and Cancel, nothing to type and no Confirm.
 #[gpui_kit::test]
 fn the_windows_waiting_row_has_only_cancel(cx: &mut TestAppContext) {

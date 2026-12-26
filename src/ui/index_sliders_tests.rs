@@ -1,32 +1,32 @@
 //! The Data & Storage step sliders against a demo window (needs the
 //! `demo-capture` feature for gpui-kit's test support): the automatic media
 //! download box and the local storage limits.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::index_sliders::StepSlider;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::component::slider::{SliderEvent, SliderValue};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::settings::{AutoDownloadLimitGroup, AutoDownloadOverride, SourceLimits};
+use oxi::settings::{AutoDownloadLimitGroup, AutoDownloadOverride, SourceLimits};
 
 const MIB: i64 = 1024 * 1024;
 const GIB: i64 = 1024 * MIB;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-index-sliders");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-index-sliders");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(crate::ui::bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(2400.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -48,7 +48,7 @@ fn shown(vcx: &mut VisualTestContext, selector: &'static str) -> bool {
 }
 
 fn move_slider(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     key: StepSlider,
     index: usize,
@@ -71,7 +71,7 @@ fn move_slider(
     frames(vcx);
 }
 
-fn groups_limits(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<SourceLimits> {
+fn groups_limits(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<SourceLimits> {
     app.read_with(vcx, |app, _| {
         app.session()
             .map(|s| s.settings.media_prefs.auto_download.groups)
@@ -131,7 +131,7 @@ fn the_auto_download_box_saves_its_switches_and_sliders(cx: &mut TestAppContext)
     assert_eq!(
         groups_limits(&app, vcx),
         Some(SourceLimits::defaults(
-            quill::settings::AutoDownloadSource::Groups
+            oxi::settings::AutoDownloadSource::Groups
         ))
     );
 
@@ -158,8 +158,8 @@ fn the_exception_picker_stages_its_list_until_the_box_saves(cx: &mut TestAppCont
             s.ordered_chats()
                 .into_iter()
                 .find(|chat| {
-                    quill::settings::AutoDownloadSource::of_chat(&chat.kind)
-                        == quill::settings::AutoDownloadSource::Private
+                    oxi::settings::AutoDownloadSource::of_chat(&chat.kind)
+                        == oxi::settings::AutoDownloadSource::Private
                         && !s.is_saved_messages(chat.id)
                 })
                 .map(|chat| chat.id.0)
@@ -174,13 +174,13 @@ fn the_exception_picker_stages_its_list_until_the_box_saves(cx: &mut TestAppCont
     assert!(shown(vcx, pick), "the picker lists private chats");
     click(vcx, pick);
     click(vcx, "auto-download-pick-save");
-    let exception = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let exception = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session().and_then(|s| {
                 s.settings
                     .media_prefs
                     .auto_download
-                    .exception(quill::ids::ChatId(chat))
+                    .exception(oxi::ids::ChatId(chat))
             })
         })
     };
@@ -199,7 +199,7 @@ fn storage_limit_sliders_apply_when_let_go(cx: &mut TestAppContext) {
     frames(vcx);
     assert!(shown(vcx, "local-storage-size-limit"));
     assert!(shown(vcx, "local-storage-time-limit"));
-    let limits = |app: &QuillApp| {
+    let limits = |app: &OxiApp| {
         let Some(session) = app.session() else {
             panic!("demo session missing");
         };
@@ -242,7 +242,7 @@ fn storage_limit_sliders_restart_from_the_account_shown(cx: &mut TestAppContext)
     });
     frames(vcx);
     move_slider(&app, vcx, StepSlider::StorageSize, 9, true);
-    let index = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let index = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, cx| {
             app.index_sliders.index(StepSlider::StorageSize, cx)
         })
@@ -254,13 +254,13 @@ fn storage_limit_sliders_restart_from_the_account_shown(cx: &mut TestAppContext)
             session.settings.storage_limits = Default::default();
         }
         app.settings.nav = crate::ui::settings_window::SettingsNav::List;
-        app.open_settings(Some(quill::settings_catalog::Page::DataStorage), cx);
+        app.open_settings(Some(oxi::settings_catalog::Page::DataStorage), cx);
         cx.notify();
     });
     frames(vcx);
     assert_eq!(
         index(&app, vcx),
-        Some(quill::limit_steps::SIZE_STEPS - 1),
+        Some(oxi::limit_steps::SIZE_STEPS - 1),
         "the slider reads the account shown: no limit"
     );
 }
@@ -275,7 +275,7 @@ fn a_storage_drag_without_a_release_applies_when_the_page_is_left(cx: &mut TestA
         app.demo_ready_storage_usage(window, cx)
     });
     frames(vcx);
-    let size_limit = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let size_limit = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session()
                 .and_then(|session| session.settings.storage_limits.size_limit())

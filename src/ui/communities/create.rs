@@ -6,7 +6,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -26,9 +26,9 @@ pub(super) enum CreateRefusal {
     None,
 }
 
-pub(super) fn create_refusal<S: quill::connect::JsonSender>(
-    driver: &quill::connect::ConnectDriver<S>,
-    chat_id: quill::ids::ChatId,
+pub(super) fn create_refusal<S: oxi::connect::JsonSender>(
+    driver: &oxi::connect::ConnectDriver<S>,
+    chat_id: oxi::ids::ChatId,
 ) -> CreateRefusal {
     // The driver sends one at a time, so a press while this chat's create is
     // out goes nowhere and tells no "unavailable" note.
@@ -59,7 +59,7 @@ fn camera_tile(size: f32) -> AnyElement {
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Create Community" on the picker for `chat_id`.
     pub(super) fn open_new_community(
         &mut self,
@@ -105,7 +105,7 @@ impl QuillApp {
                     if this.session().map(|session| &session.account) != asked_on.as_ref() {
                         return;
                     }
-                    if !quill::profile_forms::is_profile_photo_file(&path) {
+                    if !oxi::profile_forms::is_profile_photo_file(&path) {
                         this.set_note(StatusNote::silent(tr(keys::Q_PEOPLE_CHOOSE_A_JPEG_PNG_OR)));
                     } else if let Some(CommunityBox::Create { draft, .. }) =
                         this.admin.community.flow.open.as_mut()
@@ -189,7 +189,7 @@ impl QuillApp {
             cx.notify();
             return;
         };
-        match create_refusal(&live.driver, quill::ids::ChatId(chat_id)) {
+        match create_refusal(&live.driver, oxi::ids::ChatId(chat_id)) {
             CreateRefusal::Own => return,
             CreateRefusal::Busy => {
                 self.note_create_busy(cx);
@@ -201,7 +201,7 @@ impl QuillApp {
         // a refusal, as tdesktop's does. A send that did not go (the chat
         // left the model) stays too, with its note.
         let sent = live.driver.create_community_with_photo(
-            quill::ids::ChatId(chat_id),
+            oxi::ids::ChatId(chat_id),
             &name,
             hidden,
             photo,
@@ -221,13 +221,13 @@ impl QuillApp {
     }
 
     fn build_community_identity_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CommunityIdentity, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CommunityIdentity, |this, _, cx| {
                 this.flush_and_close_community_box(cx)
             });
         app.update(cx, |this, cx| {
@@ -297,7 +297,7 @@ crate::ui::shell::register_dialogs! {
     CommunityIdentity => DialogSpec::new(
         5418,
         |app| matches!(app.admin.community.flow.open, Some(CommunityBox::Create { .. })),
-        QuillApp::build_community_identity_dialog,
+        OxiApp::build_community_identity_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
 }

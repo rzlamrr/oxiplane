@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 pub enum CloseBehavior {
     /// Closing hides the window; the tray icon opens it again.
     RunInBackground,
-    /// Closing quits Quill.
+    /// Closing quits Oxiplane.
     Quit,
 }
 

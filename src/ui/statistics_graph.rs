@@ -4,22 +4,22 @@
 //! graph with a zoom token opens one day on a tooltip click.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{danger, success, text_muted};
 use super::stat_chart::{StatChartView, ZoomedDay, parsed_chart};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::stat_chart::{ChartKind, overview_delta};
-use quill::state::fetch::Fetch;
-use quill::state::{GraphFetch, Session};
-use quill::telegram::envelope::{StatisticalGraph, StatisticalValue};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::stat_chart::{ChartKind, overview_delta};
+use oxi::state::fetch::Fetch;
+use oxi::state::{GraphFetch, Session};
+use oxi::telegram::envelope::{StatisticalGraph, StatisticalValue};
 
 /// Ask once for an async graph; the driver skips one in flight.
-fn request_graph(app: &QuillApp, chat_id: i64, token: String, cx: &mut Context<QuillApp>) {
+fn request_graph(app: &OxiApp, chat_id: i64, token: String, cx: &mut Context<OxiApp>) {
     app.defer_screen(cx, move |this, cx| {
         if let Some(live) = this.live.as_mut()
             && matches!(
@@ -32,7 +32,7 @@ fn request_graph(app: &QuillApp, chat_id: i64, token: String, cx: &mut Context<Q
     });
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The session the statistics read and write: the live one, or the
     /// demo's.
     fn stats_session_mut(&mut self) -> Option<&mut Session> {
@@ -279,7 +279,7 @@ pub(super) struct OverviewCell {
 impl OverviewCell {
     pub(super) fn stat(value: &StatisticalValue, label: &'static str) -> Self {
         Self {
-            value: quill::stat_chart::overview_value(value.value),
+            value: oxi::stat_chart::overview_value(value.value),
             delta: overview_delta(
                 value.value,
                 value.previous_value,

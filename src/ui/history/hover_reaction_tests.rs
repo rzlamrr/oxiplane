@@ -2,18 +2,18 @@
 //! chips demo.
 
 use super::reaction_chip_tests::{bounds, frames, open, open_with, play_for, settle};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Bounds, Entity, Modifiers, Pixels, TestAppContext, VisualTestContext, point, px};
-use quill::ids::{ChatId, MessageId};
-use quill::state::ReactionChoice;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::ReactionChoice;
 use std::time::Duration;
 
 const CHAT: ChatId = ChatId(11);
 const COUNTS: MessageId = MessageId(9_603);
 
 /// The options of the demo's messages, with 👍 as the quick reaction.
-fn seed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn seed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     vcx.update(|window, _| window.activate_window());
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
@@ -32,7 +32,7 @@ fn seed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 }
 
 /// Move both clocks: the timers' and the clips'.
-fn advance(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, ms: u64) {
+fn advance(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, ms: u64) {
     vcx.executor().advance_clock(Duration::from_millis(ms));
     play_for(app, vcx, Duration::from_millis(ms));
 }
@@ -53,7 +53,7 @@ fn button(vcx: &mut VisualTestContext) -> Option<Bounds<Pixels>> {
 }
 
 /// Rest the pointer on the counts message until the button shows.
-fn show_button(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Bounds<Pixels> {
+fn show_button(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Bounds<Pixels> {
     let at = on_message(vcx);
     move_to(vcx, at);
     advance(app, vcx, 300);
@@ -62,7 +62,7 @@ fn show_button(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Bounds<Pi
 }
 
 /// Point at the button until its column is open.
-fn open_column(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Bounds<Pixels> {
+fn open_column(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Bounds<Pixels> {
     let at = show_button(app, vcx).center();
     move_to(vcx, at);
     advance(app, vcx, 25);
@@ -70,7 +70,7 @@ fn open_column(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Bounds<Pi
     button(vcx).expect("open")
 }
 
-fn chosen(app: &Entity<QuillApp>, vcx: &VisualTestContext, emoji: &str) -> bool {
+fn chosen(app: &Entity<OxiApp>, vcx: &VisualTestContext, emoji: &str) -> bool {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.loaded_message(CHAT, COUNTS))
@@ -241,7 +241,7 @@ fn a_message_with_no_reaction_to_give_gets_no_button(cx: &mut TestAppContext) {
             session.stickers.message_reaction_options.set(
                 CHAT,
                 COUNTS,
-                quill::state::MessageReactionsState::Unavailable,
+                oxi::state::MessageReactionsState::Unavailable,
             );
         }
         cx.notify();
@@ -323,13 +323,13 @@ fn height(vcx: &mut VisualTestContext) -> f32 {
 }
 
 /// Move the timers' clock alone and draw, waiting for no clip.
-fn tick(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, ms: u64) {
+fn tick(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, ms: u64) {
     vcx.executor().advance_clock(Duration::from_millis(ms));
     app.update(vcx, |_, cx| cx.notify());
     frames(vcx);
 }
 
-fn offered(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> bool {
+fn offered(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.session().is_some_and(|s| {
             s.stickers
@@ -340,7 +340,7 @@ fn offered(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> bool {
     })
 }
 
-fn turn_off(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn turn_off(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.settings.media_prefs.corner_reaction = false;
@@ -512,7 +512,7 @@ fn a_custom_quick_reaction_leads_even_if_not_listed(cx: &mut TestAppContext) {
     // The closed button holds the first item alone.
     let tree =
         vcx.update(|window, _| format!("{:?}", window.a11y_tree_snapshot().expect("a tree").nodes));
-    let label = quill::lang::tr(quill::lang::keys::Q_MISC_REACT_WITH_CUSTOM_EMOJI);
+    let label = oxi::lang::tr(oxi::lang::keys::Q_MISC_REACT_WITH_CUSTOM_EMOJI);
     assert!(tree.contains(label), "the custom favourite leads");
 }
 
@@ -555,7 +555,7 @@ fn a_closed_column_forgets_how_far_it_was_scrolled(cx: &mut TestAppContext) {
     assert_eq!(again.top(), first.top());
 }
 
-fn open_column_again(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_column_again(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let at = button(vcx).expect("still shown").center();
     move_to(vcx, at);
     advance(app, vcx, 25);
@@ -568,7 +568,7 @@ fn a_screen_reader_keeps_react_on_the_hovered_row(cx: &mut TestAppContext) {
     seed(&app, &mut vcx);
     vcx.update(|window, _| window.set_a11y_forced(true));
     settle(&app, &mut vcx);
-    let label = quill::lang::tr(quill::lang::keys::Q_MEDIA_REACT_2);
+    let label = oxi::lang::tr(oxi::lang::keys::Q_MEDIA_REACT_2);
     let count = |vcx: &mut VisualTestContext| {
         vcx.update(|window, _| {
             format!("{:?}", window.a11y_tree_snapshot().expect("a tree").nodes)
@@ -594,7 +594,7 @@ fn a_screen_readers_react_opens_the_message_menu(cx: &mut TestAppContext) {
     let at = on_message(&mut vcx);
     move_to(&mut vcx, at);
     settle(&app, &mut vcx);
-    let label = quill::lang::tr(quill::lang::keys::Q_MEDIA_REACT_2);
+    let label = oxi::lang::tr(oxi::lang::keys::Q_MEDIA_REACT_2);
     let react = vcx.update(|window, cx| {
         let more = window.find("message-actions-9603").bounds().center();
         window.draw(cx).clear(cx);

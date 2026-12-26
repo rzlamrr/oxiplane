@@ -1,7 +1,7 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// The composer's inline "Send Contact" panel (the attach menu's contact
 /// chooser): the search over the address book.
@@ -12,7 +12,7 @@ pub struct ShareContentDialog {
 }
 
 impl ShareContentDialog {
-    pub(crate) fn contact(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(crate) fn contact(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         Self {
             query: cx.new(|cx| {
                 TextareaState::new(window, cx)

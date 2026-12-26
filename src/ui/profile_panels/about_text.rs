@@ -1,18 +1,18 @@
 //! The description block of a group or channel info panel. tdesktop shows
 //! it as linkified text (`info_profile_actions.cpp`, the about label) whose
 //! context menu offers Copy Text and Translate. TDLib parsed the links when
-//! the full info arrived (`quill::text::about`); this only draws them. The
+//! the full info arrived (`oxi::text::about`); this only draws them. The
 //! menu is shared with a user's bio row.
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
 use crate::ui::message_text::rich_text_line;
 use gpui_kit::TestSupportExt;
-use quill::text::TextEntity;
-use quill::translate::about_menu::{AboutCopy, AboutMenu, about_menu};
+use oxi::text::TextEntity;
+use oxi::translate::about_menu::{AboutCopy, AboutMenu, about_menu};
 use std::collections::HashMap;
 
-impl QuillApp {
+impl OxiApp {
     /// A labelled, linkified description for `chat_id`'s info panel.
     pub(in crate::ui) fn about_text_block(
         &self,
@@ -82,7 +82,7 @@ impl QuillApp {
 /// `SkipTranslate` holds. Built when the menu opens.
 pub(super) fn about_text_menu(
     mut menu: PopupMenu,
-    owner: &gpui_kit::WeakEntity<QuillApp>,
+    owner: &gpui_kit::WeakEntity<OxiApp>,
     chat_id: ChatId,
     text: &str,
     copied_toast: &'static str,

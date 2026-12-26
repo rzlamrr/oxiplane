@@ -135,7 +135,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         crate::json_access::set(
             &mut request,
             "@extra",
-            serde_json::json!({"quill_account_export": extra.as_extra()}),
+            serde_json::json!({"oxi_account_export": extra.as_extra()}),
         );
         if let Some(link) = link(&mut self.session) {
             link.await_answer(extra);

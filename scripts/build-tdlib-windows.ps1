@@ -1,4 +1,4 @@
-# Build the pinned TDLib (tdjson.dll) with the reviewed Quill export patch on
+# Build the pinned TDLib (tdjson.dll) with the reviewed Oxiplane export patch on
 # Windows (MSVC + vcpkg for OpenSSL/zlib/gperf, as in TDLib's own instructions).
 # Output: native/prefix/bin/tdjson.dll, with OpenSSL, zlib and the C runtime
 # linked statically (/MT, vcpkg x64-windows-static), so the package ships no
@@ -7,8 +7,8 @@
 # Run from an MSVC developer environment. Does not download prebuilt binaries.
 . "$PSScriptRoot/windows-common.ps1"
 $root = (Resolve-Path "$PSScriptRoot/..").Path
-$pin = Get-QuillPin $root 'TDLIB_GIT_COMMIT'
-$version = Get-QuillPin $root 'TDLIB_CMAKE_VERSION'
+$pin = Get-OxiPin $root 'TDLIB_GIT_COMMIT'
+$version = Get-OxiPin $root 'TDLIB_CMAKE_VERSION'
 $src = if ($env:TDLIB_SRC) { $env:TDLIB_SRC } else { Join-Path $root 'native/td' }
 $build = if ($env:TDLIB_BUILD) { $env:TDLIB_BUILD } else { Join-Path $root 'native/build' }
 $prefix = if ($env:TDLIB_PREFIX) { $env:TDLIB_PREFIX } else { Join-Path $root 'native/prefix' }
@@ -33,7 +33,7 @@ if ($LASTEXITCODE -ne 0) {
     $applied = ((& git -C $src diff) -join "`n") -replace "`r`n", "`n"
     $expected = (Get-Content -Raw $patch) -replace "`r`n", "`n"
     if ($applied.TrimEnd() -ne $expected.TrimEnd()) {
-        Write-Host "$src has changes other than the pinned Quill export patch; resetting it to $pin"
+        Write-Host "$src has changes other than the pinned Oxiplane export patch; resetting it to $pin"
         Invoke-Native git @('-C', $src, 'checkout', '--', '.')
     }
 }

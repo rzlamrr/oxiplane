@@ -11,7 +11,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::*;
-use quill::power_saving::{self, Flag};
+use oxi::power_saving::{self, Flag};
 
 /// One lap of the sweep.
 const SWEEP_MS: f32 = 5000.0;
@@ -28,16 +28,16 @@ pub(super) const SWEEP_FPS: u32 = 15;
 pub(super) const GLOW_FPS: u32 = 30;
 
 /// Whether the light may sweep right now: the "Takeover effect" preference
-/// against reduced motion (the system's, or `QUILL_REDUCED_MOTION`) and
-/// power saving: Quill's Power Saving for interface animations (which the
+/// against reduced motion (the system's, or `OXI_REDUCED_MOTION`) and
+/// power saving: Oxiplane's Power Saving for interface animations (which the
 /// system's battery saver or heat force on unless "Save Power on Low
 /// Battery" is off) or the system's low-power mode itself (macOS Low Power
 /// Mode, the Windows battery saver, Linux's power-saver profile; read by
 /// `battery_saving`, unknown counts as not saving). Read on every render,
 /// so a change shows on the next frame.
 pub(super) fn sweep_allowed() -> bool {
-    let saving = power_saving::on(Flag::Animations) || quill::battery_saving::state() == Some(true);
-    quill::agent::access::takeover_effect().sweeps(power_saving::os_reduce_motion(), saving)
+    let saving = power_saving::on(Flag::Animations) || oxi::battery_saving::state() == Some(true);
+    oxi::agent::access::takeover_effect().sweeps(power_saving::os_reduce_motion(), saving)
 }
 
 /// The glow at one moment.

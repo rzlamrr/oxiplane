@@ -1,15 +1,15 @@
 //! slow-mode helpers.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::unix_ms_now;
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::unix_ms_now;
+use oxi::telegram::envelope::ChatKind;
 
-impl QuillApp {
+impl OxiApp {
     /// Phase A1: slow-mode wait (whole seconds) for a chat, via the
     /// session gate (`Session::slow_mode_wait_secs`).
     pub(super) fn slow_mode_wait_secs_for(&self, chat_id: ChatId) -> Option<u64> {

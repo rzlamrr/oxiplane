@@ -3,13 +3,13 @@
 //! window's own (`chat_window::slot`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::composer::{SendKeyMode, should_send_on_enter};
-use quill::lang::{keys, tr};
+use oxi::composer::{SendKeyMode, should_send_on_enter};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// The "From:" picker's own filter field: its text filters the members.
     /// The message query lives in the other field and never holds it.
     pub(super) fn new_member_search_field(
@@ -81,7 +81,7 @@ impl QuillApp {
             if *secondary && !*shift && marked.is_none() && !self.reply_chooser_open() {
                 self.submit_share_from_search(window, cx);
             } else if should_send_on_enter(
-                quill::composer::enter_event_from_kit(*shift, *secondary, marked),
+                oxi::composer::enter_event_from_kit(*shift, *secondary, marked),
                 // Not a chat composer: the send-key setting does not apply.
                 SendKeyMode::Enter,
             ) {
@@ -134,7 +134,7 @@ impl QuillApp {
             if *secondary && !*shift && marked.is_none() && !self.reply_chooser_open() {
                 self.submit_share_from_search(window, cx);
             } else if should_send_on_enter(
-                quill::composer::enter_event_from_kit(*shift, *secondary, marked),
+                oxi::composer::enter_event_from_kit(*shift, *secondary, marked),
                 // Not a chat composer: the send-key setting does not apply.
                 SendKeyMode::Enter,
             ) {

@@ -1,9 +1,9 @@
 //! Methods moved out of `appearance.rs` to keep files under 1000 lines.
 
 use super::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Parity slice (platform-custom-keybindings): the shortcuts section.
     /// Each row shows the action and its current keystroke; "Change" arms
     /// keystroke capture for that row, and "Reset" restores the default.
@@ -17,7 +17,7 @@ impl QuillApp {
         use super::super::keybindings::{
             REBINDABLE_ACTIONS, apply_custom_bindings, conflict_message, resolve_keybindings,
         };
-        use quill::settings::CustomKeybinding;
+        use oxi::settings::CustomKeybinding;
 
         let customs: Vec<CustomKeybinding> = self
             .live
@@ -195,7 +195,7 @@ impl QuillApp {
         use super::super::keybindings::{
             apply_custom_bindings, canonical_event_chord, conflict_message, keybinding_conflict,
         };
-        use quill::settings::CustomKeybinding;
+        use oxi::settings::CustomKeybinding;
 
         if !self.keybinding_capture_active() {
             return;

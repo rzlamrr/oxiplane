@@ -1,7 +1,7 @@
 //! `messagePaidMedia` (tdesktop `HistoryView::Photo` / `GroupedMedia` with an
 //! `extendedMediaPreview`): while locked, the blurred inline preview under
 //! the spoiler specks with an "Unlock for ★N" button; an album shows every
-//! preview in Quill's album layout. A press anywhere on the card opens the
+//! preview in Oxiplane's album layout. A press anywhere on the card opens the
 //! Stars checkout of the message (`inputInvoiceMessage`,
 //! `Payments::CheckoutProcess::Start` in `MakePaidMediaLink`). Once the
 //! viewer has paid, TDLib replaces the content: one item becomes a photo or
@@ -10,14 +10,14 @@
 
 use super::surfaces::spoiler_surface;
 use super::*;
-use quill::album::{
+use oxi::album::{
     ALBUM_MAX_WIDTH, ALBUM_MIN_WIDTH, ALBUM_SPACING, AlbumRect, album_pixel_size, layout_bounds,
     layout_media_group,
 };
-use quill::lang::{keys, tr_with};
-use quill::payment_invoice::InputInvoice;
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::{MessageContent, PaidMediaPreview};
+use oxi::lang::{keys, tr_with};
+use oxi::payment_invoice::InputInvoice;
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::{MessageContent, PaidMediaPreview};
 
 /// The checkout a press on a locked card opens.
 pub(in crate::ui) fn paid_media_invoice(chat_id: ChatId, message_id: MessageId) -> InputInvoice {
@@ -46,7 +46,7 @@ pub(in crate::ui) fn paid_album_layout(
     width_max: i32,
 ) -> (Vec<AlbumRect>, (i32, i32)) {
     let layout = layout_media_group(sizes, ALBUM_MAX_WIDTH, ALBUM_MIN_WIDTH, ALBUM_SPACING);
-    let layout = quill::album::scale_layout(&layout, width_max, ALBUM_SPACING);
+    let layout = oxi::album::scale_layout(&layout, width_max, ALBUM_SPACING);
     let bounds = layout_bounds(&layout);
     (layout, bounds)
 }
@@ -117,7 +117,7 @@ pub(in crate::ui) fn paid_media_card(
     locked: &[PaidMediaPreview],
     caption: &str,
     width_max: i32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_id = (message_id.0 as u64).wrapping_mul(64);
     let sizes: Vec<(i32, i32)> = locked.iter().map(|p| (p.width, p.height)).collect();
@@ -205,11 +205,11 @@ pub(in crate::ui) fn paid_album_card(
     message: &HistoryMessage,
     unlocked: &[MessageContent],
     caption: &str,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     width_max: i32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let sizes: Vec<(i32, i32)> = unlocked.iter().map(album_pixel_size).collect();
     let (layout, (box_w, box_h)) = paid_album_layout(&sizes, width_max);
@@ -254,7 +254,7 @@ mod tests {
     use super::{
         InputInvoice, paid_album_layout, paid_media_frame, paid_media_invoice, star_price,
     };
-    use quill::ids::{ChatId, MessageId};
+    use oxi::ids::{ChatId, MessageId};
 
     #[test]
     fn the_unlock_press_asks_for_the_message_invoice() {

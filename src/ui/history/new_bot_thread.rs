@@ -6,12 +6,12 @@
 //! (`composer::bot_thread`).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::{MessageContent, ServiceAction};
+use oxi::lang::{keys, tr};
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::{MessageContent, ServiceAction};
 
 /// tdesktop `newThreadAboutMaxWidth` plus the bubble's side margins.
 const CARD_MAX_WIDTH: f32 = 202.;
@@ -27,7 +27,7 @@ const ARROW_OPACITY: f32 = 0.7;
 
 pub(in crate::ui) fn new_bot_thread_row(
     message: &HistoryMessage,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     let MessageContent::Action(action) = &message.content else {
         return None;

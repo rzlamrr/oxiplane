@@ -2,19 +2,19 @@
 //! (injected, no live Telegram). Every map image is the fixture
 //! `docs/screenshots/fixtures/demo-map-tile.png`; the venue bot answers with
 //! a fixed list around the pin, filtered by the search text.
-//! `QUILL_DEMO_LOCATION` picks what the platform says: `found` (default),
+//! `OXI_DEMO_LOCATION` picks what the platform says: `found` (default),
 //! `denied`, `unavailable` or `locating` (no answer yet).
-//! `QUILL_DEMO_LOCATION_SEARCH` opens the search with that text.
+//! `OXI_DEMO_LOCATION_SEARCH` opens the search with that text.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::demo::{demo_file_json, demo_media_allowlist};
 use super::super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ids::FileId;
-use quill::location_picker::{GeoOutcome, GeoPoint, PickerRequest, Venue};
-use quill::telegram::client::OwnedEnvelope;
-use quill::telegram::envelope::parse_envelope;
+use oxi::ids::FileId;
+use oxi::location_picker::{GeoOutcome, GeoPoint, PickerRequest, Venue};
+use oxi::telegram::client::OwnedEnvelope;
+use oxi::telegram::envelope::parse_envelope;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 register_demos![
@@ -22,11 +22,11 @@ register_demos![
         "ready-location-picker",
         "screenshot demo — Send Location's map picker (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_location_picker),
+    .setup(OxiApp::demo_location_picker),
 ];
 
 const DEMO_BOT: i64 = 7_000_001;
-const DEMO_CHAT: quill::ids::ChatId = quill::ids::ChatId(11);
+const DEMO_CHAT: oxi::ids::ChatId = oxi::ids::ChatId(11);
 const FIRST_TILE_FILE: i32 = 7_400_000;
 static NEXT_EXTRA: AtomicU64 = AtomicU64::new(1 << 40);
 
@@ -35,13 +35,13 @@ fn demo_here() -> Option<GeoPoint> {
 }
 
 /// What the demo's platform answers to a bot's location request; `None`
-/// never answers (`QUILL_DEMO_LOCATION=locating`).
+/// never answers (`OXI_DEMO_LOCATION=locating`).
 pub(super) fn locate_outcome() -> Option<GeoOutcome> {
     demo_outcome()
 }
 
 fn demo_outcome() -> Option<GeoOutcome> {
-    match std::env::var("QUILL_DEMO_LOCATION").as_deref() {
+    match std::env::var("OXI_DEMO_LOCATION").as_deref() {
         Ok("denied") => Some(GeoOutcome::Denied),
         Ok("unavailable") => Some(GeoOutcome::Unavailable),
         Ok("locating") => None,
@@ -112,7 +112,7 @@ fn demo_venues(at: GeoPoint, query: &str) -> Vec<Venue> {
         .collect()
 }
 
-fn apply_json(app: &mut QuillApp, json: &str) {
+fn apply_json(app: &mut OxiApp, json: &str) {
     let (Some(session), Ok(envelope)) = (app.demo_session.as_mut(), parse_envelope(json)) else {
         return;
     };
@@ -124,7 +124,7 @@ fn apply_json(app: &mut QuillApp, json: &str) {
     });
 }
 
-pub(super) fn start(app: &mut QuillApp) {
+pub(super) fn start(app: &mut OxiApp) {
     let Some(session) = app.demo_session.as_mut() else {
         return;
     };
@@ -134,13 +134,13 @@ pub(super) fn start(app: &mut QuillApp) {
     }
 }
 
-pub(super) fn locate_again(app: &mut QuillApp) {
+pub(super) fn locate_again(app: &mut OxiApp) {
     if let (Some(session), Some(outcome)) = (app.demo_session.as_mut(), demo_outcome()) {
         session.location.geolocated(outcome);
     }
 }
 
-pub(super) fn pump(app: &mut QuillApp) {
+pub(super) fn pump(app: &mut OxiApp) {
     let tile = demo_media_allowlist()
         .join("demo-map-tile.png")
         .to_string_lossy()
@@ -169,7 +169,7 @@ pub(super) fn pump(app: &mut QuillApp) {
                 return;
             };
             let sharing = &mut session.location;
-            let sent = quill::ids::RequestId(extra);
+            let sent = oxi::ids::RequestId(extra);
             sharing.request_sent(&request, sent);
             match request {
                 PickerRequest::ResolveVenueBot { .. } => {
@@ -191,13 +191,13 @@ pub(super) fn pump(app: &mut QuillApp) {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_location_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             session.open_chat(DEMO_CHAT);
         }
         self.open_location_picker(cx);
-        if let Ok(text) = std::env::var("QUILL_DEMO_LOCATION_SEARCH") {
+        if let Ok(text) = std::env::var("OXI_DEMO_LOCATION_SEARCH") {
             self.location_search_open(window, cx);
             if let Some(input) = self.location_ui.search.input().cloned() {
                 input.update(cx, |input, cx| input.set_value(text.clone(), window, cx));

@@ -9,7 +9,7 @@ pub(crate) use parse::parse_groups_payload;
 /// [`EnvelopePayload::Groups`].
 #[derive(Debug, Clone, PartialEq)]
 pub enum GroupsPayload {
-    /// `updateSupergroup` — `supergroup.is_forum` is how Quill learns a
+    /// `updateSupergroup` — `supergroup.is_forum` is how Oxiplane learns a
     /// supergroup is a forum (`chatTypeSupergroup` has no forum flag).
     /// Parity slice: the first active username (`supergroup.usernames`,
     /// schema 1.8.67 lines 2746/2372) feeds the channel/supergroup header.
@@ -37,7 +37,7 @@ pub enum GroupsPayload {
         /// Telegram Desktop shows them (`ChannelData::useSubsectionTabs`).
         has_forum_tabs: bool,
         /// `supergroup.has_forum_sidebar` (schema 1.8.70): topics shown in a
-        /// sidebar. Telegram Desktop has no sidebar layout yet; Quill only
+        /// sidebar. Telegram Desktop has no sidebar layout yet; Oxiplane only
         /// keeps the flag so toggling topics doesn't clear it.
         has_forum_sidebar: bool,
         /// `supergroup.has_automatic_translation` (schema 1.8.67, line
@@ -97,7 +97,7 @@ pub enum GroupsPayload {
         /// line 2746).
         has_forum_tabs: bool,
         /// `supergroup.has_forum_sidebar` (schema 1.8.70): topics shown in a
-        /// sidebar. Telegram Desktop has no sidebar layout yet; Quill only
+        /// sidebar. Telegram Desktop has no sidebar layout yet; Oxiplane only
         /// keeps the flag so toggling topics doesn't clear it.
         has_forum_sidebar: bool,
         /// `supergroup.has_automatic_translation` (schema 1.8.67, line

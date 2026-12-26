@@ -6,15 +6,15 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::manage::{divider_text, management_toggle_row, value_row};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::earn_state::{AskBoost, AskBoostReason};
 use gpui_kit::assets::IconName as I;
 use gpui_kit::*;
-use quill::connect::ConnectSendError;
-use quill::group_manage::{AutoTranslate, AutoTranslateClick, Signatures, history_value};
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr};
-use quill::state::{ManageRows, Session};
+use oxi::connect::ConnectSendError;
+use oxi::group_manage::{AutoTranslate, AutoTranslateClick, Signatures, history_value};
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr};
+use oxi::state::{ManageRows, Session};
 
 /// The switches whose choice differs from TDLib's value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -49,7 +49,7 @@ impl super::GroupEditBox {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The auto-translate switch as the box shows it.
     fn edit_box_auto_translate(&self, rows: &ManageRows) -> Option<AutoTranslate> {
         let mut state = rows.auto_translate?;
@@ -133,10 +133,10 @@ impl QuillApp {
     ) -> Option<AnyElement> {
         let state = self.edit_box_signatures(rows)?;
         let set = |next: Signatures| {
-            move |this: &mut QuillApp,
+            move |this: &mut OxiApp,
                   _: &ClickEvent,
                   _: &mut Window,
-                  cx: &mut Context<QuillApp>| {
+                  cx: &mut Context<OxiApp>| {
                 if let Some(edit) = this.group_edit_box_mut() {
                     edit.signatures = Some(next);
                 }

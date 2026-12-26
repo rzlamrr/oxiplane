@@ -3,12 +3,12 @@
 //! support.
 use super::topic_viewer_tests::{open_topic, parsed};
 use super::wheel_ui_tests::new_app;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::demo_media_allowlist;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::playlist::Step;
-use quill::telegram::envelope::{MessageContent, StickerSetInfo};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::playlist::Step;
+use oxi::telegram::envelope::{MessageContent, StickerSetInfo};
 
 const CHAT: i64 = 11;
 
@@ -30,7 +30,7 @@ fn file(id: i32, local: bool) -> String {
 
 const TEXT: &str = r#"{"@type":"formattedText","text":"","entities":[]}"#;
 
-fn song(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i32) -> MessageContent {
+fn song(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i32) -> MessageContent {
     let json = format!(
         r#"{{"@type":"messageAudio","audio":{{"@type":"audio","duration":3,"title":"t","performer":"p","file_name":"a.mp3","mime_type":"audio/mpeg","audio":{}}},"caption":{TEXT}}}"#,
         file(id, true)
@@ -39,7 +39,7 @@ fn song(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i32) -> Message
 }
 
 fn songs(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     ids: &[i32],
 ) -> Vec<(i64, MessageContent)> {
@@ -50,7 +50,7 @@ fn songs(
 
 /// Play `id`, step once, and say which track plays then.
 fn play_and_step(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     id: i64,
     step: Step,
@@ -65,7 +65,7 @@ fn play_and_step(
 
 /// Rows of the chat's main history, as a busy forum's "All" view holds them.
 fn main_history(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     rows: Vec<(i64, MessageContent)>,
 ) {
@@ -115,7 +115,7 @@ fn a_reply_thread_is_a_playlist(cx: &mut TestAppContext) {
         session.begin_thread(ChatId(CHAT), MessageId(400));
         let thread = session.threads.thread.as_mut().expect("thread");
         thread.thread_id = 400;
-        thread.status = quill::state::ThreadStatus::Ready;
+        thread.status = oxi::state::ThreadStatus::Ready;
         for (id, content) in rows {
             let mut message = template.clone();
             message.id = MessageId(id);
@@ -170,7 +170,7 @@ fn an_album_in_a_topic_drags_whole(cx: &mut TestAppContext) {
             .expect("a drag starts");
         assert_eq!(
             drag,
-            quill::forward_drag::ForwardDrag::begin(
+            oxi::forward_drag::ForwardDrag::begin(
                 ChatId(CHAT),
                 MessageId(431),
                 &[MessageId(431), MessageId(432)],

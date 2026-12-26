@@ -13,7 +13,7 @@
 //! - [`theme_params_json`], [`viewport_json`], and [`safe_area_json`]:
 //!   local replies to theme, viewport, and safe-area requests.
 
-use quill_webview_protocol::{
+use oxi_webview_protocol::{
     HelperEvent, MAX_IPC_MESSAGE_BYTES, MAX_WEB_APP_EVENT_BYTES, ThemeColors,
 };
 use serde::Deserialize;
@@ -50,14 +50,14 @@ const INIT_SCRIPT_TEMPLATE: &str = r#"(function () {
   } catch (e) {
     return;
   }
-  var TOKEN = __QUILL_TOKEN__;
+  var TOKEN = __OXI_TOKEN__;
   var stringify = JSON.stringify;
   var toStr = String;
   var rawIpc = window.ipc && typeof window.ipc.postMessage === 'function'
     ? window.ipc.postMessage.bind(window.ipc)
     : null;
   var pendingEvents = [];
-  var maxPending = __QUILL_MAX_PENDING__;
+  var maxPending = __OXI_MAX_PENDING__;
 
   function deliverDirect(eventType, eventData) {
     try {
@@ -157,7 +157,7 @@ const INIT_SCRIPT_TEMPLATE: &str = r#"(function () {
     }
   }
 
-  lockProp(window, '__quillReceiveEvent', receiveEvent);
+  lockProp(window, '__oxiReceiveEvent', receiveEvent);
 
   // Prevent untrusted mini-app pages from closing the top-level child WebView
   // natively on Windows/Linux (route window.close() cleanly to web_app_close).
@@ -223,9 +223,9 @@ const INIT_SCRIPT_TEMPLATE: &str = r#"(function () {
 pub fn init_script(token: &str) -> String {
     let token_js = serde_json::to_string(token).unwrap_or_else(|_| "\"\"".to_string());
     INIT_SCRIPT_TEMPLATE
-        .replace("__QUILL_TOKEN__", &token_js)
+        .replace("__OXI_TOKEN__", &token_js)
         .replace(
-            "__QUILL_MAX_PENDING__",
+            "__OXI_MAX_PENDING__",
             &MAX_PENDING_RECEIVE_EVENTS.to_string(),
         )
 }
@@ -245,9 +245,9 @@ pub enum BotBridgeMessage {
     RequestContentSafeArea,
     /// `web_app_request_theme`: answer locally with `theme_changed`.
     RequestTheme,
-    /// `web_app_ready`: reveals the `bot` web view AND forwards `HelperEvent::WebApp` to Quill.
+    /// `web_app_ready`: reveals the `bot` web view AND forwards `HelperEvent::WebApp` to Oxiplane.
     WebAppReady(HelperEvent),
-    /// Any other `web_app_*` bridge event, forwarded unparsed to Quill.
+    /// Any other `web_app_*` bridge event, forwarded unparsed to Oxiplane.
     Forward(HelperEvent),
 }
 
@@ -332,7 +332,7 @@ pub fn receive_event_script(event_type: &str, event_data_json: &str) -> String {
         serde_json::to_string(&normalized).unwrap_or_else(|_| "\"{}\"".to_string()),
     );
     format!(
-        "try {{ var __d = JSON.parse({data_str_js}); if (typeof window.__quillReceiveEvent === 'function') {{ window.__quillReceiveEvent({event_js}, __d); }} else if (window.Telegram && window.Telegram.WebView && typeof window.Telegram.WebView.receiveEvent === 'function') {{ window.Telegram.WebView.receiveEvent({event_js}, __d); }} }} catch (_e) {{}}"
+        "try {{ var __d = JSON.parse({data_str_js}); if (typeof window.__oxiReceiveEvent === 'function') {{ window.__oxiReceiveEvent({event_js}, __d); }} else if (window.Telegram && window.Telegram.WebView && typeof window.Telegram.WebView.receiveEvent === 'function') {{ window.Telegram.WebView.receiveEvent({event_js}, __d); }} }} catch (_e) {{}}"
     )
 }
 
@@ -557,7 +557,7 @@ mod tests {
     fn receive_event_script_passes_object_via_json_parse_and_escapes_separators() {
         let script = receive_event_script("viewport_changed", &viewport_json(384, 600));
         assert!(script.contains("JSON.parse("));
-        assert!(script.contains("__quillReceiveEvent(\"viewport_changed\""));
+        assert!(script.contains("__oxiReceiveEvent(\"viewport_changed\""));
         assert!(script.contains(r#"\"width\":384"#));
         assert!(script.contains(r#"\"height\":600"#));
 

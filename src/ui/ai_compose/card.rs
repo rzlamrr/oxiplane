@@ -5,7 +5,7 @@
 use super::button::hint_bubble;
 use super::marked_link;
 use crate::ui::ai_compose_state::AiComposeView;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::message_text::rich_text_line;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -15,13 +15,13 @@ use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ai_compose::{
+use oxi::ai_compose::{
     AiComposeBox, AiComposeMode, AiResult, CardState, DiffSegmentKind, ResultTitle, StyleList,
     TextCompositionStyle, diff_segments, prefs,
 };
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::MessageSender;
-use quill::translate::language_name;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::MessageSender;
+use oxi::translate::language_name;
 use std::collections::HashMap;
 use std::ops::Range;
 
@@ -35,7 +35,7 @@ const MODES: [AiComposeMode; 3] = [
 /// old text of a replacement and deleted text struck out in `danger`
 /// (tdesktop `BuildDiffDisplay`).
 pub(super) fn diff_display(
-    segments: &[quill::ai_compose::DiffSegment],
+    segments: &[oxi::ai_compose::DiffSegment],
     success: Hsla,
     danger: Hsla,
 ) -> (String, Vec<(Range<usize>, HighlightStyle)>) {
@@ -109,7 +109,7 @@ fn translate_title(title: &ResultTitle, styles: &StyleList) -> Option<TranslateT
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn ai_compose_card_view(&self, cx: &mut Context<Self>) -> AnyElement {
         let Some(open) = self.ai_compose.open.as_ref() else {
             return div().into_any_element();
@@ -200,7 +200,7 @@ impl QuillApp {
         let theme = cx.theme();
         let (muted, surface, radius) = (theme.muted_foreground, theme.muted, theme.radius_lg);
         let line = muted.opacity(0.25);
-        let original = quill::composer::parse_format_markup(ai.source_text()).0;
+        let original = oxi::composer::parse_format_markup(ai.source_text()).0;
         let font = self.msg_font();
         let mut card = v_flex()
             .id("ai-compose-card")
@@ -459,7 +459,7 @@ pub(super) fn section_title(text: impl Into<SharedString>, color: Hsla) -> Div {
 mod diff_tests {
     use super::diff_display;
     use gpui_kit::{Hsla, hsla};
-    use quill::ai_compose::{DiffSegment, DiffSegmentKind};
+    use oxi::ai_compose::{DiffSegment, DiffSegmentKind};
 
     fn seg(text: &str, kind: DiffSegmentKind) -> DiffSegment {
         DiffSegment {

@@ -1,17 +1,17 @@
 //! The box's pictures, made off the UI thread and kept while it is open:
 //! the backdrop gradient, the code in its ink and a still of each picked
 //! emoji. Each is derived from the box state; the cache only saves making
-//! it again. [`QuillApp::qr_prepare_art`] starts the work when the box or
+//! it again. [`OxiApp::qr_prepare_art`] starts the work when the box or
 //! what it shows changes; drawing only looks pictures up.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::qr_path::{QrGrid, qr_svg};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::peer_qr::appearance::{GRADIENT_RADIUS_TO_CARD, GRADIENT_STEPS, gradient_stops};
-use quill::peer_qr::color::Rgb;
-use quill::peer_qr::layout::{CARD_WIDTH, card_layout};
+use oxi::clock::Instant;
+use oxi::peer_qr::appearance::{GRADIENT_RADIUS_TO_CARD, GRADIENT_STEPS, gradient_stops};
+use oxi::peer_qr::color::Rgb;
+use oxi::peer_qr::layout::{CARD_WIDTH, card_layout};
 use smallvec::SmallVec;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -86,7 +86,7 @@ impl Art {
             .filter_map(|slot| slot.ready().map(|(image, _)| image))
             .collect::<Vec<_>>();
         super::super::image_budget::retire_all(images);
-        // Only the stills Quill drew are here; a set's sprites stay in its atlas.
+        // Only the stills Oxiplane drew are here; a set's sprites stay in its atlas.
         let stills = std::mem::take(&mut self.stills);
         super::super::image_budget::retire_all(
             stills
@@ -166,7 +166,7 @@ fn rasterize(
         .ok()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Start making what the open box draws and has not got yet: its
     /// backdrop, its code and the stills of the picked emoji.
     pub(super) fn qr_prepare_art(&mut self, cx: &mut Context<Self>) {

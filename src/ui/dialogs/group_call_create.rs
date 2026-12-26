@@ -13,11 +13,11 @@
 //! only then (`createGroupCall` → `destroyCurrentCall`).
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::group_call_state::VideoChatCreate;
 use super::super::group_call_stream_layout::StreamJoinIntent;
 use super::super::scheduled::{TimePicker, new_date_time_picker, picked_unix};
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::shell::{DialogKind, OxiShell};
 use super::super::status_note::StatusNote;
 use super::super::wall_clock::WallClock;
 use gpui_kit::component::button::{Button, ButtonVariants};
@@ -27,15 +27,15 @@ use gpui_kit::component::notification::Notification;
 use gpui_kit::component::{ActiveTheme, Sizable, WindowExt};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::group_call_create::{
+use oxi::calls::group_call_create::{
     BeforeCreate, Countdown, CreateKind, CurrentCall, JoinAsStep, LeaveText,
     SCHEDULE_MIN_AHEAD_SECS, before_create, check_schedule, countdown, countdown_wait,
     default_schedule_at, join_as_step, schedule_max,
 };
-use quill::clock::Instant;
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::telegram::envelope::MessageSender;
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::telegram::envelope::MessageSender;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -86,7 +86,7 @@ pub(crate) struct ScheduleStep {
     _refresh: Task<()>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Start video chat" / "Schedule video chat" / the call button for a
     /// chat with no call, and "Start Streaming": confirm leaving the call
     /// you are in first (`confirmLeaveCurrent`), then go on.
@@ -262,7 +262,7 @@ impl QuillApp {
         let max = schedule_max(now, &|unix| clock.offset_at(unix));
         let raw = picked_unix(&step.picker, SCHEDULE_MIN_AHEAD_SECS, cx);
         let picked = raw
-            .ok_or(quill::schedule::ScheduleError::Invalid)
+            .ok_or(oxi::schedule::ScheduleError::Invalid)
             .and_then(|date| check_schedule(date, now, max));
         match picked {
             Ok(date) => self.send_group_call_create(chat_id, date, None, window, cx),
@@ -512,13 +512,13 @@ impl QuillApp {
 
     /// The registered dialog: the step on screen.
     pub(crate) fn build_group_call_create_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GroupCallStart, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GroupCallStart, |this, _, cx| {
                 this.close_group_call_create(cx);
             });
         app.update(cx, |this, cx| {
@@ -634,10 +634,10 @@ impl QuillApp {
     }
 }
 
-type StepAction = fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>);
+type StepAction = fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>);
 
 /// `Lang::Hard::ServerError`, tdesktop's toast for a failed request.
-pub(in crate::ui) fn server_error_toast(window: &mut Window, cx: &mut Context<QuillApp>) {
+pub(in crate::ui) fn server_error_toast(window: &mut Window, cx: &mut Context<OxiApp>) {
     window.push_notification(
         Notification::new().message(tr(keys::Q_OPS_SERVER_ERROR)),
         cx,
@@ -649,7 +649,7 @@ pub(in crate::ui) fn server_error_toast(window: &mut Window, cx: &mut Context<Qu
 fn footer_button(
     id: &'static str,
     label: &'static str,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     action: StepAction,
 ) -> AnyElement {
     div()
@@ -664,7 +664,7 @@ fn footer_button(
 }
 
 /// `confirmLeaveCurrent`'s question.
-fn leave_body(text: LeaveText, cx: &mut Context<QuillApp>) -> AnyElement {
+fn leave_body(text: LeaveText, cx: &mut Context<OxiApp>) -> AnyElement {
     let key = match text {
         LeaveText::EndCall { to_channel: false } => keys::CALL_LEAVE_TO_OTHER_SURE,
         LeaveText::EndCall { to_channel: true } => keys::CALL_LEAVE_TO_OTHER_SURE_CHANNEL,
@@ -697,7 +697,7 @@ fn leave_body(text: LeaveText, cx: &mut Context<QuillApp>) -> AnyElement {
 }
 
 /// "End call" for a one-to-one call, "Leave" for a video chat.
-fn leave_button(text: LeaveText, cx: &mut Context<QuillApp>) -> AnyElement {
+fn leave_button(text: LeaveText, cx: &mut Context<OxiApp>) -> AnyElement {
     let label = match text {
         LeaveText::EndCall { .. } => tr(keys::CALL_BAR_HANGUP),
         LeaveText::LeaveGroupCall { .. } => tr(keys::GROUP_CALL_LEAVE),
@@ -721,7 +721,7 @@ fn leave_button(text: LeaveText, cx: &mut Context<QuillApp>) -> AnyElement {
 
 /// `lng_group_call_create_sure(_channel)`, a blank line and "You can also
 /// {link}." where the link opens the schedule box.
-fn create_body(chat_id: ChatId, channel: bool, cx: &mut Context<QuillApp>) -> AnyElement {
+fn create_body(chat_id: ChatId, channel: bool, cx: &mut Context<OxiApp>) -> AnyElement {
     let question = if channel {
         tr(keys::GROUP_CALL_CREATE_SURE_CHANNEL)
     } else {
@@ -750,7 +750,7 @@ fn create_body(chat_id: ChatId, channel: bool, cx: &mut Context<QuillApp>) -> An
 pub(super) fn or_schedule_link(
     chat_id: ChatId,
     channel: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let link = if channel {
         tr(keys::GROUP_CALL_SCHEDULE_CHANNEL)
@@ -807,7 +807,7 @@ fn notified_line(step: &ScheduleStep, channel: bool, cx: &App) -> Option<String>
 }
 
 /// The date and time picker and the live "will start in …" line.
-fn schedule_body(step: &ScheduleStep, channel: bool, cx: &mut Context<QuillApp>) -> AnyElement {
+fn schedule_body(step: &ScheduleStep, channel: bool, cx: &mut Context<OxiApp>) -> AnyElement {
     let notified = notified_line(step, channel, cx);
     let picked = picked_unix(&step.picker, SCHEDULE_MIN_AHEAD_SECS, cx);
     let shown_error = step
@@ -864,7 +864,7 @@ crate::ui::shell::register_dialogs! {
             .start_dialog
             .as_ref()
             .is_some_and(|flow| !matches!(flow.step, CreateStep::Waiting(_))),
-        QuillApp::build_group_call_create_dialog,
+        OxiApp::build_group_call_create_dialog,
     )
     .close(|app, _, cx| app.close_group_call_create(cx)),
 }

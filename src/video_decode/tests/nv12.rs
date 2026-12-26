@@ -399,7 +399,7 @@ fn ffmpeg_nv12_scales_and_turns_upright() {
 }
 
 /// The decoder-side cost of each layout on one clip, for the decision
-/// doc's measurements (`QUILL_VIDEO_CLIP`, default `site/media/hero-1920.mp4`):
+/// doc's measurements (`OXI_VIDEO_CLIP`, default `tests/fixtures/video/hero-1920.mp4`):
 /// `cargo test --release --no-default-features --lib nv12_conversion_cost
 /// -- --ignored --nocapture`.
 #[test]
@@ -408,9 +408,9 @@ fn nv12_conversion_cost() {
     if !decoder() {
         return;
     }
-    let clip = std::env::var_os("QUILL_VIDEO_CLIP")
+    let clip = std::env::var_os("OXI_VIDEO_CLIP")
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("site/media/hero-1920.mp4"));
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/video/hero-1920.mp4"));
     for output in [PixelOutput::Bgra, PixelOutput::Nv12] {
         let started = crate::clock::Instant::now();
         let frames = decode_as(&clip, &OpenOptions::viewer(), output);

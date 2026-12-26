@@ -7,7 +7,7 @@ use crate::stage::{
     ChromeInternalKind, ChromeIpc, OverlayInternalKind, OverlayIpc, bot_navigation_allowed,
     chrome_navigation_allowed, overlay_navigation_allowed, parse_chrome_ipc, parse_overlay_ipc,
 };
-use quill_webview_protocol::{HelperEvent, HostCommand, MAX_IPC_MESSAGE_BYTES, decode, encode};
+use oxi_webview_protocol::{HelperEvent, HostCommand, MAX_IPC_MESSAGE_BYTES, decode, encode};
 use std::io::{BufRead, Write};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -19,7 +19,7 @@ use wry::{
     NewWindowResponse, PageLoadEvent, PermissionResponse, WebContext, WebView, WebViewBuilder,
 };
 
-/// Command-line options. All optional; Quill passes them.
+/// Command-line options. All optional; Oxiplane passes them.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Options {
     /// Where the bot web view keeps cookies and storage for this bot.
@@ -79,10 +79,10 @@ pub fn parse_hex_rgba(color: &str) -> Option<(u8, u8, u8, u8)> {
     Some((r, g, b, 255))
 }
 
-/// `QUILL_WEBVIEW_DEBUG=1` prints what the web view does to stderr.
+/// `OXI_WEBVIEW_DEBUG=1` prints what the web view does to stderr.
 pub fn debug(message: impl FnOnce() -> String) {
-    if std::env::var_os("QUILL_WEBVIEW_DEBUG").is_some() {
-        eprintln!("quill-webview: {}", message());
+    if std::env::var_os("OXI_WEBVIEW_DEBUG").is_some() {
+        eprintln!("oxi-webview: {}", message());
     }
 }
 

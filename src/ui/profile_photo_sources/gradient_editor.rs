@@ -2,17 +2,17 @@
 //! one to four colors, added and removed with + and -, each set by hex or
 //! by hue, saturation and lightness.
 
-use super::{QuillApp, render_rgba, replace_image};
+use super::{OxiApp, render_rgba, replace_image};
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::profile_photo_gradient::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::profile_photo_gradient::{
     MAX_COLORS, format_hex, from_hsl, next_color, parse_hex, render_background, to_hsl,
 };
-use quill::profile_photo_sources::PRESET_COUNT;
+use oxi::profile_photo_sources::PRESET_COUNT;
 use std::sync::Arc;
 
 const PREVIEW_PX: f32 = 120.0;
@@ -68,7 +68,7 @@ impl GradientEditor {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn editor_mut(&mut self) -> Option<&mut GradientEditor> {
         self.sources_mut()?.emoji.editor.as_mut()
     }

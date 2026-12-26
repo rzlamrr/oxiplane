@@ -1,23 +1,23 @@
 //! Composer suggestion demos: a draft with lit words, and an emoji with its
 //! sticker row. The keyword and sticker answers are put in the session by hand.
 
-use super::QuillApp;
+use super::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::{Context, Window};
-use quill::ids::{FileId, RequestId};
-use quill::telegram::envelope::{StickerFormat, StickerItem};
-use quill::telegram::envelope_emoji::EmojiKeyword;
+use oxi::ids::{FileId, RequestId};
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::telegram::envelope_emoji::EmojiKeyword;
 
 const PUMPKIN: &str = "\u{1f383}";
 
-fn draft(app: &mut QuillApp, text: &str, window: &mut Window, cx: &mut Context<QuillApp>) {
+fn draft(app: &mut OxiApp, text: &str, window: &mut Window, cx: &mut Context<OxiApp>) {
     app.composer.update(cx, |input, cx| {
         input.set_value(text, window, cx);
         input.focus(window, cx);
     });
 }
 
-fn answer_keywords(app: &mut QuillApp) {
+fn answer_keywords(app: &mut OxiApp) {
     let Some(session) = app.demo_session.as_mut() else {
         return;
     };
@@ -75,9 +75,9 @@ register_demos![
     DemoSpec::chat_list("ready-sticker-suggest").setup(|app, window, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             let stickers = &mut session.stickers.stickers;
-            stickers.suggest_for = quill::state::SuggestFor::Asked {
+            stickers.suggest_for = oxi::state::SuggestFor::Asked {
                 emoji: PUMPKIN.into(),
-                request: quill::ids::RequestId(0),
+                request: oxi::ids::RequestId(0),
             };
             stickers.suggestions = (1..=6).map(sticker).collect();
         }

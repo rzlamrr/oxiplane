@@ -1,27 +1,27 @@
 //! The delete box warns before a paid suggested post loses its payment.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::composer::DeleteConfirm;
-use quill::ids::{ChatId, MessageId};
-use quill::local_time::now_unix;
-use quill::telegram::envelope::PaidSuggestedPost;
+use oxi::composer::DeleteConfirm;
+use oxi::ids::{ChatId, MessageId};
+use oxi::local_time::now_unix;
+use oxi::telegram::envelope::PaidSuggestedPost;
 
 const CHAT: ChatId = ChatId(11);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().expect("the app view");
@@ -37,7 +37,7 @@ fn frames(vcx: &mut VisualTestContext) {
 
 /// Mark the chat's newest message as a paid post published `age` seconds
 /// ago and open the delete box for it.
-fn delete_paid_post(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, age: i64) {
+fn delete_paid_post(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, age: i64) {
     app.update_in(vcx, |app, window, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let history = session.histories.get_mut(&CHAT.0).expect("history");
@@ -77,7 +77,7 @@ fn an_old_paid_post_deletes_without_the_warning(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn deleting_messages_leaves_the_users_forward_alone(cx: &mut TestAppContext) {
     use crate::ui::forward_stage::ForwardStage;
-    use quill::composer::ForwardDraft;
+    use oxi::composer::ForwardDraft;
     let (app, mut vcx) = new_app(cx);
     frames(&mut vcx);
     let id = app.read_with(&vcx, |app, _| {

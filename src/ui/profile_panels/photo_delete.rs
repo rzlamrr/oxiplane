@@ -5,9 +5,9 @@
 //! is what goes.
 
 use super::*;
-use quill::state::PhotoDelete;
+use oxi::state::PhotoDelete;
 
-impl QuillApp {
+impl OxiApp {
     /// Delete the box's photo once it is confirmed. The viewer closed when
     /// the box opened; the photo list follows the server's updates.
     fn confirm_photo_delete(&mut self, cx: &mut Context<Self>) {
@@ -30,13 +30,13 @@ impl QuillApp {
     }
 
     fn build_photo_delete_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PhotoDelete, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PhotoDelete, |this, _, cx| {
                 this.dialogs.photo_delete = None;
                 cx.notify();
             });
@@ -93,7 +93,7 @@ crate::ui::shell::register_dialogs! {
     PhotoDelete => DialogSpec::new(
         6110,
         |app| app.dialogs.photo_delete.is_some(),
-        QuillApp::build_photo_delete_dialog,
+        OxiApp::build_photo_delete_dialog,
     )
     .close(|app, _, cx| {
             app.dialogs.photo_delete = None;

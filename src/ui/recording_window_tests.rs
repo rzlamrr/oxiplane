@@ -9,14 +9,14 @@ use super::recording_leave_tests::{assert_asks, click};
 use super::recording_state::CaptureFor;
 use super::task_rig_tests::*;
 use super::topic_jump_tests::{FORUM, Forum, OLD_PHOTO, PHOTOS, TALK};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_window::ChatOpen;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::ids::{ChatId, MessageId};
-use quill::notify::NotificationAction;
+use oxi::ids::{ChatId, MessageId};
+use oxi::notify::NotificationAction;
 use serde_json::json;
 
-fn recording(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (bool, bool) {
+fn recording(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (bool, bool) {
     app.read_with(vcx, |app, _| {
         (app.recording_active(), app.recording.question().is_some())
     })
@@ -24,7 +24,7 @@ fn recording(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (bool, bool
 
 /// The window of `chat`, to look and click in.
 fn window_of(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     chat: ChatId,
 ) -> VisualTestContext {
@@ -39,10 +39,10 @@ fn window_of(
 
 /// Run `f` as the window of `chat`, the way its own events do.
 fn in_window<R>(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     chat: ChatId,
-    f: impl FnOnce(&mut QuillApp, &mut gpui_kit::Window, &mut gpui_kit::Context<QuillApp>) -> R,
+    f: impl FnOnce(&mut OxiApp, &mut gpui_kit::Window, &mut gpui_kit::Context<OxiApp>) -> R,
 ) -> Option<R> {
     let mut window = window_of(app, vcx, chat);
     let out = app.update_in(&mut window, |app, window, cx| {
@@ -66,17 +66,17 @@ fn a_landing_in_a_chat_window_waits_whole(cx: &mut TestAppContext) {
     forum.serve();
     in_window(&app, &mut forum.vcx, FORUM, |app, _, _| {
         app.hold_capture(
-            crate::ui::recording_state::CaptureMedia::Voice(quill::voice::VoiceCapture::preview(
-                std::env::temp_dir().join("quill-landing.ogg"),
+            crate::ui::recording_state::CaptureMedia::Voice(oxi::voice::VoiceCapture::preview(
+                std::env::temp_dir().join("oxi-landing.ogg"),
                 3,
                 vec![4],
             )),
             CaptureFor::Message,
         );
     });
-    let file = std::env::temp_dir().join("quill-recording-landing.txt");
+    let file = std::env::temp_dir().join("oxi-recording-landing.txt");
     let _ = std::fs::write(&file, b"x");
-    let shows = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let shows = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         in_window(app, vcx, FORUM, |app, _, _| {
             (
                 app.session().and_then(|s| s.open_forum_topic()),
@@ -196,7 +196,7 @@ fn the_automatic_return(cx: &mut TestAppContext, discard: bool) {
                 "target_chat": {"@type": "targetChatCurrent"}}}]]}),
     ));
     assert_asks(&app, &mut rig.vcx);
-    let waiting = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let waiting = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| app.composer_ui.inline_return.is_some())
     };
     if discard {
@@ -430,11 +430,11 @@ fn comments_leave_the_discussion_groups_own_recording_alone(cx: &mut TestAppCont
     assert_eq!(main_chat(&mut rig), Some(Some(GROUP)));
 }
 
-fn record_in(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) {
+fn record_in(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) {
     in_window(app, vcx, chat, |app, _, _| {
         app.hold_capture(
-            crate::ui::recording_state::CaptureMedia::Voice(quill::voice::VoiceCapture::preview(
-                std::env::temp_dir().join("quill-window-recording.ogg"),
+            crate::ui::recording_state::CaptureMedia::Voice(oxi::voice::VoiceCapture::preview(
+                std::env::temp_dir().join("oxi-window-recording.ogg"),
                 3,
                 vec![4],
             )),

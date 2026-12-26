@@ -1,9 +1,9 @@
 //! The devices a tgcalls call can use. The library opens cameras itself
-//! (`qc_video_input_devices`); microphones and speakers are Quill's own
+//! (`qc_video_input_devices`); microphones and speakers are Oxiplane's own
 //! (cpal), listed by name, which is also the id the capture and output
 //! code look them up by.
 use super::super::{MediaDevice, MediaDeviceKind};
-use quill_calls_sys::Loader;
+use oxi_calls_sys::Loader;
 use serde::Deserialize;
 use std::ffi::CStr;
 

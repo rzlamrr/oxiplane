@@ -4,8 +4,8 @@
 //! `demo-capture` feature for gpui-kit's test support.
 use super::wheel_ui_tests::{new_app, open};
 use crate::ui::demo::demo_media_allowlist;
-use quill::ids::{FileId, MessageId};
-use quill::telegram::envelope::{
+use oxi::ids::{FileId, MessageId};
+use oxi::telegram::envelope::{
     LocalFileState, MessageContent, ParsedFile, PhotoContent, PhotoSizeView,
 };
 

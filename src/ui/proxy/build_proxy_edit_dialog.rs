@@ -1,17 +1,17 @@
 //! Methods moved out of `proxy.rs` to keep files under 1000 lines.
 
 use super::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn build_proxy_edit_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ProxyEdit, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ProxyEdit, |this, _, cx| {
                 this.close_proxy_editor(cx);
             });
         app.update(cx, |this, cx| {
@@ -206,13 +206,13 @@ impl QuillApp {
     }
 
     pub(in crate::ui) fn build_proxy_link_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ProxyLink, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ProxyLink, |this, _, cx| {
                 this.close_proxy_link(cx);
             });
         app.update(cx, |this, cx| {

@@ -194,7 +194,7 @@ pub trait CallEngine {
         let _ = volume;
     }
 
-    /// How the stream in group call `group_call_id` plays through Quill's
+    /// How the stream in group call `group_call_id` plays through Oxiplane's
     /// output; `None` when nothing plays it (not a stream, no output), so
     /// it has no volume.
     fn stream_sound_health(
@@ -212,7 +212,7 @@ pub trait CallEngine {
         Ok(())
     }
 
-    /// How 1:1 call `call_id`'s sound plays through Quill's output;
+    /// How 1:1 call `call_id`'s sound plays through Oxiplane's output;
     /// `None` when no output is open.
     fn call_sound_health(
         &self,

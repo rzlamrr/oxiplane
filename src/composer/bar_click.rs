@@ -39,7 +39,7 @@ pub fn bar_click_action(kind: BarKind, click: BarClick) -> BarAction {
     match (kind, click) {
         (BarKind::Edit, BarClick::Left | BarClick::LeftModified) => BarAction::JumpToMessage,
         // tdesktop's right click on an edit bar opens its media edit menu;
-        // Quill keeps those tools as buttons on the bar itself.
+        // Oxiplane keeps those tools as buttons on the bar itself.
         (BarKind::Edit, BarClick::Right) => BarAction::Nothing,
         (BarKind::Reply { same_chat, .. }, BarClick::LeftModified | BarClick::Right) => {
             if same_chat {
@@ -48,7 +48,7 @@ pub fn bar_click_action(kind: BarKind, click: BarClick) -> BarAction {
                 BarAction::Nothing
             }
         }
-        // tdesktop opens the options box; Quill's first entry that applies.
+        // tdesktop opens the options box; Oxiplane's first entry that applies.
         (
             BarKind::Reply {
                 has_text,

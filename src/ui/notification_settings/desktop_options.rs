@@ -1,15 +1,15 @@
 //! The notification settings' "System integration" options
 //! (`parity:notify-desktop-options`, tdesktop `settings_notifications.cpp`):
 //! "Use native notifications" where the system's notifications are not
-//! enforced, "Respect system Focus mode" on Windows, and, while Quill's own
+//! enforced, "Respect system Focus mode" on Windows, and, while Oxiplane's own
 //! windows are in use, the display, the screen corner (hovering a corner
 //! shows sample windows there) and the count. The windows are
 //! `ui::notify_windows`.
 
 use super::*;
 use gpui_kit::component::tab::{Tab, TabBar};
-use quill::lang::{keys, tr};
-use quill::notify::custom::{self, NotifyPlatform, ScreenCorner};
+use oxi::lang::{keys, tr};
+use oxi::notify::custom::{self, NotifyPlatform, ScreenCorner};
 
 /// The screen drawing's size (tdesktop `st::notificationsBoxMonitor`).
 const MONITOR_WIDTH: f32 = 224.0;
@@ -31,14 +31,14 @@ fn corner_id(corner: ScreenCorner) -> usize {
         .unwrap_or_default()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// `None` when there is nothing to choose here (macOS: always native).
     pub(in crate::ui) fn notify_options_section(
         &self,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let support = self.native_notify_support();
-        let prefs = quill::notify_prefs::current();
+        let prefs = oxi::notify_prefs::current();
         let platform = self.delivery.windows.platform;
         let custom_active = self.custom_notifications_active();
         if !custom::native_switch_shown(support) && !custom_active {
@@ -95,7 +95,7 @@ impl QuillApp {
                 label,
                 native,
                 cx.listener(|this, &on: &bool, _, cx| {
-                    quill::notify_prefs::update(|prefs| prefs.native = Some(on));
+                    oxi::notify_prefs::update(|prefs| prefs.native = Some(on));
                     if on {
                         this.close_all_notify_windows(cx);
                     }
@@ -119,7 +119,7 @@ impl QuillApp {
                 tr(keys::SETTINGS_SKIP_IN_FOCUS),
                 prefs.skip_in_focus,
                 cx.listener(|_, &on: &bool, _, cx| {
-                    quill::notify_prefs::update(|prefs| prefs.skip_in_focus = on);
+                    oxi::notify_prefs::update(|prefs| prefs.skip_in_focus = on);
                     cx.notify();
                 }),
             );
@@ -145,7 +145,7 @@ impl QuillApp {
                     .selected_index(custom::clamp_count(prefs.count).saturating_sub(1))
                     .on_click(cx.listener(|this, &ix: &usize, _, cx| {
                         let count = u8::try_from(ix + 1).unwrap_or(custom::DEFAULT_COUNT);
-                        quill::notify_prefs::update(|prefs| prefs.count = count);
+                        oxi::notify_prefs::update(|prefs| prefs.count = count);
                         this.custom_notify_settings_changed(cx);
                         cx.notify();
                     })),
@@ -187,7 +187,7 @@ impl QuillApp {
             )
             .on_click(cx.listener(move |this, &ix: &usize, _, cx| {
                 let display = ids.get(ix).copied().unwrap_or(0);
-                quill::notify_prefs::update(|prefs| prefs.display = display);
+                oxi::notify_prefs::update(|prefs| prefs.display = display);
                 this.custom_notify_settings_changed(cx);
                 cx.notify();
             }));
@@ -228,7 +228,7 @@ impl QuillApp {
                 })
                 .on_click(cx.listener(move |this, _, _, cx| {
                     cx.stop_propagation();
-                    quill::notify_prefs::update(|prefs| prefs.corner = corner);
+                    oxi::notify_prefs::update(|prefs| prefs.corner = corner);
                     this.custom_notify_settings_changed(cx);
                     this.notify_corner_preview(Some(corner), cx);
                     cx.notify();

@@ -8,10 +8,10 @@
 //! box adds the chosen amount the same way, so it gets the same Undo.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{accent, bg_canvas, bg_subtle, text_muted, warning};
 use super::paid_reaction_state::PaidBox;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -20,18 +20,18 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::connect::PaidAddError;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::paid_reaction::{
+use oxi::connect::PaidAddError;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::paid_reaction::{
     DEFAULT_AMOUNT, PaidSender, QUICK_AMOUNT, SLIDER_STEPS, amount_for_step, step_for_amount,
 };
-use quill::premium_hub::group_digits;
-use quill::state::unix_ms_now;
+use oxi::premium_hub::group_digits;
+use oxi::state::unix_ms_now;
 use std::cell::Cell;
 use std::rc::Rc;
 
-impl QuillApp {
+impl OxiApp {
     /// Adds `stars` to the message's pending Star reaction. `Err` is the
     /// line saying why not (a refusal, or a request that could not go
     /// out): the caller shows it where the user is looking.
@@ -175,7 +175,7 @@ impl QuillApp {
             .and_then(|message| message.paid_reactors().iter().find(|r| r.is_me))
             .map_or(PaidSender::Regular, |mine| match mine.sender {
                 _ if mine.is_anonymous => PaidSender::Anonymous,
-                Some(quill::telegram::envelope::MessageSender::Chat { chat_id }) => {
+                Some(oxi::telegram::envelope::MessageSender::Chat { chat_id }) => {
                     PaidSender::Chat(chat_id)
                 }
                 _ => PaidSender::Regular,
@@ -325,13 +325,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_paid_reaction_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::PaidReaction, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::PaidReaction, |this, _, cx| {
                 this.close_paid_box(cx);
             });
         app.update(cx, |this, cx| {
@@ -429,7 +429,7 @@ impl QuillApp {
             {
                 let chosen = boxed.sender == PaidSender::Chat(*channel_id);
                 let channel_id = *channel_id;
-                let title = session.sender_label(quill::telegram::envelope::MessageSender::Chat {
+                let title = session.sender_label(oxi::telegram::envelope::MessageSender::Chat {
                     chat_id: channel_id,
                 });
                 body = body.child(
@@ -531,7 +531,7 @@ crate::ui::shell::register_dialogs! {
     PaidReaction => DialogSpec::new(
         3850,
         |app| app.paid_reaction.boxed.is_some(),
-        QuillApp::build_paid_reaction_dialog,
+        OxiApp::build_paid_reaction_dialog,
     )
     .close(|app, _, cx| app.close_paid_box(cx)),
 }

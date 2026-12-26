@@ -7,7 +7,7 @@
 //! keeps the call's key state to itself and offers only the asynchronous
 //! `encryptGroupCallData` / `decryptGroupCallData`, which `td_execute`
 //! refuses. So the media thread sends the request to the account's live
-//! client with an `@extra` of its own (`quill-e2e:<n>`) and waits for the
+//! client with an `@extra` of its own (`oxi-e2e:<n>`) and waits for the
 //! answer. The process-wide receive loop ([`crate::telegram::hub`]) hands
 //! any envelope carrying such an `@extra` to [`intercept`] first, so the
 //! answer reaches the waiting thread without passing through the UI's
@@ -31,7 +31,7 @@ use std::sync::mpsc::{self, RecvTimeoutError, SyncSender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-const EXTRA_PREFIX: &str = "quill-e2e:";
+const EXTRA_PREFIX: &str = "oxi-e2e:";
 
 /// How long a media thread waits for one frame's answer before it drops
 /// the frame. TDLib answers within a millisecond when it is not busy; a
@@ -151,7 +151,7 @@ impl TdCryptoLink {
             Ok(Some(body)) if body.contains("\"ok\"")
         );
         if !ok {
-            eprintln!("quill: TDLib refused the {REQUEST_LOG_TAG} log level {level}");
+            eprintln!("oxi: TDLib refused the {REQUEST_LOG_TAG} log level {level}");
         }
     }
 

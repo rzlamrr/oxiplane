@@ -4,18 +4,18 @@
 //! (`info/profile/info_profile_actions.cpp:2993-3209`).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::pressable::action_row;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::{TestSupportExt, *};
-use quill::bot_profile::{PrivacyTarget, find_command, privacy_target};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::ChatKind;
+use oxi::bot_profile::{PrivacyTarget, find_command, privacy_target};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::ChatKind;
 
-impl QuillApp {
+impl OxiApp {
     /// The listed private chat with `user_id`, if there is one.
     pub(in crate::ui) fn listed_private_chat(&self, user_id: i64) -> Option<ChatId> {
         self.session()?

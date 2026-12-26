@@ -7,10 +7,10 @@
 
 use super::demo::seed_ready_chats_session;
 use super::screenshot_demo::{DemoSpec, register_demos};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::local_time::{civil_local, now_unix};
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::local_time::{civil_local, now_unix};
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -92,6 +92,6 @@ fn seed(sink: Arc<MemorySink>, today: &[i64]) -> Session {
         entries.join(",")
     ));
     session.users_state.contacts =
-        quill::state::fetch::Fetch::Ready(vec![ADA, GRACE, ALAN, KATHERINE, LINUS]);
+        oxi::state::fetch::Fetch::Ready(vec![ADA, GRACE, ALAN, KATHERINE, LINUS]);
     session
 }

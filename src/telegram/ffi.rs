@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use thiserror::Error;
 
-const ENV_PATH: &str = "QUILL_TDJSON_PATH";
+const ENV_PATH: &str = "OXI_TDJSON_PATH";
 
 /// Verbosity ceiling for TDLib's native logging. Matches the callback's
 /// max_verbosity in `install_redacted_log`; the stream itself is emptied
@@ -255,7 +255,7 @@ impl TdJson {
 
     /// Copy the received C string before the next `td_receive`/`td_execute` call.
     pub fn receive(&self, timeout: f64) -> Option<String> {
-        // SAFETY: `td_receive` takes a plain timeout; Quill calls it from one
+        // SAFETY: `td_receive` takes a plain timeout; Oxiplane calls it from one
         // receive thread at a time, as TDLib requires.
         let ptr = unsafe { (self.receive)(timeout) };
         if ptr.is_null() {
@@ -361,20 +361,20 @@ mod tests {
     }
 
     /// Synthetic canary, never a real credential.
-    const LOG_CANARY: &str = "QUILL_CANARY_7f3a9c2e5b1d4a6f";
+    const LOG_CANARY: &str = "OXI_CANARY_7f3a9c2e5b1d4a6f";
 
     /// Exercises the REAL native log stream (stderr), not just the callback.
     /// Re-execs the test binary as a child so the child's stderr can be
     /// captured; skips gracefully when no tdjson library is present.
     #[test]
     fn native_log_stream_swallows_canary() {
-        if let Ok(mode) = std::env::var("QUILL_TEST_NATIVE_LOG_CHILD") {
+        if let Ok(mode) = std::env::var("OXI_TEST_NATIVE_LOG_CHILD") {
             native_log_child_main(&mode);
         }
         let exe = std::env::current_exe().expect("test executable");
         for mode in ["control", "secured"] {
             let out = std::process::Command::new(&exe)
-                .env("QUILL_TEST_NATIVE_LOG_CHILD", mode)
+                .env("OXI_TEST_NATIVE_LOG_CHILD", mode)
                 .args([
                     "--exact",
                     "telegram::ffi::tests::native_log_stream_swallows_canary",
@@ -385,7 +385,7 @@ mod tests {
                 .output()
                 .expect("spawn child test");
             let stderr = String::from_utf8_lossy(&out.stderr);
-            if stderr.contains("QUILL_TEST_NO_TDJSON") {
+            if stderr.contains("OXI_TEST_NO_TDJSON") {
                 eprintln!("skipping native log stream test: no tdjson library");
                 return;
             }
@@ -415,14 +415,14 @@ mod tests {
         let api = match TdJson::load_default() {
             Ok(api) => api,
             Err(_) => {
-                eprintln!("QUILL_TEST_NO_TDJSON");
+                eprintln!("OXI_TEST_NO_TDJSON");
                 std::process::exit(0);
             }
         };
         if mode == "secured" {
             // The exact sequence TdHub::shared runs.
             if api.secure_native_logging().is_err() {
-                eprintln!("QUILL_TEST_SETUP_FAILED");
+                eprintln!("OXI_TEST_SETUP_FAILED");
                 std::process::exit(2);
             }
             api.install_redacted_log(MAX_NATIVE_LOG_VERBOSITY);

@@ -6,15 +6,15 @@
 
 use super::bars::menu_card;
 use super::{Panel, StoryEditor, load_photo};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::media_panel::PanelTab;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::story_scene::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::story_scene::{
     EntryNumber, ImageItem, ItemKind, LinkItem, PillStyle, ReactionId, ReactionItem,
 };
 
@@ -34,7 +34,7 @@ fn chip(id: &'static str, label: String, cx: &App) -> Button {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Link, Location, Weather, Photo and Reaction, over the stickers.
     pub(super) fn story_editor_area_buttons(&self, cx: &mut Context<Self>) -> AnyElement {
         div()
@@ -188,7 +188,7 @@ impl QuillApp {
         } else {
             format!("https://{typed}")
         };
-        if quill::story_composer::StoryComposer::link_url_error(&url).is_some()
+        if oxi::story_composer::StoryComposer::link_url_error(&url).is_some()
             || url.trim_end_matches('/').ends_with("://")
         {
             self.set_note(StatusNote::error(tr(keys::STORIES_LINK_INVALID)));
@@ -342,7 +342,7 @@ impl StoryEditor {
         let file = super::paint::new_scene_file(&self.work_dir, "photo");
         let (w, h) = pixels.dimensions();
         let aspect = f64::from(h.max(1)) / f64::from(w.max(1));
-        let width = quill::story_scene::geometry::media_item_width(aspect);
+        let width = oxi::story_scene::geometry::media_item_width(aspect);
         self.add_centered(
             ItemKind::Image(ImageItem { file: file.clone() }),
             aspect,

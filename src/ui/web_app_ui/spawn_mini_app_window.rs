@@ -3,16 +3,16 @@
 use super::helper_pipe::{HelperWriter, Line, read_bounded_line};
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn spawn_mini_app_window(
         &mut self,
         launch: WebAppLaunch,
-        window: Option<quill::ids::ChatId>,
+        window: Option<oxi::ids::ChatId>,
         cx: &mut Context<Self>,
     ) {
-        // An app whose URL lands while Quill is locked (asked for just
+        // An app whose URL lands while Oxiplane is locked (asked for just
         // before the lock) is refused: the helper window would show it,
         // usable, over the lock. TDLib closes the launch.
         if self.refused_while_locked() {
@@ -21,7 +21,7 @@ impl QuillApp {
         }
         let Some(path) = helper_path() else {
             self.set_status_note(
-                StatusNote::silent(tr(keys::Q_MEDIA_THE_MINI_APP_WINDOW_QUILL_2)),
+                StatusNote::silent(tr(keys::Q_MEDIA_THE_MINI_APP_WINDOW_OXI_2)),
                 cx,
             );
             self.close_refused_launch(launch.launch_id);
@@ -34,9 +34,9 @@ impl QuillApp {
             .arg(&launch.bot_name)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            // The helper is quiet unless `QUILL_WEBVIEW_DEBUG` is set, in
-            // which case its trace goes to Quill's stderr.
-            .stderr(if std::env::var_os("QUILL_WEBVIEW_DEBUG").is_some() {
+            // The helper is quiet unless `OXI_WEBVIEW_DEBUG` is set, in
+            // which case its trace goes to Oxiplane's stderr.
+            .stderr(if std::env::var_os("OXI_WEBVIEW_DEBUG").is_some() {
                 Stdio::inherit()
             } else {
                 Stdio::null()
@@ -49,7 +49,7 @@ impl QuillApp {
             .arg("--data-id")
             .arg(data_store_id(&account, launch.bot_user_id));
         // No console window flashes up next to the mini app on Windows.
-        quill::media_tools::NoConsole::no_console(&mut command);
+        oxi::media_tools::NoConsole::no_console(&mut command);
         let mut child = match command.spawn() {
             Ok(child) => child,
             Err(_) => {
@@ -67,10 +67,10 @@ impl QuillApp {
             return;
         };
         let (sender, events) = mpsc::channel();
-        quill::thread_guard::spawn_guarded("quill-webview-reader", move || {
+        oxi::thread_guard::spawn_guarded("oxi-webview-reader", move || {
             let mut reader = std::io::BufReader::new(stdout);
             // A message at the IPC limit can grow when JSON-escaped.
-            let cap = quill_webview_protocol::MAX_IPC_MESSAGE_BYTES * 4;
+            let cap = oxi_webview_protocol::MAX_IPC_MESSAGE_BYTES * 4;
             let mut logged_too_long = false;
             loop {
                 let line = match read_bounded_line(&mut reader, cap) {
@@ -92,11 +92,11 @@ impl QuillApp {
                     if sender.send(event).is_err() {
                         break;
                     }
-                    quill::wake::MINI_APPS.poke();
+                    oxi::wake::MINI_APPS.poke();
                 }
             }
             let _ = sender.send(HelperEvent::Closed);
-            quill::wake::MINI_APPS.poke();
+            oxi::wake::MINI_APPS.poke();
         })
         .ok();
         let in_attachment_menu = self.session().is_some_and(|session| {
@@ -112,7 +112,7 @@ impl QuillApp {
             .and_then(|session| session.bots.bot_info.get(&launch.bot_user_id))
             .and_then(|info| info.as_ref())
             .map(|info| info.privacy_policy_url.clone())
-            .filter(|url| quill::text::openable_http_url(url));
+            .filter(|url| oxi::text::openable_http_url(url));
         // A launch that lands while another app is open replaces it: the
         // old helper quits and TDLib hears `closeWebApp` for its launch,
         // as the window's own close does.
@@ -120,7 +120,7 @@ impl QuillApp {
         self.mini_apps.window = Some(MiniAppWindow {
             child: Some(child),
             writer: HelperWriter::spawn(stdin),
-            helper: launch_flow::HelperState::starting(quill::clock::Instant::now()),
+            helper: launch_flow::HelperState::starting(oxi::clock::Instant::now()),
             events,
             launch,
             theme: theme_params(cx),
@@ -176,7 +176,7 @@ impl QuillApp {
     /// removed after (`account_data::forget_after_helper`).
     pub(in crate::ui) fn close_mini_app_for_forget(
         &mut self,
-        account: &quill::ids::AccountKey,
+        account: &oxi::ids::AccountKey,
     ) -> Option<std::sync::mpsc::Receiver<()>> {
         if self.current_account().as_ref() != Some(account) {
             return None;
@@ -365,7 +365,7 @@ impl QuillApp {
     pub(super) fn end_lost_data_sends(&mut self, cx: &mut Context<Self>) {
         let lost = {
             let session = self.session();
-            let out = |request: &quill::ids::RequestId| {
+            let out = |request: &oxi::ids::RequestId| {
                 session.is_some_and(|session| session.requests.get(*request).is_some())
             };
             let (_, lost): (Vec<_>, Vec<_>) = self
@@ -392,7 +392,7 @@ impl QuillApp {
     fn found_web_app_answer(
         &mut self,
         then: PendingOpen,
-        result: Result<quill::telegram::envelope::FoundWebApp, String>,
+        result: Result<oxi::telegram::envelope::FoundWebApp, String>,
         cx: &mut Context<Self>,
     ) {
         match result {
@@ -567,7 +567,7 @@ impl QuillApp {
             cx.notify();
             return;
         }
-        if !quill::text::openable_http_url(url) {
+        if !oxi::text::openable_http_url(url) {
             return;
         }
         let link = LinkTarget::Url {

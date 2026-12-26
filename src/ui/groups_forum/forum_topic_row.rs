@@ -14,10 +14,10 @@ use crate::ui::chat_row::{
 };
 use crate::ui::chatlist_style::chat_list_preview_line_layered;
 use crate::ui::pressable::PressableDiv;
-use quill::lang::{keys, tr_with};
-use quill::state::TopicBadge;
+use oxi::lang::{keys, tr_with};
+use oxi::state::TopicBadge;
 
-impl QuillApp {
+impl OxiApp {
     /// The row of `topic` in the topic list of the forum `chat_id`.
     pub(in crate::ui) fn forum_topic_row(
         &self,
@@ -60,7 +60,7 @@ impl QuillApp {
         let stamp = topic
             .last_message
             .as_ref()
-            .and_then(|last| quill::local_time::list_stamp(last.date));
+            .and_then(|last| oxi::local_time::list_stamp(last.date));
         let badges = row_badges(
             ("forum-topic-unread", topic_id as u64).into(),
             topic.is_pinned,
@@ -83,7 +83,7 @@ impl QuillApp {
         };
         // A sender before a right-to-left preview is one line with it, as
         // on a chat row (`chat_list_preview_line_layered`).
-        let combine_prefix = sender.is_some() && quill::text::has_rtl_text(&preview);
+        let combine_prefix = sender.is_some() && oxi::text::has_rtl_text(&preview);
         let menu = self.forum_topic_menu(chat_id, topic, cx);
         div()
             .id(("forum-topic-row", topic_id as u64))
@@ -242,7 +242,7 @@ fn unread_indicator(badge: TopicBadge, has_mentions: bool) -> Option<(i32, bool)
 #[cfg(test)]
 mod tests {
     use super::unread_indicator;
-    use quill::state::TopicBadge;
+    use oxi::state::TopicBadge;
 
     #[test]
     fn a_single_mention_is_carried_by_the_mention_mark() {

@@ -1,6 +1,6 @@
 //! The links a widget may open. The sandbox already checks every
 //! `openLink` and `openTelegramLink` (an `https://` URL of at most 256
-//! characters whose host is, or is not, Telegram's), and Quill checks the
+//! characters whose host is, or is not, Telegram's), and Oxiplane checks the
 //! URL again before it shows the confirm box or opens anything, so a fault
 //! in the sandbox can't hand the OS another scheme or a disguised host.
 
@@ -17,7 +17,7 @@ const TELEGRAM_HOSTS: [&str; 3] = ["t.me", "telegram.me", "telegram.dog"];
 pub enum LinkKind {
     /// `openLink`: a web page, opened in the browser after a confirm.
     Web,
-    /// `openTelegramLink`: a t.me link, opened inside Quill.
+    /// `openTelegramLink`: a t.me link, opened inside Oxiplane.
     Telegram,
 }
 

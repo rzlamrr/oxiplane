@@ -1,16 +1,16 @@
 //! UI tests for the message menu's item rows, over the `ready-item-menus`
 //! demo (gpui-kit's test support needs the `demo-capture` feature).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::message_menu_ui::item_rows::inject_menu_facts;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
-use quill::composer::ReplyItem;
-use quill::ids::{ChatId, MessageId};
+use oxi::composer::ReplyItem;
+use oxi::ids::{ChatId, MessageId};
 
 const GROUP: ChatId = ChatId(-2003);
 const CHANNEL: ChatId = ChatId(-1002000000002);
@@ -19,14 +19,14 @@ const CHECKLIST: i64 = 21;
 const CONTACT: MessageId = MessageId(22);
 const POST: MessageId = MessageId(30);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -36,10 +36,10 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -53,7 +53,7 @@ fn frames(cx: &mut VisualTestContext) {
 }
 
 /// What TDLib would answer for the message the menu opens on.
-fn facts(app: &Entity<QuillApp>, cx: &mut VisualTestContext, mode: &str) {
+fn facts(app: &Entity<OxiApp>, cx: &mut VisualTestContext, mode: &str) {
     app.update(cx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             inject_menu_facts(session, mode);
@@ -63,7 +63,7 @@ fn facts(app: &Entity<QuillApp>, cx: &mut VisualTestContext, mode: &str) {
     frames(cx);
 }
 
-fn open_chat(app: &Entity<QuillApp>, cx: &mut VisualTestContext, chat: ChatId) {
+fn open_chat(app: &Entity<OxiApp>, cx: &mut VisualTestContext, chat: ChatId) {
     app.update(cx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.open_chat(chat);
@@ -73,11 +73,11 @@ fn open_chat(app: &Entity<QuillApp>, cx: &mut VisualTestContext, chat: ChatId) {
     frames(cx);
 }
 
-fn menu_item(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> ReplyItem {
+fn menu_item(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> ReplyItem {
     app.read_with(cx, |app, _| app.message_ui.menu.item())
 }
 
-fn menu_open(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> bool {
+fn menu_open(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> bool {
     app.read_with(cx, |app, _| app.message_ui.menu.is_open())
 }
 
@@ -90,14 +90,14 @@ fn click(cx: &mut VisualTestContext, id: &'static str) {
     frames(cx);
 }
 
-fn reply_item(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<ReplyItem> {
+fn reply_item(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<ReplyItem> {
     app.read_with(cx, |app, _| {
         app.chat_ui.reply().map(|reply| reply.item.clone())
     })
 }
 
 fn open_menu_on(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     cx: &mut VisualTestContext,
     chat: ChatId,
     message: MessageId,
@@ -182,7 +182,7 @@ fn an_option_that_cannot_be_deleted_has_no_delete_row(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_reply_to_a_vanished_task_becomes_a_plain_reply(cx: &mut TestAppContext) {
-    use quill::composer::ComposerReplyTo;
+    use oxi::composer::ComposerReplyTo;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -205,7 +205,7 @@ fn a_reply_to_a_vanished_task_becomes_a_plain_reply(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_reply_to_an_existing_task_keeps_it(cx: &mut TestAppContext) {
-    use quill::composer::ComposerReplyTo;
+    use oxi::composer::ComposerReplyTo;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
@@ -262,7 +262,7 @@ fn the_reply_bar_shows_the_task_text(cx: &mut TestAppContext) {
             .session()?
             .reply_target(reply.chat_id, reply.message_id)?
             .clone();
-        quill::composer::reply_item::item_text(&message.content, &reply.item)
+        oxi::composer::reply_item::item_text(&message.content, &reply.item)
     });
     assert_eq!(text.as_deref(), Some("Snacks"));
 }
@@ -324,8 +324,8 @@ fn the_author_row_waits_for_the_answer_and_hides_on_failure(cx: &mut TestAppCont
             .as_mut()
             .and_then(|session| session.messages.message_audience.as_mut())
         {
-            audience.author = quill::state::Audience::Loading {
-                request: quill::ids::RequestId(1),
+            audience.author = oxi::state::Audience::Loading {
+                request: oxi::ids::RequestId(1),
             };
         }
     });
@@ -338,7 +338,7 @@ fn the_author_row_waits_for_the_answer_and_hides_on_failure(cx: &mut TestAppCont
             .as_mut()
             .and_then(|session| session.messages.message_audience.as_mut())
         {
-            audience.author = quill::state::Audience::Failed;
+            audience.author = oxi::state::Audience::Failed;
         }
     });
     frames(vcx);

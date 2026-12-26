@@ -45,7 +45,7 @@ fn copyable_phone(raw: &str) -> String {
     format!("+{digits}")
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The details card of a user profile: bio, phone, username, link,
     /// birthday, personal channel and the private note. Rows copy their
     /// value on tap and in the right-click menu; the birthday and personal
@@ -167,7 +167,7 @@ impl QuillApp {
                 hint: true,
                 extra_copy: None,
             }),
-            None if !is_self && quill::profile_forms::can_suggest_birthday(session, user_id) => {
+            None if !is_self && oxi::profile_forms::can_suggest_birthday(session, user_id) => {
                 rows.push(DetailRow {
                     id: "info-birthday",
                     value: tr(keys::Q_PEOPLE_SUGGEST_BIRTHDAY).into(),
@@ -188,7 +188,7 @@ impl QuillApp {
                 let subscribers = session
                     .group_member_counts(chat)
                     .map_or(0, |(members, _)| members);
-                quill::personal_channel::card(&chat.title, subscribers, chat.last_preview())
+                oxi::personal_channel::card(&chat.title, subscribers, chat.last_preview())
             });
         match personal_card {
             Some(card) => rows.push(DetailRow {
@@ -251,7 +251,7 @@ impl QuillApp {
                 extra_copy: None,
             });
         }
-        if let Some(id) = quill::oxi::options::user_id_text(user_id) {
+        if let Some(id) = oxi::oxi::options::user_id_text(user_id) {
             rows.push(DetailRow {
                 id: "info-peer-id",
                 value: id.clone(),
@@ -276,7 +276,7 @@ impl QuillApp {
         // tdesktop `AddQrButton`: on the username row, or on your own
         // number when you have no username.
         let qr_row = self
-            .qr_eligible(quill::peer_qr::state::QrPeer::User(user_id))
+            .qr_eligible(oxi::peer_qr::state::QrPeer::User(user_id))
             .then_some(if user.username.is_empty() {
                 "info-phone"
             } else {
@@ -356,7 +356,7 @@ impl QuillApp {
                                 "info-qr",
                                 cx.listener(move |this, _, _, cx| {
                                     this.open_peer_qr_box(
-                                        quill::peer_qr::state::QrPeer::User(user_id),
+                                        oxi::peer_qr::state::QrPeer::User(user_id),
                                         cx,
                                     );
                                 }),

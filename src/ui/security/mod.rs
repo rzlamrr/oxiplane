@@ -1,9 +1,9 @@
 //! security.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::demo::{demo_sessions, demo_storage_stats, demo_websites};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::settings_window::rows::{danger_row, group};
 use crate::ui::status_note::StatusNote;
@@ -16,26 +16,26 @@ use gpui_kit::component::table::{Table, TableBody, TableRow};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::key_fingerprint;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::fetch::Fetch;
-use quill::telegram::envelope::{
+use oxi::key_fingerprint;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::fetch::Fetch;
+use oxi::telegram::envelope::{
     ParsedSecretChat, ParsedSession, ParsedWebsite, PasswordState, SessionKind,
 };
 use std::cell::Cell;
 use std::rc::Rc;
 use zeroize::Zeroize;
-impl QuillApp {
+impl OxiApp {
     /// kit Phase 2 (redo): two-step verification hosted in a kit `Dialog`
     /// via `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(super) fn build_twofa_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::TwoFa, |this, window, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::TwoFa, |this, window, cx| {
                 this.close_twofa(window, cx);
             });
         app.update(cx, |this, cx| {
@@ -497,8 +497,8 @@ impl QuillApp {
     /// fetch of the authoritative `passwordState` (cached state reused,
     /// in-flight fetch deduped). Demo: the fixture is already injected.
     pub(super) fn open_twofa(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Security,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Security,
         ) {
             return;
         }
@@ -533,8 +533,8 @@ impl QuillApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Security,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Security,
         ) {
             return;
         }
@@ -552,12 +552,12 @@ impl QuillApp {
     /// the authoritative `getActiveSessions` answer (cached state reused,
     /// in-flight fetch deduped). Demo: the fixture is already injected.
     pub(super) fn open_sessions(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Settings,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Settings,
         ) {
             return;
         }
-        self.open_settings(Some(quill::settings_catalog::Page::Devices), cx);
+        self.open_settings(Some(oxi::settings_catalog::Page::Devices), cx);
         self.fetch_sessions();
         cx.notify();
     }
@@ -575,7 +575,7 @@ impl QuillApp {
         } else if let Some(demo) = self.demo_session.as_mut() {
             let ttl = &mut demo.settings.privacy_data.inactive_session_ttl;
             if ttl.value().is_none() {
-                *ttl = quill::state::saves::Optimistic::Ready(180);
+                *ttl = oxi::state::saves::Optimistic::Ready(180);
             }
         }
     }
@@ -817,14 +817,14 @@ crate::ui::shell::register_dialogs! {
     Websites => DialogSpec::new(
         600,
         |app| app.privacy.websites.is_open(),
-        QuillApp::build_websites_dialog,
+        OxiApp::build_websites_dialog,
     )
     .close(|app, _, cx| app.close_websites(cx)),
 
     TwoFa => DialogSpec::new(
         800,
         |app| app.twofa.is_open(),
-        QuillApp::build_twofa_dialog,
+        OxiApp::build_twofa_dialog,
     )
 
     .close(|app, window, cx| app.close_twofa(window, cx)),

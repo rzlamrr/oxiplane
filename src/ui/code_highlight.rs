@@ -7,11 +7,11 @@
 //! Tokenizing is the kit's syntect highlighter (`gpui_component::highlighter`,
 //! pure Rust `fancy-regex`, syntaxes loaded once on first use). Its highlight
 //! names fold into the eight slots tdesktop colors (`SyntaxHighlightColors`),
-//! and the slots take their colors from Quill's theme tokens when the block
+//! and the slots take their colors from Oxiplane's theme tokens when the block
 //! draws, so a theme change recolors cached spans without tokenizing again.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme;
 use gpui_kit::component::highlighter::capture_names;
 use gpui_kit::{Context, HighlightStyle, Hsla, Rgba, StyledText, Task};
@@ -319,7 +319,7 @@ pub(crate) fn ready(language: &str, text: &str) -> Option<Arc<[Span]>> {
 /// window to draw again. The text does not change size, so nothing is
 /// measured again. The task lives in the cache entry; a tokenizer that
 /// panics leaves a `Failed` entry, so the block is plain on purpose.
-pub(crate) fn start(job: Job, cx: &mut Context<QuillApp>) {
+pub(crate) fn start(job: Job, cx: &mut Context<OxiApp>) {
     let Job {
         key,
         language,
@@ -363,12 +363,12 @@ impl Token {
 
 /// The slot colors on the code block's background, each held to WCAG AA
 /// there, in [`Token::ALL`] order. Slots take tdesktop's chart palette
-/// (`quill::stat_chart::ColorKey`: red punctuation, literals and operators,
-/// orange strings, blue keywords, purple class names). Comments are Quill's
+/// (`oxi::stat_chart::ColorKey`: red punctuation, literals and operators,
+/// orange strings, blue keywords, purple class names). Comments are Oxiplane's
 /// muted text instead of tdesktop's light blue: held to AA, the two blues
 /// come out the same color on a light background.
 pub(crate) fn palette(background: Rgba) -> [Rgba; 8] {
-    use quill::stat_chart::ColorKey;
+    use oxi::stat_chart::ColorKey;
     let background_hex = rgb_hex(background);
     Token::ALL.map(|token| {
         let base = match token {
@@ -379,10 +379,10 @@ pub(crate) fn palette(background: Rgba) -> [Rgba; 8] {
             Token::Type => ColorKey::Purple.rgb(),
             Token::Inserted => ColorKey::Green.rgb(),
         };
-        gpui_kit::rgb(quill::theme_colorize::readable(
+        gpui_kit::rgb(oxi::theme_colorize::readable(
             base,
             background_hex,
-            quill::theme_colorize::WCAG_AA,
+            oxi::theme_colorize::WCAG_AA,
         ))
     })
 }
@@ -553,7 +553,7 @@ mod tests {
     }
 
     fn each_mode(check: impl Fn()) {
-        use quill::app_theme::BuiltinTheme;
+        use oxi::app_theme::BuiltinTheme;
         crate::ui::chat_theme::set_dark_for_test(true);
         check();
         crate::ui::chat_theme::set_dark_for_test(false);
@@ -572,8 +572,8 @@ mod tests {
         each_mode(|| {
             let background = crate::ui::chat_theme::bg_code();
             for (token, color) in Token::ALL.iter().zip(palette(background)) {
-                let ratio = quill::theme_colorize::contrast(rgb_hex(color), rgb_hex(background));
-                assert!(ratio >= quill::theme_colorize::WCAG_AA, "{token:?} {ratio}");
+                let ratio = oxi::theme_colorize::contrast(rgb_hex(color), rgb_hex(background));
+                assert!(ratio >= oxi::theme_colorize::WCAG_AA, "{token:?} {ratio}");
             }
         });
     }

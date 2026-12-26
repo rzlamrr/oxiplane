@@ -17,7 +17,7 @@ pub(super) fn identity(row: &HistoryRow) -> Option<Identity> {
 }
 
 fn day_of(date: i32) -> i64 {
-    quill::local_time::civil_local(i64::from(date)).day_number()
+    oxi::local_time::civil_local(i64::from(date)).day_number()
 }
 
 /// What the rows above hand down to the next one.
@@ -68,7 +68,7 @@ pub(in crate::ui) struct RowBuild<'a> {
     pub(in crate::ui) is_secret: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Rows for `messages` (oldest first) under rows that hand down `seed`
     /// and above a row from `below` (`None`: the end of the list). Returns
     /// the rows and what they hand down.
@@ -94,11 +94,11 @@ impl QuillApp {
             divider_placed |= first;
             first
         };
-        let groups = quill::album::group_media_albums(
+        let groups = oxi::album::group_media_albums(
             &messages,
             |message| message.media_album_id,
             |message| message.is_outgoing,
-            |message| quill::album::album_kind(&message.content),
+            |message| oxi::album::album_kind(&message.content),
         );
         let mut rows: Vec<HistoryRow> = Vec::with_capacity(groups.len());
         // Sender of each row (first item for albums): a run is consecutive
@@ -108,11 +108,11 @@ impl QuillApp {
         let identities: Vec<Identity> = groups
             .iter()
             .map(|group| match group {
-                quill::album::HistoryGroup::Album { messages, .. } => messages
+                oxi::album::HistoryGroup::Album { messages, .. } => messages
                     .first()
                     .map(|m| (m.is_outgoing, m.sender))
                     .unwrap_or((false, None)),
-                quill::album::HistoryGroup::Single(message) => {
+                oxi::album::HistoryGroup::Single(message) => {
                     (message.is_outgoing, message.sender)
                 }
             })
@@ -123,10 +123,10 @@ impl QuillApp {
         let spans: Vec<(Option<i64>, usize)> = groups
             .iter()
             .map(|group| match group {
-                quill::album::HistoryGroup::Album { album_id, messages } => {
+                oxi::album::HistoryGroup::Album { album_id, messages } => {
                     (Some(*album_id), messages.len())
                 }
-                quill::album::HistoryGroup::Single(_) => (None, 1),
+                oxi::album::HistoryGroup::Single(_) => (None, 1),
             })
             .collect();
         drop(groups);
@@ -141,15 +141,15 @@ impl QuillApp {
                 with_headers,
             }
         };
-        let now = quill::local_time::civil_local(quill::local_time::now_unix());
+        let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
         let mut day_label = |date: i32| {
             if date <= 0 {
                 return None;
             }
-            let civil = quill::local_time::civil_local(i64::from(date));
+            let civil = oxi::local_time::civil_local(i64::from(date));
             let day = civil.day_number();
             (previous_day.replace(day) != Some(day))
-                .then(|| quill::local_time::day_label(&civil, &now))
+                .then(|| oxi::local_time::day_label(&civil, &now))
         };
         for (index, (album, len)) in spans.into_iter().enumerate() {
             let next_same_sender = identities

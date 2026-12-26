@@ -8,7 +8,7 @@ use gpui_kit::KeptWindow;
 pub fn install_link_inbox(
     window: &mut gpui_kit::Window,
     cx: &mut gpui_kit::App,
-    view: &gpui_kit::Entity<super::QuillApp>,
+    view: &gpui_kit::Entity<super::OxiApp>,
 ) {
     let activated = view.downgrade();
     cx.on_app_lifecycle(move |phase, cx| {
@@ -17,11 +17,11 @@ pub fn install_link_inbox(
         }
     })
     .detach();
-    // However Quill quits (the tray's Quit, a close that quits, the menu,
-    // `quill --quit`), the tray icon goes first: a process that ends with
+    // However Oxiplane quits (the tray's Quit, a close that quits, the menu,
+    // `oxi --quit`), the tray icon goes first: a process that ends with
     // it up leaves a dead icon in the Windows notification area.
     cx.on_app_quit(|_| {
-        quill::tray::remove_tray();
+        oxi::tray::remove_tray();
         async {}
     })
     .detach();
@@ -31,24 +31,24 @@ pub fn install_link_inbox(
         let view = view.downgrade();
         let window_handle = window.window_handle();
         async move |cx| {
-            answer_wakes(cx, &quill::wake::LINKS, &quill::single_instance::UI, |cx| {
+            answer_wakes(cx, &oxi::wake::LINKS, &oxi::single_instance::UI, |cx| {
                 let alive = view
                     .update(cx, |this, _| {
                         if this.pending_deep_link.is_none()
-                            && let Some(link) = quill::deep_link_inbox::pop_link()
+                            && let Some(link) = oxi::deep_link_inbox::pop_link()
                         {
                             // From the OS: the main window of whichever
                             // account is on screen takes it.
                             this.queue_outside_link(link);
                         }
-                        if quill::deep_link_inbox::take_dropped() {
+                        if oxi::deep_link_inbox::take_dropped() {
                             this.set_note(crate::ui::status_note::StatusNote::error(
-                                quill::lang::tr(quill::lang::keys::Q_MISC_LINK_INBOX_FULL),
+                                oxi::lang::tr(oxi::lang::keys::Q_MISC_LINK_INBOX_FULL),
                             ));
                         }
                     })
                     .is_ok();
-                if alive && let Some(ask) = quill::deep_link_inbox::take_activation_ask() {
+                if alive && let Some(ask) = oxi::deep_link_inbox::take_activation_ask() {
                     let target = cx.update(|cx| current_main_window(cx, window_handle));
                     if target
                         .update(cx, |_, window, cx| {
@@ -58,7 +58,7 @@ pub fn install_link_inbox(
                     {
                         // The main window is parked in the background or being
                         // recovered: the new window pokes the wake.
-                        quill::deep_link_inbox::keep_activation_ask(ask);
+                        oxi::deep_link_inbox::keep_activation_ask(ask);
                         cx.update(unpark_main_window);
                     }
                 }
@@ -79,8 +79,8 @@ pub fn install_link_inbox(
 /// first turn takes whatever came before.
 async fn answer_wakes(
     cx: &mut gpui_kit::AsyncApp,
-    signal: &'static quill::wake::Signal,
-    ui: &quill::single_instance::Heartbeat,
+    signal: &'static oxi::wake::Signal,
+    ui: &oxi::single_instance::Heartbeat,
     mut turn: impl FnMut(&mut gpui_kit::AsyncApp) -> bool,
 ) {
     let mut seen = signal.epoch();
@@ -94,7 +94,7 @@ async fn answer_wakes(
         // Asleep until a link, activation or quit request arrives (the OS
         // callback and the single-instance listener poke `signal`). A link
         // waiting behind another flow is not polled for: the deep-link pump
-        // pokes `signal` when it frees its slot (`QuillApp::pump_deep_link`).
+        // pokes `signal` when it frees its slot (`OxiApp::pump_deep_link`).
         // No timeout: every source pokes, and a poke that lands while `turn`
         // runs has moved the epoch past `seen`, so it ends this wait at once.
         signal.wait_since(seen).await;
@@ -160,14 +160,14 @@ enum MainWindowState {
     /// (`startup_failure::device_loss`) parks it.
     Parking,
     /// The OS window is gone and `kept` holds what it showed. A raise (the
-    /// tray's "Open Quill", a second launch, a link) opens a new window
+    /// tray's "Open Oxiplane", a second launch, a link) opens a new window
     /// around it ([`unpark_main_window`]).
     Parked {
         kept: KeptWindow,
         reopen: Reopen,
     },
     /// A new OS window is opening around what was kept. The task ends the
-    /// stage either way: the window is open, or Quill quits saying why.
+    /// stage either way: the window is open, or Oxiplane quits saying why.
     Unparking {
         _open: gpui_kit::Task<()>,
     },
@@ -226,7 +226,7 @@ pub(crate) fn begin_parking(cx: &mut gpui_kit::App) {
 }
 
 /// The main window's OS window closed to park: hold what it kept until a
-/// raise. A window that kept nothing cannot come back, so Quill quits
+/// raise. A window that kept nothing cannot come back, so Oxiplane quits
 /// rather than run on with no window and no way to show one.
 pub(crate) fn main_window_parked(kept: Option<KeptWindow>, reopen: Reopen, cx: &mut gpui_kit::App) {
     let Some(kept) = kept else {
@@ -239,8 +239,8 @@ pub(crate) fn main_window_parked(kept: Option<KeptWindow>, reopen: Reopen, cx: &
     }
     // A tray click or a launch that came while the window was closing
     // waits for the window: it can ask for it now.
-    quill::wake::CHROME.poke();
-    quill::wake::LINKS.poke();
+    oxi::wake::CHROME.poke();
+    oxi::wake::LINKS.poke();
 }
 
 /// Bring a parked main window back: open a new OS window around what the
@@ -279,15 +279,15 @@ fn main_window_unparked(opened: gpui_kit::Result<()>, cx: &mut gpui_kit::App) {
 }
 
 /// A tray action that found no main window to run in. A parked window
-/// comes back for "Open Quill" and "Lock"; the switches need no window, and
+/// comes back for "Open Oxiplane" and "Lock"; the switches need no window, and
 /// "Quit" quits unless an export would ask first, in the window. Returns
 /// whether the action is done; one that is not waits for the window.
 pub(crate) fn tray_action_without_window(
-    view: &gpui_kit::WeakEntity<super::QuillApp>,
-    action: quill::tray::TrayAction,
+    view: &gpui_kit::WeakEntity<super::OxiApp>,
+    action: oxi::tray::TrayAction,
     cx: &mut gpui_kit::App,
 ) -> bool {
-    use quill::tray::TrayAction;
+    use oxi::tray::TrayAction;
     if park_stage(cx) == ParkStage::Present {
         // Recovering from a lost GPU: the new window runs it.
         return false;
@@ -323,7 +323,7 @@ impl gpui_kit::Global for MainWindow {}
 pub fn attach_main_window(
     window: &mut gpui_kit::Window,
     cx: &mut gpui_kit::App,
-    view: &gpui_kit::Entity<super::QuillApp>,
+    view: &gpui_kit::Entity<super::OxiApp>,
 ) {
     note_main_window(window, cx);
     #[cfg(any(test, target_os = "windows", target_os = "linux"))]
@@ -335,18 +335,18 @@ pub fn attach_main_window(
         if let Ok(handle) = HasWindowHandle::window_handle(window)
             && let RawWindowHandle::Win32(handle) = handle.as_raw()
         {
-            quill::icon_badge::set_native_window(handle.hwnd.get());
+            oxi::icon_badge::set_native_window(handle.hwnd.get());
         }
     }
     view.update(cx, |this, _| {
         // "Show taskbar icon" off: the window starts out of the taskbar.
         this.apply_taskbar_icon(window);
         // Appearance › App icon on this window, the taskbar and the Dock.
-        quill::app_icon::attach(&*window);
+        oxi::app_icon::attach(&*window);
         super::appearance::apply_icons(&this.appearance);
         this.frame.forget_native_window();
     });
-    // The title-bar close button (`QuillApp::close_main_window`).
+    // The title-bar close button (`OxiApp::close_main_window`).
     window.on_window_should_close(cx, {
         let view = view.downgrade();
         move |window, cx| {
@@ -394,7 +394,7 @@ fn take_hide_after_full_screen(cx: &mut gpui_kit::App) -> bool {
 }
 
 /// macOS calls this for a Dock click, with windows showing or not: a main
-/// window hidden by [`super::QuillApp::close_main_window`] comes back.
+/// window hidden by [`super::OxiApp::close_main_window`] comes back.
 /// AppKit restores a minimized one itself.
 pub fn reopen_main_window(cx: &mut gpui_kit::App) {
     raise_main_window_if(super::window_control::is_hidden_on_mac, cx);
@@ -412,12 +412,12 @@ fn raise_main_window_if(hidden: impl FnOnce(&gpui_kit::Window) -> bool, cx: &mut
     }
 }
 
-/// Quill came forward by Cmd-Tab or a click on one of its windows, as in
+/// Oxiplane came forward by Cmd-Tab or a click on one of its windows, as in
 /// tdesktop's `applicationDidBecomeActive`: a main window the user closed
 /// comes back, unless a call takes the focus (`activateCurrentCall`) or a
 /// chat window is the last active window.
 fn main_window_on_activation(
-    view: &gpui_kit::WeakEntity<super::QuillApp>,
+    view: &gpui_kit::WeakEntity<super::OxiApp>,
     hidden: impl FnOnce(&gpui_kit::Window) -> bool,
     cx: &mut gpui_kit::App,
 ) {
@@ -512,18 +512,18 @@ fn hide_or_minimize(window: &mut gpui_kit::Window) {
     }
 }
 
-impl super::QuillApp {
+impl super::OxiApp {
     /// What the main window's close button and Close Window do
-    /// (`quill::tray::close_outcome`). Returns whether the window closes.
+    /// (`oxi::tray::close_outcome`). Returns whether the window closes.
     pub fn close_main_window(
         &mut self,
         window: &mut gpui_kit::Window,
         cx: &mut gpui_kit::Context<Self>,
     ) -> bool {
-        use quill::tray::{CloseOutcome, WindowAway, close_outcome};
+        use oxi::tray::{CloseOutcome, WindowAway, close_outcome};
         match close_outcome(
             self.run_in_background(),
-            quill::tray::tray_available(),
+            oxi::tray::tray_available(),
             cfg!(target_os = "macos"),
             super::window_control::away(window),
             self.signed_in(),
@@ -561,7 +561,7 @@ impl super::QuillApp {
         self.session().is_some_and(|session| {
             matches!(
                 session.auth,
-                quill::telegram::envelope::AuthorizationState::Ready
+                oxi::telegram::envelope::AuthorizationState::Ready
             )
         }) || !self.background.clients().is_empty()
     }

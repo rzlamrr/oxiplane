@@ -126,7 +126,7 @@ pub enum TransferGate {
 pub enum ResaleGate {
     Unavailable,
     Later(i32),
-    /// The listing is TON-only; Quill sets Star prices only.
+    /// The listing is TON-only; Oxiplane sets Star prices only.
     TonOnly,
     Ready,
 }

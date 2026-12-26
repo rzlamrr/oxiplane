@@ -2,32 +2,32 @@
 //! "when?" button open their boxes, and only the Saved Messages chat's
 //! info is the Saved Messages cover.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demos::profile_cover::{COVER_HIDDEN, COVER_ME, COVER_STORIES};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::navigation::NavigationAction;
 use crate::ui::profile_cover::{ShowOrPremium, ShowOrPremiumBox};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::InfoPanelTarget;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::InfoPanelTarget;
 
 fn new_app(
     cx: &mut TestAppContext,
     demo: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -55,7 +55,7 @@ fn click(vcx: &mut VisualTestContext, selector: &'static str) {
     frames(vcx);
 }
 
-fn dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
@@ -136,7 +136,7 @@ fn the_saved_messages_chat_info_is_the_saved_cover(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn only_the_saved_chat_turns_your_profile_into_saved_messages(cx: &mut TestAppContext) {
     let (app, _shell, mut vcx) = new_app(cx, "ready-info-cover-self");
-    let open = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let open = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session().and_then(|s| s.users_state.open_info_panel)
         })
@@ -192,7 +192,7 @@ fn others_have_no_pending_rating(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn the_show_box_settles_on_its_own_request(cx: &mut TestAppContext) {
     use crate::ui::profile_cover::ShowStage;
-    use quill::state::RequestPurpose;
+    use oxi::state::RequestPurpose;
     let (app, _shell, mut vcx) = new_app(cx, "ready-info-cover-last-seen");
     click(&mut vcx, "profile-cover-when");
     app.update_in(&mut vcx, |app, _, cx| {
@@ -222,11 +222,11 @@ fn reopening_the_show_box_keeps_a_change_in_flight(cx: &mut TestAppContext) {
     let (app, _shell, mut vcx) = new_app(cx, "ready-info-cover-last-seen");
     click(&mut vcx, "profile-cover-when");
     app.update_in(&mut vcx, |app, _, cx| {
-        let request = quill::ids::RequestId(41);
+        let request = oxi::ids::RequestId(41);
         if let Some(open) = app.profile_cover.show_or_premium.as_mut() {
             open.stage = ShowStage::Saving(request);
         }
-        let stage = |app: &QuillApp| app.profile_cover.show_or_premium.map(|open| open.stage);
+        let stage = |app: &OxiApp| app.profile_cover.show_or_premium.map(|open| open.stage);
         app.open_show_or_premium(ShowOrPremium::LastSeen, 7, cx);
         assert_eq!(stage(app), Some(ShowStage::Saving(request)), "same kind");
         app.open_show_or_premium(ShowOrPremium::ReadTime, 7, cx);

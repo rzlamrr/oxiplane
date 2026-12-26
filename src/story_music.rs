@@ -266,7 +266,7 @@ fn run(program: std::process::Command, args: &[String], media_secs: f64) -> Resu
         Ok(output) if output.status.success() => Ok(()),
         Ok(output) => {
             eprintln!(
-                "quill: story music ffmpeg failed: {}",
+                "oxi: story music ffmpeg failed: {}",
                 String::from_utf8_lossy(&output.stderr).trim()
             );
             Err(failed())
@@ -353,7 +353,7 @@ pub fn mix_dir() -> PathBuf {
     let stamp = crate::clock::SystemTime::now()
         .duration_since(crate::clock::UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos());
-    crate::scratch::temp_work_dir("quill-story-music").join(stamp.to_string())
+    crate::scratch::temp_work_dir("oxi-story-music").join(stamp.to_string())
 }
 
 #[cfg(test)]

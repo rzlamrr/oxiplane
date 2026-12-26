@@ -1,17 +1,17 @@
 //! Screenshot demo: a Premium account in a Russian-language channel, for
 //! the chat translate bar (click it to show the seeded English
-//! translations) and the header menu's Translate. `QUILL_DEMO_TRANSLATE`
+//! translations) and the header menu's Translate. `OXI_DEMO_TRANSLATE`
 //! is `hidden` for a chat whose bar the user hid (the ⋯ menu then offers
 //! Translate). Injected, no live Telegram.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::state::Translation;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::state::Translation;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 
 register_demos![
@@ -19,7 +19,7 @@ register_demos![
         "ready-chat-translate",
         "screenshot demo — translate an entire chat (Premium)"
     )
-    .setup(QuillApp::demo_chat_translate)
+    .setup(OxiApp::demo_chat_translate)
 ];
 
 const CHANNEL: i64 = 13;
@@ -60,30 +60,30 @@ const POSTS: [(&str, &str); 8] = [
     ),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn apply_translate_demo_appearance(&mut self, cx: &mut Context<Self>) {
-        let theme_override = match std::env::var("QUILL_DEMO_THEME").as_deref() {
-            Ok("light") => Some(quill::settings::ThemeChoice::Light),
-            Ok("dark") => Some(quill::settings::ThemeChoice::Dark),
+        let theme_override = match std::env::var("OXI_DEMO_THEME").as_deref() {
+            Ok("light") => Some(oxi::settings::ThemeChoice::Light),
+            Ok("dark") => Some(oxi::settings::ThemeChoice::Dark),
             _ => None,
         };
         let glass_on =
-            std::env::var("QUILL_DEMO_GLASSINESS").is_ok_and(|v| !v.is_empty() && v != "off");
-        let compact = std::env::var("QUILL_DEMO_DENSITY").as_deref() == Ok("compact");
-        let left_rail = std::env::var("QUILL_DEMO_FOLDER_RAIL").as_deref() == Ok("left");
+            std::env::var("OXI_DEMO_GLASSINESS").is_ok_and(|v| !v.is_empty() && v != "off");
+        let compact = std::env::var("OXI_DEMO_DENSITY").as_deref() == Ok("compact");
+        let left_rail = std::env::var("OXI_DEMO_FOLDER_RAIL").as_deref() == Ok("left");
         if theme_override.is_some() || glass_on || compact || left_rail {
             self.set_appearance(cx, |a| {
                 if let Some(theme) = theme_override {
                     a.theme = theme;
                 }
                 if glass_on {
-                    a.material = quill::glass::Material::Glass;
+                    a.material = oxi::glass::Material::Glass;
                 }
                 if compact {
-                    a.density = quill::density::Density::Compact;
+                    a.density = oxi::density::Density::Compact;
                 }
                 if left_rail {
-                    a.folder_tabs_view = quill::folder_icons::FolderTabsView::Left;
+                    a.folder_tabs_view = oxi::folder_icons::FolderTabsView::Left;
                 }
             });
         }
@@ -91,7 +91,7 @@ impl QuillApp {
 
     fn demo_chat_translate(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.apply_translate_demo_appearance(cx);
-        let mode = std::env::var("QUILL_DEMO_TRANSLATE").unwrap_or_default();
+        let mode = std::env::var("OXI_DEMO_TRANSLATE").unwrap_or_default();
         let hidden = mode == "hidden";
         let dyn_sink: Arc<dyn DiagnosticSink> = self.demo_ui.sink.clone();
         let Some(session) = self.demo_session.as_mut() else {
@@ -159,10 +159,10 @@ impl QuillApp {
                 ],
                 "is_full": true
             });
-            let (blocks, is_full) = quill::rich::parse_rich_message(&en_rich);
+            let (blocks, is_full) = oxi::rich::parse_rich_message(&en_rich);
             session.messages.translate.messages.insert(
                 (CHANNEL, 210, "en".to_string()),
-                Translation::DoneRich(quill::telegram::envelope::RichMessageContent {
+                Translation::DoneRich(oxi::telegram::envelope::RichMessageContent {
                     blocks,
                     is_full,
                     quote_texts: Default::default(),
@@ -178,16 +178,16 @@ impl QuillApp {
         }
         if hidden {
             self.preferences.translate.prefs.set_bar_hidden(
-                &quill::ids::AccountKey::primary(),
+                &oxi::ids::AccountKey::primary(),
                 CHANNEL,
                 true,
             );
         }
         // `box`: the translate box of the first post, as from its menu.
         if mode == "box" {
-            self.open_translate_message(ChatId(CHANNEL), quill::ids::MessageId(201), window, cx);
+            self.open_translate_message(ChatId(CHANNEL), oxi::ids::MessageId(201), window, cx);
         } else if mode == "rich-box" {
-            self.open_translate_message(ChatId(CHANNEL), quill::ids::MessageId(210), window, cx);
+            self.open_translate_message(ChatId(CHANNEL), oxi::ids::MessageId(210), window, cx);
         }
         cx.notify();
     }

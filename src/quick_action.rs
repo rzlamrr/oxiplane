@@ -30,7 +30,7 @@ pub enum QuickEffect {
 
 impl QuickAction {
     /// Radio order in settings. tdesktop shows Reply and React only; `None`
-    /// is a stored value there with no radio, and Quill matches that.
+    /// is a stored value there with no radio, and Oxiplane matches that.
     pub const ALL: [(QuickAction, Key); 2] = [
         (QuickAction::Reply, keys::Q_CHAT_REPLY),
         (QuickAction::React, keys::Q_LEFTOVERS_QUICK_ACTION_REACT),

@@ -1,23 +1,23 @@
 //! The open chat's header menu (the vertical ellipsis). Which entries show,
-//! and in which order, is decided in `quill::chat_header_menu`; this maps each
+//! and in which order, is decided in `oxi::chat_header_menu`; this maps each
 //! entry to its label and the existing flow it opens.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::navigation::NavigationAction;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::*;
-use quill::chat_header_menu::{HeaderEntry, HeaderFacts, header_entries};
-use quill::chatlist_menu::{ExitEntry, exit_entry};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::{ChannelMemberStatus, ChatKind};
-use quill::ton_wallet::WalletSurface;
+use oxi::chat_header_menu::{HeaderEntry, HeaderFacts, header_entries};
+use oxi::chatlist_menu::{ExitEntry, exit_entry};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatKind};
+use oxi::ton_wallet::WalletSurface;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn chat_navigation_menu(&self, cx: &mut Context<Self>) -> AnyElement {
         let session = self.session();
         let chat = session.and_then(|s| s.open_chat_id().and_then(|id| s.chats.get(&id.0)));
@@ -36,7 +36,7 @@ impl QuillApp {
             } else {
                 // tdesktop's "Auto-Delete" item: private chats, basic groups
                 // and supergroups/channels where the user can change info.
-                quill::auto_delete::can_edit_regular_ttl(quill::auto_delete::TtlFacts {
+                oxi::auto_delete::can_edit_regular_ttl(oxi::auto_delete::TtlFacts {
                     kind: &c.kind,
                     can_change_info: c.can_change_info(),
                 }) && c.supported()
@@ -115,7 +115,7 @@ impl QuillApp {
                     is_bot: private_user.is_some_and(|u| session.is_some_and(|s| s.is_bot_user(u))),
                     live,
                     can_post: c.can_post(),
-                    polls_allowed: quill::poll::chat_allows_polls(c.permissions.as_ref()),
+                    polls_allowed: oxi::poll::chat_allows_polls(c.permissions.as_ref()),
                     can_be_reported: c.can_be_reported && live,
                     can_get_statistics: supergroup_stats,
                     can_view_revenue,
@@ -228,9 +228,9 @@ impl QuillApp {
                 self.open_info_panel_target(InfoPanelTarget::Statistics(chat_id.0), window, cx);
             }
             HeaderEntry::Monetization => self.open_earn(
-                quill::earn::EarnPanel::Revenue {
-                    peer: quill::earn::EarnPeer::Chat(chat_id.0),
-                    screen: quill::earn::EarnScreen::Monetization,
+                oxi::earn::EarnPanel::Revenue {
+                    peer: oxi::earn::EarnPeer::Chat(chat_id.0),
+                    screen: oxi::earn::EarnScreen::Monetization,
                 },
                 window,
                 cx,

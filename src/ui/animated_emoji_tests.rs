@@ -6,21 +6,21 @@
 //! (its history, header and greeting) goes with it.
 
 use super::{message_emoji_media, play_head};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AnyWindowHandle, AppContext, Entity, RenderImage, TestAppContext, VisualTestContext, px, size,
 };
-use quill::animated_emoji::EmojiMedia;
-use quill::ids::{ChatId, MessageId};
-use quill::state::HistoryMessage;
-use quill::sticker_playback::FitzType;
-use quill::sticker_playback::player::DecodedFrames;
-use quill::telegram::envelope::MessageContent;
+use oxi::animated_emoji::EmojiMedia;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::HistoryMessage;
+use oxi::sticker_playback::FitzType;
+use oxi::sticker_playback::player::DecodedFrames;
+use oxi::telegram::envelope::MessageContent;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -37,14 +37,14 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-animated-emoji");
     let handle = cx.open_window(size(px(1000.), px(900.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         // A one-second clip: long enough to tap during a replay.
         for file in [HAND_FILE, CUSTOM_FILE] {
             view.read(cx).players.stickers.set_fixture(
@@ -57,7 +57,7 @@ fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
                 }),
             );
         }
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -68,7 +68,7 @@ fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 }
 
 /// Let the player draw what it was asked for, then draw the window again.
-fn settle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn settle(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for _ in 0..3 {
         frames(vcx);
         app.read_with(vcx, |app, _| app.players.stickers.settle());
@@ -79,7 +79,7 @@ fn settle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 
 /// Move the frozen player clock on by `by` in frame-sized steps, drawing
 /// and settling the player at each.
-fn play_frozen_for(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, by: Duration) {
+fn play_frozen_for(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, by: Duration) {
     let step = Duration::from_millis(50);
     let mut left = by;
     while !left.is_zero() {
@@ -91,7 +91,7 @@ fn play_frozen_for(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, by: Dura
     }
 }
 
-fn message(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64) -> HistoryMessage {
+fn message(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64) -> HistoryMessage {
     app.read_with(vcx, |app, _| {
         app.demo_session
             .as_ref()
@@ -140,7 +140,7 @@ fn a_lone_emoji_plays_once_and_a_tap_plays_it_again(cx: &mut TestAppContext) {
     });
     // Drawn for a second (30 frames at 30 fps), it played through. The
     // player's clock stands still and moves only by `skip`.
-    let done = |app: &QuillApp| {
+    let done = |app: &OxiApp| {
         app.players
             .stickers
             .head_progress(play_head(key, 0), HAND_FILE)
@@ -209,7 +209,7 @@ fn custom_emoji_messages_take_their_sizes(cx: &mut TestAppContext) {
 
 /// Let `seconds` pass a second at a time, drawing nothing: the player's
 /// clock and the executor's move together, and timers due fire.
-fn idle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, seconds: u64) {
+fn idle(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, seconds: u64) {
     for _ in 0..seconds {
         app.read_with(vcx, |app, _| {
             app.players.stickers.skip(Duration::from_secs(1));
@@ -219,20 +219,20 @@ fn idle(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, seconds: u64) {
     }
 }
 
-fn open_clips(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> usize {
+fn open_clips(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> usize {
     app.read_with(vcx, |app, _| app.players.stickers.engine().stats().clips)
 }
 
-fn hand_clips(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> usize {
+fn hand_clips(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> usize {
     app.read_with(vcx, |app, _| app.players.stickers.clips_of(HAND_FILE))
 }
 
 /// Every clip open at `first` (`Player::first_frames`) still is, with the
 /// frames it had: none closed and opened again.
 fn assert_still_open(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &VisualTestContext,
-    first: &[Option<quill::clock::Instant>],
+    first: &[Option<oxi::clock::Instant>],
 ) {
     let now = app.read_with(vcx, |app, _| app.players.stickers.first_frames());
     let gone: Vec<_> = first.iter().filter(|at| !now.contains(at)).collect();
@@ -240,7 +240,7 @@ fn assert_still_open(
 }
 
 /// One frame of the main window.
-fn main_frame(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn main_frame(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |_, cx| cx.notify());
     vcx.update(|window, cx| window.render_frame(cx));
 }
@@ -325,18 +325,18 @@ fn emoji_no_window_shows_close_and_free_their_frames_with_nothing_drawn(cx: &mut
 /// The demo chat moved to its own window (the main window leaves it),
 /// drawn there until its emoji play and rest.
 /// The demo session receives `json`.
-fn receive(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, json: &str) {
+fn receive(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, json: &str) {
     app.update(vcx, |app, _| {
-        let sink: Arc<dyn quill::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
+        let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
         let session = app.demo_session.as_mut().expect("the demo session");
         // `Session::apply` drops an envelope not newer than the last one.
         let seq = std::sync::atomic::AtomicU64::new(session.last_seq);
-        let owned = quill::telegram::client::copy_and_parse(json, &seq, &sink);
+        let owned = oxi::telegram::client::copy_and_parse(json, &seq, &sink);
         session.apply(owned.expect("the update parses"));
     });
 }
 
-fn chat_in_window(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> AnyWindowHandle {
+fn chat_in_window(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> AnyWindowHandle {
     let main = vcx.update(|window, _| window.window_handle());
     // Read: a window opens an unread chat at its read boundary, which the
     // demo's history of four messages does not reach.
@@ -437,7 +437,7 @@ fn a_chat_windows_emoji_close_with_it(cx: &mut TestAppContext) {
 }
 
 /// A chat in the demo's list other than the demo chat.
-fn other_chat(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> ChatId {
+fn other_chat(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> ChatId {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|session| {
@@ -452,7 +452,7 @@ fn other_chat(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> ChatId {
 }
 
 /// The main window opens `chat`.
-fn open_in_main(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) {
+fn open_in_main(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| app.select_listed_chat(chat, window, cx));
     });
@@ -461,7 +461,7 @@ fn open_in_main(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatI
 /// Where the lone emoji's play is: its head (position and length) and
 /// whether it counts as played.
 fn lone_emoji_play(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &VisualTestContext,
 ) -> (Option<(Duration, Duration)>, bool) {
     let key = (CHAT, FIRST_MESSAGE);
@@ -488,7 +488,7 @@ fn the_main_window_opening_a_chat_leaves_a_chat_windows_emoji_playing(cx: &mut T
     assert!(head.is_some() && played, "it plays in the window");
     // Still played, and its head where it was or further on (the window
     // may draw as the main window switches).
-    let went_on = |app: &Entity<QuillApp>, vcx: &VisualTestContext, what: &str| {
+    let went_on = |app: &Entity<OxiApp>, vcx: &VisualTestContext, what: &str| {
         let (now, played) = lone_emoji_play(app, vcx);
         let pos = |head: Option<(Duration, Duration)>| head.map(|(pos, _)| pos);
         assert!(
@@ -498,7 +498,7 @@ fn the_main_window_opening_a_chat_leaves_a_chat_windows_emoji_playing(cx: &mut T
     };
     // The lone emoji show only in the window (the main window's chat list
     // may show the custom ones too).
-    let hand_first = |app: &Entity<QuillApp>, vcx: &VisualTestContext| {
+    let hand_first = |app: &Entity<OxiApp>, vcx: &VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.players.stickers.first_frames_of(Some(HAND_FILE))
         })
@@ -563,7 +563,7 @@ fn the_chat_the_main_window_leaves_plays_again_and_closes_its_clips(cx: &mut Tes
 /// The demo chat in its own window and in the main window too, drawn in
 /// both: a comment thread shows in the main window while its discussion
 /// group has a window of its own (`select_chat_with` with `thread_switch`).
-fn chat_in_both_windows(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> AnyWindowHandle {
+fn chat_in_both_windows(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> AnyWindowHandle {
     let chat_window = chat_in_window(app, vcx);
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -646,16 +646,16 @@ fn one_second(edge: u32) -> DecodedFrames {
 }
 
 /// A TGS sticker of `file`, a custom emoji's when `custom_emoji_id` is set.
-fn sticker_item(file: i32, custom_emoji_id: Option<i64>) -> quill::telegram::envelope::StickerItem {
-    quill::telegram::envelope::StickerItem {
+fn sticker_item(file: i32, custom_emoji_id: Option<i64>) -> oxi::telegram::envelope::StickerItem {
+    oxi::telegram::envelope::StickerItem {
         custom_emoji_id,
         id: custom_emoji_id.unwrap_or(i64::from(file)),
         set_id: 0,
         emoji: "⭐".into(),
         width: 512,
         height: 512,
-        format: quill::telegram::envelope::StickerFormat::Tgs,
-        file_id: quill::ids::FileId(file),
+        format: oxi::telegram::envelope::StickerFormat::Tgs,
+        file_id: oxi::ids::FileId(file),
         thumb_file_id: None,
         thumb_width: 0,
         thumb_height: 0,
@@ -664,7 +664,7 @@ fn sticker_item(file: i32, custom_emoji_id: Option<i64>) -> quill::telegram::env
 }
 
 /// A chat in the list other than the demo chat and `other`.
-fn third_chat(app: &Entity<QuillApp>, vcx: &VisualTestContext, other: ChatId) -> ChatId {
+fn third_chat(app: &Entity<OxiApp>, vcx: &VisualTestContext, other: ChatId) -> ChatId {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|session| {
@@ -679,8 +679,8 @@ fn third_chat(app: &Entity<QuillApp>, vcx: &VisualTestContext, other: ChatId) ->
 }
 
 /// `chat` now has an animated emoji status, a one-second clip of its own.
-fn give_status(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId) {
-    use quill::telegram::envelope::ChatKind;
+fn give_status(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) {
+    use oxi::telegram::envelope::ChatKind;
     app.update(vcx, |app, _| {
         app.players
             .stickers
@@ -708,7 +708,7 @@ fn give_status(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat: ChatId
 
 /// Looping off, everything played from the start on the player's clock,
 /// which only the test moves.
-fn once_on_a_stopped_clock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn once_on_a_stopped_clock(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, _| {
         let session = app.demo_session.as_mut().expect("the demo session");
         session.settings.media_prefs.loop_animated_stickers = false;
@@ -719,7 +719,7 @@ fn once_on_a_stopped_clock(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) 
 }
 
 /// Two and a half seconds, a paint every 100 ms.
-fn play_on(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn play_on(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     for _ in 0..25 {
         app.read_with(vcx, |app, _| {
             app.players.stickers.skip(Duration::from_millis(100));
@@ -773,7 +773,7 @@ fn the_chat_lists_emoji_stay_at_rest_when_the_main_window_opens_a_chat(cx: &mut 
             STATUS_FILE,
         )])
         .collect();
-    let progress = |app: &Entity<QuillApp>, vcx: &VisualTestContext| {
+    let progress = |app: &Entity<OxiApp>, vcx: &VisualTestContext| {
         app.read_with(vcx, |app, _| {
             heads
                 .iter()
@@ -788,7 +788,7 @@ fn the_chat_lists_emoji_stay_at_rest_when_the_main_window_opens_a_chat(cx: &mut 
             .all(|head| head.is_some_and(|(pos, total)| pos >= total)),
         "played and at rest: {rested:?}"
     );
-    let clips = |app: &Entity<QuillApp>, vcx: &VisualTestContext, file| {
+    let clips = |app: &Entity<OxiApp>, vcx: &VisualTestContext, file| {
         app.read_with(vcx, |app, _| {
             app.players.stickers.first_frames_of(Some(file))
         })
@@ -804,7 +804,7 @@ fn the_chat_lists_emoji_stay_at_rest_when_the_main_window_opens_a_chat(cx: &mut 
         custom_at_switch.len() < custom_clips.len(),
         "the chat's own clips closed: {custom_clips:?} then {custom_at_switch:?}"
     );
-    let stayed = |app: &Entity<QuillApp>, vcx: &VisualTestContext, what: &str| {
+    let stayed = |app: &Entity<OxiApp>, vcx: &VisualTestContext, what: &str| {
         assert_eq!(progress(app, vcx), rested, "{what}: where they rested");
         assert_eq!(
             clips(app, vcx, STATUS_FILE),
@@ -859,8 +859,8 @@ fn an_empty_chats_greeting_closes_with_the_chat_and_plays_again(cx: &mut TestApp
     open_in_main(&app, &mut vcx, empty);
     once_on_a_stopped_clock(&app, &mut vcx);
     play_on(&app, &mut vcx);
-    let head = greeting_head(empty, quill::ids::FileId(GREETING_FILE));
-    let greeting = |app: &Entity<QuillApp>, vcx: &VisualTestContext| {
+    let head = greeting_head(empty, oxi::ids::FileId(GREETING_FILE));
+    let greeting = |app: &Entity<OxiApp>, vcx: &VisualTestContext| {
         app.read_with(vcx, |app, _| {
             let player = &app.players.stickers;
             (
@@ -901,7 +901,7 @@ fn the_headers_status_plays_again_on_return_and_the_rows_stays_at_rest(cx: &mut 
     play_on(&app, &mut vcx);
     let header = status_head(StatusSurface::Header, CHAT, STATUS_ID);
     let row = status_head(StatusSurface::ListRow, CHAT, STATUS_ID);
-    let progress = |app: &Entity<QuillApp>, vcx: &VisualTestContext| {
+    let progress = |app: &Entity<OxiApp>, vcx: &VisualTestContext| {
         app.read_with(vcx, |app, _| {
             let player = &app.players.stickers;
             [header, row].map(|head| player.head_progress(head, STATUS_FILE))

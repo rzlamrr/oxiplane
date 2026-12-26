@@ -121,7 +121,7 @@ struct DirectWriteState {
 
 impl DirectWriteTextSystem {
     pub(crate) fn new() -> Result<Self> {
-        Self::with_flag_font(quill_flag_font::FONT)
+        Self::with_flag_font(oxi_flag_font::FONT)
     }
 
     fn with_flag_font(flag_font: &'static [u8]) -> Result<Self> {
@@ -207,11 +207,11 @@ fn load_flag_font(
         let mut index = 0;
         let mut exists = BOOL(0);
         collection.FindFamilyName(
-            &HSTRING::from(quill_flag_font::FAMILY),
+            &HSTRING::from(oxi_flag_font::FAMILY),
             &mut index,
             &mut exists,
         )?;
-        anyhow::ensure!(exists.as_bool(), "no {} family", quill_flag_font::FAMILY);
+        anyhow::ensure!(exists.as_bool(), "no {} family", oxi_flag_font::FAMILY);
         Ok(collection)
     }
 }
@@ -634,17 +634,17 @@ impl DirectWriteState {
                     unit => unit,
                 }));
             // QUILL: subdivision flags are shaped as the flag font's stand-in
-            // (`quill_flag_font::stand_in`), which keeps every UTF-16 position.
+            // (`oxi_flag_font::stand_in`), which keeps every UTF-16 position.
             // Without the flag font the text stays as it is.
             let flags = match self.flag_font_collection {
-                Some(_) => quill_flag_font::flag_ranges(text),
+                Some(_) => oxi_flag_font::flag_ranges(text),
                 None => Vec::new(),
             };
             for range in &flags {
                 let (Some(before), Some(stand_in)) = (
                     text.get(..range.start),
                     text.get(range.clone())
-                        .and_then(quill_flag_font::stand_in),
+                        .and_then(oxi_flag_font::stand_in),
                 ) else {
                     continue;
                 };
@@ -766,7 +766,7 @@ impl DirectWriteState {
                     length: flag.encode_utf16().count() as u32,
                 };
                 text_layout.SetFontCollection(collection, text_range)?;
-                text_layout.SetFontFamilyName(&HSTRING::from(quill_flag_font::FAMILY), text_range)?;
+                text_layout.SetFontFamilyName(&HSTRING::from(oxi_flag_font::FAMILY), text_range)?;
                 text_layout.SetFontWeight(DWRITE_FONT_WEIGHT_NORMAL, text_range)?;
                 text_layout.SetFontStyle(DWRITE_FONT_STYLE_NORMAL, text_range)?;
             }

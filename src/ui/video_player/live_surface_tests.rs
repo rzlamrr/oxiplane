@@ -5,11 +5,11 @@ use super::super::backend_ffmpeg::NV12_RETRY;
 use super::super::surface::gpui_color;
 use super::{LIVE_COLOR, LiveNv12, POOL, fallback_image, fill};
 use gpui_kit::{SurfaceDrawState, SurfaceFormat};
-use quill::calls::live_video::convert::{
+use oxi::calls::live_video::convert::{
     I420, gradient_frame, i420_to_bgra, i420_to_nv12_packed, nv12_packed_len,
 };
-use quill::clock::Instant;
-use quill::video_decode::{YuvColor, YuvMatrix, nv12_to_bgra};
+use oxi::clock::Instant;
+use oxi::video_decode::{YuvColor, YuvMatrix, nv12_to_bgra};
 use std::sync::Arc;
 use std::time::Duration;
 

@@ -4,16 +4,16 @@
 //! decide everything the panel shows.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::empty_state::EmptyState;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::connect::SEARCH_DEBOUNCE;
-use quill::lang::{Key, keys, tr};
-use quill::state::SharedMediaTab;
+use oxi::connect::SEARCH_DEBOUNCE;
+use oxi::lang::{Key, keys, tr};
+use oxi::state::SharedMediaTab;
 
 use super::shared_media_search_state::SearchKey;
 
@@ -27,7 +27,7 @@ fn search_empty_key(tab: SharedMediaTab) -> Option<Key> {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The search field under the tab strip, for a tab that searches.
     pub(super) fn shared_media_search_row(
         &self,

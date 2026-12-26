@@ -3,8 +3,8 @@
 use super::*;
 use crate::ui::scheduled_box::ScheduledLoad;
 use crate::ui::status_note::StatusNote;
-use quill::ids::RequestId;
-use quill::lang::{keys, tr};
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr};
 
 /// A scheduled message's delete that TDLib has not answered. Its row is
 /// already gone from the list; a refusal puts the list back from TDLib. It
@@ -12,20 +12,20 @@ use quill::lang::{keys, tr};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::ui) struct ScheduledDelete {
     pub(in crate::ui) request: RequestId,
-    pub(in crate::ui) chat_id: quill::ids::ChatId,
+    pub(in crate::ui) chat_id: oxi::ids::ChatId,
 }
 
 /// Take the answered deletes out of `pending`; the chats whose delete was
 /// refused come back, so their lists load again. An unanswered one stays.
 fn take_refused(
     pending: &mut Vec<ScheduledDelete>,
-    mut answer: impl FnMut(RequestId) -> Option<quill::state::Answer>,
-) -> Vec<quill::ids::ChatId> {
+    mut answer: impl FnMut(RequestId) -> Option<oxi::state::Answer>,
+) -> Vec<oxi::ids::ChatId> {
     let mut refused = Vec::new();
     pending.retain(|delete| match answer(delete.request) {
         None => true,
-        Some(quill::state::Answer::Done) => false,
-        Some(quill::state::Answer::Failed(_)) => {
+        Some(oxi::state::Answer::Done) => false,
+        Some(oxi::state::Answer::Failed(_)) => {
             refused.push(delete.chat_id);
             false
         }
@@ -33,7 +33,7 @@ fn take_refused(
     refused
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The load still out is let go of, so its answer is kept for nobody.
     fn forget_scheduled_load(&mut self) {
         if let Some(request) = self.chat_ui.scheduled_box.loading()
@@ -110,8 +110,8 @@ impl QuillApp {
             return;
         };
         let load = match answer {
-            quill::state::Answer::Done => ScheduledLoad::Ready,
-            quill::state::Answer::Failed(_) => ScheduledLoad::Failed(
+            oxi::state::Answer::Done => ScheduledLoad::Ready,
+            oxi::state::Answer::Failed(_) => ScheduledLoad::Failed(
                 tr(keys::Q_CHAT_COULD_NOT_LOAD_SCHEDULED_MESSAGES).to_string(),
             ),
         };

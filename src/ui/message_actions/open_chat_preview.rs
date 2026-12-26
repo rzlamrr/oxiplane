@@ -3,7 +3,7 @@
 
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     /// Slice CL: start a long press on a chat-list row — after
     /// `CHAT_PREVIEW_LONG_PRESS` without a release the read-only peek
     /// preview opens; a quicker release stays a plain click.

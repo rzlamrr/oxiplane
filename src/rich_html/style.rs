@@ -1,5 +1,5 @@
 //! The stylesheet and slideshow script a saved page carries inline. Both
-//! are Quill's own, written for the tags and classes tdesktop's export
+//! are Oxiplane's own, written for the tags and classes tdesktop's export
 //! uses, so the page reads like a rich message: a single centred column,
 //! rounded media, quotes with an accent rule, light and dark schemes.
 

@@ -16,10 +16,10 @@ jobs:
           brew trust local/check
           mkdir -p "$(brew --repository local/check)/Casks"
           cp Casks/*.rb "$(brew --repository local/check)/Casks/"
-          brew audit --cask --online --strict local/check/quill-app
-          brew style "$(brew --repository local/check)/Casks/quill-app.rb"
-          brew install --cask local/check/quill-app
-          test -d /Applications/Quill.app
-          quill --version
-          spctl --assess --type execute --verbose=4 /Applications/Quill.app
-          brew uninstall --cask --zap local/check/quill-app
+          brew audit --cask --online --strict local/check/oxi-app
+          brew style "$(brew --repository local/check)/Casks/oxi-app.rb"
+          brew install --cask local/check/oxi-app
+          test -d /Applications/Oxiplane.app
+          oxi --version
+          spctl --assess --type execute --verbose=4 /Applications/Oxiplane.app
+          brew uninstall --cask --zap local/check/oxi-app

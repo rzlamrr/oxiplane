@@ -1,29 +1,29 @@
 //! The subscribe button follows the app config (needs the `demo-capture`
 //! feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::premium_hub::promo::PromoPage;
-use quill::premium_hub::purchase::PremiumPurchase;
+use oxi::premium_hub::promo::PromoPage;
+use oxi::premium_hub::purchase::PremiumPurchase;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -32,7 +32,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn open_premium(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, purchase: PremiumPurchase) {
+fn open_premium(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, purchase: PremiumPurchase) {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         session
@@ -46,7 +46,7 @@ fn open_premium(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, purchase: P
 }
 
 fn hub_state(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> (bool, Option<(String, String)>) {
     app.read_with(vcx, |app, _| {
@@ -132,10 +132,10 @@ fn the_queued_start_does_not_outlive_the_screen(cx: &mut TestAppContext) {
     // set here, tied to a request.
     app.update_in(vcx, |app, _, _| {
         if let Some(hub) = app.hub_mut() {
-            hub.auto_start = Some(quill::premium_hub::PremiumAutoStart {
+            hub.auto_start = Some(oxi::premium_hub::PremiumAutoStart {
                 username: "premiumbot".into(),
                 start_ref: "double_limits".into(),
-                request: quill::ids::RequestId(1),
+                request: oxi::ids::RequestId(1),
             });
         }
     });

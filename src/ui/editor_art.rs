@@ -3,7 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use image::RgbaImage;
-use quill::telegram::envelope::StickerFormat;
+use oxi::telegram::envelope::StickerFormat;
 use std::path::Path;
 
 /// The emoji drawn at `edge` points by the system (Apple Color Emoji), as
@@ -50,12 +50,12 @@ pub(super) fn sticker_pixels(path: &Path, format: StickerFormat) -> Option<RgbaI
     let cancelled = std::sync::atomic::AtomicBool::new(false);
     let image = match format {
         StickerFormat::Tgs => {
-            let frames = quill::sticker_playback::decode_tgs_sized(
+            let frames = oxi::sticker_playback::decode_tgs_sized(
                 path,
                 512,
                 1,
                 f64::INFINITY,
-                quill::sticker_playback::FitzType::None,
+                oxi::sticker_playback::FitzType::None,
                 &cancelled,
             )
             .ok()?;
@@ -67,10 +67,10 @@ pub(super) fn sticker_pixels(path: &Path, format: StickerFormat) -> Option<RgbaI
             RgbaImage::from_raw(512, 512, bytes)?
         }
         StickerFormat::Webm => {
-            let dir = quill::scratch::temp_work_dir("quill-editor-sticker");
-            let child = std::sync::Arc::new(quill::video::Extraction::default());
+            let dir = oxi::scratch::temp_work_dir("oxi-editor-sticker");
+            let child = std::sync::Arc::new(oxi::video::Extraction::default());
             let frames =
-                quill::sticker_playback::decode_webm_sized(path, &dir, 512, 1, &child, &cancelled)
+                oxi::sticker_playback::decode_webm_sized(path, &dir, 512, 1, &child, &cancelled)
                     .ok()?;
             let (width, height, rgba) = frames.first_rgba()?;
             RgbaImage::from_raw(width, height, rgba)?

@@ -1,11 +1,11 @@
 //! While a context menu is open, a right press on another target closes it
 //! and opens that target's menu at once, as macOS and tdesktop menus do:
 //! chat row to chat row, message to message, across the two, in Classic and
-//! Floating, Standard and Compact, solid and glass; and between Quill's own
+//! Floating, Standard and Compact, solid and glass; and between Oxiplane's own
 //! menus and the kit's context menus. Over the demo; nothing reaches
 //! Telegram.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::history::demo_chat::{A, frames, open, select};
@@ -17,10 +17,10 @@ use gpui_kit::{
     ParentElement, Pixels, Point, Render, Styled, TestAppContext, VisualTestContext, Window, div,
     point, px, size,
 };
-use quill::density::Density;
-use quill::glass::Material;
-use quill::ids::{ChatId, MessageId};
-use quill::layout_style::LayoutStyle;
+use oxi::density::Density;
+use oxi::glass::Material;
+use oxi::ids::{ChatId, MessageId};
+use oxi::layout_style::LayoutStyle;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -35,7 +35,7 @@ enum Shown {
     Message(MessageId),
 }
 
-fn shown(app: &Entity<QuillApp>, vcx: &VisualTestContext) -> Shown {
+fn shown(app: &Entity<OxiApp>, vcx: &VisualTestContext) -> Shown {
     app.read_with(vcx, |app, _| {
         let menu = &app.message_ui.menu;
         match (menu.row_copy(), menu.at()) {
@@ -52,7 +52,7 @@ fn right_press(vcx: &mut VisualTestContext, at: Point<Pixels>) {
     frames(vcx);
 }
 
-fn close(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn close(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.message_ui.menu.close_menu();
         app.message_ui.menu.close_message();
@@ -67,7 +67,7 @@ fn opened(
     layout: LayoutStyle,
     density: Density,
     material: Material,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = open(cx, 40);
     select(&app, &mut vcx, A);
     app.update(&mut vcx, |app, cx| {
@@ -89,7 +89,7 @@ fn chat_rows(vcx: &mut VisualTestContext) -> [Bounds<Pixels>; 2] {
 /// Where a press opens which menu, each from a closed window: the two
 /// targets must be different.
 fn targets(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     first: Point<Pixels>,
     second: Point<Pixels>,
@@ -106,7 +106,7 @@ fn targets(
 }
 
 fn assert_switches(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     first: Point<Pixels>,
     second: Point<Pixels>,
@@ -132,7 +132,7 @@ fn assert_switches(
 #[gpui_kit::test]
 fn a_right_press_moves_the_menu_to_the_next_target(cx: &mut TestAppContext) {
     // The layouts below are saved; keep them out of other tests' prefs.
-    let _prefs = own_appearance_prefs("quill-menu-switch");
+    let _prefs = own_appearance_prefs("oxi-menu-switch");
     for (layout, density, material) in [
         (LayoutStyle::Classic, Density::Standard, Material::Solid),
         (LayoutStyle::Floating, Density::Standard, Material::Solid),
@@ -178,7 +178,7 @@ fn a_right_press_moves_the_menu_to_the_next_target(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_left_click_outside_still_only_closes_the_menu(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-menu-switch-left");
+    let _prefs = own_appearance_prefs("oxi-menu-switch-left");
     let (app, mut vcx) = opened(cx, LayoutStyle::Classic, Density::Standard, Material::Solid);
     let vcx = &mut vcx;
     let last = app.read_with(vcx, |app, _| app.history.painted_row_center(LAST));
@@ -195,10 +195,10 @@ fn a_left_click_outside_still_only_closes_the_menu(cx: &mut TestAppContext) {
 }
 
 /// Kit context menu triggers side by side with a target that opens one of
-/// Quill's own menus (a `DismissLayer::menu`). Each kit menu's one item
+/// Oxiplane's own menus (a `DismissLayer::menu`). Each kit menu's one item
 /// records its trigger.
 struct Mixed {
-    quill_menu: bool,
+    oxi_menu: bool,
     picked: Rc<Cell<Option<usize>>>,
 }
 
@@ -224,30 +224,30 @@ impl Render for Mixed {
             .children(kit)
             .child(
                 div()
-                    .id("quill-target")
+                    .id("oxi-target")
                     .w(px(300.))
                     .h(px(300.))
                     .on_mouse_down(
                         MouseButton::Right,
                         cx.listener(|this, _, _, cx| {
-                            this.quill_menu = true;
+                            this.oxi_menu = true;
                             cx.notify();
                         }),
                     ),
             )
-            .when(self.quill_menu, |root| {
+            .when(self.oxi_menu, |root| {
                 root.child(
                     DismissLayer::menu(
-                        "quill-menu",
+                        "oxi-menu",
                         cx.listener(|this, _, _, cx| {
-                            this.quill_menu = false;
+                            this.oxi_menu = false;
                             cx.notify();
                         }),
                     )
                     .anchored(
                         point(px(620.), px(10.)),
                         div().w(px(100.)).h(px(100.)),
-                        quill::layout_style::CLASSIC.look,
+                        oxi::layout_style::CLASSIC.look,
                         cx,
                     ),
                 )
@@ -269,19 +269,19 @@ fn press(vcx: &mut VisualTestContext, at: Point<Pixels>) {
 }
 
 #[gpui_kit::test]
-fn kit_and_quill_menus_hand_over_on_a_right_press(cx: &mut TestAppContext) {
+fn kit_and_oxi_menus_hand_over_on_a_right_press(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let picked = Rc::new(Cell::new(None));
     let (view, vcx) = cx.add_window_view({
         let picked = picked.clone();
         move |_, _| Mixed {
-            quill_menu: false,
+            oxi_menu: false,
             picked,
         }
     });
     vcx.simulate_resize(size(px(900.), px(300.)));
     vcx.run_until_parked();
-    let quill_menu = |vcx: &mut VisualTestContext| view.read_with(vcx, |m, _| m.quill_menu);
+    let oxi_menu = |vcx: &mut VisualTestContext| view.read_with(vcx, |m, _| m.oxi_menu);
 
     // Kit to kit: the second trigger's menu, and the first one is gone.
     press(vcx, point(px(10.), px(10.)));
@@ -293,23 +293,23 @@ fn kit_and_quill_menus_hand_over_on_a_right_press(cx: &mut TestAppContext) {
     pick(vcx, point(px(340.), px(27.)));
     assert_eq!(picked.get(), Some(1), "the second kit menu opened");
 
-    // Kit to Quill.
+    // Kit to Oxiplane.
     press(vcx, point(px(10.), px(10.)));
     press(vcx, point(px(610.), px(200.)));
-    assert!(quill_menu(vcx), "Oxiplane's menu opened over the kit menu");
+    assert!(oxi_menu(vcx), "Oxiplane's menu opened over the kit menu");
     picked.set(None);
     pick(vcx, point(px(40.), px(27.)));
     assert_eq!(picked.get(), None, "the kit menu closed");
     assert!(
-        !quill_menu(vcx),
+        !oxi_menu(vcx),
         "that click outside closed Oxiplane's menu"
     );
 
-    // Quill to kit.
+    // Oxiplane to kit.
     press(vcx, point(px(610.), px(200.)));
-    assert!(quill_menu(vcx));
+    assert!(oxi_menu(vcx));
     press(vcx, point(px(310.), px(10.)));
-    assert!(!quill_menu(vcx), "Oxiplane's menu closed");
+    assert!(!oxi_menu(vcx), "Oxiplane's menu closed");
     pick(vcx, point(px(340.), px(27.)));
     assert_eq!(picked.get(), Some(1), "and the kit menu opened at once");
 }
@@ -374,7 +374,7 @@ fn occluded_kit_context_menu_absorbs_outside_click(cx: &mut TestAppContext) {
 }
 
 struct OccludedMixed {
-    quill_menu: bool,
+    oxi_menu: bool,
     picked: Rc<Cell<Option<usize>>>,
 }
 
@@ -401,30 +401,30 @@ impl Render for OccludedMixed {
             .children(kit)
             .child(
                 div()
-                    .id("occluded-quill-target")
+                    .id("occluded-oxi-target")
                     .w(px(300.))
                     .h(px(300.))
                     .on_mouse_down(
                         MouseButton::Right,
                         cx.listener(|this, _, _, cx| {
-                            this.quill_menu = true;
+                            this.oxi_menu = true;
                             cx.notify();
                         }),
                     ),
             )
-            .when(self.quill_menu, |root| {
+            .when(self.oxi_menu, |root| {
                 root.child(
                     DismissLayer::menu(
-                        "occluded-quill-menu",
+                        "occluded-oxi-menu",
                         cx.listener(|this, _, _, cx| {
-                            this.quill_menu = false;
+                            this.oxi_menu = false;
                             cx.notify();
                         }),
                     )
                     .anchored(
                         point(px(620.), px(10.)),
                         div().w(px(100.)).h(px(100.)),
-                        quill::layout_style::CLASSIC.look,
+                        oxi::layout_style::CLASSIC.look,
                         cx,
                     ),
                 )
@@ -439,13 +439,13 @@ fn occluded_kit_context_menu_switches_on_single_right_click(cx: &mut TestAppCont
     let (view, vcx) = cx.add_window_view({
         let picked = picked.clone();
         move |_, _| OccludedMixed {
-            quill_menu: false,
+            oxi_menu: false,
             picked,
         }
     });
     vcx.simulate_resize(size(px(900.), px(300.)));
     vcx.run_until_parked();
-    let quill_menu = |vcx: &mut VisualTestContext| view.read_with(vcx, |m, _| m.quill_menu);
+    let oxi_menu = |vcx: &mut VisualTestContext| view.read_with(vcx, |m, _| m.oxi_menu);
 
     // Occluded kit -> occluded kit in one right-click.
     press(vcx, point(px(10.), px(10.)));
@@ -461,23 +461,23 @@ fn occluded_kit_context_menu_switches_on_single_right_click(cx: &mut TestAppCont
         "the second occluded kit menu opened on the first right-click"
     );
 
-    // Occluded kit -> Quill DismissLayer::menu in one right-click.
+    // Occluded kit -> Oxiplane DismissLayer::menu in one right-click.
     picked.set(None);
     press(vcx, point(px(10.), px(10.)));
     press(vcx, point(px(610.), px(200.)));
     assert!(
-        quill_menu(vcx),
+        oxi_menu(vcx),
         "Oxiplane's menu opened in one right-click over an occluded kit menu"
     );
     pick(vcx, point(px(40.), px(27.)));
     assert_eq!(picked.get(), None, "the occluded kit menu closed");
-    assert!(!quill_menu(vcx));
+    assert!(!oxi_menu(vcx));
 
-    // Quill DismissLayer::menu -> occluded kit in one right-click.
+    // Oxiplane DismissLayer::menu -> occluded kit in one right-click.
     press(vcx, point(px(610.), px(200.)));
-    assert!(quill_menu(vcx));
+    assert!(oxi_menu(vcx));
     press(vcx, point(px(310.), px(10.)));
-    assert!(!quill_menu(vcx), "Oxiplane's menu closed");
+    assert!(!oxi_menu(vcx), "Oxiplane's menu closed");
     pick(vcx, point(px(340.), px(27.)));
     assert_eq!(
         picked.get(),

@@ -46,7 +46,7 @@ impl QuoteStyle {
         }
     }
 
-    /// The entity that draws the style; Quill has none for sub- and
+    /// The entity that draws the style; Oxiplane has none for sub- and
     /// superscript, which stay plain on screen but keep their `RichText`.
     fn entity(self) -> Option<TextEntityKind> {
         match self {
@@ -87,7 +87,7 @@ pub enum QuoteRichText {
 }
 
 impl QuoteRichText {
-    /// A received `RichText`. `None` for a type Quill does not know, whose
+    /// A received `RichText`. `None` for a type Oxiplane does not know, whose
     /// text it could not count.
     pub fn from_json(value: &Value) -> Option<Self> {
         Self::parse(value, 0)
@@ -166,7 +166,7 @@ impl QuoteRichText {
         self.parts().0
     }
 
-    /// The plain text with the entities Quill draws it with.
+    /// The plain text with the entities Oxiplane draws it with.
     pub fn parts(&self) -> (String, Vec<TextEntity>) {
         let mut text = String::new();
         let mut entities = Vec::new();
@@ -337,7 +337,7 @@ pub fn join_quote_texts(texts: &[QuoteRichText]) -> (String, Vec<TextEntity>) {
 
 /// What to show for a received quote's `rich_texts` (`textQuote`, whose
 /// `text` TDLib leaves empty for a quote from a rich message): the texts
-/// joined by line feeds. A type Quill does not know still shows its text.
+/// joined by line feeds. A type Oxiplane does not know still shows its text.
 pub fn quote_rich_texts_display(rich_texts: &[Value]) -> (String, Vec<TextEntity>) {
     if let Some(texts) = rich_texts
         .iter()
@@ -367,7 +367,7 @@ pub fn quote_rich_texts_display(rich_texts: &[Value]) -> (String, Vec<TextEntity
 /// The quotable texts of a received `richMessage` in order of appearance,
 /// without the empty ones (`MessageQuote::create_automatic_quote` and
 /// tdesktop's quote model skip those too). Empty when a block or text has a
-/// type Quill does not know: every position after it would be off.
+/// type Oxiplane does not know: every position after it would be off.
 pub fn rich_message_quote_texts(message: &Value) -> Vec<QuoteRichText> {
     let mut texts = Vec::new();
     let blocks = message.get("blocks").and_then(Value::as_array);

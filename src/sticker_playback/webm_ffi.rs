@@ -114,7 +114,7 @@ mod native {
     }
 
     /// How long a failed lookup is remembered before the library is looked for
-    /// again (it may be installed while Quill runs).
+    /// again (it may be installed while Oxiplane runs).
     pub(super) const RETRY_AFTER: std::time::Duration = std::time::Duration::from_secs(30);
 
     /// Where the loading of a value stands: not tried, loaded for good, or

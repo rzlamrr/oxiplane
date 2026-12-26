@@ -1,7 +1,7 @@
 use super::{MENU_RADIUS, menu_shadow, note_drawn_window};
 use gpui_kit::component::popover_shape::popover_shape;
 use gpui_kit::{AnyWindowHandle, AppContext as _, Empty, TestAppContext, px};
-use quill::layout_style::Look;
+use oxi::layout_style::Look;
 
 fn open(cx: &mut TestAppContext) -> AnyWindowHandle {
     cx.add_window(|_, _| Empty).into()

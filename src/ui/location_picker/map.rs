@@ -6,15 +6,15 @@
 //! buttons, and "Places in this area" once the map rests somewhere new.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::state::Drag;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::location_picker::{MapSize, MapView};
-use quill::state::Session;
+use oxi::lang::{keys, tr};
+use oxi::location_picker::{MapSize, MapView};
+use oxi::state::Session;
 
 /// tdesktop `pickLocationMapHeight` / `pickLocationCollapsedHeight`.
 pub(super) const MAP_HEIGHT: f32 = 220.;
@@ -56,7 +56,7 @@ fn tile_images(
     visible: MapSize,
 ) -> Vec<(
     std::path::PathBuf,
-    quill::location_picker::map_view::TilePlacement,
+    oxi::location_picker::map_view::TilePlacement,
 )> {
     let Some(picker) = session.location.picker() else {
         return Vec::new();
@@ -71,13 +71,13 @@ fn tile_images(
                 return None;
             }
             let path = session.media.files.get(&file_id.0)?.usable_path()?;
-            let path = quill::local_path::sandboxed_display_path(path, roots)?;
+            let path = oxi::local_path::sandboxed_display_path(path, roots)?;
             Some((path, placement))
         })
         .collect()
 }
 
-impl QuillApp {
+impl OxiApp {
     fn location_view(&self) -> Option<MapView> {
         self.session()?
             .location

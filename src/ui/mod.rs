@@ -534,7 +534,8 @@ mod onboarding;
 mod os_menus;
 mod os_open;
 mod ownership;
-mod oxi;
+#[path = "oxi.rs"]
+mod oxi_settings;
 mod oxi_filters;
 mod oxi_filters_demo;
 mod oxi_look;
@@ -746,9 +747,9 @@ pub(crate) mod window_control;
 pub(crate) mod window_frame;
 mod window_keys;
 
-pub use app::QuillApp;
+pub use app::OxiApp;
 pub use screenshot_demo::ScreenshotDemo;
-pub use shell::{DialogKind, QuillShell};
+pub use shell::{DialogKind, OxiShell};
 
 mod device_layer;
 mod device_qr;

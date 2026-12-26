@@ -2,10 +2,10 @@
 //! the window closes and a new one opens around what it kept. The platform
 //! side (a real device loss) does not run here.
 use super::{ATTACH_DEADLINE, attach_in_time, reopen_main_window, watch_closed_windows};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::link_inbox::attach_main_window;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::component::{Root, WindowExt as _};
 use gpui_kit::test::TestWindowExt as _;
@@ -14,7 +14,7 @@ use gpui_kit::{
     IntoElement, ParentElement as _, Render, Styled as _, TestAppContext, VisualTestContext,
     WeakEntity, Window, WindowOptions, div, px, size,
 };
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 /// Counts what reaches an entity that subscribed before the reset.
 #[derive(Default)]
@@ -50,26 +50,26 @@ fn watch(composer: &Entity<TextareaState>, window: &mut Window, cx: &mut Context
 }
 
 struct Opened {
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     probe: Entity<Probe>,
     window: AnyWindowHandle,
 }
 
 fn open(cx: &mut TestAppContext) -> Opened {
-    let root = quill::scratch::process_dir("quill-device-loss");
+    let root = oxi::scratch::process_dir("oxi-device-loss");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-chats");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         attach_main_window(window, cx, &view);
         let composer = view.read(cx).composer.clone();
         let probe = cx.new(|cx| watch(&composer, window, cx));
         *slot_in.borrow_mut() = Some((view.downgrade(), probe));
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let Some((app, probe)) = slot.borrow_mut().take() else {
@@ -107,7 +107,7 @@ fn reset(opened: &Opened, cx: &mut TestAppContext) -> VisualTestContext {
     VisualTestContext::from_window(new, cx)
 }
 
-fn app_of(opened: &Opened) -> Entity<QuillApp> {
+fn app_of(opened: &Opened) -> Entity<OxiApp> {
     let Some(app) = opened.app.upgrade() else {
         panic!("the app did not survive");
     };
@@ -147,8 +147,8 @@ fn a_reset_keeps_the_open_chat_the_dialog_and_the_session(cx: &mut TestAppContex
 #[gpui_kit::test]
 fn a_reset_hands_the_capture_block_to_the_new_window(cx: &mut TestAppContext) {
     use crate::ui::capture_block::SHARING_APPLIED;
-    use quill::ids::UserId;
-    use quill::telegram::envelope::ChatKind;
+    use oxi::ids::UserId;
+    use oxi::telegram::envelope::ChatKind;
     let opened = open(cx);
     let mut old = VisualTestContext::from_window(opened.window, cx);
     old.update(|_, cx| {
@@ -408,13 +408,13 @@ fn park(opened: &Opened, cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_parked_main_window_is_gone_and_comes_back_from_the_tray(cx: &mut TestAppContext) {
     use crate::ui::link_inbox::{ParkStage, park_stage, tray_action_without_window};
-    use quill::tray::TrayAction;
+    use oxi::tray::TrayAction;
     let opened = open(cx);
     let chat_before = cx.update(|cx| app_of(&opened).read(cx).open_chat_id());
     park(&opened, cx);
     assert!(cx.windows().is_empty(), "no OS window while parked");
     assert!(opened.app.upgrade().is_some(), "the app runs on");
-    // The tray's switches need no window; "Open Quill" waits for one.
+    // The tray's switches need no window; "Open Oxiplane" waits for one.
     let app = opened.app.clone();
     assert!(cx.update(|cx| tray_action_without_window(&app, TrayAction::ToggleSounds, cx)));
     assert!(cx.windows().is_empty(), "a switch leaves it parked");

@@ -3,7 +3,7 @@
 //! New Group / New Channel box uses the same button.
 
 use super::GroupEditBox;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::message_text::kit_avatar_element;
 use crate::ui::profile_photo_sources::{ChosenPhoto, PhotoPreview, PhotoTarget, SourceMode};
 use gpui_kit::assets::IconName;
@@ -12,12 +12,12 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
 
 pub(in crate::ui) const PHOTO_PX: f32 = 76.0;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn group_edit_photo(
         &self,
         edit: &GroupEditBox,
@@ -134,10 +134,10 @@ impl QuillApp {
                 let item = |label: &str,
                             icon: IconName,
                             action: fn(
-                    &mut QuillApp,
+                    &mut OxiApp,
                     PhotoTarget,
                     &mut Window,
-                    &mut Context<QuillApp>,
+                    &mut Context<OxiApp>,
                 )| {
                     let owner = owner.clone();
                     PopupMenuItem::new(label.to_string()).icon(icon).on_click(

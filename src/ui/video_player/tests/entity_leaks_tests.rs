@@ -3,8 +3,8 @@
 use super::{Script, queue_backend, script_every_backend};
 use crate::ui::esc_stack::entity_leaks_tests::{Harness, Surface, check, check_ignoring, new_app};
 use gpui_kit::TestAppContext;
-use quill::clock::Instant;
-use quill::ids::{ChatId, MessageId};
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, MessageId};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::atomic::Ordering;

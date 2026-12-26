@@ -9,7 +9,7 @@
 //! that starts an effect or takes input outside a window's elements asks
 //! one gate, `refused_while_locked`: keys the app intercepts, OS menus,
 //! notification clicks, account switches, links, recordings, the camera,
-//! mini apps and the agent socket (`quill::agent::access`). tdesktop closes
+//! mini apps and the agent socket (`oxi::agent::access`). tdesktop closes
 //! its additional windows when it locks (`closeAdditionalWindows`) and
 //! holds start links until it unlocks (`checkStartUrls`).
 //! `scripts/lock_surfaces.py` checks that every such starter in the crate
@@ -22,18 +22,18 @@
 //! `wait_for_unlock` intents) or is refused, never dropped without a word.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::*;
 
-impl QuillApp {
-    /// Quill is locked: nothing may open or start for the account now. A
+impl OxiApp {
+    /// Oxiplane is locked: nothing may open or start for the account now. A
     /// link waits for the unlock; a recording or a mini app is refused.
     pub(in crate::ui) fn refused_while_locked(&self) -> bool {
         self.account.passcode.is_locked()
     }
 
     /// The one rule for `session.app_active` (docs/decisions/
-    /// lock-is-a-render-state.md section 4): a locked Quill is not looked
+    /// lock-is-a-render-state.md section 4): a locked Oxiplane is not looked
     /// at, whichever window has the focus. The on-screen account and the
     /// background accounts both take it from here.
     pub(in crate::ui) fn looked_at(&self, window_focused: bool) -> bool {
@@ -57,16 +57,16 @@ impl QuillApp {
         // The GIF gate follows what is drawn: shut under the lock, open
         // again for a panel left on its GIFs tab.
         self.sync_gif_downloads();
-        quill::wake::PASSCODE.poke();
-        quill::wake::CHROME.poke();
+        oxi::wake::PASSCODE.poke();
+        oxi::wake::CHROME.poke();
         if !locked {
-            quill::wake::LINKS.poke();
+            oxi::wake::LINKS.poke();
         }
         if locked {
             // The lock layer draws no toast, so none can report its hover end.
             self.connection
                 .toasts
-                .pointer_gone(quill::clock::Instant::now());
+                .pointer_gone(oxi::clock::Instant::now());
         }
         if changed {
             super::lock_layer::refresh(cx);
@@ -74,7 +74,7 @@ impl QuillApp {
         // The demo apps share the process with the tests: only a real
         // lock pauses the agent socket.
         if !self.account.passcode.demo {
-            quill::agent::access::set_paused_by_lock(locked);
+            oxi::agent::access::set_paused_by_lock(locked);
         }
         cx.notify();
     }
@@ -112,7 +112,7 @@ impl QuillApp {
         self.ensure_background_accounts(cx);
         // The OS media controls come back with what is playing.
         self.publish_now_playing();
-        quill::wake::UPDATES.poke();
+        oxi::wake::UPDATES.poke();
         self.run_unlock_intents(cx);
     }
 
@@ -207,11 +207,11 @@ impl QuillApp {
 
 /// `intercept_keystrokes` for the app's own key handling (shortcuts, the
 /// viewer's keys, a binding capture, the composer's keys): the handler runs
-/// only while Quill is unlocked, so every key typed on the lock screen
+/// only while Oxiplane is unlocked, so every key typed on the lock screen
 /// reaches the passcode field and nothing else. The one way the app's
 /// interceptors are registered (`scripts/lock_surfaces.py`).
 pub(in crate::ui) fn intercept_keys_unlocked(
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     handler: impl Fn(&KeystrokeEvent, &mut Window, &mut App) + 'static,
 ) -> Subscription {
     let app = cx.weak_entity();

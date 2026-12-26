@@ -123,7 +123,7 @@ pub(super) struct Layout {
 
 impl Layout {
     /// The layout of the package `exe` belongs to; `None` when `exe` is not
-    /// Quill's package executable (a plain cargo build, a renamed binary, a
+    /// Oxiplane's package executable (a plain cargo build, a renamed binary, a
     /// platform without a package).
     pub(super) fn of(exe: &Path) -> Option<Layout> {
         #[cfg(target_os = "macos")]
@@ -134,7 +134,7 @@ impl Layout {
             let install = macos::bundle_of(exe)?;
             let private = install
                 .parent()?
-                .join(format!(".quill-updates-{}", effective_uid()));
+                .join(format!(".oxi-updates-{}", effective_uid()));
             Some(Layout {
                 install,
                 plans: private.clone(),
@@ -231,7 +231,7 @@ pub(super) fn package_exe(staged: &Path) -> PathBuf {
 }
 
 /// Where a swap keeps the previous install directory or bundle:
-/// `.quill.update-backup` (`.Quill.app.update-backup`) beside it.
+/// `.oxi.update-backup` (`.Oxiplane.app.update-backup`) beside it.
 pub(super) fn backup_for(install: &Path) -> Option<PathBuf> {
     let name = install.file_name()?.to_string_lossy();
     Some(install.with_file_name(format!(".{name}.update-backup")))

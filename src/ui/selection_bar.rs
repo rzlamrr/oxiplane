@@ -5,15 +5,15 @@
 //! reserve all of them in one frame (docs/decisions/main-thread-stack.md).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// The bar, slid `slide` (`0..=1`) of the way in over the header.
     #[inline(never)]
     pub(super) fn selection_bar(
@@ -78,7 +78,7 @@ impl QuillApp {
 fn selection_forward_button(
     count: usize,
     rounded: ButtonRounded,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     Button::new("selection-forward")
         .rounded(rounded)
@@ -97,7 +97,7 @@ fn selection_forward_button(
 fn selection_delete_button(
     count: usize,
     rounded: ButtonRounded,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     Button::new("selection-delete")
         .rounded(rounded)
@@ -113,7 +113,7 @@ fn selection_delete_button(
 }
 
 #[inline(never)]
-fn selection_copy_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> AnyElement {
+fn selection_copy_button(rounded: ButtonRounded, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("selection-copy")
         .rounded(rounded)
         .label(tr(keys::Q_CHAT_COPY_AS_TEXT))
@@ -126,7 +126,7 @@ fn selection_copy_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> 
 }
 
 #[inline(never)]
-fn selection_shot_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> AnyElement {
+fn selection_shot_button(rounded: ButtonRounded, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("selection-shot")
         .rounded(rounded)
         .label(tr(keys::Q_OXI_SHOT_TITLE))
@@ -138,7 +138,7 @@ fn selection_shot_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> 
 }
 
 #[inline(never)]
-fn selection_download_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> AnyElement {
+fn selection_download_button(rounded: ButtonRounded, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("selection-download")
         .rounded(rounded)
         .label(tr(keys::Q_CHAT_DOWNLOAD))
@@ -151,7 +151,7 @@ fn selection_download_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>)
 }
 
 #[inline(never)]
-fn selection_save_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> AnyElement {
+fn selection_save_button(rounded: ButtonRounded, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("selection-save")
         .rounded(rounded)
         .label(tr(keys::SETTINGS_SAVE))
@@ -164,7 +164,7 @@ fn selection_save_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> 
 }
 
 #[inline(never)]
-fn selection_unpin_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> AnyElement {
+fn selection_unpin_button(rounded: ButtonRounded, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("selection-unpin")
         .rounded(rounded)
         .label(tr(keys::CONTEXT_UNPIN_FROM_TOP))
@@ -188,7 +188,7 @@ fn selection_unpin_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) ->
 fn selection_report_button(
     count: usize,
     rounded: ButtonRounded,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     Button::new("selection-report")
         .rounded(rounded)
@@ -204,7 +204,7 @@ fn selection_report_button(
 }
 
 #[inline(never)]
-fn selection_cancel_button(rounded: ButtonRounded, cx: &mut Context<QuillApp>) -> AnyElement {
+fn selection_cancel_button(rounded: ButtonRounded, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("selection-cancel")
         .rounded(rounded)
         .label(tr(keys::CANCEL))

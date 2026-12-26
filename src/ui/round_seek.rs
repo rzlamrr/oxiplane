@@ -4,7 +4,7 @@
 //! the edge seeks.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
 use std::f32::consts::{FRAC_PI_2, TAU};
 
@@ -93,7 +93,7 @@ pub(super) fn round_seek_overlay(
     progress: f32,
     shown: f32,
     grabbed: f32,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let app = cx.entity().downgrade();
     let shade = (shown > 0.).then(|| {

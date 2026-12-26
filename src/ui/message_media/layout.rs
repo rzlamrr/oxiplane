@@ -13,7 +13,7 @@ pub(in crate::ui) enum MediaFrameKind {
 }
 
 /// Display frame for a photo, video or GIF in a bubble, as Telegram
-/// Desktop sizes it (`quill::bubble_layout::photo_current` /
+/// Desktop sizes it (`oxi::bubble_layout::photo_current` /
 /// `clip_current` at the bubble's widest): fitted into 430x430 (GIFs 320),
 /// never upscaled on its own, at least 200 wide in a bubble and 100 on a
 /// side, a tall picture cropped to a square unless the crop would lose over
@@ -33,7 +33,7 @@ pub(in crate::ui) fn media_frame_for(
     caption_width: i32,
     width_max: i32,
 ) -> (Pixels, Pixels) {
-    use quill::bubble_layout::{ClipKind, MAX_MEDIA_SIZE, Size, clip_current, photo_current};
+    use oxi::bubble_layout::{ClipKind, MAX_MEDIA_SIZE, Size, clip_current, photo_current};
     let dims = Size::new(width, height);
     let context = crate::ui::history::bubble_width::media_context(caption_width, 0);
     let new_width = width_max.clamp(1, MAX_MEDIA_SIZE);
@@ -56,7 +56,7 @@ pub(in crate::ui) fn media_content_width(
     footer_min: Pixels,
     width_max: i32,
 ) -> Pixels {
-    use quill::bubble_layout::{DATE_IMG_DELTA, DATE_IMG_PADDING_X, PHOTO_BUBBLE_MIN_WIDTH};
+    use oxi::bubble_layout::{DATE_IMG_DELTA, DATE_IMG_PADDING_X, PHOTO_BUBBLE_MIN_WIDTH};
     let pill = if footer_min > px(0.) {
         footer_min + px((2 * (DATE_IMG_DELTA + DATE_IMG_PADDING_X)) as f32)
     } else {
@@ -85,7 +85,7 @@ pub(in crate::ui) fn bubble_outer_width(content: Pixels, media_led: bool, plain:
 /// `caption_width` (0 without) in a bubble that leaves it `width_max`,
 /// `None` for content that doesn't lead with such media.
 pub(in crate::ui) fn single_media_width(
-    content: &quill::telegram::envelope::MessageContent,
+    content: &oxi::telegram::envelope::MessageContent,
     caption_width: i32,
     width_max: i32,
 ) -> Option<Pixels> {
@@ -96,11 +96,11 @@ pub(in crate::ui) fn single_media_width(
 /// `caption_width` (0 without) in a bubble that leaves it `width_max`,
 /// `None` for content that doesn't lead with such media.
 pub(in crate::ui) fn single_media_frame(
-    content: &quill::telegram::envelope::MessageContent,
+    content: &oxi::telegram::envelope::MessageContent,
     caption_width: i32,
     width_max: i32,
 ) -> Option<(Pixels, Pixels)> {
-    use quill::telegram::envelope::MessageContent;
+    use oxi::telegram::envelope::MessageContent;
     let frame = match content {
         MessageContent::Photo(photo) => photo
             .largest_size()
@@ -132,7 +132,7 @@ pub(in crate::ui) fn single_media_frame(
             width_max,
         ),
         // A picture sent as a file is framed like the photo it shows.
-        MessageContent::Document(doc) if quill::media_viewer::shows_as_photo(doc) => {
+        MessageContent::Document(doc) if oxi::media_viewer::shows_as_photo(doc) => {
             let (width, height) = doc
                 .thumbnail
                 .as_ref()
@@ -153,14 +153,14 @@ pub(in crate::ui) fn single_media_frame(
 /// Content whose picture leads the bubble: a photo, video or GIF, a
 /// picture file shown as a photo, or a widget (which fills its bubble the
 /// same way, Telegram Desktop `HtmlWidget`).
-pub(in crate::ui) fn leads_with_media(content: &quill::telegram::envelope::MessageContent) -> bool {
-    use quill::telegram::envelope::MessageContent;
+pub(in crate::ui) fn leads_with_media(content: &oxi::telegram::envelope::MessageContent) -> bool {
+    use oxi::telegram::envelope::MessageContent;
     match content {
         MessageContent::Photo(_)
         | MessageContent::Video(_)
         | MessageContent::Animation(_)
         | MessageContent::Widget(_) => true,
-        MessageContent::Document(doc) => quill::media_viewer::shows_as_photo(doc),
+        MessageContent::Document(doc) => oxi::media_viewer::shows_as_photo(doc),
         _ => false,
     }
 }
@@ -230,13 +230,13 @@ fn download_ring(fraction: Option<f32>) -> ProgressCircle {
         .color(gpui_kit::white())
         .loading(fraction.is_none())
         .value(fraction.unwrap_or(0.) * 100.)
-        .accessibility_label(quill::lang::tr(quill::lang::keys::SR_MESSAGE_DOWNLOADING))
+        .accessibility_label(oxi::lang::tr(oxi::lang::keys::SR_MESSAGE_DOWNLOADING))
 }
 
 /// Download fraction of `file_id`, when TDLib reported a total.
 pub(in crate::ui) fn download_fraction(
     file_id: FileId,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
 ) -> Option<f32> {
     files
         .get(&file_id.0)

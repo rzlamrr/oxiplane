@@ -1,4 +1,4 @@
-//! Screenshots of Quill's window for the UI driver: `take_screenshot`, and
+//! Screenshots of Oxiplane's window for the UI driver: `take_screenshot`, and
 //! the `screenshot` option of the input tools (`super::ui`). The window
 //! draws a frame with only what the agent may see and encodes it
 //! (`src/ui/agent_driver_shot.rs`); here the call is checked against the

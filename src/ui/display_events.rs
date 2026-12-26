@@ -3,17 +3,17 @@
 //! - The main window's display (where notification windows go by default,
 //!   tdesktop `NotificationDisplayRect`) is noted when the window moves to
 //!   another display (`observe_window_display`), not looked up every frame.
-//! - A display added, removed or resized (`observe_displays`) puts Quill's
+//! - A display added, removed or resized (`observe_displays`) puts Oxiplane's
 //!   notification windows back in place, shows notifications queued while
 //!   there was no display (tdesktop `screenAdded` → `showNextFromQueue`),
 //!   and redraws the settings' display list.
 //!
 //! Background: `docs/decisions/display-change-events.md`.
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
 
-/// What one display event asks of Quill.
+/// What one display event asks of Oxiplane.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct DisplayReaction {
     /// Put the notification windows back in place and show queued ones.
@@ -38,8 +38,8 @@ pub(super) fn reaction(event: DisplayEvent) -> DisplayReaction {
 }
 
 /// Note the main window's display and follow display changes. Called once
-/// while the main window's `QuillApp` is built.
-pub(super) fn install(app: &mut QuillApp, window: &mut Window, cx: &mut Context<QuillApp>) {
+/// while the main window's `OxiApp` is built.
+pub(super) fn install(app: &mut OxiApp, window: &mut Window, cx: &mut Context<OxiApp>) {
     app.delivery.windows.main_display = window.display(cx).map(|display| display.id());
     cx.observe_window_display(window, |this, window, cx| {
         this.delivery.windows.main_display = window.display(cx).map(|display| display.id());
@@ -99,7 +99,7 @@ mod tests {
     #[cfg(feature = "demo-capture")]
     #[gpui_kit::test]
     fn the_app_notes_its_display_and_redraws_when_one_is_added(cx: &mut gpui_kit::TestAppContext) {
-        use crate::ui::app::QuillApp;
+        use crate::ui::app::OxiApp;
         use crate::ui::screenshot_demo::ScreenshotDemo;
         use gpui_kit::AppContext;
         use gpui_kit::component::Root;
@@ -112,7 +112,7 @@ mod tests {
         let slot_in = slot.clone();
         cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(
+                OxiApp::new_with_demo(
                     window,
                     cx,
                     None,

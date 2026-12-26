@@ -1,6 +1,6 @@
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, QuillApp};
+use super::app::{PaneMode, OxiApp};
 use super::connect_ui::ConnectStage;
 use super::message_media::format_bytes;
 use super::status_note::StatusNote;
@@ -13,12 +13,12 @@ use gpui_kit::{
     AnyWindowHandle, Context, InteractiveElement as _, IntoElement as _, ParentElement as _,
     Styled as _, Task, Window, transparent_black,
 };
-use quill::auth::{AuthAction, AuthView};
-use quill::disk_guard::{
+use oxi::auth::{AuthAction, AuthView};
+use oxi::disk_guard::{
     CONFIRM_READ, DataReading, DiskClients, DiskFloors, DiskStage, DiskState, DiskStep, FLOORS,
     data_floors, data_root_device, fall_per_sec, next_read_in, read_data,
 };
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -41,7 +41,7 @@ pub(crate) struct DiskUi {
     /// read for each account, keyed by it: the screen shows the entry of the
     /// account on screen (`current_account`), so another account's figures
     /// are never drawn for it.
-    files: HashMap<quill::ids::AccountKey, AccountFiles>,
+    files: HashMap<oxi::ids::AccountKey, AccountFiles>,
     main_window: AnyWindowHandle,
     /// The poll of the disk, which ends with this value.
     _watcher: Option<Task<()>>,
@@ -56,14 +56,14 @@ struct Seen {
 }
 
 impl DiskUi {
-    pub(crate) fn start(window: &Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(crate) fn start(window: &Window, cx: &mut Context<OxiApp>) -> Self {
         // A UI test feeds its readings through `apply_disk_reading`: a read
         // of the machine's own disk would make it pass or fail by how full
         // that disk is.
         let watcher = if cfg!(test) {
             None
         } else {
-            quill::settings::safe_app_root().map(|root| {
+            oxi::settings::safe_app_root().map(|root| {
                 // The first read waits for the first frame: its purgeable-space
                 // query holds the file cache lock that AppKit's launch takes.
                 let (drawn, first_frame) = futures_channel::oneshot::channel::<()>();
@@ -106,9 +106,9 @@ impl DiskUi {
 
     /// A client made after the last reading starts out knowing it, so a
     /// low disk holds its automatic downloads from its first file.
-    pub(super) fn seed<S: quill::connect::JsonSender>(
+    pub(super) fn seed<S: oxi::connect::JsonSender>(
         &self,
-        driver: &mut quill::connect::ConnectDriver<S>,
+        driver: &mut oxi::connect::ConnectDriver<S>,
     ) {
         let _ = driver.note_disk(self.stage.state(), self.seen.free, &self.floors);
     }
@@ -117,11 +117,11 @@ impl DiskUi {
 fn watch_disk_space(
     root: PathBuf,
     first_frame: futures_channel::oneshot::Receiver<()>,
-    cx: &Context<QuillApp>,
+    cx: &Context<OxiApp>,
 ) -> Task<()> {
     // screen-scope: the disk watcher polls for the whole process and applies each
     // reading to whichever client is on screen; every reading names its account.
-    QuillApp::spawn_app(cx, async move |this, cx| {
+    OxiApp::spawn_app(cx, async move |this, cx| {
         let _ = first_frame.await;
         let mut device = None;
         loop {
@@ -159,7 +159,7 @@ fn watch_disk_space(
 
 /// What [`account_files`] read, and for which account.
 pub(super) struct AccountFiles {
-    pub(super) account: quill::ids::AccountKey,
+    pub(super) account: oxi::ids::AccountKey,
     pub(super) cache_folder: Option<PathBuf>,
     pub(super) database_bytes: Option<u64>,
 }
@@ -167,11 +167,11 @@ pub(super) struct AccountFiles {
 /// The on-screen account's cache folder, while it exists, and the size of
 /// its message database.
 fn account_files(root: &std::path::Path) -> AccountFiles {
-    let account = quill::settings::active_account(root);
-    let paths = quill::settings::AccountPaths::for_root(root, &account);
+    let account = oxi::settings::active_account(root);
+    let paths = oxi::settings::AccountPaths::for_root(root, &account);
     let database = paths
         .database_exists()
-        .then(|| quill::disk_guard::database_size(&paths.tdlib_database));
+        .then(|| oxi::disk_guard::database_size(&paths.tdlib_database));
     let files = paths.tdlib_files;
     AccountFiles {
         account,
@@ -180,21 +180,21 @@ fn account_files(root: &std::path::Path) -> AccountFiles {
     }
 }
 
-/// `QUILL_DEMO_DISK_FREE_MB` stands in for the disk in a capture build. It
+/// `OXI_DEMO_DISK_FREE_MB` stands in for the disk in a capture build. It
 /// lives here, not in `disk_guard`, so the crash breadcrumb and the open
 /// refusal only ever see the real disk.
 fn demo_reading() -> Option<u64> {
     if !cfg!(feature = "demo-capture") {
         return None;
     }
-    std::env::var("QUILL_DEMO_DISK_FREE_MB")
+    std::env::var("OXI_DEMO_DISK_FREE_MB")
         .ok()?
         .parse::<u64>()
         .ok()?
         .checked_mul(1 << 20)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The cache folder and database size read for an account. Kept under
     /// its own account, so a read that started before a switch and lands
     /// after it never shows for the account now on screen.
@@ -224,7 +224,7 @@ impl QuillApp {
     /// away.
     pub(super) fn disk_account_switched(
         &mut self,
-        account: quill::ids::AccountKey,
+        account: oxi::ids::AccountKey,
         cx: &mut Context<Self>,
     ) {
         self.disk.files.remove(&account);
@@ -232,7 +232,7 @@ impl QuillApp {
         if cfg!(test) {
             return;
         }
-        let Some(root) = quill::settings::safe_app_root() else {
+        let Some(root) = oxi::settings::safe_app_root() else {
             return;
         };
         // The read is for the screen it starts on: another switch drops it.
@@ -388,7 +388,7 @@ impl QuillApp {
         before
     }
 
-    /// The screen goes up: Quill hidden in the tray would otherwise show
+    /// The screen goes up: Oxiplane hidden in the tray would otherwise show
     /// nothing, so the main window comes forward and the system shows one
     /// notification.
     fn announce_full_disk(&mut self, cx: &mut Context<Self>) {
@@ -489,7 +489,7 @@ impl QuillApp {
     }
 
     /// On the full-disk screen, a link that shows the account's cached files
-    /// in the file manager, so they can be removed there. Quill deletes
+    /// in the file manager, so they can be removed there. Oxiplane deletes
     /// nothing itself while TDLib is closed: TDLib keeps their records.
     pub(super) fn disk_full_reveal(&self, cx: &Context<Self>) -> Option<gpui_kit::AnyElement> {
         if !self.shows_disk_screen() || self.disk.seen.unwritable {
@@ -577,7 +577,7 @@ impl QuillApp {
 }
 
 /// The system notification for the full-disk screen.
-pub(super) fn full_disk_notice(unwritable: bool) -> quill::notify::OsNotification {
+pub(super) fn full_disk_notice(unwritable: bool) -> oxi::notify::OsNotification {
     let (title, body) = if unwritable {
         (
             keys::Q_DISK_UNWRITABLE_TITLE,
@@ -586,7 +586,7 @@ pub(super) fn full_disk_notice(unwritable: bool) -> quill::notify::OsNotificatio
     } else {
         (keys::Q_DISK_FULL_TITLE, keys::Q_DISK_FULL_NOTICE)
     };
-    quill::notify::OsNotification::about_app(tr(title).to_string(), tr(body).to_string())
+    oxi::notify::OsNotification::about_app(tr(title).to_string(), tr(body).to_string())
 }
 
 fn disk_size(bytes: u64) -> String {

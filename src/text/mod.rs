@@ -66,7 +66,7 @@ pub fn contains_canary(haystack: &str, needle: &str) -> bool {
     haystack.contains(needle)
 }
 
-/// Styled text entities Quill paints in message text and captions (Phase 4.1).
+/// Styled text entities Oxiplane paints in message text and captions (Phase 4.1).
 ///
 /// TDLib `textEntity` offsets are UTF-16. Callers convert them to UTF-8 byte
 /// indices before storing a span. Entity type constructors are verified
@@ -189,7 +189,7 @@ impl TextEntity {
         openable_http_url(raw).then_some(raw.trim())
     }
 
-    /// A text link to a `tg:` address, which Quill opens itself (tdesktop
+    /// A text link to a `tg:` address, which Oxiplane opens itself (tdesktop
     /// hands every `tg://` link to `openLocalUrl`).
     pub fn tg_href(&self) -> Option<&str> {
         let TextEntityKind::TextUrl { url } = &self.kind else {

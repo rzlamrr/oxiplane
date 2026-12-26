@@ -8,7 +8,7 @@
 //! The window goes when the clip's message is deleted, the app locks, the
 //! account it belongs to logs out (tdesktop's `itemRemoved`,
 //! `passcodeLockChanges`, `sessionChanges`), and when another sound
-//! starts ([`QuillApp::sound_starts`]). Switching to another account
+//! starts ([`OxiApp::sound_starts`]). Switching to another account
 //! keeps it playing, as tdesktop keeps the other account's session.
 #![deny(clippy::indexing_slicing)]
 
@@ -18,9 +18,9 @@ use crate::ui::video_player::VideoPlayer;
 use crate::ui::video_player::controls::pip::{
     PipHooks, PipOpen, PipWindow, PipWindowStage, open_pip_window,
 };
-use quill::ids::{AccountKey, ChatId};
-use quill::lang::{keys, tr};
-use quill::media_viewer::pip::reopen::{ClipRef, reopen_index};
+use oxi::ids::{AccountKey, ChatId};
+use oxi::lang::{keys, tr};
+use oxi::media_viewer::pip::reopen::{ClipRef, reopen_index};
 use std::rc::Rc;
 
 /// An open (or opening) Picture-in-Picture window.
@@ -38,7 +38,7 @@ pub(in crate::ui) struct PipLink {
     stream: Option<crate::ui::viewer_parts::ActiveVideoStream>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the viewer's clip may go to Picture-in-Picture: never one
     /// from a secret chat, whose window keeps it out of screen capture
     /// (`capture_block`); a floating window would show it to anything
@@ -69,7 +69,7 @@ impl QuillApp {
         // The viewer's media-session tick went with the player; the window
         // publishes nothing, so a stale Now Playing entry would stay.
         if self.active_playback_id().is_none() {
-            quill::media_session::publish(None);
+            oxi::media_session::publish(None);
         }
         let clip = ClipRef {
             message_id: item.message_id,
@@ -406,7 +406,7 @@ fn close_pip_window(link: PipLink, cx: &mut App) {
 /// is the window whose viewer opened it (`None`: the main window): its
 /// link sits in that window's slot, and "back to the viewer" reopens
 /// that window's viewer.
-fn pip_hooks(app: WeakEntity<QuillApp>, scope: Option<ChatId>) -> PipHooks {
+fn pip_hooks(app: WeakEntity<OxiApp>, scope: Option<ChatId>) -> PipHooks {
     let closed = app.clone();
     let enlarge = app.clone();
     PipHooks {

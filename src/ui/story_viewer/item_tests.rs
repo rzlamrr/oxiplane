@@ -7,10 +7,10 @@ use super::open_tests::{frames, open_app};
 use crate::ui::stories_state::{PanelKind, StoryMenu, ViewerPanel};
 use crate::ui::story_albums::StoryPrivacyEdit;
 use gpui_kit::TestAppContext;
-use quill::ids::ChatId;
-use quill::story_composer::StoryPrivacy;
-use quill::story_page::{StoryPageOp, StoryPageOpState};
-use quill::story_viewer::StoryOpenScope;
+use oxi::ids::ChatId;
+use oxi::story_composer::StoryPrivacy;
+use oxi::story_page::{StoryPageOp, StoryPageOpState};
+use oxi::story_viewer::StoryOpenScope;
 
 const LEO: ChatId = ChatId(105);
 const MAYA: i64 = 52;
@@ -51,7 +51,7 @@ fn the_open_menu_and_the_composer_pause_the_story(cx: &mut TestAppContext) {
             .stories
             .viewer
             .current()
-            .map(quill::story_viewer::StoryViewerItem::key)
+            .map(oxi::story_viewer::StoryViewerItem::key)
             .expect("a story");
         let other = (ChatId(shown.0.0 + 1), shown.1);
         app.stories
@@ -71,7 +71,7 @@ fn the_open_menu_and_the_composer_pause_the_story(cx: &mut TestAppContext) {
         );
         app.stories
             .with_viewer_ui(|open| open.menu.set(shown, false));
-        *app.stories.composer = quill::story_composer::StoryComposer::open();
+        *app.stories.composer = oxi::story_composer::StoryComposer::open();
         assert!(
             app.story_playback_paused(),
             "Edit or Repost is open over it"
@@ -129,8 +129,8 @@ fn a_release_cancels_the_story_reply_being_recorded(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     app.update(&mut vcx, |app, cx| {
         app.recording.open_voice = std::sync::Arc::new(|| {
-            let path = std::env::temp_dir().join("quill-story-reply-release-test.ogg");
-            Ok(quill::voice::VoiceCapture::preview(path, 1, vec![4]))
+            let path = std::env::temp_dir().join("oxi-story-reply-release-test.ogg");
+            Ok(oxi::voice::VoiceCapture::preview(path, 1, vec![4]))
         });
         app.stories.with_viewer_ui(|open| open.open_reply());
         app.start_voice_capture(CaptureFor::StoryReply, cx);
@@ -147,7 +147,7 @@ fn a_release_cancels_the_story_reply_being_recorded(cx: &mut TestAppContext) {
 fn a_finished_page_op_goes_with_the_story(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     let op = |state| StoryPageOp {
-        kind: quill::story_page::StoryPageOpKind::Other,
+        kind: oxi::story_page::StoryPageOpKind::Other,
         state,
         chat_id: None,
     };
@@ -157,7 +157,7 @@ fn a_finished_page_op_goes_with_the_story(cx: &mut TestAppContext) {
                 .stories
                 .page_ops
                 .begin(op(StoryPageOpState::Sending {
-                    request: quill::ids::RequestId(1),
+                    request: oxi::ids::RequestId(1),
                 }));
         }
         app.close_story_viewer(cx);
@@ -174,7 +174,7 @@ fn a_finished_page_op_goes_with_the_story(cx: &mut TestAppContext) {
     app.update(&mut vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_deref_mut() {
             session.stories.page_ops.begin(op(StoryPageOpState::Failed {
-                request: quill::ids::RequestId(1),
+                request: oxi::ids::RequestId(1),
                 reason: "no".into(),
             }));
         }
@@ -192,7 +192,7 @@ fn a_finished_page_op_goes_with_the_story(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_late_story_answer_stays_with_its_story(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
-    let request = quill::ids::RequestId(900);
+    let request = oxi::ids::RequestId(900);
     app.update(&mut vcx, |app, cx| {
         app.stories
             .with_viewer_ui(|open| open.page_op = Some(request));
@@ -200,7 +200,7 @@ fn a_late_story_answer_stays_with_its_story(cx: &mut TestAppContext) {
             let manage = &mut session.stories.manage;
             manage.start(request, LEO, 3);
             session.stories.page_ops.begin(StoryPageOp {
-                kind: quill::story_page::StoryPageOpKind::Other,
+                kind: oxi::story_page::StoryPageOpKind::Other,
                 state: StoryPageOpState::Sending { request },
                 chat_id: None,
             });
@@ -230,7 +230,7 @@ fn a_late_story_answer_stays_with_its_story(cx: &mut TestAppContext) {
                 Some("Story update failed: STORY_ID_INVALID".into()),
             );
             session.stories.page_ops.begin(StoryPageOp {
-                kind: quill::story_page::StoryPageOpKind::Other,
+                kind: oxi::story_page::StoryPageOpKind::Other,
                 state: StoryPageOpState::Failed {
                     request,
                     reason: "PEER_ID_INVALID".into(),

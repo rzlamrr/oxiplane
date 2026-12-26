@@ -1,14 +1,14 @@
 //! A chat window's slot: everything that is per window, and the swap that
 //! puts it in place while that window is drawn or handles input.
 //!
-//! `QuillApp` keeps one copy of the view state its conversation, composer
+//! `OxiApp` keeps one copy of the view state its conversation, composer
 //! and overlay code reads (`history`, `composer`, `composer_ui`,
 //! `chat_ui`, `message_ui`, `pickers`, `viewer`, and the slices that draw them,
 //! `slices.window`) and the `Session` keeps one view
 //! (`open_chat`, `open_topic`, the thread, Saved Messages and search
 //! views, the gallery). A chat window owns its own copy of the app's part
 //! in a [`WindowSlot`] and the session keeps its view by chat
-//! (`Session::window_chats`); [`QuillApp::set_window_scope`] exchanges the
+//! (`Session::window_chats`); [`OxiApp::set_window_scope`] exchanges the
 //! window's copies with the ones in place, so the same code then reads and
 //! writes the window's state. The scope is entered when the window is
 //! built, laid out and painted (`view::WindowScope`) and on every input
@@ -18,7 +18,7 @@
 //! window it started in (`scoped`); TDLib answers carry it on their
 //! request (`Session::enter_view`).
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::app_slice::WindowSlices;
 use super::super::chat_ui_state::ChatUi;
 use super::super::composer_state::ComposerUi;
@@ -37,22 +37,22 @@ use super::super::surface_reveal::Surfaces;
 use super::super::viewer_state::ViewerUi;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::ids::{ChatId, ChatMessage};
-use quill::lang::{keys, tr};
+use oxi::ids::{ChatId, ChatMessage};
+use oxi::lang::{keys, tr};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 /// What one field of a chat window's state says when the window closes,
-/// run with that state in place (`QuillApp::farewell_window`): the viewer
+/// run with that state in place (`OxiApp::farewell_window`): the viewer
 /// closes its Picture-in-Picture window. Most fields say nothing. The
 /// window's own leave (`forget_chat_window`: the recording, the TDLib
 /// chat close) is the window's, not a field's.
 pub(in crate::ui) trait SlotFarewell {
-    fn farewell(_app: &mut QuillApp, _cx: &mut Context<QuillApp>) {}
+    fn farewell(_app: &mut OxiApp, _cx: &mut Context<OxiApp>) {}
 }
 
 impl<T: SlotFarewell> SlotFarewell for Box<T> {
-    fn farewell(app: &mut QuillApp, cx: &mut Context<QuillApp>) {
+    fn farewell(app: &mut OxiApp, cx: &mut Context<OxiApp>) {
         T::farewell(app, cx);
     }
 }
@@ -64,7 +64,7 @@ impl SlotFarewell for ComposerUi {}
 /// A closed window's chat value goes through the one writer, so the acks
 /// its bar work waits on are forgotten with it.
 impl SlotFarewell for ChatUi {
-    fn farewell(app: &mut QuillApp, cx: &mut Context<QuillApp>) {
+    fn farewell(app: &mut OxiApp, cx: &mut Context<OxiApp>) {
         app.leave_chat_ui(cx);
     }
 }
@@ -79,7 +79,7 @@ impl SlotFarewell for MenuFocus {}
 /// The Picture-in-Picture window opened from this window's viewer plays
 /// the window's clip, with its link in this slot: it closes with it.
 impl SlotFarewell for ViewerUi {
-    fn farewell(app: &mut QuillApp, cx: &mut Context<QuillApp>) {
+    fn farewell(app: &mut OxiApp, cx: &mut Context<OxiApp>) {
         app.close_video_pip(cx);
     }
 }
@@ -94,7 +94,7 @@ super::super::on_screen::on_screen_fields! {
     /// The pictures the window shows (`image_budget`); they go with it.
     /// Stays here while the window's state is in place.
     pub(super) images: Entity<BoundedImageCache>,
-    /// The frame `QuillApp::chat_frame_starts` last ran for.
+    /// The frame `OxiApp::chat_frame_starts` last ran for.
     pub(super) frame_started: Cell<u64>,
     /// Where the window stands as the platform last reported it, so the
     /// places can be read and saved while the window itself is leased
@@ -137,7 +137,7 @@ pub(super) type SharedSlot = Rc<RefCell<WindowSlot>>;
 impl super::ChatWindows {
     /// The chats whose histories the slots not in place still read: the
     /// source of their pending forward and the chat their reply bar points
-    /// at (`QuillApp::sync_history_holds`).
+    /// at (`OxiApp::sync_history_holds`).
     pub(in crate::ui) fn slot_history_holds(&self) -> Vec<ChatId> {
         self.slots()
             .filter_map(|slot| {
@@ -154,11 +154,11 @@ impl super::ChatWindows {
 impl super::ChatWindows {
     /// The inline results button's round trip a chat window not in place
     /// began, waiting to send `bot_id`'s start: it moves to the window
-    /// that opens the bot's chat (`QuillApp::take_waiting_inline_return`).
+    /// that opens the bot's chat (`OxiApp::take_waiting_inline_return`).
     pub(in crate::ui) fn take_slot_inline_return(
         &self,
         bot_id: i64,
-        account: &quill::ids::AccountKey,
+        account: &oxi::ids::AccountKey,
     ) -> Option<super::super::inline_return::InlineReturn> {
         self.slots().find_map(|slot| {
             let mut slot = slot.try_borrow_mut().ok()?;
@@ -197,7 +197,7 @@ impl super::ChatWindows {
     }
 
     /// Whether the photo editor of a chat window whose state is not in
-    /// place is in Stickers mode (`QuillApp::sync_editor_masks`).
+    /// place is in Stickers mode (`OxiApp::sync_editor_masks`).
     pub(in crate::ui) fn slot_edits_stickers(&self) -> bool {
         self.slots().any(|slot| {
             slot.try_borrow().is_ok_and(|slot| {
@@ -209,7 +209,7 @@ impl super::ChatWindows {
     }
 
     /// Whether the media panel of a chat window whose state is not in
-    /// place shows its GIFs tab (`QuillApp::sync_gif_downloads`).
+    /// place shows its GIFs tab (`OxiApp::sync_gif_downloads`).
     pub(in crate::ui) fn slot_shows_gifs(&self) -> bool {
         self.slots().any(|slot| {
             slot.try_borrow()
@@ -222,12 +222,12 @@ impl WindowSlot {
     /// A fresh slot, with a compose field wired like the main window's and
     /// its own picker search fields.
     pub(super) fn new(
-        app: &QuillApp,
+        app: &OxiApp,
         chat_id: ChatId,
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Self {
-        let composer = QuillApp::new_composer_field(app.chat_prefs.send_key_mode, window, cx);
+        let composer = OxiApp::new_composer_field(app.chat_prefs.send_key_mode, window, cx);
         let emoji_search_input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_MISC_SEARCH_EMOJI))
@@ -246,9 +246,9 @@ impl WindowSlot {
             })
             .detach();
         }
-        let forward_search_input = QuillApp::new_forward_search_field(window, cx);
+        let forward_search_input = OxiApp::new_forward_search_field(window, cx);
         let history = HistoryUi::new(cx);
-        QuillApp::observe_history_scroll(&history, Some(chat_id), cx);
+        OxiApp::observe_history_scroll(&history, Some(chat_id), cx);
         let message_ui = MessageUi::new(window, cx);
         // The window's history reports keyboard focus as the main window's
         // does, into the window's own state (`history_a11y`).
@@ -261,12 +261,12 @@ impl WindowSlot {
             message_ui,
             pickers: PickerUi::new(window, cx, emoji_search_input, reaction_search_input),
             viewer: ViewerUi::new(),
-            chat_search_input: QuillApp::new_chat_search_field(window, cx),
+            chat_search_input: OxiApp::new_chat_search_field(window, cx),
             chat_search_timer: Task::ready(()),
-            member_input: QuillApp::new_member_search_field(window, cx),
+            member_input: OxiApp::new_member_search_field(window, cx),
             share: ShareUi::new(window, cx, forward_search_input),
             lock_field: LockField::new(window, cx, app.account.passcode.is_locked()),
-            surfaces: Surfaces::new(quill::clock::Instant::now()),
+            surfaces: Surfaces::new(oxi::clock::Instant::now()),
             motion: MotionState::default(),
             menu: MenuFocus::new(cx),
             slices: WindowSlices::new(Some(chat_id), cx)
@@ -278,7 +278,7 @@ impl WindowSlot {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Put `target`'s window state in place (`None`: the main window's).
     /// A no-op when it already is. A chat with no window, or a window
     /// whose session view is gone (the session records a diagnostic, and
@@ -556,10 +556,10 @@ impl QuillApp {
 
 /// Painted first in a window's root: its capture-phase pointer listeners
 /// run before any handler in the window, so the window's state is in
-/// place for them (`QuillApp::note_window_press`,
-/// `QuillApp::note_window_pointer`). Draws nothing.
+/// place for them (`OxiApp::note_window_press`,
+/// `OxiApp::note_window_pointer`). Draws nothing.
 pub(in crate::ui) fn scope_probe(
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     chat: Option<ChatId>,
 ) -> impl IntoElement {
     canvas(

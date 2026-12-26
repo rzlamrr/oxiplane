@@ -1,7 +1,7 @@
 //! Linux desktop notifications over the session bus
 //! (`org.freedesktop.Notifications`), the way Telegram Desktop shows them
 //! (`platform/linux/notifications_manager_linux.cpp`): `Notify` with the
-//! action list and hints from `quill::notify::dbus`, `CloseNotification` to
+//! action list and hints from `oxi::notify::dbus`, `CloseNotification` to
 //! withdraw one, and the daemon's `ActionInvoked`, `NotificationReplied`
 //! and `NotificationClosed` signals for clicks, inline replies and dismissals.
 //!
@@ -14,14 +14,14 @@
 //! caller falls back to `notify-send`.
 
 use crate::ui::background_accounts::AccountClicks;
-use quill::ids::{AccountKey, ChatId};
-use quill::lang::{keys, tr};
-use quill::notify::NotificationAction;
-use quill::notify::dbus::{
+use oxi::ids::{AccountKey, ChatId};
+use oxi::lang::{keys, tr};
+use oxi::notify::NotificationAction;
+use oxi::notify::dbus::{
     APP_NAME, BUS_NAME, Capabilities, INTERFACE, OBJECT_PATH, Signal, app_icon, interpret_signal,
     notify_actions, notify_hints,
 };
-use quill::notify_accounts::ChatClick;
+use oxi::notify_accounts::ChatClick;
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -39,7 +39,7 @@ struct Shown {
     chat_by_id: HashMap<u32, NotifyKey>,
     id_by_chat: HashMap<NotifyKey, u32>,
     /// Wayland `xdg_activation_v1` tokens emitted by `ActivationToken(id, token)`
-    /// right before `ActionInvoked` / `NotificationReplied`, only for ids Quill
+    /// right before `ActionInvoked` / `NotificationReplied`, only for ids Oxiplane
     /// owns.
     activation_tokens: HashMap<u32, String>,
     /// Toasts whose `Notify` round trip is out: their id is not known yet.
@@ -104,7 +104,7 @@ impl Shown {
     }
 
     /// Record a daemon-issued Wayland activation token for a live notification
-    /// Quill owns (ignoring signals for other apps on the shared bus).
+    /// Oxiplane owns (ignoring signals for other apps on the shared bus).
     fn set_activation_token(&mut self, id: u32, token: String) {
         if self.chat_by_id.contains_key(&id) {
             self.activation_tokens.insert(id, token);
@@ -136,8 +136,8 @@ pub(super) struct Notifier {
 }
 
 /// The connection once made. A failed attempt is not cached here: the
-/// daemon may start after Quill (mako or dunst launched by the session
-/// after an autostarted Quill), so [`CONNECT_RETRY`] gates the next try.
+/// daemon may start after Oxiplane (mako or dunst launched by the session
+/// after an autostarted Oxiplane), so [`CONNECT_RETRY`] gates the next try.
 /// The listener thread clears it when its bus connection ends, so the next
 /// notification connects again (a bus restart).
 static NOTIFIER: Mutex<Option<Arc<Notifier>>> = Mutex::new(None);
@@ -153,18 +153,18 @@ static CONNECT_RETRY: Mutex<RetryGate> = Mutex::new(RetryGate { failed_at: None 
 /// The last failed connect, and whether the next may run.
 #[derive(Debug)]
 struct RetryGate {
-    failed_at: Option<quill::clock::Instant>,
+    failed_at: Option<oxi::clock::Instant>,
 }
 
 impl RetryGate {
-    fn due(&self, now: quill::clock::Instant) -> bool {
+    fn due(&self, now: oxi::clock::Instant) -> bool {
         self.failed_at
             .is_none_or(|at| now.saturating_duration_since(at) >= REPROBE)
     }
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    quill::locks::lock_or_recover(mutex)
+    oxi::locks::lock_or_recover(mutex)
 }
 
 /// The notifier if a worker already connected it; never connects. The UI
@@ -189,7 +189,7 @@ pub(super) fn notifier_on_worker(clicks: &AccountClicks) -> Option<Arc<Notifier>
     if let Some(notifier) = current_notifier() {
         return Some(notifier);
     }
-    let now = quill::clock::Instant::now();
+    let now = oxi::clock::Instant::now();
     if !gate.due(now) {
         return None;
     }
@@ -214,7 +214,7 @@ const REPROBE: std::time::Duration = std::time::Duration::from_secs(30);
 /// The capability probe. It runs when somebody asks (the Notifications page
 /// or a notification deciding where to show), never on a clock: a daemon
 /// found missing is asked for again by the first question after
-/// [`REPROBE`], as a daemon may start after Quill.
+/// [`REPROBE`], as a daemon may start after Oxiplane.
 enum Probe {
     /// Nobody has asked yet.
     Idle,
@@ -222,17 +222,17 @@ enum Probe {
     /// is reported until the new one lands.
     Asking {
         thread: std::thread::JoinHandle<Option<()>>,
-        last: quill::notify::custom::NativeService,
+        last: oxi::notify::custom::NativeService,
     },
     Answered {
-        service: quill::notify::custom::NativeService,
-        at: quill::clock::Instant,
+        service: oxi::notify::custom::NativeService,
+        at: oxi::clock::Instant,
     },
 }
 
 impl Probe {
-    fn reported(&self) -> quill::notify::custom::NativeService {
-        use quill::notify::custom::NativeService;
+    fn reported(&self) -> oxi::notify::custom::NativeService {
+        use oxi::notify::custom::NativeService;
         match self {
             Self::Idle => NativeService::Unknown,
             Self::Asking { last, .. } => *last,
@@ -241,8 +241,8 @@ impl Probe {
     }
 
     /// Whether a question now starts a probe.
-    fn due(&self, now: quill::clock::Instant) -> bool {
-        use quill::notify::custom::NativeService;
+    fn due(&self, now: oxi::clock::Instant) -> bool {
+        use oxi::notify::custom::NativeService;
         match self {
             Self::Idle => true,
             // A probe thread that ended without writing its answer (it
@@ -255,15 +255,15 @@ impl Probe {
     }
 }
 
-fn ask_daemon() -> quill::notify::custom::NativeService {
-    use quill::notify::custom::NativeService;
+fn ask_daemon() -> oxi::notify::custom::NativeService {
+    use oxi::notify::custom::NativeService;
     Connection::session()
         .and_then(|connection| {
             Proxy::new(&connection, BUS_NAME, OBJECT_PATH, INTERFACE)?
                 .call::<_, _, Vec<String>>("GetCapabilities", &())
         })
         .map(|list| NativeService::Present {
-            full: quill::notify::dbus::full_parity(&list),
+            full: oxi::notify::dbus::full_parity(&list),
         })
         .unwrap_or(NativeService::Missing)
 }
@@ -271,23 +271,23 @@ fn ask_daemon() -> quill::notify::custom::NativeService {
 /// What the notification daemon can do (tdesktop `Supported` and
 /// `ByDefault`), asked on a thread of its own: `Unknown` until it
 /// answers, `Missing` without a session bus or daemon.
-pub(in crate::ui) fn linux_service_capabilities() -> quill::notify::custom::NativeService {
-    use quill::notify::custom::NativeService;
+pub(in crate::ui) fn linux_service_capabilities() -> oxi::notify::custom::NativeService {
+    use oxi::notify::custom::NativeService;
     static PROBE: Mutex<Probe> = Mutex::new(Probe::Idle);
     let mut probe = lock(&PROBE);
-    let now = quill::clock::Instant::now();
+    let now = oxi::clock::Instant::now();
     if probe.due(now) {
         let last = probe.reported();
         // The thread's answer waits for this lock, so it lands after the
         // stage below is stored, never before.
-        let spawned = quill::thread_guard::spawn_guarded("quill-notify-caps", || {
+        let spawned = oxi::thread_guard::spawn_guarded("oxi-notify-caps", || {
             let service = ask_daemon();
             *lock(&PROBE) = Probe::Answered {
                 service,
-                at: quill::clock::Instant::now(),
+                at: oxi::clock::Instant::now(),
             };
             // The page and the delivery path read it on their next frame.
-            quill::wake::UPDATES.poke();
+            oxi::wake::UPDATES.poke();
         });
         *probe = match spawned {
             Ok(thread) => Probe::Asking { thread, last },
@@ -327,7 +327,7 @@ impl Notifier {
             clicks,
             reply_texts: Mutex::new(HashMap::new()),
         };
-        quill::thread_guard::spawn_guarded("quill-notify-signals", move || listen(signals))
+        oxi::thread_guard::spawn_guarded("oxi-notify-signals", move || listen(signals))
             .map_err(|error| zbus::Error::Failure(error.to_string()))?;
         Ok(notifier)
     }
@@ -420,7 +420,7 @@ impl Notifier {
             activation_token,
         });
         // The poll loop sleeps while idle; wake it for the click.
-        quill::wake::UPDATES.poke();
+        oxi::wake::UPDATES.poke();
     }
 
     fn handle(&self, signal: Signal) {
@@ -499,7 +499,7 @@ mod tests {
     /// notification is asked for again after the re-probe interval.
     #[test]
     fn a_failed_connect_is_retried_after_the_reprobe_interval() {
-        let start = quill::clock::Instant::now();
+        let start = oxi::clock::Instant::now();
         let mut gate = RetryGate { failed_at: None };
         assert!(gate.due(start), "the first connect runs");
         gate.failed_at = Some(start);
@@ -509,8 +509,8 @@ mod tests {
 
     #[test]
     fn a_missing_daemon_is_asked_again_only_by_a_question_after_the_interval() {
-        use quill::notify::custom::NativeService;
-        let start = quill::clock::Instant::now();
+        use oxi::notify::custom::NativeService;
+        let start = oxi::clock::Instant::now();
         assert!(Probe::Idle.due(start), "the first question probes");
         let missing = Probe::Answered {
             service: NativeService::Missing,

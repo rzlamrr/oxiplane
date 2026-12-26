@@ -1,4 +1,4 @@
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 /// Which page an Edit box row opened.
 #[derive(Debug, Clone, PartialEq)]
@@ -8,7 +8,7 @@ pub(crate) enum GroupSettingsView {
     /// "Upgrade to supergroup?": Editing until Upgrade, Sending while
     /// the request is out, Failed with TDLib's reason; it closes on the
     /// answer or on the chat's `pump_chat_upgrades` event.
-    ConfirmUpgrade(quill::state::Submit),
+    ConfirmUpgrade(oxi::state::Submit),
     ConfirmUnlink,
     Boosts,
     InviteLinks,
@@ -29,7 +29,7 @@ pub(crate) enum GroupSettingsView {
 /// details, the revoked list) are session fetches (`InvitePages`,
 /// `revoked_invite_links`): open means the fetch exists, and they go with
 /// the box when it is replaced for another chat
-/// (`QuillApp::set_group_settings_dialog`).
+/// (`OxiApp::set_group_settings_dialog`).
 pub struct GroupSettingsDialog {
     pub(crate) chat_id: ChatId,
     pub(crate) view: GroupSettingsView,

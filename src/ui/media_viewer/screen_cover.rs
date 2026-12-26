@@ -1,5 +1,5 @@
 //! The part of the viewer's window that the Dock, the taskbar or a panel
-//! hides (`quill::media_viewer::screen_cover`), read per platform:
+//! hides (`oxi::media_viewer::screen_cover`), read per platform:
 //!
 //! - macOS: the window's screen's `visibleFrame` (Dock and menu bar),
 //!   through GPUI's `visible_bounds`, against the window's frame. Both are
@@ -22,7 +22,7 @@
 
 use crate::ui::window_control::{self, Backend};
 use gpui_kit::*;
-use quill::media_viewer::{ScreenCover, ViewRect, screen_cover};
+use oxi::media_viewer::{ScreenCover, ViewRect, screen_cover};
 use std::cell::Cell;
 
 fn view_rect(bounds: Bounds<Pixels>) -> ViewRect {
@@ -99,11 +99,11 @@ fn x11_cover(window: &Window) -> ScreenCover {
     cover
 }
 
-/// Screenshot demos: `QUILL_DEMO_SCREEN_COVER=top,right,bottom,left` stands
+/// Screenshot demos: `OXI_DEMO_SCREEN_COVER=top,right,bottom,left` stands
 /// in for a Dock or taskbar over the demo window.
 #[cfg(feature = "demo-capture")]
 fn demo_cover() -> Option<ScreenCover> {
-    let value = std::env::var("QUILL_DEMO_SCREEN_COVER").ok()?;
+    let value = std::env::var("OXI_DEMO_SCREEN_COVER").ok()?;
     let edges: Vec<f32> = value
         .split(',')
         .map(|edge| edge.trim().parse().ok())

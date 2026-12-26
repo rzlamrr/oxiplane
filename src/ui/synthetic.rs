@@ -3,7 +3,7 @@ use super::chat_theme::*;
 use gpui_kit::component::message_scroller::{MessageScroller, MessageScrollerState};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::time::Duration;
 #[derive(Clone)]
 pub enum SyntheticKind {
@@ -18,7 +18,7 @@ pub enum SyntheticKind {
 
 #[derive(Clone)]
 pub struct SyntheticRow {
-    pub chat: quill::ids::ChatId,
+    pub chat: oxi::ids::ChatId,
     pub id: u64,
     pub sender: SharedString,
     pub body: SharedString,
@@ -42,7 +42,7 @@ impl SyntheticChat {
         });
         let rows = vec![
             row(
-                quill::ids::ChatId(0),
+                oxi::ids::ChatId(0),
                 1,
                 tr(keys::Q_MISC_ADA),
                 tr(keys::Q_MISC_SHORT_LINE),
@@ -50,7 +50,7 @@ impl SyntheticChat {
                 false,
             ),
             row(
-                quill::ids::ChatId(0),
+                oxi::ids::ChatId(0),
                 2,
                 tr(keys::Q_MISC_ADA),
                 tr(keys::Q_MISC_A_LONGER_PARAGRAPH_USED_TO),
@@ -58,7 +58,7 @@ impl SyntheticChat {
                 false,
             ),
             row(
-                quill::ids::ChatId(0),
+                oxi::ids::ChatId(0),
                 3,
                 "نورة",
                 "مرحبا — العربية مع English digits 123 ورابط https://example.com",
@@ -66,7 +66,7 @@ impl SyntheticChat {
                 false,
             ),
             row(
-                quill::ids::ChatId(0),
+                oxi::ids::ChatId(0),
                 4,
                 tr(keys::FROM_YOU),
                 tr(keys::Q_MISC_HEBREW_WITH_LATIN_OK_AND),
@@ -74,7 +74,7 @@ impl SyntheticChat {
                 true,
             ),
             row(
-                quill::ids::ChatId(0),
+                oxi::ids::ChatId(0),
                 5,
                 tr(keys::Q_MISC_ADA),
                 tr(keys::Q_MISC_PHOTO_PENDING),
@@ -96,7 +96,7 @@ impl SyntheticChat {
         let id = self.next_id;
         self.next_id += 1;
         self.rows.push(row(
-            quill::ids::ChatId(0),
+            oxi::ids::ChatId(0),
             id,
             tr(keys::FROM_YOU),
             text,
@@ -115,7 +115,7 @@ impl SyntheticChat {
         self.rows.insert(
             0,
             row(
-                quill::ids::ChatId(0),
+                oxi::ids::ChatId(0),
                 id,
                 tr(keys::Q_MISC_ARCHIVE),
                 tr(keys::Q_MISC_OLDER_MESSAGE_PREPENDED_THE_VISIBLE),
@@ -178,7 +178,7 @@ pub(crate) struct BubbleLook {
     pub wide: bool,
     /// The history's width at the last paint: a narrow history narrows
     /// the bubbles (`bubble_width::BubbleRoom`).
-    pub history: quill::bubble_layout::HistoryWidth,
+    pub history: oxi::bubble_layout::HistoryWidth,
 }
 
 impl BubbleLook {
@@ -212,7 +212,7 @@ impl BubbleLook {
             radius: px(15.),
             out_fill: None,
             wide: false,
-            history: quill::bubble_layout::HistoryWidth::WIDE,
+            history: oxi::bubble_layout::HistoryWidth::WIDE,
         }
     }
 }
@@ -234,7 +234,7 @@ fn bubble_corners(
 }
 
 fn row(
-    chat: quill::ids::ChatId,
+    chat: oxi::ids::ChatId,
     id: u64,
     sender: impl Into<SharedString>,
     body: impl Into<SharedString>,
@@ -312,7 +312,7 @@ pub(crate) struct MessageChrome {
     pub footer_rebuild: Option<std::rc::Rc<dyn Fn() -> Option<AnyElement>>>,
     /// Media-led bubble: thin inset instead of text padding.
     pub media_led: bool,
-    /// The media stands on its own (`quill::media_bubble`): no fill,
+    /// The media stands on its own (`oxi::media_bubble`): no fill,
     /// border or gradient, and the media carries its own time pill
     /// (`media_footer_pill`).
     pub bubbleless: bool,
@@ -373,12 +373,12 @@ pub(crate) fn media_footer_pill(
 /// `text_xs` plus breathing room). Outgoing rows carry delivery marks; the
 /// 12-hour clock's ` AM` widens the time (as `send_effects::preview`'s).
 pub(crate) fn footer_reserve(outgoing: bool) -> Pixels {
-    let time = match quill::clock_style::ClockStyle::current() {
-        quill::clock_style::ClockStyle::Hour24 => px(0.),
-        quill::clock_style::ClockStyle::Hour12 => px(20.),
+    let time = match oxi::clock_style::ClockStyle::current() {
+        oxi::clock_style::ClockStyle::Hour24 => px(0.),
+        oxi::clock_style::ClockStyle::Hour12 => px(20.),
     };
     // ":07" of Oxi's seconds.
-    let seconds = if quill::oxi::options::current().show_message_seconds {
+    let seconds = if oxi::oxi::options::current().show_message_seconds {
         px(18.)
     } else {
         px(0.)
@@ -387,7 +387,7 @@ pub(crate) fn footer_reserve(outgoing: bool) -> Pixels {
 }
 
 pub(crate) fn session_bubble_quoted(
-    chat: quill::ids::ChatId,
+    chat: oxi::ids::ChatId,
     id: u64,
     chrome: MessageChrome,
     body: impl Into<SharedString>,
@@ -414,7 +414,7 @@ pub(crate) fn session_bubble_quoted(
 }
 
 pub(crate) fn session_bubble_rich(
-    chat: quill::ids::ChatId,
+    chat: oxi::ids::ChatId,
     id: u64,
     chrome: MessageChrome,
     outgoing: bool,
@@ -487,7 +487,7 @@ fn message_bubble_with_quote(
         super::history::bubble_width::BubbleRoom::new(look.history, avatar.is_some(), look.plain);
     // tdesktop `Element::hasRightLayout`: the wide layout keeps outgoing
     // messages on the left, tail and all; only their colors differ.
-    let right = quill::chat_wide::has_right_layout(row.outgoing, look.wide);
+    let right = oxi::chat_wide::has_right_layout(row.outgoing, look.wide);
     let alignment = if right {
         component::message::MessageAlignment::End
     } else {
@@ -513,9 +513,9 @@ fn message_bubble_with_quote(
         .relative()
         .children(gradient)
         // Where a delete's dust starts.
-        .child(super::vanish::bubble_tracker(quill::ids::ChatMessage::new(
+        .child(super::vanish::bubble_tracker(oxi::ids::ChatMessage::new(
             row.chat,
-            quill::ids::MessageId(row.id as i64),
+            oxi::ids::MessageId(row.id as i64),
         )))
         .when(!look.plain && !bubbleless, |this| {
             this.bg(if row.outgoing {

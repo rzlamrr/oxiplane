@@ -1,10 +1,10 @@
-//! `quill mcp`: an MCP server on stdio that bridges to the running Quill.
+//! `oxi mcp`: an MCP server on stdio that bridges to the running Oxiplane.
 //!
 //! The catalog, the instructions and the guide come from this binary, so
-//! `initialize`, `tools/list` and `resources/list` answer even before Quill
-//! runs. `tools/call` and `resources/read` go to Quill over the local socket
-//! verbatim, and Quill's answers come back verbatim. The first forwarded
-//! request starts Quill when it is not running and waits for its socket.
+//! `initialize`, `tools/list` and `resources/list` answer even before Oxiplane
+//! runs. `tools/call` and `resources/read` go to Oxiplane over the local socket
+//! verbatim, and Oxiplane's answers come back verbatim. The first forwarded
+//! request starts Oxiplane when it is not running and waits for its socket.
 
 use super::link::SharedStream;
 use super::server::code;
@@ -54,7 +54,7 @@ fn failure(id: &Value, is_tool: bool, message: &str) -> Value {
 
 const LINK_CLOSED: &str = "Oxiplane closed the connection: it quit, or Agent access was turned off. Retry; Oxiplane is started again if needed.";
 
-/// Requests sent to Quill and not yet answered (id → the id and whether it is
+/// Requests sent to Oxiplane and not yet answered (id → the id and whether it is
 /// a tool call), or the link's end. One lock holds both, so a request cannot
 /// be filed after the reader drained the map.
 enum Waiting {
@@ -62,7 +62,7 @@ enum Waiting {
     Dead,
 }
 
-/// The requests waiting for Quill's answer, and a signal for each change,
+/// The requests waiting for Oxiplane's answer, and a signal for each change,
 /// so the bridge can wait for the last answers when stdin closes.
 struct Pending {
     waiting: Mutex<Waiting>,
@@ -132,7 +132,7 @@ impl Link {
     }
 }
 
-/// The MCP client's name from `initialize`, which Quill shows in prompts.
+/// The MCP client's name from `initialize`, which Oxiplane shows in prompts.
 static CLIENT_NAME: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 fn initialize(id: &Value, params: &Value) -> Value {
@@ -158,7 +158,7 @@ fn initialize(id: &Value, params: &Value) -> Value {
         json!({
             "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": false}, "resources": {"subscribe": true}},
-            "serverInfo": {"name": "quill", "title": "Oxiplane", "version": crate::version::APP},
+            "serverInfo": {"name": "oxi", "title": "Oxiplane", "version": crate::version::APP},
             "instructions": super::guide::INSTRUCTIONS,
         }),
     )
@@ -255,7 +255,7 @@ pub fn run() -> i32 {
 
 /// Id prefix of the subscribe requests the bridge replays on a new link; the
 /// agent never sent them, so their answers are not passed on.
-const RESUBSCRIBE_ID: &str = "quill-resubscribe-";
+const RESUBSCRIBE_ID: &str = "oxi-resubscribe-";
 
 /// The `resources/subscribe` lines that restore `subscribed` on a new link.
 fn resubscribe_lines(subscribed: &BTreeSet<String>) -> Vec<String> {
@@ -369,12 +369,12 @@ fn open_link(out: &Out) -> Result<Link, String> {
         let pending = pending.clone();
         move || relay(recv, &out, &pending)
     };
-    crate::thread_guard::spawn_guarded("quill-mcp-relay", reader)
+    crate::thread_guard::spawn_guarded("oxi-mcp-relay", reader)
         .map_err(|_| "Could not start the bridge thread. Retry.".to_string())?;
     Ok(Link { send, pending })
 }
 
-/// Copy Quill's answers to stdout; when Quill goes away, fail what is still
+/// Copy Oxiplane's answers to stdout; when Oxiplane goes away, fail what is still
 /// waiting so the agent is never left hanging.
 fn relay(recv: SharedStream, out: &Out, pending: &Pending) {
     // An answer is on stdout before its request stops counting as waiting,
@@ -416,12 +416,12 @@ mod tests {
     #[test]
     fn a_new_link_replays_the_subscriptions_the_agent_made() {
         let mut subscribed = BTreeSet::new();
-        let params = json!({"uri": "quill://unread"});
+        let params = json!({"uri": "oxi://unread"});
         note_subscription(&mut subscribed, "resources/subscribe", &params);
         note_subscription(&mut subscribed, "tools/call", &json!({"uri": "x"}));
         let lines = resubscribe_lines(&subscribed);
         assert_eq!(lines.len(), 1);
-        assert!(lines[0].contains("resources/subscribe") && lines[0].contains("quill://unread"));
+        assert!(lines[0].contains("resources/subscribe") && lines[0].contains("oxi://unread"));
         note_subscription(&mut subscribed, "resources/unsubscribe", &params);
         assert!(resubscribe_lines(&subscribed).is_empty());
     }
@@ -434,7 +434,7 @@ mod tests {
             answer["result"]["instructions"]
                 .as_str()
                 .unwrap_or_default()
-                .contains("quill_status")
+                .contains("oxi_status")
         );
         let answer = initialize(&json!(1), &json!({"protocolVersion": "1999-01-01"}));
         assert_eq!(answer["result"]["protocolVersion"], "2025-06-18");

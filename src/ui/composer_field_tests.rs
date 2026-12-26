@@ -3,7 +3,7 @@
 //! emoji as one caret stop (also inside an Arabic paragraph), mention tags
 //! through edits and undo, typed markdown, and IME composition inside a
 //! format. They need gpui-kit's `test-support`:
-//! `cargo test --features demo-capture --bin quill composer_field`.
+//! `cargo test --features demo-capture --bin oxi composer_field`.
 
 use super::composer_field::{apply_markdown, doc_content, field_doc, span_styler};
 use super::composer_rtl::tests::BidiTextSystem;
@@ -15,7 +15,7 @@ use gpui_kit::{
     AnyWindowHandle, AppContext, Bounds, Context, Entity, EntityInputHandler, InteractiveElement,
     IntoElement, ParentElement, Pixels, Render, Styled, TestAppContext, Window, div, px, size,
 };
-use quill::composer_doc::{ComposerDoc, ComposerTag, DocEmoji, DocSpan};
+use oxi::composer_doc::{ComposerDoc, ComposerTag, DocEmoji, DocSpan};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -390,8 +390,8 @@ fn a_mention_tag_survives_edits_around_and_inside_it() {
             // It is still sent as a mention of user 42.
             let markup = field_doc(input.read(cx)).to_markup();
             assert_eq!(markup, "Oh Hi [An](tg://user?id=42);, see you");
-            let (_, entities) = quill::composer::parse_format_markup(&markup);
-            assert_eq!(entities[0].kind, quill::composer::FormatKind::MentionName);
+            let (_, entities) = oxi::composer::parse_format_markup(&markup);
+            assert_eq!(entities[0].kind, oxi::composer::FormatKind::MentionName);
             // Undo walks back through the edits, tag included.
             window.press("secondary-z", cx);
             window.render_frame(cx);

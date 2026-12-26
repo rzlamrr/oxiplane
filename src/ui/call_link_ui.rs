@@ -1,19 +1,19 @@
 //! UI half of the voice chat, video chat and live stream links
-//! (`parity:deeplink-voice-chat`, see `quill::call_link`).
+//! (`parity:deeplink-voice-chat`, see `oxi::call_link`).
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::group_call_stream_layout::StreamJoinIntent;
 use super::link_info_boxes::finish;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::call_link::{BAD_LINK_NOTE, CallLinkStep, OfferMode, step_note};
-use quill::connect::ConnectSendError;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
+use oxi::call_link::{BAD_LINK_NOTE, CallLinkStep, OfferMode, step_note};
+use oxi::connect::ConnectSendError;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
 
 /// What an offered call asks the window to do: the Calls tab's Join takes
 /// the call whatever its kind, while a link opens a stream (and keeps the
@@ -26,7 +26,7 @@ pub(super) fn offered_call_intent(group_call_id: i32, mode: OfferMode) -> Stream
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The link's chat is open: offer its call. The call screen's Join
     /// button joins, with the link's hash.
     pub(super) fn offer_call_link(
@@ -127,13 +127,13 @@ impl QuillApp {
     /// tdesktop `confirmLeaveCurrent`: leave the current call to join the
     /// link's.
     pub(super) fn build_call_link_leave_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CallLinkLeave, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CallLinkLeave, |this, _, cx| {
                 this.cancel_call_link_leave(cx);
             });
         app.update(cx, |this, cx| {
@@ -181,7 +181,7 @@ crate::ui::shell::register_dialogs! {
     CallLinkLeave => DialogSpec::new(
         2960,
         |app| app.session().is_some_and(|s| s.calls.call_link_stage.confirm().is_some()),
-        QuillApp::build_call_link_leave_dialog,
+        OxiApp::build_call_link_leave_dialog,
     )
     .close(|app, _, cx| app.cancel_call_link_leave(cx)),
 }

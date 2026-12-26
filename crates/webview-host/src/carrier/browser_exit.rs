@@ -1,9 +1,9 @@
 //! WebView2's browser process outlives the helper for a moment and holds
-//! files in the carrier's data folder, so Quill could not remove the
+//! files in the carrier's data folder, so Oxiplane could not remove the
 //! folder (cookies the page set included) when the carrier closed. The
 //! helper waits for that process, a bounded time, before it exits.
 
-use quill_webview_protocol::carrier::BROWSER_EXIT_WAIT;
+use oxi_webview_protocol::carrier::BROWSER_EXIT_WAIT;
 use std::time::Instant;
 use windows::Win32::Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0};
 use windows::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
@@ -27,7 +27,7 @@ impl BrowserProcess {
     }
 
     /// Wait until the process is gone, at most [`BROWSER_EXIT_WAIT`]
-    /// (Quill kills the helper later than that). Call it once the web
+    /// (Oxiplane kills the helper later than that). Call it once the web
     /// view and its environment are dropped.
     pub(super) fn wait(self) {
         let started = Instant::now();

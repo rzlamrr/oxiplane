@@ -475,7 +475,7 @@ fn a_comments_thread_drafts_with_message_topic_thread() {
     );
 }
 
-/// #1583: TDLib reports Quill's own save as `updateChatDraftMessage`, in
+/// #1583: TDLib reports Oxiplane's own save as `updateChatDraftMessage`, in
 /// its own spelling (a tab becomes a space), before it answers the save,
 /// and the server's copy comes back after the answer, dated up to a few
 /// whole seconds later with trailing spaces cut, or an earlier, shorter

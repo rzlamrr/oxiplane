@@ -5,17 +5,17 @@
 //! `docs/decisions/codex-profile-business-rows.md`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::fragment_link::text_with_link;
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::business_info::{
+use oxi::business_info::{
     self, BusinessInfo, OpeningHours, format_day, opens_in_text, week_minute,
 };
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::{civil_local, now_unix, weekday_name};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::{civil_local, now_unix, weekday_name};
 
 /// Expanded schedule and chosen time zone of one profile's hours row.
 #[derive(Clone, Copy, Default, PartialEq, Debug)]
@@ -55,7 +55,7 @@ pub(super) fn fragment_note_menu(
     menu: PopupMenu,
     muted: Hsla,
     url: String,
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
 ) -> PopupMenu {
     let label = format!(
         "{} {}.",
@@ -87,7 +87,7 @@ fn now_week_minute() -> u32 {
     week_minute(now.weekday, now.hour, now.minute)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The business hours and location rows, in tdesktop's order (hours
     /// after the birthday and personal channel, location last).
     pub(super) fn business_rows(&self, user_id: i64, cx: &mut Context<Self>) -> Vec<AnyElement> {

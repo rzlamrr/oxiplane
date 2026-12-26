@@ -28,15 +28,15 @@ pub(crate) enum Value {
     Plural(Box<[Option<&'static str>; 6]>),
 }
 
-/// The strings Quill renders with: the chosen pack layered over its base
-/// pack and Quill's community overlay, indexed by key. A key with no value
+/// The strings Oxiplane renders with: the chosen pack layered over its base
+/// pack and Oxiplane's community overlay, indexed by key. A key with no value
 /// falls back to the built-in English.
 #[derive(Debug)]
 pub struct Snapshot {
     pack_id: String,
     plural_code: String,
     is_rtl: bool,
-    /// The code of the Quill overlay layered last (`lang/<code>/`), if any.
+    /// The code of the Oxiplane overlay layered last (`lang/<code>/`), if any.
     overlay: Option<&'static str>,
     plural: PluralRules,
     values: Vec<Option<Value>>,
@@ -69,7 +69,7 @@ impl Snapshot {
         self.is_rtl
     }
 
-    /// The Quill overlay these strings sit on (`zh-hant` for a custom pack
+    /// The Oxiplane overlay these strings sit on (`zh-hant` for a custom pack
     /// based on `zh-hant-raw`), or `None` when there is none.
     pub fn overlay(&self) -> Option<&'static str> {
         self.overlay
@@ -83,7 +83,7 @@ impl Snapshot {
     /// Writes `strings` over the current values: later layers win, a
     /// deleted string clears the key back to the lower layers' value only
     /// when applied as a patch (see [`Snapshot::patched`]); in a layer it is
-    /// skipped. Keys Quill does not use are ignored.
+    /// skipped. Keys Oxiplane does not use are ignored.
     pub fn layer<'a>(&mut self, strings: impl IntoIterator<Item = (&'a str, &'a PackValue)>) {
         for (key, value) in strings {
             self.set(key, value, false);
@@ -107,7 +107,7 @@ impl Snapshot {
         next
     }
 
-    /// Adds the entries of a `.strings` file (Quill's community overlay):
+    /// Adds the entries of a `.strings` file (Oxiplane's community overlay):
     /// `key#form` entries fill one plural form each.
     pub fn layer_entries(&mut self, entries: &[super::parse::Entry]) {
         for entry in entries {
@@ -184,7 +184,7 @@ impl Snapshot {
     }
 
     /// How many of the keys this snapshot translates (for the "% translated"
-    /// line of Quill-only strings).
+    /// line of Oxiplane-only strings).
     pub fn translated_count(&self, prefix: &str) -> (usize, usize) {
         let mut done = 0;
         let mut total = 0;

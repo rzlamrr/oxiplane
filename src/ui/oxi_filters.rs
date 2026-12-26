@@ -1,13 +1,13 @@
 //! Message filters in the interface: changing the rules, the box with the
 //! lists and the editor, and the entries of the chat's and the message's
 //! menus. The switches are in Settings (`settings_window/oxi_filters.rs`);
-//! what is hidden is decided in `quill::oxi::filters`.
+//! what is hidden is decided in `oxi::oxi::filters`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_menu_ui::{MenuRow, menu_row};
 use super::settings_window::rows::{group, link_row};
-use super::shell::{DialogKind, QuillShell, dialog_title, one_shot_dialog_content};
+use super::shell::{DialogKind, OxiShell, dialog_title, one_shot_dialog_content};
 use super::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -18,14 +18,14 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::message_menu::order;
-use quill::oxi::filters::backup::{Import, ImportError, export, plan_import};
-use quill::oxi::filters::state::sender_dialog;
-use quill::oxi::filters::{RegexFilter, Rules, chat_ids_of, check_pattern, current};
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::effective_content;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::message_menu::order;
+use oxi::oxi::filters::backup::{Import, ImportError, export, plan_import};
+use oxi::oxi::filters::state::sender_dialog;
+use oxi::oxi::filters::{RegexFilter, Rules, chat_ids_of, check_pattern, current};
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::effective_content;
 
 const BOX_WIDTH: f32 = 440.;
 /// Loaded messages past which a view that shows almost none of them stops
@@ -68,7 +68,7 @@ fn button_label(on: bool) -> &'static str {
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The single funnel for the rules: change, save, and have every
     /// account signed in take them now.
     pub(super) fn change_message_filters(
@@ -78,8 +78,8 @@ impl QuillApp {
     ) {
         let mut rules = current().rules().clone();
         f(&mut rules);
-        quill::oxi::filters::rules::save(&Self::appearance_paths(), &rules);
-        let engine = quill::oxi::filters::install(rules);
+        oxi::oxi::filters::rules::save(&Self::appearance_paths(), &rules);
+        let engine = oxi::oxi::filters::install(rules);
         for live in self.background.live_clients_mut() {
             live.driver.session.set_message_filters(engine.clone());
         }
@@ -324,7 +324,7 @@ impl QuillApp {
         let dialog = session.filter_dialog(chat_id);
         let mut rows = Vec::new();
         let content = effective_content(&message.content, message.ephemeral.as_ref());
-        if let Some(text) = quill::oxi::kept::editable_text(content) {
+        if let Some(text) = oxi::oxi::kept::editable_text(content) {
             rows.push(menu_row(
                 FILTER_LIKE_THIS,
                 IconName::ListFilter,
@@ -335,7 +335,7 @@ impl QuillApp {
                 cx,
                 move |this, window, cx| {
                     this.close_message_menu();
-                    let draft = RegexFilter::new(quill::oxi::filters::literal_pattern(&text), None);
+                    let draft = RegexFilter::new(oxi::oxi::filters::literal_pattern(&text), None);
                     this.edit_message_filter(draft, true, Some(dialog), window, cx);
                 },
             ));
@@ -808,13 +808,13 @@ impl QuillApp {
     }
 
     fn build_message_filters_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::MessageFilters, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::MessageFilters, |this, _, cx| {
                 this.close_message_filters(cx);
             });
         app.update(cx, |this, cx| {
@@ -836,7 +836,7 @@ super::shell::register_dialogs! {
     MessageFilters => DialogSpec::new(
         3954,
         |app| app.dialogs.message_filters.is_some(),
-        QuillApp::build_message_filters_dialog,
+        OxiApp::build_message_filters_dialog,
     )
     .close(|app, _, cx| app.close_message_filters(cx)),
 }

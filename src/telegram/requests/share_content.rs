@@ -100,7 +100,7 @@ pub fn send_dice(
 }
 
 /// `inputMessageContact contact:contact` (schema line 6151). The vCard
-/// stays empty: Quill shares the address-book entry's phone and names.
+/// stays empty: Oxiplane shares the address-book entry's phone and names.
 pub fn send_contact_card(
     extra: RequestId,
     chat_id: ChatId,

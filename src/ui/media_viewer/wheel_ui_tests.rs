@@ -4,36 +4,36 @@
 //! item, and the bottom controls keep the wheel. A horizontal swipe
 //! pulls an arrow in and moves one item once it is fully in (needs the
 //! `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{
     AppContext, Entity, Modifiers, Pixels, Point, ScrollDelta, ScrollEvent, TouchPhase,
 };
 use gpui_kit::{TestAppContext, VisualTestContext, point, px, size};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::telegram::envelope::{MessageContent, PhotoContent, PhotoSizeView};
 use std::time::Duration;
 
 pub(in crate::ui::media_viewer) fn new_app(
     cx: &mut TestAppContext,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -43,7 +43,7 @@ pub(in crate::ui::media_viewer) fn new_app(
 }
 
 pub(in crate::ui::media_viewer) fn add_photo(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     id: i64,
 ) {
@@ -51,7 +51,7 @@ pub(in crate::ui::media_viewer) fn add_photo(
 }
 
 fn add_captioned_photo(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     id: i64,
     caption: &str,
@@ -90,7 +90,7 @@ pub(in crate::ui::media_viewer) fn settle(vcx: &mut VisualTestContext) {
 }
 
 pub(in crate::ui::media_viewer) fn open(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     id: i64,
 ) {
@@ -119,7 +119,7 @@ pub(in crate::ui::media_viewer) fn notch(
 }
 
 pub(in crate::ui::media_viewer) fn current(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> i64 {
     app.read_with(vcx, |app, _| {
@@ -128,7 +128,7 @@ pub(in crate::ui::media_viewer) fn current(
 }
 
 /// The picture's center and a point on the black left of it.
-fn targets(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> (Point<Pixels>, Point<Pixels>) {
+fn targets(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (Point<Pixels>, Point<Pixels>) {
     let (bounds, _) = app
         .update_in(vcx, |app, window, cx| app.viewer_media_bounds(window, cx))
         .expect("the media box");
@@ -241,7 +241,7 @@ fn trackpad(vcx: &mut VisualTestContext, at: Point<Pixels>, dx: f32, dy: f32, ph
 }
 
 /// Photo 1 of 3 open, the pointer over the picture.
-fn three_photos(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Point<Pixels> {
+fn three_photos(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Point<Pixels> {
     for id in [8901, 8902, 8903] {
         add_photo(app, vcx, id);
     }

@@ -1,4 +1,4 @@
-//! The look options of `quill::oxi::look` as the interface draws them:
+//! The look options of `oxi::oxi::look` as the interface draws them:
 //! avatar and bubble corners, the font of code, the marks in a message's
 //! footer, and which buttons show.
 //!
@@ -8,7 +8,7 @@
 //! `settings_window/oxi_look.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::synthetic::JOINED_RADIUS;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
@@ -16,8 +16,8 @@ use gpui_kit::component::input::InputState;
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::component::{ActiveTheme, Icon};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::oxi::look::{AVATAR_CORNERS_MAX, ComposerButton, LookOptions, MarkStyle};
+use oxi::lang::{keys, tr};
+use oxi::oxi::look::{AVATAR_CORNERS_MAX, ComposerButton, LookOptions, MarkStyle};
 use std::cell::Cell;
 
 /// Monospace family for code while none is chosen. macOS has no generic
@@ -73,7 +73,7 @@ fn texts() -> Texts {
 /// Draw with the options of now from here on. `apply_appearance` calls it,
 /// so it runs once the fonts are known and before the first row draws.
 pub(in crate::ui) fn apply(cx: &App) {
-    let options = quill::oxi::look::current();
+    let options = oxi::oxi::look::current();
     SHAPE.set(Shape {
         bubble_radius: options.bubble_radius,
         remove_bubble_tail: options.remove_bubble_tail,
@@ -96,7 +96,7 @@ pub(in crate::ui) fn mono_font() -> SharedString {
 
 /// The corner radius of an avatar `size` wide.
 pub(in crate::ui) fn avatar_radius(size: Pixels) -> Pixels {
-    px(quill::oxi::look::avatar_radius(
+    px(oxi::oxi::look::avatar_radius(
         SHAPE.get().avatar_corners,
         size.into(),
     ))
@@ -230,7 +230,7 @@ pub(in crate::ui) struct LookControls {
     pub(in crate::ui) avatar_corners: (u8, Entity<SliderState>),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The single funnel for the look options: change, persist, redraw every
     /// window. Text that takes other room lays the open chats out again.
     pub(in crate::ui) fn set_look(
@@ -238,16 +238,16 @@ impl QuillApp {
         cx: &mut Context<Self>,
         change: impl FnOnce(&mut LookOptions),
     ) {
-        let before = quill::oxi::look::current();
+        let before = oxi::oxi::look::current();
         let mut options = LookOptions::clone(&before);
         change(&mut options);
         options.sanitize();
         if options == *before {
             return;
         }
-        quill::oxi::look::save(&Self::appearance_paths(), &options);
+        oxi::oxi::look::save(&Self::appearance_paths(), &options);
         let same_sizes = options.same_text_sizes(&before);
-        quill::oxi::look::set(options);
+        oxi::oxi::look::set(options);
         apply(cx);
         if same_sizes {
             cx.refresh_windows();
@@ -261,7 +261,7 @@ impl QuillApp {
 
     /// Whether the message box shows `button`.
     pub(in crate::ui) fn shows_composer_button(&self, button: ComposerButton) -> bool {
-        quill::oxi::look::current().shows_button(button)
+        oxi::oxi::look::current().shows_button(button)
     }
 
     /// The message box's button for emoji, stickers and GIFs.

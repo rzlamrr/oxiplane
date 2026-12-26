@@ -3,7 +3,7 @@
 //! logical pixels. The UI feeds window frames, screen areas and pointer
 //! positions in and applies the frames that come out.
 //!
-//! Quill draws no shadow margin around the picture (tdesktop's opaque path,
+//! Oxiplane draws no shadow margin around the picture (tdesktop's opaque path,
 //! `useTransparency` false), so the window frame is the picture's rectangle
 //! (`inner` in tdesktop).
 

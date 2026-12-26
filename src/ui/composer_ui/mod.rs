@@ -1,7 +1,7 @@
 //! Composer command menus, quote/reply/edit banners, link previews and captions.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::demo::{demo_file_json, demo_thumb_png_path};
 use super::pressable::PressableDiv;
 use super::*;
@@ -16,14 +16,14 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::{
+use oxi::composer::{
     ComposerEdit, ComposerReplyTo, LinkPreviewChoice, PreviewMediaSize, find_urls,
 };
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::time::Duration;
@@ -90,7 +90,7 @@ pub(super) fn apply_ready_sticker_playback(
             .stickers
             .selection
             .stickers
-            .push(quill::telegram::envelope::StickerItem {
+            .push(oxi::telegram::envelope::StickerItem {
                 custom_emoji_id: None,
                 id: i64::from(id),
                 set_id: 77,
@@ -98,9 +98,9 @@ pub(super) fn apply_ready_sticker_playback(
                 width: 128,
                 height: 128,
                 format: if id == 44 {
-                    quill::telegram::envelope::StickerFormat::Tgs
+                    oxi::telegram::envelope::StickerFormat::Tgs
                 } else {
-                    quill::telegram::envelope::StickerFormat::Webm
+                    oxi::telegram::envelope::StickerFormat::Webm
                 },
                 file_id: FileId(id),
                 thumb_file_id: None,
@@ -115,10 +115,10 @@ pub(super) fn apply_ready_sticker_playback(
         }
     }
     session.settings.media_prefs.loop_animated_stickers =
-        std::env::var("QUILL_DEMO_LOOP_STICKERS").as_deref() != Ok("off");
+        std::env::var("OXI_DEMO_LOOP_STICKERS").as_deref() != Ok("off");
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Quote & Reply (Telegram Desktop): reply quoting the part of the
     /// message selected in the history. The quote must be verbatim message
     /// text; its UTF-16 offset is located in the full text.
@@ -142,7 +142,7 @@ impl QuillApp {
             self.begin_reply_from_message(chat_id, message_id, window, cx);
             return;
         };
-        let reply = quill::composer::ComposerReplyTo::with_quote(chat_id, message_id, selection);
+        let reply = oxi::composer::ComposerReplyTo::with_quote(chat_id, message_id, selection);
         self.begin_reply_to(reply, window, cx);
         cx.notify();
     }
@@ -181,7 +181,7 @@ impl QuillApp {
             width,
             height,
         };
-        if quill::oxi::options::current().gif_confirmation {
+        if oxi::oxi::options::current().gif_confirmation {
             self.ask_before_send(SendAsk::Gif(pick), cx);
         } else {
             self.send_gif_now(pick, cx);
@@ -204,14 +204,14 @@ impl QuillApp {
         if self.slow_mode_blocked(chat_id, cx) {
             return;
         }
-        if self.deny_send(quill::send_rights::SendKind::Gifs, cx) {
+        if self.deny_send(oxi::send_rights::SendKind::Gifs, cx) {
             return;
         }
         let reply = self.send_reply_for(chat_id, cx);
         let sent = if let Some(live) = self.live.as_mut() {
             let result = live.driver.send_animation(
                 chat_id,
-                quill::telegram::requests::AnimationSend {
+                oxi::telegram::requests::AnimationSend {
                     file_id,
                     duration,
                     width,
@@ -290,10 +290,10 @@ impl QuillApp {
 }
 
 /// What the body of a context bar does when clicked
-/// (`quill::composer::bar_click_action`).
+/// (`oxi::composer::bar_click_action`).
 pub(super) struct BarClicks {
-    pub(super) kind: quill::composer::BarKind,
-    pub(super) run: std::rc::Rc<dyn Fn(quill::composer::BarAction, &mut Window, &mut App)>,
+    pub(super) kind: oxi::composer::BarKind,
+    pub(super) run: std::rc::Rc<dyn Fn(oxi::composer::BarAction, &mut Window, &mut App)>,
 }
 
 /// [`composer_context_bar`] with a rendered preview (custom emoji, quotes)
@@ -312,7 +312,7 @@ fn composer_context_bar_rich(
     clicks: Option<BarClicks>,
     cx: &App,
 ) -> impl IntoElement {
-    use quill::composer::{BarClick, bar_click_action};
+    use oxi::composer::{BarClick, bar_click_action};
     let body = div()
         .flex()
         .items_center()
@@ -390,7 +390,7 @@ fn composer_context_bar_rich(
         .child(close)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The paperclip: a menu of what can be attached (Telegram Desktop's
     /// attach button), instead of a permanent row of text buttons.
     pub(super) fn attach_menu_button(
@@ -548,7 +548,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The `@` suggestions above the composer: avatar, name, @username.
     pub(super) fn mention_menu_dropdown(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let items = self.mention_menu_items(cx);
@@ -578,7 +578,7 @@ impl QuillApp {
                 .session()
                 .and_then(|s| s.user_photo_path(user_id))
                 .and_then(|path| {
-                    quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+                    oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
                 });
             let label = if username.is_empty() {
                 name.clone()

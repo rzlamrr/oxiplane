@@ -6,7 +6,7 @@ use gpui_kit::component::input::Input;
 use gpui_kit::component::tab::TabBar;
 use gpui_kit::component::theme::Theme;
 use gpui_kit::{Styled, px, transparent_black};
-use quill::layout_style::{ChromeMetrics, Look};
+use oxi::layout_style::{ChromeMetrics, Look};
 
 /// The height of the search field over a picker (emoji, stickers, GIFs).
 pub(in crate::ui) const PICKER_SEARCH: f32 = 36.;

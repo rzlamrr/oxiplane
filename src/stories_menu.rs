@@ -116,7 +116,7 @@ pub fn story_menu(facts: &StoryMenuFacts<'_>) -> Vec<StoryMenuItem> {
         ));
     }
     if facts.is_self {
-        // tdesktop: Drafts, Story Archive and Posted Stories; Quill's story
+        // tdesktop: Drafts, Story Archive and Posted Stories; Oxiplane's story
         // page holds both lists.
         if posting.has_drafts {
             items.push(item(StoryMenuAction::Drafts, tr(keys::STORY_DRAFTS_BUTTON)));

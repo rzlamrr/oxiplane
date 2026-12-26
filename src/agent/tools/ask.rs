@@ -1,4 +1,4 @@
-//! `request_access`: ask the user, in Quill, for a chat, all chats or the
+//! `request_access`: ask the user, in Oxiplane, for a chat, all chats or the
 //! contact list. The call waits for the answer.
 
 use super::target::{Reach, chat_schema, lookup};

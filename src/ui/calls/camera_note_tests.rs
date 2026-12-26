@@ -1,6 +1,6 @@
 use super::camera_toggle_note;
-use quill::calls::engine::EngineError;
-use quill::lang::{keys, tr};
+use oxi::calls::engine::EngineError;
+use oxi::lang::{keys, tr};
 
 #[test]
 fn camera_note_follows_the_resulting_call_state_not_the_request() {

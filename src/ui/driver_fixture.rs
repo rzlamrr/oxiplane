@@ -1,13 +1,13 @@
 //! A real `ConnectDriver` over a recording sender for tests of the code
 //! that sends through the live driver: the requests it sends are the real
 //! ones, and what it sent can be read back.
-use quill::connect::{ConnectDriver, RecordingSender, prepare_connect};
-use quill::credentials::TelegramCredentials;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::AccountKey;
-use quill::platform::MemorySecretStore;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
+use oxi::connect::{ConnectDriver, RecordingSender, prepare_connect};
+use oxi::credentials::TelegramCredentials;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::AccountKey;
+use oxi::platform::MemorySecretStore;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -22,7 +22,7 @@ pub(crate) fn driver_with(
         api_id: 99,
         api_hash: "unit-test-hash-not-for-network".into(),
     };
-    let dir = quill::scratch::unique_dir("quill-driver-fixture");
+    let dir = oxi::scratch::unique_dir("oxi-driver-fixture");
     let store = MemorySecretStore::new();
     let prepared =
         prepare_connect(&dir, AccountKey::primary(), &store, &credentials).expect("prepare");

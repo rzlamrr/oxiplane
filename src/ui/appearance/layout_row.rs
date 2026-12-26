@@ -1,14 +1,14 @@
 //! Appearance › Layout: the picker between Classic and Floating, shared by
 //! the Settings card and the onboarding card. The selection is
-//! `QuillApp::layout_choice`, and a click writes the pref through
+//! `OxiApp::layout_choice`, and a click writes the pref through
 //! `set_appearance`, so the two cards and the pref cannot disagree
 //! (docs/decisions/floating-layout.md).
 
 use super::*;
 use crate::ui::chrome::miniature::miniature;
 use gpui_kit::component::radio::{Radio, RadioGroup};
-use quill::layout_style::{CLASSIC, ChromeMetrics, FLOATING, LayoutStyle};
-use quill::settings::WallpaperSource;
+use oxi::layout_style::{CLASSIC, ChromeMetrics, FLOATING, LayoutStyle};
+use oxi::settings::WallpaperSource;
 
 /// The two options, in the order they are shown.
 const OPTIONS: [LayoutStyle; 2] = [LayoutStyle::Classic, LayoutStyle::Floating];
@@ -53,7 +53,7 @@ pub(in crate::ui) fn tile_selector(style: LayoutStyle) -> &'static str {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The two tiles, each a radio, a `preview`-sized drawing, its name
     /// and one line about it inside one outlined tile, as a radio group:
     /// Tab reaches it, the arrows move the choice.

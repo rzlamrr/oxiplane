@@ -10,10 +10,10 @@ use super::super::volume_icon;
 use super::{LivePip, VideoPip};
 use gpui_kit::assets::IconName;
 use gpui_kit::*;
-use quill::calls::live_video::LiveEnd;
-use quill::lang::{keys, tr};
-use quill::media_viewer::pip::layout::{ControlsLayout, OverState, PLAYBACK_SKIP, PressAction};
-use quill::media_viewer::pip::panel::PipPoint;
+use oxi::calls::live_video::LiveEnd;
+use oxi::lang::{keys, tr};
+use oxi::media_viewer::pip::layout::{ControlsLayout, OverState, PLAYBACK_SKIP, PressAction};
+use oxi::media_viewer::pip::panel::PipPoint;
 use std::rc::Rc;
 
 /// `radialBg` (black at 0x56): the badge's backing, so it reads over any

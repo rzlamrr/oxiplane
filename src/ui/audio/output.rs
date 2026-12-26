@@ -14,14 +14,14 @@
 //! is. See `docs/decisions/codex-audio-in-process.md`.
 #![deny(clippy::indexing_slicing)]
 
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use quill::advanced::debug_mode::debug_log;
-use quill::cpal_stream::StreamErrors;
+use oxi::advanced::debug_mode::debug_log;
+use oxi::cpal_stream::StreamErrors;
 use rodio::cpal::traits::{DeviceTrait, HostTrait};
 use rodio::mixer::{Mixer, MixerSource};
 use rodio::queue::SourcesQueueOutput;
@@ -531,7 +531,7 @@ impl OutputState {
             DeviceLink::Down { .. } => {}
         }
         let opener = output.clone();
-        let spawned = quill::thread_guard::spawn_guarded("quill-audio-open", move || {
+        let spawned = oxi::thread_guard::spawn_guarded("oxi-audio-open", move || {
             reopen(&opener, stale);
         });
         self.link = match spawned {
@@ -578,7 +578,7 @@ impl OutputState {
         }
         let stop = Arc::new(WatchStop::default());
         let (watched, ends) = (output.clone(), stop.clone());
-        let spawned = quill::thread_guard::spawn_guarded("quill-audio-idle", move || {
+        let spawned = oxi::thread_guard::spawn_guarded("oxi-audio-idle", move || {
             watch_device(&watched, &ends)
         });
         if let Ok(thread) = spawned {
@@ -905,7 +905,7 @@ impl Source for Feed {
 }
 
 /// rodio's own callback prints every error to stderr, xruns and reroutes
-/// included. This one logs through Quill's debug log, rate-limited, and
+/// included. This one logs through Oxiplane's debug log, rate-limited, and
 /// marks the output stale when the stream ended.
 fn output_error_callback(stale: Arc<AtomicBool>) -> impl FnMut(CpalError) + Send + Clone + 'static {
     let mut errors = StreamErrors::new("output");
@@ -1118,7 +1118,7 @@ mod tests {
         DeviceLink, Feed, Heard, QUIET_FOR, Quiet, SharedOutput, Watch, WatchEnded, WatchHandle,
         WatchStop, look,
     };
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use rodio::buffer::SamplesBuffer;
     use rodio::mixer::mixer;
     use rodio::{ChannelCount, SampleRate, Source};

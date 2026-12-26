@@ -76,7 +76,7 @@ pub struct ChatPrefs {
     /// default on): `:name` in the composer offers matching emoji.
     #[serde(default = "default_true")]
     pub suggest_emoji: bool,
-    /// Quill's own (default off): words in the composer that have an
+    /// Oxiplane's own (default off): words in the composer that have an
     /// emoji get a soft highlight, and pointing at one offers its emoji
     /// (`emoji_words`). Only with `suggest_emoji` on. Stored under a new
     /// key: the old one was on by default and written by every save, so
@@ -110,7 +110,7 @@ pub struct ChatPrefs {
     /// `rich_paste_toast_hidden`): it never shows again.
     #[serde(default)]
     pub rich_paste_toast_hidden: bool,
-    /// Message widgets run (Quill's own, default off): a widget is code a
+    /// Message widgets run (Oxiplane's own, default off): a widget is code a
     /// bot sends, so it runs only once the user accepted the warning. A
     /// file written before the switch existed reads as off.
     #[serde(default)]
@@ -126,7 +126,7 @@ pub struct ChatPrefs {
     #[serde(default)]
     pub birthday_suggestion_hidden: bool,
     /// The Newsfeed tab shows above the chat list when Telegram offers it
-    /// (Quill's own, default on): Settings › Appearance and the tab's own
+    /// (Oxiplane's own, default on): Settings › Appearance and the tab's own
     /// menu turn it off.
     #[serde(default = "default_true")]
     pub show_newsfeed: bool,
@@ -239,7 +239,7 @@ pub fn save_spellcheck_languages(paths: &AccountPaths, prefs: &SpellcheckLanguag
 /// `setOption("language_pack_id")` is real (schema 1.8.67 :15662) but it
 /// only names a downloaded language-pack database whose strings the
 /// client then fetches via `getLanguagePackString`/`updateLanguagePackStrings`
-/// (schema 1.8.67 :10970); Quill's own strings are hardcoded English, so
+/// (schema 1.8.67 :10970); Oxiplane's own strings are hardcoded English, so
 /// the option would change nothing visible. Full UI-string translation is
 /// a separate project and out of scope.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -257,7 +257,7 @@ fn default_language_code() -> String {
 }
 
 /// TDLib `setTdlibParameters` tags offered in Settings (code, native
-/// name). Language tags only — Quill's UI strings stay English.
+/// name). Language tags only — Oxiplane's UI strings stay English.
 pub const SUPPORTED_LANGUAGES: &[(&str, &str)] = &[
     ("en", "English"),
     ("es", "Español"),
@@ -311,7 +311,7 @@ pub fn save_language_prefs(paths: &AccountPaths, prefs: &LanguagePrefs) {
 /// parity:settings-session-details: tdesktop's "Rename current device"
 /// (`customDeviceModel`). An empty string means "use the default". It is
 /// the `device_model` of `setTdlibParameters`, so a change applies after
-/// Quill restarts.
+/// Oxiplane restarts.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct DevicePrefs {
     #[serde(default)]
@@ -438,7 +438,7 @@ mod tests {
         assert_eq!(legacy.newsfeed_view_mode, NewsfeedViewMode::Collapsed);
         // Persisted JSON round-trip on disk via save_chat_prefs / load_chat_prefs.
         let dir = std::env::temp_dir().join(format!(
-            "quill-newsfeed-view-mode-prefs-{}",
+            "oxi-newsfeed-view-mode-prefs-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -461,7 +461,7 @@ mod tests {
         // Slice A6: what the sync toggle is ultimately validating — the
         // stored value survives a load, and it defaults to ON.
         let dir =
-            std::env::temp_dir().join(format!("quill-contact-prefs-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-contact-prefs-test-{}", std::process::id()));
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         assert_eq!(load_contact_prefs(&paths), ContactPrefs::default());
         assert!(ContactPrefs::default().sync_enabled);
@@ -489,7 +489,7 @@ mod tests {
     /// than being reported to TDLib.
     #[test]
     fn language_prefs_roundtrip_default_and_sanitize() {
-        let dir = std::env::temp_dir().join(format!("quill-language-prefs-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-language-prefs-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         // Missing file → "en".
@@ -517,7 +517,7 @@ mod tests {
 
     #[test]
     fn device_prefs_roundtrip_and_model_selection() {
-        let dir = std::env::temp_dir().join(format!("quill-device-prefs-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-device-prefs-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         assert_eq!(load_device_prefs(&paths), DevicePrefs::default());

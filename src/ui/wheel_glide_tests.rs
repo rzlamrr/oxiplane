@@ -1,4 +1,4 @@
-//! Mouse wheel notches glide (`gpui::WheelGlider`, the Quill patch in
+//! Mouse wheel notches glide (`gpui::WheelGlider`, the Oxiplane patch in
 //! `third_party/gpui/src/wheel_glide.rs`): the glide's curve, and the
 //! scroll areas that use it, a `div` scroll handle, a `gpui::list` and the
 //! kit's `ScrollBounce`, stepped frame by frame on the test clock.
@@ -12,7 +12,7 @@ use gpui_kit::{
     TestAppContext, TouchPhase, VisualTestContext, WHEEL_GLIDE_DURATION, WheelGlide, Window, div,
     list, point, px,
 };
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::time::Duration;
 
 const FRAME: Duration = Duration::from_millis(16);

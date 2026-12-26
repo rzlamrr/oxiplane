@@ -1,7 +1,7 @@
 //! The peek preview's sender and body lose what message text drops.
 
 use super::chat_preview_line;
-use quill::telegram::envelope::{MessageContent, TextContent};
+use oxi::telegram::envelope::{MessageContent, TextContent};
 
 #[test]
 fn the_peek_preview_drops_zalgo_marks_and_tags() {

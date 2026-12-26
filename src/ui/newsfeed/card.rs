@@ -3,7 +3,7 @@
 //! modes, plus the inline Undo card matching tdesktop's `NewsHiddenCard`.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::chat_row::chat_avatar;
 use super::super::newsfeed_state::{HiddenChannelEntry, NewsfeedItemKey};
 use super::media::{
@@ -18,11 +18,11 @@ use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::settings::NewsfeedViewMode;
-use quill::telegram::envelope::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::settings::NewsfeedViewMode;
+use oxi::telegram::envelope::{
     ChannelMemberStatus, MessageContent, NewsfeedRecommendation, ParsedMessage,
 };
 use std::path::PathBuf;
@@ -39,7 +39,7 @@ struct PostChannelMeta {
     view_count: i32,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Renders either a Collapsed post row, an Expanded post/album card, or an
     /// inline Undo card if the channel was hidden in this session, wrapped for
     /// smooth height transitions and scroll-anchor tracking.
@@ -369,7 +369,7 @@ impl QuillApp {
             };
             let (display_text, display_entities) =
                 truncated.clone().unwrap_or((body_text, body_entities));
-            let body_rtl = quill::text::is_rtl_text(&display_text);
+            let body_rtl = oxi::text::is_rtl_text(&display_text);
             let rich_el = super::super::message_text::rich_text_full_width(
                 &display_text,
                 &display_entities,

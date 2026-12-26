@@ -38,7 +38,7 @@ fn replay_sponsored_report_option_required_then_ok() {
     let sink = Arc::new(MemorySink::new());
     let seq = AtomicU64::new(0);
     let mut session = sponsored_test_session(&sink, &seq);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
 
     // The Recommended row is not reportable.
     assert!(session.begin_sponsored_report(chat_id, 9002).is_none());
@@ -94,7 +94,7 @@ fn replay_sponsored_report_failed() {
     let sink = Arc::new(MemorySink::new());
     let seq = AtomicU64::new(0);
     let mut session = sponsored_test_session(&sink, &seq);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
 
     assert!(session.begin_sponsored_report(chat_id, 9001).is_some());
     let extra = session.request(RequestPurpose::ReportChatSponsoredMessage, Some(chat_id));
@@ -123,9 +123,9 @@ fn replay_sponsored_report_ads_hidden_and_premium_required() {
     let sink = Arc::new(MemorySink::new());
     let seq = AtomicU64::new(0);
     let mut session = sponsored_test_session(&sink, &seq);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
 
-    let report = |session: &mut quill::state::Session, ctor: &str| {
+    let report = |session: &mut oxi::state::Session, ctor: &str| {
         assert!(session.begin_sponsored_report(chat_id, 9001).is_some());
         let extra = session.request(RequestPurpose::ReportChatSponsoredMessage, Some(chat_id));
         session.note_sponsored_report_request(extra);
@@ -154,6 +154,6 @@ fn replay_sponsored_report_ads_hidden_and_premium_required() {
             .hub
             .promo_request
             .map(|request| request.feature),
-        Some(quill::premium_hub::PremiumFeature::DisabledAds.into())
+        Some(oxi::premium_hub::PremiumFeature::DisabledAds.into())
     );
 }

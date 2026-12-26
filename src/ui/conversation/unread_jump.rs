@@ -3,11 +3,11 @@
 //! (tdesktop `CornerButtons::downClick`,
 //! `insideJumpToEndInsteadOfToUnread`, `jumpToBottomInsteadOfUnread`).
 //! Whether there is one and where it is both come from
-//! [`quill::state::Session::first_unread`].
+//! [`oxi::state::Session::first_unread`].
 
 use super::*;
-use quill::ids::RequestId;
-use quill::state::{FirstUnread, HistoryViewId};
+use oxi::ids::RequestId;
+use oxi::state::{FirstUnread, HistoryViewId};
 
 /// The view a press was made in.
 #[derive(Debug, Clone)]
@@ -56,7 +56,7 @@ impl UnreadSeek {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The jump-down button: the first unread message under the "Unread
     /// messages" bar while it is still below the view, else the latest, so
     /// a second press goes to the bottom.
@@ -223,7 +223,7 @@ impl QuillApp {
             && let Some(message) = session
                 .histories
                 .get(&chat.0)
-                .and_then(quill::state::HistoryState::unread_bar_message)
+                .and_then(oxi::state::HistoryState::unread_bar_message)
         {
             found = FirstUnread::Loaded { read, message };
         }
@@ -284,7 +284,7 @@ impl QuillApp {
 
 impl SeekFrom {
     /// Whether the view in place is still the one the press was made in.
-    fn holds(&self, session: &quill::state::Session) -> bool {
+    fn holds(&self, session: &oxi::state::Session) -> bool {
         session.open_chat_id() == Some(self.chat)
             && session.history_view_id(self.chat) == self.view
             && session.search.chat_search.jump_serial == self.jumps_seen

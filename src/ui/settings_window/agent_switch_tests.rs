@@ -2,32 +2,32 @@
 //! one switch on Advanced (no sidebar entry, no page, no search hit, no
 //! chat-menu entry); on reveals the page and opens it; off on the page
 //! comes back to Advanced; an agent driving the window can't flip it.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::agent::access;
-use quill::agent::ui_driver::guard;
-use quill::ids::AccountKey;
-use quill::settings_catalog::Page;
+use oxi::agent::access;
+use oxi::agent::ui_driver::guard;
+use oxi::ids::AccountKey;
+use oxi::settings_catalog::Page;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-agent-switch-ui");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-agent-switch-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
-    quill::fast_buttons::set_persistence(false);
+    oxi::settings::use_isolated_app_root(root);
+    oxi::fast_buttons::set_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -52,7 +52,7 @@ fn settle(vcx: &mut VisualTestContext) {
 fn sidebar_lists_agent_access(vcx: &mut VisualTestContext) -> bool {
     vcx.update(|window, _| window.set_a11y_forced(true));
     settle(vcx);
-    let title = quill::lang::tr(quill::lang::keys::Q_AGENT_ACCESS);
+    let title = oxi::lang::tr(oxi::lang::keys::Q_AGENT_ACCESS);
     let tree = vcx.update(|window, _| crate::ui::agent_driver_tree::raw_tree(window));
     let listed = tree
         .iter()
@@ -62,13 +62,13 @@ fn sidebar_lists_agent_access(vcx: &mut VisualTestContext) -> bool {
     listed
 }
 
-fn shown_page(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Page {
+fn shown_page(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Page {
     app.update(vcx, |app, _| app.settings_page_shown())
 }
 
 #[gpui_kit::test]
 fn off_leaves_one_switch_on_advanced_and_on_reveals_the_page(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     crate::ui::agent_state::reset_for_test(&AccountKey::primary());
@@ -123,7 +123,7 @@ fn off_leaves_one_switch_on_advanced_and_on_reveals_the_page(cx: &mut TestAppCon
 
 #[gpui_kit::test]
 fn an_agent_driving_the_window_cannot_flip_the_switch(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     crate::ui::agent_state::reset_for_test(&AccountKey::primary());
@@ -146,7 +146,7 @@ fn an_agent_driving_the_window_cannot_flip_the_switch(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn off_hides_the_chat_menu_entry_and_search(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     crate::ui::agent_state::reset_for_test(&AccountKey::primary());
@@ -161,7 +161,7 @@ fn off_hides_the_chat_menu_entry_and_search(cx: &mut TestAppContext) {
         cx.notify();
     });
     settle(vcx);
-    let hits = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let hits = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.update_in(vcx, |app, window, cx| {
             app.clear_settings_search(window, cx);
             app.focus_settings_search(Some("agent"), window, cx);
@@ -174,14 +174,14 @@ fn off_hides_the_chat_menu_entry_and_search(cx: &mut TestAppContext) {
         "{off:?}"
     );
     assert!(
-        off.contains(&quill::settings_catalog::AGENT_SWITCH),
+        off.contains(&oxi::settings_catalog::AGENT_SWITCH),
         "{off:?}"
     );
     access::set_enabled(true);
     let on = hits(&app, vcx);
     assert!(on.contains(&"agent_access"), "{on:?}");
     assert!(
-        !on.contains(&quill::settings_catalog::AGENT_SWITCH),
+        !on.contains(&oxi::settings_catalog::AGENT_SWITCH),
         "{on:?}"
     );
     access::set_enabled(false);

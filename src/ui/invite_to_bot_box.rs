@@ -1,29 +1,29 @@
 //! The "Invite to Bot" box (TDLib 1.8.71 `inviteUsersToBot`, tdesktop
 //! `boxes/peers/invite_to_bot_box.cpp`): the people the user has chats
 //! with, up to ten ticked, then Invite. Only for a bot the user owns.
-//! The model and its stages are `quill::invite_to_bot`.
+//! The model and its stages are `oxi::invite_to_bot`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::chat_avatar;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::invite_to_bot::{INVITE_LIMIT, InviteRefusal, InviteStage, InviteToBot, Toggled};
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::state::Answer;
-use quill::telegram::envelope::ChatKind;
+use oxi::invite_to_bot::{INVITE_LIMIT, InviteRefusal, InviteStage, InviteToBot, Toggled};
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::state::Answer;
+use oxi::telegram::envelope::ChatKind;
 
 /// tdesktop `boxWidth`.
 const BOX_WIDTH: f32 = 380.;
 /// People listed at most; the chat list's order puts the recent ones first.
 const LISTED: usize = 200;
 
-impl QuillApp {
+impl OxiApp {
     /// Opens the box for `bot_id` when the user owns the bot; `false` (and
     /// nothing opened) otherwise.
     pub(super) fn open_invite_to_bot(&mut self, bot_id: i64, cx: &mut Context<Self>) -> bool {
@@ -226,13 +226,13 @@ impl QuillApp {
     }
 
     fn build_invite_to_bot_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::InviteToBot, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::InviteToBot, |this, _, cx| {
                 this.close_invite_to_bot(cx);
             });
         let (count, can_send, busy) =
@@ -290,7 +290,7 @@ crate::ui::shell::register_dialogs! {
     InviteToBot => DialogSpec::new(
         6305,
         |app| app.dialogs.invite_to_bot.is_some(),
-        QuillApp::build_invite_to_bot_dialog,
+        OxiApp::build_invite_to_bot_dialog,
     )
     .close(|app, _, cx| app.close_invite_to_bot(cx)),
 }

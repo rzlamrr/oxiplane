@@ -8,13 +8,13 @@
 //! app's animation gate follows every window's focus, a closed one's too.
 
 use super::{Script, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::AppGate;
 use crate::ui::inline_players::{Panel, RELEASE_AFTER};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::media_panel::PanelTab;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::video_player::VideoPlayer;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
@@ -22,8 +22,8 @@ use gpui_kit::{
     AnyWindowHandle, AppContext, Bounds, Entity, Pixels, TestAppContext, VisualTestContext,
     WindowVisibility, point, px, size,
 };
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::envelope::MessageContent;
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::envelope::MessageContent;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -34,7 +34,7 @@ const OTHER: ChatId = ChatId(12);
 const TILE: (i64, i64) = (11, 204);
 const ROUND: (i64, i64) = (11, 611);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
@@ -42,14 +42,14 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     // Tall enough that the chat window (3/4 of it) shows both clips.
     let handle = cx.open_window(size(px(1100.), px(1400.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-video-inline")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -104,7 +104,7 @@ fn live(scripts: &[Rc<RefCell<Script>>]) -> usize {
 /// return the window. Read first, so its window shows the messages loaded
 /// (an unread run would load around its bar, which the demo cannot).
 fn open_window_at(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     chat: ChatId,
     bounds: Option<Bounds<Pixels>>,
@@ -130,7 +130,7 @@ fn open_window_at(
 }
 
 fn open_window(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     chat: ChatId,
 ) -> AnyWindowHandle {
@@ -144,13 +144,13 @@ fn draw_chat_window(chat_window: AnyWindowHandle, vcx: &mut VisualTestContext) {
 }
 
 /// A history pass of the main window's chat.
-fn draw_main(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn draw_main(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, _, cx| app.notify_conversation(cx));
     vcx.run_until_parked();
 }
 
 /// Each clip has a player that plays, in view, with a picture.
-fn assert_plays(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, keys: &[(i64, i64)]) {
+fn assert_plays(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, keys: &[(i64, i64)]) {
     for key in keys {
         let player = player(app, vcx, *key);
         let (hidden, asleep) = app.read_with(vcx, |app, _| {
@@ -166,14 +166,14 @@ fn assert_plays(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, keys: &[(i6
     }
 }
 
-fn player(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, key: (i64, i64)) -> VideoPlayer {
+fn player(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, key: (i64, i64)) -> VideoPlayer {
     app.read_with(vcx, |app, _| app.players.inline_videos.player(key))
         .unwrap_or_else(|| panic!("{key:?} has a player"))
 }
 
 /// The chat window draws a frame, then the main window runs a history
 /// pass of its own chat, as both do while each window animates.
-fn draw_both(app: &Entity<QuillApp>, chat_window: AnyWindowHandle, vcx: &mut VisualTestContext) {
+fn draw_both(app: &Entity<OxiApp>, chat_window: AnyWindowHandle, vcx: &mut VisualTestContext) {
     draw_chat_window(chat_window, vcx);
     draw_main(app, vcx);
 }
@@ -245,7 +245,7 @@ fn a_chat_windows_clips_keep_playing_while_the_main_window_draws(cx: &mut TestAp
 /// asleep after `RELEASE_AFTER`, and only the window's own pass wakes
 /// them when it is presented again.
 fn assert_sleeps_out_of_sight(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     scripts: &[Rc<RefCell<Script>>],
 ) {
@@ -529,7 +529,7 @@ fn a_gif_panel_closed_in_the_main_window_leaves_the_chat_windows_open(cx: &mut T
 /// every 100 ms (GPUI runs them at most every `INACTIVE_FRAME_INTERVAL` in
 /// an unfocused window, which the test platform does not model).
 fn paints_in_a_second(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     window: AnyWindowHandle,
     keys: &[(i64, i64)],
@@ -552,7 +552,7 @@ fn paints_in_a_second(
 
 /// `keys` play in `window`, and it keeps drawing their frames.
 fn assert_animates(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     window: AnyWindowHandle,
     keys: &[(i64, i64)],
@@ -580,7 +580,7 @@ fn focus(vcx: &mut VisualTestContext, window: AnyWindowHandle) {
 
 /// The app's animation gate, as the frame clock and the clips' frame
 /// requests read it, and whether the two agree.
-fn gate(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn gate(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update(vcx, |app, cx| {
         let active = app.frame.window_active.get();
         let global = cx.try_global::<AppGate>().map(|gate| gate.active.get());
@@ -753,7 +753,7 @@ fn a_minimized_chat_windows_sleeping_clips_stay_asleep_as_the_app_hides(cx: &mut
         draw_main(&app, vcx);
     }
     assert_sleeps_out_of_sight(&app, vcx, &scripts);
-    let asleep = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, when: &str| {
+    let asleep = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, when: &str| {
         for key in [ROUND, TILE] {
             let asleep = app.read_with(vcx, |app, _| app.players.inline_videos.is_asleep(key));
             assert!(asleep, "{key:?} sleeps on {when}");
@@ -798,11 +798,11 @@ fn a_click_in_a_chat_window_closed_before_its_clip_lands_plays_nothing(cx: &mut 
         session.settings.media_prefs.autoplay_videos = false;
         session.settings.media_prefs.autoplay_gifs = false;
     });
-    let set_local = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, local: bool| {
+    let set_local = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, local: bool| {
         app.update(vcx, |app, _| {
             let session = app.demo_session.as_mut().expect("the demo session");
             session.media.files.update(ROUND_FILE, |file| {
-                file.local = quill::telegram::envelope::LocalFileState::from_parts(
+                file.local = oxi::telegram::envelope::LocalFileState::from_parts(
                     file.local.path().to_string(),
                     file.local.can_be_downloaded(),
                     false,

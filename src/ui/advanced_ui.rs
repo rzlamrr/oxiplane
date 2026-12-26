@@ -3,7 +3,7 @@
 //! beta versions" switch of the update section.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::settings_window::rows::{group, link_row, switch_row};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -11,13 +11,13 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::advanced::experimental::{self, Category, Imported, OptionSpec, Values};
-use quill::advanced::hardware_video;
-use quill::lang::{keys, tr};
+use oxi::advanced::experimental::{self, Category, Imported, OptionSpec, Values};
+use oxi::advanced::hardware_video;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// The Advanced page. tdesktop's holds the update switches, Performance,
-    /// the export and the Experimental settings entry; Quill's update
+    /// the export and the Experimental settings entry; Oxiplane's update
     /// switches live in the update section.
     pub(super) fn advanced_settings_page(&self, cx: &mut Context<Self>) -> AnyElement {
         let experimental = link_row(
@@ -307,7 +307,7 @@ impl QuillApp {
 
 crate::ui::screenshot_demo::register_demos![
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-advanced").setup(
-        |app, _, cx| { app.open_settings(Some(quill::settings_catalog::Page::Advanced), cx) }
+        |app, _, cx| { app.open_settings(Some(oxi::settings_catalog::Page::Advanced), cx) }
     ),
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-experimental").setup(
         |app, _, cx| {

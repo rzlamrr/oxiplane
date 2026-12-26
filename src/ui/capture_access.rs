@@ -1,13 +1,13 @@
 //! Camera and microphone permission before recording (tdesktop
-//! `Platform::GetPermissionStatus` / `RequestPermission`): Quill asks
-//! macOS itself, so the system prompt names Quill and a refusal is
+//! `Platform::GetPermissionStatus` / `RequestPermission`): Oxiplane asks
+//! macOS itself, so the system prompt names Oxiplane and a refusal is
 //! explained before any capture starts.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// Where macOS stands on one kind of capture device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,7 +52,7 @@ fn access(camera: bool) -> Access {
 /// Settings decide, and a refusal is read from the consent store.
 #[cfg(windows)]
 fn access(camera: bool) -> Access {
-    if quill::media_tools::windows_privacy_denied(camera) {
+    if oxi::media_tools::windows_privacy_denied(camera) {
         Access::Denied
     } else {
         Access::Granted
@@ -116,7 +116,7 @@ fn denied_note(camera: bool) -> String {
         ("microphone", tr(keys::Q_MISC_MICROPHONE))
     };
     tr_with(
-        keys::Q_MISC_QUILL_NEEDS_ACCESS_TO_YOUR,
+        keys::Q_MISC_OXI_NEEDS_ACCESS_TO_YOUR,
         &[
             ("device", &device.to_string()),
             ("device_2", &device.to_string()),
@@ -134,16 +134,16 @@ fn denied_note(camera: bool) -> String {
         tr(keys::Q_MISC_MICROPHONE)
     };
     tr_with(
-        keys::Q_MISC_QUILL_NEEDS_ACCESS_TO_YOUR_2,
+        keys::Q_MISC_OXI_NEEDS_ACCESS_TO_YOUR_2,
         &[("device", device), ("pane", pane)],
     )
 }
 
 /// What runs once access is granted: it carries what asked, so an answer
 /// to one prompt never starts another request's work.
-type AfterAccess = Box<dyn FnOnce(&mut QuillApp, &mut Context<QuillApp>)>;
+type AfterAccess = Box<dyn FnOnce(&mut OxiApp, &mut Context<OxiApp>)>;
 
-impl QuillApp {
+impl OxiApp {
     /// Run `start` once the devices a recording needs are allowed: the
     /// microphone, plus the camera for a video message. Asks for any not
     /// decided yet, one prompt at a time; a refusal leaves a note instead.

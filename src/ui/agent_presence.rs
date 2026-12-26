@@ -1,19 +1,19 @@
 //! The quiet strip at the bottom of the chat list while an agent is
 //! connected, with Revoke. It is derived from
-//! `quill::agent::activity::connected` on every render; nothing here keeps a
+//! `oxi::agent::activity::connected` on every render; nothing here keeps a
 //! second copy of who is connected.
 #![deny(clippy::indexing_slicing)]
 
 use super::agent_labels::{agent_label, since_label};
 use super::agent_state::visible_connected;
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::agent::activity::Connected;
-use quill::lang::{keys, tr, tr_with};
+use oxi::agent::activity::Connected;
+use oxi::lang::{keys, tr, tr_with};
 
 /// "Claude Code connected", or "2 agents connected".
 fn strip_label(agents: &[Connected]) -> String {
@@ -44,7 +44,7 @@ fn tooltip_text(agents: &[Connected]) -> String {
         .join("\n")
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The strip above the update button, or nothing when no agent is
     /// connected.
     pub(in crate::ui) fn agent_connected_strip(

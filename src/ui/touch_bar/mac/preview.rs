@@ -1,6 +1,6 @@
-//! Demo capture only: draws every bar into a PNG, since the Macs Quill is
+//! Demo capture only: draws every bar into a PNG, since the Macs Oxiplane is
 //! built on have no Touch Bar and Xcode no longer simulates one.
-//! `QUILL_TOUCH_BAR_PREVIEW=/path/out.png quill --screenshot-demo <kind>`.
+//! `OXI_TOUCH_BAR_PREVIEW=/path/out.png oxi --screenshot-demo <kind>`.
 
 use objc2::rc::Retained;
 use objc2::runtime::Bool;
@@ -18,7 +18,7 @@ const HEIGHT: f64 = 30.;
 
 /// Where to write the preview, when asked for.
 pub(super) fn requested() -> Option<PathBuf> {
-    std::env::var_os("QUILL_TOUCH_BAR_PREVIEW").map(PathBuf::from)
+    std::env::var_os("OXI_TOUCH_BAR_PREVIEW").map(PathBuf::from)
 }
 
 /// Lay `rows` out on black, as on the Touch Bar, and write a PNG.

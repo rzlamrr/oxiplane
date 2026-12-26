@@ -4,16 +4,16 @@
 //! press, even when TDLib reports the transfer idle on the way.
 
 use super::{Script, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::{ChatId, MessageId};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::LocalFileState;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::{ChatId, MessageId};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::LocalFileState;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -24,21 +24,21 @@ const CHAT: ChatId = ChatId(11);
 const CLIP: MessageId = MessageId(204);
 const CLIP_FILE: i32 = 96;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-video-inline")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -69,7 +69,7 @@ fn scripts() -> Vec<Rc<RefCell<Script>>> {
 
 /// The clip's file as TDLib reports it: `active` while it transfers,
 /// `done` once it is whole.
-fn set_clip(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, active: bool, done: bool) {
+fn set_clip(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, active: bool, done: bool) {
     app.update(vcx, |app, _| {
         let Some(session) = app.demo_session.as_mut() else {
             panic!("the demo session");
@@ -87,7 +87,7 @@ fn set_clip(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, active: bool, d
 }
 
 /// The clip's file arriving as a TDLib `updateFile`, through the reducer.
-fn update_clip(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, active: bool, done: bool) {
+fn update_clip(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, active: bool, done: bool) {
     app.update(vcx, |app, _| {
         let Some(session) = app.demo_session.as_mut() else {
             panic!("the demo session");
@@ -110,7 +110,7 @@ fn update_clip(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, active: bool
 }
 
 /// What the poll loop runs for parked plays after each batch of updates.
-fn poll(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn poll(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         app.discard_stopped_media_playback(cx);
         app.resume_play_intent(cx);
@@ -118,12 +118,12 @@ fn poll(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     settle(vcx);
 }
 
-fn viewer_plays(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn viewer_plays(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.viewer_video_playing())
 }
 
 /// The demo chat with the viewer's clip in it, not downloaded.
-fn chat_with_clip(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn chat_with_clip(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = new_app(cx);
     vcx.update(|window, _| window.activate_window());
     app.update(&mut vcx, |app, _| {
@@ -142,7 +142,7 @@ fn chat_with_clip(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestConte
         if let Some(session) = app.demo_session.as_mut()
             && let Some(history) = session.histories.get_mut(&CHAT.0)
             && let Some(msg) = history.messages.get_mut(&CLIP.0)
-            && let quill::telegram::envelope::MessageContent::Video(video) = &mut msg.content
+            && let oxi::telegram::envelope::MessageContent::Video(video) = &mut msg.content
         {
             video.supports_streaming = false;
         }
@@ -151,7 +151,7 @@ fn chat_with_clip(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestConte
     (app, vcx)
 }
 
-fn user_downloads_clip(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn user_downloads_clip(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.session()
             .is_some_and(|session| session.media.downloads.is_user(CLIP_FILE))
@@ -210,7 +210,7 @@ fn a_press_takes_over_the_background_prefetch(cx: &mut TestAppContext) {
         let Some(session) = app.demo_session.as_mut() else {
             panic!("the demo session");
         };
-        session.begin_download(quill::ids::FileId(CLIP_FILE));
+        session.begin_download(oxi::ids::FileId(CLIP_FILE));
     });
     update_clip(&app, vcx, true, false);
     assert!(!user_downloads_clip(&app, vcx), "only the prefetch runs");

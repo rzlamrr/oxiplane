@@ -4,7 +4,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::gift_craft_ui::gate_notice;
 use super::gift_market_state::MarketBox;
 use super::gift_market_ui::{BoxView, collectible_tile, price_line};
@@ -12,11 +12,11 @@ use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::gift_manage::GiftRecipient;
-use quill::gift_market::{CraftGate, ResaleBuy, format_percent, listing_price, suitable_on_sale};
-use quill::lang::{keys, tr};
-use quill::local_time::now_unix;
-use quill::telegram::envelope::MessageSender;
+use oxi::gift_manage::GiftRecipient;
+use oxi::gift_market::{CraftGate, ResaleBuy, format_percent, listing_price, suitable_on_sale};
+use oxi::lang::{keys, tr};
+use oxi::local_time::now_unix;
+use oxi::telegram::envelope::MessageSender;
 
 /// A tile's side in the select box.
 const TILE: f32 = 96.;
@@ -58,7 +58,7 @@ fn retry_row(
         )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A gift of the user's own: into the first free slot, unless a gate
     /// says it can't go there.
     pub(super) fn pick_craft_gift(&mut self, received_gift_id: &str, cx: &mut Context<Self>) {

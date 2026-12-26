@@ -304,7 +304,7 @@ fn translations_follow_the_interface_pack_language() {
     let prefs = TranslatePrefs::default();
     assert_eq!(prefs.to_language(&ui), "vi");
     assert_eq!(prefs.skip(&ui), ["vi"]);
-    // English (no pack) and packs whose language Quill doesn't know keep
+    // English (no pack) and packs whose language Oxiplane doesn't know keep
     // the saved tag.
     assert_eq!(interface_language(None, "de"), "de");
     assert_eq!(interface_language(Some("x-klingon"), "de"), "de");

@@ -1,32 +1,32 @@
 //! Screenshot demos: the country box over the checkout and the poll.
-//! `QUILL_DEMO_COUNTRY` is `closed` (the field row only) or `open`.
+//! `OXI_DEMO_COUNTRY` is `closed` (the field row only) or `open`.
 
 use super::CountryHost;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::telegram::envelope::{
+use oxi::telegram::envelope::{
     InvoiceForm, LabeledPrice, OrderInfoData, PaymentFormData, PaymentFormRegular,
     PaymentFormTypeData, PaymentProviderKind,
 };
 
 register_demos![
-    DemoSpec::chat_list("ready-country-poll").setup(QuillApp::demo_country_poll),
-    DemoSpec::chat_list("ready-country-payment").setup(QuillApp::demo_country_payment),
+    DemoSpec::chat_list("ready-country-poll").setup(OxiApp::demo_country_poll),
+    DemoSpec::chat_list("ready-country-payment").setup(OxiApp::demo_country_payment),
 ];
 
 fn open_requested() -> bool {
-    std::env::var("QUILL_DEMO_COUNTRY").is_ok_and(|mode| mode == "open")
+    std::env::var("OXI_DEMO_COUNTRY").is_ok_and(|mode| mode == "open")
 }
 
 /// Open the demo channel as its owner, so the composer and poll show.
-pub(super) fn open_demo_channel(session: &mut quill::state::Session) {
+pub(super) fn open_demo_channel(session: &mut oxi::state::Session) {
     if let Some(chat) = session.chats.get_mut(&13) {
         chat.assume_member_status(Some(
-            quill::telegram::envelope::ChannelMemberStatus::Creator,
+            oxi::telegram::envelope::ChannelMemberStatus::Creator,
         ));
     }
-    session.open_chat(quill::ids::ChatId(13));
+    session.open_chat(oxi::ids::ChatId(13));
 }
 
 pub(super) fn shipping_form() -> PaymentFormData {
@@ -68,7 +68,7 @@ pub(super) fn shipping_form() -> PaymentFormData {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_country_poll(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             open_demo_channel(session);
@@ -88,10 +88,10 @@ impl QuillApp {
 
     fn demo_country_payment(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
-            session.payments.checkout = quill::state::CheckoutForm::ready(
+            session.payments.checkout = oxi::state::CheckoutForm::ready(
                 shipping_form(),
-                quill::state::PaymentRequest {
-                    invoice: quill::payment_invoice::InputInvoice::Name("demo".into()),
+                oxi::state::PaymentRequest {
+                    invoice: oxi::payment_invoice::InputInvoice::Name("demo".into()),
                 },
             );
         }

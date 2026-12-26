@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::ui::status_emoji::{StatusGlyph, status_element};
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// The active-video-chat badge on a group or channel avatar, bottom-right
 /// and ringed in the sidebar color like the online dot (tdesktop paints a
@@ -54,7 +54,7 @@ pub(in crate::ui) fn row_glyph(name: IconName, color: Hsla) -> impl IntoElement 
 /// Trailing title-line stamp: `(status mark for an outgoing last
 /// message, local time/day label)`, or `None` for an empty chat.
 pub(super) fn row_stamp(chat: &ChatSummary) -> Option<(RowStatusIcon, String)> {
-    let stamp = quill::local_time::list_stamp(chat.last_message()?.date)?;
+    let stamp = oxi::local_time::list_stamp(chat.last_message()?.date)?;
     Some((chat.row_status(), stamp))
 }
 
@@ -163,7 +163,7 @@ pub(super) fn unread_pill(
     dot: bool,
     muted: bool,
     ink: BadgeInk,
-    // 0..1 scale-in progress (1 = settled); see `quill::row_fx`.
+    // 0..1 scale-in progress (1 = settled); see `oxi::row_fx`.
     scale: f32,
     cx: &App,
 ) -> AnyElement {

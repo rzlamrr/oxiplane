@@ -4,9 +4,9 @@
 use super::demo::{LEO, apply_video_story};
 use super::open_tests::{frames, open_app};
 use gpui_kit::TestAppContext;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::story_viewer::StoryOpenScope;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::story_viewer::StoryOpenScope;
 use std::sync::Arc;
 
 #[gpui_kit::test]

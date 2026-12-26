@@ -1,21 +1,21 @@
 //! Display density in the UI (Appearance → Compact mode): the sizes render
-//! code reads (`QuillApp::density`, from `quill::density`), the switch, and
+//! code reads (`OxiApp::density`, from `oxi::density`), the switch, and
 //! the one step every appearance change that moves rows goes through.
 
 use super::*;
 use gpui_kit::component::Size;
-use quill::density::{ControlSize, Density, DensityMetrics};
+use oxi::density::{ControlSize, Density, DensityMetrics};
 
 /// The appearance settings that decide how tall rows are. When one changes,
 /// the open lists are laid out again in place
-/// ([`QuillApp::appearance_layout_changed`]).
+/// ([`OxiApp::appearance_layout_changed`]).
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) struct RowLayout {
     density: Density,
     preview_lines: u8,
     bubbles: bool,
     adaptive_for_wide: bool,
-    layout: quill::layout_style::LayoutStyle,
+    layout: oxi::layout_style::LayoutStyle,
 }
 
 impl RowLayout {
@@ -30,8 +30,8 @@ impl RowLayout {
     }
 }
 
-impl QuillApp {
-    /// The sizes the chosen density draws with (Quill's row scale; the
+impl OxiApp {
+    /// The sizes the chosen density draws with (Oxiplane's row scale; the
     /// chat list's rows read [`Self::row_density`]).
     pub(in crate::ui) fn density(&self) -> &'static DensityMetrics {
         self.appearance.density.metrics()

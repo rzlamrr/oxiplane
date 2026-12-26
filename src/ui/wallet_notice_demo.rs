@@ -1,5 +1,5 @@
 //! `ready-wallet-notice`: the wallet surfaces over the ready chat list
-//! (injected, no live Telegram). `QUILL_DEMO_WALLET_NOTICE` picks one:
+//! (injected, no live Telegram). `OXI_DEMO_WALLET_NOTICE` picks one:
 //! `money` (the Money page and its actions), `notice` (the Money page with
 //! the notice over it), `details` (a transaction with an encrypted
 //! comment), `chat` (a transfer card and a TON Connect request in the open
@@ -9,14 +9,14 @@
 //! `wallet_notice_tests.rs` drive the same surfaces.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::{MessageContent, ServiceAction};
-use quill::text::LinkTarget;
-use quill::ton_wallet::{
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::{MessageContent, ServiceAction};
+use oxi::text::LinkTarget;
+use oxi::ton_wallet::{
     OwnWallet, ProfileAddress, TonConnectRequest, TonConnectRequestState, TonWalletTransfer,
     TxKind, WalletNft, WalletSurface, WalletTx,
 };
@@ -26,7 +26,7 @@ register_demos![
         "ready-wallet-notice",
         "screenshot demo — wallet surfaces and the not-supported notice (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_wallet_notice),
+    .setup(OxiApp::demo_wallet_notice),
 ];
 
 const OPEN: ChatId = ChatId(11);
@@ -34,7 +34,7 @@ const PROFILE_USER: i64 = 4_242;
 const ADDRESS: &str = "EQAHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHB8Jh";
 
 fn demo_mode() -> String {
-    std::env::var("QUILL_DEMO_WALLET_NOTICE").unwrap_or_else(|_| "notice".into())
+    std::env::var("OXI_DEMO_WALLET_NOTICE").unwrap_or_else(|_| "notice".into())
 }
 
 fn demo_tx() -> WalletTx {
@@ -55,7 +55,7 @@ fn demo_tx() -> WalletTx {
     }
 }
 
-fn add_service(session: &mut quill::state::Session, id: i64, action: ServiceAction) {
+fn add_service(session: &mut oxi::state::Session, id: i64, action: ServiceAction) {
     session.open_chat(OPEN);
     let Some(history) = session.histories.get_mut(&OPEN.0) else {
         return;
@@ -72,7 +72,7 @@ fn add_service(session: &mut quill::state::Session, id: i64, action: ServiceActi
     history.messages.insert(id, message);
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What the open Money page shows: a transfer and an NFT.
     fn seed_demo_money_lists(&mut self) {
         let Some(money) = self
@@ -100,7 +100,7 @@ impl QuillApp {
             let wallet = &mut session.ton_wallet;
             wallet.set_can_use(true);
             wallet.ton_usd_rate = Some(3.0);
-            wallet.own = quill::state::fetch::Fetch::Ready(OwnWallet {
+            wallet.own = oxi::state::fetch::Fetch::Ready(OwnWallet {
                 address: ADDRESS.into(),
                 gram_amount: 12_500_000_000,
                 is_being_created: false,
@@ -133,7 +133,7 @@ impl QuillApp {
             if mode == "profile" {
                 session.users.insert(
                     PROFILE_USER,
-                    quill::telegram::envelope::ParsedUser {
+                    oxi::telegram::envelope::ParsedUser {
                         id: PROFILE_USER,
                         first_name: "Dana".into(),
                         last_name: "Cole".into(),

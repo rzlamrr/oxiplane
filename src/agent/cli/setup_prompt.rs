@@ -1,11 +1,11 @@
 //! The setup prompt: text the user pastes into an AI agent so it connects
-//! itself to this Quill. Built from [`super::setup_lines`], the same lines
-//! the Agent access page and `quill agent connect` use, so the commands in
+//! itself to this Oxiplane. Built from [`super::setup_lines`], the same lines
+//! the Agent access page and `oxi agent connect` use, so the commands in
 //! it are this computer's real ones.
 
 use super::{SetupLines, connect};
 
-/// The prompt for this Quill, as `quill agent setup-prompt` prints it and
+/// The prompt for this Oxiplane, as `oxi agent setup-prompt` prints it and
 /// the Agent access page copies it.
 pub fn setup_prompt() -> String {
     let windows = cfg!(windows);
@@ -13,7 +13,7 @@ pub fn setup_prompt() -> String {
     compose(&super::setup_lines(), &cli, windows)
 }
 
-/// The prompt for `lines`, with `cli` as the `quill agent` executable.
+/// The prompt for `lines`, with `cli` as the `oxi agent` executable.
 pub fn compose(lines: &SetupLines, cli: &str, windows: bool) -> String {
     let run = |rest: &'static str| connect::command_lines(cli, windows, rest);
     let mut out = String::from(
@@ -46,7 +46,7 @@ pub fn compose(lines: &SetupLines, cli: &str, windows: bool) -> String {
     );
     block(
         &mut out,
-        "Any other app that supports MCP: add a stdio MCP server named \"quill\" with this command",
+        "Any other app that supports MCP: add a stdio MCP server named \"oxi\" with this command",
         &lines.mcp,
     );
     out.push_str(
@@ -58,11 +58,11 @@ pub fn compose(lines: &SetupLines, cli: &str, windows: bool) -> String {
     out.push_str(
         "   It names the signed-in account and the chats you may use, and says for \
          each tool whether you can use it, must ask me first, or can't, and \
-         why. Apps load a new MCP server only when they start, so the quill \
-         tools (quill_status and the rest) show up in your next session or \
+         why. Apps load a new MCP server only when they start, so the oxi \
+         tools (oxi_status and the rest) show up in your next session or \
          after a restart. Until then, use the command line; it has the same \
          tools.\n\n\
-         3. Read the guide before you do anything else: the quill://guide MCP \
+         3. Read the guide before you do anything else: the oxi://guide MCP \
          resource, or:\n",
     );
     lines_into(&mut out, &run("agent guide"));
@@ -102,8 +102,8 @@ mod tests {
     use super::super::{Global, Output, SetupLines, connect, dispatch, flags};
     use super::compose;
 
-    const WINDOWS_EXE: &str = r"C:\Program Files\Quill\quill.exe";
-    const WINDOWS_CLI: &str = r"C:\Program Files\Quill\quill-cli.exe";
+    const WINDOWS_EXE: &str = r"C:\Program Files\Oxiplane\oxi.exe";
+    const WINDOWS_CLI: &str = r"C:\Program Files\Oxiplane\oxi-cli.exe";
 
     /// The lines `setup_lines` builds, for `exe` and `cli` on that system.
     fn lines_for(exe: &str, cli: &str, windows: bool) -> SetupLines {
@@ -135,7 +135,7 @@ mod tests {
     #[test]
     fn the_prompt_holds_every_setup_line() {
         for (lines, cli, windows) in [
-            (super::super::setup_lines(), "quill".to_string(), false),
+            (super::super::setup_lines(), "oxi".to_string(), false),
             (windows_lines(), WINDOWS_CLI.to_string(), true),
         ] {
             let prompt = compose(&lines, &cli, windows);
@@ -149,7 +149,7 @@ mod tests {
                 assert!(prompt.contains(line.as_str()), "{line} missing:\n{prompt}");
                 assert!(prompt.contains(shell), "{shell} missing:\n{prompt}");
             }
-            for name in ["quill_status", "request_access"] {
+            for name in ["oxi_status", "request_access"] {
                 assert!(prompt.contains(name), "{name} missing:\n{prompt}");
                 assert!(flags::find_tool(name).is_some(), "{name} is not a tool");
             }
@@ -172,9 +172,9 @@ mod tests {
 
     #[test]
     fn every_command_in_the_prompt_runs() {
-        let exe = "/Applications/Quill.app/Contents/MacOS/quill";
+        let exe = "/Applications/Oxiplane.app/Contents/MacOS/oxi";
         let prompt = compose(&lines_for(exe, exe, false), exe, false);
-        assert!(prompt.contains(&format!("claude mcp add --scope user quill -- {exe} mcp")));
+        assert!(prompt.contains(&format!("claude mcp add --scope user oxi -- {exe} mcp")));
         let commands = commands(&prompt, exe);
         let named = commands
             .iter()
@@ -204,7 +204,7 @@ mod tests {
             }
             assert_eq!(first, "agent", "{words:?}");
             match rest.first().map(String::as_str) {
-                // Running these would touch Quill or the disk; they only
+                // Running these would touch Oxiplane or the disk; they only
                 // have to name a real command.
                 Some("status") => assert!(flags::find_tool("status").is_some()),
                 Some("install-skill") => assert!(flags::builtin_help("install-skill").is_some()),

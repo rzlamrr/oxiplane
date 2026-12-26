@@ -3,7 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::Task;
-use quill::composer::{ComposerEdit, ComposerReplyTo};
+use oxi::composer::{ComposerEdit, ComposerReplyTo};
 
 /// The composer while a message is edited: the edit, the normal draft and
 /// reply stashed for it (`DraftType::Normal`), and the "Cancel editing?" box
@@ -21,7 +21,7 @@ pub(super) struct EditMode {
     pub(super) stage: EditStage,
     pub(super) edit: ComposerEdit,
     /// Which of the field's markers the message had.
-    pub(super) marks: Option<quill::composer::MessageMarks>,
+    pub(super) marks: Option<oxi::composer::MessageMarks>,
     pub(super) stashed_draft: String,
     /// Reply that belonged to the stashed draft, restored with it on leaving.
     pub(super) stashed_reply: Option<ComposerReplyTo>,
@@ -109,12 +109,12 @@ pub(super) enum EditStage {
     /// dropped (another picture, a removed one) ends the wait with nothing
     /// sent, and so does closing the edit.
     Waiting {
-        read: quill::composer::RenderJob,
+        read: oxi::composer::RenderJob,
         /// The field as it was when Save was pressed: that is what goes.
         asked: Box<AskedSave>,
     },
     Sending {
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         /// What went out, to tell what was changed since.
         sent: Box<SentEdit>,
     },
@@ -123,7 +123,7 @@ pub(super) enum EditStage {
 /// What the field held when Save was pressed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct AskedSave {
-    pub(super) text: quill::composer::FormattedText,
+    pub(super) text: oxi::composer::FormattedText,
     pub(super) markup: String,
 }
 

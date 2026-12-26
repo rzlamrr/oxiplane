@@ -1,6 +1,6 @@
 //! System tray icon with an unread-count badge (parity:platform-tray-icon).
 //!
-//! The icon is the Quill app icon at 64x64 RGBA (`assets/icons/tray-64.rgba`),
+//! The icon is the Oxiplane app icon at 64x64 RGBA (`assets/icons/tray-64.rgba`),
 //! plus a large red pill badge with the unread count (capped at "99+") in the
 //! top-right corner whenever any chat is unread.
 //!
@@ -57,7 +57,7 @@ pub const ICON_SIZE: u32 = 64;
 ///   subset when `include_muted` is off, the full total otherwise.
 /// - tdesktop folds the archive folder into the main list with everything
 ///   counted as muted, so the archive contributes its full total, and only
-///   when muted chats are included. `include_archived` is Quill's extra
+///   when muted chats are included. `include_archived` is Oxiplane's extra
 ///   opt-out for it (default on, like tdesktop).
 /// - A list whose totals haven't arrived yet (TDLib sends them only with a
 ///   message database, and after the first chat load) falls back to summing
@@ -74,13 +74,13 @@ pub fn badge_count(session: &Session, prefs: &BadgePrefs) -> u32 {
     main.saturating_add(archive)
 }
 
-/// `QUILL_TRACE_STATUS=1`: note (once per list/mode) that the badge fell
+/// `OXI_TRACE_STATUS=1`: note (once per list/mode) that the badge fell
 /// back to summing loaded chats because TDLib's totals haven't arrived.
 fn trace_fallback(archive: bool, messages: bool) {
     use std::sync::atomic::{AtomicU8, Ordering};
     static SEEN: AtomicU8 = AtomicU8::new(0);
     let bit = 1u8 << (u8::from(archive) * 2 + u8::from(messages));
-    if std::env::var_os("QUILL_TRACE_STATUS").is_some()
+    if std::env::var_os("OXI_TRACE_STATUS").is_some()
         && SEEN.fetch_or(bit, Ordering::Relaxed) & bit == 0
     {
         eprintln!(
@@ -289,7 +289,7 @@ pub(crate) fn badge_text(unread: u32) -> String {
     }
 }
 
-/// Tray tooltip / title: "Quill", or "Quill - N unread".
+/// Tray tooltip / title: "Oxiplane", or "Oxiplane - N unread".
 pub fn tray_tooltip(unread: u32) -> String {
     if unread == 0 {
         "Oxiplane".to_string()
@@ -352,7 +352,7 @@ pub fn tray_setting_switches(tray_available: bool, tray_enabled: bool) -> TraySe
     }
 }
 
-/// How a window can leave the screen while Quill keeps running, by
+/// How a window can leave the screen while Oxiplane keeps running, by
 /// windowing system (`ui::window_control::away`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WindowAway {
@@ -362,7 +362,7 @@ pub enum WindowAway {
     /// it on the way back (Wayland: xdg-shell has no hide, and a compositor
     /// without a minimize state, such as niri, ignores `set_minimized`).
     Park,
-    /// Minimize it (a windowing system Quill does not know).
+    /// Minimize it (a windowing system Oxiplane does not know).
     Minimize,
 }
 
@@ -374,7 +374,7 @@ pub enum CloseOutcome {
     Quit,
     /// Take the window off screen (tdesktop `closeWithoutDestroy`), and only
     /// that one: call and Picture-in-Picture windows stay. The tray icon's
-    /// "Open Quill" brings it back, and on macOS the Dock too
+    /// "Open Oxiplane" brings it back, and on macOS the Dock too
     /// (`ui/window_control.rs`, `ui/link_inbox.rs`).
     Away(WindowAway),
 }
@@ -557,7 +557,7 @@ mod backend {
                 native.setAutoenablesItems(false);
             }
             // tdesktop's tray menu: Open / Disable notifications / Quit, plus
-            // Quill's lock and notification-sounds rows. The texts go in with
+            // Oxiplane's lock and notification-sounds rows. The texts go in with
             // the first `set_texts`.
             let item = |id: &str| MenuItem::with_id(id, "", true, None);
             let open_item = item(menu::OPEN_ID);
@@ -587,7 +587,7 @@ mod backend {
                 .with_menu(Box::new(menu))
                 .with_tooltip("Oxiplane");
             // Windows, as in Telegram Desktop: a left click (or a double click)
-            // brings Quill up and a right click opens the menu.
+            // brings Oxiplane up and a right click opens the menu.
             #[cfg(windows)]
             let builder = builder.with_menu_on_left_click(false);
             // Templated icons exist on macOS only.
@@ -731,7 +731,7 @@ mod backend {
     /// event handler runs wherever the OS delivers the click).
     static MENU_CLICKS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
-    /// Whether a click on the tray icon brings Quill up (Windows): a left
+    /// Whether a click on the tray icon brings Oxiplane up (Windows): a left
     /// button-up, as in Telegram Desktop. A double click raises it twice,
     /// which is harmless: `TrayAction::Open` only raises, never toggles.
     #[cfg(any(windows, test))]
@@ -846,7 +846,7 @@ mod backend {
         TRAY.with(|cell| cell.try_borrow().is_ok_and(|state| state.available()))
     }
 
-    /// Nothing to do: the session bus drops the item with Quill's
+    /// Nothing to do: the session bus drops the item with Oxiplane's
     /// connection when the process ends.
     pub(super) fn remove_tray() {}
 
@@ -936,7 +936,7 @@ pub fn tray_available() -> bool {
     backend::tray_available()
 }
 
-/// Takes the tray icon down for the rest of the run, as Quill quits, so no
+/// Takes the tray icon down for the rest of the run, as Oxiplane quits, so no
 /// dead icon stays behind in the Windows notification area. Later syncs
 /// leave it down.
 #[cfg(feature = "ui")]
@@ -945,7 +945,7 @@ pub fn remove_tray() {
 }
 
 /// What the tray menu asked for since the last call, plus "Quit" when a
-/// later `quill --quit` launch (Windows jump list, Linux desktop action)
+/// later `oxi --quit` launch (Windows jump list, Linux desktop action)
 /// asked the running instance to quit.
 #[cfg(feature = "ui")]
 pub fn take_tray_actions() -> Vec<TrayAction> {

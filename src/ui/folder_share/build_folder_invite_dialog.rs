@@ -2,17 +2,17 @@
 
 use super::*;
 use crate::ui::dialogs::InviteStage;
-use quill::lang::{keys, tr, tr_with, trn};
+use oxi::lang::{keys, tr, tr_with, trn};
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn build_folder_invite_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::FolderInvite, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::FolderInvite, |this, _, cx| {
                 this.close_folder_invite(cx);
             });
         app.update(cx, |this, cx| {
@@ -33,7 +33,7 @@ impl QuillApp {
                 InviteStage::Ready { error, .. } => error.clone(),
                 InviteStage::Checking(_) | InviteStage::Adding { .. } => None,
             };
-            let close_btn = |label: &'static str, cx: &mut Context<QuillApp>| {
+            let close_btn = |label: &'static str, cx: &mut Context<OxiApp>| {
                 Button::new("folder-invite-close")
                     .label(label)
                     .ghost()

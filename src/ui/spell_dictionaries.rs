@@ -5,7 +5,7 @@
 //! Switching an uninstalled language on downloads it; switching a
 //! downloading one off cancels; "Remove" deletes a downloaded copy.
 //!
-//! Shown only where Quill owns the dictionaries (Hunspell on Linux, the
+//! Shown only where Oxiplane owns the dictionaries (Hunspell on Linux, the
 //! fallback on Windows). macOS and the Windows system checker keep their
 //! languages in the OS, as in tdesktop.
 #![deny(clippy::indexing_slicing)]
@@ -13,7 +13,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::input::Textarea;
@@ -21,13 +21,13 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::spell_catalog::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::spell_catalog::{
     ManagerRow, RowDownloadView, RowInputs, RowView, Transfer, build_rows, installed_codes,
     managed_dir, next_chosen, percent, remove,
 };
-use quill::spell_dict::EngineKind;
-use quill::spell_download::{DownloadError, Progress, download_dictionary, run_guarded};
+use oxi::spell_dict::EngineKind;
+use oxi::spell_download::{DownloadError, Progress, download_dictionary, run_guarded};
 use std::collections::BTreeSet;
 
 /// The one download in flight (tdesktop also loads a single dictionary at
@@ -75,13 +75,13 @@ pub(super) struct DictManager {
     pub demo_rows: Option<Vec<ManagerRow>>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Where downloaded dictionaries live.
     fn dictionaries_dir() -> Option<PathBuf> {
-        quill::settings::safe_app_root().map(|root| managed_dir(&root))
+        oxi::settings::safe_app_root().map(|root| managed_dir(&root))
     }
 
-    /// The manager is offered when Quill owns the dictionaries.
+    /// The manager is offered when Oxiplane owns the dictionaries.
     pub(super) fn dictionary_manager_available(&self) -> bool {
         self.spell.dict_manager.demo_rows.is_some() || self.spell.info.kind != EngineKind::System
     }
@@ -97,7 +97,7 @@ impl QuillApp {
         if let Some(rows) = &self.spell.dict_manager.demo_rows {
             return rows
                 .iter()
-                .filter(|r| quill::spell_catalog::matches_query(&r.name, &r.code, query))
+                .filter(|r| oxi::spell_catalog::matches_query(&r.name, &r.code, query))
                 .cloned()
                 .collect();
         }
@@ -180,7 +180,7 @@ impl QuillApp {
             return;
         }
         let (Some(dir), Some(entry)) =
-            (Self::dictionaries_dir(), quill::spell_catalog::entry(code))
+            (Self::dictionaries_dir(), oxi::spell_catalog::entry(code))
         else {
             return;
         };
@@ -411,12 +411,12 @@ impl QuillApp {
 #[cfg(feature = "demo-capture")]
 mod tests {
     use super::{ActiveDownload, DictDownload};
-    use crate::ui::app::QuillApp;
+    use crate::ui::app::OxiApp;
     use crate::ui::screenshot_demo::ScreenshotDemo;
-    use crate::ui::shell::QuillShell;
+    use crate::ui::shell::OxiShell;
     use gpui_kit::component::Root;
     use gpui_kit::{AppContext, TestAppContext, VisualTestContext, px, size};
-    use quill::spell_download::Progress;
+    use oxi::spell_download::Progress;
 
     /// Switching a running download off ends the row's download at once,
     /// but the stage keeps the task that sees the worker out, so a cancel
@@ -428,14 +428,14 @@ mod tests {
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(900.), px(700.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(
+                OxiApp::new_with_demo(
                     window,
                     cx,
                     None,
                     Some(ScreenshotDemo::named("ready-privacy")),
                 )
             });
-            let shell = cx.new(|_| QuillShell::new(view.clone()));
+            let shell = cx.new(|_| OxiShell::new(view.clone()));
             *slot_in.borrow_mut() = Some(view);
             Root::new(shell, window, cx)
         });

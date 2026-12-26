@@ -3,7 +3,7 @@
 use std::fmt;
 use std::path::Path;
 
-use quill::connect::SoundResolution;
+use oxi::connect::SoundResolution;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::ui) enum EngineView {
@@ -64,7 +64,7 @@ impl AudioEngine {
 
     pub(in crate::ui) fn set_sim_time(
         &mut self,
-        _now: impl Fn() -> quill::clock::Instant + 'static,
+        _now: impl Fn() -> oxi::clock::Instant + 'static,
     ) {
     }
 
@@ -142,7 +142,7 @@ pub(super) struct StreamSound;
 
 impl StreamSound {
     pub(super) fn start(
-        _tap: quill::video_decode::AudioTap,
+        _tap: oxi::video_decode::AudioTap,
         _volume: f32,
         _speed: f64,
         _playing: bool,

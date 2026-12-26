@@ -2,19 +2,19 @@
 #![cfg(feature = "demo-capture")]
 //! GPUI UI tests for Saved Messages in global search and pickers (issue #1640).
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     A11yNodeSnapshot, AppContext, Entity, Focusable, Role, TestAppContext, VisualTestContext, px,
     size,
 };
-use quill::composer::ForwardDraft;
-use quill::ids::{ChatId, MessageId, TopicId, UserId};
-use quill::telegram::envelope::{ChatKind, ParsedUser};
+use oxi::composer::ForwardDraft;
+use oxi::ids::{ChatId, MessageId, TopicId, UserId};
+use oxi::telegram::envelope::{ChatKind, ParsedUser};
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -28,27 +28,27 @@ fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
 }
 
-fn seed_self_user(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn seed_self_user(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.my_user_id = Some(11);

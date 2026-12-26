@@ -2,32 +2,32 @@
 //! stored draft, and a redraw of the composer slice. Over the `ready-chats` demo; nothing reaches Telegram.
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 const OPEN: ChatId = ChatId(11);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     vcx.update(|window, cx| {
         for _ in 0..2 {
@@ -38,7 +38,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn focus_composer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn focus_composer(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.composer.update(cx, |input, cx| input.focus(window, cx));
@@ -46,7 +46,7 @@ fn focus_composer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     });
 }
 
-fn composer_text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn composer_text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| app.composer.read(cx).value().to_string())
 }
 
@@ -91,12 +91,12 @@ fn a_spell_check_result_redraws_only_the_composer(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     app.update(vcx, |app, _| {
         app.chat_prefs.spellcheck_enabled = true;
-        app.spell.checker = std::sync::Arc::new(quill::spellcheck::SpellChecker::wordlist());
+        app.spell.checker = std::sync::Arc::new(oxi::spellcheck::SpellChecker::wordlist());
     });
     focus_composer(&app, vcx);
     vcx.simulate_input("qzxvb");
     vcx.update(|window, cx| window.draw(cx).clear(cx));
-    let underlined = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let underlined = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             !app.composer_ui.spelling.underlines.found.is_empty()
         })

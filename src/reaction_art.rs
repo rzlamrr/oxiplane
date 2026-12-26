@@ -107,7 +107,7 @@ impl PlayMark {
         self.0.over.store(true, Ordering::Relaxed);
     }
 
-    /// What bursts out of the chip is gone for good: Quill lost focus, and
+    /// What bursts out of the chip is gone for good: Oxiplane lost focus, and
     /// no ticks come to move it.
     pub fn end_effects(&self) {
         self.0.effects_ended.store(true, Ordering::Relaxed);
@@ -352,7 +352,7 @@ impl ReactionArt {
 }
 
 impl Session {
-    /// A message came with reactions nobody has seen, from before Quill
+    /// A message came with reactions nobody has seen, from before Oxiplane
     /// started included (tdesktop `Element::animateUnreadReactions`).
     pub(crate) fn note_unread_reactions(&mut self, message: &ParsedMessage) {
         for reaction_type in &message.extras.unread_reactions {

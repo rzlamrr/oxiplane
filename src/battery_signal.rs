@@ -170,7 +170,7 @@ fn signal_answer(
 pub fn start() {
     static STARTED: std::sync::Once = std::sync::Once::new();
     STARTED.call_once(|| {
-        let _ = crate::thread_guard::spawn_guarded("quill-battery-signal", || {
+        let _ = crate::thread_guard::spawn_guarded("oxi-battery-signal", || {
             let _ended = ListenerEnd;
             for source in &SOURCES {
                 if listen(source).is_ok() {

@@ -3,10 +3,10 @@
 use super::pump_scan::PumpKey;
 use super::*;
 use crate::ui::settings_window::rows::{group, link_row, switch_row};
-use quill::ids::RequestId;
-use quill::lang::{keys, tr, tr_with, trn};
+use oxi::ids::RequestId;
+use oxi::lang::{keys, tr, tr_with, trn};
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn translate_bar_view(
         &self,
         chat_id: ChatId,
@@ -237,7 +237,7 @@ impl QuillApp {
         }
         if let Some(live) = self.live.as_mut() {
             live.driver.session.set_chat_translated_to(chat_id, to);
-            quill::wake::UPDATES.poke();
+            oxi::wake::UPDATES.poke();
         } else if let Some(demo) = self.demo_session.as_mut() {
             demo.set_chat_translated_to(chat_id, to);
         }
@@ -277,7 +277,7 @@ impl QuillApp {
     ) -> Option<RequestId> {
         let account = self
             .session()
-            .map_or_else(quill::ids::AccountKey::primary, |s| s.account.clone());
+            .map_or_else(oxi::ids::AccountKey::primary, |s| s.account.clone());
         let on_server = self.translate_flag_is_telegrams(chat_id);
         let sent = self.live.as_mut().filter(|_| on_server).and_then(|live| {
             live.driver
@@ -388,14 +388,14 @@ impl QuillApp {
                     // Left flight with no answer (dropped by the stale
                     // sweep or a reconnect): nobody is left to tell.
                     session.acks.forget(request);
-                    Some(quill::state::Answer::Done)
+                    Some(oxi::state::Answer::Done)
                 }
                 None => return false,
             },
-            None => Some(quill::state::Answer::Done),
+            None => Some(oxi::state::Answer::Done),
         };
         self.translate.hide = HideStage::Idle;
-        if !matches!(answer, Some(quill::state::Answer::Failed(_))) {
+        if !matches!(answer, Some(oxi::state::Answer::Failed(_))) {
             return false;
         }
         if self
@@ -620,7 +620,7 @@ impl QuillApp {
                 // tdesktop `ShowPremiumPreviewToBuy(RealTimeTranslation)`.
                 if !allowed {
                     this.open_premium_to_buy(
-                        quill::premium_hub::PremiumFeature::RealTimeChatTranslation,
+                        oxi::premium_hub::PremiumFeature::RealTimeChatTranslation,
                         cx,
                     );
                     return;
@@ -640,7 +640,7 @@ impl QuillApp {
         let to_row = link_row(
             "translate-to-language",
             tr(keys::TRANSLATE_MENU_TO),
-            Some(quill::translate::language_native_name(prefs.to_language(&ui)).into()),
+            Some(oxi::translate::language_native_name(prefs.to_language(&ui)).into()),
             cx.listener(|this, _, window, cx| this.open_translate_to_setting(window, cx)),
             cx,
         );

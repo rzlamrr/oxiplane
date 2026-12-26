@@ -1,5 +1,5 @@
 //! The line under the proxy list: one stage that hides itself.
-use super::QuillApp;
+use super::OxiApp;
 use gpui_kit::*;
 
 /// The line under the proxy list: hidden, or showing with the timer that
@@ -27,7 +27,7 @@ impl ProxyNotice {
 /// How long the line under the list stays.
 pub(super) const NOTICE: std::time::Duration = std::time::Duration::from_secs(4);
 
-impl QuillApp {
+impl OxiApp {
     /// Say `text` under the list for a few seconds (`ProxyNotice`).
     pub(super) fn proxy_notice(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
         let timer = self.spawn_screen(cx, async move |this, cx| {

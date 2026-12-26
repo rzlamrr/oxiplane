@@ -7,14 +7,14 @@
 //! it gone).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::groups::apply_ready_channels;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::state::unix_ms_now;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::state::unix_ms_now;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -32,20 +32,20 @@ register_demos![
         "ready-story-photo",
         "screenshot demo — photo story with its age, edited mark and privacy badge"
     )
-    .setup(QuillApp::demo_story_photo),
+    .setup(OxiApp::demo_story_photo),
     DemoSpec::chats(
         "ready-story-repost-gone",
         "screenshot demo — the photo stories, the third reposting a story known to be gone"
     )
-    .setup(QuillApp::demo_story_repost_gone),
+    .setup(OxiApp::demo_story_repost_gone),
     DemoSpec::chats(
         "ready-story-music",
         "screenshot demo — a photo story with music: the album-cover disc at the media's corner"
     )
-    .setup(QuillApp::demo_story_music),
+    .setup(OxiApp::demo_story_music),
 ];
 
-impl QuillApp {
+impl OxiApp {
     /// As `ready-story-photo`, with `getStory` having said the third
     /// story's origin is gone, so its press opens the poster's profile.
     fn demo_story_repost_gone(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -113,7 +113,7 @@ impl QuillApp {
             ));
         }
         let keys: Vec<(i64, i32)> = STORIES.iter().map(|id| (CHANNEL, *id)).collect();
-        let items = quill::story_viewer::collect_found_story_items(&keys, &session.stories.stories);
+        let items = oxi::story_viewer::collect_found_story_items(&keys, &session.stories.stories);
         self.begin_story_viewer(items, 0, cx);
         cx.notify();
     }

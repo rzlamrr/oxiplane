@@ -6,11 +6,11 @@ emoji font lacks (docs/decisions/windows-flags.md).
     git clone https://github.com/jdecked/twemoji && git -C twemoji checkout <REV>
     python3 scripts/build-flag-font.py path/to/twemoji
 
-COLR version 0 is what Quill's DirectWrite rasterizer draws.
+COLR version 0 is what Oxiplane's DirectWrite rasterizer draws.
 
 DirectWrite drops tag characters before shaping, so no ligature can match a
 subdivision flag there: each also gets a stand-in code point, from U+1F030 in
-code order, that Quill shapes in the black flag's place. The domino tiles
+code order, that Oxiplane shapes in the black flag's place. The domino tiles
 there share the black flag's bidi class (ON) and UTF-16 length, and no flag
 sequence holds one.
 """

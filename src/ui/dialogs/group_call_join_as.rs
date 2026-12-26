@@ -6,16 +6,16 @@
 //! link. Continue creates the call as the selected identity.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::group_call_create::or_schedule_link;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::radio::Radio;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::earn::EarnPeer;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, trn};
-use quill::telegram::envelope::{ChatKind, MessageSender};
+use oxi::earn::EarnPeer;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, trn};
+use oxi::telegram::envelope::{ChatKind, MessageSender};
 
 /// Element id suffix of a row.
 fn row_key(sender: MessageSender) -> String {
@@ -25,7 +25,7 @@ fn row_key(sender: MessageSender) -> String {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The box's body (the title and the Continue / Cancel footer come
     /// from the shared create dialog).
     pub(super) fn join_as_body(
@@ -34,7 +34,7 @@ impl QuillApp {
         channel: bool,
         options: &[MessageSender],
         selected: MessageSender,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> AnyElement {
         let Some(session) = self.session() else {
             return div().into_any_element();

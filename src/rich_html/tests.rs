@@ -15,7 +15,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(label: &str) -> Self {
         let dir = std::env::temp_dir().join(format!(
-            "quill-rich-html-test-{label}-{}-{}",
+            "oxi-rich-html-test-{label}-{}-{}",
             std::process::id(),
             COUNTER.fetch_add(1, Ordering::Relaxed)
         ));
@@ -143,7 +143,7 @@ fn entities_become_tdesktops_inline_tags() {
         styled("richTextSubscript", plain("2")),
         styled("richTextSuperscript", plain("3")),
         styled("richTextMarked", plain("m")),
-        json!({"@type": "richTextMention", "text": plain("@quill"), "username": "quill"}),
+        json!({"@type": "richTextMention", "text": plain("@oxi"), "username": "oxi"}),
         json!({"@type": "richTextMentionName", "text": plain("Ann"), "user_id": 42}),
         json!({"@type": "richTextEmailAddress", "text": plain("e"), "email_address": "a@b.c"}),
         json!({"@type": "richTextPhoneNumber", "text": plain("p"), "phone_number": "+123"}),
@@ -163,7 +163,7 @@ fn entities_become_tdesktops_inline_tags() {
         concat!(
             "<p><strong>b</strong><em>i</em><u>u</u><s>s</s><tg-spoiler>hidden</tg-spoiler>",
             "<code>a\nb</code><sub>2</sub><sup>3</sup><mark>m</mark>",
-            "<a href=\"https://t.me/quill\">@quill</a><a href=\"tg://user?id=42\">Ann</a>",
+            "<a href=\"https://t.me/oxi\">@oxi</a><a href=\"tg://user?id=42\">Ann</a>",
             "<a href=\"mailto:a@b.c\">e</a><a href=\"tel:+123\">p</a>#tag",
             "<tg-emoji emoji-id=\"5368324170671202286\">👍</tg-emoji>",
             "<tg-math>x&lt;y</tg-math>",

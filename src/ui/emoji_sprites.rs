@@ -17,8 +17,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use gpui_kit::*;
-use quill::emoji_sets_style::catalog::EmojiSetId;
-use quill::emoji_sets_style::pack::{Cell, SpritePack, sheet_path, valid_sheet_bytes};
+use oxi::emoji_sets_style::catalog::EmojiSetId;
+use oxi::emoji_sets_style::pack::{Cell, SpritePack, sheet_path, valid_sheet_bytes};
 use smallvec::SmallVec;
 
 /// Reads of an unreadable sheet before it stays on the system glyphs, and
@@ -153,7 +153,7 @@ fn request(atlas: &Rc<Atlas>, sheet: u16) {
 /// A sheet's pixels; `None` when it cannot be decoded, a decoder panic
 /// included.
 fn load_sheet(bytes: &[u8]) -> Option<image::RgbaImage> {
-    quill::thread_guard::run_guarded(|| {
+    oxi::thread_guard::run_guarded(|| {
         image::load_from_memory_with_format(bytes, image::ImageFormat::WebP)
             .ok()
             .map(|image| image.to_rgba8())
@@ -257,7 +257,7 @@ fn image_of(atlas: &Rc<Atlas>, cell: Cell) -> Option<Arc<RenderImage>> {
 /// and its sheet is decoded.
 pub(super) fn sprite(emoji: &str) -> Option<Arc<RenderImage>> {
     let atlas = active()?;
-    let cell = quill::emoji_sets_style::split::grapheme_cell(&atlas.pack, emoji)?;
+    let cell = oxi::emoji_sets_style::split::grapheme_cell(&atlas.pack, emoji)?;
     image_of(&atlas, cell)
 }
 
@@ -272,7 +272,7 @@ pub(super) struct SpritePiece {
 /// usual text path, so the default costs nothing.
 pub(super) fn pieces(text: &str) -> Option<Vec<SpritePiece>> {
     let atlas = active()?;
-    let pieces = quill::emoji_sets_style::split::pieces(&atlas.pack, text)?;
+    let pieces = oxi::emoji_sets_style::split::pieces(&atlas.pack, text)?;
     let mut out: Vec<SpritePiece> = Vec::with_capacity(pieces.len());
     for piece in pieces {
         let image = piece.cell.and_then(|cell| image_of(&atlas, cell));
@@ -313,9 +313,9 @@ pub(super) fn glyph(emoji: &str, size: Pixels) -> Option<AnyElement> {
 /// when there is nothing to draw (the caller keeps its own text), or for
 /// right-to-left text, which keeps the bidirectional line.
 pub(super) fn one_line(text: &str, font: Pixels) -> Option<AnyElement> {
-    let shown = quill::display_text::filtered(text);
+    let shown = oxi::display_text::filtered(text);
     let text = shown.as_ref();
-    if quill::text::has_rtl_text(text) {
+    if oxi::text::has_rtl_text(text) {
         return None;
     }
     let pieces = pieces(text)?;

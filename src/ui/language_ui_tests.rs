@@ -1,6 +1,6 @@
 use super::{LanguageLists, language_rows};
-use quill::lang::prefs::LanguageChoice;
-use quill::telegram::envelope::LanguagePackInfoData;
+use oxi::lang::prefs::LanguageChoice;
+use oxi::telegram::envelope::LanguagePackInfoData;
 
 fn official(id: &str, name: &str, native: &str) -> LanguagePackInfoData {
     LanguagePackInfoData {
@@ -145,7 +145,7 @@ fn kit_strings_follow_the_pack_where_the_kit_has_the_language() {
             plural_code: language.into(),
             ..Default::default()
         };
-        let snapshot = quill::lang::prefs::build_snapshot(&choice, &[], &[]);
+        let snapshot = oxi::lang::prefs::build_snapshot(&choice, &[], &[]);
         assert_eq!(super::kit_locale(&snapshot), locale, "{pack} on {base}");
     }
 }

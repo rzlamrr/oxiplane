@@ -4,7 +4,7 @@
 use gpui_kit::*;
 
 actions!(
-    quill_ui,
+    oxi_ui,
     [
         FocusSidebar,
         FocusComposer,
@@ -28,7 +28,7 @@ actions!(
         MinimizeWindow,
         /// kit Phase 7: zoom (maximize/restore) the window (Window menu).
         ZoomWindow,
-        /// macOS app menu: Hide Quill (Cmd+H), Hide Others (Cmd+Opt+H) and
+        /// macOS app menu: Hide Oxiplane (Cmd+H), Hide Others (Cmd+Opt+H) and
         /// Show All, the standard AppKit commands.
         HideApp,
         HideOtherApps,
@@ -37,9 +37,9 @@ actions!(
         ToggleFullscreen,
         /// kit Phase 8: flip the whole app between light and dark
         /// (`chat_theme::set_theme_mode` drives the kit theme and the
-        /// Quill token palette together; View menu).
+        /// Oxiplane token palette together; View menu).
         ToggleTheme,
-        /// kit Phase 7: open the Quill repo in the browser (Help menu).
+        /// kit Phase 7: open the Oxiplane repo in the browser (Help menu).
         OpenHelp,
         /// Slice parity:platform-shortcuts-reference: open the keyboard
         /// shortcuts reference dialog (Help menu).
@@ -58,7 +58,7 @@ actions!(
         FormatBlockQuote,
         FormatSpoiler,
         FormatClear,
-        /// Cmd/Ctrl+K inside the composer (key context `QuillComposer`):
+        /// Cmd/Ctrl+K inside the composer (key context `OxiComposer`):
         /// edit the link of the selection, or quick switch without one.
         ComposerEditLink,
         /// Cmd/Ctrl+Shift+D inside the composer: Formatting > Date.
@@ -150,7 +150,7 @@ actions!(
 
 /// Cmd/Ctrl+1..8: open the Nth pinned chat (`index` is zero-based).
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_ui, no_json)]
+#[action(namespace = oxi_ui, no_json)]
 pub struct OpenPinnedChat {
     pub index: usize,
 }
@@ -158,7 +158,7 @@ pub struct OpenPinnedChat {
 /// Switch to the Nth account of the Accounts list (tdesktop
 /// `Command::ShowAccount1..6`; `index` is zero-based).
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_ui, no_json)]
+#[action(namespace = oxi_ui, no_json)]
 pub struct ShowAccount {
     pub index: usize,
 }
@@ -167,7 +167,7 @@ pub struct ShowAccount {
 /// carry their word, so they are built per menu and dispatched by the
 /// native menu (`NativeMenu` items are actions); never bound to keys.
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_ui, no_json)]
+#[action(namespace = oxi_ui, no_json)]
 pub struct SpellingReplace {
     /// Byte range of `word` in the draft when the menu opened.
     pub start: usize,
@@ -179,28 +179,28 @@ pub struct SpellingReplace {
 /// "Insert Unicode control character": one of Qt's control characters
 /// (`composer_unicode`), built per menu; never bound to keys.
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_ui, no_json)]
+#[action(namespace = oxi_ui, no_json)]
 pub struct ComposerInsertControlChar {
     pub character: char,
 }
 
 /// "Add to Dictionary".
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_ui, no_json)]
+#[action(namespace = oxi_ui, no_json)]
 pub struct SpellingLearn {
     pub word: String,
 }
 
 /// "Remove from Dictionary" (a word the user added earlier).
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_ui, no_json)]
+#[action(namespace = oxi_ui, no_json)]
 pub struct SpellingUnlearn {
     pub word: String,
 }
 
 /// "Ignore" — accepted until quit.
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_ui, no_json)]
+#[action(namespace = oxi_ui, no_json)]
 pub struct SpellingIgnore {
     pub word: String,
 }
@@ -208,7 +208,7 @@ pub struct SpellingIgnore {
 /// The composer's right-click "Suggest Emoji" for the word at the click
 /// (`emoji_words_menu`), built per menu; never bound to keys.
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_ui, no_json)]
+#[action(namespace = oxi_ui, no_json)]
 pub struct EmojiWordSuggest {
     /// Byte range of `word` in the draft when the menu opened.
     pub start: usize,
@@ -219,12 +219,12 @@ pub struct EmojiWordSuggest {
 /// "Don't Suggest Emoji for This Word": the word (normalized) joins the
 /// list in Settings › Chats.
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_ui, no_json)]
+#[action(namespace = oxi_ui, no_json)]
 pub struct EmojiWordBlock {
     pub word: String,
 }
 
 /// "Turn Off Emoji Suggestions": words are no longer highlighted.
 #[derive(Clone, PartialEq, Action)]
-#[action(namespace = quill_ui, no_json)]
+#[action(namespace = oxi_ui, no_json)]
 pub struct EmojiWordsOff;

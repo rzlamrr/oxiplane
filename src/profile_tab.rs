@@ -2,7 +2,7 @@
 //!
 //! tdesktop keeps this as `main_profile_tab` on the user and channel
 //! (`data_user.cpp`, `info_profile_tabs_host.cpp`): a profile opens on that
-//! tab when the peer chose one. Quill's profile shows the shared-media
+//! tab when the peer chose one. Oxiplane's profile shows the shared-media
 //! gallery for every tab: Posts opens the Stories tab, Gifts the Gifts tab.
 #![deny(clippy::indexing_slicing)]
 use crate::lang::{keys, tr};

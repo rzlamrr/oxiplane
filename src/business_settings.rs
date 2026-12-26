@@ -478,7 +478,7 @@ impl BusinessSettingKind {
 }
 
 /// The line for a refused save. `reason` is the error class in words
-/// (Quill never keeps TDLib's message text).
+/// (Oxiplane never keeps TDLib's message text).
 pub fn save_error_line(kind: BusinessSettingKind, reason: &str) -> String {
     format!("Couldn't save the {}: {reason}", kind.label())
 }

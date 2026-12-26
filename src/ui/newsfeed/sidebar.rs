@@ -4,7 +4,7 @@
 //! compact Interests chips with Save, and Channels in News.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::chat_row::chat_avatar;
 use super::super::chat_theme::accent_strong;
 use super::super::newsfeed_state::NewsfeedTab;
@@ -13,12 +13,12 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::state::fetch::Fetch;
-use quill::state::{ChatSummary, InterestSave, Session};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::fetch::Fetch;
+use oxi::state::{ChatSummary, InterestSave, Session};
+use oxi::telegram::envelope::ChatKind;
 use std::path::PathBuf;
 
 pub(super) struct SidebarChannelRow {
@@ -77,7 +77,7 @@ pub(super) fn followed_newsfeed_channels(
     channels
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Renders the Newsfeed Navigator inside the left sidebar below the top
     /// chrome and folder strip.
     pub(in crate::ui) fn newsfeed_sidebar(&self, cx: &mut Context<Self>) -> AnyElement {

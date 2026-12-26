@@ -292,7 +292,7 @@ pub fn send_text(
 
 /// M2: `sendMessage` + `inputMessageRichMessage` (TDLib 1.8.67, line 6084).
 /// `rich` is the `inputRichMessage` object built by
-/// `quill::rich::input_rich_message`. Reply / scheduling / silent options
+/// `oxi::rich::input_rich_message`. Reply / scheduling / silent options
 /// ride the same `sendMessage` envelope as text sends.
 pub fn send_rich_message(
     extra: RequestId,
@@ -337,7 +337,7 @@ pub fn get_web_page_instant_view(extra: RequestId, url: &str) -> String {
 /// "Returns a link preview by the text of a message. Do not call this
 /// function too often. Returns a 404 error if the text has no link
 /// preview". TGX (`LinkPreview.loadLinkPreview`) passes the URL as the
-/// text with null options; Quill does the same and debounces at the UI.
+/// text with null options; Oxiplane does the same and debounces at the UI.
 pub fn get_link_preview(extra: RequestId, url: &str) -> String {
     json!({
         "@type": "getLinkPreview",
@@ -413,7 +413,7 @@ pub fn compose_text_with_ai(
 /// translate_to_language_code:string style_name:string custom_prompt:string
 /// add_emojis:Bool = RichMessage;`
 /// `message` is the `inputRichMessage` object built by
-/// `quill::rich::input_rich_message`.
+/// `oxi::rich::input_rich_message`.
 pub fn compose_rich_message_with_ai(
     extra: RequestId,
     message: &Value,
@@ -458,7 +458,7 @@ pub fn create_rich_message_with_ai(
 /// `schema/td_api.tl:12176`):
 /// `fixRichMessageWithAi message:inputRichMessage = RichMessage;`
 /// `message` is the `inputRichMessage` object built by
-/// `quill::rich::input_rich_message`.
+/// `oxi::rich::input_rich_message`.
 pub fn fix_rich_message_with_ai(extra: RequestId, message: &Value) -> String {
     json!({
         "@type": "fixRichMessageWithAi",

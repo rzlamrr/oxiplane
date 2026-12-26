@@ -4,13 +4,13 @@
 //! profile with a pending rating, and the Saved Messages chat's info.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::state::{InfoPanelTarget, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::state::{InfoPanelTarget, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -19,27 +19,27 @@ register_demos![
         "ready-info-cover-bot",
         "screenshot demo — bot info, monthly users"
     )
-    .setup(QuillApp::demo_cover_bot),
+    .setup(OxiApp::demo_cover_bot),
     DemoSpec::chats(
         "ready-info-cover-stories",
         "screenshot demo — contact info, story ring and rating"
     )
-    .setup(QuillApp::demo_cover_stories),
+    .setup(OxiApp::demo_cover_stories),
     DemoSpec::chats(
         "ready-info-cover-last-seen",
         "screenshot demo — contact info, last seen hidden by you"
     )
-    .setup(QuillApp::demo_cover_last_seen),
+    .setup(OxiApp::demo_cover_last_seen),
     DemoSpec::chats(
         "ready-info-cover-self",
         "screenshot demo — your own profile, pending rating"
     )
-    .setup(QuillApp::demo_cover_self),
+    .setup(OxiApp::demo_cover_self),
     DemoSpec::chats(
         "ready-info-cover-saved",
         "screenshot demo — the Saved Messages chat's info"
     )
-    .setup(QuillApp::demo_cover_saved),
+    .setup(OxiApp::demo_cover_saved),
 ];
 
 pub(in crate::ui) const COVER_BOT: i64 = 9601;
@@ -124,7 +124,7 @@ pub(in crate::ui) fn apply_cover_fixture(
         &format!(
             "{}{}",
             r#""bio":{"@type":"formattedText","text":"Testing Oxiplane.","entities":[]},"rating":{"@type":"userRating","level":3,"is_maximum_level_reached":false,"rating":420,"current_level_rating":300,"next_level_rating":800},"pending_rating":{"@type":"userRating","level":4,"is_maximum_level_reached":false,"rating":905,"current_level_rating":800,"next_level_rating":1500},"pending_rating_date":"#,
-            quill::local_time::now_unix() + 3 * 86_400
+            oxi::local_time::now_unix() + 3 * 86_400
         ),
     ));
     jsons.push(full_info(
@@ -135,7 +135,7 @@ pub(in crate::ui) fn apply_cover_fixture(
     apply_all(session, sink, seq, &jsons);
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_cover(
         &mut self,
         target: InfoPanelTarget,

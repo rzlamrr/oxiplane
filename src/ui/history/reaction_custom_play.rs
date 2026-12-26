@@ -4,14 +4,14 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::reaction_chip_art::{AROUND_SIDE, Playing, around_head};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::sticker_player::{StickerView, ViewAsk};
 use gpui_kit::*;
-use quill::power_saving;
-use quill::reaction_copies::COPIES_FOR;
-use quill::state::{HistoryMessage, ReactionChoice};
-use quill::sticker_playback::player::{PlayMode, Rest};
-use quill::telegram::envelope::StickerItem;
+use oxi::power_saving;
+use oxi::reaction_copies::COPIES_FOR;
+use oxi::state::{HistoryMessage, ReactionChoice};
+use oxi::sticker_playback::player::{PlayMode, Rest};
+use oxi::telegram::envelope::StickerItem;
 
 pub(super) struct CustomPlay {
     pub(super) playing: Playing,
@@ -29,7 +29,7 @@ fn seed(message: i64, emoji: i64, generation: u32) -> u64 {
         ^ u64::from(generation)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The play the chip of custom emoji `id` is on, `None` when it rests.
     pub(super) fn custom_reaction_play(
         &self,
@@ -37,7 +37,7 @@ impl QuillApp {
         choice: &ReactionChoice,
         id: i64,
         stands_for: &str,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> Option<CustomPlay> {
         let art = &self.session()?.stickers.reaction_art;
         let now = cx.background_executor().now();

@@ -35,7 +35,7 @@ pub enum MessageContent {
     /// Phase B4: `messageChatSetMessageAutoDeleteTime` (TDLib 1.8.67,
     /// `schema/td_api.tl:5387`) — the chat's auto-delete / self-destruct
     /// (secret chats) timer was changed; new value in seconds, 0 when
-    /// disabled. Rendered as a centered service row (Quill has no generic
+    /// disabled. Rendered as a centered service row (Oxiplane has no generic
     /// service-message pipeline; this is the first one).
     ChatTtlChanged {
         secs: i32,
@@ -108,7 +108,7 @@ pub enum MessageContent {
     /// payment.
     PaymentSuccessful(PaymentSuccessContent),
     /// Slice P1: `messagePaymentSuccessfulBot` (TDLib 1.8.67,
-    /// `schema/td_api.tl:5449`) — the seller-side notice. Quill is a
+    /// `schema/td_api.tl:5449`) — the seller-side notice. Oxiplane is a
     /// buyer client; kept minimal for a compact "payment received" row.
     PaymentReceived(PaymentReceivedContent),
     /// `messageWidget` (TDLib 1.8.70): a bot's HTML widget, run in the
@@ -865,7 +865,7 @@ pub(crate) fn parse_caption(value: Option<&Value>) -> (String, Vec<TextEntity>) 
     (text, entities)
 }
 
-/// Keep the entity types Quill renders (Phase 4.1): links, the style
+/// Keep the entity types Oxiplane renders (Phase 4.1): links, the style
 /// entities (`textEntityTypeBold` … `textEntityTypePreCode`), block quotes
 /// (`textEntityTypeBlockQuote` / `textEntityTypeExpandableBlockQuote`), and
 /// custom emoji (`textEntityTypeCustomEmoji`, rendered as sticker images),

@@ -1,20 +1,20 @@
-//! The send box options on a demo `QuillApp`: paid media, High quality and
+//! The send box options on a demo `OxiApp`: paid media, High quality and
 //! the price box. Nothing is sent: the demo session has no sender.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::composer::{AttachmentKind, ComposerAttachment};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::{ChannelMemberStatus, SupergroupFullAdmin};
+use oxi::composer::{AttachmentKind, ComposerAttachment};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::{ChannelMemberStatus, SupergroupFullAdmin};
 use std::path::PathBuf;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     new_app_sized(cx, 1100.)
 }
 
@@ -22,19 +22,19 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
 pub(in crate::ui) fn new_app_sized(
     cx: &mut TestAppContext,
     width: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(width), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     (app, vcx)
 }
@@ -47,18 +47,18 @@ pub(in crate::ui) fn fixture(name: &str) -> PathBuf {
 
 /// Chat 13 is the demo channel; make it one the account owns that allows
 /// paid media.
-pub(in crate::ui) fn own_paid_channel(app: &mut QuillApp, allowed: bool) {
+pub(in crate::ui) fn own_paid_channel(app: &mut OxiApp, allowed: bool) {
     let session = app.demo_session.as_mut().expect("demo session");
     session.open_chat(ChatId(13));
     let supergroup = session.chat_supergroup(ChatId(13)).expect("channel");
     session.groups.supergroup_full_infos.insert(
         supergroup,
-        quill::state::SupergroupFullInfoData {
+        oxi::state::SupergroupFullInfoData {
             admin: SupergroupFullAdmin {
                 has_paid_media_allowed: allowed,
                 ..SupergroupFullAdmin::default()
             },
-            ..quill::state::SupergroupFullInfoData::default()
+            ..oxi::state::SupergroupFullInfoData::default()
         },
     );
     session
@@ -68,7 +68,7 @@ pub(in crate::ui) fn own_paid_channel(app: &mut QuillApp, allowed: bool) {
         .assume_member_status(Some(ChannelMemberStatus::Creator));
 }
 
-pub(in crate::ui) fn tray(app: &mut QuillApp, files: &[(&str, AttachmentKind)]) {
+pub(in crate::ui) fn tray(app: &mut OxiApp, files: &[(&str, AttachmentKind)]) {
     let files: Vec<_> = files
         .iter()
         .map(|(name, kind)| ComposerAttachment::pick(&fixture(name), *kind).unwrap())
@@ -132,7 +132,7 @@ fn paid_media_is_for_channels_that_allow_it_and_the_price_box_sets_it(cx: &mut T
 
 #[gpui_kit::test]
 fn high_quality_is_offered_for_photos_over_1280_only(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("quill-send-box-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-send-box-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let big = dir.join("big.png");
     image::RgbImage::from_pixel(1400, 300, image::Rgb([9, 9, 9]))
@@ -158,7 +158,7 @@ fn high_quality_is_offered_for_photos_over_1280_only(cx: &mut TestAppContext) {
         assert!(app.composer_media_options().hd_photos);
         // Sent as files, the quality choice means nothing.
         app.update_pending_attachments(|tray| {
-            quill::composer::ComposerAttachment::set_send_as_files(tray, true)
+            oxi::composer::ComposerAttachment::set_send_as_files(tray, true)
         })
         .expect("an open chat");
         assert!(!app.composer_media_options().hd_photos);
@@ -171,7 +171,7 @@ fn high_quality_is_offered_for_photos_over_1280_only(cx: &mut TestAppContext) {
 /// the High quality offer is not lost.
 #[gpui_kit::test]
 fn high_quality_is_offered_for_a_photo_sent_as_its_converted_jpeg(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("quill-send-box-jpeg-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-send-box-jpeg-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let source = dir.join("shot.heic");
     std::fs::write(&source, b"a picture the header reader cannot open").unwrap();
@@ -185,7 +185,7 @@ fn high_quality_is_offered_for_a_photo_sent_as_its_converted_jpeg(cx: &mut TestA
         let mut photo = ComposerAttachment::pick(&source, AttachmentKind::Photo).unwrap();
         photo
             .extras
-            .set_photo(quill::composer::PhotoPrep::Jpeg(converted.clone()));
+            .set_photo(oxi::composer::PhotoPrep::Jpeg(converted.clone()));
         app.update_pending_attachments(|tray| tray.push(photo))
             .expect("an open chat");
         assert!(!app.tray_has_large_photo(), "not read yet");
@@ -200,10 +200,10 @@ fn high_quality_is_offered_for_a_photo_sent_as_its_converted_jpeg(cx: &mut TestA
 
 #[gpui_kit::test]
 fn a_soundless_mp4_becomes_a_gif_after_the_background_check(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("quill-send-box-gif-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-send-box-gif-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let clip = dir.join("silent.mp4");
-    let made = quill::media_tools::command("ffmpeg")
+    let made = oxi::media_tools::command("ffmpeg")
         .args([
             "-y",
             "-f",
@@ -240,10 +240,10 @@ fn a_soundless_mp4_becomes_a_gif_after_the_background_check(cx: &mut TestAppCont
 
 #[gpui_kit::test]
 fn a_video_read_settles_when_the_screen_moves_on_before_it_lands(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("quill-send-box-switch-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-send-box-switch-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let clip = dir.join("silent.mp4");
-    let made = quill::media_tools::command("ffmpeg")
+    let made = oxi::media_tools::command("ffmpeg")
         .args([
             "-y",
             "-f",
@@ -271,7 +271,7 @@ fn a_video_read_settles_when_the_screen_moves_on_before_it_lands(cx: &mut TestAp
         let read = app.pending_attachments()[0].path.clone();
         assert!(app.composer_sends.reads.sound.is_reading(&read));
         // The account changes before the probe answers.
-        app.switch_account(&quill::ids::AccountKey("other".into()), "", window, cx);
+        app.switch_account(&oxi::ids::AccountKey("other".into()), "", window, cx);
         read
     });
     vcx.run_until_parked();
@@ -302,7 +302,7 @@ fn the_same_picture_added_again_still_goes_as_its_jpeg(cx: &mut TestAppContext) 
         assert!(!app.tray_media_checks_pending());
         let mut again = app.pending_attachments()[0].clone();
         let jpeg = again.extras.photo_jpeg().expect("a JPEG").to_path_buf();
-        again.extras.set_photo(quill::composer::PhotoPrep::AsIs);
+        again.extras.set_photo(oxi::composer::PhotoPrep::AsIs);
         app.update_pending_send(|send| send.attachments.push(again));
         app.check_tray_videos(cx);
         assert_eq!(
@@ -352,7 +352,7 @@ fn a_slot_whose_files_are_being_read_says_so_and_other_chats_are_free(cx: &mut T
 }
 
 /// Paste the PNG fixture into the focused composer.
-fn paste_picture(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn paste_picture(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let bytes = std::fs::read(fixture("demo-thumb.png")).expect("fixture");
     vcx.write_to_clipboard(gpui_kit::ClipboardItem::new_image(
         &gpui_kit::Image::from_bytes(gpui_kit::ImageFormat::Png, bytes),
@@ -376,7 +376,7 @@ fn a_picture_pasted_over_a_file_stays_a_photo_beside_it(cx: &mut TestAppContext)
         // tdesktop keeps it a photo; the send splits the tray by type.
         assert_eq!(kinds, [AttachmentKind::Document, AttachmentKind::Photo]);
         assert_eq!(app.pending_attachments()[0].file_name, "demo-notes.txt");
-        assert!(app.connection.note().text().contains("quill-paste-"));
+        assert!(app.connection.note().text().contains("oxi-paste-"));
     });
     // Over a photo it is a photo.
     app.update_in(&mut vcx, |app, _, _| {
@@ -391,7 +391,7 @@ fn a_picture_pasted_over_a_file_stays_a_photo_beside_it(cx: &mut TestAppContext)
 
 /// `count` photos with names that sort in tray order.
 fn photos(count: usize) -> Vec<ComposerAttachment> {
-    let dir = quill::scratch::process_dir("quill-tray-past-ten");
+    let dir = oxi::scratch::process_dir("oxi-tray-past-ten");
     std::fs::create_dir_all(&dir).expect("scratch dir");
     (0..count)
         .map(|ix| {
@@ -404,7 +404,7 @@ fn photos(count: usize) -> Vec<ComposerAttachment> {
 
 /// The demo chat's newest `count` messages, oldest first: the file name
 /// each sent photo came from, and its album.
-fn newest_photos(app: &QuillApp, count: usize) -> Vec<(String, i64)> {
+fn newest_photos(app: &OxiApp, count: usize) -> Vec<(String, i64)> {
     let session = app.demo_session.as_ref().expect("demo session");
     let chat = session.open_chat_id().expect("an open chat");
     let history = session.histories.get(&chat.0).expect("history");
@@ -413,7 +413,7 @@ fn newest_photos(app: &QuillApp, count: usize) -> Vec<(String, i64)> {
         .into_iter()
         .rev()
         .filter_map(|message| {
-            let quill::telegram::envelope::MessageContent::Photo(photo) = &message.content else {
+            let oxi::telegram::envelope::MessageContent::Photo(photo) = &message.content else {
                 return None;
             };
             let file = session.file(photo.sizes.first()?.file_id)?;

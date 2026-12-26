@@ -9,14 +9,14 @@
 //! takes a fill a step lighter than the cards, a faint light edge and a
 //! deeper shadow.
 //!
-//! Every window notes its look (`QuillApp::note_window_width`) before it
+//! Every window notes its look (`OxiApp::note_window_width`) before it
 //! builds anything else, and a menu reads the look of the window it is in:
 //! its shape here, its entrance in `menu_pop`.
 
 use gpui_kit::component::popover_shape::{MenuEnter, PopoverShape, PopoverShapeHook};
 use gpui_kit::component::theme::Theme;
 use gpui_kit::*;
-use quill::layout_style::Look;
+use oxi::layout_style::Look;
 use std::collections::HashMap;
 
 /// Web K's menu corner radius.
@@ -96,7 +96,7 @@ pub(in crate::ui) fn menu_shape_in(look: Look, cx: &App) -> Option<PopoverShape>
 
 /// A settings group's corners: Web K's `$border-radius-medium` (16).
 /// Its sections are rounder (`$section-rounded-border-radius`, 24) but
-/// run edge to edge; Quill's group holds rows inset by 4 pt whose hover
+/// run edge to edge; Oxiplane's group holds rows inset by 4 pt whose hover
 /// fill has its own small radius, and 16 keeps the two concentric.
 const SECTION_RADIUS: f32 = 16.;
 
@@ -105,7 +105,7 @@ const SECTION_RADIUS: f32 = 16.;
 /// popups are rounder still, `--popup-border-radius: 2.5rem`).
 fn dialog_radius(look: Look, cx: &App) -> Pixels {
     match cx.try_global::<Theme>() {
-        Some(theme) => super::radius::card_in(quill::layout_style::metrics_of(look), theme),
+        Some(theme) => super::radius::card_in(oxi::layout_style::metrics_of(look), theme),
         None => px(MENU_RADIUS),
     }
 }

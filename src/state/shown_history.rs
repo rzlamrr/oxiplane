@@ -2,7 +2,7 @@
 //! comment thread, then an open forum topic, then the chat's main history.
 //! Anything that picks rows (a drag selection, "Select up to this") reads
 //! them from here. Saved Messages sublists and tag filters live in the UI
-//! (`QuillApp::shown_history`), which asks here for every other view.
+//! (`OxiApp::shown_history`), which asks here for every other view.
 use super::*;
 
 impl Session {

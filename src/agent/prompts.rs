@@ -1,5 +1,5 @@
 //! Requests from agents that only the user can answer, shown as a dialog in
-//! Quill: `request_access`, and each write while "Confirm each send" is on.
+//! Oxiplane: `request_access`, and each write while "Confirm each send" is on.
 //!
 //! An agent thread files a [`Prompt`] and waits; the UI reads [`current`]
 //! on every render and answers with [`answer`]. Nothing here touches the

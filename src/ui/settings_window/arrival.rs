@@ -5,12 +5,12 @@
 //! of the same highlight.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::settings_catalog::Page;
+use oxi::clock::Instant;
+use oxi::settings_catalog::Page;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -105,7 +105,7 @@ impl Arrival {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What scrolls `page`, or the screen open over it. Two pages keep their
     /// own handle for the scrolls and paging they do themselves.
     pub(super) fn settings_scroll(&self, page: Page) -> &ScrollHandle {

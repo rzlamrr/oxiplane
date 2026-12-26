@@ -1,7 +1,7 @@
 //! Group/channel admins replay tests.
 //! Split from `tests/replay.rs` — pure code motion.
 mod replay_common;
-use quill::state::GroupsPurpose;
+use oxi::state::GroupsPurpose;
 use replay_common::*;
 
 /// Phase D3b: `getChatAdministrators` response populates the admin-list
@@ -10,13 +10,13 @@ use replay_common::*;
 /// right is known.
 #[test]
 fn replay_admin_list_load_and_gate() {
-    use quill::state::{AdminListFetch, MemberStatusChange};
+    use oxi::state::{AdminListFetch, MemberStatusChange};
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
     apply_all_seq(
         &mut session,
         &sink,
@@ -32,7 +32,7 @@ fn replay_admin_list_load_and_gate() {
     session
         .groups
         .admin_lists
-        .insert(13, quill::state::AdminListFetch::Loading(list_extra));
+        .insert(13, oxi::state::AdminListFetch::Loading(list_extra));
     apply_all_seq(
         &mut session,
         &sink,
@@ -92,13 +92,13 @@ fn replay_admin_list_load_and_gate() {
 /// `can_promote_members` gate honest in both directions.
 #[test]
 fn replay_admin_update_member_invalidates_and_own_gate() {
-    use quill::state::AdminListFetch;
+    use oxi::state::AdminListFetch;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
     apply_all_seq(
         &mut session,
         &sink,
@@ -113,7 +113,7 @@ fn replay_admin_update_member_invalidates_and_own_gate() {
     session
         .groups
         .admin_lists
-        .insert(13, quill::state::AdminListFetch::Loading(list_extra));
+        .insert(13, oxi::state::AdminListFetch::Loading(list_extra));
     apply_all_seq(
         &mut session,
         &sink,
@@ -168,13 +168,13 @@ fn replay_admin_update_member_invalidates_and_own_gate() {
 /// demote clears the admin list like promote does.
 #[test]
 fn replay_admin_rights_lookup_and_demote() {
-    use quill::state::{AdminListFetch, AdminRightsFetch, MemberStatusChange};
+    use oxi::state::{AdminListFetch, AdminRightsFetch, MemberStatusChange};
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
     apply_all_seq(
         &mut session,
         &sink,
@@ -190,7 +190,7 @@ fn replay_admin_rights_lookup_and_demote() {
     );
     session.groups.admin_rights.insert(
         (13, 2),
-        quill::state::AdminRightsFetch::Loading(rights_extra),
+        oxi::state::AdminRightsFetch::Loading(rights_extra),
     );
     apply_all_seq(
         &mut session,
@@ -238,13 +238,13 @@ fn replay_admin_rights_lookup_and_demote() {
 /// member cache; a failed lookup records the failure honestly.
 #[test]
 fn replay_supergroup_members_picker_cache() {
-    use quill::state::SupergroupMembersFetch;
+    use oxi::state::SupergroupMembersFetch;
 
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
     apply_all_seq(
         &mut session,
         &sink,
@@ -276,8 +276,8 @@ fn replay_supergroup_members_picker_cache() {
         Some(SupergroupMembersFetch::Loaded { members, .. }) => members,
         other => panic!("expected loaded members, got {other:?}"),
     };
-    use quill::telegram::envelope::MessageSender;
-    fn member_user_id(member: &quill::telegram::envelope::ParsedChatMember) -> i64 {
+    use oxi::telegram::envelope::MessageSender;
+    fn member_user_id(member: &oxi::telegram::envelope::ParsedChatMember) -> i64 {
         match member.member_id {
             MessageSender::User { user_id } => user_id,
             _ => panic!("expected user member"),

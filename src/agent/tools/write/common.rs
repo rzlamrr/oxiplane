@@ -468,7 +468,7 @@ pub fn change_on(
 }
 
 /// Send a write. The messages it deletes are the user's own deletions, which
-/// Quill keeps no copy of.
+/// Oxiplane keeps no copy of.
 pub fn call_write(ctx: &Ctx, request: Value) -> Result<Value, ToolError> {
     crate::oxi::agent_deletes::noting(&ctx.account, request, |request| {
         td::call(&ctx.client, request)

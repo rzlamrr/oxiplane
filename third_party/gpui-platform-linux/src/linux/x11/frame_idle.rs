@@ -21,7 +21,7 @@
 //! Fail-safe by construction: anything that counts as activity keeps the
 //! source running, and a demand always gets a frame.
 //!
-//! Kill switch: `QUILL_IDLE_FRAMES=0` (or `off`) in the environment, read
+//! Kill switch: `OXI_IDLE_FRAMES=0` (or `off`) in the environment, read
 //! once, makes every frame count as active, so frame sources never park and
 //! behave exactly as upstream.
 
@@ -32,9 +32,9 @@ use std::{
 };
 
 /// The kill switch's environment variable.
-pub(crate) const IDLE_FRAMES_ENV: &str = "QUILL_IDLE_FRAMES";
+pub(crate) const IDLE_FRAMES_ENV: &str = "OXI_IDLE_FRAMES";
 
-/// Whether frame sources may park: false when `QUILL_IDLE_FRAMES` is `0` or
+/// Whether frame sources may park: false when `OXI_IDLE_FRAMES` is `0` or
 /// `off` (any case). Read once; platforms call it while setting up their
 /// first window, so later changes to the variable have no effect.
 pub(crate) fn idle_frames_enabled() -> bool {
@@ -480,7 +480,7 @@ mod tests {
         assert!(!enabled(Some("Off")));
         // The documented name; the cached read itself depends on the
         // environment the tests run in.
-        assert_eq!(IDLE_FRAMES_ENV, "QUILL_IDLE_FRAMES");
+        assert_eq!(IDLE_FRAMES_ENV, "OXI_IDLE_FRAMES");
         let _ = idle_frames_enabled();
     }
 

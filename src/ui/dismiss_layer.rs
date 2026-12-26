@@ -109,7 +109,7 @@ impl DismissLayer {
         mut self,
         position: Point<Pixels>,
         content: impl IntoElement,
-        look: quill::layout_style::Look,
+        look: oxi::layout_style::Look,
         cx: &App,
     ) -> Self {
         let content = div().occlude().child(content).into_any_element();
@@ -276,7 +276,7 @@ mod tests {
                         layer.anchored(
                             point(px(100.), px(100.)),
                             panel,
-                            quill::layout_style::CLASSIC.look,
+                            oxi::layout_style::CLASSIC.look,
                             cx,
                         )
                     } else {

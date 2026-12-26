@@ -3,7 +3,7 @@
 //! the list; "Design Guild" is a community the viewer owns, with pending
 //! requests. Both have a photo.
 //!
-//! `QUILL_DEMO_COMMUNITY` opens a screen over it: `info` (the community
+//! `OXI_DEMO_COMMUNITY` opens a screen over it: `info` (the community
 //! panel), `requests`, `pick` (Add to Community from a chat), `visibility`,
 //! `confirm-add`, `remove`, `choose` (a chat to add), `hidden-chat`,
 //! `ungroup`, `ban` (the owned-chats warning), `manage` (the channel's
@@ -15,14 +15,14 @@
 use super::*;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist, seed_ready_chats_session};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::fetch::Fetch;
-use quill::state::{
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::fetch::Fetch;
+use oxi::state::{
     AddChatRequestList, InfoPanelTarget, ProfileChatsFetch, ProfileChatsKind, Session,
 };
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::CommunityAddChatRequest;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::CommunityAddChatRequest;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -32,7 +32,7 @@ register_demos![
         seed_communities_session,
         "screenshot demo — communities: collapsed row, info panel, add/remove/request boxes (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_communities),
+    .setup(OxiApp::demo_communities),
 ];
 
 /// Shown as one chat.
@@ -207,9 +207,9 @@ fn seed_communities_session(sink: Arc<MemorySink>) -> Session {
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_communities(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let step = std::env::var("QUILL_DEMO_COMMUNITY").unwrap_or_default();
+        let step = std::env::var("OXI_DEMO_COMMUNITY").unwrap_or_default();
         let open = match step.as_str() {
             "info" => {
                 self.open_info_panel_target(InfoPanelTarget::Community(GUILD), window, cx);

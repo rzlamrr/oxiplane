@@ -15,6 +15,7 @@ credentials.json
 .idea
 .vscode
 quill.local.env
+oxi.local.env
 
 # Native build outputs (FFmpeg from scripts/build-ffmpeg.sh, the call library
 # from scripts/build-tgcalls.sh) and their work trees, NEVER committed
@@ -24,6 +25,7 @@ vendor/
 # (The ./quill-data fallback is gone; startup refuses without a platform data
 # dir. These entries are the backstop against a broad `git add`.)
 quill-data/
+oxi-data/
 db-encryption.key
 td.binlog
 db.sqlite

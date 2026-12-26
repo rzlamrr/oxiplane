@@ -3,7 +3,7 @@
 //! and whether the GPU is a Virtio virtual GPU. Turns that into steps that
 //! name the package to install.
 
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 use std::path::{Path, PathBuf};
 
 /// PCI vendor id of Virtio devices (`/sys/class/drm/card*/device/vendor`).
@@ -376,7 +376,7 @@ mod tests {
 
     #[test]
     fn virtio_card_found_by_pci_vendor() {
-        let drm = quill::scratch::process_dir("startup-failure-drm");
+        let drm = oxi::scratch::process_dir("startup-failure-drm");
         let device = drm.join("card0").join("device");
         let _ = std::fs::create_dir_all(&device);
         let _ = std::fs::write(device.join("vendor"), "0x1af4\n");

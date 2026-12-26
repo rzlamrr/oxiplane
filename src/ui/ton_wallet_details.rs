@@ -4,7 +4,7 @@
 //! no Trade, no decrypting a comment.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_media::{MediaCorners, spoiler_surface};
 use super::message_text::format_unix_date_time;
 use super::oxi_look::mono_font;
@@ -14,10 +14,10 @@ use gpui_kit::component::description_list::DescriptionList;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::state::Session;
-use quill::ton_wallet::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::Session;
+use oxi::ton_wallet::{
     TonWalletState, WalletNft, WalletSurface, WalletTx, format_gram_amount_with, group_address,
     own, transaction_explorer_url,
 };
@@ -38,7 +38,7 @@ pub(super) fn facts(items: impl IntoIterator<Item = (String, String)>) -> Descri
     )
 }
 
-fn back_button(cx: &mut Context<QuillApp>) -> AnyElement {
+fn back_button(cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("money-back")
         .label(tr(keys::Q_MONEY_BACK_2))
         .ghost()
@@ -52,7 +52,7 @@ pub(super) fn address_block(
     id: &'static str,
     label: &'static str,
     address: &str,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let copy = address.to_string();
     let open = address.to_string();
@@ -144,7 +144,7 @@ pub(super) fn nft_thumb(
 }
 
 /// While a transfer card's transaction loads, or why it didn't.
-pub(super) fn tx_lookup_state(error: Option<&str>, cx: &mut Context<QuillApp>) -> AnyElement {
+pub(super) fn tx_lookup_state(error: Option<&str>, cx: &mut Context<OxiApp>) -> AnyElement {
     div()
         .flex()
         .flex_col()
@@ -165,7 +165,7 @@ pub(super) fn tx_details(
     session: &Session,
     tx: &WalletTx,
     roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let wallet = &session.ton_wallet;
     let muted = cx.theme().muted_foreground;
@@ -334,7 +334,7 @@ pub(super) fn nft_details(
     session: &Session,
     nft: &WalletNft,
     roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     let mut col = div()
@@ -393,8 +393,8 @@ pub(super) fn nft_details(
 
 /// "Your first Grams!": shown once, when the first incoming transfer's
 /// details open (iOS `WalletFirstGramsScreen`). Send and Trade are left
-/// out: Quill can't send, and it doesn't point people at exchanges.
-pub(super) fn first_grams_hint(wallet: &TonWalletState, cx: &mut Context<QuillApp>) -> AnyElement {
+/// out: Oxiplane can't send, and it doesn't point people at exchanges.
+pub(super) fn first_grams_hint(wallet: &TonWalletState, cx: &mut Context<OxiApp>) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     let rate = wallet.units_per_gram().map(|_| wallet.fiat_text(ONE_GRAM));
     div()

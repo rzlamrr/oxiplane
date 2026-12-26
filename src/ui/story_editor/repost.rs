@@ -7,16 +7,16 @@
 
 use super::StoryEditor;
 use super::post_card::{PostCard, draw_card};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::image_decode::{DecodeSize, decode_file};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::{ActiveTheme, Icon, StyledExt};
 use gpui_kit::*;
 use image::RgbaImage;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::story_scene::{Background, Item, ItemKind, MessageItem, Placement, Rgba};
-use quill::telegram::envelope::MessageContent;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::story_scene::{Background, Item, ItemKind, MessageItem, Placement, Rgba};
+use oxi::telegram::envelope::MessageContent;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -56,8 +56,8 @@ impl StoryEditor {
             .posts
             .insert((post.chat_id, post.message_id), Arc::new(card));
         let center = (
-            quill::story_scene::CANVAS_WIDTH / 2.0,
-            quill::story_scene::CANVAS_HEIGHT / 2.0,
+            oxi::story_scene::CANVAS_WIDTH / 2.0,
+            oxi::story_scene::CANVAS_HEIGHT / 2.0,
         );
         editor.scene.add(Item {
             placement: Placement::centered(center.0, center.1, f64::from(w), aspect, 0.0),
@@ -68,7 +68,7 @@ impl StoryEditor {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The one post the share box is open for, when it can go to a story.
     pub(in crate::ui) fn story_repost_target(&self) -> Option<(ChatId, MessageId)> {
         if self.windows.in_window() {
@@ -82,7 +82,7 @@ impl QuillApp {
         let chat = session.chats.get(&draft.from_chat_id.0)?;
         let message = session.loaded_message(draft.from_chat_id, *id)?;
         let protected = session.chat_has_protected_content(draft.from_chat_id);
-        quill::story_post_repost::can_repost(chat, message, protected)
+        oxi::story_post_repost::can_repost(chat, message, protected)
             .then_some((draft.from_chat_id, *id))
     }
 
@@ -102,7 +102,7 @@ impl QuillApp {
             }
             _ => None,
         };
-        let time = quill::state::message_time_hhmm(message.date).unwrap_or_default();
+        let time = oxi::state::message_time_hhmm(message.date).unwrap_or_default();
         let footer = match message
             .interaction_info
             .as_ref()
@@ -118,7 +118,7 @@ impl QuillApp {
             chat_id,
             message_id,
             channel: chat.title.clone(),
-            text: quill::story_post_repost::card_text(&message.content),
+            text: oxi::story_post_repost::card_text(&message.content),
             footer,
             photo,
             dark: cx.theme().is_dark(),
@@ -184,7 +184,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The share box's first row while it is open for one post that can
     /// go to a story (tdesktop's gradient "Repost to Story" tile).
     pub(in crate::ui) fn story_repost_row(&self, cx: &mut Context<Self>) -> Option<AnyElement> {

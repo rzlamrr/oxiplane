@@ -1,5 +1,5 @@
-use quill::ids::RequestId;
-use quill::telegram::requests::search_messages;
+use oxi::ids::RequestId;
+use oxi::telegram::requests::search_messages;
 use serde_json::Value;
 
 #[test]

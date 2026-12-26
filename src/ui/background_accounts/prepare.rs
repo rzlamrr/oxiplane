@@ -4,7 +4,7 @@
 //! account's folders while a worker still runs, wanted or not.
 
 use gpui_kit::Task;
-use quill::ids::AccountKey;
+use oxi::ids::AccountKey;
 use std::collections::HashMap;
 use std::sync::Arc;
 

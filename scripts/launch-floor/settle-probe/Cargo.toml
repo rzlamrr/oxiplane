@@ -1,5 +1,5 @@
 # The test program of docs/decisions/launch-first-load-check.md. Its own
-# workspace: it is not part of Quill's build.
+# workspace: it is not part of Oxiplane's build.
 [package]
 name = "settle-probe"
 version = "0.1.0"

@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Slice CL1: Pin / Unpin from the chat-row context menu
     /// (`toggleChatIsPinned`, schema 1.8.67, line 13678). The pin-limit
     /// pre-check mirrors TGX `ChatsController`: count pinned chats of
@@ -64,9 +64,9 @@ impl QuillApp {
                 // higher limit as the way out.
                 self.show_premium_limit(
                     if archived {
-                        quill::premium_limits::PremiumLimitKind::PinsArchive
+                        oxi::premium_limits::PremiumLimitKind::PinsArchive
                     } else {
-                        quill::premium_limits::PremiumLimitKind::Pins
+                        oxi::premium_limits::PremiumLimitKind::Pins
                     },
                     0,
                     cx,

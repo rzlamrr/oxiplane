@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::chat_row::chat_avatar;
-use quill::lang::{keys, tr, tr_with, trn};
+use oxi::lang::{keys, tr, tr_with, trn};
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 9.1: fullscreen story overlay, modeled on
     /// `media_viewer_overlay`: the poster header (photo, name, position,
     /// age, privacy badge), the
@@ -44,9 +44,9 @@ impl QuillApp {
             .unwrap_or_else(|| {
                 tr_with(keys::Q_MEDIA_CHAT_3, &[("0", &item.chat_id.0.to_string())])
             });
-        let no_files = quill::state::FileMap::default();
-        let no_downloads = quill::state::DownloadIntents::default();
-        let (files, downloading): (&quill::state::FileMap, &quill::state::DownloadIntents) =
+        let no_files = oxi::state::FileMap::default();
+        let no_downloads = oxi::state::DownloadIntents::default();
+        let (files, downloading): (&oxi::state::FileMap, &oxi::state::DownloadIntents) =
             self.session().map_or((&no_files, &no_downloads), |s| {
                 (&s.media.files, &s.media.downloads)
             });
@@ -59,7 +59,7 @@ impl QuillApp {
             .any(|id| file_is_downloading(*id, files, downloading));
         let kind_label = item.kind.label();
         // `path` is the poster: a video story's `display_file_ids` hold
-        // only its thumbnail (`quill::story_viewer`), never the clip.
+        // only its thumbnail (`oxi::story_viewer`), never the clip.
         let video_frame = self.story_video_element(path.clone());
         // A joined live story: the stream and its comments.
         let live_media = self.live_story_media(&item, cx);
@@ -324,7 +324,7 @@ impl QuillApp {
                     .gap_2()
                     .p_4()
                     .flex_none()
-                    .w(px(quill::story_sibling_layout::STORY_COLUMN_WIDTH))
+                    .w(px(oxi::story_sibling_layout::STORY_COLUMN_WIDTH))
                     .max_h_full()
                     .when(!live_watch, |this| {
                         this.child(self.story_progress_bar(position, total, now))
@@ -383,7 +383,7 @@ impl QuillApp {
         let is_self = self.session().is_some_and(|s| {
             me.is_some()
                 && s.info_panel_target_for_chat(item.chat_id)
-                    == me.map(quill::state::InfoPanelTarget::User)
+                    == me.map(oxi::state::InfoPanelTarget::User)
         });
         let name = if is_self {
             tr(keys::STORIES_MY_NAME).to_string()
@@ -397,7 +397,7 @@ impl QuillApp {
             .and_then(|path| sandboxed_display_path(path, &self.media_display_roots()));
         let badge = story
             .as_ref()
-            .and_then(|story| quill::story_header::privacy_badge(story.privacy_settings.as_ref()));
+            .and_then(|story| oxi::story_header::privacy_badge(story.privacy_settings.as_ref()));
         let about = badge.map(|badge| story_privacy_about(badge, is_self, poster));
         let second_line = match self.live_story_viewers() {
             Some(viewers) => Some(
@@ -572,10 +572,10 @@ impl QuillApp {
 /// "just now", "5 minutes ago", "3 hours ago", "today at 14:05" ...
 /// (tdesktop `ComposeTimestamp`), from the clock at this draw.
 fn story_age_label(date: i32) -> String {
-    use quill::local_time::{hhmm, now_unix, utc_offset_at};
-    use quill::story_header::{Age, age};
+    use oxi::local_time::{hhmm, now_unix, utc_offset_at};
+    use oxi::story_header::{Age, age};
     let (when, now) = (i64::from(date), now_unix());
-    let time = |t: &quill::local_time::CivilTime| hhmm(t);
+    let time = |t: &oxi::local_time::CivilTime| hhmm(t);
     match age(when, now, utc_offset_at(when), utc_offset_at(now)) {
         Age::JustNow => tr(keys::MEDIAVIEW_JUST_NOW).to_string(),
         Age::MinutesAgo(n) => trn(keys::MEDIAVIEW_MINUTES_AGO, n),
@@ -598,11 +598,11 @@ fn story_age_label(date: i32) -> String {
 /// The tooltip text of the privacy badge (`lng_stories_about_*`), without
 /// the markup tdesktop bolds.
 fn story_privacy_about(
-    badge: quill::story_header::PrivacyBadge,
+    badge: oxi::story_header::PrivacyBadge,
     is_self: bool,
     poster: &str,
 ) -> String {
-    use quill::story_header::PrivacyBadge;
+    use oxi::story_header::PrivacyBadge;
     let key = match (badge, is_self) {
         (PrivacyBadge::CloseFriends, true) => keys::STORIES_ABOUT_CLOSE_FRIENDS_MY,
         (PrivacyBadge::CloseFriends, false) => keys::STORIES_ABOUT_CLOSE_FRIENDS,
@@ -624,10 +624,10 @@ const STORY_BULLET: char = '\u{2022}';
 /// `historyPeer5UserpicBg` for contacts, orange `historyPeer8UserpicBg` for
 /// selected contacts. The story chrome is dark in both themes, so the
 /// palette's fixed userpic colours stand as they are.
-fn story_privacy_badge(badge: quill::story_header::PrivacyBadge, about: String) -> AnyElement {
+fn story_privacy_badge(badge: oxi::story_header::PrivacyBadge, about: String) -> AnyElement {
     use gpui_kit::assets::IconName;
     use gpui_kit::component::tooltip::Tooltip;
-    use quill::story_header::PrivacyBadge;
+    use oxi::story_header::PrivacyBadge;
     let (icon, top, bottom) = match badge {
         PrivacyBadge::CloseFriends => (IconName::Star, 0x9ad164, 0x46ba43),
         PrivacyBadge::Contacts => (IconName::User, 0xb694f9, 0x6c61df),

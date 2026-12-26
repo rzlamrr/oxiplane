@@ -21,7 +21,7 @@ use objc2_app_kit::{
     NSTouchBarItemPriorityHigh, NSTouchPhase, NSView, NSWindow,
 };
 use objc2_foundation::{NSArray, NSPoint, NSRect, NSSet, NSSize, NSString};
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -40,13 +40,13 @@ const FORMATTER: &str = "popoverInputFormatter";
 const STICKERS: &str = "scrubberStickers";
 const EMOJI: &str = "scrubberEmoji";
 
-const PLAYER: &str = "quill.touchbar";
-const PLAY: &str = "quill.touchbar.play";
-const PREVIOUS: &str = "quill.touchbar.previousItem";
-const NEXT: &str = "quill.touchbar.nextItem";
-const SEEK: &str = "quill.touchbar.seekbar";
-const CLOSE: &str = "quill.touchbar.closePlayer";
-const POSITION: &str = "quill.touchbar.currentPosition";
+const PLAYER: &str = "oxi.touchbar";
+const PLAY: &str = "oxi.touchbar.play";
+const PREVIOUS: &str = "oxi.touchbar.previousItem";
+const NEXT: &str = "oxi.touchbar.nextItem";
+const SEEK: &str = "oxi.touchbar.seekbar";
+const CLOSE: &str = "oxi.touchbar.closePlayer";
+const POSITION: &str = "oxi.touchbar.currentPosition";
 
 const VIEWER_PLAY: &str = "button.playPause";
 const VIEWER_ROTATE: &str = "button.rotate";
@@ -98,7 +98,7 @@ define_class!(
     /// Receives every button, slider and segment of the bars.
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "QuillTouchBarTarget"]
+    #[name = "OxiTouchBarTarget"]
     struct Target;
 
     impl Target {

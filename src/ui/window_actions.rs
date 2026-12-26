@@ -27,23 +27,23 @@ use super::actions::{
     LockApp, MinimizeWindow, OpenHelp, OpenSettings, OpenShortcuts, QuitApp, ToggleFullscreen,
     ToggleTheme, ZoomWindow,
 };
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::shortcut_pack::HistoryKey;
 use gpui_kit::component::input::{Copy as CopyAction, Paste as PasteAction};
 use gpui_kit::*;
-use quill::agent::ui_driver::guard::{self, HardSurface};
-use quill::composer::ComposerShortcut;
-use quill::ids::ChatId;
-use quill::settings::ThemeChoice;
+use oxi::agent::ui_driver::guard::{self, HardSurface};
+use oxi::composer::ComposerShortcut;
+use oxi::ids::ChatId;
+use oxi::settings::ThemeChoice;
 
 /// An action handler run with its window's state in place. `false` lets
 /// the key go on to whatever else wants it.
-type Handler<A> = fn(&mut QuillApp, &A, &mut Window, &mut Context<QuillApp>) -> bool;
+type Handler<A> = fn(&mut OxiApp, &A, &mut Window, &mut Context<OxiApp>) -> bool;
 
 /// Run `f` for `action` as the window `scope` (`None`: the main window).
 /// `None` when the app or that window is gone.
 fn run<A>(
-    owner: &WeakEntity<QuillApp>,
+    owner: &WeakEntity<OxiApp>,
     scope: Option<ChatId>,
     f: Handler<A>,
     action: &A,
@@ -61,7 +61,7 @@ fn run<A>(
 /// Bind `f` to `A` in the bubble phase.
 fn on<E: InteractiveElement, A: Action>(
     el: E,
-    owner: &WeakEntity<QuillApp>,
+    owner: &WeakEntity<OxiApp>,
     scope: Option<ChatId>,
     f: Handler<A>,
 ) -> E {
@@ -77,7 +77,7 @@ fn on<E: InteractiveElement, A: Action>(
 /// before the focused element sees it.
 fn capture<E: InteractiveElement, A: Action>(
     el: E,
-    owner: &WeakEntity<QuillApp>,
+    owner: &WeakEntity<OxiApp>,
     scope: Option<ChatId>,
     f: Handler<A>,
 ) -> E {
@@ -92,7 +92,7 @@ fn capture<E: InteractiveElement, A: Action>(
 /// A formatting shortcut; it applies only while the composer has focus.
 fn format<E: InteractiveElement, A: Action>(
     el: E,
-    owner: &WeakEntity<QuillApp>,
+    owner: &WeakEntity<OxiApp>,
     scope: Option<ChatId>,
     shortcut: ComposerShortcut,
 ) -> E {
@@ -110,7 +110,7 @@ fn format<E: InteractiveElement, A: Action>(
 pub(super) trait WindowActions: InteractiveElement + Sized {
     /// Every action of a window that shows a chat, run as the window
     /// `scope` (`None`: the main window).
-    fn window_actions(self, owner: WeakEntity<QuillApp>, scope: Option<ChatId>) -> Self {
+    fn window_actions(self, owner: WeakEntity<OxiApp>, scope: Option<ChatId>) -> Self {
         let el = self;
         let o = &owner;
         // With message text selected, ⌘C copies it even while the composer
@@ -216,7 +216,7 @@ pub(super) trait WindowActions: InteractiveElement + Sized {
     /// there while picked files wait (`send_card`), in the kit's dialog
     /// layer, which no window root is above. Paste (more files join the
     /// box), the attach key and the field's own actions.
-    fn caption_actions(self, owner: WeakEntity<QuillApp>, scope: Option<ChatId>) -> Self {
+    fn caption_actions(self, owner: WeakEntity<OxiApp>, scope: Option<ChatId>) -> Self {
         let o = &owner;
         let el = paste_action(self, o, scope);
         // The box is a dialog, which blocks the window's own attach key.
@@ -233,7 +233,7 @@ pub(super) trait WindowActions: InteractiveElement + Sized {
     /// forward), and Minimize, Zoom and Full Screen of this window. Bound
     /// on the main root only, they did nothing while a chat window had
     /// the focus.
-    fn chat_window_app_actions(self, owner: WeakEntity<QuillApp>, scope: Option<ChatId>) -> Self {
+    fn chat_window_app_actions(self, owner: WeakEntity<OxiApp>, scope: Option<ChatId>) -> Self {
         let o = &owner;
         // The lock is the app's: it runs as the main window, and reaches
         // every window from there.
@@ -266,7 +266,7 @@ pub(super) trait WindowActions: InteractiveElement + Sized {
         });
         let el = on::<_, OpenShortcuts>(el, o, scope, |app, _, _, cx| {
             app.hand_to_main_window(cx, |app, _, cx| {
-                app.open_settings(Some(quill::settings_catalog::Page::Shortcuts), cx);
+                app.open_settings(Some(oxi::settings_catalog::Page::Shortcuts), cx);
                 cx.notify();
             });
             true
@@ -300,7 +300,7 @@ impl<E: InteractiveElement + Sized> WindowActions for E {}
 /// falls through to the text paste.
 fn paste_action<E: InteractiveElement>(
     el: E,
-    o: &WeakEntity<QuillApp>,
+    o: &WeakEntity<OxiApp>,
     scope: Option<ChatId>,
 ) -> E {
     capture::<_, PasteAction>(el, o, scope, |app, _, window, cx| {
@@ -319,7 +319,7 @@ fn paste_action<E: InteractiveElement>(
 /// composer's arrow keys and "0").
 fn viewer_actions<E: InteractiveElement>(
     el: E,
-    o: &WeakEntity<QuillApp>,
+    o: &WeakEntity<OxiApp>,
     scope: Option<ChatId>,
 ) -> E {
     let el = on::<_, ViewerPrev>(el, o, scope, |app, _, window, cx| {
@@ -380,7 +380,7 @@ fn viewer_actions<E: InteractiveElement>(
 /// (otherwise the key belongs to whatever is focused).
 fn composer_actions<E: InteractiveElement>(
     el: E,
-    o: &WeakEntity<QuillApp>,
+    o: &WeakEntity<OxiApp>,
     scope: Option<ChatId>,
 ) -> E {
     // codex:spellcheck-native: composer context-menu spelling items.
@@ -442,7 +442,7 @@ fn composer_actions<E: InteractiveElement>(
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The main window's menu bar is active and its state is in place (a
     /// chat window's keys never reach that bar).
     pub(super) fn main_menu_bar_active(&self, cx: &App) -> bool {

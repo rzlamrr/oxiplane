@@ -2,17 +2,17 @@
 //! list and boost link of `info/boosts/`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::local_time::{civil_local, day_label, now_unix};
-use quill::state::{BoostsListState, PageStage};
-use quill::telegram::envelope::{ParsedBoostSource, ParsedChatBoost};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::local_time::{civil_local, day_label, now_unix};
+use oxi::state::{BoostsListState, PageStage};
+use oxi::telegram::envelope::{ParsedBoostSource, ParsedChatBoost};
 
 /// "boost expires on October 6" (tdesktop `lng_boosts_list_status`).
 pub(crate) fn boost_status(boost: &ParsedChatBoost, now_unix_secs: i64) -> String {
@@ -71,7 +71,7 @@ fn boosts_view(state: &BoostsListState) -> BoostsView<'_> {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn is_channel_for_boosts(&self, chat_id: ChatId) -> bool {
         self.session()
             .and_then(|s| s.chats.get(&chat_id.0))
@@ -318,7 +318,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{boost_count_title, boost_status};
-    use quill::telegram::envelope::{ParsedBoostSource, ParsedChatBoost};
+    use oxi::telegram::envelope::{ParsedBoostSource, ParsedChatBoost};
 
     fn boost(source: ParsedBoostSource) -> ParsedChatBoost {
         ParsedChatBoost {
@@ -357,8 +357,8 @@ mod tests {
     #[test]
     fn a_failed_first_page_is_an_error_with_retry_not_an_empty_list() {
         use super::{BoostsView, boosts_view};
-        use quill::ids::RequestId;
-        use quill::state::{BoostsListState, PageStage};
+        use oxi::ids::RequestId;
+        use oxi::state::{BoostsListState, PageStage};
         let mut state = BoostsListState {
             only_gifts: false,
             total_count: 0,

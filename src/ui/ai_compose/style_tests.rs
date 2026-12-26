@@ -6,16 +6,16 @@
 //! the app has no connection.
 use super::tests::{click, close_box, frames, open_main};
 use crate::ui::ai_compose_state::{AiComposeView, EditorWarning, StyleSave};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::apply_custom_bindings;
 use gpui_kit::component::WindowExt;
 use gpui_kit::{
     Entity, Modifiers, ScrollDelta, ScrollEvent, TouchPhase, VisualTestContext, point, px,
 };
-use quill::ai_compose::{StyleChoice, StyleLimitNotice, prefs};
-use quill::ids::RequestId;
-use quill::settings::CustomKeybinding;
-use quill::state::StyleNotice;
+use oxi::ai_compose::{StyleChoice, StyleLimitNotice, prefs};
+use oxi::ids::RequestId;
+use oxi::settings::CustomKeybinding;
+use oxi::state::StyleNotice;
 
 /// The Create the editor under test waits on.
 const SAVE: RequestId = RequestId(41);
@@ -24,13 +24,13 @@ fn toasts(vcx: &mut VisualTestContext) -> usize {
     vcx.update(|window, cx| window.notifications(cx).len())
 }
 
-fn view(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<AiComposeView> {
+fn view(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<AiComposeView> {
     app.read_with(vcx, |app, _| {
         app.ai_compose.open.as_ref().map(|open| open.view.clone())
     })
 }
 
-fn open_editor(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_editor(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     click(vcx, "ai-compose-tab-style");
     let row = vcx
         .debug_bounds("ai-compose-tab-style")

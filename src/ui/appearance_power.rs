@@ -3,7 +3,7 @@
 //! `chat/font` in `settings_chat.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::settings_state::SystemAccent;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::IndexPath;
@@ -11,9 +11,9 @@ use gpui_kit::component::select::{SearchableVec, Select, SelectEvent, SelectItem
 use gpui_kit::component::switch::Switch;
 use gpui_kit::component::theme::{ActiveTheme, Theme, installed_font_names};
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::power_saving::{Flag, GROUPS, with_flag};
-use quill::settings::MediaPrefs;
+use oxi::lang::{Key, keys, tr};
+use oxi::power_saving::{Flag, GROUPS, with_flag};
+use oxi::settings::MediaPrefs;
 use std::sync::OnceLock;
 
 /// The first entry of the font list: the platform default (`lng_font_default`).
@@ -59,7 +59,7 @@ impl SelectItem for FontChoice {
 /// Installed font families, from the kit's list (enumerated once per run).
 fn installed_fonts(cx: &App) -> &'static [String] {
     static FONTS: OnceLock<Vec<String>> = OnceLock::new();
-    FONTS.get_or_init(|| quill::font_choice::choices(installed_font_names(cx).iter().cloned()))
+    FONTS.get_or_init(|| oxi::font_choice::choices(installed_font_names(cx).iter().cloned()))
 }
 
 /// The family to draw the interface in: the stored choice when it is still
@@ -70,7 +70,7 @@ pub(super) fn interface_font(stored: &str, cx: &App) -> String {
     if stored.trim().is_empty() {
         return default.clone();
     }
-    quill::font_choice::resolve(stored, installed_fonts(cx))
+    oxi::font_choice::resolve(stored, installed_fonts(cx))
         .map_or_else(|| default.clone(), str::to_string)
 }
 
@@ -80,7 +80,7 @@ pub(super) fn installed_family(stored: &str, cx: &App) -> Option<SharedString> {
     if stored.trim().is_empty() {
         return None;
     }
-    quill::font_choice::resolve(stored, installed_fonts(cx))
+    oxi::font_choice::resolve(stored, installed_fonts(cx))
         .map(|name| SharedString::from(name.to_string()))
 }
 
@@ -118,7 +118,7 @@ fn flag_setting(flag: Flag) -> &'static [&'static str] {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Refresh the operating system's accent color. macOS and Windows read
     /// it right away. On Linux the read runs on a background thread (it
     /// spawns `gdbus`), so this only requests it and returns the cached
@@ -130,11 +130,11 @@ impl QuillApp {
             return;
         }
         let (landed, landing) = futures_channel::oneshot::channel::<()>();
-        let started = quill::system_accent::refresh_then(move || {
+        let started = oxi::system_accent::refresh_then(move || {
             let _ = landed.send(());
         });
-        let color = quill::system_accent::read();
-        if !started && !quill::system_accent::pending() {
+        let color = oxi::system_accent::read();
+        if !started && !oxi::system_accent::pending() {
             let waited = matches!(self.preferences.system_accent, SystemAccent::Reading { .. });
             self.preferences.system_accent = SystemAccent::Read(color);
             // The wait that was cancelled would have applied it.
@@ -156,7 +156,7 @@ impl QuillApp {
             // Ends when the read thread says so, or drops its end.
             let _ = landing.await;
             let _ = this.update(cx, |this, cx| {
-                this.preferences.system_accent = SystemAccent::Read(quill::system_accent::read());
+                this.preferences.system_accent = SystemAccent::Read(oxi::system_accent::read());
                 this.apply_appearance(cx);
                 cx.notify();
             });
@@ -192,7 +192,7 @@ impl QuillApp {
         items.extend(installed.iter().map(|name| FontChoice {
             family: Some(SharedString::from(name.clone())),
         }));
-        let selected = quill::font_choice::resolve(stored, installed)
+        let selected = oxi::font_choice::resolve(stored, installed)
             .and_then(|name| installed.iter().position(|n| n == name))
             .map_or(0, |ix| ix + 1);
         let picker = cx.new(|cx| {
@@ -225,7 +225,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let missing = !self.appearance.font_family.is_empty()
-            && quill::font_choice::resolve(&self.appearance.font_family, installed_fonts(cx))
+            && oxi::font_choice::resolve(&self.appearance.font_family, installed_fonts(cx))
                 .is_none();
         let hint = if missing {
             tr(keys::Q_MISC_THIS_FONT_ISNT_INSTALLED_SO).to_string()
@@ -257,10 +257,10 @@ impl QuillApp {
     pub(in crate::ui) fn appearance_power_section(&self, cx: &mut Context<Self>) -> AnyElement {
         let bits = self.appearance.power_saving;
         let muted = cx.theme().muted_foreground;
-        let saver = quill::battery_saving::state();
-        let forced = quill::battery_saving::forcing_for(
+        let saver = oxi::battery_saving::state();
+        let forced = oxi::battery_saving::forcing_for(
             saver,
-            quill::battery_saving::thermal_hot(),
+            oxi::battery_saving::thermal_hot(),
             self.appearance.battery_saver.ignores(),
         );
         let mut groups = div().flex().flex_col().gap_2();
@@ -324,7 +324,7 @@ impl QuillApp {
                         tr(keys::SETTINGS_POWER_AUTO),
                         "",
                         !self.appearance.battery_saver.ignores(),
-                        |prefs, on| prefs.battery_saver = quill::settings::BatterySaver::from(!on),
+                        |prefs, on| prefs.battery_saver = oxi::settings::BatterySaver::from(!on),
                     ),
                     cx,
                 )))
@@ -339,7 +339,7 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Autoplay for videos, GIFs and round video messages, beside the
     /// sticker and emoji ones. These are the account's media preferences
     /// (not power flags), and a battery saver does not dim them. Whether

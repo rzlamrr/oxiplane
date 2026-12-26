@@ -3,7 +3,7 @@
 //! already translated.
 //!
 //! Files in the app data folder: `language.json` (the choice),
-//! `lang_cache.json` (the pack's strings Quill uses) and `langpack.sqlite`
+//! `lang_cache.json` (the pack's strings Oxiplane uses) and `langpack.sqlite`
 //! (TDLib's `language_pack_database_path`, shared by every account).
 
 use std::collections::BTreeMap;
@@ -97,7 +97,7 @@ pub fn save_choice(root: &Path, choice: &LanguageChoice) -> std::io::Result<()> 
 }
 
 /// Builds the snapshot of `choice` from a pack's strings and its base
-/// pack's (TDLib `getLanguagePackStrings` answers), with Quill's community
+/// pack's (TDLib `getLanguagePackStrings` answers), with Oxiplane's community
 /// overlay below them.
 pub fn build_snapshot(
     choice: &LanguageChoice,
@@ -190,7 +190,7 @@ mod tests {
 
     #[test]
     fn choice_and_cache_round_trip() {
-        let dir = std::env::temp_dir().join(format!("quill-lang-prefs-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-lang-prefs-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         assert!(load_choice(&dir).is_builtin());
         let choice = LanguageChoice {
@@ -220,7 +220,7 @@ mod tests {
 
     #[test]
     fn the_cache_keeps_telegram_strings_and_not_the_overlay() {
-        let dir = std::env::temp_dir().join(format!("quill-lang-overlay-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-lang-overlay-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let choice = LanguageChoice {
             pack_id: "ru".into(),

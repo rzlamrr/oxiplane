@@ -1,9 +1,9 @@
 //! A PipeWire video stream from a screen cast portal session, through
-//! libpipewire-0.3 loaded at run time (`libloading`), so Quill neither
+//! libpipewire-0.3 loaded at run time (`libloading`), so Oxiplane neither
 //! needs PipeWire headers to build nor fails to start where PipeWire is
 //! missing: screen sharing on Wayland then says so instead.
 //!
-//! One stream runs on its own `pw_thread_loop`. Quill offers raw video
+//! One stream runs on its own `pw_thread_loop`. Oxiplane offers raw video
 //! (`spa_pod::video_enum_format`, no DMA-BUF modifier, so buffers are
 //! shared memory) and asks PipeWire to map them. The callbacks hand the
 //! negotiated format, each buffer's planes and state changes to a
@@ -26,7 +26,7 @@ pub enum StreamState {
     Error,
     Unconnected,
     /// PipeWire `PW_STREAM_STATE_CONNECTING`: the engine links the stream;
-    /// Quill holds no request.
+    /// Oxiplane holds no request.
     Linking,
     Paused,
     Streaming,
@@ -370,7 +370,7 @@ impl PwStream {
         // SAFETY: each call gets the objects made just before it; on any
         // failure `Drop` frees what exists, in reverse order.
         unsafe {
-            this.thread_loop = (api.thread_loop_new)(c"quill-screen".as_ptr(), null());
+            this.thread_loop = (api.thread_loop_new)(c"oxi-screen".as_ptr(), null());
             if this.thread_loop.is_null() {
                 return Err("Couldn't start PipeWire.".into());
             }

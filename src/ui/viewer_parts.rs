@@ -7,9 +7,9 @@
 use super::video_player::VideoPlayer;
 use super::viewer_state::DeferredOpen;
 use gpui_kit::*;
-use quill::ids::MessageId;
-use quill::media_viewer::ViewerOrientation;
-use quill::video_stream::StreamBuffer;
+use oxi::ids::MessageId;
+use oxi::media_viewer::ViewerOrientation;
+use oxi::video_stream::StreamBuffer;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -556,7 +556,7 @@ impl PhotoEditorSlot {
     /// Take the deferred open when it is for `render`.
     pub(super) fn take_deferred_for(
         &mut self,
-        render: &quill::composer::RenderToken,
+        render: &oxi::composer::RenderToken,
     ) -> Option<DeferredOpen> {
         match std::mem::take(self) {
             Self::Deferred(open) if open.render == *render => Some(open),

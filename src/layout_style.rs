@@ -40,12 +40,12 @@ impl LayoutStyle {
         }
     }
 
-    /// `QUILL_DEMO_LAYOUT`, for demos and captures: it wins over the
+    /// `OXI_DEMO_LAYOUT`, for demos and captures: it wins over the
     /// stored choice. Read once: it never changes after launch.
     pub fn demo_override() -> Option<Self> {
         static VALUE: std::sync::OnceLock<Option<LayoutStyle>> = std::sync::OnceLock::new();
         *VALUE.get_or_init(|| {
-            std::env::var("QUILL_DEMO_LAYOUT")
+            std::env::var("OXI_DEMO_LAYOUT")
                 .ok()
                 .and_then(|value| Self::parse(&value))
         })
@@ -159,8 +159,8 @@ impl Look {
 /// Row sizes in Standard density.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RowScale {
-    /// Quill's own (64 rows, 46 avatars).
-    Quill,
+    /// Oxiplane's own (64 rows, 46 avatars).
+    Oxiplane,
     /// Web K's (72 rows, 54 avatars).
     WebK,
 }
@@ -168,7 +168,7 @@ pub enum RowScale {
 /// The easing of slides.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Curve {
-    /// `ease_out_cubic`, Quill's slides today.
+    /// `ease_out_cubic`, Oxiplane's slides today.
     OutCubic,
     /// Web K's standard curve, `cubic-bezier(.4, 0, .2, 1)`.
     Standard,
@@ -232,10 +232,10 @@ pub const CLASSIC: ChromeMetrics = ChromeMetrics {
     radius: 0.,
     chat_column: None,
     drawer_to: None,
-    rows: RowScale::Quill,
+    rows: RowScale::Oxiplane,
 };
 
-/// Web K's layout in Quill's units.
+/// Web K's layout in Oxiplane's units.
 pub const FLOATING: ChromeMetrics = ChromeMetrics {
     look: Look::Cards,
     gutter: 16.,

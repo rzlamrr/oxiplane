@@ -50,7 +50,7 @@ mod tests {
 
     #[test]
     fn a_position_with_huge_numbers_is_bounded_on_load() {
-        let dir = std::env::temp_dir().join(format!("quill-video-pip-big-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-video-pip-big-{}", std::process::id()));
         let file = dir.join("video_pip.json");
         let saved = SavedPipPosition {
             position: PipPosition {
@@ -74,7 +74,7 @@ mod tests {
 
     #[test]
     fn a_saved_position_reads_back_and_a_broken_file_is_none() {
-        let dir = std::env::temp_dir().join(format!("quill-video-pip-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-video-pip-{}", std::process::id()));
         let file = dir.join("video_pip.json");
         let saved = SavedPipPosition {
             position: PipPosition {

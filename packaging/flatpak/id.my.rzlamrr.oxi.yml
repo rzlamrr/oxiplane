@@ -1,10 +1,10 @@
-id: io.github.shinycake.Quill
+id: id.my.rzlamrr.oxi
 # GNOME 51 still ships WebKitGTK 4.1 (webkit2gtk-4.1 + libsoup 3), which the
-# quill-webview helper for mini apps links against. CI checks it with ldd.
+# oxi-webview helper for mini apps links against. CI checks it with ldd.
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
-command: quill
+command: oxi
 
 finish-args:
   # Telegram's servers, link previews, calls.
@@ -32,43 +32,44 @@ finish-args:
   - --talk-name=org.gnome.Mutter.IdleMonitor
   - --talk-name=org.freedesktop.ScreenSaver
   # Media keys and the desktop's media controls for voice notes and music (MPRIS).
-  - --own-name=org.mpris.MediaPlayer2.quill
+  - --own-name=org.mpris.MediaPlayer2.oxi
   # "Send my current location" asks GeoClue, which shows its own permission prompt.
   - --system-talk-name=org.freedesktop.GeoClue2
   # Signing in with a passkey on a phone (FIDO hybrid) finds the phone over Bluetooth LE.
   - --system-talk-name=org.bluez
 
 modules:
-  # The release build of Quill, repackaged: the same relocatable directory the
-  # Linux tarball ships (scripts/linux-package.sh). quill finds lib/, ffmpeg
-  # and quill-webview beside its real path, so /app/bin/quill is a symlink.
-  - name: quill
+  # The release build of Oxiplane, repackaged: the same relocatable directory the
+  # Linux tarball ships (scripts/linux-package.sh). oxi finds lib/, ffmpeg
+  # and oxi-webview beside its real path, so /app/bin/oxi is a symlink.
+  - name: oxi
     buildsystem: simple
     build-commands:
-      - install -d "${FLATPAK_DEST}/lib/quill" "${FLATPAK_DEST}/bin"
-      - cp -a quill quill-webview ffmpeg ffprobe lib licenses LICENSE THIRD_PARTY.md THIRD_PARTY_LICENSES.md
-        "${FLATPAK_DEST}/lib/quill/"
-      - ln -s ../lib/quill/quill "${FLATPAK_DEST}/bin/quill"
-      - install -Dm644 share/applications/org.shinycake.quill.desktop "${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop"
-      # StartupWMClass stays org.shinycake.quill: Quill sets its window app_id
+      - install -d "${FLATPAK_DEST}/lib/oxi" "${FLATPAK_DEST}/bin"
+      - cp -a oxi oxi-webview ffmpeg ffprobe lib licenses LICENSE THIRD_PARTY.md THIRD_PARTY_LICENSES.md
+        "${FLATPAK_DEST}/lib/oxi/"
+      - ln -s ../lib/oxi/oxi "${FLATPAK_DEST}/bin/oxi"
+      - install -Dm644 share/applications/id.my.rzlamrr.oxi.desktop "${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop"
+      # StartupWMClass stays id.my.rzlamrr.oxi: Oxiplane sets its window app_id
       # to $FLATPAK_ID, which the shell matches to this file by name, and
       # builds from before that change still match through StartupWMClass.
       - desktop-file-edit --set-icon="${FLATPAK_ID}" "${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop"
       # Flatpak exports PNG icons up to 512x512.
       - |
         for size in 16 22 24 32 48 64 128 256 512; do
-          install -Dm644 "share/icons/hicolor/${size}x${size}/apps/quill.png" \
+          install -Dm644 "share/icons/hicolor/${size}x${size}/apps/oxi.png" \
             "${FLATPAK_DEST}/share/icons/hicolor/${size}x${size}/apps/${FLATPAK_ID}.png"
         done
       - install -Dm644 "${FLATPAK_ID}.metainfo.xml" "${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml"
+    # Set URLs and checksums with bump.sh before building the first release.
     sources:
       - type: archive
         only-arches: [x86_64]
-        url: https://github.com/shinycake/quill/releases/download/v2026.1123.6926/quill-linux-x86_64-bundle.tar.gz
-        sha256: ef218dccbd61faa3c03f10e026da904e5394d840026f58d135866d0a3b4bb9ad
+        url: https://github.com/rzlamrr/oxiplane/releases/download/PENDING/oxi-linux-x86_64-bundle.tar.gz
+        sha256: PENDING
       - type: archive
         only-arches: [aarch64]
-        url: https://github.com/shinycake/quill/releases/download/v2026.1123.6926/quill-linux-aarch64-bundle.tar.gz
-        sha256: 05e7f6ce254819d09e77214be44c9629d8dc4165a473dd4f6c2cd059a8f6b60e
+        url: https://github.com/rzlamrr/oxiplane/releases/download/PENDING/oxi-linux-aarch64-bundle.tar.gz
+        sha256: PENDING
       - type: file
-        path: io.github.shinycake.Quill.metainfo.xml
+        path: id.my.rzlamrr.oxi.metainfo.xml

@@ -4,23 +4,23 @@ use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::checkbox::Checkbox;
-use quill::clear_history::{DeleteChatTarget, Revoke};
-use quill::lang::{keys, tr, tr_with};
+use oxi::clear_history::{DeleteChatTarget, Revoke};
+use oxi::lang::{keys, tr, tr_with};
 
 /// The width of each side of the channel bar around its action.
 const CHANNEL_BAR_SIDE: f32 = 96.;
 
-impl QuillApp {
+impl OxiApp {
     /// kit Phase 2 (redo): group confirm hosted in a kit `Dialog` via
     /// `window.open_dialog`. Esc / backdrop / ✕ clear state via `on_close`.
     pub(in crate::ui) fn build_group_confirm_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GroupConfirm, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GroupConfirm, |this, _, cx| {
                 this.close_group_confirm(cx);
             });
         app.update(cx, |this, cx| {
@@ -71,7 +71,7 @@ impl QuillApp {
                                 DeleteChatTarget::SavedMessages
                             } else if matches!(
                                 chat.kind,
-                                quill::telegram::envelope::ChatKind::BasicGroup { .. }
+                                oxi::telegram::envelope::ChatKind::BasicGroup { .. }
                             ) {
                                 DeleteChatTarget::BasicGroup
                             } else {
@@ -210,13 +210,13 @@ impl QuillApp {
                 }
                 GroupConfirmAction::BroadcastIntro { .. } => (
                     tr(keys::Q_PEOPLE_BROADCAST_GROUPS).to_string(),
-                    quill::admin_extras::broadcast_features_text(),
+                    oxi::admin_extras::broadcast_features_text(),
                     tr(keys::Q_PEOPLE_CONVERT).to_string(),
                     None,
                 ),
                 GroupConfirmAction::BroadcastUpgrade { .. } => (
                     tr(keys::Q_PEOPLE_ARE_YOU_SURE).to_string(),
-                    quill::admin_extras::BROADCAST_WARNING.to_string(),
+                    oxi::admin_extras::BROADCAST_WARNING.to_string(),
                     tr(keys::Q_PEOPLE_CONVERT).to_string(),
                     None,
                 ),
@@ -326,7 +326,7 @@ impl QuillApp {
                 GroupConfirmAction::RemoveMember { chat_id, user_id } => {
                     let name = this.contact_display_name(user_id);
                     let key = if this.group_flavor(chat_id)
-                        == Some(quill::moderation::GroupFlavor::Channel)
+                        == Some(oxi::moderation::GroupFlavor::Channel)
                     {
                         keys::Q_PEOPLE_REMOVE_FROM_THE_CHANNEL
                     } else {
@@ -566,7 +566,7 @@ impl QuillApp {
                     return Some(bar(add_to_chats.into_any_element(), discuss).into_any_element());
                 }
                 let mute = Button::new("channel-mute-toggle")
-                    .label(quill::chat_bottom_bar::BottomBar::MuteUnmute { muted }.label())
+                    .label(oxi::chat_bottom_bar::BottomBar::MuteUnmute { muted }.label())
                     .ghost()
                     .size_full()
                     .rounded_none()
@@ -576,7 +576,7 @@ impl QuillApp {
                             if muted {
                                 0
                             } else {
-                                quill::telegram::envelope::MUTE_FOREVER
+                                oxi::telegram::envelope::MUTE_FOREVER
                             },
                             cx,
                         );

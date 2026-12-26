@@ -10,13 +10,13 @@ use crate::telegram::envelope::{
     ForumTopicInfoUpdate, ForumTopicUpdate, ParsedMessage, TopicLastMessage,
 };
 
-/// `QUILL_TRACE_TOPICS=1`: print every write of a topic's unread count with
-/// its source, to compare Quill's badges with TDLib's answers. Temporary.
+/// `OXI_TRACE_TOPICS=1`: print every write of a topic's unread count with
+/// its source, to compare Oxiplane's badges with TDLib's answers. Temporary.
 pub(crate) fn trace_topic_unread(source: &str, chat_id: i64, topic: &ForumTopic) {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if *ON.get_or_init(|| std::env::var_os("QUILL_TRACE_TOPICS").is_some()) {
+    if *ON.get_or_init(|| std::env::var_os("OXI_TRACE_TOPICS").is_some()) {
         eprintln!(
-            "quill topics: {source} chat={chat_id} topic={} unread={} read_inbox={} last={}",
+            "oxi topics: {source} chat={chat_id} topic={} unread={} read_inbox={} last={}",
             topic.forum_topic_id,
             topic.unread_count,
             topic.last_read_inbox_message_id,

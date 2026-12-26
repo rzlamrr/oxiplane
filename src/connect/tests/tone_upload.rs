@@ -31,7 +31,7 @@ fn driver() -> (
 }
 
 fn tone_file(name: &str, size: usize) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("quill-tone-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-tone-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(name);
     std::fs::write(&path, vec![0u8; size]).unwrap();

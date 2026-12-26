@@ -16,11 +16,11 @@
 //!
 //! | Helper | Screen | Window |
 //! | --- | --- | --- |
-//! | [`QuillApp::spawn_scoped`] / `_in` | the one on screen now | the one whose state is in place |
-//! | [`QuillApp::spawn_screen`] / `_in` | the one on screen now | the main window |
-//! | [`QuillApp::spawn_app`] / `_in` | none (the app's own work) | the main window |
-//! | [`QuillApp::defer_screen`] / `_in` | the one on screen now | the main window |
-//! | [`QuillApp::in_screen_scope`] | the given one | the main window |
+//! | [`OxiApp::spawn_scoped`] / `_in` | the one on screen now | the one whose state is in place |
+//! | [`OxiApp::spawn_screen`] / `_in` | the one on screen now | the main window |
+//! | [`OxiApp::spawn_app`] / `_in` | none (the app's own work) | the main window |
+//! | [`OxiApp::defer_screen`] / `_in` | the one on screen now | the main window |
+//! | [`OxiApp::in_screen_scope`] | the given one | the main window |
 //!
 //! `scripts/check-window-scope.py` flags async work in `src/ui` that touches
 //! window or screen state without one of these.
@@ -31,11 +31,11 @@
 //! task opens without naming its window shows in the window of the last
 //! press (`scripts/dialog_hosts.py` checks their bodies).
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 pub(in crate::ui) use super::super::on_screen::ScreenEpoch;
 use super::dialog_hosts::Asker;
 use gpui_kit::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 /// The task's app, screen or window is gone: the update did not run.
 #[derive(Debug)]
@@ -44,7 +44,7 @@ pub(in crate::ui) struct Gone;
 /// The app, as a task started on one screen and in one window sees it.
 #[derive(Clone)]
 pub(in crate::ui) struct ScopedApp {
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     /// The screen the task belongs to (`None`: the app's own work, which
     /// runs whichever account is on screen).
     screen: Option<ScreenEpoch>,
@@ -60,7 +60,7 @@ impl ScopedApp {
     pub(in crate::ui) fn update<C: AppContext, R>(
         &self,
         cx: &mut C,
-        f: impl FnOnce(&mut QuillApp, &mut Context<QuillApp>) -> R,
+        f: impl FnOnce(&mut OxiApp, &mut Context<OxiApp>) -> R,
     ) -> Result<R, Gone> {
         let screen = self.screen;
         let window = self.window;
@@ -83,7 +83,7 @@ impl ScopedApp {
     pub(in crate::ui) fn update_in<C: AppContext, R>(
         &self,
         cx: &mut C,
-        f: impl FnOnce(&mut QuillApp, &mut Window, &mut Context<QuillApp>) -> R,
+        f: impl FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>) -> R,
     ) -> Result<R, Gone> {
         let screen = self.screen;
         let scope = self.window;
@@ -127,7 +127,7 @@ impl ScopedApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Run `f` with the state of the window `window` is in place: a chat
     /// window's, else the main window's (also for the app's other
     /// windows). GPUI calls a subscription or an observer made with

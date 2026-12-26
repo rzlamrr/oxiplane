@@ -1,29 +1,29 @@
-use crate::ui::app::{PaneMode, QuillApp};
+use crate::ui::app::{PaneMode, OxiApp};
 use crate::ui::connect_ui::ConnectStage;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::auth::StartupFailure;
-use quill::connect::ConnectBlocker;
-use quill::telegram::envelope::AuthorizationState;
+use oxi::auth::StartupFailure;
+use oxi::connect::ConnectBlocker;
+use oxi::telegram::envelope::AuthorizationState;
 
 const RETRY: &str = "retry-connection";
 const PHONE_FORM: &str = "country-select";
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-failure-card");
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-failure-card");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root.clone());
+    oxi::settings::use_isolated_app_root(root.clone());
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let demo = ScreenshotDemo::named("need-tdjson");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().expect("app");

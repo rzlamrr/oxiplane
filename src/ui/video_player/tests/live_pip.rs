@@ -8,28 +8,28 @@
 
 use super::pip::{new_app, open_pip_on, settle};
 use super::{Script, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::calls::demo_feed::DemoFeed;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::video_player::VideoPlayer;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::calls::engine::{GroupCallMode, StreamState};
-use quill::calls::live_video::convert::gradient_frame;
-use quill::calls::live_video::{LiveFrame, LiveRotation};
-use quill::clock::Instant;
-use quill::ids::{ChatId, MessageId};
-use quill::state::{ActiveGroupCall, VideoChatInfo};
+use oxi::calls::engine::{GroupCallMode, StreamState};
+use oxi::calls::live_video::convert::gradient_frame;
+use oxi::calls::live_video::{LiveFrame, LiveRotation};
+use oxi::clock::Instant;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::{ActiveGroupCall, VideoChatInfo};
 use std::cell::RefCell;
 use std::rc::Rc;
 
 pub(super) const CALL: i32 = 4601;
 
 /// A joined RTMP stream on chat 11 whose feed has one picture.
-pub(super) fn seed_stream(app: &mut QuillApp) {
+pub(super) fn seed_stream(app: &mut OxiApp) {
     if let Some(session) = app.demo_session.as_mut() {
         if let Some(chat) = session.chats.get_mut(&11) {
             chat.video_chat = Some(VideoChatInfo {
@@ -41,7 +41,7 @@ pub(super) fn seed_stream(app: &mut QuillApp) {
         session.calls.active_group_call = Some(ActiveGroupCall {
             is_rtmp_stream: true,
             is_joined: true,
-            media: quill::state::GroupMedia::Stream {
+            media: oxi::state::GroupMedia::Stream {
                 mode: GroupCallMode::Rtmp,
                 state: StreamState::Live,
             },
@@ -66,7 +66,7 @@ pub(super) fn seed_stream(app: &mut QuillApp) {
 
 /// The stream window over the seeded stream, drawn (its player made).
 pub(super) fn open_stream(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     main: &mut VisualTestContext,
     cx: &mut TestAppContext,
 ) -> VisualTestContext {
@@ -85,7 +85,7 @@ pub(super) fn open_stream(
 }
 
 pub(super) fn stream_player(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> Option<VideoPlayer> {
     app.read_with(vcx, |app, _| app.group_call.stream.player.clone())
@@ -93,7 +93,7 @@ pub(super) fn stream_player(
 
 /// The live PiP's window, drawn.
 pub(super) fn live_pip_window(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     main: &mut VisualTestContext,
     cx: &mut TestAppContext,
 ) -> VisualTestContext {
@@ -113,7 +113,7 @@ pub(super) fn live_pip_window(
 
 /// The stream window's PiP button.
 pub(super) fn open_stream_pip(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     stream: &mut VisualTestContext,
     main: &mut VisualTestContext,
     cx: &mut TestAppContext,
@@ -124,7 +124,7 @@ pub(super) fn open_stream_pip(
     live_pip_window(app, main, cx)
 }
 
-pub(super) fn live_pip_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+pub(super) fn live_pip_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| app.group_call.live_pip.is_some())
 }
 
@@ -266,7 +266,7 @@ fn the_live_pip_closes_when_the_call_ends(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn locking_quill_closes_the_live_pip(cx: &mut TestAppContext) {
+fn locking_oxi_closes_the_live_pip(cx: &mut TestAppContext) {
     let (app, mut main) = new_app(cx);
     let main = &mut main;
     let mut stream = open_stream(&app, main, cx);
@@ -297,7 +297,7 @@ fn enlarge_on_another_account_closes_the_live_pip(cx: &mut TestAppContext) {
     let mut pip = open_stream_pip(&app, &mut stream, main, cx);
     app.update_in(main, |app, _, _| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.account = quill::ids::AccountKey("another".into());
+            session.account = oxi::ids::AccountKey("another".into());
         }
     });
     pip.update(|window, cx| {
@@ -364,22 +364,22 @@ fn one_sound_at_a_time_with_a_file_pip(cx: &mut TestAppContext) {
 }
 
 /// The live story demo, its viewer open on the story.
-pub(super) fn open_live_story(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+pub(super) fn open_live_story(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     open_live_story_demo(cx, "ready-live-story")
 }
 
 fn open_live_story_demo(
     cx: &mut TestAppContext,
     kind: &'static str,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx
-            .new(|cx| QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });

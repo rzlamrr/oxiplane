@@ -5,9 +5,9 @@
 
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::ids::MessageId;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::ids::MessageId;
 use std::collections::HashMap;
 
 /// Which seek control of the active track the pointer is over.
@@ -25,7 +25,7 @@ pub(crate) struct SeekHover {
     pub(crate) at: f32,
 }
 
-pub(crate) use quill::ids::ChatMessage;
+pub(crate) use oxi::ids::ChatMessage;
 
 /// The active track: none, a voice note or a music file, with everything
 /// that is about it. Ending the track drops all of it together.
@@ -194,7 +194,7 @@ pub(super) struct TrackShown {
     state: super::audio::EngineView,
     position_bits: Option<u64>,
     error: Option<super::audio::AudioError>,
-    /// Previous / next (`QuillApp::playlist_can_move`): the songs loaded
+    /// Previous / next (`OxiApp::playlist_can_move`): the songs loaded
     /// in the track's chat, which a message arriving there off screen
     /// changes without redrawing the bar.
     can_move: (bool, bool),
@@ -225,7 +225,7 @@ pub(crate) struct PlaybackUi {
     pub(super) media_seek: MediaSeek,
     /// Active progressive video streams across the viewer and PiP, fed by
     /// `updateFile` and pruned automatically when their owners drop.
-    pub(super) active_streams: Vec<std::sync::Weak<quill::video_stream::StreamBuffer>>,
+    pub(super) active_streams: Vec<std::sync::Weak<oxi::video_stream::StreamBuffer>>,
 }
 
 /// A linked media timestamp: none, or waiting for its message to load. The
@@ -236,7 +236,7 @@ pub(super) enum MediaSeek {
     #[default]
     Idle,
     Seeking {
-        target: quill::ids::ChatMessage,
+        target: oxi::ids::ChatMessage,
         seconds: i32,
         _give_up: Task<()>,
     },
@@ -462,7 +462,7 @@ impl PlaybackUi {
 }
 
 /// The screen's track read against the app's engine (`players.audio`).
-impl super::app::QuillApp {
+impl super::app::OxiApp {
     pub(super) fn held_paused(&self) -> bool {
         self.playback.held_paused(&self.players.audio)
     }
@@ -485,9 +485,9 @@ impl super::app::QuillApp {
 /// stop playing.
 impl super::on_screen::Farewell for PlaybackUi {
     fn farewell(
-        app: &mut super::app::QuillApp,
+        app: &mut super::app::OxiApp,
         _: &mut Window,
-        cx: &mut Context<super::app::QuillApp>,
+        cx: &mut Context<super::app::OxiApp>,
     ) {
         app.close_player(cx);
         app.stop_sticker_playback();
@@ -499,7 +499,7 @@ mod tests {
     use super::{ActiveTrack, PlaybackUi, Track};
     use crate::ui::audio::engine::test_support::{RATE, device, pull, track};
     use crate::ui::audio::{AudioEngine, EngineView, SharedOutput, Simulation};
-    use quill::ids::MessageId;
+    use oxi::ids::MessageId;
     use std::path::Path;
 
     fn ui_without_output() -> (PlaybackUi, AudioEngine) {

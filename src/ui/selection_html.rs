@@ -1,18 +1,18 @@
 //! "Save as HTML" in the selection bar (`parity:menu-save-selection-html`):
 //! with exactly one rich message selected, save it as a web page with its
 //! media (tdesktop `Iv::AddSaveRichMessageHtmlAction`, offered in the
-//! menu over a selection; Quill's selection actions live in the bar). The
-//! export itself runs off the main thread (`quill::rich_html`); the poll
+//! menu over a selection; Oxiplane's selection actions live in the bar). The
+//! export itself runs off the main thread (`oxi::rich_html`); the poll
 //! loop reports how it ended with a toast that reveals the saved page.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::rich_html::RichHtmlOutcome;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::rich_html::RichHtmlOutcome;
 use std::path::{Path, PathBuf};
 
 /// Where "Save as HTML" stands in a chat: idle, or waiting for the folder
@@ -25,15 +25,15 @@ pub(super) enum HtmlSave {
     Picking(Task<()>),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The message "Save as HTML" would save, while the selection allows
-    /// it ([`quill::rich_html::selection_target`]).
+    /// it ([`oxi::rich_html::selection_target`]).
     pub(super) fn selection_html_target(&self, chat_id: ChatId) -> Option<MessageId> {
         if !self.selecting_in(chat_id) {
             return None;
         }
         let draft = self.forward_draft()?;
-        quill::rich_html::selection_target(self.session()?, chat_id, &draft.message_ids)
+        oxi::rich_html::selection_target(self.session()?, chat_id, &draft.message_ids)
     }
 
     /// The bar's "Save as HTML" button.
@@ -66,9 +66,9 @@ impl QuillApp {
         if matches!(self.chat_ui.html_save, HtmlSave::Picking(_)) {
             return;
         }
-        if !quill::file_prefs::current().ask_download_path {
+        if !oxi::file_prefs::current().ask_download_path {
             self.end_selection(window, cx);
-            let base = quill::media_viewer::downloads_dir();
+            let base = oxi::media_viewer::downloads_dir();
             self.start_rich_html(chat_id, message_id, base, cx);
             return;
         }
@@ -163,7 +163,7 @@ pub(super) fn rich_html_note(outcome: &RichHtmlOutcome) -> Option<StatusNote> {
 /// in the dialog is never mislabeled.
 fn saved_text(html: &Path) -> String {
     let base = html.parent().and_then(Path::parent);
-    let downloads = quill::media_viewer::downloads_dir();
+    let downloads = oxi::media_viewer::downloads_dir();
     let folder = match base {
         Some(base) if Some(base) != downloads.as_deref() => base
             .file_name()

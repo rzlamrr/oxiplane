@@ -11,14 +11,14 @@
 //! (`wallpaper_cache::Fit`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::bubble_theme::{OutgoingFill, note_history_area};
 use super::chrome::WallpaperSeat;
 use super::wallpaper_cache::{Slot, wallpaper_layer};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr_with};
-use quill::telegram::envelope::{Background, BackgroundFill, BackgroundType};
+use oxi::lang::{keys, tr_with};
+use oxi::telegram::envelope::{Background, BackgroundFill, BackgroundType};
 use std::path::PathBuf;
 
 /// What paints behind the message list.
@@ -168,7 +168,7 @@ pub(super) fn rotate(wallpaper: &Wallpaper) -> bool {
             return false;
         };
         let entry = map.entry(wallpaper.identity()).or_insert(0);
-        *entry = quill::wallpaper_raster::next_rotation(*entry);
+        *entry = oxi::wallpaper_raster::next_rotation(*entry);
         true
     })
 }
@@ -176,7 +176,7 @@ pub(super) fn rotate(wallpaper: &Wallpaper) -> bool {
 /// Whether a pattern paints its fill only through the pattern, black
 /// elsewhere (Telegram's negative intensity, `PatternMix::inverted`).
 pub(super) fn pattern_on_black(intensity: i32, inverted: bool) -> bool {
-    quill::wallpaper_raster::PatternMix::new(&[], intensity, inverted).inverted
+    oxi::wallpaper_raster::PatternMix::new(&[], intensity, inverted).inverted
 }
 
 fn fill_wallpaper(fill: &BackgroundFill) -> Wallpaper {
@@ -229,10 +229,10 @@ pub(super) fn background_wallpaper(
 /// Pick the wallpaper: the preset colour, or the Telegram one once it is
 /// available (until then, and with nothing chosen, the theme shows).
 pub(super) fn resolve_wallpaper(
-    source: quill::settings::WallpaperSource,
+    source: oxi::settings::WallpaperSource,
     telegram: Option<Wallpaper>,
 ) -> Option<Wallpaper> {
-    use quill::settings::WallpaperSource;
+    use oxi::settings::WallpaperSource;
     match source {
         WallpaperSource::Theme => None,
         WallpaperSource::Color(rgb) => Some(Wallpaper::Solid(rgb)),
@@ -254,7 +254,7 @@ pub(super) struct ChatLook {
 /// The wallpaper of a Telegram background, reading the photo / pattern file
 /// from the session's file cache.
 pub(super) fn session_wallpaper(
-    session: &quill::state::Session,
+    session: &oxi::state::Session,
     background: &Background,
 ) -> Option<Wallpaper> {
     let path = background
@@ -269,7 +269,7 @@ pub(super) fn session_wallpaper(
 /// thumbnail (never blurred, as in tdesktop's `BackgroundBox`), anything
 /// else as it paints in the chat.
 pub(super) fn thumbnail_wallpaper(
-    session: &quill::state::Session,
+    session: &oxi::state::Session,
     background: &Background,
 ) -> Option<Wallpaper> {
     if background.needs_image()
@@ -355,7 +355,7 @@ pub(super) fn history_backdrop<T: Styled + ParentElement>(
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Floating's wallpaper as a layer under the whole window, title strip
     /// included; `None` in Classic, where the history draws its own.
     pub(super) fn window_backdrop_layer(&self, cx: &Context<Self>) -> Option<AnyElement> {
@@ -525,7 +525,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{Wallpaper, background_wallpaper, resolve_wallpaper};
-    use quill::telegram::envelope::{Background, BackgroundFill, BackgroundType};
+    use oxi::telegram::envelope::{Background, BackgroundFill, BackgroundType};
 
     fn bg(kind: BackgroundType) -> Background {
         Background {
@@ -645,7 +645,7 @@ mod tests {
 
     #[test]
     fn telegram_wallpaper_wins_only_when_chosen_and_ready() {
-        use quill::settings::WallpaperSource as Source;
+        use oxi::settings::WallpaperSource as Source;
         let tg = Some(Wallpaper::Solid(7));
         assert_eq!(
             resolve_wallpaper(Source::Telegram, tg.clone()),

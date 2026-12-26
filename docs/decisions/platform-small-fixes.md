@@ -13,8 +13,8 @@ after the app id (`org.telegram.desktop.desktop`) with a matching `StartupWMClas
   Windows link fail with CVT1100 (duplicate RT_MANIFEST 1, Windows CI on `cursor/platform-small-fixes`),
   even with `/MANIFEST:NO`. Only the UTF-8 code page is missing; a follow-up can add it by patching
   the vendored gpui manifest rather than adding a second one.
-- **P5 desktop id.** `assets/quill.desktop` is now `assets/org.shinycake.quill.desktop` with
-  `StartupWMClass=org.shinycake.quill`, matching the window app_id. Package script, installer
+- **P5 desktop id.** `assets/quill.desktop` is now `assets/id.my.rzlamrr.oxi.desktop` with
+  `StartupWMClass=id.my.rzlamrr.oxi`, matching the window app_id. Package script, installer
   (`linux-install.sh`, keeps a hidden `NoDisplay` `quill.desktop` alias only where an old one existed,
   so a previously chosen `tg://` default keeps working), CI smoke grep, the runtime-written
   per-user entry (`link_handler.rs`, `parse_xdg_default` still treats the old name as ours), the

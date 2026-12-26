@@ -1,7 +1,7 @@
 //! Paging offsets in `td_call` answers. TDLib builds some from the last
 //! result (`searchMessages` packs the date, chat id and message id of the
 //! last match), so an offset passed through would name chats the agent may
-//! not see. Agents get an opaque token instead, which Quill maps back when
+//! not see. Agents get an opaque token instead, which Oxiplane maps back when
 //! it comes in as `offset`. A token is bound to the account, agent and method
 //! that got it, and refused for any other.
 
@@ -9,7 +9,7 @@ use serde_json::Value;
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
-const PREFIX: &str = "quill-offset:";
+const PREFIX: &str = "oxi-offset:";
 /// Tokens kept; older ones expire.
 const KEPT: usize = 512;
 
@@ -128,7 +128,7 @@ mod tests {
         let mut next = json!({"@type": "searchMessages", "offset": token});
         assert_eq!(reveal(&mut next, "a"), Ok(()));
         assert_eq!(next["offset"], json!("1761300000,-1001234567890,4567"));
-        let mut stale = json!({"offset": "quill-offset:999999"});
+        let mut stale = json!({"offset": "oxi-offset:999999"});
         assert!(reveal(&mut stale, "a").is_err());
         let mut end = json!({"next_offset": ""});
         hide(&mut end, "a");

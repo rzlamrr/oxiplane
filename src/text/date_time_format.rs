@@ -51,7 +51,7 @@ impl DatePartPrecision {
 }
 
 impl DateTimeFormat {
-    /// A received `formatting_type`. `None` for a type Quill does not know.
+    /// A received `formatting_type`. `None` for a type Oxiplane does not know.
     pub fn from_json(value: Option<&Value>) -> Option<Self> {
         let Some(value) = value.filter(|value| !value.is_null()) else {
             return Some(Self::Unset);

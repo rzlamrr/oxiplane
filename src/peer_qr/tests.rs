@@ -105,7 +105,7 @@ fn self_and_public_peers_are_eligible() {
 #[test]
 fn username_label_is_uppercase_with_at() {
     assert_eq!(username_label("durov"), "@DUROV");
-    assert_eq!(username_label("@Quill_App"), "@QUILL_APP");
+    assert_eq!(username_label("@Oxiplane_App"), "@OXI_APP");
 }
 
 #[test]
@@ -728,7 +728,7 @@ fn a_long_name_goes_on_two_lines_in_a_smaller_font() {
     use crate::peer_qr::layout::fit_username;
     let measure = |text: &str, size: f64| text.chars().count() as f64 * size * 0.6;
     let line = |size: f64| size * 1.2;
-    let short = fit_username("@QUILL", 252., 71., &measure, &line).unwrap();
+    let short = fit_username("@OXI", 252., 71., &measure, &line).unwrap();
     assert_eq!((short.size, short.lines.len()), (36., 1));
     let long = fit_username("@AVERYLONGUSERNAMEHERE", 252., 71., &measure, &line).unwrap();
     assert_eq!(long.lines.concat(), "@AVERYLONGUSERNAMEHERE");

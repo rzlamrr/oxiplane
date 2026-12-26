@@ -20,8 +20,8 @@
 
 use super::motion::Glide;
 use super::sidebar_reveal::{SLIDE_DURATION, ease_out_cubic};
-use quill::clock::Instant;
-use quill::state::InfoPanelTarget;
+use oxi::clock::Instant;
+use oxi::state::InfoPanelTarget;
 
 /// The panels in the side column.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -133,9 +133,9 @@ impl PanelReveal {
 mod tests {
     use super::{PanelReveal, PanelSet};
     use crate::ui::sidebar_reveal::SLIDE_DURATION;
-    use quill::clock::Instant;
-    use quill::earn::EarnPanel;
-    use quill::state::InfoPanelTarget;
+    use oxi::clock::Instant;
+    use oxi::earn::EarnPanel;
+    use oxi::state::InfoPanelTarget;
     use std::time::Duration;
 
     const HALF: Duration = Duration::from_millis(100);

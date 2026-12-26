@@ -3,7 +3,7 @@
 
 use super::status_note::{NoteKind, StatusNote};
 use super::toast_queue::ToastQueue;
-use quill::clock::Instant;
+use oxi::clock::Instant;
 
 /// The connection as the account on screen shows it: its status, the
 /// status note and the toasts, presence sync. A field of `OnScreen`; the
@@ -13,10 +13,10 @@ pub(crate) struct ConnectionUi {
     /// one's timer. Every note write names its kind through `set_note`, so
     /// a toast never depends on the words.
     pub(super) toasts: ToastQueue,
-    /// The last status note printed by `QUILL_TRACE_STATUS`.
+    /// The last status note printed by `OXI_TRACE_STATUS`.
     pub(super) status_traced: String,
     /// Batch 4: the last `online` value sent to TDLib.
-    pub(super) presence: quill::presence::PresenceSync,
+    pub(super) presence: oxi::presence::PresenceSync,
 }
 
 impl ConnectionUi {
@@ -38,10 +38,10 @@ impl ConnectionUi {
     /// the main window). Progress chatter ([`NoteKind::Silent`]) never
     /// replaces a note the toast still shows, so "pinned" or "sending"
     /// cannot wipe an unread failure; the toast's own timer clears that one.
-    /// Code in `src/ui` sets a note with [`QuillApp::set_note`], which
+    /// Code in `src/ui` sets a note with [`OxiApp::set_note`], which
     /// names the window from the [`Asker`](super::chat_window::dialog_hosts::Asker);
     /// `scripts/note_hosts.py` keeps the other callers of this one listed.
-    /// [`QuillApp::set_note`], for code that holds other parts of the app
+    /// [`OxiApp::set_note`], for code that holds other parts of the app
     /// borrowed (the client): `windows` is the app's, whose Asker names
     /// the window.
     pub(super) fn set_note_for(
@@ -52,7 +52,7 @@ impl ConnectionUi {
         self.set_note_in(windows.asking_window_or_last_press(), note);
     }
 
-    pub(super) fn set_note_in(&mut self, host: Option<quill::ids::ChatId>, note: StatusNote) {
+    pub(super) fn set_note_in(&mut self, host: Option<oxi::ids::ChatId>, note: StatusNote) {
         self.toasts.set_note_in(note, host, Instant::now());
     }
 
@@ -84,7 +84,7 @@ impl ConnectionUi {
     }
 }
 
-impl super::app::QuillApp {
+impl super::app::OxiApp {
     /// Replaces the current note ([`ConnectionUi::set_note_in`]). Its toast
     /// shows in the window that asked for what runs now, as a box does
     /// ([`Self::asking_window_or_last_press`]): the window of the press,
@@ -99,7 +99,7 @@ impl super::app::QuillApp {
 
 /// Counts the clients put on screen, so a "connection closed" note of an
 /// older one stops, and owns the poll loop of the one on screen. The
-/// process's: a `QuillApp` field (`connect`), replaced by `start_connection`
+/// process's: a `OxiApp` field (`connect`), replaced by `start_connection`
 /// and `adopt_live`.
 pub(crate) struct ConnectGeneration {
     pub(super) generation: u64,
@@ -152,9 +152,9 @@ impl ConnectGeneration {
 /// restart or account switch (a new bridge) needs no flag reset.
 pub(super) fn auth_for_bridge(
     bridge_stopped: bool,
-    session_auth: quill::telegram::envelope::AuthorizationState,
-) -> quill::telegram::envelope::AuthorizationState {
-    use quill::telegram::envelope::AuthorizationState;
+    session_auth: oxi::telegram::envelope::AuthorizationState,
+) -> oxi::telegram::envelope::AuthorizationState {
+    use oxi::telegram::envelope::AuthorizationState;
     if bridge_stopped {
         AuthorizationState::Closed
     } else {
@@ -165,7 +165,7 @@ pub(super) fn auth_for_bridge(
 #[cfg(test)]
 mod tests {
     use super::{ConnectGeneration, ConnectionUi, StatusNote, auth_for_bridge};
-    use quill::telegram::envelope::AuthorizationState;
+    use oxi::telegram::envelope::AuthorizationState;
 
     #[test]
     fn a_stopped_bridge_shows_closed_and_a_fresh_one_shows_the_session() {
@@ -219,7 +219,7 @@ mod tests {
     fn a_finished_toast_frees_the_note() {
         let mut c = connection();
         c.set_note_in(None, StatusNote::error("Couldn't send"));
-        c.advance_toasts(quill::clock::Instant::now() + std::time::Duration::from_secs(7));
+        c.advance_toasts(oxi::clock::Instant::now() + std::time::Duration::from_secs(7));
         assert!(c.note().is_empty());
         c.set_note_in(None, StatusNote::silent("sending…"));
         assert_eq!(c.status_note(), "sending…");

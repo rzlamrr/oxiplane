@@ -1,6 +1,6 @@
 //! One window's passcode field on the lock screen.
 //!
-//! Every Quill window shows the lock screen while locked, each with a field
+//! Every Oxiplane window shows the lock screen while locked, each with a field
 //! of its own (tdesktop builds a `PasscodeLockWidget` per window in
 //! `Window::Controller::setupPasscodeLock`). A text field keeps the
 //! geometry of its last paint, so one field painted in two windows of
@@ -11,13 +11,13 @@
 //! in `PasscodeUi::lock`, a chat window's in its slot, swapped in with the
 //! rest of the window's state.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// What the window does with its field at its next frame
-/// (`QuillApp::passcode_frame`).
+/// (`OxiApp::passcode_frame`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum FieldTask {
     #[default]
@@ -44,7 +44,7 @@ impl LockField {
     /// A field for the window `window`; Enter submits it from that
     /// window. `locked`: the app starts locked, so the field takes the
     /// focus at the first frame.
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<QuillApp>, locked: bool) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<OxiApp>, locked: bool) -> Self {
         let input = cx.new(|cx| {
             InputState::new(window, cx)
                 .masked(true)

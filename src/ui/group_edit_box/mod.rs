@@ -2,10 +2,10 @@
 //! with its sources menu, the name and the description, then the manage
 //! rows, and Save. Save sends the title and the description when they
 //! differ from what TDLib last reported, then the chosen photo
-//! (`quill::group_info_edit`); the box stays open, saving, until TDLib
+//! (`oxi::group_info_edit`); the box stays open, saving, until TDLib
 //! answers the text edits, and shows an error under the field that failed.
 //! The box state is derived: a box whose save went through is gone
-//! (`QuillApp::group_edit_box`).
+//! (`OxiApp::group_edit_box`).
 #![deny(clippy::indexing_slicing)]
 
 mod extras;
@@ -16,9 +16,9 @@ pub(in crate::ui) mod photo;
 mod title_emoji;
 mod toggles;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::profile_photo_sources::{ChosenPhoto, PhotoSources};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::button::*;
@@ -27,15 +27,15 @@ use gpui_kit::component::form::{field, v_form};
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::group_info_edit::{
+use oxi::group_info_edit::{
     DESCRIPTION_MAX, GroupInfoFields, GroupInfoInvalid, TITLE_MAX, plan_group_info_save,
 };
-use quill::group_manage::Signatures;
-use quill::group_type::{GroupTypeData, plan_group_type_save};
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{GroupInfoField, Session};
-use quill::telegram::envelope::ChatKind;
+use oxi::group_manage::Signatures;
+use oxi::group_type::{GroupTypeData, plan_group_type_save};
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{GroupInfoField, Session};
+use oxi::telegram::envelope::ChatKind;
 
 /// The description shows three lines and grows to eight.
 const DESCRIPTION_ROWS: (usize, usize) = (3, 8);
@@ -225,7 +225,7 @@ impl GroupEditBox {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The open Edit box; one whose save went through counts as closed.
     pub(crate) fn group_edit_box(&self) -> Option<&GroupEditBox> {
         let edit = self.admin.group_edit_box.as_ref()?;
@@ -606,13 +606,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_group_edit_box_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GroupEditBox, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GroupEditBox, |this, _, cx| {
                 this.close_group_edit_box(cx);
             });
         let save_app = app.clone();
@@ -693,7 +693,7 @@ crate::ui::shell::register_dialogs! {
     GroupEditBox => DialogSpec::new(
         7700,
         |app| app.group_edit_box().is_some(),
-        QuillApp::build_group_edit_box_dialog,
+        OxiApp::build_group_edit_box_dialog,
     )
     .close(|app, _, cx| app.close_group_edit_box(cx)),
 }

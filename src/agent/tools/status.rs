@@ -1,4 +1,4 @@
-//! `quill_status`: where an agent starts.
+//! `oxi_status`: where an agent starts.
 
 use super::messages::user_name;
 use super::{Ctx, ToolError, ToolOutput};
@@ -8,7 +8,7 @@ use crate::agent::ui_driver::policy;
 use serde_json::{Value, json};
 use std::time::Duration;
 
-/// How long `quill_status` waits for the window to say what state it is in.
+/// How long `oxi_status` waits for the window to say what state it is in.
 const WINDOW_WAIT: Duration = Duration::from_millis(1500);
 
 /// The main window's state as the UI reads it (`UiCommand::State`, the
@@ -68,7 +68,7 @@ pub fn run(_args: &Value) -> Result<ToolOutput, ToolError> {
     } else if screen_reader {
         "UI driver: held. A screen reader is on, so the UI tools refuse until the user turns it off; use the chat tools meanwhile.\n"
     } else if paused {
-        "UI driver: paused. The user took control of Oxiplane's window and it stays paused, across reconnects, until they press \"Let it continue\" in Oxiplane; wait, then check quill_status again.\n"
+        "UI driver: paused. The user took control of Oxiplane's window and it stays paused, across reconnects, until they press \"Let it continue\" in Oxiplane; wait, then check oxi_status again.\n"
     } else {
         "UI driver: on (read_ui_tree, take_screenshot, click_element, type_text, press_keys, scroll_view, hover_element, open_menu). \
 Screenshots: one a second and 20 a minute, cut to your grants like the tree.\n"
@@ -91,8 +91,8 @@ Screenshots: one a second and 20 a minute, cut to your grants like the tree.\n"
     Ok(ToolOutput {
         text,
         data: json!({
-            "quill_version": crate::version::APP,
-            // How to run Quill from a terminal: its full path, and the
+            "oxi_version": crate::version::APP,
+            // How to run Oxiplane from a terminal: its full path, and the
             // short command once the user installed it.
             "command_line": command_data,
             "account": {

@@ -7,25 +7,25 @@
 
 use super::account_state::OpenNotice;
 use super::ai_compose::marked_link;
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr, tr_with};
-use quill::state::{
+use oxi::lang::{Key, keys, tr, tr_with};
+use oxi::state::{
     age_verification_about, age_verification_bot_url, freeze_deadline_label, live_left_label,
     live_strip_label, speech_trial_reset_label, speech_trial_toast,
 };
-use quill::telegram::envelope::SpeechTrialUpdate;
+use oxi::telegram::envelope::SpeechTrialUpdate;
 
 /// The free-transcription quota last seen, so a change can toast once.
 /// Each account has its own quota: the value is the account's that set it
 /// (`OwnedBy`), and the first one seen after a switch is only recorded, so
 /// switching between two accounts toasts nothing.
 #[derive(Default)]
-struct SpeechTrialSeen(quill::ids::OwnedBy<Option<SpeechTrialUpdate>>);
+struct SpeechTrialSeen(oxi::ids::OwnedBy<Option<SpeechTrialUpdate>>);
 
 impl Global for SpeechTrialSeen {}
 
@@ -38,7 +38,7 @@ const FROZEN_ROWS: [(Key, Key); 2] = [
     (keys::Q_LEFTOVERS_READ_ONLY_MODE, keys::FROZEN_TEXT2),
 ];
 
-impl QuillApp {
+impl OxiApp {
     /// Toast the free transcription quota when a transcription changed it,
     /// as tdesktop does; nothing is shown under the voice rows.
     pub(super) fn sync_speech_trial_hint(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -57,7 +57,7 @@ impl QuillApp {
             return;
         }
         *seen = Some(trial);
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         let Some(text) = speech_trial_toast(previous, trial, premium, now) else {
             return;
         };
@@ -74,7 +74,7 @@ impl QuillApp {
             tr(keys::SETTINGS_PRIVACY_PREMIUM_LINK),
         );
         let toast = Self::marked_toast("speech-trial-toast", marked, cx, |this, _, cx| {
-            this.open_premium_at(quill::premium_hub::PremiumFeature::VoiceRecognition, cx);
+            this.open_premium_at(oxi::premium_hub::PremiumFeature::VoiceRecognition, cx);
         });
         cx.defer_in(window, move |_, window, cx| {
             window.push_notification(toast, cx);
@@ -126,7 +126,7 @@ impl QuillApp {
     /// One strip while a live location of ours is running: where, how
     /// long is left, whether someone looked, and Stop.
     pub(crate) fn live_share_strip(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         self.session()?.sync.live_shares_at(now).next()?;
         self.live_share_strip_body(cx)
     }
@@ -138,7 +138,7 @@ impl QuillApp {
     #[inline(never)]
     fn live_share_strip_body(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let session = self.session()?;
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         let shares: Vec<_> = session.sync.live_shares_at(now).copied().collect();
         if shares.is_empty() {
             return None;
@@ -233,7 +233,7 @@ impl QuillApp {
                 false,
             );
         };
-        let deadline = freeze_deadline_label(&info, quill::local_time::now_unix());
+        let deadline = freeze_deadline_label(&info, oxi::local_time::now_unix());
         let appeal = tr_with(
             keys::Q_OPS_APPEAL_VIA_SPAMBOT_BEFORE_OR,
             &[("deadline", &deadline.to_string())],
@@ -358,7 +358,7 @@ impl QuillApp {
         let needs_verification = self
             .session()
             .is_some_and(|s| s.sync.age_verification.is_some());
-        if quill::state::age_gate_blocks(
+        if oxi::state::age_gate_blocks(
             on,
             needs_verification,
             self.session().is_some_and(|s| s.sync.age_check_started()),

@@ -2,12 +2,12 @@
 
 use super::*;
 use crate::ui::widget_bubble::{time_over_widget, widget_width};
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 pub(in crate::ui) fn session_history_row(
     message: &HistoryMessage,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     // kit Phase 4: per-row chrome (sender header / outbox receipt /
     // avatar) computed at row-build time so the virtualized row doesn't
@@ -17,8 +17,8 @@ pub(in crate::ui) fn session_history_row(
     sender_status: Option<AnyElement>,
     receipt: OutboxReceiptView,
     sender_avatar: Option<SenderAvatar>,
-    reply_header: Option<quill::state::ReplyHeader>,
-    forward_header: Option<quill::state::ForwardHeader>,
+    reply_header: Option<oxi::state::ReplyHeader>,
+    forward_header: Option<oxi::state::ForwardHeader>,
     via_bot: Option<String>,
     // Seek-bar view for audio/voice rows (`None` for other content).
     seek_bar: Option<SeekBarView>,
@@ -32,7 +32,7 @@ pub(in crate::ui) fn session_history_row(
     animated_emoji: HashMap<i64, super::super::sticker_player::StickerView>,
     // The row's clip playing inline (muted autoplay), if any.
     inline: Option<super::super::inline_video::InlineFrame>,
-    // A widget message's card (`QuillApp::widget_bubble`).
+    // A widget message's card (`OxiApp::widget_bubble`).
     widget: Option<crate::ui::widget_bubble::WidgetCard>,
     revealed: &crate::ui::message_text::revealed::Revealed,
     // Phase B4: whether the row's chat is a secret chat — selects the
@@ -49,7 +49,7 @@ pub(in crate::ui) fn session_history_row(
     reveal: Option<crate::ui::text_reveal::TextReveal>, // `bot_stream`
     can_preview: bool,
     reaction_art: &super::reaction_chip_art::ReactionChipArt,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     // Stickers, dice, round video messages and emoji-only messages (the ones
     // drawn big) stand on their own, without a bubble, as in Telegram
@@ -108,7 +108,7 @@ pub(in crate::ui) fn session_history_row(
     {
         return super::super::chat_wide_ui::wide_column(
             wide,
-            QuillApp::group_call_invitation_row(message, *is_active, *was_missed, session, cx),
+            OxiApp::group_call_invitation_row(message, *is_active, *was_missed, session, cx),
         );
     }
     let on_fill = message.is_outgoing && !look.plain;
@@ -150,7 +150,7 @@ pub(in crate::ui) fn session_history_row(
         session
             .fast_button_target(message.chat_id)
             .is_some_and(|target| {
-                target.message_id == message.id && quill::fast_buttons::is_enabled(target.bot_id)
+                target.message_id == message.id && oxi::fast_buttons::is_enabled(target.bot_id)
             })
     });
     let keyboard = inline_keyboard(message, fast_buttons, session, cx);
@@ -163,7 +163,7 @@ pub(in crate::ui) fn session_history_row(
         _ => false,
     };
     // A picture, video or GIF with nothing else in its bubble stands on its
-    // own, as in Telegram Desktop (`quill::media_bubble`).
+    // own, as in Telegram Desktop (`oxi::media_bubble`).
     // A widget keeps its bubble: the bubble's color is its page.
     let bubbleless = !look.plain
         && !matches!(message.content, MessageContent::Widget(_))
@@ -171,7 +171,7 @@ pub(in crate::ui) fn session_history_row(
             &message.content,
             message.ephemeral.as_ref(),
         ))
-        && !quill::media_bubble::MediaSurroundings {
+        && !oxi::media_bubble::MediaSurroundings {
             caption: has_caption,
             header: header.is_some(),
             sender_name: sender.is_some(),
@@ -213,7 +213,7 @@ pub(in crate::ui) fn session_history_row(
     let corners = if bubbleless {
         MediaCorners::bare(
             cx,
-            quill::chat_wide::has_right_layout(message.is_outgoing, look.wide),
+            oxi::chat_wide::has_right_layout(message.is_outgoing, look.wide),
             look.joined_above,
         )
     } else {
@@ -235,7 +235,7 @@ pub(in crate::ui) fn session_history_row(
             !caption_below && !badges && !has_chips,
         )
         .joined(
-            quill::chat_wide::has_right_layout(message.is_outgoing, look.wide),
+            oxi::chat_wide::has_right_layout(message.is_outgoing, look.wide),
             look.joined_above,
             look.ends_run,
         )
@@ -244,7 +244,7 @@ pub(in crate::ui) fn session_history_row(
     // A revealed spoiler is plain media from here on: it shows, opens and
     // plays like any other.
     let unveiled = media_revealed
-        .then(|| quill::media_spoiler::unveiled(covered_content))
+        .then(|| oxi::media_spoiler::unveiled(covered_content))
         .flatten();
     let content = unveiled.as_ref().unwrap_or(covered_content);
     let (frame_w, frame_h) = single_media_frame(content, caption_w, media_max).unwrap_or_default();
@@ -252,7 +252,7 @@ pub(in crate::ui) fn session_history_row(
         s.chats.get(&message.chat_id.0).is_some_and(|chat| {
             matches!(
                 chat.kind,
-                quill::telegram::envelope::ChatKind::Secret { .. }
+                oxi::telegram::envelope::ChatKind::Secret { .. }
             )
         })
     });
@@ -262,7 +262,7 @@ pub(in crate::ui) fn session_history_row(
             .transcript_fix(message.chat_id, message.id)
     });
     let extra_media = match content {
-        content if quill::media_spoiler::has_media_spoiler(content) => Some(spoiler_cover(
+        content if oxi::media_spoiler::has_media_spoiler(content) => Some(spoiler_cover(
             message.id.0 as u64,
             message.chat_id,
             message.id,
@@ -288,7 +288,7 @@ pub(in crate::ui) fn session_history_row(
                 cx,
             ))
         }
-        MessageContent::Document(doc) if quill::media_viewer::shows_as_photo(doc) => {
+        MessageContent::Document(doc) if oxi::media_viewer::shows_as_photo(doc) => {
             let gif = gif_play.filter(|_| animation_playing);
             Some(picture_file_attachment(message.id.0 as u64, doc, files, downloading, media_roots, (message.chat_id, message.id), (frame_w, frame_h), corners, gif, cx))
         }
@@ -319,7 +319,7 @@ pub(in crate::ui) fn session_history_row(
                 message.chat_id.0,
                 message.id.0,
                 // The effect plays toward the side the sticker faces.
-                quill::chat_wide::has_right_layout(message.is_outgoing, look.wide),
+                oxi::chat_wide::has_right_layout(message.is_outgoing, look.wide),
                 sticker_attachment(
                     message.id.0 as u64,
                     sticker,
@@ -433,7 +433,7 @@ pub(in crate::ui) fn session_history_row(
             location
                 .live
                 .is_some_and(|live| {
-                    live.can_stop_at(message.is_outgoing, quill::local_time::now_unix())
+                    live.can_stop_at(message.is_outgoing, oxi::local_time::now_unix())
                 })
                 .then_some((message.chat_id, message.id)),
             map_tile_path(session, &location.location, files, media_roots),
@@ -483,11 +483,11 @@ pub(in crate::ui) fn session_history_row(
                 .flex().flex_col().gap_2().p_3()
                 .child(div().id(("unsupported-message-label", message.id.0 as u64))
                     .role(Role::Label)
-                    .aria_label(tr(keys::Q_CHAT_QUILL_CANNOT_DISPLAY_THIS_MESSAGE))
-                    .child(tr(keys::Q_CHAT_QUILL_CANNOT_DISPLAY_THIS_MESSAGE)))
+                    .aria_label(tr(keys::Q_CHAT_OXI_CANNOT_DISPLAY_THIS_MESSAGE))
+                    .child(tr(keys::Q_CHAT_OXI_CANNOT_DISPLAY_THIS_MESSAGE)))
                 .child(Button::new(("unsupported-update", message.id.0 as u64))
-                    .label(tr(keys::Q_CHAT_GET_LATEST_QUILL))
-                    .on_click(cx.listener(|this, _, _, cx| this.open_link(quill::updater::RELEASES_URL, cx))))
+                    .label(tr(keys::Q_CHAT_GET_LATEST_OXI))
+                    .on_click(cx.listener(|this, _, _, cx| this.open_link(oxi::updater::RELEASES_URL, cx))))
                 .into_any_element(),
         ),
     };
@@ -551,14 +551,14 @@ pub(in crate::ui) fn session_history_row(
     // A message ending in a right-to-left line takes its time on a line of
     // its own (Telegram Desktop): that line ends at the bubble's left.
     let ends_rtl = match effective_content(&message.content, message.ephemeral.as_ref()) {
-        MessageContent::Text(text) => quill::text::last_line_is_rtl(&text.text),
-        MessageContent::Photo(photo) => quill::text::last_line_is_rtl(&photo.caption),
-        MessageContent::Document(doc) => quill::text::last_line_is_rtl(&doc.caption),
-        MessageContent::Animation(animation) => quill::text::last_line_is_rtl(&animation.caption),
-        MessageContent::Video(video) => quill::text::last_line_is_rtl(&video.caption),
-        MessageContent::VoiceNote(note) => quill::text::last_line_is_rtl(&note.caption),
-        MessageContent::Audio(audio) => quill::text::last_line_is_rtl(&audio.caption),
-        MessageContent::Widget(widget) => quill::text::last_line_is_rtl(&widget.caption),
+        MessageContent::Text(text) => oxi::text::last_line_is_rtl(&text.text),
+        MessageContent::Photo(photo) => oxi::text::last_line_is_rtl(&photo.caption),
+        MessageContent::Document(doc) => oxi::text::last_line_is_rtl(&doc.caption),
+        MessageContent::Animation(animation) => oxi::text::last_line_is_rtl(&animation.caption),
+        MessageContent::Video(video) => oxi::text::last_line_is_rtl(&video.caption),
+        MessageContent::VoiceNote(note) => oxi::text::last_line_is_rtl(&note.caption),
+        MessageContent::Audio(audio) => oxi::text::last_line_is_rtl(&audio.caption),
+        MessageContent::Widget(widget) => oxi::text::last_line_is_rtl(&widget.caption),
         _ => false,
     };
     let reserve_footer = tail_empty && message.date > 0 && !ends_rtl;

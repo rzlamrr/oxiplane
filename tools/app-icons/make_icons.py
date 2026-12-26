@@ -59,9 +59,9 @@ def main():
     mac.save(ICONS / "quill-1024-macos.png")
     for folder in (ICONS / "hicolor").iterdir():
         size = int(folder.name.split("x")[0])
-        full.resize((size, size), Image.LANCZOS).save(folder / "apps" / "quill.png")
-    full.save(ICONS / "Quill.ico", sizes=[(s, s) for s in ICO_SIZES])
-    mac.save(ICONS / "Quill.icns")
+        full.resize((size, size), Image.LANCZOS).save(folder / "apps" / "oxi.png")
+    full.save(ICONS / "Oxiplane.ico", sizes=[(s, s) for s in ICO_SIZES])
+    mac.save(ICONS / "Oxiplane.icns")
     (ICONS / "tray-64.rgba").write_bytes(full.resize((64, 64), Image.LANCZOS).tobytes())
     glyph = render(ICONS / "tray-template.svg").getchannel("A")
     (ICONS / "tray-template-64.a8").write_bytes(glyph.resize((64, 64), Image.LANCZOS).tobytes())

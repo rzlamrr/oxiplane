@@ -7,7 +7,7 @@
 //! Telegram Desktop's `platform/win/specific_win.cpp` uses, no elevation).
 //!
 //! Launch-minimized: tdesktop appends `-autostart` and hides the window only
-//! when its "start minimized" setting is on. Quill's equivalent is the
+//! when its "start minimized" setting is on. Oxiplane's equivalent is the
 //! persisted General "Start in tray" setting (read on every launch), so the
 //! Run value is just the quoted exe path on all platforms — no flag needed.
 //!
@@ -56,7 +56,7 @@ enum Platform {
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 /// Value name inside [`RUN_KEY`].
 #[cfg(any(windows, test))]
-const RUN_VALUE_NAME: &str = "Quill";
+const RUN_VALUE_NAME: &str = "Oxiplane";
 
 /// `Run` value data for `exe`: the path quoted so spaces survive.
 #[cfg(any(windows, test))]
@@ -91,9 +91,9 @@ fn autostart_path_with(home: &Path, xdg_config: Option<&str>, platform: Platform
                 .map(Path::new)
                 .filter(|dir| dir.is_absolute())
                 .map_or_else(|| home.join(".config"), Path::to_path_buf);
-            config.join("autostart/quill.desktop")
+            config.join("autostart/oxi.desktop")
         }
-        Platform::MacOs => home.join("Library/LaunchAgents/com.quill.app.plist"),
+        Platform::MacOs => home.join("Library/LaunchAgents/id.my.rzlamrr.oxi.plist"),
     }
 }
 
@@ -148,7 +148,7 @@ fn render_file(platform: Platform, exe: &Path) -> String {
                 "<plist version=\"1.0\">\n",
                 "<dict>\n",
                 "    <key>Label</key>\n",
-                "    <string>com.quill.app</string>\n",
+                "    <string>id.my.rzlamrr.oxi</string>\n",
                 "    <key>ProgramArguments</key>\n",
                 "    <array>\n",
                 "        <string>{}</string>\n",
@@ -276,7 +276,7 @@ mod tests {
     fn tmp_home() -> PathBuf {
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "quill-autostart-test-{}-{}",
+            "oxi-autostart-test-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));
@@ -289,53 +289,53 @@ mod tests {
     fn linux_paths_and_desktop_file() {
         let home = tmp_home();
         let path = autostart_path_in(&home, Platform::Linux);
-        assert_eq!(path, home.join(".config/autostart/quill.desktop"));
-        let exe = Path::new("/usr/bin/quill");
+        assert_eq!(path, home.join(".config/autostart/oxi.desktop"));
+        let exe = Path::new("/usr/bin/oxi");
         write_file(&path, Platform::Linux, exe).unwrap();
         let content = std::fs::read_to_string(&path).unwrap();
         assert!(content.contains("[Desktop Entry]"));
-        assert!(content.contains("Exec=/usr/bin/quill"));
+        assert!(content.contains("Exec=/usr/bin/oxi"));
         assert!(content.contains("Terminal=false"));
         let _ = std::fs::remove_dir_all(&home);
     }
 
     #[test]
     fn desktop_exec_quotes_paths_with_spaces_and_specials() {
-        assert_eq!(desktop_exec(Path::new("/usr/bin/quill")), "/usr/bin/quill");
+        assert_eq!(desktop_exec(Path::new("/usr/bin/oxi")), "/usr/bin/oxi");
         assert_eq!(
-            desktop_exec(Path::new("/opt/My Apps/quill")),
-            "\"/opt/My Apps/quill\""
+            desktop_exec(Path::new("/opt/My Apps/oxi")),
+            "\"/opt/My Apps/oxi\""
         );
         // `$` and `"` are escaped for Exec quoting, with the backslash
         // doubled for the desktop-file string syntax.
         assert_eq!(
-            desktop_exec(Path::new("/opt/a$b\"c/quill")),
-            "\"/opt/a\\\\$b\\\\\"c/quill\""
+            desktop_exec(Path::new("/opt/a$b\"c/oxi")),
+            "\"/opt/a\\\\$b\\\\\"c/oxi\""
         );
         // A literal percent must not read as a field code.
         assert_eq!(
-            desktop_exec(Path::new("/opt/100%/quill")),
-            "/opt/100%%/quill"
+            desktop_exec(Path::new("/opt/100%/oxi")),
+            "/opt/100%%/oxi"
         );
     }
 
     #[test]
     fn linux_file_with_spaced_exe_keeps_exec_on_one_line() {
-        let content = render_file(Platform::Linux, Path::new("/opt/My Apps/quill"));
+        let content = render_file(Platform::Linux, Path::new("/opt/My Apps/oxi"));
         let exec: Vec<&str> = content.lines().filter(|l| l.starts_with("Exec=")).collect();
-        assert_eq!(exec, vec!["Exec=\"/opt/My Apps/quill\""]);
+        assert_eq!(exec, vec!["Exec=\"/opt/My Apps/oxi\""]);
     }
 
     #[test]
     fn plist_escapes_xml_in_the_exe_path() {
-        let content = render_file(Platform::MacOs, Path::new("/Apps/R&D <x>/Quill"));
-        assert!(content.contains("<string>/Apps/R&amp;D &lt;x&gt;/Quill</string>"));
+        let content = render_file(Platform::MacOs, Path::new("/Apps/R&D <x>/Oxiplane"));
+        assert!(content.contains("<string>/Apps/R&amp;D &lt;x&gt;/Oxiplane</string>"));
     }
 
     #[test]
     fn atomic_write_replaces_content_and_leaves_no_temp_file() {
         let home = tmp_home();
-        let path = home.join(".config/autostart/quill.desktop");
+        let path = home.join(".config/autostart/oxi.desktop");
         write_atomic(&path, "old").unwrap();
         write_atomic(&path, "new content").unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "new content");
@@ -344,14 +344,14 @@ mod tests {
             .filter_map(Result::ok)
             .map(|e| e.file_name().to_string_lossy().into_owned())
             .collect();
-        assert_eq!(leftovers, vec!["quill.desktop".to_string()]);
+        assert_eq!(leftovers, vec!["oxi.desktop".to_string()]);
         let _ = std::fs::remove_dir_all(&home);
     }
 
     #[test]
     fn failed_write_keeps_the_previous_file_and_reports_io() {
         let home = tmp_home();
-        let path = home.join(".config/autostart/quill.desktop");
+        let path = home.join(".config/autostart/oxi.desktop");
         write_atomic(&path, "previous").unwrap();
         // Make the rename target a non-empty directory: the rename fails
         // after the temp file was written, so cleanup is exercised too.
@@ -384,22 +384,22 @@ mod tests {
     fn macos_paths_and_plist() {
         let home = tmp_home();
         let path = autostart_path_in(&home, Platform::MacOs);
-        assert_eq!(path, home.join("Library/LaunchAgents/com.quill.app.plist"));
-        let exe = Path::new("/Applications/Quill.app/Contents/MacOS/Quill");
+        assert_eq!(path, home.join("Library/LaunchAgents/id.my.rzlamrr.oxi.plist"));
+        let exe = Path::new("/Applications/Oxiplane.app/Contents/MacOS/Oxiplane");
         let content = render_file(Platform::MacOs, exe);
         assert!(content.contains("<key>RunAtLoad</key>"));
         assert!(content.contains("<true/>"));
-        assert!(content.contains("<string>/Applications/Quill.app/Contents/MacOS/Quill</string>"));
+        assert!(content.contains("<string>/Applications/Oxiplane.app/Contents/MacOS/Oxiplane</string>"));
         let _ = std::fs::remove_dir_all(&home);
     }
 
     #[test]
     fn windows_run_value_quotes_the_exe_path() {
         assert_eq!(RUN_KEY, r"Software\Microsoft\Windows\CurrentVersion\Run");
-        assert_eq!(RUN_VALUE_NAME, "Quill");
+        assert_eq!(RUN_VALUE_NAME, "Oxiplane");
         assert_eq!(
-            run_value(Path::new(r"C:\Program Files\Quill\quill.exe")),
-            r#""C:\Program Files\Quill\quill.exe""#
+            run_value(Path::new(r"C:\Program Files\Oxiplane\oxi.exe")),
+            r#""C:\Program Files\Oxiplane\oxi.exe""#
         );
     }
 
@@ -430,19 +430,19 @@ mod tests {
         let home = Path::new("/home/a");
         assert_eq!(
             autostart_path_with(home, Some("/cfg"), Platform::Linux),
-            Path::new("/cfg/autostart/quill.desktop")
+            Path::new("/cfg/autostart/oxi.desktop")
         );
         // Unset, empty and relative values fall back to ~/.config.
         for bad in [None, Some(""), Some("  "), Some("relative/cfg")] {
             assert_eq!(
                 autostart_path_with(home, bad, Platform::Linux),
-                Path::new("/home/a/.config/autostart/quill.desktop")
+                Path::new("/home/a/.config/autostart/oxi.desktop")
             );
         }
         // macOS ignores it.
         assert_eq!(
             autostart_path_with(home, Some("/cfg"), Platform::MacOs),
-            Path::new("/home/a/Library/LaunchAgents/com.quill.app.plist")
+            Path::new("/home/a/Library/LaunchAgents/id.my.rzlamrr.oxi.plist")
         );
     }
 

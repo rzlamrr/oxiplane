@@ -6,16 +6,16 @@
 use super::tests::{click, grant, new_app, pump, refused, settle, turn_on};
 use crate::ui::agent_driver_shot::{HIDDEN_FILL, raster};
 use crate::ui::agent_state::TEST_LOCK;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Bounds, Entity, Pixels, Quad, Rgba, TestAppContext, VisualTestContext};
-use quill::agent::grants::{self, Scope};
-use quill::agent::ui_driver::bridge::{self, BridgeError, Target, UiCommand, UiReply};
-use quill::agent::ui_driver::shot::{self, Shot, ShotOptions, ShotScope};
-use quill::agent::ui_driver::takeover::{self, FADE_IN};
-use quill::agent::ui_driver::tree::UiTree;
-use quill::agent::{access, activity};
-use quill::ids::AccountKey;
+use oxi::agent::grants::{self, Scope};
+use oxi::agent::ui_driver::bridge::{self, BridgeError, Target, UiCommand, UiReply};
+use oxi::agent::ui_driver::shot::{self, Shot, ShotOptions, ShotScope};
+use oxi::agent::ui_driver::takeover::{self, FADE_IN};
+use oxi::agent::ui_driver::tree::UiTree;
+use oxi::agent::{access, activity};
+use oxi::ids::AccountKey;
 use std::time::Duration;
 
 const FULL: ShotOptions = ShotOptions {
@@ -24,7 +24,7 @@ const FULL: ShotOptions = ShotOptions {
 
 /// File `command` with a screenshot and pump the window until answered.
 fn drive_shot(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     command: UiCommand,
     options: ShotOptions,
@@ -41,7 +41,7 @@ fn drive_shot(
 }
 
 fn take(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     options: ShotOptions,
 ) -> (UiTree, Shot) {
@@ -114,7 +114,7 @@ fn pixel_at(shot: &Shot, bounds: Bounds<f32>) -> [u8; 3] {
 
 #[gpui_kit::test]
 fn ungranted_rows_are_hidden_and_all_chats_shows_them(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -216,7 +216,7 @@ fn ungranted_rows_are_hidden_and_all_chats_shows_them(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_blocked_surface_gets_no_screenshot(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -252,7 +252,7 @@ fn a_blocked_surface_gets_no_screenshot(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn an_input_brings_back_a_screenshot_of_the_frame_after(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -300,7 +300,7 @@ fn an_input_brings_back_a_screenshot_of_the_frame_after(cx: &mut TestAppContext)
 
 #[gpui_kit::test]
 fn the_takeover_layer_is_not_in_a_screenshot(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -352,7 +352,7 @@ impl gpui_kit::Render for Rows {
         };
         div()
             .id("region")
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_CHAT)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_CHAT)
             .size_full()
             .bg(rgb(0xff_ffff))
             .child(row("chat=5", 0xff_0000))
@@ -365,8 +365,8 @@ impl gpui_kit::Render for Rows {
 #[gpui_kit::test]
 fn a_refused_row_under_a_drawn_container_is_covered(cx: &mut TestAppContext) {
     use gpui_kit::{PaintFilter, SharedString, px, rgb, size};
-    use quill::agent::ui_driver::redact;
-    use quill::agent::ui_driver::surface::DriverScope;
+    use oxi::agent::ui_driver::redact;
+    use oxi::agent::ui_driver::surface::DriverScope;
     let handle = cx.open_window(size(px(200.), px(100.)), |_, _| Rows);
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     let filter = PaintFilter {
@@ -511,9 +511,9 @@ fn drawn_within(bounds: Bounds<f32>) -> bool {
 #[gpui_kit::test]
 fn a_chat_menu_is_cut_with_its_row(cx: &mut TestAppContext) {
     use crate::ui::menu_states::ChatMenuState;
-    use quill::agent::ui_driver::redact::REGION_MENU;
-    use quill::ids::ChatId;
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    use oxi::agent::ui_driver::redact::REGION_MENU;
+    use oxi::ids::ChatId;
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -555,11 +555,11 @@ fn a_chat_menu_is_cut_with_its_row(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_secret_chat_peek_is_cut_with_all_chats_on(cx: &mut TestAppContext) {
     use crate::ui::chat_row::ChatPreviewState;
-    use quill::agent::ui_driver::redact::chat_tag;
-    use quill::ids::ChatId;
+    use oxi::agent::ui_driver::redact::chat_tag;
+    use oxi::ids::ChatId;
     // A secret chat's id (td/telegram/DialogId.h).
     const SECRET: i64 = -2_000_000_000_000 + 7;
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -662,7 +662,7 @@ impl gpui_kit::Render for TipRows {
         };
         div()
             .id("region")
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_CHAT)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_CHAT)
             .size_full()
             .bg(rgb(0xff_ffff))
             .child(row("chat=5", 0xff_0000))
@@ -676,8 +676,8 @@ impl gpui_kit::Render for TipRows {
 #[gpui_kit::test]
 fn a_tooltip_is_filtered_with_its_owner(cx: &mut TestAppContext) {
     use gpui_kit::{Modifiers, PaintFilter, SharedString, point, px, rgb, size};
-    use quill::agent::ui_driver::redact;
-    use quill::agent::ui_driver::surface::DriverScope;
+    use oxi::agent::ui_driver::redact;
+    use oxi::agent::ui_driver::surface::DriverScope;
     let handle = cx.open_window(size(px(200.), px(100.)), |_, _| TipRows);
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     let is_tip = |q: &Quad| {
@@ -762,7 +762,7 @@ fn encode_flattens_a_premultiplied_readback() {
 #[gpui_kit::test]
 fn no_screenshot_while_the_user_drags(cx: &mut TestAppContext) {
     use gpui_kit::{Modifiers, MouseButton, point, px};
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();

@@ -31,11 +31,11 @@ use super::backend_ffmpeg::{NV12_RETRY, nv12_allowed};
 use super::live_picture::render_image;
 use super::surface::gpui_color;
 use gpui_kit::{RenderImage, SurfaceDrawState, SurfaceFormat, SurfaceFrame};
-use quill::calls::live_video::convert::{
+use oxi::calls::live_video::convert::{
     I420, i420_to_nv12_packed, nv12_packed_len, nv12_packed_size,
 };
-use quill::clock::Instant;
-use quill::video_decode::{YuvColor, YuvMatrix, nv12_to_bgra};
+use oxi::clock::Instant;
+use oxi::video_decode::{YuvColor, YuvMatrix, nv12_to_bgra};
 use std::collections::VecDeque;
 use std::sync::Arc;
 
@@ -53,7 +53,7 @@ pub(super) const LIVE_COLOR: YuvColor = YuvColor {
 const POOL: usize = 4;
 
 /// Whether live frames become NV12 surface frames here: off macOS,
-/// unless `QUILL_LIVE_BGRA=1` (demo-capture builds) asks for images.
+/// unless `OXI_LIVE_BGRA=1` (demo-capture builds) asks for images.
 pub(super) fn nv12_live() -> bool {
     cfg!(not(target_os = "macos")) && !super::live_picture::bgra_only()
 }

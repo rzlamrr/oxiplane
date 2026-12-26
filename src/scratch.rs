@@ -1,6 +1,6 @@
 //! Scratch directories for tests that are removed when the test process exits.
 //!
-//! Tests used to build `temp_dir()/quill-<name>-<pid>` paths and never remove
+//! Tests used to build `temp_dir()/oxi-<name>-<pid>` paths and never remove
 //! them, so every run left a directory behind. Directories handed out here are
 //! recorded and deleted by an `atexit` hook, which also runs when a test fails
 //! or panics (libtest still exits through `exit`). A hard kill (SIGKILL) skips
@@ -171,14 +171,14 @@ pub fn process_dir(prefix: &str) -> PathBuf {
 /// Subfolders of the work root that the startup sweep empties of stale entries.
 #[cfg(not(any(test, feature = "test-support")))]
 const WORK_NAMES: [&str; 9] = [
-    "quill-send-photos",
-    "quill-edits",
-    "quill-video-edits",
-    "quill-profile-photo",
-    "quill-sticker-video",
-    "quill-editor-sticker",
-    "quill-story-editor",
-    "quill-send-previews",
+    "oxi-send-photos",
+    "oxi-edits",
+    "oxi-video-edits",
+    "oxi-profile-photo",
+    "oxi-sticker-video",
+    "oxi-editor-sticker",
+    "oxi-story-editor",
+    "oxi-send-previews",
     crate::oxi::resend::WORK_NAME,
 ];
 
@@ -189,7 +189,7 @@ pub const WORK_MAX_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 /// How deep the sweep looks for the newest change inside one entry.
 const SWEEP_DEPTH: u32 = 4;
 
-/// The per-user private folder under the temp dir that holds Quill's working
+/// The per-user private folder under the temp dir that holds Oxiplane's working
 /// files (edited photos, scaled copies, sticker clips). Owner-only (0700 on
 /// unix) and named after the user, so another local user on a shared `/tmp`
 /// can neither read it nor pre-create the name. Test builds return the temp
@@ -209,13 +209,13 @@ pub fn work_root() -> PathBuf {
 #[cfg(not(any(test, feature = "test-support")))]
 fn private_root() -> PathBuf {
     let tag = user_tag();
-    let first = format!("quill-work{tag}");
+    let first = format!("oxi-work{tag}");
     if let Some(root) = create_private_root(&first) {
         return root;
     }
     // Someone else owns the name (or it is unusable): take a private name
     // of our own for this run.
-    let second = format!("quill-work{tag}-{}", std::process::id());
+    let second = format!("oxi-work{tag}-{}", std::process::id());
     create_private_root(&second).unwrap_or_else(|| std::env::temp_dir().join(second))
 }
 
@@ -268,7 +268,7 @@ pub fn sweep_work_dirs_once() {
     {
         static SWEPT: std::sync::OnceLock<()> = std::sync::OnceLock::new();
         run_once(&SWEPT, || {
-            let _ = crate::thread_guard::spawn_guarded("quill-work-sweep", || {
+            let _ = crate::thread_guard::spawn_guarded("oxi-work-sweep", || {
                 sweep_stale(&work_root(), &WORK_NAMES, WORK_MAX_AGE, SystemTime::now());
             });
         });
@@ -363,23 +363,23 @@ mod tests {
 
     #[test]
     fn unique_dirs_differ_and_exist() {
-        let a = unique_dir("quill-scratch-test");
-        let b = unique_dir("quill-scratch-test");
+        let a = unique_dir("oxi-scratch-test");
+        let b = unique_dir("oxi-scratch-test");
         assert_ne!(a, b);
         assert!(a.is_dir() && b.is_dir());
     }
 
     #[test]
     fn process_dir_is_stable() {
-        let a = process_dir("quill-scratch-proc");
-        assert_eq!(a, process_dir("quill-scratch-proc"));
+        let a = process_dir("oxi-scratch-proc");
+        assert_eq!(a, process_dir("oxi-scratch-proc"));
         assert!(a.is_dir());
     }
 
     #[test]
     fn sweep_removes_only_entries_older_than_the_limit() {
-        let root = unique_dir("quill-sweep-age");
-        let folder = root.join("quill-edits");
+        let root = unique_dir("oxi-sweep-age");
+        let folder = root.join("oxi-edits");
         let nested = folder.join("clip");
         std::fs::create_dir_all(&nested).unwrap();
         let old = folder.join("old.png");
@@ -393,7 +393,7 @@ mod tests {
         set_age(&busy_old, DAY * 2);
         let removed = sweep_stale(
             &root,
-            &["quill-edits", "quill-missing"],
+            &["oxi-edits", "oxi-missing"],
             DAY,
             SystemTime::now(),
         );
@@ -417,35 +417,35 @@ mod tests {
 
     #[test]
     fn sweep_removes_a_wholly_stale_folder() {
-        let root = unique_dir("quill-sweep-tree");
-        let nested = root.join("quill-video-edits").join("job");
+        let root = unique_dir("oxi-sweep-tree");
+        let nested = root.join("oxi-video-edits").join("job");
         std::fs::create_dir_all(&nested).unwrap();
         let file = nested.join("out.mp4");
         std::fs::write(&file, b"x").unwrap();
         let later = SystemTime::now() + DAY * 2;
-        assert_eq!(sweep_stale(&root, &["quill-video-edits"], DAY, later), 1);
+        assert_eq!(sweep_stale(&root, &["oxi-video-edits"], DAY, later), 1);
         assert!(!nested.exists());
     }
 
     #[cfg(unix)]
     #[test]
     fn sweep_does_not_follow_a_symlinked_root_or_folder() {
-        let outside = unique_dir("quill-sweep-outside");
-        let victim = outside.join("quill-edits");
+        let outside = unique_dir("oxi-sweep-outside");
+        let victim = outside.join("oxi-edits");
         std::fs::create_dir_all(&victim).unwrap();
         let file = victim.join("keep.png");
         std::fs::write(&file, b"x").unwrap();
         let later = SystemTime::now() + DAY * 5;
 
-        let holder = unique_dir("quill-sweep-link");
+        let holder = unique_dir("oxi-sweep-link");
         let linked_root = holder.join("root");
         std::os::unix::fs::symlink(&outside, &linked_root).unwrap();
-        assert_eq!(sweep_stale(&linked_root, &["quill-edits"], DAY, later), 0);
+        assert_eq!(sweep_stale(&linked_root, &["oxi-edits"], DAY, later), 0);
 
         let real_root = holder.join("real");
         std::fs::create_dir_all(&real_root).unwrap();
-        std::os::unix::fs::symlink(&victim, real_root.join("quill-edits")).unwrap();
-        assert_eq!(sweep_stale(&real_root, &["quill-edits"], DAY, later), 0);
+        std::os::unix::fs::symlink(&victim, real_root.join("oxi-edits")).unwrap();
+        assert_eq!(sweep_stale(&real_root, &["oxi-edits"], DAY, later), 0);
         assert!(file.exists(), "nothing outside the tree is touched");
     }
 
@@ -453,11 +453,11 @@ mod tests {
     #[test]
     fn private_root_is_owner_only_and_replaces_a_planted_symlink() {
         use std::os::unix::fs::PermissionsExt;
-        let name = format!("quill-work-test-{}", std::process::id());
+        let name = format!("oxi-work-test-{}", std::process::id());
         let path = std::env::temp_dir().join(&name);
         let _ = std::fs::remove_dir_all(&path);
         let _ = std::fs::remove_file(&path);
-        let target = unique_dir("quill-work-target");
+        let target = unique_dir("oxi-work-target");
         std::os::unix::fs::symlink(&target, &path).unwrap();
         let root = create_private_root(&name);
         assert_eq!(root.as_deref(), Some(path.as_path()));

@@ -3,12 +3,12 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use quill::lang::trn;
-use quill::state::{
+use oxi::lang::trn;
+use oxi::state::{
     AdminRightsChange, CommunityError, CommunityOutcome, DEFAULT_COMMUNITY_PEERS_MAX,
 };
 
-impl QuillApp {
+impl OxiApp {
     /// The limit toast (`CommunityPeersLimitToast`), for the chat being
     /// added.
     fn community_limit_text(&self, chat_id: Option<i64>) -> String {

@@ -12,10 +12,10 @@
 # (docs/decisions/launch-cold-floor.md). ld marks such an executable
 # MH_WEAK_DEFINES.
 #
-# Usage: scripts/check-bundle-macho.sh [path/to/Quill.app]
+# Usage: scripts/check-bundle-macho.sh [path/to/Oxiplane.app]
 set -euo pipefail
 
-APP="${1:-dist/Quill.app}"
+APP="${1:-dist/Oxiplane.app}"
 [[ -d "$APP/Contents" ]] || { echo "error: $APP is not an app bundle" >&2; exit 2; }
 APP="$(cd "$APP" && pwd)"
 FW="$APP/Contents/Frameworks"

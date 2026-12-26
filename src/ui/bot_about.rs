@@ -2,12 +2,12 @@
 //! chat, as tdesktop's `AboutView::makeAboutBot` does.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::StyledExt;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::BotInfo;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::BotInfo;
 
 /// The text the intro shows, or `None` when the bot has no description.
 pub(super) fn bot_about_text(info: &BotInfo) -> Option<&str> {
@@ -15,11 +15,11 @@ pub(super) fn bot_about_text(info: &BotInfo) -> Option<&str> {
     (!text.is_empty()).then_some(text)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The intro card for an empty bot chat, when the bot has a description.
     pub(super) fn bot_about_intro(
         &mut self,
-        chat: Option<&quill::state::ChatSummary>,
+        chat: Option<&oxi::state::ChatSummary>,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let chat = chat?;
@@ -48,7 +48,7 @@ impl QuillApp {
         let picture_path = picture.and_then(|(file_id, _)| {
             let roots = self.media_display_roots();
             let file = session.media.files.get(&file_id.0)?.usable_path()?;
-            quill::local_path::sandboxed_display_path(file, &roots).map(|path| path.to_path_buf())
+            oxi::local_path::sandboxed_display_path(file, &roots).map(|path| path.to_path_buf())
         });
         let bubble = super::chat_palette::with_palette(self.history.palette.get(), false, || {
             super::chat_theme::bg_bubble_incoming()
@@ -105,14 +105,14 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The description clip across the card's width: playing once local
     /// (the inline player downloads it like an autoplaying GIF), its
     /// thumbnail until then.
     fn about_clip(
         &mut self,
-        chat: quill::ids::ChatId,
-        animation: quill::telegram::envelope::AnimationContent,
+        chat: oxi::ids::ChatId,
+        animation: oxi::telegram::envelope::AnimationContent,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let dims = (animation.width, animation.height);
@@ -120,7 +120,7 @@ impl QuillApp {
             let roots = self.media_display_roots();
             let session = self.session()?;
             let file = session.media.files.get(&file_id.0)?.usable_path()?;
-            quill::local_path::sandboxed_display_path(file, &roots).map(|path| path.to_path_buf())
+            oxi::local_path::sandboxed_display_path(file, &roots).map(|path| path.to_path_buf())
         });
         if thumb.is_none()
             && let Some(file_id) = animation.thumb_file_id()
@@ -128,11 +128,11 @@ impl QuillApp {
         {
             let _ = live.driver.ensure_media_files(&[file_id]);
         }
-        let message = quill::state::HistoryMessage::local(
+        let message = oxi::state::HistoryMessage::local(
             chat,
             ABOUT_CLIP_ROW_ID,
             0,
-            quill::telegram::envelope::MessageContent::Animation(animation),
+            oxi::telegram::envelope::MessageContent::Animation(animation),
         );
         let still = about_picture(thumb.as_deref(), dims, cx);
         match self.inline_frame(&message, cx) {
@@ -205,7 +205,7 @@ fn about_frame((w, h): (i32, i32)) -> (Pixels, Pixels) {
 #[cfg(test)]
 mod tests {
     use super::bot_about_text;
-    use quill::telegram::envelope::BotInfo;
+    use oxi::telegram::envelope::BotInfo;
 
     #[test]
     fn shows_only_a_non_empty_description() {

@@ -176,7 +176,7 @@ pub fn parse_sequence(text: &str) -> Result<Vec<KeyChord>, String> {
     Ok(chords)
 }
 
-/// Chords that leave Quill, close its window or hide it, or paste the
+/// Chords that leave Oxiplane, close its window or hide it, or paste the
 /// user's clipboard (whatever is on it, into whatever has the focus):
 /// never pressed for an agent. Returns what the chord would do.
 pub fn forbidden(chord: &KeyChord) -> Option<&'static str> {

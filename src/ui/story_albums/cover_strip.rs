@@ -9,7 +9,7 @@ use super::*;
 use crate::ui::owned_image::OwnedImage;
 use crate::ui::stories_state::{ManageCall, ManageKind, PanelKind, ViewerPanel};
 use crate::ui::story_viewer::chrome;
-use quill::story_cover::{
+use oxi::story_cover::{
     STRIP_FRAMES, fraction_of, frame_times, time_at, time_label, timestamp_secs,
 };
 use std::cell::Cell;
@@ -87,7 +87,7 @@ impl CoverStage {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 9.5: toggle the cover picker for a video story.
     pub(in crate::ui) fn toggle_story_cover_edit(
         &mut self,
@@ -173,7 +173,7 @@ impl QuillApp {
         let probe = self.spawn_scoped(cx, async move |this, cx| {
             let probed = cx
                 .background_spawn(async move {
-                    quill::video_edit::probe_source(&probe_source).map(|info| info.duration_ms)
+                    oxi::video_edit::probe_source(&probe_source).map(|info| info.duration_ms)
                 })
                 .await;
             let duration_ms = probed.filter(|ms| *ms > 0).or(fallback_ms);
@@ -247,7 +247,7 @@ impl QuillApp {
                 let still = cx
                     .background_spawn(async move {
                         let path =
-                            quill::video_edit::render_strip_frame(&source, at, height).ok()?;
+                            oxi::video_edit::render_strip_frame(&source, at, height).ok()?;
                         let still = crate::ui::video_editor::load_still(&path);
                         let _ = std::fs::remove_file(path);
                         still
@@ -293,7 +293,7 @@ impl QuillApp {
         let task = self.spawn_scoped(cx, async move |this, cx| {
             let still = cx
                 .background_spawn(async move {
-                    let path = quill::video_edit::render_frame(&source, at, 0, false).ok()?;
+                    let path = oxi::video_edit::render_frame(&source, at, 0, false).ok()?;
                     let still = crate::ui::video_editor::load_still(&path);
                     let _ = std::fs::remove_file(path);
                     still

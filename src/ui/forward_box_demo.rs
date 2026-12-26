@@ -1,48 +1,48 @@
 //! Screenshot demo for the forward box (`forward_box`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
-impl QuillApp {
+impl OxiApp {
     /// Demo: the box over a chat list with Saved Messages, people (online,
     /// last seen, a bot), a group, a channel and right-to-left names; two
-    /// chats chosen. `QUILL_DEMO_FORWARD_BOX=empty` opens it with nothing
+    /// chats chosen. `OXI_DEMO_FORWARD_BOX=empty` opens it with nothing
     /// chosen.
     fn demo_ready_forward_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        use quill::composer::ForwardDraft;
-        use quill::ids::MessageId;
-        let glass_override = match std::env::var("QUILL_DEMO_GLASSINESS").as_deref() {
-            Ok("off") => Some(quill::glass::Material::Solid),
-            Ok(v) if !v.is_empty() => Some(quill::glass::Material::Glass),
+        use oxi::composer::ForwardDraft;
+        use oxi::ids::MessageId;
+        let glass_override = match std::env::var("OXI_DEMO_GLASSINESS").as_deref() {
+            Ok("off") => Some(oxi::glass::Material::Solid),
+            Ok(v) if !v.is_empty() => Some(oxi::glass::Material::Glass),
             _ => None,
         };
-        let compact = std::env::var("QUILL_DEMO_DENSITY").as_deref() == Ok("compact");
+        let compact = std::env::var("OXI_DEMO_DENSITY").as_deref() == Ok("compact");
         if glass_override.is_some() || compact {
             self.set_appearance(cx, |a| {
                 if let Some(material) = glass_override {
                     a.material = material;
                 }
                 if compact {
-                    a.density = quill::density::Density::Compact;
+                    a.density = oxi::density::Density::Compact;
                 }
             });
         }
         self.demo_seed_share_chats();
         if let Some(mut draft) =
-            ForwardDraft::from_message(ChatId(11), quill::ids::TopicId::None, MessageId(101), false)
+            ForwardDraft::from_message(ChatId(11), oxi::ids::TopicId::None, MessageId(101), false)
         {
-            draft.toggle(ChatId(11), quill::ids::TopicId::None, MessageId(102), false);
+            draft.toggle(ChatId(11), oxi::ids::TopicId::None, MessageId(102), false);
             self.share.forward = crate::ui::forward_stage::ForwardStage::Selecting(draft);
         }
         self.open_forward_picker(window, cx);
-        if let Ok(raw) = std::env::var("QUILL_DEMO_FORWARD_FOLDER")
+        if let Ok(raw) = std::env::var("OXI_DEMO_FORWARD_FOLDER")
             && let Ok(folder_id) = raw.parse::<i32>()
         {
             self.select_forward_folder(Some(folder_id), cx);
         }
-        if std::env::var("QUILL_DEMO_FORWARD_BOX").as_deref() != Ok("empty") {
+        if std::env::var("OXI_DEMO_FORWARD_BOX").as_deref() != Ok("empty") {
             self.share.toggle_tick(ChatId(61));
             self.share.toggle_tick(ChatId(63));
         }
@@ -60,8 +60,8 @@ impl QuillApp {
 
     /// Demo: "Reply in Another Chat" for a message of chat 11.
     fn demo_ready_reply_elsewhere(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        use quill::composer::ComposerReplyTo;
-        use quill::ids::MessageId;
+        use oxi::composer::ComposerReplyTo;
+        use oxi::ids::MessageId;
         self.demo_seed_share_chats();
         self.chat_ui
             .set_reply(Some(ComposerReplyTo::new(ChatId(11), MessageId(101))));
@@ -77,7 +77,7 @@ impl QuillApp {
         self.demo_ui
             .seq
             .store(session.last_seq, std::sync::atomic::Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         session.my_user_id = Some(99);
         let private = |id: i64| format!(r#"{{"@type":"chatTypePrivate","user_id":{id}}}"#);
@@ -148,7 +148,7 @@ impl QuillApp {
         }
         for json in jsons {
             if let Some(owned) =
-                quill::telegram::client::copy_and_parse(&json, &self.demo_ui.seq, &sink)
+                oxi::telegram::client::copy_and_parse(&json, &self.demo_ui.seq, &sink)
             {
                 session.apply(owned);
             }
@@ -161,15 +161,15 @@ crate::ui::screenshot_demo::register_demos![
         "ready-forward-box",
         "screenshot demo — forward box over the chat"
     )
-    .setup(QuillApp::demo_ready_forward_box),
+    .setup(OxiApp::demo_ready_forward_box),
     crate::ui::screenshot_demo::DemoSpec::chats(
         "ready-rtl-names",
         "screenshot demo — right-to-left names in lists"
     )
-    .setup(QuillApp::demo_ready_rtl_names),
+    .setup(OxiApp::demo_ready_rtl_names),
     crate::ui::screenshot_demo::DemoSpec::chats(
         "ready-reply-elsewhere",
         "screenshot demo — reply in another chat"
     )
-    .setup(QuillApp::demo_ready_reply_elsewhere),
+    .setup(OxiApp::demo_ready_reply_elsewhere),
 ];

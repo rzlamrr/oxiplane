@@ -1,32 +1,32 @@
 //! The emoji status selector and its "Set Status for..." box on a demo
-//! `QuillApp`: the cells and their order, a click, the right-click menu, the
+//! `OxiApp`: the cells and their order, a click, the right-click menu, the
 //! star that removes the status, the Premium gate and the box. The demo
 //! account takes a change the way TDLib would, so the status shows on the
 //! account.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::media_panel::{PanelCell, PanelRow};
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::{TestQueryExt, TestWindowExt};
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, point, px, size};
-use quill::emoji_status_selector::{MenuStatusAction, time_picker_values};
+use oxi::emoji_status_selector::{MenuStatusAction, time_picker_values};
 
-fn new_app(cx: &mut TestAppContext, premium: bool) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, premium: bool) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-emoji-status-account");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     app.update(&mut vcx, |app, _| {
@@ -44,14 +44,14 @@ fn frames(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn open_selector(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_selector(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.open_emoji_status_picker(window, cx)
     });
     frames(vcx);
 }
 
-fn my_status(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> i64 {
+fn my_status(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> i64 {
     app.read_with(vcx, |app, _| {
         let session = app.demo_session.as_ref().expect("demo session");
         session
@@ -71,7 +71,7 @@ fn click_label(vcx: &mut VisualTestContext, label: &str) {
     frames(vcx);
 }
 
-fn first_cells(app: &QuillApp) -> Vec<PanelCell> {
+fn first_cells(app: &OxiApp) -> Vec<PanelCell> {
     app.pickers
         .media_panel
         .rows
@@ -83,7 +83,7 @@ fn first_cells(app: &QuillApp) -> Vec<PanelCell> {
         .unwrap_or_default()
 }
 
-fn headers(app: &QuillApp) -> Vec<String> {
+fn headers(app: &OxiApp) -> Vec<String> {
     app.pickers
         .media_panel
         .rows
@@ -104,10 +104,10 @@ fn the_reaction_selector_replaces_the_status_selector(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     open_selector(&app, vcx);
     app.update_in(vcx, |app, window, cx| {
-        let chat = app.open_chat_id().unwrap_or(quill::ids::ChatId(11));
+        let chat = app.open_chat_id().unwrap_or(oxi::ids::ChatId(11));
         app.open_reaction_selector(
             chat,
-            quill::ids::MessageId(1),
+            oxi::ids::MessageId(1),
             point(px(10.), px(10.)),
             window,
             cx,
@@ -133,7 +133,7 @@ fn a_selector_over_the_gifs_tab_closes_the_gif_gate(cx: &mut TestAppContext) {
     use crate::ui::media_panel::PanelTab;
     let (app, mut vcx) = new_app(cx, true);
     let vcx = &mut vcx;
-    let gate = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let gate = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.session().is_some_and(|s| s.stickers.gifs.open)
         })
@@ -142,8 +142,8 @@ fn a_selector_over_the_gifs_tab_closes_the_gif_gate(cx: &mut TestAppContext) {
     assert!(gate(&app, vcx), "the GIFs tab opens the gate");
     app.update_in(vcx, |app, window, cx| {
         app.open_reaction_selector(
-            quill::ids::ChatId(11),
-            quill::ids::MessageId(1),
+            oxi::ids::ChatId(11),
+            oxi::ids::MessageId(1),
             point(px(10.), px(10.)),
             window,
             cx,
@@ -370,14 +370,14 @@ fn cancel_closes_the_box_without_a_change(cx: &mut TestAppContext) {
 }
 
 /// The note the toast shows now.
-fn note(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn note(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, _| {
         app.connection.toasts.note().text().to_string()
     })
 }
 
 /// The custom emoji `id`'s menu item, chosen as its click does.
-fn menu_pick(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: i64, item: &str) {
+fn menu_pick(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64, item: &str) {
     let action = app.read_with(vcx, |app, _| app.menu_status_action(Some(id)));
     let action = action.expect("a status item");
     let label = match action {

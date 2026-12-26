@@ -6,15 +6,15 @@
 
 use super::*;
 use crate::ui::image_decode::{self, READ_BYTES_LIMIT, Sniffed};
-use quill::lang::{keys, tr, tr_with};
-use quill::media_viewer::{collect_file_items, opens_as_picture};
-use quill::telegram::envelope::{DocumentContent, MessageContent};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::media_viewer::{collect_file_items, opens_as_picture};
+use oxi::telegram::envelope::{DocumentContent, MessageContent};
 use std::io::Read as _;
 use std::path::Path;
 
-impl QuillApp {
+impl OxiApp {
     /// Open a document a chat row shows: download it first, then the
-    /// viewer for a picture Quill can show, else another app.
+    /// viewer for a picture Oxiplane can show, else another app.
     pub(in crate::ui) fn open_document(
         &mut self,
         chat_id: ChatId,
@@ -68,8 +68,8 @@ impl QuillApp {
     pub(super) fn viewer_file_card(
         &self,
         item: &MediaViewerItem,
-        files: &quill::state::FileMap,
-        downloading: &quill::state::DownloadIntents,
+        files: &oxi::state::FileMap,
+        downloading: &oxi::state::DownloadIntents,
     ) -> Option<FileCard> {
         let file = files.get(&item.download_file_id.0);
         let size = file.map(ParsedFile::display_size).unwrap_or(0);
@@ -134,7 +134,7 @@ impl QuillApp {
 }
 
 /// tdesktop `CheckImageOpenInApp`: smaller than `kReadBytesLimit`, named
-/// or typed as a picture, and its first bytes are one Quill decodes. (The
+/// or typed as a picture, and its first bytes are one Oxiplane decodes. (The
 /// read is a few bytes of a local file, at a click.)
 fn picture_opens_in_app(path: &Path, doc: &DocumentContent) -> bool {
     if !opens_as_picture(&doc.file_name, &doc.mime_type) {
@@ -179,9 +179,9 @@ pub(super) struct FileCard {
 impl FileCard {
     pub(super) fn new(
         item: &MediaViewerItem,
-        files: &quill::state::FileMap,
-        downloading: &quill::state::DownloadIntents,
-        saves: Option<&quill::state::FolderSaves>,
+        files: &oxi::state::FileMap,
+        downloading: &oxi::state::DownloadIntents,
+        saves: Option<&oxi::state::FolderSaves>,
     ) -> Self {
         let file_id = item.download_file_id;
         let file = files.get(&file_id.0);
@@ -216,7 +216,7 @@ impl FileCard {
     /// The card: a file glyph, the name, the size or progress, and the
     /// actions. `view` runs them (no `cx` here, so the picture fallback
     /// can build it).
-    pub(super) fn render(self, view: WeakEntity<QuillApp>, can_preview: bool) -> AnyElement {
+    pub(super) fn render(self, view: WeakEntity<OxiApp>, can_preview: bool) -> AnyElement {
         let Self {
             row_id,
             file_id,
@@ -233,7 +233,7 @@ impl FileCard {
             _ => format_bytes(size),
         };
         let quick_look_view = view.clone();
-        let act = move |action: fn(&mut QuillApp, FileId, &mut Context<QuillApp>)| {
+        let act = move |action: fn(&mut OxiApp, FileId, &mut Context<OxiApp>)| {
             let view = view.clone();
             move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
                 let _ = view.update(cx, |this, cx| action(this, file_id, cx));

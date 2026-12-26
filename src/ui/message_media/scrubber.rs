@@ -11,7 +11,7 @@
 //! `MediaSlider`).
 //!
 //! The `SliderState` keeps its meaning: `Change` previews the time label,
-//! `Release` seeks (`QuillApp::on_seek_event`). The pure helpers below
+//! `Release` seeks (`OxiApp::on_seek_event`). The pure helpers below
 //! (pointer fraction, pixel edges, painted zones) are what the tests cover.
 #![deny(clippy::indexing_slicing)]
 
@@ -19,7 +19,7 @@ use crate::ui::history::bubble_width::{WAVEFORM_HEIGHT, waveform_bars};
 use gpui_kit::base::{Slider as BaseSlider, SliderIndicator, SliderTrack, Transition, transition};
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::*;
-use quill::bubble_layout::WAVEFORM_BAR;
+use oxi::bubble_layout::WAVEFORM_BAR;
 use std::rc::Rc;
 use std::time::Duration;
 

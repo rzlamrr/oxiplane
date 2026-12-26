@@ -3,14 +3,14 @@
 //! name color and reply icon (channels), profile color and profile icon,
 //! and the emoji status. Parts the chat has too few boosts for show their
 //! level ("Level N required") and Apply asks for boosts instead of sending,
-//! like tdesktop's `CheckBoostLevel`. Rules live in `quill::chat_appearance`.
+//! like tdesktop's `CheckBoostLevel`. Rules live in `oxi::chat_appearance`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::danger;
 use super::dialogs::GroupSettingsView;
 use super::pressable::{PressableDiv, action_row};
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -18,15 +18,15 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::chat_appearance::{
+use oxi::chat_appearance::{
     AppearanceRules, ApplyOutcome, ChatAppearanceDraft, ChatAppearanceKind, ChatAppearanceTab,
     FeatureLevels, name_color_level, profile_color_level,
 };
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::peer_color::{name_swatches, profile_swatches};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::peer_color::{name_swatches, profile_swatches};
+use oxi::telegram::envelope::ChatKind;
 
 /// The open box: the chat, the tab and the draft the swatches edit.
 pub(crate) struct ChatAppearanceDialog {
@@ -38,7 +38,7 @@ pub(crate) struct ChatAppearanceDialog {
     /// when it first shows up (a list's answer landed), not on every frame
     /// the box draws, and a list that stays the same length while its
     /// files change is still followed.
-    files_asked: std::collections::HashSet<quill::ids::FileId>,
+    files_asked: std::collections::HashSet<oxi::ids::FileId>,
 }
 
 /// Where Apply stands. Each request of the plan answers under its own id
@@ -64,7 +64,7 @@ pub(super) enum AppearanceStage {
     Failed(String),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The kind of chat, when it has an appearance at all.
     fn chat_appearance_kind(&self, chat_id: ChatId) -> Option<ChatAppearanceKind> {
         match self.session()?.chats.get(&chat_id.0)?.kind {
@@ -429,13 +429,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_chat_appearance_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ChatAppearance, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ChatAppearance, |this, _, cx| {
                 this.close_chat_appearance_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -515,7 +515,7 @@ impl QuillApp {
         grid_id: &'static str,
         ids: &[i64],
         selected: i64,
-        on_pick: impl Fn(&mut QuillApp, i64, &mut Context<QuillApp>) + Clone + 'static,
+        on_pick: impl Fn(&mut OxiApp, i64, &mut Context<OxiApp>) + Clone + 'static,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let tile = |on: bool| {
@@ -977,7 +977,7 @@ crate::ui::shell::register_dialogs! {
     ChatAppearance => DialogSpec::new(
         4890,
         |app| app.dialogs.chat_appearance_dialog.is_some(),
-        QuillApp::build_chat_appearance_dialog,
+        OxiApp::build_chat_appearance_dialog,
     )
     .close(|app, _, cx| app.close_chat_appearance_dialog(cx)),
 }

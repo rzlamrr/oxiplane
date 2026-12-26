@@ -6,11 +6,11 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::animated_emoji::{CUSTOM_FILE, CUSTOM_IDS, custom_sticker};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist, demo_thumb_png_path};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::telegram::client::copy_and_parse;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::atomic::Ordering;
 
 register_demos![
@@ -18,7 +18,7 @@ register_demos![
         "ready-rtl-text",
         "screenshot demo — Hebrew, Arabic and mixed messages with links, mentions and styles"
     )
-    .setup(QuillApp::demo_rtl_text)
+    .setup(OxiApp::demo_rtl_text)
     .timing(900, 2500)
 ];
 
@@ -101,13 +101,13 @@ fn message_json(id: i64, text: &str, outgoing: bool, entities: &[Entity]) -> Str
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_rtl_text(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         // The custom emoji's sticker file, shared with the animated-emoji demo.
         let path = demo_media_allowlist().join("demo-sticker-60.tgs");

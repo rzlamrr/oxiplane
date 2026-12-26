@@ -5,15 +5,15 @@
 //! tdesktop's "Advertiser info" submenu) and links to the ad platform.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::os_open::open_link_in;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::SponsoredMessage;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::SponsoredMessage;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -48,7 +48,7 @@ pub(super) fn advertiser_lines(sponsor_info: &str, additional_info: &str) -> Vec
     lines
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn open_sponsored_about(
         &mut self,
         message: &SponsoredMessage,
@@ -64,13 +64,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_sponsored_about_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::SponsoredAbout, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::SponsoredAbout, |this, _, cx| {
                 this.close_sponsored_about(cx);
             });
         app.update(cx, |this, cx| {
@@ -118,7 +118,7 @@ impl QuillApp {
                                 // tdesktop `ShowPremiumPreviewBox(NoAds)`.
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.open_premium_at(
-                                        quill::premium_hub::PremiumFeature::DisabledAds,
+                                        oxi::premium_hub::PremiumFeature::DisabledAds,
                                         cx,
                                     );
                                 })),
@@ -216,7 +216,7 @@ crate::ui::shell::register_dialogs! {
     SponsoredAbout => DialogSpec::new(
         7455,
         |app| app.message_ui.sponsored_about.is_some(),
-        QuillApp::build_sponsored_about_dialog,
+        OxiApp::build_sponsored_about_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.close_sponsored_about(cx)),

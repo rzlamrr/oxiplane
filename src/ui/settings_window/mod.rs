@@ -1,6 +1,6 @@
 //! The settings window: it covers the chat list and the chat while open,
 //! with the page list on the left and one page on the right. Pages come
-//! from `quill::settings_catalog`; under `NARROW` the list is a screen of
+//! from `oxi::settings_catalog`; under `NARROW` the list is a screen of
 //! its own and a page opens over it with a back arrow.
 #![deny(clippy::indexing_slicing)]
 
@@ -19,7 +19,8 @@ mod arrival;
 mod log_out;
 mod nav;
 mod notifications;
-mod oxi;
+#[path = "oxi.rs"]
+mod oxi_settings;
 mod oxi_filters;
 mod oxi_look;
 mod oxi_message_tools;
@@ -40,15 +41,15 @@ pub(in crate::ui) use view_scroll::ViewScroll;
 pub(in crate::ui) use views::VIEW_LAYER;
 
 use super::actions::{CancelSearch, OpenChatSearch, OpenSearch};
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::settings_catalog::Page;
-use quill::state::fetch::Fetch;
-use quill::telegram::requests_privacy::PrivacySettingKey;
+use oxi::settings_catalog::Page;
+use oxi::state::fetch::Fetch;
+use oxi::telegram::requests_privacy::PrivacySettingKey;
 
 /// Below this window width the page list and a page take turns.
 const NARROW: f32 = 720.;
@@ -73,14 +74,14 @@ impl SubPage {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the settings window, on `page` when given (else where it was).
     /// The one way Settings opens. Only the main window draws it, so from
     /// a chat window (its menu, a box it draws, a link in it) the page
     /// opens there, brought forward, not unseen behind the chat window.
     pub(super) fn open_settings(&mut self, page: Option<Page>, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Settings,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Settings,
         ) {
             return;
         }
@@ -95,7 +96,7 @@ impl QuillApp {
             self.switch_settings_page(page, cx);
         }
         // The next pass sends the grams balance probe, which waits for Settings.
-        quill::wake::UPDATES.poke();
+        oxi::wake::UPDATES.poke();
     }
 
     /// Open Settings on `page`, landed on the row `target` (a settings
@@ -107,8 +108,8 @@ impl QuillApp {
         target: &'static str,
         cx: &mut Context<Self>,
     ) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Settings,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Settings,
         ) {
             return;
         }
@@ -169,7 +170,7 @@ impl QuillApp {
             // page) goes: the next render makes a fresh one, which asks
             // this account's TDLib for its packs.
             Page::Language => self.leave_language_settings(),
-            Page::System => quill::link_handler::read_now(),
+            Page::System => oxi::link_handler::read_now(),
             Page::Calls => self.fetch_call_settings(),
             Page::Appearance => {
                 self.retry_failed_wallpapers();
@@ -241,7 +242,7 @@ impl QuillApp {
     /// switch now is.
     fn settings_page_shown(&self) -> Page {
         match self.settings.page().unwrap_or(Page::Account) {
-            page if page.shown(quill::agent::access::enabled()) => page,
+            page if page.shown(oxi::agent::access::enabled()) => page,
             _ => Page::Advanced,
         }
     }
@@ -267,7 +268,7 @@ impl QuillApp {
         if self.settings.page() == Some(Page::Oxi) {
             self.ensure_look_controls(window, cx);
         }
-        if self.settings.page() == Some(Page::AgentAccess) && quill::agent::access::enabled() {
+        if self.settings.page() == Some(Page::AgentAccess) && oxi::agent::access::enabled() {
             self.ensure_agent_page(window, cx);
         }
         let searching = self.settings_searching(window, cx);
@@ -359,7 +360,7 @@ impl QuillApp {
         let back = self.settings_back_shown(narrow);
         let title = match sub {
             Some(sub) => pages::sub_title(sub),
-            None => quill::lang::tr(page.title()),
+            None => oxi::lang::tr(page.title()),
         };
         let body = match sub {
             Some(sub) => self.settings_sub_body(sub, cx),
@@ -395,8 +396,8 @@ impl QuillApp {
                                         Button::new("settings-page-back")
                                             .icon(IconName::ArrowLeft)
                                             .ghost()
-                                            .accessibility_label(quill::lang::tr(
-                                                quill::lang::keys::Q_CHAT_BACK,
+                                            .accessibility_label(oxi::lang::tr(
+                                                oxi::lang::keys::Q_CHAT_BACK,
                                             ))
                                             .on_click(cx.listener(move |this, _, _, cx| {
                                                 this.settings_back(narrow, cx);
@@ -437,7 +438,7 @@ crate::ui::screenshot_demo::register_demos![
                     (3, "News", "Channels"),
                 ] {
                     session.chat_list.chat_folders.push(
-                        quill::telegram::envelope::ChatFolderInfo {
+                        oxi::telegram::envelope::ChatFolderInfo {
                             id,
                             name: name.into(),
                             icon_name: icon.into(),
@@ -467,7 +468,7 @@ crate::ui::screenshot_demo::register_demos![
     // App icon with Sunset chosen, landed on its row.
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-app-icon").setup(
         |app, _, cx| {
-            app.set_appearance(cx, |a| a.app_icon = quill::app_icon::AppIcon::Sunset);
+            app.set_appearance(cx, |a| a.app_icon = oxi::app_icon::AppIcon::Sunset);
             app.demo_settings(Page::Appearance, cx);
             app.settings.arrival = Some(Arrival::new(
                 "appearance.app_icon",
@@ -475,17 +476,17 @@ crate::ui::screenshot_demo::register_demos![
             ));
         }
     ),
-    // Glass effects on, landed on its tuning panel. QUILL_DEMO_GLASS_DIALS
+    // Glass effects on, landed on its tuning panel. OXI_DEMO_GLASS_DIALS
     // ("bend=120,frost=20", stored steps) moves dials off the shipped look.
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-glass-tuning").setup(
         |app, _, cx| {
             let tuning = crate::ui::glass::tuner::demo_dials(
-                std::env::var("QUILL_DEMO_GLASS_DIALS")
+                std::env::var("OXI_DEMO_GLASS_DIALS")
                     .as_deref()
                     .unwrap_or(""),
             );
             app.set_appearance(cx, |a| {
-                a.material = quill::glass::Material::Glass;
+                a.material = oxi::glass::Material::Glass;
                 a.glass_tuning = tuning;
             });
             app.demo_settings(Page::Appearance, cx);
@@ -521,11 +522,11 @@ crate::ui::screenshot_demo::register_demos![
     ),
 ];
 
-impl QuillApp {
+impl OxiApp {
     /// Screenshot demo: a long blocked-users list with the next page on its
     /// way (`ui/scroll_load.rs`).
     fn demo_blocked_users(&mut self) {
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
             self.demo_ui.sink.clone();
         let Some(session) = self.demo_session.as_mut() else {
             return;
@@ -540,7 +541,7 @@ impl QuillApp {
             let json = format!(
                 r#"{{"@type":"updateUser","user":{{"id":{id},"first_name":"{name}","last_name":"Blocked","type":{{"@type":"userTypeRegular"}}}}}}"#
             );
-            if let Some(owned) = quill::telegram::client::copy_and_parse(&json, &seq, &sink) {
+            if let Some(owned) = oxi::telegram::client::copy_and_parse(&json, &seq, &sink) {
                 session.apply(owned);
             }
             ids.push(id);
@@ -548,7 +549,7 @@ impl QuillApp {
         session.settings.blocked_total = 120;
         session.settings.blocked_senders = Fetch::Loading {
             stale: Some(ids),
-            request: quill::ids::RequestId(1),
+            request: oxi::ids::RequestId(1),
         };
         self.demo_ui.seq.store(
             seq.load(std::sync::atomic::Ordering::SeqCst),

@@ -4,24 +4,24 @@
 //! none) and "Reset to Default". Saved when the screen is left.
 
 use super::{Leave, StartPageDraft, View};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::business_info::BusinessInfo;
-use quill::business_start_page::StartPage;
-use quill::ids::FileId;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::state::StickerTab;
-use quill::telegram::envelope::StickerItem;
+use oxi::business_info::BusinessInfo;
+use oxi::business_start_page::StartPage;
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::state::StickerTab;
+use oxi::telegram::envelope::StickerItem;
 
 fn about() -> &'static str {
     tr(keys::CHAT_INTRO_ABOUT)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn new_start_page_draft(
         &self,
         saved: &BusinessInfo,
@@ -53,8 +53,8 @@ impl QuillApp {
     fn business_start_page_limits(&self) -> (usize, usize) {
         self.session().map_or(
             (
-                quill::business_start_page::TITLE_MAX,
-                quill::business_start_page::MESSAGE_MAX,
+                oxi::business_start_page::TITLE_MAX,
+                oxi::business_start_page::MESSAGE_MAX,
             ),
             |s| {
                 let extra = &s.settings.business_extra;

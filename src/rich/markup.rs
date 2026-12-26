@@ -336,7 +336,7 @@ fn markup_preview_text(text: &str) -> (String, Vec<TextEntity>) {
 
 /// M2: editor preview — `markup_to_blocks` with inline markup resolved to
 /// clean text + `TextEntity` spans. Paragraphs, headings and list items keep
-/// their styling; collapsible header/body render plain throughout Quill, so
+/// their styling; collapsible header/body render plain throughout Oxiplane, so
 /// their markers are stripped without entities. The send path is untouched:
 /// it re-parses markup itself via `block_rich_text`.
 pub fn preview_blocks(text: &str) -> Vec<RichBlock> {

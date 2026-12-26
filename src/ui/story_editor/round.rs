@@ -6,14 +6,14 @@
 
 use super::StoryEditor;
 use super::clips::{CutClip, cut_clip};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::recording_state::CaptureFor;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::Disableable;
 use gpui_kit::component::button::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::story_scene::{CANVAS_WIDTH, Item, ItemKind, Placement, SceneFile, VideoItem};
+use oxi::lang::{keys, tr};
+use oxi::story_scene::{CANVAS_WIDTH, Item, ItemKind, Placement, SceneFile, VideoItem};
 use std::path::PathBuf;
 
 /// tdesktop's round item: 43 % of the canvas wide, 16 dp from the right
@@ -70,7 +70,7 @@ impl StoryEditor {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A round video for the story is recording, or its camera opening.
     pub(super) fn story_round_recording(&self) -> bool {
         self.recording.purpose() == Some(CaptureFor::StoryEditor)

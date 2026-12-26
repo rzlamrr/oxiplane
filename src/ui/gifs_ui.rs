@@ -1,9 +1,9 @@
 //! The media panel's GIFs tab (tdesktop `GifsListWidget`): a search field
 //! that searches as you type, the saved or found GIFs in justified rows
 //! that play muted on loop, and a footer of sections (saved, trending and
-//! the search provider's emoji). The packing is `quill::gif_grid`.
+//! the search provider's emoji). The packing is `oxi::gif_grid`.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::GroupConfirmAction;
 use super::inline_players::Panel;
 use super::inline_video::InlineTile;
@@ -16,12 +16,12 @@ use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::gif_grid::{GIF_GRID_PADDING, layout_gifs};
-use quill::ids::{FileId, RequestId};
-use quill::inline_grid::{MEDIA_HEIGHT, Placed, SKIP, should_load_more};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::GifPanel;
-use quill::telegram::envelope::AnimationItem;
+use oxi::gif_grid::{GIF_GRID_PADDING, layout_gifs};
+use oxi::ids::{FileId, RequestId};
+use oxi::inline_grid::{MEDIA_HEIGHT, Placed, SKIP, should_load_more};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::GifPanel;
+use oxi::telegram::envelope::AnimationItem;
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -184,7 +184,7 @@ impl GifWanted {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The search field changed: an empty field shows the saved GIFs at
     /// once, text searches once typing pauses.
     pub(super) fn gif_search_typed(&mut self, cx: &mut Context<Self>) {

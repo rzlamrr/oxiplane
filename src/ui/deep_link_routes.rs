@@ -3,10 +3,10 @@
 //! (`deep_link_types::route`). The share chooser, the sticker set preview
 //! hand-off, the settings pages and the proxy confirmation.
 #![deny(clippy::indexing_slicing)]
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::links_state::PendingOpen;
 use super::navigation::NavigationAction;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::gift_market_state::OpeningFrom;
 use crate::ui::playback_state::MediaSeek;
@@ -15,10 +15,10 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::*;
-use quill::deep_link_types::{DeepLinkUi, SettingsTarget};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::DeepLinkAction;
+use oxi::deep_link_types::{DeepLinkUi, SettingsTarget};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::DeepLinkAction;
 use std::time::Duration;
 
 /// How many chats the share chooser lists.
@@ -74,7 +74,7 @@ pub(super) fn opens_in_main_window(ui: &DeepLinkUi) -> bool {
         )
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Render-time half of a `DeepLinkState::Ui` route (needs the `Window`).
     pub(super) fn run_deep_link_ui(
         &mut self,
@@ -126,15 +126,15 @@ impl QuillApp {
                 self.open_oauth_url(&url, cx);
             }
             DeepLinkUi::Settings(SettingsTarget::Passkeys) => {
-                self.open_settings(Some(quill::settings_catalog::Page::Privacy), cx);
+                self.open_settings(Some(oxi::settings_catalog::Page::Privacy), cx);
                 self.open_passkeys(cx);
             }
             DeepLinkUi::Settings(SettingsTarget::TwoStepVerification) => {
-                self.open_settings(Some(quill::settings_catalog::Page::Privacy), cx);
+                self.open_settings(Some(oxi::settings_catalog::Page::Privacy), cx);
                 self.open_twofa(cx);
             }
             DeepLinkUi::Settings(SettingsTarget::LoginEmail) => {
-                self.open_settings(Some(quill::settings_catalog::Page::Privacy), cx);
+                self.open_settings(Some(oxi::settings_catalog::Page::Privacy), cx);
                 self.open_twofa_login_email(window, cx);
             }
             DeepLinkUi::Settings(SettingsTarget::ChangePhone) => self.open_change_phone_dialog(cx),
@@ -163,7 +163,7 @@ impl QuillApp {
         let requested = self.live.as_mut().is_some_and(|live| {
             matches!(
                 live.driver.open_instant_view(url),
-                quill::connect::InstantViewOutcome::Requested
+                oxi::connect::InstantViewOutcome::Requested
             )
         });
         if requested {
@@ -235,11 +235,11 @@ impl QuillApp {
             let _ = this.update(cx, |this, _| this.playback.media_seek = MediaSeek::Idle);
         });
         self.playback.media_seek = MediaSeek::Seeking {
-            target: quill::ids::ChatMessage::new(chat_id, message_id),
+            target: oxi::ids::ChatMessage::new(chat_id, message_id),
             seconds,
             _give_up: give_up,
         };
-        quill::wake::UPDATES.poke();
+        oxi::wake::UPDATES.poke();
     }
 
     /// Seek a linked media timestamp once the message has loaded.
@@ -322,13 +322,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_deep_link_share_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::DeepLinkShare, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::DeepLinkShare, |this, _, cx| {
                 this.cancel_share_link(cx);
             });
         app.update(cx, |this, cx| {
@@ -408,7 +408,7 @@ crate::ui::shell::register_dialogs! {
     DeepLinkShare => DialogSpec::new(
         2900,
         |app| app.share.link_text.is_some(),
-        QuillApp::build_deep_link_share_dialog,
+        OxiApp::build_deep_link_share_dialog,
     )
     .per_window()
     .close(|app, _, cx| app.cancel_share_link(cx)),
@@ -417,7 +417,7 @@ crate::ui::shell::register_dialogs! {
 #[cfg(test)]
 mod routes_tests {
     use super::settings_action;
-    use quill::deep_link_types::SettingsTarget;
+    use oxi::deep_link_types::SettingsTarget;
 
     #[test]
     fn every_settings_target_names_its_page_or_the_list() {

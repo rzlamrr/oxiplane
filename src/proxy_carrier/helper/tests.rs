@@ -115,7 +115,7 @@ fn no_program_hosts_nothing() {
 
 #[test]
 fn a_helper_that_cannot_start_lets_tdlib_try_again() {
-    let (mut host, _) = host(Some("/definitely/not/quill-webview".into()));
+    let (mut host, _) = host(Some("/definitely/not/oxi-webview".into()));
     assert!(host.available());
     assert_eq!(host.open(&request(1)), Err(CarrierError::Terminated));
     assert!(host.available());

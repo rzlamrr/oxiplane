@@ -6,12 +6,12 @@
 //! checkout (`ui/invoice_checkout.rs`), not from the Stars balance.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::fill_muted;
 use super::gift_manage_ui::{hint, panel, stars};
 use super::payments_state::SendGiftInputs;
 use super::premium_ui::sticker_tile;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::gift_market_state::OpeningFrom;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -22,17 +22,17 @@ use gpui_kit::component::tag::Tag;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::gift_manage::{AvailableGift, SendGate};
-use quill::gift_market::{auction_tile, resale_tile_price};
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::now_unix;
-use quill::state::Session;
+use oxi::gift_manage::{AvailableGift, SendGate};
+use oxi::gift_market::{auction_tile, resale_tile_price};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::now_unix;
+use oxi::state::Session;
 use std::cell::Cell;
 use std::rc::Rc;
 
 const TILE_W: f32 = 132.0;
 
-impl QuillApp {
+impl OxiApp {
     /// Open the dialog for the open chat's user or channel.
     pub(super) fn open_send_gift_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let chat = self.session().and_then(|s| s.open_chat_id());
@@ -43,7 +43,7 @@ impl QuillApp {
     /// "Send Another Gift").
     pub(super) fn open_send_gift_for(
         &mut self,
-        chat: quill::ids::ChatId,
+        chat: oxi::ids::ChatId,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -52,12 +52,12 @@ impl QuillApp {
 
     fn open_send_gift_in(
         &mut self,
-        chat: Option<quill::ids::ChatId>,
+        chat: Option<oxi::ids::ChatId>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if quill::agent::ui_driver::guard::refuse_hard_if_injecting(
-            quill::agent::ui_driver::guard::HardSurface::Payments,
+        if oxi::agent::ui_driver::guard::refuse_hard_if_injecting(
+            oxi::agent::ui_driver::guard::HardSurface::Payments,
         ) {
             return;
         }
@@ -97,7 +97,7 @@ impl QuillApp {
                     return false;
                 };
                 session.payments.gifts_manage.send =
-                    quill::gift_manage::SendGiftState::opened_for(recipient);
+                    oxi::gift_manage::SendGiftState::opened_for(recipient);
                 true
             }),
         };
@@ -196,13 +196,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_send_gift_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::SendGift, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::SendGift, |this, _, cx| {
                 this.close_send_gift_dialog(cx);
             });
         app.update(cx, |this, cx| {
@@ -328,7 +328,7 @@ fn gift_tile(
     ix: usize,
     gift: &AvailableGift,
     roots: &[std::path::PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let send = &session.payments.gifts_manage.send;
     let now = now_unix();
@@ -485,11 +485,11 @@ fn gift_tile(
 }
 
 fn selected_gift_panel(
-    this: &QuillApp,
+    this: &OxiApp,
     session: &Session,
     gift: &AvailableGift,
     roots: &[std::path::PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let send = &session.payments.gifts_manage.send;
     let Some(recipient) = send.recipient() else {
@@ -622,7 +622,7 @@ fn selected_gift_panel(
     .into_any_element()
 }
 
-fn premium_section(this: &QuillApp, session: &Session, cx: &mut Context<QuillApp>) -> AnyElement {
+fn premium_section(this: &OxiApp, session: &Session, cx: &mut Context<OxiApp>) -> AnyElement {
     let send = &session.payments.gifts_manage.send;
     let can_pay = send
         .recipient()
@@ -730,7 +730,7 @@ crate::ui::shell::register_dialogs! {
     SendGift => DialogSpec::new(
         3950,
         |app| app.session().is_some_and(|s| s.payments.gifts_manage.send.is_open()),
-        QuillApp::build_send_gift_dialog,
+        OxiApp::build_send_gift_dialog,
     )
     .close(|app, _, cx| app.close_send_gift_dialog(cx)),
 }

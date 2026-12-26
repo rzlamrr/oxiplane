@@ -116,7 +116,7 @@ pub(super) struct SelectableRichText {
     /// Custom emoji painted over placeholder glyphs.
     emoji: Vec<InlineEmoji>,
     /// What the shaped text dropped from the message: a copy puts it back.
-    source: Option<quill::display_text::SourceMap>,
+    source: Option<oxi::display_text::SourceMap>,
     breaks: CopyBreaks,
     /// The text is appearing line by line (`text_reveal`).
     reveal: Option<super::text_reveal::RevealPaint>,
@@ -189,7 +189,7 @@ impl SelectableRichText {
 
     /// Copy and quote take the message's own text: what `map` says the
     /// shaped text dropped comes back.
-    pub(super) fn source_map(mut self, map: quill::display_text::SourceMap) -> Self {
+    pub(super) fn source_map(mut self, map: oxi::display_text::SourceMap) -> Self {
         self.source = Some(map);
         self
     }
@@ -218,7 +218,7 @@ impl SelectableRichText {
         highlights: Vec<(Range<usize>, HighlightStyle)>,
         font_families: Vec<(Range<usize>, SharedString)>,
     ) -> Self {
-        if quill::text::has_rtl_text(&self.text) {
+        if oxi::text::has_rtl_text(&self.text) {
             self.bidi_source = Some(BidiSource {
                 highlights,
                 font_families,
@@ -1141,7 +1141,7 @@ mod tests {
 
     struct Quoted {
         text: SharedString,
-        map: quill::display_text::SourceMap,
+        map: oxi::display_text::SourceMap,
         layout: Rc<RefCell<Option<TextLayout>>>,
     }
 
@@ -1162,11 +1162,11 @@ mod tests {
     #[gpui_kit::test]
     fn copy_and_quote_give_back_what_shaping_dropped(cx: &mut TestAppContext) {
         let source = "a book \u{1F4DA}\u{E0069}\u{E007F} and x\u{0300}\u{0300}\u{0300} end";
-        let (mut shown, mut map) = (String::new(), quill::display_text::SourceMap::default());
-        quill::display_text::push_filtered(
+        let (mut shown, mut map) = (String::new(), oxi::display_text::SourceMap::default());
+        oxi::display_text::push_filtered(
             &mut shown,
             source,
-            &mut quill::display_text::FilterState::default(),
+            &mut oxi::display_text::FilterState::default(),
             &mut map,
         );
         assert_ne!(shown, source, "something was dropped");
@@ -1199,7 +1199,7 @@ mod tests {
         vcx.update(|window, cx| window.render_frame(cx));
         let copied = vcx.update(selected_message_text);
         assert_eq!(copied, Some(((1, 1), source.to_string())));
-        let message = quill::quote_source::QuotableText::plain(source);
+        let message = oxi::quote_source::QuotableText::plain(source);
         assert!(
             message.quote_for(&shown).is_none(),
             "the shaped text is not a quote"

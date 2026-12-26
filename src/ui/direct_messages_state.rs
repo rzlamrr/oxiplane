@@ -1,6 +1,6 @@
 #![deny(clippy::indexing_slicing)]
 
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum DirectConfirmKind {

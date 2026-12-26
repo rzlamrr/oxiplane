@@ -1,17 +1,17 @@
 use super::super::direct_messages::{CHANNEL, DIRECT};
 use super::{MAYA, PRIYA, SAM};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::direct_messages_tabs::{DirectAction, direct_menu_actions};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::subsection_tabs::Tab;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::composer::ComposerReplyTo;
-use quill::ids::{ChatId, MessageId, TopicId};
-use quill::lang::{keys, tr};
+use oxi::composer::ComposerReplyTo;
+use oxi::ids::{ChatId, MessageId, TopicId};
+use oxi::lang::{keys, tr};
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -27,19 +27,19 @@ enum Viewer {
     AdminInMayasChat,
 }
 
-fn open_demo(cx: &mut TestAppContext, viewer: Viewer) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext, viewer: Viewer) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-direct-messages");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     if viewer != Viewer::Subscriber {
@@ -50,13 +50,13 @@ fn open_demo(cx: &mut TestAppContext, viewer: Viewer) -> (Entity<QuillApp>, Visu
     (app, vcx)
 }
 
-fn open_topic(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<i64> {
+fn open_topic(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<i64> {
     app.read_with(vcx, |app, _| {
         app.session()?.open_direct_topic(ChatId(DIRECT))
     })
 }
 
-fn shown_ids(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
+fn shown_ids(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.histories.get(&DIRECT))
@@ -65,7 +65,7 @@ fn shown_ids(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
     })
 }
 
-fn pick_tab(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, tab: Tab) {
+fn pick_tab(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, tab: Tab) {
     app.update(vcx, |app, cx| app.select_subsection_tab(tab, cx));
     frames(vcx);
 }
@@ -151,7 +151,7 @@ fn a_tab_opens_one_persons_chat(cx: &mut TestAppContext) {
 fn the_tab_menu_offers_read_ban_and_delete(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_demo(cx, Viewer::AdminInMayasChat);
     let vcx = &mut vcx;
-    let actions = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext, topic: i64| {
+    let actions = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext, topic: i64| {
         app.read_with(vcx, |app, _| {
             app.session()
                 .map(|s| direct_menu_actions(s, ChatId(DIRECT), topic))

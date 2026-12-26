@@ -13,12 +13,12 @@
     reason = "integration test code is exempt (docs/contributing/panic-safety.md)"
 )]
 
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::AccountKey;
-use quill::state::Session;
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::MessagesPayload;
-use quill::telegram::envelope::{EnvelopePayload, MessageContent, parse_envelope};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::AccountKey;
+use oxi::state::Session;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::MessagesPayload;
+use oxi::telegram::envelope::{EnvelopePayload, MessageContent, parse_envelope};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 

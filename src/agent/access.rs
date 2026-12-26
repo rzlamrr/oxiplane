@@ -3,8 +3,8 @@
 //!
 //! Off by default. While it is on, a fresh random token sits in
 //! `agent-token` in the app data directory, readable by the owner only; it
-//! changes on every launch of Quill (and on "Reset token") and is deleted
-//! when the switch goes off. `quill mcp` reads it and presents it on the
+//! changes on every launch of Oxiplane (and on "Reset token") and is deleted
+//! when the switch goes off. `oxi mcp` reads it and presents it on the
 //! socket, so only a process running as this user can connect.
 
 use rand::Rng;
@@ -19,10 +19,10 @@ const TOKEN_FILE: &str = "agent-token";
 #[serde(default)]
 struct Stored {
     enabled: bool,
-    /// Every write waits for the user's click in Quill.
+    /// Every write waits for the user's click in Oxiplane.
     confirm_sends: bool,
-    /// Agents may read Quill's window and click, type and scroll in it
-    /// ("Let agents drive Quill's window", `super::ui_driver`).
+    /// Agents may read Oxiplane's window and click, type and scroll in it
+    /// ("Let agents drive Oxiplane's window", `super::ui_driver`).
     ui_driver: bool,
     /// How the glow moves while an agent drives ("Takeover effect").
     takeover_effect: TakeoverEffect,
@@ -48,7 +48,7 @@ impl Default for Stored {
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TakeoverEffect {
-    /// Sweeps unless Quill's Power Saving or the system's low-power mode
+    /// Sweeps unless Oxiplane's Power Saving or the system's low-power mode
     /// says to save.
     #[default]
     Automatic,
@@ -60,7 +60,7 @@ pub enum TakeoverEffect {
 
 impl TakeoverEffect {
     /// Whether the light sweeps, given reduced motion (the system's, or
-    /// `QUILL_REDUCED_MOTION`) and whether power is being saved (Quill's
+    /// `OXI_REDUCED_MOTION`) and whether power is being saved (Oxiplane's
     /// Power Saving for interface animations, which a battery saver or
     /// heat forces, or the system's low-power mode).
     pub const fn sweeps(self, reduce_motion: bool, saving_power: bool) -> bool {
@@ -97,11 +97,11 @@ struct Gate {
     /// Bumped whenever the switch goes off or the token is reset, so open
     /// connections notice.
     generation: u64,
-    /// Counts every lock, so a tool that was already running when Quill
+    /// Counts every lock, so a tool that was already running when Oxiplane
     /// locked can tell (the lock holds for the whole call, not only its
     /// start).
     locks: u64,
-    /// Quill is locked by its passcode: agents read and send nothing until
+    /// Oxiplane is locked by its passcode: agents read and send nothing until
     /// the unlock (docs/decisions/lock-is-a-render-state.md). Set by the UI.
     locked: bool,
 }
@@ -157,22 +157,22 @@ fn save(change: impl FnOnce(&mut Stored)) {
         && let Some(root) = root()
         && let Err(err) = crate::settings::write_json_atomic(&root.join(SETTINGS_FILE), &next)
     {
-        eprintln!("quill: could not save {SETTINGS_FILE}: {err}");
+        eprintln!("oxi: could not save {SETTINGS_FILE}: {err}");
     }
     if let Ok(mut guard) = STORED.write() {
         *guard = Some(next);
     }
 }
 
-/// What an agent reads while Quill is locked.
+/// What an agent reads while Oxiplane is locked.
 pub const LOCKED_MESSAGE: &str = "Oxiplane is locked. Nothing can be read or sent until the user unlocks Oxiplane. Ask the user to unlock it, then retry.";
 
-/// What a write tool answers when Quill locked while it ran.
+/// What a write tool answers when Oxiplane locked while it ran.
 pub const LOCKED_WHILE_RUNNING_MESSAGE: &str = "Oxiplane was locked while this ran, so its result is withheld. It may have been done: once the user unlocks Oxiplane, check before you retry.";
 
 /// Pause or resume every agent tool and resource for the passcode lock.
 pub fn set_paused_by_lock(locked: bool) {
-    // One step: a call that read the count before this saw Quill unlocked
+    // One step: a call that read the count before this saw Oxiplane unlocked
     // at its start, and sees the count move by its end.
     change_gate(|gate| {
         gate.locked = locked;
@@ -188,18 +188,18 @@ pub fn set_paused_by_lock(locked: bool) {
     crate::wake::AGENT.poke();
 }
 
-/// How many times Quill has locked; read when a call starts.
+/// How many times Oxiplane has locked; read when a call starts.
 pub fn lock_count() -> u64 {
     gate().locks
 }
 
-/// Quill is locked now, or locked at some point since `count` was read.
+/// Oxiplane is locked now, or locked at some point since `count` was read.
 pub fn locked_since(count: u64) -> bool {
     let gate = gate();
     gate.locked || gate.locks != count
 }
 
-/// Whether agent tools and resources are paused because Quill is locked.
+/// Whether agent tools and resources are paused because Oxiplane is locked.
 pub fn paused_by_lock() -> bool {
     gate().locked
 }
@@ -229,7 +229,7 @@ pub fn set_enabled(on: bool) {
     publish_token();
 }
 
-/// Whether each write an agent makes waits for the user's click in Quill.
+/// Whether each write an agent makes waits for the user's click in Oxiplane.
 pub fn confirm_sends() -> bool {
     stored().confirm_sends
 }
@@ -242,7 +242,7 @@ pub fn set_confirm_sends(on: bool) {
     crate::wake::AGENT.poke();
 }
 
-/// Whether agents may drive Quill's window (read its element tree, click,
+/// Whether agents may drive Oxiplane's window (read its element tree, click,
 /// type and scroll). Off by default; needs the main switch too.
 pub fn ui_driver() -> bool {
     stored().ui_driver
@@ -276,7 +276,7 @@ pub fn set_raw_calls(on: bool) {
 
 /// "Reset token": a new token, and every open agent connection ends as it
 /// does when the switch goes off, while Agent access stays on. An agent
-/// set up with `quill mcp` reads the new token when it reconnects;
+/// set up with `oxi mcp` reads the new token when it reconnects;
 /// anything that kept a copy of the old one can't connect again.
 pub fn reset_token() {
     if super::ui_driver::guard::refuse_if_injecting("change the Agent access settings") {
@@ -361,7 +361,7 @@ pub fn publish_token() {
         }
     };
     if let Err(err) = result {
-        eprintln!("quill: agent token file: {err}");
+        eprintln!("oxi: agent token file: {err}");
     }
 }
 
@@ -389,12 +389,12 @@ pub(crate) fn write_owner_only(path: &Path, bytes: &[u8]) -> std::io::Result<()>
 }
 
 /// Whether the switch is on in the settings under `root`, read from disk
-/// (for `quill mcp`, which runs in its own process).
+/// (for `oxi mcp`, which runs in its own process).
 pub fn enabled_on_disk(root: &Path) -> bool {
     load(&root.join(SETTINGS_FILE)).enabled
 }
 
-/// Read the token a running Quill published under `root`.
+/// Read the token a running Oxiplane published under `root`.
 pub fn read_published_token(root: &Path) -> Option<String> {
     let text = std::fs::read_to_string(token_path(root)).ok()?;
     let text = text.trim();
@@ -517,7 +517,7 @@ mod tests {
     }
 
     #[test]
-    fn a_locked_quill_answers_no_tool_and_no_resource() {
+    fn a_locked_oxi_answers_no_tool_and_no_resource() {
         let _guard = crate::locks::lock_or_recover(&super::TEST_LOCK);
         let locked = |result: &serde_json::Value| {
             result["isError"] == serde_json::json!(true)
@@ -525,7 +525,7 @@ mod tests {
         };
         super::set_paused_by_lock(true);
         for tool in [
-            "quill_status",
+            "oxi_status",
             "list_chats",
             "send_message",
             "td_call",
@@ -539,7 +539,7 @@ mod tests {
         assert!(!locked(&result), "the unlock resumes the tools");
     }
 
-    /// A wait already running when Quill locks ends at the lock, with
+    /// A wait already running when Oxiplane locks ends at the lock, with
     /// nothing, instead of waiting on to hand over what arrives meanwhile.
     #[test]
     fn a_running_wait_ends_at_the_lock() {
@@ -560,7 +560,7 @@ mod tests {
         super::set_paused_by_lock(false);
     }
 
-    /// A call is locked when Quill locked at any point while it ran: a read
+    /// A call is locked when Oxiplane locked at any point while it ran: a read
     /// answers the lock message, a write says it may have been done.
     #[test]
     fn a_lock_during_a_call_withholds_its_result() {

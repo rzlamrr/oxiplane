@@ -63,7 +63,7 @@ mod tests {
 
     #[test]
     fn the_process_limit_rises_from_launchds_default() {
-        const CHILD: &str = "QUILL_FD_LIMIT_TEST_CHILD";
+        const CHILD: &str = "OXI_FD_LIMIT_TEST_CHILD";
         if std::env::var_os(CHILD).is_none() {
             let status = std::process::Command::new(std::env::current_exe().unwrap())
                 .args([

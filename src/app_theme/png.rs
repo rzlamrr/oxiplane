@@ -1,6 +1,6 @@
 //! One-pixel PNGs: how tdesktop's own themes store a solid background
 //! (the bundled `night.tdesktop-theme` holds a 1x1 `background.png`), and
-//! how Quill writes one. Larger images are decoded by the UI.
+//! how Oxiplane writes one. Larger images are decoded by the UI.
 
 use std::io::{Read, Write};
 

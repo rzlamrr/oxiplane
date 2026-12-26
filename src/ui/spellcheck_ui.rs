@@ -18,15 +18,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use super::actions::{SpellingIgnore, SpellingLearn, SpellingReplace, SpellingUnlearn};
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::danger;
 use super::spell_state::{Check, EngineBuild};
 use gpui_kit::component::input::{Copy, Cut, Paste, SelectAll, TextDecoration};
 use gpui_kit::component::native_menu::NativeMenu;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::spell_dict::EngineKind;
-use quill::spellcheck::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::spell_dict::EngineKind;
+use oxi::spellcheck::{
     LearnedIn, MAX_SUGGESTIONS, SpellChecker, is_typing_word, shift_misspellings, word_at,
 };
 
@@ -72,20 +72,20 @@ impl SpellInfo {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Where Hunspell dictionaries are searched: the ones downloaded in
     /// Appearance → Spelling first, then the system folders.
     #[cfg(not(target_os = "macos"))]
     fn spell_dictionary_dirs() -> Vec<std::path::PathBuf> {
-        quill::spell_catalog::with_managed_dir(
-            quill::settings::safe_app_root().as_deref(),
-            quill::spell_dict::standard_dictionary_dirs_from_env(),
+        oxi::spell_catalog::with_managed_dir(
+            oxi::settings::safe_app_root().as_deref(),
+            oxi::spell_dict::standard_dictionary_dirs_from_env(),
         )
     }
 
     /// The platform engine and what it reports: macOS NSSpellChecker,
     /// Windows ISpellChecker, else Hunspell dictionaries from disk
-    /// (`quill::spell_dict`); with none of those, checking is off.
+    /// (`oxi::spell_dict`); with none of those, checking is off.
     /// `chosen` is the user's explicit language list.
     pub(super) fn build_spell_engine(chosen: &[String]) -> (Arc<SpellChecker>, SpellInfo) {
         #[cfg(target_os = "macos")]
@@ -105,9 +105,9 @@ impl QuillApp {
         }
         #[cfg(windows)]
         {
-            let locales = quill::spell_win::user_locale_tags();
-            let system = quill::spell_win::WindowsSpellBackend::new(&locales, chosen);
-            let mut engine = quill::spell_dict::hunspell_engine(
+            let locales = oxi::spell_win::user_locale_tags();
+            let system = oxi::spell_win::WindowsSpellBackend::new(&locales, chosen);
+            let mut engine = oxi::spell_dict::hunspell_engine(
                 &Self::spell_dictionary_dirs(),
                 &locales,
                 chosen,
@@ -128,9 +128,9 @@ impl QuillApp {
         }
         #[cfg(not(any(target_os = "macos", windows)))]
         {
-            let engine = quill::spell_dict::hunspell_engine(
+            let engine = oxi::spell_dict::hunspell_engine(
                 &Self::spell_dictionary_dirs(),
-                &quill::spell_dict::system_locales(),
+                &oxi::spell_dict::system_locales(),
                 chosen,
             );
             let info = SpellInfo {
@@ -151,13 +151,13 @@ impl QuillApp {
     pub(super) fn new_spellchecker(app_words: bool) -> (Arc<SpellChecker>, SpellInfo) {
         let paths = Self::appearance_paths();
         let chosen = if app_words {
-            quill::settings::load_spellcheck_languages(&paths).languages
+            oxi::settings::load_spellcheck_languages(&paths).languages
         } else {
             Vec::new()
         };
         let (checker, info) = Self::build_spell_engine(&chosen);
         if app_words {
-            checker.set_app_words(quill::settings::load_spellcheck_words(&paths).words);
+            checker.set_app_words(oxi::settings::load_spellcheck_words(&paths).words);
         }
         (checker, info)
     }
@@ -167,9 +167,9 @@ impl QuillApp {
     /// calls. Returns the user's language picks for the engine build.
     pub(super) fn provisional_spellchecker() -> (Arc<SpellChecker>, SpellInfo, Vec<String>) {
         let paths = Self::appearance_paths();
-        let chosen = quill::settings::load_spellcheck_languages(&paths).languages;
+        let chosen = oxi::settings::load_spellcheck_languages(&paths).languages;
         let checker = Arc::new(SpellChecker::wordlist());
-        checker.set_app_words(quill::settings::load_spellcheck_words(&paths).words);
+        checker.set_app_words(oxi::settings::load_spellcheck_words(&paths).words);
         let info = SpellInfo {
             kind: if cfg!(any(target_os = "macos", windows)) {
                 EngineKind::System
@@ -229,10 +229,10 @@ impl QuillApp {
     /// persist, rebuild the engine in the background and re-check the
     /// draft once it is in.
     pub(super) fn set_spell_languages(&mut self, chosen: Vec<String>, cx: &mut Context<Self>) {
-        let prefs = quill::settings::SpellcheckLanguages {
+        let prefs = oxi::settings::SpellcheckLanguages {
             languages: chosen.clone(),
         };
-        quill::settings::save_spellcheck_languages(&Self::appearance_paths(), &prefs);
+        oxi::settings::save_spellcheck_languages(&Self::appearance_paths(), &prefs);
         self.spell.info.chosen = chosen.clone();
         self.start_spell_engine(chosen, cx);
         cx.notify();
@@ -404,7 +404,7 @@ impl QuillApp {
         // Formatting submenu with its shortcuts (tdesktop's field menu).
         let menu = Self::unicode_control_menu(edit_menu_items(menu, has_selection, true));
         let in_code_block = if app.chat_ui.rich.editor_open() {
-            quill::code_language::fence_at(&input.value(), caret).is_some()
+            oxi::code_language::fence_at(&input.value(), caret).is_some()
         } else {
             app.composer_code_block_at_caret(cx).is_some()
         };
@@ -459,10 +459,10 @@ impl QuillApp {
 
     /// Persist app-level words (`spellcheck_words.json`).
     fn save_app_words(&mut self) {
-        let prefs = quill::settings::SpellcheckWords {
+        let prefs = oxi::settings::SpellcheckWords {
             words: self.spell.checker.app_words(),
         };
-        quill::settings::save_spellcheck_words(&Self::appearance_paths(), &prefs);
+        oxi::settings::save_spellcheck_words(&Self::appearance_paths(), &prefs);
     }
 
     /// The red wavy underlines, handed to the composer Textarea as text
@@ -494,13 +494,13 @@ impl QuillApp {
             .iter()
             .filter(|span| {
                 matches!(
-                    quill::composer_doc::ComposerTag::from_tag(span.tag()),
+                    oxi::composer_doc::ComposerTag::from_tag(span.tag()),
                     Some(
-                        quill::composer_doc::ComposerTag::Code
-                            | quill::composer_doc::ComposerTag::Pre(_)
-                            | quill::composer_doc::ComposerTag::Link(_)
-                            | quill::composer_doc::ComposerTag::Date(..)
-                            | quill::composer_doc::ComposerTag::Mention(_)
+                        oxi::composer_doc::ComposerTag::Code
+                            | oxi::composer_doc::ComposerTag::Pre(_)
+                            | oxi::composer_doc::ComposerTag::Link(_)
+                            | oxi::composer_doc::ComposerTag::Date(..)
+                            | oxi::composer_doc::ComposerTag::Mention(_)
                     )
                 )
             })
@@ -608,7 +608,7 @@ fn edit_menu_items(menu: NativeMenu, has_selection: bool, plain_paste: bool) -> 
         .menu_with_disabled(tr(keys::Q_MISC_COPY), !has_selection, Box::new(Copy))
         .menu(tr(keys::Q_MISC_PASTE), Box::new(Paste));
     let menu = if plain_paste {
-        QuillApp::paste_plain_menu_item(menu)
+        OxiApp::paste_plain_menu_item(menu)
     } else {
         menu
     };
@@ -617,7 +617,7 @@ fn edit_menu_items(menu: NativeMenu, has_selection: bool, plain_paste: bool) -> 
 }
 
 // UI integration test (needs gpui-kit `test-support`, enabled by the
-// `demo-capture` feature): `cargo test --features demo-capture --bin quill
+// `demo-capture` feature): `cargo test --features demo-capture --bin oxi
 // spellcheck_ui`.
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]

@@ -83,7 +83,7 @@ It is gone, with its strings and `parse_coordinates`.
   unavailable and never prompts.
 - Windows: `Windows.Devices.Geolocation.Geolocator` on a worker thread;
   "Let apps access your location" off reads as denied.
-- Linux: GeoClue2 over D-Bus (`zbus`), desktop id `org.shinycake.quill`,
+- Linux: GeoClue2 over D-Bus (`zbus`), desktop id `id.my.rzlamrr.oxi`,
   20-second timeout; `AccessDenied` reads as denied.
 - The country fallback is the system region (macOS `NSLocale.regionCode`,
   Windows `GetUserDefaultGeoName`, Linux the locale's region), then the

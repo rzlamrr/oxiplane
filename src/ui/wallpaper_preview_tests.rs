@@ -1,30 +1,30 @@
 //! Apply closes the wallpaper box at once (tdesktop's `applyForEveryone`),
 //! and the server's answer still flips the appearance afterwards.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::wallpaper_preview::{PreviewSource, PreviewStage};
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::RequestId;
-use quill::settings::WallpaperSource;
-use quill::state::BackgroundOutcome;
+use oxi::ids::RequestId;
+use oxi::settings::WallpaperSource;
+use oxi::state::BackgroundOutcome;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::lang::isolate_thread();
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::lang::isolate_thread();
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -32,7 +32,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
-fn answer_apply(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, request: RequestId, ok: bool) {
+fn answer_apply(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, request: RequestId, ok: bool) {
     app.update_in(vcx, |app, _, cx| {
         app.dialogs.wallpaper_applies.push(request);
         if let Some(session) = app.demo_session.as_deref_mut() {
@@ -82,7 +82,7 @@ fn a_refused_apply_leaves_the_appearance_and_is_forgotten(cx: &mut TestAppContex
     });
 }
 
-fn link_preview(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, request: u64) {
+fn link_preview(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, request: u64) {
     app.update_in(vcx, |app, _, cx| {
         app.open_wallpaper_preview_at(
             PreviewSource::Link("bg".into()),
@@ -95,9 +95,9 @@ fn link_preview(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, request: u6
 }
 
 fn set_search(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
-    to: quill::state::BackgroundSearch,
+    to: oxi::state::BackgroundSearch,
 ) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_deref_mut() {
@@ -107,7 +107,7 @@ fn set_search(
     });
 }
 
-fn stage(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<PreviewStage> {
+fn stage(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<PreviewStage> {
     app.read_with(vcx, |app, _| {
         app.dialogs
             .wallpaper_preview
@@ -118,7 +118,7 @@ fn stage(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<PreviewS
 
 #[gpui_kit::test]
 fn a_link_lookup_is_answered_under_the_request_it_asked(cx: &mut TestAppContext) {
-    use quill::state::BackgroundSearch;
+    use oxi::state::BackgroundSearch;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     link_preview(&app, vcx, 5);
@@ -152,7 +152,7 @@ fn a_link_lookup_is_answered_under_the_request_it_asked(cx: &mut TestAppContext)
 fn a_search_that_is_not_the_previews_fails_it_instead_of_leaving_it_looking(
     cx: &mut TestAppContext,
 ) {
-    use quill::state::BackgroundSearch;
+    use oxi::state::BackgroundSearch;
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     link_preview(&app, vcx, 5);

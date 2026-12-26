@@ -2,10 +2,10 @@
 //! (`Data::Folder` fixed on top of the main list): the archive avatar, the
 //! names of the newest archived chats as the preview, a muted unread badge,
 //! a slim collapsed bar, and the context menu with Collapse / Move to main
-//! menu. State and rules live in `quill::chatlist_archive`.
+//! menu. State and rules live in `oxi::chatlist_archive`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{ChatListFilter, QuillApp};
+use super::app::{ChatListFilter, OxiApp};
 use super::chat_list_keys::ListRow;
 use super::chat_row::row_text_lines;
 use super::context_menu_keys::context_menu_item;
@@ -19,9 +19,9 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::chat_row_a11y::format_archive_row_label;
-use quill::chatlist_archive::{ArchiveRowSummary, COLLAPSED_BAR_HEIGHT};
-use quill::lang::{keys, tr};
+use oxi::chat_row_a11y::format_archive_row_label;
+use oxi::chatlist_archive::{ArchiveRowSummary, COLLAPSED_BAR_HEIGHT};
+use oxi::lang::{keys, tr};
 
 /// `lng_archived_name`.
 fn title() -> &'static str {
@@ -98,8 +98,8 @@ fn names_line(summary: &ArchiveRowSummary, cx: &App) -> AnyElement {
         .into_any_element()
 }
 
-impl QuillApp {
-    /// Show the archive: the Archived category is Quill's opened-folder
+impl OxiApp {
+    /// Show the archive: the Archived category is Oxiplane's opened-folder
     /// view (tdesktop `openFolder`).
     pub(super) fn open_archive_folder(&mut self, cx: &mut Context<Self>) {
         self.set_chat_list_view(ChatListFilter::Archived, None);
@@ -120,7 +120,7 @@ impl QuillApp {
         let moved = !self.appearance.archive_in_main_menu;
         self.set_appearance(cx, |a| a.archive_in_main_menu = moved);
         if moved {
-            // Quill's menu is a dropdown (no right click on its entries),
+            // Oxiplane's menu is a dropdown (no right click on its entries),
             // so the toast names the way back instead.
             self.set_note(StatusNote::silent(tr(
                 keys::Q_CHATLIST_ARCHIVE_MOVED_TO_THE_MAIN,
@@ -146,7 +146,7 @@ impl QuillApp {
         let m = self.row_density();
         div()
             .id("archive-row")
-            .a11y_tag(quill::agent::ui_driver::redact::ARCHIVE)
+            .a11y_tag(oxi::agent::ui_driver::redact::ARCHIVE)
             .w_full()
             .px(px(m.row_inset))
             .h(height)
@@ -216,7 +216,7 @@ impl QuillApp {
         let badge = summary.and_then(|s| s.badge());
         div()
             .id("archive-bar")
-            .a11y_tag(quill::agent::ui_driver::redact::ARCHIVE)
+            .a11y_tag(oxi::agent::ui_driver::redact::ARCHIVE)
             .w_full()
             .px_3()
             .h(px(COLLAPSED_BAR_HEIGHT))
@@ -261,8 +261,8 @@ impl QuillApp {
         let item = |id: &'static str,
                     icon: IconName,
                     label: &'static str,
-                    on_click: Box<dyn Fn(&mut QuillApp, &mut Context<QuillApp>)>,
-                    cx: &mut Context<QuillApp>| {
+                    on_click: Box<dyn Fn(&mut OxiApp, &mut Context<OxiApp>)>,
+                    cx: &mut Context<OxiApp>| {
             context_menu_item(
                 id,
                 icon,
@@ -332,7 +332,7 @@ impl QuillApp {
             .role(gpui_kit::Role::Group)
             // Cut with the "Archived chats" row: the archive tag sits
             // inside the menu's, so it is read first.
-            .a11y_tag(quill::agent::ui_driver::redact::ARCHIVE)
+            .a11y_tag(oxi::agent::ui_driver::redact::ARCHIVE)
             .occlude()
             .flex()
             .flex_col()
@@ -354,7 +354,7 @@ impl QuillApp {
             div()
                 .id("archive-menu-region")
                 .role(gpui_kit::Role::Group)
-                .a11y_tag(quill::agent::ui_driver::redact::REGION_MENU)
+                .a11y_tag(oxi::agent::ui_driver::redact::REGION_MENU)
                 .child(panel),
             self.look(),
             cx,

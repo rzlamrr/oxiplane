@@ -3,36 +3,36 @@
 //! the `ready-chats` demo; nothing reaches Telegram.
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
 const OPEN: ChatId = ChatId(11);
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -50,7 +50,7 @@ fn frames(vcx: &mut VisualTestContext) {
 /// `updateChatDraftMessage` for `chat`, as TDLib sends it when another
 /// client saves (`None`: the draft was cleared there).
 fn remote_draft(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     chat: ChatId,
     text: Option<&str>,
@@ -60,7 +60,7 @@ fn remote_draft(
 
 /// [`remote_draft`] stamped `date`.
 fn remote_draft_at(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     chat: ChatId,
     text: Option<&str>,
@@ -88,12 +88,12 @@ fn remote_draft_at(
     frames(vcx);
 }
 
-fn composer_text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn composer_text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| app.composer.read(cx).value().to_string())
 }
 
 fn stored_draft(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     chat: ChatId,
 ) -> Option<String> {
@@ -104,7 +104,7 @@ fn stored_draft(
     })
 }
 
-fn other_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
+fn other_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ChatId {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|session| {
@@ -186,7 +186,7 @@ fn a_draft_for_another_chat_leaves_the_composer_alone(cx: &mut TestAppContext) {
     );
 }
 
-/// #1583: TDLib reports Quill's own draft save back, in its own spelling,
+/// #1583: TDLib reports Oxiplane's own draft save back, in its own spelling,
 /// before it answers the save, and the server's copy comes back after,
 /// with trailing spaces cut. Neither touches the composer: the text and
 /// the caret stay where the user is typing. A draft from another client
@@ -204,14 +204,14 @@ fn a_save_coming_back_keeps_the_text_and_the_caret(cx: &mut TestAppContext) {
         });
     });
     vcx.simulate_input("hola mundo ");
-    let caret = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let caret = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, cx| app.composer.read(cx).selected_range())
     };
     let typed_end = "hola mundo ".len();
     assert_eq!(caret(&app, vcx), typed_end..typed_end);
 
     // TDLib's report of the save, before its answer.
-    let save = quill::ids::RequestId(77);
+    let save = oxi::ids::RequestId(77);
     app.update(vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
             session.note_draft_save(save, OPEN, Default::default());

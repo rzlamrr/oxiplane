@@ -13,8 +13,8 @@
 //! (`HasGroupCallMenu`, `FillVideoChatMenu`) lives here too.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
-use super::super::shell::{DialogKind, QuillShell};
+use super::super::app::OxiApp;
+use super::super::shell::{DialogKind, OxiShell};
 use super::super::status_note::StatusNote;
 use super::group_call_create::server_error_toast;
 use gpui_kit::assets::IconName;
@@ -25,13 +25,13 @@ use gpui_kit::component::notification::Notification;
 use gpui_kit::component::{ActiveTheme, Selectable, Sizable, WindowExt};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::calls::group_call_create::{CreateKind, rtmp_join_as};
-use quill::calls::rtmp_start::{
+use oxi::calls::group_call_create::{CreateKind, rtmp_join_as};
+use oxi::calls::rtmp_start::{
     RtmpFailure, RtmpInfo, RtmpStart, StartEntry, StartFacts, call_button_visible, start_entries,
 };
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::ChatKind;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -108,14 +108,14 @@ pub(crate) struct RtmpRows {
     pub(crate) revoke_label: &'static str,
 }
 
-type RowAction = fn(&mut QuillApp, &mut Context<QuillApp>);
+type RowAction = fn(&mut OxiApp, &mut Context<OxiApp>);
 
 /// The rows, with Copy buttons, the masked key and the "..." Revoke menu.
 /// `reveal` runs on a click on the hidden key, `revoke` on the menu's
 /// Revoke item.
 pub(crate) fn rtmp_info_rows(
     rows: RtmpRows,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
     reveal: RowAction,
     revoke: RowAction,
 ) -> AnyElement {
@@ -218,26 +218,26 @@ fn plain(text: &str) -> SharedString {
 
 /// The header's voice chat button label: any call joins (the click joins
 /// it); only with none does it start one.
-pub(in crate::ui) fn voice_chat_button_label(call: quill::state::ChatCall) -> &'static str {
+pub(in crate::ui) fn voice_chat_button_label(call: oxi::state::ChatCall) -> &'static str {
     match call {
-        quill::state::ChatCall::Empty | quill::state::ChatCall::Live => {
+        oxi::state::ChatCall::Empty | oxi::state::ChatCall::Live => {
             tr(keys::Q_CHAT_JOIN_VOICE_CHAT)
         }
-        quill::state::ChatCall::None => tr(keys::Q_CHAT_START_VOICE_CHAT),
+        oxi::state::ChatCall::None => tr(keys::Q_CHAT_START_VOICE_CHAT),
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The chat's call button for a chat that may have no video chat yet:
     /// a menu for a manager (`TopBarWidget::groupCall`), otherwise the
     /// plain start-or-join button.
     pub(in crate::ui) fn chat_voice_chat_button(
         &self,
         chat_id: ChatId,
-        call: quill::state::ChatCall,
+        call: oxi::state::ChatCall,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        use quill::state::ChatCall;
+        use oxi::state::ChatCall;
         let facts = self.rtmp_start_facts(chat_id);
         let entries = start_entries(facts);
         let label = voice_chat_button_label(call);
@@ -484,13 +484,13 @@ impl QuillApp {
     /// The registered dialog: rows, info text, Start Streaming and Cancel,
     /// or a confirmation in their place.
     pub(crate) fn build_rtmp_start_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::RtmpStart, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::RtmpStart, |this, _, cx| {
                 this.close_rtmp_start(cx);
             });
         app.update(cx, |this, cx| {
@@ -599,7 +599,7 @@ impl QuillApp {
 
 /// tdesktop's `MakeConfirmBox` in the box's place: the text, Cancel and the
 /// confirm button.
-fn confirm_view(which: RtmpConfirm, cx: &mut Context<QuillApp>) -> AnyElement {
+fn confirm_view(which: RtmpConfirm, cx: &mut Context<OxiApp>) -> AnyElement {
     let (text, confirm_label) = match which {
         RtmpConfirm::Revoke => (
             SharedString::from(tr(keys::GROUP_CALL_RTMP_REVOKE_SURE)),
@@ -682,7 +682,7 @@ crate::ui::shell::register_dialogs! {
                 .and_then(|s| s.calls.rtmp_start.as_ref())
                 .is_some_and(|start| start.box_open())
         },
-        QuillApp::build_rtmp_start_dialog,
+        OxiApp::build_rtmp_start_dialog,
     )
     .close(|app, _, cx| app.close_rtmp_start(cx)),
 }

@@ -1,11 +1,11 @@
 //! Painting the small copies of a custom emoji reaction out from its chip
-//! (`quill::reaction_copies`).
+//! (`oxi::reaction_copies`).
 #![deny(clippy::indexing_slicing)]
 
 use super::reaction_chip_art::{CUSTOM_SIDE, GLYPH_BOX, Playing};
 use crate::ui::sticker_player::StickerView;
 use gpui_kit::*;
-use quill::reaction_copies::{AREA, COPIES_FOR, mini_copies};
+use oxi::reaction_copies::{AREA, COPIES_FOR, mini_copies};
 use std::cell::Cell;
 use std::rc::Rc;
 

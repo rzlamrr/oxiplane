@@ -1,7 +1,7 @@
 //! macOS: the install is the app bundle, replaced as a whole.
 //!
-//! The release asset is `quill-macos-aarch64.zip`, a `ditto` archive of
-//! `Quill.app`. It is unpacked with `/usr/bin/ditto -x -k` (the zip crate
+//! The release asset is `oxi-macos-aarch64.zip`, a `ditto` archive of
+//! `Oxiplane.app`. It is unpacked with `/usr/bin/ditto -x -k` (the zip crate
 //! would drop the resource forks and extended attributes the signature
 //! seals) beside the bundle, checked (`codesign.rs`), cleared of
 //! `com.apple.quarantine`, and swapped in at the next start with
@@ -11,7 +11,7 @@
 //! happens to run from it.
 //!
 //! Plans, claims, receipts, staged bundles and the backup live in a private
-//! folder beside the bundle (`.quill-updates-<uid>`, mode 0700, same
+//! folder beside the bundle (`.oxi-updates-<uid>`, mode 0700, same
 //! volume): a file added under `Contents/` would break the bundle's seal,
 //! and the bundle's own folder (Applications) is shared with every admin.
 #![deny(clippy::indexing_slicing)]
@@ -40,8 +40,8 @@ const HDIUTIL_LIMIT: Duration = Duration::from_secs(5);
 const MAX_HDIUTIL_BYTES: u64 = 1024 * 1024;
 const MAX_DEPTH: usize = 16;
 
-/// The bundle `exe` runs from, when `exe` is Quill's packaged executable:
-/// `<bundle>.app/Contents/MacOS/quill` with an `Info.plist` beside it. A
+/// The bundle `exe` runs from, when `exe` is Oxiplane's packaged executable:
+/// `<bundle>.app/Contents/MacOS/oxi` with an `Info.plist` beside it. A
 /// plain cargo build or a renamed executable is not.
 pub(super) fn bundle_of(exe: &Path) -> Option<PathBuf> {
     if exe.file_name()? != PACKAGE_EXE {
@@ -112,7 +112,7 @@ pub(super) fn translocated(path: &Path) -> bool {
 
 /// Homebrew-owned paths: the Cellar, the prefix, and a cask whose `app`
 /// artifact stays under `Caskroom` (a cask that moves its bundle into
-/// Applications looks like a hand install and is not detected; no Quill
+/// Applications looks like a hand install and is not detected; no Oxiplane
 /// cask exists today).
 pub(super) fn homebrew_cask(path: &Path) -> bool {
     path.components()
@@ -164,7 +164,7 @@ fn on_disk_image(bundle: &Path) -> bool {
 /// `hdiutil info -plist`: every mounted disk image with its mount points.
 /// `None` when it cannot be asked within [`HDIUTIL_LIMIT`].
 fn hdiutil_mounts() -> Option<String> {
-    let out = std::env::temp_dir().join(format!(".quill-hdiutil-{}", std::process::id()));
+    let out = std::env::temp_dir().join(format!(".oxi-hdiutil-{}", std::process::id()));
     let result = (|| {
         let file = fs::File::create(&out)?;
         let mut child = Command::new("/usr/bin/hdiutil")
@@ -296,7 +296,7 @@ fn remove_quarantine_attribute(path: &Path) -> io::Result<()> {
 /// The launched app inherits this process's environment (`man open`, and
 /// `tests::open_starts_the_bundle_with_its_arguments_and_environment`), so
 /// nothing is passed on the command line: `open`'s argv is readable by every
-/// local user, and the environment can hold `QUILL_API_*`.
+/// local user, and the environment can hold `OXI_API_*`.
 pub(super) fn launch(bundle: &Path, args: &[String]) -> io::Result<()> {
     let mut command = Command::new("/usr/bin/open");
     command.arg("-n").arg("-a").arg(bundle);

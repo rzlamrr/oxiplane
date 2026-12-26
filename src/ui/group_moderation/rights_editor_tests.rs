@@ -1,13 +1,13 @@
 //! The rights editor saves the rights its lookup brought in after it
 //! opened, when no checkbox was touched.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use gpui_kit::TestAppContext;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::AdminRightsFetch;
-use quill::telegram::envelope::ChatAdminRights;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::AdminRightsFetch;
+use oxi::telegram::envelope::ChatAdminRights;
 
 const CHAT: ChatId = ChatId(11);
 const ADMIN: i64 = 77;
@@ -16,7 +16,7 @@ const ADMIN: i64 = 77;
 fn save_with_untouched_rights_uses_the_fetched_ones(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let window = cx.add_window(|window, cx| {
-        QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+        OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
     });
     window
         .update(cx, |app, _, cx| {

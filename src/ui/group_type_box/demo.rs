@@ -3,37 +3,37 @@
 //! link was typed, and a private channel with its primary link.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::{InviteLinkFetch, InviteLinkList, Session, UsernameCheck, UsernameVerdict};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{ParsedChatInviteLink, UsernameCheckResult};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::{InviteLinkFetch, InviteLinkList, Session, UsernameCheck, UsernameVerdict};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{ParsedChatInviteLink, UsernameCheckResult};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 register_demos![
     DemoSpec::chats("ready-group-type-box", "screenshot demo — group Type box")
-        .setup(QuillApp::demo_group_type_box),
+        .setup(OxiApp::demo_group_type_box),
     DemoSpec::chats(
         "ready-group-type-taken",
         "screenshot demo — group Type box, taken link"
     )
-    .setup(QuillApp::demo_group_type_taken),
+    .setup(OxiApp::demo_group_type_taken),
     DemoSpec::chats(
         "ready-channel-type-private",
         "screenshot demo — private channel Type box"
     )
-    .setup(QuillApp::demo_channel_type_private),
+    .setup(OxiApp::demo_channel_type_private),
 ];
 
 pub(super) const PUBLIC_GROUP: i64 = 71;
 const PRIVATE_CHANNEL: i64 = 72;
 /// The link the taken-link demo types.
-pub(super) const TAKEN: &str = "quillchat";
+pub(super) const TAKEN: &str = "oxichat";
 const CREATOR: &str = r#"{"@type":"chatMemberStatusCreator","is_member":true}"#;
 
 fn apply(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64, jsons: &[String]) {
@@ -102,7 +102,7 @@ fn seed_type_box_chats(session: &mut Session, sink: &Arc<MemorySink>, seq: &Atom
     );
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_type_box(
         &mut self,
         chat: i64,

@@ -64,12 +64,12 @@ pub(in crate::ui) enum Keymap {
     /// ready.
     #[default]
     Stale,
-    Applied(quill::ids::AccountKey),
+    Applied(oxi::ids::AccountKey),
 }
 
 impl Keymap {
     /// The keymap already carries `account`'s overrides.
-    pub(in crate::ui) fn carries(&self, account: &quill::ids::AccountKey) -> bool {
+    pub(in crate::ui) fn carries(&self, account: &oxi::ids::AccountKey) -> bool {
         matches!(self, Self::Applied(applied) if applied == account)
     }
 }
@@ -237,13 +237,13 @@ mod tests {
     #[test]
     fn account_change_ends_the_capture_and_makes_the_keymap_stale_for_the_new_account() {
         let mut ui = KeybindingUi {
-            keymap: Keymap::Applied(quill::ids::AccountKey("a".into())),
+            keymap: Keymap::Applied(oxi::ids::AccountKey("a".into())),
             ..KeybindingUi::default()
         };
         ui.start_capture("focus-composer".into());
         ui.invalidate_account();
-        assert!(!ui.keymap.carries(&quill::ids::AccountKey("b".into())));
-        assert!(ui.keymap.carries(&quill::ids::AccountKey("a".into())));
+        assert!(!ui.keymap.carries(&oxi::ids::AccountKey("b".into())));
+        assert!(ui.keymap.carries(&oxi::ids::AccountKey("a".into())));
         assert_eq!(ui.waiting(), None);
     }
 

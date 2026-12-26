@@ -5,8 +5,8 @@
 
 use super::edit_format_tests::{ALICE, Chat, formatted};
 use gpui_kit::{ClipboardItem, Image, ImageFormat};
-use quill::composer::ReplacementProbe;
-use quill::ids::{AccountKey, ChatId};
+use oxi::composer::ReplacementProbe;
+use oxi::ids::{AccountKey, ChatId};
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
@@ -32,7 +32,7 @@ fn picture_bytes(width: u32, height: u32, format: image::ImageFormat) -> Vec<u8>
 }
 
 fn file_named(name: &str, bytes: &[u8]) -> PathBuf {
-    let dir = quill::scratch::unique_dir("quill-edit-picture");
+    let dir = oxi::scratch::unique_dir("oxi-edit-picture");
     let path = dir.join(name);
     std::fs::write(&path, bytes).expect("write a fixture");
     path
@@ -120,7 +120,7 @@ fn sent_path(request: &Value) -> PathBuf {
 /// The size an ordinary send of `picture` has on this machine: scaled down
 /// where `ffmpeg` is there to do it, as picked where it is not.
 fn sent_size(picture: &std::path::Path) -> (u32, u32) {
-    let sent = quill::composer::photo_for_send(picture, false);
+    let sent = oxi::composer::photo_for_send(picture, false);
     image::image_dimensions(sent).expect("a picture")
 }
 
@@ -256,7 +256,7 @@ fn an_extreme_proportion_goes_as_a_file_and_is_refused_in_an_album(
     let picked = narrow();
     chat.act(move |app, _, cx| app.set_edit_replacement(&picked, cx));
     assert_eq!(staged(&mut chat), None);
-    assert_eq!(note(&mut chat), quill::composer::EDIT_MEDIA_ALBUM_ERROR);
+    assert_eq!(note(&mut chat), oxi::composer::EDIT_MEDIA_ALBUM_ERROR);
 }
 
 #[gpui_kit::test]
@@ -283,7 +283,7 @@ fn a_picture_that_cannot_be_read_keeps_the_original(cx: &mut gpui_kit::TestAppCo
     let broken = file_named("broken.png", b"not a picture");
     chat.act(move |app, _, cx| app.set_edit_replacement(&broken, cx));
     assert_eq!(staged(&mut chat), None);
-    assert_eq!(note(&mut chat), quill::composer::EDIT_MEDIA_INVALID_FILE);
+    assert_eq!(note(&mut chat), oxi::composer::EDIT_MEDIA_INVALID_FILE);
     chat.keys("enter");
     let sent = edits.read(&mut chat).to_vec();
     assert_eq!(sent.len(), 1);
@@ -361,7 +361,7 @@ fn a_save_waiting_for_an_unreadable_picture_sends_nothing(cx: &mut gpui_kit::Tes
     });
     assert_eq!(edits.read(&mut chat).len(), 0);
     assert!(editing(&mut chat));
-    assert_eq!(note(&mut chat), quill::composer::EDIT_MEDIA_INVALID_FILE);
+    assert_eq!(note(&mut chat), oxi::composer::EDIT_MEDIA_INVALID_FILE);
 }
 
 /// An earlier picture's slow read answers after a later one was staged.
@@ -442,7 +442,7 @@ fn a_slow_answer_is_waited_for(cx: &mut gpui_kit::TestAppContext) {
     assert!(editing(&mut chat));
     assert_eq!(
         note(&mut chat),
-        quill::lang::tr(quill::lang::keys::Q_CHAT_SAVING_EDIT)
+        oxi::lang::tr(oxi::lang::keys::Q_CHAT_SAVING_EDIT)
     );
     let sent = edits.read(&mut chat).to_vec();
     assert_eq!(sent.len(), 1);
@@ -461,7 +461,7 @@ fn a_failed_save_says_so_and_keeps_the_caption_and_the_picture(cx: &mut gpui_kit
     assert!(editing(&mut chat));
     assert_eq!(chat.field().trim(), "hi");
     assert_eq!(staged_width(&mut chat), Some(40));
-    let said = quill::lang::tr(quill::lang::keys::Q_CHAT_COULD_NOT_EDIT_MESSAGE);
+    let said = oxi::lang::tr(oxi::lang::keys::Q_CHAT_COULD_NOT_EDIT_MESSAGE);
     assert!(note(&mut chat).starts_with(said), "{}", note(&mut chat));
     chat.keys("enter");
     assert_eq!(edits.read(&mut chat).len(), 2, "Save tries again");
@@ -510,7 +510,7 @@ fn the_picture_being_saved_cannot_be_removed(cx: &mut gpui_kit::TestAppContext) 
     assert_eq!(staged_width(&mut chat), Some(40));
     assert_eq!(
         note(&mut chat),
-        quill::lang::tr(quill::lang::keys::Q_CHAT_SAVING_EDIT)
+        oxi::lang::tr(oxi::lang::keys::Q_CHAT_SAVING_EDIT)
     );
 }
 
@@ -526,7 +526,7 @@ fn closing_the_bar_leaves_the_save_running(cx: &mut gpui_kit::TestAppContext) {
     assert!(!editing(&mut chat));
     assert_eq!(
         note(&mut chat),
-        quill::lang::tr(quill::lang::keys::Q_CHAT_SAVING_EDIT)
+        oxi::lang::tr(oxi::lang::keys::Q_CHAT_SAVING_EDIT)
     );
     chat.edit();
     assert!(!editing(&mut chat), "one upload at a time for a message");
@@ -554,7 +554,7 @@ fn a_failure_after_leaving_the_chat_is_said(cx: &mut gpui_kit::TestAppContext) {
     chat.act(|app, window, cx| app.select_listed_chat(ChatId(OTHER), window, cx));
     assert!(!editing(&mut chat));
     answer_error(&mut chat, &sent[0], "MEDIA_PREV_INVALID");
-    let said = quill::lang::tr(quill::lang::keys::Q_CHAT_COULD_NOT_EDIT_MESSAGE);
+    let said = oxi::lang::tr(oxi::lang::keys::Q_CHAT_COULD_NOT_EDIT_MESSAGE);
     assert!(note(&mut chat).starts_with(said), "{}", note(&mut chat));
 }
 
@@ -613,7 +613,7 @@ fn a_chat_window_saves_a_pasted_picture(cx: &mut gpui_kit::TestAppContext) {
 
 fn staged_replacement<R>(
     chat: &mut Chat,
-    read: impl FnOnce(&quill::composer::EditMediaReplacement) -> R,
+    read: impl FnOnce(&oxi::composer::EditMediaReplacement) -> R,
 ) -> Option<R> {
     chat.0.app.read_with(&chat.0.vcx, |app, _| {
         app.chat_ui
@@ -626,7 +626,7 @@ fn staged_replacement<R>(
 }
 
 fn said_failed(chat: &mut Chat) -> bool {
-    let said = quill::lang::tr(quill::lang::keys::Q_CHAT_COULD_NOT_EDIT_MESSAGE);
+    let said = oxi::lang::tr(oxi::lang::keys::Q_CHAT_COULD_NOT_EDIT_MESSAGE);
     note(chat).starts_with(said)
 }
 
@@ -731,7 +731,7 @@ fn a_second_window_cannot_start_a_second_upload(cx: &mut gpui_kit::TestAppContex
     assert_eq!(chat.field().trim(), "x");
     assert_eq!(
         note(&mut chat),
-        quill::lang::tr(quill::lang::keys::Q_CHAT_SAVING_EDIT)
+        oxi::lang::tr(oxi::lang::keys::Q_CHAT_SAVING_EDIT)
     );
 }
 
@@ -877,9 +877,9 @@ fn clip() -> PathBuf {
 
 /// Answer the read of the staged replacement before it runs.
 fn answer_read(
-    app: &mut crate::ui::app::QuillApp,
+    app: &mut crate::ui::app::OxiApp,
     read: crate::ui::composer::edit_picture::Read,
-    cx: &mut gpui_kit::Context<crate::ui::app::QuillApp>,
+    cx: &mut gpui_kit::Context<crate::ui::app::OxiApp>,
 ) {
     let (path, token) = match app
         .chat_ui
@@ -893,8 +893,8 @@ fn answer_read(
     app.finish_edit_replacement_read(&path, &token, read, cx);
 }
 
-fn video_read(frame: Option<quill::scratch::TempFile>) -> crate::ui::composer::edit_picture::Read {
-    let probe = quill::video::VideoProbe {
+fn video_read(frame: Option<oxi::scratch::TempFile>) -> crate::ui::composer::edit_picture::Read {
+    let probe = oxi::video::VideoProbe {
         duration: 1,
         width: 64,
         height: 48,
@@ -913,7 +913,7 @@ fn a_video_preview_frame_goes_with_the_replacement(cx: &mut gpui_kit::TestAppCon
         app.set_edit_replacement(&picked, cx);
         answer_read(
             app,
-            video_read(Some(quill::scratch::TempFile::new(made))),
+            video_read(Some(oxi::scratch::TempFile::new(made))),
             cx,
         );
     });
@@ -981,31 +981,31 @@ fn closing_the_bar_does_not_drop_a_waiting_save(cx: &mut gpui_kit::TestAppContex
 /// switch brings it forward.
 fn second_account(chat: &mut Chat) -> AccountKey {
     use crate::ui::background_accounts::{BackgroundClient, ClientStage};
-    use quill::notify_accounts::AccountUnread;
-    let root = quill::scratch::unique_dir("quill-edit-switch");
-    let key = quill::settings::add_account(&root, "Work").expect("a second account");
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new());
-    let credentials = quill::credentials::TelegramCredentials {
+    use oxi::notify_accounts::AccountUnread;
+    let root = oxi::scratch::unique_dir("oxi-edit-switch");
+    let key = oxi::settings::add_account(&root, "Work").expect("a second account");
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
+    let credentials = oxi::credentials::TelegramCredentials {
         api_id: 99,
         api_hash: "unit-test-hash-not-for-network".into(),
     };
-    let prepared = quill::connect::prepare_connect(
+    let prepared = oxi::connect::prepare_connect(
         &root,
         key.clone(),
-        &quill::platform::MemorySecretStore::new(),
+        &oxi::platform::MemorySecretStore::new(),
         &credentials,
     )
     .expect("prepare");
     let (mut live, answers) =
-        quill::connect::LiveConnect::stub(credentials.clone(), prepared, sink.clone())
+        oxi::connect::LiveConnect::stub(credentials.clone(), prepared, sink.clone())
             .expect("stub");
     live.driver.session.account = key.clone();
     let ready = json!({"@type": "updateAuthorizationState",
         "authorization_state": {"@type": "authorizationStateReady"}});
     let seq = std::sync::atomic::AtomicU64::new(0);
     let parsed =
-        quill::telegram::client::copy_and_parse(&ready.to_string(), &seq, &sink).expect("parsed");
+        oxi::telegram::client::copy_and_parse(&ready.to_string(), &seq, &sink).expect("parsed");
     let _ = live.driver.ingest(parsed);
     // The bridge lives as long as the client does.
     std::mem::forget(answers);
@@ -1090,12 +1090,12 @@ fn save_then_switch(cx: &mut gpui_kit::TestAppContext, reading: bool) {
     let extra = sent[0]["@extra"].clone();
     chat.0.app.update(&mut chat.0.vcx, |app, cx| {
         let live = app.background.live_of(&a).expect("A in the background");
-        let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-            std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+            std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
         let seq = std::sync::atomic::AtomicU64::new(1_000);
         let error = json!({"@type": "error", "code": 400, "message": "MEDIA_PREV_INVALID",
             "@extra": extra});
-        let parsed = quill::telegram::client::copy_and_parse(&error.to_string(), &seq, &sink)
+        let parsed = oxi::telegram::client::copy_and_parse(&error.to_string(), &seq, &sink)
             .expect("parsed");
         let _ = live.driver.ingest(parsed);
         // What coming back to A forgets leaves it.
@@ -1200,7 +1200,7 @@ fn a_reply_does_not_drop_a_waiting_save(cx: &mut gpui_kit::TestAppContext) {
         app.set_edit_replacement(&picked, cx);
         app.submit_edit(window, cx);
         app.begin_reply_to(
-            quill::composer::ComposerReplyTo::new(ChatId(ALICE), quill::ids::MessageId(MESSAGE)),
+            oxi::composer::ComposerReplyTo::new(ChatId(ALICE), oxi::ids::MessageId(MESSAGE)),
             window,
             cx,
         );

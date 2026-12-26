@@ -1,26 +1,26 @@
 //! Every upsell opens the preview of its own feature, with the buttons of
 //! the way it was opened (needs the `demo-capture` feature for gpui-kit's
 //! test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::premium_hub::promo::{PreviewOpen, PromoFeature, PromoPage};
-use quill::premium_hub::{BusinessFeature, PremiumFeature, parse_premium_features};
+use oxi::premium_hub::promo::{PreviewOpen, PromoFeature, PromoPage};
+use oxi::premium_hub::{BusinessFeature, PremiumFeature, parse_premium_features};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -54,16 +54,16 @@ fn frames(cx: &mut VisualTestContext) {
 }
 
 fn open(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
-    run: impl FnOnce(&mut QuillApp, &mut gpui_kit::Context<QuillApp>),
+    run: impl FnOnce(&mut OxiApp, &mut gpui_kit::Context<OxiApp>),
 ) {
     app.update(vcx, |app, cx| run(app, cx));
     frames(vcx);
 }
 
 /// The page of the open Premium dialog and the ref it was opened with.
-fn premium(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(PromoPage, String)> {
+fn premium(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<(PromoPage, String)> {
     app.read_with(vcx, |app, _| {
         let hub = &app.session()?.payments.hub;
         hub.premium_open()
@@ -175,8 +175,8 @@ fn a_refused_hide_ads_opens_the_no_ads_preview(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
-        let chat_id = session.open_chat_id().unwrap_or(quill::ids::ChatId(1));
-        session.payments.hub.promo_request = Some(quill::premium_hub::PromoRequest {
+        let chat_id = session.open_chat_id().unwrap_or(oxi::ids::ChatId(1));
+        session.payments.hub.promo_request = Some(oxi::premium_hub::PromoRequest {
             feature: PremiumFeature::DisabledAds.into(),
             chat_id,
         });
@@ -204,8 +204,8 @@ fn a_pending_preview_request_goes_with_the_account_on_screen(cx: &mut TestAppCon
     let vcx = &mut vcx;
     app.update_in(vcx, |app, window, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
-        let chat_id = session.open_chat_id().unwrap_or(quill::ids::ChatId(1));
-        session.payments.hub.promo_request = Some(quill::premium_hub::PromoRequest {
+        let chat_id = session.open_chat_id().unwrap_or(oxi::ids::ChatId(1));
+        session.payments.hub.promo_request = Some(oxi::premium_hub::PromoRequest {
             feature: PremiumFeature::DisabledAds.into(),
             chat_id,
         });

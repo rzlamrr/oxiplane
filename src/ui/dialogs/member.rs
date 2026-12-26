@@ -1,9 +1,9 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::state::MemberListFilter;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::state::MemberListFilter;
 /// Slice G1: member-management dialog tabs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MemberTab {
@@ -58,7 +58,7 @@ pub struct MemberDialog {
 impl MemberDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         chat_id: ChatId,
         is_basic_group: bool,
     ) -> Self {

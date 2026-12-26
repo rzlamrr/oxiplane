@@ -7,15 +7,15 @@
 use super::boxes::once;
 use super::*;
 use crate::ui::scroll_load::{load_due, loading_row, scrolled_near_end, watch_scroll};
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Input, InputEvent};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
-use quill::local_time::{civil_local, full_stamp};
-use quill::state::CommunitiesPurpose;
-use quill::telegram::envelope::{MessageSender, ParsedCommunityBannedMember};
+use oxi::local_time::{civil_local, full_stamp};
+use oxi::state::CommunitiesPurpose;
+use oxi::telegram::envelope::{MessageSender, ParsedCommunityBannedMember};
 
 const BOX_WIDTH: f32 = 420.;
 
@@ -35,7 +35,7 @@ pub(crate) fn banned_by_subtitle(by_name: Option<&str>, ban_date: i32) -> Option
     ))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the community removed/banned members list and fetch its first page.
     pub(in crate::ui) fn open_community_banned_members(
         &mut self,
@@ -207,13 +207,13 @@ impl QuillApp {
     }
 
     fn build_community_banned_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CommunityBanned, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CommunityBanned, |this, _, cx| {
                 this.flush_and_close_community_box(cx)
             });
         app.update(cx, |this, cx| {
@@ -350,7 +350,7 @@ crate::ui::shell::register_dialogs! {
     CommunityBanned => DialogSpec::new(
         5424,
         |app| matches!(app.admin.community.flow.open, Some(CommunityBox::Banned { .. })),
-        QuillApp::build_community_banned_dialog,
+        OxiApp::build_community_banned_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
 }

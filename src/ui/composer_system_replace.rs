@@ -1,14 +1,14 @@
 //! The composer side of macOS text replacements
-//! (`quill::system_text_replace`): after a typed space or punctuation the
+//! (`oxi::system_text_replace`): after a typed space or punctuation the
 //! text before it is checked on a background thread, and a match is
 //! swapped for its phrase while the text it was asked about is unchanged,
 //! as one undo step. Other platforms have no system replacement list.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
 
-impl QuillApp {
+impl OxiApp {
     /// Ask the system about the text before the character just typed.
     /// `prev` is the composer text before the keystroke, `text` after it.
     #[cfg(target_os = "macos")]
@@ -19,7 +19,7 @@ impl QuillApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        use quill::system_text_replace::check_for;
+        use oxi::system_text_replace::check_for;
         if !self.chat_prefs.system_text_replace {
             return;
         }
@@ -71,8 +71,8 @@ impl QuillApp {
     #[cfg(target_os = "macos")]
     fn apply_system_text_replace(
         &mut self,
-        check: &quill::system_text_replace::Check,
-        found: &quill::system_text_replace::Found,
+        check: &oxi::system_text_replace::Check,
+        found: &oxi::system_text_replace::Found,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -82,7 +82,7 @@ impl QuillApp {
             return;
         }
         let text = self.composer.read(cx).value().to_string();
-        let Some(edit) = quill::system_text_replace::edit_for(&text, check, found) else {
+        let Some(edit) = oxi::system_text_replace::edit_for(&text, check, found) else {
             return;
         };
         let selection = self.composer.read(cx).selected_range();

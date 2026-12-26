@@ -2,13 +2,13 @@
 //! `Message::displayFastShare` / `displayGoToOriginal`).
 #![deny(clippy::indexing_slicing)]
 
-use super::{QuillApp, corner_button};
+use super::{OxiApp, corner_button};
 use gpui_kit::*;
-use quill::corner_buttons::{FastShare, FastShareChat, FastShareFacts};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::{HistoryMessage, SendState, Session};
-use quill::telegram::envelope::{ChatKind, MessageContent, MessageOrigin, effective_content};
+use oxi::corner_buttons::{FastShare, FastShareChat, FastShareFacts};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::{HistoryMessage, SendState, Session};
+use oxi::telegram::envelope::{ChatKind, MessageContent, MessageOrigin, effective_content};
 
 /// The "Verification Codes" system user (tdesktop `isVerifyCodes`).
 const VERIFY_CODES_USER_ID: i64 = 489_000;
@@ -89,7 +89,7 @@ pub(super) fn button(
     message_id: MessageId,
     pending: bool,
     what: FastShare,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     match what {
         FastShare::Share => corner_button(

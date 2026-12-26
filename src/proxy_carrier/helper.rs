@@ -1,4 +1,4 @@
-//! The live [`CarrierHost`]: one `quill-webview --carrier` process per
+//! The live [`CarrierHost`]: one `oxi-webview --carrier` process per
 //! carrier (`crates/webview-host/src/carrier`).
 //!
 //! Each carrier gets a writer thread (its stdin) and a reader thread (its
@@ -18,12 +18,12 @@ use super::{
 };
 use crate::media_tools::NoConsole;
 use crate::telegram::requests::process_web_proxy_carrier_message;
-use quill_webview_protocol::carrier::{
+use oxi_webview_protocol::carrier::{
     CLOSED_HELPER_DEADLINE, CarrierCommand, CarrierEvent, CarrierFailure, MAX_LINE_BYTES,
     MAX_PENDING_BYTES, SecretUrl, base64_len,
 };
-use quill_webview_protocol::lines::{Line, read_bounded_line};
-use quill_webview_protocol::{decode, encode};
+use oxi_webview_protocol::lines::{Line, read_bounded_line};
+use oxi_webview_protocol::{decode, encode};
 use std::collections::HashMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -62,13 +62,13 @@ const CLAIM_BACKOFF: Duration = Duration::from_secs(10);
 /// The capability check's whole budget.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(60);
 
-/// `quill-webview` next to Quill's own executable, if it is there.
+/// `oxi-webview` next to Oxiplane's own executable, if it is there.
 pub fn helper_program() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let name = if cfg!(windows) {
-        "quill-webview.exe"
+        "oxi-webview.exe"
     } else {
-        "quill-webview"
+        "oxi-webview"
     };
     let sibling = exe.with_file_name(name);
     sibling.is_file().then_some(sibling)
@@ -141,7 +141,7 @@ enum CarrierStage {
     Ready,
     /// A failure was reported (only the first one counts).
     Failed,
-    /// Quill closed it: the exit that follows is not a failure, and the
+    /// Oxiplane closed it: the exit that follows is not a failure, and the
     /// page's last words are not passed on.
     Closed,
 }
@@ -152,7 +152,7 @@ impl CarrierStage {
         matches!(self, Self::Failed | Self::Closed)
     }
 
-    /// Before `ready`, or closed by Quill: an exit with the loader's code
+    /// Before `ready`, or closed by Oxiplane: an exit with the loader's code
     /// then means the web view library is missing.
     fn loader_may_have_failed(self) -> bool {
         matches!(self, Self::Starting { .. } | Self::Closed)
@@ -187,7 +187,7 @@ impl StageCell {
         }
     }
 
-    /// Quill closed it.
+    /// Oxiplane closed it.
     fn close(&self) {
         *self.lock() = CarrierStage::Closed;
     }
@@ -291,7 +291,7 @@ impl Shared {
         }
     }
 
-    /// Report `error` unless something was reported already or Quill is
+    /// Report `error` unless something was reported already or Oxiplane is
     /// closing the carrier itself.
     fn fail(&self, carrier_id: i32, error: CarrierError, failures: &Sender<(i32, CarrierError)>) {
         if !self.stage.fail() {
@@ -439,7 +439,7 @@ fn spawn(program: &Path) -> std::io::Result<Child> {
         .arg("--carrier")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(if std::env::var_os("QUILL_WEBVIEW_DEBUG").is_some() {
+        .stderr(if std::env::var_os("OXI_WEBVIEW_DEBUG").is_some() {
             Stdio::inherit()
         } else {
             Stdio::null()
@@ -487,7 +487,7 @@ impl CarrierHost for HelperCarrierHost {
         let writer = {
             let shared = shared.clone();
             let failures = self.failures_tx.clone();
-            crate::thread_guard::spawn_guarded("quill-carrier-writer", move || {
+            crate::thread_guard::spawn_guarded("oxi-carrier-writer", move || {
                 write_commands(carrier_id, stdin, open, queue, &shared, &failures)
             })
         };
@@ -496,7 +496,7 @@ impl CarrierHost for HelperCarrierHost {
             let failures = self.failures_tx.clone();
             let relay = self.relay.clone();
             let capability = self.capability.clone();
-            crate::thread_guard::spawn_guarded("quill-carrier-reader", move || {
+            crate::thread_guard::spawn_guarded("oxi-carrier-reader", move || {
                 read_events(carrier_id, stdout, &shared, &failures, &relay, &capability)
             })
         };
@@ -806,7 +806,7 @@ fn start_probe(program: PathBuf, cache: PathBuf, capability: Capability) {
     if STARTED.swap(true, Ordering::AcqRel) {
         return;
     }
-    let _ = crate::thread_guard::spawn_guarded("quill-carrier-probe", move || {
+    let _ = crate::thread_guard::spawn_guarded("oxi-carrier-probe", move || {
         let build = helper_build(&program);
         let passed = build
             .as_ref()
@@ -858,7 +858,7 @@ pub(super) fn probe(program: &Path, data_dir: &Path) -> Option<bool> {
         data_dir: data_dir.to_str().map(String::from),
     };
     let (lines_tx, lines) = channel();
-    let reader = crate::thread_guard::spawn_guarded("quill-carrier-probe-reader", move || {
+    let reader = crate::thread_guard::spawn_guarded("oxi-carrier-probe-reader", move || {
         let mut reader = std::io::BufReader::new(stdout);
         while let Ok(Line::Text(line)) = read_bounded_line(&mut reader, MAX_LINE_BYTES) {
             let event = std::str::from_utf8(&line)

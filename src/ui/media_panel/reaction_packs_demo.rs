@@ -1,8 +1,8 @@
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     fn demo_reaction_packs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        use quill::telegram::envelope::{StickerFormat, StickerSetInfo};
+        use oxi::telegram::envelope::{StickerFormat, StickerSetInfo};
         let (chat_id, message_id) = (ChatId(11), MessageId(101));
         let Some(session) = self.demo_session.as_mut() else {
             return;
@@ -19,7 +19,7 @@ impl QuillApp {
         {
             options.allow_custom_emoji = true;
         }
-        session.payments.premium_option = Some(std::env::var_os("QUILL_DEMO_PREMIUM").is_some());
+        session.payments.premium_option = Some(std::env::var_os("OXI_DEMO_PREMIUM").is_some());
         let packs = [
             (1, "Fun faces", ["😀", "😎", "🤩", "🥳", "😇", "🤠"]),
             (2, "Animals", ["🐶", "🐱", "🦊", "🐼", "🐨", "🐸"]),
@@ -70,10 +70,10 @@ impl QuillApp {
 }
 
 crate::ui::screenshot_demo::register_demos![
-    // `QUILL_DEMO_PREMIUM=1` opens it on a Premium account instead.
+    // `OXI_DEMO_PREMIUM=1` opens it on a Premium account instead.
     crate::ui::screenshot_demo::DemoSpec::chats(
         "ready-reaction-packs",
         "screenshot demo — reaction selector · locked packs",
     )
-    .setup(QuillApp::demo_reaction_packs),
+    .setup(OxiApp::demo_reaction_packs),
 ];

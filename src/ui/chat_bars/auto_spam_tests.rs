@@ -2,33 +2,33 @@
 //! replaces the add/block bar, gives way to a join-request bar, "Not spam"
 //! is off while a request for the chat is out, and its buttons act.
 use super::super::auto_spam_demo::SPAM_CHAT;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, MouseButton, TestAppContext, VisualTestContext, px, size,
 };
-use quill::ids::RequestId;
-use quill::telegram::envelope::ChatActionBar;
+use oxi::ids::RequestId;
+use oxi::telegram::envelope::ChatActionBar;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-auto-spam")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -55,7 +55,7 @@ fn click(vcx: &mut VisualTestContext, selector: &'static str) {
     redraw(vcx);
 }
 
-fn marked(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn marked(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.chats.get(&SPAM_CHAT.0))
@@ -64,9 +64,9 @@ fn marked(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
 }
 
 fn edit(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
-    f: impl FnOnce(&mut quill::state::Session),
+    f: impl FnOnce(&mut oxi::state::Session),
 ) {
     app.update_in(vcx, |app, _, cx| {
         f(app.demo_session.as_mut().expect("demo session"));

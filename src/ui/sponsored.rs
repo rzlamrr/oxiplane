@@ -1,7 +1,7 @@
 //! sponsored messages.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::demo::{demo_file_json, demo_thumb_png_path};
 use super::message_media::{
     DocOrigin, MediaCorners, animation_attachment, document_chip, photo_attachment,
@@ -15,12 +15,12 @@ use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::{RequestPurpose, Session, SponsoredReportFlight};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{MessageContent, SponsoredMessage};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::{RequestPurpose, Session, SponsoredReportFlight};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{MessageContent, SponsoredMessage};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -64,7 +64,7 @@ pub(super) fn apply_ready_sponsored(
     if let Some(owned) = copy_and_parse(&json, seq, &dyn_sink) {
         session.apply(owned);
     }
-    session.place_sponsored_at_end(quill::clock::Instant::now());
+    session.place_sponsored_at_end(oxi::clock::Instant::now());
 }
 
 /// One `sponsoredMessage` row: Sponsored / Recommended label, title, content,
@@ -75,15 +75,15 @@ pub(super) fn apply_ready_sponsored(
 pub(super) fn sponsored_message_row(
     chat_id: ChatId,
     message: &SponsoredMessage,
-    files: &quill::state::FileMap,
-    downloading: &quill::state::DownloadIntents,
+    files: &oxi::state::FileMap,
+    downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
     revealed: &crate::ui::message_text::revealed::Revealed,
     // Settings → Appearance: font size + bubble/plain style.
     look: BubbleLook,
-    metrics: &quill::layout_style::ChromeMetrics,
+    metrics: &oxi::layout_style::ChromeMetrics,
     can_preview: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let row_id = message.message_id as u64;
     let can_report = message.can_be_reported;
@@ -301,7 +301,7 @@ pub(super) fn sponsored_message_row(
     row.into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     /// `clickChatSponsoredMessage` for a sponsored row interaction. `is_media_click`
     /// is true when the user opened the row's media; false for the sponsor
     /// button/link. Demo sessions have no live driver, so the click is a no-op.

@@ -1,5 +1,5 @@
 name: quill-calls
-# Builds libquill_calls (tgcalls + tg_owt behind Quill's C API,
+# Builds libquill_calls (tgcalls + tg_owt behind Oxiplane's C API,
 # docs/decisions/tgcalls-engine.md) on every platform we ship, loads it, and
 # uploads it. Runs on PRs that touch it. Each package workflow
 # (package-linux, package-macos, package-windows) calls it for its own
@@ -249,7 +249,7 @@ jobs:
           # MSVC's link.exe ahead of Git Bash's /usr/bin/link, which would
           # otherwise link the tests (msvc-dev-cmd's bash caveat).
           if [[ "$RUNNER_OS" == Windows ]]; then cldir="$(dirname "$(command -v cl)")"; export PATH="$cldir:$PATH"; fi
-          cargo test -p quill-calls-sys --locked
+          cargo test -p oxi-calls-sys --locked
       - name: the 1:1 engine against the library
         if: inputs.mode != 'build'
         run: |
@@ -259,7 +259,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then cldir="$(dirname "$(command -v cl)")"; export PATH="$cldir:$PATH"; fi
           root="$PWD"
           [[ "$RUNNER_OS" == Windows ]] && root="$(cygpath -m "$PWD")"
-          export QUILL_CALLS_LIB="$root/vendor/quill-calls/lib/${{ matrix.lib }}"
+          export OXI_CALLS_LIB="$root/vendor/quill-calls/lib/${{ matrix.lib }}"
           cargo test --no-default-features --lib --locked calls::engine::tgcalls
       - uses: actions/upload-artifact@v7
         if: inputs.mode != 'test'

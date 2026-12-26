@@ -1,11 +1,11 @@
-//! UI adapter mapping [`ChatRowInput`] into [`quill::chat_row_a11y`].
+//! UI adapter mapping [`ChatRowInput`] into [`oxi::chat_row_a11y`].
 #![deny(clippy::indexing_slicing)]
 
 use super::row_input::ChatRowInput;
 use gpui_kit::accesskit::Toggled;
 use gpui_kit::{Div, Role, Stateful, StatefulInteractiveElement};
-use quill::chat_row_a11y::{ChatRowA11yInput, format_chat_row_label};
-use quill::local_time::list_audio_stamp;
+use oxi::chat_row_a11y::{ChatRowA11yInput, format_chat_row_label};
+use oxi::local_time::list_audio_stamp;
 
 /// Apply the normal vs. multi-select AccessKit role and state contract to a
 /// rendered chat row:

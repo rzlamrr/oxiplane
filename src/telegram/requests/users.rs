@@ -102,7 +102,7 @@ pub fn delete_profile_photo(extra: RequestId, profile_photo_id: i64) -> String {
 /// background custom emoji for the current user". The `available_accent_color_ids`
 /// from `updateProfileAccentColors` (schema:10964) are the settable ids;
 /// pass -1 for no accent color. The caller preserves the current
-/// `profile_background_custom_emoji_id` (Quill has no background-emoji
+/// `profile_background_custom_emoji_id` (Oxiplane has no background-emoji
 /// picker — a separate unchecked concern).
 pub fn set_profile_accent_color(
     extra: RequestId,

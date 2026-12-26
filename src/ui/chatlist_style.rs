@@ -1,6 +1,6 @@
 //! Slice chatlist-list-style: the chat-list row preview line renderer.
 //! Pure style inputs (`icon`, `entities`) come from
-//! `quill::chatlist_style`; this module only paints them.
+//! `oxi::chatlist_style`; this module only paints them.
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
@@ -8,8 +8,8 @@ use crate::ui::oxi_look::mono_font;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::chatlist_style::{PreviewPiece, VisualPiece, visual_pieces};
-use quill::text::{RunStyle, TextEntity, styled_runs};
+use oxi::chatlist_style::{PreviewPiece, VisualPiece, visual_pieces};
+use oxi::text::{RunStyle, TextEntity, styled_runs};
 
 /// A piece of the preview line before it is ordered for display.
 enum Item {
@@ -60,7 +60,7 @@ pub(crate) fn chat_list_preview_line(
     entities: &[TextEntity],
     // Images for the preview's custom emoji (animated when decoded).
     emoji: &std::collections::HashMap<i64, ImageSource>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     chat_list_preview_line_layered(
@@ -96,10 +96,10 @@ pub(crate) fn chat_list_preview_line_layered(
     // Emoji the active set draws need the run-by-run row below; the
     // system font keeps the single text node.
     let sprites =
-        !quill::text::has_rtl_text(&preview) && super::emoji_sprites::pieces(&preview).is_some();
+        !oxi::text::has_rtl_text(&preview) && super::emoji_sprites::pieces(&preview).is_some();
     if entities.is_empty() && !sprites {
         // A single text node, so an overlong preview ends in an ellipsis.
-        let preview = quill::display_text::filtered(&preview);
+        let preview = oxi::display_text::filtered(&preview);
         let text = match icon {
             Some(glyph) => format!("{glyph} {preview}"),
             None => preview.into_owned(),
@@ -127,7 +127,7 @@ pub(crate) fn chat_list_preview_line_layered(
     }
     // Right-to-left text without pictures to place: one bidi-correct line (typing-order
     // elision, right-aligned like Telegram Desktop's one-line text).
-    if quill::text::has_rtl_text(&preview) {
+    if oxi::text::has_rtl_text(&preview) {
         let runs = shown_runs(&preview, entities);
         let pictures = runs.iter().any(|run| {
             run.custom_emoji_id
@@ -195,7 +195,7 @@ pub(crate) fn chat_list_preview_line_layered(
         }
     }
     // The line's pieces in typing order; a right-to-left line is drawn in
-    // the order UAX #9 gives them (`quill::chatlist_style::visual_pieces`).
+    // the order UAX #9 gives them (`oxi::chatlist_style::visual_pieces`).
     let mut items: Vec<Item> = Vec::new();
     if let Some(prefix) = prefix {
         items.push(Item::Prefix(prefix));
@@ -248,7 +248,7 @@ pub(crate) fn chat_list_preview_line_layered(
             None => items.push(Item::Text(run.text, style)),
         }
     }
-    let rtl = quill::text::has_rtl_text(&preview);
+    let rtl = oxi::text::has_rtl_text(&preview);
     let order: Vec<VisualPiece> = if rtl {
         let pieces: Vec<PreviewPiece<'_>> = items
             .iter()
@@ -322,14 +322,14 @@ fn line_key(preview: &str) -> u64 {
 }
 
 /// The preview's runs without what message text drops before shaping
-/// (`quill::display_text`), counted across runs as a paragraph counts them.
-fn shown_runs(preview: &str, entities: &[TextEntity]) -> Vec<quill::text::TextRun> {
-    let mut state = quill::display_text::FilterState::default();
-    let mut map = quill::display_text::SourceMap::default();
+/// (`oxi::display_text`), counted across runs as a paragraph counts them.
+fn shown_runs(preview: &str, entities: &[TextEntity]) -> Vec<oxi::text::TextRun> {
+    let mut state = oxi::display_text::FilterState::default();
+    let mut map = oxi::display_text::SourceMap::default();
     let mut runs = styled_runs(preview, entities);
     for run in &mut runs {
         let mut shown = String::with_capacity(run.text.len());
-        quill::display_text::push_filtered(&mut shown, &run.text, &mut state, &mut map);
+        oxi::display_text::push_filtered(&mut shown, &run.text, &mut state, &mut map);
         run.text = shown;
     }
     runs
@@ -341,10 +341,10 @@ mod tests {
 
     #[test]
     fn a_formatted_preview_loses_zalgo_marks_counted_across_its_runs() {
-        let bold = quill::text::TextEntity {
+        let bold = oxi::text::TextEntity {
             utf8_start: 0,
             utf8_end: 5,
-            kind: quill::text::TextEntityKind::Bold,
+            kind: oxi::text::TextEntityKind::Bold,
         };
         let text = format!("e\u{0301}\u{0301}{}x\u{E0069}", "\u{0301}".repeat(30));
         let shown: String = shown_runs(&text, &[bold])

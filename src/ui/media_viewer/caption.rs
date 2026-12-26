@@ -26,8 +26,8 @@ use crate::ui::glass::{GlassRole, GlassSurface as _};
 use crate::ui::message_text::{RichTextSource, custom_emoji_paths, measure_rich_text};
 use crate::ui::motion::Glide;
 use gpui_kit::component::scroll::ScrollableElement as _;
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
 
 /// `st::fadeWrapDuration`.
 const EXPAND_DURATION: Duration = Duration::from_millis(200);
@@ -192,7 +192,7 @@ impl ViewerCaption {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Expand or collapse the viewer caption.
     pub(in crate::ui) fn toggle_viewer_caption(&mut self, cx: &mut Context<Self>) {
         let animate = !cx.reduce_motion();

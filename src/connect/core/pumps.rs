@@ -89,7 +89,7 @@ impl<S: JsonSender> ConnectDriver<S> {
                 // once, not on every attempt while the folder cannot be
                 // written.
                 if !retrying {
-                    eprintln!("quill: could not save the account owner: {err}");
+                    eprintln!("oxi: could not save the account owner: {err}");
                 }
                 OwnerClaim::Unsaved {
                     user: me,

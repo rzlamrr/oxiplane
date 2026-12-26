@@ -1,4 +1,4 @@
-//! Quill's own notification windows (`parity:notify-desktop-options`):
+//! Oxiplane's own notification windows (`parity:notify-desktop-options`):
 //! the pure half of tdesktop's `Window::Notifications::Default::Manager`
 //! (`window/notifications_manager_default.cpp`). Which backend shows a
 //! notification, where each window sits on the screen, and the queue
@@ -82,7 +82,7 @@ pub struct Rect {
     pub height: f32,
 }
 
-/// The windowing system Quill runs on, as far as notifications care.
+/// The windowing system Oxiplane runs on, as far as notifications care.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NotifyPlatform {
     MacOS,
@@ -115,7 +115,7 @@ pub struct NativeSupport {
 
 /// `force_custom` is tdesktop's "Force non-native notifications
 /// availability" option (`OptionCustomNotification`), which lifts the
-/// enforcement; Quill reads it from `QUILL_CUSTOM_NOTIFICATIONS=1`.
+/// enforcement; Oxiplane reads it from `OXI_CUSTOM_NOTIFICATIONS=1`.
 pub fn native_support(
     platform: NotifyPlatform,
     service: NativeService,
@@ -138,7 +138,7 @@ pub fn native_support(
     }
 }
 
-/// Whether a notification goes to Quill's own windows (tdesktop
+/// Whether a notification goes to Oxiplane's own windows (tdesktop
 /// `System::createManager` picking `Default::Manager`). `native_pref` is
 /// "Use native notifications" when the user set it. While the Linux
 /// service is still being probed (`NativeService::Unknown`) the system

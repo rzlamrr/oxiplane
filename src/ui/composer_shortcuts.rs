@@ -10,18 +10,18 @@ use super::actions::{
     FormatClear, FormatItalic, FormatMonospace, FormatSpoiler, FormatStrikethrough,
     FormatUnderline,
 };
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::component::native_menu::NativeMenu;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::{
+use oxi::composer::{
     ComposerShortcut, FormatAction, LinkChord, apply_format_markup, link_chord_target,
     normalize_link_url,
 };
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 use std::ops::Range;
 
 /// The link dialog above the composer (tdesktop's "Edit link" box): one URL
@@ -52,7 +52,7 @@ pub(super) struct CodeLanguageDialog {
 /// The chord for a shortcut as shown in menus: "⌘B" on macOS, "Ctrl+B"
 /// elsewhere (tdesktop appends `QKeySequence::NativeText` after a tab).
 pub(super) fn shortcut_hint(shortcut: ComposerShortcut) -> String {
-    let Some(spec) = quill::composer::COMPOSER_SHORTCUTS
+    let Some(spec) = oxi::composer::COMPOSER_SHORTCUTS
         .iter()
         .find(|spec| spec.shortcut == shortcut)
     else {
@@ -84,7 +84,7 @@ fn labelled(label: &str, shortcut: ComposerShortcut) -> String {
     format!("{label}\t{}", shortcut_hint(shortcut))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the composer Textarea has keyboard focus.
     fn composer_focused(&self, window: &Window, cx: &App) -> bool {
         self.composer.read(cx).focus_handle(cx).is_focused(window)
@@ -205,7 +205,7 @@ impl QuillApp {
             self.composer.update(cx, |input, cx| {
                 input.set_selected_range(range.clone(), cx);
             });
-            self.toggle_composer_tag(quill::composer_doc::ComposerTag::Link(url), window, cx);
+            self.toggle_composer_tag(oxi::composer_doc::ComposerTag::Link(url), window, cx);
             self.composer.update(cx, |input, cx| {
                 input.set_selected_range(range.end..range.end, cx);
                 input.focus(window, cx);
@@ -287,7 +287,7 @@ impl QuillApp {
         // A code block is formatting in the field (codex:composer-input);
         // the rich editor still writes fences.
         let (block, current) = if self.chat_ui.rich.editor_open() {
-            let Some(fence) = quill::code_language::fence_at(&text, caret) else {
+            let Some(fence) = oxi::code_language::fence_at(&text, caret) else {
                 self.set_note(StatusNote::silent(tr(keys::Q_CHAT_PUT_THE_CURSOR_INSIDE_A)));
                 cx.notify();
                 return;
@@ -355,7 +355,7 @@ impl QuillApp {
                 cx.notify();
                 return;
             }
-            match quill::code_language::validate_language(&typed) {
+            match oxi::code_language::validate_language(&typed) {
                 Ok(language) => {
                     self.close_code_language_dialog(window, cx);
                     self.set_composer_code_language(block, language, window, cx);
@@ -371,7 +371,7 @@ impl QuillApp {
         }
         let text = self.composer.read(cx).value().to_string();
         let fence =
-            quill::code_language::fence_at(&text, block.start).filter(|fence| fence.block == block);
+            oxi::code_language::fence_at(&text, block.start).filter(|fence| fence.block == block);
         let Some(fence) = fence else {
             // The draft changed under the box; do not edit the wrong block.
             self.close_code_language_dialog(window, cx);
@@ -381,7 +381,7 @@ impl QuillApp {
             cx.notify();
             return;
         };
-        match quill::code_language::with_language(&text, &fence, &typed) {
+        match oxi::code_language::with_language(&text, &fence, &typed) {
             Ok((new_text, new_block)) => {
                 self.close_code_language_dialog(window, cx);
                 self.composer.update(cx, |input, cx| {
@@ -410,7 +410,7 @@ impl QuillApp {
     pub(super) fn code_language_panel(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let dialog = self.chat_ui.code_language.as_ref()?;
         let typed = dialog.input.read(cx).value().chars().count();
-        let over = typed > quill::code_language::CODE_LANGUAGE_LIMIT;
+        let over = typed > oxi::code_language::CODE_LANGUAGE_LIMIT;
         Some(
             div()
                 .id("composer-code-language")
@@ -443,7 +443,7 @@ impl QuillApp {
                                 })
                                 .child(format!(
                                     "{typed}/{}",
-                                    quill::code_language::CODE_LANGUAGE_LIMIT
+                                    oxi::code_language::CODE_LANGUAGE_LIMIT
                                 )),
                         ),
                 )
@@ -481,7 +481,7 @@ impl QuillApp {
     /// Windows line endings are normalized.
     pub(super) fn paste_plain_text(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.composer_focused(window, cx)
-            || quill::agent::ui_driver::guard::refuse_clipboard_if_injecting()
+            || oxi::agent::ui_driver::guard::refuse_clipboard_if_injecting()
         {
             return;
         }
@@ -595,7 +595,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::shortcut_hint;
-    use quill::composer::ComposerShortcut;
+    use oxi::composer::ComposerShortcut;
 
     #[test]
     fn hints_use_the_platform_modifier() {

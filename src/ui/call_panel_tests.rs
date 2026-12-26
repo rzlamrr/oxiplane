@@ -1,7 +1,7 @@
 //! The call window's status lines (`call_panel.rs`).
 use super::{CallStatusLine, call_status, duration_text};
-use quill::calls::engine::TransportState;
-use quill::telegram::envelope::CallState;
+use oxi::calls::engine::TransportState;
+use oxi::telegram::envelope::CallState;
 
 #[test]
 fn statuses_follow_tdesktop() {

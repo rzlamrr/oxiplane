@@ -4,7 +4,7 @@
 use super::*;
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// A search that waits for typing to pause. The timer is held here, so a new
 /// keystroke, a close or the screen going away drops it and it never fires.
@@ -69,7 +69,7 @@ pub(crate) struct PickerUi {
 impl PickerUi {
     pub(super) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         emoji_search_input: Entity<TextareaState>,
         reaction_search_input: Entity<TextareaState>,
     ) -> Self {
@@ -137,7 +137,7 @@ impl PickerUi {
 /// left, so neither keeps downloading and resolving behind the next
 /// account (the next screen's first sync opens what it shows).
 impl super::on_screen::Farewell for PickerUi {
-    fn farewell(app: &mut QuillApp, _window: &mut Window, _cx: &mut Context<QuillApp>) {
+    fn farewell(app: &mut OxiApp, _window: &mut Window, _cx: &mut Context<OxiApp>) {
         if let Some(live) = app.live.as_mut() {
             live.driver.close_gif_panel();
             live.driver.close_emoji_status_choices();

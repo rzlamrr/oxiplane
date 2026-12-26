@@ -1,11 +1,11 @@
 //! The controller's stall delay, one value with its timer. The timer lives
 //! inside the stage that needs it, so a stage that ends takes its timer
 //! with it and nothing clears the timer by hand. (The Space hold is
-//! `quill::media_viewer::BoostState`, which holds its timer the same way.)
+//! `oxi::media_viewer::BoostState`, which holds its timer the same way.)
 
 use gpui_kit::{Context, Task};
-use quill::clock::Instant;
-use quill::media_viewer::waiting_wait;
+use oxi::clock::Instant;
+use oxi::media_viewer::waiting_wait;
 use std::time::Duration;
 
 /// The delay before a stall shows its spinner (tdesktop
@@ -76,7 +76,7 @@ impl WaitingGate {
 mod tests {
     use super::WaitingGate;
     use gpui_kit::Task;
-    use quill::clock::Instant;
+    use oxi::clock::Instant;
     use std::cell::Cell;
     use std::time::Duration;
 

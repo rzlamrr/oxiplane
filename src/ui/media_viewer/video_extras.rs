@@ -5,8 +5,8 @@
 use super::*;
 use crate::ui::forward_stage::ShareAt;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr};
-use quill::media_viewer::{VideoQualityOption, current_quality};
+use oxi::lang::{keys, tr};
+use oxi::media_viewer::{VideoQualityOption, current_quality};
 
 /// Remember a video's turns for this run (tdesktop keeps them per document);
 /// no turns forgets the entry.
@@ -23,7 +23,7 @@ pub(super) fn share_position_secs(elapsed: f64) -> i32 {
     elapsed.max(0.0) as i32
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Rotate works on the player's pictures (turned in
     /// `video_player::rotate`).
     pub(in crate::ui) fn viewer_video_rotatable(&self) -> bool {
@@ -168,7 +168,7 @@ impl QuillApp {
             return;
         }
         if let (Some(item), Some(elapsed)) = (self.viewer.state.current(), elapsed) {
-            let key = quill::ids::ChatMessage::new(item.chat_id, item.message_id);
+            let key = oxi::ids::ChatMessage::new(item.chat_id, item.message_id);
             self.viewer.pending_seek = Some((key, elapsed));
         }
         let orientation = self.viewer.reorient.orientation();
@@ -261,7 +261,7 @@ impl QuillApp {
 #[cfg(test)]
 mod tests {
     use super::{HashMap, share_position_secs, store_turns};
-    use quill::media_viewer::ViewerOrientation;
+    use oxi::media_viewer::ViewerOrientation;
 
     #[test]
     fn turns_are_remembered_per_video_and_forgotten_at_zero() {

@@ -4,7 +4,7 @@
 
 use gpui_kit::component::theme::ThemeColor;
 use gpui_kit::{Hsla, Rgba};
-use quill::layout_style::SelectedRow;
+use oxi::layout_style::SelectedRow;
 
 use super::selected_secondary_fg;
 use crate::ui::chat_theme::accent;
@@ -23,7 +23,7 @@ pub(in crate::ui) fn open_row_hover_fill(selected: SelectedRow, theme: &ThemeCol
 fn solid_fill(theme: &ThemeColor) -> Hsla {
     let fill = rgb_of(theme.primary);
     let text = rgb_of(theme.primary_foreground);
-    let moved = quill::theme_colorize::readable(fill, text, SOLID_CONTRAST);
+    let moved = oxi::theme_colorize::readable(fill, text, SOLID_CONTRAST);
     if moved == fill {
         return theme.primary;
     }

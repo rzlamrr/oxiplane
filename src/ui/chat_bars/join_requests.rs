@@ -2,7 +2,7 @@
 use super::*;
 use crate::ui::status_note::StatusNote;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn join_requests_bar(
         &self,
         chat_id: ChatId,
@@ -242,13 +242,13 @@ impl QuillApp {
 
     /// kit dialog: pending requests with "Add to Group/Channel" / "Dismiss".
     pub(in crate::ui) fn build_join_requests_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::JoinRequests, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::JoinRequests, |this, _, cx| {
                 this.close_join_requests_dialog(cx);
             });
         app.update(cx, |this, cx| {

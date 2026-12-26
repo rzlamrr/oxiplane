@@ -4,7 +4,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::{GroupTypeBox, TypeBoxFacts};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -15,9 +15,9 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::group_type::{LinkLine, join_approval_applies, request_to_join_about};
-use quill::lang::{keys, tr, trn};
-use quill::state::InviteLinkFetch;
+use oxi::group_type::{LinkLine, join_approval_applies, request_to_join_about};
+use oxi::lang::{keys, tr, trn};
+use oxi::state::InviteLinkFetch;
 
 pub(super) fn heading(text: &str, cx: &App) -> Div {
     div()
@@ -48,7 +48,7 @@ fn switch_row(
         .on_change(on_change)
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn group_type_box_body(
         &mut self,
         cx: &mut Context<Self>,
@@ -222,7 +222,7 @@ impl QuillApp {
     fn group_type_purchase_line(
         &self,
         type_box: &GroupTypeBox,
-        app: WeakEntity<QuillApp>,
+        app: WeakEntity<OxiApp>,
         cx: &App,
     ) -> AnyElement {
         let name = type_box.link_text(cx);
@@ -313,7 +313,7 @@ impl QuillApp {
             .small()
             .accessibility_label(tr(keys::PROFILE_ACTION_SHORT_MORE))
             .dropdown_menu(move |menu, _, _| {
-                let item = |label: &'static str, action: fn(&mut QuillApp, ChatIdLink, &mut Context<QuillApp>)| {
+                let item = |label: &'static str, action: fn(&mut OxiApp, ChatIdLink, &mut Context<OxiApp>)| {
                     let owner = owner.clone();
                     let target = ChatIdLink(chat_id, menu_link.clone());
                     PopupMenuItem::new(label).on_click(move |_, _, cx| {
@@ -404,7 +404,7 @@ impl QuillApp {
 
 /// A chat and one of its invite links, for the link menu's actions.
 #[derive(Clone)]
-struct ChatIdLink(quill::ids::ChatId, String);
+struct ChatIdLink(oxi::ids::ChatId, String);
 
 /// "Who can send messages?" (tdesktop `fillWhoCanSend` area of
 /// `EditPeerTypeBox`): supergroups and channels only; a public broadcast
@@ -413,7 +413,7 @@ fn group_type_who_can_send(
     type_box: &GroupTypeBox,
     facts: &TypeBoxFacts,
     public: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     if facts.basic || !join_approval_applies(public, facts.group) {
         return None;
@@ -461,7 +461,7 @@ fn group_type_who_can_send(
 fn group_type_no_forwards(
     type_box: &GroupTypeBox,
     facts: &TypeBoxFacts,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     div()
         .flex()

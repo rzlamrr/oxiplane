@@ -1,7 +1,7 @@
 //! A child process installs the native crash handler and then crashes; the
 //! parent reads the report it left. The test binary is its own child: the
-//! `QUILL_NATIVE_CRASH_DIR` variable tells it to crash instead of test, and
-//! `QUILL_NATIVE_CRASH_MODE` says how.
+//! `OXI_NATIVE_CRASH_DIR` variable tells it to crash instead of test, and
+//! `OXI_NATIVE_CRASH_MODE` says how.
 #![allow(
     clippy::unwrap_used,
     reason = "integration test code is exempt (docs/contributing/panic-safety.md)"
@@ -10,8 +10,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-const CHILD_DIR_VAR: &str = "QUILL_NATIVE_CRASH_DIR";
-const CHILD_MODE_VAR: &str = "QUILL_NATIVE_CRASH_MODE";
+const CHILD_DIR_VAR: &str = "OXI_NATIVE_CRASH_DIR";
+const CHILD_MODE_VAR: &str = "OXI_NATIVE_CRASH_MODE";
 
 /// Runs in the child when the variables are set; returns normally otherwise.
 fn run_as_child(mode: &str) {
@@ -23,7 +23,7 @@ fn run_as_child(mode: &str) {
     }
     silence_the_os_crash_reporter();
     child_before_install(mode);
-    quill::native_crash::install(&PathBuf::from(dir));
+    oxi::native_crash::install(&PathBuf::from(dir));
     crash(mode);
     // Not reached when the crash works; abort so a missing crash still
     // makes the parent's assertions fail.
@@ -44,14 +44,14 @@ fn spawn_child(test: &str, mode: &str, dir: &Path) -> Output {
 
 fn scratch_dir(name: &str) -> PathBuf {
     let dir =
-        std::env::temp_dir().join(format!("quill-native-crash-{name}-{}", std::process::id()));
+        std::env::temp_dir().join(format!("oxi-native-crash-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }
 
 fn read_report(dir: &Path) -> String {
-    std::fs::read_to_string(dir.join(quill::native_crash::ACTIVE_REPORT_FILE)).unwrap()
+    std::fs::read_to_string(dir.join(oxi::native_crash::ACTIVE_REPORT_FILE)).unwrap()
 }
 
 #[test]
@@ -66,7 +66,7 @@ fn a_native_fault_leaves_a_report() {
     assert!(report.contains("end of report"), "{report}");
     #[cfg(windows)]
     assert!(
-        dir.join(quill::native_crash::ACTIVE_DUMP_FILE)
+        dir.join(oxi::native_crash::ACTIVE_DUMP_FILE)
             .metadata()
             .unwrap()
             .len()

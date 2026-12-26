@@ -2,11 +2,11 @@
 //! alternative icons, plus a Custom tile for a picture the person chooses.
 //! The selection is `AppearancePrefs::app_icon` (and `app_icon_custom` for
 //! the picture); a click writes it through `set_appearance`, which shows
-//! the new icon (`quill::app_icon::apply`).
+//! the new icon (`oxi::app_icon::apply`).
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::app_icon::{AppIcon, Artwork, custom};
+use oxi::app_icon::{AppIcon, Artwork, custom};
 use std::path::PathBuf;
 
 /// The icon's side in its tile.
@@ -119,12 +119,12 @@ pub(in crate::ui) fn tile_selector(slot: IconSlot, icon: AppIcon) -> &'static st
 
 /// The folder of custom icon pictures.
 pub(in crate::ui) fn custom_folder() -> PathBuf {
-    custom::folder(&QuillApp::appearance_paths().root)
+    custom::folder(&OxiApp::appearance_paths().root)
 }
 
 /// The custom picture's file, when one was chosen and still exists on disk.
 fn custom_file(prefs: &AppearancePrefs) -> Option<PathBuf> {
-    custom::path(&QuillApp::appearance_paths().root, &prefs.app_icon_custom)
+    custom::path(&OxiApp::appearance_paths().root, &prefs.app_icon_custom)
         .filter(|path| path.is_file())
 }
 
@@ -140,8 +140,8 @@ pub(in crate::ui) fn tray_icon_artwork(prefs: &AppearancePrefs) -> Artwork {
 
 /// Show the icons `prefs` choose: the app icon and the tray's.
 pub(in crate::ui) fn apply_icons(prefs: &AppearancePrefs) {
-    quill::app_icon::apply(app_icon_artwork(prefs));
-    quill::app_icon::apply_tray(&tray_icon_artwork(prefs));
+    oxi::app_icon::apply(app_icon_artwork(prefs));
+    oxi::app_icon::apply_tray(&tray_icon_artwork(prefs));
 }
 
 fn import_note(err: &custom::ImportError) -> &'static str {
@@ -153,7 +153,7 @@ fn import_note(err: &custom::ImportError) -> &'static str {
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The App icon row.
     pub(in crate::ui) fn appearance_app_icon_section(&self, cx: &mut Context<Self>) -> AnyElement {
         self.icon_row(IconSlot::App, cx)
@@ -350,7 +350,7 @@ impl QuillApp {
 
 /// Screenshot demos: a made-up picture (a warm disc on a dark tile)
 /// imported as the custom icon and chosen.
-pub(in crate::ui) fn demo_custom_icon(app: &mut QuillApp, cx: &mut Context<QuillApp>) {
+pub(in crate::ui) fn demo_custom_icon(app: &mut OxiApp, cx: &mut Context<OxiApp>) {
     const SIDE: u32 = 256;
     let picture = image::RgbaImage::from_fn(SIDE, SIDE, |x, y| {
         let centre = SIDE as f32 / 2.;

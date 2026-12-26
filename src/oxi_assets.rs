@@ -1,9 +1,9 @@
-//! The asset source: gpui-kit's bundle plus the extra Lucide icons Quill
+//! The asset source: gpui-kit's bundle plus the extra Lucide icons Oxiplane
 //! uses. Kept out of `main.rs` so new icons do not grow it.
 
 // The icons the UI uses beyond the kit's default set (not all of Lucide).
 gpui_kit::assets::icon_assets!(
-    QuillIcons,
+    OxiIcons,
     [
         X,
         // Add Story: the search field button, the profile tile and the
@@ -318,27 +318,27 @@ gpui_kit::assets::icon_assets!(
 );
 
 #[derive(Clone, Copy, Default)]
-pub(crate) struct QuillAssets;
+pub(crate) struct OxiAssets;
 
-impl gpui_kit::gpui::AssetSource for QuillAssets {
+impl gpui_kit::gpui::AssetSource for OxiAssets {
     fn load(&self, path: &str) -> gpui_kit::gpui::Result<Option<std::borrow::Cow<'static, [u8]>>> {
         // The default bundle errors on unknown paths; fall through to the
         // scoped icons instead of propagating.
-        if let Some(png) = quill::app_icon::asset(path) {
+        if let Some(png) = oxi::app_icon::asset(path) {
             return Ok(Some(std::borrow::Cow::Borrowed(png)));
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
             match gpui_kit::assets::Assets.load(path) {
                 Ok(Some(data)) => Ok(Some(data)),
-                _ => QuillIcons.load(path),
+                _ => OxiIcons.load(path),
             }
         }
         #[cfg(target_arch = "wasm32")]
         {
             match WasmKitIcons.load(path) {
                 Ok(Some(data)) => Ok(Some(data)),
-                _ => QuillIcons.load(path),
+                _ => OxiIcons.load(path),
             }
         }
     }
@@ -348,7 +348,7 @@ impl gpui_kit::gpui::AssetSource for QuillAssets {
         let mut out = gpui_kit::assets::Assets.list(path)?;
         #[cfg(target_arch = "wasm32")]
         let mut out = WasmKitIcons.list(path)?;
-        out.extend(QuillIcons.list(path)?);
+        out.extend(OxiIcons.list(path)?);
         Ok(out)
     }
 }

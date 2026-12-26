@@ -1,7 +1,7 @@
 //! media_viewer.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 
 /// Height of the viewer's top bar (title + actions).
 const VIEWER_TOP_BAR: f32 = 56.0;
@@ -20,9 +20,9 @@ use gpui_kit::component::slider::{SliderEvent, SliderState, SliderValue};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::{ChatId, FileId, MessageId};
-use quill::local_path::sandboxed_display_path;
-use quill::media_viewer::{
+use oxi::ids::{ChatId, FileId, MessageId};
+use oxi::local_path::sandboxed_display_path;
+use oxi::media_viewer::{
     ControllerSpot, MediaViewer, MediaViewerItem, MediaViewerKind, SwipeAction, SwipeDir,
     SwipeInput, VIEWER_SHOW_MS, VIEWER_TRACKPAD_GESTURE_GAP, VIEWER_WAIT_HIDE_MS,
     VIEWER_WHEEL_NOTCH_PX, ViewerKeyAction, ViewerKeyMods, ViewerOrientation, ViewerSource,
@@ -31,10 +31,10 @@ use quill::media_viewer::{
     decide_viewer_video_start_with_stream, orient_rgba, pinch_zoom_factor, save_media_to_downloads,
     seek_target_secs, viewer_delete_gate, viewer_key_action, wheel_zoom_factor,
 };
-use quill::settings::MediaPrefs;
-use quill::state::HistoryMessage;
-use quill::state::SharedMediaTab;
-use quill::telegram::envelope::ParsedFile;
+use oxi::settings::MediaPrefs;
+use oxi::state::HistoryMessage;
+use oxi::state::SharedMediaTab;
+use oxi::telegram::envelope::ParsedFile;
 use saved_toast::SavedToastStage;
 use smallvec::SmallVec;
 use std::collections::HashMap;
@@ -102,7 +102,7 @@ pub(super) struct ViewerExtra {
     /// says which profile photo thumbs to fetch.
     strip_lane: Option<f32>,
     #[cfg(test)]
-    strip_asked: Vec<quill::ids::FileId>,
+    strip_asked: Vec<oxi::ids::FileId>,
     /// The caption's collapsed / expanded state.
     pub(in crate::ui) caption: caption::ViewerCaption,
     /// The Copy of the shown photo, while its encode runs.
@@ -131,7 +131,7 @@ impl PhotoCopy {
 }
 
 impl ViewerExtra {
-    fn set_strip_lane_waking(&mut self, lane: f32, wake: &quill::wake::Signal) {
+    fn set_strip_lane_waking(&mut self, lane: f32, wake: &oxi::wake::Signal) {
         if self.strip_lane != Some(lane) {
             self.strip_lane = Some(lane);
             wake.poke();
@@ -164,13 +164,13 @@ impl ViewerPart {
 /// Screenshot-capture runs render a single frame: skip fades there so the
 /// shot shows the settled viewer, not frame zero of an animation.
 fn still_frame() -> bool {
-    std::env::var_os("QUILL_DEMO_CAPTURE").is_some()
+    std::env::var_os("OXI_DEMO_CAPTURE").is_some()
 }
 
 /// Captures keep the controls up, since they render once after the idle
-/// wait; `QUILL_DEMO_IDLE_HIDE=1` lets them fade for a capture of that.
+/// wait; `OXI_DEMO_IDLE_HIDE=1` lets them fade for a capture of that.
 fn controls_stay_up() -> bool {
-    still_frame() && std::env::var_os("QUILL_DEMO_IDLE_HIDE").is_none()
+    still_frame() && std::env::var_os("OXI_DEMO_IDLE_HIDE").is_none()
 }
 
 /// Fade a group of viewer controls in over 200 ms or out over 600 ms

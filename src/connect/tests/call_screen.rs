@@ -1,4 +1,4 @@
-//! Connect-driver tests: the shared screen Quill captures and feeds into
+//! Connect-driver tests: the shared screen Oxiplane captures and feeds into
 //! the engine's external screen source (`connect::call_screen`).
 use super::super::*;
 use super::support::{Latch, pump_until_mic_answers, pump_until_screen_answers};

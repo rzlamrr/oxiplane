@@ -1,10 +1,10 @@
-//! Cached child views of the one big `QuillApp` view ("slices").
+//! Cached child views of the one big `OxiApp` view ("slices").
 //!
-//! `QuillApp` renders as a single GPUI view, so any `cx.notify()` used to
+//! `OxiApp` renders as a single GPUI view, so any `cx.notify()` used to
 //! lay out and paint the whole window again — including the frame clock's
 //! 30 fps tick for one animated custom emoji. A slice is a tiny entity
-//! whose render borrows `QuillApp` and draws one part of it (the chat list,
-//! the conversation); `QuillApp` embeds it with `Entity::cached`, so GPUI
+//! whose render borrows `OxiApp` and draws one part of it (the chat list,
+//! the conversation); `OxiApp` embeds it with `Entity::cached`, so GPUI
 //! replays the slice's previous frame unless the slice itself (or something
 //! rendered inside it) was notified.
 //!
@@ -13,7 +13,7 @@
 //! which a window's slot holds), and the same code serves both.
 //!
 //! Invalidation contract:
-//! - Every `QuillApp` notify notifies every slice of every window but a
+//! - Every `OxiApp` notify notifies every slice of every window but a
 //!   held one (`observe_self`), so a `cx.notify()` refreshes everything
 //!   that can show.
 //! - Animated content asks the frame clock for a tick from inside a slice;
@@ -29,18 +29,18 @@
 //! therefore has an animation layer (`anim_layer`), drawn right after it:
 //! animated emoji, stickers, inline videos, spoiler specks and typing dots
 //! only report where they sit, and a tick redraws the layer alone
-//! (`Entity::live`): `QuillApp` and every slice stay as the last whole frame
+//! (`Entity::live`): `OxiApp` and every slice stay as the last whole frame
 //! drew them.
 #![deny(clippy::indexing_slicing)]
 
 use super::anim_layer::{AnimationLayer, Layer};
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::conversation::ConversationPart;
 use super::frame_clock::TickDraw;
 use crate::ui::chrome::frame::ConversationFrame;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::*;
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -52,7 +52,7 @@ mod floating_column;
 mod window_slices;
 pub(super) use window_slices::WindowSlices;
 
-/// Which part of `QuillApp` a slice draws.
+/// Which part of `OxiApp` a slice draws.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum SliceKind {
     /// The chat list column (ready mode).
@@ -80,19 +80,19 @@ pub(super) enum SliceKind {
 }
 
 pub(super) struct AppSlice {
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     kind: SliceKind,
     /// The chat window it belongs to (`None`: the main window).
     window: Option<ChatId>,
 }
 
 impl AppSlice {
-    fn new(app: WeakEntity<QuillApp>, kind: SliceKind, window: Option<ChatId>) -> Self {
+    fn new(app: WeakEntity<OxiApp>, kind: SliceKind, window: Option<ChatId>) -> Self {
         Self { app, kind, window }
     }
 }
 
-/// Draws nothing: a notify of this view re-renders `QuillApp`, its parent,
+/// Draws nothing: a notify of this view re-renders `OxiApp`, its parent,
 /// and no slice.
 pub(super) struct AppOnly;
 
@@ -109,7 +109,7 @@ struct SliceParts {
     painter: Entity<AnimationLayer>,
 }
 
-/// `QuillApp`'s slices and the frame-clock bookkeeping that targets them.
+/// `OxiApp`'s slices and the frame-clock bookkeeping that targets them.
 #[derive(Default)]
 pub(super) struct Slices {
     sidebar: Option<SliceParts>,
@@ -256,8 +256,8 @@ impl Slices {
     }
 }
 
-impl QuillApp {
-    /// Create the long-lived slices; every `QuillApp` notify re-renders
+impl OxiApp {
+    /// Create the long-lived slices; every `OxiApp` notify re-renders
     /// them all.
     pub(super) fn init_slices(&mut self, cx: &mut Context<Self>) {
         let app = cx.entity().downgrade();
@@ -351,14 +351,14 @@ impl QuillApp {
         };
         // screen-scope: the trim sweeps the caches of whichever windows are open when it runs.
         self.slices.idle_trim = Some(cx.spawn(async move |this, cx| {
-            let wait = due.saturating_duration_since(quill::clock::Instant::now());
+            let wait = due.saturating_duration_since(oxi::clock::Instant::now());
             if !wait.is_zero() {
                 cx.background_executor().timer(wait).await;
             }
             let _ = this.update(cx, |this, cx| {
                 this.slices.idle_trim = None;
                 match super::image_budget::idle_trim_due() {
-                    Some(due) if due > quill::clock::Instant::now() => {
+                    Some(due) if due > oxi::clock::Instant::now() => {
                         this.schedule_idle_image_trim(cx);
                     }
                     Some(_) => this.run_idle_image_trim(&cache, cx),
@@ -407,7 +407,7 @@ impl QuillApp {
     }
 
     /// Redraw for TDLib updates that only change chat-list rows: the chat
-    /// list slice, and `QuillApp` itself as its ancestor (the chrome,
+    /// list slice, and `OxiApp` itself as its ancestor (the chrome,
     /// side panels and render-time drains), while the conversation and
     /// composer replay their last frame. Outside the ready layout the
     /// chat list is not a slice, so everything redraws.
@@ -595,7 +595,7 @@ impl QuillApp {
         let column = div()
             .id("sidebar-slot")
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_CHAT_LIST)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_CHAT_LIST)
             .relative()
             .w(gutter + self.list_width() + px(self.folder_rail_width()))
             .flex_none()
@@ -640,7 +640,7 @@ impl QuillApp {
         let slot = div()
             .id("conversation-slot")
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_CHAT)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_CHAT)
             .debug_selector(|| "conversation-slot".into())
             .relative()
             .flex()
@@ -696,7 +696,7 @@ impl QuillApp {
         // the open chat of the moment an agent reads the frame (07-027).
         let chat = self
             .open_chat_id()
-            .map(|chat| quill::agent::ui_driver::redact::chat_tag(chat.0));
+            .map(|chat| oxi::agent::ui_driver::redact::chat_tag(chat.0));
         let mut history = div()
             .id("conversation-history")
             .role(gpui_kit::Role::Group)
@@ -828,28 +828,28 @@ impl QuillApp {
                 }
             }
             SliceKind::Sidebar => {
-                if quill::launch_prewarm::glyphs_pending()
+                if oxi::launch_prewarm::glyphs_pending()
                     && self
                         .session()
                         .is_some_and(|session| !session.main_order.is_empty())
                 {
                     // Once this frame has drawn the chats, its glyphs are kept
                     // for the next launch's first frame.
-                    window.on_next_frame(|_, _| quill::launch_prewarm::chat_list_drawn());
+                    window.on_next_frame(|_, _| oxi::launch_prewarm::chat_list_drawn());
                 }
-                if quill::startup_trace::enabled()
+                if oxi::startup_trace::enabled()
                     && self
                         .session()
                         .is_some_and(|session| !session.main_order.is_empty())
-                    && quill::startup_trace::mark("chat_list")
+                    && oxi::startup_trace::mark("chat_list")
                 {
                     // The next frame starts once this one is on screen.
                     window.on_next_frame(|_, _| {
-                        quill::startup_trace::mark("chat_list_shown");
+                        oxi::startup_trace::mark("chat_list_shown");
                     });
                 }
                 let auth_state = self.current_auth();
-                let auth = quill::auth::view_for(&auth_state);
+                let auth = oxi::auth::view_for(&auth_state);
                 self.sidebar(&auth, false, false, false, false, window, cx)
             }
             SliceKind::Conversation => {
@@ -860,7 +860,7 @@ impl QuillApp {
                 // With the topic column on screen the pane only asks for a
                 // topic.
                 let forum_on_screen =
-                    self.forum_column_layout(window) != quill::state::ForumColumn::Hidden;
+                    self.forum_column_layout(window) != oxi::state::ForumColumn::Hidden;
                 div()
                     .size_full()
                     .flex()

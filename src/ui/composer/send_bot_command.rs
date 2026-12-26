@@ -8,9 +8,9 @@
 //! one the send had). A Cancel keeps both.
 
 use super::*;
-use quill::composer::SendOptions;
-use quill::ids::RequestId;
-use quill::paid_messages_guard::PaidOutcome;
+use oxi::composer::SendOptions;
+use oxi::ids::RequestId;
+use oxi::paid_messages_guard::PaidOutcome;
 use std::ops::Range;
 
 /// What came of sending a command picked from the menu.
@@ -33,7 +33,7 @@ pub(in crate::ui) enum MenuSendOutcome {
     Unavailable,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Send `command` (`/cmd` or `/cmd@bot`) to the open chat as a text-only
     /// message with the current reply target. It is not silent or scheduled
     /// unless the chat's own silent setting says so, and it respects slow
@@ -118,7 +118,7 @@ impl QuillApp {
                     self.chat_ui.set_reply(None);
                 }
                 let note = self.send_started_note(
-                    quill::composer::ComposerScheduling::None,
+                    oxi::composer::ComposerScheduling::None,
                     tr(keys::Q_CHAT_SENDING),
                 );
                 self.set_note(note);
@@ -189,7 +189,7 @@ impl MenuSendStage {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Each window's frame: a held menu command whose hold ended. Released,
     /// the send is done as a free chat's is; discarded, nothing changes.
     pub(in crate::ui) fn settle_menu_send(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -226,7 +226,7 @@ impl QuillApp {
         self.finish_menu_pick(token, window, cx);
         self.keep_text_after_menu_send(cx);
         let note = self.send_started_note(
-            quill::composer::ComposerScheduling::None,
+            oxi::composer::ComposerScheduling::None,
             tr(keys::Q_CHAT_SENDING),
         );
         self.set_note(note);

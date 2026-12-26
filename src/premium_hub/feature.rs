@@ -2,7 +2,7 @@
 //! `businessFeature*` constructors.
 //!
 //! tdesktop names them `PremiumFeature` (`boxes/premium_preview_box.h`) and
-//! opens the preview of one with `ShowPremiumPreviewBox(feature)`. Quill
+//! opens the preview of one with `ShowPremiumPreviewBox(feature)`. Oxiplane
 //! keys every upsell and every preview page by these types instead of by
 //! a row title.
 
@@ -42,7 +42,7 @@ pub enum PremiumFeature {
     RichMessages,
 }
 
-/// What Quill knows about one Premium feature.
+/// What Oxiplane knows about one Premium feature.
 struct PremiumEntry {
     td_type: &'static str,
     title: Key,
@@ -280,7 +280,7 @@ impl PremiumFeature {
     }
 
     /// The feature behind a `premiumFeature*` constructor; `None` for one
-    /// newer than Quill.
+    /// newer than Oxiplane.
     pub fn from_td(constructor: &str) -> Option<Self> {
         Self::ALL
             .into_iter()

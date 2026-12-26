@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Where Quill's main thread spends a launch, between startup trace marks.
+"""Where Oxiplane's main thread spends a launch, between startup trace marks.
 
     scripts/launch-profile.py [--runs N] [--cold] [--depth D] [--from DIR] LABEL [WINDOW ...]
 
 Launches the bundle that scripts/launch-bench.py made for LABEL
-(~/Library/Caches/quill-launch-bench/LABEL/Quill.app) N times under a
+(~/Library/Caches/oxi-launch-bench/LABEL/Oxiplane.app) N times under a
 system-wide Time Profiler recording (`xctrace record --all-processes`, so the
 launch still goes through LaunchServices), then prints, for each gap between
-two QUILL_STARTUP_TRACE marks, how many ms of main-thread samples fell in it
+two OXI_STARTUP_TRACE marks, how many ms of main-thread samples fell in it
 and which functions they were in, summed over the runs.
 
-A sample is charged to its innermost frame in the quill executable (the code
-Quill owns that led to it) and to the library its leaf frame is in. A gap with
+A sample is charged to its innermost frame in the oxi executable (the code
+Oxiplane owns that led to it) and to the library its leaf frame is in. A gap with
 few samples for its length was spent waiting: Time Profiler only samples
 running threads. WINDOW limits the output to gaps that start at those marks.
 `--depth` prints that many frames from the leaf instead, for the call path.
 
 Traces stay in the session's temporary directory: xctrace writing to a
-removable volume asks for consent. Quill is quit through NSRunningApplication
-as launch-bench.py quits it. Credentials come from QUILL_ENV_FILE as there.
+removable volume asks for consent. Oxiplane is quit through NSRunningApplication
+as launch-bench.py quits it. Credentials come from OXI_ENV_FILE as there.
 """
 import argparse
 import collections
@@ -69,7 +69,7 @@ def trace_start(path):
 
 
 def main_thread_samples(path):
-    """(trace-relative s, [frames leaf first as (binary, name)]) for quill's main thread."""
+    """(trace-relative s, [frames leaf first as (binary, name)]) for oxi's main thread."""
     xml = pathlib.Path(tempfile.mkdtemp()) / "samples.xml"
     with open(xml, "w") as sink:
         subprocess.run(["xcrun", "xctrace", "export", "--input", str(path), "--xpath",
@@ -91,7 +91,7 @@ def main_thread_samples(path):
             continue
         thread = resolve(row.find("thread"))
         process = resolve(row.find("process"))
-        if thread is None or process is None or not (process.get("fmt") or "").startswith("quill "):
+        if thread is None or process is None or not (process.get("fmt") or "").startswith("oxi "):
             continue
         if not (thread.get("fmt") or "").startswith("Main Thread "):
             continue
@@ -115,9 +115,9 @@ def main_thread_samples(path):
 
 
 def owner(frames):
-    """The innermost quill frame and the two frames it called, outermost first."""
+    """The innermost oxi frame and the two frames it called, outermost first."""
     for index, (binary, name) in enumerate(frames):
-        if binary == "quill":
+        if binary == "oxi":
             callees = [callee for _, callee in reversed(frames[max(index - 2, 0):index])]
             return " ▸ ".join([name, *callees])
     return " ▸ ".join(name for _, name in reversed(frames[-3:])) or "(no frames)"
@@ -158,10 +158,10 @@ def main():
     parser.add_argument("label")
     parser.add_argument("windows", nargs="*")
     opts = parser.parse_args()
-    app = bench.WORK / opts.label / "Quill.app"
+    app = bench.WORK / opts.label / "Oxiplane.app"
     creds = bench.credentials()
     work = pathlib.Path(opts.source) if opts.source else pathlib.Path(
-        tempfile.mkdtemp(prefix="quill-launch-profile-"))
+        tempfile.mkdtemp(prefix="oxi-launch-profile-"))
     print(f"traces in {work}", flush=True)
     gaps = collections.defaultdict(lambda: {"ms": [], "owners": collections.Counter(),
                                             "libs": collections.Counter(), "paths": collections.Counter()})

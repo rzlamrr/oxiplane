@@ -5,13 +5,13 @@
 //! them up, so what shows is still a function of the box state.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::FileId;
-use quill::peer_qr::color::Rgb;
-use quill::peer_qr::theme::ThemeGift;
-use quill::telegram::envelope::{StickerContent, StickerFormat};
+use oxi::clock::Instant;
+use oxi::ids::FileId;
+use oxi::peer_qr::color::Rgb;
+use oxi::peer_qr::theme::ThemeGift;
+use oxi::telegram::envelope::{StickerContent, StickerFormat};
 use smallvec::SmallVec;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -79,7 +79,7 @@ impl GiftArt {
     }
 
     /// Keep the tiles of one size. The others are not drawn again: they go,
-    /// the made ones through the retire sweep (a Quill-made image leaves the
+    /// the made ones through the retire sweep (a Oxiplane-made image leaves the
     /// atlas only that way), and any job still making one is dropped.
     fn keep_tiles_of(&mut self, width: u32, height: u32) {
         let (keep, gone): (HashMap<_, _>, HashMap<_, _>) = std::mem::take(&mut self.tiles)
@@ -117,12 +117,12 @@ fn sticker_bgra(
     match format {
         StickerFormat::Tgs => {
             let cancelled = AtomicBool::new(false);
-            let frames = quill::sticker_playback::decode_tgs_sized(
+            let frames = oxi::sticker_playback::decode_tgs_sized(
                 path,
                 edge,
                 1,
                 f64::INFINITY,
-                quill::sticker_playback::FitzType::None,
+                oxi::sticker_playback::FitzType::None,
                 &cancelled,
             )
             .ok()?;
@@ -182,7 +182,7 @@ fn tile_pixels(center: Rgb, edge: Rgb, width: u32, height: u32) -> image::RgbaIm
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The gifts the open box draws: the shown one, and the gifts panel's
     /// list while it is open.
     fn qr_drawn_gifts(&self) -> Vec<ThemeGift> {
@@ -190,7 +190,7 @@ impl QuillApp {
             return Vec::new();
         };
         let mut gifts: Vec<ThemeGift> = open.state.gift().into_iter().cloned().collect();
-        if open.motion.shown() == Some(quill::peer_qr::state::QrPanel::Gifts)
+        if open.motion.shown() == Some(oxi::peer_qr::state::QrPanel::Gifts)
             && let Some(session) = self.session()
         {
             gifts.extend(session.users_state.peer_qr.gifts.list.iter().cloned());

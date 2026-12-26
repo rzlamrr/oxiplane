@@ -14,7 +14,7 @@ pub(crate) fn local_file_json(id: i32, path: &str, completed: bool, can_download
 #[test]
 fn message_photo_parses_sizes_caption_and_flags() {
     let thumb = local_file_json(1, "", false, true);
-    let full = local_file_json(2, "/tmp/quill-photo.jpg", true, true);
+    let full = local_file_json(2, "/tmp/oxi-photo.jpg", true, true);
     let json = format!(
         r#"{{"@type":"updateNewMessage","message":{{"id":9,"chat_id":4,"is_outgoing":false,"content":{{"@type":"messagePhoto","photo":{{"@type":"photo","has_stickers":false,"sizes":[{{"@type":"photoSize","type":"m","photo":{thumb},"width":320,"height":240,"progressive_sizes":[]}},{{"@type":"photoSize","type":"x","photo":{full},"width":800,"height":600,"progressive_sizes":[]}}]}},"caption":{{"@type":"formattedText","text":"CANARY_PHOTO_caption","entities":[]}},"show_caption_above_media":false,"has_spoiler":false,"is_secret":false}}}}}}"#
     );
@@ -35,7 +35,7 @@ fn message_photo_parses_sizes_caption_and_flags() {
             assert_eq!(message.files.len(), 2);
             assert_eq!(message.files[0].id.0, 1);
             assert!(message.files[0].needs_download());
-            assert_eq!(message.files[1].usable_path(), Some("/tmp/quill-photo.jpg"));
+            assert_eq!(message.files[1].usable_path(), Some("/tmp/oxi-photo.jpg"));
         }
         other => panic!("{other:?}"),
     }
@@ -88,7 +88,7 @@ fn message_document_keeps_a_picture_thumbnail_only() {
     assert_eq!(thumbnail.file_id.0, 9);
     assert!(doc.minithumbnail.is_some());
     assert!(message.files.iter().any(|f| f.id.0 == 9));
-    // A thumbnail Quill can't draw (a TGS sticker preview) is not kept.
+    // A thumbnail Oxiplane can't draw (a TGS sticker preview) is not kept.
     let message = parse(&document("thumbnailFormatTgs"));
     let MessageContent::Document(doc) = &message.content else {
         panic!("{:?}", message.content);

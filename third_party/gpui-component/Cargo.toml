@@ -687,7 +687,7 @@ features = [
 ]
 package = "gpui_platform_apple"
 
-[target.'cfg(target_os = "windows")'.dependencies.quill-flag-font]
+[target.'cfg(target_os = "windows")'.dependencies.oxi-flag-font]
 path = "../../crates/flag-font"
 
 [target.'cfg(target_os = "windows")'.dependencies.raw-window-handle]

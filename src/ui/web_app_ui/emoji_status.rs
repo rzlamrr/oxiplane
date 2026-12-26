@@ -16,8 +16,8 @@
 //! tdesktop paints the custom emoji.
 
 use super::*;
-use quill::clock::Instant;
-use quill::lang::{keys, tr, tr_with};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr, tr_with};
 use std::time::Duration as StdDuration;
 
 /// How long the suggested emoji may take to resolve before the request fails
@@ -43,13 +43,13 @@ enum AccessStage {
     /// as this request. Its answer or error ends it, and so does the
     /// request leaving flight with neither (dropped by the stale sweep or a
     /// reconnect).
-    Granting(quill::ids::RequestId),
+    Granting(oxi::ids::RequestId),
 }
 
 /// The app's answer to its `setEmojiStatus`: set only when a request went
-/// out for it. `Ok(None)` is Quill's own status change still in flight:
+/// out for it. `Ok(None)` is Oxiplane's own status change still in flight:
 /// nothing was sent.
-fn status_reply<E>(sent: Option<Result<Option<quill::ids::RequestId>, E>>) -> BridgeReply {
+fn status_reply<E>(sent: Option<Result<Option<oxi::ids::RequestId>, E>>) -> BridgeReply {
     match sent {
         Some(Ok(Some(_))) => BridgeReply::emoji_status_set(),
         _ => BridgeReply::emoji_status_failed("UNKNOWN_ERROR"),
@@ -102,7 +102,7 @@ struct SetRequest {
 enum SetStage {
     /// Looking the emoji up; `request` is this lookup's
     /// `getCustomEmojiStickers`, on its way.
-    Resolving { request: quill::ids::RequestId },
+    Resolving { request: oxi::ids::RequestId },
     /// The prompt with this id is up, with the emoji's character; only its
     /// answer moves the stage.
     Confirming { alt: String, popup: PopupId },
@@ -138,7 +138,7 @@ fn confirm_popup(bot_name: &str, alt: &str) -> Popup {
     )
 }
 
-impl QuillApp {
+impl OxiApp {
     fn bot_has_emoji_status_access(&self, bot_id: i64) -> bool {
         self.session()
             .and_then(|session| session.bots.bot_info.get(&bot_id))
@@ -205,7 +205,7 @@ impl QuillApp {
         }
         if !self.premium_for_emoji_status() {
             // tdesktop shows the Premium preview and leaves the box open.
-            self.open_premium_at(quill::premium_hub::PremiumFeature::EmojiStatus, cx);
+            self.open_premium_at(oxi::premium_hub::PremiumFeature::EmojiStatus, cx);
             // The answered prompt is over: the new one replaces nothing of it.
             self.with_window(|window| window.emoji.access = AccessStage::Idle);
             if let Some(popup) = self.show_mini_app_popup(None, access_popup(&bot_name), cx) {
@@ -347,7 +347,7 @@ impl QuillApp {
         }
         if !self.premium_for_emoji_status() {
             // The prompt stays, behind the Premium preview.
-            self.open_premium_at(quill::premium_hub::PremiumFeature::EmojiStatus, cx);
+            self.open_premium_at(oxi::premium_hub::PremiumFeature::EmojiStatus, cx);
             let (id, duration, alt) = (request.custom_emoji_id, request.duration_secs, alt.clone());
             self.confirm_suggested_emoji(id, duration, alt, cx);
             return;
@@ -363,9 +363,9 @@ impl QuillApp {
 
     /// The grant answers drained this tick: the one to the request the
     /// window waits on answers the app, any other is not its own.
-    pub(super) fn answer_emoji_access(&mut self, answers: Vec<quill::state::EmojiAccessAnswer>) {
+    pub(super) fn answer_emoji_access(&mut self, answers: Vec<oxi::state::EmojiAccessAnswer>) {
         for answer in answers {
-            let done = answer.result == quill::state::EmojiAccessResult::Granted;
+            let done = answer.result == oxi::state::EmojiAccessResult::Granted;
             // Only the answer to the grant this window sent counts: the bot
             // permissions switch answers through the same mailbox.
             let waiting =

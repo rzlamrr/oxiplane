@@ -6,11 +6,11 @@
 //! same player.
 
 use super::{Script, calls, queue_backend};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::take_video_targets;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use crate::ui::video_player::VideoPlayer;
 use crate::ui::video_player::controls::pip::{VideoPip, take_frames};
 use gpui_kit::component::Root;
@@ -19,28 +19,28 @@ use gpui_kit::{
     AppContext, Entity, Focusable as _, Modifiers, MouseButton, TestAppContext, VisualTestContext,
     WindowHandle, point, px, size,
 };
-use quill::ids::{ChatId, MessageId};
-use quill::media_viewer::pip::panel::PipRect;
+use oxi::ids::{ChatId, MessageId};
+use oxi::media_viewer::pip::panel::PipRect;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-pub(super) fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+pub(super) fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = Rc::new(RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -61,7 +61,7 @@ pub(super) fn settle(vcx: &mut VisualTestContext) {
 fn open_pip(
     cx: &mut TestAppContext,
     script: &Rc<RefCell<Script>>,
-) -> (Entity<QuillApp>, VisualTestContext, VideoPlayer) {
+) -> (Entity<OxiApp>, VisualTestContext, VideoPlayer) {
     open_pip_on(cx, script, |_| {}, MessageId(204), 0)
 }
 
@@ -71,10 +71,10 @@ fn open_pip(
 pub(super) fn open_pip_on(
     cx: &mut TestAppContext,
     script: &Rc<RefCell<Script>>,
-    setup: impl FnOnce(&mut QuillApp),
+    setup: impl FnOnce(&mut OxiApp),
     message: MessageId,
     offset: usize,
-) -> (Entity<QuillApp>, VisualTestContext, VideoPlayer) {
+) -> (Entity<OxiApp>, VisualTestContext, VideoPlayer) {
     let (app, mut vcx) = new_app(cx);
     let vcx_ref = &mut vcx;
     vcx_ref.update(|window, _| window.activate_window());
@@ -108,7 +108,7 @@ pub(super) fn open_pip_on(
 
 /// The window and its view.
 pub(super) fn pip_of(
-    app: &Entity<QuillApp>,
+    app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
 ) -> (WindowHandle<Root>, Entity<VideoPip>) {
     app.read_with(vcx, |app, _| {
@@ -326,14 +326,14 @@ fn the_window_opens_snapped_and_a_move_snaps_to_the_edge(cx: &mut TestAppContext
 /// capture: a floating window would not.
 #[gpui_kit::test]
 fn a_secret_chats_clip_never_goes_to_picture_in_picture(cx: &mut TestAppContext) {
-    use quill::ids::UserId;
-    use quill::telegram::envelope::ChatKind;
+    use oxi::ids::UserId;
+    use oxi::telegram::envelope::ChatKind;
     let script = Rc::new(RefCell::new(Script {
         ready: true,
         picture: true,
         ..Script::default()
     }));
-    let secret = |app: &mut QuillApp| {
+    let secret = |app: &mut OxiApp| {
         let chat = app
             .demo_session
             .as_mut()
@@ -353,7 +353,7 @@ fn a_secret_chats_clip_never_goes_to_picture_in_picture(cx: &mut TestAppContext)
     });
 }
 
-fn view_player(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<VideoPlayer> {
+fn view_player(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<VideoPlayer> {
     let (_, view) = pip_of(app, vcx);
     pip_player(&view, vcx)
 }
@@ -371,7 +371,7 @@ fn opening_the_window_clears_the_now_playing_entry_of_the_viewer_clip(cx: &mut T
         cx,
         &script,
         |_| {
-            quill::media_session::seed_entry(quill::media_session::NowPlaying {
+            oxi::media_session::seed_entry(oxi::media_session::NowPlaying {
                 title: "clip".into(),
                 artist: String::new(),
                 duration_secs: 10.0,
@@ -386,5 +386,5 @@ fn opening_the_window_clears_the_now_playing_entry_of_the_viewer_clip(cx: &mut T
         0,
     );
     let _ = (&app, &mut vcx);
-    assert!(!quill::media_session::shows_entry());
+    assert!(!oxi::media_session::shows_entry());
 }

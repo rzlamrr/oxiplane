@@ -3,11 +3,11 @@
 //! as Telegram Desktop does. A failed page is retried by scrolling again.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::scroll_load::{load_due, scrolled_near_end};
 use gpui_kit::*;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn stars_more(&mut self, cx: &mut Context<Self>, scrolled: bool) {
         // Paging needs a live connection; a demo session has nothing to ask.
         if self.live.is_none() {

@@ -1,28 +1,28 @@
 //! The birthday card's gift action, "Gift Premium or Stars" and Settings >
 //! Premium Gifting over the demo account (needs the `demo-capture` feature
 //! for gpui-kit's test support). Nothing reaches Telegram.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::{TestQueryExt, TestWindowExt};
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::lang::{keys, tr};
-use quill::settings_catalog::Page;
+use oxi::lang::{keys, tr};
+use oxi::settings_catalog::Page;
 
 fn new_app(
     cx: &mut TestAppContext,
     kind: &'static str,
-) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let demo = ScreenshotDemo::named(kind);
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -33,7 +33,7 @@ fn new_app(
 
 /// The kit dialog that shows, once its open animation has finished so
 /// clicks land where the controls are drawn.
-fn shown_dialog(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn shown_dialog(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     vcx.run_until_parked();
     vcx.executor()
         .advance_clock(std::time::Duration::from_millis(400));
@@ -61,7 +61,7 @@ fn card_shown(vcx: &mut VisualTestContext) -> bool {
 }
 
 /// Who the open send-gift dialog is for.
-fn gift_for(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<String> {
+fn gift_for(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<String> {
     app.read_with(vcx, |app, _| {
         let send = &app.session()?.payments.gifts_manage.send;
         send.is_open()

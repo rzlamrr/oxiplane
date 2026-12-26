@@ -58,7 +58,7 @@ pub(super) fn call_button(
                         .border_2()
                         .border_color(call_chrome::answer_ring());
                     // Battery and animations: a still ring.
-                    let ring = if quill::power_saving::on(quill::power_saving::Flag::Calls) {
+                    let ring = if oxi::power_saving::on(oxi::power_saving::Flag::Calls) {
                         ring.opacity(0.6).into_any_element()
                     } else {
                         ring.with_animation(

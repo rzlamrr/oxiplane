@@ -4,17 +4,17 @@
 //! fade-in and the custom emoji the style pills asked for.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use quill::ai_compose::{AiComposeBox, StyleExample, StyleExamples, TextCompositionStyle};
-use quill::ids::{AccountKey, ChatId, ConversationKey, RequestId};
-use quill::lang::{keys, tr};
+use oxi::ai_compose::{AiComposeBox, StyleExample, StyleExamples, TextCompositionStyle};
+use oxi::ids::{AccountKey, ChatId, ConversationKey, RequestId};
+use oxi::lang::{keys, tr};
 use std::ops::Range;
 
 /// What the box shows. tdesktop opens the language picker, the Cocoon
 /// box, the style editor and its icon picker as boxes of their own;
-/// Quill's dialogs never stack, so they are views inside the one dialog.
+/// Oxiplane's dialogs never stack, so they are views inside the one dialog.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum AiComposeView {
     /// The box's card. A style just created or edited is selected once the
@@ -276,7 +276,7 @@ pub(crate) struct AiComposeUi {
 impl crate::ui::on_screen::Farewell for AiComposeUi {}
 
 impl AiComposeUi {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let language_search = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_MISC_SEARCH_LANGUAGES))

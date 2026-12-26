@@ -265,7 +265,7 @@ pub fn crypto_text(info: &CollectibleInfo) -> String {
 }
 
 /// The fiat part, "(USD 12.34)": tdesktop writes it with the currency
-/// symbol; Quill keeps the currency code its checkout uses.
+/// symbol; Oxiplane keeps the currency code its checkout uses.
 pub fn fiat_text(info: &CollectibleInfo) -> String {
     crate::telegram::envelope::format_payment_price(&info.currency, info.amount)
 }

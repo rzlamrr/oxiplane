@@ -3,20 +3,20 @@
 //! chats, three short sections and a "Got it" button.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::folder_share::finish_dialog;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::chatlist_archive::{
+use oxi::chatlist_archive::{
     ARCHIVE_HINT_SECTIONS, ARCHIVE_HINT_TITLE, archive_hint_about, unarchive_on_new_message,
 };
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// The one closer of the box: its button, Esc, the X and "Tap to change"
     /// all end here.
     pub(super) fn close_archive_hint(&mut self) {
@@ -41,13 +41,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_archive_hint_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ArchiveHint, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ArchiveHint, |this, _, cx| {
                 this.close_archive_hint();
                 cx.notify();
             });
@@ -125,7 +125,7 @@ crate::ui::shell::register_dialogs! {
     ArchiveHint => DialogSpec::new(
         1400,
         |app| app.chat_list.archive_hint_open,
-        QuillApp::build_archive_hint_dialog,
+        OxiApp::build_archive_hint_dialog,
     )
     .close(|app, _, cx| {
             app.close_archive_hint();

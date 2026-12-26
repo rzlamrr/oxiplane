@@ -125,7 +125,7 @@ impl TranslateQueue {
         drop(shelf);
         if let Some(slot) = InflightSlot::acquire(&self.workers, self.limit) {
             let shared = self.shared.clone();
-            let spawned = spawn_guarded("quill-translate", move || {
+            let spawned = spawn_guarded("oxi-translate", move || {
                 let _slot = slot;
                 shared.work();
             });

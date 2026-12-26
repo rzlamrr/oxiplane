@@ -7,7 +7,7 @@
 use super::raster::{pixmap_to_rgba, rgba_to_pixmap, skia};
 use super::text_draw::{Paragraph, push_rounded};
 use image::RgbaImage;
-use quill::story_scene::{CANVAS_HEIGHT, CANVAS_WIDTH, Rgba};
+use oxi::story_scene::{CANVAS_HEIGHT, CANVAS_WIDTH, Rgba};
 use tiny_skia::{
     FillRule, FilterQuality, Mask, Paint, PathBuilder, Pixmap, PixmapPaint, Transform,
 };

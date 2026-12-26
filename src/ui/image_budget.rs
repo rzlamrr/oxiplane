@@ -7,7 +7,7 @@
 //! grew the footprint. This module bounds both:
 //!
 //! - [`BoundedImageCache`] loads a window's path images (an `ImageCache`
-//!   installed over `QuillApp`, or over a chat window's body, by
+//!   installed over `OxiApp`, or over a chat window's body, by
 //!   [`CacheScope`]) and, past a byte budget,
 //!   evicts the least recently used images that can no longer be on screen,
 //!   dropping them from the atlas too. Once nothing new has been shown for
@@ -17,7 +17,7 @@
 //! - [`sized_image`] loads small pictures (avatars, chat-list thumbnails)
 //!   decoded at the size they are drawn at, times the window's scale
 //!   factor, instead of at file size.
-//! - [`retire_all`] takes `RenderImage`s Quill made itself (sticker frames,
+//! - [`retire_all`] takes `RenderImage`s Oxiplane made itself (sticker frames,
 //!   blurred previews…) once their cache lets go of them; the sweep
 //!   (`retired`) drops them from the atlas once no window can show them.
 //!
@@ -38,9 +38,9 @@
 
 use super::image_decode::{self, DecodeSize};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::telegram::envelope::MiniThumbnail;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::telegram::envelope::MiniThumbnail;
 use smallvec::SmallVec;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -967,7 +967,7 @@ mod tests {
     };
     use super::{Fit, VariantPick, atlas_cost, bucket_edge, pick_variant, shorter_side_in_frame};
     use gpui_kit::{EntityId, RenderImage};
-    use quill::ids::ChatId;
+    use oxi::ids::ChatId;
     use smallvec::SmallVec;
     use std::sync::Arc;
 
@@ -1226,7 +1226,7 @@ mod tests {
         note_activity();
         let due = idle_trim_due().expect("activity schedules a trim");
         assert!(
-            due >= quill::clock::Instant::now()
+            due >= oxi::clock::Instant::now()
                 + IDLE_AFTER.saturating_sub(std::time::Duration::from_millis(50))
         );
         super::IDLE_TRIMMED.with(|trimmed| trimmed.set(super::ACTIVITY.with(|a| a.get())));
@@ -1276,7 +1276,7 @@ mod tests {
         }
 
         cx.update(gpui_kit::init);
-        let files = Files(std::env::temp_dir().join(format!("quill-atlas-{}", std::process::id())));
+        let files = Files(std::env::temp_dir().join(format!("oxi-atlas-{}", std::process::id())));
         std::fs::create_dir_all(&files.0).expect("a folder for the pictures");
         let [on_screen, left] = ["on-screen.png", "left.png"].map(|name| files.0.join(name));
         for path in [&on_screen, &left] {
@@ -1382,7 +1382,7 @@ mod tests {
 
         cx.update(gpui_kit::init);
         let files =
-            Files(std::env::temp_dir().join(format!("quill-window-{}", std::process::id())));
+            Files(std::env::temp_dir().join(format!("oxi-window-{}", std::process::id())));
         std::fs::create_dir_all(&files.0).expect("a folder for the pictures");
         let [on_screen, left] = ["on-screen.png", "left.png"].map(|name| files.0.join(name));
         for path in [&on_screen, &left] {
@@ -1393,7 +1393,7 @@ mod tests {
         let view_paths = (on_screen.clone(), left.clone());
         let handle = cx.open_window(size(px(200.), px(200.)), move |_, cx| ChatWindow {
             cache: cx
-                .new(|_| BoundedImageCache::for_window(quill::ids::ChatId(1), Default::default())),
+                .new(|_| BoundedImageCache::for_window(oxi::ids::ChatId(1), Default::default())),
             on_screen: view_paths.0,
             left: view_paths.1,
             show_left: true,
@@ -1622,7 +1622,7 @@ mod tests {
                 });
                 CacheScope::new(
                     self.cache.clone(),
-                    img(std::path::PathBuf::from("quill-no-such-picture.png")).size(px(40.)),
+                    img(std::path::PathBuf::from("oxi-no-such-picture.png")).size(px(40.)),
                 )
             }
         }
@@ -1630,7 +1630,7 @@ mod tests {
         cx.update(gpui_kit::init);
         let handle = cx.open_window(size(px(200.), px(200.)), |_, cx| Broken {
             cache: cx
-                .new(|_| BoundedImageCache::for_window(quill::ids::ChatId(1), Default::default())),
+                .new(|_| BoundedImageCache::for_window(oxi::ids::ChatId(1), Default::default())),
         });
         let view = handle.root(cx).expect("the view");
         let cache = view.read_with(cx, |view, _| view.cache.clone());

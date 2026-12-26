@@ -4,9 +4,9 @@
 //! "Check for updates" becomes "Update Telegram" once the update is
 //! downloaded, and the chat list grows a full-width "Update Telegram" button
 //! at its bottom (`Dialogs::Widget::checkUpdateStatus`).
-//! Quill downloads a new release as soon as a check finds it, as tdesktop
+//! Oxiplane downloads a new release as soon as a check finds it, as tdesktop
 //! does by default ([`UpdateControl::auto_download`]); the button offers
-//! Update Quill only when that has not started (a failed download), shows
+//! Update Oxiplane only when that has not started (a failed download), shows
 //! the download, then Restart to update.
 
 use super::{DownloadProgress, ReleaseInfo, UpdateState, release_size};
@@ -27,9 +27,9 @@ pub enum UpdateControl {
     },
     /// Downloaded and verified: restarting installs it.
     Restart,
-    /// The helper is installing it and Quill is quitting.
+    /// The helper is installing it and Oxiplane is quitting.
     Restarting,
-    /// "Updated to Quill X" waits for the user to read the changelog: no
+    /// "Updated to Oxiplane X" waits for the user to read the changelog: no
     /// check starts over it, so the button is drawn disabled.
     ChangelogPending,
     /// A newer release this copy cannot install over itself (it runs from a

@@ -1,10 +1,10 @@
 //! The look options that follow AyuGram Desktop's (`ayu_settings.h`; the code
-//! is Quill's own): the font of code, bubble and avatar corners, the marks of
+//! is Oxiplane's own): the font of code, bubble and avatar corners, the marks of
 //! edited and deleted messages, and which buttons the main menu, the message
 //! box and the message menu show.
 //!
 //! Saved in `oxi_look.json` and read from anywhere through a process-wide
-//! copy. Every default is Quill without these options. The UI draws them in
+//! copy. Every default is Oxiplane without these options. The UI draws them in
 //! `ui::oxi_look`.
 use crate::main_menu::Entry;
 use crate::settings::{AccountPaths, load_json_prefs, save_json_prefs};

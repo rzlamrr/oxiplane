@@ -4,15 +4,15 @@
 //! sending). Nothing is sent: the demo session has no sender, so a send is
 //! checked by the options it would carry.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::send_effects::demo::{ARRIVING, CHAT, REACTION_EFFECTS, STICKER_EFFECTS};
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, point, px, size};
-use quill::message_effects_picker::PREVIEW_TOGGLE_MS;
+use oxi::message_effects_picker::PREVIEW_TOGGLE_MS;
 use std::time::Duration;
 
 fn frames(vcx: &mut VisualTestContext) {
@@ -22,24 +22,24 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_demo(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_demo(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-message-effects");
     let handle = cx.open_window(size(px(1200.), px(1000.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         // Effects play on the clock the test moves.
         view.read(cx)
             .players
             .stickers
             .follow(cx.background_executor().clone());
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
@@ -50,7 +50,7 @@ fn shown(vcx: &mut VisualTestContext, id: impl Into<gpui_kit::ElementId>) -> boo
     vcx.update(|window, _| window.try_find(id).is_some())
 }
 
-fn menu_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn menu_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update(vcx, |app, _| app.composer_ui.send_menu.open.is_some())
 }
 
@@ -67,8 +67,8 @@ fn a_click_on_the_badge_plays_the_effect_again(cx: &mut TestAppContext) {
     assert!(crate::ui::emoji_effect::message_effect_playing(key));
 }
 
-/// A message sent with an effect arrives, unread, while Quill is in front.
-fn arrive(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+/// A message sent with an effect arrives, unread, while Oxiplane is in front.
+fn arrive(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     vcx.update(|window, _| window.activate_window());
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_deref_mut() {
@@ -84,8 +84,8 @@ fn let_the_history_settle(vcx: &mut VisualTestContext) {
     let _ = crate::ui::frame_clock::frames_over(vcx, 5);
 }
 
-fn unwatched(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, key: (i64, i64)) -> bool {
-    let key = quill::ids::ChatMessage::new(quill::ids::ChatId(key.0), quill::ids::MessageId(key.1));
+fn unwatched(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, key: (i64, i64)) -> bool {
+    let key = oxi::ids::ChatMessage::new(oxi::ids::ChatId(key.0), oxi::ids::MessageId(key.1));
     app.update(vcx, |app, _| {
         app.session()
             .is_some_and(|session| session.stickers.effects.watch.is_unwatched(key))
@@ -94,7 +94,7 @@ fn unwatched(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, key: (i64, i64
 
 /// Let whatever plays run out (the test sticker never decodes, so an effect
 /// waits for it until its wait is over), then draw everything again.
-fn let_effects_end(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn let_effects_end(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     vcx.executor().advance_clock(Duration::from_secs(61));
     frames(vcx);
     app.update(vcx, |_, cx| cx.notify());
@@ -121,7 +121,7 @@ fn an_unread_message_plays_its_effect_once_when_it_shows(cx: &mut TestAppContext
     assert!(crate::ui::emoji_effect::message_effect_playing(key));
 }
 
-/// An effect plays over the history: its ticks render `QuillApp`, which
+/// An effect plays over the history: its ticks render `OxiApp`, which
 /// draws it, and every slice replays.
 #[gpui_kit::test]
 fn the_ticks_of_an_effect_leave_the_slices_alone(cx: &mut TestAppContext) {
@@ -174,11 +174,11 @@ fn an_effect_that_arrives_behind_another_app_waits_without_drawing(cx: &mut Test
 
 #[gpui_kit::test]
 fn power_saving_skips_the_effect_on_arrival_but_a_tap_plays_it(cx: &mut TestAppContext) {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let (app, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     // After the demo applied its settings.
-    quill::power_saving::set(quill::power_saving::Flag::ChatEffects.bit());
+    oxi::power_saving::set(oxi::power_saving::Flag::ChatEffects.bit());
     let key = (CHAT, ARRIVING);
     arrive(&app, vcx);
     assert!(!crate::ui::emoji_effect::message_effect_playing(key));
@@ -187,7 +187,7 @@ fn power_saving_skips_the_effect_on_arrival_but_a_tap_plays_it(cx: &mut TestAppC
     vcx.update(|window, cx| window.click(("message-effect", ARRIVING as u64), cx));
     frames(vcx);
     assert!(crate::ui::emoji_effect::message_effect_playing(key));
-    quill::power_saving::set(0);
+    oxi::power_saving::set(0);
 }
 
 #[gpui_kit::test]
@@ -359,7 +359,7 @@ fn a_chat_in_its_own_window_plays_its_effects_there(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     app.update_in(vcx, |app, window, cx| {
-        app.open_chat_in_new_window(quill::ids::ChatId(CHAT), window, cx)
+        app.open_chat_in_new_window(oxi::ids::ChatId(CHAT), window, cx)
     });
     vcx.run_until_parked();
     let main = vcx.update(|window, _| window.window_handle().window_id());
@@ -434,7 +434,7 @@ fn the_send_menu_closes_when_the_chat_changes(cx: &mut TestAppContext) {
     frames(vcx);
     assert!(menu_open(&app, vcx));
     app.update(vcx, |app, cx| {
-        app.enter_chat_ui(quill::ids::ChatId(CHAT + 1), cx);
+        app.enter_chat_ui(oxi::ids::ChatId(CHAT + 1), cx);
     });
     assert!(!menu_open(&app, vcx));
 }
@@ -443,14 +443,14 @@ fn the_send_menu_closes_when_the_chat_changes(cx: &mut TestAppContext) {
 /// of the chat before.
 #[gpui_kit::test]
 fn a_new_chat_starts_with_a_settled_send_button(cx: &mut TestAppContext) {
-    use quill::send_button::{SendButtonKind, SendMorph};
+    use oxi::send_button::{SendButtonKind, SendMorph};
     let (app, mut vcx) = open_demo(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         app.chat_ui
             .send_morph
             .set(Some(SendMorph::new(SendButtonKind::Send)));
-        app.enter_chat_ui(quill::ids::ChatId(CHAT + 1), cx);
+        app.enter_chat_ui(oxi::ids::ChatId(CHAT + 1), cx);
         assert!(app.chat_ui.send_morph.get().is_none());
     });
 }

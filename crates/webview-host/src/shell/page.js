@@ -9,7 +9,7 @@
 //    `#popup-backdrop` over a transparent background and notifies Rust via
 //    `{ t: "overlay", open }` so the overlay WebView is visible only while open.
 //
-// Rust drives both views through `window.__quillShell.command(cmd)`.
+// Rust drives both views through `window.__oxiShell.command(cmd)`.
 (function () {
   'use strict';
 
@@ -404,7 +404,7 @@
     state.toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2800);
   }
 
-  // Commands from Quill / Rust ----------------------------------------------
+  // Commands from Oxiplane / Rust ----------------------------------------------
 
   function command(cmd) {
     if (!cmd || typeof cmd !== 'object') {
@@ -478,7 +478,7 @@
         applyTheme();
         break;
       case 'closing_confirmation':
-        // Quill keeps the flag; the close path asks it first.
+        // Oxiplane keeps the flag; the close path asks it first.
         break;
       case 'show_popup':
         showPopup(cmd.popup);
@@ -542,7 +542,7 @@
 
   window.addEventListener('focus', focusActiveOverlay);
 
-  window.__quillShell = { command: command };
+  window.__oxiShell = { command: command };
   if (!isOverlay) {
     subtitleEl.textContent = 'Mini app';
     header.hidden = false;

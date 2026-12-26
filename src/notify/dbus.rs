@@ -45,10 +45,10 @@ impl Capabilities {
     }
 }
 
-/// tdesktop `ByDefault` on Linux: the daemon matches Quill's own
+/// tdesktop `ByDefault` on Linux: the daemon matches Oxiplane's own
 /// notification windows (body, buttons, inline reply, and either a sound
 /// of its own or Do Not Disturb inhibitions), so its notifications are the
-/// default. Otherwise Quill's windows are (`crate::notify::custom`).
+/// default. Otherwise Oxiplane's windows are (`crate::notify::custom`).
 pub fn full_parity<S: AsRef<str>>(list: &[S]) -> bool {
     let has = |name: &str| list.iter().any(|entry| entry.as_ref() == name);
     ["body", "actions", INLINE_REPLY_ACTION]

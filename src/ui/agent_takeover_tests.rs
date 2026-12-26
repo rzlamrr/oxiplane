@@ -3,36 +3,36 @@
 //! it out, Stop refuses what waits, the layer never takes a click meant for
 //! what is under it, and an idle window asks for no frames.
 use crate::ui::agent_state::{TEST_LOCK, reset_for_test};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::frame_clock::take_slice_renders;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, WindowVisibility, point, px,
     size,
 };
-use quill::agent::ui_driver::bridge::{self, UiCommand, UiReply};
-use quill::agent::ui_driver::takeover::{self, Aim, FADE_IN, FADE_OUT, HOLD, PauseReason, Phase};
-use quill::agent::{access, activity};
-use quill::ids::{AccountKey, ChatId};
+use oxi::agent::ui_driver::bridge::{self, UiCommand, UiReply};
+use oxi::agent::ui_driver::takeover::{self, Aim, FADE_IN, FADE_OUT, HOLD, PauseReason, Phase};
+use oxi::agent::{access, activity};
+use oxi::ids::{AccountKey, ChatId};
 use std::time::Duration;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-agent-takeover-ui");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-agent-takeover-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -80,17 +80,17 @@ fn shown(vcx: &mut VisualTestContext, id: &'static str) -> bool {
     vcx.update(|window, _| window.try_find(id).is_some())
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.update(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()))
 }
 
-fn clock_running(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn clock_running(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     app.update(vcx, |app, _| app.frame.clock_running())
 }
 
 #[gpui_kit::test]
 fn real_input_pauses_continue_hands_back_and_idle_fades(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let presence = turn_on();
@@ -115,7 +115,7 @@ fn real_input_pauses_continue_hands_back_and_idle_fades(cx: &mut TestAppContext)
         }
     ));
     assert!(
-        quill::agent::ui_driver::policy::switch_refusal()
+        oxi::agent::ui_driver::policy::switch_refusal()
             .is_some_and(|text| text.contains("took control"))
     );
     assert!(shown(vcx, "agent-takeover-continue"));
@@ -124,7 +124,7 @@ fn real_input_pauses_continue_hands_back_and_idle_fades(cx: &mut TestAppContext)
     vcx.update(|window, cx| window.click("agent-takeover-continue", cx));
     settle(vcx);
     assert!(matches!(takeover::current(), Phase::Driving { .. }));
-    assert_eq!(quill::agent::ui_driver::policy::switch_refusal(), None);
+    assert_eq!(oxi::agent::ui_driver::policy::switch_refusal(), None);
 
     // No more commands: the hold runs out, the glow fades, then nothing.
     takeover::pin_clock(Some(1000 + ms(FADE_IN) + ms(HOLD) + 10));
@@ -150,7 +150,7 @@ fn real_input_pauses_continue_hands_back_and_idle_fades(cx: &mut TestAppContext)
 
 #[gpui_kit::test]
 fn escape_while_driving_pauses_and_goes_nowhere_else(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let _presence = turn_on();
@@ -175,7 +175,7 @@ fn escape_while_driving_pauses_and_goes_nowhere_else(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn stop_refuses_what_waits_and_what_comes(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let _presence = turn_on();
@@ -211,7 +211,7 @@ fn stop_refuses_what_waits_and_what_comes(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_reconnect_lifts_neither_a_pause_nor_stop(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let presence = turn_on();
@@ -221,7 +221,7 @@ fn a_reconnect_lifts_neither_a_pause_nor_stop(cx: &mut TestAppContext) {
     settle(vcx);
     assert!(takeover::paused());
 
-    // The agent kills its `quill mcp` and connects again: still paused,
+    // The agent kills its `oxi mcp` and connects again: still paused,
     // and the pill is back so the user can let it continue.
     drop(presence);
     takeover::pin_clock(Some(2000));
@@ -247,19 +247,19 @@ fn a_reconnect_lifts_neither_a_pause_nor_stop(cx: &mut TestAppContext) {
     settle(vcx);
     assert!(takeover::stopped());
     assert!(
-        quill::agent::ui_driver::policy::switch_refusal().is_some_and(|text| text.contains("Stop"))
+        oxi::agent::ui_driver::policy::switch_refusal().is_some_and(|text| text.contains("Stop"))
     );
     // Only the driving switch off and on lifts it.
     access::set_ui_driver(false);
     access::set_ui_driver(true);
     assert!(!takeover::stopped());
-    assert_eq!(quill::agent::ui_driver::policy::switch_refusal(), None);
+    assert_eq!(oxi::agent::ui_driver::policy::switch_refusal(), None);
     takeover::reset_for_test();
 }
 
 #[gpui_kit::test]
 fn the_layer_never_takes_a_click_meant_for_what_is_under_it(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let _presence = turn_on();
@@ -286,7 +286,7 @@ fn the_layer_never_takes_a_click_meant_for_what_is_under_it(cx: &mut TestAppCont
 
 #[gpui_kit::test]
 fn frames_are_asked_only_while_something_moves(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let _presence = turn_on();
@@ -303,7 +303,7 @@ fn frames_are_asked_only_while_something_moves(cx: &mut TestAppContext) {
     // Steady with nothing to sweep (Power Saving's interface animations
     // on): the clock stops.
     let saving = |on: bool| {
-        use quill::power_saving::{self, Flag, with_flag};
+        use oxi::power_saving::{self, Flag, with_flag};
         power_saving::set(with_flag(power_saving::current(), Flag::Animations, on));
     };
     saving(true);
@@ -323,9 +323,9 @@ fn frames_are_asked_only_while_something_moves(cx: &mut TestAppContext) {
 /// under each "Takeover effect" and saving signal.
 #[gpui_kit::test]
 fn the_sweep_follows_the_effect_and_the_saving_signals_live(cx: &mut TestAppContext) {
-    use quill::agent::access::TakeoverEffect;
-    use quill::power_saving::{self, Flag, with_flag};
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    use oxi::agent::access::TakeoverEffect;
+    use oxi::power_saving::{self, Flag, with_flag};
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let _presence = turn_on();
@@ -370,7 +370,7 @@ fn the_sweep_follows_the_effect_and_the_saving_signals_live(cx: &mut TestAppCont
 
 #[gpui_kit::test]
 fn turning_access_off_mid_drive_removes_the_takeover_at_once(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let _presence = turn_on();
@@ -392,7 +392,7 @@ fn turning_access_off_mid_drive_removes_the_takeover_at_once(cx: &mut TestAppCon
 /// chat window's history pass wakes the clips asleep in it.
 #[gpui_kit::test]
 fn hiding_a_window_redraws_it_for_the_takeover_only_where_agents_show(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     settle(vcx);
@@ -423,10 +423,10 @@ fn hiding_a_window_redraws_it_for_the_takeover_only_where_agents_show(cx: &mut T
 #[gpui_kit::test]
 fn the_wake_up_timer_is_held_by_the_takeover_stage(cx: &mut TestAppContext) {
     use crate::ui::agent_takeover_state::Wake;
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    let at = |app: &mut QuillApp| match app.takeover.wake.take() {
+    let at = |app: &mut OxiApp| match app.takeover.wake.take() {
         Wake::At { at, _task } => {
             app.takeover.wake.set(Wake::At { at, _task });
             Some(at)

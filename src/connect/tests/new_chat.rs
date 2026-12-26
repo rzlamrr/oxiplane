@@ -103,7 +103,7 @@ impl Rig {
 fn a_channel_is_created_then_gets_photo_link_and_subscribers() {
     let mut rig = Rig::new();
     let photo = ChatPhotoInput::Static {
-        path: "/tmp/quill-new-chat.jpg".to_string(),
+        path: "/tmp/oxi-new-chat.jpg".to_string(),
     };
     let extra = rig.create(NewChatKind::Channel, &[5, 6], Some(photo));
     let create = rig.sent("createNewSupergroupChat");
@@ -147,14 +147,14 @@ fn a_channel_is_created_then_gets_photo_link_and_subscribers() {
         .driver
         .save_group_type(
             chat,
-            &[GroupTypeEdit::Username("quillnotes".to_string())],
+            &[GroupTypeEdit::Username("oxinotes".to_string())],
             &[],
         )
         .unwrap();
     assert_eq!(sent.len(), 1);
     let username = rig.sent("setSupergroupUsername");
     assert_eq!(username.len(), 1);
-    assert_eq!(username[0]["username"], "quillnotes");
+    assert_eq!(username[0]["username"], "oxinotes");
 
     assert!(
         rig.driver
@@ -196,7 +196,7 @@ fn a_group_is_created_with_members_and_opened() {
 fn a_refused_create_keeps_the_reason_and_sends_nothing_more() {
     let mut rig = Rig::new();
     let photo = ChatPhotoInput::Static {
-        path: "/tmp/quill-new-chat.jpg".to_string(),
+        path: "/tmp/oxi-new-chat.jpg".to_string(),
     };
     let extra = rig.create(NewChatKind::Group, &[5], Some(photo));
     rig.ingest(&format!(

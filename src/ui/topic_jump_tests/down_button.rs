@@ -221,8 +221,8 @@ impl Forum {
 }
 
 fn label(unread: i64) -> String {
-    quill::lang::tr_with(
-        quill::lang::keys::Q_CHAT_JUMP_TO_BOTTOM,
+    oxi::lang::tr_with(
+        oxi::lang::keys::Q_CHAT_JUMP_TO_BOTTOM,
         &[("unread_count", &unread.to_string())],
     )
 }
@@ -313,7 +313,7 @@ fn down_in_a_read_topic_of_an_unread_chat(cx: &mut TestAppContext) {
     let label = forum.press(&mut at);
     assert_eq!(
         label,
-        quill::lang::tr(quill::lang::keys::Q_CHAT_JUMP_TO_BOTTOM_2),
+        oxi::lang::tr(oxi::lang::keys::Q_CHAT_JUMP_TO_BOTTOM_2),
         "no number: the topic has nothing unread"
     );
     let shown = forum.shown(&at);

@@ -4,19 +4,19 @@
 
 use super::EditSub;
 use super::manage::value_row;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::pressable::action_row;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName as I;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::profile_tab::ProfileTab;
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::profile_tab::ProfileTab;
+use oxi::telegram::envelope::ChatKind;
 
-impl QuillApp {
+impl OxiApp {
     /// Row inside Edit Channel when the viewer has `can_change_info`.
     pub(super) fn supergroup_main_tab_row(
         &self,

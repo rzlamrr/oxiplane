@@ -51,7 +51,7 @@ pub struct MessageImportInfo {
 pub struct MessageExtras {
     /// `message.edit_date` (0 when never edited).
     pub edit_date: i32,
-    /// When the message was deleted on Telegram (unix seconds) while Quill
+    /// When the message was deleted on Telegram (unix seconds) while Oxiplane
     /// kept its copy (`crate::oxi::kept`); 0 for every other message.
     pub deleted_at: i32,
     /// `message.via_bot_user_id` (0 when not sent through a bot).
@@ -71,7 +71,7 @@ pub struct MessageExtras {
     /// `is_paid_gram_suggested_post`: a published post someone paid for.
     pub paid_suggested_post: Option<PaidSuggestedPost>,
     /// Schema `message.topic_id` (TDLib 1.8.67, line 3165): where the
-    /// message sits, when it sits in a topic Quill models.
+    /// message sits, when it sits in a topic Oxiplane models.
     pub topic: Option<MessageTopic>,
     /// `message.summary_language_code`: the language TDLib can summarize
     /// the message in (`summarizeMessage`); `None` when no summary is
@@ -745,7 +745,7 @@ pub(crate) fn parse_message(value: &Value) -> Result<ParsedMessage, ParseError> 
 /// Parity slice 4: `message.topic_id` (TDLib 1.8.67, lines 3001–3010).
 /// Returns the `forum_topic_id` for `messageTopicForum`; every other
 /// variant (thread, direct messages, saved messages) and a missing/null
-/// field map to `None` — Quill only models forum topics.
+/// field map to `None` — Oxiplane only models forum topics.
 pub(crate) fn parse_message_topic(value: Option<&Value>) -> Option<i32> {
     let value = value?;
     if value.is_null() {

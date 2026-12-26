@@ -5,14 +5,14 @@
 //! "Open App", the Apps tab, or a `t.me/bot/app` link. Telegram Desktop
 //! (`inline_bots/bot_attach_web_view.cpp`, `ui/chat/attach/attach_bot_webview.cpp`)
 //! shows it in its own panel window with a header and talks to it through
-//! the `Telegram.WebView` JavaScript bridge. Quill hosts the page in a
+//! the `Telegram.WebView` JavaScript bridge. Oxiplane hosts the page in a
 //! separate helper process (`crates/webview-host`, see
 //! `docs/decisions/codex-miniapp-webview.md`); the UI side lives in
 //! `ui/web_app_ui.rs`.
 //!
 //! This module holds what can be decided without a window:
 //! - [`bridge`]: parsing and validation of the bridge events a page sends,
-//!   and the replies Quill owes it;
+//!   and the replies Oxiplane owes it;
 //! - [`theme`]: the theme colors TDLib (`themeParameters`) and the page
 //!   (`theme_params`) get;
 //! - [`trust`]: which bots the person already agreed to open mini apps

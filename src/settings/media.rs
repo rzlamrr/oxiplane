@@ -254,7 +254,7 @@ mod tests {
         // MED1: the stored grouping choice survives a load, and the
         // effective default follows the remember flag.
         let dir =
-            std::env::temp_dir().join(format!("quill-media-prefs-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-media-prefs-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         assert_eq!(load_media_prefs(&paths), MediaPrefs::default());
@@ -281,7 +281,7 @@ mod tests {
         assert!(prefs.default_grouping());
         let _ = std::fs::remove_dir_all(&dir);
         let corrupt =
-            std::env::temp_dir().join(format!("quill-media-prefs-corrupt-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-media-prefs-corrupt-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&corrupt);
         let paths = AccountPaths::for_root(&corrupt, &AccountKey::primary());
         std::fs::create_dir_all(corrupt.join("accounts/primary")).unwrap();
@@ -297,7 +297,7 @@ mod tests {
     #[test]
     fn saving_does_not_wait_for_the_disk() {
         let dir =
-            std::env::temp_dir().join(format!("quill-media-prefs-held-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-media-prefs-held-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         let file = dir.join("accounts/primary/media_prefs.json");
@@ -326,7 +326,7 @@ mod tests {
         // A media_prefs.json written before MED3 (no new fields) loads
         // with the new fields defaulted — old prefs are preserved.
         let dir =
-            std::env::temp_dir().join(format!("quill-media-prefs-old-{}", std::process::id()));
+            std::env::temp_dir().join(format!("oxi-media-prefs-old-{}", std::process::id()));
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         std::fs::create_dir_all(dir.join("accounts/primary")).unwrap();
         std::fs::write(

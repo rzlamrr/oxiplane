@@ -6,17 +6,17 @@
 //! dialog (`chat_look_ui`), which serves channels and supergroups too.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_look_ui::LookChange;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::chat_appearance::{ChatAppearanceKind, FeatureLevels, WallpaperGate, WallpaperLevels};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
+use oxi::chat_appearance::{ChatAppearanceKind, FeatureLevels, WallpaperGate, WallpaperLevels};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the chat look dialog may open for a channel or supergroup the
     /// viewer can edit (a "boosted" chat).
     pub(super) fn boosted_look_allowed(&self, chat_id: i64) -> bool {
@@ -147,7 +147,7 @@ impl QuillApp {
                     .collect();
                 (
                     sets,
-                    matches!(emoji.lists.installed, quill::state::fetch::Fetch::Ready(_)),
+                    matches!(emoji.lists.installed, oxi::state::fetch::Fetch::Ready(_)),
                 )
             })
             .unwrap_or_default();

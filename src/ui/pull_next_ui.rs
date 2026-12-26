@@ -1,4 +1,4 @@
-//! "Swipe to the next unread channel", the UI half (`quill::pull_next`,
+//! "Swipe to the next unread channel", the UI half (`oxi::pull_next`,
 //! tdesktop `HistoryView::PullToNextChannel`).
 //!
 //! A capture-phase wheel listener over the history feeds trackpad scrolls
@@ -9,19 +9,19 @@
 //! channel (or forum topic), which slides in from the bottom.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::pull_next::{
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::pull_next::{
     self as metrics, Found, HintState, IndicatorLayout, IndicatorState, Mode, Next, Phase,
     PullMachine, Step,
 };
-use quill::task_hold::TaskHold;
+use oxi::task_hold::TaskHold;
 use std::time::Duration;
 
 /// tdesktop `SlideAnimation` with `FromBottom`: `st::slideDuration * 2`,
@@ -156,7 +156,7 @@ pub(super) fn haptic() {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// What the shown history's pull leads to: the next channel from a
     /// chat's own history, the next topic from a forum topic. Reply
     /// threads and Saved Messages views have none.
@@ -213,7 +213,7 @@ impl QuillApp {
                     .chats
                     .get(&target.chat.0)
                     .is_some_and(|chat| chat.is_channel())
-                    && !quill::pull_next::sponsored_unshown(session, target.chat, Instant::now())
+                    && !oxi::pull_next::sponsored_unshown(session, target.chat, Instant::now())
             }
             Mode::Topic => true,
         }
@@ -331,7 +331,7 @@ impl QuillApp {
         };
         match target.mode {
             Mode::History => {
-                let next = quill::pull_next::find_next_unread_channel(
+                let next = oxi::pull_next::find_next_unread_channel(
                     session,
                     target.chat,
                     self.chat_list.view.folder(),
@@ -352,7 +352,7 @@ impl QuillApp {
             }
             Mode::Topic => {
                 let next = target.topic.and_then(|current| {
-                    quill::pull_next::find_next_unread_topic(session, target.chat, current)
+                    oxi::pull_next::find_next_unread_topic(session, target.chat, current)
                 });
                 let found = match (next, window) {
                     (Some(topic), Some(via)) => Some(Found {
@@ -444,7 +444,7 @@ impl QuillApp {
             loop {
                 // Taken before the readiness check, so an update applied
                 // during it ends the rest below.
-                let seen = quill::wake::APPLIED.epoch();
+                let seen = oxi::wake::APPLIED.epoch();
                 let waited = started.elapsed().as_millis() as u64;
                 // Locked: nothing opens behind the lock screen, and the
                 // wait stops polling the client (`pull_jump_ended`).
@@ -485,7 +485,7 @@ impl QuillApp {
                 };
                 super::wake_wait::sleep_or_wake(
                     cx.background_executor(),
-                    &quill::wake::APPLIED,
+                    &oxi::wake::APPLIED,
                     seen,
                     Duration::from_millis(deadline.saturating_sub(waited).max(1)),
                 )

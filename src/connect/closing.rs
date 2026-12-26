@@ -18,7 +18,7 @@
 //!
 //! Dropping the set never waits. On quit every client closes together under one shared deadline
 //! ([`ClosingSet::close_all_within`], [`QUIT_CLOSE_DEADLINE`]). A deadline
-//! only stops Quill listening: with `td_json_client` a client id is never
+//! only stops Oxiplane listening: with `td_json_client` a client id is never
 //! destroyed by its owner, so TDLib finishes its own close on its own
 //! threads (and the shared hub keeps `libtdjson` loaded).
 
@@ -402,7 +402,7 @@ impl ClosingSet {
                     {
                         entry.wait = CloseWait::SlowLogged;
                         eprintln!(
-                            "quill: TDLib has not closed account {} after {:?}; still waiting",
+                            "oxi: TDLib has not closed account {} after {:?}; still waiting",
                             entry.key, CLOSE_GRACE
                         );
                     }

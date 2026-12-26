@@ -6,9 +6,9 @@ use replay_common::*;
 #[test]
 fn replay_send_interleaving() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
-    let extra = session.request(RequestPurpose::SendMessage, Some(quill::ids::ChatId(7)));
+    let extra = session.request(RequestPurpose::SendMessage, Some(oxi::ids::ChatId(7)));
     apply_all(
         &mut session,
         &sink,
@@ -29,7 +29,7 @@ fn replay_send_interleaving() {
 #[test]
 fn replay_ready_load_chats_select_and_send() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -44,12 +44,12 @@ fn replay_ready_load_chats_select_and_send() {
     );
     assert!(matches!(
         session.auth,
-        quill::telegram::envelope::AuthorizationState::Ready
+        oxi::telegram::envelope::AuthorizationState::Ready
     ));
     assert_eq!(session.ordered_chats().len(), 1);
     assert_eq!(session.ordered_chats()[0].title, "Alice");
-    session.open_chat(quill::ids::ChatId(7));
-    let history_extra = session.request(RequestPurpose::GetHistory, Some(quill::ids::ChatId(7)));
+    session.open_chat(oxi::ids::ChatId(7));
+    let history_extra = session.request(RequestPurpose::GetHistory, Some(oxi::ids::ChatId(7)));
     apply_all_seq(
         &mut session,
         &sink,
@@ -67,7 +67,7 @@ fn replay_ready_load_chats_select_and_send() {
             .messages
             .contains_key(&50)
     );
-    let send_extra = session.request(RequestPurpose::SendMessage, Some(quill::ids::ChatId(7)));
+    let send_extra = session.request(RequestPurpose::SendMessage, Some(oxi::ids::ChatId(7)));
     apply_all_seq(
         &mut session,
         &sink,
@@ -90,7 +90,7 @@ fn replay_ready_load_chats_select_and_send() {
 #[test]
 fn replay_unread_then_mark_read_and_outbox_receipt() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -108,25 +108,25 @@ fn replay_unread_then_mark_read_and_outbox_receipt() {
     let chat = session.ordered_chats()[0];
     assert_eq!(chat.unread_count, 2);
     // kit Phase 4: the badge label is the kit `Badge`'s `count` (capped at
-    // 99, hidden at 0) — no Quill-side label logic left to assert.
-    session.open_chat(quill::ids::ChatId(7));
+    // 99, hidden at 0) — no Oxiplane-side label logic left to assert.
+    session.open_chat(oxi::ids::ChatId(7));
     // Opened with unread messages: nothing is viewed until the UI reports
     // the rows actually on screen (opening must not mark the chat read).
     assert!(
         session
-            .message_ids_to_view(quill::ids::ChatId(7))
+            .message_ids_to_view(oxi::ids::ChatId(7))
             .is_empty()
     );
     session.report_visible_messages(
-        quill::ids::ChatId(7),
-        &[quill::ids::MessageId(41), quill::ids::MessageId(42)],
+        oxi::ids::ChatId(7),
+        &[oxi::ids::MessageId(41), oxi::ids::MessageId(42)],
     );
-    let ids = session.message_ids_to_view(quill::ids::ChatId(7));
+    let ids = session.message_ids_to_view(oxi::ids::ChatId(7));
     assert_eq!(
         ids,
-        vec![quill::ids::MessageId(41), quill::ids::MessageId(42)]
+        vec![oxi::ids::MessageId(41), oxi::ids::MessageId(42)]
     );
-    session.mark_viewed(quill::ids::ChatId(7), &ids);
+    session.mark_viewed(oxi::ids::ChatId(7), &ids);
     // Local view does not invent a zero unread count.
     assert_eq!(session.chats.get(&7).unwrap().unread_count, 2);
     apply_all_seq(
@@ -149,7 +149,7 @@ fn replay_unread_then_mark_read_and_outbox_receipt() {
         .unwrap();
     assert_eq!(
         chat.outbox_receipt(outgoing),
-        quill::state::OutboxReceiptView::Read
+        oxi::state::OutboxReceiptView::Read
     );
     assert!(!sink.rendered().contains("CANARY_UNREAD"));
 }
@@ -157,7 +157,7 @@ fn replay_unread_then_mark_read_and_outbox_receipt() {
 #[test]
 fn replay_photo_then_update_file_and_document() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -171,14 +171,14 @@ fn replay_photo_then_update_file_and_document() {
             r#"{"@type":"updateNewMessage","message":{"id":21,"chat_id":7,"is_outgoing":false,"content":{"@type":"messageDocument","document":{"@type":"document","file_name":"notes.txt","mime_type":"text/plain","document":{"@type":"file","id":9,"size":24,"expected_size":24,"local":{"@type":"localFile","path":"","can_be_downloaded":true,"can_be_deleted":false,"is_downloading_active":false,"is_downloading_completed":false,"download_offset":0,"downloaded_prefix_size":0,"downloaded_size":0},"remote":{"@type":"remoteFile","id":"CANARY_REMOTE","unique_id":"u","is_uploading_active":false,"is_uploading_completed":true,"uploaded_size":24}}},"caption":{"@type":"formattedText","text":"","entities":[]}}}}"#,
         ],
     );
-    session.open_chat(quill::ids::ChatId(7));
+    session.open_chat(oxi::ids::ChatId(7));
     assert_eq!(
         session.thumb_file_ids_to_download(),
-        vec![quill::ids::FileId(1)]
+        vec![oxi::ids::FileId(1)]
     );
     assert!(
         session
-            .file(quill::ids::FileId(1))
+            .file(oxi::ids::FileId(1))
             .unwrap()
             .needs_download()
     );
@@ -187,12 +187,12 @@ fn replay_photo_then_update_file_and_document() {
         &sink,
         &seq,
         &[
-            r#"{"@type":"updateFile","file":{"@type":"file","id":1,"size":10,"expected_size":10,"local":{"@type":"localFile","path":"/tmp/quill-replay-thumb.jpg","can_be_downloaded":true,"can_be_deleted":false,"is_downloading_active":false,"is_downloading_completed":true,"download_offset":0,"downloaded_prefix_size":10,"downloaded_size":10},"remote":{"@type":"remoteFile","id":"CANARY_REMOTE","unique_id":"u","is_uploading_active":false,"is_uploading_completed":true,"uploaded_size":10}}}"#,
+            r#"{"@type":"updateFile","file":{"@type":"file","id":1,"size":10,"expected_size":10,"local":{"@type":"localFile","path":"/tmp/oxi-replay-thumb.jpg","can_be_downloaded":true,"can_be_deleted":false,"is_downloading_active":false,"is_downloading_completed":true,"download_offset":0,"downloaded_prefix_size":10,"downloaded_size":10},"remote":{"@type":"remoteFile","id":"CANARY_REMOTE","unique_id":"u","is_uploading_active":false,"is_uploading_completed":true,"uploaded_size":10}}}"#,
         ],
     );
     assert_eq!(
-        session.file(quill::ids::FileId(1)).unwrap().usable_path(),
-        Some("/tmp/quill-replay-thumb.jpg")
+        session.file(oxi::ids::FileId(1)).unwrap().usable_path(),
+        Some("/tmp/oxi-replay-thumb.jpg")
     );
     assert!(session.thumb_file_ids_to_download().is_empty());
     let doc = session
@@ -203,7 +203,7 @@ fn replay_photo_then_update_file_and_document() {
         .get(&21)
         .unwrap();
     match &doc.content {
-        quill::telegram::envelope::MessageContent::Document(d) => {
+        oxi::telegram::envelope::MessageContent::Document(d) => {
             assert_eq!(d.file_name, "notes.txt");
             assert_eq!(d.mime_type, "text/plain");
             assert_eq!(d.file_id.0, 9);
@@ -212,7 +212,7 @@ fn replay_photo_then_update_file_and_document() {
     }
     assert!(
         session
-            .file(quill::ids::FileId(9))
+            .file(oxi::ids::FileId(9))
             .unwrap()
             .needs_download()
     );
@@ -223,7 +223,7 @@ fn replay_photo_then_update_file_and_document() {
 #[test]
 fn replay_view_messages_error_allows_retry() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -236,12 +236,12 @@ fn replay_view_messages_error_allows_retry() {
             r#"{"@type":"updateNewMessage","message":{"id":11,"chat_id":7,"is_outgoing":false,"content":{"@type":"messageText","text":{"@type":"formattedText","text":"CANARY_VIEW_REPLAY","entities":[]}}}}"#,
         ],
     );
-    session.open_chat(quill::ids::ChatId(7));
-    let extra = session.request(RequestPurpose::ViewMessages, Some(quill::ids::ChatId(7)));
-    session.begin_viewing(quill::ids::ChatId(7), extra, &[quill::ids::MessageId(11)]);
+    session.open_chat(oxi::ids::ChatId(7));
+    let extra = session.request(RequestPurpose::ViewMessages, Some(oxi::ids::ChatId(7)));
+    session.begin_viewing(oxi::ids::ChatId(7), extra, &[oxi::ids::MessageId(11)]);
     assert!(
         session
-            .message_ids_to_view(quill::ids::ChatId(7))
+            .message_ids_to_view(oxi::ids::ChatId(7))
             .is_empty()
     );
     apply_all_seq(
@@ -255,8 +255,8 @@ fn replay_view_messages_error_allows_retry() {
     );
     assert!(!session.requests.has_purpose(RequestPurpose::ViewMessages));
     assert_eq!(
-        session.message_ids_to_view(quill::ids::ChatId(7)),
-        vec![quill::ids::MessageId(11)]
+        session.message_ids_to_view(oxi::ids::ChatId(7)),
+        vec![oxi::ids::MessageId(11)]
     );
     assert!(!sink.rendered().contains("CANARY_VIEW_REPLAY"));
 }
@@ -264,7 +264,7 @@ fn replay_view_messages_error_allows_retry() {
 #[test]
 fn replay_send_photo_then_document_succeed() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -276,8 +276,8 @@ fn replay_send_photo_then_document_succeed() {
             r#"{"@type":"updateNewChat","chat":{"id":7,"title":"Alice","type":{"@type":"chatTypePrivate","user_id":7},"unread_count":0}}"#,
         ],
     );
-    session.open_chat(quill::ids::ChatId(7));
-    let photo_extra = session.request(RequestPurpose::SendMessage, Some(quill::ids::ChatId(7)));
+    session.open_chat(oxi::ids::ChatId(7));
+    let photo_extra = session.request(RequestPurpose::SendMessage, Some(oxi::ids::ChatId(7)));
     apply_all_seq(
         &mut session,
         &sink,
@@ -287,7 +287,7 @@ fn replay_send_photo_then_document_succeed() {
                 r#"{{"@type":"message","@extra":"{}","id":-20,"chat_id":7,"is_outgoing":true,"content":{{"@type":"messagePhoto","photo":{{"@type":"photo","has_stickers":false,"sizes":[{{"@type":"photoSize","type":"m","photo":{{"@type":"file","id":70,"size":10,"expected_size":10,"local":{{"@type":"localFile","path":"","can_be_downloaded":false,"can_be_deleted":false,"is_downloading_active":false,"is_downloading_completed":false,"download_offset":0,"downloaded_prefix_size":0,"downloaded_size":0}},"remote":{{"@type":"remoteFile","id":"CANARY_REMOTE","unique_id":"u","is_uploading_active":true,"is_uploading_completed":false,"uploaded_size":0}}}},"width":100,"height":80,"progressive_sizes":[]}}]}},"caption":{{"@type":"formattedText","text":"CANARY_REPLAY_out_photo","entities":[]}},"has_spoiler":false,"is_secret":false}}}}"#,
                 photo_extra.0
             ),
-            r#"{"@type":"updateMessageSendSucceeded","old_message_id":-20,"message":{"id":60,"chat_id":7,"is_outgoing":true,"content":{"@type":"messagePhoto","photo":{"@type":"photo","has_stickers":false,"sizes":[{"@type":"photoSize","type":"m","photo":{"@type":"file","id":70,"size":10,"expected_size":10,"local":{"@type":"localFile","path":"/tmp/quill-out.jpg","can_be_downloaded":true,"can_be_deleted":false,"is_downloading_active":false,"is_downloading_completed":true,"download_offset":0,"downloaded_prefix_size":10,"downloaded_size":10},"remote":{"@type":"remoteFile","id":"CANARY_REMOTE","unique_id":"u","is_uploading_active":false,"is_uploading_completed":true,"uploaded_size":10}},"width":100,"height":80,"progressive_sizes":[]}]},"caption":{"@type":"formattedText","text":"CANARY_REPLAY_out_photo","entities":[]},"has_spoiler":false,"is_secret":false}}}"#,
+            r#"{"@type":"updateMessageSendSucceeded","old_message_id":-20,"message":{"id":60,"chat_id":7,"is_outgoing":true,"content":{"@type":"messagePhoto","photo":{"@type":"photo","has_stickers":false,"sizes":[{"@type":"photoSize","type":"m","photo":{"@type":"file","id":70,"size":10,"expected_size":10,"local":{"@type":"localFile","path":"/tmp/oxi-out.jpg","can_be_downloaded":true,"can_be_deleted":false,"is_downloading_active":false,"is_downloading_completed":true,"download_offset":0,"downloaded_prefix_size":10,"downloaded_size":10},"remote":{"@type":"remoteFile","id":"CANARY_REMOTE","unique_id":"u","is_uploading_active":false,"is_uploading_completed":true,"uploaded_size":10}},"width":100,"height":80,"progressive_sizes":[]}]},"caption":{"@type":"formattedText","text":"CANARY_REPLAY_out_photo","entities":[]},"has_spoiler":false,"is_secret":false}}}"#,
         ],
     );
     let photo = session
@@ -301,10 +301,10 @@ fn replay_send_photo_then_document_succeed() {
     assert!(photo.is_outgoing);
     assert!(matches!(
         photo.content,
-        quill::telegram::envelope::MessageContent::Photo(_)
+        oxi::telegram::envelope::MessageContent::Photo(_)
     ));
 
-    let doc_extra = session.request(RequestPurpose::SendMessage, Some(quill::ids::ChatId(7)));
+    let doc_extra = session.request(RequestPurpose::SendMessage, Some(oxi::ids::ChatId(7)));
     apply_all_seq(
         &mut session,
         &sink,
@@ -325,7 +325,7 @@ fn replay_send_photo_then_document_succeed() {
         .get(&61)
         .unwrap();
     match &doc.content {
-        quill::telegram::envelope::MessageContent::Document(d) => {
+        oxi::telegram::envelope::MessageContent::Document(d) => {
             assert_eq!(d.file_name, "out.txt");
             assert!(doc.is_outgoing);
             assert!(!doc.pending());
@@ -339,7 +339,7 @@ fn replay_send_photo_then_document_succeed() {
 #[test]
 fn replay_reply_to_message_quote_and_jump() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -353,7 +353,7 @@ fn replay_reply_to_message_quote_and_jump() {
             r#"{"@type":"updateNewMessage","message":{"id":60,"chat_id":7,"is_outgoing":true,"content":{"@type":"messageText","text":{"@type":"formattedText","text":"CANARY_REPLAY_reply","entities":[]}},"reply_to":{"@type":"messageReplyToMessage","chat_id":7,"message_id":50,"quote":null}}}"#,
         ],
     );
-    session.open_chat(quill::ids::ChatId(7));
+    session.open_chat(oxi::ids::ChatId(7));
     let reply = session
         .histories
         .get(&7)
@@ -367,18 +367,18 @@ fn replay_reply_to_message_quote_and_jump() {
         Some("hello already loaded")
     );
     assert_eq!(
-        session.begin_chat_search_jump(quill::ids::MessageId(50)),
-        quill::state::ChatSearchJumpNeed::AlreadyReady
+        session.begin_chat_search_jump(oxi::ids::MessageId(50)),
+        oxi::state::ChatSearchJumpNeed::AlreadyReady
     );
     assert_eq!(
         session.search.chat_search.jump,
-        quill::state::ChatSearchJump::Ready {
-            message_id: quill::ids::MessageId(50)
+        oxi::state::ChatSearchJump::Ready {
+            message_id: oxi::ids::MessageId(50)
         }
     );
-    let quill::state::ChatSearchJumpNeed::LoadAround {
+    let oxi::state::ChatSearchJumpNeed::LoadAround {
         request: around, ..
-    } = session.begin_chat_search_jump(quill::ids::MessageId(40))
+    } = session.begin_chat_search_jump(oxi::ids::MessageId(40))
     else {
         panic!("40 is outside the loaded window");
     };
@@ -393,8 +393,8 @@ fn replay_reply_to_message_quote_and_jump() {
     );
     assert_eq!(
         session.search.chat_search.jump,
-        quill::state::ChatSearchJump::Ready {
-            message_id: quill::ids::MessageId(40)
+        oxi::state::ChatSearchJump::Ready {
+            message_id: oxi::ids::MessageId(40)
         }
     );
     assert!(!sink.rendered().contains("CANARY_REPLAY"));
@@ -403,7 +403,7 @@ fn replay_reply_to_message_quote_and_jump() {
 #[test]
 fn replay_edit_content_and_delete_tombstone() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -438,15 +438,15 @@ fn replay_edit_content_and_delete_tombstone() {
         ],
     );
     let history = session.histories.get(&7).unwrap();
-    assert!(!history.contains(quill::ids::MessageId(60)));
-    assert!(history.is_tombstone(quill::ids::MessageId(60)));
+    assert!(!history.contains(oxi::ids::MessageId(60)));
+    assert!(history.is_tombstone(oxi::ids::MessageId(60)));
     assert!(!sink.rendered().contains("CANARY_REPLAY"));
 }
 
 #[test]
 fn replay_forward_messages_result_and_attribution() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -462,15 +462,15 @@ fn replay_forward_messages_result_and_attribution() {
             r#"{"@type":"updateNewMessage","message":{"id":50,"chat_id":7,"is_outgoing":false,"content":{"@type":"messageText","text":{"@type":"formattedText","text":"hello already here","entities":[]}}}}"#,
         ],
     );
-    let extra = session.request(RequestPurpose::ForwardMessages, Some(quill::ids::ChatId(8)));
+    let extra = session.request(RequestPurpose::ForwardMessages, Some(oxi::ids::ChatId(8)));
     session
         .messages
         .forwards
-        .begin(quill::state::ForwardFlight {
+        .begin(oxi::state::ForwardFlight {
             extra,
-            dest_chat_id: quill::ids::ChatId(8),
-            from_chat_id: quill::ids::ChatId(7),
-            from_topic: quill::ids::TopicId::None,
+            dest_chat_id: oxi::ids::ChatId(8),
+            from_chat_id: oxi::ids::ChatId(7),
+            from_topic: oxi::ids::TopicId::None,
             requested: 1,
         });
     apply_all_seq(
@@ -488,7 +488,7 @@ fn replay_forward_messages_result_and_attribution() {
         .latest_result()
         .expect("forward result");
     assert_eq!(result.dest_title, "Bob");
-    assert_eq!(result.forwarded_ids, vec![quill::ids::MessageId(80)]);
+    assert_eq!(result.forwarded_ids, vec![oxi::ids::MessageId(80)]);
     assert_eq!(result.success_label(), "Message forwarded to Bob.");
     let dest = session
         .histories
@@ -507,7 +507,7 @@ fn replay_forward_messages_result_and_attribution() {
 #[test]
 fn replay_add_remove_reaction_and_interaction_info() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -522,7 +522,7 @@ fn replay_add_remove_reaction_and_interaction_info() {
     );
     let extra = session.request(
         RequestPurpose::AddMessageReaction,
-        Some(quill::ids::ChatId(7)),
+        Some(oxi::ids::ChatId(7)),
     );
     apply_all_seq(
         &mut session,
@@ -547,7 +547,7 @@ fn replay_add_remove_reaction_and_interaction_info() {
     assert!(!chips[1].is_chosen);
     let remove = session.request(
         RequestPurpose::RemoveMessageReaction,
-        Some(quill::ids::ChatId(7)),
+        Some(oxi::ids::ChatId(7)),
     );
     apply_all_seq(
         &mut session,
@@ -573,7 +573,7 @@ fn replay_add_remove_reaction_and_interaction_info() {
 #[test]
 fn replay_pin_and_unpin_message_is_pinned() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -586,9 +586,9 @@ fn replay_pin_and_unpin_message_is_pinned() {
             r#"{"@type":"updateNewMessage","message":{"id":50,"chat_id":7,"is_outgoing":false,"is_pinned":false,"content":{"@type":"messageText","text":{"@type":"formattedText","text":"hello already here","entities":[]}}}}"#,
         ],
     );
-    session.open = quill::state::OpenView::of(Some(quill::ids::ChatId(7)));
+    session.open = oxi::state::OpenView::of(Some(oxi::ids::ChatId(7)));
     assert!(session.open_chat_pinned_message().is_none());
-    let extra = session.request(RequestPurpose::PinChatMessage, Some(quill::ids::ChatId(7)));
+    let extra = session.request(RequestPurpose::PinChatMessage, Some(oxi::ids::ChatId(7)));
     apply_all_seq(
         &mut session,
         &sink,
@@ -609,7 +609,7 @@ fn replay_pin_and_unpin_message_is_pinned() {
     assert_eq!(session.open_chat_pinned_message().map(|m| m.id.0), Some(50));
     let unpin = session.request(
         RequestPurpose::UnpinChatMessage,
-        Some(quill::ids::ChatId(7)),
+        Some(oxi::ids::ChatId(7)),
     );
     apply_all_seq(
         &mut session,
@@ -635,7 +635,7 @@ fn replay_pin_and_unpin_message_is_pinned() {
 #[test]
 fn replay_mute_and_archive_move_sidebar_lists() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -651,7 +651,7 @@ fn replay_mute_and_archive_move_sidebar_lists() {
     assert_eq!(session.ordered_chats().len(), 1);
     let mute = session.request(
         RequestPurpose::SetChatNotificationSettings,
-        Some(quill::ids::ChatId(7)),
+        Some(oxi::ids::ChatId(7)),
     );
     apply_all_seq(
         &mut session,
@@ -672,7 +672,7 @@ fn replay_mute_and_archive_move_sidebar_lists() {
             .mute_for,
         3600
     );
-    let archive = session.request(RequestPurpose::AddChatToList, Some(quill::ids::ChatId(7)));
+    let archive = session.request(RequestPurpose::AddChatToList, Some(oxi::ids::ChatId(7)));
     apply_all_seq(
         &mut session,
         &sink,

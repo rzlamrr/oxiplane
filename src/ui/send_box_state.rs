@@ -140,7 +140,7 @@ pub(super) struct PhotoSize {
 impl TrayReads {
     /// Files left their tray: forget what was read about them, so the same
     /// file attached again is read again. Callers pass only files no tray
-    /// holds any more (`QuillApp::forget_tray_checks`).
+    /// holds any more (`OxiApp::forget_tray_checks`).
     pub(super) fn forget<'a>(&mut self, paths: impl Iterator<Item = &'a Path>) {
         for path in paths {
             self.photo_sizes.forget(path);

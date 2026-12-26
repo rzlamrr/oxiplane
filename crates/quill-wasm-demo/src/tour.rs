@@ -91,7 +91,7 @@ impl TourStep {
 /// Explicit state machine for the demo tour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DemoTourState {
-    /// Driving Quill automatically; `step` is active until `next_at_ms`.
+    /// Driving Oxiplane automatically; `step` is active until `next_at_ms`.
     Auto { step: TourStep, next_at_ms: u64 },
     /// Visitor interacted with the app; paused until `IDLE_RESUME_MS` elapses.
     UserActive {
@@ -109,7 +109,7 @@ pub enum DemoTourState {
 pub enum TourTick {
     /// Nothing to apply right now.
     Idle,
-    /// Apply this tour beat to the live Quill UI.
+    /// Apply this tour beat to the live Oxiplane UI.
     Apply(TourStep),
 }
 

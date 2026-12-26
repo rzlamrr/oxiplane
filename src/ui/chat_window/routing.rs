@@ -1,6 +1,6 @@
 //! Which window shows a chat that is asked for, and what it lands on.
 //!
-//! Every chat open goes through [`QuillApp::route_chat_open`]: a chat with
+//! Every chat open goes through [`OxiApp::route_chat_open`]: a chat with
 //! a window of its own shows there (Telegram Desktop
 //! `MainWidget::showHistoryInDifferentWindow`), a chat asked for inside a
 //! chat window shows in the main window (a non-primary window hands its
@@ -14,15 +14,15 @@
 //! button's round trip. They are applied in the window that shows the
 //! chat, never in the one that asked.
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::inline_return::InlineReturn;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::composer::{ComposerReplyTo, ForwardDraft};
-use quill::drop_modes::DropAction;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::state::ThreadView;
+use oxi::composer::{ComposerReplyTo, ForwardDraft};
+use oxi::drop_modes::DropAction;
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::state::ThreadView;
 use std::path::PathBuf;
 
 /// What an open hands to the window that shows the chat.
@@ -127,7 +127,7 @@ impl ChatOpen {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Send `open` to the window that shows its chat. `Some` gives the
     /// request back when it is for the window in place to open: the main
     /// window, for a chat with no window of its own. `None` when another

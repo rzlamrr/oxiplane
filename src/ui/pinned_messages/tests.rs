@@ -2,37 +2,37 @@
 //! real bubbles (text, photo, link preview) in chronological order, Go to
 //! Message, Unpin all confirmation, Escape dismissal, and Farewell cleanup.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::on_screen::Farewell;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId, RequestId};
-use quill::state::{ChatSearchJump, PinnedMessagesData, PinnedOlder};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId, RequestId};
+use oxi::state::{ChatSearchJump, PinnedMessagesData, PinnedOlder};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(720.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     vcx.run_until_parked();
@@ -45,7 +45,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn seed_rich_pinned_messages(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
+fn seed_rich_pinned_messages(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ChatId {
     let chat_id = app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|s| s.open_chat_id())
@@ -55,11 +55,11 @@ fn seed_rich_pinned_messages(app: &Entity<QuillApp>, vcx: &mut VisualTestContext
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::default());
         let seq = AtomicU64::new(50_000);
         let session = app.demo_session.as_mut().expect("demo session");
-        let extra = session.request(quill::state::RequestPurpose::GetPinnedMessages, Some(chat_id));
+        let extra = session.request(oxi::state::RequestPurpose::GetPinnedMessages, Some(chat_id));
         session
             .messages
             .pinned_messages
-            .entry((chat_id.0, quill::ids::TopicId::None))
+            .entry((chat_id.0, oxi::ids::TopicId::None))
             .or_default()
             .begin_with(extra);
         let json = format!(
@@ -96,7 +96,7 @@ fn pinned_view_renders_chronological_bubbles_and_closes_on_escape(cx: &mut TestA
         assert_eq!(
             session
                 .messages
-                .pinned_page(chat_id.0, quill::ids::TopicId::None)
+                .pinned_page(chat_id.0, oxi::ids::TopicId::None)
                 .map(|p| p.older),
             Some(PinnedOlder::More {
                 next_from_message_id: MessageId(9001)
@@ -219,7 +219,7 @@ fn chat_switch_and_farewell_reset_pinned_view(cx: &mut TestAppContext) {
 fn pinned_view_renders_cleanly_across_classic_floating_glass_compact_and_narrow(
     cx: &mut TestAppContext,
 ) {
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-pinned-modes");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-pinned-modes");
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     let chat_id = seed_rich_pinned_messages(&app, vcx);
@@ -227,9 +227,9 @@ fn pinned_view_renders_cleanly_across_classic_floating_glass_compact_and_narrow(
     // 1. Classic + Standard + Solid (Glass off)
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |appearance| {
-            appearance.layout = quill::layout_style::LayoutStyle::Classic;
-            appearance.density = quill::density::Density::Standard;
-            appearance.material = quill::glass::Material::Solid;
+            appearance.layout = oxi::layout_style::LayoutStyle::Classic;
+            appearance.density = oxi::density::Density::Standard;
+            appearance.material = oxi::glass::Material::Solid;
         });
         app.open_pinned_messages_view(chat_id, cx);
     });
@@ -247,9 +247,9 @@ fn pinned_view_renders_cleanly_across_classic_floating_glass_compact_and_narrow(
     // 2. Floating + Glass on + Compact
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |appearance| {
-            appearance.layout = quill::layout_style::LayoutStyle::Floating;
-            appearance.density = quill::density::Density::Compact;
-            appearance.material = quill::glass::Material::Glass;
+            appearance.layout = oxi::layout_style::LayoutStyle::Floating;
+            appearance.density = oxi::density::Density::Compact;
+            appearance.material = oxi::glass::Material::Glass;
         });
         cx.notify();
     });
@@ -271,7 +271,7 @@ fn pinned_view_renders_cleanly_across_classic_floating_glass_compact_and_narrow(
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(460.), px(720.)), move |window, cx| {
             let view = cx.new(|cx| {
-                QuillApp::new_with_demo(
+                OxiApp::new_with_demo(
                     window,
                     cx,
                     None,
@@ -281,10 +281,10 @@ fn pinned_view_renders_cleanly_across_classic_floating_glass_compact_and_narrow(
             *slot_in.borrow_mut() = Some(view.clone());
             let focus = view.focus_handle(cx);
             window.focus(&focus, cx);
-            let shell = cx.new(|_| QuillShell::new(view));
+            let shell = cx.new(|_| OxiShell::new(view));
             Root::new(shell, window, cx)
         });
-        let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+        let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
         let mut vcx = VisualTestContext::from_window(handle.into(), cx);
         frames(&mut vcx);
         vcx.run_until_parked();
@@ -293,9 +293,9 @@ fn pinned_view_renders_cleanly_across_classic_floating_glass_compact_and_narrow(
     let narrow_chat = seed_rich_pinned_messages(&narrow_app, &mut narrow_vcx);
     narrow_app.update(&mut narrow_vcx, |app, cx| {
         app.set_appearance(cx, |appearance| {
-            appearance.layout = quill::layout_style::LayoutStyle::Floating;
-            appearance.density = quill::density::Density::Compact;
-            appearance.material = quill::glass::Material::Glass;
+            appearance.layout = oxi::layout_style::LayoutStyle::Floating;
+            appearance.density = oxi::density::Density::Compact;
+            appearance.material = oxi::glass::Material::Glass;
         });
         app.open_pinned_messages_view(narrow_chat, cx);
     });
@@ -319,7 +319,7 @@ fn failed_older_page_renders_retry_without_auto_reloading_row_zero(cx: &mut Test
             .and_then(|s| {
                 s.messages
                     .pinned_messages
-                    .get_mut(&(chat_id.0, quill::ids::TopicId::None))
+                    .get_mut(&(chat_id.0, oxi::ids::TopicId::None))
             })
             .and_then(|f| f.data_mut())
         {
@@ -338,7 +338,7 @@ fn failed_older_page_renders_retry_without_auto_reloading_row_zero(cx: &mut Test
             .session()
             .expect("session")
             .messages
-            .pinned_page(chat_id.0, quill::ids::TopicId::None)
+            .pinned_page(chat_id.0, oxi::ids::TopicId::None)
             .expect("page")
             .older;
         assert_eq!(

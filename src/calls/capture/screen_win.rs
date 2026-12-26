@@ -3,7 +3,7 @@
 //! - Screens come from `EnumDisplayMonitors` (the primary first), windows
 //!   from `EnumWindows`: visible, unowned, titled, not tool windows, not
 //!   cloaked (`DWMWA_CLOAKED`: other virtual desktops, suspended UWP
-//!   apps), not minimised, at least 100 x 100, and not Quill's own.
+//!   apps), not minimised, at least 100 x 100, and not Oxiplane's own.
 //! - `IGraphicsCaptureItemInterop` makes the capture item for a monitor
 //!   or window. A free-threaded `Direct3D11CaptureFramePool` (BGRA, one
 //!   buffer) delivers frames on a system thread; each due frame (15 fps)
@@ -482,7 +482,7 @@ impl WindowMonitor {
         shared: Arc<Shared>,
     ) -> std::io::Result<Self> {
         let (stop, stopped) = mpsc::channel::<()>();
-        let worker = crate::thread_guard::spawn_guarded("quill-screen-pause", move || {
+        let worker = crate::thread_guard::spawn_guarded("oxi-screen-pause", move || {
             let window = HWND(hwnd as *mut core::ffi::c_void);
             let mut visibility = ShareVisibility::default();
             while let Err(mpsc::RecvTimeoutError::Timeout) = stopped.recv_timeout(PAUSE_POLL) {

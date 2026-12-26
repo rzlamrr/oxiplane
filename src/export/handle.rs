@@ -393,7 +393,7 @@ impl ChatExport {
         let title = settings.title.clone();
         let worker_progress = progress.clone();
         let worker_folder = folder.clone();
-        crate::thread_guard::spawn_guarded("quill-export", move || {
+        crate::thread_guard::spawn_guarded("oxi-export", move || {
             let _settle =
                 SettleOnPanic::new(&worker_progress, Progress::is_settled, |progress, why| {
                     progress.stage = Stage::Failed(why)

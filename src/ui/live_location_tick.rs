@@ -1,15 +1,15 @@
 //! Keeps a running live location's "expires in" line current. Telegram
 //! Desktop re-arms a per-message timer for the same job
-//! (`Location::updateLiveStatus`); Quill has no per-row timers, so one task
+//! (`Location::updateLiveStatus`); Oxiplane has no per-row timers, so one task
 //! per open chat redraws the window when the soonest label would change.
 //! That is once a minute for most of a share and once a second in its last
 //! minute, and the task ends with the last running share.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::ids::ChatId;
+use oxi::clock::Instant;
+use oxi::ids::ChatId;
 use std::time::Duration;
 
 /// The wait before the next redraw: the label's own pace, but never a
@@ -18,13 +18,13 @@ fn wait_for(refresh_in: u32) -> Duration {
     Duration::from_secs(u64::from(refresh_in.max(1)))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Start the refresh task for the open chat when it shows a running
     /// live location (at most one task, guarded by
     /// `live_location_tick`). Called from `render`, like the other
     /// countdown ticks.
     pub(super) fn ensure_live_location_tick(&mut self, cx: &mut Context<Self>) {
-        let now = quill::local_time::now_unix();
+        let now = oxi::local_time::now_unix();
         let Some(chat_id) = self.session().and_then(|session| session.open_chat_id()) else {
             return;
         };
@@ -92,7 +92,7 @@ impl QuillApp {
             return None;
         }
         session
-            .open_chat_live_location_refresh(quill::local_time::now_unix())
+            .open_chat_live_location_refresh(oxi::local_time::now_unix())
             .map(|refresh_in| Instant::now() + wait_for(refresh_in))
     }
 }

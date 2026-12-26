@@ -4,11 +4,11 @@
 
 use super::{VIEWER_SIDE_LANE, VIEWER_TOP_BAR};
 use crate::ui::video_player::controls::{PANEL_HEIGHT, PANEL_WIDTH};
-use quill::media_viewer::{GROUP_STRIP_PADDING, GROUP_THUMB_HEIGHT, ScreenCover, ViewRect};
+use oxi::media_viewer::{GROUP_STRIP_PADDING, GROUP_THUMB_HEIGHT, ScreenCover, ViewRect};
 
 /// The bottom bar's gap under its last row. tdesktop keeps its controller
 /// 6 px off the bottom of a window that never reaches under the taskbar
-/// (`mediaviewCaptionPadding.bottom`); Quill's viewer fills the window the
+/// (`mediaviewCaptionPadding.bottom`); Oxiplane's viewer fills the window the
 /// user sized, so it sits higher, off the screen's edge where an auto-hidden
 /// Dock or taskbar slides in.
 pub(super) const BAR_BOTTOM_GAP: f32 = 32.0;
@@ -148,7 +148,7 @@ mod tests {
         bottom_chrome, controller_home, fit_area,
     };
     use crate::ui::media_viewer::{VIEWER_SIDE_LANE, VIEWER_TOP_BAR};
-    use quill::media_viewer::{ScreenCover, ViewRect};
+    use oxi::media_viewer::{ScreenCover, ViewRect};
 
     fn frame(caption: f32, fullscreen: bool) -> ViewerFrame {
         ViewerFrame {

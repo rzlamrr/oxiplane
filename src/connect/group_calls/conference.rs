@@ -224,7 +224,7 @@ impl<S: JsonSender> ConnectDriver<S> {
     }
 
     /// A conference call never starts with the camera on (tdesktop joins
-    /// it with the 1:1 call's camera; Quill turns it on from the panel).
+    /// it with the 1:1 call's camera; Oxiplane turns it on from the panel).
     fn start_conference_instance(
         &mut self,
         key: i32,
@@ -288,7 +288,7 @@ impl<S: JsonSender> ConnectDriver<S> {
                 if let Some(engine) = self.call_engine.as_deref_mut()
                     && let Err(err) = engine.rekey_group_call(PENDING_CONFERENCE_KEY, group_call_id)
                 {
-                    eprintln!("quill: conference call instance not renamed: {err}");
+                    eprintln!("oxi: conference call instance not renamed: {err}");
                 }
                 if let Some(known) = self.conference_crypto.as_mut()
                     && known.key == ConferenceKey::Joining(extra)

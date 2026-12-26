@@ -9,7 +9,7 @@
 //! button while that shows, moving with it (`CornerButtons::updatePositions`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_row::compact_count;
 use super::surface_reveal;
 use crate::ui::status_note::StatusNote;
@@ -18,8 +18,8 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::state::UnreadJumpKind;
+use oxi::lang::{keys, tr};
+use oxi::state::UnreadJumpKind;
 
 /// tdesktop `historyToDownBadgeSize`.
 const BADGE_SIZE: f32 = 22.;
@@ -32,7 +32,7 @@ const JUMP_BUTTON_ROOM: f32 = 32. + 12.;
 /// The stack's inset from the history's bottom-right corner.
 const CORNER_INSET: f32 = 16.;
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the kit's jump-to-bottom button shows this frame, by its
     /// own rule (`MessageScroller::render`): scrolled up past
     /// `historyToDownShownAfter` (480 px) from the bottom, any distance
@@ -144,7 +144,7 @@ impl QuillApp {
     /// Chat row menu: mark one chat's mentions, reactions or poll votes read.
     pub(super) fn read_chat_unread_markers(
         &mut self,
-        chat_id: quill::ids::ChatId,
+        chat_id: oxi::ids::ChatId,
         kind: UnreadJumpKind,
         cx: &mut Context<Self>,
     ) {
@@ -177,7 +177,7 @@ impl QuillApp {
 fn corner_button(
     kind: UnreadJumpKind,
     count: i32,
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     glass: Option<LensStyle>,
 ) -> AnyElement {
     let (id, icon, label, tooltip) = match kind {
@@ -265,12 +265,12 @@ fn corner_button(
 
 #[cfg(test)]
 mod tests {
-    use quill::state::{UnreadJumpKind, oldest_message_id};
+    use oxi::state::{UnreadJumpKind, oldest_message_id};
 
     #[test]
     fn oldest_unread_marker_is_the_smallest_id() {
-        let ids = [90, 40, 70].map(quill::ids::MessageId);
-        assert_eq!(oldest_message_id(ids), Some(quill::ids::MessageId(40)));
+        let ids = [90, 40, 70].map(oxi::ids::MessageId);
+        assert_eq!(oldest_message_id(ids), Some(oxi::ids::MessageId(40)));
         assert_eq!(oldest_message_id([]), None);
     }
 

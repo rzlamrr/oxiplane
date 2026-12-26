@@ -7,7 +7,7 @@
 //! with the platform's recognizer (`Platform::Language::Recognize`) and offers
 //! translation when enough recent messages share a language the user did not
 //! mark as "Do Not Translate" (`HistoryView::TranslateTracker::checkRecognized`).
-//! Quill has no platform recognizer on every OS, so [`detect_language`] is a
+//! Oxiplane has no platform recognizer on every OS, so [`detect_language`] is a
 //! small dependency-free guess: Unicode script first, then common-word
 //! scoring for the Latin and Cyrillic scripts. It returns `None` rather than
 //! guess when the text is short or ambiguous.
@@ -160,7 +160,7 @@ pub fn normalize_code(tag: &str) -> Option<&'static str> {
 
 /// The language translations go to by default, as tdesktop's
 /// `DefaultSkipLanguages` reads it: the interface pack's language when
-/// Quill knows it, else the saved language tag. Beta packs such as
+/// Oxiplane knows it, else the saved language tag. Beta packs such as
 /// `vi-raw` name their language only through the pack.
 pub fn interface_language(pack_language: Option<&str>, saved_tag: &str) -> String {
     pack_language

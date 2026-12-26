@@ -2,23 +2,23 @@
 //! `lng_sure_logout`), naming the account and what is lost on this device.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
-use crate::ui::{DialogKind, QuillShell};
+use super::OxiApp;
+use crate::ui::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     fn build_log_out_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close = QuillShell::on_close_kind(app, shell, DialogKind::LogOut, |this, _, cx| {
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::LogOut, |this, _, cx| {
             this.settings
                 .set_box(crate::ui::settings_state::SettingsBox::LogOut, false);
             cx.notify();
@@ -89,7 +89,7 @@ crate::ui::shell::register_dialogs! {
     LogOut => DialogSpec::new(
         7310,
         |app| app.settings.open() && app.settings.box_open(crate::ui::settings_state::SettingsBox::LogOut),
-        QuillApp::build_log_out_dialog,
+        OxiApp::build_log_out_dialog,
     )
     .close(|app, _, cx| { app.settings.set_box(crate::ui::settings_state::SettingsBox::LogOut, false); cx.notify(); }),
 }

@@ -23,7 +23,7 @@
 //! enforced (at once on Windows; after compiling the rules on WebKit).
 
 use super::Wake;
-use quill_webview_protocol::carrier::CarrierScope;
+use oxi_webview_protocol::carrier::CarrierScope;
 use std::path::Path;
 use tao::event_loop::EventLoopProxy;
 use wry::{WebView, WebViewBuilder};
@@ -110,7 +110,7 @@ mod platform {
     use block2::RcBlock;
     use objc2_foundation::{MainThreadMarker, NSError, NSString, NSURL};
     use objc2_web_kit::{WKContentRuleList, WKContentRuleListStore};
-    use quill_webview_protocol::carrier::CarrierScope;
+    use oxi_webview_protocol::carrier::CarrierScope;
     use std::path::Path;
     use tao::event_loop::EventLoopProxy;
     use wry::{WebView, WebViewExtMacOS};
@@ -126,7 +126,7 @@ mod platform {
         let Some(mtm) = MainThreadMarker::new() else {
             return false;
         };
-        // A store of Quill's when given one (so nothing lands in the
+        // A store of Oxiplane's when given one (so nothing lands in the
         // helper's default WebKit folder); the compiled list is removed
         // again once the view holds it.
         let store = match data_dir.and_then(|dir| dir.join("rules").to_str().map(String::from)) {
@@ -142,7 +142,7 @@ mod platform {
         let Some(store) = store else {
             return false;
         };
-        let identifier = NSString::from_str(&format!("quill-carrier-{}", std::process::id()));
+        let identifier = NSString::from_str(&format!("oxi-carrier-{}", std::process::id()));
         let rules = NSString::from_str(&content_rules(scope));
         // SAFETY: the configuration of a live WKWebView is always set.
         let controller = unsafe { webview.webview().configuration().userContentController() };
@@ -187,7 +187,7 @@ mod platform {
 #[cfg(target_os = "linux")]
 mod platform {
     use super::super::{Wake, script::content_rules};
-    use quill_webview_protocol::carrier::CarrierScope;
+    use oxi_webview_protocol::carrier::CarrierScope;
     use std::ffi::CString;
     use std::path::Path;
     use tao::event_loop::EventLoopProxy;
@@ -239,7 +239,7 @@ mod platform {
         let _ = std::fs::create_dir_all(&dir);
         let (Some(path), Ok(identifier)) = (
             dir.to_str().and_then(|dir| CString::new(dir).ok()),
-            CString::new(format!("quill-carrier-{}", std::process::id())),
+            CString::new(format!("oxi-carrier-{}", std::process::id())),
         ) else {
             return false;
         };
@@ -339,7 +339,7 @@ mod platform {
 mod platform {
     use super::super::Wake;
     use super::may_load;
-    use quill_webview_protocol::carrier::CarrierScope;
+    use oxi_webview_protocol::carrier::CarrierScope;
     use std::path::Path;
     use tao::event_loop::EventLoopProxy;
     use webview2_com::Microsoft::Web::WebView2::Win32::{
@@ -481,7 +481,7 @@ mod platform {
 #[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
 mod platform {
     use super::super::Wake;
-    use quill_webview_protocol::carrier::CarrierScope;
+    use oxi_webview_protocol::carrier::CarrierScope;
     use std::path::Path;
     use tao::event_loop::EventLoopProxy;
     use wry::WebView;

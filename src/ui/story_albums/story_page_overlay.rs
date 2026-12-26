@@ -4,12 +4,12 @@ use super::*;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::scroll_load::{loading_row, watch_scroll};
 use gpui_kit::TestSupportExt;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// The tallest a section of the story page grows before it scrolls.
 const SECTION_MAX_HEIGHT: f32 = 220.;
 
-impl QuillApp {
+impl OxiApp {
     /// Phase 9.7: the chat story page overlay — story albums (list +
     /// opened album), chat-page stories with pin/unpin, and the paginated
     /// archive list. The status line renders the honest

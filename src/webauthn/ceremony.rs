@@ -4,7 +4,7 @@
 //! try without a PIN; when the key wants one (or the PIN was wrong) ask
 //! for it and try again; map the key's errors to what the user is told.
 //! One difference: tdesktop checks that a key is present before it starts
-//! (its first sheet's "Use a security key" button); Quill has no first
+//! (its first sheet's "Use a security key" button); Oxiplane has no first
 //! sheet yet, so the worker waits for a key to be plugged in, up to the
 //! request's timeout.
 #![deny(clippy::indexing_slicing)]
@@ -180,7 +180,7 @@ impl Ceremony {
             commands: command_rx,
             cancel: cancel.clone(),
         };
-        let worker = crate::thread_guard::spawn_guarded("quill-passkey", move || {
+        let worker = crate::thread_guard::spawn_guarded("oxi-passkey", move || {
             // A worker that panics still tells the dialog (it reads events
             // when `wake::PASSKEY` pokes, never on a timer).
             let last = crate::thread_guard::run_guarded(|| work(&link)).unwrap_or_else(|| {
@@ -369,7 +369,7 @@ impl Link {
                     return Ok(devices);
                 }
                 super::ctap2::hid::Found::Keys(_) => {}
-                // A key is plugged in that Quill may not open: waiting out
+                // A key is plugged in that Oxiplane may not open: waiting out
                 // the timeout would end as "no key found".
                 super::ctap2::hid::Found::Denied(path) => {
                     super::log(&format!("no access to {path}"));

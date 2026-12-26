@@ -1,14 +1,14 @@
 //! Keeps the native window title in step with the open chat and the unread
-//! total (`quill::window_title`). `Window::set_window_title` is backed on
+//! total (`oxi::window_title`). `Window::set_window_title` is backed on
 //! macOS, Linux and Windows, so this needs no per-platform code.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
-use quill::window_title::{TitleChat, window_title};
+use oxi::lang::{keys, tr};
+use oxi::window_title::{TitleChat, window_title};
 
-impl QuillApp {
+impl OxiApp {
     /// Call once per frame; the title is only handed to the platform when
     /// it changed.
     pub(super) fn sync_window_title(&self, window: &mut Window) {
@@ -22,8 +22,8 @@ impl QuillApp {
             return;
         }
         window.set_window_title(&title);
-        // `QUILL_TRACE_TITLE=1`: print each title (what the platform shows).
-        if std::env::var_os("QUILL_TRACE_TITLE").is_some() {
+        // `OXI_TRACE_TITLE=1`: print each title (what the platform shows).
+        if std::env::var_os("OXI_TRACE_TITLE").is_some() {
             eprintln!(
                 "title: {:?} (window reports {:?})",
                 title,
@@ -56,7 +56,7 @@ impl QuillApp {
             .try_borrow_mut()
             .map(|mut badge| badge.get(session, &session.settings.badge_prefs))
             .unwrap_or_default();
-        let total = own.saturating_add(quill::notify_accounts::other_accounts_unread().count);
+        let total = own.saturating_add(oxi::notify_accounts::other_accounts_unread().count);
         let open = session
             .open_chat_id()
             .and_then(|id| session.chats.get(&id.0));

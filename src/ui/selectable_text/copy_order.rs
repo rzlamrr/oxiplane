@@ -44,7 +44,7 @@ impl CopyBreaks {
     /// the piece's own line breaks.
     pub(super) fn copied(
         self,
-        map: Option<&quill::display_text::SourceMap>,
+        map: Option<&oxi::display_text::SourceMap>,
         text: &str,
         ranges: &[Option<Range<usize>>],
     ) -> String {

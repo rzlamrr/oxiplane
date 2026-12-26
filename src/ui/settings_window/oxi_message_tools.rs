@@ -2,11 +2,11 @@
 //! is chosen in its own box (`message_tools::shot`).
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::rows::{group, switch_row};
 use gpui_kit::*;
-use quill::lang::{Key, keys, tr};
-use quill::oxi::tools::ToolPrefs;
+use oxi::lang::{Key, keys, tr};
+use oxi::oxi::tools::ToolPrefs;
 
 /// One switch: its catalog id, its words and its setting.
 struct Row {
@@ -48,9 +48,9 @@ const ROWS: [Row; 4] = [
     },
 ];
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn oxi_message_tools_group(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let prefs = quill::oxi::tools::prefs();
+        let prefs = oxi::oxi::tools::prefs();
         let rows: Vec<AnyElement> = ROWS
             .iter()
             .map(|row| {

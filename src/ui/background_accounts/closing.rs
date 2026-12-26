@@ -1,5 +1,5 @@
 //! Closing TDLib clients without freezing the window
-//! (`quill::connect::ClosingSet`): a client on its way out is sent `close`
+//! (`oxi::connect::ClosingSet`): a client on its way out is sent `close`
 //! and parked in `BackgroundAccounts::closing`; the background poll (and
 //! anyone waiting on a closed account) drains it a little per tick until
 //! TDLib confirms `authorizationStateClosed`. Work that must not overlap
@@ -12,15 +12,15 @@
 use super::*;
 use crate::ui::chat_window::ScopedApp;
 use gpui_kit::AsyncApp;
-use quill::connect::{EXPORT_STOP_HOLD, QUIT_CLOSE_DEADLINE, deadline_after};
+use oxi::connect::{EXPORT_STOP_HOLD, QUIT_CLOSE_DEADLINE, deadline_after};
 
 /// How long a waiter waits before it gives up (about a minute): a close or
 /// a preparation that never ends reads as `Never` then, so the work it
 /// holds up is deferred to the next start instead of waiting for good.
 const CLOSE_GIVE_UP: Duration = Duration::from_secs(60);
 
-type CloseWaitFn = Box<dyn Fn(&QuillApp) -> CloseWait>;
-type CloseThenFn = Box<dyn FnOnce(&mut QuillApp, bool, &mut Context<QuillApp>)>;
+type CloseWaitFn = Box<dyn Fn(&OxiApp) -> CloseWait>;
+type CloseThenFn = Box<dyn FnOnce(&mut OxiApp, bool, &mut Context<OxiApp>)>;
 
 /// Work waiting on closing clients (`after_closing`). A waiter is looked at
 /// when something it waits on changes (`settle_close_waiters`: the
@@ -85,10 +85,10 @@ pub(in crate::ui) enum CloseWait {
 
 impl BackgroundAccounts {
     /// Send `close` to `live` and keep it until Closed. The caller makes
-    /// sure something drains it (`QuillApp::close_later`).
+    /// sure something drains it (`OxiApp::close_later`).
     pub(super) fn push_closing(&mut self, key: AccountKey, live: LiveConnect, restart: bool) {
         // Only the background poll drains closing clients (`reap_closing`).
-        live.bridge.wake_with(&quill::wake::BACKGROUND_UPDATES);
+        live.bridge.wake_with(&oxi::wake::BACKGROUND_UPDATES);
         self.closing.push(key, Box::new(live), restart);
     }
 
@@ -117,7 +117,7 @@ impl BackgroundAccounts {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Send `close` to `live` and keep draining it in the background until
     /// Closed. Never blocks.
     pub(in crate::ui) fn close_later(
@@ -178,8 +178,8 @@ impl QuillApp {
     pub(in crate::ui) fn after_closing(
         &mut self,
         cx: &mut Context<Self>,
-        wait: impl Fn(&QuillApp) -> CloseWait + 'static,
-        then: impl FnOnce(&mut QuillApp, bool, &mut Context<QuillApp>) + 'static,
+        wait: impl Fn(&OxiApp) -> CloseWait + 'static,
+        then: impl FnOnce(&mut OxiApp, bool, &mut Context<OxiApp>) + 'static,
     ) {
         let id = self.background.close_waiters.next_id();
         // screen-scope: the wait covers the closing clients of every account, and its follow-up acts on whatever is on screen then.
@@ -243,7 +243,7 @@ impl QuillApp {
             self.background.push_closing(key, live, false);
         }
         self.background.close_all_within(deadline);
-        quill::calls::engine::await_call_teardown(deadline);
+        oxi::calls::engine::await_call_teardown(deadline);
     }
 
     /// The window's app is dropped without the quit observer having run:

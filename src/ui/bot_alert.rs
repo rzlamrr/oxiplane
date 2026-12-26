@@ -1,15 +1,15 @@
 //! A bot's alert: the box a callback answer with `show_alert` opens
 //! (tdesktop `HistoryWidget` answers it with `Ui::MakeInformBox`).
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// Show `text` in the bot alert box, replacing one still open.
     pub(super) fn open_bot_alert(&mut self, text: String, cx: &mut Context<Self>) {
         self.links.bot_alert = Some(text);
@@ -23,13 +23,13 @@ impl QuillApp {
     }
 
     fn build_bot_alert_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::BotAlert, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::BotAlert, |this, _, cx| {
                 this.close_bot_alert(cx);
             });
         app.update(cx, |this, cx| {
@@ -65,7 +65,7 @@ crate::ui::shell::register_dialogs! {
     BotAlert => DialogSpec::new(
         2510,
         |app| app.links.bot_alert.is_some(),
-        QuillApp::build_bot_alert_dialog,
+        OxiApp::build_bot_alert_dialog,
     )
     .close(|app, _, cx| app.close_bot_alert(cx)),
 }

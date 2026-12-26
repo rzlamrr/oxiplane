@@ -1,5 +1,5 @@
 //! The Contacts "Import" box's file flow: the state of the chosen `.vcf`
-//! file, derived from one value (`VcardImport`). Quill's `parse_vcard`
+//! file, derived from one value (`VcardImport`). Oxiplane's `parse_vcard`
 //! turns the text into cards; this reads the file and keeps what the box
 //! shows before anything is sent. Telegram Desktop has no vCard import;
 //! see docs/decisions/request-location-vcard-file.md.
@@ -178,7 +178,7 @@ BEGIN:VCARD\r\nFN:No Number\r\nEND:VCARD\r\n";
 
     #[test]
     fn a_real_file_is_read() {
-        let dir = std::env::temp_dir().join(format!("quill-vcf-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-vcf-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
         let path = dir.join("people.vcf");
         std::fs::write(&path, TWO).expect("write");

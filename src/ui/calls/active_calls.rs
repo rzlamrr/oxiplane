@@ -10,11 +10,11 @@ use crate::ui::chat_row::{CHAT_ROW_AVATAR, chat_avatar};
 use crate::ui::pressable::PressableDiv;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
-use quill::call_link::OfferMode;
-use quill::lang::{keys, tr, trn_decimal};
-use quill::state::{GroupCallKind, LiveGroupCall};
+use oxi::call_link::OfferMode;
+use oxi::lang::{keys, tr, trn_decimal};
+use oxi::state::{GroupCallKind, LiveGroupCall};
 
-impl QuillApp {
+impl OxiApp {
     /// The section above Recent calls: the running group calls the call
     /// window is not in, already ordered by `Session::live_group_calls`.
     pub(super) fn active_calls_section(
@@ -57,7 +57,7 @@ impl QuillApp {
             .session()
             .and_then(|session| session.chat_photo_path(call.chat_id));
         let photo = photo.and_then(|path| {
-            quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+            oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
         });
         let icon = match call.details.as_ref().map(|details| details.kind) {
             Some(GroupCallKind::LiveStream | GroupCallKind::VideoChat) => IconName::Video,

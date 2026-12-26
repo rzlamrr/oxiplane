@@ -4,15 +4,15 @@
 //! (tdesktop keeps them too).
 #![deny(clippy::indexing_slicing)]
 
-use super::{QuillApp, rows};
+use super::{OxiApp, rows};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{english, keys, tr, tr_with};
-use quill::settings_catalog::{self, Hit, Platforms, RecentSearches, SearchContext, Target};
+use oxi::lang::{english, keys, tr, tr_with};
+use oxi::settings_catalog::{self, Hit, Platforms, RecentSearches, SearchContext, Target};
 
 #[derive(Default)]
 pub(in crate::ui) struct SettingsSearch {
@@ -61,10 +61,10 @@ impl SettingsSearch {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     fn search_recent(&mut self) -> &mut RecentSearches {
         self.settings.search.recent.get_or_insert_with(|| {
-            quill::settings::load_settings_search_recent(&QuillApp::appearance_paths())
+            oxi::settings::load_settings_search_recent(&OxiApp::appearance_paths())
         })
     }
 
@@ -111,7 +111,7 @@ impl QuillApp {
     fn search_listing(&mut self, cx: &App) -> Listing {
         let query = self.settings.search.query(cx);
         let recent: Vec<String> = self.search_recent().as_slice().to_vec();
-        let agent_access = quill::agent::access::enabled();
+        let agent_access = oxi::agent::access::enabled();
         if query.trim().is_empty() {
             return Listing::Recent(
                 recent
@@ -184,7 +184,7 @@ impl QuillApp {
         let recent = self.search_recent();
         recent.record(target.id());
         let recent = recent.clone();
-        quill::settings::save_settings_search_recent(&QuillApp::appearance_paths(), &recent);
+        oxi::settings::save_settings_search_recent(&OxiApp::appearance_paths(), &recent);
         self.clear_settings_search(window, cx);
         // A screen of the page may be covering the row.
         // Leaving and arriving are one reset: the page's drafts go and its
@@ -436,8 +436,8 @@ impl QuillApp {
                             let recent = this.search_recent();
                             recent.remove(target.id());
                             let recent = recent.clone();
-                            quill::settings::save_settings_search_recent(
-                                &QuillApp::appearance_paths(),
+                            oxi::settings::save_settings_search_recent(
+                                &OxiApp::appearance_paths(),
                                 &recent,
                             );
                             cx.notify();

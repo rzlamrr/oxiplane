@@ -3,7 +3,7 @@
 //!
 //! tdesktop draws the strip either expanded (a 77 px row of 42 px avatars
 //! with names) or collapsed (up to three overlapping 21 px avatars next to
-//! the search field), morphing between them by a layout ratio. Quill's
+//! the search field), morphing between them by a layout ratio. Oxiplane's
 //! strip is the first row of the chat list, so scrolling the list down by
 //! the strip's height collapses it: the row scrolls away and the compact
 //! stack takes its place in the search row, and scrolling back to the top

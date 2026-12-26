@@ -11,7 +11,7 @@
 
 use super::{Purpose, VideoPlayer};
 use gpui_kit::App;
-use quill::calls::live_video::LiveSink;
+use oxi::calls::live_video::LiveSink;
 
 /// Whether `player` shows `sink`.
 pub(crate) fn shows_feed(player: &VideoPlayer, sink: &LiveSink) -> bool {

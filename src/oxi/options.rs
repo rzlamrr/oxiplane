@@ -4,7 +4,7 @@
 //!
 //! [`SmallOptions`] is saved in `oxi_options.json` under Oxi's own
 //! setting names. Until the app calls [`install`] every option is off
-//! ([`SmallOptions::OFF`]), which is Quill without them.
+//! ([`SmallOptions::OFF`]), which is Oxiplane without them.
 #![deny(clippy::indexing_slicing)]
 
 use std::cell::Cell;
@@ -74,7 +74,7 @@ pub struct SmallOptions {
 }
 
 impl SmallOptions {
-    /// Quill without the options.
+    /// Oxiplane without the options.
     pub const OFF: Self = Self {
         show_peer_id: PeerIdDisplay::Hidden,
         show_message_seconds: false,

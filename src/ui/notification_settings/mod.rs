@@ -1,7 +1,7 @@
 //! mute menu, notification sounds, badge prefs, scope/reaction settings.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{danger, danger_bg};
 use super::dialogs::NotificationsConfirm;
 use crate::ui::notify_state::{MuteBox, MuteSection, MuteTarget};
@@ -11,11 +11,11 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::notify::NotificationSoundKind;
-use quill::settings::BadgePrefs;
-use quill::state::ChatSummary;
-use quill::telegram::envelope::{
+use oxi::ids::ChatId;
+use oxi::notify::NotificationSoundKind;
+use oxi::settings::BadgePrefs;
+use oxi::state::ChatSummary;
+use oxi::telegram::envelope::{
     ChatKind, ChatNotificationSettings, MUTE_FOR_1_HOUR, MUTE_FOR_2_DAYS, MUTE_FOR_8_HOURS,
     MUTE_FOREVER, NotificationSettingsScope, NotificationSound, ReactionNotificationSettings,
     ReactionNotificationSource, ScopeNotificationSettings,
@@ -53,8 +53,8 @@ pub(super) const MAX_OS_NOTIFICATION_THREADS: usize = 8;
 
 /// Parity slice: which settings object a sound-picker choice applies to.
 /// It is also where an "Upload Sound" selects the new sound, so it is
-/// defined with the upload (`quill::tone_upload::ToneTarget`).
-pub(super) use quill::tone_upload::ToneTarget as SoundPickerTarget;
+/// defined with the upload (`oxi::tone_upload::ToneTarget`).
+pub(super) use oxi::tone_upload::ToneTarget as SoundPickerTarget;
 
 /// Parity slice: a sound choice in the picker UI.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

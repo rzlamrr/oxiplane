@@ -4,14 +4,14 @@
 //! list rows and the subsection tabs.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::ForumTopic;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::ForumTopic;
 
 /// One extra topic action.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -29,7 +29,7 @@ pub(super) enum TopicExtra {
 /// error note when it failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct TopicWait {
-    pub(super) request: quill::ids::RequestId,
+    pub(super) request: oxi::ids::RequestId,
     pub(super) done: String,
 }
 
@@ -56,7 +56,7 @@ impl TopicAction {
     /// `done` text and whether it succeeded. Idle once none is left.
     fn settle(
         &mut self,
-        mut answer: impl FnMut(quill::ids::RequestId) -> Option<bool>,
+        mut answer: impl FnMut(oxi::ids::RequestId) -> Option<bool>,
     ) -> Vec<(String, bool)> {
         let Self::Waiting(waits) = self else {
             return Vec::new();
@@ -100,7 +100,7 @@ impl TopicExtras {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The extras that apply to `topic` of `chat_id`.
     pub(super) fn topic_extras(&self, chat_id: ChatId, topic: &ForumTopic) -> TopicExtras {
         let Some(session) = self.session() else {
@@ -237,7 +237,7 @@ impl QuillApp {
 pub(super) fn add_topic_extras(
     mut menu: PopupMenu,
     extras: TopicExtras,
-    owner: WeakEntity<QuillApp>,
+    owner: WeakEntity<OxiApp>,
     chat_id: ChatId,
     topic_id: i32,
 ) -> PopupMenu {
@@ -306,7 +306,7 @@ pub(super) fn add_topic_extras(
 #[cfg(test)]
 mod tests {
     use super::{TopicAction, TopicExtras, TopicWait};
-    use quill::ids::RequestId;
+    use oxi::ids::RequestId;
 
     fn wait(request: u64, done: &str) -> TopicWait {
         TopicWait {

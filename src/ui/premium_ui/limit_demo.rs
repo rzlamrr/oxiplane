@@ -1,13 +1,13 @@
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::premium_limits::PremiumLimitKind;
-use quill::state::{InfoPanelTarget, ProfileChatsFetch, ProfileChatsKind, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::CanPostStoryResult;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::premium_limits::PremiumLimitKind;
+use oxi::state::{InfoPanelTarget, ProfileChatsFetch, ProfileChatsKind, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::CanPostStoryResult;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
@@ -17,7 +17,7 @@ register_demos![
         seed_premium_limits_session,
         "screenshot demo — Premium limit boxes and toasts (injected, no live Telegram)"
     )
-    .setup(QuillApp::demo_premium_limits),
+    .setup(OxiApp::demo_premium_limits),
 ];
 
 pub(super) const SIMILAR_SOURCE_CHANNEL: i64 = -1_002_000_000_901;
@@ -53,15 +53,15 @@ pub(super) fn seed_premium_limits_session(sink: Arc<MemorySink>) -> Session {
     users
         .similar_chat_totals
         .insert(SIMILAR_SOURCE_CHANNEL, SIMILAR_TOTAL);
-    if std::env::var_os("QUILL_DEMO_PREMIUM_ACCOUNT").is_some() {
+    if std::env::var_os("OXI_DEMO_PREMIUM_ACCOUNT").is_some() {
         session.payments.premium_option = Some(true);
     }
     session
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_premium_limits(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let which = std::env::var("QUILL_DEMO_PREMIUM_LIMIT").unwrap_or_default();
+        let which = std::env::var("OXI_DEMO_PREMIUM_LIMIT").unwrap_or_default();
         let kind = match which.as_str() {
             "stickers" => PremiumLimitKind::FavoriteStickers,
             "gifs" => PremiumLimitKind::SavedGifs,

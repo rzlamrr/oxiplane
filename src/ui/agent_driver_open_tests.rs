@@ -4,25 +4,25 @@
 //! controls and take clicks.
 use super::tests::{click, drive, grant, new_app, node_named, read_tree, settle, turn_on};
 use crate::ui::agent_state::TEST_LOCK;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::media_panel::PanelTab;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     ElementId, Entity, Modifiers, Pixels, Point, TestAppContext, VisualTestContext, point, px,
 };
-use quill::agent::activity;
-use quill::agent::grants::Scope;
-use quill::agent::ui_driver::bridge::{Target, UiReply};
-use quill::agent::ui_driver::tree::UiTree;
-use quill::platform::os_launch_attempts;
-use quill::telegram::envelope::{MessageContent, TextContent};
-use quill::text::{TextEntity, TextEntityKind};
+use oxi::agent::activity;
+use oxi::agent::grants::Scope;
+use oxi::agent::ui_driver::bridge::{Target, UiReply};
+use oxi::agent::ui_driver::tree::UiTree;
+use oxi::platform::os_launch_attempts;
+use oxi::telegram::envelope::{MessageContent, TextContent};
+use oxi::text::{TextEntity, TextEntityKind};
 
 const LINK_TEXT: &str = "https://example.com/agent-click-through-the-window";
 
 /// Turn the newest text message of chat 11 into a link (a URL entity over
 /// the whole text) and return its id.
-fn put_link_in_chat_11(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> u64 {
+fn put_link_in_chat_11(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> u64 {
     let id = app.update_in(vcx, |app, _, cx| {
         let Some(history) = app
             .demo_session
@@ -63,10 +63,10 @@ fn put_link_in_chat_11(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> u
 /// above its hover actions (the bubble's foot) and left of them, nearest
 /// line first, until one click queues the link (taken back before it runs)
 /// or opens it (in test builds only counted).
-fn find_link(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: u64) -> Point<Pixels> {
+fn find_link(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: u64) -> Point<Pixels> {
     let row = app.read_with(vcx, |app, _| {
         app.history
-            .painted_row_center(quill::ids::MessageId(id as i64))
+            .painted_row_center(oxi::ids::MessageId(id as i64))
     });
     vcx.simulate_mouse_move(row, None, Modifiers::none());
     settle(vcx);
@@ -99,7 +99,7 @@ fn find_link(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, id: u64) -> Po
 
 #[gpui_kit::test]
 fn a_link_an_agent_clicks_in_a_granted_chat_launches_nothing(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -144,7 +144,7 @@ fn has_named(tree: &UiTree, name: &str) -> bool {
 
 #[gpui_kit::test]
 fn the_emoji_sticker_and_gif_panels_take_clicks_in_a_granted_chat(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();

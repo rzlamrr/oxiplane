@@ -1,18 +1,18 @@
 //! Poll loop and OS notification threads.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::audio::{NotificationSound, notification_sound};
 use super::connect_ui::live_status_for;
 use super::notification_settings::MAX_OS_NOTIFICATION_THREADS;
 use super::wake_wait::{PassEnd, PollPace, backlog_hold, run_poll_loop};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::notify::{NotificationAction, NotificationSoundKind, QueuedNotification};
-use quill::state::RedrawNeed;
-use quill::telegram::envelope::{AuthorizationState, ChatNotificationSettings};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::notify::{NotificationAction, NotificationSoundKind, QueuedNotification};
+use oxi::state::RedrawNeed;
+use oxi::telegram::envelope::{AuthorizationState, ChatNotificationSettings};
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
@@ -58,7 +58,7 @@ const LATER_REDRAW: (Duration, Duration) =
     (Duration::from_millis(1000), Duration::from_millis(4000));
 
 /// The poll loop's pace. TDLib updates do not wait for the ceiling (the
-/// receive thread pokes [`quill::wake::UPDATES`]); it only bounds the
+/// receive thread pokes [`oxi::wake::UPDATES`]); it only bounds the
 /// time-driven checks in `poll_live` (request sweeps, presence, proxy).
 const POLL_PACE: PollPace = PollPace {
     gap: Duration::from_millis(10),
@@ -79,9 +79,9 @@ const POLL_PACE: PollPace = PollPace {
 #[derive(Debug)]
 pub(super) struct PolledRedraw {
     /// The last full redraw the poll asked for.
-    last_full: quill::clock::Instant,
+    last_full: oxi::clock::Instant,
     /// The last chat-list redraw (or full redraw, which includes it).
-    last_list: quill::clock::Instant,
+    last_list: oxi::clock::Instant,
     /// What is owed and not drawn yet.
     owed: Owed,
 }
@@ -136,7 +136,7 @@ fn gap_for((active_gap, inactive_gap): (Duration, Duration), active: bool) -> Du
 }
 
 impl PolledRedraw {
-    pub(super) fn new(now: quill::clock::Instant) -> Self {
+    pub(super) fn new(now: oxi::clock::Instant) -> Self {
         Self {
             last_full: now,
             last_list: now,
@@ -160,8 +160,8 @@ impl PolledRedraw {
     }
 
     /// When the soonest owed redraw comes due, from `now`.
-    pub(super) fn next_due(&self, active: bool, now: quill::clock::Instant) -> Option<Duration> {
-        let left = |gap: Duration, last: quill::clock::Instant| {
+    pub(super) fn next_due(&self, active: bool, now: oxi::clock::Instant) -> Option<Duration> {
+        let left = |gap: Duration, last: oxi::clock::Instant| {
             gap.saturating_sub(now.duration_since(last))
         };
         let full = self.full_gap(active).map(|gap| left(gap, self.last_full));
@@ -188,10 +188,10 @@ impl PolledRedraw {
         &mut self,
         need: RedrawNeed,
         active: bool,
-        now: quill::clock::Instant,
+        now: oxi::clock::Instant,
     ) -> PolledAction {
         self.record(need, active);
-        let since = |last: quill::clock::Instant| now.duration_since(last);
+        let since = |last: oxi::clock::Instant| now.duration_since(last);
         if self
             .full_gap(active)
             .is_some_and(|gap| since(self.last_full) >= gap)
@@ -215,7 +215,7 @@ impl PolledRedraw {
     /// A full redraw now, whatever is pending and however recently the
     /// window drew: for what only a render hands out (a forced reply),
     /// which must not wait for the inactive window's interval.
-    pub(super) fn drawn(&mut self, now: quill::clock::Instant) -> PolledAction {
+    pub(super) fn drawn(&mut self, now: oxi::clock::Instant) -> PolledAction {
         self.owed.clear();
         self.last_full = now;
         self.last_list = now;
@@ -223,7 +223,7 @@ impl PolledRedraw {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn spawn_poll_loop(&mut self, cx: &mut Context<Self>) {
         // screen-scope: the poll loop drains whichever client is on screen; the
         // `connect` field owns it, so replacing the client ends it.
@@ -231,14 +231,14 @@ impl QuillApp {
         let task = cx.spawn(async move |this, cx| {
             let executor = cx.background_executor().clone();
             let hold = backlog_hold(&executor);
-            run_poll_loop(executor, &quill::wake::UPDATES, POLL_PACE, hold, || {
+            run_poll_loop(executor, &oxi::wake::UPDATES, POLL_PACE, hold, || {
                 this.update(cx, |this, cx| {
                     let work_left = this.poll_pass(cx);
-                    let now = quill::clock::Instant::now();
+                    let now = oxi::clock::Instant::now();
                     let active = this.frame.window_active.get();
                     let redraw = this.delivery.polled_redraw.next_due(active, now);
                     this.live.as_ref().map(|live| {
-                        let timed = live.driver.next_deadline(now, quill::state::unix_ms_now());
+                        let timed = live.driver.next_deadline(now, oxi::state::unix_ms_now());
                         PassEnd {
                             work_left,
                             due: redraw.into_iter().chain(timed).min(),
@@ -276,7 +276,7 @@ impl QuillApp {
     }
 
     /// Redraw for what the TDLib poll applied, as urgently as it needs
-    /// (`quill::state::redraw_need`; batching rules on [`PolledRedraw`]).
+    /// (`oxi::state::redraw_need`; batching rules on [`PolledRedraw`]).
     /// Called after every poll, with [`RedrawNeed::Nothing`] when nothing
     /// arrived, so held-back redraws still land.
     /// `deliver`: something only a render hands out is queued (see
@@ -288,7 +288,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         let active = self.frame.window_active.get();
-        let now = quill::clock::Instant::now();
+        let now = oxi::clock::Instant::now();
         let action = if deliver {
             self.delivery.polled_redraw.drawn(now)
         } else {
@@ -357,8 +357,8 @@ impl QuillApp {
         // the login-review box, the folder tab): any change redraws at once.
         let shown_before = self.polled_chrome();
         self.sync_presence();
-        if let Some(err) = quill::settings::take_deferred_write_failure() {
-            self.set_note(StatusNote::error(quill::lang::tr_with(
+        if let Some(err) = oxi::settings::take_deferred_write_failure() {
+            self.set_note(StatusNote::error(oxi::lang::tr_with(
                 keys::Q_PREFS_COULDNT_SAVE_SETTINGS,
                 &[("err", &err.to_string())],
             )));
@@ -372,7 +372,7 @@ impl QuillApp {
         self.sync_rows_on_screen();
         // Asked of the platform: a hidden or minimized main window does not
         // draw, so its last render may predate its deactivation.
-        // A locked Quill is not looked at, whichever window has the focus:
+        // A locked Oxiplane is not looked at, whichever window has the focus:
         // its open chat notifies and sounds as tdesktop's does under the
         // lock (`markingAsRead` needs the main widget shown).
         let main_active = self.looked_at(
@@ -389,7 +389,7 @@ impl QuillApp {
         let mut progressed = live
             .driver
             .session
-            .expire_pending_bot_messages(quill::state::unix_ms_now());
+            .expire_pending_bot_messages(oxi::state::unix_ms_now());
         let mut send_failed = false;
         // What needs a redraw apart from the updates, which record their
         // own; a bot message that expired above shows in the open chat.
@@ -403,7 +403,7 @@ impl QuillApp {
         // before one poll runs; a `prev_auth`-only check then sees
         // Ready → Closed and misses the restart entirely.
         let mut saw_logging_out = matches!(prev_auth, AuthorizationState::LoggingOut);
-        let budget_start = quill::clock::Instant::now();
+        let budget_start = oxi::clock::Instant::now();
         let mut budget_hit = false;
         live.driver.begin_batch();
         // Requests the agent UI driver refused are answered like TDLib's
@@ -422,7 +422,7 @@ impl QuillApp {
                 super::frame_clock::trace_ingested(name);
             }
             self.delivery.polled_redraw.record(
-                quill::state::redraw_need(&live.driver.session, &owned.envelope),
+                oxi::state::redraw_need(&live.driver.session, &owned.envelope),
                 self.frame.window_active.get(),
             );
             if live.driver.ingest(owned).is_err() {
@@ -439,12 +439,12 @@ impl QuillApp {
         if live.driver.end_batch().is_err() {
             send_failed = true;
         }
-        if quill::startup_trace::enabled() {
+        if oxi::startup_trace::enabled() {
             if matches!(live.driver.session.auth, AuthorizationState::Ready) {
-                quill::startup_trace::mark("auth_ready");
+                oxi::startup_trace::mark("auth_ready");
             }
             if !live.driver.session.main_order.is_empty() {
-                quill::startup_trace::mark("chats_loaded");
+                oxi::startup_trace::mark("chats_loaded");
             }
         }
         // The receive thread ended on its own (panic or closed channel):
@@ -461,11 +461,11 @@ impl QuillApp {
             progressed = true;
             need = RedrawNeed::Now;
         }
-        // The driver's timed work (`quill::connect::ticks`).
+        // The driver's timed work (`oxi::connect::ticks`).
         let ticks = live.driver.poll_ticks(
-            quill::connect::TickScope::OnScreen { settings_open },
-            quill::clock::Instant::now(),
-            quill::net_watch::latest(),
+            oxi::connect::TickScope::OnScreen { settings_open },
+            oxi::clock::Instant::now(),
+            oxi::net_watch::latest(),
         );
         progressed |= ticks.progressed;
         if ticks.redraw_now {
@@ -537,7 +537,7 @@ impl QuillApp {
             self.refetch_open_contacts();
             self.refetch_open_folder_links();
             // The tray, the badge and the OS menus follow what was applied.
-            quill::wake::CHROME.poke();
+            oxi::wake::CHROME.poke();
         }
         need = need.max(self.poll_chat_export_progress());
         // Locked: the answers that would show or start something stay
@@ -581,7 +581,7 @@ impl QuillApp {
         // Everything drained is applied: whoever reads the applied state
         // (the quick replies box) wakes now, not on the receive thread's
         // earlier poke.
-        quill::wake::APPLIED.poke();
+        oxi::wake::APPLIED.poke();
         budget_hit
     }
 
@@ -598,10 +598,10 @@ impl QuillApp {
         self.close_screen_client(cx);
         // D2 fix-up: the warning promises "Downloaded media will be
         // erased from this device" — TDLib destroyed its own data, but
-        // Quill's decrypted media scratch is only swept at startup. Only
+        // Oxiplane's decrypted media scratch is only swept at startup. Only
         // this account's: another signed-in account may be using its own.
         if let Some(account) = &account {
-            quill::local_path::sweep_account_media_cache(account);
+            oxi::local_path::sweep_account_media_cache(account);
         }
         avatar_icon::forget_cached_icons();
         self.start_connection(cx);
@@ -611,7 +611,7 @@ impl QuillApp {
     /// things in the window, then hand out what is still queued. Runs
     /// from `render`, which is the only UI path with a `&mut Window`.
     pub(super) fn flush_notifications(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        // Where Quill's own notification windows would go. The main
+        // Where Oxiplane's own notification windows would go. The main
         // window's display is noted when it changes (`display_events`):
         // looking it up enumerates every display.
         self.delivery.windows.platform = super::notify_windows::platform_of(window);
@@ -675,9 +675,9 @@ pub(in crate::ui) mod viewer_progress_tests;
 #[cfg(test)]
 mod tests {
     use super::{POLL_PACE, PolledAction, PolledRedraw, logout_restart_trigger};
-    use quill::clock::Instant;
-    use quill::state::RedrawNeed;
-    use quill::telegram::envelope::AuthorizationState;
+    use oxi::clock::Instant;
+    use oxi::state::RedrawNeed;
+    use oxi::telegram::envelope::AuthorizationState;
     use std::time::Duration;
 
     fn ms(n: u64) -> Duration {

@@ -1,9 +1,9 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::telegram::envelope::ChatAdminRights;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::ChatAdminRights;
 /// Phase D3b: admin management, shown as a box over the window
 /// (`admin_boxes.rs`). Three flows share one slot:
 /// - `Promote`: member picker (search + member list from
@@ -18,7 +18,7 @@ pub struct AdminDialog {
     pub(crate) chat_id: ChatId,
     pub(crate) kind: AdminDialogKind,
     /// The last Submit: the box closes on its answer, stays on its error.
-    pub(crate) submit: quill::state::Submit,
+    pub(crate) submit: oxi::state::Submit,
 }
 
 pub enum AdminDialogKind {
@@ -44,7 +44,7 @@ pub enum AdminDialogKind {
 impl AdminDialog {
     pub(crate) fn promote(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         chat_id: ChatId,
     ) -> Self {
         let search_input = cx.new(|cx| {

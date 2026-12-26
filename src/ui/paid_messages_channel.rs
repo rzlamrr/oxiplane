@@ -4,12 +4,12 @@
 //! dialog.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{danger, text_muted};
 use super::paid_messages_privacy::price_slider;
 use super::paid_messages_state::{DirectMessagesBox, PriceSlider, PriceSource};
 use super::pressable::action_row;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -19,14 +19,14 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::paid_messages::{
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::paid_messages::{
     DEFAULT_CHANNEL_PRICE, DirectMessagesChoice, channel_price_about, price_steps, stars_text,
 };
-use quill::premium_hub::group_digits;
-use quill::state::Session;
-use quill::telegram::envelope::ChatKind;
+use oxi::premium_hub::group_digits;
+use oxi::state::Session;
+use oxi::telegram::envelope::ChatKind;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -54,7 +54,7 @@ fn direct_state(session: &Session, chat_id: ChatId) -> Option<DirectState> {
     })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The "Direct messages" row of the channel settings dialog, for the
     /// owner of a broadcast channel.
     pub(super) fn direct_messages_settings_row(
@@ -118,7 +118,7 @@ impl QuillApp {
                 .payments
                 .paid_messages
                 .save
-                .forget_finished(quill::paid_messages::PaidTarget::Channel(chat_id.0));
+                .forget_finished(oxi::paid_messages::PaidTarget::Channel(chat_id.0));
             // The price of an enabled group may not have arrived yet.
             let _ = live.driver.fetch_direct_messages_price(chat_id);
         }
@@ -168,7 +168,7 @@ impl QuillApp {
     }
 
     fn save_direct_messages(&mut self, cx: &mut Context<Self>) {
-        use quill::paid_messages::PaidTarget;
+        use oxi::paid_messages::PaidTarget;
         let Some(boxed) = self.paid_messages.direct.as_ref() else {
             return;
         };
@@ -214,7 +214,7 @@ impl QuillApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        use quill::paid_messages::{PaidTarget, TargetSave};
+        use oxi::paid_messages::{PaidTarget, TargetSave};
         let Some(boxed) = self.paid_messages.direct.as_ref() else {
             return;
         };
@@ -235,13 +235,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_direct_messages_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::DirectMessages, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::DirectMessages, |this, _, cx| {
                 this.close_direct_messages(cx);
             });
         app.update(cx, |this, cx| {
@@ -262,10 +262,10 @@ impl QuillApp {
             let price = boxed.price.price;
             let saving = paid
                 .save
-                .is_saving_for(quill::paid_messages::PaidTarget::Channel(chat_id.0));
+                .is_saving_for(oxi::paid_messages::PaidTarget::Channel(chat_id.0));
             let error = paid
                 .save
-                .error_for(quill::paid_messages::PaidTarget::Channel(chat_id.0))
+                .error_for(oxi::paid_messages::PaidTarget::Channel(chat_id.0))
                 .map(str::to_string);
             let known = current.and_then(|s| s.price);
             let was_enabled = current.is_some_and(|s| s.enabled);
@@ -432,13 +432,13 @@ crate::ui::shell::register_dialogs! {
     DirectMessages => DialogSpec::new(
         4895,
         |app| app.paid_messages.direct.is_some(),
-        QuillApp::build_direct_messages_dialog,
+        OxiApp::build_direct_messages_dialog,
     )
     .close(|app, _, cx| app.close_direct_messages(cx)),
 }
 
 /// The box's price slider, starting at `price`.
-fn direct_messages_slider(cx: &mut Context<QuillApp>, price: i64, max: i64) -> PriceSlider {
+fn direct_messages_slider(cx: &mut Context<OxiApp>, price: i64, max: i64) -> PriceSlider {
     let price = price.clamp(0, max);
     price_slider(cx, price_steps(price, 0, max), price, |this, price| {
         if let Some(boxed) = this.paid_messages.direct.as_mut() {

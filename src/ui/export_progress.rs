@@ -3,16 +3,16 @@
 //! done, and Cancel; when it ends, a way to open the folder.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::progress::Progress as ProgressBar;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::export::{AccountExport, ChatExport, Progress, Stage};
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{RedrawNeed, Session};
+use oxi::export::{AccountExport, ChatExport, Progress, Stage};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{RedrawNeed, Session};
 
 pub(super) fn progress_redraw(changed: bool, settled: bool, hidden: bool) -> RedrawNeed {
     match (changed && !hidden, settled) {
@@ -57,7 +57,7 @@ pub(super) fn take_ended_exports(session: &mut Session) -> Vec<StatusNote> {
     notes
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Poll-loop step: keep the box fresh while the export advances, and when
     /// it ended with the box hidden, say how it went and clear it.
     pub(super) fn poll_chat_export_progress(&mut self) -> RedrawNeed {

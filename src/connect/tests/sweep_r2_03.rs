@@ -119,19 +119,19 @@ fn a_refused_link_check_says_so_and_the_older_answer_is_dropped() {
         "status":{"@type":"chatMemberStatusCreator","is_member":true}}}),
     );
     t.driver
-        .check_group_username(ChatId(13), "quillchat")
+        .check_group_username(ChatId(13), "oxichat")
         .unwrap();
     t.sender.refuse(&["checkChatUsername"]);
     assert!(
         t.driver
-            .check_group_username(ChatId(13), "quillchats")
+            .check_group_username(ChatId(13), "oxichats")
             .is_err()
     );
     // The newest text is the one that could not be checked: the box says
     // so (Save asks again), not "Checking..." for a text no longer typed.
     let failed = UsernameCheck::Failed {
         chat_id: ChatId(13),
-        username: "quillchats".into(),
+        username: "oxichats".into(),
     };
     assert_eq!(t.driver.session.groups.group_type.check, failed);
     t.sender.refuse(&[]);
@@ -258,7 +258,7 @@ fn a_refused_playlist_change_loads_the_list_again() {
 fn a_failed_owner_save_is_retried_after_its_deadline_without_a_new_claim() {
     use crate::connect::types::{OWNER_RETRY, OwnerClaim};
     use crate::settings::AccountPaths;
-    let app = std::env::temp_dir().join(format!("quill-r2-03-{}", std::process::id()));
+    let app = std::env::temp_dir().join(format!("oxi-r2-03-{}", std::process::id()));
     let mut t = Flaky::new();
     let folder = AccountPaths::for_root(&app, &t.driver.session.account).root;
     t.driver.paths.root = folder.clone();
@@ -312,7 +312,7 @@ fn a_commit_that_did_not_go_out_keeps_the_stars_pending_with_a_new_window() {
 
 #[test]
 fn a_failed_data_storage_write_is_tried_once_and_said() {
-    let dir = std::env::temp_dir().join(format!("quill-r2-03-ds-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxi-r2-03-ds-{}", std::process::id()));
     let mut t = Flaky::new();
     let good = t.driver.paths.clone();
     // The settings folder's place is taken by a file: the write fails.

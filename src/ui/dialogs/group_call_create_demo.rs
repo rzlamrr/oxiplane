@@ -3,13 +3,13 @@
 //! the create confirmation and the schedule box. No request is sent.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::groups::apply_ready_channels;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::calls::group_call_create::CreateKind;
-use quill::ids::ChatId;
-use quill::telegram::envelope::{ChannelMemberStatus, ChatKind};
+use oxi::calls::group_call_create::CreateKind;
+use oxi::ids::ChatId;
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatKind};
 use std::sync::atomic::Ordering;
 
 const CHANNEL: i64 = 13;
@@ -19,15 +19,15 @@ register_demos![
         "ready-group-call-create",
         "screenshot demo — start a live stream"
     )
-    .setup(QuillApp::demo_group_call_create),
+    .setup(OxiApp::demo_group_call_create),
     DemoSpec::chats(
         "ready-group-call-schedule",
         "screenshot demo — schedule a live stream"
     )
-    .setup(QuillApp::demo_group_call_schedule),
+    .setup(OxiApp::demo_group_call_schedule),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_group_call_manager(&mut self) {
         let Some(session) = self.demo_session.as_mut() else {
             return;

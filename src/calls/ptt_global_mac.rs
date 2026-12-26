@@ -2,7 +2,7 @@
 //!
 //! Input Monitoring (macOS 10.15+) is checked with
 //! `CGPreflightListenEventAccess`, which never prompts. The tap is only
-//! created after that passes, so Quill never triggers the system prompt by
+//! created after that passes, so Oxiplane never triggers the system prompt by
 //! itself; the guidance in Settings sends the user to the right pane instead,
 //! as tdesktop does (`lng_group_call_mac_input`).
 
@@ -213,7 +213,7 @@ pub fn start(key: &str, sink: Sink) -> Result<Handle, StartError> {
     let (ready_tx, ready_rx) = mpsc::channel();
     {
         let (active, run_loop) = (active.clone(), run_loop.clone());
-        crate::thread_guard::spawn_guarded("quill-ptt-tap", move || {
+        crate::thread_guard::spawn_guarded("oxi-ptt-tap", move || {
             run_tap(target, sink, active, run_loop, ready_tx)
         })
         .map_err(|_| StartError::Failed("Couldn't start the key listener.".into()))?;

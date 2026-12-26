@@ -1,10 +1,10 @@
 //! What the open Premium preview downloads depends only on the state, so a
 //! slow answer is picked up whenever it lands (no fixed wait).
 use super::preview_downloads;
-use quill::ids::FileId;
-use quill::premium_hub::promo::{PremiumAnimation, PreviewOpen, PromoFeature, PromoPage};
-use quill::premium_hub::{PremiumFeature, PremiumHub, PremiumStateInfo};
-use quill::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::ids::FileId;
+use oxi::premium_hub::promo::{PremiumAnimation, PreviewOpen, PromoFeature, PromoPage};
+use oxi::premium_hub::{PremiumFeature, PremiumHub, PremiumStateInfo};
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
 
 fn sticker(file_id: i32) -> StickerItem {
     StickerItem {
@@ -19,7 +19,7 @@ fn sticker(file_id: i32) -> StickerItem {
         thumb_file_id: None,
         thumb_width: 0,
         thumb_height: 0,
-        premium: Some(quill::telegram::envelope::PremiumSticker { animation: None }),
+        premium: Some(oxi::telegram::envelope::PremiumSticker { animation: None }),
     }
 }
 
@@ -39,7 +39,7 @@ fn preview_of(feature: PremiumFeature) -> PremiumHub {
 fn the_clip_is_downloaded_whenever_the_premium_state_lands() {
     let mut hub = preview_of(PremiumFeature::UniqueReactions);
     assert!(preview_downloads(&hub).is_empty(), "state not known yet");
-    hub.premium_state = quill::state::fetch::Fetch::Ready(PremiumStateInfo {
+    hub.premium_state = oxi::state::fetch::Fetch::Ready(PremiumStateInfo {
         animations: vec![PremiumAnimation {
             feature: PromoFeature::Premium(PremiumFeature::UniqueReactions),
             file_id: 77,

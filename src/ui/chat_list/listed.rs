@@ -7,7 +7,7 @@
 use super::*;
 use std::collections::HashSet;
 
-impl QuillApp {
+impl OxiApp {
     /// The main list's chats for the open folder and category (the Unread
     /// filter and a community narrow what the session lists). Empty on the
     /// Archived category, which shows the archive alone.

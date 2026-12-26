@@ -6,7 +6,7 @@
 
 use super::StoryEditor;
 use super::areas_draw::natural_size;
-use quill::story_scene::{EntryNumber, ItemKind, ReactionId, WeatherItem};
+use oxi::story_scene::{EntryNumber, ItemKind, ReactionId, WeatherItem};
 
 impl StoryEditor {
     /// A link, location, weather or reaction item.

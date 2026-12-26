@@ -2,17 +2,17 @@
 //! account's reaction effects, the last cell expanding the list (tdesktop
 //! `Selector` with its `Strip`, `about` and the expand button).
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::sticker_player::Part;
 use super::{SendMenu, tracker};
 use gpui_kit::component::*;
 use gpui_kit::{TestSupportExt, *};
-use quill::lang::{keys, tr, tr_with};
-use quill::message_effects::MessageEffect;
-use quill::message_effects_picker::{
+use oxi::lang::{keys, tr, tr_with};
+use oxi::message_effects::MessageEffect;
+use oxi::message_effects_picker::{
     STRIP_HEIGHT, STRIP_IMAGE, STRIP_SIZE, STRIP_SKIP, cell_sticker, picker_lists, strip_layout,
 };
-use quill::power_saving::{self, Flag};
+use oxi::power_saving::{self, Flag};
 
 /// The menu is this wide until it has been painted once.
 const MENU_WIDTH_GUESS: f32 = 200.;
@@ -26,7 +26,7 @@ pub(super) enum Motion {
     Playing(Option<Flag>),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The picture of an effect in a cell `side` wide: its select
     /// animation (a sticker effect's sticker), the emoji until it decodes.
     pub(super) fn effect_cell_picture(

@@ -34,14 +34,13 @@ pub use settings_search::*;
 pub use video_pip::*;
 pub use window_save::*;
 
-/// The data folder keeps the name it had before the app was called Oxiplane:
-/// renaming it would sign everyone out and lose their settings.
+/// Keep upstream profiles separate, including their database keys.
 /// See docs/decisions/oxiplane-branding.md.
 #[cfg(not(debug_assertions))]
-pub const APP_DIR_NAME: &str = "Quill";
+pub const APP_DIR_NAME: &str = "Oxiplane";
 /// A stray debug run gets a folder of its own, so it never opens real accounts.
 #[cfg(debug_assertions)]
-pub const APP_DIR_NAME: &str = "Quill Debug";
+pub const APP_DIR_NAME: &str = "Oxiplane Debug";
 pub const PREFS_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -57,7 +56,7 @@ pub struct Preferences {
     #[serde(default)]
     pub notify_view: crate::notify::NotifyView,
     /// "Show photo previews" in Settings > Notifications: a photo message's
-    /// notification shows the photo. Quill's own switch; tdesktop shows
+    /// notification shows the photo. Oxiplane's own switch; tdesktop shows
     /// only the sender's picture.
     #[serde(default = "default_true")]
     pub notify_photo_previews: bool,
@@ -138,7 +137,7 @@ pub struct CallPrefs {
     #[serde(default)]
     pub push_to_talk: crate::calls::ptt::PttConfig,
     /// "Enable Noise Suppression" (tdesktop
-    /// `groupCallNoiseSuppression`): RNNoise on the microphone Quill
+    /// `groupCallNoiseSuppression`): RNNoise on the microphone Oxiplane
     /// captures for calls (`calls::capture`). On by default, as tdesktop
     /// shows it; files written before the switch existed read as on.
     #[serde(default = "noise_suppression_default")]
@@ -395,7 +394,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn windows_a_settings_write_onto_a_held_file_keeps_the_old_one() {
-        let dir = crate::scratch::unique_dir("quill-settings-held");
+        let dir = crate::scratch::unique_dir("oxi-settings-held");
         let path = dir.join("prefs.json");
         write_json_atomic(&path, &vec![1]).unwrap();
         let old = fs::read(&path).unwrap();
@@ -415,7 +414,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn windows_a_settings_write_lands_once_a_brief_hold_ends() {
-        let dir = crate::scratch::unique_dir("quill-settings-brief");
+        let dir = crate::scratch::unique_dir("oxi-settings-brief");
         let path = dir.join("prefs.json");
         write_json_atomic(&path, &vec![1]).unwrap();
         let held = hold(&path);
@@ -445,7 +444,7 @@ mod tests {
     fn call_prefs_roundtrip_and_missing_file() {
         // Phase C2i: what the toggle round-trip is ultimately
         // validating — the stored value survives a load.
-        let dir = std::env::temp_dir().join(format!("quill-prefs-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-prefs-test-{}", std::process::id()));
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         // Missing file → defaults, never an error.
         assert_eq!(load_call_prefs(&paths), CallPrefs::default());
@@ -477,7 +476,7 @@ mod tests {
 
     #[test]
     fn proxy_prefs_are_app_wide_and_read_an_old_account_file() {
-        let dir = std::env::temp_dir().join(format!("quill-proxy-prefs-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-proxy-prefs-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let primary = AccountPaths::for_root(&dir, &AccountKey::primary());
         let other = AccountPaths::for_root(&dir, &AccountKey::new("account-1").unwrap());

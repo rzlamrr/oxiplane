@@ -25,7 +25,7 @@ impl HistoryViewport {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The history's first and last rows carry the insets as padding:
     /// when the insets change (a bar appears, the composer grows), those
     /// two are measured again and the rest keep their heights.

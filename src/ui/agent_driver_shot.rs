@@ -1,4 +1,4 @@
-//! Screenshots for the UI driver (`quill::agent::ui_driver::shot`): a frame
+//! Screenshots for the UI driver (`oxi::agent::ui_driver::shot`): a frame
 //! of the main window that holds only what the agent may see, read back
 //! by the window's own renderer and encoded as a PNG.
 //!
@@ -20,18 +20,18 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::agent_state::{active_account, is_secret_chat_id};
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_window::ScopedApp;
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::*;
-use quill::agent::activity::{self, Action};
-use quill::agent::grants::{self, ChatClass};
-use quill::agent::ui_driver::policy;
-use quill::agent::ui_driver::redact;
-use quill::agent::ui_driver::shot::{self, Shot, ShotOptions, ShotScope};
-use quill::agent::ui_driver::surface::{self, DriverScope, Surface};
-use quill::agent::ui_driver::takeover;
-use quill::agent::ui_driver::tree::{UiNode, UiTree};
+use oxi::agent::activity::{self, Action};
+use oxi::agent::grants::{self, ChatClass};
+use oxi::agent::ui_driver::policy;
+use oxi::agent::ui_driver::redact;
+use oxi::agent::ui_driver::shot::{self, Shot, ShotOptions, ShotScope};
+use oxi::agent::ui_driver::surface::{self, DriverScope, Surface};
+use oxi::agent::ui_driver::takeover;
+use oxi::agent::ui_driver::tree::{UiNode, UiTree};
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -57,7 +57,7 @@ pub(super) fn capturing() -> bool {
     CAPTURING.with(Cell::get)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Whether a chat's rows may show, by the rule `driver_may_open_chat`
     /// uses, as owned data the paint filter can keep: the grants once, the
     /// class of every chat the session knows.
@@ -160,7 +160,7 @@ fn capture_frame(
 ) -> Result<(image::RgbaImage, UiTree, ShotScope), String> {
     let (before, scope, filter) = app
         .update_in(cx, |app, window, cx| {
-            if quill::screen_reader::running() {
+            if oxi::screen_reader::running() {
                 return Err(surface::screen_reader_active());
             }
             // Paused or stopped, the window is the user's.

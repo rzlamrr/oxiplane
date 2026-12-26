@@ -23,25 +23,25 @@ mod tests;
 #[cfg(feature = "demo-capture")]
 mod ux_polish_tests;
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::newsfeed_state::{
     CompactInterestsDrawer, InlineInterestsCard, NewsfeedReportSheet, NewsfeedScreen, NewsfeedTab,
     PendingNewsfeedScroll, ViewModeTransition,
 };
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::{ChatId, FileId};
-use quill::lang::{keys, tr};
-use quill::settings::NewsfeedViewMode;
-use quill::state::{FeedPage, NewsfeedOutcome, RecommendedSearch};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::{ChatId, FileId};
+use oxi::lang::{keys, tr};
+use oxi::settings::NewsfeedViewMode;
+use oxi::state::{FeedPage, NewsfeedOutcome, RecommendedSearch};
+use oxi::telegram::envelope::ChatKind;
 use transition::newsfeed_animations_enabled;
 
 const DEFAULT_RECOMMENDED_LIMIT: i32 = 30;
 const DEFAULT_CHANNEL_PAGE_LIMIT: i32 = 30;
 const NEWSFEED_MEDIA_DOWNLOAD_PRIORITY: i32 = 8;
 
-impl QuillApp {
+impl OxiApp {
     /// Opens the Newsfeed pane on the last/default tab and ensures initial data
     /// (feed, sponsored messages, interest categories) is fetched when usable.
     pub(in crate::ui) fn open_newsfeed(&mut self, cx: &mut Context<Self>) {
@@ -326,7 +326,7 @@ impl QuillApp {
                 .collect();
             session.newsfeed.search = RecommendedSearch::Ready {
                 query: trimmed.to_string(),
-                results: quill::telegram::envelope::NewsfeedRecommendations {
+                results: oxi::telegram::envelope::NewsfeedRecommendations {
                     recommendation_id: 0,
                     items,
                 },
@@ -373,10 +373,10 @@ impl QuillApp {
                 let json = format!(
                     r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{supergroup_id},"is_channel":true,"is_hidden_from_chat_lists":{is_hidden}}}}}"#
                 );
-                let dyn_sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
+                let dyn_sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
                     self.demo_ui.sink.clone();
                 if let Some(owned) =
-                    quill::telegram::client::copy_and_parse(&json, &self.demo_ui.seq, &dyn_sink)
+                    oxi::telegram::client::copy_and_parse(&json, &self.demo_ui.seq, &dyn_sink)
                 {
                     session.apply(owned);
                 }

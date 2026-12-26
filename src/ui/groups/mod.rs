@@ -1,9 +1,9 @@
 //! group/channel management: create dialogs, info edit, admin helpers, group confirm.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::message_text::looks_like_emoji;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -12,20 +12,20 @@ use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr, trn_with};
-use quill::state::GroupsPurpose;
-use quill::state::{MemberListFilter, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::{ChannelMemberStatus, ChatAdminRights, ChatKind, ChatPermissions};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr, trn_with};
+use oxi::state::GroupsPurpose;
+use oxi::state::{MemberListFilter, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatAdminRights, ChatKind, ChatPermissions};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 /// Phase D3b: human labels for the 18 `chatAdministratorRights` fields
 /// (TDLib 1.8.67, `schema/td_api.tl:1092`), in schema field order. The
 /// checkbox dialogs index this array together with
 /// [`admin_right_get`]/[`admin_right_set`].
-pub const ADMIN_RIGHT_LABELS: [quill::lang::Key; 18] = [
+pub const ADMIN_RIGHT_LABELS: [oxi::lang::Key; 18] = [
     keys::Q_PEOPLE_MANAGE_CHAT,
     keys::Q_PEOPLE_CHANGE_INFO,
     keys::RIGHTS_CHANNEL_POST,
@@ -114,7 +114,7 @@ pub fn admin_rights_summary(rights: &ChatAdminRights) -> String {
 
 /// Slice G1: the 16 `chatPermissions` fields (schema 1.8.67, line 1070)
 /// with checkbox labels, in schema order.
-pub const CHAT_PERMISSION_LABELS: [quill::lang::Key; 16] = [
+pub const CHAT_PERMISSION_LABELS: [oxi::lang::Key; 16] = [
     keys::Q_PEOPLE_SEND_MESSAGES,
     keys::Q_PEOPLE_SEND_AUDIOS,
     keys::Q_PEOPLE_SEND_DOCUMENTS,
@@ -393,7 +393,7 @@ pub(super) fn apply_ready_group_manage(
     session.open_chat(ChatId(chat_id));
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Phase D3a: re-request the invite-link list (bypasses the
     /// dedupe cache so the Refresh button always hits the server).
     pub(super) fn refresh_invite_links(&mut self, chat_id: ChatId, cx: &mut Context<Self>) {
@@ -625,7 +625,7 @@ impl QuillApp {
         match sent {
             Ok(id) => {
                 if let Some(dialog) = self.admin.community.create_dialog.as_mut() {
-                    dialog.submit = quill::state::Submit::sent(vec![id]);
+                    dialog.submit = oxi::state::Submit::sent(vec![id]);
                 }
             }
             Err(note) => self.set_note(note),
@@ -636,7 +636,7 @@ impl QuillApp {
     /// The New community box leaves its Sending stage on TDLib's answer:
     /// it closes with its note, or stays, with the reason, and what was typed.
     pub(super) fn settle_create_community_dialog(&mut self, cx: &mut Context<Self>) {
-        use quill::state::SubmitView;
+        use oxi::state::SubmitView;
         let requests = self.session().map(|session| &session.requests);
         let Some(view) = self
             .admin
@@ -723,14 +723,14 @@ crate::ui::shell::register_dialogs! {
     Username => DialogSpec::new(
         4500,
         |app| app.admin.username_dialog.is_some(),
-        QuillApp::build_username_dialog,
+        OxiApp::build_username_dialog,
     )
     .close(|app, _, cx| app.close_username_dialog(cx)),
 
     GroupConfirm => DialogSpec::new(
         4800,
         |app| app.admin.group_confirm_dialog.is_some(),
-        QuillApp::build_group_confirm_dialog,
+        OxiApp::build_group_confirm_dialog,
     )
     .close(|app, _, cx| app.close_group_confirm(cx)),
 }

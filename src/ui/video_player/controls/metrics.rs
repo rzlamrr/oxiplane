@@ -44,7 +44,7 @@ pub(crate) const VOLUME_LEFT: Pixels = px(6.);
 pub(crate) const VOLUME_SKIP: Pixels = px(3.);
 /// `mediaviewVolumeWidth`.
 pub(crate) const VOLUME_WIDTH: Pixels = px(75.);
-/// The volume slider's width in the narrowest panel (Quill: tdesktop's
+/// The volume slider's width in the narrowest panel (Oxiplane: tdesktop's
 /// viewer is never narrower than 480 px, `mediaviewMinWidth`).
 pub(crate) const VOLUME_MIN_WIDTH: Pixels = px(20.);
 
@@ -56,12 +56,12 @@ pub(crate) const PROGRESS_SKIP: Pixels = px(10.);
 
 /// `mediaviewPlayback.width`: the scrubber line at rest.
 pub(crate) const TRACK: Pixels = px(3.);
-/// The line while the pointer is over it (Quill: tdesktop only brightens
+/// The line while the pointer is over it (Oxiplane: tdesktop only brightens
 /// it, `activeFgOver`).
 pub(crate) const TRACK_HOVER: Pixels = px(5.);
 /// `mediaviewPlayback.seekSize`: the thumb.
 pub(crate) const THUMB: Pixels = px(12.);
-/// The thumb while it is dragged (Quill: one step larger than at hover).
+/// The thumb while it is dragged (Oxiplane: one step larger than at hover).
 pub(crate) const THUMB_DRAG: Pixels = px(14.);
 /// `mediaviewOverDuration` is 150; the design asks the thumb to appear in
 /// 120 ms so it is up before a quick click lands.
@@ -69,7 +69,7 @@ pub(crate) const THUMB_FADE_MS: u64 = 120;
 /// The time bubble's gap above the scrubber line.
 pub(crate) const BUBBLE_GAP: Pixels = px(8.);
 /// Vertical gap between the `0:05` timestamp pill and the preview thumbnail.
-pub(crate) const PREVIEW_PILL_GAP: Pixels = px(quill::media_viewer::seek_preview::PREVIEW_PILL_GAP);
+pub(crate) const PREVIEW_PILL_GAP: Pixels = px(oxi::media_viewer::seek_preview::PREVIEW_PILL_GAP);
 const PREVIEW_RADIUS_PX: f32 = 8.0;
 const PREVIEW_BORDER_PX: f32 = 1.0;
 /// Border width of the seek preview thumbnail frame.

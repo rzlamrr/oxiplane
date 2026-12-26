@@ -5,7 +5,7 @@
 use super::*;
 use crate::ui::recording_leave::MoveTo;
 
-impl QuillApp {
+impl OxiApp {
     /// Render-time half: what needs the window.
     pub(in crate::ui) fn run_pending_mini_app_action(
         &mut self,

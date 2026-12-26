@@ -1,14 +1,14 @@
 //! Settings > Agent access: what agents can reach, and every switch that
 //! changes it (`docs/decisions/agent-access.md`, phase 6). Each render reads
-//! one [`AccessSummary`] (`quill::agent::summary`), the same model
-//! `quill_status` and `quill://grants` give agents, so the page and the
+//! one [`AccessSummary`] (`oxi::agent::summary`), the same model
+//! `oxi_status` and `oxi://grants` give agents, so the page and the
 //! agents never disagree. The sections live in `agent_access.rs`
 //! (connection, connect), `agent_grants.rs` (chats), `agent_tools.rs` (what
 //! agents can do, always asks), `agent_window.rs` (window control,
 //! confirmations) and `agent_activity.rs`.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use super::rows::group;
 use crate::ui::agent_labels::agent_label;
 use crate::ui::agent_state::visible_summary;
@@ -19,10 +19,10 @@ use gpui_kit::component::select::{SearchableVec, SelectEvent, SelectState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::agent::summary::{AccessSummary, Claim, Place, Section, WindowState, WindowView};
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr, tr_with, trn};
-use quill::settings_catalog::Page;
+use oxi::agent::summary::{AccessSummary, Claim, Place, Section, WindowState, WindowView};
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr, tr_with, trn};
+use oxi::settings_catalog::Page;
 
 /// Where the page can scroll to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -91,7 +91,7 @@ pub(in crate::ui) struct ActivityFilter {
 
 /// The page's own state: where it scrolls, the chat the chat menus
 /// opened it for, the activity filters and the chat picker. Everything
-/// about agents themselves is read from `quill::agent` on each render.
+/// about agents themselves is read from `oxi::agent` on each render.
 pub(in crate::ui) struct AgentPageUi {
     pub(in crate::ui) scroll: ScrollHandle,
     anchors: Vec<(Spot, ScrollAnchor)>,
@@ -103,11 +103,11 @@ pub(in crate::ui) struct AgentPageUi {
     /// over with the filter, the account and each visit.
     pub(in crate::ui) activity_shown: usize,
     pub(in crate::ui) picker: Option<BuiltPicker>,
-    /// The `quill` command install in flight.
+    /// The `oxi` command install in flight.
     pub(in crate::ui) command: super::agent_command::CommandInstall,
     /// Screenshot demos: the command row's state, in place of this
     /// computer's.
-    pub(in crate::ui) demo_command: Option<quill::agent::cli::command::CommandState>,
+    pub(in crate::ui) demo_command: Option<oxi::agent::cli::command::CommandState>,
 }
 
 impl AgentPageUi {
@@ -269,7 +269,7 @@ fn claim_icon(claim: &Claim, summary: &AccessSummary) -> IconName {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The page, top to bottom: what it is, the summary card, then one
     /// section per area. The page exists only while Agent access is on
     /// (`Page::shown`); off, its switch is on Advanced (`agent_switch.rs`).
@@ -419,7 +419,7 @@ impl QuillApp {
             return;
         }
         let account = self.agent_settings_account();
-        let added: Vec<i64> = quill::agent::grants::for_account(&account)
+        let added: Vec<i64> = oxi::agent::grants::for_account(&account)
             .chats
             .keys()
             .copied()
@@ -496,7 +496,7 @@ impl QuillApp {
         chat_id: i64,
         cx: &mut Context<Self>,
     ) {
-        use quill::agent::ui_driver::guard;
+        use oxi::agent::ui_driver::guard;
         if guard::refuse_hard_if_injecting(guard::HardSurface::Settings) {
             return;
         }
@@ -515,25 +515,25 @@ impl QuillApp {
     }
 }
 
-/// Screenshot demos: Agent access on, unless `QUILL_DEMO_AGENT_ACCESS=off`
-/// shows Quill with it off (no agent surface anywhere).
-/// `QUILL_DEMO_AGENT_WINDOW=on` also lets agents drive the window.
+/// Screenshot demos: Agent access on, unless `OXI_DEMO_AGENT_ACCESS=off`
+/// shows Oxiplane with it off (no agent surface anywhere).
+/// `OXI_DEMO_AGENT_WINDOW=on` also lets agents drive the window.
 fn demo_access_from_env() {
-    quill::fast_buttons::set_persistence(false);
-    let off = std::env::var("QUILL_DEMO_AGENT_ACCESS").is_ok_and(|access| access == "off");
-    quill::agent::access::set_enabled(!off);
-    if std::env::var("QUILL_DEMO_AGENT_WINDOW").is_ok_and(|window| window == "on") {
-        quill::agent::access::set_ui_driver(true);
+    oxi::fast_buttons::set_persistence(false);
+    let off = std::env::var("OXI_DEMO_AGENT_ACCESS").is_ok_and(|access| access == "off");
+    oxi::agent::access::set_enabled(!off);
+    if std::env::var("OXI_DEMO_AGENT_WINDOW").is_ok_and(|window| window == "on") {
+        oxi::agent::access::set_ui_driver(true);
     }
 }
 
-/// Screenshot demos: `QUILL_DEMO_AGENT_SECTION=<section id>|focus` scrolls
-/// the page there; `QUILL_DEMO_AGENT_RAW=off` turns raw calls off.
-pub(super) fn demo_scroll_from_env(app: &mut QuillApp) {
-    if std::env::var("QUILL_DEMO_AGENT_RAW").is_ok_and(|raw| raw == "off") {
-        quill::agent::access::set_raw_calls(false);
+/// Screenshot demos: `OXI_DEMO_AGENT_SECTION=<section id>|focus` scrolls
+/// the page there; `OXI_DEMO_AGENT_RAW=off` turns raw calls off.
+pub(super) fn demo_scroll_from_env(app: &mut OxiApp) {
+    if std::env::var("OXI_DEMO_AGENT_RAW").is_ok_and(|raw| raw == "off") {
+        oxi::agent::access::set_raw_calls(false);
     }
-    let Ok(name) = std::env::var("QUILL_DEMO_AGENT_SECTION") else {
+    let Ok(name) = std::env::var("OXI_DEMO_AGENT_SECTION") else {
         return;
     };
     app.agent_ui.page.scroll_to = if name == "focus" {
@@ -546,7 +546,7 @@ pub(super) fn demo_scroll_from_env(app: &mut QuillApp) {
     };
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Screenshot demos: a private chat with a person in the fixture.
     fn demo_agent_chat(&self) -> Option<i64> {
         let session = self.session()?;
@@ -556,14 +556,14 @@ impl QuillApp {
             .filter(|chat| {
                 matches!(
                     chat.kind,
-                    quill::telegram::envelope::ChatKind::Private { .. }
+                    oxi::telegram::envelope::ChatKind::Private { .. }
                 ) && !chat.title.trim().is_empty()
             })
             .map(|chat| chat.id.0)
             .collect();
         ids.sort_unstable();
         ids.into_iter()
-            .find(|id| self.driver_chat_class(*id) == quill::agent::grants::ChatClass::Other)
+            .find(|id| self.driver_chat_class(*id) == oxi::agent::grants::ChatClass::Other)
     }
 }
 
@@ -577,27 +577,27 @@ crate::ui::screenshot_demo::register_demos![
         }
     ),
     // The page as a chat's menu opens it: the "This chat" card on top of
-    // Chats. `QUILL_DEMO_AGENT=granted` adds the chat at Read first.
+    // Chats. `OXI_DEMO_AGENT=granted` adds the chat at Read first.
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-agent-chat").setup(
         |app, _, cx| {
-            quill::fast_buttons::set_persistence(false);
-            quill::agent::access::set_enabled(true);
+            oxi::fast_buttons::set_persistence(false);
+            oxi::agent::access::set_enabled(true);
             let Some(chat_id) = app.demo_agent_chat() else {
                 return;
             };
-            if std::env::var("QUILL_DEMO_AGENT").is_ok_and(|mode| mode == "granted") {
+            if std::env::var("OXI_DEMO_AGENT").is_ok_and(|mode| mode == "granted") {
                 app.add_agent_chat(chat_id, cx);
             }
             app.open_agent_access_for_chat(chat_id, cx);
         }
     ),
     // A chat open with Agent access on, for its header menu's entry
-    // (`QUILL_DEMO_AGENT_ACCESS=off`: the menu without it).
+    // (`OXI_DEMO_AGENT_ACCESS=off`: the menu without it).
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-agent-chat-menu").setup(
         |app, window, cx| {
             demo_access_from_env();
             if let Some(chat_id) = app.demo_agent_chat() {
-                app.select_listed_chat(quill::ids::ChatId(chat_id), window, cx);
+                app.select_listed_chat(oxi::ids::ChatId(chat_id), window, cx);
             }
         }
     ),
@@ -607,7 +607,7 @@ crate::ui::screenshot_demo::register_demos![
 /// (not yet granted, with a title): it changes when one is renamed, joins or
 /// leaves, even when their number stays the same.
 fn listed_chats_fingerprint<'a>(
-    chats: impl Iterator<Item = &'a quill::state::ChatSummary>,
+    chats: impl Iterator<Item = &'a oxi::state::ChatSummary>,
     granted: &[i64],
 ) -> u64 {
     use std::hash::{Hash, Hasher};

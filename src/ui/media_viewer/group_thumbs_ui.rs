@@ -1,6 +1,6 @@
 //! The thumbnail strip of an album or a profile photo gallery, the bottom
 //! row of the viewer's bottom band (tdesktop `GroupThumbs`).
-//! `quill::media_viewer::group_strip` lays it out from the viewer state;
+//! `oxi::media_viewer::group_strip` lays it out from the viewer state;
 //! this draws it, slides it to a new current thumb, opens the item of a
 //! clicked one, and fetches the profile photo thumbs it shows.
 #![deny(clippy::indexing_slicing)]
@@ -8,8 +8,8 @@
 use super::geometry::{CAPTION_GAP, lane_width};
 use super::*;
 use crate::ui::image_budget::{Fit, sized_media};
-use quill::connect::THUMB_DOWNLOAD_PRIORITY;
-use quill::media_viewer::{
+use oxi::connect::THUMB_DOWNLOAD_PRIORITY;
+use oxi::media_viewer::{
     GROUP_STRIP_PADDING, GROUP_THUMB_HEIGHT, GROUP_THUMB_SLIDE_MS, GROUP_THUMB_WIDTH_MAX,
     GroupStrip, ThumbFrame, strip_frames, thumb_file_ids,
 };
@@ -25,7 +25,7 @@ struct ThumbPicture {
     label: &'static str,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The current item's album strip at this window width. `None` outside
     /// an album, for an item alone in its album, and in video full screen.
     pub(super) fn viewer_group_strip(&self, viewport_w: f32) -> Option<GroupStrip> {
@@ -138,7 +138,7 @@ impl QuillApp {
 /// The local picture a thumb draws, if any (`thumb_file_ids` order).
 fn thumb_path(
     item: &MediaViewerItem,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     roots: &[PathBuf],
 ) -> Option<PathBuf> {
     thumb_file_ids(item).into_iter().find_map(|id| {
@@ -156,7 +156,7 @@ fn thumb(
     half: f32,
     picture: &ThumbPicture,
     index: usize,
-    view: WeakEntity<QuillApp>,
+    view: WeakEntity<OxiApp>,
 ) -> AnyElement {
     let n = frame.position + 1;
     let image = picture.path.as_deref().map(|path| {

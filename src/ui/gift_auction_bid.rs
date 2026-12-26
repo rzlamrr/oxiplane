@@ -4,7 +4,7 @@
 //! bidders. The button names the Stars it spends.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::success;
 use super::gift_market_state::{BidSliderUi, CustomBidUi, MarketBox};
 use super::gift_market_ui::BoxView;
@@ -16,15 +16,15 @@ use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::gift_market::{
+use oxi::gift_market::{
     AuctionState, BID_SLIDER_STEPS, BidAction, BidKind, BidSlider, MAX_CUSTOM_BID, TopBid,
     bid_subtitle, bid_title, nice_countdown, seconds_left, short_stars,
 };
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::now_unix;
-use quill::premium_hub::group_digits;
-use quill::state::Session;
-use quill::telegram::envelope::MessageSender;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::now_unix;
+use oxi::premium_hub::group_digits;
+use oxi::state::Session;
+use oxi::telegram::envelope::MessageSender;
 use std::path::PathBuf;
 
 /// Keeps `amount` if the slider may stop there (at least the minimum,
@@ -112,7 +112,7 @@ fn bidder_row(
         .text_color(cx.theme().foreground)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Builds (or rebuilds, when a new bid moved the range) the slider of
     /// the bid box for `gift_id`.
     fn ensure_bid_slider(&mut self, gift_id: i64, cx: &mut Context<Self>) {

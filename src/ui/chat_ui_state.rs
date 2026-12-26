@@ -4,7 +4,7 @@
 //! editor, the "send as" list, the `/` and inline menus, the delete and
 //! stop-poll boxes, a link's copy menu) sits in [`ChatUi`], which carries
 //! the chat it was made for. When the view shows another chat the value
-//! is replaced whole ([`QuillApp::enter_chat_ui`]), so nothing opened for
+//! is replaced whole ([`OxiApp::enter_chat_ui`]), so nothing opened for
 //! one chat can act on the next, and no list of fields to clear has to be
 //! kept. It is the chat level of `OnScreen` (the account level): each chat
 //! window has its own in its `WindowSlot`. Design:
@@ -15,13 +15,13 @@
 //! (`scripts/check-screen-state.py` keeps a list of the moved names).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::edit_mode::SentEdit;
 pub(super) use super::edit_mode::{AskedSave, CoverPick, EditId, EditMode, EditStage, ImageDecode};
 use super::reply_options_ui::ReplyPanel;
 use gpui_kit::*;
-use quill::composer::{ComposerEdit, ComposerReplyTo};
-use quill::ids::{ChatId, MessageId, TopicId};
+use oxi::composer::{ComposerEdit, ComposerReplyTo};
+use oxi::ids::{ChatId, MessageId, TopicId};
 
 /// Which info cards are open in a chat. A thread's card opens over a
 /// topic's and the topic's is back when the thread closes.
@@ -140,7 +140,7 @@ pub(crate) struct ChatUi {
     /// Which value this is; new with each one made.
     visit: ChatVisit,
     /// The chat this value was made for; `None` before any chat showed.
-    /// Only [`QuillApp::enter_chat_ui`] sets it.
+    /// Only [`OxiApp::enter_chat_ui`] sets it.
     chat: Option<ChatId>,
     /// The conversation of `chat` it was made for: a forum topic, thread,
     /// direct-messages conversation or Saved sublist
@@ -190,7 +190,7 @@ pub(crate) struct ChatUi {
     /// The banner for the last `forwardMessages` answer of this chat's
     /// forward (Dismiss or Esc ends it). The chat's own: another chat starts
     /// without it, and a window that does not show the chat draws none.
-    pub(super) forward_result: Option<quill::state::ForwardResult>,
+    pub(super) forward_result: Option<oxi::state::ForwardResult>,
     /// "Save Selected": waiting for the folder the user picks. The picker's
     /// task lives in the stage, so a chat change drops it with the selection.
     pub(super) save_selection: super::selection_mode::SaveSelection,
@@ -201,7 +201,7 @@ pub(crate) struct ChatUi {
     /// Cross-fade timeline of the round Send / Record / Save button. A
     /// chat starts with none, so its button begins settled instead of
     /// fading from the chat before.
-    pub(super) send_morph: std::cell::Cell<Option<quill::send_button::SendMorph>>,
+    pub(super) send_morph: std::cell::Cell<Option<oxi::send_button::SendMorph>>,
     /// Phase S2: pending inline-bot warning for a `SwitchInline` press (or
     /// a typed trigger) in this secret chat (TGX `SecretChatContextBotAlert`);
     /// the stashed query is inserted on Confirm. It lives with the chat
@@ -276,7 +276,7 @@ pub(crate) struct ChatUi {
     /// logout, and popped-out windows each own and reset it cleanly.
     pub(super) pinned_view: Option<super::pinned_messages::PinnedMessagesView>,
     /// Text a chat open handed over without a window at hand, for this
-    /// chat's composer (`QuillApp::apply_compose_after_open`).
+    /// chat's composer (`OxiApp::apply_compose_after_open`).
     pub(super) compose_after_open: Option<String>,
     /// Return point back to Newsfeed when this chat was opened from a Newsfeed
     /// post, channel link, media preview, or Newsfeed Navigator row. Lives on
@@ -287,7 +287,7 @@ pub(crate) struct ChatUi {
     pub(super) bot_thread: super::composer::bot_thread::BotThreadStart,
     /// Same-chat reply draft (tdesktop `FieldHeader::replyToMessage`).
     /// Private on purpose: a sender must take the reply through
-    /// `QuillApp::reply_for_send` so a reply to a deleted message is dropped.
+    /// `OxiApp::reply_for_send` so a reply to a deleted message is dropped.
     pending_reply: Option<ReplyBar>,
     /// Editing an own message (tdesktop `FieldHeader::editMessage`), with
     /// the normal draft stashed beside it. `None` is plain composing. Read
@@ -350,7 +350,7 @@ impl ChatUi {
     }
 
     /// The reply the bar shows. Display and bookkeeping only: anything that
-    /// sends reads `QuillApp::reply_for_send`, which drops a deleted target.
+    /// sends reads `OxiApp::reply_for_send`, which drops a deleted target.
     pub(super) fn reply(&self) -> Option<&ComposerReplyTo> {
         self.pending_reply.as_ref().map(|bar| &bar.reply)
     }
@@ -421,7 +421,7 @@ impl ChatUi {
     }
 
     /// The `editMessage` request the edit waits on, if it was sent.
-    pub(super) fn edit_sending(&self) -> Option<quill::ids::RequestId> {
+    pub(super) fn edit_sending(&self) -> Option<oxi::ids::RequestId> {
         match self.edit_mode.as_ref()?.stage {
             EditStage::Sending { request, .. } => Some(request),
             EditStage::Editing | EditStage::ConfirmingCancel | EditStage::Waiting { .. } => None,
@@ -437,14 +437,14 @@ impl ChatUi {
     }
 
     /// The read a pressed Save waits for.
-    pub(super) fn save_waits_for(&self) -> Option<&quill::composer::RenderToken> {
+    pub(super) fn save_waits_for(&self) -> Option<&oxi::composer::RenderToken> {
         match &self.edit_mode.as_ref()?.stage {
             EditStage::Waiting { read, .. } => Some(read.token()),
             EditStage::Editing | EditStage::ConfirmingCancel | EditStage::Sending { .. } => None,
         }
     }
 
-    pub(super) fn wait_to_save(&mut self, read: quill::composer::RenderJob, asked: AskedSave) {
+    pub(super) fn wait_to_save(&mut self, read: oxi::composer::RenderJob, asked: AskedSave) {
         if let Some(mode) = self.edit_mode.as_mut() {
             mode.stage = EditStage::Waiting {
                 read,
@@ -503,7 +503,7 @@ impl ChatUi {
     }
 
     /// The edit was sent as `request`.
-    pub(super) fn mark_edit_sending(&mut self, request: quill::ids::RequestId, markup: String) {
+    pub(super) fn mark_edit_sending(&mut self, request: oxi::ids::RequestId, markup: String) {
         if let Some(mode) = self.edit_mode.as_mut() {
             mode.stage = EditStage::Sending {
                 request,
@@ -536,11 +536,11 @@ impl ChatUi {
     /// are the message's own.
     pub(super) fn start_edit_marks(&mut self, text: &str) {
         if let Some(mode) = self.edit_mode.as_mut() {
-            mode.marks = Some(quill::composer::MessageMarks::new(text));
+            mode.marks = Some(oxi::composer::MessageMarks::new(text));
         }
     }
 
-    pub(super) fn edit_marks(&self) -> Option<&quill::composer::MessageMarks> {
+    pub(super) fn edit_marks(&self) -> Option<&oxi::composer::MessageMarks> {
         self.edit_mode.as_ref()?.marks.as_ref()
     }
 
@@ -697,7 +697,7 @@ impl ChatUi {
 /// are `HistoryUi`'s and `RecordingUi`'s.
 impl super::on_screen::Farewell for ChatUi {}
 
-impl QuillApp {
+impl OxiApp {
     /// The view in place now shows `chat`: what was open for another chat
     /// goes, as one value. A reply aimed at `chat` from the chat before
     /// ("Reply in Another Chat") and an edit of one of `chat`'s messages

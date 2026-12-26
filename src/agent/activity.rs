@@ -24,7 +24,7 @@ pub enum Outcome {
     Done,
     /// Telegram refused it.
     Failed,
-    /// The user declined it in Quill.
+    /// The user declined it in Oxiplane.
     Declined,
     /// It went through and the user undid it from the log.
     Undone,
@@ -248,7 +248,7 @@ impl Refused {
 struct Roster {
     connections: Vec<Connection>,
     /// Agents the user disconnected: refused at `auth` until the user
-    /// allows them again, turns Agent access off, or restarts Quill.
+    /// allows them again, turns Agent access off, or restarts Oxiplane.
     refused: Vec<Refused>,
 }
 
@@ -307,7 +307,7 @@ fn persist(snapshot: u64, bytes: &[u8]) {
     if let Some(path) = log_path()
         && let Err(err) = super::access::write_owner_only(&path, bytes)
     {
-        eprintln!("quill: could not save {LOG_FILE}: {err}");
+        eprintln!("oxi: could not save {LOG_FILE}: {err}");
     }
 }
 

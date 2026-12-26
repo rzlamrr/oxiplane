@@ -1,12 +1,12 @@
 //! The Notifications page's corner preview (tdesktop `SampleWidget`s):
 //! sample windows in a corner of the real screen while a slot is hovered.
 
-use super::{Content, DELTA_Y, FAST_ANIM_MS, MIN_HEIGHT, QuillApp};
+use super::{Content, DELTA_Y, FAST_ANIM_MS, MIN_HEIGHT, OxiApp};
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::notify::custom::{self, ScreenCorner};
+use oxi::clock::Instant;
+use oxi::notify::custom::{self, ScreenCorner};
 
-impl QuillApp {
+impl OxiApp {
     /// The preview ends with the page that showed it (the corner slot's
     /// hover-out cannot fire once the slot is gone): the samples go and the
     /// real notifications are lit again.
@@ -40,7 +40,7 @@ impl QuillApp {
         let now = Instant::now();
         self.hide_corner_samples_except(corner, now);
         if let Some(corner) = corner {
-            let count = custom::clamp_count(quill::notify_prefs::current().count);
+            let count = custom::clamp_count(oxi::notify_prefs::current().count);
             let mut present = 0;
             for (sample_corner, popup) in self.delivery.windows.samples.iter_mut() {
                 if *sample_corner == corner {

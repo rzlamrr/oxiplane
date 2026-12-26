@@ -6,20 +6,20 @@
 //! docs/decisions/codex-refactor-1.md.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::connect_ui::ConnectStage;
 use super::demo::seed_ready_chats_session;
 use gpui_kit::{Context, Window};
-use quill::composer::ComposerAttachment;
-use quill::diagnostics::MemorySink;
-use quill::state::Session;
-use quill::telegram::envelope::AuthorizationState;
+use oxi::composer::ComposerAttachment;
+use oxi::diagnostics::MemorySink;
+use oxi::state::Session;
+use oxi::telegram::envelope::AuthorizationState;
 use std::sync::Arc;
 
 /// Builds the injected session a signed-in demo starts from.
 pub(crate) type DemoSeed = fn(Arc<MemorySink>) -> Session;
-/// Runs once after `QuillApp::new_with_demo` has built the app.
-pub(crate) type DemoSetup = fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>);
+/// Runs once after `OxiApp::new_with_demo` has built the app.
+pub(crate) type DemoSetup = fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>);
 /// Composer attachments the demo starts with.
 pub(crate) type DemoAttachments = fn() -> Vec<ComposerAttachment>;
 /// Signed-out demos: connect status, status note and auth state.
@@ -37,7 +37,7 @@ pub(crate) enum DemoStart {
 /// [`DemoSpec::ready`] or [`DemoSpec::signed_out`] plus the builder methods,
 /// and register it with [`register_demos!`].
 pub(crate) struct DemoSpec {
-    /// The `--screenshot-demo` argument; also names the `.quill-ready-<kind>`
+    /// The `--screenshot-demo` argument; also names the `.oxi-ready-<kind>`
     /// marker file.
     pub(super) kind: &'static str,
     pub(super) start: DemoStart,
@@ -50,7 +50,7 @@ pub(crate) struct DemoSpec {
     pub(super) tray: bool,
     /// Wait before the capture / ready marker.
     pub(super) ready_after_ms: u64,
-    /// Default time the window stays open (`QUILL_DEMO_LINGER_MS` overrides).
+    /// Default time the window stays open (`OXI_DEMO_LINGER_MS` overrides).
     pub(super) linger_ms: u64,
 }
 
@@ -207,7 +207,7 @@ impl ScreenshotDemo {
         self.0.attachments.map_or_else(Vec::new, |make| make())
     }
 
-    pub(super) fn setup(self, app: &mut QuillApp, window: &mut Window, cx: &mut Context<QuillApp>) {
+    pub(super) fn setup(self, app: &mut OxiApp, window: &mut Window, cx: &mut Context<OxiApp>) {
         if let Some(setup) = self.0.setup {
             setup(app, window, cx);
         }

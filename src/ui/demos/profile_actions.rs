@@ -2,14 +2,14 @@
 //! menu, for a contact, a location-based group and a channel.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::ChatId;
-use quill::state::{InfoPanelTarget, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::ChatId;
+use oxi::state::{InfoPanelTarget, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -18,22 +18,22 @@ register_demos![
         "ready-profile-user",
         "screenshot demo — contact profile actions"
     )
-    .setup(QuillApp::demo_profile_user),
+    .setup(OxiApp::demo_profile_user),
     DemoSpec::chats(
         "ready-profile-group",
         "screenshot demo — group profile actions"
     )
-    .setup(QuillApp::demo_profile_group),
+    .setup(OxiApp::demo_profile_group),
     DemoSpec::chats(
         "ready-profile-channel",
         "screenshot demo — channel profile actions"
     )
-    .setup(QuillApp::demo_profile_channel),
+    .setup(OxiApp::demo_profile_channel),
     DemoSpec::chats(
         "ready-profile-channel-admin",
         "screenshot demo — channel profile actions for its owner (Add Story)"
     )
-    .setup(QuillApp::demo_profile_channel_owner),
+    .setup(OxiApp::demo_profile_channel_owner),
 ];
 
 const PROFILE_USER: i64 = 81;
@@ -71,7 +71,7 @@ fn apply_group(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
     .into();
     jsons.extend([
         format!(
-            r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{PROFILE_GROUP},"is_channel":false,"has_location":true,"usernames":{{"@type":"usernames","active_usernames":["quillberlin","quill_de","berlinquill"],"disabled_usernames":[],"editable_username":"quillberlin","collectible_usernames":[]}},"status":{{"@type":"chatMemberStatusMember"}},"member_count":1284}}}}"#
+            r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{PROFILE_GROUP},"is_channel":false,"has_location":true,"usernames":{{"@type":"usernames","active_usernames":["oxiberlin","oxi_de","berlinoxi"],"disabled_usernames":[],"editable_username":"oxiberlin","collectible_usernames":[]}},"status":{{"@type":"chatMemberStatusMember"}},"member_count":1284}}}}"#
         ),
         format!(
             r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{PROFILE_GROUP},"supergroup_full_info":{{"description":"Oxiplane users in Berlin: meetups, tips and help.","member_count":1284,"location":{{"@type":"chatLocation","location":{{"latitude":52.5219,"longitude":13.4132}},"address":"Alexanderplatz, Berlin"}}}}}}"#
@@ -83,7 +83,7 @@ fn apply_group(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
     apply_all(session, sink, seq, &jsons);
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_profile_user(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
@@ -149,7 +149,7 @@ impl QuillApp {
             .into();
             jsons.extend([
                 format!(
-                    r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{PROFILE_CHANNEL},"is_channel":true,"usernames":{{"@type":"usernames","active_usernames":["quillreleases"],"disabled_usernames":[],"editable_username":"quillreleases","collectible_usernames":[]}},"status":{status},"member_count":20480}}}}"#
+                    r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{PROFILE_CHANNEL},"is_channel":true,"usernames":{{"@type":"usernames","active_usernames":["oxireleases"],"disabled_usernames":[],"editable_username":"oxireleases","collectible_usernames":[]}},"status":{status},"member_count":20480}}}}"#
                 ),
                 format!(
                     r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{PROFILE_CHANNEL},"supergroup_full_info":{{"description":"New Oxiplane versions and what changed.","member_count":20480,"linked_chat_id":{PROFILE_GROUP},"can_send_gift":true}}}}"#

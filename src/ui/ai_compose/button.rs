@@ -3,15 +3,15 @@
 //! out and back in when the button appears, at the top of the attach
 //! column, with a one-time hint above it.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ai_compose::{ai_button_visible, prefs};
-use quill::clock::Instant;
-use quill::lang::{keys, tr};
+use oxi::ai_compose::{ai_button_visible, prefs};
+use oxi::clock::Instant;
+use oxi::lang::{keys, tr};
 use std::time::Duration;
 
 /// tdesktop `kAnimationDuration`.
@@ -45,7 +45,7 @@ pub(super) fn hint_bubble(text: &'static str, cx: &App) -> Div {
         .child(text)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// tdesktop `HasEnoughLinesForAi` while the recorder is hidden. The kit
     /// field reports no wrapped line count, so lines are the draft's
     /// newline-separated lines.
@@ -53,7 +53,7 @@ impl QuillApp {
         let Some(session) = self.session() else {
             return false;
         };
-        if !self.shows_composer_button(quill::oxi::look::ComposerButton::AiEditor)
+        if !self.shows_composer_button(oxi::oxi::look::ComposerButton::AiEditor)
             || session.open_chat_id().is_none()
             || self.recording_active()
             || self.chat_ui.rich.editor_open()

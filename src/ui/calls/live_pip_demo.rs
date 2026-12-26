@@ -1,18 +1,18 @@
 //! Screenshot demo of the live PiP (injected, no live Telegram, no call):
 //! the demo channel's playing RTMP stream (`group_call_stream_demo`) in
 //! the PiP window with its LIVE badge and controls, its stream window
-//! closed. Capture the PiP with `QUILL_DEMO_CAPTURE_WINDOWS=1`.
+//! closed. Capture the PiP with `OXI_DEMO_CAPTURE_WINDOWS=1`.
 #![deny(clippy::indexing_slicing)]
 
 use super::live_pip::LivePipSource;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::group_call_stream_layout::demo::{CALL, demo_stream_feed, seed_rtmp_stream};
 use crate::ui::groups::apply_ready_channels;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::video_player::{Purpose, VideoPlayer};
 use gpui_kit::*;
-use quill::calls::engine::StreamState;
-use quill::diagnostics::DiagnosticSink;
+use oxi::calls::engine::StreamState;
+use oxi::diagnostics::DiagnosticSink;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -21,10 +21,10 @@ register_demos![
         "ready-rtmp-pip",
         "screenshot demo — live stream in Picture-in-Picture"
     )
-    .setup(QuillApp::demo_rtmp_pip),
+    .setup(OxiApp::demo_rtmp_pip),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_rtmp_pip(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

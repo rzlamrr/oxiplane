@@ -1,7 +1,7 @@
 //! forwarding: pickers, banners, strips.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::forward_stage::ForwardStage;
 use super::*;
 use crate::ui::status_note::StatusNote;
@@ -9,12 +9,12 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::composer::{ForwardDraft, cancel_forward_draft};
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, trn};
-use quill::state::{ForwardResult, RequestPurpose, Session};
-use quill::telegram::client::copy_and_parse;
+use oxi::composer::{ForwardDraft, cancel_forward_draft};
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, trn};
+use oxi::state::{ForwardResult, RequestPurpose, Session};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 pub(super) fn apply_ready_forward(session: &mut Session, sink: &Arc<MemorySink>, seq: &AtomicU64) {
@@ -27,7 +27,7 @@ pub(super) fn apply_ready_forward(session: &mut Session, sink: &Arc<MemorySink>,
     session
         .messages
         .forwards
-        .begin(quill::state::ForwardFlight {
+        .begin(oxi::state::ForwardFlight {
             extra,
             dest_chat_id: ChatId(12),
             from_chat_id: ChatId(11),
@@ -65,7 +65,7 @@ pub(super) fn forward_from_strip(row_id: MessageId, label: String) -> AnyElement
         .into_any_element()
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn begin_forward_one(
         &mut self,
         chat_id: ChatId,

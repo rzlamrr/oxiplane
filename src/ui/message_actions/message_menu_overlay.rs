@@ -4,9 +4,9 @@ use super::*;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::menu_surface::MenuSurface;
 use crate::ui::menu_surface::{MenuRowCorners as _, RowHighlight as _};
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// M1: right-click message context menu — Reply, Copy, Forward, Pin,
     /// Share link, Retry (failed sends), Delete. Rendered absolute at the
     /// click position; any click on the backdrop closes it.
@@ -48,7 +48,7 @@ impl QuillApp {
             // the permissive local guess.
             menu.get(chat_id, message_id).or_else(|| {
                 menu.is_failed(chat_id, message_id)
-                    .then(quill::telegram::envelope::MessageActions::default)
+                    .then(oxi::telegram::envelope::MessageActions::default)
             })
         });
         let chat_kind = self
@@ -63,7 +63,7 @@ impl QuillApp {
             })
         );
         let is_shared_chat = matches!(chat_kind, Some(ChatKind::Supergroup { .. }));
-        let allows = |local: bool, flag: fn(&quill::telegram::envelope::MessageActions) -> bool| {
+        let allows = |local: bool, flag: fn(&oxi::telegram::envelope::MessageActions) -> bool| {
             actions.map_or(local, |a| flag(&a))
         };
         let can_reply = allows(!is_channel_post, |a| a.can_be_replied);
@@ -74,7 +74,7 @@ impl QuillApp {
         let mut panel = div()
             .id("message-menu-panel")
             .role(gpui_kit::Role::Group)
-            .a11y_tag(quill::agent::ui_driver::redact::REGION_MENU)
+            .a11y_tag(oxi::agent::ui_driver::redact::REGION_MENU)
             // Clicks inside the panel (the reaction strip's plain cells)
             // must not reach the backdrop, which closes the menu.
             .occlude()
@@ -90,7 +90,7 @@ impl QuillApp {
         let page = self.message_ui.menu.page();
         let can_react = self.session().is_some_and(|s| s.can_react_to(&message));
         let extended = self.message_ui.menu.extended();
-        let look = quill::oxi::look::current();
+        let look = oxi::oxi::look::current();
         let strip =
             (can_react && page == MessageMenuPage::Main && look.menu_reactions.shows(extended))
                 .then(|| self.reaction_strip(chat_id, message_id, &message, cx))
@@ -132,8 +132,8 @@ impl QuillApp {
         // Full-pane Pinned Messages view: "Go to Message" jumps straight to
         // this message in the main chat timeline (tdesktop `PinnedSection`).
         if self.pinned_view_open_for(chat_id)
-            && quill::go_to_message::go_to_message_offered(
-                quill::go_to_message::MessageListContext::Pinned,
+            && oxi::go_to_message::go_to_message_offered(
+                oxi::go_to_message::MessageListContext::Pinned,
                 message_id,
                 pending,
             )
@@ -196,13 +196,13 @@ impl QuillApp {
                 .active
                 .chat()
                 .is_none_or(|chat| chat == chat_id);
-        if quill::message_menu::timecode_offered(
+        if oxi::message_menu::timecode_offered(
             effective_content(&message.content, message.ephemeral.as_ref()),
             playing_here,
             can_reply,
         ) && let Some(position) = self.active_position_secs()
         {
-            let timecode = quill::message_menu::timecode_text(position);
+            let timecode = oxi::message_menu::timecode_text(position);
             let label_timecode = timecode.clone();
             let row_hover = cx.theme().accent;
             rows.push((
@@ -334,7 +334,7 @@ impl QuillApp {
         // and, for web links, Open.
         if let Some(link) = self.message_ui.menu.link() {
             let msg_key = (chat_id.0, message_id.0 as u64);
-            if matches!(link, quill::text::LinkTarget::Url { .. }) {
+            if matches!(link, oxi::text::LinkTarget::Url { .. }) {
                 let open = link.clone();
                 item!(
                     4,
@@ -352,7 +352,7 @@ impl QuillApp {
             }
             // A TON address: "Copy Address" below and, as the iOS address
             // menu, "View in Explorer".
-            if let quill::text::LinkTarget::TonAddress(address) = &link {
+            if let oxi::text::LinkTarget::TonAddress(address) = &link {
                 let address = address.clone();
                 rows.push((
                     order::TON_EXPLORER,
@@ -365,7 +365,7 @@ impl QuillApp {
                     ),
                 ));
             }
-            if matches!(link, quill::text::LinkTarget::TonAddress(_))
+            if matches!(link, oxi::text::LinkTarget::TonAddress(_))
                 && self.session().is_some_and(|s| s.ton_wallet.can_use)
             {
                 rows.push((
@@ -398,9 +398,9 @@ impl QuillApp {
                 );
             }
         }
-        let selectable = quill::composer::ForwardDraft::from_message(
+        let selectable = oxi::composer::ForwardDraft::from_message(
             chat_id,
-            quill::ids::TopicId::None,
+            oxi::ids::TopicId::None,
             message_id,
             message.pending(),
         )
@@ -469,7 +469,7 @@ impl QuillApp {
         if matches!(message.content, MessageContent::Game(_)) && !message.pending() {
             rows.push(self.game_link_menu_row(chat_id, message_id, cx));
         }
-        if let Some(edit) = quill::composer::ComposerEdit::from_own_content(
+        if let Some(edit) = oxi::composer::ComposerEdit::from_own_content(
             chat_id,
             message_id,
             message.is_outgoing,
@@ -510,7 +510,7 @@ impl QuillApp {
                 .as_ref()
                 .map(|check| check.text.clone())
                 .unwrap_or_default();
-            let label = quill::message_menu::fact_check_label(!existing.is_empty());
+            let label = oxi::message_menu::fact_check_label(!existing.is_empty());
             item!(
                 order::FACT_CHECK,
                 gpui_kit::assets::IconName::ShieldCheck,
@@ -572,7 +572,7 @@ impl QuillApp {
                 order::COPY_POST_LINK,
                 gpui_kit::assets::IconName::Link,
                 "menu-share",
-                quill::message_menu::copy_link_label(is_channel_post),
+                oxi::message_menu::copy_link_label(is_channel_post),
                 this,
                 _window,
                 cx,
@@ -586,7 +586,7 @@ impl QuillApp {
         // B4: stopPoll (schema 1.8.67 line 12953) — TGX `StopPollWarn`
         // shows Stop Poll / Stop Quiz only for open polls with
         // `messageProperties.can_be_edited` (schema line 12951); client
-        // side we offer it on own polls (`quill::poll::can_stop_poll`).
+        // side we offer it on own polls (`oxi::poll::can_stop_poll`).
         if let MessageContent::Poll(poll_content) = &message.content
             && can_stop_poll(message.is_outgoing, &poll_content.poll)
         {
@@ -613,7 +613,7 @@ impl QuillApp {
         }
         // Telegram Desktop's "Retract vote" (`AddPollActions`), above Stop.
         if let MessageContent::Poll(poll_content) = &message.content
-            && quill::poll::can_retract_vote(&poll_content.poll)
+            && oxi::poll::can_retract_vote(&poll_content.poll)
             && message.id.0 > 0
             && !message.pending()
         {
@@ -638,7 +638,7 @@ impl QuillApp {
             && allows(false, |a| a.can_get_poll_vote_statistics)
         {
             item!(
-                quill::message_menu::order::POLL_STATS,
+                oxi::message_menu::order::POLL_STATS,
                 gpui_kit::assets::IconName::ChartPie,
                 "menu-poll-stats",
                 tr(keys::Q_CHAT_POLL_STATS),
@@ -656,7 +656,7 @@ impl QuillApp {
         // TDLib allows it when `messageProperties.can_get_statistics`).
         if message.id.0 > 0 && allows(false, |a| a.can_get_statistics) {
             item!(
-                quill::message_menu::order::STATISTICS,
+                oxi::message_menu::order::STATISTICS,
                 gpui_kit::assets::IconName::ChartPie,
                 "menu-statistics",
                 tr(keys::Q_CHAT_STATISTICS),
@@ -683,7 +683,7 @@ impl QuillApp {
             let label: SharedString = if is_channel_post {
                 tr(keys::Q_CHAT_VIEW_COMMENTS).into()
             } else {
-                quill::state::replies_menu_label(reply_count).into()
+                oxi::state::replies_menu_label(reply_count).into()
             };
             item!(
                 order::VIEW_COMMENTS,
@@ -756,7 +756,7 @@ impl QuillApp {
         }
         // Cancel Upload takes Delete's place on a message still being sent.
         if message.pending()
-            && quill::message_menu::media_target(effective_content(
+            && oxi::message_menu::media_target(effective_content(
                 &message.content,
                 message.ephemeral.as_ref(),
             ))
@@ -824,7 +824,7 @@ impl QuillApp {
             _ => None,
         };
         if let Some((before, bold, after)) =
-            quill::message_menu::emoji_pack_footer(packs.len(), pack_name.as_deref())
+            oxi::message_menu::emoji_pack_footer(packs.len(), pack_name.as_deref())
             && let Some(&first) = packs.first()
         {
             let row_hover = cx.theme().accent;
@@ -894,7 +894,7 @@ impl QuillApp {
                     order::SELECT,
                     "menu-noforwards",
                     None,
-                    quill::message_menu::noforwards_text(
+                    oxi::message_menu::noforwards_text(
                         is_channel_post,
                         is_group && !is_channel_post,
                         is_bot,
@@ -916,7 +916,7 @@ impl QuillApp {
                         MessageMenuPage::SaveTo => tr(keys::Q_CHAT_SAVE_TO),
                         MessageMenuPage::Details => tr(keys::Q_OXI_DETAILS_TITLE),
                         MessageMenuPage::AddToSet { emoji } => {
-                            quill::sticker_set_box::SetKind::of(emoji).add_to_set_label()
+                            oxi::sticker_set_box::SetKind::of(emoji).add_to_set_label()
                         }
                         _ => tr(keys::Q_CHAT_BACK),
                     },

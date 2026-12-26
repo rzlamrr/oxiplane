@@ -1,8 +1,8 @@
-//! X11 screen capture (best effort, as the design says), behind Quill's
+//! X11 screen capture (best effort, as the design says), behind Oxiplane's
 //! chooser like tdesktop's X11 capturer:
 //! - Screens are the RandR monitors, the primary first; windows are the
 //!   window manager's `_NET_CLIENT_LIST`, without docks, desktops, hidden
-//!   windows, Quill's own and anything under 100 x 100.
+//!   windows, Oxiplane's own and anything under 100 x 100.
 //! - Pictures come from `GetImage`: a screen's area of the root window,
 //!   or a window's Composite pixmap (so overlapping windows do not show
 //!   through), falling back to the window itself without Composite.
@@ -358,7 +358,7 @@ pub fn start(
         }
     }
     let (stop, stopped) = mpsc::channel::<()>();
-    let worker = crate::thread_guard::spawn_guarded("quill-screen-x11", move || {
+    let worker = crate::thread_guard::spawn_guarded("oxi-screen-x11", move || {
         run(display, target, options, sink, preview, stopped);
     })
     .map_err(|err| CaptureError::Device(format!("Couldn't start screen sharing: {err}")))?;

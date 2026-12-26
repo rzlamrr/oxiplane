@@ -14,7 +14,7 @@
 //! waker armed is remembered and fires the next one at once, so no frame
 //! is missed between two arms.
 //!
-//! Design: `quill-tools/designs/video-player.md`, "Live video (pushed
+//! Design: `oxi-tools/designs/video-player.md`, "Live video (pushed
 //! frames)"; decision doc `docs/decisions/video-player-live.md`.
 #![deny(clippy::indexing_slicing)]
 

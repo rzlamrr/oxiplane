@@ -4,14 +4,14 @@
 //! puts the result in the composer, and the daily limit turns the footer
 //! into Increase Limit. Nothing reaches Telegram: the app has no connection.
 use super::demo::{DRAFT, fix_result};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::{Root, WindowExt};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext, px, size};
-use quill::ai_compose::{AiBoxError, AiComposeMode, CardState, FooterAction, prefs};
+use oxi::ai_compose::{AiBoxError, AiComposeMode, CardState, FooterAction, prefs};
 
 pub(super) fn frames(vcx: &mut VisualTestContext) {
     vcx.update(|_, cx| cx.set_reduce_motion(true));
@@ -21,7 +21,7 @@ pub(super) fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-pub(super) fn open_main(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+pub(super) fn open_main(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     prefs::set_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
@@ -29,7 +29,7 @@ pub(super) fn open_main(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTes
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
@@ -37,10 +37,10 @@ pub(super) fn open_main(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTes
             )
         });
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut main = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut main);
     (app, main)
@@ -54,19 +54,19 @@ pub(super) fn click(vcx: &mut VisualTestContext, selector: &'static str) {
     frames(vcx);
 }
 
-pub(super) fn close_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn close_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| app.close_ai_compose(cx));
     frames(vcx);
 }
 
-fn set_draft(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, draft: &str) {
+fn set_draft(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, draft: &str) {
     app.update_in(vcx, |app, window, cx| {
         app.set_composer_markup(draft, window, cx);
     });
     frames(vcx);
 }
 
-fn card(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(AiComposeMode, CardState)> {
+fn card(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<(AiComposeMode, CardState)> {
     app.read_with(vcx, |app, _| {
         app.ai_compose
             .open
@@ -75,7 +75,7 @@ fn card(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<(AiCompos
     })
 }
 
-fn footer(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<FooterAction> {
+fn footer(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<FooterAction> {
     app.read_with(vcx, |app, _| {
         app.ai_compose.open.as_ref().map(|open| open.ai.footer())
     })
@@ -293,11 +293,11 @@ fn a_chat_windows_style_preview_takes_its_answer_in_its_own_frame(cx: &mut TestA
             .as_ref()
             .and_then(|p| p.lookup_request());
         if let (Some(request), Some(session)) = (request, app.demo_session.as_mut()) {
-            session.messages.ai_compose.style_lookup = Some(quill::state::StyleLookup {
+            session.messages.ai_compose.style_lookup = Some(oxi::state::StyleLookup {
                 name: "formal".into(),
-                outcome: quill::state::StyleReply::Answered {
+                outcome: oxi::state::StyleReply::Answered {
                     request,
-                    outcome: Err(quill::state::StyleError::Invalid),
+                    outcome: Err(oxi::state::StyleError::Invalid),
                 },
             });
         }
@@ -324,7 +324,7 @@ fn a_chat_windows_style_preview_takes_its_answer_in_its_own_frame(cx: &mut TestA
 
 /// Moves the view in place to another topic of the chat it shows: a
 /// forum's topics share the chat id.
-fn switch_topic(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, topic: i32) {
+fn switch_topic(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, topic: i32) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.open = session.open.with_topic(topic);
@@ -357,8 +357,8 @@ fn the_shortcuts_answer_skips_another_topic(cx: &mut TestAppContext) {
     app.update(&mut main, |app, _| {
         let conversation = app.open_conversation().expect("a chat is open");
         app.ai_compose.apply_in_place = Some(ApplyInPlace {
-            request: quill::ids::RequestId(41),
-            account: quill::ids::AccountKey::primary(),
+            request: oxi::ids::RequestId(41),
+            account: oxi::ids::AccountKey::primary(),
             field: "the topic's own draft".into(),
             conversation,
             window: None,
@@ -372,7 +372,7 @@ fn the_shortcuts_answer_skips_another_topic(cx: &mut TestAppContext) {
     app.update(&mut main, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.messages.ai_compose.apply_answers.push(
-                quill::ids::RequestId(41),
+                oxi::ids::RequestId(41),
                 Ok(("Rewritten for the first topic".into(), Vec::new())),
             );
         }
@@ -395,8 +395,8 @@ fn the_shortcuts_answer_skips_a_draft_typed_on_meanwhile(cx: &mut TestAppContext
     app.update(&mut main, |app, _| {
         let conversation = app.open_conversation().expect("a chat is open");
         app.ai_compose.apply_in_place = Some(ApplyInPlace {
-            request: quill::ids::RequestId(42),
-            account: quill::ids::AccountKey::primary(),
+            request: oxi::ids::RequestId(42),
+            account: oxi::ids::AccountKey::primary(),
             field: "Hello there".into(),
             conversation,
             window: None,
@@ -408,7 +408,7 @@ fn the_shortcuts_answer_skips_a_draft_typed_on_meanwhile(cx: &mut TestAppContext
     app.update(&mut main, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.messages.ai_compose.apply_answers.push(
-                quill::ids::RequestId(42),
+                oxi::ids::RequestId(42),
                 Ok(("Rewritten".into(), Vec::new())),
             );
         }
@@ -455,11 +455,11 @@ fn the_shortcut_is_in_flight_until_its_answer_lands(cx: &mut TestAppContext) {
     app.update(&mut main, |app, _| {
         let conversation = app.open_conversation().expect("a chat is open");
         app.ai_compose.apply_in_place = Some(ApplyInPlace {
-            request: quill::ids::RequestId(43),
-            account: quill::ids::AccountKey::primary(),
+            request: oxi::ids::RequestId(43),
+            account: oxi::ids::AccountKey::primary(),
             field: String::new(),
             conversation,
-            window: Some(quill::ids::ChatId(999)),
+            window: Some(oxi::ids::ChatId(999)),
             selection: None,
             cursor: 0,
         });
@@ -472,7 +472,7 @@ fn the_shortcut_is_in_flight_until_its_answer_lands(cx: &mut TestAppContext) {
                 .messages
                 .ai_compose
                 .apply_answers
-                .push(quill::ids::RequestId(43), Ok(("x".into(), Vec::new())));
+                .push(oxi::ids::RequestId(43), Ok(("x".into(), Vec::new())));
         }
         assert!(app.ai_apply_in_flight(), "the answer waits for its window");
     });
@@ -527,11 +527,11 @@ fn the_shortcut_waits_for_its_rewrite_in_flight(cx: &mut TestAppContext) {
         let request = app
             .demo_session
             .as_mut()
-            .map(|session| session.request(quill::state::RequestPurpose::GetTopChats, None))
+            .map(|session| session.request(oxi::state::RequestPurpose::GetTopChats, None))
             .expect("the demo session");
         app.ai_compose.apply_in_place = Some(ApplyInPlace {
             request,
-            account: quill::ids::AccountKey::primary(),
+            account: oxi::ids::AccountKey::primary(),
             field: String::new(),
             conversation,
             window: None,

@@ -3,11 +3,11 @@
 //! menu and gives the focus back (the playlist track menu is covered in
 //! `playlist_manage_tests`; needs the `demo-capture` feature for gpui-kit's
 //! test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::context_menu_keys::{ContextMenuItems, context_menu_item};
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
@@ -15,22 +15,22 @@ use gpui_kit::{
     AppContext, Entity, FocusHandle, Focusable, TestAppContext, VisualTestContext, point, px, size,
 };
 
-pub(super) fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+pub(super) fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot
+    let app: Entity<OxiApp> = slot
         .borrow()
         .clone()
         .expect("the window builder fills the slot");
@@ -39,7 +39,7 @@ pub(super) fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestC
 }
 
 /// After Tab the focus sits on an item inside the menu, not on its frame.
-pub(super) fn tab_lands_on_an_item(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn tab_lands_on_an_item(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
     vcx.simulate_keystrokes("tab");
     let (inside, on_frame) = vcx.update(|window, cx| {
@@ -93,7 +93,7 @@ fn cycle_len(vcx: &mut VisualTestContext, key: &str) -> usize {
 
 /// Items the archive menu draws: collapse, move to main menu, mark all read
 /// (only with unread chats), how it works, settings.
-fn archive_items(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
+fn archive_items(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> usize {
     vcx.read(|cx| {
         let unread = app
             .read(cx)
@@ -104,7 +104,7 @@ fn archive_items(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
     })
 }
 
-fn open_archive_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_archive_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, _, cx| {
         app.message_ui.menu.open_archive(point(px(40.), px(80.)));
         cx.notify();
@@ -112,11 +112,11 @@ fn open_archive_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
 }
 
-fn in_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn in_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     vcx.update(|window, cx| app.read(cx).frame.menu.focus.contains_focused(window, cx))
 }
 
-pub(super) fn focus_chat_list(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn focus_chat_list(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         window.focus(&app.chat_list.focus_chat_list.clone(), cx)
     });
@@ -191,12 +191,12 @@ fn arrows_enter_the_menu_instead_of_reaching_the_chat_list(cx: &mut TestAppConte
     );
 }
 
-pub(super) fn open_chat_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn open_chat_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, _, cx| {
         app.message_ui
             .menu
             .open_row(crate::ui::menu_states::ChatMenuState::at(
-                quill::ids::ChatId(11),
+                oxi::ids::ChatId(11),
                 point(px(40.), px(80.)),
             ));
         cx.notify();
@@ -204,13 +204,13 @@ pub(super) fn open_chat_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext
     vcx.run_until_parked();
 }
 
-fn open_message_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn open_message_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, _, cx| {
         app.message_ui
             .menu
             .open_at(crate::ui::menu_states::MessageMenuState {
-                chat_id: quill::ids::ChatId(11),
-                message_id: quill::ids::MessageId(101),
+                chat_id: oxi::ids::ChatId(11),
+                message_id: oxi::ids::MessageId(101),
                 position: point(px(500.), px(200.)),
             });
         cx.notify();
@@ -272,7 +272,7 @@ fn focused_label(vcx: &mut VisualTestContext) -> Option<String> {
 }
 
 /// Rows the menu registered as focus targets.
-fn drawn(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
+fn drawn(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> usize {
     app.read_with(vcx, |app, _| app.frame.menu.items.enabled_count())
 }
 
@@ -280,7 +280,7 @@ fn drawn(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> usize {
 /// wraps to the first; Up walks them back. The expected sequence and the row
 /// count come from what the frame painted, so a wrong sort key for any row
 /// shows up as a row out of place.
-fn assert_walks_in_drawing_order(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn assert_walks_in_drawing_order(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let on_screen = labels_on_screen(vcx);
     assert!(on_screen.len() > 1, "the menu draws several rows");
     assert_eq!(
@@ -343,7 +343,7 @@ fn the_message_menu_is_reachable_by_keyboard(cx: &mut TestAppContext) {
 /// Tab on the last row stays in the menu: the overlay's focus trap wraps it
 /// to the first row, and Shift-Tab from the first goes to the last, so the
 /// chat list and the composer never get it.
-fn assert_tab_stays_in_the_menu(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn assert_tab_stays_in_the_menu(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let rows = labels_on_screen(vcx);
     vcx.simulate_keystrokes("up");
     assert_eq!(
@@ -456,15 +456,15 @@ fn a_menu_whose_target_is_gone_closes_instead_of_swallowing_the_arrows(cx: &mut 
                 app.message_ui
                     .menu
                     .open_at(crate::ui::menu_states::MessageMenuState {
-                        chat_id: quill::ids::ChatId(1),
-                        message_id: quill::ids::MessageId(987_654),
+                        chat_id: oxi::ids::ChatId(1),
+                        message_id: oxi::ids::MessageId(987_654),
                         position: point(px(500.), px(200.)),
                     });
             } else {
                 app.message_ui
                     .menu
                     .open_row(crate::ui::menu_states::ChatMenuState::at(
-                        quill::ids::ChatId(987_654),
+                        oxi::ids::ChatId(987_654),
                         point(px(40.), px(80.)),
                     ));
             }

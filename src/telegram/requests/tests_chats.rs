@@ -229,11 +229,11 @@ fn view_messages_chat_list_source_for_mark_as_read() {
 fn search_public_chats_shape_matches_1_8_67() {
     // `searchPublicChats query:string type_filter:SearchChatTypeFilter =
     // Chats` (schema 1.8.67, line 11609); type_filter null = all types.
-    let json = search_public_chats(RequestId(23), "quill");
+    let json = search_public_chats(RequestId(23), "oxi");
     let v: serde_json::Value = serde_json::from_str(&json).unwrap();
     assert_eq!(v["@type"], "searchPublicChats");
     assert_eq!(v["@extra"], "23");
-    assert_eq!(v["query"], "quill");
+    assert_eq!(v["query"], "oxi");
     assert!(v["type_filter"].is_null());
     let schema = include_str!("../../../schema/td_api.tl");
     let line = schema

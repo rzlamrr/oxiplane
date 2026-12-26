@@ -6,11 +6,11 @@
 //! to the box below.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::fill_muted;
 use super::gift_market_state::{MarketBox, OpeningFrom};
 use super::premium_ui::sticker_tile;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -19,18 +19,18 @@ use gpui_kit::component::notification::Notification;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::gift_market::{
+use oxi::gift_market::{
     AuctionBoxChoice, AuctionFetch, GiftMarketState, MarketEvent, auction_about_shown,
 };
-use quill::ids::FileId;
-use quill::lang::{keys, tr};
-use quill::local_time::now_unix;
-use quill::marketplace::GiftPrice;
-use quill::premium_hub::group_digits;
-use quill::premium_hub::upgraded::Collectible;
-use quill::state::Session;
-use quill::state::fetch::Fetch;
-use quill::telegram::envelope::{MessageSender, StickerContent};
+use oxi::ids::FileId;
+use oxi::lang::{keys, tr};
+use oxi::local_time::now_unix;
+use oxi::marketplace::GiftPrice;
+use oxi::premium_hub::group_digits;
+use oxi::premium_hub::upgraded::Collectible;
+use oxi::state::Session;
+use oxi::state::fetch::Fetch;
+use oxi::telegram::envelope::{MessageSender, StickerContent};
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -75,7 +75,7 @@ impl BoxView {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The market state of the live or demo session.
     pub(super) fn gift_market_mut(&mut self) -> Option<&mut GiftMarketState> {
         match self.live.as_mut() {
@@ -426,13 +426,13 @@ impl QuillApp {
     }
 
     fn build_gift_market_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GiftMarket, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GiftMarket, |this, _, cx| {
                 this.market_back(cx);
             });
         app.update(cx, |this, cx| {
@@ -623,7 +623,7 @@ crate::ui::shell::register_dialogs! {
             !app.gift_market.stack.is_empty()
                 && !app.session().is_some_and(|s| s.payments.hub.premium_open())
         },
-        QuillApp::build_gift_market_dialog,
+        OxiApp::build_gift_market_dialog,
     )
     .close(|app, _, cx| app.market_back(cx)),
 }

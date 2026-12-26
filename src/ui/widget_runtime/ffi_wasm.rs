@@ -1,7 +1,7 @@
 //! Wasm32 no-op stub for the C++ message-widget runtime (`native/widget`).
 
 use super::backend::Resources;
-use quill::message_widget::surface::{ContentSafeArea, SafeArea};
+use oxi::message_widget::surface::{ContentSafeArea, SafeArea};
 use std::sync::{Arc, Mutex};
 
 #[repr(C)]

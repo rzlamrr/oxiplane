@@ -4,7 +4,7 @@
 
 use gpui_kit::component::chart::PieChart;
 use gpui_kit::*;
-use quill::stat_chart::{StatChart, format_decimal, pie_parts};
+use oxi::stat_chart::{StatChart, format_decimal, pie_parts};
 
 /// One slice: a shown line's total over the days.
 struct Slice {

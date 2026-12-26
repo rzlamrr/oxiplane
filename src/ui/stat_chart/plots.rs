@@ -11,7 +11,7 @@ use gpui_kit::component::chart::{AreaChart, LineChart};
 use gpui_kit::component::plot::axis_gutter;
 use gpui_kit::component::plot::label::{TEXT_GAP, TEXT_SIZE};
 use gpui_kit::*;
-use quill::stat_chart::{ChartKind, StatChart, axis_caption, nice_domain_in};
+use oxi::stat_chart::{ChartKind, StatChart, axis_caption, nice_domain_in};
 use std::cell::Cell;
 use std::rc::Rc;
 

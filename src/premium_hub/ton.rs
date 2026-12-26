@@ -45,7 +45,7 @@ fn flag(value: &Value, key: &str) -> bool {
 }
 
 /// `RevenueWithdrawalState` of a Fragment withdrawal, as Fragment reports
-/// it in the list; Quill started none of it, so no request waits behind it.
+/// it in the list; Oxiplane started none of it, so no request waits behind it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WithdrawalState {
     /// Null: a refund from Fragment.

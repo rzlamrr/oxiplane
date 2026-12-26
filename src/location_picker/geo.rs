@@ -97,11 +97,11 @@ impl From<&str> for GeoAddress {
 
 /// Where the platform's location services put the user, or why they did
 /// not (tdesktop `ResolveCurrentExactLocation`; its failure carries no
-/// reason, Quill keeps one so the picker can say what happened).
+/// reason, Oxiplane keeps one so the picker can say what happened).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum GeoOutcome {
     Found(GeoPoint),
-    /// The user or the system turned location access off for Quill.
+    /// The user or the system turned location access off for Oxiplane.
     Denied,
     /// No location service, no fix, or it timed out.
     Unavailable,

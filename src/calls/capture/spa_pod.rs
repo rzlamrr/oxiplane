@@ -1,7 +1,7 @@
 //! The few SPA POD values a PipeWire screen cast needs, written and read
-//! by hand so Quill does not link libpipewire at build time
+//! by hand so Oxiplane does not link libpipewire at build time
 //! (`pipewire_dl.rs` loads it at run time):
-//! - [`video_enum_format`]: the formats Quill takes (I420 first, then
+//! - [`video_enum_format`]: the formats Oxiplane takes (I420 first, then
 //!   NV12 and the packed RGB orders), any size, up to 60 fps.
 //! - [`parse_video_format`]: the format the compositor picked.
 //!
@@ -42,7 +42,7 @@ const FORMAT_VIDEO_FRAMERATE: u32 = 0x0002_0004;
 const MEDIA_TYPE_VIDEO: u32 = 2;
 const MEDIA_SUBTYPE_RAW: u32 = 1;
 
-/// The `spa_video_format` values Quill converts (`spa/param/video/raw.h`).
+/// The `spa_video_format` values Oxiplane converts (`spa/param/video/raw.h`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VideoFormat {
     I420,
@@ -139,7 +139,7 @@ impl Writer {
 /// The EnumFormat object offered when connecting the stream: raw video in
 /// [`VideoFormat::ACCEPTED`], 1920 x 1080 preferred within 1..8192, and
 /// 15 fps preferred within 0..60. No modifier, so compositors send
-/// shared-memory buffers Quill can map.
+/// shared-memory buffers Oxiplane can map.
 pub fn video_enum_format() -> Vec<u8> {
     let mut body = Writer::default();
     body.u32(TYPE_OBJECT_FORMAT);
@@ -221,7 +221,7 @@ fn word(bytes: &[u8], index: usize) -> Option<u32> {
 }
 
 /// The video format and size of a Format object, or `None` when it is not
-/// raw video in a format Quill converts, or carries a DMA-BUF modifier.
+/// raw video in a format Oxiplane converts, or carries a DMA-BUF modifier.
 pub fn parse_video_format(pod: &[u8]) -> Option<NegotiatedFormat> {
     let reader = Reader { bytes: pod };
     let (kind, body, _) = reader.pod(0)?;

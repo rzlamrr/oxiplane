@@ -2,16 +2,16 @@
 Type=Application
 Name=Oxiplane
 Comment=Unofficial Telegram desktop client
-Exec=quill %u
-Icon=quill
+Exec=oxi %u
+Icon=oxi
 Terminal=false
 StartupNotify=true
-StartupWMClass=org.shinycake.quill
+StartupWMClass=id.my.rzlamrr.oxi
 Categories=Network;Chat;
 MimeType=x-scheme-handler/tg;
 Actions=quit;
 
 [Desktop Action quit]
 Name=Quit Oxiplane
-Exec=quill --quit
+Exec=oxi --quit
 Icon=application-exit

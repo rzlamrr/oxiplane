@@ -1,9 +1,9 @@
 //! Service-message rows: the centered pill with Telegram Desktop's wording
-//! (`quill::service_text`), linked names / pinned excerpts, and the new
+//! (`oxi::service_text`), linked names / pinned excerpts, and the new
 //! photo under a chat-photo change.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::accent;
 use super::message_media::photo_display_path;
 use super::*;
@@ -11,11 +11,11 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::ids::MessageId;
-use quill::lang::{keys, tr};
-use quill::service_text::{ServiceLink, ServiceText};
-use quill::state::{HistoryMessage, Session};
-use quill::telegram::envelope::{MessageContent, PhotoContent, ServiceAction};
+use oxi::ids::MessageId;
+use oxi::lang::{keys, tr};
+use oxi::service_text::{ServiceLink, ServiceText};
+use oxi::state::{HistoryMessage, Session};
+use oxi::telegram::envelope::{MessageContent, PhotoContent, ServiceAction};
 use std::path::PathBuf;
 
 /// Side of the round photo shown under a photo-change row.
@@ -51,7 +51,7 @@ pub(super) fn is_service_row(content: &MessageContent) -> bool {
 
 /// The pill: wrapped, centered text whose linked parts (names, the pinned
 /// excerpt, a game title) are accent-colored and clickable.
-fn pill(id: (&'static str, u64), text: &ServiceText, cx: &mut Context<QuillApp>) -> AnyElement {
+fn pill(id: (&'static str, u64), text: &ServiceText, cx: &mut Context<OxiApp>) -> AnyElement {
     let (plain, spans) = text.spans();
     let ranges: Vec<std::ops::Range<usize>> =
         spans.iter().map(|(range, _)| range.clone()).collect();
@@ -101,12 +101,12 @@ fn pill(id: (&'static str, u64), text: &ServiceText, cx: &mut Context<QuillApp>)
 /// The new photo of a photo-change row: a round tile that opens the viewer.
 fn photo_tile(
     row_id: u64,
-    chat_id: quill::ids::ChatId,
+    chat_id: oxi::ids::ChatId,
     message_id: MessageId,
     photo: &PhotoContent,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let side = px(PHOTO_SIDE);
     let tile = div()
@@ -167,10 +167,10 @@ fn birthday_card(
     month: i32,
     year: i32,
     outgoing: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let mut table = div().flex().gap_5().justify_center();
-    for (label, value) in quill::service_text::birthday_table(day, month, year) {
+    for (label, value) in oxi::service_text::birthday_table(day, month, year) {
         table = table.child(
             div()
                 .flex()
@@ -180,7 +180,7 @@ fn birthday_card(
                 .child(div().text_sm().font_semibold().child(value)),
         );
     }
-    let parts = quill::service_text::birthday_form_parts(day, month, year);
+    let parts = oxi::service_text::birthday_form_parts(day, month, year);
     div()
         .id(("service-birthday", row_id))
         .flex()
@@ -214,10 +214,10 @@ fn birthday_card(
 pub(super) fn service_message_row(
     message: &HistoryMessage,
     session: Option<&Session>,
-    files: &quill::state::FileMap,
+    files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
     reaction_art: &super::history::ReactionChipArt,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     if let Some(row) = super::history::sharing_request::sharing_request_row(message, session, cx) {
         return row;
@@ -231,7 +231,7 @@ pub(super) fn service_message_row(
         .unwrap_or_else(|| {
             let plain = message.content.preview();
             ServiceText {
-                segs: vec![quill::service_text::Seg {
+                segs: vec![oxi::service_text::Seg {
                     text: plain,
                     link: None,
                 }],
@@ -239,11 +239,11 @@ pub(super) fn service_message_row(
         });
     // A story mention: the round story picture and a View Story button, or
     // the "no longer available" wording once the story is gone.
-    let mention = quill::state::message_story_key(&message.content)
+    let mention = oxi::state::message_story_key(&message.content)
         .filter(|(_, _, via_mention)| *via_mention);
     let text = match (mention, session) {
         (Some((poster, story, _)), Some(s))
-            if s.story_card_state(poster, story) == quill::state::StoryCardView::Expired =>
+            if s.story_card_state(poster, story) == oxi::state::StoryCardView::Expired =>
         {
             super::message_media::expired_mention_text(&text, message.is_outgoing)
         }
@@ -252,7 +252,7 @@ pub(super) fn service_message_row(
     let mention_extras = mention.and_then(|(poster, story, _)| {
         super::message_media::story_mention_extras(
             row_id,
-            quill::ids::ChatId(poster),
+            oxi::ids::ChatId(poster),
             story,
             session,
             files,

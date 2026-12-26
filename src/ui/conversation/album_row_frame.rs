@@ -17,7 +17,7 @@ pub(super) struct AlbumFrame {
     pub(super) wide_right: Option<f32>,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Where the wide layout draws the selection check of `message`'s row,
     /// from the history's left edge (`chat_wide::selection_right`).
     pub(super) fn selection_check_right(
@@ -32,13 +32,13 @@ impl QuillApp {
             look.font,
             look.plain,
         )
-        .map_or(quill::bubble_layout::MSG_MAX_WIDTH as f32, f32::from);
+        .map_or(oxi::bubble_layout::MSG_MAX_WIDTH as f32, f32::from);
         let width = self
             .history
             .viewport
             .get()
             .map_or(f32::MAX, |view| f32::from(view.full.size.width));
-        quill::chat_wide::selection_right(limit, width)
+        oxi::chat_wide::selection_right(limit, width)
     }
 
     pub(super) fn album_row_frame(

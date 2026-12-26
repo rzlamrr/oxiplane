@@ -165,7 +165,7 @@ pub fn start(key: &str, sink: Sink) -> Result<Handle, StartError> {
     let (ready_tx, ready_rx) = mpsc::channel();
     {
         let (active, thread_id) = (active.clone(), thread_id.clone());
-        crate::thread_guard::spawn_guarded("quill-ptt-hook", move || {
+        crate::thread_guard::spawn_guarded("oxi-ptt-hook", move || {
             run_hook(target, sink, active, thread_id, ready_tx)
         })
         .map_err(|_| StartError::Failed("Couldn't start the key listener.".into()))?;

@@ -1,5 +1,5 @@
 name: package-macos
-# Reusable: Quill.app for macOS 14+ on Apple Silicon, built on a GitHub-hosted
+# Reusable: Oxiplane.app for macOS 14+ on Apple Silicon, built on a GitHub-hosted
 # arm64 runner (never the personal self-hosted Mac). TDLib is built from source
 # (cached), libquill_calls (the call library) comes from quill-calls.yml, which
 # the calls job runs first, with the FFmpeg it links (cached),
@@ -97,19 +97,19 @@ jobs:
       # option_env! (src/credentials.rs).
       - name: build release ui
         env:
-          QUILL_RELEASE_VERSION: ${{ inputs.version }}
-          QUILL_BUILD_TELEGRAM_API_ID: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_ID || '' }}
-          QUILL_BUILD_TELEGRAM_API_HASH: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_HASH || '' }}
-          QUILL_REQUIRE_METALLIB: '1'
+          OXI_RELEASE_VERSION: ${{ inputs.version }}
+          OXI_BUILD_TELEGRAM_API_ID: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_ID || '' }}
+          OXI_BUILD_TELEGRAM_API_HASH: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_HASH || '' }}
+          OXI_REQUIRE_METALLIB: '1'
         run: cargo build --release --features ui --locked
       - name: build mini-app helper
-        run: cargo build --release --locked -p quill-webview
+        run: cargo build --release --locked -p oxi-webview
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-macos-exe
+          name: oxi-macos-exe
           path: |
-            target/release/quill
-            target/release/quill-webview
+            target/release/oxi
+            target/release/oxi-webview
           retention-days: 3
           if-no-files-found: error
 
@@ -186,7 +186,7 @@ jobs:
         run: tar -cf "$RUNNER_TEMP/macos-native.tar" native/openssl/prefix native/prefix vendor/ffmpeg/prefix
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-macos-native
+          name: oxi-macos-native
           path: ${{ runner.temp }}/macos-native.tar
           retention-days: 3
           if-no-files-found: error
@@ -210,7 +210,7 @@ jobs:
     # ad-hoc signed.
     environment: ${{ inputs.version != '' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag') && 'release' || '' }}
     # arm64. The deployment target above, not the runner, sets the oldest
-    # macOS Quill runs on; check-bundle-macho.sh fails on any library that
+    # macOS Oxiplane runs on; check-bundle-macho.sh fails on any library that
     # needs a newer one.
     runs-on: macos-15
     timeout-minutes: 60
@@ -218,16 +218,16 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: quill-macos-exe
+          name: oxi-macos-exe
           path: target/release
       - uses: actions/download-artifact@v8
         with:
-          name: quill-macos-native
+          name: oxi-macos-native
           path: ${{ runner.temp }}/native
       - name: unpack native prefixes and restore permissions
         run: |
           tar -xf "$RUNNER_TEMP/native/macos-native.tar"
-          chmod +x target/release/quill target/release/quill-webview
+          chmod +x target/release/oxi target/release/oxi-webview
           echo "OPENSSL_ROOT_DIR=$PWD/native/openssl/prefix" >> "$GITHUB_ENV"
       - name: download libquill_calls
         uses: actions/download-artifact@v8
@@ -244,7 +244,7 @@ jobs:
         run: |
           if [ -z "$P12" ]; then
             if [ "$RELEASE_BUILD" = true ]; then
-              echo "::warning::MACOS_SIGNING_P12 is not set: Quill.app is ad-hoc signed and every update asks for the keychain password"
+              echo "::warning::MACOS_SIGNING_P12 is not set: Oxiplane.app is ad-hoc signed and every update asks for the keychain password"
             fi
             exit 0
           fi
@@ -268,32 +268,32 @@ jobs:
           security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
           identity="$(security find-identity -v -p codesigning "$kc" | awk '$1 ~ /^[0-9]+\)$/ {print $2; exit}')"
           [ -n "$identity" ] || { echo "::error::MACOS_SIGNING_P12 holds no valid code signing identity"; exit 1; }
-          echo "QUILL_CODESIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
-      - name: package Quill.app
+          echo "OXI_CODESIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+      - name: package Oxiplane.app
         env:
           # The hosted VM's Vision framework may not decode QR codes; the
-          # self-test stays a hard failure on real Macs (quill-ui-build.yml).
-          QUILL_QR_SELF_TEST: warn
+          # self-test stays a hard failure on real Macs (oxi-ui-build.yml).
+          OXI_QR_SELF_TEST: warn
         run: |
-          QUILL_BIN="$PWD/target/release/quill" QUILL_TDJSON_PATH="$PWD/native/prefix/lib/libtdjson.dylib" \
+          OXI_BIN="$PWD/target/release/oxi" OXI_TDJSON_PATH="$PWD/native/prefix/lib/libtdjson.dylib" \
             bash scripts/macos-package-smoke.sh
           for lib in libtdjson.dylib libquill_calls.dylib libquillvideo.dylib libssl.3.dylib libcrypto.3.dylib; do
-            test -f "dist/Quill.app/Contents/Frameworks/$lib" || { echo "missing Frameworks/$lib" >&2; exit 1; }
+            test -f "dist/Oxiplane.app/Contents/Frameworks/$lib" || { echo "missing Frameworks/$lib" >&2; exit 1; }
           done
-          ls dist/Quill.app/Contents/Frameworks/libavcodec.*.dylib
+          ls dist/Oxiplane.app/Contents/Frameworks/libavcodec.*.dylib
           # The call library loads from the bundle alone: FFmpeg and OpenSSL
           # through its @loader_path rpath, nothing from Homebrew or the prefix.
-          env -u DYLD_LIBRARY_PATH python3 - dist/Quill.app/Contents/Frameworks/libquill_calls.dylib <<'EOF'
+          env -u DYLD_LIBRARY_PATH python3 - dist/Oxiplane.app/Contents/Frameworks/libquill_calls.dylib <<'EOF'
           import ctypes, sys
           lib = ctypes.CDLL(sys.argv[1])
           lib.qc_max_layer.restype = ctypes.c_int32
           assert lib.qc_max_layer() >= 92, "libquill_calls did not load"
           print("libquill_calls loads from the bundle, max layer", lib.qc_max_layer())
           EOF
-          codesign --verify --deep --strict --verbose=2 dist/Quill.app
-          if [ -n "${QUILL_CODESIGN_IDENTITY:-}" ]; then
-            codesign -dv dist/Quill.app 2>&1 | grep -E '^TeamIdentifier=[A-Z0-9]{10}$' \
-              || { echo "::error::Quill.app is not signed by the identity's team" >&2; exit 1; }
+          codesign --verify --deep --strict --verbose=2 dist/Oxiplane.app
+          if [ -n "${OXI_CODESIGN_IDENTITY:-}" ]; then
+            codesign -dv dist/Oxiplane.app 2>&1 | grep -E '^TeamIdentifier=[A-Z0-9]{10}$' \
+              || { echo "::error::Oxiplane.app is not signed by the identity's team" >&2; exit 1; }
           fi
       # Apple's notary service scans the signed bundle; the ticket is stapled
       # so Gatekeeper opens it offline. Only Developer ID release builds.
@@ -305,41 +305,41 @@ jobs:
           RELEASE_BUILD: ${{ inputs.embed_credentials }}
         run: |
           [ "$RELEASE_BUILD" = true ] || exit 0
-          if ! codesign -dvv dist/Quill.app 2>&1 | grep -q '^Authority=Developer ID Application: '; then
-            echo "::warning::Quill.app is not signed with a Developer ID Application identity: not notarized"
+          if ! codesign -dvv dist/Oxiplane.app 2>&1 | grep -q '^Authority=Developer ID Application: '; then
+            echo "::warning::Oxiplane.app is not signed with a Developer ID Application identity: not notarized"
             exit 0
           fi
           if [ -z "$NOTARY_KEY" ] || [ -z "$NOTARY_KEY_ID" ] || [ -z "$NOTARY_ISSUER_ID" ]; then
-            echo "::error::Quill.app is signed with Developer ID but the MACOS_NOTARY_* secrets are not set"
+            echo "::error::Oxiplane.app is signed with Developer ID but the MACOS_NOTARY_* secrets are not set"
             exit 1
           fi
-          ditto -c -k --keepParent dist/Quill.app "$RUNNER_TEMP/notarize.zip"
+          ditto -c -k --keepParent dist/Oxiplane.app "$RUNNER_TEMP/notarize.zip"
           bash scripts/macos-notarize.sh "$RUNNER_TEMP/notarize.zip"
-          echo "QUILL_NOTARIZE=1" >> "$GITHUB_ENV"
-          bash scripts/macos-staple.sh dist/Quill.app
-          spctl --assess --type execute --verbose=4 dist/Quill.app
+          echo "OXI_NOTARIZE=1" >> "$GITHUB_ENV"
+          bash scripts/macos-staple.sh dist/Oxiplane.app
+          spctl --assess --type execute --verbose=4 dist/Oxiplane.app
       - name: run from the bundle
         env:
           WANT_VERSION: ${{ inputs.version }}
           WANT_EMBED: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_ID != '' && secrets.TELEGRAM_API_HASH != '' }}
         run: |
-          exe=dist/Quill.app/Contents/MacOS/quill
+          exe=dist/Oxiplane.app/Contents/MacOS/oxi
           "$exe" --version
           [ -z "$WANT_VERSION" ] || test "$("$exe" --version)" = "Oxiplane $WANT_VERSION"
           test "$("$exe" --build-info)" = ui
-          test "$("$exe" --release-asset-name)" = quill-macos-aarch64
+          test "$("$exe" --release-asset-name)" = oxi-macos-aarch64
           got="$("$exe" --embedded-credentials)"
           want=none; [ "$WANT_EMBED" = true ] && want=embedded
           echo "embedded credentials: $got"
           test "$got" = "$want"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' dist/Quill.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' dist/Oxiplane.app/Contents/Info.plist
       - name: zip
         run: |
           mkdir -p dist/macos
           # ditto keeps the code signature, symlinks and extended attributes.
-          ditto -c -k --sequesterRsrc --keepParent dist/Quill.app dist/macos/quill-macos-aarch64.zip
-          (cd dist/macos && shasum -a 256 quill-macos-aarch64.zip > quill-macos-aarch64.zip.sha256)
-          du -h dist/macos/quill-macos-aarch64.zip
+          ditto -c -k --sequesterRsrc --keepParent dist/Oxiplane.app dist/macos/oxi-macos-aarch64.zip
+          (cd dist/macos && shasum -a 256 oxi-macos-aarch64.zip > oxi-macos-aarch64.zip.sha256)
+          du -h dist/macos/oxi-macos-aarch64.zip
       # The drag-to-Applications disk image the website offers to Mac users
       # (the zip stays: the in-app updater and the install script use it).
       # Built from the stapled app, then signed, notarized and stapled itself,
@@ -352,53 +352,53 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/dmgbuild"
           "$RUNNER_TEMP/dmgbuild/bin/pip" install --quiet dmgbuild==1.6.7
-          dmg=dist/macos/quill-macos-aarch64.dmg
-          DMGBUILD="$RUNNER_TEMP/dmgbuild/bin/dmgbuild" bash scripts/macos-dmg.sh dist/Quill.app "$dmg"
-          if [ "${QUILL_NOTARIZE:-}" = 1 ]; then
+          dmg=dist/macos/oxi-macos-aarch64.dmg
+          DMGBUILD="$RUNNER_TEMP/dmgbuild/bin/dmgbuild" bash scripts/macos-dmg.sh dist/Oxiplane.app "$dmg"
+          if [ "${OXI_NOTARIZE:-}" = 1 ]; then
             bash scripts/macos-notarize.sh "$dmg"
             bash scripts/macos-staple.sh "$dmg"
             spctl --assess --type open --context context:primary-signature --verbose=4 "$dmg"
           fi
-          (cd dist/macos && shasum -a 256 quill-macos-aarch64.dmg > quill-macos-aarch64.dmg.sha256)
+          (cd dist/macos && shasum -a 256 oxi-macos-aarch64.dmg > oxi-macos-aarch64.dmg.sha256)
           # The image holds the same app and an Applications link, laid out.
           mnt="$(mktemp -d)"
           hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
           test -L "$mnt/Applications"
           test -f "$mnt/.background.tiff"
           test -f "$mnt/.DS_Store"
-          codesign --verify --deep --strict "$mnt/Quill.app"
-          "$mnt/Quill.app/Contents/MacOS/quill" --version
+          codesign --verify --deep --strict "$mnt/Oxiplane.app"
+          "$mnt/Oxiplane.app/Contents/MacOS/oxi" --version
           hdiutil detach "$mnt" >/dev/null
       - name: smoke the extracted zip
         run: |
           mkdir -p "$RUNNER_TEMP/extract"
-          ditto -x -k dist/macos/quill-macos-aarch64.zip "$RUNNER_TEMP/extract"
-          codesign --verify --deep --strict "$RUNNER_TEMP/extract/Quill.app"
-          bash scripts/check-bundle-macho.sh "$RUNNER_TEMP/extract/Quill.app"
-          "$RUNNER_TEMP/extract/Quill.app/Contents/MacOS/quill" --version
+          ditto -x -k dist/macos/oxi-macos-aarch64.zip "$RUNNER_TEMP/extract"
+          codesign --verify --deep --strict "$RUNNER_TEMP/extract/Oxiplane.app"
+          bash scripts/check-bundle-macho.sh "$RUNNER_TEMP/extract/Oxiplane.app"
+          "$RUNNER_TEMP/extract/Oxiplane.app/Contents/MacOS/oxi" --version
       # The one-line installer from the README, run on this build's zip.
       # The zip is quarantined first, as a browser would, so the check below
       # proves the installer clears the attribute.
       - name: smoke the installer script
         run: |
           zip="$RUNNER_TEMP/quarantined.zip"
-          cp dist/macos/quill-macos-aarch64.zip "$zip"
+          cp dist/macos/oxi-macos-aarch64.zip "$zip"
           xattr -w com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;" "$zip"
-          QUILL_ZIP_URL="file://$zip" \
-          QUILL_SHA256="$(awk '{print $1}' dist/macos/quill-macos-aarch64.zip.sha256)" \
-          QUILL_INSTALL_DIR="$RUNNER_TEMP/apps" QUILL_NO_OPEN=1 \
+          OXI_ZIP_URL="file://$zip" \
+          OXI_SHA256="$(awk '{print $1}' dist/macos/oxi-macos-aarch64.zip.sha256)" \
+          OXI_INSTALL_DIR="$RUNNER_TEMP/apps" OXI_NO_OPEN=1 \
             bash scripts/macos-install.sh
-          app="$RUNNER_TEMP/apps/Quill.app"
+          app="$RUNNER_TEMP/apps/Oxiplane.app"
           xattr -r "$app" > "$RUNNER_TEMP/xattrs.txt"
           if grep -q com.apple.quarantine "$RUNNER_TEMP/xattrs.txt"; then echo "installed app is quarantined" >&2; exit 1; fi
           codesign --verify --deep --strict "$app"
-          "$app/Contents/MacOS/quill" --version
+          "$app/Contents/MacOS/oxi" --version
       - uses: actions/upload-artifact@v7
         with:
-          name: quill-macos-aarch64
+          name: oxi-macos-aarch64
           path: |
-            dist/macos/quill-macos-aarch64.zip
-            dist/macos/quill-macos-aarch64.zip.sha256
-            dist/macos/quill-macos-aarch64.dmg
-            dist/macos/quill-macos-aarch64.dmg.sha256
+            dist/macos/oxi-macos-aarch64.zip
+            dist/macos/oxi-macos-aarch64.zip.sha256
+            dist/macos/oxi-macos-aarch64.dmg
+            dist/macos/oxi-macos-aarch64.dmg.sha256
           if-no-files-found: error

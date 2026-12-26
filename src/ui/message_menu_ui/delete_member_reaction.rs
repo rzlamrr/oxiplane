@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// "Delete" on a row of the who-reacted list: the admin removes that
     /// member's reaction (`deleteMessageReactionsFromSender`), then the
     /// list is fetched again.
@@ -37,10 +37,10 @@ impl QuillApp {
     pub(in crate::ui) fn moderation_offer(
         &self,
         chat_id: ChatId,
-        message: &quill::state::HistoryMessage,
+        message: &oxi::state::HistoryMessage,
         actions: Option<MessageActions>,
     ) -> Option<ModerationOffer> {
-        use quill::moderation::{GroupFlavor, ModerateInput, moderate_options};
+        use oxi::moderation::{GroupFlavor, ModerateInput, moderate_options};
         let session = self.session()?;
         let flavor = self.group_flavor(chat_id)?;
         let MessageSender::User { user_id } = message.sender? else {
@@ -51,7 +51,7 @@ impl QuillApp {
         // member otherwise (TDLib rejects a ban it does not allow).
         let (sender_status, sender_can_be_edited) = match session.groups.admin_lists.get(&chat_id.0)
         {
-            Some(quill::state::AdminListFetch::Loaded(list)) => list
+            Some(oxi::state::AdminListFetch::Loaded(list)) => list
                 .iter()
                 .find(|entry| entry.user_id == user_id)
                 .map_or((ChannelMemberStatus::Member, false), |entry| {

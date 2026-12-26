@@ -1,7 +1,7 @@
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 /// Phase 6: add-contact dialog opened from the user info panel or the chat
 /// action bar. A first name or a phone number is required — `addContact`
 /// needs an `importedContact`; the phone may stay empty for a known user
@@ -28,7 +28,7 @@ pub enum AddContactStage {
     /// New Contact: the import it sent, whose answer it applies, and the
     /// first name it was sent with.
     Importing {
-        request: quill::ids::RequestId,
+        request: oxi::ids::RequestId,
         name: String,
     },
     /// New Contact: the phone is not on Telegram (tdesktop's `_retrying`
@@ -36,7 +36,7 @@ pub enum AddContactStage {
     NotJoined { name: String },
     /// Add Contact: the `addContact` it waits on; the box closes on its own
     /// answer.
-    Saving(quill::ids::RequestId),
+    Saving(oxi::ids::RequestId),
     /// Add Contact: the refusal to show above the form.
     Failed(String),
 }
@@ -46,7 +46,7 @@ pub enum AddContactStage {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ContactSave {
     Idle,
-    Saving(quill::ids::RequestId),
+    Saving(oxi::ids::RequestId),
     Failed(String),
 }
 
@@ -69,7 +69,7 @@ impl ImportContactsDialog {
 impl AddContactDialog {
     pub(crate) fn new(
         window: &mut Window,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
         user_id: i64,
         phone: &str,
         first_name: &str,

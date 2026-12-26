@@ -373,7 +373,7 @@ impl ComposerAttachment {
 }
 
 /// Parity slice (platform-paste-image): persist clipboard image bytes in a
-/// folder of the app's private work root (`quill-send-photos`, which the
+/// folder of the app's private work root (`oxi-send-photos`, which the
 /// startup sweep empties of stale entries and which is removed at exit) and
 /// pick the file as a photo attachment. The file is made new, readable by
 /// its owner only; the send path is canonicalized at pick time like any
@@ -383,11 +383,11 @@ pub fn clipboard_image_attachment(bytes: &[u8], extension: &str) -> Option<Compo
     // A process-wide counter keeps two pastes apart.
     static PASTE_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let seq = PASTE_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let folder = crate::scratch::temp_work_dir("quill-send-photos")
+    let folder = crate::scratch::temp_work_dir("oxi-send-photos")
         .join(format!("paste-{}-{seq}", std::process::id()));
     crate::local_path::secure_create_dir(&folder).ok()?;
     crate::scratch::remove_at_exit(folder.clone());
-    let path = folder.join(format!("quill-paste-{seq}.{extension}"));
+    let path = folder.join(format!("oxi-paste-{seq}.{extension}"));
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
@@ -543,7 +543,7 @@ mod tests {
         assert_eq!(fs::read(&att.path).expect("read back"), bytes);
         // In the swept work folder, readable by its owner only.
         assert!(
-            att.path.to_string_lossy().contains("quill-send-photos"),
+            att.path.to_string_lossy().contains("oxi-send-photos"),
             "{:?}",
             att.path
         );
@@ -792,7 +792,7 @@ mod tests {
             .expect("time")
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "quill-composer-{}-{}-{}",
+            "oxi-composer-{}-{}-{}",
             label,
             std::process::id(),
             nanos

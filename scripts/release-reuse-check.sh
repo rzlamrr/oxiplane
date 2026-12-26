@@ -8,7 +8,7 @@
 #   release-reuse-check.sh has <dir> <file>...
 #       <dir> holds at least these files.
 #   release-reuse-check.sh linux <dir> <arch>
-#       The quill-linux-<arch>-bundle artifact, as far as package-linux.yml
+#       The oxi-linux-<arch>-bundle artifact, as far as package-linux.yml
 #       checks what it built. Needs WANT_VERSION and WANT_CREDENTIALS
 #       (embedded | none). The login values themselves are never printed.
 set -euo pipefail
@@ -31,24 +31,24 @@ exact() {
 }
 
 check_linux() {
-  local dir arch="$2" name tarball extract quill got
+  local dir arch="$2" name tarball extract oxi got
   dir="$(cd "$1" && pwd)"
   : "${WANT_VERSION:?}" "${WANT_CREDENTIALS:?}"
-  name="quill-linux-$arch"
+  name="oxi-linux-$arch"
   tarball="linux/$name-bundle.tar.gz"
   exact "$dir" "$tarball" "$tarball.sha256" "update/$name"
   (cd "$dir/linux" && sha256sum -c "$name-bundle.tar.gz.sha256") || die "$tarball does not match its checksum"
   extract="$(mktemp -d)"
   tar -C "$extract" -xzf "$dir/$tarball"
-  quill="$extract/$name/quill"
-  got="$(env -u LD_LIBRARY_PATH -u QUILL_TDJSON_PATH "$quill" --version)"
+  oxi="$extract/$name/oxi"
+  got="$(env -u LD_LIBRARY_PATH -u OXI_TDJSON_PATH "$oxi" --version)"
   [ "$got" = "Oxiplane $WANT_VERSION" ] || die "$tarball is '$got', want 'Oxiplane $WANT_VERSION'"
-  [ "$("$quill" --build-info)" = ui ] || die "$tarball is not a UI build"
-  got="$("$quill" --embedded-credentials)"
+  [ "$("$oxi" --build-info)" = ui ] || die "$tarball is not a UI build"
+  got="$("$oxi" --embedded-credentials)"
   echo "embedded credentials: $got"
   [ "$got" = "$WANT_CREDENTIALS" ] || die "$tarball: embedded credentials $got, want $WANT_CREDENTIALS"
   # The updater downloads this one; it is the packaged binary under its asset name.
-  cmp -s "$quill" "$dir/update/$name" || die "update/$name is not the packaged quill"
+  cmp -s "$oxi" "$dir/update/$name" || die "update/$name is not the packaged oxi"
   chmod +x "$dir/update/$name"
   [ "$("$dir/update/$name" --release-asset-name)" = "$name" ] || die "update/$name has the wrong asset name"
   rm -rf "$extract"

@@ -728,7 +728,7 @@ fn public_search_results_accepted() {
     let (mut session, sink) = session();
     let seq = AtomicU64::new(0);
     session.open_search();
-    session.search.search.begin_query("quill");
+    session.search.search.begin_query("oxi");
     let public_extra = session.request_search(RequestPurpose::SearchPublicChats);
     let chats_extra = session.request_search(RequestPurpose::SearchChats);
     let messages_extra = session.request_search(RequestPurpose::SearchMessages);
@@ -989,14 +989,14 @@ fn inline_result_images_are_queued_for_download() {
                 InlineQueryResultSummary {
                     id: "p".into(),
                     kind: "photo".into(),
-                    media: Some(quill_media(7)),
+                    media: Some(oxi_media(7)),
                     ..Default::default()
                 },
                 // A GIF whose thumbnail is unknown yet has nothing to fetch.
                 InlineQueryResultSummary {
                     id: "g".into(),
                     kind: "animation".into(),
-                    media: Some(quill_media(0)),
+                    media: Some(oxi_media(0)),
                     ..Default::default()
                 },
             ],
@@ -1012,7 +1012,7 @@ fn inline_result_images_are_queued_for_download() {
     assert!(session.thumb_file_ids_to_download().is_empty());
 }
 
-fn quill_media(file_id: i32) -> crate::telegram::envelope::InlineMedia {
+fn oxi_media(file_id: i32) -> crate::telegram::envelope::InlineMedia {
     crate::telegram::envelope::InlineMedia {
         file_id: FileId(file_id),
         width: 100,

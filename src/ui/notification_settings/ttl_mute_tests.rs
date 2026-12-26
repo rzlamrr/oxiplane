@@ -1,35 +1,35 @@
 //! The auto-delete picker and the custom mute duration against a demo
 //! window (needs the `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::index_sliders::StepSlider;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::component::slider::{SliderEvent, SliderValue};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 const DAY: i32 = 86_400;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-ttl-mute");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-ttl-mute");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(crate::ui::bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-mute-archive")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -50,7 +50,7 @@ fn shown(vcx: &mut VisualTestContext, selector: &'static str) -> bool {
     vcx.update(|window, _| window.try_find(selector).is_some())
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> ChatId {
     app.read_with(vcx, |app, _| {
         let Some(chat_id) = app.session().and_then(|s| s.open_chat_id()) else {
             panic!("demo has no open chat");
@@ -59,7 +59,7 @@ fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> ChatId {
     })
 }
 
-fn ttl_of(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat_id: ChatId) -> i32 {
+fn ttl_of(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat_id: ChatId) -> i32 {
     app.read_with(vcx, |app, _| {
         let Some(chat) = app.session().and_then(|s| s.chats.get(&chat_id.0)) else {
             panic!("chat missing");
@@ -68,7 +68,7 @@ fn ttl_of(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, chat_id: ChatId) 
     })
 }
 
-fn move_ttl_slider(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, index: usize) {
+fn move_ttl_slider(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, index: usize) {
     app.update_in(vcx, |app, window, cx| {
         let Some(slider) = app.index_sliders.get(StepSlider::AutoDelete).cloned() else {
             panic!("auto-delete slider missing");

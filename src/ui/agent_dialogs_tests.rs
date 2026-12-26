@@ -3,31 +3,31 @@
 //! the grants' generation, so `still_allowed` lets it go), Don't allow,
 //! Escape and a new request behind the old one.
 use crate::ui::agent_state::{TEST_LOCK, reset_for_test};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::agent::grants::{self, Scope};
-use quill::agent::prompts::{self, Ask, Decision};
-use quill::ids::AccountKey;
+use oxi::agent::grants::{self, Scope};
+use oxi::agent::prompts::{self, Ask, Decision};
+use oxi::ids::AccountKey;
 use std::time::Duration;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-agent-dialogs-ui");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-agent-dialogs-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -50,7 +50,7 @@ fn settle(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_kind(shell: &Entity<QuillShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
+fn open_kind(shell: &Entity<OxiShell>, vcx: &mut VisualTestContext) -> Option<DialogKind> {
     shell.read_with(vcx, |shell, _| shell.open_dialog.kind())
 }
 
@@ -79,7 +79,7 @@ fn answer_of(id: u64, rx: &std::sync::mpsc::Receiver<Decision>) -> Option<Decisi
 
 #[gpui_kit::test]
 fn allow_applies_the_grant_then_answers(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reset_for_test(&AccountKey::primary());
@@ -109,7 +109,7 @@ fn allow_applies_the_grant_then_answers(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn dont_allow_and_escape_answer_denied(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reset_for_test(&AccountKey::primary());
@@ -136,7 +136,7 @@ fn dont_allow_and_escape_answer_denied(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_second_request_gets_its_own_dialog(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reset_for_test(&AccountKey::primary());
@@ -167,7 +167,7 @@ fn a_second_request_gets_its_own_dialog(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_request_for_another_account_waits(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reset_for_test(&AccountKey::primary());
@@ -192,7 +192,7 @@ fn ask_write() -> Ask {
 
 #[gpui_kit::test]
 fn a_write_request_shows_the_text_and_answers_allow_or_deny(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reset_for_test(&AccountKey::primary());
@@ -233,7 +233,7 @@ fn a_write_request_shows_the_text_and_answers_allow_or_deny(cx: &mut TestAppCont
 
 #[gpui_kit::test]
 fn a_raw_call_shows_the_risk_and_the_request(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reset_for_test(&AccountKey::primary());
@@ -241,7 +241,7 @@ fn a_raw_call_shows_the_risk_and_the_request(cx: &mut TestAppContext) {
 
     let (id, rx) = file(Ask::Raw {
         method: "sendGift".into(),
-        risk: quill::agent::prompts::Risk::Money,
+        risk: oxi::agent::prompts::Risk::Money,
         preview: "{\"@type\": \"sendGift\"}".into(),
     });
     settle(vcx);
@@ -264,7 +264,7 @@ fn a_raw_call_shows_the_risk_and_the_request(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn turning_access_off_closes_requests_and_the_consent(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reset_for_test(&AccountKey::primary());
@@ -273,7 +273,7 @@ fn turning_access_off_closes_requests_and_the_consent(cx: &mut TestAppContext) {
     let (id, rx) = file(ask_chat(Scope::Read));
     settle(vcx);
     assert_eq!(open_kind(&shell, vcx), Some(DialogKind::AgentRequest));
-    quill::agent::access::set_enabled(false);
+    oxi::agent::access::set_enabled(false);
     settle(vcx);
     assert_eq!(open_kind(&shell, vcx), None, "the request is gone");
     assert_eq!(answer_of(id, &rx), Some(Decision::Denied), "and denied");
@@ -290,10 +290,10 @@ fn turning_access_off_closes_requests_and_the_consent(cx: &mut TestAppContext) {
     });
     settle(vcx);
     assert_eq!(open_kind(&shell, vcx), None, "no consent with access off");
-    quill::agent::access::set_enabled(true);
+    oxi::agent::access::set_enabled(true);
     settle(vcx);
     assert_eq!(open_kind(&shell, vcx), Some(DialogKind::AgentConsent));
-    quill::agent::access::set_enabled(false);
+    oxi::agent::access::set_enabled(false);
     settle(vcx);
     assert_eq!(open_kind(&shell, vcx), None, "off closes the consent");
     app.update(vcx, |app, _| {
@@ -317,13 +317,13 @@ fn both_boxes() -> [crate::ui::agent_state::AgentBox; 2] {
 /// the press itself cannot be made here.
 #[gpui_kit::test]
 fn revoke_ends_the_consent_and_the_reset_question(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reset_for_test(&AccountKey::primary());
-    let _agent = quill::agent::activity::connect("Claude Code");
+    let _agent = oxi::agent::activity::connect("Claude Code");
     settle(vcx);
-    assert!(quill::agent::access::enabled());
+    assert!(oxi::agent::access::enabled());
     for open in both_boxes() {
         app.update(vcx, |app, cx| {
             app.agent_ui.shown = open;
@@ -331,7 +331,7 @@ fn revoke_ends_the_consent_and_the_reset_question(cx: &mut TestAppContext) {
             cx.notify();
         });
         settle(vcx);
-        assert!(!quill::agent::access::enabled());
+        assert!(!oxi::agent::access::enabled());
         app.update(vcx, |app, cx| app.set_agent_access(true, cx));
         settle(vcx);
         assert_eq!(open_kind(&shell, vcx), None, "no consent or reset box");
@@ -339,12 +339,12 @@ fn revoke_ends_the_consent_and_the_reset_question(cx: &mut TestAppContext) {
             assert_eq!(app.agent_ui.shown, crate::ui::agent_state::AgentBox::None);
         });
     }
-    quill::agent::access::set_enabled(false);
+    oxi::agent::access::set_enabled(false);
 }
 
 #[gpui_kit::test]
 fn the_master_switch_ends_the_consent_and_the_reset_question(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, shell, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     reset_for_test(&AccountKey::primary());
@@ -365,5 +365,5 @@ fn the_master_switch_ends_the_consent_and_the_reset_question(cx: &mut TestAppCon
             assert_eq!(app.agent_ui.shown, crate::ui::agent_state::AgentBox::None);
         });
     }
-    quill::agent::access::set_enabled(false);
+    oxi::agent::access::set_enabled(false);
 }

@@ -4,9 +4,9 @@ use crate::telegram::envelope::OrderInfoData;
 use serde_json::{Value, json};
 
 /// Slice P1: minimal `themeParameters` (TDLib 1.8.67, `schema/td_api.tl:1111`)
-/// for `getPaymentForm`. Quill's UI is dark; these approximate the app
-/// palette. The theme only styles a provider page Quill would show in a
-/// web view — Quill opens provider URLs in the OS browser instead, so
+/// for `getPaymentForm`. Oxiplane's UI is dark; these approximate the app
+/// palette. The theme only styles a provider page Oxiplane would show in a
+/// web view — Oxiplane opens provider URLs in the OS browser instead, so
 /// this is a formality the schema requires.
 fn payment_theme_parameters() -> Value {
     json!({

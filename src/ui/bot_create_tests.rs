@@ -1,21 +1,21 @@
 //! A second managed-bot press while a create is out (needs the
 //! `demo-capture` feature for gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::state::{CreateStage, CreateSubmission};
+use oxi::state::{CreateStage, CreateSubmission};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -37,7 +37,7 @@ fn a_second_press_during_creating_is_refused_and_keeps_the_first(cx: &mut TestAp
             manager_id: 7,
             share: None,
         };
-        let request = quill::ids::RequestId(3);
+        let request = oxi::ids::RequestId(3);
         session.bots.owned.create.stage = CreateStage::Creating {
             request,
             submission: first.clone(),
@@ -54,13 +54,13 @@ fn a_second_press_during_creating_is_refused_and_keeps_the_first(cx: &mut TestAp
         assert!(app.dialogs.bot_create_dialog.is_none(), "no box adopts it");
         assert_eq!(
             app.screen.connection.status_note(),
-            quill::lang::tr(quill::lang::keys::Q_MEDIA_STILL_CREATING_A_BOT)
+            oxi::lang::tr(oxi::lang::keys::Q_MEDIA_STILL_CREATING_A_BOT)
         );
         let create = app.session().map(|s| s.bots.owned.create.stage.clone());
         assert_eq!(
             create,
             Some(CreateStage::Creating {
-                request: quill::ids::RequestId(3),
+                request: oxi::ids::RequestId(3),
                 submission: first
             }),
             "first kept"

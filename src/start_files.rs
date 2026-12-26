@@ -1,6 +1,6 @@
-//! Files handed to Quill from outside the window, to be sent to a chat of
+//! Files handed to Oxiplane from outside the window, to be sent to a chat of
 //! the user's choosing: the Windows "Send to" menu entry, a file dropped on
-//! the executable or the Dock icon, `quill <file>` on any platform.
+//! the executable or the Dock icon, `oxi <file>` on any platform.
 //!
 //! tdesktop's `Core::Launcher` treats every argument that is not a known
 //! flag (and everything after `--`) as a "start URL"; `Application::
@@ -11,7 +11,7 @@
 //! carries files over the single-instance socket, and queues them for the UI
 //! poll loop, the way `deep_link_inbox` does for links.
 //!
-//! Files are untrusted input (any local process can launch Quill with any
+//! Files are untrusted input (any local process can launch Oxiplane with any
 //! path), so nothing is sent from here: the user still picks the chat and
 //! confirms in the composer.
 #![deny(clippy::indexing_slicing)]
@@ -32,16 +32,16 @@ const FORWARD_PREFIX: &str = "--send-file=";
 /// `DESKTOP_STARTUP_ID`) forwarded from a second launch so the running
 /// instance can raise its window on compositors that require a launcher token.
 const ACTIVATION_TOKEN_PREFIX: &str = "--activation-token=";
-/// Asks a running Quill to quit (tdesktop `-quit`, which its Windows jump
+/// Asks a running Oxiplane to quit (tdesktop `-quit`, which its Windows jump
 /// list and Linux desktop action pass). `-quit` is accepted too.
 pub const QUIT_FLAG: &str = "--quit";
-/// GPUI's Windows jump list launches `quill --dock-action <index>`; Quill's
-/// only task there, "Quit Quill", is index 0.
+/// GPUI's Windows jump list launches `oxi --dock-action <index>`; Oxiplane's
+/// only task there, "Quit Oxiplane", is index 0.
 const DOCK_ACTION_FLAG: &str = "--dock-action";
 const DOCK_ACTION_QUIT: &str = "0";
 
-/// Whether the launch arguments ask the running Quill to quit: `--quit`,
-/// tdesktop's `-quit`, or the jump list's "Quit Quill" task.
+/// Whether the launch arguments ask the running Oxiplane to quit: `--quit`,
+/// tdesktop's `-quit`, or the jump list's "Quit Oxiplane" task.
 pub fn quit_requested(args: &[String]) -> bool {
     let mut flags = args.iter().take_while(|arg| arg.as_str() != "--");
     let mut wanted = false;
@@ -311,7 +311,7 @@ pub fn push_launch_files(args: &[String]) {
 }
 
 /// Queues the local file a `file://` URL names (what the OS URL-open
-/// callback delivers for a file opened with Quill). Returns whether it did.
+/// callback delivers for a file opened with Oxiplane). Returns whether it did.
 pub fn push_file_url(url: &str) -> bool {
     let Ok(cwd) = std::env::current_dir() else {
         return false;
@@ -366,7 +366,7 @@ mod tests {
     }
 
     fn scratch(tag: &str) -> PathBuf {
-        crate::scratch::process_dir(&format!("quill-start-{tag}"))
+        crate::scratch::process_dir(&format!("oxi-start-{tag}"))
     }
 
     #[test]
@@ -512,7 +512,7 @@ mod tests {
             parse_start_args(&relaunch, &elsewhere),
             parse_start_args(&launch, &dir)
         );
-        let with_program: Vec<String> = std::iter::once("quill".to_string())
+        let with_program: Vec<String> = std::iter::once("oxi".to_string())
             .chain(relaunch.iter().cloned())
             .collect();
         assert_eq!(
@@ -535,7 +535,7 @@ mod tests {
     }
 
     #[test]
-    fn quit_flags_and_the_jump_list_task_ask_the_running_quill_to_quit() {
+    fn quit_flags_and_the_jump_list_task_ask_the_running_oxi_to_quit() {
         assert!(quit_requested(&args(&["--quit"])));
         assert!(quit_requested(&args(&["-quit"])));
         assert!(quit_requested(&args(&["--dock-action", "0"])));

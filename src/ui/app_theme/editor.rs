@@ -1,12 +1,12 @@
 //! The palette editor (tdesktop `window_theme_editor.cpp`, "Edit color
-//! palette"): every key Quill paints with, searchable, each with a colour
+//! palette"): every key Oxiplane paints with, searchable, each with a colour
 //! picker. Changes show live across the app. "Save theme" stores it as a
 //! custom theme and applies it; "Export" writes a `.tdesktop-theme` file
 //! anywhere (tdesktop's editor menu "Export theme"). tdesktop's "Save
 //! theme" uploads a cloud theme, which TDLib cannot do.
 
-use super::super::{DialogKind, QuillShell};
-use super::{QuillApp, image_color};
+use super::super::{DialogKind, OxiShell};
+use super::{OxiApp, image_color};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::StyledExt;
 use gpui_kit::component::button::{Button, ButtonVariants};
@@ -16,10 +16,10 @@ use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::app_theme::{
+use oxi::app_theme::{
     KeyGroup, Palette, PaletteKey, ThemeFile, ThemeId, custom_palette, hex_string, store,
 };
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
 /// A row of the editor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,7 +34,7 @@ pub(crate) struct ThemeEditor {
     name: Entity<InputState>,
     search: Entity<InputState>,
     picker: Entity<ColorPickerState>,
-    /// The theme as it will be saved, with keys Quill does not use kept.
+    /// The theme as it will be saved, with keys Oxiplane does not use kept.
     file: ThemeFile,
     /// The colour standing for the theme's background, worked out once
     /// (decoding its picture) so a colour change does not decode it again.
@@ -90,7 +90,7 @@ pub(crate) fn rows_matching(query: &str) -> Vec<(KeyGroup, Vec<EditorRow>)> {
 
 /// A renamed custom theme: every slot that named the old file names the new
 /// one (the same bookkeeping `delete_custom_theme` does for a removed one).
-fn follow_rename(a: &mut quill::settings::AppearancePrefs, old: &ThemeId, new: &ThemeId) {
+fn follow_rename(a: &mut oxi::settings::AppearancePrefs, old: &ThemeId, new: &ThemeId) {
     if a.day_theme == *old {
         a.day_theme = new.clone();
     }
@@ -118,7 +118,7 @@ pub(crate) enum EditorSource {
     Custom(String),
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the palette editor.
     pub(crate) fn open_theme_editor(
         &mut self,
@@ -135,7 +135,7 @@ impl QuillApp {
                     .applied
                     .as_ref()
                     .map(|(_, p)| p.clone())
-                    .unwrap_or_else(|| quill::app_theme::BuiltinTheme::Classic.palette());
+                    .unwrap_or_else(|| oxi::app_theme::BuiltinTheme::Classic.palette());
                 let file = ThemeFile::from_palette(&palette);
                 // A solid background: no picture to decode.
                 let image = image_color(&file);
@@ -341,7 +341,7 @@ impl QuillApp {
         cx: &mut Context<Self>,
     ) {
         let dir =
-            quill::media_viewer::downloads_dir().unwrap_or_else(|| std::path::PathBuf::from("."));
+            oxi::media_viewer::downloads_dir().unwrap_or_else(|| std::path::PathBuf::from("."));
         let suggested = format!("{}.{}", store::clean_name(name), store::EXTENSION);
         let picker = cx.prompt_for_new_path(&dir, Some(&suggested));
         // screen-scope: the note reports a local file save to whichever account is on screen.
@@ -483,13 +483,13 @@ impl QuillApp {
     }
 
     pub(crate) fn build_theme_editor_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ThemeEditor, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ThemeEditor, |this, _, cx| {
                 this.close_theme_editor(cx)
             });
         app.update(cx, |_, cx| {
@@ -552,7 +552,7 @@ crate::ui::shell::register_dialogs! {
     ThemeEditor => DialogSpec::new(
         6590,
         |app| app.preferences.app_theme.editor.is_some(),
-        QuillApp::build_theme_editor_dialog,
+        OxiApp::build_theme_editor_dialog,
     )
     .close(|app, _, cx| app.close_theme_editor(cx)),
 }
@@ -560,7 +560,7 @@ crate::ui::shell::register_dialogs! {
 #[cfg(test)]
 mod tests {
     use super::{EditorRow, follow_rename, rgba_of, rows_matching};
-    use quill::app_theme::{KeyGroup, PaletteKey, ThemeId};
+    use oxi::app_theme::{KeyGroup, PaletteKey, ThemeId};
 
     #[test]
     fn a_rename_repoints_both_slots_that_named_the_old_theme() {
@@ -568,14 +568,14 @@ mod tests {
             ThemeId::Custom("Mine".into()),
             ThemeId::Custom("Mine2".into()),
         );
-        let mut prefs = quill::settings::AppearancePrefs {
+        let mut prefs = oxi::settings::AppearancePrefs {
             day_theme: old.clone(),
             night_theme: old.clone(),
             ..Default::default()
         };
         follow_rename(&mut prefs, &old, &new);
         assert_eq!((prefs.day_theme, prefs.night_theme), (new.clone(), new));
-        let mut other = quill::settings::AppearancePrefs::default();
+        let mut other = oxi::settings::AppearancePrefs::default();
         let before = (other.day_theme.clone(), other.night_theme.clone());
         follow_rename(&mut other, &old, &ThemeId::Custom("X".into()));
         assert_eq!((other.day_theme, other.night_theme), before);

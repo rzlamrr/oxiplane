@@ -61,7 +61,7 @@ unsafe extern "C" {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Rejection {
     /// Signed by someone else than the running copy, or the running copy is
-    /// not signed at all: this copy of Quill updates by hand.
+    /// not signed at all: this copy of Oxiplane updates by hand.
     Mismatch(String),
     /// A broken or missing signature, another bundle identifier, another
     /// version than the release's.

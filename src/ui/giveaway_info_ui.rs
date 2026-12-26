@@ -4,9 +4,9 @@
 //! part, whether they won.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::link_info_boxes::finish;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_base::StyledExt;
@@ -15,12 +15,12 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::giveaway::{AboutText, GiveawayTextContext, about_text};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::local_time::{civil_local, day_label, hhmm, now_unix};
-use quill::state::{GiveawayInfoLookup, Session};
-use quill::telegram::envelope::{GiftCard, GiftCardKind, GiveawayInfoData, GiveawaySummary};
+use oxi::giveaway::{AboutText, GiveawayTextContext, about_text};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::local_time::{civil_local, day_label, hhmm, now_unix};
+use oxi::state::{GiveawayInfoLookup, Session};
+use oxi::telegram::envelope::{GiftCard, GiftCardKind, GiveawayInfoData, GiveawaySummary};
 
 /// "October 6" for a Unix timestamp (tdesktop `langDayOfMonthFull`).
 pub(super) fn day_text(unix: i32) -> String {
@@ -57,7 +57,7 @@ pub(super) fn giveaway_learn_more(
     chat_id: ChatId,
     message_id: MessageId,
     card: &GiftCard,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
     if !matches!(
         card.kind,
@@ -97,7 +97,7 @@ pub(super) fn about_for(
         .is_some_and(|chat| {
             matches!(
                 chat.kind,
-                quill::telegram::envelope::ChatKind::Supergroup {
+                oxi::telegram::envelope::ChatKind::Supergroup {
                     is_channel: false,
                     ..
                 }
@@ -115,7 +115,7 @@ pub(super) fn about_for(
     Some(about_text(&lookup.summary, info, &ctx))
 }
 
-impl QuillApp {
+impl OxiApp {
     fn giveaway_session_mut(&mut self) -> Option<&mut Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
@@ -229,13 +229,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_giveaway_info_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::GiveawayInfo, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::GiveawayInfo, |this, _, cx| {
                 this.close_giveaway_info(cx);
             });
         app.update(cx, |this, cx| {
@@ -290,7 +290,7 @@ crate::ui::shell::register_dialogs! {
     GiveawayInfo => DialogSpec::new(
         2937,
         |app| app.session().is_some_and(|s| s.payments.giveaway.info.is_some()),
-        QuillApp::build_giveaway_info_dialog,
+        OxiApp::build_giveaway_info_dialog,
     )
     .close(|app, _, cx| app.close_giveaway_info(cx)),
 }

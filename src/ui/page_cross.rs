@@ -10,12 +10,12 @@
 //! region, a picture too large) only the new page moves; where the window
 //! has no snapshots the new page fades in. Pointer input to the page waits
 //! for the crossing. Both sides read the stage's clock, so a capture can
-//! hold them (`QUILL_MOTION_HOLD_MS`).
+//! hold them (`OXI_MOTION_HOLD_MS`).
 
 use super::motion::elapsed_since;
 use gpui_kit::*;
-use quill::clock::Instant;
-use quill::layout_style::Curve;
+use oxi::clock::Instant;
+use oxi::layout_style::Curve;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;

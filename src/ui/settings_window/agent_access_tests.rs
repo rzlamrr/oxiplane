@@ -1,34 +1,34 @@
 //! Settings > Agent access in a real window: the page opens, the switch turns access on and off, and Copy puts the setup
 //! command on the clipboard. The app data root is a temp directory.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::agent::access;
-use quill::settings_catalog::Page;
+use oxi::agent::access;
+use oxi::settings_catalog::Page;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-agent-access-ui");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-agent-access-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
-    quill::fast_buttons::set_persistence(false);
+    oxi::settings::use_isolated_app_root(root);
+    oxi::fast_buttons::set_persistence(false);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(1500.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-settings-advanced")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -53,9 +53,9 @@ fn settle(vcx: &mut VisualTestContext) {
 
 #[gpui_kit::test]
 fn the_agent_access_page_turns_access_on_and_offers_the_setup_command(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&crate::ui::agent_state::TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
-    crate::ui::agent_state::reset_for_test(&quill::ids::AccountKey::primary());
+    crate::ui::agent_state::reset_for_test(&oxi::ids::AccountKey::primary());
     access::set_enabled(false);
     let vcx = &mut vcx;
     app.update(vcx, |_, cx| cx.notify());
@@ -81,7 +81,7 @@ fn the_agent_access_page_turns_access_on_and_offers_the_setup_command(cx: &mut T
     // way a search result does.
     app.update(vcx, |app, cx| {
         app.agent_ui.page.scroll_to = Some(crate::ui::settings_window::agent_page::Spot::Section(
-            quill::agent::summary::Section::Connect,
+            oxi::agent::summary::Section::Connect,
         ));
         cx.notify();
     });
@@ -91,7 +91,7 @@ fn the_agent_access_page_turns_access_on_and_offers_the_setup_command(cx: &mut T
     let copied = vcx.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
     let copied = copied.unwrap_or_default();
     assert!(
-        copied.starts_with("claude mcp add --scope user quill -- "),
+        copied.starts_with("claude mcp add --scope user oxi -- "),
         "{copied}"
     );
     assert!(copied.ends_with(" mcp"), "{copied}");
@@ -99,7 +99,7 @@ fn the_agent_access_page_turns_access_on_and_offers_the_setup_command(cx: &mut T
     // Back up to the switch.
     app.update(vcx, |app, cx| {
         app.agent_ui.page.scroll_to = Some(crate::ui::settings_window::agent_page::Spot::Section(
-            quill::agent::summary::Section::Connection,
+            oxi::agent::summary::Section::Connection,
         ));
         cx.notify();
     });
@@ -114,9 +114,9 @@ fn the_agent_access_page_turns_access_on_and_offers_the_setup_command(cx: &mut T
 }
 
 #[test]
-fn setup_lines_name_this_quill() {
-    let lines = quill::agent::cli::setup_lines();
-    let exe = quill::agent::link::executable()
+fn setup_lines_name_this_oxi() {
+    let lines = oxi::agent::cli::setup_lines();
+    let exe = oxi::agent::link::executable()
         .map(|path| path.to_string_lossy().into_owned())
         .unwrap_or_default();
     let stem = std::path::Path::new(&exe)

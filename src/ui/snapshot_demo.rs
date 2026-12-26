@@ -8,11 +8,11 @@
 //! snapshot: at identity (it must match the live card), at .8 about each of
 //! its four corners, moved, at half opacity, without a backing colour, and
 //! through a snapshot dropped after its first frame and captured again.
-//! `QUILL_SNAPSHOTS=off` draws every card live, the fallback every owner
+//! `OXI_SNAPSHOTS=off` draws every card live, the fallback every owner
 //! has.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::component::Root;
 use gpui_kit::component::theme::ActiveTheme;
@@ -27,11 +27,11 @@ register_demos![
         "ready-snapshot",
         "screenshot demo — a card drawn live and through snapshots"
     )
-    .setup(QuillApp::demo_ready_snapshot)
+    .setup(OxiApp::demo_ready_snapshot)
     .timing(2000, 3000)
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_ready_snapshot(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         window.defer(cx, show);
     }

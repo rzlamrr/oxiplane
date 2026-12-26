@@ -6,18 +6,18 @@ use super::tests::{
     click, drive, grant, message_box, new_app, node_named, read_tree, settle, turn_on,
 };
 use crate::ui::agent_state::TEST_LOCK;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::apply_custom_bindings;
 use crate::ui::navigation::NavigationAction;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::agent::activity;
-use quill::agent::grants::Scope;
-use quill::agent::ui_driver::bridge::{Target, UiCommand, UiReply};
-use quill::agent::ui_driver::guard;
-use quill::agent::ui_driver::keys::parse_sequence;
+use oxi::agent::activity;
+use oxi::agent::grants::Scope;
+use oxi::agent::ui_driver::bridge::{Target, UiCommand, UiReply};
+use oxi::agent::ui_driver::guard;
+use oxi::agent::ui_driver::keys::parse_sequence;
 
 /// Press `keys` as an agent and return the step's refusals.
-fn press(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, keys: &str) -> Vec<String> {
+fn press(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, keys: &str) -> Vec<String> {
     let chords = parse_sequence(keys).unwrap_or_default();
     match drive(app, vcx, UiCommand::PressKeys { chords }) {
         Ok(UiReply::Done { refusals, .. }) => refusals,
@@ -27,7 +27,7 @@ fn press(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, keys: &str) -> Vec
 
 /// The open chat's message box has the focus, so chords reach the app's
 /// handlers through it as the user's keys do.
-fn focus_message_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn focus_message_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let tree = read_tree(app, vcx);
     let reply = drive(app, vcx, click(Target::Node(message_box(&tree))));
     assert!(matches!(reply, Ok(UiReply::Done { .. })), "{reply:?}");
@@ -35,10 +35,10 @@ fn focus_message_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 
 #[gpui_kit::test]
 fn the_settings_and_lock_chords_open_nothing_for_an_agent(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
-    // The keymap a signed-in Quill runs with: the defaults plus the fixed
+    // The keymap a signed-in Oxiplane runs with: the defaults plus the fixed
     // window and app chords (Cmd/Ctrl+, among them).
     vcx.update(|_, cx| apply_custom_bindings(cx, &[]));
     turn_on();
@@ -65,7 +65,7 @@ fn the_settings_and_lock_chords_open_nothing_for_an_agent(cx: &mut TestAppContex
     );
     assert!(!vcx.update(|_, cx| app.read(cx).settings.open()));
 
-    // Cmd/Ctrl+L with a passcode set: Quill stays unlocked.
+    // Cmd/Ctrl+L with a passcode set: Oxiplane stays unlocked.
     app.update(vcx, |app, _| {
         app.account.passcode.enabled = true;
         app.account.passcode.demo = true;
@@ -95,7 +95,7 @@ fn the_settings_and_lock_chords_open_nothing_for_an_agent(cx: &mut TestAppContex
 
 #[gpui_kit::test]
 fn menu_routes_to_hard_surfaces_refuse_while_injecting(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     settle(vcx);
@@ -118,7 +118,7 @@ fn menu_routes_to_hard_surfaces_refuse_while_injecting(cx: &mut TestAppContext) 
         ] {
             app.navigate(action, window, cx);
         }
-        app.open_settings(Some(quill::settings_catalog::Page::Shortcuts), cx);
+        app.open_settings(Some(oxi::settings_catalog::Page::Shortcuts), cx);
         app.open_account_lifecycle(cx);
         app.open_accounts(cx);
         app.open_passcode(cx);
@@ -159,14 +159,14 @@ fn menu_routes_to_hard_surfaces_refuse_while_injecting(cx: &mut TestAppContext) 
 
 /// "All other chats" on: the driver reaches most of the window.
 fn grant_everything() {
-    let _ = quill::agent::grants::update(&quill::ids::AccountKey::primary(), |g| {
+    let _ = oxi::agent::grants::update(&oxi::ids::AccountKey::primary(), |g| {
         g.all_chats = Some(Scope::Read);
     });
 }
 
 /// A Star reaction on the open chat's last message; returns its id.
-fn add_star_reaction(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> i64 {
-    use quill::telegram::envelope::{
+fn add_star_reaction(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> i64 {
+    use oxi::telegram::envelope::{
         MessageInteractionInfo, MessageReaction, MessageReactions, ReactionType,
     };
     let id = app.update(vcx, |app, cx| {
@@ -201,17 +201,17 @@ fn add_star_reaction(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> i64
     id
 }
 
-fn paid_box_open(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> bool {
+fn paid_box_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
     vcx.update(|_, cx| app.read(cx).paid_reaction.boxed.is_some())
 }
 
-fn dialog_shown(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<&'static str> {
-    vcx.update(|_, cx| crate::ui::shell::QuillShell::open_dialog_name(app.read(cx)))
+fn dialog_shown(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<&'static str> {
+    vcx.update(|_, cx| crate::ui::shell::OxiShell::open_dialog_name(app.read(cx)))
 }
 
 #[gpui_kit::test]
 fn an_opener_without_a_guard_leaves_no_hard_dialog_for_an_agent(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -252,8 +252,8 @@ fn an_opener_without_a_guard_leaves_no_hard_dialog_for_an_agent(cx: &mut TestApp
     app.update_in(vcx, |app, _, cx| {
         app.agent_step(true, |app| {
             app.open_paid_box(
-                quill::ids::ChatId(11),
-                quill::ids::MessageId(message_id),
+                oxi::ids::ChatId(11),
+                oxi::ids::MessageId(message_id),
                 cx,
             );
         });
@@ -267,8 +267,8 @@ fn an_opener_without_a_guard_leaves_no_hard_dialog_for_an_agent(cx: &mut TestApp
     // The user's own right-click opens it.
     app.update(vcx, |app, cx| {
         app.open_paid_box(
-            quill::ids::ChatId(11),
-            quill::ids::MessageId(message_id),
+            oxi::ids::ChatId(11),
+            oxi::ids::MessageId(message_id),
             cx,
         );
     });
@@ -281,7 +281,7 @@ fn an_opener_without_a_guard_leaves_no_hard_dialog_for_an_agent(cx: &mut TestApp
 /// step ran in, not by another window's shell.
 #[gpui_kit::test]
 fn a_blocked_dialog_waits_for_the_shell_of_its_window(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -294,14 +294,14 @@ fn a_blocked_dialog_waits_for_the_shell_of_its_window(cx: &mut TestAppContext) {
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.open_paid_box(
-                quill::ids::ChatId(11),
-                quill::ids::MessageId(message_id),
+                oxi::ids::ChatId(11),
+                oxi::ids::MessageId(message_id),
                 cx,
             );
             crate::ui::agent_driver_surface::block_opened_by_agent(app, &[]);
         });
         // Another window's shell finds nothing of its own.
-        let other = Some(quill::ids::ChatId(99));
+        let other = Some(oxi::ids::ChatId(99));
         let taken =
             crate::ui::agent_driver_surface::take_blocked_closing_layers(&app, other, window, cx);
         assert!(taken.is_empty(), "{taken:?}");
@@ -318,7 +318,7 @@ fn a_blocked_dialog_waits_for_the_shell_of_its_window(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_blocked_entry_ends_with_its_window(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();
@@ -327,11 +327,11 @@ fn a_blocked_entry_ends_with_its_window(cx: &mut TestAppContext) {
     let _presence = activity::connect("Test agent");
     settle(vcx);
     let message_id = add_star_reaction(&app, vcx);
-    let chat = quill::ids::ChatId(11);
+    let chat = oxi::ids::ChatId(11);
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.windows.scope = Some(chat);
-            app.open_paid_box(chat, quill::ids::MessageId(message_id), cx);
+            app.open_paid_box(chat, oxi::ids::MessageId(message_id), cx);
             crate::ui::agent_driver_surface::block_opened_by_agent(app, &[]);
             app.windows.scope = None;
             // The window closes before its next frame.
@@ -354,7 +354,7 @@ fn a_blocked_entry_ends_with_its_window(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn an_agent_neither_switches_accounts_nor_answers_a_call(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     settle(vcx);
@@ -362,7 +362,7 @@ fn an_agent_neither_switches_accounts_nor_answers_a_call(cx: &mut TestAppContext
     guard::set_injecting(true);
     app.update_in(vcx, |app, window, cx| {
         app.answer_background_call(window, cx);
-        app.switch_account(&quill::ids::AccountKey("other".into()), "", window, cx);
+        app.switch_account(&oxi::ids::AccountKey("other".into()), "", window, cx);
     });
     guard::set_injecting(false);
     let refusals = guard::take_refusals();
@@ -374,13 +374,13 @@ fn an_agent_neither_switches_accounts_nor_answers_a_call(cx: &mut TestAppContext
     }
     assert_eq!(
         crate::ui::agent_state::active_account(),
-        quill::ids::AccountKey::primary()
+        oxi::ids::AccountKey::primary()
     );
 }
 
 #[gpui_kit::test]
 fn full_screen_and_zoom_refuse_while_injecting(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     turn_on();

@@ -10,7 +10,7 @@ use replay_common::*;
 #[test]
 fn replay_bot_chat_ungated_with_history() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -34,7 +34,7 @@ fn replay_bot_chat_ungated_with_history() {
     assert!(chat.can_post());
     // Bot detection feeds the lazy `getUserFullInfo` fetch.
     assert_eq!(
-        session.bot_user_id_for_chat(quill::ids::ChatId(21)),
+        session.bot_user_id_for_chat(oxi::ids::ChatId(21)),
         Some(21)
     );
     // History renders bot and own messages.
@@ -49,7 +49,7 @@ fn replay_bot_chat_ungated_with_history() {
 #[test]
 fn replay_bot_info_cached_from_full_info() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -61,10 +61,10 @@ fn replay_bot_info_cached_from_full_info() {
             r#"{"@type":"updateNewChat","chat":{"id":21,"title":"Demo Bot","type":{"@type":"chatTypePrivate","user_id":21},"unread_count":0}}"#,
         ],
     );
-    assert!(session.bot_info_for_chat(quill::ids::ChatId(21)).is_none());
+    assert!(session.bot_info_for_chat(oxi::ids::ChatId(21)).is_none());
     let extra = session.request(
         RequestPurpose::GetUserFullInfo,
-        Some(quill::ids::ChatId(21)),
+        Some(oxi::ids::ChatId(21)),
     );
     apply_all_seq(
         &mut session,
@@ -76,7 +76,7 @@ fn replay_bot_info_cached_from_full_info() {
         )],
     );
     let info = session
-        .bot_info_for_chat(quill::ids::ChatId(21))
+        .bot_info_for_chat(oxi::ids::ChatId(21))
         .expect("bot info cached");
     assert_eq!(info.short_description, "A demo bot");
     assert_eq!(info.description, "CANARY_desc");
@@ -93,7 +93,7 @@ fn replay_bot_info_cached_from_full_info() {
 #[test]
 fn replay_bot_commands_cached_from_get_commands() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -105,7 +105,7 @@ fn replay_bot_commands_cached_from_get_commands() {
             r#"{"@type":"updateNewChat","chat":{"id":21,"title":"Demo Bot","type":{"@type":"chatTypePrivate","user_id":21},"unread_count":0}}"#,
         ],
     );
-    let chat = quill::ids::ChatId(21);
+    let chat = oxi::ids::ChatId(21);
     assert!(session.command_menu_items(chat).is_empty());
 
     // `botInfo` commands first (specific).
@@ -163,7 +163,7 @@ fn replay_bot_commands_cached_from_get_commands() {
 #[test]
 fn replay_bot_commands_error_records_empty_set() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -175,7 +175,7 @@ fn replay_bot_commands_error_records_empty_set() {
             r#"{"@type":"updateNewChat","chat":{"id":21,"title":"Demo Bot","type":{"@type":"chatTypePrivate","user_id":21},"unread_count":0}}"#,
         ],
     );
-    let chat = quill::ids::ChatId(21);
+    let chat = oxi::ids::ChatId(21);
     let cmd_extra = session.request(RequestPurpose::GetCommands, Some(chat));
     apply_all_seq(
         &mut session,
@@ -194,7 +194,7 @@ fn replay_bot_commands_error_records_empty_set() {
 #[test]
 fn replay_bot_info_refreshed_by_update() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -208,7 +208,7 @@ fn replay_bot_info_refreshed_by_update() {
         ],
     );
     let info = session
-        .bot_info_for_chat(quill::ids::ChatId(21))
+        .bot_info_for_chat(oxi::ids::ChatId(21))
         .expect("bot info cached");
     assert_eq!(info.description, "CANARY_refreshed");
     assert_eq!(info.commands.len(), 1);
@@ -222,8 +222,8 @@ fn replay_bot_info_refreshed_by_update() {
             r#"{"@type":"updateUser","user":{"id":21,"first_name":"Demo","type":{"@type":"userTypeRegular"}}}"#,
         ],
     );
-    assert!(session.bot_info_for_chat(quill::ids::ChatId(21)).is_none());
-    assert_eq!(session.bot_user_id_for_chat(quill::ids::ChatId(21)), None);
+    assert!(session.bot_info_for_chat(oxi::ids::ChatId(21)).is_none());
+    assert_eq!(session.bot_user_id_for_chat(oxi::ids::ChatId(21)), None);
 }
 
 /// Phase 3.2: an `updateNewMessage` with real `replyMarkupInlineKeyboard`
@@ -233,9 +233,9 @@ fn replay_bot_info_refreshed_by_update() {
 /// carry the query; unknown button types are kept as disabled placeholders.
 #[test]
 fn replay_inline_keyboard_stored_from_real_json() {
-    use quill::telegram::envelope::{InlineKeyboardButtonType, InlineKeyboardTargetChat};
+    use oxi::telegram::envelope::{InlineKeyboardButtonType, InlineKeyboardTargetChat};
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -252,7 +252,7 @@ fn replay_inline_keyboard_stored_from_real_json() {
         .and_then(|h| h.messages.get(&301))
         .expect("message 301 stored");
     let keyboard = message.reply_markup.as_ref().expect("keyboard stored");
-    let quill::telegram::envelope::ReplyMarkup::InlineKeyboard(keyboard) = keyboard else {
+    let oxi::telegram::envelope::ReplyMarkup::InlineKeyboard(keyboard) = keyboard else {
         panic!("expected inline keyboard");
     };
     assert_eq!(keyboard.rows.len(), 3);
@@ -260,7 +260,7 @@ fn replay_inline_keyboard_stored_from_real_json() {
         InlineKeyboardButtonType::Url { url } => {
             assert_eq!(url, "https://example.com/path");
             // URL dispatch predicate (same gate the UI uses before OS open).
-            assert!(quill::text::openable_http_url(url));
+            assert!(oxi::text::openable_http_url(url));
         }
         other => panic!("{other:?}"),
     }
@@ -289,12 +289,12 @@ fn replay_inline_keyboard_stored_from_real_json() {
 #[test]
 fn replay_callback_query_answer_surfaced() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     let extra = session.request(
         RequestPurpose::GetCallbackQueryAnswer,
-        Some(quill::ids::ChatId(21)),
+        Some(oxi::ids::ChatId(21)),
     );
     apply_all_seq(
         &mut session,
@@ -327,7 +327,7 @@ fn replay_callback_query_answer_surfaced() {
     // Error on the in-flight request → fallback note, no TDLib text echoed.
     let extra = session.request(
         RequestPurpose::GetCallbackQueryAnswer,
-        Some(quill::ids::ChatId(21)),
+        Some(oxi::ids::ChatId(21)),
     );
     apply_all_seq(
         &mut session,
@@ -354,7 +354,7 @@ fn replay_callback_query_answer_surfaced() {
 #[test]
 fn replay_inline_keyboard_mixed_lands_on_history() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -368,7 +368,7 @@ fn replay_inline_keyboard_mixed_lands_on_history() {
             r#"{"@type":"updateNewMessage","message":{"id":301,"chat_id":21,"is_outgoing":false,"reply_markup":{"@type":"replyMarkupInlineKeyboard","rows":[[{"@type":"inlineKeyboardButton","text":"Visit site","icon_custom_emoji_id":0,"style":{"@type":"buttonStylePrimary"},"type":{"@type":"inlineKeyboardButtonTypeUrl","url":"https://example.com"}}],[{"@type":"inlineKeyboardButton","text":"Vote","icon_custom_emoji_id":0,"style":{"@type":"buttonStyleSuccess"},"type":{"@type":"inlineKeyboardButtonTypeCallback","data":"AQID"}},{"@type":"inlineKeyboardButton","text":"Search here","icon_custom_emoji_id":0,"style":{"@type":"buttonStyleDefault"},"type":{"@type":"inlineKeyboardButtonTypeSwitchInline","query":"cats","target_chat":{"@type":"targetChatCurrent"}}},{"@type":"inlineKeyboardButton","text":"Buy now","icon_custom_emoji_id":0,"style":{"@type":"buttonStyleDanger"},"type":{"@type":"inlineKeyboardButtonTypeBuy"}}]],"force_reply":false},"content":{"@type":"messageText","text":{"@type":"formattedText","text":"Pick one","entities":[]}}}}"#,
         ],
     );
-    use quill::telegram::envelope::{
+    use oxi::telegram::envelope::{
         InlineKeyboardButtonStyle, InlineKeyboardButtonType, InlineKeyboardTargetChat, ReplyMarkup,
     };
     let keyboard = session.histories.get(&21).unwrap().messages[&301]
@@ -418,7 +418,7 @@ fn replay_inline_keyboard_mixed_lands_on_history() {
 #[test]
 fn replay_inline_keyboard_hostile_yields_disabled_placeholders() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -431,7 +431,7 @@ fn replay_inline_keyboard_hostile_yields_disabled_placeholders() {
             r#"{"@type":"updateNewMessage","message":{"id":302,"chat_id":21,"is_outgoing":false,"reply_markup":{"@type":"replyMarkupInlineKeyboard","rows":[[{"@type":"inlineKeyboardButton","text":"Mystery","style":{"@type":"buttonStyleFuture"},"type":{"@type":"inlineKeyboardButtonTypeQuantum"}}],[{"@type":"inlineKeyboardButton","text":"No type here"}],"not an array",null],"force_reply":true},"content":{"@type":"messageText","text":{"@type":"formattedText","text":"x","entities":[]}}}}"#,
         ],
     );
-    use quill::telegram::envelope::{
+    use oxi::telegram::envelope::{
         InlineKeyboardButtonStyle, InlineKeyboardButtonType, ReplyMarkup,
     };
     let keyboard = session.histories.get(&21).unwrap().messages[&302]
@@ -464,7 +464,7 @@ fn replay_inline_keyboard_hostile_yields_disabled_placeholders() {
 #[test]
 fn replay_non_inline_markup_ignored() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -483,7 +483,7 @@ fn replay_non_inline_markup_ignored() {
     // above the composer.
     assert!(matches!(
         history.messages[&303].reply_markup,
-        Some(quill::telegram::envelope::ReplyMarkup::ShowKeyboard(_))
+        Some(oxi::telegram::envelope::ReplyMarkup::ShowKeyboard(_))
     ));
     assert!(history.messages[&304].reply_markup.is_none());
 }
@@ -494,7 +494,7 @@ fn replay_non_inline_markup_ignored() {
 #[test]
 fn replay_update_message_edited_replaces_keyboard() {
     let sink = Arc::new(MemorySink::new());
-    let dyn_sink: Arc<dyn quill::diagnostics::DiagnosticSink> = sink.clone();
+    let dyn_sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = sink.clone();
     let mut session = Session::new(AccountKey::primary(), dyn_sink);
     let seq = AtomicU64::new(0);
     apply_all_seq(
@@ -521,7 +521,7 @@ fn replay_update_message_edited_replaces_keyboard() {
             r#"{"@type":"updateMessageEdited","chat_id":21,"message_id":301,"edit_date":1700000001,"reply_markup":{"@type":"replyMarkupInlineKeyboard","rows":[[{"@type":"inlineKeyboardButton","text":"New","icon_custom_emoji_id":0,"style":{"@type":"buttonStyleDanger"},"type":{"@type":"inlineKeyboardButtonTypeCallback","data":"AA=="}}]],"force_reply":false}}"#,
         ],
     );
-    use quill::telegram::envelope::{InlineKeyboardButtonStyle, ReplyMarkup};
+    use oxi::telegram::envelope::{InlineKeyboardButtonStyle, ReplyMarkup};
     let keyboard = session.histories.get(&21).unwrap().messages[&301]
         .reply_markup
         .clone()

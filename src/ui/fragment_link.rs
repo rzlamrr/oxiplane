@@ -4,7 +4,7 @@
 //! (`premium_hub::fragment`).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::os_open::open_link_in;
 use gpui_kit::component::*;
 use gpui_kit::*;
@@ -18,7 +18,7 @@ pub(super) fn text_with_link(
     link: &str,
     after: &str,
     url: String,
-    app: WeakEntity<QuillApp>,
+    app: WeakEntity<OxiApp>,
     cx: &App,
 ) -> InteractiveText {
     let mut text = String::from(before);

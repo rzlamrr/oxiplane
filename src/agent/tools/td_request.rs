@@ -161,7 +161,7 @@ pub fn local_paths(value: &Value, paths: &mut Vec<String>) {
 }
 
 /// The last look before a request goes to TDLib, after every confirmation
-/// and queue wait: no upload comes from Quill's data folder, and each local
+/// and queue wait: no upload comes from Oxiplane's data folder, and each local
 /// path is rewritten to the file it resolves to now, so a link swapped in
 /// after the first check cannot lead somewhere else.
 pub fn pin_uploads(value: &mut Value) -> Result<(), ToolError> {
@@ -175,7 +175,7 @@ pub fn pin_uploads(value: &mut Value) -> Result<(), ToolError> {
             if let Some(key) = key
                 && let Some(Value::String(path)) = fields.get_mut(key)
             {
-                if super::write::send::in_quill_data(std::path::Path::new(path.as_str())) {
+                if super::write::send::in_oxi_data(std::path::Path::new(path.as_str())) {
                     return Err(ToolError::new(format!(
                         "{path} is inside Oxiplane's own data folder (sign-in keys, the agent token, the message cache); agents cannot upload files from there."
                     )));
@@ -298,10 +298,10 @@ mod tests {
         let _ = std::fs::create_dir_all(&root);
         let secret = root.join("pin-secret.key");
         let _ = std::fs::write(&secret, b"k");
-        let outside = std::env::temp_dir().join(format!("quill-pin-{}", std::process::id()));
+        let outside = std::env::temp_dir().join(format!("oxi-pin-{}", std::process::id()));
         let _ = std::fs::remove_file(&outside);
         let _ = std::fs::write(&outside, b"ok");
-        let link = std::env::temp_dir().join(format!("quill-pin-link-{}", std::process::id()));
+        let link = std::env::temp_dir().join(format!("oxi-pin-link-{}", std::process::id()));
         let _ = std::fs::remove_file(&link);
         let request = |path: &std::path::Path| {
             json!({"@type": "sendMessage", "input_message_content": {"document":

@@ -2,16 +2,16 @@
 //! Load more row).
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::state::{
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::state::{
     GROUPS_IN_COMMON_PAGE, InfoPanelTarget, MorePage, ProfileChatsFetch, ProfileChatsKind,
     RequestPurpose, Session,
 };
-use quill::telegram::client::copy_and_parse;
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -22,7 +22,7 @@ register_demos![
         "ready-info-common-groups",
         "screenshot demo — 45 groups in common"
     )
-    .setup(QuillApp::demo_info_common_groups),
+    .setup(OxiApp::demo_info_common_groups),
 ];
 
 const USER: i64 = 22;
@@ -62,7 +62,7 @@ fn apply_common_groups(session: &mut Session, sink: &Arc<MemorySink>, seq: &Atom
     );
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_info_common_groups(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

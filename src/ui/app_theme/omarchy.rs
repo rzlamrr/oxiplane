@@ -3,10 +3,10 @@
 //! nothing is found and nothing is watched.
 #![deny(clippy::indexing_slicing)]
 
-use super::QuillApp;
+use super::OxiApp;
 use gpui_kit::*;
-use quill::app_theme::Palette;
-use quill::app_theme::omarchy::{OmarchyTheme, current_dir, stamp};
+use oxi::app_theme::Palette;
+use oxi::app_theme::omarchy::{OmarchyTheme, current_dir, stamp};
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -101,7 +101,7 @@ impl Omarchy {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Omarchy's palette, looked for on first use.
     pub(super) fn omarchy_palette(&mut self) -> Option<Palette> {
         if matches!(self.preferences.app_theme.omarchy, Omarchy::Unprobed) {
@@ -110,7 +110,7 @@ impl QuillApp {
         self.omarchy_theme().map(|state| state.palette.clone())
     }
 
-    /// The theme Omarchy shows, when Quill runs on Omarchy.
+    /// The theme Omarchy shows, when Oxiplane runs on Omarchy.
     pub(crate) fn omarchy_theme(&self) -> Option<&OmarchyState> {
         self.preferences.app_theme.omarchy.state()
     }
@@ -121,9 +121,9 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Re-read the theme whenever Omarchy's generation stamp changes, only
-    /// while Quill follows it (not in screenshot demos): the watcher starts
+    /// while Oxiplane follows it (not in screenshot demos): the watcher starts
     /// when a found theme is followed and stops when it no longer is.
     pub(crate) fn sync_omarchy_watch(&mut self, cx: &mut Context<Self>) {
         if self.demo_session.is_some() {
@@ -178,7 +178,7 @@ impl QuillApp {
 }
 
 #[cfg(feature = "demo-capture")]
-impl QuillApp {
+impl OxiApp {
     /// Screenshot demos and tests: Omarchy found at `dir`, no watcher.
     pub(crate) fn use_omarchy_dir(&mut self, dir: PathBuf) {
         self.preferences.app_theme.omarchy = Omarchy::probe(Some(dir));
@@ -193,7 +193,7 @@ mod tests {
     /// A stage with a theme in a folder of the test's own: tests run in
     /// parallel, and a shared folder let one see another's files.
     fn found(test: &str) -> Omarchy {
-        let root = quill::scratch::process_dir(&format!("quill-omarchy-{test}"));
+        let root = oxi::scratch::process_dir(&format!("oxi-omarchy-{test}"));
         let theme = root.join("theme");
         let _ = std::fs::create_dir_all(&theme);
         let _ = std::fs::write(

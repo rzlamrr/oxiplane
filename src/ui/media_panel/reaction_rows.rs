@@ -2,7 +2,7 @@
 
 use super::*;
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn render_panel_header_row(
         &self,
         label: SharedString,
@@ -44,7 +44,7 @@ impl QuillApp {
     /// message allows, then (when the chat allows custom emoji) the
     /// installed custom emoji packs. The search filters both.
     pub(super) fn build_reaction_rows(&self, query: &str) -> (Vec<PanelRow>, Vec<PanelSection>) {
-        use quill::state::ReactionChoice;
+        use oxi::state::ReactionChoice;
         let mut rows = Vec::new();
         let mut sections = Vec::new();
         let (Some(session), Some(target)) = (self.session(), self.pickers.media_panel.reaction())
@@ -288,7 +288,7 @@ impl QuillApp {
                 .label(tr(keys::EMOJI_PREMIUM_RESTORE))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.close_media_panel(cx);
-                    this.open_premium_at(quill::premium_hub::PremiumFeature::UniqueReactions, cx);
+                    this.open_premium_at(oxi::premium_hub::PremiumFeature::UniqueReactions, cx);
                 })),
             )
             .into_any_element()
@@ -298,12 +298,12 @@ impl QuillApp {
 /// The emoji matching `query` (variation selectors ignored); `None` with no
 /// query.
 fn matching_emoji(
-    session: &quill::state::Session,
+    session: &oxi::state::Session,
     query: &str,
 ) -> Option<std::collections::HashSet<String>> {
     let strip = |e: &str| e.replace('\u{fe0f}', "");
     (!query.is_empty()).then(|| {
-        quill::emoji_catalog::search(None, query)
+        oxi::emoji_catalog::search(None, query)
             .map(|entry| strip(entry.emoji))
             .chain(
                 session

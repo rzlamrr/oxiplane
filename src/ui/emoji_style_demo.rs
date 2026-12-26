@@ -1,30 +1,30 @@
 //! Screenshot demos of the emoji set style (parity:emoji-set-style): the
 //! "Choose emoji set" box, and a chat whose messages are full of emoji.
-//! With `QUILL_DEMO_EMOJI_PACKS=<builder output>` and
-//! `QUILL_DEMO_EMOJI_SET=twemoji` they draw with that set
+//! With `OXI_DEMO_EMOJI_PACKS=<builder output>` and
+//! `OXI_DEMO_EMOJI_SET=twemoji` they draw with that set
 //! (`emoji_style_ui::demo_install`).
 #![deny(clippy::indexing_slicing)]
 
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::telegram::client::copy_and_parse;
 
 register_demos![
     DemoSpec::chats(
         "ready-emoji-sets",
         "screenshot demo — the Choose emoji set box"
     )
-    .setup(QuillApp::demo_emoji_sets),
+    .setup(OxiApp::demo_emoji_sets),
     DemoSpec::chats(
         "ready-emoji-set-chat",
         "screenshot demo — emoji in messages, reactions and the chat list"
     )
-    .setup(QuillApp::demo_emoji_set_chat),
+    .setup(OxiApp::demo_emoji_set_chat),
 ];
 
 /// Messages with plain emoji: mixed text, a big-emoji message, flags,
@@ -48,7 +48,7 @@ const MESSAGES: [(i64, bool, &str); 4] = [
     ),
 ];
 
-impl QuillApp {
+impl OxiApp {
     fn demo_emoji_sets(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.open_emoji_set_style(cx);
     }

@@ -4,11 +4,11 @@
 //! every client together within one deadline.
 use super::closing::{CloseWait, closed};
 use super::tests::new_app;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::TestAppContext;
-use quill::clock::Instant;
-use quill::connect::{CLOSE_GRACE, Closable, CloseOutcome, QUIT_CLOSE_DEADLINE};
-use quill::ids::AccountKey;
+use oxi::clock::Instant;
+use oxi::connect::{CLOSE_GRACE, Closable, CloseOutcome, QUIT_CLOSE_DEADLINE};
+use oxi::ids::AccountKey;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -70,13 +70,13 @@ impl Fake {
     pub(super) fn close(&self) {
         self.progress.store(CLOSED, Ordering::SeqCst);
         // The reply is an envelope: it pokes the background poll.
-        quill::wake::BACKGROUND_UPDATES.poke();
+        oxi::wake::BACKGROUND_UPDATES.poke();
     }
 
     /// The receive loop dies before Closed arrives.
     pub(super) fn lose(&self) {
         self.progress.store(LOST, Ordering::SeqCst);
-        quill::wake::BACKGROUND_UPDATES.poke();
+        oxi::wake::BACKGROUND_UPDATES.poke();
     }
 
     pub(super) fn boxed(&self) -> Box<dyn Closable> {
@@ -196,7 +196,7 @@ fn switching_to_an_account_waits_for_its_old_client_to_close(cx: &mut TestAppCon
         // The account's client was handed to the closing set by the switch.
         app.background.closing.push(account(1), fake.boxed(), false);
         // What `start_connection` does before it opens the database.
-        QuillApp::spawn_app(cx, async move |this, cx| {
+        OxiApp::spawn_app(cx, async move |this, cx| {
             let safe = closed(&this, &account(1), cx).await;
             opened_in.set(Some(safe));
         })
@@ -217,7 +217,7 @@ fn switching_to_an_account_waits_for_its_old_client_to_close(cx: &mut TestAppCon
     let refused_in = refused.clone();
     app.update_in(&mut vcx, |app, _, cx| {
         app.background.closing.push(account(2), lost.boxed(), false);
-        QuillApp::spawn_app(cx, async move |this, cx| {
+        OxiApp::spawn_app(cx, async move |this, cx| {
             refused_in.set(Some(closed(&this, &account(2), cx).await));
         })
         .detach();
@@ -396,7 +396,7 @@ fn a_preparation_that_ends_settles_the_work_waiting_for_it(cx: &mut TestAppConte
             &token,
             std::path::PathBuf::new(),
             super::deleting_tests::credentials(),
-            Err(quill::connect::ConnectBlocker::StoreError),
+            Err(oxi::connect::ConnectBlocker::StoreError),
             cx,
         );
     });

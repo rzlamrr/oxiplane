@@ -8,9 +8,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
-use quill::state::StoryCardView;
+use oxi::state::StoryCardView;
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn follow_story_tray(&mut self, cx: &mut Context<Self>) {
         let Some((poster, story_id)) = self.stories.viewer.current().map(StoryViewerItem::key)
         else {

@@ -5,14 +5,14 @@
 use super::session_mut;
 use super::style_notices::text_toast;
 use crate::ui::ai_compose_state::ApplyInPlace;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::composer_field::{doc_content, field_doc};
 use gpui_kit::*;
-use quill::ai_compose::{AiBoxError, prefs};
-use quill::composer_doc::ComposerDoc;
-use quill::lang::{keys, tr};
+use oxi::ai_compose::{AiBoxError, prefs};
+use oxi::composer_doc::ComposerDoc;
+use oxi::lang::{keys, tr};
 
-impl QuillApp {
+impl OxiApp {
     /// A rewrite asked by the shortcut is still out: its request is in the
     /// session's table, or it answered and the answer waits in
     /// `apply_answers` for the asking window's upkeep to land it.
@@ -154,7 +154,7 @@ impl QuillApp {
         &mut self,
         asked: &ApplyInPlace,
         text: &str,
-        entities: &[quill::text::TextEntity],
+        entities: &[oxi::text::TextEntity],
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {

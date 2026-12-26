@@ -1,13 +1,13 @@
 //! Notification sound volume per scope (private chats, groups, channels)
 //! and per chat (tdesktop `AddRingtonesVolumeSlider` with
 //! `DefaultRingtonesVolumeController` / `ThreadRingtonesVolumeController`).
-//! Saved per account by `quill::notify_volume`; the playback rule (chat,
+//! Saved per account by `oxi::notify_volume`; the playback rule (chat,
 //! else scope, else the app-wide volume) is `Session::notification_volume_override`.
 
 use super::*;
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
-use quill::lang::{keys, tr};
-use quill::notify::NotificationSoundKind;
+use oxi::lang::{keys, tr};
+use oxi::notify::NotificationSoundKind;
 
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
@@ -21,11 +21,11 @@ pub(in crate::ui) enum VolumeTarget {
     Chat(ChatId),
 }
 
-fn new_slider(percent: u8, cx: &mut Context<QuillApp>) -> Entity<SliderState> {
+fn new_slider(percent: u8, cx: &mut Context<OxiApp>) -> Entity<SliderState> {
     cx.new(|_| {
         SliderState::new()
-            .min(f32::from(quill::notify_volume::MIN_PERCENT))
-            .max(f32::from(quill::notify_volume::MAX_PERCENT))
+            .min(f32::from(oxi::notify_volume::MIN_PERCENT))
+            .max(f32::from(oxi::notify_volume::MAX_PERCENT))
             .step(1.0)
             .default_value(f32::from(percent))
     })
@@ -33,20 +33,20 @@ fn new_slider(percent: u8, cx: &mut Context<QuillApp>) -> Entity<SliderState> {
 
 fn percent_from_slider(value: f32) -> u8 {
     value.round().clamp(
-        f32::from(quill::notify_volume::MIN_PERCENT),
-        f32::from(quill::notify_volume::MAX_PERCENT),
+        f32::from(oxi::notify_volume::MIN_PERCENT),
+        f32::from(oxi::notify_volume::MAX_PERCENT),
     ) as u8
 }
 
-impl QuillApp {
+impl OxiApp {
     fn volume_account(&self) -> Option<String> {
         self.session().map(|session| session.account.0.clone())
     }
 
     /// The saved volumes of the account on screen.
-    pub(in crate::ui) fn account_volumes(&self) -> quill::notify_volume::AccountVolumes {
+    pub(in crate::ui) fn account_volumes(&self) -> oxi::notify_volume::AccountVolumes {
         self.volume_account()
-            .map(|account| quill::notify_volume::account(&account))
+            .map(|account| oxi::notify_volume::account(&account))
             .unwrap_or_default()
     }
 
@@ -113,12 +113,12 @@ impl QuillApp {
     ) {
         let (SliderEvent::Change(value) | SliderEvent::Release(value)) = event;
         let percent = percent_from_slider(value.end());
-        quill::notify_volume::update_memory(account, |volumes| match target {
+        oxi::notify_volume::update_memory(account, |volumes| match target {
             VolumeTarget::Scope(scope) => volumes.set_scope(scope, percent),
             VolumeTarget::Chat(chat) => volumes.set_chat(chat, percent),
         });
         if matches!(event, SliderEvent::Release(_)) {
-            quill::notify_volume::persist();
+            oxi::notify_volume::persist();
             if self.volume_account().as_deref() == Some(account) {
                 self.play_volume_sample(target, percent);
             }
@@ -145,7 +145,7 @@ impl QuillApp {
                 Some(chat) if !chat.notification_settings.use_default_sound => {
                     chat.notification_settings.sound_id
                 }
-                Some(chat) => scope_sound(quill::state::scope_for_chat_kind(&chat.kind)),
+                Some(chat) => scope_sound(oxi::state::scope_for_chat_kind(&chat.kind)),
                 None => -1,
             },
         };
@@ -230,7 +230,7 @@ fn volume_row(
     title: &str,
     percent: u8,
     slider: &Entity<SliderState>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     div()
         .id(format!("{id}-row"))

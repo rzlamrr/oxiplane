@@ -4,9 +4,9 @@ use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::status_note::StatusNote;
 use crate::ui::surface_reveal::{self, PinnedShown};
-use quill::ids::AccountChat;
-use quill::ids::TopicId;
-use quill::lang::{keys, tr, tr_with};
+use oxi::ids::AccountChat;
+use oxi::ids::TopicId;
+use oxi::lang::{keys, tr, tr_with};
 
 /// `st::msgReplyBarSkip`: how far the swapped text slides.
 const PINNED_SWAP_SHIFT: f32 = 10.;
@@ -30,7 +30,7 @@ fn pinned_bar_lines_block(title: String, preview: String, line_height: Option<f3
         ))
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(in crate::ui) fn unpin_from_banner(
         &mut self,
         chat_id: ChatId,
@@ -321,7 +321,7 @@ fn pinned_bar_close_button(
     chat_id: ChatId,
     message_id: MessageId,
     newest: MessageId,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     Button::new("pinned-bar-close")
         .icon(gpui_kit::assets::IconName::X)
@@ -360,7 +360,7 @@ fn pinned_bar_close_button(
 
 /// The pinned bar's list button when several messages are pinned: opens the
 /// full-pane Pinned Messages view (Telegram Desktop `HistoryView::PinnedSection`).
-fn pinned_bar_list_button(open: bool, chat_id: ChatId, cx: &mut Context<QuillApp>) -> AnyElement {
+fn pinned_bar_list_button(open: bool, chat_id: ChatId, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("pinned-bar-list")
         .icon(gpui_kit::assets::IconName::List)
         .ghost()

@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 /// The backend for this file: a still first picture in screenshot
 /// captures; on macOS AVPlayer, and FFmpeg for a video it can't decode
-/// (`system_first`; FFmpeg alone with `QUILL_VIDEO_BACKEND=ffmpeg`); the
+/// (`system_first`; FFmpeg alone with `OXI_VIDEO_BACKEND=ffmpeg`); the
 /// FFmpeg shim elsewhere.
 pub(super) fn open_backend(path: &Path, purpose: Purpose) -> Result<Box<dyn Backend>, PlayerError> {
     #[cfg(test)]
@@ -16,11 +16,11 @@ pub(super) fn open_backend(path: &Path, purpose: Purpose) -> Result<Box<dyn Back
     }
     // Only capture builds render a still (a blocking decode of up to two
     // seconds); the variable means nothing to other builds.
-    // `QUILL_DEMO_REAL_PLAYER=1` keeps the real backend in a capture, for
+    // `OXI_DEMO_REAL_PLAYER=1` keeps the real backend in a capture, for
     // playback and seek paths a still cannot exercise.
     #[cfg(feature = "demo-capture")]
-    if std::env::var_os("QUILL_DEMO_CAPTURE").is_some()
-        && std::env::var_os("QUILL_DEMO_REAL_PLAYER").is_none()
+    if std::env::var_os("OXI_DEMO_CAPTURE").is_some()
+        && std::env::var_os("OXI_DEMO_REAL_PLAYER").is_none()
     {
         return super::backend_still::StillBackend::open(path)
             .map(|b| Box::new(b) as Box<dyn Backend>);
@@ -37,7 +37,7 @@ pub(super) fn open_backend(path: &Path, purpose: Purpose) -> Result<Box<dyn Back
 }
 
 pub(super) fn open_stream_backend(
-    stream: Arc<quill::video_stream::StreamBuffer>,
+    stream: Arc<oxi::video_stream::StreamBuffer>,
     purpose: Purpose,
 ) -> Result<Box<dyn Backend>, PlayerError> {
     #[cfg(test)]
@@ -45,8 +45,8 @@ pub(super) fn open_stream_backend(
         return Ok(backend);
     }
     #[cfg(feature = "demo-capture")]
-    if std::env::var_os("QUILL_DEMO_CAPTURE").is_some()
-        && std::env::var_os("QUILL_DEMO_REAL_PLAYER").is_none()
+    if std::env::var_os("OXI_DEMO_CAPTURE").is_some()
+        && std::env::var_os("OXI_DEMO_REAL_PLAYER").is_none()
     {
         return super::backend_still::StillBackend::open_stream(stream)
             .map(|b| Box::new(b) as Box<dyn Backend>);
@@ -107,7 +107,7 @@ pub(crate) fn plays_gif_files() -> bool {
     if cfg!(target_os = "macos") {
         return backend_ffmpeg::preferred_on_macos();
     }
-    gif_player_from(quill::video_decode::available_now())
+    gif_player_from(oxi::video_decode::available_now())
 }
 
 /// Only a finished load: a GIF opened while the shim still loads plays in

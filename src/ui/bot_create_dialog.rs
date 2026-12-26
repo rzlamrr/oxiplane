@@ -1,22 +1,22 @@
 //! "Create Bot" (Telegram Desktop `boxes/peers/create_managed_bot_box.cpp`),
 //! reached from a `tg://newbot?manager=&username=&name=` link: a name, a
 //! username that always ends with "bot", a live availability check, then
-//! `createBot` managed by the bot in the link. Rules: `quill::owned_bots`.
+//! `createBot` managed by the bot in the link. Rules: `oxi::owned_bots`.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::owned_bots::{self, NAME_MAX, UsernameProblem};
-use quill::state::{DeepLinkAction, ManagedBotShare};
-use quill::telegram::envelope::{RequestManagedBotSpec, UsernameCheckResult};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::owned_bots::{self, NAME_MAX, UsernameProblem};
+use oxi::state::{DeepLinkAction, ManagedBotShare};
+use oxi::telegram::envelope::{RequestManagedBotSpec, UsernameCheckResult};
 use std::time::Duration;
 
 /// Wait after the last keystroke before asking the server.
@@ -45,12 +45,12 @@ enum UsernameCheck {
     Waiting { _timer: Task<()> },
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A managed-bot link resolved to the manager's chat: open the dialog,
     /// or say why not (tdesktop `lng_create_bot_no_manage`).
     pub(super) fn run_managed_bot_link(
         &mut self,
-        chat_id: quill::ids::ChatId,
+        chat_id: oxi::ids::ChatId,
         action: &DeepLinkAction,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -346,13 +346,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_bot_create_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::BotCreate, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::BotCreate, |this, _, cx| {
                 this.close_bot_create(cx);
             });
         app.update(cx, |this, cx| {
@@ -507,7 +507,7 @@ crate::ui::shell::register_dialogs! {
     BotCreate => DialogSpec::new(
         5430,
         |app| app.dialogs.bot_create_dialog.is_some(),
-        QuillApp::build_bot_create_dialog,
+        OxiApp::build_bot_create_dialog,
     )
     .close(|app, _, cx| app.close_bot_create(cx)),
 }

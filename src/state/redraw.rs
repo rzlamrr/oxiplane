@@ -4,7 +4,7 @@
 //! of updates that change nothing the user looks at, or only a row of the
 //! chat list: contacts going online and offline, people typing in other
 //! chats, unread totals (the tray reads those), messages in chats that
-//! are not open. A full Quill redraw costs a few milliseconds (the whole
+//! are not open. A full Oxiplane redraw costs a few milliseconds (the whole
 //! window is laid out and painted again), so redrawing for each of them
 //! kept an idle window at 6–8% CPU.
 //!
@@ -272,7 +272,7 @@ fn interaction_need(session: &Session, chat_id: ChatId, message_id: MessageId) -
 /// row, so only one on screen redraws at once. Other automatic downloads
 /// (avatars, thumbnails, stickers) draw nothing while in flight, so their
 /// progress redraws in batches; the update that completes one redraws at
-/// once, as the picture appears wherever it is shown. A file Quill is not
+/// once, as the picture appears wherever it is shown. A file Oxiplane is not
 /// downloading at all (an upload, a generated file) redraws at once.
 fn file_need(session: &Session, file: &ParsedFile) -> RedrawNeed {
     let id = file.id.0;

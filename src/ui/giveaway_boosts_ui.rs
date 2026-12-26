@@ -3,16 +3,16 @@
 //! `info/channel_statistics/boosts/info_boosts_inner_widget.cpp`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::giveaway_create_ui::prepaid_summary;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::telegram::envelope::ChatKind;
 
-impl QuillApp {
+impl OxiApp {
     /// Retry on a boost status that did not arrive.
     fn retry_boost_status(&mut self, chat_id: ChatId, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut() {
@@ -54,7 +54,7 @@ impl QuillApp {
             .groups
             .boost_status_fetch(chat_id.0)
             .is_some_and(|fetch| fetch.shows_loading());
-        let multiplier = quill::giveaway::BOOSTS_PER_PREMIUM;
+        let multiplier = oxi::giveaway::BOOSTS_PER_PREMIUM;
         let mut section = div().flex().flex_col().gap_1().pt_2().child(
             Button::new("boosts-get-via-gifts")
                 .label(tr(keys::BOOSTS_GET_BOOSTS))

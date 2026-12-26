@@ -99,7 +99,7 @@ fn peak_ignores_negative_and_non_finite_values() {
 fn cut_copies(name: &str) -> Vec<(usize, PathBuf)> {
     let bytes = std::fs::read(fixture(name)).unwrap();
     let len = bytes.len();
-    let dir = quill::scratch::process_dir("quill-cut-hdr");
+    let dir = oxi::scratch::process_dir("oxi-cut-hdr");
     std::fs::create_dir_all(&dir).unwrap();
     [len / 4, len / 2, len * 3 / 4, len * 95 / 100]
         .into_iter()

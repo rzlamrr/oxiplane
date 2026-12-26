@@ -25,7 +25,7 @@ static NSString *loginQR(VNDetectBarcodesRequest *request) {
 
 @implementation Scanner
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
-    self.queue = dispatch_queue_create("org.shinycake.quill.qr-camera", DISPATCH_QUEUE_SERIAL);
+    self.queue = dispatch_queue_create("id.my.rzlamrr.oxi.qr-camera", DISPATCH_QUEUE_SERIAL);
     self.window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 640, 460)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable
         backing:NSBackingStoreBuffered defer:NO];

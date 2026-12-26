@@ -4,9 +4,9 @@ use super::{
     Contact, Lander, Live, Presence, PresenceChange, Showing, WidgetEntry, prune_hidden, ticks,
     write_pending,
 };
-use quill::ids::ChatId;
-use quill::message_widget::WidgetKey;
-use quill::message_widget::storage::Stored;
+use oxi::ids::ChatId;
+use oxi::message_widget::WidgetKey;
+use oxi::message_widget::storage::Stored;
 use std::collections::HashMap;
 
 const MAIN: Option<ChatId> = None;
@@ -91,7 +91,7 @@ fn a_failed_storage_write_stays_pending_until_one_takes() {
 fn key(n: i64) -> WidgetKey {
     WidgetKey::Message {
         chat_id: ChatId(1),
-        message_id: quill::ids::MessageId(n),
+        message_id: oxi::ids::MessageId(n),
     }
 }
 
@@ -217,14 +217,14 @@ fn new_content_replaces_what_was_bound_to_the_old() {
     };
     let mut entry = entry();
     entry.identity = Some(identity("old"));
-    entry.lifecycle = quill::message_widget::Lifecycle::Stopped {
+    entry.lifecycle = oxi::message_widget::Lifecycle::Stopped {
         reason: "cpu".into(),
         streak: 2,
     };
     entry.polled = Some("{}".into());
     entry.poll = super::Poll::Asking {
-        request: quill::ids::RequestId(1),
-        asked: quill::clock::Instant::now(),
+        request: oxi::ids::RequestId(1),
+        asked: oxi::clock::Instant::now(),
     };
     entry.replace_content(identity("new"), 150.0);
     assert_eq!(
@@ -236,7 +236,7 @@ fn new_content_replaces_what_was_bound_to_the_old() {
     assert_eq!(entry.height, 150.0);
     assert!(matches!(
         entry.lifecycle,
-        quill::message_widget::Lifecycle::Idle
+        oxi::message_widget::Lifecycle::Idle
     ));
     assert_eq!(entry.lifecycle.streak(), 0);
     assert_eq!(entry.poll, super::Poll::Off);

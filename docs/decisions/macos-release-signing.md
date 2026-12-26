@@ -1,10 +1,10 @@
 # Signing macOS releases with a stable identity
 
-Idan reported on 2026-10-24 that after every update macOS asks for the login keychain password: "Quill wants to use your confidential information stored in 'org.shinycake.quill' in your keychain".
+Idan reported on 2026-10-24 that after every update macOS asks for the login keychain password: "Quill wants to use your confidential information stored in 'id.my.rzlamrr.oxi' in your keychain".
 
 ## Why it prompts
 
-The TDLib database key is a generic password in the login keychain (`org.shinycake.quill` / `db-key:<account>`, `src/platform.rs`). A legacy keychain item carries a partition list, and since macOS 10.12 an app outside that list gets the password prompt even when its ACL entry allows it. The partition ID comes from the code signature:
+The TDLib database key is a generic password in the login keychain (`id.my.rzlamrr.oxi` / `db-key:<account>`, `src/platform.rs`). A legacy keychain item carries a partition list, and since macOS 10.12 an app outside that list gets the password prompt even when its ACL entry allows it. The partition ID comes from the code signature:
 
 - Apple-issued certificate: `teamid:<TEAM>`, the same for every build.
 - Ad-hoc or self-signed: `cdhash:<hash>`, new for every build.
@@ -16,7 +16,7 @@ GitHub releases were ad-hoc signed (`package-macos.yml`), so each update had a n
 Release builds are signed with the owner's Apple Development identity (team `72D8U72V55`) when the `MACOS_SIGNING_P12` and `MACOS_SIGNING_P12_PASSWORD` repository secrets are set. `package-macos.yml` imports the PKCS#12 into a throwaway keychain, adds Apple's WWDR G3 intermediate so codesign embeds the full chain, and passes the certificate's SHA-1 to `scripts/macos-package-smoke.sh` as `QUILL_CODESIGN_IDENTITY`. The script timestamps certificate signatures so they stay valid after the certificate expires. The build checks that the bundle carries a `TeamIdentifier`. Without the secret, release builds stay ad-hoc and the workflow warns; CI builds stay ad-hoc silently.
 
 - The partition becomes `teamid:72D8U72V55` for every release, so users approve once and never again. The owner's item already lists that team, so the owner gets no further prompt at all.
-- The updater accepts the switch: an ad-hoc running copy installs any strictly valid bundle matching the release digest (`codesign::judge`). From then on the running copy is certificate-signed, and a staged bundle must satisfy its designated requirement (`identifier "org.shinycake.quill" and anchor apple generic and certificate leaf[subject.CN] = "Apple Development: …" and certificate 1[field.1.2.840.113635.100.6.2.1]`). A renewed certificate keeps the same common name and team, so renewals keep updating. An ad-hoc release published after signed ones would be refused as "signed differently", so the secret must stay set.
+- The updater accepts the switch: an ad-hoc running copy installs any strictly valid bundle matching the release digest (`codesign::judge`). From then on the running copy is certificate-signed, and a staged bundle must satisfy its designated requirement (`identifier "id.my.rzlamrr.oxi" and anchor apple generic and certificate leaf[subject.CN] = "Apple Development: …" and certificate 1[field.1.2.840.113635.100.6.2.1]`). A renewed certificate keeps the same common name and team, so renewals keep updating. An ad-hoc release published after signed ones would be refused as "signed differently", so the secret must stay set.
 - Gatekeeper treats an un-notarized Apple Development signature like an ad-hoc one; the install paths in `macos-install-without-notarization.md` are unchanged.
 - The certificate's common name, which includes the owner's Apple ID email, is visible in the signature (`codesign -dv`).
 

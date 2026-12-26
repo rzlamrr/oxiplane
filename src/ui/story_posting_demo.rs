@@ -1,6 +1,6 @@
 //! Screenshot demo of story posting (`story_posting.rs`,
 //! `story_upload_strip.rs`): the README showcase list with the user's own
-//! story first in the strip. `QUILL_DEMO_STORY_POSTING` picks the scene:
+//! story first in the strip. `OXI_DEMO_STORY_POSTING` picks the scene:
 //!
 //! - `upload` (the default): the own story on its way at 62%, and a red
 //!   ring on a channel whose post failed;
@@ -12,16 +12,16 @@
 //! - `empty`: no stories at all, so Add Story sits by the search field.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::demo::{demo_file_json, demo_media_allowlist};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::showcase_demo as sc;
 use gpui_kit::*;
-use quill::diagnostics::DiagnosticSink;
-use quill::ids::ChatId;
-use quill::state::{RequestPurpose, Session};
-use quill::story_drafts::{DraftInput, DraftMedia, StoryDrafts, store_media};
-use quill::telegram::client::copy_and_parse;
+use oxi::diagnostics::DiagnosticSink;
+use oxi::ids::ChatId;
+use oxi::state::{RequestPurpose, Session};
+use oxi::story_drafts::{DraftInput, DraftMedia, StoryDrafts, store_media};
+use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -30,7 +30,7 @@ register_demos![
         "ready-story-posting",
         "screenshot demo — own story first in the strip, uploads, drafts and Add Story"
     )
-    .setup(QuillApp::demo_story_posting)
+    .setup(OxiApp::demo_story_posting)
     .timing(2500, 3500),
 ];
 
@@ -134,10 +134,10 @@ fn add_upload(
 /// Two saved drafts of the user's own stories, in a folder of the demo's.
 fn demo_drafts() -> StoryDrafts {
     let folder =
-        std::env::temp_dir().join(format!("quill-demo-story-drafts-{}", std::process::id()));
+        std::env::temp_dir().join(format!("oxi-demo-story-drafts-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     let mut drafts = StoryDrafts::empty(folder);
-    let now = quill::local_time::now_unix();
+    let now = oxi::local_time::now_unix();
     for (index, (file, caption, age)) in [
         // Oldest first: each save goes to the top, as in use.
         ("showcase/p5.jpg", "", 26 * 3600),
@@ -169,9 +169,9 @@ fn demo_drafts() -> StoryDrafts {
     drafts
 }
 
-impl QuillApp {
+impl OxiApp {
     fn demo_story_posting(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let scene = std::env::var("QUILL_DEMO_STORY_POSTING").unwrap_or_default();
+        let scene = std::env::var("OXI_DEMO_STORY_POSTING").unwrap_or_default();
         let sink: Arc<dyn DiagnosticSink> = self.demo_ui.sink.clone();
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);

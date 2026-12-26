@@ -3,7 +3,7 @@
 //! id>` with the `fido.cable` subprotocol, binary messages both ways.
 //!
 //! TLS is rustls with the ring provider and the webpki roots (what ureq
-//! already uses in Quill); the websocket is tungstenite over that stream.
+//! already uses in Oxiplane); the websocket is tungstenite over that stream.
 //! The socket reads with a short timeout so the worker can notice Cancel
 //! and the ceremony's deadline between reads.
 #![deny(clippy::indexing_slicing)]
@@ -32,7 +32,7 @@ use tungstenite::{Message, WebSocket};
 
 /// The websocket subprotocol of caBLE tunnels.
 pub const SUBPROTOCOL: &str = "fido.cable";
-/// The largest message Quill takes (tdesktop `kMaxFramePayload`).
+/// The largest message Oxiplane takes (tdesktop `kMaxFramePayload`).
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_MESSAGE: usize = 4 * 1024 * 1024;
 /// How long one read waits before the worker looks at Cancel again.

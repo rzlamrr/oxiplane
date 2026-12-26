@@ -27,7 +27,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use quill::connect::SoundResolution;
+use oxi::connect::SoundResolution;
 use rodio::buffer::SamplesBuffer;
 use rodio::{Decoder, Source};
 
@@ -188,7 +188,7 @@ pub(super) fn share_output_with_video(output: &SharedOutput) {
 }
 
 /// A video's soundtrack from the in-process decoder
-/// (`quill::video_decode::AudioTap`), on the shared output and stretched to
+/// (`oxi::video_decode::AudioTap`), on the shared output and stretched to
 /// the playback speed without changing pitch. The decoder's player keeps
 /// time from what this pulls, so pausing it pauses the picture too.
 pub(super) struct StreamSound {
@@ -202,7 +202,7 @@ impl StreamSound {
     /// `None` when there is no output device (the tap is dropped, and the
     /// video falls back to its wall clock).
     pub(super) fn start(
-        tap: quill::video_decode::AudioTap,
+        tap: oxi::video_decode::AudioTap,
         volume: f32,
         speed: f64,
         playing: bool,
@@ -314,7 +314,7 @@ impl Drop for StreamSound {
 
 /// The decoder's sound as a rodio source: endless (silence while the
 /// decoder catches up or after the end), seeking is the decoder's job.
-struct TapSource(quill::video_decode::AudioTap);
+struct TapSource(oxi::video_decode::AudioTap);
 
 impl Iterator for TapSource {
     type Item = f32;
@@ -389,7 +389,7 @@ impl NotificationSounds {
     }
 
     /// Like [`Self::play`], with a per-chat or per-scope volume percent
-    /// that replaces the app-wide one (`quill::notify_volume`).
+    /// that replaces the app-wide one (`oxi::notify_volume`).
     pub(super) fn play_at(&mut self, sound: NotificationSound, volume_percent: Option<u8>) {
         if let Some(old) = self.player.take() {
             old.stop();
@@ -399,9 +399,9 @@ impl NotificationSounds {
         };
         let player = outlet.player();
         // Settings > Notifications volume (tdesktop `notificationsVolume`).
-        player.set_volume(quill::notify_volume::resolve_gain(
+        player.set_volume(oxi::notify_volume::resolve_gain(
             volume_percent,
-            quill::notify_prefs::current().gain(),
+            oxi::notify_prefs::current().gain(),
         ));
         let source: Option<Box<dyn Source + Send>> = match &sound {
             NotificationSound::File(path) => open_source(path, &SharedSpeed::new(1.0)).ok(),
@@ -431,7 +431,7 @@ mod tests {
         Codec, NotificationSound, SharedOutput, StreamSound, choose_codec, format_hint,
         notification_sound, open_source, share_output_with_video,
     };
-    use quill::connect::SoundResolution;
+    use oxi::connect::SoundResolution;
     use rodio::Source;
     use rodio::buffer::SamplesBuffer;
     use std::num::NonZero;
@@ -477,7 +477,7 @@ mod tests {
     }
 
     fn scratch(name: &str, bytes: &[u8]) -> std::path::PathBuf {
-        let dir = quill::scratch::process_dir("quill-audio-test");
+        let dir = oxi::scratch::process_dir("oxi-audio-test");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(name);
         std::fs::write(&path, bytes).unwrap();

@@ -1,31 +1,31 @@
 //! The gallery's search field: what the panel shows for a query, and that
 //! leaving the tab empties both (needs the `demo-capture` feature for
 //! gpui-kit's test support).
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::component::input::InputEvent;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::state::{SharedMediaTab, SharedMediaTabStatus};
+use oxi::state::{SharedMediaTab, SharedMediaTabStatus};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-shared-media-search")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -41,14 +41,14 @@ fn frame(vcx: &mut VisualTestContext) {
     vcx.update(|window, cx| window.render_frame(cx));
 }
 
-fn seed(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn seed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update_in(vcx, |app, window, cx| {
         app.demo_shared_media_search(window, cx);
     });
     frame(vcx);
 }
 
-fn type_into_field(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &'static str) {
+fn type_into_field(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, text: &'static str) {
     app.update_in(vcx, |app, window, cx| {
         if let Some(input) = app.media_search.input() {
             input.update(cx, |input, cx| input.set_value(text, window, cx));
@@ -60,7 +60,7 @@ fn type_into_field(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, text: &'
     frame(vcx);
 }
 
-fn query(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn query(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, _| {
         app.session()
             .map(|s| s.media.shared_media.active_query().to_string())
@@ -68,7 +68,7 @@ fn query(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
     })
 }
 
-fn field_text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn field_text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| {
         app.media_search
             .input()
@@ -161,7 +161,7 @@ fn a_tab_without_search_has_no_field_and_the_text_is_dropped(cx: &mut TestAppCon
     assert_eq!(field_text(&app, vcx), "");
 }
 
-fn change_tab_in_state(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, tab: SharedMediaTab) {
+fn change_tab_in_state(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, tab: SharedMediaTab) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.media.shared_media.select_tab_dropping_search(tab);
@@ -218,7 +218,7 @@ fn typing_focus_moves_to_the_new_field_when_the_tab_changes(cx: &mut TestAppCont
     assert!(focused, "the cursor follows the user to the new field");
 }
 
-fn set_links_count(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, count: i32) {
+fn set_links_count(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, count: i32) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_mut()
             && let Some(chat) = session.open_chat_id()
@@ -226,7 +226,7 @@ fn set_links_count(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, count: i
             session
                 .media
                 .chat_media_counts
-                .entry((chat.0, quill::ids::TopicId::None))
+                .entry((chat.0, oxi::ids::TopicId::None))
                 .or_default()
                 .insert(4, count);
         }

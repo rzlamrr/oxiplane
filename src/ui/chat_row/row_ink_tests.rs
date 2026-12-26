@@ -4,8 +4,8 @@ use crate::ui::chat_row::selected_secondary_fg;
 use crate::ui::chat_theme::accent;
 use gpui_kit::component::theme::ThemeColor;
 use gpui_kit::{Hsla, Rgba, hsla};
-use quill::app_theme::BuiltinTheme;
-use quill::layout_style::SelectedRow;
+use oxi::app_theme::BuiltinTheme;
+use oxi::layout_style::SelectedRow;
 
 fn lum(c: Hsla) -> f32 {
     let c = Rgba::from(c);
@@ -33,7 +33,7 @@ fn over(top: Hsla, under: Hsla) -> Hsla {
 }
 
 fn ratio(fg: Hsla, bg: Hsla) -> f32 {
-    quill::layout_style::contrast_ratio(lum(over(fg, bg)), lum(bg))
+    oxi::layout_style::contrast_ratio(lum(over(fg, bg)), lum(bg))
 }
 
 /// Every built-in theme in every one of its accents.

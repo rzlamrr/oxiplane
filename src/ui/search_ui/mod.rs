@@ -4,7 +4,7 @@
 /// A search-row preview is one elided line, like tdesktop's dialog rows:
 /// every line break (and other control whitespace) becomes a space. GPUI
 /// lays a literal `\n` out as a second line even under `truncate()`. What
-/// message text drops before shaping goes too (`quill::display_text`), so a
+/// message text drops before shaping goes too (`oxi::display_text`), so a
 /// highlight is found in the text that is drawn.
 pub(super) fn one_line_preview(text: &str) -> String {
     let spaced: String = text
@@ -17,10 +17,10 @@ pub(super) fn one_line_preview(text: &str) -> String {
             }
         })
         .collect();
-    quill::display_text::filtered(&spaced).into_owned()
+    oxi::display_text::filtered(&spaced).into_owned()
 }
 
-use super::app::{PaneMode, QuillApp};
+use super::app::{PaneMode, OxiApp};
 use super::pressable::PressableDiv;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
@@ -30,20 +30,20 @@ use gpui_kit::component::menu::ContextMenuExt as _;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::connect::{ChatSearchQueryOutcome, SEARCH_DEBOUNCE, SearchQueryOutcome};
-use quill::density::DensityMetrics;
-use quill::diagnostics::{DiagnosticSink, MemorySink};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr};
-use quill::search_filters::{
+use oxi::connect::{ChatSearchQueryOutcome, SEARCH_DEBOUNCE, SearchQueryOutcome};
+use oxi::density::DensityMetrics;
+use oxi::diagnostics::{DiagnosticSink, MemorySink};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr};
+use oxi::search_filters::{
     SearchChatType, SearchDateRange, SearchMediaKind, SearchScope, tag_query,
 };
-use quill::search_tabs::SearchTab;
-use quill::state::{
+use oxi::search_tabs::SearchTab;
+use oxi::state::{
     ChatSearchJump, FromPicker, RequestPurpose, SearchConfirm, SearchStateView, Session,
 };
-use quill::telegram::client::copy_and_parse;
-use quill::telegram::envelope::MessageSender;
+use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::MessageSender;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 /// A search hit's element id. Message ids are per chat in supergroups and
@@ -69,13 +69,13 @@ pub(super) fn search_result_row(
     saved: bool,
     corners: Pixels,
     m: &DensityMetrics,
-    cx: &mut Context<QuillApp>,
-    on_pick: impl Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>) + 'static,
+    cx: &mut Context<OxiApp>,
+    on_pick: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
 ) -> gpui_kit::Stateful<Div> {
     let preview = one_line_preview(&preview);
     let stamp = date.filter(|date| *date > 0).map(|date| {
-        let now = quill::local_time::civil_local(quill::local_time::now_unix());
-        quill::local_time::chat_list_stamp(&quill::local_time::civil_local(i64::from(date)), &now)
+        let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
+        oxi::local_time::chat_list_stamp(&oxi::local_time::civil_local(i64::from(date)), &now)
     });
     let highlights: Vec<(std::ops::Range<usize>, HighlightStyle)> = match_ranges(&preview, query)
         .into_iter()
@@ -154,12 +154,12 @@ fn chat_search_hit_row(
     date: i32,
     query: &str,
     selected: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement {
     let preview = one_line_preview(&preview);
     let stamp = (date > 0).then(|| {
-        let now = quill::local_time::civil_local(quill::local_time::now_unix());
-        quill::local_time::chat_list_stamp(&quill::local_time::civil_local(i64::from(date)), &now)
+        let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
+        oxi::local_time::chat_list_stamp(&oxi::local_time::civil_local(i64::from(date)), &now)
     });
     let highlights: Vec<(std::ops::Range<usize>, HighlightStyle)> = match_ranges(&preview, query)
         .into_iter()
@@ -329,7 +329,7 @@ pub(super) fn apply_ready_search_in_chat(
     let _ = session.begin_chat_search_jump(MessageId(101));
 }
 
-impl QuillApp {
+impl OxiApp {
     pub(super) fn search_is_open(&self) -> bool {
         self.session()
             .is_some_and(|session| session.search.search.is_open())
@@ -504,7 +504,7 @@ impl QuillApp {
             Some(SearchConfirm::ClearRecents) => self.clear_search_recents(cx),
             Some(SearchConfirm::DisableTopChats) => self.set_top_chats_disabled(true, cx),
             Some(SearchConfirm::PaidPostSearch { query, price }) => {
-                if quill::agent::ui_driver::guard::refuse_if_injecting(
+                if oxi::agent::ui_driver::guard::refuse_if_injecting(
                     "pay for a public post search",
                 ) {
                     return;
@@ -931,7 +931,7 @@ impl QuillApp {
 
     pub(super) fn set_search_filters(
         &mut self,
-        filters: quill::search_filters::GlobalSearchFilters,
+        filters: oxi::search_filters::GlobalSearchFilters,
         cx: &mut Context<Self>,
     ) {
         if let Some(live) = self.live.as_mut() {
@@ -957,7 +957,7 @@ impl QuillApp {
         id: impl Into<ElementId>,
         label: &str,
         selected: bool,
-        on_click: impl Fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>) + 'static,
+        on_click: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         Button::new(id)
@@ -973,13 +973,13 @@ impl QuillApp {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A chat's downloaded photo, sandboxed for display (search rows).
     pub(super) fn chat_photo_for_row(&self, chat_id: ChatId) -> Option<std::path::PathBuf> {
         self.session()
             .and_then(|s| s.chat_photo_path(chat_id))
             .and_then(|path| {
-                quill::local_path::sandboxed_display_path(path, &self.media_display_roots())
+                oxi::local_path::sandboxed_display_path(path, &self.media_display_roots())
             })
     }
 }

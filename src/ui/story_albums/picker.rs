@@ -7,10 +7,10 @@ use super::*;
 use crate::ui::scroll_load::{load_due, scrolled_near_end};
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::tooltip::Tooltip;
-use quill::local_path::sandboxed_display_path;
-use quill::story_album_picker::{AlbumPicker, candidate_ids};
-use quill::story_cover::time_label;
-use quill::telegram::envelope::StoryContentView;
+use oxi::local_path::sandboxed_display_path;
+use oxi::story_album_picker::{AlbumPicker, candidate_ids};
+use oxi::story_cover::time_label;
+use oxi::telegram::envelope::StoryContentView;
 use std::path::PathBuf;
 
 const TILE_WIDTH: f32 = 118.0;
@@ -24,7 +24,7 @@ struct Tile {
     selected: bool,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the picker on an album (its stories start ticked) or for a new
     /// album, and ask for the thumbnails not yet local.
     pub(super) fn open_album_picker(&mut self, target: AlbumPickerTarget, cx: &mut Context<Self>) {
@@ -106,7 +106,7 @@ impl QuillApp {
 
     /// The file a story's tile shows: a video's thumbnail, or the photo
     /// size closest to the tile.
-    fn picker_thumb_id(&self, story_id: i32) -> Option<quill::ids::FileId> {
+    fn picker_thumb_id(&self, story_id: i32) -> Option<oxi::ids::FileId> {
         let chat = self.stories.page.as_ref()?.chat_id.0;
         let story = self.session()?.stories.stories.get(&(chat, story_id))?;
         match &story.content {
@@ -184,7 +184,7 @@ impl QuillApp {
     /// Download the thumbnails of the candidates that are not local yet.
     pub(super) fn request_picker_thumbs(&mut self, cx: &mut Context<Self>) {
         let roots = self.media_display_roots();
-        let wanted: Vec<quill::ids::FileId> = self
+        let wanted: Vec<oxi::ids::FileId> = self
             .picker_candidates()
             .into_iter()
             .filter_map(|id| self.picker_thumb_id(id))

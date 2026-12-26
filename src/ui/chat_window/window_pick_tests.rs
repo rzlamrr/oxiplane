@@ -4,17 +4,17 @@
 //! are the account's, shared with every window (finding 7).
 
 use super::tests::{CHANNEL, Harness, OTHER, new_app};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::business::View;
 use crate::ui::media_panel::PanelTab;
 use gpui_kit::{AnyWindowHandle, AppContext, Context, TestAppContext};
-use quill::ids::{ChatId, FileId};
+use oxi::ids::{ChatId, FileId};
 
 fn scoped<R>(
     h: &Harness,
     chat: Option<ChatId>,
     cx: &mut TestAppContext,
-    f: impl FnOnce(&mut QuillApp, &mut Context<QuillApp>) -> R,
+    f: impl FnOnce(&mut OxiApp, &mut Context<OxiApp>) -> R,
 ) -> R {
     h.app
         .update(cx, |app, cx| app.in_window_scope(chat, cx, f))
@@ -24,7 +24,7 @@ fn scoped<R>(
 fn in_main(
     h: &Harness,
     cx: &mut TestAppContext,
-    f: impl FnOnce(&mut QuillApp, &mut gpui_kit::Window, &mut Context<QuillApp>),
+    f: impl FnOnce(&mut OxiApp, &mut gpui_kit::Window, &mut Context<OxiApp>),
 ) {
     let app = h.app.clone();
     cx.update_window(h.main, |_, window, cx| {
@@ -126,13 +126,13 @@ fn ending_the_flight_and_a_refused_send_leave_nothing_to_fly(cx: &mut TestAppCon
     assert_eq!(crate::ui::send_fly::flight_state(), None, "ended");
     // The chosen cell of a refused send is not kept for the next one.
     crate::ui::send_fly::note_source(
-        quill::ids::FileId(5),
+        oxi::ids::FileId(5),
         Some(gpui_kit::ImageSource::Render(image)),
         (512, 512),
     );
     crate::ui::send_fly::forget_source();
     let armed = scoped(&h, None, cx, |app, cx| {
-        app.arm_send_fly(OTHER, quill::ids::FileId(5), cx);
+        app.arm_send_fly(OTHER, oxi::ids::FileId(5), cx);
         crate::ui::send_fly::flight_state()
     });
     assert_eq!(armed, None, "no source: no flight");
@@ -171,9 +171,9 @@ fn recent_hashtags_are_the_accounts_and_every_windows(cx: &mut TestAppContext) {
         .app
         .read_with(cx, |app, _| app.session().map(|s| s.account.clone()));
     let saved = saved.expect("an account on screen");
-    let on_disk = quill::settings::safe_app_root()
-        .map(|root| quill::settings::AccountPaths::for_root(&root, &saved))
-        .map(|paths| quill::settings::load_recent_hashtags(&paths))
+    let on_disk = oxi::settings::safe_app_root()
+        .map(|root| oxi::settings::AccountPaths::for_root(&root, &saved))
+        .map(|paths| oxi::settings::load_recent_hashtags(&paths))
         .unwrap_or_default();
     assert!(
         on_disk.tags.iter().any(|(t, _)| t == tag),
@@ -181,7 +181,7 @@ fn recent_hashtags_are_the_accounts_and_every_windows(cx: &mut TestAppContext) {
     );
     h.app.update(cx, |app, _| {
         if let Some(session) = app.session_mut() {
-            session.account = quill::ids::AccountKey("r12b-other-account".into());
+            session.account = oxi::ids::AccountKey("r12b-other-account".into());
         }
     });
     assert!(

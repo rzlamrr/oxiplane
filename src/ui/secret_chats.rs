@@ -1,16 +1,16 @@
 //! secret-chat lifecycle: peer layer, TTL, close confirm, key verification.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{Session, unix_ms_now};
-use quill::telegram::envelope::{ChatKind, SecretChatState, format_ttl_setting};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{Session, unix_ms_now};
+use oxi::telegram::envelope::{ChatKind, SecretChatState, format_ttl_setting};
 
-impl QuillApp {
+impl OxiApp {
     /// Phase S1: the open secret chat's peer name + `secretChat.layer`
     /// (`secretChat`, schema 1.8.67 line 2816), if the open chat is a
     /// secret chat with a known record. Used for the TGX
@@ -109,7 +109,7 @@ impl QuillApp {
     /// while the open chat has a live `self_destruct_in` timer. The frame
     /// clock carries it (one tick a second, app-gated): there is no task of
     /// our own, so nothing wakes while the window is hidden, minimized or
-    /// behind another app, and a locked Quill asks for nothing. Called from
+    /// behind another app, and a locked Oxiplane asks for nothing. Called from
     /// `render`; the next render asks again while a timer is live.
     pub(super) fn ensure_self_destruct_tick(&mut self, cx: &mut Context<Self>) {
         if self.refused_while_locked() {

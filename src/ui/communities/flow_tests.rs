@@ -2,10 +2,10 @@
 //! the collapsed row, Pick → Visibility → back, and the requests undo.
 use super::CommunityBox;
 use super::requests::UNDO_DURATION;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::chat_row::ChatListItem;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
@@ -14,15 +14,15 @@ const RUSTACEANS: i64 = 900;
 const GUILD: i64 = 901;
 const OWN_CHANNEL: i64 = 66;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-communities");
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
     let app = slot.borrow().clone().expect("the app view");
@@ -36,7 +36,7 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn listed_chats(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
+fn listed_chats(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<i64> {
     app.read_with(vcx, |app, _| {
         app.chat_list
             .items
@@ -125,7 +125,7 @@ fn cancel_on_the_visibility_box_goes_back_to_the_picker(cx: &mut TestAppContext)
     assert!(back, "Cancel returns to the picker");
 }
 
-fn pending_undo(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<i64> {
+fn pending_undo(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<i64> {
     app.read_with(vcx, |app, _| match &app.admin.community.flow.open {
         Some(CommunityBox::Requests { undo, .. }) => undo.as_ref().map(|undo| undo.chat_id),
         _ => None,
@@ -174,7 +174,7 @@ fn undo_drops_the_answer_and_a_new_answer_replaces_it(cx: &mut TestAppContext) {
     assert_eq!(pending_undo(&app, &mut vcx), Some(69));
 }
 
-fn open_box(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> &'static str {
+fn open_box(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> &'static str {
     app.read_with(vcx, |app, _| match &app.admin.community.flow.open {
         Some(CommunityBox::Create { .. }) => "create",
         Some(CommunityBox::CreateVisibility { .. }) => "create-visibility",
@@ -223,15 +223,15 @@ fn create_community_asks_a_name_then_the_visibility_and_comes_back(cx: &mut Test
 #[gpui_kit::test]
 fn the_create_box_waits_for_its_own_request_only(cx: &mut TestAppContext) {
     use super::CreateStep;
-    use quill::ids::RequestId;
-    use quill::state::CommunityOutcome;
+    use oxi::ids::RequestId;
+    use oxi::state::CommunityOutcome;
     let (app, mut vcx) = new_app(cx);
     frames(&mut vcx);
     app.update_in(&mut vcx, |app, window, cx| {
         app.open_new_community(OWN_CHANNEL, window, cx)
     });
     frames(&mut vcx);
-    let step = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let step = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| match &app.admin.community.flow.open {
             Some(
                 CommunityBox::Create { create, .. } | CommunityBox::CreateVisibility { create, .. },
@@ -371,9 +371,9 @@ fn ungroup_closes_at_once_on_confirm(cx: &mut TestAppContext) {
     frames(&mut vcx);
     app.update(&mut vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            let purpose = quill::state::CommunitiesPurpose::ToggleCollapsed { collapsed: true };
+            let purpose = oxi::state::CommunitiesPurpose::ToggleCollapsed { collapsed: true };
             let request = session.request_for_community(
-                quill::state::RequestPurpose::Communities(purpose),
+                oxi::state::RequestPurpose::Communities(purpose),
                 RUSTACEANS,
             );
             session
@@ -415,7 +415,7 @@ fn an_answer_in_its_undo_time_is_sent_when_the_account_leaves(cx: &mut TestAppCo
     assert!(!open, "the list closed and its answer was performed");
 }
 
-fn note_text(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> String {
+fn note_text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, _| app.connection.note().text().to_string())
 }
 
@@ -431,7 +431,7 @@ fn a_community_send_that_did_not_go_is_told_not_shown_as_done(cx: &mut TestAppCo
     assert!(!went);
     assert_eq!(
         note_text(&app, &mut vcx),
-        quill::lang::tr(quill::lang::keys::Q_COMMUNITY_STEP_UNAVAILABLE)
+        oxi::lang::tr(oxi::lang::keys::Q_COMMUNITY_STEP_UNAVAILABLE)
     );
     // A step already out for a community still there is that step.
     let went = app.update(&mut vcx, |app, _| {
@@ -439,15 +439,15 @@ fn a_community_send_that_did_not_go_is_told_not_shown_as_done(cx: &mut TestAppCo
     });
     assert!(went);
     let sent = app.update(&mut vcx, |app, _| {
-        app.community_step_went(Some(RUSTACEANS), Ok(Some(quill::ids::RequestId(1))))
+        app.community_step_went(Some(RUSTACEANS), Ok(Some(oxi::ids::RequestId(1))))
     });
     assert!(sent);
 }
 
-fn ban_waiting_for_a_warning(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn ban_waiting_for_a_warning(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     use super::PendingBan;
-    use quill::state::{CommunityMember, fetch::Fetch};
-    use quill::telegram::envelope::CommunityMemberChats;
+    use oxi::state::{CommunityMember, fetch::Fetch};
+    use oxi::telegram::envelope::CommunityMemberChats;
     let member = CommunityMember::User(5);
     app.update(vcx, |app, _| {
         // Ban was pressed with no box open; the member owns a chat.
@@ -455,7 +455,7 @@ fn ban_waiting_for_a_warning(app: &Entity<QuillApp>, vcx: &mut VisualTestContext
             community_id: RUSTACEANS,
             member,
             name: "Ann".into(),
-            request: quill::ids::RequestId(7),
+            request: oxi::ids::RequestId(7),
             over: None,
         });
         if let Some(session) = app.demo_session.as_mut() {
@@ -492,16 +492,16 @@ fn a_ban_warning_is_dropped_when_another_box_is_open_at_its_answer(cx: &mut Test
     assert_eq!(open_box(&app, &mut vcx), "none");
 }
 
-fn push_ban(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, member: i64, request: u64) {
+fn push_ban(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, member: i64, request: u64) {
     use super::PendingBan;
-    use quill::state::{CommunityMember, fetch::Fetch};
+    use oxi::state::{CommunityMember, fetch::Fetch};
     app.update(vcx, |app, _| {
         let member = CommunityMember::User(member);
         app.admin.community.flow.ban_waits.push_back(PendingBan {
             community_id: RUSTACEANS,
             member,
             name: "Ann".into(),
-            request: quill::ids::RequestId(request),
+            request: oxi::ids::RequestId(request),
             over: None,
         });
         if let Some(session) = app.demo_session.as_mut() {
@@ -509,7 +509,7 @@ fn push_ban(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, member: i64, re
                 (RUSTACEANS, member),
                 Fetch::Loading {
                     stale: None,
-                    request: quill::ids::RequestId(request),
+                    request: oxi::ids::RequestId(request),
                 },
             );
         }
@@ -520,8 +520,8 @@ fn push_ban(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, member: i64, re
 /// answered, in either order of the two.
 #[gpui_kit::test]
 fn a_ban_still_waiting_does_not_hold_up_one_that_answered(cx: &mut TestAppContext) {
-    use quill::state::{CommunityMember, fetch::Fetch};
-    use quill::telegram::envelope::CommunityMemberChats;
+    use oxi::state::{CommunityMember, fetch::Fetch};
+    use oxi::telegram::envelope::CommunityMemberChats;
     for answered_second in [true, false] {
         let (app, mut vcx) = new_app(cx);
         frames(&mut vcx);
@@ -566,10 +566,10 @@ fn a_ban_follows_a_newer_ask_for_its_member(cx: &mut TestAppContext) {
     app.update(&mut vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
             session.communities.member_chats.insert(
-                (RUSTACEANS, quill::state::CommunityMember::User(5)),
-                quill::state::fetch::Fetch::Loading {
+                (RUSTACEANS, oxi::state::CommunityMember::User(5)),
+                oxi::state::fetch::Fetch::Loading {
                     stale: None,
-                    request: quill::ids::RequestId(30),
+                    request: oxi::ids::RequestId(30),
                 },
             );
         }
@@ -583,7 +583,7 @@ fn a_ban_follows_a_newer_ask_for_its_member(cx: &mut TestAppContext) {
             .front()
             .map(|w| w.request)
     });
-    assert_eq!(request, Some(quill::ids::RequestId(30)));
+    assert_eq!(request, Some(oxi::ids::RequestId(30)));
 }
 
 /// The ban pressed from a box ends when that box closes.
@@ -621,13 +621,13 @@ fn the_chooser_reads_loading_while_the_owned_bots_load(cx: &mut TestAppContext) 
     app.update(&mut vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
             session.users_state.profile_chat_lists.insert(
-                (quill::state::ProfileChatsKind::SuitableCommunityChats, 0),
-                quill::state::ProfileChatsFetch::complete(Vec::new()),
+                (oxi::state::ProfileChatsKind::SuitableCommunityChats, 0),
+                oxi::state::ProfileChatsFetch::complete(Vec::new()),
             );
             session
                 .communities
                 .owned_bots
-                .begin_with(quill::ids::RequestId(9_999));
+                .begin_with(oxi::ids::RequestId(9_999));
         }
     });
     let status = app.read_with(&vcx, |app, _| app.community_candidates("").1);
@@ -652,7 +652,7 @@ fn the_chooser_reads_failed_for_a_list_that_was_not_sent(cx: &mut TestAppContext
     use super::chooser::CandidateView;
     let (app, mut vcx) = new_app(cx);
     frames(&mut vcx);
-    let status = |app: &Entity<QuillApp>, vcx: &VisualTestContext| {
+    let status = |app: &Entity<OxiApp>, vcx: &VisualTestContext| {
         app.read_with(vcx, |app, _| app.community_candidates("").1)
     };
     app.update(&mut vcx, |app, _| {
@@ -660,18 +660,18 @@ fn the_chooser_reads_failed_for_a_list_that_was_not_sent(cx: &mut TestAppContext
             session
                 .users_state
                 .profile_chat_lists
-                .remove(&(quill::state::ProfileChatsKind::SuitableCommunityChats, 0));
-            session.communities.owned_bots = quill::state::fetch::Fetch::Ready(Vec::new());
+                .remove(&(oxi::state::ProfileChatsKind::SuitableCommunityChats, 0));
+            session.communities.owned_bots = oxi::state::fetch::Fetch::Ready(Vec::new());
         }
     });
     assert!(matches!(status(&app, &vcx), CandidateView::Failed(_)));
     app.update(&mut vcx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
             session.users_state.profile_chat_lists.insert(
-                (quill::state::ProfileChatsKind::SuitableCommunityChats, 0),
-                quill::state::ProfileChatsFetch::complete(Vec::new()),
+                (oxi::state::ProfileChatsKind::SuitableCommunityChats, 0),
+                oxi::state::ProfileChatsFetch::complete(Vec::new()),
             );
-            session.communities.owned_bots = quill::state::fetch::Fetch::Idle;
+            session.communities.owned_bots = oxi::state::fetch::Fetch::Idle;
         }
     });
     assert!(matches!(status(&app, &vcx), CandidateView::Failed(_)));
@@ -683,7 +683,7 @@ fn the_chooser_reads_failed_for_a_list_that_was_not_sent(cx: &mut TestAppContext
 #[gpui_kit::test]
 fn a_confirm_box_is_busy_only_while_its_own_request_is_out(cx: &mut TestAppContext) {
     use super::{Ask, CommunityBox};
-    use quill::state::{CommunitiesPurpose, RequestPurpose};
+    use oxi::state::{CommunitiesPurpose, RequestPurpose};
     let (app, mut vcx) = new_app(cx);
     frames(&mut vcx);
     app.update(&mut vcx, |app, cx| {
@@ -696,7 +696,7 @@ fn a_confirm_box_is_busy_only_while_its_own_request_is_out(cx: &mut TestAppConte
             },
             cx,
         );
-        let ask_of = |app: &QuillApp| match app.admin.community.flow.open {
+        let ask_of = |app: &OxiApp| match app.admin.community.flow.open {
             Some(CommunityBox::ConfirmAdd { ask, .. }) => ask,
             _ => Ask::Idle,
         };
@@ -739,18 +739,18 @@ fn a_confirm_box_is_busy_only_while_its_own_request_is_out(cx: &mut TestAppConte
 #[gpui_kit::test]
 fn a_create_pressed_while_one_with_a_picture_is_out_tells_the_person(cx: &mut TestAppContext) {
     use super::create::{CreateRefusal, create_refusal};
-    use quill::connect::{ConnectDriver, RecordingSender, prepare_connect};
-    use quill::credentials::TelegramCredentials;
-    use quill::ids::{AccountKey, ChatId};
-    use quill::platform::MemorySecretStore;
-    use quill::state::Session;
+    use oxi::connect::{ConnectDriver, RecordingSender, prepare_connect};
+    use oxi::credentials::TelegramCredentials;
+    use oxi::ids::{AccountKey, ChatId};
+    use oxi::platform::MemorySecretStore;
+    use oxi::state::Session;
     let (app, mut vcx) = new_app(cx);
     frames(&mut vcx);
     let credentials = TelegramCredentials {
         api_id: 99,
         api_hash: "unit-test-hash-not-for-network".into(),
     };
-    let dir = quill::scratch::unique_dir("quill-community-busy");
+    let dir = oxi::scratch::unique_dir("oxi-community-busy");
     let prepared = prepare_connect(
         &dir,
         AccountKey::primary(),
@@ -758,8 +758,8 @@ fn a_create_pressed_while_one_with_a_picture_is_out_tells_the_person(cx: &mut Te
         &credentials,
     )
     .expect("prepare");
-    let sink: std::sync::Arc<dyn quill::diagnostics::DiagnosticSink> =
-        std::sync::Arc::new(quill::diagnostics::MemorySink::new());
+    let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+        std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
     let sender = std::sync::Arc::new(RecordingSender::new());
     let mut driver = ConnectDriver::new(
         Session::new(AccountKey::primary(), sink.clone()),
@@ -769,14 +769,14 @@ fn a_create_pressed_while_one_with_a_picture_is_out_tells_the_person(cx: &mut Te
     );
     let seq = std::sync::atomic::AtomicU64::new(0);
     let ready = r#"{"@type":"updateAuthorizationState","authorization_state":{"@type":"authorizationStateReady"}}"#;
-    let parsed = quill::telegram::client::copy_and_parse(ready, &seq, &sink).expect("parse");
+    let parsed = oxi::telegram::client::copy_and_parse(ready, &seq, &sink).expect("parse");
     driver.ingest(parsed).expect("ingest");
     driver.session.my_user_id = Some(7);
     for id in [5, 6] {
         let chat = format!(
             r#"{{"@type":"updateNewChat","chat":{{"id":{id},"title":"C","type":{{"@type":"chatTypePrivate","user_id":{id}}},"unread_count":0}}}}"#
         );
-        let parsed = quill::telegram::client::copy_and_parse(&chat, &seq, &sink).expect("parse");
+        let parsed = oxi::telegram::client::copy_and_parse(&chat, &seq, &sink).expect("parse");
         driver.ingest(parsed).expect("ingest");
     }
     assert_eq!(create_refusal(&driver, ChatId(6)), CreateRefusal::None);
@@ -790,7 +790,7 @@ fn a_create_pressed_while_one_with_a_picture_is_out_tells_the_person(cx: &mut Te
     app.update(&mut vcx, |app, cx| app.note_create_busy(cx));
     assert_eq!(
         note_text(&app, &mut vcx),
-        quill::lang::tr(quill::lang::keys::Q_COMMUNITY_CREATE_BUSY)
+        oxi::lang::tr(oxi::lang::keys::Q_COMMUNITY_CREATE_BUSY)
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -799,14 +799,14 @@ fn a_create_pressed_while_one_with_a_picture_is_out_tells_the_person(cx: &mut Te
 /// shows the error with a Retry, not "Loading" for good; Retry asks again.
 #[gpui_kit::test]
 fn a_failed_community_info_ask_shows_a_retry(cx: &mut TestAppContext) {
-    use quill::state::InfoPanelTarget;
+    use oxi::state::InfoPanelTarget;
     let (app, mut vcx) = new_app(cx);
     frames(&mut vcx);
     app.update(&mut vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let infos = &mut session.groups.community_full_infos;
         infos.remove(&RUSTACEANS);
-        let request = quill::ids::RequestId(7_001);
+        let request = oxi::ids::RequestId(7_001);
         infos.begin_with(RUSTACEANS, request);
         infos.failed(RUSTACEANS, Some(request), "boom");
         session.users_state.open_info_panel = Some(InfoPanelTarget::Community(RUSTACEANS));

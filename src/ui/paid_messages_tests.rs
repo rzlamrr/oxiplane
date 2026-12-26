@@ -1,40 +1,40 @@
-//! Paid messages on a demo `QuillApp`: the gate, the confirmation before a
+//! Paid messages on a demo `OxiApp`: the gate, the confirmation before a
 //! paid send, the Messages price and Remove Fee. No Stars ever move: the
 //! demo session has no sender.
 
 use super::paid_messages_state::{PaidConfirmStage, PriceSource};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::chat_bottom_bar::BottomBar;
-use quill::ids::ChatId;
-use quill::paid_messages::{CanSend, SendGate};
-use quill::privacy::{NewChatPrivacy, NewChatPrivacyState};
-use quill::state::UserFullInfoData;
-use quill::telegram::envelope::{ChannelMemberStatus, SupergroupFullAdmin};
+use oxi::chat_bottom_bar::BottomBar;
+use oxi::ids::ChatId;
+use oxi::paid_messages::{CanSend, SendGate};
+use oxi::privacy::{NewChatPrivacy, NewChatPrivacyState};
+use oxi::state::UserFullInfoData;
+use oxi::telegram::envelope::{ChannelMemberStatus, SupergroupFullAdmin};
 
-fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext, demo: &str) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named(demo);
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let vcx = VisualTestContext::from_window(handle.into(), cx);
     (app, vcx)
 }
 
 /// Chat 11 is a private chat with user 11 that charges `stars`.
-fn charge_in_chat(app: &mut QuillApp, stars: i64) {
+fn charge_in_chat(app: &mut OxiApp, stars: i64) {
     let session = app.demo_session.as_mut().expect("demo session");
     session.open_chat(ChatId(11));
     session
@@ -229,7 +229,7 @@ fn charging_starts_only_with_save(cx: &mut TestAppContext) {
     });
     // Everybody ends the charge.
     app.update_in(vcx, |app, _, cx| {
-        app.pick_messages_policy(quill::paid_messages::MessagesPolicy::Everybody, cx);
+        app.pick_messages_policy(oxi::paid_messages::MessagesPolicy::Everybody, cx);
     });
     app.read_with(vcx, |app, _| {
         let data = &app.demo_session.as_ref().unwrap().settings.privacy_data;
@@ -288,12 +288,12 @@ fn only_the_owner_of_a_channel_sees_direct_messages(cx: &mut TestAppContext) {
         let supergroup = session.chat_supergroup(ChatId(13)).expect("demo channel");
         session.groups.supergroup_full_infos.insert(
             supergroup,
-            quill::state::SupergroupFullInfoData {
+            oxi::state::SupergroupFullInfoData {
                 admin: SupergroupFullAdmin {
                     can_enable_paid_messages: true,
                     ..SupergroupFullAdmin::default()
                 },
-                ..quill::state::SupergroupFullInfoData::default()
+                ..oxi::state::SupergroupFullInfoData::default()
             },
         );
         // Not the owner: no box opens from the row's action.
@@ -322,13 +322,13 @@ fn the_direct_messages_box_takes_the_price_when_it_arrives(cx: &mut TestAppConte
         let supergroup = session.chat_supergroup(ChatId(13)).expect("demo channel");
         session.groups.supergroup_full_infos.insert(
             supergroup,
-            quill::state::SupergroupFullInfoData {
+            oxi::state::SupergroupFullInfoData {
                 direct_messages_chat_id: 13,
                 admin: SupergroupFullAdmin {
                     can_enable_paid_messages: true,
                     ..SupergroupFullAdmin::default()
                 },
-                ..quill::state::SupergroupFullInfoData::default()
+                ..oxi::state::SupergroupFullInfoData::default()
             },
         );
         session
@@ -362,8 +362,8 @@ fn the_direct_messages_box_takes_the_price_when_it_arrives(cx: &mut TestAppConte
 /// close as if it went through. Only the channel's own answer does.
 #[gpui_kit::test]
 fn another_targets_save_does_not_close_the_direct_messages_box(cx: &mut TestAppContext) {
-    use quill::ids::RequestId;
-    use quill::paid_messages::{PaidSave, PaidTarget};
+    use oxi::ids::RequestId;
+    use oxi::paid_messages::{PaidSave, PaidTarget};
     let (app, mut vcx) = new_app(cx, "ready-chats");
     let vcx = &mut vcx;
     app.update_in(vcx, |app, window, cx| {
@@ -376,12 +376,12 @@ fn another_targets_save_does_not_close_the_direct_messages_box(cx: &mut TestAppC
         let supergroup = session.chat_supergroup(ChatId(13)).expect("demo channel");
         session.groups.supergroup_full_infos.insert(
             supergroup,
-            quill::state::SupergroupFullInfoData {
+            oxi::state::SupergroupFullInfoData {
                 admin: SupergroupFullAdmin {
                     can_enable_paid_messages: true,
                     ..SupergroupFullAdmin::default()
                 },
-                ..quill::state::SupergroupFullInfoData::default()
+                ..oxi::state::SupergroupFullInfoData::default()
             },
         );
         app.open_direct_messages(ChatId(13), cx);
@@ -394,7 +394,7 @@ fn another_targets_save_does_not_close_the_direct_messages_box(cx: &mut TestAppC
                 .save
                 .begin(PaidTarget::Channel(13), RequestId(9));
         }
-        let save = |app: &mut QuillApp, f: &dyn Fn(&mut PaidSave)| {
+        let save = |app: &mut OxiApp, f: &dyn Fn(&mut PaidSave)| {
             if let Some(session) = app.demo_session.as_mut() {
                 f(&mut session.payments.paid_messages.save);
             }

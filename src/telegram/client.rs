@@ -9,7 +9,7 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-/// The sequence of an answer Quill makes itself instead of TDLib (a read
+/// The sequence of an answer Oxiplane makes itself instead of TDLib (a read
 /// the agent driver refused): applied where it lands, outside the receive
 /// order, so it never drops or is dropped by TDLib's envelopes.
 pub const LOCAL_ANSWER_SEQ: u64 = 0;
@@ -77,7 +77,7 @@ impl ReceiveBridge {
             },
         );
         let shutdown_thread = shutdown.clone();
-        let thread = crate::thread_guard::spawn_guarded("quill-td-receive", move || {
+        let thread = crate::thread_guard::spawn_guarded("oxi-td-receive", move || {
             let _guard = guard;
             injected_loop(rx_cmd, tx_out, seq_thread, shutdown_thread, sink)
         })?;
@@ -271,7 +271,7 @@ pub fn recover_failed_response(json: &str) -> Option<Envelope> {
     let mut synthetic = serde_json::json!({
         "@type": "error",
         "code": 500,
-        "message": "QUILL_UNPARSABLE_RESPONSE",
+        "message": "OXI_UNPARSABLE_RESPONSE",
         "@extra": extra,
     });
     if let Some(client_id) = value.get("@client_id") {

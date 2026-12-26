@@ -1,18 +1,18 @@
 //! Settings › Appearance › Glass effects › the tuning panel: a slider per
-//! dial of the shader (`quill::glass_tuning`), a live preview and Reset.
+//! dial of the shader (`oxi::glass_tuning`), a live preview and Reset.
 //! The dials are `AppearancePrefs::glass_tuning`; the sliders are built
 //! from them and rebuilt whenever the prefs move without them (Reset). A
 //! drag redraws every window with each step and saves on release.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::QuillApp;
+use crate::ui::OxiApp;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::theme::ActiveTheme;
 use gpui_kit::component::{Disableable as _, Sizable as _};
 use gpui_kit::*;
-use quill::glass_tuning::{GlassDial, GlassTuning};
-use quill::lang::{Key, keys, tr};
+use oxi::glass_tuning::{GlassDial, GlassTuning};
+use oxi::lang::{Key, keys, tr};
 
 /// The panel's sliders, once Settings showed it.
 #[derive(Default)]
@@ -84,7 +84,7 @@ pub(crate) fn demo_dials(spec: &str) -> GlassTuning {
         })
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Build the sliders for the dials in the prefs, unless they already
     /// show them. Called as the Appearance page renders.
     pub(in crate::ui) fn sync_glass_tuner(&mut self, cx: &mut Context<Self>) {

@@ -2,30 +2,30 @@
 //! controls change the grant, "All other chats" asks first, contacts and
 //! the chats the user added.
 use crate::ui::agent_state::{TEST_LOCK, reset_for_test};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::agent::grants::{self, ChatGrant, Scope};
-use quill::ids::AccountKey;
-use quill::settings_catalog::Page;
+use oxi::agent::grants::{self, ChatGrant, Scope};
+use oxi::ids::AccountKey;
+use oxi::settings_catalog::Page;
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
-    let root = quill::scratch::process_dir("quill-agent-grants-ui");
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
+    let root = oxi::scratch::process_dir("oxi-agent-grants-ui");
     let _ = std::fs::create_dir_all(&root);
-    quill::settings::use_isolated_app_root(root);
+    oxi::settings::use_isolated_app_root(root);
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(1500.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some((view, shell.clone()));
         Root::new(shell, window, cx)
     });
@@ -50,7 +50,7 @@ fn settle(vcx: &mut VisualTestContext) {
 }
 
 /// The page, open with access on and default grants.
-fn open_page(cx: &mut TestAppContext) -> (Entity<QuillApp>, Entity<QuillShell>, VisualTestContext) {
+fn open_page(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     let (app, shell, mut vcx) = new_app(cx);
     reset_for_test(&AccountKey::primary());
     app.update(&mut vcx, |app, cx| {
@@ -67,7 +67,7 @@ fn now() -> grants::AccountGrants {
 
 #[gpui_kit::test]
 fn a_segmented_control_changes_the_grant(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (_app, _shell, mut vcx) = open_page(cx);
     let vcx = &mut vcx;
     assert_eq!(now().saved, Some(Scope::ReadWrite), "the default");
@@ -85,7 +85,7 @@ fn a_segmented_control_changes_the_grant(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn all_other_chats_ask_first(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, shell, mut vcx) = open_page(cx);
     let vcx = &mut vcx;
 
@@ -137,7 +137,7 @@ fn all_other_chats_ask_first(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn contacts_and_added_chats_are_editable(cx: &mut TestAppContext) {
-    let _guard = quill::locks::lock_or_recover(&TEST_LOCK);
+    let _guard = oxi::locks::lock_or_recover(&TEST_LOCK);
     let (app, _shell, mut vcx) = open_page(cx);
     let vcx = &mut vcx;
     // The contacts row sits below the window's first screen.

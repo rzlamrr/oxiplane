@@ -7,8 +7,8 @@ use crate::ui::actions::ZoomWindow;
 #[cfg(target_os = "macos")]
 use crate::ui::actions::{HideApp, HideOtherApps, ShowAllApps};
 #[cfg(target_os = "macos")]
-use quill::lang::tr_with;
-use quill::lang::{keys, tr};
+use oxi::lang::tr_with;
+use oxi::lang::{keys, tr};
 
 /// Cmd/Ctrl+1..8: the Nth pinned chat of the list on screen
 /// (`Command::ChatPinned1..8`).
@@ -229,7 +229,7 @@ pub(in crate::ui) fn app_menus_with(
     let file_items = vec![
         MenuItem::action(tr(keys::Q_PREFS_CLOSE_WINDOW_2), CloseWindow),
         MenuItem::separator(),
-        MenuItem::action(tr(keys::Q_PREFS_QUIT_QUILL), QuitApp),
+        MenuItem::action(tr(keys::Q_PREFS_QUIT_OXI), QuitApp),
     ];
     // macOS: Telegram Desktop's Window menu (`os_menus::window_menu`), which
     // carries Toggle Full Screen. Linux/Windows keep the in-window menu bar's
@@ -278,7 +278,7 @@ pub(in crate::ui) fn app_menus_with(
     #[cfg(target_os = "macos")]
     menus.push(Menu::new("Oxiplane").items([
         MenuItem::action(tr(keys::Q_PREFS_SETTINGS), OpenSettings),
-        MenuItem::action(tr(keys::Q_PREFS_LOCK_QUILL), LockApp),
+        MenuItem::action(tr(keys::Q_PREFS_LOCK_OXI), LockApp),
         MenuItem::separator(),
         MenuItem::os_submenu(tr(keys::MAC_MENU_SERVICES), SystemMenuType::Services),
         MenuItem::separator(),
@@ -289,7 +289,7 @@ pub(in crate::ui) fn app_menus_with(
         MenuItem::action(tr(keys::MAC_MENU_HIDE_OTHERS), HideOtherApps),
         MenuItem::action(tr(keys::MAC_MENU_SHOW_ALL), ShowAllApps),
         MenuItem::separator(),
-        MenuItem::action(tr(keys::Q_PREFS_QUIT_QUILL), QuitApp),
+        MenuItem::action(tr(keys::Q_PREFS_QUIT_OXI), QuitApp),
     ]));
     menus.extend([
         Menu::new(tr(keys::Q_MISC_MENU_FILE)).items(file_items),
@@ -313,7 +313,7 @@ pub(in crate::ui) fn app_menus_with(
             .items(window_items),
         Menu::new(tr(keys::Q_MISC_MENU_HELP)).items([
             MenuItem::action(tr(keys::Q_PREFS_KEYBOARD_SHORTCUTS_2), OpenShortcuts),
-            MenuItem::action(tr(keys::Q_PREFS_QUILL_ON_GITHUB), OpenHelp),
+            MenuItem::action(tr(keys::Q_PREFS_OXI_ON_GITHUB), OpenHelp),
         ]),
     ]);
     menus

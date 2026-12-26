@@ -11,13 +11,13 @@
 
 use super::*;
 use crate::ui::scroll_load::{load_due, loading_row, scrolled_near_end, watch_scroll};
-use crate::ui::shell::{DialogKind, QuillShell};
+use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
-use quill::lang::trn;
+use oxi::lang::trn;
 use std::time::Duration;
 
 /// `kUndoToastDuration`.
@@ -82,7 +82,7 @@ impl UndoAction {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the pending requests list and ask for its first page.
     pub(super) fn open_community_requests(&mut self, community_id: i64, cx: &mut Context<Self>) {
         if let Some(live) = self.live.as_mut()
@@ -239,7 +239,7 @@ impl QuillApp {
     fn community_request_row(
         &self,
         community_id: i64,
-        request: &quill::telegram::envelope::CommunityAddChatRequest,
+        request: &oxi::telegram::envelope::CommunityAddChatRequest,
         waiting: bool,
         busy: bool,
         cx: &mut Context<Self>,
@@ -292,7 +292,7 @@ impl QuillApp {
                             );
                         } else {
                             this.flush_and_close_community_box(cx);
-                            this.select_listed_chat(quill::ids::ChatId(chat_id), window, cx);
+                            this.select_listed_chat(oxi::ids::ChatId(chat_id), window, cx);
                         }
                     }))
             })
@@ -437,13 +437,13 @@ impl QuillApp {
     }
 
     fn build_community_requests_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::CommunityRequests, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::CommunityRequests, |this, _, cx| {
                 this.flush_and_close_community_box(cx)
             });
         app.update(cx, |this, cx| {
@@ -491,7 +491,7 @@ impl QuillApp {
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     this.flush_and_close_community_box(cx);
                                     this.open_info_panel_target(
-                                        quill::state::InfoPanelTarget::Community(community_id),
+                                        oxi::state::InfoPanelTarget::Community(community_id),
                                         window,
                                         cx,
                                     );
@@ -588,7 +588,7 @@ crate::ui::shell::register_dialogs! {
     CommunityRequests => DialogSpec::new(
         5413,
         |app| matches!(app.admin.community.flow.open, Some(CommunityBox::Requests { .. })),
-        QuillApp::build_community_requests_dialog,
+        OxiApp::build_community_requests_dialog,
     )
     .close(|app, _, cx| app.flush_and_close_community_box(cx)),
 }

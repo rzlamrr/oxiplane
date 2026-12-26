@@ -153,7 +153,7 @@ impl<S: JsonSender> ConnectDriver<S> {
 
     /// Slice A12: `setProfileAccentColor` (schema 1.8.67, line 14820).
     /// The current `profile_background_custom_emoji_id` is preserved —
-    /// Quill has no background-emoji picker (separate unchecked concern).
+    /// Oxiplane has no background-emoji picker (separate unchecked concern).
     pub fn set_profile_accent_color(
         &mut self,
         profile_accent_color_id: i32,

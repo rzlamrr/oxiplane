@@ -11,7 +11,7 @@
 //! empties it whenever the box is not on screen.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::entity_links::OpenLinkConfirm;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
@@ -19,14 +19,14 @@ use gpui_kit::component::input::{Input, InputContentType, InputState};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::gift_manage::ExportError;
-use quill::lang::{keys, tr, tr_with};
-use quill::link_policy::{OpenDecision, open_decision};
-use quill::state::Session;
-use quill::text::LinkTarget;
+use oxi::gift_manage::ExportError;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::link_policy::{OpenDecision, open_decision};
+use oxi::state::Session;
+use oxi::text::LinkTarget;
 
 /// A button of a box: what it does to the app.
-pub(super) type BoxAction = fn(&mut QuillApp, &mut Window, &mut Context<QuillApp>);
+pub(super) type BoxAction = fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>);
 
 fn footer() -> Div {
     div().flex().justify_end().gap_2()
@@ -61,7 +61,7 @@ impl PasswordBox<'_> {
     pub(super) fn render(
         self,
         session: &Session,
-        cx: &mut Context<QuillApp>,
+        cx: &mut Context<OxiApp>,
     ) -> (AnyElement, AnyElement) {
         let Self {
             id,
@@ -160,7 +160,7 @@ pub(super) struct SecurityCheck {
 
 impl SecurityCheck {
     /// The body and the footer.
-    pub(super) fn render(self, cx: &mut Context<QuillApp>) -> (AnyElement, AnyElement) {
+    pub(super) fn render(self, cx: &mut Context<OxiApp>) -> (AnyElement, AnyElement) {
         let Self {
             id,
             about,
@@ -258,7 +258,7 @@ impl PasswordField {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// "Forgot password?" in a password box (tdesktop
     /// `PasscodeBox::recoverByEmail`): the two-step verification page's
     /// recovery; with a recovery email the code is sent at once. The

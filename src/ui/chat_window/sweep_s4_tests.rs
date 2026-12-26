@@ -5,7 +5,7 @@
 use super::saved::SaveTimer;
 use super::tests::{Harness, OPEN, OTHER, new_app};
 use gpui_kit::{AppContext, Bounds, Task, TestAppContext, point, px, size};
-use quill::ids::ChatId;
+use oxi::ids::ChatId;
 
 fn bounds() -> Bounds<gpui_kit::Pixels> {
     Bounds {

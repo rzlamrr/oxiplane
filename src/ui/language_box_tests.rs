@@ -1,31 +1,31 @@
 //! Settings → Language in the UI (needs the `demo-capture` feature for
 //! gpui-kit's test support): the Settings row opens the box, picking a
 //! pack translates the interface, and English comes back. The strings stay
-//! on this test's thread (`quill::lang::isolate_thread`), and demos write
+//! on this test's thread (`oxi::lang::isolate_thread`), and demos write
 //! no files.
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::navigation::NavigationAction;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
-    quill::lang::isolate_thread();
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
+    oxi::lang::isolate_thread();
     cx.update(gpui_kit::init);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(
+            OxiApp::new_with_demo(
                 window,
                 cx,
                 None,
                 Some(ScreenshotDemo::named("ready-privacy")),
             )
         });
-        let shell = cx.new(|_| QuillShell::new(view.clone()));
+        let shell = cx.new(|_| OxiShell::new(view.clone()));
         *slot_in.borrow_mut() = Some(view);
         Root::new(shell, window, cx)
     });
@@ -33,7 +33,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, VisualTestContext::from_window(handle.into(), cx))
 }
 
-fn pack(id: &str) -> quill::telegram::envelope::LanguagePackInfoData {
+fn pack(id: &str) -> oxi::telegram::envelope::LanguagePackInfoData {
     crate::ui::language_demo::demo_packs()
         .into_iter()
         .find(|p| p.id == id)
@@ -54,7 +54,7 @@ fn settings_row_opens_the_box_and_a_pick_translates(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, _, cx| app.choose_language(pack("pt-br"), cx));
     vcx.run_until_parked();
     assert_eq!(tr(keys::MENU_SETTINGS), "Configurações");
-    assert_eq!(quill::lang::current_pack_id(), "pt-br");
+    assert_eq!(oxi::lang::current_pack_id(), "pt-br");
     // A key the pack lacks falls back to English.
     assert_eq!(tr(keys::SETTINGS_INFORMATION), "Edit profile");
     // The box stays open over the switch, like tdesktop's.
@@ -63,7 +63,7 @@ fn settings_row_opens_the_box_and_a_pick_translates(cx: &mut TestAppContext) {
     app.update_in(vcx, |app, _, cx| app.choose_language(pack("en"), cx));
     vcx.run_until_parked();
     assert_eq!(tr(keys::MENU_SETTINGS), "Settings");
-    assert_eq!(quill::lang::current_pack_id(), "en");
+    assert_eq!(oxi::lang::current_pack_id(), "en");
 }
 
 /// Round 8, 2g: an account switch leaves no page, and the language box
@@ -96,8 +96,8 @@ fn arriving_on_the_page_again_makes_a_fresh_box(cx: &mut TestAppContext) {
     });
 }
 
-fn recent_pack(id: &str) -> quill::lang::prefs::LanguageChoice {
-    quill::lang::prefs::LanguageChoice {
+fn recent_pack(id: &str) -> oxi::lang::prefs::LanguageChoice {
+    oxi::lang::prefs::LanguageChoice {
         pack_id: id.into(),
         base_pack_id: "en".into(),
         plural_code: "en".into(),
@@ -165,7 +165,7 @@ fn a_repicked_removed_pack_is_not_restored_twice(cx: &mut TestAppContext) {
         info.id = "xa".into();
         info.is_official = false;
         app.install_language(
-            quill::state::LanguageReady {
+            oxi::state::LanguageReady {
                 info,
                 pack: Vec::new(),
                 base: Vec::new(),
@@ -206,7 +206,7 @@ fn quitting_flushes_the_writes_still_out(cx: &mut TestAppContext) {
             app.language
                 .writes
                 .spawn(LanguageFile::Choice, cx, move || {
-                    quill::locks::lock_or_recover(&written).push(name);
+                    oxi::locks::lock_or_recover(&written).push(name);
                 });
         }
         app.language.writes.take_pending()
@@ -221,7 +221,7 @@ fn quitting_flushes_the_writes_still_out(cx: &mut TestAppContext) {
     });
     vcx.run_until_parked();
     drop(done);
-    assert_eq!(*quill::locks::lock_or_recover(&written), vec!["A", "B"]);
+    assert_eq!(*oxi::locks::lock_or_recover(&written), vec!["A", "B"]);
 }
 
 /// The Russian demo's strings: the shipped `qll_*` overlay and the demo's
@@ -229,8 +229,8 @@ fn quitting_flushes_the_writes_still_out(cx: &mut TestAppContext) {
 /// chat screens are Russian together.
 #[test]
 fn the_russian_demo_snapshot_translates_the_overlay_and_the_box() {
-    quill::lang::isolate_thread();
-    let choice = quill::lang::prefs::LanguageChoice {
+    oxi::lang::isolate_thread();
+    let choice = oxi::lang::prefs::LanguageChoice {
         pack_id: "ru".into(),
         plural_code: "ru".into(),
         name: "Russian".into(),
@@ -238,8 +238,8 @@ fn the_russian_demo_snapshot_translates_the_overlay_and_the_box() {
         ..Default::default()
     };
     let pack = crate::ui::language_demo::demo_ru_pack();
-    let snapshot = quill::lang::prefs::build_snapshot(&choice, &[], &pack);
-    quill::lang::install(Some(snapshot));
+    let snapshot = oxi::lang::prefs::build_snapshot(&choice, &[], &pack);
+    oxi::lang::install(Some(snapshot));
     assert_eq!(
         tr(keys::Q_CHAT_TYPING),
         "печатает",
@@ -277,13 +277,13 @@ fn installing_a_pack_rebuilds_the_app_menus(cx: &mut TestAppContext) {
     };
     assert!(names(vcx).contains(&("Window".to_string(), MenuRole::Window)));
 
-    let choice = quill::lang::prefs::LanguageChoice {
+    let choice = oxi::lang::prefs::LanguageChoice {
         pack_id: "ru".into(),
         plural_code: "ru".into(),
         ..Default::default()
     };
     let pack = crate::ui::language_demo::demo_ru_pack();
-    let snapshot = quill::lang::prefs::build_snapshot(&choice, &[], &pack);
+    let snapshot = oxi::lang::prefs::build_snapshot(&choice, &[], &pack);
     app.update(vcx, |_, cx| {
         crate::ui::language_ui::install_pack(Some(snapshot), cx);
     });

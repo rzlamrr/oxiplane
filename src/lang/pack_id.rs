@@ -69,7 +69,7 @@ fn script_of<'a>(tags: impl Iterator<Item = &'a str>) -> Chinese {
 }
 
 /// The shipped overlay (`lang/<code>/`) for `pack_id`: the pack's own code
-/// when Quill has one, else the language it translates (`ru-raw` → `ru`,
+/// when Oxiplane has one, else the language it translates (`ru-raw` → `ru`,
 /// `zhcncc` → `zh-hans`, `zh-tw` → `zh-hant`).
 pub(super) fn overlay_code(pack_id: &str) -> Option<&'static str> {
     if pack_id.is_empty() {
@@ -89,7 +89,7 @@ pub(super) fn overlay_code(pack_id: &str) -> Option<&'static str> {
 fn language_of(id: &str) -> &str {
     // Every Chinese id that names a script gets that script's overlay, so a
     // community pack (`zhcncc`, `zh-tw`, `zh-hant-raw`) is translated even
-    // when its own id is not one Quill ships. Hong Kong and Macau read the
+    // when its own id is not one Oxiplane ships. Hong Kong and Macau read the
     // Traditional overlay too: one set of Traditional wording beats English.
     match chinese(id) {
         Some(Chinese::Simplified) => return "zh-hans",

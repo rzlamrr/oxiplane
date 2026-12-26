@@ -3,12 +3,12 @@
 //! every tray and window, like the other tray reads.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::*;
-use quill::composer::AttachmentKind;
+use oxi::composer::AttachmentKind;
 use std::path::PathBuf;
 
-impl QuillApp {
+impl OxiApp {
     /// Start reading the size of every tray file that has not been read.
     pub(in crate::ui) fn read_tray_file_sizes(&mut self, cx: &mut Context<Self>) {
         let unread: Vec<PathBuf> = self

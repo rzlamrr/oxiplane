@@ -11,7 +11,7 @@
 //! - Windows: `SetWindowPos` in device pixels, without activating.
 //! - X11: `ConfigureWindow` on a connection of our own, kept for the
 //!   process (a slide moves the window every frame).
-//! - Wayland and others: no way to place a window; Quill never shows
+//! - Wayland and others: no way to place a window; Oxiplane never shows
 //!   these windows there (`notify::custom::native_support`).
 
 use gpui_kit::*;
@@ -105,7 +105,7 @@ mod platform {
         let Some(conn) = connection() else {
             return false;
         };
-        let conn = quill::locks::lock_or_recover(conn);
+        let conn = oxi::locks::lock_or_recover(conn);
         let scale = window.scale_factor();
         let aux = ConfigureWindowAux::new()
             .x((origin.x.as_f32() * scale).round() as i32)

@@ -17,7 +17,7 @@
 //!   back through `App::on_system_notification_response` carrying the tag
 //!   built by [`notification_tag`], which [`parse_notification_tag`] maps
 //!   back to the chat. The sender picture and the inline reply field ride
-//!   beside the GPUI notification through the Quill patch in
+//!   beside the GPUI notification through the Oxiplane patch in
 //!   `third_party/gpui-platform-{macos,windows}` (`notification_extras`).
 //!
 //! Command arguments are passed to the process without a shell, so message
@@ -55,7 +55,7 @@ pub enum NotifyView {
     ShowPreview,
     /// Chat name and picture; the body is [`GENERIC_BODY`].
     ShowName,
-    /// Neither: the toast reads "Quill" / [`GENERIC_BODY`], with no picture.
+    /// Neither: the toast reads "Oxiplane" / [`GENERIC_BODY`], with no picture.
     ShowNothing,
 }
 
@@ -113,7 +113,7 @@ pub struct OsNotification {
 }
 
 impl OsNotification {
-    /// A notice about Quill itself, such as a full disk: no chat stands
+    /// A notice about Oxiplane itself, such as a full disk: no chat stands
     /// behind it, so it offers no Reply or Mark as read.
     pub fn about_app(title: String, body: String) -> Self {
         Self {
@@ -339,7 +339,7 @@ pub fn notify_event(content: &crate::telegram::envelope::MessageContent) -> Opti
 /// 6. The body is the `MessageContent::preview()`, prefixed "Sender:" in
 ///    groups, unless the view hides the text (or the preview is empty), in
 ///    which case it is the generic "You have a new message". A view that
-///    hides the name also titles the toast "Quill".
+///    hides the name also titles the toast "Oxiplane".
 pub fn decide_notify(input: &NotifyInput) -> Option<OsNotification> {
     let message = input.message;
     if message.is_outgoing {
@@ -699,17 +699,17 @@ fn aumid_registry_key(app_id: &str) -> String {
     format!(r"Software\Classes\AppUserModelId\{app_id}")
 }
 
-/// Windows: give the toast identity `app_id` the Quill icon (`IconUri`).
+/// Windows: give the toast identity `app_id` the Oxiplane icon (`IconUri`).
 /// GPUI registers only the display name, so unpackaged toasts would show a
-/// blank icon. The PNG is written under `%LOCALAPPDATA%\Quill` (HKCU only,
+/// blank icon. The PNG is written under `%LOCALAPPDATA%\Oxiplane` (HKCU only,
 /// no elevation); every failure is ignored, the toast still shows.
 #[cfg(windows)]
 pub fn register_toast_icon(app_id: &str) {
-    const ICON: &[u8] = include_bytes!("../../assets/icons/hicolor/128x128/apps/quill.png");
+    const ICON: &[u8] = include_bytes!("../../assets/icons/hicolor/128x128/apps/oxi.png");
     let Some(dir) = std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from) else {
         return;
     };
-    let dir = dir.join("Quill");
+    let dir = dir.join("Oxiplane");
     let path = dir.join("toast-icon.png");
     let current = std::fs::metadata(&path).map(|m| m.len()).ok();
     if current != Some(ICON.len() as u64)
@@ -766,7 +766,7 @@ fn linux_notify_send_command(
         args.push("--action=read=Mark as read".to_string());
     }
     // The sender's circular userpic replaces the app icon; without one the
-    // daemon keeps the app icon that goes with `--app-name=Quill`.
+    // daemon keeps the app icon that goes with `--app-name=Oxiplane`.
     if let Some(icon) = icon {
         args.push(format!("--icon={}", icon.display()));
     }

@@ -1,8 +1,8 @@
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::calls::stream_volume::KEY_STEP;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::component::slider::{SliderEvent, SliderState, SliderValue};
 use gpui_kit::test::TestWindowExt;
@@ -15,31 +15,31 @@ fn frames(vcx: &mut VisualTestContext) {
     }
 }
 
-fn open_live_story(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open_live_story(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
         let demo = ScreenshotDemo::named("ready-live-story");
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         crate::ui::link_inbox::note_main_window(window, cx);
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("the app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("the app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     (app, vcx)
 }
 
-fn slider(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Entity<SliderState> {
+fn slider(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Entity<SliderState> {
     app.read_with(vcx, |app, _| app.stories.live.volume.clone())
         .expect("the header's volume slider")
 }
 
-fn volume(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> f32 {
+fn volume(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> f32 {
     app.read_with(vcx, |app, _| app.players.volume())
 }
 
@@ -141,12 +141,12 @@ fn up_and_down_step_the_live_story_volume(cx: &mut TestAppContext) {
 fn keyboard_focus_on_the_sound_toggle_opens_the_pill(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_live_story(cx);
     let vcx = &mut vcx;
-    let pill_open = |app: &Entity<QuillApp>, vcx: &mut VisualTestContext| {
+    let pill_open = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
             app.stories
                 .live
                 .volume_pill
-                .open(quill::clock::Instant::now())
+                .open(oxi::clock::Instant::now())
         })
     };
     assert!(!pill_open(&app, vcx));

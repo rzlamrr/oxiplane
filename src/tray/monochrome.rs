@@ -5,7 +5,7 @@
 //! near-black on a light one, read from `SystemUsesLightTheme`), and marks
 //! unread chats with a small dot at the bottom left (`MonochromeWithDot`)
 //! instead of the counter. macOS already uses a template image and Linux
-//! needs a `-symbolic` icon theme entry Quill does not ship, so neither
+//! needs a `-symbolic` icon theme entry Oxiplane does not ship, so neither
 //! offers the switch (see [`super::work_mode`]).
 
 use super::{BADGE_RED, ICON_SIZE, TEMPLATE_MASK};

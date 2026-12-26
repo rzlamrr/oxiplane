@@ -1,7 +1,7 @@
 //! shared-media panel.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, QuillApp};
+use super::app::{PaneMode, OxiApp};
 use crate::ui::empty_state::EmptyState;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
@@ -10,11 +10,11 @@ use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{SharedMediaTab, SharedMediaTabStatus};
-use quill::telegram::envelope::ChatKind;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{SharedMediaTab, SharedMediaTabStatus};
+use oxi::telegram::envelope::ChatKind;
 
-impl QuillApp {
+impl OxiApp {
     /// Phase B2: the "Encryption key" section of a secret chat partner's
     /// Slice media-shared-gallery: per-chat shared-media gallery panel
     /// beside the conversation (TGX profile → Media / Files / Music / Links /
@@ -348,8 +348,8 @@ impl QuillApp {
     /// Close the gallery and open `chat_id` at the message.
     fn go_to_message_from_gallery(
         &mut self,
-        chat_id: quill::ids::ChatId,
-        message_id: quill::ids::MessageId,
+        chat_id: oxi::ids::ChatId,
+        message_id: oxi::ids::MessageId,
         cx: &mut Context<Self>,
     ) {
         self.close_shared_media_ui(cx);
@@ -375,7 +375,7 @@ impl QuillApp {
     /// jump to the message.
     pub(super) fn jump_to_shared_media_item_ui(
         &mut self,
-        message_id: quill::ids::MessageId,
+        message_id: oxi::ids::MessageId,
         cx: &mut Context<Self>,
     ) {
         // A gallery the panel opened for another chat than this window's
@@ -400,7 +400,7 @@ impl QuillApp {
             }
         } else if let Some(session) = self.demo_session.as_mut() {
             session.media.shared_media.close();
-            session.begin_jump_from(message_id, quill::state::JumpOrigin::View);
+            session.begin_jump_from(message_id, oxi::state::JumpOrigin::View);
         }
         self.leave_pinned_view();
         cx.notify();

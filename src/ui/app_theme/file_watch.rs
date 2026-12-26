@@ -1,14 +1,14 @@
 //! Live reload for custom `.tdesktop-theme` files on disk.
 //!
 //! While a custom theme is active (imported from an external path or stored /
-//! symlinked in the themes folder), Quill watches its file and re-applies the
+//! symlinked in the themes folder), Oxiplane watches its file and re-applies the
 //! palette whenever the file is updated.
 #![deny(clippy::indexing_slicing)]
 
-use super::{CustomThemes, QuillApp};
+use super::{CustomThemes, OxiApp};
 use gpui_kit::*;
-use quill::app_theme::{Palette, ThemeFile, ThemeId, store};
-use quill::settings::ThemeChoice;
+use oxi::app_theme::{Palette, ThemeFile, ThemeId, store};
+use oxi::settings::ThemeChoice;
 use std::path::{Path, PathBuf};
 
 /// Stage of the active custom-theme file watcher. The task is owned by
@@ -84,7 +84,7 @@ fn read_watched_palette(path: &Path) -> Option<Palette> {
     file.sets_known_keys().then(|| super::file_palette(&file))
 }
 
-impl QuillApp {
+impl OxiApp {
     /// External source file recorded when `name` was imported, if any.
     pub(super) fn custom_theme_source(&self, name: &str) -> Option<PathBuf> {
         self.appearance
@@ -222,7 +222,7 @@ pub(super) enum WatchEnd {
     Failed,
     /// The watched directory was deleted or moved away.
     Invalidated,
-    /// Quill went away.
+    /// Oxiplane went away.
     Closed,
 }
 
@@ -230,7 +230,7 @@ pub(super) enum WatchEnd {
 /// the watch in place.
 #[cfg(target_os = "linux")]
 async fn reload_watched(
-    this: &WeakEntity<QuillApp>,
+    this: &WeakEntity<OxiApp>,
     name: &str,
     path: &Path,
     cx: &mut AsyncApp,
@@ -251,16 +251,16 @@ async fn reload_watched(
     .map_err(|_| WatchEnd::Closed)
 }
 
-/// Watch `path` until the watch fails, its directory goes away or Quill
+/// Watch `path` until the watch fails, its directory goes away or Oxiplane
 /// closes, re-applying `name` on every change.
 #[cfg(target_os = "linux")]
 async fn watch_theme_file(
-    this: &WeakEntity<QuillApp>,
+    this: &WeakEntity<OxiApp>,
     name: &str,
     path: &Path,
     cx: &mut AsyncApp,
 ) -> WatchEnd {
-    use quill::app_theme::watch::{FileWatcher, WatchEvent};
+    use oxi::app_theme::watch::{FileWatcher, WatchEvent};
     use std::os::fd::AsFd;
     // Placing the watch resolves symlinks: off the UI thread.
     let open_path = path.to_path_buf();
@@ -300,7 +300,7 @@ async fn watch_theme_file(
 mod tests {
     use super::{ThemeFileWatch, load_theme_file, read_watched_palette};
     use gpui_kit::Task;
-    use quill::app_theme::{BuiltinTheme, PaletteKey, ThemeFile, store};
+    use oxi::app_theme::{BuiltinTheme, PaletteKey, ThemeFile, store};
     use std::path::{Path, PathBuf};
 
     #[test]
@@ -333,7 +333,7 @@ mod tests {
 
     #[test]
     fn load_theme_file_prefers_source_and_falls_back_to_store() {
-        let root = quill::scratch::process_dir("quill-theme-source-fallback");
+        let root = oxi::scratch::process_dir("oxi-theme-source-fallback");
         let _ = std::fs::remove_dir_all(&root);
         let store_dir = root.join("themes");
         let source_path = root.join("wal.tdesktop-theme");
@@ -358,7 +358,7 @@ mod tests {
 
     #[test]
     fn watched_read_ignores_empty_files_and_parses_valid_themes() {
-        let root = quill::scratch::process_dir("quill-theme-watched-read");
+        let root = oxi::scratch::process_dir("oxi-theme-watched-read");
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).expect("dir");
         let path = root.join("wal.tdesktop-theme");

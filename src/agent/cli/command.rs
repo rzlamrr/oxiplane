@@ -1,19 +1,19 @@
-//! The `quill` command: a name on the user's PATH for Quill's executable,
-//! so `quill agent …` and `quill mcp` work in any terminal. Quill's own
+//! The `oxi` command: a name on the user's PATH for Oxiplane's executable,
+//! so `oxi agent …` and `oxi mcp` work in any terminal. Oxiplane's own
 //! installers put the app where shells don't look (an app bundle on macOS,
-//! `%LOCALAPPDATA%\Programs\Quill` on Windows), so without this a bare
-//! `quill agent --help` is "command not found".
+//! `%LOCALAPPDATA%\Programs\Oxiplane` on Windows), so without this a bare
+//! `oxi agent --help` is "command not found".
 //!
-//! - macOS: a link at `/usr/local/bin/quill` (in `/etc/paths`, so every
+//! - macOS: a link at `/usr/local/bin/oxi` (in `/etc/paths`, so every
 //!   shell has it). That folder usually belongs to root, so the install asks
 //!   for an administrator password through macOS's own dialog. The Homebrew
-//!   cask's `/opt/homebrew/bin/quill` counts as installed.
-//! - Linux (experimental): a link at `~/.local/bin/quill`, no password.
-//! - Windows (experimental): Quill's folder joins the user's PATH, so
-//!   `quill-cli` (the console helper beside `quill.exe`) runs anywhere.
+//!   cask's `/opt/homebrew/bin/oxi` counts as installed.
+//! - Linux (experimental): a link at `~/.local/bin/oxi`, no password.
+//! - Windows (experimental): Oxiplane's folder joins the user's PATH, so
+//!   `oxi-cli` (the console helper beside `oxi.exe`) runs anywhere.
 //! - Flatpak: the exported launcher is already the command.
 //!
-//! The Settings page and `quill agent install-command` both use
+//! The Settings page and `oxi agent install-command` both use
 //! [`state`] and [`install`].
 
 use std::path::{Path, PathBuf};
@@ -28,25 +28,25 @@ mod platform {
     }
 
     pub(super) fn link_as_admin(_link: &Path, _target: &Path) -> Result<Installed, String> {
-        Err("Installing the quill command is unavailable on this platform.".into())
+        Err("Installing the oxi command is unavailable on this platform.".into())
     }
 
     pub(super) fn add_to_user_path(_dir: &Path) -> Result<(), String> {
-        Err("Installing the quill command is unavailable on this platform.".into())
+        Err("Installing the oxi command is unavailable on this platform.".into())
     }
 }
 
 /// Where the command stands on this computer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CommandState {
-    /// `at` runs this Quill.
+    /// `at` runs this Oxiplane.
     Installed { at: PathBuf },
     /// Nothing is there yet; [`install`] adds it.
     Missing(Plan),
-    /// `at` is a link Quill made for another copy of Quill (an old or moved
+    /// `at` is a link Oxiplane made for another copy of Oxiplane (an old or moved
     /// app, `runs`); [`install`] points it here.
     Stale { plan: Plan, runs: PathBuf },
-    /// Something that isn't Quill's link sits at `at`; Quill leaves it alone.
+    /// Something that isn't Oxiplane's link sits at `at`; Oxiplane leaves it alone.
     Taken { at: PathBuf },
     /// The command can't be added from here.
     Unavailable(Unavailable),
@@ -71,19 +71,19 @@ pub enum Plan {
 /// Why there is nothing to install.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unavailable {
-    /// Quill could not find its own executable.
+    /// Oxiplane could not find its own executable.
     NoExecutable,
     /// macOS runs this copy from a temporary place (opened from Downloads
     /// or a disk image); a link to it would break on the next launch.
     Translocated,
-    /// Flatpak exports its launcher; `command` runs Quill from a terminal.
+    /// Flatpak exports its launcher; `command` runs Oxiplane from a terminal.
     Flatpak { command: String },
 }
 
-/// The command a terminal types: `quill-cli` on Windows (the console
-/// helper that waits and passes the exit code on), `quill` elsewhere.
+/// The command a terminal types: `oxi-cli` on Windows (the console
+/// helper that waits and passes the exit code on), `oxi` elsewhere.
 pub const fn name() -> &'static str {
-    if cfg!(windows) { "quill-cli" } else { "quill" }
+    if cfg!(windows) { "oxi-cli" } else { "oxi" }
 }
 
 /// What a link-based system sees at the link's place.
@@ -98,9 +98,9 @@ pub enum Found {
     Other,
 }
 
-/// The command's state from what is on disk. `existing`: every `quill`
-/// shells may already find, resolved (`/opt/homebrew/bin/quill` from the
-/// Homebrew cask, `/usr/bin/quill` from the AUR package...).
+/// The command's state from what is on disk. `existing`: every `oxi`
+/// shells may already find, resolved (`/opt/homebrew/bin/oxi` from the
+/// Homebrew cask, `/usr/bin/oxi` from the AUR package...).
 pub fn judge(
     target: &Path,
     existing: &[(PathBuf, PathBuf)],
@@ -120,7 +120,7 @@ pub fn judge(
     };
     match found {
         Found::Nothing => CommandState::Missing(plan),
-        Found::Link { to } if is_quill_target(to) => CommandState::Stale {
+        Found::Link { to } if is_oxi_target(to) => CommandState::Stale {
             plan,
             runs: to.clone(),
         },
@@ -130,21 +130,21 @@ pub fn judge(
     }
 }
 
-/// Whether a link's target is a Quill executable, so replacing the link
-/// replaces only Quill: an app bundle's `Contents/MacOS/quill`, or a
-/// `quill` in a folder named for Quill (`~/.local/opt/quill`,
-/// `/usr/lib/quill`), or a Quill AppImage. Another program that happens to
-/// be called quill is left alone.
-pub fn is_quill_target(to: &Path) -> bool {
+/// Whether a link's target is a Oxiplane executable, so replacing the link
+/// replaces only Oxiplane: an app bundle's `Contents/MacOS/oxi`, or a
+/// `oxi` in a folder named for Oxiplane (`~/.local/opt/oxi`,
+/// `/usr/lib/oxi`), or a Oxiplane AppImage. Another program that happens to
+/// be called oxi is left alone.
+pub fn is_oxi_target(to: &Path) -> bool {
     let text = to.to_string_lossy();
-    if text.contains(".app/Contents/MacOS/quill") {
+    if text.contains(".app/Contents/MacOS/oxi") {
         return true;
     }
     let file = to
         .file_name()
         .map(|name| name.to_string_lossy().to_lowercase())
         .unwrap_or_default();
-    if file.starts_with("quill") && file.ends_with(".appimage") {
+    if file.starts_with("oxi") && file.ends_with(".appimage") {
         return true;
     }
     let parent = to
@@ -152,7 +152,7 @@ pub fn is_quill_target(to: &Path) -> bool {
         .and_then(Path::file_name)
         .map(|name| name.to_string_lossy().to_lowercase())
         .unwrap_or_default();
-    file == "quill" && parent.starts_with("quill")
+    file == "oxi" && parent.starts_with("oxi")
 }
 
 /// The command's state on this computer.
@@ -180,7 +180,7 @@ fn flatpak_command() -> Option<String> {
     )
 }
 
-/// The `quill_status` line and data on how to run Quill from a terminal:
+/// The `oxi_status` line and data on how to run Oxiplane from a terminal:
 /// the executable's full path, and the short command when it is installed.
 pub fn status() -> (String, serde_json::Value) {
     let exe =
@@ -202,8 +202,8 @@ pub fn status() -> (String, serde_json::Value) {
             format!(
                 "Command line: the `{}` command is not installed, so run Oxiplane by its full path: {} agent …. `{} agent install-command` installs it (ask the user first).",
                 name(),
-                exe.as_deref().unwrap_or("quill"),
-                exe.as_deref().unwrap_or("quill"),
+                exe.as_deref().unwrap_or("oxi"),
+                exe.as_deref().unwrap_or("oxi"),
             ),
             None,
         ),
@@ -246,7 +246,7 @@ pub fn install(plan: &Plan) -> Result<Installed, String> {
 }
 
 /// Put a link at `link` to `target`, replacing an old link (never a file):
-/// the new link is made beside it and renamed over it, so `quill` is never
+/// the new link is made beside it and renamed over it, so `oxi` is never
 /// missing in between.
 #[cfg(unix)]
 fn link_as_user(link: &Path, target: &Path) -> Result<(), String> {
@@ -261,7 +261,7 @@ fn link_as_user(link: &Path, target: &Path) -> Result<(), String> {
             link.display()
         ));
     }
-    let staged = folder.join(format!(".quill-link-{}", std::process::id()));
+    let staged = folder.join(format!(".oxi-link-{}", std::process::id()));
     let _ = std::fs::remove_file(&staged);
     std::os::unix::fs::symlink(target, &staged)
         .map_err(|e| format!("Could not write to {} ({e}).", folder.display()))?;
@@ -324,9 +324,9 @@ mod platform {
     use std::path::{Path, PathBuf};
 
     /// In `/etc/paths`, so Terminal, iTerm, zsh, bash and fish all search it.
-    const LINK: &str = "/usr/local/bin/quill";
-    /// Where the Homebrew cask links `quill` on Apple Silicon.
-    const HOMEBREW: &str = "/opt/homebrew/bin/quill";
+    const LINK: &str = "/usr/local/bin/oxi";
+    /// Where the Homebrew cask links `oxi` on Apple Silicon.
+    const HOMEBREW: &str = "/opt/homebrew/bin/oxi";
 
     pub fn state(exe: &Path) -> CommandState {
         let target = std::fs::canonicalize(exe).unwrap_or_else(|_| exe.to_path_buf());
@@ -415,7 +415,7 @@ mod platform {
         let target = std::fs::canonicalize(exe).unwrap_or_else(|_| exe.to_path_buf());
         let path = std::env::var("PATH").unwrap_or_default();
         let existing: Vec<(PathBuf, PathBuf)> = std::env::split_paths(&path)
-            .map(|dir| dir.join("quill"))
+            .map(|dir| dir.join("oxi"))
             .filter_map(|at| {
                 let runs = std::fs::canonicalize(&at).ok()?;
                 Some((at, runs))
@@ -425,7 +425,7 @@ mod platform {
             return CommandState::Unavailable(super::Unavailable::NoExecutable);
         };
         let folder = PathBuf::from(home).join(".local/bin");
-        let link = folder.join("quill");
+        let link = folder.join("oxi");
         let on_path = path_has(&path, &folder, false);
         judge(
             &target,
@@ -464,7 +464,7 @@ mod platform {
         let process = std::env::var("PATH").unwrap_or_default();
         if path_has(&user, dir, true) || path_has(&process, dir, true) {
             return CommandState::Installed {
-                at: dir.join("quill-cli.exe"),
+                at: dir.join("oxi-cli.exe"),
             };
         }
         CommandState::Missing(Plan::UserPath {
@@ -522,7 +522,7 @@ fn writable(folder: &Path) -> bool {
     unsafe { libc::access(c_path.as_ptr(), libc::W_OK | libc::X_OK) == 0 }
 }
 
-/// `quill agent install-command [--print]`.
+/// `oxi agent install-command [--print]`.
 pub(super) fn run(
     global: &super::Global,
     args: &[String],
@@ -536,7 +536,7 @@ pub(super) fn run(
                 return Err(Failure::new(
                     Exit::Usage,
                     format!(
-                        "install-command has no option {other}. See quill agent help install-command."
+                        "install-command has no option {other}. See oxi agent help install-command."
                     ),
                 ));
             }
@@ -605,7 +605,7 @@ pub(super) fn run(
             };
             (link.clone(), note)
         }
-        Plan::UserPath { dir } => (dir.join("quill-cli.exe"), String::new()),
+        Plan::UserPath { dir } => (dir.join("oxi-cli.exe"), String::new()),
     };
     match install(&plan) {
         Ok(Installed::Done) => Ok(done(&at, &note)),

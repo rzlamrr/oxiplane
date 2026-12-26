@@ -1,7 +1,7 @@
 //! The experimental options page (tdesktop `settings/settings_experimental.cpp`).
 //!
-//! tdesktop lists `base::options` toggles by category. Quill lists the ones
-//! that switch behavior Quill really has; the rest of tdesktop's list has
+//! tdesktop lists `base::options` toggles by category. Oxiplane lists the ones
+//! that switch behavior Oxiplane really has; the rest of tdesktop's list has
 //! nothing to switch here (see `docs/decisions/codex-advanced-bundle.md`).
 //! Ids, names and descriptions are tdesktop's, so a code copied from the
 //! page names the same option.
@@ -71,7 +71,7 @@ pub const OTHER: Category = Category {
 };
 
 /// tdesktop's "Interface" category; of its options only the Touch Bar one
-/// switches something in Quill, and only on macOS (tdesktop's `scope`).
+/// switches something in Oxiplane, and only on macOS (tdesktop's `scope`).
 pub const INTERFACE: Category = Category {
     title: "Interface",
     options: &[TOUCHBAR_DISABLED],
@@ -194,11 +194,11 @@ impl Values {
     }
 }
 
-const EXPORT_PREFIX: &str = "quill-flags:";
+const EXPORT_PREFIX: &str = "oxi-flags:";
 
 /// The text behind the page's "Export" action: the options that differ from
 /// their defaults as JSON, deflated and base64url encoded (tdesktop
-/// `EncodeOptionsToText`, with Quill's prefix).
+/// `EncodeOptionsToText`, with Oxiplane's prefix).
 pub fn encode_export(values: Values) -> String {
     use base64::Engine as _;
     use std::io::Write as _;
@@ -371,7 +371,7 @@ mod tests {
             touchbar_disabled: has_touch_bar(),
         };
         let text = encode_export(values);
-        assert!(text.starts_with("quill-flags:"));
+        assert!(text.starts_with("oxi-flags:"));
         assert_eq!(decode_import(&text), Imported::Values(values));
         let none = encode_export(Values::default());
         assert_eq!(decode_import(&none), Imported::Values(Values::default()));
@@ -413,7 +413,7 @@ mod tests {
     #[test]
     fn foreign_text_is_not_a_code_and_unknown_options_are_unsupported() {
         assert_eq!(decode_import("hello"), Imported::NotACode);
-        assert_eq!(decode_import("quill-flags:%%%"), Imported::NotACode);
+        assert_eq!(decode_import("oxi-flags:%%%"), Imported::NotACode);
         assert!(!is_importable("tdesktop-flags:abc"));
         // {"from-the-future":true}, encoded the same way.
         use base64::Engine as _;
@@ -421,7 +421,7 @@ mod tests {
         let mut enc = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::best());
         enc.write_all(br#"{"from-the-future":true}"#).unwrap();
         let text = format!(
-            "quill-flags:{}",
+            "oxi-flags:{}",
             base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(enc.finish().unwrap())
         );
         assert_eq!(decode_import(&text), Imported::Unsupported);

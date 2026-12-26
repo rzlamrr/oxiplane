@@ -3,15 +3,15 @@
 //! for gpui-kit's test support).
 use super::{A11yItem, A11yKey, HistoryFocus, a11y_items, default_focus, step};
 use crate::ui::actions::{HistoryToTop, SelectionFocusNewer, SelectionFocusOlder};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::history_row::HistoryRow;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, px, size};
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 
 #[test]
 fn keys_step_like_telegram_desktop() {
@@ -47,22 +47,22 @@ fn default_focus_is_after_the_unread_bar_else_the_last() {
     assert_eq!(default_focus(&[]), None);
 }
 
-fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
         let view = cx.new(|cx| {
-            QuillApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
+            OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });
         *slot_in.borrow_mut() = Some(view.clone());
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().unwrap();
+    let app: Entity<OxiApp> = slot.borrow().clone().unwrap();
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     app.update(&mut vcx, |app, _| {
         app.message_ui.a11y.force_screen_reader = true
@@ -74,7 +74,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn focus_history(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
+fn focus_history(app: &Entity<OxiApp>, cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         // Focus events only reach an active window.
         window.activate_window();
@@ -88,7 +88,7 @@ fn focus_history(app: &Entity<QuillApp>, cx: &mut VisualTestContext) {
 }
 
 /// The message id of every accessibility child (`None` for the bar).
-fn children(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<Option<MessageId>> {
+fn children(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Vec<Option<MessageId>> {
     app.read_with(cx, |app, _| {
         a11y_items(&app.history.rows)
             .into_iter()
@@ -100,7 +100,7 @@ fn children(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Vec<Option<Me
     })
 }
 
-fn focused(app: &Entity<QuillApp>, cx: &mut VisualTestContext) -> Option<Option<MessageId>> {
+fn focused(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> Option<Option<MessageId>> {
     app.read_with(cx, |app, _| {
         let items = a11y_items(&app.history.rows);
         let at = app.history_a11y_current(&items)?;
@@ -247,7 +247,7 @@ fn the_bar_focus_does_not_follow_into_another_chat(cx: &mut TestAppContext) {
                 .find(|id| Some(ChatId(*id)) != current)
         });
         if let (Some(other), Some(session)) = (other, app.demo_session.as_mut()) {
-            session.open = quill::state::OpenView::of(Some(ChatId(other)));
+            session.open = oxi::state::OpenView::of(Some(ChatId(other)));
         }
         app.sync_chat_ui(cx);
         assert_eq!(app.chat_ui.focus, A11yFocus::None, "the new chat's own");

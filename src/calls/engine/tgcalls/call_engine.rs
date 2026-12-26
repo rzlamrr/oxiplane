@@ -104,12 +104,12 @@ impl CallEngine for TgcallsEngine {
             .or(call.screen)
             .map_or(std::ptr::null_mut(), Native::as_ptr);
         let native_config =
-            quill_calls_sys::qc_p2p_config::from_parts(&config, params.opus_dnn_weights.as_deref());
+            oxi_calls_sys::qc_p2p_config::from_parts(&config, params.opus_dnn_weights.as_deref());
         // SAFETY: `native_config` borrows `config` and `params.opus_dnn_weights`
         // for the synchronous `qc_p2p_create` call (the library copies the
         // weights before returning); the context behind `callbacks.user` lives
         // in `call` until `qc_p2p_destroy` returns; the call takes its own
-        // reference to `video`, Quill keeps its own.
+        // reference to `video`, Oxiplane keeps its own.
         let handle = unsafe { (api.qc_p2p_create)(&native_config, &callbacks, video) };
         crate::advanced::debug_mode::call_log(&format!(
             "[call] {call_id} tgcalls create {:?} servers {} p2p {} -> {}",
@@ -145,7 +145,7 @@ impl CallEngine for TgcallsEngine {
         speaker: Option<&str>,
     ) -> Result<(), EngineError> {
         let call = self.call_mut(call_id)?;
-        // The microphone is Quill's capture, which reads it from here.
+        // The microphone is Oxiplane's capture, which reads it from here.
         call.media.mic = microphone.map(str::to_owned);
         let reopen = call.media.speaker.as_deref() != speaker;
         call.media.speaker = speaker.map(str::to_owned);
@@ -213,7 +213,7 @@ impl CallEngine for TgcallsEngine {
             return Ok(());
         }
         // The source comes first, so a failure leaves the camera on.
-        // SAFETY: returns a new external source; Quill keeps the reference
+        // SAFETY: returns a new external source; Oxiplane keeps the reference
         // in `call.screen` until `release_screen`.
         let screen = unsafe { (api.qc_video_capture_external)(1) };
         let screen = Native::new(screen).ok_or(EngineError::NoScreenSource)?;
@@ -384,7 +384,7 @@ impl CallEngine for TgcallsEngine {
     }
 
     fn reopen_call_sound(&mut self, call_id: i32) -> Result<(), EngineError> {
-        // There is no device output inside the library: reopen Quill's. A
+        // There is no device output inside the library: reopen Oxiplane's. A
         // failed open leaves no output, so `call_sound_health` is `None`.
         self.open_sound(call_id)
     }
@@ -416,7 +416,7 @@ impl CallEngine for TgcallsEngine {
     fn list_media_devices(&self, answer: std::sync::mpsc::Sender<Vec<MediaDevice>>) {
         let api = self.api;
         let hold = self.reaper.hold();
-        let _ = crate::thread_guard::spawn_guarded("quill-call-devices", move || {
+        let _ = crate::thread_guard::spawn_guarded("oxi-call-devices", move || {
             let _hold = hold;
             let mut devices = devices::sound_devices();
             devices.extend(devices::cameras(api));

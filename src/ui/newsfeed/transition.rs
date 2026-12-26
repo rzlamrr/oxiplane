@@ -2,7 +2,7 @@
 //! fallback, and card-anchored scroll preservation.
 #![deny(clippy::indexing_slicing)]
 
-use super::super::app::QuillApp;
+use super::super::app::OxiApp;
 use super::super::motion::{
     ease_out_cubic as shared_ease_out_cubic, elapsed_since, lerp as shared_lerp, ui_motion_enabled,
 };
@@ -11,8 +11,8 @@ use super::super::newsfeed_state::{
     ViewModeTransition,
 };
 use gpui_kit::*;
-use quill::clock::{Duration, Instant};
-use quill::settings::NewsfeedViewMode;
+use oxi::clock::{Duration, Instant};
+use oxi::settings::NewsfeedViewMode;
 use std::collections::HashMap;
 
 /// Duration of the Collapsed <-> Expanded density transition (within 200-240 ms).
@@ -274,7 +274,7 @@ impl Element for MeasureNewsfeedCard {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Visual top of the scrollable Newsfeed reading canvas (viewport origin +
     /// Floating top inset, if any).
     pub(super) fn newsfeed_reading_top(&self) -> f32 {

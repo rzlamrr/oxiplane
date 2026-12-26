@@ -4,7 +4,7 @@
 use super::VideoPlayer;
 use futures_channel::oneshot;
 use gpui_kit::{App, Task};
-use quill::clock::Instant;
+use oxi::clock::Instant;
 use std::rc::Rc;
 
 impl VideoPlayer {

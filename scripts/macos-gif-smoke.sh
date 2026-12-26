@@ -3,12 +3,12 @@
 # Usage: scripts/macos-gif-smoke.sh [binary] [evidence-directory]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BINARY="${1:-$ROOT/target/debug/quill}"
-OUT="${2:-$(mktemp -d /tmp/quill-gif-evidence.XXXXXX)}"
+BINARY="${1:-$ROOT/target/debug/oxi}"
+OUT="${2:-$(mktemp -d /tmp/oxi-gif-evidence.XXXXXX)}"
 [[ "$(uname -s)" == Darwin ]]
 # Native reads, actions and captures target only the owned fixture PID.
 mkdir -p "$OUT"
-TMP="$(mktemp -d /tmp/quill-gif-smoke.XXXXXX)"
+TMP="$(mktemp -d /tmp/oxi-gif-smoke.XXXXXX)"
 APP_PID=''
 cleanup() { if [[ -n "$APP_PID" ]]; then kill "$APP_PID" 2>/dev/null || true; fi; rm -rf "$TMP"; }
 trap cleanup EXIT
@@ -78,12 +78,12 @@ if CommandLine.arguments[1] == "window" {
 }
 SWIFT
 swiftc "$TMP/check.swift" -o "$TMP/check"
-rm -f "$OUT/.quill-ready-ready-gif-playback"
+rm -f "$OUT/.oxi-ready-ready-gif-playback"
 cd "$ROOT"
 "$BINARY" --screenshot-demo ready-gif-playback "$OUT" > "$OUT/app.log" 2>&1 &
 APP_PID=$!
-for _ in {1..40}; do [[ -f "$OUT/.quill-ready-ready-gif-playback" ]] && break; sleep 0.1; done
-[[ -f "$OUT/.quill-ready-ready-gif-playback" ]]
+for _ in {1..40}; do [[ -f "$OUT/.oxi-ready-ready-gif-playback" ]] && break; sleep 0.1; done
+[[ -f "$OUT/.oxi-ready-ready-gif-playback" ]]
 WINDOW_ID="$("$TMP/check" window "$APP_PID")"
 [[ -n "$WINDOW_ID" ]]
 for frame in a b c; do screencapture -x -o -l "$WINDOW_ID" "$OUT/frame-$frame.png"; sleep 0.2; done

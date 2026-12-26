@@ -6,9 +6,9 @@
 use super::*;
 use crate::ui::scroll_load::scrolled_near_end;
 use crate::ui::status_note::StatusNote;
-use quill::agent::ui_driver::redact;
-use quill::lang::{keys, tr, tr_with};
-use quill::state::{SearchConfirm, SearchMediaRow, SharedMediaTab, media_month_starts};
+use oxi::agent::ui_driver::redact;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::state::{SearchConfirm, SearchMediaRow, SharedMediaTab, media_month_starts};
 
 /// tdesktop `kCollapsedChannelsCount`.
 const COLLAPSED_CHANNELS: usize = 5;
@@ -24,7 +24,7 @@ fn list_controls(id: &'static str) -> Stateful<Div> {
         .a11y_tag(redact::CONTROLS)
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Channels tab on an empty field: the channels you joined (five, then
     /// "Show more") and the recommended ones (`getRecommendedChats`).
     pub(super) fn channels_tab_block(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -206,9 +206,9 @@ impl QuillApp {
             date,
         } = row;
         let stamp = (date > 0).then(|| {
-            let now = quill::local_time::civil_local(quill::local_time::now_unix());
-            quill::local_time::chat_list_stamp(
-                &quill::local_time::civil_local(i64::from(date)),
+            let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
+            oxi::local_time::chat_list_stamp(
+                &oxi::local_time::civil_local(i64::from(date)),
                 &now,
             )
         });
@@ -442,7 +442,7 @@ impl QuillApp {
         price: i64,
         cx: &mut Context<Self>,
     ) {
-        if quill::agent::ui_driver::guard::refuse_if_injecting("pay for a public post search") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("pay for a public post search") {
             return;
         }
         if let Some(live) = self.live.as_mut()

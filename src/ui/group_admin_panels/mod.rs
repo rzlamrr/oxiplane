@@ -1,7 +1,7 @@
 //! admin panels: management, invites, admins, boosts, sign flags.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::pressable::action_row;
 use super::*;
 use crate::ui::lean_buttons::ghost_text_button;
@@ -9,11 +9,11 @@ use crate::ui::status_note::StatusNote;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with, trn_with};
-use quill::state::{AdminListFetch, InviteLinkFetch, JoinRequestFetch};
-use quill::telegram::envelope::{ChannelMemberStatus, ChatAdministratorEntry, ChatKind};
-impl QuillApp {
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with, trn_with};
+use oxi::state::{AdminListFetch, InviteLinkFetch, JoinRequestFetch};
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatAdministratorEntry, ChatKind};
+impl OxiApp {
     /// Slice G2: channel boost status (`getChatBoostStatus`, schema
     /// 1.8.67, line 13917) with the one-tap `boostChat` action. Shown
     /// for channels only; honest states: loading (request in flight),
@@ -220,8 +220,8 @@ impl QuillApp {
         if expiration_date == 0 {
             return tr(keys::Q_PEOPLE_NEVER_EXPIRES).into();
         }
-        let now = quill::clock::SystemTime::now()
-            .duration_since(quill::clock::UNIX_EPOCH)
+        let now = oxi::clock::SystemTime::now()
+            .duration_since(oxi::clock::UNIX_EPOCH)
             .map(|duration| duration.as_secs() as i64)
             .unwrap_or(0);
         let remaining = i64::from(expiration_date) - now;

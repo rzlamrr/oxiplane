@@ -4,9 +4,9 @@ use super::*;
 use crate::ui::danger_dark;
 use crate::ui::dialogs::{BirthdayTarget, ChatStep, ContactNote, ContactSave};
 use crate::ui::status_note::StatusNote;
-use quill::lang::{keys, tr, tr_with};
+use oxi::lang::{keys, tr, tr_with};
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the box closes now (`false`: it waits for the answer).
     pub(super) fn submit_personal_photo(
         &mut self,
@@ -186,7 +186,7 @@ impl QuillApp {
         self.privacy
             .layer
             .open_editor(super::super::privacy::PrivacyEditorTarget::Rule(
-                quill::telegram::requests_privacy::PrivacySettingKey::ShowBirthdate,
+                oxi::telegram::requests_privacy::PrivacySettingKey::ShowBirthdate,
             ));
         cx.notify();
     }
@@ -203,7 +203,7 @@ impl QuillApp {
         } else {
             let field = |input: &Entity<TextareaState>| input.read(cx).value().to_string();
             let year_now =
-                quill::local_time::civil_local(quill::local_time::now_unix()).year as i32;
+                oxi::local_time::civil_local(oxi::local_time::now_unix()).year as i32;
             parse_birthday(
                 &field(&dialog.day_input),
                 &field(&dialog.month_input),
@@ -889,13 +889,13 @@ impl QuillApp {
 
     /// The kit `Dialog` host for every profile panel dialog.
     pub(in crate::ui) fn build_profile_panel_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ProfilePanel, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ProfilePanel, |this, _, cx| {
                 this.close_profile_dialog(cx);
             });
         app.update(cx, |this, cx| {

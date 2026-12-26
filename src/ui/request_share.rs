@@ -4,21 +4,21 @@
 //! (`lng_request_peer_confirm`) for users and chats.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
-use super::shell::{DialogKind, QuillShell};
+use super::app::OxiApp;
+use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::composer::{ReplyItem, SendOptions};
-use quill::ids::{ChatId, MessageId};
-use quill::lang::{keys, tr, tr_with};
-use quill::location_picker::GeoOutcome;
-use quill::request_share::{PeerFacts, chat_candidate, confirm_text, empty_text, user_candidate};
-use quill::telegram::envelope::{ChatKind, RequestChatSpec, RequestUsersSpec};
-use quill::telegram::requests::SendReply;
+use oxi::composer::{ReplyItem, SendOptions};
+use oxi::ids::{ChatId, MessageId};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::location_picker::GeoOutcome;
+use oxi::request_share::{PeerFacts, chat_candidate, confirm_text, empty_text, user_candidate};
+use oxi::telegram::envelope::{ChatKind, RequestChatSpec, RequestUsersSpec};
+use oxi::telegram::requests::SendReply;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -134,7 +134,7 @@ pub(super) struct RequestShare {
     pub(super) kind: RequestShareKind,
 }
 
-impl QuillApp {
+impl OxiApp {
     /// A request button on the bot's keyboard was pressed.
     pub(super) fn open_request_share(
         &mut self,
@@ -194,7 +194,7 @@ impl QuillApp {
     /// drives the window: the location is the user's to share, never an
     /// agent's.
     fn start_location_lookup(&mut self, cx: &mut Context<Self>) -> Option<Task<()>> {
-        if quill::agent::ui_driver::guard::refuse_if_injecting("look up the device location") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("look up the device location") {
             return None;
         }
         Some(self.locate_then(cx, |this, outcome, cx| {
@@ -390,13 +390,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_request_share_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::RequestShare, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::RequestShare, |this, _, cx| {
                 this.message_ui.request_share = None;
                 cx.notify();
             });
@@ -570,7 +570,7 @@ crate::ui::shell::register_dialogs! {
     RequestShare => DialogSpec::new(
         2600,
         |app| app.message_ui.request_share.is_some(),
-        QuillApp::build_request_share_dialog,
+        OxiApp::build_request_share_dialog,
     )
     .per_window()
     .close(|app, _, cx| {

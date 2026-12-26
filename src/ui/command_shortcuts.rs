@@ -18,15 +18,15 @@ use super::actions::{
     ReopenClosedWindow, ScheduleSend, SendSilently, ShowAdminLog, ShowScheduledMessages,
     ToggleLinkPreview,
 };
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::composer_sends::SendOnce;
 use gpui_kit::*;
-use quill::ids::ChatId;
-use quill::schedule::ScheduleKind;
-use quill::state::InfoPanelTarget;
-use quill::telegram::envelope::ChatKind;
+use oxi::ids::ChatId;
+use oxi::schedule::ScheduleKind;
+use oxi::state::InfoPanelTarget;
+use oxi::telegram::envelope::ChatKind;
 
-impl QuillApp {
+impl OxiApp {
     /// Whether the composer holds something to send (the send button is in
     /// its "Send" state, `computeSendButtonType() == Send`), so the send
     /// commands of the button's menu apply.
@@ -39,7 +39,7 @@ impl QuillApp {
     }
 
     /// The open chat when the viewer may write there (`canWriteMessage()`).
-    pub(super) fn writable_open_chat(&self) -> Option<quill::ids::ChatId> {
+    pub(super) fn writable_open_chat(&self) -> Option<oxi::ids::ChatId> {
         let session = self.session()?;
         let chat = session.chats.get(&session.open_chat_id()?.0)?;
         (chat.can_post() && !session.is_frozen()).then_some(chat.id)
@@ -130,11 +130,11 @@ impl QuillApp {
         let text = self.composer_link_text(cx);
         let choice = self.preview_choice();
         if choice.disabled {
-            self.set_preview_choice(quill::composer::LinkPreviewChoice::default());
-        } else if quill::composer::find_urls(&text).is_empty() {
+            self.set_preview_choice(oxi::composer::LinkPreviewChoice::default());
+        } else if oxi::composer::find_urls(&text).is_empty() {
             return false;
         } else {
-            self.set_preview_choice(quill::composer::LinkPreviewChoice {
+            self.set_preview_choice(oxi::composer::LinkPreviewChoice {
                 disabled: true,
                 ..choice
             });
@@ -182,7 +182,7 @@ impl QuillApp {
     }
 
     /// "Group/Channel Recent Actions": for the administrators and the owner
-    /// of a channel or supergroup. Quill lists the actions in the chat's
+    /// of a channel or supergroup. Oxiplane lists the actions in the chat's
     /// info panel, so that is what opens.
     pub(super) fn admin_log_by_key(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.shortcut_blocked(window, cx) {
@@ -255,7 +255,7 @@ macro_rules! window_command {
 /// Binds the commands above to a window's root element.
 pub(super) trait CommandActions: InteractiveElement + Sized {
     /// The main window: every command.
-    fn command_actions(self, cx: &mut Context<QuillApp>) -> Self {
+    fn command_actions(self, cx: &mut Context<OxiApp>) -> Self {
         let el = command!(self, cx, JustSend, just_send_by_key);
         let el = command!(el, cx, SendSilently, send_silently_by_key);
         let el = command!(el, cx, ScheduleSend, schedule_send_by_key);
@@ -269,7 +269,7 @@ pub(super) trait CommandActions: InteractiveElement + Sized {
     }
 
     /// A chat window: no chat list (archiving) and no recording bar.
-    fn chat_window_command_actions(self, owner: WeakEntity<QuillApp>, chat_id: ChatId) -> Self {
+    fn chat_window_command_actions(self, owner: WeakEntity<OxiApp>, chat_id: ChatId) -> Self {
         let el = window_command!(self, owner, chat_id, JustSend, just_send_by_key);
         let el = window_command!(el, owner, chat_id, SendSilently, send_silently_by_key);
         let el = window_command!(el, owner, chat_id, ScheduleSend, schedule_send_by_key);

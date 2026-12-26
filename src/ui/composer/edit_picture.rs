@@ -6,13 +6,13 @@
 use super::*;
 use crate::ui::send_box_media_check::{MediaCheck, check_photo};
 use crate::ui::status_note::StatusNote;
-use quill::composer::{
+use oxi::composer::{
     EditMediaKind, EditMediaReplacement, FormattedText, RenderJob, RenderToken, ReplacementProbe,
 };
-use quill::ids::AccountKey;
-use quill::lang::{keys, tr};
-use quill::scratch::{TempFile, UnsentFile};
-use quill::telegram::envelope::AuthorizationState;
+use oxi::ids::AccountKey;
+use oxi::lang::{keys, tr};
+use oxi::scratch::{TempFile, UnsentFile};
+use oxi::telegram::envelope::AuthorizationState;
 use std::path::Path;
 
 /// What the read of a replacement file found. A file it made is removed if
@@ -20,7 +20,7 @@ use std::path::Path;
 #[derive(Debug)]
 pub(in crate::ui) enum Read {
     /// The probe, and the first frame for the preview.
-    Video(Result<quill::video::VideoProbe, String>, Option<TempFile>),
+    Video(Result<oxi::video::VideoProbe, String>, Option<TempFile>),
     /// The picture goes out as it is.
     Picture,
     /// It goes out as this copy.
@@ -62,7 +62,7 @@ fn read_file(path: &Path, kind: EditMediaKind) -> Read {
     }
     let frame = crate::ui::send_card::read_preview(path).frame;
     Read::Video(
-        quill::video::probe_local_video(path),
+        oxi::video::probe_local_video(path),
         frame.map(|frame| TempFile::new(frame.path)),
     )
 }
@@ -81,7 +81,7 @@ fn read_picture(path: &Path) -> Read {
     };
     let source = converted.as_ref().map_or(path, TempFile::path);
     // Edits send at the default quality, as a send does with "High Quality" off.
-    let Ok(scaled) = quill::composer::scaled_photo_for_send(source, false) else {
+    let Ok(scaled) = oxi::composer::scaled_photo_for_send(source, false) else {
         return Read::Unreadable;
     };
     match converted {
@@ -114,19 +114,19 @@ fn apply_read(
             replacement.probe = ReplacementProbe::Picture(file);
         }
         Read::FileOnly if in_album => {
-            return Err(quill::composer::EDIT_MEDIA_ALBUM_ERROR.to_string());
+            return Err(oxi::composer::EDIT_MEDIA_ALBUM_ERROR.to_string());
         }
         Read::FileOnly => {
             replacement.kind = EditMediaKind::Document;
             replacement.probe = ReplacementProbe::NotNeeded;
         }
-        Read::Unreadable => return Err(quill::composer::EDIT_MEDIA_INVALID_FILE.to_string()),
+        Read::Unreadable => return Err(oxi::composer::EDIT_MEDIA_INVALID_FILE.to_string()),
     }
     replacement.read_by = Some(token.clone());
     Ok(())
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Read the staged replacement when it is `Staged`. The answer is applied
     /// only while the replacement still waits for this read, and a read that
     /// fails drops the replacement with the reason, so Save never waits for
@@ -233,7 +233,7 @@ impl QuillApp {
     pub(in crate::ui) fn client_of(
         &mut self,
         account: &AccountKey,
-    ) -> Option<&mut quill::connect::LiveConnect> {
+    ) -> Option<&mut oxi::connect::LiveConnect> {
         if self
             .live
             .as_ref()
@@ -390,9 +390,9 @@ impl QuillApp {
                 file
             }
             EditMediaKind::Document
-                if quill::composer::is_gif_path(file)
-                    || quill::composer::direct_media_kind_for(file)
-                        == Some(quill::composer::AttachmentKind::Photo) =>
+                if oxi::composer::is_gif_path(file)
+                    || oxi::composer::direct_media_kind_for(file)
+                        == Some(oxi::composer::AttachmentKind::Photo) =>
             {
                 file
             }

@@ -4,16 +4,16 @@
 //! stickers tab.
 
 use super::gradient_editor::GradientEditor;
-use super::{ChosenPhoto, PhotoPreview, PhotoSources, QuillApp, render_rgba, replace_image};
+use super::{ChosenPhoto, PhotoPreview, PhotoSources, OxiApp, render_rgba, replace_image};
 use crate::ui::pressable::PressableDiv;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_path::sandboxed_display_path;
-use quill::profile_photo_gradient::render_background;
-use quill::profile_photo_sources::{ChatPhotoInput, PRESET_COUNT, PhotoSticker, gradient_preset};
-use quill::telegram::envelope::{StickerFormat, StickerItem};
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_path::sandboxed_display_path;
+use oxi::profile_photo_gradient::render_background;
+use oxi::profile_photo_sources::{ChatPhotoInput, PRESET_COUNT, PhotoSticker, gradient_preset};
+use oxi::telegram::envelope::{StickerFormat, StickerItem};
 use std::sync::Arc;
 
 const PREVIEW_PX: f32 = 96.0;
@@ -128,10 +128,10 @@ impl EmojiBuilder {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Fetch the thumbnails of the open tab that are not on disk yet.
     pub(super) fn emoji_prepare_render(&mut self) {
-        let missing: Vec<quill::ids::FileId> = {
+        let missing: Vec<oxi::ids::FileId> = {
             let Some(session) = self.session() else {
                 return;
             };
@@ -157,7 +157,7 @@ impl QuillApp {
 
     /// Stickers the avatar can use: animated or video ones, which tdesktop
     /// keeps (a static sticker has no markup).
-    fn avatar_stickers(session: &quill::state::Session) -> Vec<StickerItem> {
+    fn avatar_stickers(session: &oxi::state::Session) -> Vec<StickerItem> {
         let mut seen = std::collections::HashSet::new();
         session
             .stickers

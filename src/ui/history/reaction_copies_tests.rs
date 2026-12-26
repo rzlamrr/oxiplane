@@ -2,16 +2,16 @@
 
 use super::reaction_chip_tests::{bounds, only, open_with, settle};
 use super::reaction_copies_paint::COPIES_DRAWN;
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
-use quill::ids::{ChatId, MessageId};
-use quill::state::ReactionChoice;
+use oxi::ids::{ChatId, MessageId};
+use oxi::state::ReactionChoice;
 
 const CHAT: ChatId = ChatId(11);
 const CUSTOM: i64 = 9_602;
 const EMOJI: i64 = 8_901;
 
-pub(super) fn open_custom(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+pub(super) fn open_custom(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = open_with(cx, true);
     only(&app, &mut vcx, &[CUSTOM]);
     vcx.update(|window, _| window.activate_window());
@@ -19,7 +19,7 @@ pub(super) fn open_custom(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualT
     (app, vcx)
 }
 
-pub(super) fn add(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+pub(super) fn add(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |app, cx| {
         let session = app.demo_session.as_mut().expect("demo");
         session.stickers.reaction_art.added(
@@ -33,7 +33,7 @@ pub(super) fn add(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
 }
 
 /// `ms` of the frame clock.
-pub(super) fn run(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, ms: u64) {
+pub(super) fn run(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, ms: u64) {
     for _ in 0..ms / 50 {
         app.read_with(vcx, |app, _| app.players.stickers.settle());
         vcx.executor()
@@ -44,7 +44,7 @@ pub(super) fn run(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, ms: u64) 
     }
 }
 
-fn rebuild(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn rebuild(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     app.update(vcx, |_, cx| cx.notify());
     settle(app, vcx);
 }
@@ -74,9 +74,9 @@ fn an_added_custom_reaction_bursts_and_throws_copies(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn with_effects_off_no_copies(cx: &mut TestAppContext) {
-    quill::power_saving::isolate_for_tests();
+    oxi::power_saving::isolate_for_tests();
     let (app, mut vcx) = open_custom(cx);
-    quill::power_saving::set(quill::power_saving::Flag::ChatEffects.bit());
+    oxi::power_saving::set(oxi::power_saving::Flag::ChatEffects.bit());
     add(&app, &mut vcx);
     assert!(bounds(&mut vcx, "reaction-art-9602-0").is_some());
     assert!(bounds(&mut vcx, "reaction-art-9602-0-around").is_none());
@@ -93,7 +93,7 @@ fn under_reduced_motion_no_copies(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn the_copies_go_when_quill_loses_focus(cx: &mut TestAppContext) {
+fn the_copies_go_when_oxi_loses_focus(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_custom(cx);
     add(&app, &mut vcx);
     run(&app, &mut vcx, 400);
@@ -104,7 +104,7 @@ fn the_copies_go_when_quill_loses_focus(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn the_copies_fly_on_while_another_quill_window_has_focus(cx: &mut TestAppContext) {
+fn the_copies_fly_on_while_another_oxi_window_has_focus(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_custom(cx);
     let main = vcx.update(|window, _| window.window_handle());
     vcx.update(|window, cx| {
@@ -128,7 +128,7 @@ fn the_copies_fly_on_while_another_quill_window_has_focus(cx: &mut TestAppContex
 }
 
 #[gpui_kit::test]
-fn a_custom_reactions_effect_goes_when_quill_loses_focus(cx: &mut TestAppContext) {
+fn a_custom_reactions_effect_goes_when_oxi_loses_focus(cx: &mut TestAppContext) {
     let (app, mut vcx) = open_custom(cx);
     add(&app, &mut vcx);
     let showing = || super::reaction_chip_art::EFFECT_SHOWING.get();

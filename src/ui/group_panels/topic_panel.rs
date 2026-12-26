@@ -5,10 +5,10 @@
 //! `info/profile/info_profile_inner_widget.cpp`).
 
 use super::*;
-use quill::ids::TopicId;
-use quill::state::PanelScope;
+use oxi::ids::TopicId;
+use oxi::state::PanelScope;
 
-impl QuillApp {
+impl OxiApp {
     /// The chat whose open topic `target`'s panel is about, if it is: the
     /// right column's panel of the open chat while it shows a topic.
     fn panel_topic_chat(&self, target: InfoPanelTarget) -> Option<(ChatId, TopicId)> {

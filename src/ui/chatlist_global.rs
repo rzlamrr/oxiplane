@@ -1,20 +1,20 @@
 //! Contacts tab chrome: search field, sort toggle, Invite friends, section
 //! headers and the alphabetical index bar (tdesktop `ContactsBoxController`
 //! and `PeerListSectionIndex`; the ordering and bar maths are in
-//! `quill::contacts_index`).
+//! `oxi::contacts_index`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use quill::contacts_index::{
+use oxi::contacts_index::{
     self as index, BAR_APPROACH, BAR_WIDTH, ListItem, SortMode, fisheye_scale, section_stops,
 };
-use quill::lang::{keys, tr};
+use oxi::lang::{keys, tr};
 
 /// State of the contacts tab and the other chat-list additions of the
 /// "chatlist-global" work.
@@ -104,7 +104,7 @@ pub(super) struct ChatlistGlobal {
 }
 
 impl ChatlistGlobal {
-    pub(super) fn new(window: &mut Window, cx: &mut Context<QuillApp>) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<OxiApp>) -> Self {
         let contacts_search = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_CHATLIST_SEARCH_CONTACTS))
@@ -134,7 +134,7 @@ impl ChatlistGlobal {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The whole Contacts tab: toolbar, list and index bar.
     pub(super) fn contacts_panel(&self, cx: &mut Context<Self>) -> AnyElement {
         let sort = self.chat_list.global.contacts_sort;

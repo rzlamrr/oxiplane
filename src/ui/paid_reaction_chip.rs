@@ -2,16 +2,16 @@
 //! click sends one Star, a right-click opens the amount box.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::chat_theme::{bg_subtle, text_primary, warning};
 use super::pressable::PressableDiv;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::lang::{keys, tr, tr_with};
-use quill::premium_hub::group_digits;
-use quill::state::HistoryMessage;
-use quill::telegram::envelope::MessageReaction;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::premium_hub::group_digits;
+use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::MessageReaction;
 
 /// The Star reaction as the row shows it. TDLib already folds Stars
 /// waiting for their Undo window into the count it sends (and marks the
@@ -20,7 +20,7 @@ use quill::telegram::envelope::MessageReaction;
 /// start from; tdesktop does the same.
 pub(super) fn row_paid_reaction(
     message: &HistoryMessage,
-    session: Option<&quill::state::Session>,
+    session: Option<&oxi::state::Session>,
     has_other_chips: bool,
 ) -> Option<MessageReaction> {
     if let Some(paid) = message.paid_reaction() {
@@ -28,7 +28,7 @@ pub(super) fn row_paid_reaction(
     }
     let enabled = session.is_some_and(|s| s.paid_reactions_enabled(message.chat_id));
     (has_other_chips && enabled).then(|| MessageReaction {
-        reaction_type: quill::telegram::envelope::ReactionType::Paid,
+        reaction_type: oxi::telegram::envelope::ReactionType::Paid,
         total_count: 0,
         is_chosen: false,
         recent_senders: Vec::new(),
@@ -40,13 +40,13 @@ pub(super) fn paid_reaction_chip(
     message: &HistoryMessage,
     paid: &MessageReaction,
     burst: Option<&super::history::StarBurst>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let (chat_id, message_id) = (message.chat_id, message.id);
     let mine = paid.is_chosen;
     let count = group_digits(i64::from(paid.total_count));
     // Drawn short, with the full number in the tooltip.
-    let count_text = quill::lang::format::short_count(i64::from(paid.total_count));
+    let count_text = oxi::lang::format::short_count(i64::from(paid.total_count));
     let mut hint = tr(keys::Q_MONEY_SEND_A_STAR_RIGHT_CLICK).to_string();
     if count_text != paid.total_count.to_string() {
         hint = format!("{hint}\n\u{2b50} {count}");

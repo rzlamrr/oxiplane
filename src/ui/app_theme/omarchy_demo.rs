@@ -1,6 +1,6 @@
 //! The Omarchy screenshot demo and its Tokyo Night fixture.
 
-use super::QuillApp;
+use super::OxiApp;
 
 /// Tokyo Night's `colors.toml`, for the screenshot demo and tests.
 pub(crate) const DEMO_COLORS: &str = r##"mode = "dark"
@@ -17,7 +17,7 @@ bright_foreground = "#c0caf5"
 red = "#f7768e"
 "##;
 
-impl QuillApp {
+impl OxiApp {
     /// Writes [`DEMO_COLORS`] as Omarchy's current theme under `root`.
     pub(crate) fn demo_omarchy(&mut self, root: &std::path::Path) {
         let theme = root.join("theme");
@@ -31,11 +31,11 @@ impl QuillApp {
 crate::ui::screenshot_demo::register_demos![
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-omarchy").setup(
         |app, _, cx| {
-            app.demo_omarchy(&quill::scratch::process_dir("quill-demo-omarchy"));
+            app.demo_omarchy(&oxi::scratch::process_dir("oxi-demo-omarchy"));
             app.appearance.follow_omarchy = true;
             app.preferences.appearance_applied = None;
             app.apply_appearance(cx);
-            app.open_settings_on(quill::settings_catalog::Page::Appearance, cx);
+            app.open_settings_on(oxi::settings_catalog::Page::Appearance, cx);
         }
     ),
 ];

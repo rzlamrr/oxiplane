@@ -4,8 +4,8 @@ mod replay_common;
 use replay_common::*;
 
 /// Place the next ad in the history and return the first ad it shows.
-fn shown(session: &mut quill::state::Session) -> Option<i64> {
-    session.place_sponsored_after(quill::ids::MessageId(1));
+fn shown(session: &mut oxi::state::Session) -> Option<i64> {
+    session.place_sponsored_after(oxi::ids::MessageId(1));
     session
         .open_sponsored_in_history()
         .first()
@@ -17,7 +17,7 @@ fn sponsored_tail_views_count_once() {
     let sink = Arc::new(MemorySink::new());
     let seq = AtomicU64::new(0);
     let mut session = sponsored_test_session(&sink, &seq);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
 
     // Fetch -> store: the first text ad is the first to join the history.
     assert_eq!(shown(&mut session), Some(9001));
@@ -31,7 +31,7 @@ fn sponsored_tail_views_count_once() {
     assert!(session.begin_sponsored_views(chat_id, &[1234]).is_none());
     assert!(
         session
-            .begin_sponsored_views(quill::ids::ChatId(99), &[9001])
+            .begin_sponsored_views(oxi::ids::ChatId(99), &[9001])
             .is_none()
     );
     // A failed send releases the id for a retry.
@@ -44,8 +44,8 @@ fn sponsored_tail_views_count_once() {
     // Within five minutes no refetch is due; after, one is.
     let now = std::time::Instant::now();
     assert!(!session.sponsored_fetch_due(chat_id, now));
-    assert!(session.sponsored_fetch_due(chat_id, now + quill::state::SPONSORED_REFETCH_AFTER));
-    assert!(session.sponsored_fetch_due(quill::ids::ChatId(77), now));
+    assert!(session.sponsored_fetch_due(chat_id, now + oxi::state::SPONSORED_REFETCH_AFTER));
+    assert!(session.sponsored_fetch_due(oxi::ids::ChatId(77), now));
 }
 
 #[test]
@@ -53,7 +53,7 @@ fn sponsored_tail_hides_after_report_and_hide() {
     let sink = Arc::new(MemorySink::new());
     let seq = AtomicU64::new(0);
     let mut session = sponsored_test_session(&sink, &seq);
-    let chat_id = quill::ids::ChatId(13);
+    let chat_id = oxi::ids::ChatId(13);
 
     // Reporting the shown ad removes it; the next one needs its photo first.
     assert!(session.begin_sponsored_report(chat_id, 9001).is_some());
@@ -81,7 +81,7 @@ fn sponsored_tail_hides_after_report_and_hide() {
             .take()
             .map(|request| (request.feature, request.chat_id)),
         Some((
-            quill::premium_hub::PremiumFeature::DisabledAds.into(),
+            oxi::premium_hub::PremiumFeature::DisabledAds.into(),
             chat_id
         ))
     );

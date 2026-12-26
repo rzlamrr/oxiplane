@@ -134,7 +134,7 @@ pub fn pin_finish(levels: &[GroupCallMessageLevel], date: i32, stars: i64) -> i6
     i64::from(date).saturating_add(i64::from(level_for_stars(levels, stars).pin_duration))
 }
 
-/// A comment as typed (Quill's field markup) as text and the entities a
+/// A comment as typed (Oxiplane's field markup) as text and the entities a
 /// comment carries: bold, italic, underline, strikethrough and spoiler
 /// (tdesktop `MessageField` `allowMarkdownTags`), custom emoji and dates.
 /// Line feeds become spaces first.

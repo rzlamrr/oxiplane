@@ -10,7 +10,7 @@ use gpui_kit::{
     AppContext, Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext, Window,
     px, size,
 };
-use quill::permissions_box::SLOW_MODE_STOPS;
+use oxi::permissions_box::SLOW_MODE_STOPS;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 

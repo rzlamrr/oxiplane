@@ -1,7 +1,7 @@
-use quill::ids::{ChatId, RequestId};
-use quill::permissions_box::{BoxContext, Permission};
-use quill::state::{RequestRegistry, Submit, SubmitView};
-use quill::telegram::envelope::ChatPermissions;
+use oxi::ids::{ChatId, RequestId};
+use oxi::permissions_box::{BoxContext, Permission};
+use oxi::state::{RequestRegistry, Submit, SubmitView};
+use oxi::telegram::envelope::ChatPermissions;
 
 /// The group permissions box (tdesktop `ShowEditPeerPermissionsBox`):
 /// the staged default permissions, slow mode and boosters values. Save

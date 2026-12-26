@@ -4,10 +4,10 @@
 //! (`export_progress.rs`).
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::export_state::ExportBox;
 use super::folder_share::finish_dialog;
-use super::shell::{DialogKind, QuillShell};
+use super::shell::{DialogKind, OxiShell};
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
@@ -17,14 +17,14 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::export::settings::{
+use oxi::export::settings::{
     SIZE_STEPS, date_label, size_index_for, size_limit_by_index, size_limit_label,
 };
-use quill::export::{ExportFormat, ExportSettings, MediaKind};
-use quill::ids::ChatId;
-use quill::lang::{keys, tr, tr_with};
-use quill::local_time::now_unix;
-use quill::search_filters::{YearMonth, day_number, local_day_number};
+use oxi::export::{ExportFormat, ExportSettings, MediaKind};
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr, tr_with};
+use oxi::local_time::now_unix;
+use oxi::search_filters::{YearMonth, day_number, local_day_number};
 use std::path::PathBuf;
 
 /// Which end of the date range the calendar is picking.
@@ -82,7 +82,7 @@ pub(super) fn default_folder() -> PathBuf {
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        quill::file_prefs::configured_download_dir()
+        oxi::file_prefs::configured_download_dir()
             .or_else(|| {
                 directories::UserDirs::new().and_then(|d| d.download_dir().map(PathBuf::from))
             })
@@ -90,12 +90,12 @@ pub(super) fn default_folder() -> PathBuf {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Open the options box for `chat_id`; the export starts from its button.
     /// While an export is running the box shows that export instead.
     pub(super) fn start_chat_export(&mut self, chat_id: ChatId, cx: &mut Context<Self>) {
         // No bulk export for an agent driving the window.
-        if quill::agent::ui_driver::guard::refuse_if_injecting("export a chat") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("export a chat") {
             return;
         }
         if self
@@ -149,7 +149,7 @@ impl QuillApp {
     /// Start the export with the box's choices. The worker thread pages
     /// history and copies media; progress shows in this same dialog.
     fn run_chat_export(&mut self, cx: &mut Context<Self>) {
-        if quill::agent::ui_driver::guard::refuse_if_injecting("export a chat") {
+        if oxi::agent::ui_driver::guard::refuse_if_injecting("export a chat") {
             return;
         }
         let Some(draft) = self.screen.dialogs.chat_export.draft_mut() else {
@@ -199,13 +199,13 @@ impl QuillApp {
     }
 
     pub(super) fn build_chat_export_dialog(
-        app: &Entity<QuillApp>,
-        shell: &Entity<QuillShell>,
+        app: &Entity<OxiApp>,
+        shell: &Entity<OxiShell>,
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
         let on_close =
-            QuillShell::on_close_kind(app, shell, DialogKind::ChatExport, |this, _, cx| {
+            OxiShell::on_close_kind(app, shell, DialogKind::ChatExport, |this, _, cx| {
                 // A running export keeps going; its result shows as a note.
                 this.close_chat_export_box();
                 cx.notify();
@@ -529,7 +529,7 @@ impl QuillApp {
                     .justify_center()
                     .text_xs()
                     .text_color(theme.muted_foreground)
-                    .child(quill::local_time::short_weekday_name(weekday).to_string()),
+                    .child(oxi::local_time::short_weekday_name(weekday).to_string()),
             );
         }
         let mut grid = div().flex().flex_col().gap_0p5();
@@ -628,7 +628,7 @@ crate::ui::shell::register_dialogs! {
                         .session()
                         .is_some_and(|s| s.settings.chat_export.is_some()))
         },
-        QuillApp::build_chat_export_dialog,
+        OxiApp::build_chat_export_dialog,
     )
     .close(|app, _, cx| {
         app.close_chat_export_box();

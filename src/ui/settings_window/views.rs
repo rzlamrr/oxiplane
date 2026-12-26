@@ -8,15 +8,15 @@
 //! (`BoxLayerWidget::keyPressEvent`, lib_ui `box_layer_widget.cpp`), which
 //! is its Cancel button; only Save writes (`auto_download_box.cpp`).
 
-use super::{NARROW, QuillApp};
+use super::{NARROW, OxiApp};
 use crate::ui::dialogs::auto_download::AutoDownloadEditor;
 use crate::ui::dialogs::data_extra::NetworkReset;
 use crate::ui::dialogs::local_storage::StorageClear;
 use crate::ui::notification_settings::SoundPickerTarget;
 use gpui_kit::*;
-use quill::settings::{AutoDownloadOverride, AutoDownloadSource};
-use quill::settings_catalog::Page;
-use quill::telegram::envelope::NotificationSettingsScope;
+use oxi::settings::{AutoDownloadOverride, AutoDownloadSource};
+use oxi::settings_catalog::Page;
+use oxi::telegram::envelope::NotificationSettingsScope;
 
 /// The name of the views' row in `ESC_LAYERS`.
 pub(in crate::ui) const VIEW_LAYER: &str = "settings-view";
@@ -69,7 +69,7 @@ impl SettingsView {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// Everything open inside the page on screen, innermost first.
     pub(super) fn settings_views(&self) -> Vec<SettingsView> {
         let mut open = Vec::new();

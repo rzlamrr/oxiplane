@@ -3,11 +3,11 @@
 //! loaded, a failed one, recent posts and a loaded zoomed day.
 #![deny(clippy::indexing_slicing)]
 
-use quill::state::{
+use oxi::state::{
     ChatStatisticsFetch, GraphFetch, GraphKey, MessageStatsFetch, PostFetch, Session,
     StatsPostPreview,
 };
-use quill::telegram::envelope::{
+use oxi::telegram::envelope::{
     ChannelStatistics, ChatStatistics, ChatStatisticsInteractionInfo, ChatStatisticsObject,
     MessageStatisticsView, PublicForwardKind, PublicForwardView, StatisticalGraph,
     StatisticalValue,
@@ -47,7 +47,7 @@ pub(crate) fn chart_json(
     let mut root = json!({"columns": columns, "names": names, "colors": colors, "types": {}});
     if let Some(extra) = extra.as_object() {
         for (key, value) in extra {
-            quill::json_access::set(&mut root, key, value.clone());
+            oxi::json_access::set(&mut root, key, value.clone());
         }
     }
     root.to_string()

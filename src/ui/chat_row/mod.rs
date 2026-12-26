@@ -1,7 +1,7 @@
 //! chat-list row rendering: ChatListItem, badges, avatars, skeletons.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, QuillApp};
+use super::app::{PaneMode, OxiApp};
 use super::message_text::{kit_avatar_element, kit_avatar_rounded};
 use super::pressable::PressableDiv;
 use super::userpic_videos::UserpicFrame;
@@ -12,17 +12,17 @@ use gpui_kit::component::skeleton::Skeleton;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use quill::chatlist_style::ChatListRowStyle;
-use quill::folder_limits::FolderTag;
-use quill::ids::ChatId;
-use quill::lang::{keys, tr};
-use quill::local_path::sandboxed_display_path;
-use quill::peer_badge::TitleBadge;
-use quill::state::{ChatSummary, RowStatusIcon, Session, SidebarLine};
-use quill::telegram::envelope::{
+use oxi::chatlist_style::ChatListRowStyle;
+use oxi::folder_limits::FolderTag;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
+use oxi::local_path::sandboxed_display_path;
+use oxi::peer_badge::TitleBadge;
+use oxi::state::{ChatSummary, RowStatusIcon, Session, SidebarLine};
+use oxi::telegram::envelope::{
     ChatKind, EphemeralMessageContent, MessageContent, effective_content,
 };
-use quill::text::TextEntity;
+use oxi::text::TextEntity;
 mod a11y;
 mod forum_titles_demo;
 pub(in crate::ui) mod row_badges;
@@ -58,7 +58,7 @@ pub(super) fn chat_preview_line(
         author_signature.unwrap_or(peer_title).to_string()
     };
     let body = effective_content(content, ephemeral).preview();
-    let shown = |text: String| match quill::display_text::filtered(&text) {
+    let shown = |text: String| match oxi::display_text::filtered(&text) {
         std::borrow::Cow::Borrowed(_) => text,
         std::borrow::Cow::Owned(shown) => shown,
     };
@@ -85,7 +85,7 @@ pub(super) enum ChatListItem {
     /// for its chats in the main list.
     Community { community_id: i64, height: Pixels },
     /// The stories strip, first row of the list: it scrolls away with the
-    /// rows, which is what collapses it (`quill::stories_strip`).
+    /// rows, which is what collapses it (`oxi::stories_strip`).
     StoryStrip,
 }
 
@@ -95,8 +95,8 @@ impl ChatListItem {
             Self::Chat { height, .. }
             | Self::ArchiveRow { height }
             | Self::Community { height, .. } => *height,
-            Self::ArchiveBar => px(quill::chatlist_archive::COLLAPSED_BAR_HEIGHT),
-            Self::StoryStrip => px(quill::stories_strip::FULL_HEIGHT),
+            Self::ArchiveBar => px(oxi::chatlist_archive::COLLAPSED_BAR_HEIGHT),
+            Self::StoryStrip => px(oxi::stories_strip::FULL_HEIGHT),
         }
     }
 }
@@ -106,7 +106,7 @@ impl ChatListItem {
 /// sizes of the two-line chat row it stands for.
 pub(super) fn chat_list_skeleton_row(
     index: usize,
-    m: &quill::density::DensityMetrics,
+    m: &oxi::density::DensityMetrics,
 ) -> impl IntoElement {
     div()
         .id(("chat-list-skeleton", index))
@@ -155,7 +155,7 @@ pub(super) fn static_chat_row(
     title: &'static str,
     preview: &'static str,
     selected: bool,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement {
     div()
         .id(title)
@@ -224,7 +224,7 @@ pub(super) fn chat_row_tags(
     show_tags: bool,
     viewing: Option<i32>,
 ) -> Vec<FolderTag> {
-    quill::folder_limits::row_tags(
+    oxi::folder_limits::row_tags(
         |folder_id| chat.folder_positions.contains_key(&folder_id),
         folders,
         show_tags,
@@ -240,7 +240,7 @@ pub(super) fn chat_row_has_tags(
     show_tags: bool,
     viewing: Option<i32>,
 ) -> bool {
-    quill::folder_limits::row_has_tags(
+    oxi::folder_limits::row_has_tags(
         |folder_id| chat.folder_positions.contains_key(&folder_id),
         folders,
         show_tags,
@@ -249,13 +249,13 @@ pub(super) fn chat_row_has_tags(
 }
 
 /// Row extent shared by the renderer, virtual list and pin reordering
-/// (`quill::chatlist_style::chat_row_height_px`).
+/// (`oxi::chatlist_style::chat_row_height_px`).
 pub(super) fn chat_row_height(
     has_tags: bool,
     preview_lines: u8,
-    m: &quill::density::DensityMetrics,
+    m: &oxi::density::DensityMetrics,
 ) -> Pixels {
-    px(quill::chatlist_style::chat_row_height_px(
+    px(oxi::chatlist_style::chat_row_height_px(
         has_tags,
         preview_lines,
         m,
@@ -269,7 +269,7 @@ pub(in crate::ui) const ROW_TEXT: Pixels = px(13.);
 /// A list row's text column, title over preview, at the density's line
 /// height and gap (the row heights fit them). Chat, archive and community
 /// rows share it.
-pub(super) fn row_text_lines(m: &quill::density::DensityMetrics) -> Div {
+pub(super) fn row_text_lines(m: &oxi::density::DensityMetrics) -> Div {
     div()
         .flex()
         .flex_col()
@@ -281,7 +281,7 @@ pub(super) fn row_text_lines(m: &quill::density::DensityMetrics) -> Div {
 
 pub(super) fn session_chat_row(
     input: ChatRowInput<'_>,
-    cx: &mut Context<QuillApp>,
+    cx: &mut Context<OxiApp>,
 ) -> impl IntoElement + Styled + StatefulInteractiveElement + use<> {
     let row_label = a11y::chat_row_label(&input);
     let ChatRowInput {
@@ -369,7 +369,7 @@ pub(super) fn session_chat_row(
         && from_last
         && activity.is_none()
         && chat.last_preview_thumb().is_none()
-        && quill::text::has_rtl_text(&preview);
+        && oxi::text::has_rtl_text(&preview);
     let icon: Option<&str> = if row_style.media_icons && from_last {
         chat.last_preview_style().icon
     } else {
@@ -387,7 +387,7 @@ pub(super) fn session_chat_row(
             .last_preview_style()
             .entities
             .iter()
-            .filter(|e| matches!(e.kind, quill::text::TextEntityKind::CustomEmoji { .. }))
+            .filter(|e| matches!(e.kind, oxi::text::TextEntityKind::CustomEmoji { .. }))
             .cloned()
             .collect();
         &custom_only
@@ -442,7 +442,7 @@ pub(super) fn session_chat_row(
     let shape = PhotoShape::of(chat);
     div()
         .id(("chat-row", id.0 as u64))
-        .a11y_tag(quill::agent::ui_driver::redact::chat_tag(id.0))
+        .a11y_tag(oxi::agent::ui_driver::redact::chat_tag(id.0))
         .w_full()
         .px(px(m.row_inset))
         .map(|row| a11y::chat_row_role_and_state(row, selecting, selected, checked))
@@ -581,7 +581,7 @@ pub(super) fn session_chat_row(
                             shape.radius(avatar_size),
                         ),
                     },
-                    quill::peer_badge::shows_call_badge(chat.video_chat.as_ref()),
+                    oxi::peer_badge::shows_call_badge(chat.video_chat.as_ref()),
                     cx,
                     ),
                     fx.online,
@@ -722,7 +722,7 @@ pub(super) fn session_chat_row(
                                                         .text_color(ink.sender)
                                                         // Drawn on its own, so a Hebrew name keeps its colon
                                                         // on the reading side (isolated, as tdesktop's WrapRtl).
-                                                        .child(format!("{}: ", quill::text::isolate(&sender))),
+                                                        .child(format!("{}: ", oxi::text::isolate(&sender))),
                                                 )
                                             },
                                         )
@@ -766,7 +766,7 @@ pub(super) fn session_chat_row(
                                                     ),
                                                 )
                                                 .child(div().min_w_0().truncate().child(
-                                                    quill::display_text::filtered(&line.text)
+                                                    oxi::display_text::filtered(&line.text)
                                                         .into_owned(),
                                                 ))
                                                 .into_any_element(),
@@ -838,7 +838,7 @@ pub(super) fn session_chat_row(
                 archived,
             };
             this.on_drag(drag, |drag: &PinnedChatDrag, _, _, cx| cx.new(|_| drag.clone()))
-                .drag_start_distance(px(quill::selection_drag::START_DRAG_DISTANCE))
+                .drag_start_distance(px(oxi::selection_drag::START_DRAG_DISTANCE))
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(move |this, event: &MouseDownEvent, _, _| {

@@ -5,13 +5,13 @@
 //! chat, an error leaves it open with the reason.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::QuillApp;
+use super::app::OxiApp;
 use super::dialogs::ProfileDialog;
 use super::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
-use quill::ids::{ChatId, RequestId};
-use quill::lang::{keys, tr};
+use oxi::ids::{ChatId, RequestId};
+use oxi::lang::{keys, tr};
 
 /// Which box sent, for the words of its failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,7 +56,7 @@ impl BoxSend {
     }
 }
 
-impl QuillApp {
+impl OxiApp {
     /// The open box waits for its own send.
     pub(super) fn box_sending(&self) -> bool {
         self.dialogs
@@ -123,7 +123,7 @@ impl QuillApp {
         let Some(answer) = outcome else {
             return;
         };
-        let done = answer == quill::state::Answer::Done;
+        let done = answer == oxi::state::Answer::Done;
         self.dialogs.box_send = BoxSend::Idle;
         if !done {
             self.set_note(StatusNote::error(tr(match kind {

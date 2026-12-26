@@ -1,10 +1,10 @@
-//! `quill-webview --carrier`: one hidden web view hosting the relay page of
+//! `oxi-webview --carrier`: one hidden web view hosting the relay page of
 //! a web proxy (TDLib `webProxyCarrier`, `parity:data-proxy-web`).
 //!
-//! Quill sends [`CarrierCommand::Open`] as the first line on stdin, then
+//! Oxiplane sends [`CarrierCommand::Open`] as the first line on stdin, then
 //! `deliver` lines with the bytes TDLib wants the page to get, and finally
 //! `close`. This process answers on stdout with what the page posts to its
-//! bridge object and with failures (`quill_webview_protocol::carrier`).
+//! bridge object and with failures (`oxi_webview_protocol::carrier`).
 //! With [`CarrierCommand::Probe`] instead it only proves a carrier could
 //! start here, and exits.
 //!
@@ -15,7 +15,7 @@
 //! and path prefix. Deliveries wait until the page listens and then go one
 //! at a time, each acknowledged before the next ([`relay`]), so a hung page
 //! fills a bounded queue and fails instead of growing one. The process ends
-//! with Quill ([`watchdog`]).
+//! with Oxiplane ([`watchdog`]).
 
 #[cfg(windows)]
 mod browser_exit;
@@ -24,12 +24,12 @@ mod relay;
 mod script;
 mod watchdog;
 
-use quill_webview_protocol::carrier::{
+use oxi_webview_protocol::carrier::{
     CarrierCommand, CarrierEvent, CarrierFailure, CarrierScope, MAX_DELIVERY_BYTES, MAX_LINE_BYTES,
     SecretUrl, base64_len, is_base64,
 };
-use quill_webview_protocol::encode;
-use quill_webview_protocol::lines::{Line, read_bounded_line};
+use oxi_webview_protocol::encode;
+use oxi_webview_protocol::lines::{Line, read_bounded_line};
 use relay::{PageMessage, Relay, page_message};
 use script::{BridgeKeys, bridge_script, hook_call, js_string};
 use std::io::Write;
@@ -45,7 +45,7 @@ use std::time::{Duration, Instant};
 enum Phase {
     /// The view is being locked down; nothing it does counts yet.
     LockingDown,
-    /// Quill's page was asked for. Quill holds no request for the load: the
+    /// Oxiplane's page was asked for. Oxiplane holds no request for the load: the
     /// relay owns its clock (`load_started`) and judges the view.
     Relaying,
     /// A `close` came: only the end of the grace (`at`) matters now.
@@ -74,16 +74,16 @@ use wry::{NewWindowResponse, PageLoadEvent, PermissionResponse, WebViewBuilder};
 /// life (tdesktop `kProbeInterval`).
 const TICK: Duration = Duration::from_secs(3);
 /// How long the page gets to end its relay session after `{"t":"close"}`.
-const CLOSE_GRACE: Duration = quill_webview_protocol::carrier::PAGE_CLOSE_NOTICE;
+const CLOSE_GRACE: Duration = oxi_webview_protocol::carrier::PAGE_CLOSE_NOTICE;
 /// Set (in debug builds only) to let the helper's own tests serve the page
 /// from `http://127.0.0.1:<port>`.
-const LOOPBACK_ENV: &str = "QUILL_WEBVIEW_CARRIER_LOOPBACK";
+const LOOPBACK_ENV: &str = "OXI_WEBVIEW_CARRIER_LOOPBACK";
 
 /// What wakes the loop.
 #[derive(Debug)]
 enum Wake {
     Command(CarrierCommand),
-    /// Stdin closed or sent something unusable: Quill is gone or broken.
+    /// Stdin closed or sent something unusable: Oxiplane is gone or broken.
     Hangup,
     /// The lockdown is in place (`true`) or cannot be (`false`).
     LockedDown(bool),
@@ -139,7 +139,7 @@ pub fn run() {
     let first = match read_bounded_line(&mut input, MAX_LINE_BYTES) {
         Ok(Line::Text(line)) => std::str::from_utf8(&line)
             .ok()
-            .and_then(|line| quill_webview_protocol::decode::<CarrierCommand>(line).ok()),
+            .and_then(|line| oxi_webview_protocol::decode::<CarrierCommand>(line).ok()),
         _ => None,
     };
     match first {
@@ -162,7 +162,7 @@ pub fn run() {
             host(Some(Page { url, scope, keys }), data_dir, input);
         }
         Some(CarrierCommand::Probe { data_dir }) => host(None, data_dir, input),
-        // Quill went away before saying what to load.
+        // Oxiplane went away before saying what to load.
         _ => {}
     }
 }
@@ -181,11 +181,11 @@ fn host(
         event_loop.set_activation_policy(ActivationPolicy::Accessory);
         event_loop.set_activate_ignoring_other_apps(false);
     }
-    // Quill's commands, and its hangup, are heard from here on, even while
+    // Oxiplane's commands, and its hangup, are heard from here on, even while
     // the web view is still being built.
     let commands = event_loop.create_proxy();
     let reader = std::thread::Builder::new()
-        .name("quill-carrier-commands".into())
+        .name("oxi-carrier-commands".into())
         .spawn(move || {
             watchdog::read_commands(input, move |command| {
                 commands
@@ -215,7 +215,7 @@ fn host(
         return;
     };
 
-    // Nothing the view does counts until Quill's page is asked for (wry
+    // Nothing the view does counts until Oxiplane's page is asked for (wry
     // may load a blank page of its own first).
     let armed = Arc::new(AtomicBool::new(false));
     #[cfg(windows)]
@@ -317,7 +317,7 @@ fn host(
         return;
     };
     // The probe locks down a page nobody loads, to prove it can be done.
-    let probe_scope = CarrierScope::new("https://quill.invalid", "/", "TelegramWebProxy", false);
+    let probe_scope = CarrierScope::new("https://oxi.invalid", "/", "TelegramWebProxy", false);
     let Some(scope) = page.as_ref().map(|page| page.scope.clone()).or(probe_scope) else {
         return;
     };
@@ -466,7 +466,7 @@ fn host(
                 }
                 return;
             }
-            // A second `open` or `probe`, or Quill hung up.
+            // A second `open` or `probe`, or Oxiplane hung up.
             Event::UserEvent(
                 Wake::Command(CarrierCommand::Open { .. } | CarrierCommand::Probe { .. })
                 | Wake::Hangup,

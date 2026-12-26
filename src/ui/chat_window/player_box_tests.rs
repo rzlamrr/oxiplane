@@ -7,18 +7,18 @@
 #![cfg(feature = "demo-capture")]
 
 use super::tests::{Harness, OPEN, OTHER, OTHER_LAST, new_app};
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::playback_state::{ChatMessage, PlayingGif};
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AnyWindowHandle, AppContext, Context, TestAppContext, Window};
-use quill::ids::{ChatId, MessageId};
+use oxi::ids::{ChatId, MessageId};
 
 fn in_window<R>(
     h: &Harness,
     handle: AnyWindowHandle,
     chat: Option<ChatId>,
     cx: &mut TestAppContext,
-    f: impl FnOnce(&mut QuillApp, &mut Window, &mut Context<QuillApp>) -> R,
+    f: impl FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>) -> R,
 ) -> R {
     let app = h.app.clone();
     let result = cx
@@ -51,7 +51,7 @@ fn the_bar_title_jumps_in_the_tracks_own_window(cx: &mut TestAppContext) {
         Some(OPEN),
         "the main window keeps its chat"
     );
-    let jump = |app: &mut QuillApp| app.session().map(|session| session.search.chat_search.jump);
+    let jump = |app: &mut OxiApp| app.session().map(|session| session.search.chat_search.jump);
     let main_jump = h
         .app
         .update(cx, |app, cx| {
@@ -60,7 +60,7 @@ fn the_bar_title_jumps_in_the_tracks_own_window(cx: &mut TestAppContext) {
         .flatten();
     assert_eq!(
         main_jump,
-        Some(quill::state::ChatSearchJump::None),
+        Some(oxi::state::ChatSearchJump::None),
         "the main window's history does not reload around another chat's id"
     );
     let window_jump = h
@@ -71,7 +71,7 @@ fn the_bar_title_jumps_in_the_tracks_own_window(cx: &mut TestAppContext) {
         .flatten();
     assert_eq!(
         window_jump,
-        Some(quill::state::ChatSearchJump::Ready {
+        Some(oxi::state::ChatSearchJump::Ready {
             message_id: OTHER_LAST
         }),
         "the track's window scrolls to it"
@@ -136,7 +136,7 @@ fn post_statistics_from_a_chat_window_shows_the_post(cx: &mut TestAppContext) {
         app.session()
             .map(|session| session.groups.stats.page(OTHER.0))
     });
-    assert_eq!(page, Some(quill::state::StatsPage::Message(40)));
+    assert_eq!(page, Some(oxi::state::StatsPage::Message(40)));
 }
 
 /// A gift box hosted in a chat window: its follow-ups run in that
@@ -151,13 +151,13 @@ fn a_chat_windows_gift_box_goes_on_without_the_main_window(cx: &mut TestAppConte
         app.windows
             .dialog_opened_in(crate::ui::shell::DialogKind::GiftMarket, Some(OTHER));
         app.gift_market.flow.begin_opening(
-            quill::ids::RequestId(7),
+            oxi::ids::RequestId(7),
             crate::ui::gift_market_state::OpeningFrom::Elsewhere,
         );
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.gift_market.auction = quill::gift_market::AuctionFetch::Ready {
+            session.payments.gift_market.auction = oxi::gift_market::AuctionFetch::Ready {
                 gift_id: 5,
-                request: quill::ids::RequestId(7),
+                request: oxi::ids::RequestId(7),
             };
         }
     });
@@ -173,7 +173,7 @@ fn a_chat_windows_gift_box_goes_on_without_the_main_window(cx: &mut TestAppConte
             .demo_session
             .as_ref()
             .map(|s| s.payments.gift_market.auction);
-        assert_eq!(auction, Some(quill::gift_market::AuctionFetch::Idle));
+        assert_eq!(auction, Some(oxi::gift_market::AuctionFetch::Idle));
     });
 }
 
@@ -205,7 +205,7 @@ fn viewing_a_set_closes_the_box_in_the_other_window(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_closed_boxs_video_pick_opens_no_editor(cx: &mut TestAppContext) {
     use crate::ui::sticker_set_box::state::{PendingVideo, PickExisting, PickedFile};
-    use quill::sticker_set_box::SetKind;
+    use oxi::sticker_set_box::SetKind;
     let h = new_app(cx);
     in_window(&h, h.main, None, cx, |app, window, cx| {
         app.sticker_box.host = crate::ui::sticker_set_box::state::SetBoxHost::Closed;
@@ -217,7 +217,7 @@ fn a_closed_boxs_video_pick_opens_no_editor(cx: &mut TestAppContext) {
                         kind: SetKind::Stickers,
                         adapt: false,
                     },
-                    file_id: quill::ids::FileId(5),
+                    file_id: oxi::ids::FileId(5),
                     file: PickedFile::Video,
                     emoji: None,
                     window: None,
@@ -240,7 +240,7 @@ fn a_closed_boxs_video_pick_opens_no_editor(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn viewing_another_set_closes_the_other_windows_sticker_editor(cx: &mut TestAppContext) {
     use crate::ui::photo_editor::PhotoEditor;
-    use quill::sticker_set_box::SetKind;
+    use oxi::sticker_set_box::SetKind;
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
     in_window(&h, chat_window, Some(OTHER), cx, |app, _, cx| {
@@ -267,8 +267,8 @@ fn viewing_another_set_closes_the_other_windows_sticker_editor(cx: &mut TestAppC
 /// chat window, as View Sticker Set does, rather than switch its set.
 #[gpui_kit::test]
 fn attached_stickers_close_the_box_in_the_other_window(cx: &mut TestAppContext) {
-    use quill::ids::FileId;
-    use quill::media_viewer::{MediaViewer, MediaViewerItem, MediaViewerKind};
+    use oxi::ids::FileId;
+    use oxi::media_viewer::{MediaViewer, MediaViewerItem, MediaViewerKind};
     let h = new_app(cx);
     let chat_window = h.open_in_new_window(OTHER, cx);
     in_window(&h, chat_window, Some(OTHER), cx, |app, _, cx| {
@@ -345,7 +345,7 @@ fn the_next_song_downloading_keeps_its_chats_history(cx: &mut TestAppContext) {
     let h = new_app(cx);
     in_window(&h, h.main, None, cx, |app, _, _| {
         app.playback.intent = Some(PlayIntent {
-            file: quill::ids::FileId(9001),
+            file: oxi::ids::FileId(9001),
             target: PlayTarget::Audio {
                 chat: OTHER,
                 message: OTHER_LAST,
@@ -396,7 +396,7 @@ fn the_checkout_prefills_in_the_window_that_hosts_it(cx: &mut TestAppContext) {
     let chat_window = h.open_in_new_window(OTHER, cx);
     in_window(&h, chat_window, Some(OTHER), cx, |app, window, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.checkout = quill::state::CheckoutForm::Closed;
+            session.payments.checkout = oxi::state::CheckoutForm::Closed;
         }
         app.open_payment_dialog(window, cx);
         app.windows
@@ -404,10 +404,10 @@ fn the_checkout_prefills_in_the_window_that_hosts_it(cx: &mut TestAppContext) {
     });
     h.app.update(cx, |app, _| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.payments.checkout = quill::state::CheckoutForm::ready(
+            session.payments.checkout = oxi::state::CheckoutForm::ready(
                 crate::ui::payments::card_form_demo::stripe_checkout(true, false),
-                quill::state::PaymentRequest {
-                    invoice: quill::payment_invoice::InputInvoice::Name("demo".into()),
+                oxi::state::PaymentRequest {
+                    invoice: oxi::payment_invoice::InputInvoice::Name("demo".into()),
                 },
             );
         }

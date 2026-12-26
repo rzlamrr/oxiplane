@@ -4,22 +4,22 @@
 //! the tiles and the results, a tile opens its chat, the header link
 //! expands the grid, and the menu removes a person or disables the strip.
 
-use crate::ui::app::QuillApp;
+use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::chat_list_keys::SearchRow;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::screenshot_demo::ScreenshotDemo;
-use crate::ui::shell::QuillShell;
+use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
     AppContext, Bounds, Entity, Modifiers, MouseButton, Pixels, Role, TestAppContext,
     VisualTestContext, px, size,
 };
-use quill::density::Density;
-use quill::ids::ChatId;
-use quill::state::SearchConfirm;
-use quill::top_people::StripView;
+use oxi::density::Density;
+use oxi::ids::ChatId;
+use oxi::state::SearchConfirm;
+use oxi::top_people::StripView;
 
 fn frames(vcx: &mut VisualTestContext) {
     vcx.run_until_parked();
@@ -36,7 +36,7 @@ fn finish_expand(vcx: &mut VisualTestContext) {
     frames(vcx);
 }
 
-fn open(cx: &mut TestAppContext) -> (Entity<QuillApp>, VisualTestContext) {
+fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     open_sized(cx, 1100., 800.)
 }
 
@@ -44,19 +44,19 @@ fn open_sized(
     cx: &mut TestAppContext,
     width: f32,
     height: f32,
-) -> (Entity<QuillApp>, VisualTestContext) {
+) -> (Entity<OxiApp>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-top-people");
     let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
-        let view = cx.new(|cx| QuillApp::new_with_demo(window, cx, None, Some(demo)));
+        let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
-        let shell = cx.new(|_| QuillShell::new(view));
+        let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
     });
-    let app: Entity<QuillApp> = slot.borrow().clone().expect("app");
+    let app: Entity<OxiApp> = slot.borrow().clone().expect("app");
     let mut vcx = VisualTestContext::from_window(handle.into(), cx);
     frames(&mut vcx);
     app.update_in(&mut vcx, |app, window, cx| app.open_search_ui(window, cx));
@@ -69,11 +69,11 @@ fn press(vcx: &mut VisualTestContext, keys: &str) {
     frames(vcx);
 }
 
-fn selected(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<SearchRow> {
+fn selected(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<SearchRow> {
     app.update(vcx, |app, _| app.chat_list.keys.search_highlight())
 }
 
-fn strip(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Vec<ChatId> {
+fn strip(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<ChatId> {
     app.update(vcx, |app, _| {
         app.session()
             .map(|s| s.search.search.top_chat_ids().to_vec())
@@ -172,7 +172,7 @@ fn click(vcx: &mut VisualTestContext, selector: &'static str) {
     frames(vcx);
 }
 
-fn view(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> StripView {
+fn view(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> StripView {
     app.update(vcx, |app, _| {
         app.session()
             .map(|s| s.search.search.top_view)
@@ -224,7 +224,7 @@ fn the_menu_removes_one_person_or_asks_before_disabling(cx: &mut TestAppContext)
     assert!(strip(&app, vcx).is_empty());
 }
 
-fn open_chat(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
+fn open_chat(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<ChatId> {
     app.update(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()))
 }
 
@@ -270,7 +270,7 @@ fn tile(vcx: &mut VisualTestContext, id: ChatId) -> Bounds<Pixels> {
 /// (the list as laid out less the sidebar's inset and border), and the
 /// expanded grid draws as many tiles a row as the keys walk and shows
 /// every row it has.
-fn strip_fits(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
+fn strip_fits(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
     let strip = vcx.debug_bounds("top-strip").expect("strip");
     let width = app.update(vcx, |app, _| app.top_people_width());
     assert_eq!(strip.size.width, px(width));
@@ -290,7 +290,7 @@ fn strip_fits(app: &Entity<QuillApp>, vcx: &mut VisualTestContext) {
     assert!(last.right() <= strip.right() + px(1.));
 }
 
-fn set_density(app: &Entity<QuillApp>, vcx: &mut VisualTestContext, density: Density) {
+fn set_density(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, density: Density) {
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |appearance| appearance.density = density);
     });
@@ -316,7 +316,7 @@ fn the_strip_fits_a_narrowed_list(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn the_compact_strip_fits_a_narrowed_list(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-top-people-compact-strip");
+    let _prefs = own_appearance_prefs("oxi-top-people-compact-strip");
     narrowed_strip_fits(cx, Density::Compact);
 }
 
@@ -337,7 +337,7 @@ fn pitch(vcx: &mut VisualTestContext, prefix: &'static str) -> Pixels {
 /// recent chats take exactly the height their rows take in the list.
 #[gpui_kit::test]
 fn compact_results_are_as_tall_as_the_chat_rows(cx: &mut TestAppContext) {
-    let _prefs = own_appearance_prefs("quill-top-people-compact-rows");
+    let _prefs = own_appearance_prefs("oxi-top-people-compact-rows");
     let (app, mut vcx) = open(cx);
     let vcx = &mut vcx;
     let standard = pitch(vcx, "search-recent-remove");
@@ -357,7 +357,7 @@ fn the_strip_fits_the_one_column_layout(cx: &mut TestAppContext) {
     // One column shows the list only while no chat is open.
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
-            session.open = quill::state::OpenView::of(None);
+            session.open = oxi::state::OpenView::of(None);
         }
         cx.notify();
     });
