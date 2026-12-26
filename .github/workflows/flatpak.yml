@@ -149,6 +149,11 @@ jobs:
           # The checkout belongs to another user, so the sandbox cannot create
           # flatpak-builder's state folder in it.
           mkdir -p .flatpak-builder
+          # Without a release the manifest's checksums say PENDING, which
+          # flatpak-builder refuses to parse. Nothing is downloaded here.
+          if [ -z "$TAG" ]; then
+            sed -i "s/sha256: PENDING/sha256: $(printf '0%.0s' {1..64})/" "$MANIFEST"
+          fi
           flatpak run --filesystem="$PWD" --command=flatpak-builder-lint org.flatpak.Builder manifest "$MANIFEST"
 
       - name: Lint the build
