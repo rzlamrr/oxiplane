@@ -145,7 +145,11 @@ jobs:
           flatpak install --user -y --noninteractive flathub org.flatpak.Builder
 
       - name: Lint the manifest
-        run: flatpak run --filesystem="$PWD" --command=flatpak-builder-lint org.flatpak.Builder manifest "$MANIFEST"
+        run: |
+          # The checkout belongs to another user, so the sandbox cannot create
+          # flatpak-builder's state folder in it.
+          mkdir -p .flatpak-builder
+          flatpak run --filesystem="$PWD" --command=flatpak-builder-lint org.flatpak.Builder manifest "$MANIFEST"
 
       - name: Lint the build
         if: env.TAG != ''

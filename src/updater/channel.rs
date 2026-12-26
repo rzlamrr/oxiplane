@@ -127,11 +127,11 @@ mod tests {
     }
 
     /// What `channel` running `current` is offered.
-    fn offered(channel: Channel, current: &str, tags: &[&str]) -> Result<String, UpdateState> {
+    fn offered(channel: Channel, current: &str, tags: &[&str]) -> Result<String, Box<UpdateState>> {
         let tags = tags.iter().map(|tag| tag.to_string()).collect();
         match check(channel, current, github(tags, "v0.3.0-beta.9")) {
             UpdateState::Available(release) => Ok(release.version),
-            other => Err(other),
+            other => Err(Box::new(other)),
         }
     }
 
@@ -156,7 +156,7 @@ mod tests {
             (Channel::Beta, "0.1.0-beta.10"),
             (Channel::Canary, "0.1.0-canary.7601"),
         ] {
-            assert_eq!(offer(channel, newest), Err(UpdateState::UpToDate));
+            assert_eq!(offer(channel, newest), Err(Box::new(UpdateState::UpToDate)));
         }
     }
 
@@ -170,7 +170,7 @@ mod tests {
         );
         assert_eq!(
             offered(Channel::Canary, "0.1.0-canary.7600", &["v0.1.0"]),
-            Err(UpdateState::NoRelease)
+            Err(Box::new(UpdateState::NoRelease))
         );
     }
 
