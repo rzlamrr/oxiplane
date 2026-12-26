@@ -449,7 +449,7 @@ fn message_corner_actions(
     cx: &mut Context<OxiApp>,
 ) -> (AnyElement, Pixels) {
     let more = message_actions_button(chat_id, message_id, cx);
-    let fast_share = fast_share::facts(message, session).and_then(oxi::corner_buttons::fast_share);
+    let fast_share = fast_share::choice(message, session);
     let (reply, react) = oxi::corner_buttons::visible(
         session.map(|s| {
             (
@@ -458,7 +458,7 @@ fn message_corner_actions(
             )
         }),
         !message.pending() && message.id.0 > 0 && !message.is_deleted(),
-        session.map_or(message.can_react(), |s| s.can_react_to(message)),
+        session.map_or(message.can_react(), |s| s.offers_reactions(message)),
     );
     let summary = crate::ui::summary_ui::offers_summary(message, session);
     if !reply && !react && fast_share.is_none() && !summary {
@@ -632,9 +632,7 @@ pub(in crate::ui) use star_reaction::{StarBurst, star_chip_glyph, star_picture};
 
 /// Whether the round share button stands beside `message`'s bubble.
 pub(in crate::ui) fn fast_share_shown(message: &HistoryMessage, session: &Session) -> bool {
-    fast_share::facts(message, Some(session))
-        .and_then(oxi::corner_buttons::fast_share)
-        .is_some()
+    fast_share::choice(message, Some(session)).is_some()
 }
 pub(in crate::ui) use reaction_flight::{PressedCell, press_probe};
 pub(crate) use reaction_stills::ReactionStills;

@@ -102,7 +102,7 @@ impl Session {
     /// Unread mentions, reactions and poll votes of what the view shows:
     /// the open topic's, none in a comment thread, else the chat's.
     pub fn corner_counts(&self, chat_id: ChatId) -> (i32, i32, i32) {
-        match self.current_jump_view(chat_id) {
+        let (mentions, reactions, votes) = match self.current_jump_view(chat_id) {
             JumpView::Topic(topic) => self
                 .threads
                 .forum_topics
@@ -123,7 +123,13 @@ impl Session {
                     chat.unread_poll_vote_count,
                 )
             }),
-        }
+        };
+        let reactions = if self.shows_reactions(chat_id) {
+            reactions
+        } else {
+            0
+        };
+        (mentions, reactions, votes)
     }
 
     /// Whether the chat's own history is what a view with no topic draws: a

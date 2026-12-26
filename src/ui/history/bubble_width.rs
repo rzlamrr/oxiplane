@@ -210,6 +210,8 @@ pub(in crate::ui) fn caption_ends_bubble(tail: CaptionTail) -> bool {
 /// `bottom_bar` says whether a comments / replies bar renders under it.
 pub(in crate::ui) fn caption_tail(
     message: &HistoryMessage,
+    // Whether the row of reactions shows.
+    reactions: bool,
     bottom_bar: bool,
     now_ms: u64,
 ) -> CaptionTail {
@@ -223,18 +225,16 @@ pub(in crate::ui) fn caption_tail(
             matches!(markup, ReplyMarkup::InlineKeyboard(keyboard)
                 if keyboard.rows.iter().any(|row| !row.is_empty()))
         });
-    let views = message
-        .interaction_info
-        .as_ref()
-        .is_some_and(|info| info.view_count > 0);
+    let views = message.interaction_info.as_ref().is_some_and(|info| {
+        info.view_count > 0 || info.forward_count > 0 && oxi::oxi::display::current().forward_counts
+    });
     let signature = message.author_signature.is_some() && message.forward_info.is_none();
     let (caption, _) = caption_parts(&message.content);
     CaptionTail {
         above_media: crate::ui::message_text::caption_above_media(&message.content),
         rows_after: keyboard
             || bottom_bar
-            || !message.reaction_chips().is_empty()
-            || message.paid_reaction().is_some()
+            || reactions
             || message.self_destruct_badge(now_ms).is_some()
             || message.auto_delete_chip(now_ms).is_some(),
         footer_own_line: views || signature,

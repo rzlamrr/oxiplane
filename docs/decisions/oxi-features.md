@@ -20,6 +20,11 @@ Quill's own; nothing was copied.
 - `src/oxi/options.rs`: the small options, saved in `oxi_options.json`, with
   their rows in `src/ui/settings_window/oxi_options.rs` and the question before
   sending in `src/ui/send_confirm.rs`.
+- `src/oxi/display.rs`, `src/ui/oxi_display.rs`: the display options, saved in
+  `oxi_display.json`.
+- `src/ui/settings_window/oxi_part.rs`: the Oxi page's four parts, Privacy,
+  Messages, Chats and Appearance. Only one shows at a time; a search result
+  opens the part that holds its row.
 
 ## Adding another Oxi feature
 
@@ -32,9 +37,10 @@ features do not share a line:
    `load_json_prefs` and `save_json_prefs` with the file `oxi_<feature>.json`.
 2. `QuillApp::install_oxi_prefs` (`src/ui/oxi.rs`) publishes it at startup.
    In tests it stays at "off", so that Quill's own tests see plain Quill.
-3. `src/ui/settings_window/oxi_<feature>.rs`: one `group` of rows, added as one
-   `.child` at the end of `oxi_page`. `switch_row` draws a switch and
-   `setting_spot` lets search find it.
+3. `src/ui/settings_window/oxi_<feature>.rs`: one `group` of rows, added to a
+   part of the Oxi page (`oxi_page`) and to that part's list in
+   `OxiPart::sections` (`oxi_part.rs`), so that search opens the right part.
+   `switch_row` draws a switch and `setting_spot` lets search find it.
 4. `src/settings_catalog/entries/oxi.rs`: one `Entry` for each row, with the
    same id as its row. Strings go to `lang/en/oxi_<feature>.strings`.
 
@@ -166,3 +172,20 @@ hidden and the similar channels strip starts folded. The rest is off.
   (`Session::has_paid_premium`) and opens the Premium page, as before.
 - A story opened from a link or a message still opens while stories are hidden.
 - The chat list and search keep short times, as the bubble has the seconds.
+
+## Display options
+
+Every one starts at Oxiplane's usual look, not at AyuGram's default.
+
+- Reactions can be hidden in channels, groups or private chats. Where they are
+  hidden, the chips, the buttons that add one and their notifications go too.
+  Reactions in Saved Messages are tags, and stay.
+- "Plain replies" drops the sender's color and emoji from a quote.
+- "Ask before opening hidden links" covers text that leads to an address it
+  does not show. An address with look-alike letters always asks.
+- "Mute bar under channels" hides only Mute and Unmute. Join always shows.
+- Without the All Chats tab the app opens the first folder. The tab stays while
+  there are no folders, and keeps its place in Telegram's order when the shown
+  folders are moved.
+- "Unread count on the app's icon" hides the number and leaves notifications
+  alone.

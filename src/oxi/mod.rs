@@ -7,6 +7,7 @@
 //! - [`prefs`]: the switches. One process-wide set, read by the driver and
 //!   the views wherever a request would go out.
 //! - [`look`]: fonts, corners, marks and which buttons show.
+//! - [`display`]: which parts of chats, the chat list and the icon show.
 //! - [`options`]: the small options (peer IDs, seconds, questions before
 //!   sending, hidden stories, ads and similar channels, local Premium).
 //! - [`sending`]: sending without sound or a little later, and the question
@@ -20,6 +21,7 @@
 
 pub(crate) mod agent_deletes;
 pub mod details;
+pub mod display;
 pub mod filters;
 pub mod kept;
 pub mod look;

@@ -92,6 +92,64 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.menu_filters", P, keys::Q_OXI_MENU_FILTERS)
         .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
         .keywords(&["regex", "shadow ban", "context menu"]),
+    Entry::new(
+        "oxi.channel_reactions",
+        P,
+        keys::Q_OXI_DISPLAY_REACTIONS_CHANNELS,
+    )
+    .section(keys::NOTIFICATION_REACTIONS)
+    .keywords(&["emoji", "likes"]),
+    Entry::new(
+        "oxi.group_reactions",
+        P,
+        keys::Q_OXI_DISPLAY_REACTIONS_GROUPS,
+    )
+    .section(keys::NOTIFICATION_REACTIONS)
+    .keywords(&["emoji", "likes"]),
+    Entry::new(
+        "oxi.private_reactions",
+        P,
+        keys::Q_OXI_DISPLAY_REACTIONS_PRIVATE,
+    )
+    .section(keys::NOTIFICATION_REACTIONS)
+    .keywords(&["emoji", "likes"]),
+    Entry::new("oxi.side_share", P, keys::Q_OXI_DISPLAY_SHARE)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["forward", "fast share"]),
+    Entry::new("oxi.forward_counts", P, keys::Q_OXI_DISPLAY_FORWARD_COUNTS)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["shares", "counter"]),
+    Entry::new("oxi.premium_marks", P, keys::Q_OXI_DISPLAY_PREMIUM)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["badge"]),
+    Entry::new("oxi.plain_replies", P, keys::Q_OXI_DISPLAY_REPLIES)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["quote", "colorful"]),
+    Entry::new("oxi.fade_deleted", P, keys::Q_OXI_DISPLAY_FADE)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["translucent", "transparent"]),
+    Entry::new("oxi.channel_bar", P, keys::Q_OXI_DISPLAY_CHANNEL_BAR)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["bottom button", "discuss"]),
+    Entry::new("oxi.greeting_sticker", P, keys::Q_OXI_DISPLAY_GREETING)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["hello"]),
+    Entry::new("oxi.ask_links", P, keys::Q_OXI_DISPLAY_LINKS)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["url", "confirm", "warning"]),
+    Entry::new("oxi.all_chats_tab", P, keys::Q_OXI_DISPLAY_ALL_CHATS)
+        .section(keys::Q_OXI_DISPLAY_SEC_LIST)
+        .keywords(&["folder", "hide"]),
+    Entry::new(
+        "oxi.folder_counters",
+        P,
+        keys::Q_OXI_DISPLAY_FOLDER_COUNTERS,
+    )
+    .section(keys::Q_OXI_DISPLAY_SEC_LIST)
+    .keywords(&["badge"]),
+    Entry::new("oxi.icon_count", P, keys::Q_OXI_DISPLAY_ICON_COUNT)
+        .section(keys::Q_OXI_DISPLAY_SEC_LIST)
+        .keywords(&["badge", "taskbar", "dock", "tray"]),
     Entry::new("oxi.peer_id", P, keys::Q_OXI_PEER_ID_ROW)
         .section(keys::Q_OXI_SEC_SHOW)
         .keywords(&["user id", "chat id", "bot api"]),

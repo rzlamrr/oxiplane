@@ -13,9 +13,9 @@ fn page(cx: &mut TestAppContext) -> VisualTestContext {
     oxi::settings::use_isolated_app_root(root);
     let (app, mut vcx) = demo_app(cx);
     // Tall enough for the whole page.
-    vcx.simulate_resize(size(px(1200.), px(4800.)));
+    vcx.simulate_resize(size(px(1200.), px(3200.)));
     app.update(&mut vcx, |app, cx| {
-        app.open_settings(Some(Page::Oxi), cx);
+        app.open_settings_at(Page::Oxi, "oxi.peer_id", cx);
         cx.notify();
     });
     frames(&mut vcx);

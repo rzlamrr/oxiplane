@@ -5,6 +5,7 @@
 use super::OxiApp;
 use super::rows::{choice_row, group, switch_row};
 use gpui_kit::component::button::*;
+use gpui_kit::component::group_box::GroupBox;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
@@ -112,20 +113,18 @@ const PEER_IDS: [(PeerIdDisplay, &str, Key); 3] = [
 ];
 
 impl OxiApp {
-    pub(super) fn oxi_options_groups(&self, cx: &mut Context<Self>) -> Div {
+    pub(super) fn oxi_shown_group(&self, cx: &mut Context<Self>) -> GroupBox {
         let mut shown = vec![self.peer_id_choice_row(cx)];
         shown.extend(SHOWN.iter().map(|row| self.oxi_option_row(row, cx)));
+        group(Some(tr(keys::Q_OXI_SEC_SHOW)), shown)
+    }
+
+    pub(super) fn oxi_asked_group(&self, cx: &mut Context<Self>) -> GroupBox {
         let asked: Vec<AnyElement> = ASKED
             .iter()
             .map(|row| self.oxi_option_row(row, cx))
             .collect();
-        div()
-            .flex()
-            .flex_col()
-            .gap_6()
-            .w_full()
-            .child(group(Some(tr(keys::Q_OXI_SEC_SHOW)), shown))
-            .child(group(Some(tr(keys::Q_OXI_SEC_ASK)), asked))
+        group(Some(tr(keys::Q_OXI_SEC_ASK)), asked)
     }
 
     fn oxi_option_row(&self, row: &Row, cx: &mut Context<Self>) -> AnyElement {

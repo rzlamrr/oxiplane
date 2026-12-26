@@ -19,10 +19,12 @@ mod arrival;
 mod log_out;
 mod nav;
 mod notifications;
+mod oxi_display;
 mod oxi_filters;
 mod oxi_look;
 mod oxi_message_tools;
 mod oxi_options;
+mod oxi_part;
 mod oxi_sending;
 #[path = "oxi.rs"]
 mod oxi_settings;
@@ -38,6 +40,7 @@ mod views;
 pub(in crate::ui) use agent_page::AgentPageUi;
 pub(in crate::ui) use arrival::Arrival;
 pub(in crate::ui) use nav::SettingsNav;
+pub(in crate::ui) use oxi_part::OxiPart;
 pub(in crate::ui) use search::SettingsSearch;
 pub(in crate::ui) use view_scroll::ViewScroll;
 pub(in crate::ui) use views::VIEW_LAYER;
@@ -123,7 +126,7 @@ impl OxiApp {
         }
         self.open_settings(None, cx);
         self.show_settings_page(page, cx);
-        self.settings.arrival = Some(Arrival::new(target, cx.background_executor().now()));
+        self.land_on_setting(target, cx);
     }
 
     /// The one way Settings closes: the page on screen is left, so what it

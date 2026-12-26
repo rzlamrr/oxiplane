@@ -119,6 +119,23 @@ impl Session {
         message.can_react() && !self.is_secret_chat(message.chat_id)
     }
 
+    /// Whether `chat_id` shows reactions, by the user's choice for its kind
+    /// of chat (`oxi::display`).
+    pub fn shows_reactions(&self, chat_id: ChatId) -> bool {
+        // In Saved Messages they are tags, which sort the user's own notes.
+        self.is_saved_messages(chat_id)
+            || self
+                .chats
+                .get(&chat_id.0)
+                .is_none_or(|chat| crate::oxi::display::current().shows_reactions(&chat.kind))
+    }
+
+    /// [`Self::can_react_to`], where reactions show: the message's menu and
+    /// buttons offer them.
+    pub fn offers_reactions(&self, message: &HistoryMessage) -> bool {
+        self.can_react_to(message) && self.shows_reactions(message.chat_id)
+    }
+
     /// Who wrote a chat's last message, for group previews ("Dad: hi",
     /// "You: hi"), as Telegram Desktop shows them. `None` for private
     /// chats and channels, which show the text alone.

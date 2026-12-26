@@ -1,8 +1,9 @@
-//! The Oxi page: ghost mode, kept messages and streamer mode.
+//! The Oxi page: its parts, and the rows for ghost mode, kept messages and
+//! streamer mode.
 #![deny(clippy::indexing_slicing)]
 
-use super::OxiApp;
 use super::rows::{group, switch_row};
+use super::{OxiApp, OxiPart};
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::*;
 use oxi::lang::{Key, keys, tr};
@@ -93,6 +94,35 @@ const STREAMER: Row = Row {
 
 impl OxiApp {
     pub(super) fn oxi_page(&self, cx: &mut Context<Self>) -> Div {
+        let page = div()
+            .flex()
+            .flex_col()
+            .gap_6()
+            .w_full()
+            .child(self.oxi_part_tabs(cx));
+        match self.settings.oxi_part {
+            OxiPart::Privacy => page
+                .child(group(Some(tr(keys::Q_OXI_SEC_GHOST)), self.ghost_rows(cx)))
+                .child(group(
+                    Some(tr(keys::Q_OXI_SEC_STREAMER)),
+                    [self.oxi_row(&STREAMER, cx)],
+                ))
+                .child(self.oxi_asked_group(cx)),
+            OxiPart::Messages => {
+                let kept: Vec<AnyElement> = KEPT.iter().map(|row| self.oxi_row(row, cx)).collect();
+                page.child(group(Some(tr(keys::Q_OXI_SEC_KEPT)), kept))
+                    .child(self.oxi_message_tools_group(cx))
+                    .child(self.oxi_message_menu_group(cx))
+                    .child(self.oxi_filters_group(cx))
+            }
+            OxiPart::Chats => page
+                .children(self.oxi_display_groups(cx))
+                .child(self.oxi_shown_group(cx)),
+            OxiPart::Look => page.children(self.oxi_look_groups(cx)),
+        }
+    }
+
+    fn ghost_rows(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let mut ghost: Vec<AnyElement> = GHOST.iter().map(|row| self.oxi_row(row, cx)).collect();
         ghost.extend(self.oxi_sending_rows(cx));
         ghost.push(
@@ -104,20 +134,7 @@ impl OxiApp {
                 .child(tr(keys::Q_OXI_RISK))
                 .into_any_element(),
         );
-        let kept: Vec<AnyElement> = KEPT.iter().map(|row| self.oxi_row(row, cx)).collect();
-        let streamer = self.oxi_row(&STREAMER, cx);
-        div()
-            .flex()
-            .flex_col()
-            .gap_6()
-            .w_full()
-            .child(group(Some(tr(keys::Q_OXI_SEC_GHOST)), ghost))
-            .child(group(Some(tr(keys::Q_OXI_SEC_KEPT)), kept))
-            .child(group(Some(tr(keys::Q_OXI_SEC_STREAMER)), [streamer]))
-            .child(self.oxi_message_tools_group(cx))
-            .children(self.oxi_look_groups(cx))
-            .child(self.oxi_options_groups(cx))
-            .child(self.oxi_filters_group(cx))
+        ghost
     }
 
     fn oxi_row(&self, row: &Row, cx: &mut Context<Self>) -> AnyElement {

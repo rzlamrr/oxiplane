@@ -535,6 +535,7 @@ mod os_menus;
 mod os_open;
 mod ownership;
 mod oxi_chat_menu;
+mod oxi_display;
 mod oxi_filters;
 mod oxi_filters_demo;
 mod oxi_look;

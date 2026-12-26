@@ -8,6 +8,7 @@ use crate::ui::capture_block::CAPTURE_BLOCK_SUPPORTED;
 use crate::ui::oxi_look::{LookControls, bubble_radius};
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
+use gpui_kit::component::group_box::GroupBox;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::select::Select;
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
@@ -212,12 +213,14 @@ impl OxiApp {
                 [self.look_composer_buttons(&options, cx)],
             )
             .into_any_element(),
-            group(
-                Some(tr(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)),
-                self.message_menu_rows(&options, cx),
-            )
-            .into_any_element(),
         ]
+    }
+
+    pub(super) fn oxi_message_menu_group(&self, cx: &mut Context<Self>) -> GroupBox {
+        group(
+            Some(tr(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)),
+            self.message_menu_rows(&current(), cx),
+        )
     }
 
     fn look_message_rows(&self, options: &LookOptions, cx: &mut Context<Self>) -> Vec<AnyElement> {

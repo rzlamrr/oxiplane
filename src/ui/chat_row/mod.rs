@@ -408,7 +408,8 @@ pub(super) fn session_chat_row(
         Some(forum) => (forum.unread_topics > 0).then_some((forum.unread_topics, false)),
         None => chat.unread_indicator(),
     };
-    let has_reactions = chat.unread_reaction_count > 0;
+    let has_reactions =
+        chat.unread_reaction_count > 0 && oxi::oxi::display::current().shows_reactions(&chat.kind);
     // The counters at the trailing edge: on the topics line of a forum row,
     // else on the preview line.
     let badge_muted = match forum.as_ref().map(|line| &line.forum) {

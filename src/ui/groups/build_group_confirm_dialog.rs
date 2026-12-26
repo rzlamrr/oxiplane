@@ -565,6 +565,9 @@ impl OxiApp {
                         }));
                     return Some(bar(add_to_chats.into_any_element(), discuss).into_any_element());
                 }
+                if !oxi::oxi::display::current().channel_bar {
+                    return None;
+                }
                 let mute = Button::new("channel-mute-toggle")
                     .label(oxi::chat_bottom_bar::BottomBar::MuteUnmute { muted }.label())
                     .ghost()

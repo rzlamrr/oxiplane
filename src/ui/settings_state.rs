@@ -20,6 +20,8 @@ pub(crate) struct SettingsUi {
     pub(super) search: super::settings_window::SettingsSearch,
     /// The setting search just landed on.
     pub(super) arrival: Option<super::settings_window::Arrival>,
+    /// The part of the Oxi page on screen.
+    pub(super) oxi_part: super::settings_window::OxiPart,
     /// Scrolls every page without a handle of its own.
     pub(super) page_scroll: ScrollHandle,
     /// Where each view open inside a page was opened from.
@@ -135,6 +137,7 @@ impl SettingsUi {
             boxes: SettingsBox::None,
             search: Default::default(),
             arrival: None,
+            oxi_part: Default::default(),
             page_scroll: ScrollHandle::new(),
             view_scroll: Default::default(),
             sub_scroll: ScrollHandle::new(),

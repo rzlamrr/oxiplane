@@ -425,7 +425,12 @@ impl OxiApp {
                 },
             );
         }
-        if let Some(session) = self.session() {
+        if self.folder_for_all_chats().is_some() {
+            slots.retain(|slot| slot.kind != FolderSlotKind::All);
+        }
+        if let Some(session) = self.session()
+            && oxi::oxi::display::current().folder_counters
+        {
             let include_muted = session.settings.badge_prefs.include_muted_folders;
             for slot in &mut slots {
                 let pair = match slot.kind {

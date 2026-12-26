@@ -13,9 +13,17 @@ use oxi::telegram::envelope::{ChatKind, MessageContent, MessageOrigin, effective
 /// The "Verification Codes" system user (tdesktop `isVerifyCodes`).
 const VERIFY_CODES_USER_ID: i64 = 489_000;
 
+/// The round button `message` gets. The one that forwards can be hidden
+/// (`oxi::display`); the way back to a saved message's original stays.
+pub(super) fn choice(message: &HistoryMessage, session: Option<&Session>) -> Option<FastShare> {
+    facts(message, session)
+        .and_then(oxi::corner_buttons::fast_share)
+        .filter(|button| *button != FastShare::Share || oxi::oxi::display::current().side_share)
+}
+
 /// What the message and its chat say about the fast share button; without a
 /// session nothing is known and no button shows.
-pub(super) fn facts(message: &HistoryMessage, session: Option<&Session>) -> Option<FastShareFacts> {
+fn facts(message: &HistoryMessage, session: Option<&Session>) -> Option<FastShareFacts> {
     let session = session?;
     let kind = session
         .chats

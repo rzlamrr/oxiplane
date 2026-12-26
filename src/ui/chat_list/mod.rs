@@ -620,6 +620,7 @@ impl OxiApp {
     }
 
     pub(super) fn open_folder_tab(&mut self, folder: Option<i32>, cx: &mut Context<Self>) {
+        let folder = folder.or_else(|| self.folder_for_all_chats());
         self.set_chat_list_view(ChatListFilter::All, folder);
         self.chat_list.tab = SidebarTab::Chats;
         let mut had_error = false;

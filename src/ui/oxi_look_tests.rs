@@ -195,7 +195,7 @@ fn the_settings_page_changes_and_saves_the_look(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("oxi-look-page");
     let mut ui = Ui::new(cx);
     ui.app.update(&mut ui.cx, |app, cx| {
-        app.open_settings(Some(Page::Oxi), cx);
+        app.open_settings_at(Page::Oxi, "oxi.remove_tail", cx);
     });
     ui.frames();
     ui.click("oxi.remove_tail");

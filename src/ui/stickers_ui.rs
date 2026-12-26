@@ -365,6 +365,9 @@ impl OxiApp {
         if let Some(intro) = self.business_start_page_intro(user_id.0, cx) {
             return Some(intro);
         }
+        if !oxi::oxi::display::current().greeting_sticker {
+            return None;
+        }
         let session = self.session()?;
         if session.stickers.stickers.greeting.is_idle() {
             self.defer_screen(cx, move |this, cx| {

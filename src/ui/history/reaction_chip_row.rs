@@ -83,7 +83,7 @@ pub(in crate::ui) fn message_reactions_row(
     art: &ReactionChipArt,
     cx: &mut Context<OxiApp>,
 ) -> Option<Stateful<Div>> {
-    if !has_reactions(message) {
+    if !has_reactions(message) || session.is_some_and(|s| !s.shows_reactions(message.chat_id)) {
         return None;
     }
     let mut chips = message.reaction_chips();

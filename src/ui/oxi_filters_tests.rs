@@ -168,9 +168,9 @@ fn a_filter_is_written_from_a_message(cx: &mut TestAppContext) {
 fn settings_switch_filters_and_open_the_list(cx: &mut TestAppContext) {
     let mut ui = Ui::new(cx);
     // Tall enough for the whole page.
-    ui.cx.simulate_resize(size(px(1200.), px(5600.)));
+    ui.cx.simulate_resize(size(px(1200.), px(3200.)));
     ui.app.update(&mut ui.cx, |app, cx| {
-        app.open_settings(Some(Page::Oxi), cx);
+        app.open_settings_at(Page::Oxi, "oxi.filters", cx);
         cx.notify();
     });
     ui.frames();

@@ -81,7 +81,13 @@ pub(super) fn row_footer_meta(
         .author_signature
         .clone()
         .filter(|_| message.forward_info.is_none());
+    let forwards = message
+        .interaction_info
+        .as_ref()
+        .map(|info| info.forward_count)
+        .filter(|&count| count > 0 && oxi::oxi::display::current().forward_counts);
     FooterMeta::of(message, receipt, views, signature)
+        .with_forwards(forwards)
         .with_effect(super::super::message_effect_badge::footer_effect(
             message,
             session,

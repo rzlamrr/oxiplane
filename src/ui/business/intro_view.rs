@@ -41,10 +41,12 @@ impl OxiApp {
         let mut card = self.business_intro_texts(&page, cx);
         // The sticker (or a random hello sticker) sends itself when
         // clicked, like the plain greeting.
-        let sticker = page
-            .sticker
-            .clone()
-            .or_else(|| self.business_random_greeting(user_id));
+        let sticker = page.sticker.clone().or_else(|| {
+            oxi::oxi::display::current()
+                .greeting_sticker
+                .then(|| self.business_random_greeting(user_id))
+                .flatten()
+        });
         if let Some(sticker) = sticker {
             if let Some(file) = sticker.display_file_id()
                 && let Some(live) = self.live.as_mut()

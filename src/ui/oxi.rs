@@ -35,6 +35,7 @@ impl OxiApp {
             oxi::oxi::look::isolate_for_tests();
             oxi::oxi::options::isolate_for_tests();
             oxi::oxi::sending::isolate_for_tests();
+            oxi::oxi::display::isolate_for_tests();
             oxi::oxi::filters::engine::isolate_for_tests();
         }
         #[cfg(not(test))]
@@ -44,6 +45,7 @@ impl OxiApp {
             oxi::oxi::look::set(oxi::oxi::look::load(&paths));
             oxi::oxi::options::install(oxi::oxi::options::load(&paths));
             oxi::oxi::sending::set(oxi::oxi::sending::load(&paths));
+            oxi::oxi::display::set(oxi::oxi::display::load(&paths));
             oxi::oxi::filters::install(oxi::oxi::filters::rules::load(&paths));
         }
         Self::install_tool_prefs();

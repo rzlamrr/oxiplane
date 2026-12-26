@@ -191,7 +191,11 @@ pub fn other_accounts_unread() -> AccountUnread {
 }
 
 /// The app-wide badge: the account on screen plus every background one.
+/// None while the user hides the count (`oxi::display`).
 pub fn total_unread(active: Option<&Session>) -> AccountUnread {
+    if !crate::oxi::display::current().icon_count {
+        return AccountUnread::default();
+    }
     active
         .map(|session| {
             // The memo is out of its cell while it counts, so a count that

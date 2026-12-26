@@ -88,7 +88,7 @@ impl OxiApp {
         // strip in its own pill above the menu, expandable to every
         // reaction it allows.
         let page = self.message_ui.menu.page();
-        let can_react = self.session().is_some_and(|s| s.can_react_to(&message));
+        let can_react = self.session().is_some_and(|s| s.offers_reactions(&message));
         let extended = self.message_ui.menu.extended();
         let look = oxi::oxi::look::current();
         let strip =

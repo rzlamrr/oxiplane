@@ -14,6 +14,7 @@ impl FooterMeta {
             date: message.date,
             delivery: DeliveryView::of(message.pending(), receipt),
             views,
+            forwards: None,
             signature,
             edited: message.extras.edit_date > 0,
             deleted: message.is_deleted(),
@@ -32,6 +33,36 @@ impl FooterMeta {
     ) -> Self {
         self.effect = effect;
         self
+    }
+
+    pub(in crate::ui) fn with_forwards(mut self, forwards: Option<i32>) -> Self {
+        self.forwards = forwards;
+        self
+    }
+
+    /// The views and the forwards, each behind its icon.
+    pub(super) fn counts(&self, alpha: f32) -> impl Iterator<Item = AnyElement> {
+        use crate::ui::oxi_display::footer_count;
+        use gpui_kit::assets::IconName;
+        let views = self.views.map(|views| {
+            let label = format!("{} views", crate::ui::statistics::format_view_count(views));
+            footer_count("message-views", label.into(), IconName::Eye, views, alpha)
+        });
+        let forwards = self.forwards.map(|forwards| {
+            let count = crate::ui::statistics::format_view_count(forwards);
+            let label = oxi::lang::tr_with(
+                oxi::lang::keys::Q_OXI_DISPLAY_FORWARDS,
+                &[("count", &count)],
+            );
+            footer_count(
+                "message-forwards",
+                label.into(),
+                IconName::Forward,
+                forwards,
+                alpha,
+            )
+        });
+        views.into_iter().chain(forwards)
     }
 
     /// The footer's time starts a forward drag of the message.
@@ -72,6 +103,9 @@ impl FooterMeta {
         if self.views.is_some() {
             width += px(48.);
         }
+        if self.forwards.is_some() {
+            width += px(48.);
+        }
         if self.effect.is_some() {
             // The cell and the footer's gap after it (tdesktop
             // `countEffectMaxWidth`).
@@ -82,6 +116,7 @@ impl FooterMeta {
 
     pub(super) fn plain(&self) -> bool {
         self.views.is_none()
+            && self.forwards.is_none()
             && self.signature.is_none()
             && !self.edited
             && !self.deleted
@@ -139,6 +174,7 @@ mod tests {
             date: 1_790_000_000,
             delivery: DeliveryView::Incoming,
             views: None,
+            forwards: None,
             signature: None,
             edited: true,
             deleted: false,
@@ -167,6 +203,7 @@ mod tests {
             date: 1_790_000_000,
             delivery: DeliveryView::Read,
             views: None,
+            forwards: None,
             signature: None,
             edited: false,
             deleted: false,

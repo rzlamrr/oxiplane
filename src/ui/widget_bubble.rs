@@ -47,12 +47,20 @@ impl WidgetCard {
 /// photo: nothing follows the widget in its bubble (a caption below,
 /// reactions, a keyboard, badges, the comments bar, a fact check) and the
 /// footer needs no line of its own (Telegram Desktop `customInfoLayout`).
-pub(in crate::ui) fn time_over_widget(message: &HistoryMessage, bottom_bar: bool) -> bool {
+pub(in crate::ui) fn time_over_widget(
+    message: &HistoryMessage,
+    reactions: bool,
+    bottom_bar: bool,
+) -> bool {
     let MessageContent::Widget(content) = &message.content else {
         return false;
     };
-    let tail =
-        super::history::bubble_width::caption_tail(message, bottom_bar, oxi::state::unix_ms_now());
+    let tail = super::history::bubble_width::caption_tail(
+        message,
+        reactions,
+        bottom_bar,
+        oxi::state::unix_ms_now(),
+    );
     let caption_below = !content.caption.is_empty() && !tail.above_media;
     tail.dated
         && !caption_below

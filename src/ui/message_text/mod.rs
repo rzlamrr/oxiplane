@@ -318,6 +318,8 @@ pub(super) struct FooterMeta {
     pub(super) date: i32,
     pub(super) delivery: DeliveryView,
     pub(super) views: Option<i32>,
+    /// How often the post was forwarded, when that shows (`oxi::display`).
+    pub(super) forwards: Option<i32>,
     pub(super) signature: Option<String>,
     /// "edited" before the time (`lng_edited`).
     pub(super) edited: bool,
@@ -385,23 +387,7 @@ pub(super) fn message_footer_meta(meta: &FooterMeta) -> Option<AnyElement> {
                         .child(Icon::new(gpui_kit::assets::IconName::Pin).size(px(12.))),
                 )
             })
-            .when_some(meta.views, |this, views| {
-                this.child(
-                    div()
-                        .id("message-views")
-                        .role(Role::Label)
-                        .aria_label(format!(
-                            "{} views",
-                            super::statistics::format_view_count(views)
-                        ))
-                        .flex()
-                        .items_center()
-                        .gap_0p5()
-                        .opacity(alpha)
-                        .child(Icon::new(gpui_kit::assets::IconName::Eye).size(px(12.)))
-                        .child(super::statistics::format_view_count(views)),
-                )
-            })
+            .children(meta.counts(alpha))
             .when_some(label, |this, label| {
                 this.child(div().opacity(alpha).child(label))
             })

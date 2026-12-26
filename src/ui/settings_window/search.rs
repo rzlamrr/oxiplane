@@ -198,10 +198,7 @@ impl OxiApp {
             if entry.experimental {
                 self.show_settings_sub(super::SubPage::Experimental, cx);
             }
-            self.settings.arrival = Some(super::Arrival::new(
-                entry.id,
-                cx.background_executor().now(),
-            ));
+            self.land_on_setting(entry.id, cx);
         } else {
             self.settings.arrival = None;
         }

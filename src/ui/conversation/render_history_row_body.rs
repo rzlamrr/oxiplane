@@ -149,6 +149,13 @@ impl OxiApp {
                         cx,
                     )
                 };
+                let row = match refs.first() {
+                    Some(first) if crate::ui::oxi_display::faded(first) => div()
+                        .opacity(crate::ui::oxi_display::FADED)
+                        .child(row)
+                        .into_any_element(),
+                    _ => row,
+                };
                 match frame {
                     Some(frame) => self.album_row_frame(frame, row, cx),
                     None => row,
@@ -261,6 +268,7 @@ impl OxiApp {
                     cx,
                 );
                 let row = self.with_suggested_post_block(message, row, cx);
+                let faded = crate::ui::oxi_display::faded(message);
                 // M1: `cx.listener` closures must be `'static`, so the
                 // row's ids are copied out of the message first.
                 let (row_chat, row_msg) = (message.chat_id, message.id);
@@ -291,6 +299,7 @@ impl OxiApp {
                     // the whole row instead of outlining it: no border or
                     // padding, so the row never shifts as the state flips.
                     .rounded_md()
+                    .when(faded, |this| this.opacity(crate::ui::oxi_display::FADED))
                     .when_some(
                         highlighted.then(|| self.jump_highlight_alpha(cx)).flatten(),
                         |this, alpha| {
