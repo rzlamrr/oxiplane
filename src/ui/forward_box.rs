@@ -483,13 +483,14 @@ impl OxiApp {
             .tooltip(tr(keys::Q_MEDIA_MORE))
             .accessibility_label(tr(keys::Q_MEDIA_MORE))
             .dropdown_menu(move |menu, _, _| {
-                let act = |owner: &WeakEntity<OxiApp>,
-                           run: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
-                    let owner = owner.clone();
-                    move |_: &ClickEvent, window: &mut Window, cx: &mut App| {
-                        let _ = owner.update(cx, |this, cx| run(this, window, cx));
-                    }
-                };
+                let act =
+                    |owner: &WeakEntity<OxiApp>,
+                     run: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
+                        let owner = owner.clone();
+                        move |_: &ClickEvent, window: &mut Window, cx: &mut App| {
+                            let _ = owner.update(cx, |this, cx| run(this, window, cx));
+                        }
+                    };
                 let mut menu = menu
                     .item(
                         PopupMenuItem::new(hide_names)

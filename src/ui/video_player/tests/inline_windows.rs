@@ -129,11 +129,7 @@ fn open_window_at(
         .expect("the chat window opened")
 }
 
-fn open_window(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-    chat: ChatId,
-) -> AnyWindowHandle {
+fn open_window(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) -> AnyWindowHandle {
     open_window_at(app, vcx, chat, None)
 }
 

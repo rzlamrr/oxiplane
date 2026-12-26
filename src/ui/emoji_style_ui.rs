@@ -174,10 +174,8 @@ fn demo_install(root: &std::path::Path) {
         }
     }
     if let Ok(custom_zip) = std::env::var("OXI_DEMO_CUSTOM_EMOJI_PACK") {
-        let _ = oxi::emoji_sets_style::download::install_file(
-            root,
-            std::path::Path::new(&custom_zip),
-        );
+        let _ =
+            oxi::emoji_sets_style::download::install_file(root, std::path::Path::new(&custom_zip));
     }
     if let Some(id) = std::env::var("OXI_DEMO_EMOJI_SET")
         .ok()

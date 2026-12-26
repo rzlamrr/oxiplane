@@ -80,11 +80,9 @@ impl OxiApp {
                 .ok(),
             None => self.demo_session.as_mut().map(|session| {
                 session.request(
-                    oxi::state::RequestPurpose::Messages(
-                        oxi::state::MessagesPurpose::AiCompose(
-                            oxi::state::AiComposePurpose::AutoRewrite { chat_id },
-                        ),
-                    ),
+                    oxi::state::RequestPurpose::Messages(oxi::state::MessagesPurpose::AiCompose(
+                        oxi::state::AiComposePurpose::AutoRewrite { chat_id },
+                    )),
                     Some(chat_id),
                 )
             }),

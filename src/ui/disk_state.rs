@@ -1,6 +1,6 @@
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use super::connect_ui::ConnectStage;
 use super::message_media::format_bytes;
 use super::status_note::StatusNote;

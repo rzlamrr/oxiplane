@@ -27,9 +27,7 @@ use oxi::ids::{ChatId, FileId};
 use oxi::live_story::fallback_levels;
 use oxi::state::LiveBursts;
 use oxi::story_viewer::{LiveStoryCall, StoryViewerItem, StoryViewerKind};
-use oxi::telegram::envelope::{
-    MessageSender, ParsedGroupCallMessage, StickerFormat, StickerItem,
-};
+use oxi::telegram::envelope::{MessageSender, ParsedGroupCallMessage, StickerFormat, StickerItem};
 use std::time::Duration;
 
 fn message(id: i32, date: i32, stars: i64) -> ParsedGroupCallMessage {
@@ -134,8 +132,8 @@ fn open_live(cx: &mut TestAppContext, kind: &'static str) -> (Entity<OxiApp>, Vi
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx
-            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
+        let view =
+            cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
         *slot_in.borrow_mut() = Some(view.clone());
         let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)

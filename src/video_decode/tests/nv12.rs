@@ -410,7 +410,9 @@ fn nv12_conversion_cost() {
     }
     let clip = std::env::var_os("OXI_VIDEO_CLIP")
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/video/hero-1920.mp4"));
+        .unwrap_or_else(|| {
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/video/hero-1920.mp4")
+        });
     for output in [PixelOutput::Bgra, PixelOutput::Nv12] {
         let started = crate::clock::Instant::now();
         let frames = decode_as(&clip, &OpenOptions::viewer(), output);

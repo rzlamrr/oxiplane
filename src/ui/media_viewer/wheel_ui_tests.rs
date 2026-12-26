@@ -50,12 +50,7 @@ pub(in crate::ui::media_viewer) fn add_photo(
     add_captioned_photo(app, vcx, id, "");
 }
 
-fn add_captioned_photo(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-    id: i64,
-    caption: &str,
-) {
+fn add_captioned_photo(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: i64, caption: &str) {
     app.update_in(vcx, |app, _, cx| {
         let session = app.demo_session.as_mut().expect("demo session");
         let history = session.histories.get_mut(&11).expect("history");

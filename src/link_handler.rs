@@ -985,10 +985,7 @@ mod tests {
             app_bundle_of_exe(Path::new("/Applications/Oxiplane.app/Contents/MacOS/oxi")),
             Some(ours.to_path_buf())
         );
-        assert_eq!(
-            app_bundle_of_exe(Path::new("/tmp/target/debug/oxi")),
-            None
-        );
+        assert_eq!(app_bundle_of_exe(Path::new("/tmp/target/debug/oxi")), None);
         assert_eq!(macos_state(Some(ours), Some(ours)), LinkHandlerState::Ours);
         assert_eq!(
             macos_state(Some(Path::new("/Applications/Telegram.app")), Some(ours)),
@@ -1045,9 +1042,7 @@ mod tests {
         // tdesktop's desktop entry offers "Quit Telegram" (`-quit`).
         assert!(plain.contains("Actions=quit;\n"));
         assert!(
-            plain.contains(
-                "[Desktop Action quit]\nName=Quit Oxiplane\nExec=/opt/oxi/oxi --quit\n"
-            )
+            plain.contains("[Desktop Action quit]\nName=Quit Oxiplane\nExec=/opt/oxi/oxi --quit\n")
         );
         assert!(plain.starts_with("[Desktop Entry]\nType=Application\n"));
         assert!(plain.contains("StartupNotify=true\n"));

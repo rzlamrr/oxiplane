@@ -129,7 +129,8 @@ mod tests {
                 "/var/lib/flatpak/exports/bin/id.my.rzlamrr.oxi"
             ))
         );
-        let user = "app-path=/home/u/.local/share/flatpak/app/id.my.rzlamrr.oxi/aarch64/master/f/files";
+        let user =
+            "app-path=/home/u/.local/share/flatpak/app/id.my.rzlamrr.oxi/aarch64/master/f/files";
         assert_eq!(
             exported_launcher(user, id),
             Some(PathBuf::from(

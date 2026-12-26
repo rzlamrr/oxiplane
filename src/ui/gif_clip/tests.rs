@@ -53,8 +53,7 @@ struct TempFile(PathBuf);
 
 impl TempFile {
     fn new(name: &str, bytes: &[u8]) -> Self {
-        let dir =
-            std::env::temp_dir().join(format!("oxi-gif-clip-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-gif-clip-{}-{name}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         let path = dir.join(name);
         std::fs::write(&path, bytes).expect("write");

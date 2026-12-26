@@ -251,11 +251,7 @@ fn an_opener_without_a_guard_leaves_no_hard_dialog_for_an_agent(cx: &mut TestApp
     // A deferred half of a step (a link resolved later) gets the same.
     app.update_in(vcx, |app, _, cx| {
         app.agent_step(true, |app| {
-            app.open_paid_box(
-                oxi::ids::ChatId(11),
-                oxi::ids::MessageId(message_id),
-                cx,
-            );
+            app.open_paid_box(oxi::ids::ChatId(11), oxi::ids::MessageId(message_id), cx);
         });
     });
     settle(vcx);
@@ -266,11 +262,7 @@ fn an_opener_without_a_guard_leaves_no_hard_dialog_for_an_agent(cx: &mut TestApp
 
     // The user's own right-click opens it.
     app.update(vcx, |app, cx| {
-        app.open_paid_box(
-            oxi::ids::ChatId(11),
-            oxi::ids::MessageId(message_id),
-            cx,
-        );
+        app.open_paid_box(oxi::ids::ChatId(11), oxi::ids::MessageId(message_id), cx);
     });
     settle(vcx);
     assert!(paid_box_open(&app, vcx));
@@ -293,11 +285,7 @@ fn a_blocked_dialog_waits_for_the_shell_of_its_window(cx: &mut TestAppContext) {
     // No frame draws in between, so the shell has not yet closed it.
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
-            app.open_paid_box(
-                oxi::ids::ChatId(11),
-                oxi::ids::MessageId(message_id),
-                cx,
-            );
+            app.open_paid_box(oxi::ids::ChatId(11), oxi::ids::MessageId(message_id), cx);
             crate::ui::agent_driver_surface::block_opened_by_agent(app, &[]);
         });
         // Another window's shell finds nothing of its own.

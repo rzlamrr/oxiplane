@@ -83,9 +83,9 @@ fn sample_msg(chat_id: i64, id: i64, text: &str) -> ParsedMessage {
     );
     let env = oxi::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse msg");
     match env.envelope.payload {
-        EnvelopePayload::Messages(
-            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
-        ) => message,
+        EnvelopePayload::Messages(oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(
+            message,
+        )) => message,
         other => panic!("unexpected payload: {other:?}"),
     }
 }
@@ -345,9 +345,9 @@ fn sample_photo_msg(chat_id: i64, id: i64, caption: &str) -> ParsedMessage {
     );
     let env = oxi::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse photo");
     match env.envelope.payload {
-        EnvelopePayload::Messages(
-            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
-        ) => message,
+        EnvelopePayload::Messages(oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(
+            message,
+        )) => message,
         other => panic!("unexpected payload: {other:?}"),
     }
 }
@@ -739,8 +739,7 @@ fn newsfeed_floating_glass_compact_and_left_rail_matrix(cx: &mut TestAppContext)
     app.update(vcx, |app, cx| {
         app.appearance.layout = oxi::layout_style::LayoutStyle::Floating;
         app.appearance.density = oxi::density::Density::Compact;
-        app.appearance.glassiness =
-            oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
+        app.appearance.glassiness = oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
         app.appearance.folder_tabs_view = oxi::folder_icons::FolderTabsView::Left;
         if let Some(session) = app.demo_session.as_mut() {
             session.newsfeed.availability.available = true;
@@ -783,8 +782,7 @@ fn newsfeed_floating_glass_compact_and_left_rail_matrix(cx: &mut TestAppContext)
     drawer_app.update(drawer_vcx, |app, cx| {
         app.appearance.layout = oxi::layout_style::LayoutStyle::Floating;
         app.appearance.density = oxi::density::Density::Compact;
-        app.appearance.glassiness =
-            oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
+        app.appearance.glassiness = oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
         if let Some(session) = app.demo_session.as_mut() {
             session.newsfeed.availability.available = true;
             session.chat_list.chat_folders = (1..=6)
@@ -864,8 +862,7 @@ fn newsfeed_floating_glass_compact_and_left_rail_matrix(cx: &mut TestAppContext)
     narrow_app.update(narrow_vcx, |app, cx| {
         app.appearance.layout = oxi::layout_style::LayoutStyle::Floating;
         app.appearance.density = oxi::density::Density::Compact;
-        app.appearance.glassiness =
-            oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
+        app.appearance.glassiness = oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
         if let Some(session) = app.demo_session.as_mut() {
             session.newsfeed.availability.available = true;
             session.newsfeed.recommended = Fetch::Ready(vec![NewsfeedRecommendations {

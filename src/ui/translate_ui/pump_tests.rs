@@ -91,8 +91,7 @@ fn the_offer_cache_keeps_an_entry_for_each_chat(cx: &mut TestAppContext) {
         for chat in &chats {
             let _ = app.translate_offer(*chat, &[]);
         }
-        let holds =
-            |app: &OxiApp, chat: ChatId| app.translate.offer.borrow().contains_key(&chat.0);
+        let holds = |app: &OxiApp, chat: ChatId| app.translate.offer.borrow().contains_key(&chat.0);
         assert!(
             holds(app, chats[0]) && holds(app, chats[1]),
             "one entry each"

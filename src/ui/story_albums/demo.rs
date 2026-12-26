@@ -154,10 +154,8 @@ impl OxiApp {
         let Some(session) = self.demo_session.as_ref() else {
             return;
         };
-        let items = oxi::story_viewer::collect_found_story_items(
-            &[(CHANNEL, 7)],
-            &session.stories.stories,
-        );
+        let items =
+            oxi::story_viewer::collect_found_story_items(&[(CHANNEL, 7)], &session.stories.stories);
         self.begin_story_viewer(items, 0, cx);
         self.toggle_story_cover_edit(CHANNEL, 7, cx);
         cx.notify();

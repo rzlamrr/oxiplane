@@ -269,9 +269,7 @@ impl OxiApp {
 
     /// MED4b: TGX `LinkPreview.hasMedia` — the chip's size toggle needs
     /// *some* media to resize (photo, embedded player, album strip).
-    pub(in crate::ui) fn preview_has_media(
-        preview: &oxi::telegram::envelope::LinkPreview,
-    ) -> bool {
+    pub(in crate::ui) fn preview_has_media(preview: &oxi::telegram::envelope::LinkPreview) -> bool {
         preview.photo.is_some()
             || !matches!(
                 preview.kind,

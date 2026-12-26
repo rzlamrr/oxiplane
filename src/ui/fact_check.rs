@@ -112,9 +112,8 @@ impl OxiApp {
                         .as_ref()
                         .map(|check| check.country_code.clone())
                         .unwrap_or_default();
-                    message.extras.fact_check = (!text.is_empty()).then(|| {
-                        oxi::telegram::envelope::FactCheck::plain(text.clone(), country)
-                    });
+                    message.extras.fact_check = (!text.is_empty())
+                        .then(|| oxi::telegram::envelope::FactCheck::plain(text.clone(), country));
                 }
                 self.set_note(StatusNote::silent(tr(keys::Q_MISC_FACT_CHECK_SAVED_DEMO)));
             }
@@ -131,10 +130,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::FactCheck, |this, _, cx| {
-                this.close_fact_check(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::FactCheck, |this, _, cx| {
+            this.close_fact_check(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(state) = this.message_ui.fact_check_dialog.as_ref() else {
                 return dialog.on_close(on_close);

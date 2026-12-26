@@ -73,8 +73,8 @@ fn load_runtime() -> Option<TelegramCredentials> {
     if api_id.is_none() || api_hash.is_none() {
         let file_map = load_file_map();
         if api_id.is_none() {
-            api_id = map_i32(&file_map, "TELEGRAM_API_ID")
-                .or_else(|| map_i32(&file_map, "OXI_API_ID"));
+            api_id =
+                map_i32(&file_map, "TELEGRAM_API_ID").or_else(|| map_i32(&file_map, "OXI_API_ID"));
         }
         if api_hash.is_none() {
             api_hash = map_string(&file_map, "TELEGRAM_API_HASH")

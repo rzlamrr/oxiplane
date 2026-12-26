@@ -92,8 +92,7 @@ pub(super) fn gift_code_open_button(
     card: &oxi::telegram::envelope::GiftCard,
     cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
-    if card.kind != oxi::telegram::envelope::GiftCardKind::GiftCode || card.gift_code.0.is_empty()
-    {
+    if card.kind != oxi::telegram::envelope::GiftCardKind::GiftCode || card.gift_code.0.is_empty() {
         return None;
     }
     let code = card.gift_code.0.clone();

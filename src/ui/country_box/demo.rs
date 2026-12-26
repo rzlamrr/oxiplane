@@ -22,9 +22,7 @@ fn open_requested() -> bool {
 /// Open the demo channel as its owner, so the composer and poll show.
 pub(super) fn open_demo_channel(session: &mut oxi::state::Session) {
     if let Some(chat) = session.chats.get_mut(&13) {
-        chat.assume_member_status(Some(
-            oxi::telegram::envelope::ChannelMemberStatus::Creator,
-        ));
+        chat.assume_member_status(Some(oxi::telegram::envelope::ChannelMemberStatus::Creator));
     }
     session.open_chat(oxi::ids::ChatId(13));
 }

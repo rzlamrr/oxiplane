@@ -35,11 +35,8 @@ fn rgb_of(color: Hsla) -> u32 {
 /// `color` moved in lightness away from `against` until it reaches WCAG AA
 /// (4.5:1), alpha kept.
 fn readable_hsla(color: Hsla, against: Hsla) -> Hsla {
-    let rgb = oxi::theme_colorize::readable(
-        rgb_of(color),
-        rgb_of(against),
-        oxi::theme_colorize::WCAG_AA,
-    );
+    let rgb =
+        oxi::theme_colorize::readable(rgb_of(color), rgb_of(against), oxi::theme_colorize::WCAG_AA);
     Hsla {
         a: color.a,
         ..Hsla::from(Rgba {
@@ -266,12 +263,8 @@ mod tests {
                 (colors.muted_foreground, colors.background),
                 (colors.foreground, colors.sidebar),
             ] {
-                let ratio =
-                    oxi::theme_colorize::contrast(hsla_to_rgb(text), hsla_to_rgb(surface));
-                assert!(
-                    ratio >= oxi::theme_colorize::WCAG_AA,
-                    "{theme:?}: {ratio}"
-                );
+                let ratio = oxi::theme_colorize::contrast(hsla_to_rgb(text), hsla_to_rgb(surface));
+                assert!(ratio >= oxi::theme_colorize::WCAG_AA, "{theme:?}: {ratio}");
             }
         }
     }

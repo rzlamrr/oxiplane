@@ -327,8 +327,7 @@ impl OxiApp {
         session.settings.media_prefs.autoplay_videos = false;
         for file in [81, 92] {
             session.media.files.update(file, |file| {
-                file.local =
-                    oxi::telegram::envelope::LocalFileState::Absent { can_download: true };
+                file.local = oxi::telegram::envelope::LocalFileState::Absent { can_download: true };
             });
         }
     }
@@ -393,8 +392,7 @@ impl OxiApp {
             .cloned()
         {
             let mut waiting = local.clone();
-            waiting.local =
-                oxi::telegram::envelope::LocalFileState::Absent { can_download: true };
+            waiting.local = oxi::telegram::envelope::LocalFileState::Absent { can_download: true };
             if let Some(session) = self.demo_session.as_mut() {
                 session.media.files.insert(waiting);
             }
@@ -469,8 +467,7 @@ impl OxiApp {
                         &root.join(name).to_string_lossy(),
                         true,
                     );
-                    if let Some(owned) = oxi::telegram::client::copy_and_parse(&json, &seq, &sink)
-                    {
+                    if let Some(owned) = oxi::telegram::client::copy_and_parse(&json, &seq, &sink) {
                         session.apply(owned);
                     }
                     let Some(mut item) = stickers.first().cloned() else {

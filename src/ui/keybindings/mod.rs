@@ -1224,10 +1224,7 @@ mod tests {
             resolve(&chord, &["Workspace"]).as_deref(),
             Some("oxi_ui::OpenSearch")
         );
-        assert_eq!(
-            resolve(&chord, &[]).as_deref(),
-            Some("oxi_ui::OpenSearch")
-        );
+        assert_eq!(resolve(&chord, &[]).as_deref(), Some("oxi_ui::OpenSearch"));
     }
 
     #[test]

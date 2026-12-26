@@ -112,10 +112,7 @@ impl Chat {
         )
     }
 
-    pub(super) fn act(
-        &mut self,
-        act: impl FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>),
-    ) {
+    pub(super) fn act(&mut self, act: impl FnOnce(&mut OxiApp, &mut Window, &mut Context<OxiApp>)) {
         self.0.app.update_in(&mut self.0.vcx, |app, window, cx| {
             act(app, window, cx);
             cx.notify();

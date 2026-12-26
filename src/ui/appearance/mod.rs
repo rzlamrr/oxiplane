@@ -262,8 +262,7 @@ impl OxiApp {
             appearance.layout = oxi::layout_style::LayoutStyle::Floating;
             appearance.density = oxi::density::Density::Compact;
             appearance.material = oxi::glass::Material::Glass;
-            appearance.glassiness =
-                oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
+            appearance.glassiness = oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
             appearance.font_family = "Inter".into();
         });
     }
@@ -621,10 +620,8 @@ impl OxiApp {
         // Tray-dependent switches only exist while a tray icon does:
         // a hidden window with no tray to reopen it from would
         // strand the user (Linux without a StatusNotifier host).
-        let tray = oxi::tray::tray_setting_switches(
-            tray_available,
-            this.appearance.work_mode.has_tray(),
-        );
+        let tray =
+            oxi::tray::tray_setting_switches(tray_available, this.appearance.work_mode.has_tray());
         body.extend(this.tray_icon_sections(tray_available, cx));
         if tray.start_in_tray {
             body.push(

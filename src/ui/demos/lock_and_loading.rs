@@ -71,8 +71,7 @@ impl OxiApp {
                         business: Some(oxi::business_info::BusinessInfo {
                             greeting: Some(oxi::business_settings::GreetingSettings {
                                 shortcut_id: 2,
-                                recipients: oxi::business_settings::BusinessRecipients::everyone(
-                                ),
+                                recipients: oxi::business_settings::BusinessRecipients::everyone(),
                                 inactivity_days: 7,
                             }),
                             ..Default::default()

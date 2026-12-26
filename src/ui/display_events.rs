@@ -112,12 +112,7 @@ mod tests {
         let slot_in = slot.clone();
         cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
             let view = cx.new(|cx| {
-                OxiApp::new_with_demo(
-                    window,
-                    cx,
-                    None,
-                    Some(ScreenshotDemo::named("ready-chats")),
-                )
+                OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
             });
             *slot_in.borrow_mut() = Some(view.clone());
             Root::new(view, window, cx)

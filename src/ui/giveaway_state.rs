@@ -49,11 +49,7 @@ pub(crate) struct GiveawayUi {
 /// status, and the session's launch state is reset (`close_giveaway_form`).
 /// The info box's lookup is the session's, so it closes too.
 impl crate::ui::on_screen::Farewell for GiveawayUi {
-    fn farewell(
-        app: &mut OxiApp,
-        _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<OxiApp>,
-    ) {
+    fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         app.close_giveaway_form(cx);
         app.close_giveaway_info(cx);
     }

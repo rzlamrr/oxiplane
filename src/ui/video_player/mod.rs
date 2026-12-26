@@ -79,8 +79,8 @@ use picture::turn;
 pub(crate) use transport::{PlayState, Transport};
 
 use gpui_kit::*;
-use pacing::PresentEstimator;
 use oxi::clock::Instant;
+use pacing::PresentEstimator;
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 use std::rc::Rc;

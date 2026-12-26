@@ -34,8 +34,8 @@ pub(super) fn open_app(
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx
-            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
+        let view =
+            cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
         // A photo story runs out after 5 s of the viewer's clock. Stopped
         // before the first frame, with the demo's story started on it, a
         // busy machine cannot move the viewer on between two steps; a test

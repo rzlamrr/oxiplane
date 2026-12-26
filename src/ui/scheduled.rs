@@ -427,11 +427,7 @@ impl OxiApp {
                 self.resume_scheduled_dialog(cx);
             }
             ScheduleTarget::Share => {
-                self.submit_share(
-                    oxi::share_box::ShareSend::Scheduled(scheduling),
-                    window,
-                    cx,
-                );
+                self.submit_share(oxi::share_box::ShareSend::Scheduled(scheduling), window, cx);
             }
         }
     }
@@ -587,11 +583,10 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::Scheduled, |this, _, cx| {
-                this.close_scheduled_dialog();
-                cx.notify();
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Scheduled, |this, _, cx| {
+            this.close_scheduled_dialog();
+            cx.notify();
+        });
         app.update(cx, |this, cx| {
             let title = this.schedule_kind().list_title();
             let dialog = dialog

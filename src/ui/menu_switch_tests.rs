@@ -300,10 +300,7 @@ fn kit_and_oxi_menus_hand_over_on_a_right_press(cx: &mut TestAppContext) {
     picked.set(None);
     pick(vcx, point(px(40.), px(27.)));
     assert_eq!(picked.get(), None, "the kit menu closed");
-    assert!(
-        !oxi_menu(vcx),
-        "that click outside closed Oxiplane's menu"
-    );
+    assert!(!oxi_menu(vcx), "that click outside closed Oxiplane's menu");
 
     // Oxiplane to kit.
     press(vcx, point(px(610.), px(200.)));

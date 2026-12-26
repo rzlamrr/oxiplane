@@ -253,8 +253,7 @@ mod tests {
     fn media_prefs_roundtrip_and_default_grouping() {
         // MED1: the stored grouping choice survives a load, and the
         // effective default follows the remember flag.
-        let dir =
-            std::env::temp_dir().join(format!("oxi-media-prefs-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-media-prefs-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         assert_eq!(load_media_prefs(&paths), MediaPrefs::default());
@@ -296,8 +295,7 @@ mod tests {
 
     #[test]
     fn saving_does_not_wait_for_the_disk() {
-        let dir =
-            std::env::temp_dir().join(format!("oxi-media-prefs-held-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-media-prefs-held-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         let file = dir.join("accounts/primary/media_prefs.json");
@@ -325,8 +323,7 @@ mod tests {
         assert_eq!(*defaults.auto_download, AutoDownloadSettings::default());
         // A media_prefs.json written before MED3 (no new fields) loads
         // with the new fields defaulted — old prefs are preserved.
-        let dir =
-            std::env::temp_dir().join(format!("oxi-media-prefs-old-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-media-prefs-old-{}", std::process::id()));
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         std::fs::create_dir_all(dir.join("accounts/primary")).unwrap();
         std::fs::write(

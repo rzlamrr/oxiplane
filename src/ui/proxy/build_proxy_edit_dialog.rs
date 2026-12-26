@@ -10,10 +10,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::ProxyEdit, |this, _, cx| {
-                this.close_proxy_editor(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::ProxyEdit, |this, _, cx| {
+            this.close_proxy_editor(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(editor) = this.settings.proxy.editor.as_ref() else {
                 return dialog
@@ -211,10 +210,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::ProxyLink, |this, _, cx| {
-                this.close_proxy_link(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::ProxyLink, |this, _, cx| {
+            this.close_proxy_link(cx);
+        });
         app.update(cx, |this, cx| {
             let shown = this
                 .session()

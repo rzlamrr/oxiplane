@@ -250,10 +250,7 @@ pub(in crate::ui) fn session_history_row(
     let (frame_w, frame_h) = single_media_frame(content, caption_w, media_max).unwrap_or_default();
     let is_secret = session.is_some_and(|s| {
         s.chats.get(&message.chat_id.0).is_some_and(|chat| {
-            matches!(
-                chat.kind,
-                oxi::telegram::envelope::ChatKind::Secret { .. }
-            )
+            matches!(chat.kind, oxi::telegram::envelope::ChatKind::Secret { .. })
         })
     });
     let transcript_fix = session.and_then(|s| {

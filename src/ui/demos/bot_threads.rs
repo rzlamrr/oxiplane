@@ -35,8 +35,7 @@ impl OxiApp {
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
         apply_ready_bot_chat(session, &self.demo_ui.sink, &self.demo_ui.seq);
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         let user = r#"{"@type":"updateUser","user":{"id":21,"first_name":"Demo","type":{"@type":"userTypeBot","can_be_edited":false,"can_join_groups":false,"can_read_all_group_messages":false,"has_main_web_app":false,"has_topics":true,"has_topic_sidebar":false,"allows_users_to_create_topics":true,"can_manage_bots":false,"is_inline":false,"inline_query_placeholder":"","supports_guest_queries":false,"is_guard":false,"need_location":false,"can_connect_to_business":false,"can_be_added_to_attachment_menu":false,"active_user_count":0}}}"#;
         let extra = session.ask_forum_topics(ChatId(BOT));
         let topic = |id: i32, name: &str, color: i32| {

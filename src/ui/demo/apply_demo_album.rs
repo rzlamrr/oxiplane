@@ -180,14 +180,13 @@ impl OxiApp {
             Some(att) if att.kind == AttachmentKind::Video => {
                 let path = att.path.to_string_lossy();
                 let file = demo_file_json(902, &path, true);
-                let probe = oxi::video::probe_local_video(&att.path).unwrap_or(
-                    oxi::video::VideoProbe {
+                let probe =
+                    oxi::video::probe_local_video(&att.path).unwrap_or(oxi::video::VideoProbe {
                         duration: 0,
                         width: 0,
                         height: 0,
                         supports_streaming: false,
-                    },
-                );
+                    });
                 format!(
                     r#"{{"@type":"updateNewMessage","message":{{"id":{id},"chat_id":{},"is_outgoing":true,"content":{{"@type":"messageVideo","video":{{"@type":"video","duration":{},"width":{},"height":{},"file_name":{},"mime_type":"video/mp4","has_stickers":false,"supports_streaming":{},"minithumbnail":null,"thumbnail":null,"video":{file}}},"alternative_videos":[],"storyboards":[],"cover":null,"start_timestamp":0,"caption":{{"@type":"formattedText","text":{},"entities":[]}},"show_caption_above_media":false,"has_spoiler":false,"is_secret":false}}}}{reply_json}}}}}"#,
                     chat_id.0,
@@ -400,16 +399,13 @@ impl OxiApp {
             return;
         };
         let extra = session.request(RequestPurpose::ForwardMessages, Some(dest));
-        session
-            .messages
-            .forwards
-            .begin(oxi::state::ForwardFlight {
-                extra,
-                dest_chat_id: dest,
-                from_chat_id: draft.from_chat_id,
-                from_topic: draft.from_topic,
-                requested: draft.message_ids.len(),
-            });
+        session.messages.forwards.begin(oxi::state::ForwardFlight {
+            extra,
+            dest_chat_id: dest,
+            from_chat_id: draft.from_chat_id,
+            from_topic: draft.from_topic,
+            requested: draft.message_ids.len(),
+        });
         let origin_user = session
             .chats
             .get(&draft.from_chat_id.0)

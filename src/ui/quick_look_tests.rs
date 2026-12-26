@@ -63,8 +63,8 @@ fn open_demo(cx: &mut TestAppContext, demo: &'static str) -> (Entity<OxiApp>, Vi
     let slot: Rc<OnceCell<Entity<OxiApp>>> = Rc::new(OnceCell::new());
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1200.), px(1200.)), move |window, cx| {
-        let view = cx
-            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+        let view =
+            cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         let focus = view.focus_handle(cx);
         window.focus(&focus, cx);
         let _ = slot_in.set(view.clone());

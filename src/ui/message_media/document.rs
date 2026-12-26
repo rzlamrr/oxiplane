@@ -106,12 +106,7 @@ impl DocOrigin {
 
     /// Open a downloaded document: in the viewer when it is a picture
     /// Oxiplane can show, else in another app.
-    pub(in crate::ui) fn open(
-        self,
-        file_id: FileId,
-        this: &mut OxiApp,
-        cx: &mut Context<OxiApp>,
-    ) {
+    pub(in crate::ui) fn open(self, file_id: FileId, this: &mut OxiApp, cx: &mut Context<OxiApp>) {
         match self {
             Self::Message(chat_id, message_id) => {
                 this.open_document(chat_id, message_id, file_id, cx)

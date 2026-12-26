@@ -192,10 +192,7 @@ fn alert_detail(detail: &str) -> (String, String) {
     #[cfg(target_os = "linux")]
     if is_vulkan_failure(detail) {
         return (
-            oxi::lang::tr_with(
-                keys::Q_MISC_OXI_COULD_NOT_OPEN_A_GPU,
-                &[("detail", detail)],
-            ),
+            oxi::lang::tr_with(keys::Q_MISC_OXI_COULD_NOT_OPEN_A_GPU, &[("detail", detail)]),
             tr(keys::Q_MISC_VULKAN_SUMMARY_GPU).to_owned(),
         );
     }

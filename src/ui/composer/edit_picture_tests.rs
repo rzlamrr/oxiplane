@@ -911,11 +911,7 @@ fn a_video_preview_frame_goes_with_the_replacement(cx: &mut gpui_kit::TestAppCon
     let made = frame.clone();
     chat.act(move |app, _, cx| {
         app.set_edit_replacement(&picked, cx);
-        answer_read(
-            app,
-            video_read(Some(oxi::scratch::TempFile::new(made))),
-            cx,
-        );
+        answer_read(app, video_read(Some(oxi::scratch::TempFile::new(made))), cx);
     });
     assert!(frame.exists());
     chat.act(|app, _, cx| app.clear_edit_replacement(cx));
@@ -998,8 +994,7 @@ fn second_account(chat: &mut Chat) -> AccountKey {
     )
     .expect("prepare");
     let (mut live, answers) =
-        oxi::connect::LiveConnect::stub(credentials.clone(), prepared, sink.clone())
-            .expect("stub");
+        oxi::connect::LiveConnect::stub(credentials.clone(), prepared, sink.clone()).expect("stub");
     live.driver.session.account = key.clone();
     let ready = json!({"@type": "updateAuthorizationState",
         "authorization_state": {"@type": "authorizationStateReady"}});
@@ -1095,8 +1090,8 @@ fn save_then_switch(cx: &mut gpui_kit::TestAppContext, reading: bool) {
         let seq = std::sync::atomic::AtomicU64::new(1_000);
         let error = json!({"@type": "error", "code": 400, "message": "MEDIA_PREV_INVALID",
             "@extra": extra});
-        let parsed = oxi::telegram::client::copy_and_parse(&error.to_string(), &seq, &sink)
-            .expect("parsed");
+        let parsed =
+            oxi::telegram::client::copy_and_parse(&error.to_string(), &seq, &sink).expect("parsed");
         let _ = live.driver.ingest(parsed);
         // What coming back to A forgets leaves it.
         live.driver.session.forget_screen_outcomes();

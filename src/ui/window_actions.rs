@@ -298,11 +298,7 @@ impl<E: InteractiveElement + Sized> WindowActions for E {}
 /// first handler, so this one captures (runs before the focused textarea):
 /// clipboard images and copied files become attachments; anything else
 /// falls through to the text paste.
-fn paste_action<E: InteractiveElement>(
-    el: E,
-    o: &WeakEntity<OxiApp>,
-    scope: Option<ChatId>,
-) -> E {
+fn paste_action<E: InteractiveElement>(el: E, o: &WeakEntity<OxiApp>, scope: Option<ChatId>) -> E {
     capture::<_, PasteAction>(el, o, scope, |app, _, window, cx| {
         if app.paste_image_from_clipboard(window, cx) {
             return true;

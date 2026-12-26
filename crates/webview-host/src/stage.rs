@@ -653,19 +653,13 @@ mod tests {
             shell::ORIGIN
         )));
         assert!(!bot_navigation_allowed("oxi://localhost/index.html"));
-        assert!(!bot_navigation_allowed(
-            "https://oxi.localhost/index.html"
-        ));
+        assert!(!bot_navigation_allowed("https://oxi.localhost/index.html"));
         assert!(!bot_navigation_allowed("https://oxi.localhost"));
         assert!(!bot_navigation_allowed(
             "https://user@oxi.localhost/index.html"
         ));
-        assert!(!bot_navigation_allowed(
-            "https://oxi.localhost./index.html"
-        ));
-        assert!(!bot_navigation_allowed(
-            "https://oxi.localhost\\index.html"
-        ));
+        assert!(!bot_navigation_allowed("https://oxi.localhost./index.html"));
+        assert!(!bot_navigation_allowed("https://oxi.localhost\\index.html"));
         assert!(!bot_navigation_allowed("https://sub.oxi.localhost/"));
         assert!(!bot_navigation_allowed("blob:https://oxi.localhost/uuid"));
         assert!(!bot_navigation_allowed("blob:http-anything:foo"));

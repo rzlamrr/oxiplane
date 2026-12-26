@@ -40,10 +40,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::EarnLearn, |this, _, cx| {
-                this.close_earn_learn(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::EarnLearn, |this, _, cx| {
+            this.close_earn_learn(cx);
+        });
         app.update(cx, |this, cx| {
             let is_bot = this
                 .earn_state()
@@ -175,10 +174,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::EarnTonTx, |this, _, cx| {
-                this.close_earn_tx(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::EarnTonTx, |this, _, cx| {
+            this.close_earn_tx(cx);
+        });
         app.update(cx, |this, cx| {
             let (Some(tx), Some(session)) = (this.earn.tx_box.ton().cloned(), this.session())
             else {

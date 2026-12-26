@@ -390,10 +390,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::BoostBox, |this, _, cx| {
-                this.close_boost_box_state(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::BoostBox, |this, _, cx| {
+            this.close_boost_box_state(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(session) = this.session() else {
                 return dialog.overlay(true).on_close(on_close.clone());

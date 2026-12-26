@@ -150,11 +150,7 @@ impl EventLogPage {
 /// (`flush_and_close_community_box`): the screen's replacement drops its
 /// timer, and the answer would be lost.
 impl crate::ui::on_screen::Farewell for AdminUi {
-    fn farewell(
-        app: &mut OxiApp,
-        _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<OxiApp>,
-    ) {
+    fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         app.flush_and_close_community_box(cx);
         if app
             .session()

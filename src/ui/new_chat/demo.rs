@@ -17,8 +17,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 register_demos![
-    DemoSpec::chats("ready-new-group", "screenshot demo — New Group")
-        .setup(OxiApp::demo_new_group),
+    DemoSpec::chats("ready-new-group", "screenshot demo — New Group").setup(OxiApp::demo_new_group),
     DemoSpec::chats(
         "ready-new-group-members",
         "screenshot demo — New Group members"

@@ -259,9 +259,8 @@ impl OxiApp {
                         is_channel: false,
                     });
                     listing.is_some_and(|listing| {
-                        market.buy = Some(oxi::gift_market::ResaleBuy::new(
-                            listing, recipient, false,
-                        ));
+                        market.buy =
+                            Some(oxi::gift_market::ResaleBuy::new(listing, recipient, false));
                         true
                     })
                 })

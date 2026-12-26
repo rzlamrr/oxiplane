@@ -81,9 +81,9 @@ fn text_msg(chat_id: i64, id: i64, text: &str, entities: Vec<TextEntity>) -> Par
     );
     let env = oxi::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse msg");
     let mut msg = match env.envelope.payload {
-        EnvelopePayload::Messages(
-            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
-        ) => message,
+        EnvelopePayload::Messages(oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(
+            message,
+        )) => message,
         other => panic!("unexpected payload: {other:?}"),
     };
     if let MessageContent::Text(ref mut content) = msg.content {
@@ -124,9 +124,9 @@ fn content_body_with_entities_extracts_rtl_captions_and_polls() {
     let seq = AtomicU64::new(1);
     let env = oxi::telegram::client::copy_and_parse(&poll_json, &seq, &sink).expect("parse poll");
     let poll_msg = match env.envelope.payload {
-        EnvelopePayload::Messages(
-            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
-        ) => message,
+        EnvelopePayload::Messages(oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(
+            message,
+        )) => message,
         other => panic!("unexpected payload: {other:?}"),
     };
     let (poll_body, poll_entities) = content_body_with_entities(&poll_msg.content);

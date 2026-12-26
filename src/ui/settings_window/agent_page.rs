@@ -554,10 +554,8 @@ impl OxiApp {
             .chats
             .values()
             .filter(|chat| {
-                matches!(
-                    chat.kind,
-                    oxi::telegram::envelope::ChatKind::Private { .. }
-                ) && !chat.title.trim().is_empty()
+                matches!(chat.kind, oxi::telegram::envelope::ChatKind::Private { .. })
+                    && !chat.title.trim().is_empty()
             })
             .map(|chat| chat.id.0)
             .collect();

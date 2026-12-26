@@ -29,8 +29,8 @@ fn react(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, reactions: &[(&str, 
     );
     app.update(vcx, |app, cx| {
         let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-        let update = oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
-            .expect("parses");
+        let update =
+            oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink).expect("parses");
         app.demo_session.as_mut().expect("demo").apply(update);
         cx.notify();
     });

@@ -28,8 +28,8 @@ fn open(cx: &mut TestAppContext, kind: &'static str) -> (Entity<OxiApp>, VisualT
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(900.)), move |window, cx| {
-        let view = cx
-            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
+        let view =
+            cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
         *slot_in.borrow_mut() = Some(view.clone());
         let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)

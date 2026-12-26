@@ -620,10 +620,8 @@ fn folder_switches_keep_focus_through_async_load_and_avoid_ghost_highlight(
         app.read_with(vcx, |app, _| app.chat_list.view.folder()),
         Some(3)
     );
-    let folder_chat_node = node_by_tag(
-        &folder_tree,
-        &oxi::agent::ui_driver::redact::chat_tag(9903),
-    );
+    let folder_chat_node =
+        node_by_tag(&folder_tree, &oxi::agent::ui_driver::redact::chat_tag(9903));
     assert_eq!(folder_tree.active_descendant, Some(folder_chat_node.id));
 
     // Cold/async-loading folder switch into initially empty folder 4 stays focused

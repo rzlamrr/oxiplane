@@ -207,10 +207,7 @@ impl OxiApp {
         } = row;
         let stamp = (date > 0).then(|| {
             let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
-            oxi::local_time::chat_list_stamp(
-                &oxi::local_time::civil_local(i64::from(date)),
-                &now,
-            )
+            oxi::local_time::chat_list_stamp(&oxi::local_time::civil_local(i64::from(date)), &now)
         });
         let subtitle = match stamp {
             Some(stamp) => format!("{chat_title} · {stamp}"),

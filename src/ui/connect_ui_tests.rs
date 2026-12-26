@@ -1,4 +1,4 @@
-use crate::ui::app::{PaneMode, OxiApp};
+use crate::ui::app::{OxiApp, PaneMode};
 use crate::ui::connect_ui::ConnectStage;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::shell::OxiShell;

@@ -2,7 +2,7 @@
 #![cfg(test)]
 #![cfg(feature = "demo-capture")]
 
-use crate::ui::app::{PaneMode, OxiApp};
+use crate::ui::app::{OxiApp, PaneMode};
 use crate::ui::topic_jump_tests::{FORUM, Forum};
 use gpui_kit::{Focusable, TestAppContext};
 use oxi::ids::ChatId;

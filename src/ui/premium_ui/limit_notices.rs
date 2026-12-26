@@ -13,9 +13,7 @@ use gpui_kit::component::notification::Notification;
 use oxi::ids::{ChatId, FileId};
 use oxi::lang::{trn, trn_with};
 use oxi::owned_bots::BOT_MANAGER_USERNAME;
-use oxi::premium_limits::{
-    BotsLimitNotice, PremiumLimitKind, bots_limit_notice, saved_list_full,
-};
+use oxi::premium_limits::{BotsLimitNotice, PremiumLimitKind, bots_limit_notice, saved_list_full};
 use oxi::state::{DeepLinkAction, ProfileChatsFetch, ProfileChatsKind};
 use std::ops::Range;
 

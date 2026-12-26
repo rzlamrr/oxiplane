@@ -219,8 +219,8 @@ mod macos {
 
         #[test]
         fn settling_a_package_skips_what_is_missing_or_not_code() {
-            let folder = std::env::temp_dir()
-                .join(format!("oxi-first-load-package-{}", std::process::id()));
+            let folder =
+                std::env::temp_dir().join(format!("oxi-first-load-package-{}", std::process::id()));
             std::fs::create_dir_all(folder.join("Contents/Resources")).expect("folder");
             std::fs::write(folder.join("Contents/Info.plist"), b"<?xml").expect("write");
             std::fs::write(folder.join("Contents/Resources/empty"), b"").expect("write");

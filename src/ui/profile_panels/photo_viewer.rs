@@ -7,9 +7,7 @@ use super::*;
 use crate::ui::status_note::StatusNote;
 use oxi::lang::{keys, tr, tr_with};
 use oxi::media_viewer::{MediaViewer, MediaViewerItem, profile_photo_items};
-use oxi::state::{
-    ChatPhotosFetch, InfoPanelTarget, PhotoGallery, PhotoOwner, ProfilePhotosFetch,
-};
+use oxi::state::{ChatPhotosFetch, InfoPanelTarget, PhotoGallery, PhotoOwner, ProfilePhotosFetch};
 
 /// The viewer items of a gallery, newest first.
 fn gallery_items(gallery: &PhotoGallery) -> Vec<MediaViewerItem> {

@@ -26,8 +26,7 @@ impl OxiApp {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         let root = demo_media_allowlist();
         let mut next_file = 7_000;
         let mut sticker = |role: &str| {

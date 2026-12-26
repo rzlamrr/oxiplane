@@ -152,9 +152,7 @@ impl OxiApp {
                 let mut draft = None::<oxi::composer::ForwardDraft>;
                 for id in album {
                     match draft.as_mut() {
-                        Some(draft) => {
-                            draft.toggle(ChatId(11), oxi::ids::TopicId::None, id, false)
-                        }
+                        Some(draft) => draft.toggle(ChatId(11), oxi::ids::TopicId::None, id, false),
                         None => {
                             draft = oxi::composer::ForwardDraft::from_message(
                                 ChatId(11),

@@ -260,11 +260,7 @@ impl OxiApp {
 
     /// [`Self::sticker_view`] that asks for no ticks. A wake of the pump
     /// redraws the app when the first frame is drawn.
-    fn resting_sticker_view(
-        &self,
-        ask: ViewAsk,
-        cx: &mut Context<OxiApp>,
-    ) -> Option<StickerView> {
+    fn resting_sticker_view(&self, ask: ViewAsk, cx: &mut Context<OxiApp>) -> Option<StickerView> {
         if !matches!(ask.format, StickerFormat::Tgs | StickerFormat::Webm) || ask.file.0 == 0 {
             return None;
         }

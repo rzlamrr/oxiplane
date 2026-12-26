@@ -4,7 +4,7 @@
 //! stickers tab.
 
 use super::gradient_editor::GradientEditor;
-use super::{ChosenPhoto, PhotoPreview, PhotoSources, OxiApp, render_rgba, replace_image};
+use super::{ChosenPhoto, OxiApp, PhotoPreview, PhotoSources, render_rgba, replace_image};
 use crate::ui::pressable::PressableDiv;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;

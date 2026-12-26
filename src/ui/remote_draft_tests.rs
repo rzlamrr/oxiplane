@@ -92,11 +92,7 @@ fn composer_text(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> String {
     app.read_with(vcx, |app, cx| app.composer.read(cx).value().to_string())
 }
 
-fn stored_draft(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-    chat: ChatId,
-) -> Option<String> {
+fn stored_draft(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) -> Option<String> {
     app.read_with(vcx, |app, _| {
         app.session()
             .and_then(|session| session.draft_for(chat, Default::default()))

@@ -3437,7 +3437,7 @@ endef
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 # RapidJSON
@@ -3622,7 +3622,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -3665,7 +3665,7 @@ namespace tvg
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -3711,7 +3711,7 @@ struct RawLoader : BitmapLoader
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -3766,7 +3766,7 @@ void* arrayCompact(void* data, uint32_t count, uint32_t& reserved, size_t size)
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -3831,7 +3831,7 @@ bool RawLoader::read()
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -3907,7 +3907,7 @@ Result Scene::add(SceneEffect effect, ...) noexcept
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -3975,7 +3975,7 @@ void mpoolTerm()
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -4041,7 +4041,7 @@ struct AccessorIterator
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -4091,7 +4091,7 @@ struct SaveModule
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -4144,7 +4144,7 @@ private:
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -4198,7 +4198,7 @@ struct Animation::Impl
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -4265,7 +4265,7 @@ struct LottieRenderPooler
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -4330,7 +4330,7 @@ namespace tvg
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 /*
@@ -10680,7 +10680,7 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 MIT License
@@ -11280,7 +11280,7 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 - [opus-decoder 0.1.1](https://github.com/TadeuszWolfGang/Rusopus)
 
 ````text
@@ -11351,7 +11351,7 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 MIT License
@@ -11841,7 +11841,7 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 - [blocking 1.7.0](https://github.com/smol-rs/blocking)
 - [adler2 2.0.1](https://github.com/oyvindln/adler2)
 - [anyhow 1.0.105](https://github.com/dtolnay/anyhow)
@@ -13202,7 +13202,7 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 
 ````text
 The MIT License (MIT)

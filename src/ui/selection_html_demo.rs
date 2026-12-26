@@ -101,8 +101,7 @@ impl OxiApp {
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
         let seq = &self.demo_ui.seq;
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         let chat = CHAT.0;
         let updates = [
             json!({"@type": "updateNewChat", "chat": {"id": chat, "title": "Trip planning",
@@ -127,8 +126,8 @@ impl OxiApp {
             }
         }
         session.open_chat(CHAT);
-        self.share.forward =
-            ForwardDraft::from_message(CHAT, oxi::ids::TopicId::None, RICH, false).map_or(
+        self.share.forward = ForwardDraft::from_message(CHAT, oxi::ids::TopicId::None, RICH, false)
+            .map_or(
                 crate::ui::forward_stage::ForwardStage::None,
                 crate::ui::forward_stage::ForwardStage::Selecting,
             );

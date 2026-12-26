@@ -77,8 +77,7 @@ impl OxiApp {
         self.demo_ui
             .seq
             .store(session.last_seq, std::sync::atomic::Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         session.my_user_id = Some(99);
         let private = |id: i64| format!(r#"{{"@type":"chatTypePrivate","user_id":{id}}}"#);
         let user = |id: i64, first: &str, status: &str, kind: &str| {

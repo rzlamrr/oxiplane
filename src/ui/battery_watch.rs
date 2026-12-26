@@ -138,16 +138,10 @@ fn apply_thermal(cx: &mut App) {
 
 /// Take the platform's answer in.
 fn apply_answer(answer: Option<bool>, cx: &mut App) {
-    let before = (
-        oxi::battery_saving::state(),
-        oxi::battery_saving::forcing(),
-    );
+    let before = (oxi::battery_saving::state(), oxi::battery_saving::forcing());
     oxi::battery_saving::set_state(answer);
     oxi::battery_saving::apply();
-    let after = (
-        oxi::battery_saving::state(),
-        oxi::battery_saving::forcing(),
-    );
+    let after = (oxi::battery_saving::state(), oxi::battery_saving::forcing());
     if before != after {
         crate::ui::reduce_motion_probe::apply(cx);
         cx.refresh_windows();

@@ -373,10 +373,7 @@ fn apply_composer_bars(
     }
     apply_placeholder_chats(session, &dyn_sink, seq);
     if let Some(chat) = session.chats.get_mut(&-1002000000001) {
-        chat.set_member_status(
-            oxi::telegram::envelope::ChannelMemberStatus::Creator,
-            None,
-        );
+        chat.set_member_status(oxi::telegram::envelope::ChannelMemberStatus::Creator, None);
     }
     session
         .bots

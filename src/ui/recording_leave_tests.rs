@@ -633,12 +633,8 @@ fn the_share_boxs_continue_in_chat_asks(cx: &mut TestAppContext) {
     asked_then_discarded(
         cx,
         |app, window, cx| {
-            let draft = oxi::composer::ForwardDraft::from_message(
-                CHAT,
-                TopicId::None,
-                MessageId(1),
-                false,
-            );
+            let draft =
+                oxi::composer::ForwardDraft::from_message(CHAT, TopicId::None, MessageId(1), false);
             if let Some(draft) = draft {
                 app.share.forward = crate::ui::forward_stage::ForwardStage::Selecting(draft);
             }

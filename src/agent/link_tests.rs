@@ -44,7 +44,10 @@ fn another_apps_appimage_variables_are_ignored() {
 fn appimage_needs_both_variables() {
     let exe = Path::new(MOUNT).join("usr/bin/oxi");
     assert_eq!(appimage_file(&exe, os("/a/Oxiplane.AppImage"), None), None);
-    assert_eq!(appimage_file(&exe, os("/a/Oxiplane.AppImage"), os("")), None);
+    assert_eq!(
+        appimage_file(&exe, os("/a/Oxiplane.AppImage"), os("")),
+        None
+    );
     assert_eq!(appimage_file(&exe, None, os(MOUNT)), None);
     assert_eq!(appimage_file(&exe, os(""), os(MOUNT)), None);
 }

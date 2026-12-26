@@ -97,8 +97,7 @@ fn demo_screenshot(app: &mut OxiApp, window: &mut Window, cx: &mut Context<OxiAp
     access::set_ui_driver(true);
     bridge::set_paused(false);
     let account = active_account();
-    let everything =
-        std::env::var("OXI_DEMO_SHOT_SCOPE").is_ok_and(|scope| scope == "everything");
+    let everything = std::env::var("OXI_DEMO_SHOT_SCOPE").is_ok_and(|scope| scope == "everything");
     let keys = demo_keys();
     let _ = grants::update(&account, |g| {
         if everything {

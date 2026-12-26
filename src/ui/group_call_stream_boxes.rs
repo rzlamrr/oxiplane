@@ -112,13 +112,13 @@ impl OxiApp {
             .tooltip(tr(keys::PROFILE_ACTION_SHORT_MORE))
             .accessibility_label(tr(keys::PROFILE_ACTION_SHORT_MORE))
             .dropdown_menu(move |menu, _, _| {
-                let item = |label: &str,
-                            action: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
-                    let owner = owner.clone();
-                    PopupMenuItem::new(label.to_string()).on_click(move |_, window, cx| {
-                        let _ = owner.update(cx, |this, cx| action(this, window, cx));
-                    })
-                };
+                let item =
+                    |label: &str, action: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
+                        let owner = owner.clone();
+                        PopupMenuItem::new(label.to_string()).on_click(move |_, window, cx| {
+                            let _ = owner.update(cx, |this, cx| action(this, window, cx));
+                        })
+                    };
                 menu.item(item(
                     tr(keys::GROUP_CALL_EDIT_TITLE_CHANNEL),
                     |this, window, cx| this.open_group_call_title_dialog(window, cx),

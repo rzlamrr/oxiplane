@@ -313,10 +313,7 @@ mod tests {
             "\"/opt/a\\\\$b\\\\\"c/oxi\""
         );
         // A literal percent must not read as a field code.
-        assert_eq!(
-            desktop_exec(Path::new("/opt/100%/oxi")),
-            "/opt/100%%/oxi"
-        );
+        assert_eq!(desktop_exec(Path::new("/opt/100%/oxi")), "/opt/100%%/oxi");
     }
 
     #[test]
@@ -384,12 +381,17 @@ mod tests {
     fn macos_paths_and_plist() {
         let home = tmp_home();
         let path = autostart_path_in(&home, Platform::MacOs);
-        assert_eq!(path, home.join("Library/LaunchAgents/id.my.rzlamrr.oxi.plist"));
+        assert_eq!(
+            path,
+            home.join("Library/LaunchAgents/id.my.rzlamrr.oxi.plist")
+        );
         let exe = Path::new("/Applications/Oxiplane.app/Contents/MacOS/Oxiplane");
         let content = render_file(Platform::MacOs, exe);
         assert!(content.contains("<key>RunAtLoad</key>"));
         assert!(content.contains("<true/>"));
-        assert!(content.contains("<string>/Applications/Oxiplane.app/Contents/MacOS/Oxiplane</string>"));
+        assert!(
+            content.contains("<string>/Applications/Oxiplane.app/Contents/MacOS/Oxiplane</string>")
+        );
         let _ = std::fs::remove_dir_all(&home);
     }
 

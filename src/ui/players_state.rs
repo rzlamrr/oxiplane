@@ -28,8 +28,7 @@ pub(crate) struct PlayersUi {
     pub(super) stickers: std::rc::Rc<super::sticker_player::Player>,
     /// Animated emoji playing in the history (`animated_emoji`), keyed by
     /// chat and message ids, so filled for one account at a time.
-    pub(super) emoji_plays:
-        std::cell::RefCell<oxi::ids::OwnedBy<oxi::animated_emoji::EmojiPlays>>,
+    pub(super) emoji_plays: std::cell::RefCell<oxi::ids::OwnedBy<oxi::animated_emoji::EmojiPlays>>,
     /// The first frame of each reaction drawn under a message.
     pub(super) reaction_stills: std::cell::RefCell<super::history::ReactionStills>,
     /// Inline video players in history rows (`inline_players`), keyed by

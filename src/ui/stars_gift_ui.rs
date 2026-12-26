@@ -105,10 +105,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::StarsGift, |this, _, cx| {
-                this.close_stars_gift_dialog(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::StarsGift, |this, _, cx| {
+            this.close_stars_gift_dialog(cx);
+        });
         app.update(cx, |this, cx| {
             let muted = cx.theme().muted_foreground;
             let Some(session) = this.session() else {

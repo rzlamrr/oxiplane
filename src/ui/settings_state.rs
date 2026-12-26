@@ -157,11 +157,7 @@ impl SettingsUi {
 /// language box, the storage sliders, an armed push-to-talk capture)
 /// does not carry over to the next account.
 impl super::on_screen::Farewell for SettingsUi {
-    fn farewell(
-        app: &mut OxiApp,
-        _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<OxiApp>,
-    ) {
+    fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         if app.settings.box_open(SettingsBox::Stickers) {
             app.close_stickers_manager(cx);
         }

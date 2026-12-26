@@ -51,11 +51,8 @@ pub(in crate::ui) fn time_over_widget(message: &HistoryMessage, bottom_bar: bool
     let MessageContent::Widget(content) = &message.content else {
         return false;
     };
-    let tail = super::history::bubble_width::caption_tail(
-        message,
-        bottom_bar,
-        oxi::state::unix_ms_now(),
-    );
+    let tail =
+        super::history::bubble_width::caption_tail(message, bottom_bar, oxi::state::unix_ms_now());
     let caption_below = !content.caption.is_empty() && !tail.above_media;
     tail.dated
         && !caption_below

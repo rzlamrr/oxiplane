@@ -25,9 +25,7 @@ use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
 use oxi::ids::AccountKey;
 use oxi::lang::{keys, tr};
-use oxi::settings::{
-    AccountRecord, finish_sign_in, is_signing_in, list_accounts, sign_in_back_to,
-};
+use oxi::settings::{AccountRecord, finish_sign_in, is_signing_in, list_accounts, sign_in_back_to};
 use oxi::telegram::envelope::AuthorizationState;
 
 /// The account on screen signed in as a Telegram user that `existing` is

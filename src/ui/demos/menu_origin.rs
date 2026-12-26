@@ -59,8 +59,7 @@ impl OxiApp {
                     cx,
                 );
                 if let Some(session) = this.demo_session.as_mut() {
-                    let mut audience =
-                        oxi::state::MessageAudience::new(TIMES_CHAT, MessageId(71));
+                    let mut audience = oxi::state::MessageAudience::new(TIMES_CHAT, MessageId(71));
                     audience.read_date = oxi::state::Audience::Ready(read);
                     session.messages.message_audience = Some(audience);
                 }

@@ -42,10 +42,7 @@ impl OxiApp {
                         .and_then(|n| n.to_str())
                         .unwrap_or("file")
                         .to_string();
-                    files.push((
-                        path,
-                        oxi::message_menu::suggested_save_name(target, &local),
-                    ));
+                    files.push((path, oxi::message_menu::suggested_save_name(target, &local)));
                 }
                 None => missing.push(target.file_id),
             }

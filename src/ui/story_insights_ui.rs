@@ -663,9 +663,8 @@ impl OxiApp {
     }
 
     fn stamp(unix: i32) -> Option<String> {
-        (unix > 0).then(|| {
-            oxi::local_time::full_stamp(&oxi::local_time::civil_local(i64::from(unix)))
-        })
+        (unix > 0)
+            .then(|| oxi::local_time::full_stamp(&oxi::local_time::civil_local(i64::from(unix))))
     }
 
     /// Rows of the open forum topic's info card.

@@ -140,9 +140,8 @@ fn recording_driver(
     };
     let dir = oxi::scratch::unique_dir("oxi-group-confirm-test");
     let store = oxi::platform::MemorySecretStore::new();
-    let prepared =
-        oxi::connect::prepare_connect(&dir, AccountKey::primary(), &store, &credentials)
-            .expect("prepare");
+    let prepared = oxi::connect::prepare_connect(&dir, AccountKey::primary(), &store, &credentials)
+        .expect("prepare");
     let session = oxi::state::Session::new(AccountKey::primary(), sink.clone());
     let mut driver = ConnectDriver::new(session, recorder.clone(), credentials, prepared);
     let seq = AtomicU64::new(0);

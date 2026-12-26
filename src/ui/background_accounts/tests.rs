@@ -24,9 +24,7 @@ pub(super) fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestCon
     (app, vcx)
 }
 
-fn new_app_shell(
-    cx: &mut TestAppContext,
-) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
+fn new_app_shell(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, VisualTestContext) {
     cx.update(gpui_kit::init);
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));

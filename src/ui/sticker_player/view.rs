@@ -135,12 +135,7 @@ impl StickerView {
         };
         open.head.started().then(|| {
             let hz = display_of(self.window).hz;
-            oxi::sticker_playback::player::head::over(
-                open.head.pos(),
-                open.timeline,
-                open.high,
-                hz,
-            )
+            oxi::sticker_playback::player::head::over(open.head.pos(), open.timeline, open.high, hz)
         })
     }
 

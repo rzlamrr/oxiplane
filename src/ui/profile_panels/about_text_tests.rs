@@ -27,11 +27,7 @@ fn open(cx: &mut TestAppContext, kind: &'static str) -> (Entity<OxiApp>, VisualT
     (app, vcx)
 }
 
-fn stored_links(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-    supergroup: i64,
-) -> Vec<String> {
+fn stored_links(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, supergroup: i64) -> Vec<String> {
     app.read_with(vcx, |app, _| {
         let Some(info) = app
             .session()

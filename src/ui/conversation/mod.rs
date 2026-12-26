@@ -1,7 +1,7 @@
 //! conversation header, typing indicators.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, OxiApp, pane_placeholder};
+use super::app::{OxiApp, PaneMode, pane_placeholder};
 use super::group_panels::SupergroupHeaderExtras;
 use super::history::HistoryShared;
 use super::history::{album_history_row, history_skeleton, session_history_row};
@@ -178,11 +178,8 @@ impl OxiApp {
         let meta_line = extras.as_ref().and_then(|ex| {
             let mut meta: Vec<String> = Vec::new();
             if let Some(count) = ex.member_count.filter(|count| *count > 0) {
-                let line = oxi::inline_members::member_status_line(
-                    count,
-                    ex.is_channel,
-                    ex.online_count,
-                );
+                let line =
+                    oxi::inline_members::member_status_line(count, ex.is_channel, ex.online_count);
                 meta.push(line);
             }
             if let Some(username) = &ex.username {

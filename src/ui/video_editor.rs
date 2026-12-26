@@ -320,8 +320,7 @@ impl OxiApp {
         }
         // An avatar's source too short or too thin says why and goes.
         if target == EditorTarget::Avatar
-            && let Some(Err(error)) =
-                info.map(|info| oxi::profile_photo_video::check_source(&info))
+            && let Some(Err(error)) = info.map(|info| oxi::profile_photo_video::check_source(&info))
         {
             self.close_video_editor(cx);
             self.close_kit_dialog_if_done(DialogKind::VideoEditor, window, cx);
@@ -386,8 +385,7 @@ impl OxiApp {
         // The frame is owned from the worker on: a cut whose editor went
         // before the answer removes its file with the answer.
         let worker = cx.background_spawn(async move {
-            let frame =
-                oxi::scratch::OwnedFile::new(render_frame(&source, at_ms, turns, flipped)?);
+            let frame = oxi::scratch::OwnedFile::new(render_frame(&source, at_ms, turns, flipped)?);
             let still = load_still(frame.path());
             Ok::<_, String>((frame, still))
         });

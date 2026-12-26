@@ -320,9 +320,9 @@ impl OxiApp {
         };
         let shown = self.open_conversation().as_ref() == Some(&asked);
         let free = shown
-            && self.session().is_some_and(|s| {
-                s.send_gate(asked.chat_id) == oxi::paid_messages::SendGate::Free
-            });
+            && self
+                .session()
+                .is_some_and(|s| s.send_gate(asked.chat_id) == oxi::paid_messages::SendGate::Free);
         free && self.send_button_kind_now(false, true) == oxi::send_button::SendButtonKind::Send
     }
 }

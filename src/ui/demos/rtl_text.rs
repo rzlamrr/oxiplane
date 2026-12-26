@@ -107,8 +107,7 @@ impl OxiApp {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         // The custom emoji's sticker file, shared with the animated-emoji demo.
         let path = demo_media_allowlist().join("demo-sticker-60.tgs");
         let file = format!(

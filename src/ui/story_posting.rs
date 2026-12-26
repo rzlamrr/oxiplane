@@ -502,11 +502,7 @@ impl OxiApp {
     /// The `postStory` of the open composer went out as `request`: the
     /// composer closes and the post goes on in the strip, remembering the
     /// draft it came from and, for the user's own, who it was for.
-    pub(super) fn story_post_sent(
-        &mut self,
-        request: oxi::ids::RequestId,
-        cx: &mut Context<Self>,
-    ) {
+    pub(super) fn story_post_sent(&mut self, request: oxi::ids::RequestId, cx: &mut Context<Self>) {
         let composer = &self.stories.composer;
         let draft = self.stories.posting.opened_draft(composer.id);
         let own = composer.post_as().is_none();

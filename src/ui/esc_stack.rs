@@ -729,12 +729,7 @@ mod dispatch_tests {
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
             let view = cx.new(|cx| {
-                OxiApp::new_with_demo(
-                    window,
-                    cx,
-                    None,
-                    Some(ScreenshotDemo::named("ready-chats")),
-                )
+                OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
             });
             *slot_in.borrow_mut() = Some(view.clone());
             let focus = view.focus_handle(cx);
@@ -904,12 +899,7 @@ mod dispatch_tests {
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(1100.), px(700.)), move |window, cx| {
             let view = cx.new(|cx| {
-                OxiApp::new_with_demo(
-                    window,
-                    cx,
-                    None,
-                    Some(ScreenshotDemo::named("ready-chats")),
-                )
+                OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
             });
             *slot_in.borrow_mut() = Some(view.clone());
             let shell = cx.new(|_| OxiShell::new(view));
@@ -921,9 +911,7 @@ mod dispatch_tests {
                 "marketplace",
                 // box-host: a test sets the flag directly
                 |a| {
-                    a.payments
-                        .marketplace
-                        .open_for(oxi::ids::ChatId(1), false);
+                    a.payments.marketplace.open_for(oxi::ids::ChatId(1), false);
                 },
                 |a| a.payments.marketplace.is_open(),
             ),

@@ -573,8 +573,7 @@ pub fn tool_help(tool: &ToolSpec) -> String {
 }
 
 /// Why Windows has `oxi-cli.exe`, for the help.
-pub const WINDOWS_NOTE: &str =
-    "On Windows, run oxi-cli.exe, next to oxi.exe, in place of oxi.exe:
+pub const WINDOWS_NOTE: &str = "On Windows, run oxi-cli.exe, next to oxi.exe, in place of oxi.exe:
 oxi-cli agent status. oxi.exe is a windowed program, so a terminal does
 not wait for it and %ERRORLEVEL% does not get its exit code; oxi-cli.exe
 waits, prints the output in order and passes the exit code on.

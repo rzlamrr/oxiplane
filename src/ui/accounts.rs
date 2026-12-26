@@ -349,8 +349,7 @@ impl OxiApp {
         // Premium account (this build only knows the connected one).
         let premium =
             usize::from(self.session().and_then(|s| s.payments.premium_option) == Some(true));
-        if let Some(note) = oxi::signin::add_account_blocker(list_accounts(&root).len(), premium)
-        {
+        if let Some(note) = oxi::signin::add_account_blocker(list_accounts(&root).len(), premium) {
             self.fail_accounts_dialog(note);
             cx.notify();
             return;

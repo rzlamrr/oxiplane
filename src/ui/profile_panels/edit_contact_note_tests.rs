@@ -43,10 +43,7 @@ fn frame(vcx: &mut VisualTestContext) {
     vcx.update(|window, cx| window.render_frame(cx));
 }
 
-fn note_state(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-) -> Option<(ContactNote, String)> {
+fn note_state(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<(ContactNote, String)> {
     app.read_with(vcx, |app, cx| match &app.dialogs.profile_dialog {
         Some(ProfileDialog::EditContact(dialog)) => {
             Some((dialog.note, dialog.note_input.read(cx).value().to_string()))

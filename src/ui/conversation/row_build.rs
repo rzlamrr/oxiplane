@@ -112,9 +112,7 @@ impl OxiApp {
                     .first()
                     .map(|m| (m.is_outgoing, m.sender))
                     .unwrap_or((false, None)),
-                oxi::album::HistoryGroup::Single(message) => {
-                    (message.is_outgoing, message.sender)
-                }
+                oxi::album::HistoryGroup::Single(message) => (message.is_outgoing, message.sender),
             })
             .chain(below)
             .collect();

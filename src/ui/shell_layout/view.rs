@@ -7,7 +7,7 @@ use super::{
     SHARED_MEDIA_PANEL_WIDTH, ShellInput, ShellLayout, chat_pane_width, max_list_width,
     shell_layout,
 };
-use crate::ui::app::{PaneMode, OxiApp};
+use crate::ui::app::{OxiApp, PaneMode};
 use crate::ui::navigation::SidebarResize;
 use crate::ui::panel_reveal::PanelSet;
 use gpui_kit::component::button::*;

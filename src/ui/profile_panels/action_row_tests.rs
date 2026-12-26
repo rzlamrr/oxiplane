@@ -146,10 +146,7 @@ fn a_group_member_gets_mute_leave_and_the_link_rows(cx: &mut TestAppContext) {
         assert!(shown(vcx, id), "{id} missing");
     }
     assert!(!shown(vcx, "info-panel-join"));
-    assert!(labelled(
-        vcx,
-        "also @oxi_de, @berlinoxi: t.me/oxiberlin"
-    ));
+    assert!(labelled(vcx, "also @oxi_de, @berlinoxi: t.me/oxiberlin"));
     let online = app.read_with(vcx, |app, _| {
         app.session().and_then(|s| {
             s.chats

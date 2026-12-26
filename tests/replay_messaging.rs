@@ -112,20 +112,13 @@ fn replay_unread_then_mark_read_and_outbox_receipt() {
     session.open_chat(oxi::ids::ChatId(7));
     // Opened with unread messages: nothing is viewed until the UI reports
     // the rows actually on screen (opening must not mark the chat read).
-    assert!(
-        session
-            .message_ids_to_view(oxi::ids::ChatId(7))
-            .is_empty()
-    );
+    assert!(session.message_ids_to_view(oxi::ids::ChatId(7)).is_empty());
     session.report_visible_messages(
         oxi::ids::ChatId(7),
         &[oxi::ids::MessageId(41), oxi::ids::MessageId(42)],
     );
     let ids = session.message_ids_to_view(oxi::ids::ChatId(7));
-    assert_eq!(
-        ids,
-        vec![oxi::ids::MessageId(41), oxi::ids::MessageId(42)]
-    );
+    assert_eq!(ids, vec![oxi::ids::MessageId(41), oxi::ids::MessageId(42)]);
     session.mark_viewed(oxi::ids::ChatId(7), &ids);
     // Local view does not invent a zero unread count.
     assert_eq!(session.chats.get(&7).unwrap().unread_count, 2);
@@ -176,12 +169,7 @@ fn replay_photo_then_update_file_and_document() {
         session.thumb_file_ids_to_download(),
         vec![oxi::ids::FileId(1)]
     );
-    assert!(
-        session
-            .file(oxi::ids::FileId(1))
-            .unwrap()
-            .needs_download()
-    );
+    assert!(session.file(oxi::ids::FileId(1)).unwrap().needs_download());
     apply_all_seq(
         &mut session,
         &sink,
@@ -210,12 +198,7 @@ fn replay_photo_then_update_file_and_document() {
         }
         other => panic!("{other:?}"),
     }
-    assert!(
-        session
-            .file(oxi::ids::FileId(9))
-            .unwrap()
-            .needs_download()
-    );
+    assert!(session.file(oxi::ids::FileId(9)).unwrap().needs_download());
     assert!(!sink.rendered().contains("CANARY_REPLAY"));
     assert!(!sink.rendered().contains("CANARY_REMOTE"));
 }
@@ -239,11 +222,7 @@ fn replay_view_messages_error_allows_retry() {
     session.open_chat(oxi::ids::ChatId(7));
     let extra = session.request(RequestPurpose::ViewMessages, Some(oxi::ids::ChatId(7)));
     session.begin_viewing(oxi::ids::ChatId(7), extra, &[oxi::ids::MessageId(11)]);
-    assert!(
-        session
-            .message_ids_to_view(oxi::ids::ChatId(7))
-            .is_empty()
-    );
+    assert!(session.message_ids_to_view(oxi::ids::ChatId(7)).is_empty());
     apply_all_seq(
         &mut session,
         &sink,
@@ -463,16 +442,13 @@ fn replay_forward_messages_result_and_attribution() {
         ],
     );
     let extra = session.request(RequestPurpose::ForwardMessages, Some(oxi::ids::ChatId(8)));
-    session
-        .messages
-        .forwards
-        .begin(oxi::state::ForwardFlight {
-            extra,
-            dest_chat_id: oxi::ids::ChatId(8),
-            from_chat_id: oxi::ids::ChatId(7),
-            from_topic: oxi::ids::TopicId::None,
-            requested: 1,
-        });
+    session.messages.forwards.begin(oxi::state::ForwardFlight {
+        extra,
+        dest_chat_id: oxi::ids::ChatId(8),
+        from_chat_id: oxi::ids::ChatId(7),
+        from_topic: oxi::ids::TopicId::None,
+        requested: 1,
+    });
     apply_all_seq(
         &mut session,
         &sink,
@@ -607,10 +583,7 @@ fn replay_pin_and_unpin_message_is_pinned() {
         .unwrap();
     assert!(message.is_pinned);
     assert_eq!(session.open_chat_pinned_message().map(|m| m.id.0), Some(50));
-    let unpin = session.request(
-        RequestPurpose::UnpinChatMessage,
-        Some(oxi::ids::ChatId(7)),
-    );
+    let unpin = session.request(RequestPurpose::UnpinChatMessage, Some(oxi::ids::ChatId(7)));
     apply_all_seq(
         &mut session,
         &sink,

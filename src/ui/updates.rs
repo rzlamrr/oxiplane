@@ -494,10 +494,7 @@ impl OxiApp {
     /// no-warranty notice, then what's new, sharing, the source and the
     /// bundled open-source license notices.
     pub(in crate::ui) fn about_settings_section(&self, cx: &mut Context<Self>) -> AnyElement {
-        let version = tr_with(
-            keys::Q_OPS_OXI,
-            &[("oxi_version_app", (oxi::version::APP))],
-        );
+        let version = tr_with(keys::Q_OPS_OXI, &[("oxi_version_app", (oxi::version::APP))]);
         let muted = cx.theme().muted_foreground;
         let hero = div()
             .id("about-oxi-heading")

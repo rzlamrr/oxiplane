@@ -153,10 +153,7 @@ impl OxiApp {
                 .role(Role::Status)
                 .aria_label(tr_with(
                     keys::MEDIAVIEW_TTL_IN,
-                    &[(
-                        "time",
-                        &(oxi::media_viewer::seconds_tiny(left)).to_string(),
-                    )],
+                    &[("time", &(oxi::media_viewer::seconds_tiny(left)).to_string())],
                 ))
                 .child(ring)
                 .child(oxi::media_viewer::seconds_tiny(left))

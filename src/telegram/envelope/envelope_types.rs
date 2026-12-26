@@ -148,10 +148,7 @@ pub(crate) struct RawEnvelope {
 
 pub fn parse_envelope(json: &str) -> Result<Envelope, ParseError> {
     let raw: RawEnvelope = serde_json::from_str(json).map_err(|_| ParseError::InvalidJson)?;
-    let export_extra = raw
-        .extra
-        .as_ref()
-        .and_then(|v| v.get("oxi_account_export"));
+    let export_extra = raw.extra.as_ref().and_then(|v| v.get("oxi_account_export"));
     let extra = parse_extra(export_extra.or(raw.extra.as_ref()));
     let payload = if export_extra.is_some() {
         EnvelopePayload::Common(CommonPayload::AccountExport(

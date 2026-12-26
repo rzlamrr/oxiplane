@@ -1,7 +1,7 @@
 //! message history: loading, rows, albums, skeletons.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use super::bubble_header::{forward_header_line, reply_header_strip, via_bot_line};
 use super::demo::{demo_file_json, demo_media_allowlist, demo_thumb_png_path};
 use super::message_checklist::checklist_body;
@@ -449,8 +449,7 @@ fn message_corner_actions(
     cx: &mut Context<OxiApp>,
 ) -> (AnyElement, Pixels) {
     let more = message_actions_button(chat_id, message_id, cx);
-    let fast_share =
-        fast_share::facts(message, session).and_then(oxi::corner_buttons::fast_share);
+    let fast_share = fast_share::facts(message, session).and_then(oxi::corner_buttons::fast_share);
     let (reply, react) = oxi::corner_buttons::visible(
         session.map(|s| {
             (
@@ -465,9 +464,7 @@ fn message_corner_actions(
     if !reply && !react && fast_share.is_none() && !summary {
         return (
             more,
-            px(oxi::corner_buttons::span(
-                false, false, false, false, false,
-            )),
+            px(oxi::corner_buttons::span(false, false, false, false, false)),
         );
     }
     let mut row = div().relative().flex().items_center().gap_1();

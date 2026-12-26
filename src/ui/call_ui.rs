@@ -436,9 +436,7 @@ impl OxiApp {
                     // prefix). Controlled: the chosen index writes the value.
                     let camera_choices: Vec<(String, String)> = devices
                         .iter()
-                        .filter(|device| {
-                            device.kind == oxi::calls::engine::MediaDeviceKind::Camera
-                        })
+                        .filter(|device| device.kind == oxi::calls::engine::MediaDeviceKind::Camera)
                         .map(|device| (device.id.clone(), device.name.clone()))
                         .collect();
                     if camera_choices.is_empty() {

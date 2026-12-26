@@ -2,8 +2,8 @@
 //! as its topics change, so the badge reads one number per forum instead
 //! of walking every topic.
 use crate::state::fetch::Fetch;
-use crate::telegram::envelope::ForumTopicUpdate;
 use crate::state::*;
+use crate::telegram::envelope::ForumTopicUpdate;
 use std::collections::HashSet;
 
 /// Each forum's topic list as one value: not asked, in flight, answered or
@@ -190,6 +190,12 @@ impl ForumTopicsMap {
     pub fn note_update(&mut self, update: &ForumTopicUpdate) -> bool {
         let key = (update.chat_id, update.forum_topic_id);
         self.seen.insert(key, update.clone()).as_ref() != Some(update)
+    }
+
+    /// Messages of `chat_id` are gone, which `updateForumTopic` does not
+    /// say (it has no unread count): the next one of each topic asks again.
+    pub fn forget_updates(&mut self, chat_id: i64) {
+        self.seen.retain(|(chat, _), _| *chat != chat_id);
     }
 
     /// A topic changed while the ask for it was out.

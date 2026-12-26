@@ -147,9 +147,7 @@ impl OxiApp {
             );
         }
         if let Some(chat) = session.chats.get_mut(&CHANNEL.0) {
-            chat.assume_member_status(Some(
-                oxi::telegram::envelope::ChannelMemberStatus::Creator,
-            ));
+            chat.assume_member_status(Some(oxi::telegram::envelope::ChannelMemberStatus::Creator));
         }
         self.sync_chat_ui(cx);
         let root = crate::ui::demo::demo_media_allowlist();

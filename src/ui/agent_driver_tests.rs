@@ -992,14 +992,12 @@ fn a_hidden_window_says_so_in_its_state_and_its_missing_frame(cx: &mut TestAppCo
     grant(11, Scope::ReadWrite);
     let _presence = activity::connect("Test agent");
     settle(vcx);
-    let state = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| match drive(
-        app,
-        vcx,
-        UiCommand::State,
-    ) {
-        Ok(UiReply::State(state)) => state.window,
-        other => panic!("expected a state, got {other:?}"),
-    };
+    let state =
+        |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| match drive(app, vcx, UiCommand::State)
+        {
+            Ok(UiReply::State(state)) => state.window,
+            other => panic!("expected a state, got {other:?}"),
+        };
     assert_eq!(state(&app, vcx), WindowState::Visible);
 
     // Behind other windows: the platform stops asking for frames.

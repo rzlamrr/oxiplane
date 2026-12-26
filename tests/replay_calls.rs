@@ -103,10 +103,7 @@ fn replay_call_signaling_lifecycle() {
     assert_eq!(summary.call_id, 77);
     assert_eq!(summary.end_line, "Call ended");
     assert!(summary.rating.is_open());
-    assert_eq!(
-        summary.debug_information,
-        oxi::state::CallUpload::NotNeeded
-    );
+    assert_eq!(summary.debug_information, oxi::state::CallUpload::NotNeeded);
     assert_eq!(summary.log, oxi::state::CallUpload::NotNeeded);
 
     // A rejected `createCall` surfaces the error (TDLib's message text

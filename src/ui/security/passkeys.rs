@@ -448,10 +448,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::Passkeys, |this, _, cx| {
-                this.close_passkeys(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Passkeys, |this, _, cx| {
+            this.close_passkeys(cx);
+        });
         app.update(cx, |this, cx| {
             let muted = cx.theme().muted_foreground;
             let state = this.passkeys_state().cloned().unwrap_or_default();
@@ -856,8 +855,7 @@ crate::ui::shell::register_dialogs! {
 }
 
 crate::ui::screenshot_demo::register_demos![
-    crate::ui::screenshot_demo::DemoSpec::chat_list("ready-passkeys")
-        .setup(OxiApp::demo_passkeys),
+    crate::ui::screenshot_demo::DemoSpec::chat_list("ready-passkeys").setup(OxiApp::demo_passkeys),
 ];
 
 /// Two passkeys for the demo: one used yesterday with an app icon id the

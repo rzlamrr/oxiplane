@@ -489,10 +489,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::RtmpStart, |this, _, cx| {
-                this.close_rtmp_start(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::RtmpStart, |this, _, cx| {
+            this.close_rtmp_start(cx);
+        });
         app.update(cx, |this, cx| {
             let info = this
                 .session()

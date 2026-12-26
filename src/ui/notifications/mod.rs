@@ -161,9 +161,8 @@ impl PolledRedraw {
 
     /// When the soonest owed redraw comes due, from `now`.
     pub(super) fn next_due(&self, active: bool, now: oxi::clock::Instant) -> Option<Duration> {
-        let left = |gap: Duration, last: oxi::clock::Instant| {
-            gap.saturating_sub(now.duration_since(last))
-        };
+        let left =
+            |gap: Duration, last: oxi::clock::Instant| gap.saturating_sub(now.duration_since(last));
         let full = self.full_gap(active).map(|gap| left(gap, self.last_full));
         let list = self.list_gap(active).map(|gap| left(gap, self.last_list));
         let conversation = self.owed.conversation.then_some(Duration::ZERO);

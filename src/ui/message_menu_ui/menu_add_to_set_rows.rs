@@ -14,9 +14,9 @@ impl OxiApp {
             return Vec::new();
         };
         let message = session.loaded_message(chat_id, message_id);
-        let Some(MessageContent::Sticker(sticker)) = message.map(|m| {
-            oxi::telegram::envelope::effective_content(&m.content, m.ephemeral.as_ref())
-        }) else {
+        let Some(MessageContent::Sticker(sticker)) = message
+            .map(|m| oxi::telegram::envelope::effective_content(&m.content, m.ephemeral.as_ref()))
+        else {
             return Vec::new();
         };
         let item = oxi::telegram::envelope::StickerItem {

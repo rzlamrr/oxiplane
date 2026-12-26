@@ -211,12 +211,7 @@ fn a_set_image_is_padded_to_a_square_and_the_corners_cut(cx: &mut TestAppContext
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         let image = image::RgbaImage::from_pixel(400, 200, image::Rgba([10, 20, 30, 255]));
-        app.edit_pixels_for_set(
-            78,
-            oxi::sticker_set_box::SetKind::Stickers,
-            Some(image),
-            cx,
-        );
+        app.edit_pixels_for_set(78, oxi::sticker_set_box::SetKind::Stickers, Some(image), cx);
         let editor = app.viewer.photo_editor.as_ref().expect("editor");
         // tdesktop's canvas: a transparent square with the image fitted on
         // it; the crop is the whole canvas.
@@ -238,10 +233,7 @@ fn a_set_image_is_padded_to_a_square_and_the_corners_cut(cx: &mut TestAppContext
     let create = app
         .read_with(vcx, |app, _| app.sticker_box.editing.create().cloned())
         .expect("create");
-    assert_eq!(
-        create.format,
-        oxi::telegram::envelope::StickerFormat::Webp
-    );
+    assert_eq!(create.format, oxi::telegram::envelope::StickerFormat::Webp);
     let written = image::open(&create.path).expect("png").to_rgba8();
     assert_eq!(written.dimensions(), (512, 512));
     assert_eq!(written.get_pixel(0, 0)[3], 0);
@@ -257,12 +249,7 @@ fn a_set_image_that_lands_after_the_box_moved_on_opens_nothing(cx: &mut TestAppC
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         let image = image::RgbaImage::from_pixel(300, 300, image::Rgba([10, 20, 30, 255]));
-        app.edit_pixels_for_set(
-            79,
-            oxi::sticker_set_box::SetKind::Stickers,
-            Some(image),
-            cx,
-        );
+        app.edit_pixels_for_set(79, oxi::sticker_set_box::SetKind::Stickers, Some(image), cx);
         assert!(
             app.viewer.photo_editor.is_none(),
             "the box shows set 78, not 79"
@@ -276,12 +263,7 @@ fn an_image_the_editor_refuses_toasts_could_not_load(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         let long = image::RgbaImage::from_pixel(20, 400, image::Rgba([1, 1, 1, 255]));
-        app.edit_pixels_for_set(
-            78,
-            oxi::sticker_set_box::SetKind::Stickers,
-            Some(long),
-            cx,
-        );
+        app.edit_pixels_for_set(78, oxi::sticker_set_box::SetKind::Stickers, Some(long), cx);
         assert!(app.viewer.photo_editor.is_none());
         assert_eq!(
             app.connection.status_note(),
@@ -298,12 +280,7 @@ fn the_photo_editor_takes_the_box_aside_until_it_closes(cx: &mut TestAppContext)
     // the app, so the kit box (and its hit barrier) must step aside.
     app.update(vcx, |app, cx| {
         let image = image::RgbaImage::from_pixel(300, 300, image::Rgba([10, 20, 30, 255]));
-        app.edit_pixels_for_set(
-            78,
-            oxi::sticker_set_box::SetKind::Stickers,
-            Some(image),
-            cx,
-        );
+        app.edit_pixels_for_set(78, oxi::sticker_set_box::SetKind::Stickers, Some(image), cx);
     });
     frames(vcx);
     assert!(shell.read_with(vcx, |shell, _| shell.open_dialog.is_none()));

@@ -491,10 +491,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::Username, |this, _, cx| {
-                this.close_username_dialog(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Username, |this, _, cx| {
+            this.close_username_dialog(cx);
+        });
         app.update(cx, |this, cx| {
             let dialog = dialog.overlay(true);
             let Some(dialog_state) = this.admin.username_dialog.as_ref() else {
@@ -520,10 +519,7 @@ impl OxiApp {
             let counter = matches!(dialog_state.kind, TextPromptKind::CustomTitle { .. })
                 .then(|| {
                     let count = dialog_state.input.read(cx).value().trim().chars().count();
-                    oxi::admin_extras::length_counter(
-                        count,
-                        oxi::admin_extras::CUSTOM_TITLE_LIMIT,
-                    )
+                    oxi::admin_extras::length_counter(count, oxi::admin_extras::CUSTOM_TITLE_LIMIT)
                 })
                 .flatten();
             let over_limit = counter
@@ -642,10 +638,7 @@ pub(in crate::ui) fn dispatch_delete_or_leave<S: oxi::connect::JsonSender>(
         GroupConfirmAction::RemoveFromList { chat_id, revoke } => {
             let chat = driver.session.chats.get(&chat_id.0);
             let is_basic_group = chat.is_some_and(|c| {
-                matches!(
-                    c.kind,
-                    oxi::telegram::envelope::ChatKind::BasicGroup { .. }
-                )
+                matches!(c.kind, oxi::telegram::envelope::ChatKind::BasicGroup { .. })
             });
             let effective_revoke = chat
                 .and_then(|c| driver.session.delete_chat_plan(c))

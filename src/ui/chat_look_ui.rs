@@ -650,10 +650,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::ChatLook, |this, _, cx| {
-                this.close_chat_look_dialog(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::ChatLook, |this, _, cx| {
+            this.close_chat_look_dialog(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(state) = this.dialogs.chat_look_dialog.clone() else {
                 return dialog

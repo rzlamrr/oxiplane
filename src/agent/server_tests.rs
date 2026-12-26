@@ -108,11 +108,7 @@ fn agents_need_the_switch_and_this_launchs_token() {
             .contains("oxi_status")
     );
     assert_eq!(by_id(4)["result"]["isError"], true);
-    assert_eq!(
-        by_id(5)["result"],
-        json!({}),
-        "oxi://unread can be watched"
-    );
+    assert_eq!(by_id(5)["result"], json!({}), "oxi://unread can be watched");
     assert!(
         by_id(6)["error"]["message"]
             .as_str()

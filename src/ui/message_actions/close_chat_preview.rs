@@ -489,11 +489,7 @@ impl OxiApp {
                 this,
                 cx,
                 {
-                    this.read_chat_unread_markers(
-                        chat_id,
-                        oxi::state::UnreadJumpKind::Mention,
-                        cx,
-                    );
+                    this.read_chat_unread_markers(chat_id, oxi::state::UnreadJumpKind::Mention, cx);
                     this.message_ui.menu.close_menu();
                     cx.notify();
                 }
@@ -812,8 +808,7 @@ impl OxiApp {
         cx: &mut Context<Self>,
     ) {
         // Embedded players open their embed URL, not the page URL.
-        if let oxi::telegram::envelope::LinkPreviewKind::EmbeddedPlayer { url, .. } =
-            &preview.kind
+        if let oxi::telegram::envelope::LinkPreviewKind::EmbeddedPlayer { url, .. } = &preview.kind
             && !url.is_empty()
         {
             self.open_link(url, cx);
@@ -929,8 +924,7 @@ impl OxiApp {
         };
         self.screen.inline_bot.confirm();
         if !query.is_empty() {
-            let next =
-                oxi::composer::insert_switch_inline_text(&self.composer_markup(cx), &query);
+            let next = oxi::composer::insert_switch_inline_text(&self.composer_markup(cx), &query);
             self.set_composer_markup(&next, window, cx);
         }
         self.sync_command_menu(cx);

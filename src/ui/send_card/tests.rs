@@ -33,11 +33,7 @@ fn open_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     (app, vcx)
 }
 
-fn show_tray(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-    files: &[(&str, AttachmentKind)],
-) {
+fn show_tray(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, files: &[(&str, AttachmentKind)]) {
     app.update_in(vcx, |app, _, cx| {
         tray(app, files);
         // The reads a pick, a paste or a drop starts; a Send waits for them.

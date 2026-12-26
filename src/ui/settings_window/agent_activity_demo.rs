@@ -20,12 +20,7 @@ fn demo_activity(app: &mut OxiApp, _: &mut Window, cx: &mut Context<OxiApp>) {
             .map(activity::connect)
             .collect();
         for (guard, tools) in guards.iter().zip([
-            &[
-                "oxi_status",
-                "list_unread",
-                "read_history",
-                "send_message",
-            ][..],
+            &["oxi_status", "list_unread", "read_history", "send_message"][..],
             &["oxi_status", "read_ui_tree", "click_element"][..],
         ]) {
             for tool in tools {

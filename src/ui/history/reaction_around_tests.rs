@@ -85,8 +85,8 @@ fn effect_file(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, there: bool) {
             crate::ui::demo::demo_file_json(AROUND_FILE, &path, there)
         );
         let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-        let update = oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
-            .expect("parses");
+        let update =
+            oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink).expect("parses");
         app.demo_session.as_mut().expect("demo").apply(update);
         if there {
             app.players.stickers.set_fixture(

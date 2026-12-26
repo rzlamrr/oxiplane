@@ -642,10 +642,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::Giveaway, |this, _, cx| {
-                this.close_giveaway_form(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Giveaway, |this, _, cx| {
+            this.close_giveaway_form(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(form) = this.giveaway.form.as_ref() else {
                 return dialog

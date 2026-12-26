@@ -315,11 +315,7 @@ impl OxiApp {
     }
 }
 
-fn network_group_block(
-    cx: &mut Context<OxiApp>,
-    usage: &NetworkUsage,
-    group: NetworkGroup,
-) -> Div {
+fn network_group_block(cx: &mut Context<OxiApp>, usage: &NetworkUsage, group: NetworkGroup) -> Div {
     let total = usage.group_total(group);
     let mut block = div().flex().flex_col().gap_1().child(
         div()

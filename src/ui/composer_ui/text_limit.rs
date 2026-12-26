@@ -159,8 +159,7 @@ impl OxiApp {
             return None;
         }
         let editing = self.chat_ui.pending_edit();
-        if editing.is_some_and(|edit| !matches!(edit.kind, oxi::composer::ComposerEditKind::Text))
-        {
+        if editing.is_some_and(|edit| !matches!(edit.kind, oxi::composer::ComposerEditKind::Text)) {
             return None;
         }
         let parts_label =

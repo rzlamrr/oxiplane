@@ -190,10 +190,9 @@ impl OxiApp {
     /// Where the forum topic column sits in a window of this width: a pure
     /// function of the session, the width and the user's peek.
     pub(in crate::ui) fn forum_column_at(&self, width: f32) -> oxi::state::ForumColumn {
-        self.session()
-            .map_or(oxi::state::ForumColumn::Hidden, |s| {
-                s.forum_column(width, self.forum_peeking())
-            })
+        self.session().map_or(oxi::state::ForumColumn::Hidden, |s| {
+            s.forum_column(width, self.forum_peeking())
+        })
     }
 
     /// `forum_column_at` for the width of `window`.

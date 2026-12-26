@@ -6,7 +6,7 @@
 //! and Linux.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use super::chat_theme::accent;
 use super::composer_sends::SendSlot;
 use crate::ui::status_note::StatusNote;

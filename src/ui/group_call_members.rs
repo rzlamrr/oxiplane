@@ -144,63 +144,94 @@ impl OxiApp {
             .accessibility_label(tr(keys::PROFILE_ACTION_SHORT_MORE))
             .small()
             .dropdown_menu_with_anchor(Anchor::TopRight, move |mut menu, _, _| {
-                let item = |label: &str, action: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
-                    let owner = owner.clone();
-                    PopupMenuItem::new(label.to_string()).on_click(move |_, window, cx| {
-                        let _ = owner.update(cx, |this, cx| action(this, window, cx));
-                    })
-                };
+                let item =
+                    |label: &str, action: fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>)| {
+                        let owner = owner.clone();
+                        PopupMenuItem::new(label.to_string()).on_click(move |_, window, cx| {
+                            let _ = owner.update(cx, |this, cx| action(this, window, cx));
+                        })
+                    };
                 if call.is_joined && screen_source {
                     menu = menu.item(item(
-                        if call.screen_share.is_on() { tr(keys::Q_AV_STOP_SHARING_SCREEN) } else { tr(keys::GROUP_CALL_TOOLTIP_SCREEN) },
+                        if call.screen_share.is_on() {
+                            tr(keys::Q_AV_STOP_SHARING_SCREEN)
+                        } else {
+                            tr(keys::GROUP_CALL_TOOLTIP_SCREEN)
+                        },
                         |this, _, cx| this.toggle_group_call_screen_share(cx),
                     ));
                 }
                 if call.are_messages_allowed || !call.messages.is_empty() {
                     menu = menu.item(item(
-                        if chat_shown { tr(keys::Q_AV_HIDE_CHAT) } else { tr(keys::Q_AV_SHOW_CHAT) },
+                        if chat_shown {
+                            tr(keys::Q_AV_HIDE_CHAT)
+                        } else {
+                            tr(keys::Q_AV_SHOW_CHAT)
+                        },
                         |this, _, cx| this.toggle_group_call_messages(cx),
                     ));
                 }
                 if share_link {
-                    menu = menu.item(item(tr(keys::GROUP_CALL_SHARE), |this, _, cx| this.open_group_call_share_links(cx)));
+                    menu = menu.item(item(tr(keys::GROUP_CALL_SHARE), |this, _, cx| {
+                        this.open_group_call_share_links(cx)
+                    }));
                 }
                 // tdesktop's menu: "Settings" opens the call settings box.
-                menu = menu.item(item(tr(keys::GROUP_CALL_SETTINGS), |this, _, cx| this.open_group_call_settings(cx)));
+                menu = menu.item(item(tr(keys::GROUP_CALL_SETTINGS), |this, _, cx| {
+                    this.open_group_call_settings(cx)
+                }));
                 let can_end = call.can_be_managed || (call.is_conference() && call.is_owned);
                 if call.can_be_managed {
                     if call.share_links.listener_link().is_some() {
-                        menu = menu.item(item(tr(keys::Q_AV_REVOKE_INVITE_LINK), |this, _, cx| this.revoke_group_call_invite_link(cx)));
+                        menu = menu.item(item(tr(keys::Q_AV_REVOKE_INVITE_LINK), |this, _, cx| {
+                            this.revoke_group_call_invite_link(cx)
+                        }));
                     }
-                    menu = menu.item(item(tr(keys::MENU_START_GROUP_CALL_WITH), |this, _, cx| this.fetch_video_chat_rtmp_url(cx)));
+                    menu = menu.item(item(tr(keys::MENU_START_GROUP_CALL_WITH), |this, _, cx| {
+                        this.fetch_video_chat_rtmp_url(cx)
+                    }));
                     menu = menu
                         .separator()
-                        .item(item(tr(keys::Q_AV_EDIT_TITLE), |this, window, cx| this.open_group_call_title_dialog(window, cx)))
+                        .item(item(tr(keys::Q_AV_EDIT_TITLE), |this, window, cx| {
+                            this.open_group_call_title_dialog(window, cx)
+                        }))
                         .item(item(
-                            if call.record_duration > 0 { tr(keys::GROUP_CALL_PTT_RECORDING) } else { tr(keys::GROUP_CALL_RECORDING_START) },
+                            if call.record_duration > 0 {
+                                tr(keys::GROUP_CALL_PTT_RECORDING)
+                            } else {
+                                tr(keys::GROUP_CALL_RECORDING_START)
+                            },
                             |this, _, cx| this.toggle_group_call_recording(cx),
                         ));
                     if call.can_toggle_mute_new_participants {
                         menu = menu.item(
-                            item(tr(keys::GROUP_CALL_NEW_MUTED), |this, _, cx| this.toggle_video_chat_mute_new(cx))
-                                .checked(call.mute_new_participants),
+                            item(tr(keys::GROUP_CALL_NEW_MUTED), |this, _, cx| {
+                                this.toggle_video_chat_mute_new(cx)
+                            })
+                            .checked(call.mute_new_participants),
                         );
                     }
                     if call.can_toggle_are_messages_allowed {
                         menu = menu.item(
-                            item(tr(keys::Q_AV_ALLOW_CHAT), |this, _, cx| this.toggle_group_call_chat(cx))
-                                .checked(call.are_messages_allowed),
+                            item(tr(keys::Q_AV_ALLOW_CHAT), |this, _, cx| {
+                                this.toggle_group_call_chat(cx)
+                            })
+                            .checked(call.are_messages_allowed),
                         );
                     }
                 }
                 if can_end {
                     menu = menu
                         .separator()
-                        .item(item(tr(keys::GROUP_CALL_END), |this, _, cx| this.open_group_call_end_dialog(cx)));
+                        .item(item(tr(keys::GROUP_CALL_END), |this, _, cx| {
+                            this.open_group_call_end_dialog(cx)
+                        }));
                 } else if call.is_joined {
                     menu = menu
                         .separator()
-                        .item(item(tr(keys::GROUP_CALL_LEAVE), |this, _, cx| this.leave_active_group_call(cx)));
+                        .item(item(tr(keys::GROUP_CALL_LEAVE), |this, _, cx| {
+                            this.leave_active_group_call(cx)
+                        }));
                 }
                 menu
             })

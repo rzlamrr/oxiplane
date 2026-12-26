@@ -328,10 +328,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::DropTopic, |this, _, cx| {
-                this.close_drop_topic(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::DropTopic, |this, _, cx| {
+            this.close_drop_topic(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(search) = this
                 .chat_list

@@ -138,10 +138,10 @@ impl OxiApp {
             ),
             "admin" => {
                 if let Some(session) = self.demo_session.as_mut() {
-                    session.groups.supergroup_direct_messages.insert(
-                        SUPERGROUP,
-                        oxi::suggested_posts::DirectMessagesRole::Admin,
-                    );
+                    session
+                        .groups
+                        .supergroup_direct_messages
+                        .insert(SUPERGROUP, oxi::suggested_posts::DirectMessagesRole::Admin);
                 }
                 self.suggest_edit_price(chat_id, MessageId(COUNTER), window, cx);
                 if let Some(price) = self.suggested_posts.price_mut() {

@@ -300,8 +300,8 @@ fn a_still_custom_emoji_is_decoded_at_the_chip_size(cx: &mut TestAppContext) {
             crate::ui::demo::demo_file_json(CUSTOM_FILE, &path.to_string_lossy(), true)
         );
         let sink: Arc<dyn oxi::diagnostics::DiagnosticSink> = app.demo_ui.sink.clone();
-        let update = oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink)
-            .expect("parses");
+        let update =
+            oxi::telegram::client::copy_and_parse(&json, &app.demo_ui.seq, &sink).expect("parses");
         app.demo_session.as_mut().expect("demo").apply(update);
         cx.notify();
     });

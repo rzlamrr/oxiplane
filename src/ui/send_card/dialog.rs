@@ -21,7 +21,7 @@
 
 use super::layout::{BoxRows, MOSAIC_WIDTH, TrayLayout, media_room, scroll_room};
 use super::options::tray_title;
-use crate::ui::app::{PaneMode, OxiApp};
+use crate::ui::app::{OxiApp, PaneMode};
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::media_panel::PanelTab;

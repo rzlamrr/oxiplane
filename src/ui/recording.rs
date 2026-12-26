@@ -380,10 +380,7 @@ impl OxiApp {
         self.session()
             .and_then(|session| session.chats.get(&chat?.0))
             .is_some_and(|chat| {
-                matches!(
-                    chat.kind,
-                    oxi::telegram::envelope::ChatKind::Private { .. }
-                )
+                matches!(chat.kind, oxi::telegram::envelope::ChatKind::Private { .. })
             })
     }
 

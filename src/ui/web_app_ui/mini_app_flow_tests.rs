@@ -491,9 +491,7 @@ fn a_lost_data_send_ends_with_an_error(cx: &mut TestAppContext) {
     app.update(&mut vcx, |app, cx| {
         // A request nothing has in flight: dropped, as the stale sweep or
         // a reconnect leaves it.
-        app.mini_apps
-            .data_sends
-            .push(oxi::ids::RequestId(987_654));
+        app.mini_apps.data_sends.push(oxi::ids::RequestId(987_654));
         assert!(
             !app.poll_mini_apps(cx),
             "the poll has nothing left to wait for"

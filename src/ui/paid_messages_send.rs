@@ -490,10 +490,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::RemoveFee, |this, _, cx| {
-                this.close_remove_fee(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::RemoveFee, |this, _, cx| {
+            this.close_remove_fee(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(boxed) = this.paid_messages.remove_fee.as_ref() else {
                 return dialog.overlay(true).on_close(on_close);

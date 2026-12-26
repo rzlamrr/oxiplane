@@ -101,8 +101,7 @@ pub(crate) struct GroupCallUi {
     pub(super) rows_place: super::group_call_members_view::RowsPlace,
     /// The video tiles' live players, by feed (`(call, user, screen)`,
     /// or your camera), for the tracked call only.
-    pub(super) players:
-        HashMap<oxi::calls::live_video::LiveKey, super::video_player::VideoPlayer>,
+    pub(super) players: HashMap<oxi::calls::live_video::LiveKey, super::video_player::VideoPlayer>,
     /// The tiles' live overlay clocks (opening spinner), by feed.
     pub(super) tile_overlays:
         HashMap<oxi::calls::live_video::LiveKey, super::video_player::controls::LiveOverlayClock>,
@@ -611,11 +610,7 @@ impl GroupCallBoxes {
 /// which goes to the background with the account: it ends here, or it
 /// would come back on switch-back with the stream key hidden again.
 impl super::on_screen::Farewell for GroupCallBoxes {
-    fn farewell(
-        app: &mut OxiApp,
-        _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<OxiApp>,
-    ) {
+    fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         if app
             .session()
             .is_some_and(|session| session.calls.rtmp_start.is_some())

@@ -55,12 +55,7 @@ fn post_to_parent(kind: &str, auto: Option<bool>, caption: Option<&str>) {
 }
 
 /// Applies one scripted tour beat to the live `OxiApp` entity.
-fn apply_tour_step(
-    step: TourStep,
-    app: &Entity<OxiApp>,
-    window: &mut Window,
-    cx: &mut gpui::App,
-) {
+fn apply_tour_step(step: TourStep, app: &Entity<OxiApp>, window: &mut Window, cx: &mut gpui::App) {
     app.update(cx, |app, cx| match step {
         TourStep::WelcomeChat => app.wasm_tour_welcome(window, cx),
         TourStep::ScrollHistory => app.wasm_tour_scroll_history(window, cx),

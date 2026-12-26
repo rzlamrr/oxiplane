@@ -263,10 +263,9 @@ pub fn build_community_hub_dialog(
     dialog: Dialog,
     cx: &mut App,
 ) -> Dialog {
-    let on_close =
-        OxiShell::on_close_kind(app, shell, DialogKind::CommunityHub, |this, _, cx| {
-            this.close_community_hub(cx);
-        });
+    let on_close = OxiShell::on_close_kind(app, shell, DialogKind::CommunityHub, |this, _, cx| {
+        this.close_community_hub(cx);
+    });
     app.update(cx, |this, cx| {
         let dialog = dialog.overlay(true);
         let communities: Vec<(i64, String)> = this

@@ -247,9 +247,7 @@ fn sample_bubble(badge_cell: Div) -> AnyElement {
     let badge_center = (PREVIEW_SIDE / 2. - PREVIEW_SIDE / 3., PREVIEW_SIDE / 2.);
     let right = badge_center.0 + badge::CELL / 2. + FOOTER_GAP + time_width() + BUBBLE_PAD_X;
     let bottom = badge_center.1 + badge::CELL / 2. + BUBBLE_PAD_BOTTOM;
-    let time = oxi::local_time::hhmm(&oxi::local_time::civil_local(
-        oxi::local_time::now_unix(),
-    ));
+    let time = oxi::local_time::hhmm(&oxi::local_time::civil_local(oxi::local_time::now_unix()));
     let reply_bg = Hsla::from(accent()).opacity(0.1);
     div()
         .absolute()
@@ -392,10 +390,7 @@ fn premium_offer(effect_id: i64, cx: &mut Context<OxiApp>) -> AnyElement {
                 .on_click(vec![link], move |_, _, cx| {
                     let _ = owner.update(cx, |this, cx| {
                         this.close_send_menu(cx);
-                        this.open_premium_at(
-                            oxi::premium_hub::PremiumFeature::MessageEffects,
-                            cx,
-                        );
+                        this.open_premium_at(oxi::premium_hub::PremiumFeature::MessageEffects, cx);
                     });
                 }),
             ),

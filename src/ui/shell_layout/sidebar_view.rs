@@ -5,7 +5,7 @@
 
 use super::ShellLayout;
 use crate::ui::actions::ToggleSidebar;
-use crate::ui::app::{PaneMode, OxiApp};
+use crate::ui::app::{OxiApp, PaneMode};
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::sidebar_reveal::{LEAVE_GRACE, Peek, REVEAL_EDGE_WIDTH};
 use gpui_kit::assets::IconName;

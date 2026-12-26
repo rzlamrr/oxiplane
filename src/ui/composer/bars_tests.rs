@@ -1113,10 +1113,7 @@ fn a_one_time_keyboard_goes_only_when_its_text_went(cx: &mut TestAppContext) {
         app.read_with(vcx, |app, _| {
             app.message_ui
                 .dismissed_keyboards
-                .contains(&oxi::ids::ChatMessage::new(
-                    chat,
-                    oxi::ids::MessageId(1),
-                ))
+                .contains(&oxi::ids::ChatMessage::new(chat, oxi::ids::MessageId(1)))
         })
     };
     // Held back by slow mode: the keyboard stays for another press.

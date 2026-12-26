@@ -96,10 +96,7 @@ impl OxiApp {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let page = |view: GroupSettingsView| {
-            move |this: &mut OxiApp,
-                  _: &ClickEvent,
-                  _: &mut Window,
-                  cx: &mut Context<OxiApp>| {
+            move |this: &mut OxiApp, _: &ClickEvent, _: &mut Window, cx: &mut Context<OxiApp>| {
                 this.open_group_settings_view(chat_id, view.clone(), cx);
             }
         };

@@ -201,10 +201,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::SendGift, |this, _, cx| {
-                this.close_send_gift_dialog(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::SendGift, |this, _, cx| {
+            this.close_send_gift_dialog(cx);
+        });
         app.update(cx, |this, cx| {
             let roots = this.media_display_roots();
             let Some(session) = this.session() else {

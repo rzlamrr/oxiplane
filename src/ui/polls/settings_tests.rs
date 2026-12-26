@@ -236,10 +236,7 @@ fn cancelling_the_deadline_box_keeps_the_choice(cx: &mut TestAppContext) {
 fn the_duration_cap_comes_from_tdlib(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     app.update(&mut vcx, |app, _| {
-        assert_eq!(
-            app.poll_close_max_secs(),
-            oxi::poll::POLL_DEADLINE_MAX_SECS
-        );
+        assert_eq!(app.poll_close_max_secs(), oxi::poll::POLL_DEADLINE_MAX_SECS);
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.poll_open_period_max = Some(7 * 86_400);
         }

@@ -156,11 +156,7 @@ enum RecordWake {
 /// A recording still running, or a camera starting, is cancelled: its
 /// file would be the old account's message.
 impl super::on_screen::Farewell for RecordingUi {
-    fn farewell(
-        app: &mut OxiApp,
-        _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<OxiApp>,
-    ) {
+    fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         if app.recording_busy() {
             app.cancel_recording(cx);
         }
@@ -378,11 +374,7 @@ impl RecordingUi {
 
     /// The recording's next wake-up is the task `task`, due at `due`; the
     /// one that ran before is dropped. `false` when nothing records.
-    pub(super) fn set_wake(
-        &mut self,
-        due: oxi::clock::Instant,
-        task: gpui_kit::Task<()>,
-    ) -> bool {
+    pub(super) fn set_wake(&mut self, due: oxi::clock::Instant, task: gpui_kit::Task<()>) -> bool {
         let Some(capture) = self.capture_mut() else {
             return false;
         };

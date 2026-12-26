@@ -251,11 +251,7 @@ fn the_search_narrows_the_venues_and_closing_it_brings_them_back(cx: &mut TestAp
 }
 
 /// The search field is open exactly while the picker holds a query.
-fn field_agrees_with_picker(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-    open: bool,
-) -> bool {
+fn field_agrees_with_picker(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, open: bool) -> bool {
     app.read_with(vcx, |app, _| {
         let picker_open = app
             .location_sharing()

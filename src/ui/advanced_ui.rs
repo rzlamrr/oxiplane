@@ -306,9 +306,8 @@ impl OxiApp {
 }
 
 crate::ui::screenshot_demo::register_demos![
-    crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-advanced").setup(
-        |app, _, cx| { app.open_settings(Some(oxi::settings_catalog::Page::Advanced), cx) }
-    ),
+    crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-advanced")
+        .setup(|app, _, cx| { app.open_settings(Some(oxi::settings_catalog::Page::Advanced), cx) }),
     crate::ui::screenshot_demo::DemoSpec::chat_list("ready-settings-experimental").setup(
         |app, _, cx| {
             app.open_settings(None, cx);

@@ -1,7 +1,7 @@
 //! chat-list row rendering: ChatListItem, badges, avatars, skeletons.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use super::message_text::{kit_avatar_element, kit_avatar_rounded};
 use super::pressable::PressableDiv;
 use super::userpic_videos::UserpicFrame;

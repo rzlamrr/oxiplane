@@ -132,10 +132,7 @@ fn counts_are_plural_forms_not_a_fixed_english_string(cx: &mut TestAppContext) {
         oxi::lang::trn(oxi::lang::keys::STICKERS_COUNT, 24),
         "24 stickers"
     );
-    assert_eq!(
-        oxi::lang::trn(oxi::lang::keys::MASKS_COUNT, 1),
-        "1 mask"
-    );
+    assert_eq!(oxi::lang::trn(oxi::lang::keys::MASKS_COUNT, 1), "1 mask");
 }
 
 #[gpui_kit::test]

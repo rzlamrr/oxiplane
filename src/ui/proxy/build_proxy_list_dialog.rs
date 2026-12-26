@@ -16,10 +16,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::ProxyList, |this, _, cx| {
-                this.close_proxy_list_box(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::ProxyList, |this, _, cx| {
+            this.close_proxy_list_box(cx);
+        });
         app.update(cx, |this, cx| {
             let body = this.proxy_settings_body(cx).into_any_element();
             dialog

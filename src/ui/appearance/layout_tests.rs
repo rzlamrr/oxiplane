@@ -152,9 +152,7 @@ fn floating_without_a_wallpaper_offers_one(cx: &mut TestAppContext) {
     // A wallpaper chosen another way hides it too; back to the theme's
     // and Classic, it stays hidden.
     app.update(vcx, |app, cx| {
-        app.set_appearance(cx, |a| {
-            a.wallpaper = oxi::settings::WallpaperSource::Theme
-        });
+        app.set_appearance(cx, |a| a.wallpaper = oxi::settings::WallpaperSource::Theme);
     });
     frames(vcx);
     assert!(vcx.debug_bounds("layout-wallpaper-offer").is_some());

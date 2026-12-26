@@ -551,8 +551,7 @@ impl OxiApp {
             self.set_appearance(cx, |a| {
                 if glass {
                     a.material = oxi::glass::Material::Glass;
-                    a.glassiness =
-                        oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
+                    a.glassiness = oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
                 }
                 if compact {
                     a.density = oxi::density::Density::Compact;

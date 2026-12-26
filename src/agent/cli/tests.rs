@@ -344,7 +344,8 @@ fn connect_merges_into_the_config_and_keeps_a_backup() {
 
 #[test]
 fn connect_prints_the_setup_with_this_executable() {
-    let line = connect::claude_code_commands("/Applications/Oxiplane.app/Contents/MacOS/oxi", false);
+    let line =
+        connect::claude_code_commands("/Applications/Oxiplane.app/Contents/MacOS/oxi", false);
     assert_eq!(
         line,
         vec![(

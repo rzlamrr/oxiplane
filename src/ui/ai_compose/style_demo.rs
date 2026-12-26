@@ -234,8 +234,7 @@ impl OxiApp {
         let json = format!(
             r#"{{"@type":"updateNewMessage","message":{{"id":140,"chat_id":11,"is_outgoing":false,"date":1790632400,"content":{{"@type":"messageText","text":{{"@type":"formattedText","text":"Try my style: t.me/addstyle/cheerful","entities":[{{"@type":"textEntity","offset":14,"length":22,"type":{{"@type":"textEntityTypeUrl"}}}}]}},"link_preview":{{"@type":"linkPreview","url":"https://t.me/addstyle/cheerful","display_url":"t.me/addstyle/cheerful","site_name":"Telegram","title":"Cheerful","description":{{"@type":"formattedText","text":"AI style for rewriting messages.","entities":[]}},"author":"","type":{{"@type":"linkPreviewTypeTextCompositionStyle","custom_emoji_id":"{EMOJI}"}},"has_large_media":false,"show_large_media":false,"show_media_above_description":false,"skip_confirmation":true,"show_above_text":false,"instant_view_version":0}},"link_preview_options":null}}}}}}"#
         );
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         let seq = &self.demo_ui.seq;
         let owned = oxi::telegram::client::copy_and_parse(&json, seq, &sink);
         if let (Some(owned), Some(session)) = (owned, self.demo_session.as_mut()) {

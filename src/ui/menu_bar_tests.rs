@@ -2106,9 +2106,7 @@ fn oxi_hidden_menu_bar_ignores_alt_f10_and_closes_an_open_menu(cx: &mut TestAppC
 /// tapping `Alt` or `F10` temporarily reveals the menu bar strip until
 /// dismissed (as long as "Show menu bar" is still on).
 #[gpui_kit::test]
-fn oxi_hidden_title_bar_reveals_menu_bar_on_alt_f10_and_hides_on_dismiss(
-    cx: &mut TestAppContext,
-) {
+fn oxi_hidden_title_bar_reveals_menu_bar_on_alt_f10_and_hides_on_dismiss(cx: &mut TestAppContext) {
     let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-hidden-title-bar");
     let (app, mut vcx) = open_oxi_demo(cx);
     let composer_focus = app.read_with(&vcx, |app, cx| app.composer.read(cx).focus_handle(cx));

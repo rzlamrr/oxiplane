@@ -208,8 +208,7 @@ impl OxiApp {
         let session = self.session()?;
         let day = session.media.shared_media.tab_at(tab)?.anchor_day?;
         let title =
-            oxi::search_filters::YearMonth::of(oxi::search_filters::local_midnight(day))
-                .title();
+            oxi::search_filters::YearMonth::of(oxi::search_filters::local_midnight(day)).title();
         Some(
             div()
                 .id("shared-media-date-bar")

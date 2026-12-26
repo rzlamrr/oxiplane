@@ -731,9 +731,8 @@ fn run_screenshot_demo(demo: (ui::ScreenshotDemo, std::path::PathBuf)) {
                             ..ui::window_frame::window_options(kind.window_title())
                         },
                         move |window, cx| {
-                            let view = cx.new(|cx| {
-                                ui::OxiApp::new_with_demo(window, cx, None, Some(kind))
-                            });
+                            let view = cx
+                                .new(|cx| ui::OxiApp::new_with_demo(window, cx, None, Some(kind)));
                             if kind.installs_tray() {
                                 install_main_window_tray(window, cx, &view, false);
                             }

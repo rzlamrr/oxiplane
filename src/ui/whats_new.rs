@@ -250,10 +250,7 @@ impl OxiApp {
     }
 }
 
-fn open_window(
-    owner: Entity<OxiApp>,
-    cx: &mut App,
-) -> Task<gpui_kit::Result<WindowHandle<Root>>> {
+fn open_window(owner: Entity<OxiApp>, cx: &mut App) -> Task<gpui_kit::Result<WindowHandle<Root>>> {
     let bounds = Bounds::centered(None, size(px(620.), px(760.)), cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),

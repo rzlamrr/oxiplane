@@ -7,9 +7,7 @@ use super::super::super::VideoPlayer;
 use super::{PipOpen, PipWindow, VideoPip, place};
 use gpui_kit::component::Root;
 use gpui_kit::*;
-use oxi::media_viewer::pip::panel::{
-    MINIMAL_SIZE, PipPosition, PipSize, aspect, place_on_screen,
-};
+use oxi::media_viewer::pip::panel::{MINIMAL_SIZE, PipPosition, PipSize, aspect, place_on_screen};
 use oxi::settings::SavedPipPosition;
 use std::rc::Rc;
 

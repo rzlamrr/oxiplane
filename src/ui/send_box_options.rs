@@ -439,10 +439,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::PaidPrice, |this, _, cx| {
-                this.close_price_dialog(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::PaidPrice, |this, _, cx| {
+            this.close_price_dialog(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(state) = this.composer_ui.send_box.price.as_ref() else {
                 return dialog.on_close(on_close);

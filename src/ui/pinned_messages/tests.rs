@@ -271,12 +271,7 @@ fn pinned_view_renders_cleanly_across_classic_floating_glass_compact_and_narrow(
         let slot_in = slot.clone();
         let handle = cx.open_window(size(px(460.), px(720.)), move |window, cx| {
             let view = cx.new(|cx| {
-                OxiApp::new_with_demo(
-                    window,
-                    cx,
-                    None,
-                    Some(ScreenshotDemo::named("ready-chats")),
-                )
+                OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
             });
             *slot_in.borrow_mut() = Some(view.clone());
             let focus = view.focus_handle(cx);

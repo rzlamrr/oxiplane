@@ -1,7 +1,7 @@
 //! shared-media panel.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use crate::ui::empty_state::EmptyState;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::assets::IconName;

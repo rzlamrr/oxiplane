@@ -230,17 +230,17 @@ fn a_private_history_pages_over_the_remembered_messages() {
     let asked = rig.sent("getMessages");
     assert_eq!(
         asked.last().unwrap()["message_ids"],
-        json!([id(9), id(7), id(3)])
+        json!((1..=9).rev().map(id).collect::<Vec<_>>())
     );
-    // 7 was deleted: TDLib answers null for it.
-    rig.answer(
-        first,
-        vec![
-            Rig::message(ALICE, 9, 100, "hi"),
-            Value::Null,
-            Rig::message(ALICE, 3, 100, "hi"),
-        ],
-    );
+    // TDLib answers null for another chat's ids, and for 7, deleted.
+    let answer = (1..=9)
+        .rev()
+        .map(|number| match number {
+            9 | 3 => Rig::message(ALICE, number, 100, "hi"),
+            _ => Value::Null,
+        })
+        .collect();
+    rig.answer(first, answer);
     let rows: Vec<i64> = rig.driver.session.histories[&ALICE]
         .messages
         .keys()
@@ -249,8 +249,16 @@ fn a_private_history_pages_over_the_remembered_messages() {
     assert_eq!(rows, vec![id(3), id(9)]);
 
     // The next page holds nothing older: the history is complete.
-    let older = rig.driver.fetch_history().unwrap().unwrap();
-    rig.answer(older, vec![Rig::message(ALICE, 3, 100, "hi")]);
+    // A page asked for too soon is held: the tick sends it when it is due.
+    let _ = rig.driver.fetch_history().unwrap();
+    rig.driver.bot_account_tick(u64::MAX);
+    let asked = rig.sent("getMessages").pop().unwrap();
+    assert_eq!(asked["message_ids"], json!([id(3), id(2), id(1)]));
+    let older = RequestId(asked["@extra"].as_str().unwrap().parse().unwrap());
+    rig.answer(
+        older,
+        vec![Rig::message(ALICE, 3, 100, "hi"), Value::Null, Value::Null],
+    );
     assert!(rig.driver.fetch_history().unwrap().is_none());
 }
 

@@ -25,9 +25,7 @@ use oxi::ids::{ChatId, MessageId};
 use oxi::lang::{keys, tr, tr_with, trn};
 use oxi::local_path::sandboxed_display_path;
 use oxi::state::{SAVED_TAG_LABEL_MAX, clean_tag_label};
-use oxi::telegram::envelope::{
-    ReactionType, SavedMessagesTag, SavedMessagesTopic, SavedTopicKind,
-};
+use oxi::telegram::envelope::{ReactionType, SavedMessagesTag, SavedMessagesTopic, SavedTopicKind};
 use std::cell::Cell;
 use std::rc::Rc;
 

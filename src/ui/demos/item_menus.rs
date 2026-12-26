@@ -136,9 +136,6 @@ fn apply_item_menus(
         }
     }
     if let Some(chat) = session.chats.get_mut(&CHANNEL.0) {
-        chat.set_member_status(
-            oxi::telegram::envelope::ChannelMemberStatus::Creator,
-            None,
-        );
+        chat.set_member_status(oxi::telegram::envelope::ChannelMemberStatus::Creator, None);
     }
 }

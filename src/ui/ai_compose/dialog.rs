@@ -31,10 +31,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::AiCompose, |this, _, cx| {
-                this.ai_compose_dismissed(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::AiCompose, |this, _, cx| {
+            this.ai_compose_dismissed(cx);
+        });
         app.update(cx, |this, cx| {
             let view = this
                 .ai_compose
@@ -178,10 +177,7 @@ impl OxiApp {
                     )
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.close_ai_compose(cx);
-                        this.open_premium_at(
-                            oxi::premium_hub::PremiumFeature::TextComposition,
-                            cx,
-                        );
+                        this.open_premium_at(oxi::premium_hub::PremiumFeature::TextComposition, cx);
                         this.close_kit_dialog_if_done(DialogKind::AiCompose, window, cx);
                     }))
             }

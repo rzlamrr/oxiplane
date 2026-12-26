@@ -127,8 +127,7 @@ impl OxiApp {
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
         apply_ready_bot_chat(session, &self.demo_ui.sink, &self.demo_ui.seq);
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         // The bot's full info again, now with a description photo.
         let extra = session.request(
             oxi::state::RequestPurpose::GetUserFullInfo,

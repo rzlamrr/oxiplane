@@ -47,11 +47,7 @@ fn answered(app: &mut OxiApp, request: RequestId) {
     }
 }
 
-fn answer_check(
-    app: &mut OxiApp,
-    request: RequestId,
-    result: Result<CanPostStoryResult, String>,
-) {
+fn answer_check(app: &mut OxiApp, request: RequestId, result: Result<CanPostStoryResult, String>) {
     answered(app, request);
     if let Some(session) = app.demo_session.as_deref_mut() {
         session.stories.post.check.record(request, result);

@@ -10,7 +10,7 @@
 //! input) keeps keys the history has no claim on.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{ChatListFilter, PaneMode, OxiApp};
+use super::app::{ChatListFilter, OxiApp, PaneMode};
 use super::chat_row::ChatListItem;
 use super::chat_ui_state::A11yFocus;
 use super::folder_tabs::{FOLDER_RAIL_CONTEXT, FOLDER_TABS_CONTEXT};

@@ -318,8 +318,7 @@ fn a_row_scrolled_to_the_top_clears_the_floating_header(cx: &mut TestAppContext)
 fn a_row_scrolled_to_the_top_clears_the_floating_header_when_rows_above_are_unmeasured(
     cx: &mut TestAppContext,
 ) {
-    let _prefs =
-        crate::ui::appearance::own_appearance_prefs("oxi-landing-floating-unmeasured-row");
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-landing-floating-unmeasured-row");
     let (app, mut vcx) = open_in(cx, 1_080, 1_079, LayoutStyle::Floating);
     let vcx = &mut vcx;
     let ix = 3;

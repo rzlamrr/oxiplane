@@ -42,11 +42,7 @@ pub enum AdminDialogKind {
 }
 
 impl AdminDialog {
-    pub(crate) fn promote(
-        window: &mut Window,
-        cx: &mut Context<OxiApp>,
-        chat_id: ChatId,
-    ) -> Self {
+    pub(crate) fn promote(window: &mut Window, cx: &mut Context<OxiApp>, chat_id: ChatId) -> Self {
         let search_input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_REST_SEARCH_MEMBERS))

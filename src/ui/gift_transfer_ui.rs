@@ -23,9 +23,7 @@ use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::notification::Notification;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use oxi::gift_manage::{
-    GiftEvent, ProbeOutcome, TransferPicker, TransferStage, fragment_gift_url,
-};
+use oxi::gift_manage::{GiftEvent, ProbeOutcome, TransferPicker, TransferStage, fragment_gift_url};
 use oxi::lang::{keys, tr, tr_with};
 use oxi::local_time::now_unix;
 use std::cell::Cell;

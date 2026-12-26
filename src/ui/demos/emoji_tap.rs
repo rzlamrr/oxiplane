@@ -55,8 +55,7 @@ impl OxiApp {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         let path = demo_media_allowlist().join("demo-sticker.tgs");
         let file = demo_file_json(EFFECT_FILE, &path.to_string_lossy(), true);
         let updates = [
@@ -108,8 +107,7 @@ impl OxiApp {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         let path = demo_media_allowlist().join("demo-sticker.tgs");
         let file = demo_file_json(EFFECT_FILE, &path.to_string_lossy(), true);
         // The pack as `searchStickerSet` "EmojiAnimations" answers it: the

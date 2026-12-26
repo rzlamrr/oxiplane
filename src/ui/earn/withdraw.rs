@@ -166,22 +166,19 @@ impl OxiApp {
                     .justify_center()
                     .child(star_amount(available, 26.)),
             )
-            .when(
-                available != oxi::premium_hub::StarAmount::default(),
-                |d| {
-                    d.child(div().flex().justify_center().child(about(stars_to_usd(
-                        available,
-                        stats.usd_rate,
-                        // tdesktop: the channel page rounds to cents,
-                        // the bot page keeps three digits.
-                        if matches!(page.peer, EarnPeer::Chat(_)) {
-                            0
-                        } else {
-                            3
-                        },
-                    ))))
-                },
-            );
+            .when(available != oxi::premium_hub::StarAmount::default(), |d| {
+                d.child(div().flex().justify_center().child(about(stars_to_usd(
+                    available,
+                    stats.usd_rate,
+                    // tdesktop: the channel page rounds to cents,
+                    // the bot page keeps three digits.
+                    if matches!(page.peer, EarnPeer::Chat(_)) {
+                        0
+                    } else {
+                        3
+                    },
+                ))))
+            });
         if enabled || ad_url.is_some() {
             let withdraw = Button::new("earn-withdraw")
                 .debug_selector(|| "earn-withdraw".into())

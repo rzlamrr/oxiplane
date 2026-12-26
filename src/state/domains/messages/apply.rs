@@ -554,6 +554,7 @@ impl Session {
                     .collect();
                 if !message_ids.is_empty() {
                     self.forget_bot_messages(chat_id, &message_ids);
+                    self.threads.forum_topics.forget_updates(chat_id.0);
                     self.history_entry(chat_id)
                         .forget_deleted_latest(&message_ids);
                     self.messages

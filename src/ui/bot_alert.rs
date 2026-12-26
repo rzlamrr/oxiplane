@@ -28,10 +28,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::BotAlert, |this, _, cx| {
-                this.close_bot_alert(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::BotAlert, |this, _, cx| {
+            this.close_bot_alert(cx);
+        });
         app.update(cx, |this, cx| {
             let text = this.links.bot_alert.clone().unwrap_or_default();
             let footer = div().flex().justify_end().child(

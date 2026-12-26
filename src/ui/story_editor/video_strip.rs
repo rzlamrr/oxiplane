@@ -74,8 +74,8 @@ impl OxiApp {
                 let source = source.clone();
                 let frame = cx
                     .background_spawn(async move {
-                        let path = oxi::video_edit::render_strip_frame(&source, at, FRAME_HEIGHT)
-                            .ok()?;
+                        let path =
+                            oxi::video_edit::render_strip_frame(&source, at, FRAME_HEIGHT).ok()?;
                         let still = crate::ui::video_editor::load_still(&path);
                         let _ = std::fs::remove_file(path);
                         still

@@ -133,8 +133,7 @@ fn add_upload(
 
 /// Two saved drafts of the user's own stories, in a folder of the demo's.
 fn demo_drafts() -> StoryDrafts {
-    let folder =
-        std::env::temp_dir().join(format!("oxi-demo-story-drafts-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("oxi-demo-story-drafts-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     let mut drafts = StoryDrafts::empty(folder);
     let now = oxi::local_time::now_unix();

@@ -129,10 +129,8 @@ fn enter_sends_the_command_alone_and_keeps_the_rest_of_the_field(cx: &mut TestAp
     let photo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("docs/screenshots/fixtures/demo-thumb.png");
     app.update(vcx, |app, _| {
-        let attachment = oxi::composer::ComposerAttachment::pick(
-            &photo,
-            oxi::composer::AttachmentKind::Photo,
-        );
+        let attachment =
+            oxi::composer::ComposerAttachment::pick(&photo, oxi::composer::AttachmentKind::Photo);
         app.seed_demo_attachments(attachment.into_iter().collect());
     });
     type_text(&app, vcx, "/st and more", 3);

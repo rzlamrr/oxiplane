@@ -36,12 +36,7 @@ fn pull_motion() -> ScrollBounceMotion {
 /// What tdesktop's `storiesToggleExplicitExpand(false)` listens for: a chat
 /// chosen (a forum opening is one), the folder or filter changing, search
 /// starting.
-pub(super) type PullContext = (
-    Option<i32>,
-    ChatListFilter,
-    Option<oxi::ids::ChatId>,
-    bool,
-);
+pub(super) type PullContext = (Option<i32>, ChatListFilter, Option<oxi::ids::ChatId>, bool);
 
 impl OxiApp {
     /// Settle the strip before the list is built: slide it in, expand it for

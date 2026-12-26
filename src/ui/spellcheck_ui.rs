@@ -107,11 +107,8 @@ impl OxiApp {
         {
             let locales = oxi::spell_win::user_locale_tags();
             let system = oxi::spell_win::WindowsSpellBackend::new(&locales, chosen);
-            let mut engine = oxi::spell_dict::hunspell_engine(
-                &Self::spell_dictionary_dirs(),
-                &locales,
-                chosen,
-            );
+            let mut engine =
+                oxi::spell_dict::hunspell_engine(&Self::spell_dictionary_dirs(), &locales, chosen);
             if let Some(system) = system {
                 engine.available = system.available_languages();
                 engine.active = system.active_languages();

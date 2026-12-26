@@ -79,10 +79,7 @@ impl GallerySearch {
     }
 
     /// An empty field whose edits go to the gallery search.
-    pub(super) fn fresh_input(
-        window: &mut Window,
-        cx: &mut Context<OxiApp>,
-    ) -> Entity<InputState> {
+    pub(super) fn fresh_input(window: &mut Window, cx: &mut Context<OxiApp>) -> Entity<InputState> {
         let input = cx.new(|cx| InputState::new(window, cx).placeholder(tr(keys::DLG_FILTER)));
         cx.subscribe_in(
             &input,

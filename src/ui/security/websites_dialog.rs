@@ -11,10 +11,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::Websites, |this, _, cx| {
-                this.close_websites(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Websites, |this, _, cx| {
+            this.close_websites(cx);
+        });
         app.update(cx, |this, cx| {
             let session = this.session();
             let has_websites = session

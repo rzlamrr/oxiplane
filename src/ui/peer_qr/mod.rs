@@ -293,11 +293,7 @@ pub(crate) struct PeerQrUi {
 /// The open box's share card is a file on disk: it goes with the box
 /// (`close_qr_box`).
 impl crate::ui::on_screen::Farewell for PeerQrUi {
-    fn farewell(
-        app: &mut OxiApp,
-        _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<OxiApp>,
-    ) {
+    fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         if app.peer_qr.open.is_some() {
             app.close_qr_box(cx);
         }

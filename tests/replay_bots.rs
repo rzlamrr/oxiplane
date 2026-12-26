@@ -33,10 +33,7 @@ fn replay_bot_chat_ungated_with_history() {
     assert!(chat.kind.gate_reason().is_none());
     assert!(chat.can_post());
     // Bot detection feeds the lazy `getUserFullInfo` fetch.
-    assert_eq!(
-        session.bot_user_id_for_chat(oxi::ids::ChatId(21)),
-        Some(21)
-    );
+    assert_eq!(session.bot_user_id_for_chat(oxi::ids::ChatId(21)), Some(21));
     // History renders bot and own messages.
     let history = session.histories.get(&21).unwrap();
     assert_eq!(history.messages.len(), 2);
@@ -62,10 +59,7 @@ fn replay_bot_info_cached_from_full_info() {
         ],
     );
     assert!(session.bot_info_for_chat(oxi::ids::ChatId(21)).is_none());
-    let extra = session.request(
-        RequestPurpose::GetUserFullInfo,
-        Some(oxi::ids::ChatId(21)),
-    );
+    let extra = session.request(RequestPurpose::GetUserFullInfo, Some(oxi::ids::ChatId(21)));
     apply_all_seq(
         &mut session,
         &sink,

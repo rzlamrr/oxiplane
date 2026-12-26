@@ -996,18 +996,14 @@ fn land_next_to_20(messages: Option<&mut oxi::state::HistoryMessages>) {
     }
 }
 
-fn sublist_messages(
-    session: &mut oxi::state::Session,
-) -> Option<&mut oxi::state::HistoryMessages> {
+fn sublist_messages(session: &mut oxi::state::Session) -> Option<&mut oxi::state::HistoryMessages> {
     let sublist = session.threads.saved.sublist.as_mut()?;
     Some(&mut sublist.history.messages)
 }
 
 const TOPIC: i32 = 7;
 
-fn topic_messages(
-    session: &mut oxi::state::Session,
-) -> Option<&mut oxi::state::HistoryMessages> {
+fn topic_messages(session: &mut oxi::state::Session) -> Option<&mut oxi::state::HistoryMessages> {
     let history = session.threads.topic_histories.get_mut(&(GROUP, TOPIC))?;
     Some(&mut history.messages)
 }

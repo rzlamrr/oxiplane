@@ -194,11 +194,7 @@ impl OxiApp {
     /// and the save goes out; a failed fetch, or a request that ended with
     /// nothing, puts the form back with the error and the edits kept.
     /// Nothing is asked here: the stage only waits for its own request.
-    fn settle_folder_editor_merge(
-        &mut self,
-        request: oxi::ids::RequestId,
-        cx: &mut Context<Self>,
-    ) {
+    fn settle_folder_editor_merge(&mut self, request: oxi::ids::RequestId, cx: &mut Context<Self>) {
         let Some(folder_id) = self.folders.editor.as_ref().and_then(|d| d.folder_id) else {
             return;
         };

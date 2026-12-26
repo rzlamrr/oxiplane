@@ -139,11 +139,10 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let close =
-            OxiShell::on_close_kind(app, shell, DialogKind::Marketplace, |this, _, cx| {
-                this.close_marketplace_box();
-                cx.notify();
-            });
+        let close = OxiShell::on_close_kind(app, shell, DialogKind::Marketplace, |this, _, cx| {
+            this.close_marketplace_box();
+            cx.notify();
+        });
         app.update(cx, |this, cx| {
             // The quote is the one this box's draft asked for, for its chat:
             // a purchase of another chat or an earlier box never shows here.

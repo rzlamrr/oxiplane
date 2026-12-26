@@ -1,9 +1,7 @@
 use super::super::app::OxiApp;
 use gpui_kit::component::input::{InputEvent, TextareaState};
 use gpui_kit::*;
-use oxi::checklist::{
-    CHECKLIST_TASKS_MAX, ChecklistDraft, ChecklistEditDraft, ChecklistTaskDraft,
-};
+use oxi::checklist::{CHECKLIST_TASKS_MAX, ChecklistDraft, ChecklistEditDraft, ChecklistTaskDraft};
 use oxi::ids::{ChatId, MessageId, RequestId};
 use oxi::lang::{keys, tr};
 use oxi::state::{Answer, RequestAcks};

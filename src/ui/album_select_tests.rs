@@ -48,10 +48,7 @@ fn new_app_of_width(cx: &mut TestAppContext, width: f32) -> (Entity<OxiApp>, Vis
 }
 
 /// The own album row (the newest): its messages and painted bounds.
-fn own_album(
-    app: &Entity<OxiApp>,
-    cx: &mut VisualTestContext,
-) -> (Vec<MessageId>, Bounds<Pixels>) {
+fn own_album(app: &Entity<OxiApp>, cx: &mut VisualTestContext) -> (Vec<MessageId>, Bounds<Pixels>) {
     app.read_with(cx, |app, _| {
         let painted = app
             .history

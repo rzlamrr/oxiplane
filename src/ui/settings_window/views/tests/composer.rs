@@ -12,12 +12,7 @@ use oxi::state::{InlineBotResolve, InlineMore, InlineQueryFetch, InlineQuerySlot
 use oxi::telegram::envelope::{InlineQueryResultSummary, InlineResultKind};
 
 /// Type `text` into the composer, caret at the end.
-fn draft(
-    app: &mut OxiApp,
-    text: &str,
-    window: &mut Window,
-    cx: &mut gpui_kit::Context<OxiApp>,
-) {
+fn draft(app: &mut OxiApp, text: &str, window: &mut Window, cx: &mut gpui_kit::Context<OxiApp>) {
     app.composer.update(cx, |input, cx| {
         input.set_value(text, window, cx);
         input.focus(window, cx);
@@ -38,10 +33,7 @@ struct Menu {
     state: fn(&OxiApp, &gpui_kit::App) -> Option<String>,
 }
 
-fn act(
-    ui: &mut Ui,
-    act: impl FnOnce(&mut OxiApp, &mut Window, &mut gpui_kit::Context<OxiApp>),
-) {
+fn act(ui: &mut Ui, act: impl FnOnce(&mut OxiApp, &mut Window, &mut gpui_kit::Context<OxiApp>)) {
     ui.app.update_in(&mut ui.vcx, |app, window, cx| {
         act(app, window, cx);
         cx.notify();

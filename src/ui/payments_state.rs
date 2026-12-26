@@ -83,8 +83,7 @@ pub(crate) struct PaymentUi {
     pub(super) transfer_people:
         std::cell::RefCell<Option<super::gift_transfer_view::CandidateCache>>,
     /// Where card tokenization is sent instead of the provider (tests).
-    pub(super) card_transport:
-        Option<std::sync::Arc<dyn oxi::payment_card::transport::Transport>>,
+    pub(super) card_transport: Option<std::sync::Arc<dyn oxi::payment_card::transport::Transport>>,
 }
 
 /// The checkout, the receipt and the payments hub's boxes (Stars, Premium,

@@ -57,12 +57,7 @@ fn now() -> i32 {
     i32::try_from(oxi::local_time::now_unix()).unwrap_or(0)
 }
 
-fn seed(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-    premium: bool,
-    mode: StoryStealthMode,
-) {
+fn seed(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, premium: bool, mode: StoryStealthMode) {
     app.update(vcx, |app, cx| {
         if let Some(session) = app.demo_session.as_mut() {
             session.payments.premium_option = Some(premium);

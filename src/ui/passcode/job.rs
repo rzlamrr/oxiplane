@@ -1,6 +1,6 @@
 //! The slow passcode jobs (PBKDF2 off the UI thread) and where their
 //! answer lands.
-use super::{JobFate, JobKind, PasscodeJob, OxiApp};
+use super::{JobFate, JobKind, OxiApp, PasscodeJob};
 use gpui_kit::*;
 
 impl OxiApp {

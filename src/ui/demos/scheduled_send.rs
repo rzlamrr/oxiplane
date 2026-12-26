@@ -38,8 +38,7 @@ impl OxiApp {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         session.open_chat(ChatId(CHAT));
         let now = oxi::local_time::now_unix();
         let scheduled = format!(

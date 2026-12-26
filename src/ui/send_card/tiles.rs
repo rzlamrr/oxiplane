@@ -177,9 +177,7 @@ impl OxiApp {
             || reads.sound.is_reading(&attachment.path)
             || reads.previews.is_reading(&attachment.path);
         let picture = match attachment.kind {
-            AttachmentKind::Photo
-                if !oxi::composer::photo_needs_jpeg(attachment.photo_file()) =>
-            {
+            AttachmentKind::Photo if !oxi::composer::photo_needs_jpeg(attachment.photo_file()) => {
                 Some(attachment.photo_file().to_path_buf())
             }
             // A chosen cover is what the chat will show, so the tile shows it.

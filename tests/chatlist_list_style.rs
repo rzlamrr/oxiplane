@@ -20,9 +20,7 @@ use oxi::chatlist_style::{
 use oxi::density::{COMPACT, Density, STANDARD};
 use oxi::diagnostics::{DiagnosticSink, MemorySink};
 use oxi::ids::AccountKey;
-use oxi::settings::{
-    AccountPaths, AppearancePrefs, load_appearance_prefs, save_appearance_prefs,
-};
+use oxi::settings::{AccountPaths, AppearancePrefs, load_appearance_prefs, save_appearance_prefs};
 use oxi::state::Session;
 use oxi::telegram::client::copy_and_parse;
 use oxi::telegram::envelope::MessageContent;
@@ -43,10 +41,8 @@ fn apply(session: &mut Session, seq: &AtomicU64, sink: &Arc<MemorySink>, json: &
 }
 
 fn prefs_dir(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!(
-        "oxi-chatlist-style-{name}-{}",
-        std::process::id()
-    ));
+    let dir =
+        std::env::temp_dir().join(format!("oxi-chatlist-style-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     dir
 }

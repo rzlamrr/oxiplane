@@ -101,11 +101,7 @@ pub(crate) struct PaidMessagesUi {
 /// A send held for the paid confirmation is discarded in the old client's
 /// sender (`cancel_paid_confirm`): it is the old account's message.
 impl crate::ui::on_screen::Farewell for PaidMessagesUi {
-    fn farewell(
-        app: &mut OxiApp,
-        _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<OxiApp>,
-    ) {
+    fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         app.cancel_paid_confirm(cx);
     }
 }

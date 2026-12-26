@@ -776,10 +776,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::CallSwap, |this, _, cx| {
-                this.decline_swap_call(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::CallSwap, |this, _, cx| {
+            this.decline_swap_call(cx);
+        });
         app.update(cx, |this, cx| {
             let Some((title, caller)) = this.swap_call_text() else {
                 return dialog

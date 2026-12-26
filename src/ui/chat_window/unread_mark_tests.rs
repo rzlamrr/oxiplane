@@ -227,10 +227,8 @@ fn attached_files_hold_the_marked_chat(cx: &mut TestAppContext) {
     let photo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("docs/screenshots/fixtures/demo-thumb.png");
     h.app.update(cx, |app, cx| {
-        let attachment = oxi::composer::ComposerAttachment::pick(
-            &photo,
-            oxi::composer::AttachmentKind::Photo,
-        );
+        let attachment =
+            oxi::composer::ComposerAttachment::pick(&photo, oxi::composer::AttachmentKind::Photo);
         app.seed_demo_attachments(attachment.into_iter().collect());
         cx.notify();
     });

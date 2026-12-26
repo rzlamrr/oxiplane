@@ -19,12 +19,12 @@ mod arrival;
 mod log_out;
 mod nav;
 mod notifications;
-#[path = "oxi.rs"]
-mod oxi_settings;
 mod oxi_filters;
 mod oxi_look;
 mod oxi_message_tools;
 mod oxi_options;
+#[path = "oxi.rs"]
+mod oxi_settings;
 mod pages;
 mod privacy;
 pub(in crate::ui) mod rows;
@@ -437,16 +437,17 @@ crate::ui::screenshot_demo::register_demos![
                     (2, "Family", "Love"),
                     (3, "News", "Channels"),
                 ] {
-                    session.chat_list.chat_folders.push(
-                        oxi::telegram::envelope::ChatFolderInfo {
+                    session
+                        .chat_list
+                        .chat_folders
+                        .push(oxi::telegram::envelope::ChatFolderInfo {
                             id,
                             name: name.into(),
                             icon_name: icon.into(),
                             color_id: -1,
                             is_shareable: false,
                             has_my_invite_links: false,
-                        },
-                    );
+                        });
                 }
             }
             app.demo_settings(Page::Folders, cx)
@@ -526,8 +527,7 @@ impl OxiApp {
     /// Screenshot demo: a long blocked-users list with the next page on its
     /// way (`ui/scroll_load.rs`).
     fn demo_blocked_users(&mut self) {
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         let Some(session) = self.demo_session.as_mut() else {
             return;
         };

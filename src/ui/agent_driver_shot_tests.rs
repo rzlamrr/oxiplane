@@ -40,11 +40,7 @@ fn drive_shot(
     ticket.give_up()
 }
 
-fn take(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-    options: ShotOptions,
-) -> (UiTree, Shot) {
+fn take(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, options: ShotOptions) -> (UiTree, Shot) {
     match drive_shot(app, vcx, UiCommand::ReadTree, options) {
         Ok(UiReply::Shot { tree, shot }) => (tree, shot),
         other => panic!("expected a screenshot, got {other:?}"),

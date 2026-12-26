@@ -187,8 +187,7 @@ impl OxiApp {
         self.demo_ui
             .seq
             .fetch_max(session.last_seq, std::sync::atomic::Ordering::Relaxed);
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         let owned = oxi::telegram::client::copy_and_parse(&answer, &self.demo_ui.seq, &sink)?;
         session.apply(owned);
         Some(request)

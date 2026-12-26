@@ -285,10 +285,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::Ownership, |this, _, cx| {
-                this.close_ownership_dialog(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Ownership, |this, _, cx| {
+            this.close_ownership_dialog(cx);
+        });
         app.update(cx, |this, cx| {
             let dialog = dialog.overlay(true);
             let Some((chat_id, stage, password_input)) = this

@@ -540,10 +540,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::BlockBar, |this, _, cx| {
-                this.close_block_bar_dialog(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::BlockBar, |this, _, cx| {
+            this.close_block_bar_dialog(cx);
+        });
         app.update(cx, |this, cx| {
             let dialog = dialog.overlay(true);
             let Some(state) = this.dialogs.block_bar_dialog.as_ref() else {

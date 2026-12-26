@@ -180,9 +180,6 @@ fn off_hides_the_chat_menu_entry_and_search(cx: &mut TestAppContext) {
     access::set_enabled(true);
     let on = hits(&app, vcx);
     assert!(on.contains(&"agent_access"), "{on:?}");
-    assert!(
-        !on.contains(&oxi::settings_catalog::AGENT_SWITCH),
-        "{on:?}"
-    );
+    assert!(!on.contains(&oxi::settings_catalog::AGENT_SWITCH), "{on:?}");
     access::set_enabled(false);
 }

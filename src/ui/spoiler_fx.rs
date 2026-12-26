@@ -557,10 +557,7 @@ pub(super) fn reveal_fade(key: RevealKey) -> Option<f32> {
 }
 
 /// The reveal key of a message's media spoiler (photo, video or GIF).
-pub(super) fn media_key(
-    chat_id: oxi::ids::ChatId,
-    message_id: oxi::ids::MessageId,
-) -> RevealKey {
+pub(super) fn media_key(chat_id: oxi::ids::ChatId, message_id: oxi::ids::MessageId) -> RevealKey {
     (chat_id.0, message_id.0 as u64, u64::MAX, false)
 }
 

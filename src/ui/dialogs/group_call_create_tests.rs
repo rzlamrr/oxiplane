@@ -49,8 +49,8 @@ fn open(cx: &mut TestAppContext, kind: &'static str) -> (Entity<OxiApp>, VisualT
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(1100.), px(800.)), move |window, cx| {
-        let view = cx
-            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
+        let view =
+            cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(kind))));
         *slot_in.borrow_mut() = Some(view.clone());
         let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)
@@ -114,10 +114,7 @@ fn flow_open(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> bool {
 }
 
 /// The join recorded for the channel's new call, and who it joins as.
-fn join_noted(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-) -> Option<Option<MessageSender>> {
+fn join_noted(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Option<Option<MessageSender>> {
     app.read_with(vcx, |app, _| match app.group_call_screen.stream_wish() {
         Some((StreamJoinIntent::Created { chat, join_as }, _)) if chat == CHANNEL => Some(join_as),
         _ => None,
@@ -624,9 +621,9 @@ fn a_second_create_waits_for_the_first_one_in_flight(cx: &mut TestAppContext) {
             .as_mut()
             .map(|session| {
                 session.request(
-                    oxi::state::RequestPurpose::Calls(
-                        oxi::state::CallsPurpose::CreateVideoChat { chat_id: CHANNEL },
-                    ),
+                    oxi::state::RequestPurpose::Calls(oxi::state::CallsPurpose::CreateVideoChat {
+                        chat_id: CHANNEL,
+                    }),
                     None,
                 )
             })

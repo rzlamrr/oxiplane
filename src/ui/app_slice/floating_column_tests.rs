@@ -113,9 +113,8 @@ fn assert_rows_in_column(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, colu
             app.history.hit_rows.borrow().clone(),
         )
     });
-    let laid = oxi::bubble_layout::HistoryWidth::new(
-        crate::ui::chat_wide_ui::history_pane_width(column),
-    );
+    let laid =
+        oxi::bubble_layout::HistoryWidth::new(crate::ui::chat_wide_ui::history_pane_width(column));
     assert_eq!(width, laid, "bubbles are laid out for the column");
     assert!(!rows.is_empty(), "rows painted");
     for (ix, row) in rows {

@@ -238,11 +238,7 @@ fn open_own_clock_window(vcx: &mut VisualTestContext) -> AnyWindowHandle {
 /// Open a kit dialog in `window` that asks the app for ticks while it is
 /// built, as the AI style preview does while its examples load. The kit
 /// builds it after the chat window's view has put back the state it found.
-fn open_ticking_dialog(
-    app: &Entity<OxiApp>,
-    window: AnyWindowHandle,
-    vcx: &mut VisualTestContext,
-) {
+fn open_ticking_dialog(app: &Entity<OxiApp>, window: AnyWindowHandle, vcx: &mut VisualTestContext) {
     let app = app.clone();
     vcx.update_window(window, |_, window, cx| {
         window.open_dialog(cx, move |dialog, _, cx| {

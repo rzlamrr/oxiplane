@@ -19,9 +19,7 @@ use gpui_kit::*;
 use oxi::clock::Instant;
 use oxi::ids::AccountKey;
 use oxi::lang::{keys, tr, tr_with};
-use oxi::passcode::{
-    self, AUTOLOCK_PRESETS, IdleTracker, MasterKey, PasscodeError, global_unlock,
-};
+use oxi::passcode::{self, AUTOLOCK_PRESETS, IdleTracker, MasterKey, PasscodeError, global_unlock};
 use oxi::platform::{MemorySecretStore, SecretStore, os_secret_store};
 use oxi::settings::{list_accounts, safe_app_root};
 use stages::LockState;

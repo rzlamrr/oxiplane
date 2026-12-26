@@ -133,10 +133,7 @@ impl OxiApp {
     ) -> Option<AnyElement> {
         let state = self.edit_box_signatures(rows)?;
         let set = |next: Signatures| {
-            move |this: &mut OxiApp,
-                  _: &ClickEvent,
-                  _: &mut Window,
-                  cx: &mut Context<OxiApp>| {
+            move |this: &mut OxiApp, _: &ClickEvent, _: &mut Window, cx: &mut Context<OxiApp>| {
                 if let Some(edit) = this.group_edit_box_mut() {
                     edit.signatures = Some(next);
                 }

@@ -107,8 +107,7 @@ pub fn strip_external_links(text: &str, entities: &[TextEntity]) -> Vec<TextEnti
 mod tests {
     use super::*;
 
-    const TEXT: &str =
-        "Docs https://example.com/a and https://t.me/oxi, @oxi_app #news me@x.org";
+    const TEXT: &str = "Docs https://example.com/a and https://t.me/oxi, @oxi_app #news me@x.org";
 
     fn answer(text: &str, spans: &[(&str, &str)]) -> String {
         let entities: Vec<String> = spans
@@ -216,7 +215,7 @@ mod tests {
                 },
                 TextEntity {
                     utf8_start: 20,
-                    utf8_end: 30,
+                    utf8_end: 28,
                     kind: TextEntityKind::Url,
                 },
                 TextEntity {

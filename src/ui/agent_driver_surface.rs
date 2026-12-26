@@ -13,7 +13,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::agent_state::{active_account, is_secret_chat_id};
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use super::esc_stack::ESC_LAYERS;
 use super::first_run_state::FirstRun;
 use super::on_screen::ScreenEpoch;

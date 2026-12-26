@@ -195,11 +195,7 @@ fn demo_add(session: &mut Session, add: &str) {
             oxi::ids::MessageId(CHIPS_MESSAGE + 1),
             oxi::state::ReactionChoice::CustomEmoji(CHIPS_CUSTOM_ID),
         ),
-        _ => art.added(
-            chat,
-            counts,
-            oxi::state::ReactionChoice::Emoji("👍".into()),
-        ),
+        _ => art.added(chat, counts, oxi::state::ReactionChoice::Emoji("👍".into())),
     }
 }
 
@@ -218,8 +214,7 @@ impl OxiApp {
             self.set_appearance(cx, |a| {
                 if glass {
                     a.material = oxi::glass::Material::Glass;
-                    a.glassiness =
-                        oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
+                    a.glassiness = oxi::glass::GlassCoverage::Notch(oxi::glass::Glassiness::Full);
                 }
                 if compact {
                     a.density = oxi::density::Density::Compact;
@@ -234,8 +229,7 @@ impl OxiApp {
             return;
         };
         self.demo_ui.seq.store(session.last_seq, Ordering::SeqCst);
-        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
-            self.demo_ui.sink.clone();
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
         let seq = &self.demo_ui.seq;
         let apply = |session: &mut Session, json: String| {
             if let Some(owned) = copy_and_parse(&json, seq, &sink) {

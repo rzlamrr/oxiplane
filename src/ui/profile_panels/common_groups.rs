@@ -110,16 +110,17 @@ impl OxiApp {
         let query = search
             .map(|search| search.input.read(cx).value().to_string())
             .unwrap_or_default();
-        let rows: Vec<AnyElement> =
-            ids.iter()
-                .filter(|id| {
-                    query.trim().is_empty()
-                        || session.chats.get(id).is_some_and(|chat| {
-                            oxi::lang::search::matches(&query, &[&chat.title])
-                        })
-                })
-                .filter_map(|id| self.profile_chat_row("info-common-group", *id, cx))
-                .collect();
+        let rows: Vec<AnyElement> = ids
+            .iter()
+            .filter(|id| {
+                query.trim().is_empty()
+                    || session
+                        .chats
+                        .get(id)
+                        .is_some_and(|chat| oxi::lang::search::matches(&query, &[&chat.title]))
+            })
+            .filter_map(|id| self.profile_chat_row("info-common-group", *id, cx))
+            .collect();
         let empty_search = rows.is_empty() && !query.trim().is_empty();
         let more = (more_page != MorePage::Exhausted).then(|| {
             if more_page.loading() {

@@ -19,24 +19,24 @@ if (MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 endif()
 
-set(QUILL_CALLS_DEPS "" CACHE PATH "Prefix with tg_owt, Opus, libvpx, OpenH264, libjpeg and rnnoise")
-set(QUILL_CALLS_TGCALLS "" CACHE PATH "tgcalls checkout")
-set(QUILL_CALLS_FFMPEG "" CACHE PATH "FFmpeg prefix (scripts/build-ffmpeg.sh)")
-set(QUILL_CALLS_OPENSSL_INCLUDE "" CACHE PATH "OpenSSL 3 include directory")
-set(QUILL_CALLS_FFMPEG_LIB "${QUILL_CALLS_FFMPEG}/lib" CACHE PATH
+set(OXI_CALLS_DEPS "" CACHE PATH "Prefix with tg_owt, Opus, libvpx, OpenH264, libjpeg and rnnoise")
+set(OXI_CALLS_TGCALLS "" CACHE PATH "tgcalls checkout")
+set(OXI_CALLS_FFMPEG "" CACHE PATH "FFmpeg prefix (scripts/build-ffmpeg.sh)")
+set(OXI_CALLS_OPENSSL_INCLUDE "" CACHE PATH "OpenSSL 3 include directory")
+set(OXI_CALLS_FFMPEG_LIB "${OXI_CALLS_FFMPEG}/lib" CACHE PATH
     "FFmpeg's link libraries (on Windows, MSVC import libraries for the MinGW-built DLLs)")
-foreach (var QUILL_CALLS_DEPS QUILL_CALLS_TGCALLS QUILL_CALLS_FFMPEG QUILL_CALLS_OPENSSL_INCLUDE)
+foreach (var OXI_CALLS_DEPS OXI_CALLS_TGCALLS OXI_CALLS_FFMPEG OXI_CALLS_OPENSSL_INCLUDE)
     if ("${${var}}" STREQUAL "")
         message(FATAL_ERROR "${var} is required; run scripts/build-tgcalls.sh")
     endif()
 endforeach()
 
-find_package(tg_owt REQUIRED PATHS ${QUILL_CALLS_DEPS} NO_DEFAULT_PATH)
+find_package(tg_owt REQUIRED PATHS ${OXI_CALLS_DEPS} NO_DEFAULT_PATH)
 if (WIN32)
     # Static OpenSSL and zlib, which the build script puts in the prefix
     # (Telegram Desktop links both statically on Windows too).
-    set(qc_openssl ${QUILL_CALLS_DEPS}/lib/libssl.lib ${QUILL_CALLS_DEPS}/lib/libcrypto.lib)
-    set(qc_zlib ${QUILL_CALLS_DEPS}/lib/zlib.lib)
+    set(qc_openssl ${OXI_CALLS_DEPS}/lib/libssl.lib ${OXI_CALLS_DEPS}/lib/libcrypto.lib)
+    set(qc_zlib ${OXI_CALLS_DEPS}/lib/zlib.lib)
 else()
     find_package(OpenSSL 3 REQUIRED)
     find_package(ZLIB REQUIRED)
@@ -44,7 +44,7 @@ else()
     set(qc_zlib ZLIB::ZLIB)
 endif()
 
-set(tgcalls_loc ${QUILL_CALLS_TGCALLS}/tgcalls)
+set(tgcalls_loc ${OXI_CALLS_TGCALLS}/tgcalls)
 
 set(tgcalls_sources
     Instance.cpp
@@ -174,12 +174,12 @@ target_include_directories(quill_calls
 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 PRIVATE
-    ${QUILL_CALLS_TGCALLS}
+    ${OXI_CALLS_TGCALLS}
     ${tgcalls_loc}
-    ${QUILL_CALLS_DEPS}/include
-    ${QUILL_CALLS_DEPS}/include/opus
-    ${QUILL_CALLS_FFMPEG}/include
-    ${QUILL_CALLS_OPENSSL_INCLUDE}
+    ${OXI_CALLS_DEPS}/include
+    ${OXI_CALLS_DEPS}/include/opus
+    ${OXI_CALLS_FFMPEG}/include
+    ${OXI_CALLS_OPENSSL_INCLUDE}
 )
 
 target_compile_definitions(quill_calls
@@ -229,17 +229,17 @@ else()
     )
 endif()
 
-find_library(FFMPEG_AVCODEC avcodec PATHS ${QUILL_CALLS_FFMPEG_LIB} NO_DEFAULT_PATH REQUIRED)
-find_library(FFMPEG_AVFORMAT avformat PATHS ${QUILL_CALLS_FFMPEG_LIB} NO_DEFAULT_PATH REQUIRED)
-find_library(FFMPEG_AVUTIL avutil PATHS ${QUILL_CALLS_FFMPEG_LIB} NO_DEFAULT_PATH REQUIRED)
-find_library(FFMPEG_SWRESAMPLE swresample PATHS ${QUILL_CALLS_FFMPEG_LIB} NO_DEFAULT_PATH REQUIRED)
-find_library(FFMPEG_SWSCALE swscale PATHS ${QUILL_CALLS_FFMPEG_LIB} NO_DEFAULT_PATH REQUIRED)
+find_library(FFMPEG_AVCODEC avcodec PATHS ${OXI_CALLS_FFMPEG_LIB} NO_DEFAULT_PATH REQUIRED)
+find_library(FFMPEG_AVFORMAT avformat PATHS ${OXI_CALLS_FFMPEG_LIB} NO_DEFAULT_PATH REQUIRED)
+find_library(FFMPEG_AVUTIL avutil PATHS ${OXI_CALLS_FFMPEG_LIB} NO_DEFAULT_PATH REQUIRED)
+find_library(FFMPEG_SWRESAMPLE swresample PATHS ${OXI_CALLS_FFMPEG_LIB} NO_DEFAULT_PATH REQUIRED)
+find_library(FFMPEG_SWSCALE swscale PATHS ${OXI_CALLS_FFMPEG_LIB} NO_DEFAULT_PATH REQUIRED)
 
 # The codecs the build script installs: libNAME.a, or NAME.lib with MSVC.
 set(qc_codecs "")
 foreach (name opus dav1d vpx openh264 jpeg rnnoise)
     list(APPEND qc_codecs
-        ${QUILL_CALLS_DEPS}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${name}${CMAKE_STATIC_LIBRARY_SUFFIX})
+        ${OXI_CALLS_DEPS}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${name}${CMAKE_STATIC_LIBRARY_SUFFIX})
 endforeach()
 
 target_link_libraries(quill_calls

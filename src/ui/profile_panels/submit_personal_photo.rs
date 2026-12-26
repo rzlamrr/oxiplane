@@ -202,8 +202,7 @@ impl OxiApp {
             Ok(None)
         } else {
             let field = |input: &Entity<TextareaState>| input.read(cx).value().to_string();
-            let year_now =
-                oxi::local_time::civil_local(oxi::local_time::now_unix()).year as i32;
+            let year_now = oxi::local_time::civil_local(oxi::local_time::now_unix()).year as i32;
             parse_birthday(
                 &field(&dialog.day_input),
                 &field(&dialog.month_input),

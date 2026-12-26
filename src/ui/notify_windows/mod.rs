@@ -29,7 +29,6 @@ mod view;
 use super::app::OxiApp;
 use gpui_kit::*;
 use hold::{Clock, Hold};
-use popup::{Anim, Pending, Popup, PopupWindow, Shown, Stage};
 use oxi::clock::Instant;
 use oxi::ids::{AccountKey, ChatId};
 use oxi::notify::custom::{
@@ -37,6 +36,7 @@ use oxi::notify::custom::{
     NotifyPlatform, NotifyQueue, Rect, ScreenCorner, WAIT_LONG_HIDE_MS, WIDTH,
 };
 use oxi::notify::{NotificationAction, OsNotification};
+use popup::{Anim, Pending, Popup, PopupWindow, Shown, Stage};
 use std::path::PathBuf;
 use std::time::Duration;
 pub(in crate::ui) use view::NotifyView;

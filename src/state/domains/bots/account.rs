@@ -469,17 +469,19 @@ pub enum BotAccount {
     Person,
     /// The bot's whose chats these are. They count only while the account
     /// is signed in as that bot (`Session::bot_seen`).
-    Bot(BotSeen),
+    Bot(Box<BotSeen>),
 }
 
 impl BotAccount {
     /// A new client's account, from the chats [`load_bot_chats`] read.
     pub(crate) fn restored(chats: Option<BotChats>) -> Self {
-        chats.map_or(Self::Person, |chats| Self::Bot(BotSeen::restored(chats)))
+        chats.map_or(Self::Person, |chats| {
+            Self::Bot(Box::new(BotSeen::restored(chats)))
+        })
     }
 
     pub(crate) fn bot(user_id: i64) -> Self {
-        Self::Bot(BotSeen::new(user_id))
+        Self::Bot(Box::new(BotSeen::new(user_id)))
     }
 
     pub(crate) fn seen(&self, me: Option<i64>) -> Option<&BotSeen> {

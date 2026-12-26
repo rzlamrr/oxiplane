@@ -330,10 +330,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::PeerColor, |this, _, cx| {
-                this.close_peer_color_dialog(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::PeerColor, |this, _, cx| {
+            this.close_peer_color_dialog(cx);
+        });
         app.update(cx, |this, cx| {
             let dialog = dialog
                 .overlay(true)

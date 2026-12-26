@@ -850,8 +850,7 @@ pub(crate) fn apply_ready_privacy(session: &mut Session, sink: &Arc<MemorySink>,
         .chat_list
         .suggestions
         .add_action(oxi::chatlist_suggestions::ACTION_PASSWORD);
-    session.settings.privacy_data.inactive_session_ttl =
-        oxi::state::saves::Optimistic::Ready(180);
+    session.settings.privacy_data.inactive_session_ttl = oxi::state::saves::Optimistic::Ready(180);
     session.settings.read_date = oxi::state::ReadDate::Known(true);
     // box-host: demo
     session.chat_list.edit_archive_settings(Some(

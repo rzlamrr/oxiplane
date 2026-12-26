@@ -534,11 +534,11 @@ mod onboarding;
 mod os_menus;
 mod os_open;
 mod ownership;
-#[path = "oxi.rs"]
-mod oxi_settings;
 mod oxi_filters;
 mod oxi_filters_demo;
 mod oxi_look;
+#[path = "oxi.rs"]
+mod oxi_settings;
 mod paid_messages_channel;
 mod paid_messages_privacy;
 mod paid_messages_send;

@@ -105,7 +105,7 @@ fn self_and_public_peers_are_eligible() {
 #[test]
 fn username_label_is_uppercase_with_at() {
     assert_eq!(username_label("durov"), "@DUROV");
-    assert_eq!(username_label("@Oxiplane_App"), "@OXI_APP");
+    assert_eq!(username_label("@Oxiplane_App"), "@OXIPLANE_APP");
 }
 
 #[test]

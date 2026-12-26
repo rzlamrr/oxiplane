@@ -113,8 +113,8 @@ impl ChatDefaults {
     fn from_palette(palette: &Palette) -> Self {
         let out = palette.rgb(PaletteKey::MsgOutBg);
         let fg = palette.rgb(PaletteKey::WindowFg);
-        let text_rgb = (oxi::theme_colorize::contrast(fg, out) >= oxi::theme_colorize::WCAG_AA)
-            .then_some(fg);
+        let text_rgb =
+            (oxi::theme_colorize::contrast(fg, out) >= oxi::theme_colorize::WCAG_AA).then_some(fg);
         Self {
             settings: ThemeSettings {
                 accent_color: palette.rgb(PaletteKey::WindowBgActive),

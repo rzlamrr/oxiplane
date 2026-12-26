@@ -183,16 +183,14 @@ impl OxiApp {
             (3, "News", "Channels"),
         ]
         .into_iter()
-        .map(
-            |(id, name, icon)| oxi::telegram::envelope::ChatFolderInfo {
-                id,
-                name: name.into(),
-                icon_name: icon.into(),
-                color_id: -1,
-                is_shareable: false,
-                has_my_invite_links: false,
-            },
-        )
+        .map(|(id, name, icon)| oxi::telegram::envelope::ChatFolderInfo {
+            id,
+            name: name.into(),
+            icon_name: icon.into(),
+            color_id: -1,
+            is_shareable: false,
+            has_my_invite_links: false,
+        })
         .collect();
         session.chat_list.main_list_position = position;
         if std::env::var_os("OXI_DEMO_FOLDER_ICONS").is_some() {

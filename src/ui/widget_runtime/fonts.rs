@@ -39,9 +39,7 @@ fn system() -> &'static Mutex<System> {
         let mut fonts = FontSystem::new();
         // docs/decisions/windows-flags.md.
         #[cfg(target_os = "windows")]
-        fonts
-            .db_mut()
-            .load_font_data(oxi_flag_font::FONT.to_vec());
+        fonts.db_mut().load_font_data(oxi_flag_font::FONT.to_vec());
         // The generic families as each OS's own interface text, as browsers
         // pick them; fontdb's defaults (Arial, Times New Roman) otherwise.
         let sans = first_present(&fonts, oxi::message_widget::SANS_FONTS);

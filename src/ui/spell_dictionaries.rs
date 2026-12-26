@@ -179,8 +179,7 @@ impl OxiApp {
             )));
             return;
         }
-        let (Some(dir), Some(entry)) =
-            (Self::dictionaries_dir(), oxi::spell_catalog::entry(code))
+        let (Some(dir), Some(entry)) = (Self::dictionaries_dir(), oxi::spell_catalog::entry(code))
         else {
             return;
         };

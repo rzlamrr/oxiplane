@@ -921,10 +921,7 @@ fn a_rendering_photo_owns_its_job() {
         }
     }
     let job = |flag: &Arc<AtomicBool>| {
-        oxi::composer::RenderJob::new(
-            oxi::composer::RenderToken::new(),
-            Cancelled(flag.clone()),
-        )
+        oxi::composer::RenderJob::new(oxi::composer::RenderToken::new(), Cancelled(flag.clone()))
     };
     let removed = Arc::new(AtomicBool::new(false));
     let mut send = PendingSend::default();

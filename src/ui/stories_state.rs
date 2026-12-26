@@ -392,11 +392,7 @@ pub(crate) struct StoryUi {
 /// The story viewer's `closeStory` and a live story's leave go to the old
 /// client (`leave_live_story_for_switch`).
 impl super::on_screen::Farewell for StoryUi {
-    fn farewell(
-        app: &mut OxiApp,
-        _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<OxiApp>,
-    ) {
+    fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         app.leave_live_story_for_switch(cx);
     }
 }

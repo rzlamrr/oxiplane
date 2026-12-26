@@ -109,8 +109,7 @@ int main(int argc, char **argv) {{
 }
 
 fn scratch(tag: &str) -> PathBuf {
-    let root =
-        std::env::temp_dir().join(format!("oxi-macos-update-{tag}-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("oxi-macos-update-{tag}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
     fs::canonicalize(root).unwrap()
@@ -268,10 +267,7 @@ fn the_bundle_is_found_from_its_executable() {
     assert_eq!(bundle_of(&exe), None, "no Info.plist yet");
     fs::write(bundle.join("Contents/Info.plist"), b"<plist/>").unwrap();
     assert_eq!(bundle_of(&exe), Some(bundle.clone()));
-    assert_eq!(
-        bundle_of(&bundle.join("Contents/MacOS/oxi-webview")),
-        None
-    );
+    assert_eq!(bundle_of(&bundle.join("Contents/MacOS/oxi-webview")), None);
     assert_eq!(bundle_of(&root.join("oxi")), None);
     assert!(!read_only_volume(&root));
     assert_eq!(check_location(&exe, &bundle), Ok(()));

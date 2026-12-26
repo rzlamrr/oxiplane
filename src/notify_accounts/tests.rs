@@ -24,10 +24,8 @@ struct Background {
 
 impl Background {
     fn new(tag: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!(
-            "oxi-notify-accounts-{tag}-{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("oxi-notify-accounts-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let key = AccountKey::new("account-1").unwrap();

@@ -16,8 +16,7 @@ impl OxiApp {
         if oxi::notify::current_backend() == oxi::notify::NotifyBackend::Native {
             let account = account.0.as_str();
             cx.show_system_notification(SystemNotification {
-                tag: oxi::notify_call::call_notification_tag(account, notification.call_id)
-                    .into(),
+                tag: oxi::notify_call::call_notification_tag(account, notification.call_id).into(),
                 title: notification.title.clone().into(),
                 body: notification.body.clone().into(),
                 actions: oxi::notify_call::call_buttons(&notification)

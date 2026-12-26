@@ -5,7 +5,7 @@ use super::actions::{
     FormatBlockQuote, FormatBold, FormatClear, FormatItalic, FormatMonospace, FormatSpoiler,
     FormatStrikethrough, FormatUnderline,
 };
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use super::demo::demo_media_allowlist;
 use super::nested_click::SwallowPress;
 use super::scheduled::ScheduleTarget;

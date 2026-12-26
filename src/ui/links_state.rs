@@ -168,11 +168,7 @@ pub(crate) struct LinkUi {
 /// (`settings.language_link`), which goes to the background with the
 /// account: without a close it would come back on switch-back.
 impl crate::ui::on_screen::Farewell for LinkUi {
-    fn farewell(
-        app: &mut OxiApp,
-        _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<OxiApp>,
-    ) {
+    fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         if app
             .session()
             .is_some_and(|session| session.settings.language_link.is_some())

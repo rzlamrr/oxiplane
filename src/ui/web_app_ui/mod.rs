@@ -25,7 +25,6 @@ use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use popups::{PopupId, PopupOwner, PopupPurpose, Shown};
 use oxi::deep_link_types::is_telegram_link;
 use oxi::ids::ChatId;
 use oxi::lang::{keys, tr, tr_with};
@@ -42,6 +41,7 @@ use oxi_webview_protocol::{
     BottomButton, HelperEvent, HostCommand, MenuItem, Popup, PopupButton, ShellEvent, decode,
     encode,
 };
+use popups::{PopupId, PopupOwner, PopupPurpose, Shown};
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::process::{Child, Command, Stdio};
@@ -163,11 +163,7 @@ pub(super) struct MiniAppWindow {
 /// not yet shown is closed; the boxes' waits and the 30 ms poll go with
 /// the value.
 impl crate::ui::on_screen::Farewell for MiniApps {
-    fn farewell(
-        app: &mut OxiApp,
-        _: &mut gpui_kit::Window,
-        cx: &mut gpui_kit::Context<OxiApp>,
-    ) {
+    fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         app.close_mini_app_window(cx);
         if let Some(live) = app.live.as_mut() {
             live.driver.forget_web_app_launches();

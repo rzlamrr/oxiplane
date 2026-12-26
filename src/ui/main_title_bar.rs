@@ -4,7 +4,7 @@
 #![deny(clippy::indexing_slicing)]
 #![cfg_attr(target_arch = "wasm32", allow(dead_code))]
 
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use super::window_frame::FrameTitleBar;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants};

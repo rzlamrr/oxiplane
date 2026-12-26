@@ -783,13 +783,10 @@ impl OxiApp {
                 .and_then(|history| history.messages.get_mut(&message_id.0))
                 && let MessageContent::Poll(content) = &mut message.content
             {
-                content
-                    .poll
-                    .options
-                    .push(oxi::telegram::PollOption::plain(
-                        format!("added-{}", content.poll.options.len()),
-                        text,
-                    ));
+                content.poll.options.push(oxi::telegram::PollOption::plain(
+                    format!("added-{}", content.poll.options.len()),
+                    text,
+                ));
             }
             self.message_ui.poll_add_option = None;
             self.set_note(StatusNote::silent(tr(keys::Q_MEDIA_OPTION_ADDED_DEMO)));

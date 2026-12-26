@@ -62,10 +62,7 @@ impl AudioEngine {
 
     pub(in crate::ui) fn set_simulation(&mut self, _simulation: Option<Simulation>) {}
 
-    pub(in crate::ui) fn set_sim_time(
-        &mut self,
-        _now: impl Fn() -> oxi::clock::Instant + 'static,
-    ) {
+    pub(in crate::ui) fn set_sim_time(&mut self, _now: impl Fn() -> oxi::clock::Instant + 'static) {
     }
 
     pub(in crate::ui) fn set_on_built(&mut self, _wake: fn()) {}

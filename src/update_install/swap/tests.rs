@@ -44,10 +44,7 @@ fn swap_dir_replaces_every_file_and_keeps_the_backup_until_the_next_start() {
     for (tag, strategy) in STRATEGIES {
         let root = scratch(&format!("dir-ok-{tag}"));
         let (install, staged, backup) = (root.join("oxi"), root.join("new"), root.join("bak"));
-        tree(
-            &install,
-            &[("oxi", "old"), ("lib/libtdjson.so", "old-td")],
-        );
+        tree(&install, &[("oxi", "old"), ("lib/libtdjson.so", "old-td")]);
         tree(&staged, &[("oxi", "new"), ("lib/libtdjson.so", "new-td")]);
         swap_dir_with(&install, &staged, &backup, || Ok(()), strategy).unwrap();
         assert_eq!(read(&install.join("oxi")), "new", "{tag}");
@@ -68,12 +65,8 @@ fn swap_dir_restores_the_old_install_when_launch_fails() {
         let root = scratch(&format!("dir-launch-{tag}"));
         // A dotted name: the failed tree must not be named by replacing an
         // "extension" (oxi-0.5 -> oxi-0.update-failed).
-        let (install, staged, backup) =
-            (root.join("oxi-0.5"), root.join("new"), root.join("bak"));
-        tree(
-            &install,
-            &[("oxi", "old"), ("lib/libtdjson.so", "old-td")],
-        );
+        let (install, staged, backup) = (root.join("oxi-0.5"), root.join("new"), root.join("bak"));
+        tree(&install, &[("oxi", "old"), ("lib/libtdjson.so", "old-td")]);
         tree(&staged, &[("oxi", "new"), ("lib/libtdjson.so", "new-td")]);
         // Someone else's directory with that mangled name is never touched.
         tree(&root.join("oxi-0.update-failed"), &[("keep", "me")]);
@@ -88,11 +81,7 @@ fn swap_dir_restores_the_old_install_when_launch_fails() {
         assert_eq!(read(&install.join("oxi")), "old", "{tag}");
         assert_eq!(read(&install.join("lib/libtdjson.so")), "old-td", "{tag}");
         // No backup, staged or failed tree is left beside it.
-        assert_eq!(
-            names(&root),
-            ["oxi-0.5", "oxi-0.update-failed"],
-            "{tag}"
-        );
+        assert_eq!(names(&root), ["oxi-0.5", "oxi-0.update-failed"], "{tag}");
         fs::remove_dir_all(root).unwrap();
     }
 }

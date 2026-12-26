@@ -134,8 +134,7 @@ impl OxiApp {
                             secret_chat_id: 11,
                             user_id: UserId(11),
                         };
-                        chat.secret_state =
-                            Some(oxi::telegram::envelope::SecretChatState::Closed);
+                        chat.secret_state = Some(oxi::telegram::envelope::SecretChatState::Closed);
                         chat.title = "Alice Park".into();
                         chat.can_be_deleted_only_for_self = true;
                         chat.can_be_deleted_for_all_users = false;

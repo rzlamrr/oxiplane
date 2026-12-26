@@ -26,11 +26,7 @@ fn a_send_error_later_in_the_ingest_keeps_the_captured_answer() {
     let result = driver.ingest(copy_and_parse(&json, &seq, &sink).expect("parse"));
     assert!(result.is_err(), "the later send really failed");
     assert_eq!(
-        driver
-            .session
-            .users_state
-            .username_check
-            .verdict_for("oxi"),
+        driver.session.users_state.username_check.verdict_for("oxi"),
         Some(UsernameCheckResult::Available),
         "the verdict is stashed before the failing step"
     );

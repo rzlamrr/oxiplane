@@ -49,9 +49,7 @@ use gpui_kit::*;
 use oxi::clock::Instant;
 use oxi::lang::{keys, tr};
 use oxi::media_viewer::pip::layout::{OverState, PipKey, PressAction, Presses, pip_key};
-use oxi::media_viewer::pip::panel::{
-    PipRect, PipSize, Placement, RectPart, Sides, count_position,
-};
+use oxi::media_viewer::pip::panel::{PipRect, PipSize, Placement, RectPart, Sides, count_position};
 use std::rc::Rc;
 
 /// What the window tells its owner. Each runs after the window's own

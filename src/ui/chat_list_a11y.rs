@@ -2,7 +2,7 @@
 //! row actions, and anchored row context menus.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use super::chat_list_keys::{ListRow, ListViewFocus, Scope, list_rows};
 use super::chat_list_state::SidebarTab;
 use super::communities::RowMenu;

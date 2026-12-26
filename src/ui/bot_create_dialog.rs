@@ -351,10 +351,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::BotCreate, |this, _, cx| {
-                this.close_bot_create(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::BotCreate, |this, _, cx| {
+            this.close_bot_create(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(state) = this.dialogs.bot_create_dialog.as_ref() else {
                 return dialog.on_close(on_close);

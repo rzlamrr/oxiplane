@@ -161,9 +161,7 @@ fn classic_folder_switch_springs_underline_on_animation_layer(cx: &mut TestAppCo
     use oxi::layout_style::LayoutStyle;
 
     let _prefs = own_appearance_prefs("oxi-classic-folder-switch");
-    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir(
-        "oxi-classic-folder-switch",
-    ));
+    oxi::settings::use_isolated_app_root(oxi::scratch::process_dir("oxi-classic-folder-switch"));
     cx.update(gpui_kit::init);
     cx.update(|cx| cx.set_reduce_motion(false));
     cx.update(bind_keys);

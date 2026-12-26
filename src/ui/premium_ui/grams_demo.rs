@@ -69,10 +69,7 @@ pub(in crate::ui) fn seed_grams_session(sink: Arc<MemorySink>) -> Session {
 
 impl OxiApp {
     fn demo_grams(&mut self, _: &mut Window, cx: &mut Context<Self>) {
-        match std::env::var("OXI_DEMO_GRAMS")
-            .unwrap_or_default()
-            .as_str()
-        {
+        match std::env::var("OXI_DEMO_GRAMS").unwrap_or_default().as_str() {
             "settings" => self.open_settings(Some(oxi::settings_catalog::Page::Telegram), cx),
             "withdraw" => {
                 self.open_grams(cx);

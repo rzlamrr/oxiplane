@@ -23,11 +23,7 @@ fn recording(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (bool, bool) 
 }
 
 /// The window of `chat`, to look and click in.
-fn window_of(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-    chat: ChatId,
-) -> VisualTestContext {
+fn window_of(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, chat: ChatId) -> VisualTestContext {
     let handle = app.read_with(vcx, |app, _| {
         app.windows
             .open_windows()

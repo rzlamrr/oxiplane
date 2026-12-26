@@ -97,9 +97,9 @@ fn sample_msg(chat_id: i64, id: i64, text: &str) -> ParsedMessage {
     );
     let env = oxi::telegram::client::copy_and_parse(&json, &seq, &sink).expect("parse msg");
     match env.envelope.payload {
-        EnvelopePayload::Messages(
-            oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(message),
-        ) => message,
+        EnvelopePayload::Messages(oxi::telegram::envelope::MessagesPayload::UpdateNewMessage(
+            message,
+        )) => message,
         other => panic!("unexpected payload: {other:?}"),
     }
 }
@@ -821,8 +821,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
     classic_app.read_with(classic_vcx, |app, _| assert!(app.newsfeed.is_open()));
 
     // 2. Wide Floating + Glass Full + Compact + Left folder rail + Dark
-    let (float_app, mut float_vcx) =
-        new_app_sized(cx, "oxi-newsfeed-matrix-floating", 1280., 860.);
+    let (float_app, mut float_vcx) = new_app_sized(cx, "oxi-newsfeed-matrix-floating", 1280., 860.);
     let float_vcx = &mut float_vcx;
     float_vcx.update(|window, cx| {
         crate::ui::chat_theme::set_theme_mode(
@@ -894,8 +893,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
 
     // 3. Narrow one-column Floating + Glass Full + Compact (540px, Dark)
     //    followed by Classic + Glass Off + Standard + Light on the same narrow window.
-    let (narrow_app, mut narrow_vcx) =
-        new_app_sized(cx, "oxi-newsfeed-matrix-narrow", 540., 800.);
+    let (narrow_app, mut narrow_vcx) = new_app_sized(cx, "oxi-newsfeed-matrix-narrow", 540., 800.);
     let narrow_vcx = &mut narrow_vcx;
     narrow_vcx.update(|window, cx| {
         crate::ui::chat_theme::set_theme_mode(
@@ -977,8 +975,7 @@ fn newsfeed_ux_polish_full_ui_permutation_matrix(cx: &mut TestAppContext) {
     });
 
     // 4. Medium drawer-band Floating + Glass Full + Compact + Dark (820px)
-    let (drawer_app, mut drawer_vcx) =
-        new_app_sized(cx, "oxi-newsfeed-matrix-drawer", 820., 800.);
+    let (drawer_app, mut drawer_vcx) = new_app_sized(cx, "oxi-newsfeed-matrix-drawer", 820., 800.);
     let drawer_vcx = &mut drawer_vcx;
     drawer_vcx.update(|window, cx| {
         crate::ui::chat_theme::set_theme_mode(

@@ -6,7 +6,7 @@
 //! `ui::video_editor`, the limits and the ffmpeg line
 //! `oxi::profile_photo_video`.
 
-use super::{ChosenPhoto, PhotoPreview, OxiApp, run_ffmpeg, work_dir};
+use super::{ChosenPhoto, OxiApp, PhotoPreview, run_ffmpeg, work_dir};
 use crate::ui::shell::DialogKind;
 use crate::ui::video_editor::EditorTarget;
 use gpui_kit::*;

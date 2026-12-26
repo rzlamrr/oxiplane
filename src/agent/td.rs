@@ -218,9 +218,7 @@ mod tests {
             Some(json!({"@type":"ok","@extra":"oxi-agent:9000001","@client_id":1}))
         );
         // A late answer is still the agent's.
-        assert!(intercept(
-            r#"{"@type":"ok","@extra":"oxi-agent:9000002"}"#
-        ));
+        assert!(intercept(r#"{"@type":"ok","@extra":"oxi-agent:9000002"}"#));
         // The UI's numeric extras and message text that mentions the prefix pass.
         assert!(!intercept(r#"{"@type":"ok","@extra":17}"#));
         assert!(!intercept(

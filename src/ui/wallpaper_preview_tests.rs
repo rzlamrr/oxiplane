@@ -94,11 +94,7 @@ fn link_preview(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, request: u64)
     });
 }
 
-fn set_search(
-    app: &Entity<OxiApp>,
-    vcx: &mut VisualTestContext,
-    to: oxi::state::BackgroundSearch,
-) {
+fn set_search(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, to: oxi::state::BackgroundSearch) {
     app.update_in(vcx, |app, _, cx| {
         if let Some(session) = app.demo_session.as_deref_mut() {
             session.chats_state.background_search = to;

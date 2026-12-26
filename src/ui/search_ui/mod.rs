@@ -20,7 +20,7 @@ pub(super) fn one_line_preview(text: &str) -> String {
     oxi::display_text::filtered(&spaced).into_owned()
 }
 
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use super::pressable::PressableDiv;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
@@ -504,9 +504,8 @@ impl OxiApp {
             Some(SearchConfirm::ClearRecents) => self.clear_search_recents(cx),
             Some(SearchConfirm::DisableTopChats) => self.set_top_chats_disabled(true, cx),
             Some(SearchConfirm::PaidPostSearch { query, price }) => {
-                if oxi::agent::ui_driver::guard::refuse_if_injecting(
-                    "pay for a public post search",
-                ) {
+                if oxi::agent::ui_driver::guard::refuse_if_injecting("pay for a public post search")
+                {
                     return;
                 }
                 self.search_public_posts_paid_ui(&query, price, cx);

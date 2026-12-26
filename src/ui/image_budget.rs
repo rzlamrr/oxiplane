@@ -1381,8 +1381,7 @@ mod tests {
         }
 
         cx.update(gpui_kit::init);
-        let files =
-            Files(std::env::temp_dir().join(format!("oxi-window-{}", std::process::id())));
+        let files = Files(std::env::temp_dir().join(format!("oxi-window-{}", std::process::id())));
         std::fs::create_dir_all(&files.0).expect("a folder for the pictures");
         let [on_screen, left] = ["on-screen.png", "left.png"].map(|name| files.0.join(name));
         for path in [&on_screen, &left] {

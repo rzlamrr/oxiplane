@@ -501,8 +501,7 @@ fn mute_menu(
     muted: bool,
     sound_off: bool,
 ) -> PopupMenu {
-    let act = |owner: &WeakEntity<OxiApp>,
-               f: fn(&mut OxiApp, ChatId, &mut Context<OxiApp>)| {
+    let act = |owner: &WeakEntity<OxiApp>, f: fn(&mut OxiApp, ChatId, &mut Context<OxiApp>)| {
         let owner = owner.clone();
         move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
             let _ = owner.update(cx, |this, cx| f(this, chat_id, cx));

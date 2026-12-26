@@ -455,10 +455,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::EarnJoin, |this, _, cx| {
-                this.close_join_box(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::EarnJoin, |this, _, cx| {
+            this.close_join_box(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(session) = this.session() else {
                 return dialog.on_close(on_close);
@@ -649,10 +648,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::EarnLink, |this, _, cx| {
-                this.close_link_box(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::EarnLink, |this, _, cx| {
+            this.close_link_box(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(link) = this
                 .session()

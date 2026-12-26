@@ -200,12 +200,7 @@ fn a_translocated_copy_is_refused() {
 #[test]
 fn paths_are_quoted_for_the_shell_they_are_pasted_into() {
     let posix = |exe: &str| connect::claude_code_commands(exe, false);
-    let line = |exe: &str| {
-        vec![(
-            "",
-            format!("claude mcp add --scope user oxi -- {exe} mcp"),
-        )]
-    };
+    let line = |exe: &str| vec![("", format!("claude mcp add --scope user oxi -- {exe} mcp"))];
     assert_eq!(posix("/usr/bin/oxi"), line("/usr/bin/oxi"));
     assert_eq!(posix("/home/a b/oxi"), line("'/home/a b/oxi'"));
     assert_eq!(posix("/home/it's/oxi"), line(r"'/home/it'\''s/oxi'"));

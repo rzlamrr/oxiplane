@@ -32,9 +32,7 @@ use oxi::notify_accounts::{
     AccountUnread, BackgroundStatus, ChatClick, NotifyDrain, background_status, drain_background,
     set_other_accounts_unread,
 };
-use oxi::settings::{
-    AccountPaths, active_account, list_accounts, pending_deletes, safe_app_root,
-};
+use oxi::settings::{AccountPaths, active_account, list_accounts, pending_deletes, safe_app_root};
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

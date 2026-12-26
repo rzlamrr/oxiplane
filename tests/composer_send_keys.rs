@@ -131,10 +131,8 @@ fn chat_prefs_roundtrip_and_missing_file() {
 fn emoji_word_highlights_start_off_and_a_later_choice_sticks() {
     assert!(!ChatPrefs::default().highlight_emoji_words);
 
-    let dir = std::env::temp_dir().join(format!(
-        "oxi-emoji-highlight-prefs-{}",
-        std::process::id()
-    ));
+    let dir =
+        std::env::temp_dir().join(format!("oxi-emoji-highlight-prefs-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
     std::fs::create_dir_all(&paths.root).unwrap();

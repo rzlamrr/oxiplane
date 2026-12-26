@@ -24,8 +24,7 @@ impl StoryEditor {
     pub(super) fn place_picture(&mut self, kind: ItemKind, pixels: &RgbaImage) {
         let (w, h) = pixels.dimensions();
         let aspect = f64::from(h.max(1)) / f64::from(w.max(1));
-        let width =
-            media_item_width(aspect).min(oxi::story_scene::geometry::default_item_width());
+        let width = media_item_width(aspect).min(oxi::story_scene::geometry::default_item_width());
         self.add_centered(kind, aspect, width);
         self.trim_cache();
     }

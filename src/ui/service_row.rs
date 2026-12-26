@@ -239,8 +239,8 @@ pub(super) fn service_message_row(
         });
     // A story mention: the round story picture and a View Story button, or
     // the "no longer available" wording once the story is gone.
-    let mention = oxi::state::message_story_key(&message.content)
-        .filter(|(_, _, via_mention)| *via_mention);
+    let mention =
+        oxi::state::message_story_key(&message.content).filter(|(_, _, via_mention)| *via_mention);
     let text = match (mention, session) {
         (Some((poster, story, _)), Some(s))
             if s.story_card_state(poster, story) == oxi::state::StoryCardView::Expired =>

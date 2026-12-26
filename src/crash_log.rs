@@ -626,8 +626,7 @@ mod tests {
     use std::path::PathBuf;
 
     fn temp_root(name: &str) -> PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("oxi-crash-log-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oxi-crash-log-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }

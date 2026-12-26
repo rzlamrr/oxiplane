@@ -689,11 +689,10 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::OpenLink, |this, _, cx| {
-                this.message_ui.open_link_confirm = None;
-                cx.notify();
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::OpenLink, |this, _, cx| {
+            this.message_ui.open_link_confirm = None;
+            cx.notify();
+        });
         app.update(cx, |this, cx| {
             let confirm = this
                 .message_ui

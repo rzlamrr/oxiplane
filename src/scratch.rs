@@ -391,12 +391,7 @@ mod tests {
         }
         set_age(&old, DAY * 2);
         set_age(&busy_old, DAY * 2);
-        let removed = sweep_stale(
-            &root,
-            &["oxi-edits", "oxi-missing"],
-            DAY,
-            SystemTime::now(),
-        );
+        let removed = sweep_stale(&root, &["oxi-edits", "oxi-missing"], DAY, SystemTime::now());
         assert_eq!(removed, 1);
         assert!(!old.exists());
         assert!(fresh.exists());

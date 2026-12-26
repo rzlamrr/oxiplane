@@ -472,10 +472,7 @@ impl Forum {
 
     /// The gallery is Photos' own, with its tabs and a search field.
     fn assert_full_topic_gallery(&mut self) {
-        assert_eq!(
-            self.gallery_topic(),
-            Some(oxi::ids::TopicId::forum(PHOTOS))
-        );
+        assert_eq!(self.gallery_topic(), Some(oxi::ids::TopicId::forum(PHOTOS)));
         let tabs = self.tabs();
         for tab in [
             SharedMediaTab::Media,

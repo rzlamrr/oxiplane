@@ -12,9 +12,7 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
-use oxi::chatlist_calls::{
-    can_clear, clear_about, clear_button, clear_revoke_label, clear_title,
-};
+use oxi::chatlist_calls::{can_clear, clear_about, clear_button, clear_revoke_label, clear_title};
 use oxi::lang::{keys, tr};
 
 impl OxiApp {

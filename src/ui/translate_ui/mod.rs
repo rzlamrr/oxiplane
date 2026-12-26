@@ -473,10 +473,9 @@ impl OxiApp {
         dialog: Dialog,
         cx: &mut App,
     ) -> Dialog {
-        let on_close =
-            OxiShell::on_close_kind(app, shell, DialogKind::Translate, |this, _, cx| {
-                this.close_translate_dialog(cx);
-            });
+        let on_close = OxiShell::on_close_kind(app, shell, DialogKind::Translate, |this, _, cx| {
+            this.close_translate_dialog(cx);
+        });
         app.update(cx, |this, cx| {
             let Some(page) = this.translate.dialog.as_ref().map(|d| match d.stage {
                 TranslateStage::Box(_) => Page::Box,

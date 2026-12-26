@@ -335,9 +335,7 @@ impl OxiApp {
                 .add_new_sticker_to_set(create.set_id, &path, &emojis, create.format)
                 .is_err()
             {
-                self.set_note(StatusNote::error(
-                    oxi::sticker_set_box::UPLOAD_FAILED_NOTE,
-                ));
+                self.set_note(StatusNote::error(oxi::sticker_set_box::UPLOAD_FAILED_NOTE));
                 cx.notify();
                 return false;
             }

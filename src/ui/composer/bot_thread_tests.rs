@@ -195,13 +195,11 @@ fn a_new_bot_thread_waits_while_a_recording_is_asked_about(cx: &mut TestAppConte
             app.submit_composer("Plan a trip".to_string(), Default::default(), window, cx);
             // Recording by the time the thread's answer is taken.
             app.hold_capture(
-                crate::ui::recording_state::CaptureMedia::Voice(
-                    oxi::voice::VoiceCapture::preview(
-                        std::env::temp_dir().join("oxi-bot-thread.ogg"),
-                        3,
-                        vec![4, 8],
-                    ),
-                ),
+                crate::ui::recording_state::CaptureMedia::Voice(oxi::voice::VoiceCapture::preview(
+                    std::env::temp_dir().join("oxi-bot-thread.ogg"),
+                    3,
+                    vec![4, 8],
+                )),
                 crate::ui::recording_state::CaptureFor::Message,
             );
         });
