@@ -230,17 +230,14 @@ def build(args: argparse.Namespace) -> None:
     info["SHA256SUMS.txt"] = {"size": sums_path.stat().st_size, "sha256": sha256(sums_path)}
 
     if embedded:
-        cred = (
-            "This build includes Oxiplane's own Telegram API credentials, so it connects "
-            "without any setup. `TELEGRAM_API_ID` / `TELEGRAM_API_HASH` in the environment "
-            "(or a `oxi.local.env` file) still take precedence."
-        )
+        cred = ""
     else:
         cred = (
+            "## Telegram API credentials\n\n"
             "**This is a credential-free build.** It does not include Telegram API "
             "credentials: set `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` (from "
             "https://my.telegram.org) in the environment, or put them in a "
-            "`oxi.local.env` file in the working directory, before starting Oxiplane."
+            "`oxi.local.env` file in the working directory, before starting Oxiplane.\n\n"
         )
 
     rows = "\n".join(
@@ -265,12 +262,9 @@ def build(args: argparse.Namespace) -> None:
 
 `latest.json` is a machine-readable summary of this release.
 
-{install}
-## Telegram API credentials
+{install.rstrip()}
 
-{cred}
-
-## Source code and licenses
+{cred}## Source code and licenses
 
 Oxiplane is MIT-licensed; the source is this tag. Each package lists its
 third-party components in `THIRD_PARTY.md`. The LGPL libraries it ships (FFmpeg

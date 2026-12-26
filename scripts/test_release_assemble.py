@@ -27,7 +27,7 @@ class InstallNotes(unittest.TestCase):
 class Channels(unittest.TestCase):
     SYMBOLS = ("oxi-linux-aarch64-symbols.tar.gz", "oxi-linux-x86_64-symbols.tar.gz", "oxi-windows-x86_64-symbols.zip")
 
-    def build(self, version, extra=()):
+    def build(self, version, extra=(), credentials="none"):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             assets = root / "assets"
@@ -40,7 +40,7 @@ class Channels(unittest.TestCase):
             notes = root / "notes.md"
             args = argparse.Namespace(
                 assets=str(assets), version=version, repo="rzlamrr/oxiplane",
-                changes=str(changes), curated=None, previous_tag=None, credentials="none",
+                changes=str(changes), curated=None, previous_tag=None, credentials=credentials,
                 notes_out=str(notes), date=None,
             )
             with contextlib.redirect_stdout(io.StringIO()):
@@ -65,6 +65,13 @@ class Channels(unittest.TestCase):
         latest, notes = self.build("0.1.0")
         self.assertEqual((latest["tag"], latest["symbols"]), ("v0.1.0", []))
         self.assertNotIn("debug symbols", notes)
+
+    def test_only_a_credential_free_build_explains_credentials(self):
+        heading = "\n\n## Telegram API credentials\n\n**This is a credential-free build.**"
+        self.assertIn(heading, self.build("0.1.0")[1])
+        notes = self.build("0.1.0", credentials="embedded")[1]
+        self.assertNotIn("credentials", notes)
+        self.assertNotIn("None", notes)
 
 
 class DefuseMentions(unittest.TestCase):

@@ -55,5 +55,5 @@ installer and Settings > Apps show the full version.
 ## The date versions
 
 `2026.x` is higher than `0.x` in semver, so a copy with a date version would
-never be offered an update. None was published: never publish the draft
-`v2026.1226.7582`.
+never be offered an update. None was published, and the one draft is gone:
+never release a date version again.
