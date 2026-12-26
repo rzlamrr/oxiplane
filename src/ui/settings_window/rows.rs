@@ -9,6 +9,9 @@ use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 
+/// A one-line row. In rems, so it grows with the Settings text.
+const ROW_HEIGHT: Rems = Rems(3.);
+
 /// A titled group of rows on an outlined surface (the fill is too close to
 /// the page in dark themes).
 pub(in crate::ui) fn group(
@@ -17,7 +20,7 @@ pub(in crate::ui) fn group(
 ) -> GroupBox {
     GroupBox::new()
         .outline()
-        .content_style(StyleRefinement::default().p_1().gap_0())
+        .content_style(StyleRefinement::default().p_2().gap_0())
         .when_some(title, |this, title| this.title(title))
         .children(rows)
 }
@@ -35,7 +38,7 @@ pub(in crate::ui) fn link_row(
     Button::new(id)
         .ghost()
         .w_full()
-        .h(px(40.))
+        .h(ROW_HEIGHT)
         .accessibility_label(title.clone())
         .child(
             div()
@@ -87,7 +90,7 @@ pub(in crate::ui) fn detail_row(
                 .items_center()
                 .gap_3()
                 .w_full()
-                .py(px(6.))
+                .py_2p5()
                 .child(
                     div()
                         .flex()
@@ -127,7 +130,7 @@ pub(in crate::ui) fn icon_row(
     Button::new(id)
         .ghost()
         .w_full()
-        .h(px(40.))
+        .h(ROW_HEIGHT)
         .accessibility_label(title)
         .child(
             div()
@@ -155,7 +158,7 @@ pub(in crate::ui) fn danger_row(
     Button::new(id)
         .ghost()
         .w_full()
-        .h(px(40.))
+        .h(ROW_HEIGHT)
         .accessibility_label(title)
         .child(
             div()
@@ -186,9 +189,9 @@ pub(in crate::ui) fn switch_row(
         .items_center()
         .gap_3()
         .w_full()
-        .min_h(px(40.))
+        .min_h(ROW_HEIGHT)
         .px_3()
-        .py_2()
+        .py_3()
         .child(
             div()
                 .flex()

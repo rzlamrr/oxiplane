@@ -28,6 +28,7 @@ mod oxi_settings;
 mod pages;
 mod privacy;
 pub(in crate::ui) mod rows;
+mod scale;
 mod search;
 mod sidebar;
 mod view_scroll;
@@ -54,7 +55,7 @@ use oxi::telegram::requests_privacy::PrivacySettingKey;
 /// Below this window width the page list and a page take turns.
 const NARROW: f32 = 720.;
 /// The readable width of a page's column.
-const PAGE_WIDTH: f32 = 640.;
+const PAGE_WIDTH: f32 = 720.;
 
 /// A page reached from a row of another page, with a back arrow to it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -278,7 +279,7 @@ impl OxiApp {
         if let Some(page) = page.filter(|_| !searching && self.settings.sub().is_none()) {
             self.restore_view_scroll(page);
         }
-        div()
+        let body = div()
             .id("settings-window")
             .debug_selector(|| "settings-window".into())
             .track_focus(&self.settings.focus)
@@ -286,6 +287,8 @@ impl OxiApp {
             .flex_1()
             .min_h_0()
             .min_w_0()
+            // Text with no size of its own follows the Settings rem too.
+            .text_size(rems(1.))
             .map(|this| crate::ui::chrome::frames::settings_frame(this, &self.chrome(), cx.theme()))
             .capture_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 if this.settings_search_key(event, window, cx) {
@@ -350,8 +353,8 @@ impl OxiApp {
                 this.when_some(page, |this, page| {
                     this.child(self.settings_page_view(page, narrow, cx))
                 })
-            })
-            .into_any_element()
+            });
+        scale::SettingsScale::new(body).into_any_element()
     }
 
     /// The right side: a page title and the page in a readable column.

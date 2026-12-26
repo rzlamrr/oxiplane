@@ -127,6 +127,8 @@ impl Ui {
     }
 
     fn open_oxi_page(&mut self) {
+        // Tall enough for the whole page.
+        self.cx.simulate_resize(size(px(1100.), px(4800.)));
         self.app.update(&mut self.cx, |app, cx| {
             app.open_settings(Some(Page::Oxi), cx);
             cx.notify();
