@@ -3,7 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::OxiApp;
-use super::rows::{group, switch_row};
+use super::rows::{choice_row, group, switch_row};
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
@@ -161,30 +161,12 @@ impl OxiApp {
                     this.set_oxi_options(cx, |options| options.show_peer_id = choice);
                 }
             }));
-        let row = div()
-            .flex()
-            .items_center()
-            .gap_3()
-            .w_full()
-            .min_h(px(40.))
-            .px_3()
-            .py_2()
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w_0()
-                    .child(div().text_sm().child(tr(keys::Q_OXI_PEER_ID_ROW)))
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(tr(keys::Q_OXI_PEER_ID_ROW_ABOUT)),
-                    ),
-            )
-            .child(control)
-            .into_any_element();
+        let row = choice_row(
+            tr(keys::Q_OXI_PEER_ID_ROW),
+            Some(tr(keys::Q_OXI_PEER_ID_ROW_ABOUT)),
+            control,
+            cx,
+        );
         self.setting_spot(&["oxi.peer_id"], row, cx)
     }
 

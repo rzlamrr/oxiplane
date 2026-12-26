@@ -9,6 +9,8 @@
 //! - [`look`]: fonts, corners, marks and which buttons show.
 //! - [`options`]: the small options (peer IDs, seconds, questions before
 //!   sending, hidden stories, ads and similar channels, local Premium).
+//! - [`sending`]: sending without sound or a little later, and the question
+//!   before a story.
 //! - [`filters`]: messages hidden by the user's rules, a field of `Session`.
 //! - [`kept`]: the messages kept per account, a field of `Session`.
 //! - [`details`], [`resend`], [`tools`]: the message tools and their switches
@@ -24,6 +26,7 @@ pub mod options;
 pub mod prefs;
 pub mod remote_file_id;
 pub mod resend;
+pub mod sending;
 pub mod tools;
 
 pub use kept::{EditVersion, OxiState};

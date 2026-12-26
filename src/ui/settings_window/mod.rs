@@ -23,6 +23,7 @@ mod oxi_filters;
 mod oxi_look;
 mod oxi_message_tools;
 mod oxi_options;
+mod oxi_sending;
 #[path = "oxi.rs"]
 mod oxi_settings;
 mod pages;

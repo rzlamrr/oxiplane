@@ -310,6 +310,8 @@ pub(crate) struct StoryUi {
     pub(super) strip: super::stories_strip_ui::StoryStripState,
     /// Phase 9.1: fullscreen story viewer (active-story tray → overlay).
     pub(super) viewer: super::story_viewer::StoryOpen,
+    /// The ghost mode question before a story, and its answer.
+    pub(super) ghost: super::story_viewer::StoryGhost,
     /// Phase 9.6: playback clock + segmented progress bar for the viewer;
     /// the frame clock moves it (`story_viewer::tick_rest`).
     pub(super) playback: StoryPlayback,
@@ -600,6 +602,7 @@ impl StoryUi {
             more_search: story_more_search,
             stealth_box: None,
             viewer: super::story_viewer::StoryOpen::closed(),
+            ghost: Default::default(),
             playback: StoryPlayback::default(),
             clock: Default::default(),
             emoji_warm: None,

@@ -34,6 +34,7 @@ impl OxiApp {
             oxi::oxi::prefs::isolate_for_tests();
             oxi::oxi::look::isolate_for_tests();
             oxi::oxi::options::isolate_for_tests();
+            oxi::oxi::sending::isolate_for_tests();
             oxi::oxi::filters::engine::isolate_for_tests();
         }
         #[cfg(not(test))]
@@ -42,6 +43,7 @@ impl OxiApp {
             oxi::oxi::set_prefs(oxi::oxi::prefs::load(&paths));
             oxi::oxi::look::set(oxi::oxi::look::load(&paths));
             oxi::oxi::options::install(oxi::oxi::options::load(&paths));
+            oxi::oxi::sending::set(oxi::oxi::sending::load(&paths));
             oxi::oxi::filters::install(oxi::oxi::filters::rules::load(&paths));
         }
         Self::install_tool_prefs();
@@ -50,11 +52,21 @@ impl OxiApp {
     /// The single funnel for the switches: change, persist, redraw every
     /// window (streamer mode is applied as a window draws).
     pub(super) fn set_oxi_prefs(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut OxiPrefs)) {
+        self.apply_oxi_prefs(cx, f);
+        oxi::oxi::prefs::save(&Self::appearance_paths(), &oxi::oxi::prefs());
+    }
+
+    /// [`Self::set_oxi_prefs`] until the next change or start: nothing is
+    /// saved.
+    pub(super) fn apply_oxi_prefs(
+        &mut self,
+        cx: &mut Context<Self>,
+        f: impl FnOnce(&mut OxiPrefs),
+    ) {
         let before = oxi::oxi::prefs();
         let mut prefs = before;
         f(&mut prefs);
         oxi::oxi::set_prefs(prefs);
-        oxi::oxi::prefs::save(&Self::appearance_paths(), &prefs);
         // Hidden or shown again at once, not at the next input.
         self.sync_presence();
         if prefs.streamer != before.streamer {

@@ -93,6 +93,8 @@ pub struct OxiState {
     /// Chats (with the forum topic) a message was just sent to, to be read
     /// by the driver's next tick.
     replied: Vec<(ChatId, Option<MessageTopic>)>,
+    /// How far Telegram's clock is ahead of this computer's, in seconds.
+    clock_ahead: i64,
 }
 
 impl Default for OxiState {
@@ -103,6 +105,7 @@ impl Default for OxiState {
             edits: Bounded::new(EDITED_MAX),
             own_deletes: HashMap::new(),
             replied: Vec::new(),
+            clock_ahead: 0,
         }
     }
 }
@@ -134,6 +137,16 @@ impl OxiState {
         if may_keep(&row) {
             self.recent.insert((row.chat_id.0, row.id.0), row);
         }
+    }
+
+    /// TDLib's `unix_time` option, sent when it learns the server's time.
+    pub(crate) fn note_server_time(&mut self, unix_time: i64) {
+        self.clock_ahead = unix_time.saturating_sub(crate::clock::unix_now_secs());
+    }
+
+    /// Telegram's time now, as far as TDLib said.
+    pub(crate) fn server_now(&self) -> i64 {
+        crate::clock::unix_now_secs().saturating_add(self.clock_ahead)
     }
 
     pub(crate) fn note_sent(&mut self, chat_id: ChatId, topic: Option<MessageTopic>) {

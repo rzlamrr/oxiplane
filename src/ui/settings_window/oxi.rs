@@ -94,6 +94,7 @@ const STREAMER: Row = Row {
 impl OxiApp {
     pub(super) fn oxi_page(&self, cx: &mut Context<Self>) -> Div {
         let mut ghost: Vec<AnyElement> = GHOST.iter().map(|row| self.oxi_row(row, cx)).collect();
+        ghost.extend(self.oxi_sending_rows(cx));
         ghost.push(
             div()
                 .px_3()

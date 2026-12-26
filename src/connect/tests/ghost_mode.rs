@@ -1,7 +1,9 @@
 //! Ghost mode: what the driver holds back, and "read after reply".
 use super::chat_window::{ALICE, Harness, message_json};
+use crate::composer::ComposerSnapshot;
 use crate::ids::MessageId;
 use crate::oxi::prefs::isolate_for_tests;
+use crate::oxi::sending::{self, SendingPrefs, WithoutSound};
 use crate::oxi::{OxiPrefs, set_prefs};
 
 fn ghost() -> OxiPrefs {
@@ -192,4 +194,71 @@ fn a_reaction_reads_nothing_with_the_switch_off() {
         .add_message_reaction(ALICE, MessageId(59), "👍")
         .unwrap();
     assert!(viewed_ids(&h).is_empty());
+}
+
+fn delaying() -> SendingPrefs {
+    SendingPrefs {
+        delay: true,
+        ..SendingPrefs::OFF
+    }
+}
+
+fn send_hello(h: &mut Harness) -> serde_json::Value {
+    let snapshot = ComposerSnapshot::capture(ALICE, crate::ids::ViewGeneration(0), "hello");
+    h.driver.send_snapshot(&snapshot).unwrap();
+    h.sent("sendMessage", ALICE).pop().unwrap()["options"].clone()
+}
+
+#[test]
+fn a_message_waits_by_the_servers_clock() {
+    let mut h = open_chat(ghost());
+    sending::isolate_for_tests();
+    assert!(send_hello(&mut h)["scheduling_state"].is_null(), "off");
+
+    sending::set(delaying());
+    let ahead = crate::clock::unix_now_secs() + 5_000;
+    h.ingest(&format!(
+        r#"{{"@type":"updateOption","name":"unix_time","value":{{"@type":"optionValueInteger","value":"{ahead}"}}}}"#
+    ));
+    let date = send_hello(&mut h)["scheduling_state"]["send_date"]
+        .as_i64()
+        .unwrap();
+    assert!((ahead + 12..ahead + 4_000).contains(&date));
+
+    set_prefs(OxiPrefs::default());
+    assert!(
+        send_hello(&mut h)["scheduling_state"].is_null(),
+        "only in ghost mode"
+    );
+}
+
+#[test]
+fn a_delayed_message_reads_the_chat_once_it_is_out() {
+    let mut h = open_chat(ghost());
+    sending::isolate_for_tests();
+    sending::set(delaying());
+    h.ingest(&format!(
+        r#"{{"@type":"updateNewMessage","message":{}}}"#,
+        message_json(ALICE.0, 61, true)
+    ));
+    assert!(h.driver.read_replied_chats());
+    assert_eq!(h.sent("viewMessages", ALICE).len(), 1);
+}
+
+#[test]
+fn messages_go_without_sound_unless_the_chat_says_otherwise() {
+    let mut h = open_chat(ghost());
+    sending::isolate_for_tests();
+    assert_eq!(send_hello(&mut h)["disable_notification"], false);
+    sending::set(SendingPrefs {
+        without_sound: WithoutSound::GhostMode,
+        ..SendingPrefs::OFF
+    });
+    assert_eq!(send_hello(&mut h)["disable_notification"], true);
+    let account = h.driver.session.account.clone();
+    h.driver
+        .session
+        .sync
+        .choose_silent(&account, ALICE.0, false);
+    assert_eq!(send_hello(&mut h)["disable_notification"], false);
 }

@@ -19,6 +19,15 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.hide_typing", P, keys::Q_OXI_HIDE_TYPING).section(keys::Q_OXI_SEC_GHOST),
     Entry::new("oxi.read_after_reply", P, keys::Q_OXI_READ_AFTER_REPLY)
         .section(keys::Q_OXI_SEC_GHOST),
+    Entry::new("oxi.send_silent", P, keys::Q_OXI_SENDING_SOUND)
+        .section(keys::Q_OXI_SEC_GHOST)
+        .keywords(&["silent", "notification", "mute"]),
+    Entry::new("oxi.send_later", P, keys::Q_OXI_SENDING_DELAY)
+        .section(keys::Q_OXI_SEC_GHOST)
+        .keywords(&["schedule", "delay", "online"]),
+    Entry::new("oxi.ask_story", P, keys::Q_OXI_SENDING_STORY)
+        .section(keys::Q_OXI_SEC_GHOST)
+        .keywords(&["confirm", "seen"]),
     Entry::new("oxi.keep_deleted", P, keys::Q_OXI_KEEP_DELETED)
         .section(keys::Q_OXI_SEC_KEPT)
         .keywords(&["anti-recall", "antirevoke", "unsend"]),

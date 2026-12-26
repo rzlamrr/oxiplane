@@ -25,6 +25,42 @@ pub(in crate::ui) fn group(
         .children(rows)
 }
 
+/// A title and caption with a control of its own on the right: a set of
+/// choices, say.
+pub(in crate::ui) fn choice_row(
+    title: &'static str,
+    caption: Option<&'static str>,
+    control: impl IntoElement,
+    cx: &App,
+) -> AnyElement {
+    div()
+        .flex()
+        .items_center()
+        .gap_3()
+        .w_full()
+        .min_h(ROW_HEIGHT)
+        .px_3()
+        .py_3()
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .flex_1()
+                .min_w_0()
+                .child(div().text_sm().child(title))
+                .when_some(caption, |this, caption| {
+                    this.child(
+                        div()
+                            .text_xs()
+                            .text_color(cx.theme().muted_foreground)
+                            .child(caption),
+                    )
+                }),
+        )
+        .child(control)
+        .into_any_element()
+}
+
 /// A row that opens a screen or a page: title, current value, chevron. A
 /// kit button, for its hover fill, focus ring and keyboard press.
 pub(in crate::ui) fn link_row(
@@ -184,35 +220,9 @@ pub(in crate::ui) fn switch_row(
     on_change: impl Fn(&bool, &mut Window, &mut App) + 'static,
     cx: &App,
 ) -> AnyElement {
-    div()
-        .flex()
-        .items_center()
-        .gap_3()
-        .w_full()
-        .min_h(ROW_HEIGHT)
-        .px_3()
-        .py_3()
-        .child(
-            div()
-                .flex()
-                .flex_col()
-                .flex_1()
-                .min_w_0()
-                .child(div().text_sm().child(title))
-                .when_some(caption, |this, caption| {
-                    this.child(
-                        div()
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(caption),
-                    )
-                }),
-        )
-        .child(
-            gpui_kit::component::switch::Switch::new(id)
-                .checked(checked)
-                .accessibility_label(title)
-                .on_click(on_change),
-        )
-        .into_any_element()
+    let switch = gpui_kit::component::switch::Switch::new(id)
+        .checked(checked)
+        .accessibility_label(title)
+        .on_click(on_change);
+    choice_row(title, caption, switch, cx)
 }

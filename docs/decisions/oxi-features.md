@@ -9,6 +9,8 @@ Quill's own; nothing was copied.
 - `src/oxi/prefs.rs`: the switches, saved in `oxi_prefs.json`. One
   process-wide set, for every account.
 - `src/oxi/kept.rs`: what one account keeps (`Session::oxi`).
+- `src/oxi/sending.rs`: sending without sound or later, and the question before
+  a story (`src/ui/story_viewer/ghost_ask.rs`).
 - `src/ui/oxi.rs`, `src/ui/settings_window/oxi.rs`: the Edit History box, the
   menu of a deleted message and the Oxi page in Settings. Ghost mode is
   also a switch under Night Mode in the main menu and in the tray menu.
@@ -58,6 +60,16 @@ Off by default. Each status is held back where its request would be sent:
 - "Read Up to Here" in the message menu does the same by hand. It shows only
   while read receipts are held back, and also marks a voice or video message as
   played, unless that message has a timer.
+- "Send without sound" (Never, In ghost mode, Always) stands in for the chat's
+  own default. A choice made for one chat from the Send menu wins.
+- "Send a little later" (off by default) schedules what is sent in ghost mode
+  12 seconds ahead by Telegram's clock, plus a second for each 512 KB of files.
+  Telegram then sends it, and the account doesn't show as online. It is applied
+  in `ConnectDriver::as_chosen`, which every send passes. Secret chats, paid
+  messages, channel direct messages, live locations and messages with a timer
+  can't be scheduled and go out at once.
+- With ghost mode off, opening someone's story suggests it. Turned on from there
+  it lasts until the viewer closes, and is not saved.
 - A message with a self-destruct timer still reports that it was opened.
   Holding that back would keep media its sender meant to disappear.
 - Telegram shows an account online when it sends a message. TDLib gives no way

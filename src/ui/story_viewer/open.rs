@@ -53,6 +53,13 @@ impl OxiApp {
         if self.hand_to_main_window(cx, move |app, _, cx| app.open_story(open, cx)) {
             return;
         }
+        if !self.ask_ghost_before_story(open, cx) {
+            self.open_story_now(open, cx);
+        }
+    }
+
+    /// [`Self::open_story`] once ghost mode was asked about.
+    pub(super) fn open_story_now(&mut self, open: PendingStoryOpen, cx: &mut Context<Self>) {
         let (chat_id, story_id, scope) = (ChatId(open.chat_id), open.story_id, open.scope);
         let mut wanted: Vec<i32> = match scope {
             StoryOpenScope::Tray => self
@@ -141,6 +148,7 @@ impl OxiApp {
         cx: &mut Context<Self>,
     ) {
         let Some(open) = self.stories.viewer.waiting() else {
+            self.end_story_ghost(cx);
             return;
         };
         let Some(session) = self.session() else {
