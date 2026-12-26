@@ -10,6 +10,7 @@ use crate::ui::shell::{DialogKind, OxiShell, dialog_title};
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
+use oxi::clock::unix_now_secs;
 use oxi::lang::{keys, tr};
 
 /// Room for the three answers in one row.
@@ -55,11 +56,19 @@ impl OxiApp {
         let own = self
             .session()
             .is_some_and(|session| session.my_user_id == Some(open.chat_id));
-        if own || self.stories.viewer.is_open() || !oxi::oxi::sending::asks_before_story() {
+        // Stealth mode hides the view already.
+        let hidden = self
+            .session()
+            .is_some_and(|session| session.stories.stealth.is_active(unix_now_secs()));
+        if own || hidden || self.stories.viewer.is_open() || !oxi::oxi::sending::asks_before_story()
+        {
             return false;
         }
-        self.stories.ghost = StoryGhost::Asking(open);
-        self.open_box(DialogKind::StoryGhost);
+        // Where the story is going to open.
+        self.as_asked_by(None, |app| {
+            app.stories.ghost = StoryGhost::Asking(open);
+            app.open_box(DialogKind::StoryGhost);
+        });
         cx.notify();
         true
     }
@@ -68,9 +77,11 @@ impl OxiApp {
         let Some(open) = self.stories.ghost.asking() else {
             return;
         };
+        // box-host: answered, which closes the box
         self.stories.ghost = StoryGhost::Unasked;
         match answer {
             Answer::TurnOn => {
+                // box-host: this stage shows no box
                 self.stories.ghost = StoryGhost::OnWhileWatching;
                 // Not saved: quitting mid-story leaves the user's choice.
                 self.apply_oxi_prefs(cx, |prefs| prefs.ghost = true);
@@ -86,6 +97,7 @@ impl OxiApp {
 
     fn drop_story_ghost_ask(&mut self, cx: &mut Context<Self>) {
         if self.stories.ghost.asking().is_some() {
+            // box-host: closes the box
             self.stories.ghost = StoryGhost::Unasked;
         }
         cx.notify();
@@ -95,6 +107,7 @@ impl OxiApp {
     /// never came, so the ghost mode turned on for it ends.
     pub(super) fn end_story_ghost(&mut self, cx: &mut Context<Self>) {
         if self.stories.ghost == StoryGhost::OnWhileWatching && !self.stories.viewer.is_open() {
+            // box-host: this stage shows no box
             self.stories.ghost = StoryGhost::Unasked;
             self.set_oxi_prefs(cx, |prefs| prefs.ghost = false);
         }

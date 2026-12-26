@@ -39,7 +39,7 @@ const ROWS: [Row; 2] = [
 
 fn sound_choice(choice: WithoutSound) -> (&'static str, Key) {
     match choice {
-        WithoutSound::Never => ("oxi-silent-never", keys::Q_OXI_SENDING_SOUND_NEVER),
+        WithoutSound::Never => ("oxi-silent-never", keys::LOCAL_STORAGE_LIMIT_NEVER),
         WithoutSound::GhostMode => ("oxi-silent-ghost", keys::Q_OXI_SENDING_SOUND_GHOST),
         WithoutSound::Always => ("oxi-silent-always", keys::Q_OXI_LOOK_ALWAYS),
     }
@@ -80,7 +80,7 @@ impl OxiApp {
                 }
             }));
         let sound = choice_row(
-            tr(keys::Q_OXI_SENDING_SOUND),
+            tr(keys::SEND_SILENT_MESSAGE),
             Some(tr(keys::Q_OXI_SENDING_SOUND_ABOUT)),
             sound,
             cx,

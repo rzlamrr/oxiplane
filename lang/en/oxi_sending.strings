@@ -1,7 +1,5 @@
 // How messages go out, and the question before a story (src/oxi/sending.rs).
-"qll_oxi_sending_sound" = "Send without sound";
 "qll_oxi_sending_sound_about" = "To change it for one chat, right-click Send.";
-"qll_oxi_sending_sound_never" = "Never";
 "qll_oxi_sending_sound_ghost" = "In ghost mode";
 "qll_oxi_sending_delay" = "Send a little later";
 "qll_oxi_sending_delay_about" = "In ghost mode, messages wait about 12 seconds in the chat's scheduled messages, and files longer. Telegram then sends them without showing you online. Secret chats, paid messages and channel direct messages still go out at once.";

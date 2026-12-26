@@ -70,3 +70,17 @@ fn escape_opens_nothing(cx: &mut TestAppContext) {
         assert_eq!(app.stories.ghost, StoryGhost::Unasked);
     });
 }
+
+#[gpui_kit::test]
+fn stealth_mode_needs_no_ghost_mode(cx: &mut TestAppContext) {
+    let (app, mut vcx) = press_a_story(cx);
+    app.update(&mut vcx, |app, cx| {
+        app.drop_story_ghost_ask(cx);
+        if let Some(session) = app.demo_session.as_mut() {
+            session.stories.stealth.active_until_date = i32::MAX;
+        }
+        app.open_story_viewer(MAYA, 5, StoryOpenScope::Tray, cx);
+    });
+    frames(&mut vcx);
+    assert!(watching(&app, &vcx), "opened without asking");
+}
