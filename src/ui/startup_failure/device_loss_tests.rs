@@ -408,7 +408,7 @@ fn park(opened: &Opened, cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_parked_main_window_is_gone_and_comes_back_from_the_tray(cx: &mut TestAppContext) {
     use crate::ui::link_inbox::{ParkStage, park_stage, tray_action_without_window};
-    use oxi::tray::TrayAction;
+    use oxi::tray::{TrayAction, TrayToggle};
     let opened = open(cx);
     let chat_before = cx.update(|cx| app_of(&opened).read(cx).open_chat_id());
     park(&opened, cx);
@@ -416,7 +416,11 @@ fn a_parked_main_window_is_gone_and_comes_back_from_the_tray(cx: &mut TestAppCon
     assert!(opened.app.upgrade().is_some(), "the app runs on");
     // The tray's switches need no window; "Open Oxiplane" waits for one.
     let app = opened.app.clone();
-    assert!(cx.update(|cx| tray_action_without_window(&app, TrayAction::ToggleSounds, cx)));
+    assert!(cx.update(|cx| tray_action_without_window(
+        &app,
+        TrayAction::Toggle(TrayToggle::Sounds),
+        cx
+    )));
     assert!(cx.windows().is_empty(), "a switch leaves it parked");
     assert!(!cx.update(|cx| tray_action_without_window(&app, TrayAction::Open, cx)));
     cx.run_until_parked();

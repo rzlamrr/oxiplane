@@ -293,12 +293,8 @@ pub(crate) fn tray_action_without_window(
         return false;
     }
     match action {
-        TrayAction::ToggleNotifications => {
-            let _ = view.update(cx, |this, cx| this.toggle_notifications_from_tray(cx));
-            true
-        }
-        TrayAction::ToggleSounds => {
-            let _ = view.update(cx, |this, cx| this.toggle_sounds_from_tray(cx));
+        TrayAction::Toggle(toggle) => {
+            let _ = view.update(cx, |this, cx| this.toggle_from_tray(toggle, cx));
             true
         }
         TrayAction::Quit

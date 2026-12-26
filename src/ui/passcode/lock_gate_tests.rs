@@ -71,14 +71,14 @@ fn the_tray_toggles_change_nothing_while_locked(cx: &mut TestAppContext) {
     };
     let (notifications, sounds) = both(&app, &mut vcx);
     app.update(&mut vcx, |app, cx| {
-        app.toggle_notifications_from_tray(cx);
-        app.toggle_sounds_from_tray(cx);
+        app.toggle_from_tray(oxi::tray::TrayToggle::Notifications, cx);
+        app.toggle_from_tray(oxi::tray::TrayToggle::Sounds, cx);
     });
     assert_eq!(both(&app, &mut vcx), (!notifications, !sounds), "unlocked");
     lock(&app, &mut vcx);
     app.update(&mut vcx, |app, cx| {
-        app.toggle_notifications_from_tray(cx);
-        app.toggle_sounds_from_tray(cx);
+        app.toggle_from_tray(oxi::tray::TrayToggle::Notifications, cx);
+        app.toggle_from_tray(oxi::tray::TrayToggle::Sounds, cx);
     });
     assert_eq!(both(&app, &mut vcx), (!notifications, !sounds), "locked");
 }

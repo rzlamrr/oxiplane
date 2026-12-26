@@ -208,3 +208,34 @@ fn streamer_mode_hides_the_window_at_once(cx: &mut TestAppContext) {
     ui.click("oxi.streamer");
     assert_eq!(applied(), Some(false));
 }
+
+#[gpui_kit::test]
+fn the_tray_switches_ghost_and_streamer_mode(cx: &mut TestAppContext) {
+    use oxi::tray::{TrayToggle, TrayToggles};
+    let mut ui = Ui::new(cx);
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.toggle_from_tray(TrayToggle::Ghost, cx);
+        app.toggle_from_tray(TrayToggle::Streamer, cx);
+    });
+    assert!(prefs().ghost && prefs().streamer);
+    let shown = |ui: &mut Ui| {
+        ui.app.read_with(&ui.cx, |app, _| {
+            match TrayToggles::for_session(app.session(), false) {
+                TrayToggles::Shown {
+                    ghost, streamer, ..
+                } => (ghost, streamer),
+                TrayToggles::Hidden => (None, None),
+            }
+        })
+    };
+    assert_eq!(shown(&mut ui), (Some(true), None), "AyuGram's defaults");
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.toggle_from_tray(TrayToggle::Ghost, cx);
+        app.set_look(cx, |look| {
+            look.hide_tray_ghost = true;
+            look.show_tray_streamer = true;
+        });
+    });
+    assert!(!prefs().ghost);
+    assert_eq!(shown(&mut ui), (None, Some(true)));
+}

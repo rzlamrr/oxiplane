@@ -56,6 +56,8 @@ impl OxiApp {
         if prefs.streamer != before.streamer {
             super::capture_block::streamer_mode_changed(cx);
         }
+        // The tray's rows say what a click does now.
+        oxi::wake::CHROME.poke();
         cx.notify();
         cx.refresh_windows();
     }

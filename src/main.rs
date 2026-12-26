@@ -527,13 +527,9 @@ fn install_main_window_tray(
                             let _ =
                                 tray_view.update(cx, |this, cx| this.lock_from_tray(window, cx));
                         }
-                        oxi::tray::TrayAction::ToggleNotifications => {
-                            let _ = tray_view
-                                .update(cx, |this, cx| this.toggle_notifications_from_tray(cx));
-                        }
-                        oxi::tray::TrayAction::ToggleSounds => {
+                        oxi::tray::TrayAction::Toggle(toggle) => {
                             let _ =
-                                tray_view.update(cx, |this, cx| this.toggle_sounds_from_tray(cx));
+                                tray_view.update(cx, |this, cx| this.toggle_from_tray(toggle, cx));
                         }
                         oxi::tray::TrayAction::Quit => {
                             let _ = tray_view.update(cx, |this, cx| {

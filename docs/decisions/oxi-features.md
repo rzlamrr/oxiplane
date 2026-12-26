@@ -11,7 +11,10 @@ Quill's own; nothing was copied.
 - `src/oxi/kept.rs`: what one account keeps (`Session::oxi`).
 - `src/ui/oxi.rs`, `src/ui/settings_window/oxi.rs`: the Edit History box, the
   menu of a deleted message and the Oxi page in Settings. Ghost mode is
-  also a switch under Night Mode in the main menu.
+  also a switch under Night Mode in the main menu and in the tray menu.
+  Streamer mode can be shown in both; "Main menu shows" and "Tray menu
+  shows" on the Oxi page choose. While Oxiplane is locked the tray changes
+  neither.
 - `src/oxi/options.rs`: the small options, saved in `oxi_options.json`, with
   their rows in `src/ui/settings_window/oxi_options.rs` and the question before
   sending in `src/ui/send_confirm.rs`.

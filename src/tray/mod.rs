@@ -43,7 +43,8 @@ mod slot;
 pub mod work_mode;
 
 pub use menu::{
-    TrayAction, TrayMenuTexts, TrayToggles, menu_action, notifications_label, sounds_label,
+    TrayAction, TrayMenuTexts, TrayToggle, TrayToggles, menu_action, notifications_label,
+    sounds_label,
 };
 
 /// Icon edge length in pixels.
@@ -533,6 +534,10 @@ mod backend {
         lock_item: tray_icon::menu::MenuItem,
         notifications_item: tray_icon::menu::MenuItem,
         sounds_item: tray_icon::menu::MenuItem,
+        ghost_row: OptionalRow,
+        streamer_row: OptionalRow,
+        /// The menu itself, for the rows that come and go.
+        menu: tray_icon::menu::Menu,
         quit_item: tray_icon::menu::MenuItem,
         /// The menu texts last set.
         texts_shown: Option<TrayMenuTexts>,
@@ -541,19 +546,65 @@ mod backend {
         last_shown: Option<(u32, bool, Option<bool>, u64)>,
     }
 
+    /// Rows above the optional ones: open, lock, notifications and sounds.
+    const ROWS_BEFORE_OPTIONAL: usize = 4;
+
+    /// A row the user can keep out of the menu.
+    struct OptionalRow {
+        item: tray_icon::menu::MenuItem,
+        in_menu: bool,
+    }
+
+    impl OptionalRow {
+        fn new(id: &str) -> Self {
+            Self {
+                item: tray_icon::menu::MenuItem::with_id(id, "", true, None),
+                in_menu: false,
+            }
+        }
+
+        /// Puts the row at `at` with these words, or takes it out. While
+        /// locked (`enabled` off) it keeps its place and its last words.
+        fn sync(
+            &mut self,
+            menu: &tray_icon::menu::Menu,
+            at: usize,
+            text: Option<&str>,
+            enabled: bool,
+        ) {
+            if let Some(text) = text {
+                self.item.set_text(text);
+            }
+            self.item.set_enabled(enabled);
+            let wanted = text.is_some() || (!enabled && self.in_menu);
+            if wanted == self.in_menu {
+                return;
+            }
+            let done = if wanted {
+                menu.insert(&self.item, at)
+            } else {
+                menu.remove(&self.item)
+            };
+            match done {
+                Ok(()) => self.in_menu = wanted,
+                Err(error) => log::warn!("tray: could not change the menu: {error}"),
+            }
+        }
+    }
+
     impl Tray {
         /// A new tray icon, or what `tray-icon` said went wrong.
         fn new() -> Result<Self, String> {
             #[cfg(target_os = "macos")]
             use tray_icon::menu::ContextMenu;
             use tray_icon::menu::{Menu, MenuItem, PredefinedMenuItem};
-            let menu = Menu::new();
+            let native_menu = Menu::new();
             // Tray commands stay enabled even while the app has no active window.
             #[cfg(target_os = "macos")]
-            // SAFETY: `ns_menu` returns the live NSMenu owned by `menu`, which
+            // SAFETY: `ns_menu` returns the live NSMenu owned by `native_menu`, which
             // outlives this block; we only flip a flag on it on the main thread.
             unsafe {
-                let native = &*menu.ns_menu().cast::<objc2_app_kit::NSMenu>();
+                let native = &*native_menu.ns_menu().cast::<objc2_app_kit::NSMenu>();
                 native.setAutoenablesItems(false);
             }
             // tdesktop's tray menu: Open / Disable notifications / Quit, plus
@@ -565,15 +616,16 @@ mod backend {
             let notifications_item = item(menu::NOTIFICATIONS_ID);
             let sounds_item = item(menu::SOUNDS_ID);
             let quit_item = item(menu::QUIT_ID);
-            menu.append_items(&[
-                &open_item,
-                &lock_item,
-                &notifications_item,
-                &sounds_item,
-                &PredefinedMenuItem::separator(),
-                &quit_item,
-            ])
-            .map_err(|error| format!("menu: {error}"))?;
+            native_menu
+                .append_items(&[
+                    &open_item,
+                    &lock_item,
+                    &notifications_item,
+                    &sounds_item,
+                    &PredefinedMenuItem::separator(),
+                    &quit_item,
+                ])
+                .map_err(|error| format!("menu: {error}"))?;
             #[cfg(target_os = "macos")]
             let dark = Some(true);
             #[cfg(not(target_os = "macos"))]
@@ -584,7 +636,7 @@ mod backend {
             let icon = tray_icon::Icon::from_rgba(rgba, w, h)
                 .map_err(|error| format!("icon {w}x{h}: {error}"))?;
             let builder = tray_icon::TrayIconBuilder::new()
-                .with_menu(Box::new(menu))
+                .with_menu(Box::new(native_menu.clone()))
                 .with_tooltip("Oxiplane");
             // Windows, as in Telegram Desktop: a left click (or a double click)
             // brings Oxiplane up and a right click opens the menu.
@@ -616,14 +668,16 @@ mod backend {
                 lock_item,
                 notifications_item,
                 sounds_item,
+                ghost_row: OptionalRow::new(menu::GHOST_ID),
+                streamer_row: OptionalRow::new(menu::STREAMER_ID),
+                menu: native_menu,
                 quit_item,
                 texts_shown: None,
                 last_shown: None,
             })
         }
 
-        /// A menu item cannot be hidden here, so the toggles are disabled
-        /// while locked, keeping the words they last had.
+        /// The toggles are disabled while locked, keeping the words they last had.
         fn set_texts(&mut self, texts: TrayMenuTexts) {
             if self.texts_shown == Some(texts) {
                 return;
@@ -643,6 +697,12 @@ mod backend {
             let enabled = texts.toggles.is_some();
             self.notifications_item.set_enabled(enabled);
             self.sounds_item.set_enabled(enabled);
+            let ghost = texts.toggles.and_then(|toggles| toggles.ghost);
+            self.ghost_row
+                .sync(&self.menu, ROWS_BEFORE_OPTIONAL, ghost, enabled);
+            let at = ROWS_BEFORE_OPTIONAL + usize::from(self.ghost_row.in_menu);
+            let streamer = texts.toggles.and_then(|toggles| toggles.streamer);
+            self.streamer_row.sync(&self.menu, at, streamer, enabled);
         }
 
         fn set_unread(&mut self, unread: u32, muted: bool) {

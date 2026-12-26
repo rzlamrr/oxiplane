@@ -15,6 +15,7 @@
 "qll_oxi_look_deleted_mark" = "Mark on deleted messages";
 "qll_oxi_look_mark_about" = "Up to 16 characters. Leave it empty for the default.";
 "qll_oxi_look_sec_menu" = "Main menu shows";
+"qll_oxi_look_sec_tray" = "Tray menu shows";
 "qll_oxi_look_sec_composer" = "Message box shows";
 "qll_oxi_look_attach" = "Attach";
 "qll_oxi_look_emoji" = "Emoji and stickers";

@@ -59,6 +59,8 @@ pub(super) const ENTRIES: &[Entry] = &[
         .section(keys::Q_OXI_LOOK_SEC_MESSAGES),
     Entry::new("oxi.menu_tiles", P, keys::Q_OXI_LOOK_SEC_MENU)
         .keywords(&["hide", "drawer", "tiles"]),
+    Entry::new("oxi.tray_rows", P, keys::Q_OXI_LOOK_SEC_TRAY)
+        .keywords(&["hide", "tray", "ghost", "streamer"]),
     Entry::new("oxi.composer_buttons", P, keys::Q_OXI_LOOK_SEC_COMPOSER).keywords(&[
         "hide",
         "attach",

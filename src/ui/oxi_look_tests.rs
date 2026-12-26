@@ -147,7 +147,11 @@ fn hidden_main_menu_tiles_go_and_settings_stays(cx: &mut TestAppContext) {
     assert!(!ui.has("main-menu-night-switch"));
     assert!(ui.has(row(Entry::NewChannel)));
     assert!(ui.has(row(Entry::Settings)));
-    assert!(ui.has("main-menu-ghost-switch"));
+    assert!(ui.has(("main-menu-ghost", 1usize)));
+    assert!(!ui.has(("main-menu-streamer", 1usize)), "off at first");
+    ui.set(|look| look.show_streamer_mode = true);
+    ui.click(("main-menu-streamer", 1usize));
+    assert!(oxi::oxi::prefs().streamer);
 }
 
 #[gpui_kit::test]

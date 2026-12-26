@@ -18,6 +18,11 @@
 "qll_oxi_streamer" = "Hide Oxiplane from screen capture";
 "qll_oxi_streamer_about" = "Oxiplane's windows don't show up in recordings, screenshots and screen sharing. Notifications shown by the system still do.";
 "qll_oxi_streamer_unsupported" = "Linux doesn't let apps hide a window from screen capture, so this has no effect here.";
+"qll_oxi_streamer_mode" = "Streamer mode";
+"qll_oxi_tray_ghost_on" = "Enable ghost mode";
+"qll_oxi_tray_ghost_off" = "Disable ghost mode";
+"qll_oxi_tray_streamer_on" = "Enable streamer mode";
+"qll_oxi_tray_streamer_off" = "Disable streamer mode";
 "qll_oxi_deleted" = "deleted";
 "qll_oxi_edit_history" = "Edit History";
 "qll_oxi_current_text" = "Current text";

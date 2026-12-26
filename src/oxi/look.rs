@@ -127,6 +127,10 @@ pub struct LookOptions {
     /// The switches under the main menu's tiles.
     pub hide_night_mode: bool,
     pub hide_ghost_mode: bool,
+    pub show_streamer_mode: bool,
+    /// The same two in the tray icon's menu.
+    pub hide_tray_ghost: bool,
+    pub show_tray_streamer: bool,
     #[serde(deserialize_with = "known")]
     pub hidden_composer_buttons: BTreeSet<ComposerButton>,
 }
@@ -146,6 +150,9 @@ impl Default for LookOptions {
             hidden_menu_entries: BTreeSet::new(),
             hide_night_mode: false,
             hide_ghost_mode: false,
+            show_streamer_mode: false,
+            hide_tray_ghost: false,
+            show_tray_streamer: false,
             hidden_composer_buttons: BTreeSet::new(),
         }
     }
@@ -222,6 +229,11 @@ impl LookOptions {
 
     pub fn shows_ghost_mode(&self) -> bool {
         !self.hide_ghost_mode
+    }
+
+    /// Whether the main menu has a switch under its tiles.
+    pub fn shows_a_switch(&self) -> bool {
+        self.shows_night_mode() || self.shows_ghost_mode() || self.show_streamer_mode
     }
 
     pub fn shows_entry(&self, entry: Entry) -> bool {

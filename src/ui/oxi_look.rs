@@ -248,6 +248,8 @@ impl OxiApp {
         oxi::oxi::look::save(&Self::appearance_paths(), &options);
         let same_sizes = options.same_text_sizes(&before);
         oxi::oxi::look::set(options);
+        // The tray's menu has rows of its own to show or hide.
+        oxi::wake::CHROME.poke();
         apply(cx);
         if same_sizes {
             cx.refresh_windows();

@@ -4,6 +4,7 @@
 
 use super::OxiApp;
 use super::rows::{group, switch_row};
+use crate::ui::capture_block::CAPTURE_BLOCK_SUPPORTED;
 use crate::ui::oxi_look::{LookControls, bubble_radius};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -199,6 +200,11 @@ impl OxiApp {
             group(
                 Some(tr(keys::Q_OXI_LOOK_SEC_MENU)),
                 [self.look_menu_tiles(&options, cx)],
+            )
+            .into_any_element(),
+            group(
+                Some(tr(keys::Q_OXI_LOOK_SEC_TRAY)),
+                [self.look_tray_rows(&options, cx)],
             )
             .into_any_element(),
             group(
@@ -420,8 +426,41 @@ impl OxiApp {
             |look, on| look.hide_ghost_mode = !on,
             cx,
         ));
+        if CAPTURE_BLOCK_SUPPORTED {
+            boxes.push(self.look_checkbox(
+                ("oxi-menu-switch", 2),
+                tr(keys::Q_OXI_STREAMER_MODE),
+                options.show_streamer_mode,
+                |look, on| look.show_streamer_mode = on,
+                cx,
+            ));
+        }
         self.setting_spot(
             &["oxi.menu_tiles"],
+            div().flex().flex_wrap().px_3().py_2().children(boxes),
+            cx,
+        )
+    }
+
+    fn look_tray_rows(&self, options: &LookOptions, cx: &mut Context<Self>) -> AnyElement {
+        let mut boxes = vec![self.look_checkbox(
+            ("oxi-tray-switch", 0),
+            tr(keys::Q_OXI_GHOST),
+            !options.hide_tray_ghost,
+            |look, on| look.hide_tray_ghost = !on,
+            cx,
+        )];
+        if CAPTURE_BLOCK_SUPPORTED {
+            boxes.push(self.look_checkbox(
+                ("oxi-tray-switch", 1),
+                tr(keys::Q_OXI_STREAMER_MODE),
+                options.show_tray_streamer,
+                |look, on| look.show_tray_streamer = on,
+                cx,
+            ));
+        }
+        self.setting_spot(
+            &["oxi.tray_rows"],
             div().flex().flex_wrap().px_3().py_2().children(boxes),
             cx,
         )
