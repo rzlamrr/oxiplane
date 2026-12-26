@@ -43,7 +43,7 @@
 "qll_oxi_filters_menu" = "Message filters";
 "qll_oxi_filters_show_hidden" = "Show hidden messages";
 "qll_oxi_filters_hide_again" = "Hide filtered messages";
-"qll_oxi_filters_all_hidden" = "Every message loaded here is hidden by your filters.";
+"qll_oxi_filters_all_hidden" = "Every message loaded here is hidden.";
 "qll_oxi_filters_from_message" = "Filter messages like this";
 "qll_oxi_filters_hide_sender" = "Hide this sender";
 "qll_oxi_filters_unhide_sender" = "Show this sender";

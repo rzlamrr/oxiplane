@@ -3,7 +3,7 @@
 
 use super::engine::Engine;
 use super::rules::dialog_id;
-use crate::ids::ChatId;
+use crate::ids::{ChatId, MessageId};
 use crate::telegram::envelope::{MessageOrigin, MessageSender};
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -44,6 +44,8 @@ pub struct FilterState {
     /// Chats whose hidden messages show until the app closes ("Show
     /// hidden").
     showing: HashSet<i64>,
+    /// Messages hidden one by one from their menu, until the app closes.
+    by_hand: HashSet<(i64, i64)>,
     /// Users known to be blocked, from every update and answer that says
     /// so.
     blocked: HashSet<i64>,
@@ -58,6 +60,7 @@ impl Default for FilterState {
         Self {
             engine: super::engine::current(),
             showing: HashSet::new(),
+            by_hand: HashSet::new(),
             blocked: HashSet::new(),
             block_pages_asked: None,
             revision: 0,
@@ -116,10 +119,33 @@ impl FilterState {
         }
     }
 
-    /// Whether anything can be hidden at all: the quick way out of every
-    /// question while filters are off.
+    /// Whether the user's rules are on.
     pub fn is_on(&self) -> bool {
         self.engine.rules().enabled
+    }
+
+    /// Whether anything can be hidden at all: the quick way out of every
+    /// question while nothing is.
+    pub fn may_hide(&self) -> bool {
+        self.is_on() || !self.by_hand.is_empty()
+    }
+
+    /// Whether the user hid this message from its menu.
+    pub fn hidden_by_hand(&self, chat_id: ChatId, id: MessageId) -> bool {
+        self.by_hand.contains(&(chat_id.0, id.0))
+    }
+
+    /// Hide `ids` in `chat_id`, or stop hiding them.
+    pub(crate) fn set_hidden_by_hand(&mut self, chat_id: ChatId, ids: &[MessageId], hide: bool) {
+        for id in ids {
+            let key = (chat_id.0, id.0);
+            if hide {
+                self.by_hand.insert(key);
+            } else {
+                self.by_hand.remove(&key);
+            }
+        }
+        self.revision = self.revision.wrapping_add(1);
     }
 
     /// Whether messages of `sender` are hidden in `chat_id`. Never a

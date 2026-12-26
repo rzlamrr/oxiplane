@@ -37,7 +37,7 @@ impl Ui {
         let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
         let slot_in = slot.clone();
         // Tall enough for the whole Oxi page.
-        let handle = cx.open_window(size(px(1100.), px(4800.)), move |window, cx| {
+        let handle = cx.open_window(size(px(1100.), px(5600.)), move |window, cx| {
             let demo = ScreenshotDemo::named("ready-origin-menus");
             let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
             *slot_in.borrow_mut() = Some(view.clone());

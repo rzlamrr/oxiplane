@@ -93,6 +93,16 @@ impl Session {
         self.refresh_filtered_previews();
     }
 
+    /// "Hide Message" in a message's menu, and the way back. Hiding one ends
+    /// the chat's "Show hidden", or nothing would seem to happen.
+    pub fn hide_messages(&mut self, chat_id: ChatId, ids: &[MessageId], hide: bool) {
+        self.filters.set_hidden_by_hand(chat_id, ids, hide);
+        if hide {
+            self.filters.set_shows_hidden(chat_id, false);
+        }
+        self.refresh_filtered_previews();
+    }
+
     /// TDLib said whether `user_id` is blocked.
     pub(crate) fn note_user_blocked(&mut self, user_id: i64, blocked: bool) {
         if self.filters.note_blocked(user_id, blocked) {
@@ -188,9 +198,10 @@ impl Session {
     /// Whether the views leave `message` out. `list`: the messages it is
     /// shown among.
     pub fn message_hidden(&self, message: &HistoryMessage, list: Option<&HistoryMessages>) -> bool {
-        self.filters.is_on()
+        self.filters.may_hide()
             && !self.filters.shows_hidden(message.chat_id)
-            && self.message_matches(message, list)
+            && (self.filters.hidden_by_hand(message.chat_id, message.id)
+                || self.message_matches(message, list))
     }
 
     /// Whether `sender`'s activity in `chat_id` (typing) is left out.
@@ -233,7 +244,13 @@ impl Session {
     }
 
     fn preview_hidden(&self, chat_id: ChatId, id: MessageId, filter: &PreviewFilter) -> bool {
-        if !self.filters.is_on() || self.filters.shows_hidden(chat_id) || filter.from.is_outgoing {
+        if self.filters.shows_hidden(chat_id) {
+            return false;
+        }
+        if self.filters.hidden_by_hand(chat_id, id) {
+            return true;
+        }
+        if !self.filters.is_on() || filter.from.is_outgoing {
             return false;
         }
         // Loaded, it is judged with its album, as its row is.

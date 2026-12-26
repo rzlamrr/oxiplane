@@ -194,7 +194,7 @@ impl OxiApp {
         ))
     }
 
-    fn oxi_session_mut(&mut self) -> Option<&mut oxi::state::Session> {
+    pub(super) fn oxi_session_mut(&mut self) -> Option<&mut oxi::state::Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
             None => self.demo_session.as_deref_mut(),

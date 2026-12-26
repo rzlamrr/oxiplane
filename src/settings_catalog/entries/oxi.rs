@@ -35,12 +35,6 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.streamer", P, keys::Q_OXI_STREAMER)
         .section(keys::Q_OXI_SEC_STREAMER)
         .keywords(&["obs", "record", "screenshot"]),
-    Entry::new("oxi.message_details", P, keys::Q_OXI_TOOLS_DETAILS)
-        .section(keys::Q_OXI_TOOLS_SEC)
-        .keywords(&["id", "info", "datacenter"]),
-    Entry::new("oxi.message_repeat", P, keys::Q_OXI_TOOLS_REPEAT)
-        .section(keys::Q_OXI_TOOLS_SEC)
-        .keywords(&["+1", "resend"]),
     Entry::new("oxi.copy_protected", P, keys::Q_OXI_TOOLS_COPY)
         .section(keys::Q_OXI_TOOLS_SEC)
         .keywords(&["restricted", "protected", "noforwards"]),
@@ -83,6 +77,21 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.menu_views", P, keys::Q_OXI_LOOK_VIEWS)
         .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
         .keywords(&["hide", "seen", "context menu"]),
+    Entry::new("oxi.message_details", P, keys::Q_OXI_DETAILS_TITLE)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["id", "info", "datacenter"]),
+    Entry::new("oxi.message_repeat", P, keys::Q_OXI_REPEAT_MESSAGE)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["+1", "resend"]),
+    Entry::new("oxi.menu_user_messages", P, keys::Q_OXI_USER_MESSAGES)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["search", "from", "context menu"]),
+    Entry::new("oxi.menu_hide_message", P, keys::Q_OXI_HIDE_MESSAGE)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["context menu"]),
+    Entry::new("oxi.menu_filters", P, keys::Q_OXI_MENU_FILTERS)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["regex", "shadow ban", "context menu"]),
     Entry::new("oxi.peer_id", P, keys::Q_OXI_PEER_ID_ROW)
         .section(keys::Q_OXI_SEC_SHOW)
         .keywords(&["user id", "chat id", "bot api"]),

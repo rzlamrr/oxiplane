@@ -118,6 +118,14 @@ client has its own branding.
 - Settings can't be hidden from the main menu, so everything can be brought
   back.
 - "With Ctrl or Shift" is decided as the message menu opens.
+- Oxi's own message menu entries have the same choice (`src/oxi/tools.rs`), with
+  AyuGram's defaults: Details and User Messages with the key, Repeat Message and
+  Hide Message never, the filter entries always. A switch saved before there was
+  a choice keeps its answer.
+- Hide Message leaves a message or its album out on this computer, until the app
+  quits. It uses the filters' path (`FilterState::by_hand`) and works while they
+  are off. Unlike in AyuGram, "Show hidden messages" in the chat's menu brings
+  it back. Not in Saved Messages.
 - Avatars drawn by the system (notifications, the tray) stay as they are.
 
 ## Small options

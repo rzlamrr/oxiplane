@@ -145,6 +145,7 @@ fn hidden_messages_leave_the_rows_and_come_back(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_filter_is_written_from_a_message(cx: &mut TestAppContext) {
     let mut ui = Ui::new(cx);
+    oxi::oxi::tools::set_prefs(oxi::oxi::tools::ToolPrefs::default());
     ui.open_menu();
     assert!(!ui.has("menu-filter-like-this"), "filters are off");
     ui.app.update(&mut ui.cx, |app, _| app.close_message_menu());

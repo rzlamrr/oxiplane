@@ -1,9 +1,11 @@
-//! The switches of the message tools (details, Repeat Message, copying out
-//! of protected chats, message shots), persisted in `oxi_message_tools.json`
+//! The switches of the message tools (the menu's own entries, copying out of
+//! protected chats, message shots), persisted in `oxi_message_tools.json`
 //! with a process-wide copy, as [`super::prefs`] does.
+use super::look::MenuVisibility;
 use crate::settings::{AccountPaths, load_json_prefs, save_json_prefs};
-use serde::{Deserialize, Serialize};
-use std::sync::atomic::{AtomicU32, Ordering};
+use serde::{Deserialize, Deserializer, Serialize};
+use std::cell::Cell;
+use std::sync::RwLock;
 
 const FILE: &str = "oxi_message_tools.json";
 
@@ -11,9 +13,18 @@ const FILE: &str = "oxi_message_tools.json";
 #[serde(default)]
 pub struct ToolPrefs {
     /// "Details" in the message menu.
-    pub details: bool,
+    #[serde(deserialize_with = "choice_or_switch")]
+    pub details: MenuVisibility,
     /// "Repeat Message" in the message menu.
-    pub repeat: bool,
+    #[serde(deserialize_with = "choice_or_switch")]
+    pub repeat: MenuVisibility,
+    /// "Filter Messages Like This" and "Hide Sender's Messages", while
+    /// filters are on.
+    pub add_filter: MenuVisibility,
+    /// "User Messages" in a group.
+    pub user_messages: MenuVisibility,
+    /// "Hide Message".
+    pub hide: MenuVisibility,
     /// Forward from chats that restrict it, as new messages.
     pub copy_protected: bool,
     /// "Screenshot" among a selection's buttons.
@@ -29,8 +40,11 @@ pub struct ToolPrefs {
 impl Default for ToolPrefs {
     fn default() -> Self {
         Self {
-            details: true,
-            repeat: true,
+            details: MenuVisibility::WithModifier,
+            repeat: MenuVisibility::Hidden,
+            add_filter: MenuVisibility::Visible,
+            user_messages: MenuVisibility::WithModifier,
+            hide: MenuVisibility::Hidden,
             copy_protected: true,
             shot: true,
             shot_background: true,
@@ -43,56 +57,57 @@ impl Default for ToolPrefs {
 }
 
 impl ToolPrefs {
-    const fn from_bits(bits: u32) -> Self {
-        Self {
-            details: bits & 1 != 0,
-            repeat: bits & (1 << 1) != 0,
-            copy_protected: bits & (1 << 2) != 0,
-            shot: bits & (1 << 3) != 0,
-            shot_background: bits & (1 << 4) != 0,
-            shot_date: bits & (1 << 5) != 0,
-            shot_reactions: bits & (1 << 6) != 0,
-            shot_header: bits & (1 << 7) != 0,
-            shot_spoilers: bits & (1 << 8) != 0,
-        }
-    }
+    /// Everything off: what is in force until the app installs the saved
+    /// set.
+    const OFF: Self = Self {
+        details: MenuVisibility::Hidden,
+        repeat: MenuVisibility::Hidden,
+        add_filter: MenuVisibility::Hidden,
+        user_messages: MenuVisibility::Hidden,
+        hide: MenuVisibility::Hidden,
+        copy_protected: false,
+        shot: false,
+        shot_background: false,
+        shot_date: false,
+        shot_reactions: false,
+        shot_header: false,
+        shot_spoilers: false,
+    };
+}
 
-    fn bits(self) -> u32 {
-        [
-            self.details,
-            self.repeat,
-            self.copy_protected,
-            self.shot,
-            self.shot_background,
-            self.shot_date,
-            self.shot_reactions,
-            self.shot_header,
-            self.shot_spoilers,
-        ]
-        .into_iter()
-        .enumerate()
-        .fold(0, |bits, (at, on)| bits | (u32::from(on) << at))
+/// A menu entry's choice, or the switch it was before there was one.
+fn choice_or_switch<'de, D: Deserializer<'de>>(from: D) -> Result<MenuVisibility, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Saved {
+        Switch(bool),
+        Choice(MenuVisibility),
     }
+    Ok(match Saved::deserialize(from)? {
+        Saved::Switch(true) => MenuVisibility::Visible,
+        Saved::Switch(false) => MenuVisibility::Hidden,
+        Saved::Choice(choice) => choice,
+    })
 }
 
 /// Off until the app installs the saved set (as [`super::prefs`]).
-static CURRENT: AtomicU32 = AtomicU32::new(0);
+static CURRENT: RwLock<ToolPrefs> = RwLock::new(ToolPrefs::OFF);
 
 thread_local! {
     /// This thread's own copy, once it is isolated.
-    static LOCAL: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
+    static LOCAL: Cell<Option<ToolPrefs>> = const { Cell::new(None) };
 }
 
 /// Keep the switches for the calling thread alone from now on, all off.
 #[doc(hidden)]
 pub fn isolate_for_tests() {
-    let _ = LOCAL.try_with(|local| local.set(Some(0)));
+    let _ = LOCAL.try_with(|local| local.set(Some(ToolPrefs::OFF)));
 }
 
 /// The switches now.
 pub fn prefs() -> ToolPrefs {
-    let local = LOCAL.try_with(std::cell::Cell::get).ok().flatten();
-    ToolPrefs::from_bits(local.unwrap_or_else(|| CURRENT.load(Ordering::Relaxed)))
+    let local = LOCAL.try_with(Cell::get).ok().flatten();
+    local.unwrap_or_else(|| *crate::locks::read_or_recover(&CURRENT))
 }
 
 /// Replace the switches for this process; [`save`] persists them.
@@ -101,13 +116,13 @@ pub fn set_prefs(prefs: ToolPrefs) {
         .try_with(|local| {
             let isolated = local.get().is_some();
             if isolated {
-                local.set(Some(prefs.bits()));
+                local.set(Some(prefs));
             }
             isolated
         })
         .unwrap_or(false);
     if !isolated {
-        CURRENT.store(prefs.bits(), Ordering::Relaxed);
+        *crate::locks::write_or_recover(&CURRENT) = prefs;
     }
 }
 
@@ -125,25 +140,34 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_switch_survives_its_bit_and_its_file() {
-        let prefs = ToolPrefs::default();
-        assert_eq!(ToolPrefs::from_bits(prefs.bits()), prefs);
-        for bit in 0..9 {
-            assert_eq!(ToolPrefs::from_bits(1 << bit).bits(), 1 << bit);
-        }
+    fn the_switches_survive_their_file() {
         let dir = crate::scratch::unique_dir("oxi-oxi-tools");
         let paths = AccountPaths::for_root(&dir, &crate::ids::AccountKey::primary());
-        let odd = ToolPrefs::from_bits(0b1_0101_0101);
+        let odd = ToolPrefs {
+            hide: MenuVisibility::WithModifier,
+            shot: true,
+            ..ToolPrefs::OFF
+        };
         save(&paths, &odd);
         assert_eq!(load(&paths), odd);
     }
 
     #[test]
+    fn a_switch_saved_before_the_choice_keeps_its_answer() {
+        let saved: ToolPrefs =
+            serde_json::from_str(r#"{"details":true,"repeat":false,"shot":false}"#).unwrap();
+        assert_eq!(saved.details, MenuVisibility::Visible);
+        assert_eq!(saved.repeat, MenuVisibility::Hidden);
+        assert!(!saved.shot);
+        assert_eq!(saved.add_filter, ToolPrefs::default().add_filter);
+    }
+
+    #[test]
     fn an_isolated_thread_keeps_its_own_switches() {
         isolate_for_tests();
-        assert_eq!(prefs(), ToolPrefs::from_bits(0));
+        assert_eq!(prefs(), ToolPrefs::OFF);
         set_prefs(ToolPrefs::default());
         assert_eq!(prefs(), ToolPrefs::default());
-        assert_eq!(CURRENT.load(Ordering::Relaxed), 0);
+        assert_eq!(*crate::locks::read_or_recover(&CURRENT), ToolPrefs::OFF);
     }
 }
