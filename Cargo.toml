@@ -47,6 +47,7 @@ ui = [
     "dep:gpui-kit",
     "dep:gpui-base",
     "dep:inventory",
+    "dep:rust-embed",
     "dep:objc2-app-kit",
     "dep:raw-window-handle",
     "dep:image",
@@ -157,6 +158,10 @@ oxi-panic-guard = { path = "crates/panic-guard" }
 # (docs/decisions/codex-refactor-1.md, codex-refactor-2.md). Already in the
 # lockfile via GPUI.
 inventory = { version = "0.3", optional = true }
+# Not used by name: the feature makes debug builds (Canary ships one) embed
+# gpui-kit-assets's icons instead of reading them from the build machine's
+# source folder.
+rust-embed = { version = "8.14", optional = true, features = ["debug-embed"] }
 # Animated sticker frame store (docs/decisions/sticker-player.md): one LZ4
 # block per frame.
 lz4_flex = { version = "0.14", default-features = false, features = ["std", "checked-decode"] }

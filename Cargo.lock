@@ -7339,6 +7339,7 @@ dependencies = [
  "resvg 0.51.0",
  "ring",
  "rodio",
+ "rust-embed",
  "rustls",
  "rusty-opus",
  "security-framework",
