@@ -7,8 +7,12 @@ name: package-linux
 on:
   workflow_call:
     inputs:
+      profile:
+        description: Cargo profile for the shipped executables
+        type: string
+        default: release
       version:
-        description: 'Release version (the date, YYYY.M.D) stamped into the binary; empty for CI builds'
+        description: 'Release version stamped into the binary, which names its channel; empty for CI builds'
         type: string
         default: ''
       embed_credentials:
@@ -31,6 +35,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
+  BUILD_DIR: target/${{ inputs.profile == 'dev' && 'debug' || inputs.profile }}
 
 jobs:
   # The call library this package ships (docs/decisions/tgcalls-engine.md).
@@ -80,21 +85,42 @@ jobs:
       # The secrets reach only this step, as compile-time env read by
       # option_env! (src/credentials.rs). GitHub masks them in the log; nothing
       # here prints them.
-      - name: build release ui
+      - name: build UI
         env:
+          PROFILE: ${{ inputs.profile }}
           OXI_RELEASE_VERSION: ${{ inputs.version }}
           OXI_BUILD_TELEGRAM_API_ID: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_ID || '' }}
           OXI_BUILD_TELEGRAM_API_HASH: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_HASH || '' }}
-        run: cargo build --release --features ui --locked
+        run: cargo build --profile "$PROFILE" --features ui --locked
       - name: build mini-app helper (WebKitGTK)
-        run: cargo build --release --locked -p oxi-webview
+        env:
+          PROFILE: ${{ inputs.profile }}
+        run: cargo build --profile "$PROFILE" --locked -p oxi-webview
+      - name: split debug symbols from Beta executables
+        if: inputs.profile == 'release-symbols'
+        run: |
+          mkdir -p "$RUNNER_TEMP/symbols"
+          for name in oxi oxi-cli oxi-webview; do
+            bin="$BUILD_DIR/$name"
+            symbols="$RUNNER_TEMP/symbols/$name.debug"
+            objcopy --only-keep-debug "$bin" "$symbols"
+            strip --strip-debug "$bin"
+            objcopy --add-gnu-debuglink="$symbols" "$bin"
+          done
+          tar -czf "$RUNNER_TEMP/oxi-linux-${{ matrix.arch }}-symbols.tar.gz" -C "$RUNNER_TEMP/symbols" .
+      - uses: actions/upload-artifact@v7
+        if: inputs.profile == 'release-symbols'
+        with:
+          name: oxi-linux-${{ matrix.arch }}-symbols
+          path: ${{ runner.temp }}/oxi-linux-${{ matrix.arch }}-symbols.tar.gz
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           name: oxi-linux-${{ matrix.arch }}-exe
           path: |
-            target/release/oxi
-            target/release/oxi-cli
-            target/release/oxi-webview
+            ${{ env.BUILD_DIR }}/oxi
+            ${{ env.BUILD_DIR }}/oxi-cli
+            ${{ env.BUILD_DIR }}/oxi-webview
           retention-days: 3
           if-no-files-found: error
 

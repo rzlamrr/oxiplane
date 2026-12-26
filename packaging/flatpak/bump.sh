@@ -2,15 +2,15 @@
 # Point the Flatpak manifest at an Oxiplane release: rewrites both tarball URLs
 # and their sha256 from the release's SHA256SUMS.txt.
 #
-#   bash packaging/flatpak/bump.sh v2026.1103.4940
-#   bash packaging/flatpak/bump.sh v2026.1103.4940 release-out
+#   bash packaging/flatpak/bump.sh v0.1.0
+#   bash packaging/flatpak/bump.sh v0.1.0 release-out
 #
 # With a folder (the release workflow's files, before the draft is
 # published), it reads SHA256SUMS.txt there and builds from local copies of
 # the tarballs: a draft's files are not public yet.
 set -euo pipefail
 
-TAG="${1:?usage: bump.sh vYEAR.MONTHDAY.COMMITS}"
+TAG="${1:?usage: bump.sh vX.Y.Z}"
 [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "error: unexpected tag $TAG" >&2; exit 2; }
 LOCAL="${2:-}"
 DIR="$(dirname "${BASH_SOURCE[0]}")"

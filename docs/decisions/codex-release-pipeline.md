@@ -1,18 +1,40 @@
-# Release pipeline (tag → draft GitHub release)
+# Release pipeline
 
-## What the owner does
+## Release channels
+
+| Channel | Version | Trigger | Cargo profile | Publication |
+|---|---|---|---|---|
+| Canary | `X.Y.Z-canary.COMMITS` | Every push to `main` | `dev` | Automatic GitHub pre-release |
+| Beta | `X.Y.Z-beta.N` | Manual dispatch with `release=true` | `release-symbols` | Owner publishes the verified pre-release draft |
+| Stable | `X.Y.Z` | Manual dispatch with `release=true` and `channel=stable`, or a version tag | `release` | Owner publishes the verified draft |
+
+[Versions and release channels](versioning.md) has the version rules, what each
+channel updates to, and why old Canaries are deleted.
+
+Canary publishes after the installer, the zip, both Linux tarballs and their
+signatures are verified against artifacts from the current run. Only Stable
+ships Flatpak bundles.
+
+Canary is a Debug build: it keeps its
+data in the `Oxiplane Debug` folder, so it needs its own login, and on Windows
+it opens a console window. Its installer replaces an installed Beta or Stable.
+Beta ships the same optimized package layout as Stable, with
+separate ELF debug files on Linux and PDBs on Windows.
+
+## Publishing Beta or Stable
 
 1. Merge the changes for the release, including curated release notes if needed.
-2. Run `gh workflow run release.yml --ref main -f release=true` to build the
-   packages and create a draft. The workflow derives the version from the UTC
-   commit date and commit count.
+2. Run `gh workflow run release.yml --ref main -f release=true` for Beta, and add
+   `-f channel=stable` for Stable.
 3. Review the draft on GitHub, then run `scripts/release-publish.sh <tag>` to
    verify and publish it.
+4. After a Stable release, raise the version in `Cargo.toml` and `Cargo.lock`.
 
 Run `gh workflow run release.yml --ref <branch>` for a dry run. It uploads
-`oxi-release-<tag>` and separate artifacts for the Flatpak bundles without
-creating a tag or a draft. Set `-f embed_credentials=true` to request a build
-with the Telegram credentials.
+`oxi-release-<tag>` and, for Stable, separate artifacts for the Flatpak bundles
+without creating a tag or a draft. Set `-f embed_credentials=true` to request a build
+with the Telegram credentials. It builds a Beta unless you add
+`-f channel=stable`.
 
 ## Workflows
 
@@ -35,7 +57,8 @@ with the Telegram credentials.
 
 ## Flatpak bundles
 
-`flatpak-build` calls `flatpak.yml` as soon as both Linux tarballs are ready.
+Stable only. `flatpak-build` calls `flatpak.yml` as soon as both Linux tarballs
+are ready.
 It builds the x86_64 and arm64 bundles and uploads them as separate workflow
 artifacts, including during dry runs. A run that reuses an ahead build copies
 the bundles from that run. For a release, the `flatpak` job signs the bundles
@@ -43,6 +66,9 @@ and attaches them to the draft. The publish script verifies those files
 alongside the Windows installer and Linux tarballs.
 
 ## Building a release ahead
+
+Ahead builds can be reused by Stable. Beta builds compile the symbols for the
+target version, and Canary builds compile the Debug profile on each push.
 
 Almost all of a release is one compile of Quill, and the version and login
 values are compiled in. So the packages can be built before the release notes
@@ -52,13 +78,11 @@ Routine: merge the last PR, start the ahead run, write the notes, commit them
 to `main` as one commit, and start the release once the ahead run has passed.
 
 ```sh
-gh workflow run release.yml --ref main -f ahead=true -f ahead_day=YYYY-MM-DD
-gh workflow run release.yml --ref main -f release=true
+gh workflow run release.yml --ref main -f ahead=true
+gh workflow run release.yml --ref main -f release=true -f channel=stable
 ```
 
-`ahead_day` is the UTC date of the notes commit (UTC changes day at 18:00
-Central). An ahead run sets the version to that day and the commit count plus
-one, embeds the login values, and runs everything except Mac signing, assembly
+An ahead run builds the Stable version in `Cargo.toml`, embeds the login values, and runs everything except Mac signing, assembly
 and publishing. It creates no tag or draft, uses neither the `release` nor the
 `update-signing` environment, and a newer ahead run on the same branch cancels
 it. Its last job uploads `quill-ahead-<version>-<embedded|none>`.
@@ -82,8 +106,7 @@ A reusing run checks the downloaded packages (file names, checksums, version,
 embedded-login status; the Mac program in `macos-package` as before), uploads
 them again under the same names, then signs, assembles and attaches as usual.
 
-Two notes commits, a merge in between, or a different UTC date give another
-version or other files, so the release builds everything.
+A merge in between changes other files, so the release builds everything.
 
 The unsigned Mac program and libraries are kept for 3 days, the packages for
 the repository's default (90 days), as in a release run. An ahead run that is
@@ -384,7 +407,9 @@ and shellcheck are clean on every new or changed workflow and script
 (`.github/actionlint.yaml` declares the self-hosted `quill-ui-build` label so
 the existing `quill-ui-build.yml` lints clean too).
 
-## Versioning: computed from the commit (2026-10-09)
+## Versioning: computed from the commit (2026-10-09, replaced)
+
+Replaced on 2026-12-26 by [semantic versions](versioning.md). Kept as history.
 
 The owner asked for versions based on the date, with nothing to choose or bump.
 

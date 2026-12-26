@@ -307,16 +307,15 @@ pub(crate) fn valid_release(release: &ReleaseInfo) -> bool {
     else {
         return false;
     };
-    let (Ok(version), Ok(tag_version), Some(asset), Ok(current)) = (
+    let (Ok(version), Some(tag_version), Some(asset), Ok(current)) = (
         semver::Version::parse(&release.version),
-        semver::Version::parse(tag.trim_prefix('v')),
+        crate::version::CHANNEL.offers(tag),
         release.asset.as_ref(),
         semver::Version::parse(crate::version::APP),
     ) else {
         return false;
     };
     version == tag_version
-        && version.pre.is_empty()
         && version.cmp_precedence(&current).is_gt()
         && crate::updater::valid_asset(asset, tag)
 }

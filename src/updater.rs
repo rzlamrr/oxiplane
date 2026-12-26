@@ -1,8 +1,11 @@
 //! Bounded GitHub release checks and explicit installation states.
 #![deny(clippy::indexing_slicing)]
+use crate::version::{Channel, release_of};
 use semver::Version;
 use serde::{Deserialize, Serialize};
 
+#[cfg_attr(not(feature = "ui"), allow(dead_code))]
+mod channel;
 mod control;
 pub use control::UpdateControl;
 
@@ -300,7 +303,12 @@ pub fn valid_asset(asset: &ReleaseAsset, tag: &str) -> bool {
         && asset.sha256.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+/// The answer for GitHub's latest release, which is always a Stable one.
 pub fn interpret_release(status: u16, body: &[u8], current: &str) -> UpdateState {
+    interpret_for(Channel::Stable, status, body, current)
+}
+
+fn interpret_for(channel: Channel, status: u16, body: &[u8], current: &str) -> UpdateState {
     if status == 404 {
         return UpdateState::NoRelease;
     }
@@ -313,23 +321,23 @@ pub fn interpret_release(status: u16, body: &[u8], current: &str) -> UpdateState
     let Ok(release) = serde_json::from_slice::<GithubRelease>(body) else {
         return UpdateState::Failed("Invalid release information. Retry the check.");
     };
-    let Some(version) = release_version(&release.tag_name) else {
+    let Some((version, released)) = release_of(&release.tag_name) else {
         return UpdateState::Failed("Unrecognized release version. Retry the check.");
     };
     let Ok(current) = Version::parse(current) else {
         return UpdateState::Failed("Unrecognized installed version.");
     };
-    if release.draft || release.prerelease || !version.pre.is_empty() {
-        return UpdateState::Failed("No stable release information. Retry the check.");
+    let prerelease = released != Channel::Stable;
+    if release.draft
+        || release.prerelease != prerelease
+        || channel.offers(&release.tag_name).is_none()
+    {
+        return UpdateState::Failed("No usable release information. Retry the check.");
     }
     release_state(release, version, &current)
 }
 
-pub(crate) fn release_version(tag: &str) -> Option<Version> {
-    Version::parse(tag.trim_prefix('v')).ok()
-}
-
-/// The state for a stable release.
+/// The state for a release of the checked channel.
 fn release_state(release: GithubRelease, version: Version, current: &Version) -> UpdateState {
     if !version.cmp_precedence(current).is_gt() {
         return UpdateState::UpToDate;
@@ -400,8 +408,8 @@ pub fn force_check_failure(message: Option<&'static str>) {
     }
 }
 
-/// Blocking, bounded check of the latest stable release; callers run it on
-/// the background executor.
+/// Blocking, bounded check of this build's channel for its newest release;
+/// callers run it on the background executor.
 #[cfg(feature = "ui")]
 pub fn check_latest_release() -> UpdateState {
     #[cfg(any(test, feature = "demo-capture"))]
@@ -412,14 +420,13 @@ pub fn check_latest_release() -> UpdateState {
     if let Some(message) = FORCED_FAILURE.lock().ok().and_then(|forced| *forced) {
         return UpdateState::Failed(message);
     }
-    match fetch_release_json(LATEST_API_URL) {
-        Ok((status, body)) => interpret_release(status, &body, crate::version::APP),
-        Err(Fetch::Unreachable) => UpdateState::Failed(
-            "Could not reach the release server. Check your connection and retry.",
-        ),
-        Err(Fetch::Unreadable) => {
-            UpdateState::Failed("Could not read release information. Retry the check.")
-        }
+    let current = crate::version::APP;
+    match crate::version::CHANNEL {
+        Channel::Stable => match fetch_release_json(LATEST_API_URL) {
+            Ok((status, body)) => interpret_release(status, &body, current),
+            Err(fetch) => UpdateState::Failed(fetch.message()),
+        },
+        channel => channel::check(channel, current, fetch_release_json),
     }
 }
 
@@ -430,6 +437,18 @@ pub fn check_latest_release() -> UpdateState {
 pub enum Fetch {
     Unreachable,
     Unreadable,
+}
+
+#[cfg_attr(not(feature = "ui"), allow(dead_code))]
+impl Fetch {
+    fn message(self) -> &'static str {
+        match self {
+            Self::Unreachable => {
+                "Could not reach the release server. Check your connection and retry."
+            }
+            Self::Unreadable => "Could not read release information. Retry the check.",
+        }
+    }
 }
 
 #[cfg(all(feature = "ui", target_arch = "wasm32"))]

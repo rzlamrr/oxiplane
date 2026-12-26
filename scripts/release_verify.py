@@ -137,8 +137,13 @@ def fetch(url: str, open_url=urllib.request.urlopen, wait=time.sleep) -> bytes:
 
 
 def version_key(tag: str):
-    m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
-    return tuple(int(x) for x in m.groups()) if m else None
+    """Orders Stable (vX.Y.Z) and Beta (vX.Y.Z-beta.N) releases, a Beta before
+    its Stable. None for anything else, Canaries included."""
+    m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?", tag)
+    if not m:
+        return None
+    x, y, z, beta = m.groups()
+    return int(x), int(y), int(z), beta is None, int(beta or 0)
 
 
 def failures(key: bytes, release: dict, names=None) -> list:
@@ -175,7 +180,8 @@ def failures(key: bytes, release: dict, names=None) -> list:
 def stable(releases):
     return [
         r for r in releases
-        if not r.get("draft") and not r.get("prerelease") and version_key(r["tag_name"])
+        if not r.get("draft") and not r.get("prerelease")
+        and version_key(r["tag_name"]) and "-" not in r["tag_name"]
     ]
 
 

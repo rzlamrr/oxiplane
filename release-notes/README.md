@@ -1,6 +1,6 @@
 # Curated release notes
 
-Before tagging `vX.Y.Z`, add `release-notes/vX.Y.Z.md` with the highlights you
+Before releasing `vX.Y.Z` (or a Beta, `vX.Y.Z-beta.N`), add `release-notes/<tag>.md` with the highlights you
 want at the top of the release. `.github/workflows/release.yml` puts its
 Markdown under "What's new", above the generated list of merged pull requests
 since the previous tag, and copies the same text into `latest.json`

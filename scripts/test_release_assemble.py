@@ -1,7 +1,13 @@
 """Offline unit tests for scripts/release-assemble.py (run: python3 -m unittest discover -s scripts -p 'test_release_assemble.py')."""
+import argparse
+import contextlib
 import importlib.util
+import io
+import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("release_assemble", os.path.join(HERE, "release-assemble.py"))
@@ -16,6 +22,49 @@ class InstallNotes(unittest.TestCase):
         self.assertFalse(any("macos" in p["asset"] for p in ra.PACKAGES))
         for script in ("windows-install.ps1", "linux-web-install.sh"):
             self.assertIn(f"https://raw.githubusercontent.com/rzlamrr/oxiplane/main/scripts/{script}", ra.INSTALL)
+
+
+class Channels(unittest.TestCase):
+    SYMBOLS = ("oxi-linux-aarch64-symbols.tar.gz", "oxi-linux-x86_64-symbols.tar.gz", "oxi-windows-x86_64-symbols.zip")
+
+    def build(self, version, extra=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "assets"
+            assets.mkdir()
+            names = [p["asset"] for p in ra.PACKAGES] + list(ra.UPDATE_BINARIES.values())
+            for name in (*names, "LGPL-SOURCES.txt", "oxi-source-x.tar.xz", *extra):
+                (assets / name).write_bytes(b"x")
+            changes = root / "changes.md"
+            changes.write_text("* A change\n", encoding="utf-8")
+            notes = root / "notes.md"
+            args = argparse.Namespace(
+                assets=str(assets), version=version, repo="rzlamrr/oxiplane",
+                changes=str(changes), curated=None, previous_tag=None, credentials="none",
+                notes_out=str(notes), date=None,
+            )
+            with contextlib.redirect_stdout(io.StringIO()):
+                ra.build(args)
+            return json.loads((assets / "latest.json").read_text(encoding="utf-8")), notes.read_text(encoding="utf-8")
+
+    def test_canary_is_named_by_its_version(self):
+        latest, notes = self.build("0.1.0-canary.7600")
+        self.assertEqual((latest["tag"], latest["channel"]), ("v0.1.0-canary.7600", "canary"))
+        self.assertTrue(latest["release_url"].endswith("/tag/v0.1.0-canary.7600"))
+        # The one-line installers fetch the site's release, never a Canary.
+        self.assertNotIn("linux-web-install.sh", notes)
+        self.assertNotIn("Flatpak", notes)
+
+    def test_beta_lists_its_symbols(self):
+        latest, notes = self.build("0.1.0-beta.1", self.SYMBOLS)
+        self.assertEqual((latest["tag"], latest["channel"]), ("v0.1.0-beta.1", "beta"))
+        self.assertEqual([s["asset"] for s in latest["symbols"]], list(self.SYMBOLS))
+        self.assertIn("debug symbols", notes)
+
+    def test_stable_has_no_symbols(self):
+        latest, notes = self.build("0.1.0")
+        self.assertEqual((latest["tag"], latest["symbols"]), ("v0.1.0", []))
+        self.assertNotIn("debug symbols", notes)
 
 
 class DefuseMentions(unittest.TestCase):

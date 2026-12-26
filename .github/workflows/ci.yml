@@ -100,7 +100,10 @@ jobs:
         run: python3 -m unittest discover -s scripts -p 'test_shape_guard.py'
       # Releases are signed and published through this script.
       - name: release verify tests
-        run: python3 -m unittest discover -s scripts -p 'test_release_verify.py'
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_release_verify.py'
+          python3 -m unittest discover -s scripts -p 'test_release_version.py'
+          python3 -m unittest discover -s scripts -p 'test_release_assemble.py'
       # release.yml trusts this to decide whether to reuse an ahead run.
       - name: release reuse tests
         run: python3 -m unittest discover -s scripts -p 'test_release_reuse.py'

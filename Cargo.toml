@@ -340,6 +340,11 @@ lto = "thin"
 codegen-units = 1
 strip = "debuginfo"
 
+[profile.release-symbols]
+inherits = "release"
+debug = true
+strip = "none"
+
 # Local iteration: keep only line tables in the top crate and strip debuginfo
 # from external dependencies entirely (workspace path deps like
 # oxi-calls-sys keep line tables — Cargo ignores package overrides for
