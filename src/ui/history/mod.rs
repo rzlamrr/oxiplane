@@ -457,7 +457,7 @@ fn message_corner_actions(
                 s.settings.media_prefs.corner_reaction,
             )
         }),
-        !message.pending() && message.id.0 > 0,
+        !message.pending() && message.id.0 > 0 && !message.is_deleted(),
         session.map_or(message.can_react(), |s| s.can_react_to(message)),
     );
     let summary = crate::ui::summary_ui::offers_summary(message, session);

@@ -168,6 +168,11 @@ fn a_deleted_message_offers_only_what_works_without_telegram(cx: &mut TestAppCon
     for gone in ["menu-reply", "menu-forward", "menu-pin", "menu-delete"] {
         assert!(!ui.has(gone), "{gone} needs the message on Telegram");
     }
+    // A double click or a swipe doesn't reply either.
+    ui.app.update_in(&mut ui.cx, |app, window, cx| {
+        app.begin_reply_from_message(CHAT, MESSAGE, window, cx);
+        assert!(app.chat_ui.reply().is_none());
+    });
     ui.click("menu-remove-copy");
     assert_eq!(ui.loaded(), None);
 }

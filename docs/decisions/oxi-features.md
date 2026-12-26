@@ -98,6 +98,7 @@ chats.
 - "Deleted messages" in the chat's menu lists what is kept from it, or from the
   open topic, newest first: a click goes to the message, "Remove all" asks and
   then drops every copy. The box draws 200 rows.
+- A deleted message takes no reply: Telegram has nothing left to reply to.
 - Kept rows return in chats, forum topics and comment threads. A thread opened
   inside a forum topic does not get them back.
 

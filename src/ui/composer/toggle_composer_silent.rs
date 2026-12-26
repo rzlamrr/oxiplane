@@ -748,7 +748,14 @@ impl OxiApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.begin_reply_to(ComposerReplyTo::new(chat_id, message_id), window, cx);
+        // A kept copy (`oxi::kept`) is gone on Telegram: nothing to reply to.
+        let gone = self
+            .session()
+            .and_then(|session| session.loaded_message(chat_id, message_id))
+            .is_some_and(|message| message.is_deleted());
+        if !gone {
+            self.begin_reply_to(ComposerReplyTo::new(chat_id, message_id), window, cx);
+        }
     }
 
     /// "Reply with timecode": reply to the playing voice message and drop
