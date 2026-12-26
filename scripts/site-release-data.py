@@ -100,7 +100,9 @@ def main():
     sums_dir = out_dir / "sums"
     sums_dir.mkdir(parents=True, exist_ok=True)
     for r in releases:
-        if r.get("draft") or not release_verify.signed(r) or release_verify.failures(key, r):
+        if r.get("draft") or not release_verify.version_key(r["tag_name"]):
+            continue  # drafts and Canary
+        if not release_verify.signed(r) or release_verify.failures(key, r):
             continue
         (sums_dir / f"{r['tag_name']}.txt").write_text("".join(
             f"{a['digest'].removeprefix('sha256:')}  {a['name']}\n"

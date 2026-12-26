@@ -340,6 +340,13 @@ lto = "thin"
 codegen-units = 1
 strip = "debuginfo"
 
+# Beta: function names and line numbers for crash reports. Full debug info
+# with LTO is suspected of exhausting GitHub's Linux build machines.
+[profile.release-symbols]
+inherits = "release"
+debug = "line-tables-only"
+strip = "none"
+
 # Local iteration: keep only line tables in the top crate and strip debuginfo
 # from external dependencies entirely (workspace path deps like
 # oxi-calls-sys keep line tables — Cargo ignores package overrides for

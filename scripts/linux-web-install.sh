@@ -11,7 +11,7 @@
 #
 # Environment:
 #   OXI_PREFIX     install prefix (default ~/.local)
-#   OXI_VERSION    release tag such as v2026.1017.2948 (default: the newest verified release)
+#   OXI_VERSION    release tag such as v0.1.0 or v0.1.0-beta.1 (default: the newest verified release)
 #   OXI_TAR_URL    tarball URL (curl syntax, file:// works); skips the
 #                    checksum unless OXI_SHA256 is set
 #   OXI_NO_OPEN=1  don't start Oxiplane when done

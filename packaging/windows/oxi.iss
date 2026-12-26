@@ -3,11 +3,14 @@
 ; (%LOCALAPPDATA%\Programs\Oxiplane), with a Start menu shortcut and a Settings >
 ; Apps entry. The Chocolatey package installs this file. docs/decisions/distribution-channels.md
 ;
-;   iscc /DVersion=2026.1103.4940 /DPackage=dist\windows\oxi-windows-x86_64 ^
+;   iscc /DVersion=0.1.0-beta.1 /DNumericVersion=0.1.0.1 /DPackage=dist\windows\oxi-windows-x86_64 ^
 ;        /DOutputDir=dist\windows packaging\windows\oxi.iss
 
 #ifndef Version
-  #error Pass /DVersion=YEAR.MONTHDAY.COMMITS
+  #error Pass /DVersion=<the version oxi --version prints>
+#endif
+#ifndef NumericVersion
+  #error Pass /DNumericVersion=X.Y.Z.N
 #endif
 #ifndef Package
   #error Pass /DPackage=<the unpacked oxi-windows-x86_64 folder>
@@ -28,7 +31,7 @@ AppPublisherURL=https://github.com/rzlamrr/oxiplane
 AppSupportURL=https://github.com/rzlamrr/oxiplane/issues
 AppUpdatesURL=https://github.com/rzlamrr/oxiplane/releases
 AppCopyright=MIT License
-VersionInfoVersion={#Version}
+VersionInfoVersion={#NumericVersion}
 VersionInfoProductName=Oxiplane
 VersionInfoDescription=Oxiplane installer
 PrivilegesRequired=lowest

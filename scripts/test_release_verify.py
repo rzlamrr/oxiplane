@@ -105,6 +105,22 @@ class ReleaseGuard(unittest.TestCase):
             self.assertEqual(rv.main(["audit"]), 1)
             self.api.assert_called_with(f"repos/{rv.REPO}/releases/latest")
 
+    def test_canary_signature_uses_its_version_and_is_never_picked(self):
+        canary = {"tag_name": "v0.1.0-canary.7600", "draft": False, "prerelease": True, "assets": [
+            {"name": "f", "digest": "sha256:00"}, {"name": "f.sig", "browser_download_url": "u"}]}
+        with patch.object(rv, "fetch", return_value=b"s"), patch.object(rv, "signature_ok", return_value=True) as ok:
+            self.assertEqual(rv.failures(b"k", canary), [])
+        self.assertEqual(ok.call_args.args[1], "0.1.0-canary.7600")
+        self.assertIsNone(rv.pick(b"k", [canary, {**canary, "prerelease": False}]))
+
+    def test_order_and_what_counts_as_stable(self):
+        tags = ["v0.1.0-beta.9", "v0.1.0-beta.10", "v0.1.0", "v0.2.0-beta.1"]
+        self.assertEqual(sorted(reversed(tags), key=rv.version_key), tags)
+        for tag in ("v0.1.0-canary.1", "v0.1.0-rc.1", "0.1.0"):
+            self.assertIsNone(rv.version_key(tag))
+        releases = [dict(tag_name=t, draft=False, prerelease=False) for t in tags]
+        self.assertEqual([r["tag_name"] for r in rv.stable(releases)], ["v0.1.0"])
+
     def test_legacy_snapshot(self):
         self.configure(f'Some("{self.key}")')
         self.assertEqual(self.audit([self.release]), 1)

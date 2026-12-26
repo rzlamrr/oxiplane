@@ -18,6 +18,8 @@ fn main() -> Result<(), String> {
     let manifest = PathBuf::from(env("CARGO_MANIFEST_DIR")?);
     let out = PathBuf::from(env("OUT_DIR")?);
     lang_keys(&manifest, &out)?;
+    let version = app_version();
+    let numeric = numeric_version(&version)?;
     if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() != Ok("wasm32") {
         thorvg(&manifest, &out)?;
         if std::env::var_os("CARGO_FEATURE_UI").is_some() {
@@ -25,9 +27,39 @@ fn main() -> Result<(), String> {
         }
     }
     #[cfg(windows)]
-    windows_resources(&manifest, &out)?;
+    windows_resources(&manifest, &out, &version, &numeric)?;
+    #[cfg(not(windows))]
+    let _ = numeric;
     windows_main_stack();
     Ok(())
+}
+
+/// The version this build is stamped with, as src/version.rs reads it.
+fn app_version() -> String {
+    println!("cargo:rerun-if-env-changed=OXI_RELEASE_VERSION");
+    std::env::var("OXI_RELEASE_VERSION")
+        .ok()
+        .filter(|version| !version.is_empty())
+        .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_owned())
+}
+
+/// `X.Y.Z`, `X.Y.Z-beta.N` or `X.Y.Z-canary.N` as Windows' four numbers, N
+/// last (0 for Stable). Anything else fails the build: an unknown suffix would
+/// have no channel to update from (docs/decisions/versioning.md).
+fn numeric_version(version: &str) -> Result<String, String> {
+    let bad = || format!("version {version} is not X.Y.Z, X.Y.Z-beta.N or X.Y.Z-canary.N");
+    let (core, build) = match version.split_once('-') {
+        Some((core, pre)) => {
+            let build = pre.strip_prefix("beta.").or(pre.strip_prefix("canary."));
+            (core, build.ok_or_else(bad)?)
+        }
+        None => (version, "0"),
+    };
+    let numbers: Vec<&str> = core.split('.').chain([build]).collect();
+    if numbers.len() != 4 || !numbers.iter().all(|n| n.parse::<u16>().is_ok()) {
+        return Err(bad());
+    }
+    Ok(numbers.join(","))
 }
 
 /// Windows gives the main thread a 1 MB stack, macOS and Linux 8 MB. GPUI
@@ -479,26 +511,23 @@ fn constant_name(key: &str) -> String {
 }
 
 #[cfg(windows)]
-fn windows_resources(manifest: &Path, out: &Path) -> Result<(), String> {
+fn windows_resources(
+    manifest: &Path,
+    out: &Path,
+    version: &str,
+    numeric: &str,
+) -> Result<(), String> {
     println!("cargo:rerun-if-changed=assets/icons/Oxiplane.ico");
     println!("cargo:rerun-if-changed=assets/windows/version.rc");
-    println!("cargo:rerun-if-env-changed=OXI_RELEASE_VERSION");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return Ok(());
     }
     let icon = manifest.join("assets/icons/Oxiplane.ico");
     let rc = out.join("oxi.rc");
     let icon = icon.to_string_lossy().replace('\\', "/");
-    let version = std::env::var("OXI_RELEASE_VERSION")
-        .ok()
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_owned());
-    if version.split('.').count() != 3 || !version.split('.').all(|n| n.parse::<u16>().is_ok()) {
-        return Err(format!("invalid Windows product version: {version}"));
-    }
     let info = include_str!("assets/windows/version.rc")
-        .replace("@VERSION@", &version)
-        .replace("@NUMERIC@", &version.replace('.', ","));
+        .replace("@VERSION@", version)
+        .replace("@NUMERIC@", numeric);
     std::fs::write(&rc, format!("1 ICON \"{icon}\"\n{info}\n"))
         .map_err(|err| format!("write rc: {err}"))?;
     embed_resource::compile(&rc, embed_resource::NONE)

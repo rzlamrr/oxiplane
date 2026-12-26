@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Assemble an Oxiplane GitHub release: checksums, release notes and latest.json.
 
-    scripts/release-assemble.py --assets DIR --version X.Y.Z --repo OWNER/NAME \
+    scripts/release-assemble.py --assets DIR --version X.Y.Z[-beta.N|-canary.N] --repo OWNER/NAME \
         --changes CHANGES.md [--curated release-notes/vX.Y.Z.md] \
-        [--previous-tag vA.B.C] --credentials embedded|none --notes-out NOTES.md
+        [--previous-tag vA.B.C]
+        --credentials embedded|none --notes-out NOTES.md
     scripts/release-assemble.py --defuse NOTES.md
 
 --defuse rewrites a hand-written release body in place so that Telegram
@@ -172,6 +173,7 @@ def changes_section(changes: str, previous_tag: str | None) -> str:
 def build(args: argparse.Namespace) -> None:
     assets = Path(args.assets)
     version = args.version
+    channel = version.partition("-")[2].partition(".")[0] or "stable"
     tag = f"v{version}"
     repo = args.repo
     base = f"https://github.com/{repo}/releases/download/{tag}"
@@ -206,6 +208,7 @@ def build(args: argparse.Namespace) -> None:
         "name": "Oxiplane",
         "version": version,
         "tag": tag,
+        "channel": channel,
         # When the draft was assembled; the GitHub release's published_at is the publish date.
         "date": date,
         "release_url": f"https://github.com/{repo}/releases/tag/{tag}",
@@ -216,6 +219,7 @@ def build(args: argparse.Namespace) -> None:
             for p in PACKAGES
         },
         "update_binaries": {k: entry(v) for k, v in UPDATE_BINARIES.items()},
+        "symbols": [entry(n) for n in sorted(info) if n.endswith(("-symbols.tar.gz", "-symbols.zip"))],
         "sources": [
             entry(n) for n in sorted(info) if n.startswith("oxi-source-") or n == "LGPL-SOURCES.txt"
         ],
@@ -249,6 +253,13 @@ def build(args: argparse.Namespace) -> None:
         for p in PACKAGES
     )
     checksum_lines = "\n".join(f"{info[n]['sha256']}  {n}" for n in sorted(info))
+    install = INSTALL
+    if channel != "stable":
+        install = (
+            "Use the Windows installer or the Linux tarball from this release. Oxiplane Canary then updates itself to newer Canaries."
+            if channel == "canary"
+            else INSTALL + "\nThe separate `*-symbols` archives contain debug symbols for this Beta.\n"
+        )
     body = f"""{whats_new}
 
 ## Downloads
@@ -260,7 +271,7 @@ def build(args: argparse.Namespace) -> None:
 `oxi-linux-x86_64` and `oxi-linux-aarch64` are the bare executables the in-app
 updater installs into an existing Linux package. `latest.json` is a machine-readable summary of this release.
 
-{INSTALL}
+{install}
 ## Telegram API credentials
 
 {cred}
@@ -307,8 +318,8 @@ def main() -> None:
     ap.add_argument("--date")
     ap.add_argument("--notes-out", required=True)
     args = ap.parse_args()
-    if not re.fullmatch(r"\d+\.\d+\.\d+", args.version):
-        sys.exit(f"release-assemble: version must be X.Y.Z, got {args.version!r}")
+    if not re.fullmatch(r"\d+\.\d+\.\d+(-(beta|canary)\.\d+)?", args.version):
+        sys.exit(f"release-assemble: version must be X.Y.Z[-beta.N|-canary.N], got {args.version!r}")
     build(args)
 
 

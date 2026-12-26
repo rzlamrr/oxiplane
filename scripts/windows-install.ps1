@@ -14,7 +14,7 @@
 #
 # Environment:
 #   OXI_INSTALL_DIR  folder to install into (default %LOCALAPPDATA%\Programs\Oxiplane)
-#   OXI_VERSION      release tag such as v2026.1017.2948 (default: the newest verified release)
+#   OXI_VERSION      release tag such as v0.1.0 or v0.1.0-beta.1 (default: the newest verified release)
 #   OXI_ZIP_URL      zip URL; skips the checksum unless OXI_SHA256 is set
 #   OXI_NO_OPEN=1    don't start Oxiplane when done
 #   OXI_NO_SHORTCUT=1  skip the Start menu shortcut and the Settings > Apps entry
@@ -81,7 +81,7 @@ try {
         if (-not $tag) {
             try { $tag = (Get-Url "$site/release-tag.txt").Trim() } catch { Fail "couldn't fetch the current release ($($_.Exception.Message))" }
         }
-        if ($tag -notmatch '^v\d+\.\d+\.\d+$') { Fail "not a release tag: $tag" }
+        if ($tag -notmatch '^v\d+\.\d+\.\d+(-beta\.\d+)?$') { Fail "not a release tag: $tag" }
         $base = "https://github.com/$repo/releases/download/$tag"
         $zipUrl = "$base/$asset"
         $sumsUrl = "$site/sums/$tag.txt"

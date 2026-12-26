@@ -1,14 +1,12 @@
 //! Oxiplane's releases with their notes, newest first, for the What's New
 //! window. Drafts and tags that are not versions (asset-only releases such
-//! as the emoji packs) never show.
+//! as the emoji packs) never show, and Canaries show in Canary builds only.
 #![deny(clippy::indexing_slicing)]
 
 use crate::local_time::CivilTime;
 #[cfg(feature = "ui")]
 use crate::updater::fetch_release_json;
-use crate::updater::{
-    Fetch, GithubRelease, MAX_RESPONSE_BYTES, RELEASES_API_URL, RELEASES_URL, release_version,
-};
+use crate::updater::{Fetch, GithubRelease, MAX_RESPONSE_BYTES, RELEASES_API_URL, RELEASES_URL};
 use semver::Version;
 
 /// Releases asked for in one request. A release is about 65 KB, nearly all
@@ -184,7 +182,7 @@ fn notes_of(releases: Vec<GithubRelease>) -> Vec<ReleaseNote> {
                 .starts_with(&format!("{RELEASES_URL}/tag/"))
         })
         .filter_map(|release| {
-            let version = release_version(&release.tag_name)?;
+            let version = crate::version::CHANNEL.lists(&release.tag_name)?;
             Some(ReleaseNote {
                 version: version.to_string(),
                 notes: release.body.unwrap_or_default().trim().to_string(),
@@ -252,6 +250,7 @@ mod tests {
         let body = serde_json::to_vec(&json!([
             release("v2026.1017.2948", false, false),
             release("emoji-sets-v1", false, false),
+            release("v0.1.0-canary.7600", false, true),
             release("v2026.1021.3203", false, false),
             release("v2026.1022.3300", true, false),
             release("v2026.1018.3075", false, true),
