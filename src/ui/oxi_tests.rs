@@ -119,6 +119,22 @@ impl Ui {
         self.frames();
     }
 
+    fn dialog(&mut self) -> Option<DialogKind> {
+        self.shell
+            .read_with(&self.cx, |shell, _| shell.open_dialog.kind())
+    }
+
+    fn open_kept_box(&mut self) {
+        self.app
+            .update(&mut self.cx, |app, cx| app.open_kept_box(cx));
+        self.frames();
+        self.cx
+            .executor()
+            .advance_clock(std::time::Duration::from_millis(300));
+        self.frames();
+        assert_eq!(self.dialog(), Some(DialogKind::KeptMessages));
+    }
+
     fn loaded(&mut self) -> Option<bool> {
         self.app.read_with(&self.cx, |app, _| {
             let message = app.session()?.loaded_message(CHAT, MESSAGE)?;
@@ -254,4 +270,37 @@ fn read_up_to_here_is_offered_while_receipts_are_hidden(cx: &mut TestAppContext)
     ui.someone_deletes_it();
     ui.open_menu();
     assert!(!ui.has("menu-read-up-to-here"), "gone from Telegram");
+}
+
+#[gpui_kit::test]
+fn the_deleted_messages_box_lists_finds_and_removes_them(cx: &mut TestAppContext) {
+    let mut ui = Ui::new(cx);
+    let kept = |ui: &mut Ui| {
+        ui.app.read_with(&ui.cx, |app, _| {
+            app.session()
+                .map_or(0, |session| session.kept_messages(CHAT).len())
+        })
+    };
+    assert_eq!(kept(&mut ui), 0);
+    ui.someone_deletes_it();
+    assert_eq!(kept(&mut ui), 1);
+
+    ui.open_kept_box();
+    let row: &'static str = Box::leak(format!("kept-message-{}", MESSAGE.0).into_boxed_str());
+    ui.click(row);
+    assert_eq!(ui.dialog(), None, "the row leads to the message");
+    let jump = ui.app.read_with(&ui.cx, |app, _| {
+        app.session()?.search.chat_search.jump.message_id()
+    });
+    assert_eq!(jump, Some(MESSAGE));
+
+    ui.open_kept_box();
+    ui.click("kept-remove-all");
+    ui.click("kept-remove-cancel");
+    assert_eq!(kept(&mut ui), 1, "asked first");
+    ui.click("kept-remove-all");
+    ui.click("kept-remove-confirm");
+    assert_eq!(kept(&mut ui), 0);
+    assert_eq!(ui.loaded(), None);
+    assert_eq!(ui.dialog(), None);
 }

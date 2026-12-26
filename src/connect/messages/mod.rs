@@ -32,6 +32,7 @@ mod export_files;
 mod jump_down;
 mod media_options;
 mod media_send;
+mod own_messages;
 mod resend;
 mod rich_html;
 mod send_place;

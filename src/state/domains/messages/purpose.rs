@@ -179,6 +179,11 @@ pub enum MessagesPurpose {
     },
     /// Admin moderation from the delete box: `deleteChatMessagesBySender`.
     DeleteChatMessagesBySender,
+    /// `searchChatMessages` for the user's own messages in a group that is
+    /// being cleared of them (`oxi::own_messages`).
+    FindOwnMessages,
+    /// `deleteMessages` for a page of those.
+    DeleteOwnMessages,
     /// Admin moderation from the delete box: `reportSupergroupSpam`.
     ReportSupergroupSpam,
     /// Admin moderation: `deleteMessageReactionsFromSender` (the who-reacted
@@ -329,6 +334,8 @@ flat_purposes!(Messages(MessagesPurpose) {
     GetMessageLink,
     ReportMessages,
     DeleteChatMessagesBySender,
+    FindOwnMessages,
+    DeleteOwnMessages,
     ReportSupergroupSpam,
     GetWebPageInstantView,
     GetLinkPreview,

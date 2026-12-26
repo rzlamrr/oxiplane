@@ -13,6 +13,7 @@
 //!   before a story.
 //! - [`filters`]: messages hidden by the user's rules, a field of `Session`.
 //! - [`kept`]: the messages kept per account, a field of `Session`.
+//! - `own_messages`: deleting everything you wrote in a group.
 //! - [`details`], [`resend`], [`tools`]: the message tools and their switches
 //!   (docs/decisions/oxi-message-tools.md).
 #![deny(clippy::indexing_slicing)]
@@ -23,6 +24,7 @@ pub mod filters;
 pub mod kept;
 pub mod look;
 pub mod options;
+pub(crate) mod own_messages;
 pub mod prefs;
 pub mod remote_file_id;
 pub mod resend;

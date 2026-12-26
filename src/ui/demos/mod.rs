@@ -23,6 +23,7 @@ mod groups_admin;
 mod info_actions;
 mod info_panels;
 mod item_menus;
+mod kept_messages;
 mod lock_and_loading;
 mod media;
 mod menu_origin;

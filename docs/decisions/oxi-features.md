@@ -68,7 +68,8 @@ Off by default. Each status is held back where its request would be sent:
   in `ConnectDriver::as_chosen`, which every send passes. Secret chats, paid
   messages, channel direct messages, live locations and messages with a timer
   can't be scheduled and go out at once.
-- With ghost mode off, opening someone's story suggests it. Turned on from there
+- With ghost mode off, opening someone's story suggests it, unless Telegram's
+  stealth mode is on. Turned on from there
   it lasts until the viewer closes, and is not saved.
 - A message with a self-destruct timer still reports that it was opened.
   Holding that back would keep media its sender meant to disappear.
@@ -94,8 +95,25 @@ chats.
   2,000 messages, and are gone when Quill quits. Saving them needs an encrypted
   file per account, with a way to clear it.
 - Media that was not downloaded before the deletion may no longer load.
+- "Deleted messages" in the chat's menu lists what is kept from it, or from the
+  open topic, newest first: a click goes to the message, "Remove all" asks and
+  then drops every copy. The box draws 200 rows.
 - Kept rows return in chats, forum topics and comment threads. A thread opened
   inside a forum topic does not get them back.
+
+## The chat's menu
+
+`src/ui/oxi_chat_menu.rs`. Each entry shows only where it can work.
+
+- Go to first message: the way a date before the whole chat already went
+  (`FIRST_MESSAGE_ID`), in a chat or a forum topic.
+- Open channel: in a group that is a channel's discussion.
+- Delete my messages: in groups you are in. `src/oxi/own_messages.rs` searches
+  for your messages and deletes them, 100 at a time from the newest. Telegram's
+  single request for it is for administrators only, so everyone takes the same
+  path. TDLib refuses a whole request over one message, so a refused page is
+  halved until that message is alone. The same entry stops it; an error, a rate
+  limit or quitting stops it too, and what is left stays.
 
 ## Streamer mode
 

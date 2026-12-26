@@ -163,6 +163,8 @@ pub(crate) struct ChatUi {
     pub(super) unread_seek: super::conversation::unread_jump::UnreadSeek,
     /// The message whose earlier texts the Edit History box shows.
     pub(super) edit_history: Option<(ChatId, MessageId)>,
+    /// The box with the deleted messages kept from this chat.
+    pub(super) kept_box: Option<super::oxi_chat_menu::KeptBox>,
     /// The Message Shot box over the messages it pictures.
     pub(super) message_shot: Option<super::message_tools::shot::MessageShot>,
     /// The copy menu of a phone number, card number or date.

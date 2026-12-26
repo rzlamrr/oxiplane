@@ -1,6 +1,6 @@
 //! Connect driver: shared media, in-chat search, the history calendar and message jumps.
 use super::*;
-use crate::state::ChatSearchCursor;
+use crate::state::{ChatSearchCursor, FIRST_MESSAGE_ID};
 use crate::state::{JUMP_OFFSET, JUMP_PAGE, JumpOrigin};
 use crate::telegram::requests::{
     get_forum_topic_history, get_message, get_message_thread_history,
@@ -615,6 +615,12 @@ impl<S: JsonSender> ConnectDriver<S> {
                 Err(err)
             }
         }
+    }
+
+    /// Go to the first message of the open chat or topic: the way a date
+    /// before the whole chat goes. `None` when it is on screen already.
+    pub fn jump_to_beginning(&mut self) -> Result<Option<RequestId>, ConnectSendError> {
+        self.jump_to_message_with(FIRST_MESSAGE_ID, DateJumpMode::Oldest)
     }
 
     pub fn commit_debounced_chat_search(

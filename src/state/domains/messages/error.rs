@@ -230,6 +230,11 @@ impl Session {
                     error_reason(err)
                 ));
             }
+            Some(RequestPurpose::FindOwnMessages | RequestPurpose::DeleteOwnMessages) => {
+                if let Some(pending) = pending {
+                    self.own_messages_failed(err, pending);
+                }
+            }
             Some(RequestPurpose::DeleteChatMessagesBySender) => {
                 self.messages.message_action_note.push(format!(
                     "could not delete the messages: {}",

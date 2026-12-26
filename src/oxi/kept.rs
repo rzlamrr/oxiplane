@@ -93,6 +93,8 @@ pub struct OxiState {
     /// Chats (with the forum topic) a message was just sent to, to be read
     /// by the driver's next tick.
     replied: Vec<(ChatId, Option<MessageTopic>)>,
+    /// Groups being cleared of the user's own messages.
+    pub(crate) own_messages: super::own_messages::OwnMessageClears,
     /// How far Telegram's clock is ahead of this computer's, in seconds.
     clock_ahead: i64,
 }
@@ -105,6 +107,7 @@ impl Default for OxiState {
             edits: Bounded::new(EDITED_MAX),
             own_deletes: HashMap::new(),
             replied: Vec::new(),
+            own_messages: Default::default(),
             clock_ahead: 0,
         }
     }
@@ -355,6 +358,23 @@ impl Session {
                 row.extras.topic == in_thread
             });
         });
+    }
+
+    /// The deleted messages kept from a chat, newest first; in an open
+    /// forum topic, that topic's.
+    pub fn kept_messages(&self, chat_id: ChatId) -> Vec<&HistoryMessage> {
+        let topic = (self.open_chat_id() == Some(chat_id))
+            .then(|| self.open_forum_topic())
+            .flatten()
+            .map(MessageTopic::Forum);
+        let mut rows: Vec<&HistoryMessage> = self
+            .oxi
+            .kept
+            .of_chat(chat_id)
+            .filter(|row| topic.is_none() || row.extras.topic == topic)
+            .collect();
+        rows.reverse();
+        rows
     }
 
     /// The user removes kept rows from this device. Returns the other ids,

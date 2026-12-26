@@ -262,6 +262,13 @@ impl Session {
         _extra: Option<RequestId>,
         _seq: u64,
     ) {
+        if self.own_messages_found(&messages, next_from_message_id, pending) {
+            return;
+        }
+        // Stopped before this page came.
+        if pending.map(|p| p.purpose) == Some(RequestPurpose::FindOwnMessages) {
+            return;
+        }
         if matches!(
             pending.map(|p| p.purpose),
             Some(RequestPurpose::SearchSavedMessages { .. })

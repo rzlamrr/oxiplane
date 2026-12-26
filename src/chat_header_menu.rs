@@ -24,6 +24,8 @@ pub enum HeaderEntry {
     /// `lng_chat_theme_wallpaper`.
     Wallpaper,
     ViewDiscussion,
+    /// Oxiplane: the channel this group discusses.
+    OpenChannel,
     Export,
     /// `lng_context_translate`: brings back a hidden translate bar.
     Translate,
@@ -44,6 +46,10 @@ pub enum HeaderEntry {
     NewWindow,
     /// Oxiplane: the Agent access page at this chat, while Agent access is on.
     AgentAccess,
+    /// Oxiplane: the first message of the chat or topic.
+    ToBeginning,
+    /// The deleted messages kept from this chat.
+    KeptMessages,
     /// The message filters that apply here, while filters are on.
     MessageFilters,
     /// Show the messages filters hide here (`false`), or hide them again.
@@ -51,6 +57,10 @@ pub enum HeaderEntry {
         showing: bool,
     },
     CloseSecretChat,
+    /// Delete everything the user wrote in this group, or stop doing it.
+    OwnMessages {
+        deleting: bool,
+    },
     ClearHistory,
     ExitChat(ExitEntry),
 }
@@ -85,6 +95,14 @@ pub struct HeaderFacts<'a> {
     pub has_view_toggle: bool,
     pub can_create_topic: bool,
     pub has_discussion: bool,
+    /// The group's linked channel is known.
+    pub has_channel: bool,
+    /// The view is one the first message can be shown in.
+    pub can_go_to_beginning: bool,
+    /// Deleted messages were kept from this chat.
+    pub has_kept_messages: bool,
+    /// The user can delete their own messages here; whether that runs now.
+    pub own_messages: Option<bool>,
     pub auto_delete_ready: bool,
     pub can_delete_by_date: bool,
     pub gifts_ok: bool,
@@ -147,6 +165,9 @@ pub fn header_entries(facts: &HeaderFacts<'_>) -> Vec<HeaderEntry> {
     if facts.has_discussion {
         out.push(HeaderEntry::ViewDiscussion);
     }
+    if facts.has_channel {
+        out.push(HeaderEntry::OpenChannel);
+    }
     if facts.exportable {
         out.push(HeaderEntry::Export);
     }
@@ -188,6 +209,12 @@ pub fn header_entries(facts: &HeaderFacts<'_>) -> Vec<HeaderEntry> {
     if facts.agent_access {
         out.push(HeaderEntry::AgentAccess);
     }
+    if facts.can_go_to_beginning {
+        out.push(HeaderEntry::ToBeginning);
+    }
+    if facts.has_kept_messages {
+        out.push(HeaderEntry::KeptMessages);
+    }
     if facts.filters_on {
         out.push(HeaderEntry::MessageFilters);
     }
@@ -196,6 +223,9 @@ pub fn header_entries(facts: &HeaderFacts<'_>) -> Vec<HeaderEntry> {
     }
     if matches!(facts.kind, ChatKind::Secret { .. }) {
         out.push(HeaderEntry::CloseSecretChat);
+    }
+    if let Some(deleting) = facts.own_messages {
+        out.push(HeaderEntry::OwnMessages { deleting });
     }
     if facts.can_clear_history && !facts.is_direct_messages {
         out.push(HeaderEntry::ClearHistory);
@@ -232,6 +262,10 @@ mod tests {
             has_view_toggle: false,
             can_create_topic: false,
             has_discussion: false,
+            has_channel: false,
+            can_go_to_beginning: false,
+            has_kept_messages: false,
+            own_messages: None,
             auto_delete_ready: false,
             can_delete_by_date: false,
             gifts_ok: false,
@@ -426,6 +460,29 @@ mod tests {
         let at = entries.iter().position(|e| *e == E::AgentAccess);
         let close = entries.iter().position(|e| *e == E::CloseSecretChat);
         assert!(at.is_some() && at < close, "{entries:?}");
+    }
+
+    #[test]
+    fn oxi_entries_follow_their_facts() {
+        let kind = supergroup(false);
+        let mut f = facts(&kind);
+        let oxi = [
+            E::OpenChannel,
+            E::ToBeginning,
+            E::KeptMessages,
+            E::OwnMessages { deleting: true },
+        ];
+        let entries = header_entries(&f);
+        assert!(oxi.iter().all(|entry| !entries.contains(entry)));
+
+        f.has_channel = true;
+        f.can_go_to_beginning = true;
+        f.has_kept_messages = true;
+        f.own_messages = Some(true);
+        f.can_clear_history = true;
+        let entries = header_entries(&f);
+        assert!(oxi.iter().all(|entry| entries.contains(entry)));
+        assert_eq!(entries.last(), Some(&E::ClearHistory), "what deletes, last");
     }
 
     #[test]
