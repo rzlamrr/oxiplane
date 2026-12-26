@@ -283,6 +283,7 @@ impl OxiApp {
                 status_accent,
                 status_indicator,
                 info_target,
+                connection: self.header_connection(),
             },
             cx,
         );
@@ -291,6 +292,7 @@ impl OxiApp {
         });
         let header = div()
             .id("conversation-header")
+            .debug_selector(|| "conversation-header".into())
             .map(|this| self.header_frame(this, cx))
             .flex()
             .items_stretch()

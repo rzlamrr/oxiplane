@@ -1153,3 +1153,8 @@ Changed by the Oxiplane project in 2026 for the runtime traces
   `live_textures` count atlas textures in the same way.
 - `src/executor.rs`: `ForegroundExecutor::live_tasks` is also there with the
   `profiler` feature, for the soak.
+## A test window's control hit point
+Test support: `TestWindow::set_window_control_hit_point` sets what
+`window_control_hit_point` answers
+(`src/platform/test/window.rs`), so Oxiplane can test that its interface zoom
+window forwards it (`src/ui/interface_zoom/tests.rs`).

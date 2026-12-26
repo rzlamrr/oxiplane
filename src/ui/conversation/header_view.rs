@@ -21,6 +21,9 @@ pub(super) struct HeaderIdentity {
     pub(super) status_indicator: Option<oxi::state::ActivityIndicator>,
     /// The info panel a click on the block opens.
     pub(super) info_target: Option<InfoPanelTarget>,
+    /// A lost connection, said in the status line's place
+    /// (`ui/connection_pill.rs`).
+    pub(super) connection: Option<oxi::state::ConnectionIndicator>,
 }
 
 impl OxiApp {
@@ -85,7 +88,18 @@ impl OxiApp {
             status_accent,
             status_indicator,
             info_target,
+            connection,
         } = identity;
+        // A chat with no status line gains one while the connection is
+        // lost. The block keeps the title's height and the two lines
+        // centre on it, so the header and all under it stay put.
+        let adds_line = connection.is_some() && status_line.is_none();
+        let status = match (connection, status_line) {
+            (Some(lost), _) => Some(connection_status_line(lost, adds_line, cx)),
+            (None, line) => {
+                line.map(|line| conversation_status_line(line, status_accent, status_indicator, cx))
+            }
+        };
         let title_row = div()
             .flex()
             .items_center()
@@ -135,18 +149,12 @@ impl OxiApp {
                     .flex()
                     .flex_col()
                     .min_w_0()
+                    .when(adds_line, |this| this.my(px(-ADDED_LINE / 2.)))
                     .when_some(self.density().line_height, |identity, line| {
                         identity.line_height(px(line))
                     })
                     .child(title_row)
-                    .when_some(status_line, |this, line| {
-                        this.child(conversation_status_line(
-                            line,
-                            status_accent,
-                            status_indicator,
-                            cx,
-                        ))
-                    }),
+                    .children(status),
             )
             .when_some(info_target, |this, target| {
                 this.role(gpui_kit::Role::Button)
@@ -223,6 +231,46 @@ impl OxiApp {
             .children(self.header_menu(cx))
             .into_any_element()
     }
+}
+
+/// The height of a status line added under a title that had none: short
+/// enough for both to fit the compact header.
+const ADDED_LINE: f32 = 16.;
+
+/// The connection in the status line's place: a spinner and the state
+/// (tdesktop `TopBarWidget::paintConnectingState`).
+#[inline(never)]
+fn connection_status_line(
+    lost: oxi::state::ConnectionIndicator,
+    added: bool,
+    cx: &mut Context<OxiApp>,
+) -> AnyElement {
+    div()
+        .id("header-connection")
+        .debug_selector(|| "header-connection".into())
+        .when(added, |this| {
+            this.h(px(ADDED_LINE)).line_height(px(ADDED_LINE))
+        })
+        .flex()
+        .items_center()
+        .gap_1()
+        .text_xs()
+        .text_color(cx.theme().muted_foreground)
+        .child(
+            gpui_kit::component::spinner::Spinner::new()
+                .xsmall()
+                .color(cx.theme().muted_foreground),
+        )
+        .child(
+            div()
+                .min_w_0()
+                .truncate()
+                .child(gpui_kit::component::live_region::LiveRegion::new(
+                    "header-connection-text",
+                    lost.label(),
+                )),
+        )
+        .into_any_element()
 }
 
 /// The status line under the title: activity, presence or a note.
