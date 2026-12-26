@@ -150,9 +150,10 @@ jobs:
           # flatpak-builder's state folder in it.
           mkdir -p .flatpak-builder
           # Without a release the manifest's checksums say PENDING, which
-          # flatpak-builder refuses to parse. Nothing is downloaded here.
+          # flatpak-builder refuses. Nothing is downloaded here. (Zeros would be
+          # read as a number.)
           if [ -z "$TAG" ]; then
-            sed -i "s/sha256: PENDING/sha256: $(printf '0%.0s' {1..64})/" "$MANIFEST"
+            sed -i "s/sha256: PENDING/sha256: $(printf 'f%.0s' {1..64})/" "$MANIFEST"
           fi
           flatpak run --filesystem="$PWD" --command=flatpak-builder-lint org.flatpak.Builder manifest "$MANIFEST"
 
