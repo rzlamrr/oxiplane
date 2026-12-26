@@ -4,14 +4,13 @@
 //! boots dark, and the View → Toggle Theme menu item flips both the kit
 //! theme (`Theme::change`, so kit components re-theme) and this palette
 //! together through [`set_theme_mode`], so the two can never disagree.
-//! Dark surfaces are blue-grays a step apart (the chat pane, then the chat
+//! Dark surfaces are charcoals a step apart (the chat pane, then the chat
 //! list and panels, then what is hovered), so the columns read without
-//! lines between them; light values are GitHub's primer ones. The outgoing
-//! bubble is a muted accent, not the accent (docs/decisions/calm-chat-list.md).
+//! lines between them. Light surfaces use the website's paper grays.
+//! Outgoing bubbles use a muted accent (docs/decisions/calm-chat-list.md).
 //!
-//! [`text_on_fill`] is the one semantic exception: text painted on solid
-//! colored fills (accent buttons, chips, badges, avatars, outgoing bubbles)
-//! stays white in both modes, exactly like the official clients.
+//! [`text_on_accent`] follows the accent's contrast needs. [`text_on_fill`]
+//! stays white on muted badges, avatars and outgoing bubbles in both modes.
 //!
 //! App themes (`app_theme`): under a tdesktop or custom theme, the tokens that map
 //! to one of its palette keys (`pick_key`) take the theme's colour; the
@@ -207,30 +206,37 @@ pub(crate) fn base_accent_hex() -> u32 {
     if let Some(rgba) = super::app_theme::installed(K::WindowBgActive) {
         return rgba >> 8;
     }
-    if dark() { 0x1f6feb } else { 0x0969da }
+    if dark() { 0xef7448 } else { 0xb74728 }
 }
 
 // --- accent ---
 #[inline]
 pub fn accent() -> Rgba {
-    pick_key(K::WindowActiveTextFg, 0x58a6ff, 0x0969da, Some(0xffd60a))
+    pick_key(K::WindowActiveTextFg, 0xfa956d, 0xb74728, Some(0xffd60a))
 }
 #[inline]
 pub fn accent_strong() -> Rgba {
-    pick_key(K::WindowBgActive, 0x1f6feb, 0x0969da, Some(0xb3d91))
+    pick_key(K::WindowBgActive, 0xef7448, 0xb74728, Some(0xb3d91))
 }
 #[inline]
 pub fn accent_info() -> Rgba {
     super::chat_palette::on_bubble(pick_key(
         K::WindowActiveTextFg,
-        0x9ecbff,
-        0x0969da,
+        0xe3af99,
+        0xb74728,
         Some(0xffd60a),
     ))
 }
 
 // --- text ---
-/// Text on solid colored fills: white in both modes (official-client behavior).
+/// The site's orange needs dark ink. Outgoing bubbles and muted badges
+/// keep their own light text.
+#[inline]
+pub fn text_on_accent() -> Rgba {
+    pick_key(K::WindowFgActive, 0x202023, 0xffffff, Some(0xffffff))
+}
+
+/// Text on other solid colored fills.
 #[inline]
 pub fn text_on_fill() -> Rgba {
     // Inside an outgoing bubble of a themed chat: the theme's bubble text.
@@ -243,11 +249,11 @@ pub fn text_on_fill() -> Rgba {
 }
 #[inline]
 pub fn text_bright() -> Rgba {
-    pick_key(K::WindowBoldFg, 0xffffff, 0x1f2328, Some(0xffffff))
+    pick_key(K::WindowBoldFg, 0xffffff, 0x19191a, Some(0xffffff))
 }
 #[inline]
 pub fn text_primary() -> Rgba {
-    pick_key(K::WindowFg, 0xc9d1d9, 0x24292f, Some(0xffffff))
+    pick_key(K::WindowFg, 0xe9e9ec, 0x242427, Some(0xffffff))
 }
 /// [`oxi::theme_colorize::readable`] at AA for the last pair asked:
 /// `text_muted` runs for many rows a frame and the palette rarely changes.
@@ -279,15 +285,15 @@ pub fn text_muted() -> Rgba {
         let rgb = readable_cached(fg >> 8, bg >> 8);
         return super::chat_palette::recolor(hex_a((rgb << 8) | (fg & 0xff)));
     }
-    pick_key(K::WindowSubTextFg, 0x7f91a4, 0x59636e, Some(0xd9d9d9))
+    pick_key(K::WindowSubTextFg, 0xa3a3aa, 0x63636a, Some(0xd9d9d9))
 }
 #[inline]
 pub fn text_faint() -> Rgba {
-    pick_key(K::PlaceholderFg, 0x8a9bad, 0x6e7781, Some(0xd9d9d9))
+    pick_key(K::PlaceholderFg, 0x9b9ca3, 0x6c6c74, Some(0xd9d9d9))
 }
 #[inline]
 pub fn text_menu() -> Rgba {
-    pick_key(K::WindowFg, 0xe6edf3, 0x1f2328, Some(0xffffff))
+    pick_key(K::WindowFg, 0xf1f1f2, 0x19191a, Some(0xffffff))
 }
 
 // --- danger ---
@@ -360,15 +366,15 @@ pub fn warning_bg() -> Rgba {
 // --- surfaces ---
 #[inline]
 pub fn bg_deep() -> Rgba {
-    pick_key(K::WindowBg, 0x0e1621, 0xffffff, Some(0x0))
+    pick_key(K::WindowBg, 0x191a1d, 0xffffff, Some(0x0))
 }
 #[inline]
 pub fn bg_canvas() -> Rgba {
-    pick_key(K::FilterInputInactiveBg, 0x17212b, 0xf6f8fa, Some(0x0))
+    pick_key(K::FilterInputInactiveBg, 0x27282c, 0xfafafa, Some(0x0))
 }
 #[inline]
 pub fn bg_subtle() -> Rgba {
-    pick_key(K::WindowBgOver, 0x232e3c, 0xeaeef2, Some(0x0))
+    pick_key(K::WindowBgOver, 0x303136, 0xf0f0f2, Some(0x0))
 }
 #[inline]
 pub fn bg_black() -> Rgba {
@@ -377,33 +383,33 @@ pub fn bg_black() -> Rgba {
 }
 #[inline]
 pub fn bg_code() -> Rgba {
-    pick_key(K::FilterInputInactiveBg, 0x111b26, 0xf6f8fa, Some(0x0))
+    pick_key(K::FilterInputInactiveBg, 0x202126, 0xfafafa, Some(0x0))
 }
 #[inline]
 pub fn bg_bubble_incoming() -> Rgba {
-    pick_key(K::MsgInBg, 0x182533, 0xeaeef2, Some(0x1a1a1a))
+    pick_key(K::MsgInBg, 0x2b2c31, 0xf0f0f2, Some(0x1a1a1a))
 }
 /// Your own messages: a muted accent, so a chat full of them is not a wall
 /// of the color buttons and links stand out by.
 #[inline]
 pub fn bg_bubble_outgoing() -> Rgba {
-    pick_key(K::MsgOutBg, 0x2b5278, 0x3d78b8, Some(0x0b3d91))
+    pick_key(K::MsgOutBg, 0x513528, 0xa64c30, Some(0x0b3d91))
 }
 #[inline]
 pub fn bg_badge_muted() -> Rgba {
     // Mid-gray badge fill with white text works in both modes.
-    pick_key(K::DialogsUnreadBgMuted, 0x56697c, 0x6e7681, Some(0x6e7681))
+    pick_key(K::DialogsUnreadBgMuted, 0x62636b, 0x696970, Some(0x696970))
 }
 // Doubles as a muted fill and (once) a spoiler-mask text color.
 #[inline]
 pub fn fill_muted() -> Rgba {
-    pick(0x3b4a5a, 0xd0d7de, Some(0x444c56))
+    pick(0x45464d, 0xd5d5d9, Some(0x444c56))
 }
 
 // --- borders ---
 #[inline]
 pub fn border() -> Rgba {
-    pick_key(K::InputBorderFg, 0x2b3947, 0xd0d7de, Some(0xffffff))
+    pick_key(K::InputBorderFg, 0x3b3c42, 0xd5d5d9, Some(0xffffff))
 }
 
 // --- scrims (modal dims) ---
@@ -429,6 +435,21 @@ pub fn peer_name_color(accent_color_id: i32) -> gpui_kit::Hsla {
 mod tests {
     use super::*;
 
+    #[test]
+    fn oxi_previews_match_bubbles_and_accent_ink() {
+        use oxi::app_theme::BuiltinTheme;
+        for theme in [BuiltinTheme::OxiLight, BuiltinTheme::OxiDark] {
+            palette_state::set_dark(theme.is_dark());
+            let [_, outgoing, incoming] = theme.preview();
+            assert_eq!(bg_bubble_outgoing(), hex(outgoing));
+            assert_eq!(bg_bubble_incoming(), hex(incoming));
+            let ink = theme.palette().rgb(K::WindowFgActive);
+            assert_eq!(text_on_accent(), hex(ink));
+            assert!(oxi::theme_colorize::contrast(ink, theme.accent()) >= 4.5);
+            assert!(oxi::theme_colorize::contrast(0xffffff, outgoing) >= 4.5);
+        }
+    }
+
     /// stories-high-contrast: the palette contract — surfaces go pure
     /// black, text/borders go white, semantic hues keep their dark
     /// values (designed for black backgrounds), and flipping the flag
@@ -452,8 +473,8 @@ mod tests {
         assert_eq!(danger(), hex(0xf85149));
         assert_eq!(success(), hex(0x3fb950));
         set_high_contrast(false);
-        assert_eq!(bg_canvas(), hex(0x17212b));
-        assert_eq!(text_primary(), hex(0xc9d1d9));
-        assert_eq!(accent(), hex(0x58a6ff));
+        assert_eq!(bg_canvas(), hex(0x27282c));
+        assert_eq!(text_primary(), hex(0xe9e9ec));
+        assert_eq!(accent(), hex(0xfa956d));
     }
 }

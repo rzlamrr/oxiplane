@@ -217,21 +217,21 @@ impl OxiApp {
                 if !hc {
                     super::app_theme::kit_colors::apply_oxi(colors, &palette);
                 }
-                // Primary buttons draw from their own tokens: point them at
-                // the accent too, or Send and other primary actions stay
-                // neutral.
-                colors.primary = primary;
-                colors.primary_foreground = gpui_kit::white();
-                colors.button_primary = primary;
-                colors.button_primary_hover = Hsla {
-                    l: (primary.l + 0.06).min(1.),
-                    ..primary
-                };
-                colors.button_primary_active = Hsla {
-                    l: (primary.l - 0.06).max(0.),
-                    ..primary
-                };
-                colors.button_primary_foreground = gpui_kit::white();
+                // Explicit accents and high contrast override the Oxi palette.
+                if hc || accent != 0 {
+                    colors.primary = primary;
+                    colors.primary_foreground = gpui_kit::white();
+                    colors.button_primary = primary;
+                    colors.button_primary_hover = Hsla {
+                        l: (primary.l + 0.06).min(1.),
+                        ..primary
+                    };
+                    colors.button_primary_active = Hsla {
+                        l: (primary.l - 0.06).max(0.),
+                        ..primary
+                    };
+                    colors.button_primary_foreground = gpui_kit::white();
+                }
                 // The kit's red is 3.8:1 on white: keep destructive text
                 // and fills at WCAG AA.
                 super::app_theme::kit_colors::ensure_danger_aa(colors, dark);

@@ -1,6 +1,7 @@
 //! Methods moved out of `chat_row.rs` to keep files under 1000 lines.
 
 use super::*;
+use crate::ui::chat_theme::text_on_accent;
 use crate::ui::status_emoji::{StatusGlyph, status_element};
 use oxi::lang::{keys, tr};
 
@@ -172,7 +173,7 @@ pub(super) fn unread_pill(
             cx.theme().muted_foreground.opacity(0.55),
             Hsla::from(text_on_fill()),
         ),
-        (BadgeInk::Own, false) => (Hsla::from(accent_strong()), Hsla::from(text_on_fill())),
+        (BadgeInk::Own, false) => (Hsla::from(accent_strong()), Hsla::from(text_on_accent())),
         (BadgeInk::OnFill { fill, text }, true) => (text.opacity(0.7), fill),
         (BadgeInk::OnFill { fill, text }, false) => (text, fill),
     };

@@ -4,7 +4,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::app::{ChatListFilter, OxiApp};
-use super::chat_theme::{accent, accent_strong, text_on_fill};
+use super::chat_theme::{accent, accent_strong, text_on_accent, text_on_fill};
 use super::folder_extras::FolderTabTarget;
 use super::folder_rail_indicator::RailIndicatorTrack;
 pub(super) use super::folder_slots::{FolderSlot, FolderSlotKind, build_slots, selected_slot};
@@ -39,12 +39,12 @@ pub(super) const FOLDER_RAIL_CONTEXT: &str = "OxiFolderRail";
 /// accent pill of the selected tab it inverts, or it would vanish into it.
 fn folder_badge_pill(badge: FolderBadge, on_accent: bool, cx: &App) -> AnyElement {
     let (bg, fg) = match (on_accent, badge.muted) {
-        (true, _) => (Hsla::from(text_on_fill()), Hsla::from(accent_strong())),
+        (true, _) => (Hsla::from(text_on_accent()), Hsla::from(accent_strong())),
         (false, true) => (
             cx.theme().muted_foreground.opacity(0.55),
             Hsla::from(text_on_fill()),
         ),
-        (false, false) => (Hsla::from(accent_strong()), Hsla::from(text_on_fill())),
+        (false, false) => (Hsla::from(accent_strong()), Hsla::from(text_on_accent())),
     };
     let label = if badge.count > 999 {
         format!("{}K", badge.count / 1000)
@@ -149,7 +149,7 @@ fn folder_tab(
         // grey would not show.
         (true, true) => tab.prefix(Icon::new(slot.glyph).size(px(14.)).map(
             |icon| match on_accent {
-                true => icon.text_color(text_on_fill()),
+                true => icon.text_color(cx.theme().primary_foreground),
                 false => icon.text_color(cx.theme().muted_foreground),
             },
         )),

@@ -223,19 +223,48 @@ pub(crate) fn apply(colors: &mut ThemeColor, palette: &Palette) {
     ensure_danger_aa(colors, dark);
 }
 
-/// Oxiplane's own `palette` in the kit's colours. Oxiplane Dark's surfaces are the
-/// kit's too, or its panes would be neutral grays beside blue ones; the kit's
-/// text is a step brighter than a message's. Oxiplane Light keeps the kit's
-/// white surfaces and only sets the chat list and secondary text apart.
+/// Both modes use Oxi accents. Light keeps the kit's white surfaces,
+/// while dark uses the palette's charcoal surfaces and brighter titles.
 pub(crate) fn apply_oxi(colors: &mut ThemeColor, palette: &Palette) {
     if palette.is_dark() {
         let mut palette = palette.clone();
-        palette.set(PaletteKey::WindowFg, 0xf0f4f8ff);
+        palette.set(PaletteKey::WindowFg, 0xf1f1f2ff);
         apply(colors, &palette);
     } else {
         colors.sidebar = hsla(palette.rgba(PaletteKey::DialogsBg));
-        colors.muted_foreground = hsla(0x66717dff);
+        colors.muted_foreground = hsla(palette.rgba(PaletteKey::WindowSubTextFg));
+        // The light kit ships blue drag and selection colors independently
+        // of its primary color. Dark already sets these in apply().
+        let active = hsla(palette.rgba(PaletteKey::WindowBgActive));
+        colors.drag_border = active;
+        colors.drop_target = active.opacity(0.25);
+        colors.list_active = active.opacity(0.15);
+        colors.list_active_border = active;
+        colors.table_active = colors.list_active;
+        colors.table_active_border = active;
+        colors.sidebar_primary = active;
+        colors.sidebar_primary_foreground = hsla(palette.rgba(PaletteKey::WindowFgActive));
+        colors.slider_bar = active;
+        colors.progress_bar = active;
     }
+    // Keep moving away from the label on hover and press, in opposite
+    // directions for dark ink on orange and white ink on burnt orange.
+    let hover = hsla(palette.rgba(PaletteKey::ActiveButtonBgOver));
+    let pressed = lighter(hover, if palette.is_dark() { 0.05 } else { -0.05 });
+    colors.primary = hsla(palette.rgba(PaletteKey::WindowBgActive));
+    colors.primary_foreground = hsla(palette.rgba(PaletteKey::WindowFgActive));
+    colors.primary_hover = hover;
+    colors.primary_active = pressed;
+    colors.button_primary = colors.primary;
+    colors.button_primary_foreground = colors.primary_foreground;
+    colors.button_primary_hover = hover;
+    colors.button_primary_active = pressed;
+    colors.link = hsla(palette.rgba(PaletteKey::WindowActiveTextFg));
+    colors.link_hover = hover;
+    colors.link_active = pressed;
+    colors.ring = colors.primary;
+    colors.selection = colors.primary.opacity(0.35);
+    colors.list_highlight_foreground = colors.link;
 }
 
 #[cfg(test)]
@@ -257,6 +286,27 @@ mod tests {
                 *ThemeColor::light()
             };
             apply_oxi(&mut colors, &theme.palette());
+            assert_eq!(colors.list_highlight_foreground, colors.link);
+            for color in [
+                colors.drag_border,
+                colors.drop_target,
+                colors.list_active,
+                colors.table_active,
+                colors.selection,
+            ] {
+                assert_eq!(hsla_to_rgb(color), theme.accent());
+            }
+            for fill in [
+                colors.button_primary,
+                colors.button_primary_hover,
+                colors.button_primary_active,
+            ] {
+                let ratio = oxi::theme_colorize::contrast(
+                    hsla_to_rgb(colors.button_primary_foreground),
+                    hsla_to_rgb(fill),
+                );
+                assert!(ratio >= oxi::theme_colorize::WCAG_AA, "{theme:?}: {ratio}");
+            }
             assert_ne!(colors.sidebar, colors.background, "{theme:?}");
             for (text, surface) in [
                 (colors.muted_foreground, colors.sidebar),
