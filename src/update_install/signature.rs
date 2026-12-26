@@ -10,11 +10,11 @@
 use base64::Engine as _;
 use std::io::Read;
 
-/// The public half of the key Oxiplane's releases are signed with. There is
-/// none yet, and while it is `None` this app never installs an update.
+/// The public half of the key Oxiplane's releases are signed with. A build
+/// where this is `None` never installs an update.
 /// Never put Quill's key here: it would let a Quill release replace this app.
 /// See docs/decisions/oxiplane-branding.md.
-const RELEASE_KEY: Option<&str> = None;
+const RELEASE_KEY: Option<&str> = Some("vm82vAlr3rgip3ALAsYpUxGNrCiZhOC2QfkmxZ7CnXA=");
 
 /// A signature file is one line of base64; anything bigger is not one.
 const MAX_SIGNATURE_BYTES: u64 = 1024;

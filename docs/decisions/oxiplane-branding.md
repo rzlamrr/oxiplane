@@ -33,11 +33,11 @@ copyright notices stay, and About credits Quill and AyuGram.
 - Checks ask `rzlamrr/oxiplane` for releases, and a release or package with
   any other address is refused, including a Quill update that was already
   downloaded.
-- Quill's signing key is gone (`RELEASE_KEY` is `None`), so nothing can
-  install itself, whatever the executable is called. To turn updates on,
-  make an Ed25519 key, keep the private half as the release workflow's
-  `UPDATE_SIGNING_KEY` and put the public half in `RELEASE_KEY`.
-- Before a signing key exists, the release guard accepts only a successful
+- Quill's signing key is gone. `RELEASE_KEY` holds Oxiplane's own public key
+  (added 2026-12-26); the private half is the release workflow's
+  `UPDATE_SIGNING_KEY` in the `update-signing` environment. The website
+  repository pins the same public key.
+- Where no signing key is configured, the release guard accepts only a successful
   GitHub response with no published releases. Drafts are ignored. Signing,
   package selection and verification always require a configured key.
   The unsigned release snapshot is empty because the emoji packs belong
