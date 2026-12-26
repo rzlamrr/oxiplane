@@ -100,11 +100,11 @@ fn built_in_themes_drive_the_kit_tokens_and_chats(cx: &mut TestAppContext) {
     });
 }
 
-/// Nobody who keeps the defaults sees a change: Oxiplane Light and Oxiplane Dark
+/// Oxiplane Light and Oxiplane Dark
 /// install no palette, so the token pairs, the kit's colours with the old
 /// accent override, the accent bubbles and the plain chat area stay.
 #[gpui_kit::test]
-fn oxi_themes_are_the_defaults_and_look_as_before(cx: &mut TestAppContext) {
+fn oxi_themes_use_their_default_tokens(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx);
     let vcx = &mut vcx;
     app.update_in(vcx, |app, _, cx| {
@@ -112,12 +112,12 @@ fn oxi_themes_are_the_defaults_and_look_as_before(cx: &mut TestAppContext) {
             (
                 oxi::settings::ThemeChoice::Light,
                 BuiltinTheme::OxiLight,
-                0x0969da,
+                0xb74728,
             ),
             (
                 oxi::settings::ThemeChoice::Dark,
                 BuiltinTheme::OxiDark,
-                0x1f6feb,
+                0xef7448,
             ),
         ] {
             app.appearance = oxi::settings::AppearancePrefs {

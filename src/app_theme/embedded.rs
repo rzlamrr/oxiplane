@@ -82,8 +82,8 @@ impl BuiltinTheme {
     /// The colour the palette is drawn around (`EmbeddedScheme::accentColor`).
     pub fn accent(self) -> u32 {
         match self {
-            BuiltinTheme::OxiLight => 0x0969da,
-            BuiltinTheme::OxiDark => 0x1f6feb,
+            BuiltinTheme::OxiLight => 0xb74728,
+            BuiltinTheme::OxiDark => 0xef7448,
             BuiltinTheme::Classic | BuiltinTheme::Day => 0x40a7e3,
             BuiltinTheme::Tinted => 0x5288c1,
             BuiltinTheme::Night => 0x3fc1b0,
@@ -113,8 +113,8 @@ impl BuiltinTheme {
     /// background, outgoing bubble, incoming bubble.
     pub fn preview(self) -> [u32; 3] {
         match self {
-            BuiltinTheme::OxiLight => [0xf3f5f8, 0x3d78b8, 0xeaeef2],
-            BuiltinTheme::OxiDark => [0x0e1621, 0x2b5278, 0x182533],
+            BuiltinTheme::OxiLight => [0xf8f8f9, 0xa64c30, 0xf0f0f2],
+            BuiltinTheme::OxiDark => [0x191a1d, 0x513528, 0x2b2c31],
             BuiltinTheme::Classic => [0x9bd494, 0xeaffdc, 0xffffff],
             BuiltinTheme::Day => [0x7ec4ea, 0xd7f0ff, 0xffffff],
             BuiltinTheme::Tinted => [0x485761, 0x5ca7d4, 0x6b808d],
@@ -177,17 +177,17 @@ impl BuiltinTheme {
 // In `PaletteKey::ALL` order (0xRRGGBBAA). Oxiplane's two: its token pairs
 // (`ui/chat_theme.rs`) for the token each key stands for.
 const OXI_LIGHT: [u32; PaletteKey::COUNT] = [
-    0xffffffff, 0x24292fff, 0x1f2328ff, 0x59636eff, 0xeaeef2ff, 0xd0d7deff, 0x0969daff, 0xffffffff,
-    0x0969daff, 0x0969daff, 0x0860caff, 0xffffffff, 0xd1242cff, 0xcf222eff, 0xffffffff, 0xd0d7deff,
-    0xd0d7deff, 0x6e7781ff, 0xf6f8faff, 0xd0d7deff, 0x00000053, 0xf6f8faff, 0xf3f5f8ff, 0x6e7681ff,
-    0xeaeef2ff, 0x3d78b8ff, 0xffffffff,
+    0xffffffff, 0x242427ff, 0x19191aff, 0x63636aff, 0xf0f0f2ff, 0xd5d5d9ff, 0xb74728ff, 0xffffffff,
+    0xb74728ff, 0xb74728ff, 0x9e3f23ff, 0xffffffff, 0xd1242cff, 0xcf222eff, 0xffffffff, 0xd5d5d9ff,
+    0xd5d5d9ff, 0x6c6c74ff, 0xfafafaff, 0xd5d5d9ff, 0x00000053, 0xfafafaff, 0xf8f8f9ff, 0x696970ff,
+    0xf0f0f2ff, 0xa64c30ff, 0xffffffff,
 ];
 
 const OXI_DARK: [u32; PaletteKey::COUNT] = [
-    0x0e1621ff, 0xc9d1d9ff, 0xffffffff, 0x7f91a4ff, 0x232e3cff, 0x2b3947ff, 0x1f6febff, 0xffffffff,
-    0x58a6ffff, 0x1f6febff, 0x388bfdff, 0xffffffff, 0xf85149ff, 0xff7b72ff, 0x17212bff, 0x22303eff,
-    0x2b3947ff, 0x8a9badff, 0x17212bff, 0x4a5a6bff, 0xffffff53, 0x17212bff, 0x17212bff, 0x56697cff,
-    0x182533ff, 0x2b5278ff, 0xffffffff,
+    0x191a1dff, 0xe9e9ecff, 0xffffffff, 0xa3a3aaff, 0x303136ff, 0x3b3c42ff, 0xef7448ff, 0x202023ff,
+    0xfa956dff, 0xef7448ff, 0xff9560ff, 0x202023ff, 0xf85149ff, 0xff7b72ff, 0x27282cff, 0x35363bff,
+    0x3b3c42ff, 0x9b9ca3ff, 0x27282cff, 0x54545bff, 0xffffff53, 0x2b2c30ff, 0x202126ff, 0x62636bff,
+    0x2b2c31ff, 0x513528ff, 0xffffffff,
 ];
 
 // Generated from tdesktop's palettes.
