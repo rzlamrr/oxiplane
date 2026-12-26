@@ -19,7 +19,7 @@ on:
   workflow_call:
     inputs:
       targets:
-        description: 'Space-separated targets to build (linux-x86_64 linux-aarch64 macos-arm64 windows-x86_64); empty builds all'
+        description: 'Space-separated targets to build (linux-x86_64 linux-aarch64 macos-arm64 windows-x86_64); empty builds all but macos-arm64, which is not released'
         type: string
         default: ''
       mode:
@@ -51,7 +51,7 @@ jobs:
             {"target": "windows-x86_64", "runner": "windows-2022", "lib": "quill_calls.dll"}
           ]'
           wanted="$(jq -cn --arg t "$TARGETS" '$t | split(" ") | map(select(. != ""))')"
-          include="$(jq -c --argjson w "$wanted" 'map(select(($w | length) == 0 or (.target as $t | $w | index($t))))' <<<"$all")"
+          include="$(jq -c --argjson w "$wanted" 'map(select(if ($w | length) == 0 then .target != "macos-arm64" else (.target as $t | $w | index($t)) end))' <<<"$all")"
           missing="$(jq -r --argjson inc "$include" 'map(select(. as $t | $inc | map(.target) | index($t) | not)) | join(" ")' <<<"$wanted")"
           [ -z "$missing" ] || { echo "::error::unknown quill-calls targets: $missing"; exit 1; }
           echo "include=$include" >> "$GITHUB_OUTPUT"
