@@ -167,6 +167,9 @@ impl<S: JsonSender> ConnectDriver<S> {
                     &crate::telegram::envelope::ReactionType::emoji(emoji),
                     !remove,
                 );
+                if !remove {
+                    self.read_after_action(chat_id, message_id);
+                }
                 Ok(extra)
             }
             Err(err) => {

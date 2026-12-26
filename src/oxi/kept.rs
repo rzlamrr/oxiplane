@@ -170,6 +170,12 @@ impl OxiState {
     }
 }
 
+/// Whether Telegram can be told this message was read: someone else's, sent,
+/// and still there.
+pub fn can_be_read(row: &HistoryMessage) -> bool {
+    row.id.0 > 0 && !row.is_outgoing && !row.pending() && !row.is_deleted()
+}
+
 /// Whether this row may outlive its deletion, whatever the chat.
 fn may_keep(row: &HistoryMessage) -> bool {
     row.id.0 > 0

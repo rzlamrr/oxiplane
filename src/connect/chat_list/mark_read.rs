@@ -2,6 +2,7 @@
 //! `MarkAsReadMenu::MarkAsReadThread` does.
 use super::*;
 use crate::state::{ThreadsPurpose, UnreadJumpKind};
+use crate::telegram::envelope::MessageContent;
 
 impl<S: JsonSender> ConnectDriver<S> {
     /// Mark the whole chat read (tdesktop `MarkAsReadThread`):
@@ -98,6 +99,61 @@ impl<S: JsonSender> ConnectDriver<S> {
             }
         }
         sent
+    }
+
+    /// Read the chat on screen up to `message_id`, and mark its voice or
+    /// video message as played, whatever ghost mode holds back: the menu's
+    /// "Read Up to Here". `Ok(None)` when there is nothing to report (your
+    /// own message, or a row that is only on this device).
+    pub fn read_up_to_message(
+        &mut self,
+        chat_id: ChatId,
+        message_id: MessageId,
+    ) -> Result<Option<RequestId>, ConnectSendError> {
+        if !self.chats_path_active() {
+            return Err(ConnectSendError::InvalidRequest);
+        }
+        let Some(message) = self
+            .session
+            .loaded_message(chat_id, message_id)
+            .filter(|message| crate::oxi::kept::can_be_read(message))
+        else {
+            return Ok(None);
+        };
+        // A timer would start running: only opening the message does that.
+        let unplayed = message.self_destruct.is_none()
+            && match &message.content {
+                MessageContent::VoiceNote(voice) => !voice.is_listened,
+                MessageContent::VideoNote(video) => !video.is_viewed,
+                _ => false,
+            };
+        if self.session.is_bot_account() {
+            self.session.read_bot_chat(chat_id, message_id);
+            return Ok(None);
+        }
+        let source = self.shown_messages_source(chat_id);
+        let extra = self
+            .session
+            .request(RequestPurpose::ReadChatInbox, Some(chat_id));
+        let request = view_messages(extra, chat_id, &[message_id], source, true);
+        if let Err(err) = self.sender.send_json(&request) {
+            self.session.requests.take(extra);
+            return Err(err);
+        }
+        if unplayed {
+            self.open_voice_content(chat_id, message_id)?;
+        }
+        Ok(Some(extra))
+    }
+
+    /// Ghost mode's "read after reply", for a reaction, a vote or a bot's
+    /// button: the chat is read up to the message acted on. The action went
+    /// out already, so a failed read is let go.
+    pub(crate) fn read_after_action(&mut self, chat_id: ChatId, message_id: MessageId) {
+        let prefs = crate::oxi::prefs();
+        if prefs.hides(crate::oxi::Hide::Read) && prefs.read_after_reply {
+            let _ = self.read_up_to_message(chat_id, message_id);
+        }
     }
 
     /// `viewMessages` on `id` with `messageSourceChatList` and

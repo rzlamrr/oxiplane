@@ -7,6 +7,7 @@ use super::app::OxiApp;
 use super::message_menu_ui::{MenuRow, menu_row};
 use super::message_text::format_unix_date_time;
 use super::shell::{DialogKind, OxiShell};
+use super::status_note::StatusNote;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::dialog::Dialog;
@@ -14,12 +15,15 @@ use gpui_kit::*;
 use oxi::ids::{ChatId, MessageId};
 use oxi::lang::{keys, tr};
 use oxi::message_menu::order;
-use oxi::oxi::{OxiPrefs, kept::editable_text};
+use oxi::oxi::OxiPrefs;
+use oxi::oxi::kept::{can_be_read, editable_text};
 use oxi::state::HistoryMessage;
 use oxi::telegram::envelope::effective_content;
 
 /// "Edit History" follows Copy Text's block, before Forward.
 const EDIT_HISTORY: u8 = order::COPY_POST_LINK + 1;
+/// "Read Up to Here" follows the replies' block.
+const READ_UP_TO_HERE: u8 = order::VIEW_COMMENTS + 1;
 
 impl OxiApp {
     /// Startup: the saved switches take effect. Tests keep them off, each
@@ -137,6 +141,42 @@ impl OxiApp {
             move |this, _, cx| {
                 this.close_message_menu();
                 this.chat_ui.edit_history = Some((chat_id, message_id));
+                cx.notify();
+            },
+        ))
+    }
+
+    /// "Read Up to Here", while ghost mode holds read receipts back.
+    /// `album` is what the menu acts on: the message, or its whole album.
+    pub(super) fn read_up_to_here_row(
+        &self,
+        message: &HistoryMessage,
+        album: &[MessageId],
+        cx: &mut Context<Self>,
+    ) -> Option<MenuRow> {
+        let chat_id = message.chat_id;
+        if !oxi::oxi::hides(oxi::oxi::Hide::Read)
+            || !can_be_read(message)
+            || self.session()?.is_saved_messages(chat_id)
+        {
+            return None;
+        }
+        let last = album.iter().copied().max().unwrap_or(message.id);
+        Some(menu_row(
+            READ_UP_TO_HERE,
+            IconName::CheckCheck,
+            "menu-read-up-to-here",
+            tr(keys::Q_OXI_READ_UP_TO_HERE),
+            false,
+            &self.frame.menu.items,
+            cx,
+            move |this, _, cx| {
+                this.close_message_menu();
+                if let Some(live) = this.live.as_mut()
+                    && live.driver.read_up_to_message(chat_id, last).is_err()
+                {
+                    this.set_note(StatusNote::error(tr(keys::Q_OXI_READ_FAILED)));
+                }
                 cx.notify();
             },
         ))

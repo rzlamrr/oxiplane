@@ -53,6 +53,11 @@ Off by default. Each status is held back where its request would be sent:
 - With "Read the chat when you reply", a sent message reads its chat, or its
   topic in a forum. Comment threads and channel direct messages are left
   unread, as reading them would read the whole chat.
+- A reaction, a vote or a press of a bot's button reads up to its message, by
+  the same switch.
+- "Read Up to Here" in the message menu does the same by hand. It shows only
+  while read receipts are held back, and also marks a voice or video message as
+  played, unless that message has a timer.
 - A message with a self-destruct timer still reports that it was opened.
   Holding that back would keep media its sender meant to disappear.
 - Telegram shows an account online when it sends a message. TDLib gives no way

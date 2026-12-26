@@ -8,7 +8,9 @@
 "qll_oxi_hide_online" = "Don't show you as online";
 "qll_oxi_hide_typing" = "Don't show typing and recording";
 "qll_oxi_read_after_reply" = "Read the chat when you reply";
-"qll_oxi_read_after_reply_about" = "Only matters while read receipts are off.";
+"qll_oxi_read_after_reply_about" = "Also when you react, vote or press a bot's button. Only matters while read receipts are off.";
+"qll_oxi_read_up_to_here" = "Read Up to Here";
+"qll_oxi_read_failed" = "The chat couldn't be marked as read.";
 "qll_oxi_sec_kept" = "Deleted and edited messages";
 "qll_oxi_keep_deleted" = "Keep deleted messages";
 "qll_oxi_keep_deleted_about" = "Messages others delete stay in the chat, marked as deleted, until you quit Oxiplane. Secret chats and messages with a timer are never kept.";

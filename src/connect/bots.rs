@@ -635,6 +635,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             message_id,
             button,
         });
+        self.read_after_action(chat_id, message_id);
         Ok(sent)
     }
 

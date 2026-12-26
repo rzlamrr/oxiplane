@@ -239,3 +239,19 @@ fn the_tray_switches_ghost_and_streamer_mode(cx: &mut TestAppContext) {
     assert!(!prefs().ghost);
     assert_eq!(shown(&mut ui), (None, Some(true)));
 }
+
+#[gpui_kit::test]
+fn read_up_to_here_is_offered_while_receipts_are_hidden(cx: &mut TestAppContext) {
+    let mut ui = Ui::new(cx);
+    ui.open_menu();
+    assert!(!ui.has("menu-read-up-to-here"), "receipts are sent anyway");
+    set_prefs(OxiPrefs {
+        ghost: true,
+        ..OxiPrefs::default()
+    });
+    ui.open_menu();
+    assert!(ui.has("menu-read-up-to-here"));
+    ui.someone_deletes_it();
+    ui.open_menu();
+    assert!(!ui.has("menu-read-up-to-here"), "gone from Telegram");
+}
