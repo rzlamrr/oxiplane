@@ -1,14 +1,14 @@
 name: packaging
 # The release packages built from main, without credentials, so packaging
 # breaks show up before a tag does (docs/decisions/codex-release-pipeline.md).
-# Every few hours, and only when code changed since the last run that
+# Nightly, and only when code changed since the last run that
 # succeeded; "Run workflow" packages whatever it is pointed at. The package
 # jobs live in reusable workflows shared with release.yml; this one never
 # passes the Telegram credential secrets, so these builds embed nothing.
 
 on:
   schedule:
-    - cron: '23 */4 * * *'
+    - cron: '23 18 * * *'
   workflow_dispatch:
 
 permissions:

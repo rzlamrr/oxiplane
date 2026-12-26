@@ -30,10 +30,10 @@ flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest id.my.rz
 flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo   # after a build with --repo=repo
 ```
 
-CI (`.github/workflows/flatpak.yml`) does all of this for x86_64 and aarch64 on
-every pull request that touches these files, on demand, and on every published
-release. It also runs `oxi --version` and `ldd` on every binary inside the
-sandbox. The build lint skips the screenshot errors listed in
+CI (`.github/workflows/flatpak.yml`) builds and tests x86_64 and aarch64 on
+release workflow runs and on manual runs with a tag. It also validates the
+metadata on pull requests that touch these files. Bundle tests run
+`oxi --version` and `ldd` inside the sandbox. The build lint skips the screenshot errors listed in
 `lint-exceptions.json`, which only a hosted screenshot mirror satisfies;
 pull requests also skip the screenshot URL check, because the screenshots are
 linked from `main` and a new one exists there only after the merge.
@@ -42,8 +42,7 @@ linked from `main` and a new one exists there only after the merge.
 
 Each release runs `flatpak.yml`, which builds the manifest for both CPUs as
 soon as the Linux tarballs exist. `release.yml` then signs
-`oxi-linux-<arch>.flatpak` and attaches them to the draft. Publishing asks
-the site to rebuild. The Pages job runs
+`oxi-linux-<arch>.flatpak` and attaches them to the draft. The site build runs
 `scripts/site-flatpak-repo.sh`: it imports the latest release's bundles into a
 fresh OSTree repo signed with `FLATPAK_GPG_KEY`, and publishes
 
@@ -59,7 +58,7 @@ this workflow, run `flatpak.yml` by hand with its tag.
 
 ## A new release
 
-Nothing to do: `flatpak.yml` runs `bash packaging/flatpak/bump.sh <tag>` on
-the published release before it builds. Run the same command and commit it
+`flatpak.yml` runs `bash packaging/flatpak/bump.sh <tag>` with the locally built
+tarballs before building the bundles. Run the same command and commit it
 when the manifest in the repo should name a newer release, for example before
 changing the manifest.

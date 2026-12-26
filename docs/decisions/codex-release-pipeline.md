@@ -2,52 +2,45 @@
 
 ## What the owner does
 
-1. Bump `version` in `Cargo.toml` (and `Cargo.lock`) to `X.Y.Z`; optionally add
-   `release-notes/vX.Y.Z.md` with curated highlights. Merge.
-2. `git tag vX.Y.Z <sha> && git push origin vX.Y.Z`.
-3. `.github/workflows/release.yml` builds everything and creates a **draft**
-   release `vX.Y.Z`. Review it on GitHub, then click Publish.
-4. Publishing fires `.github/workflows/release-published.yml`, which sends the
-   `site-refresh` repository dispatch for the Pages site.
+1. Merge the changes for the release, including curated release notes if needed.
+2. Run `gh workflow run release.yml --ref main -f release=true` to build the
+   packages and create a draft. The workflow derives the version from the UTC
+   commit date and commit count.
+3. Review the draft on GitHub, then run `scripts/release-publish.sh <tag>` to
+   verify and publish it.
 
-Dry run: `gh workflow run release.yml -f version=X.Y.Z --ref <branch>` builds
-the same files and uploads them as the `quill-release-vX.Y.Z` workflow
-artifact. It never creates a tag or a release. `embed_credentials=true` opts a
-dry run into the credential secrets (off by default). GitHub only dispatches a
-workflow whose file exists on the default branch, so dry runs work once this PR
-is on `main`.
+Run `gh workflow run release.yml --ref <branch>` for a dry run. It uploads
+`oxi-release-<tag>` and separate artifacts for the Flatpak bundles without
+creating a tag or a draft. Set `-f embed_credentials=true` to request a build
+with the Telegram credentials.
 
 ## Workflows
 
-- `package-linux.yml`, `package-windows.yml`, `package-macos.yml`: reusable
+- `package-linux.yml`, `package-windows.yml`: reusable
   (`workflow_call`) packaging workflows. Linux and Windows are the former
   `ci.yml` jobs moved verbatim (same job ids, so the Rust caches carry over),
-  plus the credential input. `packaging.yml` calls all three from `main` every
-  few hours when code changed, or by hand, without secrets (none is a required
+  plus the credential input. `packaging.yml` calls both from `main` every
+  night when code changed, or by hand, without secrets (none is a required
   check).
   `release.yml` calls them with `embed_credentials`.
-- `release.yml`: `prepare` (version = tag or input, must equal `Cargo.toml`;
-  credential mode), the three package workflows, `lgpl-sources`, and
+- `release.yml`: `prepare` (version and credential mode), the two package
+  workflows, `lgpl-sources`, and
   `assemble release` (checks each package against its build job's `.sha256`,
   generates notes, writes `SHA256SUMS.txt` and `latest.json`, uploads the
-  artifact, and on a tag push only runs `gh release create --draft
-  --verify-tag`). Top-level permissions are `contents: read`; only the assemble
-  job gets `contents: write` (the generate-notes API and the release).
+  artifact, and creates a draft for a release). Top-level permissions are
+  `contents: read`. The assembly and Flatpak attachment jobs get
+  `contents: write` to create the draft and upload its assets.
   Re-running on a tag whose draft already exists fails with a message instead
   of overwriting it.
-- `release-published.yml`: on `release: published` (and manual dispatch),
-  `POST /repos/{repo}/dispatches` with `event_type=site-refresh` and a payload
-  of `tag`, `release_url` and the stable manifest URL. Dispatches sent with
-  `GITHUB_TOKEN` do start workflows (it is one of the two documented
-  exceptions), so the Pages workflow can listen with
-  `on: repository_dispatch: types: [site-refresh]`.
 
 ## Flatpak bundles
 
-`flatpak-build` calls `flatpak.yml` as soon as both Linux packages are done. It
-builds from those two tarballs and a `SHA256SUMS.txt` made from their
-checksum files, with read access only. The `flatpak` job waits for the draft,
-signs the bundles (`update-signing`) and attaches them.
+`flatpak-build` calls `flatpak.yml` as soon as both Linux tarballs are ready.
+It builds the x86_64 and arm64 bundles and uploads them as separate workflow
+artifacts, including during dry runs. A run that reuses an ahead build copies
+the bundles from that run. For a release, the `flatpak` job signs the bundles
+and attaches them to the draft. The publish script verifies those files
+alongside the Windows installer and Linux tarballs.
 
 ## Building a release ahead
 

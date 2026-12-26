@@ -6,9 +6,7 @@
 
 | Secret | Where | Used by |
 |---|---|---|
-| `MACOS_SIGNING_P12`, `MACOS_SIGNING_P12_PASSWORD`, `MACOS_NOTARY_KEY`, `MACOS_NOTARY_KEY_ID`, `MACOS_NOTARY_ISSUER_ID` | `release` environment | `package-macos.yml` when it builds a release (a version is set) |
-| `CHOCO_API_KEY`, `FLATPAK_GPG_KEY`, `AUR_SSH_KEY` (not set yet) | `publish` environment | `chocolatey.yml` and `aur.yml` when they push, `pages.yml` build |
-| `UPDATE_SIGNING_KEY` | `update-signing` environment | `release.yml` assemble job (`scripts/release-sign-updates.sh`) |
+| `UPDATE_SIGNING_KEY` | `update-signing` environment | `release.yml` assembly and Flatpak jobs (`scripts/release-sign-updates.sh`) |
 | `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | `build-credentials` (main only, no reviewer) and `release` | release packaging (release.yml prepare, the Linux and Windows build jobs, the macOS job). They are compiled into every shipped binary, but a repository-level secret can be read by a workflow pushed to any branch, so no secret is kept at repository level |
 
 All three environments accept only `main` (not tags: a release recreated on
@@ -17,9 +15,6 @@ other branch or tag never sees these secrets. `release` also needs the owner
 (shinycake) to approve each run: every release, dry runs included, waits at
 the macOS package job until he clicks **Review deployments → Approve** on the
 run page. Release threads must not approve on his behalf.
-
-CI builds of `package-macos.yml` (from `packaging.yml`) get no environment and stay
-ad-hoc signed, as before.
 
 A reusable workflow cannot take an environment from its caller, so the
 environment is set on the called job. That job sees the environment's secrets
@@ -66,22 +61,19 @@ file has `<file>.sig`, and every consumer checks it:
   release whose files all verify (`scripts/release_verify.py pick`), not
   GitHub's "latest", and writes `data/SHA256SUMS.txt` and
   `data/release-tag.txt` for the install scripts; its Flatpak repo imports
-  only bundles that match their signatures;
-- Chocolatey and AUR publish only the newest verified release. They run
-  from `main` on a `release-published` dispatch (sent by
-  `release-published.yml`), never on an old tag's `release` event.
+  only bundles that match their signatures.
 
-`release-guard.yml` audits every signed release hourly and on each publish,
-and opens an issue for the owner if a file no longer matches its signature
-or "latest" is not the newest verified release.
+`python3 scripts/release_verify.py audit` checks by hand that every signed
+release still matches its signatures. It is not scheduled: published releases
+are immutable.
 
 ## Immutable releases and checked drafts
 
 Published releases are immutable (repository setting, 2026-11-22): no file
 on them can be added, replaced or removed, and their tag can't move. So
 everything is attached while the release is still a draft: `release.yml`
-uploads its files and its `flatpak` job signs and attaches the Flatpak
-bundles, built from the same tarballs the draft holds.
+signs and uploads the main release files, then its `flatpak` job signs and
+attaches the bundles built from the same Linux tarballs.
 
 A draft can still be changed by anyone with write access. Publish with
 `scripts/release-publish.sh <tag>`, never the Publish button or

@@ -404,8 +404,7 @@ Carrier hosting:
   sent before the page listens comes back after its hello, 20 more come back reversed and in
   order, nothing fails, and shutdown leaves the data folder empty. The capability check passes.
 - CI: the `carrier-live-linux` job runs the helper's clippy and both live suites under Xvfb with
-  WebKitGTK on every PR. `carrier-live-windows` runs them with WebView2 on pushes, and on PRs that
-  change the carrier code (the helper, the protocol crate, `src/proxy_carrier` or the workflow).
+  WebKitGTK, and `carrier-live-windows` runs them with WebView2. Both are in `nightly.yml`.
   Neither is a required check. The first Linux run found the idle-tick bug above: the soak failed
   after 6 s without an `alive` line.
 - Light and dark captures of the proxy list with the web proxy enabled (`ready-proxy-web-list`),

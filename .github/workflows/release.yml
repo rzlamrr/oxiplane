@@ -29,8 +29,8 @@ name: release
 # without the switch only ever see stable releases.
 #
 # The release is ALWAYS created as a draft. Nothing here publishes it: the
-# owner reviews the draft and clicks Publish, which creates the tag and fires
-# release-published.yml (the package publishing hook).
+# owner reviews the draft and publishes it with scripts/release-publish.sh,
+# which creates the tag.
 #
 # Telegram credentials: releases compile the TELEGRAM_API_ID /
 # TELEGRAM_API_HASH secrets into the binaries (src/credentials.rs). Missing
@@ -510,8 +510,8 @@ jobs:
             for f in release-out/*; do echo "| $(basename "$f") | $(stat -c %s "$f") | \`$(sha256sum "$f" | cut -d' ' -f1)\` |"; done
           } >> "$GITHUB_STEP_SUMMARY"
       # Every release file gets <file>.sig. Oxiplane installs an update only with
-      # a valid one (src/update_install/signature.rs), and the site, the
-      # installers and the package workflows trust only signed files
+      # a valid one (src/update_install/signature.rs), and the site and
+      # the installers trust only signed files
       # (scripts/release_verify.py): release files can be replaced by anyone
       # with write access, the key cannot.
       - name: sign the release files
@@ -600,7 +600,6 @@ jobs:
   flatpak-build:
     name: flatpak-build
     needs: [prepare, linux]
-    if: needs.prepare.outputs.publish == 'true' || needs.prepare.outputs.ahead == 'true'
     uses: ./.github/workflows/flatpak.yml
     with:
       tag: ${{ needs.prepare.outputs.tag }}

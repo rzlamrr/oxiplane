@@ -6,18 +6,16 @@ crash or blank window could ship unnoticed.
 
 ## What changed
 
-Both jobs run on pushes only (main and `cursor/**`). Pull requests keep the Linux check
-and nothing else, as before. Neither is a required check.
+Both jobs are in `nightly.yml`: they run once a day from `main`, or by hand on any branch.
+Neither is a required check.
 
-- Linux: three steps at the end of the `linux` job in `ci.yml` (skipped on pull requests).
-  It reuses the `target/` the headless UI tests just built, so only the binary link is
-  new. `scripts/ci-launch-smoke.sh` starts Xvfb, points Vulkan at Mesa lavapipe, and for
+- Linux: the `linux-launch-smoke` job builds the debug binary. `scripts/ci-launch-smoke.sh` starts Xvfb, points Vulkan at Mesa lavapipe, and for
   each of `ready-chats`, `ready-chats-composer` and `ready-chat-list-search` runs
   `quill --screenshot-demo <kind>`. It waits for the `.quill-ready-<kind>` marker,
   screenshots the virtual display with ImageMagick `import` (in-app `render_to_image`
   is not implemented for the X11 backend), and fails on a missing marker, a non-zero exit
   or a flat picture. PNGs are uploaded as `launch-smoke-linux`.
-- Windows: a separate `windows-launch-smoke` job in `ci.yml`. The existing Windows
+- Windows: a separate `windows-launch-smoke` job. The existing Windows
   build is `--release --features ui`, which has no `demo-capture`, and shipping it with
   `demo-capture` would change the release binary, so the job builds a debug
   `demo-capture` binary with its own rust-cache. `scripts/ci-launch-smoke.ps1` runs

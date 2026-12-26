@@ -1,5 +1,9 @@
 # Distribution channels: disk image, Windows installer, package managers
 
+> As of 26 December 2026, Oxiplane releases the Windows installer and ZIP,
+> plus Flatpak bundles and tarballs for Linux x86_64 and arm64. The macOS,
+> Chocolatey and AUR workflows described below are historical.
+
 Until November 2026 Quill shipped zips, Linux tarballs and three one-line
 installer scripts. People expect to find an app where they already look for
 apps: a drag-to-Applications disk image on the Mac, a setup.exe and Chocolatey on
