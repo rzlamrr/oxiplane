@@ -239,6 +239,8 @@ pub(crate) struct ChatUi {
     /// The sticker or GIF picked for this chat that waits for "Send"
     /// (Oxi's send confirmations).
     pub(super) send_ask: Option<super::send_confirm::SendAsk>,
+    /// The upload the "cancel this upload?" box asks about.
+    pub(super) cancel_upload: Option<crate::ui::message_media::UploadTarget>,
     /// What keyboard selection and the screen reader's focus rest on in
     /// this chat: a row (Ctrl+Space, Up / Down) or the unread bar. One
     /// value of the chat, so another chat starts with none.

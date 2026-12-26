@@ -54,7 +54,9 @@ impl OxiApp {
             &self.screen.windows,
             match self.live.as_mut() {
                 Some(live) => match live.driver.open_admin_invite_links(chat_id, admin) {
-                    Ok(_) => StatusNote::default(),
+                    Ok(Some(_)) => StatusNote::default(),
+                    // Only the owner may list another administrator's links.
+                    Ok(None) => StatusNote::info(tr(keys::Q_OPS_COULD_NOT_LOAD_INVITE_LINKS)),
                     Err(_) => StatusNote::error(tr(keys::Q_OPS_COULD_NOT_LOAD_INVITE_LINKS)),
                 },
                 None => StatusNote::info(tr(keys::Q_OPS_INVITE_LINKS_NEED_A_LIVE)),
@@ -115,9 +117,12 @@ impl OxiApp {
                                 Some(live) => {
                                     match live.driver.delete_all_revoked_admin_links(chat_id, admin)
                                     {
-                                        Ok(_) => {
+                                        Ok(Some(_)) => {
                                             StatusNote::info(tr(keys::Q_OPS_DELETING_REVOKED_LINKS))
                                         }
+                                        Ok(None) => StatusNote::info(tr(
+                                            keys::Q_PEOPLE_REQUEST_ALREADY_IN_FLIGHT,
+                                        )),
                                         Err(_) => StatusNote::error(tr(
                                             keys::Q_OPS_COULD_NOT_DELETE_REVOKED_LINKS,
                                         )),
@@ -236,7 +241,9 @@ impl OxiApp {
                 ),
         );
         block = match &state.active {
-            InviteLinkFetch::Loading(_) => block.child(super::invite_admin_ui::loading_row(muted)),
+            InviteLinkFetch::NeedsOwnId | InviteLinkFetch::Loading(_) => {
+                block.child(super::invite_admin_ui::loading_row(muted))
+            }
             InviteLinkFetch::Failed(message) => {
                 block.child(div().text_xs().text_color(muted).child(message.clone()))
             }
@@ -318,7 +325,8 @@ impl OxiApp {
             &self.screen.windows,
             match self.live.as_mut() {
                 Some(live) => match live.driver.process_link_join_requests(chat_id, approve) {
-                    Ok(_) => StatusNote::default(),
+                    Ok(Some(_)) => StatusNote::default(),
+                    Ok(None) => StatusNote::info(tr(keys::Q_PEOPLE_REQUEST_ALREADY_IN_FLIGHT)),
                     Err(_) => StatusNote::error(tr(keys::Q_OPS_COULD_NOT_PROCESS_JOIN_REQUESTS)),
                 },
                 None => StatusNote::info(tr(keys::Q_OPS_JOIN_REQUESTS_NEED_A_LIVE)),

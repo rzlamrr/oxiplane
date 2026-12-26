@@ -11,8 +11,8 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use oxi::ids::ChatId;
 use oxi::lang::{keys, tr, tr_with, trn_with};
-use oxi::state::{AdminListFetch, InviteLinkFetch, JoinRequestFetch};
-use oxi::telegram::envelope::{ChannelMemberStatus, ChatAdministratorEntry, ChatKind};
+use oxi::state::{InviteLinkFetch, JoinRequestFetch};
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatKind};
 impl OxiApp {
     /// Slice G2: channel boost status (`getChatBoostStatus`, schema
     /// 1.8.67, line 13917) with the one-tap `boostChat` action. Shown
@@ -240,4 +240,5 @@ impl OxiApp {
     }
 }
 
+mod administrators;
 mod invite_links_section;

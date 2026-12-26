@@ -194,6 +194,7 @@ pub(super) fn sponsored_message_row(
                     MediaCorners::small(),
                     0,
                     room.media(false),
+                    None,
                     cx,
                 ))
                 .into_any_element(),
@@ -215,6 +216,7 @@ pub(super) fn sponsored_message_row(
                     MediaCorners::small(),
                     0,
                     room.media(false),
+                    None,
                     cx,
                 ))
                 .into_any_element(),
@@ -234,6 +236,7 @@ pub(super) fn sponsored_message_row(
                     MediaCorners::small(),
                     0,
                     room.media(false),
+                    None,
                     cx,
                 ))
                 .into_any_element(),
@@ -252,6 +255,7 @@ pub(super) fn sponsored_message_row(
             DocOrigin::Sponsored(chat_id, message.message_id),
             room,
             can_preview,
+            None,
             cx,
         )),
         _ => None,

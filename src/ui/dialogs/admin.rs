@@ -1,4 +1,6 @@
+use super::super::admin_state::TypingSearch;
 use super::super::app::OxiApp;
+use super::super::group_search::SearchBox;
 use gpui_kit::component::input::TextareaState;
 use gpui_kit::*;
 use oxi::ids::ChatId;
@@ -24,6 +26,8 @@ pub struct AdminDialog {
 pub enum AdminDialogKind {
     Promote {
         search_input: Entity<TextareaState>,
+        /// Typing in `search_input` searches once it pauses.
+        typing: TypingSearch,
         rights: ChatAdminRights,
         selected_user: Option<i64>,
         /// Hand focus to the search field once the dialog has mounted.
@@ -42,7 +46,12 @@ pub enum AdminDialogKind {
 }
 
 impl AdminDialog {
-    pub(crate) fn promote(window: &mut Window, cx: &mut Context<OxiApp>, chat_id: ChatId) -> Self {
+    pub(crate) fn promote(
+        window: &mut Window,
+        cx: &mut Context<OxiApp>,
+        chat_id: ChatId,
+        rights: ChatAdminRights,
+    ) -> Self {
         let search_input = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr(keys::Q_REST_SEARCH_MEMBERS))
@@ -53,8 +62,9 @@ impl AdminDialog {
             chat_id,
             submit: Default::default(),
             kind: AdminDialogKind::Promote {
+                typing: OxiApp::typing_search(&search_input, SearchBox::Promote, window, cx),
                 search_input,
-                rights: ChatAdminRights::all(),
+                rights,
                 selected_user: None,
                 focus_on_mount: true,
                 searched: String::new(),

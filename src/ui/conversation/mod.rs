@@ -577,6 +577,11 @@ mod bottom_align_tests;
 #[path = "thread_root_jump_tests.rs"]
 mod thread_root_jump_tests;
 
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+#[path = "thread_open_tests.rs"]
+mod thread_open_tests;
+
 impl OxiApp {
     /// A note in place of a topic's history: Classic's placeholder, or a
     /// service bubble over cards (`chrome::history_parts::pane_note`).

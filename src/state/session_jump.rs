@@ -395,6 +395,7 @@ impl Session {
                 };
                 let (origin_chat_id, origin_message_id) =
                     (thread.origin_chat_id, thread.origin_message_id);
+                let (chat, root) = thread.history_target();
                 let request = self.request(
                     RequestPurpose::Threads(ThreadsPurpose::GetThreadAround {
                         message_id: origin_message_id.0,
@@ -405,8 +406,8 @@ impl Session {
                     request,
                     ChatSearchJumpNeed::LoadThread {
                         request,
-                        chat_id: origin_chat_id,
-                        message_id: origin_message_id,
+                        chat_id: chat,
+                        message_id: root,
                     },
                 )
             }
