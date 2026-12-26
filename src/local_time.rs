@@ -147,7 +147,8 @@ fn windows_utc_offset_at(unix: i64) -> i32 {
         FileTimeToSystemTime, SystemTimeToFileTime, SystemTimeToTzSpecificLocalTime,
     };
     // FILETIME counts 100 ns ticks since 1601-01-01.
-    let ticks = (unix + 11_644_473_600).max(0) as u64 * 10_000_000;
+    // A time out of its range is refused below, and stays on UTC.
+    let ticks = (unix.saturating_add(11_644_473_600).max(0) as u64).saturating_mul(10_000_000);
     let utc_file = FILETIME {
         dwLowDateTime: ticks as u32,
         dwHighDateTime: (ticks >> 32) as u32,
@@ -475,6 +476,14 @@ mod tests {
             viewer_stamp(&civil_at(951_782_400 + 3600, 0), &now),
             "February 29, 2000 at 01:00"
         );
+    }
+
+    #[test]
+    fn a_time_no_clock_holds_has_no_offset_of_its_own() {
+        // No panic is the point; an OS may still name an offset.
+        for unix in [i64::MIN, i64::MAX, 1_790_000_005 * 86_400] {
+            let _ = os_utc_offset_at(unix);
+        }
     }
 
     // 2026-09-28 21:42:00 UTC, a Monday.
