@@ -623,6 +623,12 @@ fn parse_screenshot_demo(args: &[String]) -> Option<(ui::ScreenshotDemo, std::pa
                 .map(PathBuf::from)
                 .unwrap_or_else(|| PathBuf::from("docs/screenshots"));
             let Some(demo) = ui::ScreenshotDemo::from_kind(kind) else {
+                if cfg!(not(any(demos, test))) {
+                    eprintln!(
+                        "this build has no screenshot demos; build with --features demo-capture"
+                    );
+                    std::process::exit(2);
+                }
                 eprintln!(
                     "unknown screenshot demo '{kind}' (expected {})",
                     demo_kinds()

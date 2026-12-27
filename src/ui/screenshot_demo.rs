@@ -130,9 +130,18 @@ impl DemoSpec {
 inventory::collect!(DemoSpec);
 
 /// Registers screenshot demos: `register_demos![DemoSpec::chats(..), ..];`.
+#[cfg(any(demos, test))]
 macro_rules! register_demos {
     ($($spec:expr),* $(,)?) => {
         $(::inventory::submit! { $spec })*
+    };
+}
+/// A build without demos (`build.rs`) still checks each spec, but nothing
+/// refers to it, so the fixtures are not linked.
+#[cfg(not(any(demos, test)))]
+macro_rules! register_demos {
+    ($($spec:expr),* $(,)?) => {
+        $(const _: $crate::ui::screenshot_demo::DemoSpec = $spec;)*
     };
 }
 pub(crate) use register_demos;
@@ -143,8 +152,11 @@ pub(crate) use register_demos;
 pub struct ScreenshotDemo(&'static DemoSpec);
 
 impl ScreenshotDemo {
-    /// The demo registered as `kind`.
+    /// The demo registered as `kind`; never one in a build without demos.
     pub(crate) fn from_kind(kind: &str) -> Option<Self> {
+        if cfg!(not(any(demos, test))) {
+            return None;
+        }
         inventory::iter::<DemoSpec>
             .into_iter()
             .find(|spec| spec.kind == kind)

@@ -20,6 +20,7 @@ fn main() -> Result<(), String> {
     let out = PathBuf::from(env("OUT_DIR")?);
     lang_keys(&manifest, &out)?;
     td_schema(&manifest, &out)?;
+    demos_cfg();
     let version = app_version();
     let numeric = numeric_version(&version)?;
     if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() != Ok("wasm32") {
@@ -53,6 +54,22 @@ fn td_schema(manifest: &Path, out: &Path) -> Result<(), String> {
         .collect();
     let target = out.join("td_api.tl");
     std::fs::write(&target, declarations).map_err(|err| format!("{}: {err}", target.display()))
+}
+
+/// `cfg(demos)`: the `--screenshot-demo` fixtures are linked in. They are
+/// developer tools, so an optimized build has them only when it asks for one
+/// of the developer features (docs/decisions/app-code-size.md). The wasm demo
+/// is made of them.
+fn demos_cfg() {
+    println!("cargo:rustc-check-cfg=cfg(demos)");
+    let set = |name: &str| std::env::var_os(name).is_some();
+    if set("CARGO_CFG_DEBUG_ASSERTIONS")
+        || set("CARGO_FEATURE_DEMO_CAPTURE")
+        || set("CARGO_FEATURE_FRAME_PROFILER")
+        || std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32")
+    {
+        println!("cargo:rustc-cfg=demos");
+    }
 }
 
 /// The version this build is stamped with, as src/version.rs reads it.
