@@ -31,6 +31,31 @@ baseline packages:
 This only shrinks the download. Installed size is unchanged. Packing takes
 about two minutes longer on Linux.
 
+## Stable-profile test packaging
+
+Packaging run 52120373080 on this branch (commit 38386eb), all three targets.
+
+| Call library, bytes | Linux x64 | Linux arm64 |
+|---|---:|---:|
+| Before (2026-12-27 baseline) | 19,652,888 | 16,053,152 |
+| After | 15,478,248 | 13,516,720 |
+
+The calls tests above also passed against the x86_64 library from this run.
+The updater's extraction read its Windows zip and Linux tarball, and the files
+matched what `unzip` and `tar` unpack.
+
+| Archive, bytes | Windows x64 | Linux x64 | Linux arm64 |
+|---|---:|---:|---:|
+| Old baseline | 83,797,514 | 89,808,427 | 86,086,458 |
+| This run | 76,276,130 | 78,302,406 | 75,459,617 |
+
+The difference between these two rows also holds the app executable changes
+that landed in between, so it is not all from this task.
+
+This run's reports are the new baselines in `scripts/perf/baselines/`: the old
+ones were packed with another compressor, which the size report refuses to
+compare.
+
 ## Rejected
 
 **TDLib optimised for size.** Built with LTO at `-O3` (kept), `-O2` and

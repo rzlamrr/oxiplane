@@ -1,12 +1,12 @@
 {
  "archive": {
-  "bytes": 89808427,
+  "bytes": 78302406,
   "name": "oxi-linux-x86_64-bundle.tar.gz",
-  "sha256": "ea6c5fd8dc065650940324b60131cb29a4df8ec7d54fca053e8096b58ecf16a4"
+  "sha256": "ef2ed28ba7cb1283043f9c6d6f04ba8a03e6c1241a26ba366340547b818b28b4"
  },
  "build": {
-  "commit": "2636660048a6e599715c53f172e4b461ba7a92cd",
-  "compressor": "tar-gzip-6",
+  "commit": "38386ebd065a955471a473db2c0ea58468c3ac9e",
+  "compressor": "tar-gzip-7z9",
   "profile": "release",
   "signed": "no"
  },
@@ -40,7 +40,7 @@
    "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
   }
  ],
- "extracted_bytes": 246292548,
+ "extracted_bytes": 200244222,
  "files": [
   {
    "bytes": 1066,
@@ -67,12 +67,12 @@
    "sha256": "20f6ca02b067c8238005b24f13b93d86ffbfbeba3db73a9992e46759e69d326d"
   },
   {
-   "bytes": 596034,
+   "bytes": 595804,
    "group": "notices",
    "kind": "file",
-   "packed_bytes": 49347,
+   "packed_bytes": 49325,
    "path": "THIRD_PARTY_LICENSES.md",
-   "sha256": "6e297b87a35001ebd69d0633395e3f3446d33d538f44903ce333a1469e738661"
+   "sha256": "8673b5d2ec055ad8aaeb63b50bab98280cfbaf0d2139697335127bda571acda0"
   },
   {
    "bytes": 496832,
@@ -147,12 +147,12 @@
    "sha256": "3e467f58a3744df5e1ac676f1c38fbcc79ceb795ab122ad722f434e2553b9fc2"
   },
   {
-   "bytes": 19652888,
+   "bytes": 15478248,
    "group": "calls",
    "kind": "file",
-   "packed_bytes": 8710853,
+   "packed_bytes": 7039804,
    "path": "lib/libquill_calls.so",
-   "sha256": "4884e8b18f171d648e2930254542c213cb2727fdf30f0d45db3bb36d47fe4617"
+   "sha256": "5344ab94c5d72dc3654536acd3083e7ae92cbf7a0e781154661dfa59a370ad61"
   },
   {
    "bytes": 35488,
@@ -270,9 +270,9 @@
    "bytes": 1161,
    "group": "notices",
    "kind": "file",
-   "packed_bytes": 650,
+   "packed_bytes": 651,
    "path": "licenses/quill-calls/SOURCES.txt",
-   "sha256": "b91e2c2cf08f62dff7dba03858a625291b3972f6728ee7059a2ba791612be6ae"
+   "sha256": "b4d8bade7660ddcba05dad0236180d517045d9a08afea157d83beb118be82804"
   },
   {
    "bytes": 11361,
@@ -539,20 +539,20 @@
    "sha256": "97abf019f4f779e2f46307115e803307a7a117c04223620b2e40aac101206689"
   },
   {
-   "bytes": 170577840,
+   "bytes": 129318864,
    "group": "app",
    "kind": "file",
-   "packed_bytes": 59575561,
+   "packed_bytes": 52902086,
    "path": "oxi",
-   "sha256": "217518b9c5760c9ed800ffcad25fc6a70cdd8308e0e2d45a6694acf8b2af89ed"
+   "sha256": "beaf6d841131f59b7d4b85edd6b12158cf4a3070b1dadf98ea7e5d00e7b9de00"
   },
   {
-   "bytes": 2117064,
+   "bytes": 1502584,
    "group": "webview",
    "kind": "file",
-   "packed_bytes": 776481,
+   "packed_bytes": 645821,
    "path": "oxi-webview",
-   "sha256": "3a9f04fc3111a6185f93bfdf095345a2157dddfe1c0ce190245fe96f34047bc5"
+   "sha256": "f3e9eb035bc44592309725898b02d72450f696c0aa7db38fc5e4c2d23d7d10d9"
   },
   {
    "bytes": 327,
@@ -645,9 +645,9 @@
  ],
  "groups": {
   "app": {
-   "bytes": 170577840,
+   "bytes": 129318864,
    "files": 1,
-   "packed_bytes": 59575561
+   "packed_bytes": 52902086
   },
   "assets": {
    "bytes": 551141,
@@ -655,9 +655,9 @@
    "packed_bytes": 494794
   },
   "calls": {
-   "bytes": 19652888,
+   "bytes": 15478248,
    "files": 1,
-   "packed_bytes": 8710853
+   "packed_bytes": 7039804
   },
   "cli": {
    "bytes": 0,
@@ -680,9 +680,9 @@
    "packed_bytes": 2333
   },
   "notices": {
-   "bytes": 825485,
+   "bytes": 825255,
    "files": 46,
-   "packed_bytes": 136964
+   "packed_bytes": 136943
   },
   "openssl": {
    "bytes": 5317200,
@@ -700,9 +700,9 @@
    "packed_bytes": 0
   },
   "webview": {
-   "bytes": 2117064,
+   "bytes": 1502584,
    "files": 1,
-   "packed_bytes": 776481
+   "packed_bytes": 645821
   }
  },
  "largest": [
@@ -712,11 +712,16 @@
   "lib/libavcodec.so.63",
   "lib/libcrypto.so.3"
  ],
- "main_commit": "c4ab291ee1a0d1adaf26c07d90b1f4d624f9b915",
  "packed_bytes_exact": false,
  "schema": 1,
- "staged_bytes": 246292548,
- "symbols": [],
+ "staged_bytes": 200244222,
+ "symbols": [
+  {
+   "bytes": 5380071,
+   "name": "oxi-linux-x86_64-symbols.tar.gz",
+   "sha256": "26e118b6b35da6654849ce878a702d2c230cb781df0e8038058e5844ed388e3e"
+  }
+ ],
  "target": "linux-x86_64",
  "unknown": []
 }
