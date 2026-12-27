@@ -17,8 +17,16 @@ python3 scripts/perf/trace.py --quick --build base=target/release/oxi --out /tmp
 python3 scripts/perf/trace.py --build base=target/release/oxi --out /tmp/perf-base
 ```
 
+Filtering, update bursts and kept messages need no window and run from an
+example of the core library. Add `--core` to include them, or give it alone:
+
+```bash
+cargo build --locked --release --no-default-features --example perf_core
+python3 scripts/perf/trace.py --core base=target/release/examples/perf_core --out /tmp/perf-core
+```
+
 `--quick` takes a few minutes and only shows that everything works. The full
-set takes about 35 minutes for one build. Name scenarios at the end to run a
+set takes about 45 minutes for one build. Name scenarios at the end to run a
 few: `... --out /tmp/perf-nav navigation scroll-text`. The output folder must
 not exist yet, so an old trace is never read as a new one.
 
@@ -61,6 +69,10 @@ the noise on the same machine with the same options, or `compare` refuses it.
 | `navigation` | Next and previous chat keys through 20 chats, after one warm lap; a draft must survive, and a chat left scrolled up must open at its latest messages again | 5 × 228 switches |
 | `scroll-text`, `-albums`, `-emoji`, `-animated` | 60 seconds of 60 wheel events a second in one chat | 5 |
 | `idle` | Untouched for 120 seconds in front, behind another window and in the tray, 30 seconds after each change | 1 |
+| `soak` | 30 cycles of four pictures in the viewer, sticker and emoji panel, search, ten chat switches, and another account and back | 1 |
+| `filtering` | Turning rules on, changing them, blocking a sender, and showing or hiding one chat's messages, with 100, 1,000 and 10,000 chats | 10 |
+| `burst` | 1,000 messages, edits, reactions and deletions at once for each of two accounts | 10 |
+| `kept` | Saving, reading back and removing 0, 2,500 and 5,000 kept messages | 10 |
 
 GIF clips and video stickers in `scroll-animated` only move when the video
 library is found beside the build, as in a package, or given with
@@ -91,11 +103,31 @@ overlay stays off.
   different things, so never compare one with the other.
 - **Wakeups** are voluntary context switches, on Linux only.
 
+- **Soak**: `after_mb` is the memory 3 seconds after a cycle, `_per_cycle` how
+  much each cycle adds once the first fifth has filled the caches. A leak is a
+  rise that goes on. `foreground_tasks` counts tasks on the main thread that
+  have not ended; `threads` stands in for background work, on Linux only.
+- **Filtering** counts allocations and bytes, which are the same every run on
+  one build, so a single run shows a change in work. A change of rules judges
+  every chat's preview, a change in one chat only that one
+  (`session_filters_tests.rs` checks the number).
+- **Burst**: updates are taken in with the app's own time limits, 8 ms a turn
+  for the account on screen and 4 ms for the other. `longest_turn_ms` is how
+  long a key press may have to wait for the updates; drawing comes on top and
+  is not in it. Both accounts must end in the same state in every run, or the
+  report is incomplete.
+- **Kept messages**: `rows` is the copy of the messages, `lines` the copy
+  and the text together, as the app does it; then `seal`, `write`, `read`,
+  `open`, `parse` and `restore`. `peak_bytes` is the most memory a step held at
+  once.
+
 "Presented" is when the frame left the app, not when the display lit up. With
 `display: Xvfb` the GPU is software: such frame times find regressions in our
 own code but say nothing about a real GPU. `launch-fresh` is a new profile, not
 a cold file cache; the harness does not clear the system's caches. The fake
-TDLib answers at once, so launch times leave out the real one's own work.
+TDLib answers at once, so launch times leave out the real one's own work. In
+the soak, changing accounts is only the screen's part: no TDLib client starts
+or stops. GPU use is not recorded; read it with the profilers below.
 
 ## Raw samples
 

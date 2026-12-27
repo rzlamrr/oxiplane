@@ -24,8 +24,13 @@ How to use them: `docs/performance.md`.
   macOS give no other way to keep a launch away from the real profile. The
   harness refuses a build that lacks it there.
 
+- **Filtering, bursts and kept messages run without a window**, as an example
+  of the core library. Examples are in no package, and the steps of the kept
+  message file are only reachable with `test-support`, which no app build has.
+
 ## Not covered
 
-- Filtering, update bursts, kept storage and the 30-cycle soak: the next part.
+- Input delay during a burst with real drawing, and GPU use.
+- Starting and stopping TDLib clients in the soak.
 - The cost of real TDLib, which the stand-in leaves out.
 - A cold file cache: the harness does not clear the system's caches.

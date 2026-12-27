@@ -53,4 +53,5 @@ Changes ported from `gpui-pre-windows` 0.3.15:
   `is_image: bool` and `DEDICATED_TEXTURE_THRESHOLD`).
 - `src/directx_atlas.rs`, `src/yuv_surfaces.rs`: report the bytes of each
   texture upload to `gpui::profiler::note_texture_upload`
-  (`docs/performance.md`). HDR stills (`src/hdr_surfaces.rs`) are not counted.
+  (`docs/performance.md`); each atlas texture holds a `LiveTexture`, which
+  counts it. HDR stills (`src/hdr_surfaces.rs`) are not counted.

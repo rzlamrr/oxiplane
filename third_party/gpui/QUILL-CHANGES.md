@@ -1140,4 +1140,7 @@ Changed by the Oxiplane project in 2026 for the runtime traces
   atomic load.
 - `src/window.rs` (`Window::present`): calls it after the platform drew.
 - `src/profiler.rs`: `note_texture_upload` and `uploaded_texture_bytes`, which
-  do nothing without the frame profiler's feature.
+  do nothing without the frame profiler's feature. `LiveTexture` and
+  `live_textures` count atlas textures in the same way.
+- `src/executor.rs`: `ForegroundExecutor::live_tasks` is also there with the
+  `profiler` feature, for the soak.
