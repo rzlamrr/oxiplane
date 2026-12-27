@@ -4,11 +4,11 @@
 
 use crate::ui::chat_theme::high_contrast;
 use gpui_kit::component::input::Input;
-use gpui_kit::component::tab::TabBar;
+use gpui_kit::component::tab::{TabBar, TabMetrics, UnderlineStyle};
 use gpui_kit::component::theme::Theme;
-use gpui_kit::{Hsla, Pixels, Styled, px};
+use gpui_kit::{FontWeight, Hsla, Pixels, Styled, px};
 use oxi::layout_style::Look;
-use oxi::style::{Corner, FieldFill, Shape};
+use oxi::style::{Corner, FieldFill, MarkWidth, Shape, TabMarkShape};
 
 /// The height of the search field over a picker (emoji, stickers, GIFs).
 pub(in crate::ui) const PICKER_SEARCH: f32 = 36.;
@@ -55,8 +55,18 @@ fn filled_field(theme: &Theme) -> Hsla {
 /// The folder tabs' indicator: Classic's underline, or a pill that slides
 /// between tabs (the kit's Pill variant), glass when glass effects are on.
 pub(in crate::ui) fn folder_tabs(bar: TabBar, shape: &Shape) -> TabBar {
+    let sizes = shape.tab_sizes();
+    let bar = bar.metrics(TabMetrics {
+        height: sizes.height.map(px),
+        text_size: Some(px(sizes.text.size)),
+        text_weight: Some(FontWeight(sizes.text.weight)),
+    });
     match folder_tabs_pill(shape) {
-        false => bar.underline(),
+        false => bar.underline().underline_style(UnderlineStyle {
+            height: px(sizes.mark_height),
+            radius: px(sizes.mark_radius()),
+            under_label: sizes.mark_width == MarkWidth::Label,
+        }),
         true => bar.pill().glass_selection(),
     }
 }
@@ -73,8 +83,5 @@ pub(in crate::ui) fn segmented_tabs(bar: TabBar, shape: &Shape, theme: &Theme) -
 
 /// Whether the folder tabs' selection is a pill.
 pub(in crate::ui) fn folder_tabs_pill(shape: &Shape) -> bool {
-    match shape.at.look {
-        Look::Lines => false,
-        Look::Cards => true,
-    }
+    shape.tab_sizes().mark == TabMarkShape::Pill
 }

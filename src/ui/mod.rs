@@ -404,6 +404,7 @@ mod folder_extras;
 mod folder_glyphs;
 mod folder_picker_ui;
 mod folder_rail_indicator;
+mod folder_rail_item;
 mod folder_read;
 mod folder_saves;
 mod folder_share;

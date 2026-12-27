@@ -628,6 +628,7 @@ impl OxiApp {
         // chat; sticker and GIF sends are refused while an agent drives).
         div()
             .id("media-panel")
+            .test_support()
             .occlude()
             .a11y_tag(oxi::agent::ui_driver::redact::REGION_CHAT)
             .w(px(PANEL_WIDTH))

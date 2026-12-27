@@ -1,11 +1,14 @@
 //! Methods moved out of `conversation.rs` to keep files under 1000 lines.
 
 use super::*;
-use crate::ui::chrome::bars::{BarLine, bar_padding};
+use crate::ui::chrome::bars::{
+    BarLine, bar_padding, beside_field, field_button, field_row, in_field_place, over_emoji_button,
+};
 use crate::ui::chrome::frame::ConversationFrame;
 use crate::ui::wide_button::COMPOSER_INSET_X;
 use oxi::lang::{keys, tr};
 use oxi::oxi::look::ComposerButton;
+use oxi::style::EmojiPlace;
 
 impl OxiApp {
     /// One part of the open chat's column: the composer
@@ -237,10 +240,12 @@ impl OxiApp {
         // `TextErrorSendRestriction`; other notes stay left.
         let centered = self.composer_restriction().is_some();
         let delete_closed = self.open_closed_secret_chat_to_delete();
+        let shape = self.shape();
         div()
             .id("composer-note")
+            .test_support()
             .px_3()
-            .map(|this| bar_padding(this, self.shape().composer_padding()))
+            .map(|this| in_field_place(this, &shape))
             .map(|this| self.bar_frame(this, BarLine::Over, cx))
             .text_sm()
             .text_color(cx.theme().muted_foreground)
@@ -260,7 +265,12 @@ impl OxiApp {
                     )
             })
             .when(delete_closed.is_none(), |this| {
-                this.when(centered, |this| this.text_center()).child(note)
+                // Higher than its text, the bar has it in the middle.
+                this.when(shape.in_field_place_height().is_some(), |this| {
+                    this.flex().flex_col().justify_center()
+                })
+                .when(centered, |this| this.text_center())
+                .child(note)
             })
             .into_any_element()
     }
@@ -288,22 +298,24 @@ impl OxiApp {
             || self.forward_bar_here()
             || rich_preview.is_some()
             || (!boxed && !self.composer.read(cx).value().trim().is_empty());
+        let shape = self.shape();
+        let button = shape.composer_button();
+        let emoji = (show_attach && self.shows_composer_button(ComposerButton::Emoji))
+            .then(|| self.composer_emoji_button(cx));
+        let (emoji_first, emoji_last) = match shape.composer_emoji_place {
+            EmojiPlace::First => (emoji, None),
+            EmojiPlace::Last => (None, emoji),
+        };
         div()
             .id("composer-file-drop")
+            .test_support()
             .relative()
             // The emoji / sticker / GIF popover floats above the
             // composer, anchored to its left edge.
             .when_some(self.media_panel_reveal(cx), |this, panel| {
                 // Over the history: animations under it are
                 // drawn by the conversation (`anim_layer`).
-                this.child(
-                    div()
-                        .absolute()
-                        .left(px(8.))
-                        .bottom(relative(1.))
-                        .pb_1()
-                        .child(panel),
-                )
+                this.child(over_emoji_button(panel, &shape))
             })
             // tdesktop shows the recording video message as a
             // camera circle over the chat.
@@ -437,14 +449,16 @@ impl OxiApp {
             .child(
                 div()
                     .id("composer-input-row")
+                    .test_support()
                     .relative()
                     .flex()
                     .items_end()
-                    .gap(px(self.shape().composer_gap))
+                    .gap(px(shape.composer_gap))
+                    .map(|row| field_row(row, show_attach, &shape))
                     .when(show_attach, |row| {
                         let bot_menu = self.bot_menu_button(cx);
                         let leads = bot_menu.is_none();
-                        row.when_some(bot_menu, |row, button| row.child(button))
+                        row.when_some(bot_menu, |row, menu| row.child(beside_field(menu, &shape)))
                             .children({
                                 let attach = self
                                     .shows_composer_button(ComposerButton::Attach)
@@ -452,11 +466,10 @@ impl OxiApp {
                                     .map(IntoElement::into_any_element);
                                 self.ai_compose_attach_column(attach, cx)
                             })
-                            .when(self.shows_composer_button(ComposerButton::Emoji), |row| {
-                                row.child(self.composer_emoji_button(cx))
-                            })
+                            .children(emoji_first)
                             .when(
                                 rich_preview.is_none()
+                                    && shape.format_button()
                                     && self.shows_composer_button(ComposerButton::Formatting),
                                 |row| row.child(self.format_menu_button(cx)),
                             )
@@ -477,15 +490,18 @@ impl OxiApp {
                     })
                     // Show / hide the bot's reply keyboard, or
                     // tdesktop's `/` button.
-                    .when_some(self.composer_bot_button(cx), |row, button| {
-                        row.child(button)
+                    .when_some(self.composer_bot_button(cx), |row, bot| {
+                        row.child(field_button(bot, button))
                     })
-                    .when_some(self.suggest_post_toggle(cx), |row, button| {
-                        row.child(button)
+                    .when_some(self.suggest_post_toggle(cx), |row, toggle| {
+                        row.child(field_button(toggle, button))
                     })
                     // "Send as" identity of the chat
                     // (`chat.message_sender_id`).
-                    .when_some(self.send_as_button(cx), |row, button| row.child(button))
+                    .when_some(self.send_as_button(cx), |row, sender| {
+                        row.child(beside_field(sender, &shape))
+                    })
+                    .children(emoji_last)
                     // Telegram Desktop's round button: the mic
                     // while there's nothing to send, Send once
                     // there is, Save when editing, the slow-mode

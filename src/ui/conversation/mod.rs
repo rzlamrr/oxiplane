@@ -8,6 +8,7 @@ use super::history::{album_history_row, history_skeleton, session_history_row};
 use super::history_state::ReportedVisible;
 use super::synthetic::BubbleLook;
 use super::*;
+use crate::ui::chrome::bars::bar_button;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;

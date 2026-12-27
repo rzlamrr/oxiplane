@@ -6,13 +6,12 @@
 use super::app::{ChatListFilter, OxiApp};
 use super::chat_theme::{accent, accent_strong, text_on_accent, text_on_fill};
 use super::folder_extras::FolderTabTarget;
-use super::folder_rail_indicator::RailIndicatorTrack;
+use super::folder_rail_item::folder_rail_item;
 pub(super) use super::folder_slots::{FolderSlot, FolderSlotKind, build_slots, selected_slot};
-use super::folder_tabs_drag::{folder_tab_drag, slot_can_reorder};
+use super::folder_tabs_drag::slot_can_reorder;
 use super::folder_tabs_fit::{FadeEdges, RevealKey, fade_edges, needs_reveal};
-use super::pressable::PressableDiv;
 use gpui_kit::assets::IconName;
-use gpui_kit::base::{Tab as BaseTab, Tabs as BaseTabs};
+use gpui_kit::base::Tabs as BaseTabs;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem, ShowContextMenu};
 use gpui_kit::component::tab::{Tab, TabBar};
@@ -23,12 +22,8 @@ use oxi::chat_row_a11y::format_folder_tab_label;
 use oxi::folder_icons::{FolderTabsMode, FolderTabsView};
 use oxi::lang::{keys, tr};
 use oxi::state::FolderBadge;
+use oxi::style::{CounterSizes, RailMark};
 
-/// Column width (tdesktop `windowFiltersWidth`).
-pub(super) const RAIL_WIDTH: f32 = 72.;
-/// Narrower column when only icons show.
-pub(super) const RAIL_WIDTH_ICONS: f32 = 52.;
-const RAIL_NAME_WIDTH: f32 = 64.;
 /// Key contexts over the tabs, so the history shortcuts can tell that the
 /// focused control moves with these keys itself.
 pub(super) const FOLDER_TABS_CONTEXT: &str = "OxiFolderTabs";
@@ -37,7 +32,12 @@ pub(super) const FOLDER_RAIL_CONTEXT: &str = "OxiFolderRail";
 /// The unread-chats counter on a folder tab: accent when something unmuted
 /// is unread, muted gray when every counted chat is muted. On the solid
 /// accent pill of the selected tab it inverts, or it would vanish into it.
-fn folder_badge_pill(badge: FolderBadge, on_accent: bool, cx: &App) -> AnyElement {
+pub(super) fn folder_badge_pill(
+    badge: FolderBadge,
+    on_accent: bool,
+    sizes: CounterSizes,
+    cx: &App,
+) -> AnyElement {
     let (bg, fg) = match (on_accent, badge.muted) {
         (true, _) => (Hsla::from(text_on_accent()), Hsla::from(accent_strong())),
         (false, true) => (
@@ -53,23 +53,24 @@ fn folder_badge_pill(badge: FolderBadge, on_accent: bool, cx: &App) -> AnyElemen
     };
     div()
         .id(("folder-badge", badge.count as usize))
+        .test_support()
         .flex_none()
-        .h(px(16.))
-        .min_w(px(16.))
-        .px(px(4.))
+        .h(px(sizes.height))
+        .min_w(px(sizes.height))
+        .px(px(sizes.side))
         .rounded_full()
         .flex()
         .items_center()
         .justify_center()
         .bg(bg)
         .text_color(fg)
-        .text_size(px(10.))
-        .font_semibold()
+        .text_size(px(sizes.text.size))
+        .font_weight(FontWeight(sizes.text.weight))
         .child(label)
         .into_any_element()
 }
 
-fn folder_tab_menu_target(kind: FolderSlotKind) -> Option<FolderTabTarget> {
+pub(super) fn folder_tab_menu_target(kind: FolderSlotKind) -> Option<FolderTabTarget> {
     match kind {
         FolderSlotKind::All => Some(FolderTabTarget::All),
         FolderSlotKind::Newsfeed => Some(FolderTabTarget::Newsfeed),
@@ -107,7 +108,7 @@ fn block_folder_tabs_key_under_overlay(
 /// rail item. Always attached (even when `menu_target` is `None` for
 /// Unread/Archived) so `Shift+F10` on a tab without a menu stays a clean
 /// no-op instead of bubbling.
-fn folder_menu_action<E: InteractiveElement>(
+pub(super) fn folder_menu_action<E: InteractiveElement>(
     element: E,
     menu_target: Option<FolderTabTarget>,
     anchor: impl Fn(&OxiApp, &App) -> Point<Pixels> + 'static,
@@ -138,6 +139,7 @@ fn folder_tab(
     show_icon: bool,
     show_text: bool,
     premium: bool,
+    counter: CounterSizes,
     weak: &WeakEntity<OxiApp>,
     cx: &mut Context<OxiApp>,
 ) -> Tab {
@@ -156,7 +158,7 @@ fn folder_tab(
         _ => tab,
     };
     if let Some(badge) = slot.badge {
-        tab = tab.suffix(folder_badge_pill(badge, on_accent, cx));
+        tab = tab.suffix(folder_badge_pill(badge, on_accent, counter, cx));
     }
     // Right-click & keyboard menu: Edit / Mark as read / Remove (the All tab:
     // Mark all as read / Edit folders; Newsfeed: Hide Newsfeed).
@@ -267,129 +269,6 @@ fn folder_manage_button(width: Pixels, height: Pixels, weak: WeakEntity<OxiApp>)
         .into_any_element()
 }
 
-/// One vertical folder-rail tab inside `#folder-rail-scroll`.
-#[allow(clippy::too_many_arguments)]
-#[inline(never)]
-fn folder_rail_item(
-    slot: &FolderSlot,
-    ix: usize,
-    slot_count: usize,
-    active: bool,
-    width: f32,
-    show_icon: bool,
-    show_text: bool,
-    premium: bool,
-    use_layered_indicator: bool,
-    indicator: &RailIndicatorTrack,
-    weak: &WeakEntity<OxiApp>,
-    cx: &mut Context<OxiApp>,
-) -> AnyElement {
-    let color = if active {
-        Hsla::from(accent())
-    } else {
-        cx.theme().muted_foreground
-    };
-    let kind = slot.kind;
-    let name = slot.name.clone();
-    let a11y_label = format_folder_tab_label(&slot.name, slot.badge);
-    let menu_target = folder_tab_menu_target(kind);
-    let item = BaseTab::new(("folder-rail-item", ix))
-        .selected(active)
-        .set_position(ix + 1, slot_count)
-        .accessibility_label(a11y_label)
-        .relative()
-        .flex_col()
-        .flex_none()
-        .w_full()
-        .py(px(10.))
-        .gap(px(4.))
-        .cursor_pointer()
-        .pressable(cx.theme())
-        .on_click(cx.listener(move |this, _, window, cx| {
-            if this.sidebar_overlay_blocked(window, cx) {
-                return;
-            }
-            this.leave_search(window, cx);
-            this.select_folder_slot(kind, cx);
-        }))
-        .when_some(menu_target, |this, target| {
-            this.on_mouse_down(
-                MouseButton::Right,
-                cx.listener(move |this, event: &MouseDownEvent, _, cx| {
-                    this.open_folder_tab_menu(target, event.position, cx);
-                }),
-            )
-        })
-        .when(show_icon, |this| {
-            this.child(Icon::new(slot.glyph).size(px(24.)).text_color(color))
-        })
-        .when(show_text, |this| {
-            this.child(
-                div()
-                    .w(px(RAIL_NAME_WIDTH.min(width - 6.)))
-                    .text_size(px(11.))
-                    .line_height(px(13.))
-                    .font_medium()
-                    .text_center()
-                    .line_clamp(2)
-                    .text_ellipsis()
-                    .text_color(color)
-                    .child(name),
-            )
-        })
-        .when_some(slot.badge, |this, badge| {
-            this.child(
-                div()
-                    .absolute()
-                    .top(px(4.))
-                    .right(px(10.))
-                    .child(folder_badge_pill(badge, false, cx)),
-            )
-        })
-        .when(active, |this| {
-            if use_layered_indicator {
-                let indicator = indicator.clone();
-                this.child(
-                    canvas(
-                        move |bounds, _window, cx| {
-                            let animate = super::motion::ui_motion_enabled(cx);
-                            indicator.record_selected(
-                                ix,
-                                bounds,
-                                animate,
-                                cx.background_executor().now(),
-                            );
-                        },
-                        |_, _, _, _| {},
-                    )
-                    .absolute()
-                    .inset_0(),
-                )
-            } else {
-                this.child(
-                    div()
-                        .absolute()
-                        .left_0()
-                        .top(px(10.))
-                        .bottom(px(10.))
-                        .w(px(4.))
-                        .rounded_r(px(2.))
-                        .bg(accent()),
-                )
-            }
-        });
-    let item = folder_menu_action(
-        item,
-        menu_target,
-        move |this, _| {
-            this.folders.rail_scroll.scroll_to_item(ix);
-            this.folder_rail_menu_anchor(ix)
-        },
-        cx,
-    );
-    folder_tab_drag(item, kind, slot.name.clone().into(), premium, weak).into_any_element()
-}
-
 impl OxiApp {
     /// Whether the Newsfeed tab appears in the folder picker and channel
     /// News/Chats actions are shown.
@@ -492,10 +371,11 @@ impl OxiApp {
             .appearance
             .folder_tabs_mode
             .resolved(self.appearance.folder_tabs_view);
+        let sizes = self.shape().rail_sizes();
         if icon && !text {
-            RAIL_WIDTH_ICONS
+            sizes.icons_width
         } else {
-            RAIL_WIDTH
+            sizes.width
         }
     }
 
@@ -596,6 +476,7 @@ impl OxiApp {
             .child(
                 div()
                     .id("folder-tabs-strip")
+                    .test_support()
                     .relative()
                     .flex_1()
                     .min_w_0()
@@ -614,7 +495,7 @@ impl OxiApp {
                         this.child(
                             self.folders
                                 .tabs_underline
-                                .painter(*cx.theme().tokens.primary),
+                                .painter(*cx.theme().tokens.primary, self.shape().tab_sizes()),
                         )
                     })
                     .when(fades.start > 0., |this| {
@@ -665,13 +546,15 @@ impl OxiApp {
         let accent_pill = super::chrome::list_parts::folder_tabs_pill(&self.shape())
             && !super::glass::draws(super::glass::GlassRole::Highlight, cx);
         let tab_count = slots.len();
+        let counter = self.shape().folder_counter();
         let tabs: Vec<Tab> = slots
             .iter()
             .enumerate()
             .map(|(ix, slot)| {
                 let on_accent = accent_pill && ix == selected;
                 folder_tab(
-                    slot, ix, tab_count, on_accent, show_icon, show_text, premium, &weak, cx,
+                    slot, ix, tab_count, on_accent, show_icon, show_text, premium, counter, &weak,
+                    cx,
                 )
             })
             .collect();
@@ -759,7 +642,7 @@ impl OxiApp {
 
     /// Window anchor for a keyboard-opened context menu on a vertical folder
     /// rail tab (`Shift+F10`), computed without `RefCell`.
-    fn folder_rail_menu_anchor(&self, ix: usize) -> Point<Pixels> {
+    pub(super) fn folder_rail_menu_anchor(&self, ix: usize) -> Point<Pixels> {
         let scroll = &self.folders.rail_scroll;
         let viewport = scroll.bounds();
         let offset = scroll.offset();
@@ -796,9 +679,14 @@ impl OxiApp {
         let selected = self.selected_folder_slot(&slots);
         let slot_count = slots.len();
         let width = self.folder_rail_width();
+        let (sizes, counter) = {
+            let shape = self.shape();
+            (shape.rail_sizes(), shape.folder_counter())
+        };
         let premium = self.session().is_some_and(|s| s.my_is_premium());
         self.folders.tabs_underline.reset();
-        let use_layered_indicator = super::anim_layer::current().is_some();
+        let use_layered_indicator =
+            sizes.mark == RailMark::Bar && super::anim_layer::current().is_some();
         if !use_layered_indicator {
             self.folders.rail_indicator.reset();
         }
@@ -836,7 +724,8 @@ impl OxiApp {
                 ix,
                 slot_count,
                 ix == selected,
-                width,
+                sizes,
+                counter,
                 show_icon,
                 show_text,
                 premium,
@@ -848,6 +737,7 @@ impl OxiApp {
         }
         div()
             .id("folder-rail")
+            .test_support()
             .flex()
             .flex_col()
             .flex_none()

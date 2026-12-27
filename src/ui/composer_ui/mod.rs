@@ -300,7 +300,7 @@ pub(super) struct BarClicks {
 /// and, for replied-to or edited media, a small rounded thumbnail
 /// (`st::historyReplyPreview`) ahead of the text.
 #[allow(clippy::too_many_arguments)]
-fn composer_context_bar_rich(
+pub(super) fn composer_context_bar_rich(
     id: &'static str,
     icon: gpui_kit::assets::IconName,
     color: Hsla,
@@ -310,6 +310,7 @@ fn composer_context_bar_rich(
     trailing: Option<AnyElement>,
     close: Button,
     clicks: Option<BarClicks>,
+    height: Option<f32>,
     cx: &App,
 ) -> impl IntoElement {
     use oxi::composer::{BarClick, bar_click_action};
@@ -380,11 +381,15 @@ fn composer_context_bar_rich(
         });
     div()
         .id(id)
+        .test_support()
         .flex()
         .items_center()
         .gap_3()
         .px_2()
-        .py_1()
+        .map(|this| match height {
+            Some(height) => this.h(px(height)),
+            None => this.py_1(),
+        })
         .child(target)
         .when_some(trailing, |this, trailing| this.child(trailing))
         .child(close)
