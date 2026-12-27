@@ -237,7 +237,12 @@ fn an_arrived_thumbnail_is_drawn_in_its_row(cx: &mut TestAppContext) {
     done["local"]["path"] = json!(path.to_str());
     done["local"]["is_downloading_completed"] = json!(true);
     forum.take(json!({"@type": "updateFile", "file": done}));
-    forum.serve();
+    // Pictures arriving within 50 ms of a redraw share the next one.
+    forum
+        .vcx
+        .executor()
+        .advance_clock(std::time::Duration::from_millis(50));
+    forum.update(|app, _, cx| app.poll_pass(cx));
     assert!(
         forum
             .vcx

@@ -89,7 +89,10 @@ impl OxiApp {
         let mut app = Self {
             screen,
             players: super::players_state::PlayersUi::new(&audio_output),
-            delivery: super::notify_delivery_state::NotifyDelivery::new(&audio_output),
+            delivery: super::notify_delivery_state::NotifyDelivery::new(
+                &audio_output,
+                cx.background_executor().now(),
+            ),
             preferences: super::settings_state::PreferencesUi::new(
                 cx,
                 font_picker,

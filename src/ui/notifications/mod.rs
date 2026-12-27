@@ -244,7 +244,8 @@ impl OxiApp {
                     let work_left = this.poll_pass(cx);
                     let now = oxi::clock::Instant::now();
                     let active = this.frame.window_active.get();
-                    let redraw = this.delivery.polled_redraw.next_due(active, now);
+                    let drawn_by = cx.background_executor().now();
+                    let redraw = this.delivery.polled_redraw.next_due(active, drawn_by);
                     this.live.as_ref().map(|live| {
                         let timed = live.driver.next_deadline(now, oxi::state::unix_ms_now());
                         PassEnd {
@@ -296,7 +297,9 @@ impl OxiApp {
         cx: &mut Context<Self>,
     ) {
         let active = self.frame.window_active.get();
-        let now = oxi::clock::Instant::now();
+        // The executor's clock (the wall clock outside tests), which the
+        // poll loop's timer keeps too.
+        let now = cx.background_executor().now();
         let action = if deliver {
             self.delivery.polled_redraw.drawn(now)
         } else {

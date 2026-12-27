@@ -73,7 +73,8 @@ impl NotifyDelivery {
         }
     }
 
-    pub(super) fn new(audio_output: &super::audio::SharedOutput) -> Self {
+    /// `now`: the executor's time, which paces the polled redraws.
+    pub(super) fn new(audio_output: &super::audio::SharedOutput, now: oxi::clock::Instant) -> Self {
         Self {
             notify_clicks: Arc::new(Mutex::new(Vec::new())),
             pending_open_clicks: Vec::new(),
@@ -84,7 +85,7 @@ impl NotifyDelivery {
             preview_waits: std::collections::HashMap::new(),
             avatar_decodes: std::collections::HashMap::new(),
             notification_sounds: super::audio::NotificationSounds::new(audio_output.clone()),
-            polled_redraw: super::notifications::PolledRedraw::new(oxi::clock::Instant::now()),
+            polled_redraw: super::notifications::PolledRedraw::new(now),
             windows: super::notify_windows::NotifyWindows::new(),
         }
     }
