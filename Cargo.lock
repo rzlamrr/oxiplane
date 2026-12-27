@@ -3170,8 +3170,8 @@ dependencies = [
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
  "once_cell",
- "oxi-flag-font",
  "paste",
+ "oxi-flag-font",
  "raw-window-handle",
  "regex",
  "resvg 0.49.0",
@@ -3879,9 +3879,9 @@ dependencies = [
  "image",
  "itertools 0.14.0",
  "log",
+ "parking_lot",
  "oxi-flag-font",
  "oxi-panic-guard",
- "parking_lot",
  "rand 0.9.5",
  "raw-window-handle",
  "smallvec",
@@ -6582,227 +6582,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "oxi"
-version = "0.1.0"
-dependencies = [
- "aes",
- "aes-gcm",
- "arc-swap",
- "ashpd 0.14.3",
- "async-io",
- "base64 0.23.1",
- "block2 0.6.2",
- "cbc",
- "cc",
- "chacha20poly1305",
- "ciborium",
- "core-foundation",
- "core-foundation-sys",
- "cosmic-text",
- "cpal",
- "directories",
- "dispatch2",
- "embed-resource",
- "encoding_rs",
- "fancy-regex",
- "fast_image_resize",
- "flate2",
- "futures-channel",
- "futures-lite",
- "gpui-base",
- "gpui-kit",
- "gpui_platform_linux",
- "gpui_platform_macos",
- "gpui_platform_windows",
- "gpui_renderer_wgpu",
- "gpui_shared_string",
- "hkdf",
- "hmac",
- "icu_locale_core",
- "icu_normalizer",
- "icu_plurals",
- "icu_provider",
- "idna",
- "image",
- "interprocess",
- "inventory",
- "jxl-oxide",
- "ksni",
- "libc",
- "libloading 0.9.1",
- "log",
- "lz4_flex",
- "moxcms",
- "nnnoiseless",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-av-foundation",
- "objc2-core-bluetooth",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-core-location",
- "objc2-core-media",
- "objc2-core-video",
- "objc2-foundation 0.3.2",
- "objc2-image-io",
- "objc2-media-player",
- "objc2-screen-capture-kit",
- "objc2-user-notifications",
- "object 0.41.1",
- "ogg",
- "opus-decoder",
- "oxi",
- "oxi-calls-sys",
- "oxi-flag-font",
- "oxi-panic-guard",
- "oxi-webview-protocol",
- "p256",
- "pbkdf2",
- "pretty_assertions",
- "qrcode",
- "rand 0.10.5",
- "raw-window-handle",
- "resvg 0.51.0",
- "ring",
- "rodio",
- "rustls",
- "rusty-opus",
- "security-framework",
- "security-framework-sys",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "smallvec",
- "spellbook",
- "tar",
- "thiserror 2.0.21",
- "tiny-skia",
- "tracing",
- "tray-icon",
- "tungstenite",
- "unicode-bidi",
- "unicode-bidi-mirroring",
- "unicode-properties",
- "unicode-segmentation",
- "ureq",
- "web-time",
- "webpki-roots",
- "widestring",
- "windows 0.62.2",
- "windows-future 0.3.2",
- "windows-sys 0.61.2",
- "x11rb",
- "zbus 5.19.0",
- "zeroize",
- "zip",
-]
-
-[[package]]
-name = "oxi-calls-sys"
-version = "0.1.0"
-dependencies = [
- "libloading 0.9.1",
- "serde_json",
-]
-
-[[package]]
-name = "oxi-flag-font"
-version = "0.1.0"
-dependencies = [
- "unicode-bidi",
-]
-
-[[package]]
-name = "oxi-panic-guard"
-version = "0.1.0"
-
-[[package]]
-name = "oxi-text-conformance"
-version = "0.1.0"
-dependencies = [
- "gpui",
- "gpui-base",
- "gpui_platform_apple",
- "gpui_platform_windows",
- "gpui_renderer_wgpu",
- "unicode-bidi",
-]
-
-[[package]]
-name = "oxi-wasm-demo"
-version = "0.1.0"
-dependencies = [
- "base64 0.23.1",
- "console_error_panic_hook",
- "cosmic-text",
- "directories",
- "fast_image_resize",
- "flate2",
- "futures-channel",
- "gpui",
- "gpui-base",
- "gpui-kit",
- "gpui_platform_web",
- "gpui_renderer_wgpu",
- "image",
- "inventory",
- "js-sys",
- "log",
- "moxcms",
- "oxi",
- "oxi-webview-protocol",
- "qrcode",
- "rand 0.10.5",
- "raw-window-handle",
- "resvg 0.51.0",
- "serde",
- "serde_json",
- "sha2",
- "smallvec",
- "spellbook",
- "tiny-skia",
- "unicode-bidi",
- "unicode-properties",
- "unicode-segmentation",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "web-time",
- "zeroize",
-]
-
-[[package]]
-name = "oxi-webview"
-version = "0.1.0"
-dependencies = [
- "block2 0.6.2",
- "getrandom 0.4.4",
- "gtk",
- "libc",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "objc2-web-kit",
- "oxi-webview-protocol",
- "serde",
- "serde_json",
- "tao",
- "webkit2gtk",
- "webview2-com",
- "windows 0.62.2",
- "wry",
-]
-
-[[package]]
-name = "oxi-webview-protocol"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "p256"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7474,6 +7253,227 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "oxi"
+version = "0.1.0"
+dependencies = [
+ "aes",
+ "aes-gcm",
+ "arc-swap",
+ "ashpd 0.14.3",
+ "async-io",
+ "base64 0.23.1",
+ "block2 0.6.2",
+ "cbc",
+ "cc",
+ "chacha20poly1305",
+ "ciborium",
+ "core-foundation",
+ "core-foundation-sys",
+ "cosmic-text",
+ "cpal",
+ "directories",
+ "dispatch2",
+ "embed-resource",
+ "encoding_rs",
+ "fancy-regex",
+ "fast_image_resize",
+ "flate2",
+ "futures-channel",
+ "futures-lite",
+ "gpui-base",
+ "gpui-kit",
+ "gpui_platform_linux",
+ "gpui_platform_macos",
+ "gpui_platform_windows",
+ "gpui_renderer_wgpu",
+ "gpui_shared_string",
+ "hkdf",
+ "hmac",
+ "icu_locale_core",
+ "icu_normalizer",
+ "icu_plurals",
+ "icu_provider",
+ "idna",
+ "image",
+ "interprocess",
+ "inventory",
+ "jxl-oxide",
+ "ksni",
+ "libc",
+ "libloading 0.9.1",
+ "log",
+ "lz4_flex",
+ "moxcms",
+ "nnnoiseless",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-av-foundation",
+ "objc2-core-bluetooth",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-core-location",
+ "objc2-core-media",
+ "objc2-core-video",
+ "objc2-foundation 0.3.2",
+ "objc2-image-io",
+ "objc2-media-player",
+ "objc2-screen-capture-kit",
+ "objc2-user-notifications",
+ "object 0.41.1",
+ "ogg",
+ "opus-decoder",
+ "p256",
+ "pbkdf2",
+ "pretty_assertions",
+ "qrcode",
+ "oxi",
+ "oxi-calls-sys",
+ "oxi-flag-font",
+ "oxi-panic-guard",
+ "oxi-webview-protocol",
+ "rand 0.10.5",
+ "raw-window-handle",
+ "resvg 0.51.0",
+ "ring",
+ "rodio",
+ "rustls",
+ "rusty-opus",
+ "security-framework",
+ "security-framework-sys",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "smallvec",
+ "spellbook",
+ "tar",
+ "thiserror 2.0.21",
+ "tiny-skia",
+ "tracing",
+ "tray-icon",
+ "tungstenite",
+ "unicode-bidi",
+ "unicode-bidi-mirroring",
+ "unicode-properties",
+ "unicode-segmentation",
+ "ureq",
+ "web-time",
+ "webpki-roots",
+ "widestring",
+ "windows 0.62.2",
+ "windows-future 0.3.2",
+ "windows-sys 0.61.2",
+ "x11rb",
+ "zbus 5.19.0",
+ "zeroize",
+ "zip",
+]
+
+[[package]]
+name = "oxi-calls-sys"
+version = "0.1.0"
+dependencies = [
+ "libloading 0.9.1",
+ "serde_json",
+]
+
+[[package]]
+name = "oxi-flag-font"
+version = "0.1.0"
+dependencies = [
+ "unicode-bidi",
+]
+
+[[package]]
+name = "oxi-panic-guard"
+version = "0.1.0"
+
+[[package]]
+name = "oxi-text-conformance"
+version = "0.1.0"
+dependencies = [
+ "gpui",
+ "gpui-base",
+ "gpui_platform_apple",
+ "gpui_platform_windows",
+ "gpui_renderer_wgpu",
+ "unicode-bidi",
+]
+
+[[package]]
+name = "oxi-wasm-demo"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "console_error_panic_hook",
+ "cosmic-text",
+ "directories",
+ "fast_image_resize",
+ "flate2",
+ "futures-channel",
+ "gpui",
+ "gpui-base",
+ "gpui-kit",
+ "gpui_platform_web",
+ "gpui_renderer_wgpu",
+ "image",
+ "inventory",
+ "js-sys",
+ "log",
+ "moxcms",
+ "qrcode",
+ "oxi",
+ "oxi-webview-protocol",
+ "rand 0.10.5",
+ "raw-window-handle",
+ "resvg 0.51.0",
+ "serde",
+ "serde_json",
+ "sha2",
+ "smallvec",
+ "spellbook",
+ "tiny-skia",
+ "unicode-bidi",
+ "unicode-properties",
+ "unicode-segmentation",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "web-time",
+ "zeroize",
+]
+
+[[package]]
+name = "oxi-webview"
+version = "0.1.0"
+dependencies = [
+ "block2 0.6.2",
+ "getrandom 0.4.4",
+ "gtk",
+ "libc",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "objc2-web-kit",
+ "oxi-webview-protocol",
+ "serde",
+ "serde_json",
+ "tao",
+ "webkit2gtk",
+ "webview2-com",
+ "windows 0.62.2",
+ "wry",
+]
+
+[[package]]
+name = "oxi-webview-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
