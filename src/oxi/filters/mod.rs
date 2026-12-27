@@ -19,6 +19,7 @@
 
 pub mod backup;
 pub mod engine;
+mod memo;
 pub mod rules;
 pub mod state;
 pub mod text;

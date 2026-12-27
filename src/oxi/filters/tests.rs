@@ -456,3 +456,16 @@ fn an_edit_keeps_the_buttons_and_an_album_reads_as_one() {
         format!("Größer 🙂 und länger{button}\n<type>0</type>")
     );
 }
+
+#[test]
+fn messages_on_screen_are_matched_once_however_many_pass() {
+    let engine = Engine::new(on(vec![RegexFilter::new("casino", None)]));
+    let shown: Vec<String> = (0..50).map(|n| format!("casino {n}")).collect();
+    for turn in 0..600 {
+        assert!(shown.iter().all(|text| engine.hides_text(1, text)));
+        for passing in 0..100 {
+            assert!(!engine.hides_text(1, &format!("coffee {turn} {passing}")));
+        }
+    }
+    assert_eq!(engine.matched(), 50 + 60_000);
+}

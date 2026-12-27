@@ -65,15 +65,17 @@ fn turns(kept: usize) -> Value {
             times.push(started.elapsed().as_secs_f64() * 1000.);
         }
     });
+    let asked = times.len() * (kept + PER_TURN);
+    // The first turn has to match every message.
+    times.remove(0);
     times.sort_by(f64::total_cmp);
     json!({
         "cost": cost,
-        "turn": {"median_ms": times[times.len() / 2], "p99_ms": times[times.len() * 99 / 100],
-            "longest_ms": times[times.len() - 1]},
-        // The first turn has to match each once.
+        "turn": {"median_ms": times.get(times.len() / 2),
+            "p99_ms": times.get(times.len() * 99 / 100), "longest_ms": times.last()},
         "kept_matched_again": again - kept,
         "hidden": hidden,
-        "asked": times.len() * (kept + PER_TURN),
+        "asked": asked,
     })
 }
 

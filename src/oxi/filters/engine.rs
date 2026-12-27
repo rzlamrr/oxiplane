@@ -1,6 +1,7 @@
 //! The rules compiled for matching, and the decision for one
 //! text.
 
+use super::memo::Memo;
 use super::rules::{FilterId, Rules};
 use fancy_regex::{Regex, RegexBuilder};
 use std::collections::{HashMap, HashSet};
@@ -10,8 +11,6 @@ use std::sync::{Arc, Mutex};
 /// Steps an expression may take on one message before it counts as no
 /// match, so a runaway pattern cannot hang the window.
 const BACKTRACK_LIMIT: usize = 200_000;
-/// Decisions remembered before the memory starts over.
-const MEMO_MAX: usize = 20_000;
 
 struct Pattern {
     regex: Regex,
@@ -61,7 +60,7 @@ pub struct Engine {
     banned: HashSet<i64>,
     /// Decisions made, by dialog and text: rows and previews ask about the
     /// same messages again and again.
-    memo: Mutex<HashMap<(i64, u64), bool>>,
+    memo: Mutex<Memo>,
     #[cfg(any(test, feature = "test-support"))]
     matched: std::sync::atomic::AtomicUsize,
 }
@@ -136,8 +135,8 @@ impl Engine {
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
         text.hash(&mut hasher);
         let key = (dialog_id, hasher.finish());
-        if let Some(known) = crate::locks::lock_or_recover(&self.memo).get(&key) {
-            return *known;
+        if let Some(known) = crate::locks::lock_or_recover(&self.memo).get(key) {
+            return known;
         }
         #[cfg(any(test, feature = "test-support"))]
         self.matched
@@ -150,11 +149,7 @@ impl Engine {
             || self.shared.iter().any(|(id, pattern)| {
                 !excluded.is_some_and(|ids| ids.contains(id)) && pattern.hides(text)
             });
-        let mut memo = crate::locks::lock_or_recover(&self.memo);
-        if memo.len() >= MEMO_MAX {
-            memo.clear();
-        }
-        memo.insert(key, hidden);
+        crate::locks::lock_or_recover(&self.memo).insert(key, hidden);
         hidden
     }
 }
