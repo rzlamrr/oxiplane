@@ -120,6 +120,18 @@ class Regressions(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertIn("linux-x86_64: no earlier build to compare with", text)
 
+    def test_another_compressor_skips_the_previous_build_but_not_the_baseline(self):
+        base = self.measure("base", "c1")
+        other = self.measure("other", "c1")
+        for path in other.glob("*.json"):
+            data = json.loads(path.read_text())
+            path.write_text(json.dumps(dict(data, build=dict(data["build"], compressor="new"))))
+        now = self.measure("now", "c2")
+        text, _, problems = self.build(now, baselines=base, previous=other)
+        self.assertEqual(problems, [])
+        self.assertIn("differs in compressor, so it was not compared", text)
+        self.assertIn("not comparable", self.build(now, baselines=other)[2][0])
+
     def test_targets_from_two_commits_are_not_one_build(self):
         base = self.measure("base", "c1")
         now = self.measure("now", "c2")

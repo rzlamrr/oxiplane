@@ -111,6 +111,12 @@ def size_section(target, title, diff):
     return lines + [""]
 
 
+def differs(old_path, report):
+    """The build settings in which the report at `old_path` is not like this one."""
+    build = json.loads(old_path.read_text(encoding="utf-8"))["build"]
+    return ", ".join(key for key in package_sizes.LIKE_FOR_LIKE if build.get(key) != report["build"].get(key))
+
+
 def sizes(current, previous, baselines, history):
     """(sections, flags, problems, not covered, measured commits)."""
     sections, flags, problems, uncovered, commits = [], [], [], [], {}
@@ -136,6 +142,12 @@ def sizes(current, previous, baselines, history):
                 else:
                     uncovered.append(f"{target}: no earlier build to compare with")
             for title, old in compared:
+                # A build packed or built another way is no earlier build to
+                # measure from; only the baseline has to match.
+                other = title != "Since the baseline" and differs(old, report)
+                if other:
+                    uncovered.append(f"{target}: the previous build differs in {other}, so it was not compared")
+                    continue
                 diff = against(old, report, history)
                 sections += size_section(target, title, diff)
                 flags += [f"{target}, {title.lower()}: {flag}" for flag in diff["flags"]]
