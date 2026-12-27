@@ -116,9 +116,10 @@ overlay stays off.
   long a key press may have to wait for the updates; drawing comes on top and
   is not in it. Both accounts must end in the same state in every run, or the
   report is incomplete.
-- **Kept messages**: `rows` is the copy of the messages, `lines` the copy
-  and the text together, as the app does it; then `seal`, `write`, `read`,
-  `open`, `parse` and `restore`. `peak_bytes` is the most memory a step held at
+- **Kept messages**: of a save, only `rows` (listing what is kept) is on the
+  main thread; `lines` (the text), `seal` and `write` are on the settings
+  writer thread. Then `read`, `open` and `parse` on a worker, and `restore` on
+  the main thread. `peak_bytes` is the most memory a step held at
   once.
 
 "Presented" is when the frame left the app, not when the display lit up. With

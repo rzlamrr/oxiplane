@@ -26,23 +26,22 @@ pub fn round_trip(
         path: folder.join(FILE),
         sealer: Sealer::new(key, MAGIC, CONTEXT),
     };
-    // The app builds each row and its line together; `rows` says how much of
-    // `lines` is the copying.
+    // The part the main thread does; the writer thread does the next three.
+    let mut kept = Snapshot::default();
     step("rows", &mut || {
-        std::hint::black_box(
-            from.oxi
-                .kept_newest_first()
-                .map(Row::of)
-                .collect::<Vec<_>>(),
-        );
+        kept = from.oxi.snapshot();
     });
-    let mut text = String::new();
-    step("lines", &mut || text = lines(&from.oxi));
+    let mut text = Vec::new();
+    step("lines", &mut || text = lines(&kept));
+    let line_bytes = text.len();
     let mut sealed = None;
-    step("seal", &mut || sealed = file.sealer.seal(text.as_bytes()));
+    step("seal", &mut || {
+        sealed = file.sealer.seal(std::mem::take(&mut text));
+    });
     let mut sealed = sealed?;
     step("write", &mut || {
-        crate::settings::write_bytes_deferred(&file.path, std::mem::take(&mut sealed));
+        let sealed = std::mem::take(&mut sealed);
+        crate::settings::write_made_deferred(&file.path, move || Ok(sealed));
         crate::settings::flush_deferred_writes();
     });
     let file_bytes = std::fs::metadata(&file.path).ok()?.len();
@@ -51,7 +50,9 @@ pub fn round_trip(
         bytes = std::fs::read(&file.path).unwrap_or_default();
     });
     let mut plain = None;
-    step("open", &mut || plain = file.sealer.open(&bytes));
+    step("open", &mut || {
+        plain = file.sealer.open(std::mem::take(&mut bytes));
+    });
     let plain = plain?;
     let mut saved = Saved::default();
     step("parse", &mut || saved = parse(&plain));
@@ -60,7 +61,7 @@ pub fn round_trip(
         into.restore_saved(std::mem::take(&mut saved))
     });
     Some(RoundTrip {
-        line_bytes: text.len(),
+        line_bytes,
         file_bytes,
         restored_messages,
         restored_edits,

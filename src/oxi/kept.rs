@@ -16,6 +16,7 @@ use crate::state::{
 };
 use crate::telegram::envelope::{MessageContent, MessageTopic, effective_content};
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 
 /// New messages remembered, over all chats, so that a deletion or an edit in
 /// a chat that is not loaded can still be kept.
@@ -51,8 +52,8 @@ impl<V> Bounded<V> {
     /// Put `older` entries (oldest first) in front of the ones here, which
     /// win over an older one for the same message and are never dropped for
     /// them.
-    fn prepend(&mut self, older: Vec<(Key, V)>) {
-        for (key, value) in older.into_iter().rev() {
+    fn prepend(&mut self, older: impl DoubleEndedIterator<Item = (Key, V)>) {
+        for (key, value) in older.rev() {
             if self.map.len() >= self.max {
                 break;
             }
@@ -82,11 +83,28 @@ impl<V> Bounded<V> {
         }
     }
 
-    fn remove(&mut self, key: &Key) -> Option<V> {
-        let value = self.map.remove(key)?;
+    /// Take out what is here of `keys`. The queue is gone through once,
+    /// however many there are.
+    fn remove_all(&mut self, keys: impl IntoIterator<Item = Key>, mut taken: impl FnMut(Key, V)) {
+        let mut last = None;
+        let mut count = 0_usize;
+        for key in keys {
+            if let Some(value) = self.map.remove(&key) {
+                taken(key, value);
+                last = Some(key);
+                count = count.saturating_add(1);
+            }
+        }
+        let Some(last) = last else {
+            return;
+        };
         self.changes = self.changes.wrapping_add(1);
-        self.order.retain(|kept| kept != key);
-        Some(value)
+        if count == 1 {
+            self.order.retain(|key| *key != last);
+        } else {
+            let map = &self.map;
+            self.order.retain(|key| map.contains_key(key));
+        }
     }
 
     fn remove_chat(&mut self, chat_id: ChatId) {
@@ -119,16 +137,25 @@ pub struct EditVersion {
 /// What an earlier run kept (`super::kept_store`), oldest first.
 #[derive(Debug, Default)]
 pub(crate) struct Saved {
-    pub(super) kept: Vec<HistoryMessage>,
-    pub(super) edits: Vec<(Key, Vec<EditVersion>)>,
+    pub(super) kept: Vec<Arc<HistoryMessage>>,
+    pub(super) edits: Vec<(Key, Arc<[EditVersion]>)>,
+}
+
+/// All that is kept at one moment, newest first. It shares the messages, so
+/// taking it is cheap and another thread can write them down.
+#[derive(Default)]
+pub(super) struct Snapshot {
+    pub(super) kept: Vec<Arc<HistoryMessage>>,
+    pub(super) edits: Vec<(Key, Arc<[EditVersion]>)>,
 }
 
 /// What one account keeps.
 #[derive(Debug)]
 pub struct OxiState {
     recent: Bounded<HistoryMessage>,
-    kept: Bounded<HistoryMessage>,
-    edits: Bounded<Vec<EditVersion>>,
+    /// Never changed in place: a save may be reading them.
+    kept: Bounded<Arc<HistoryMessage>>,
+    edits: Bounded<Arc<[EditVersion]>>,
     /// Messages this app asked TDLib to delete, by the request.
     own_deletes: HashMap<Key, RequestId>,
     /// Chats (with the forum topic) a message was just sent to, to be read
@@ -224,7 +251,7 @@ impl OxiState {
         self.edits
             .map
             .get(&(chat_id.0, message_id.0))
-            .map_or(&[], Vec::as_slice)
+            .map_or(&[], AsRef::as_ref)
     }
 
     /// Moves on with every change to what is saved (`super::kept_store`).
@@ -232,14 +259,13 @@ impl OxiState {
         self.kept.changes.wrapping_add(self.edits.changes)
     }
 
-    pub(super) fn kept_newest_first(&self) -> impl Iterator<Item = &HistoryMessage> {
-        self.kept.newest_first().map(|(_, row)| row)
-    }
-
-    pub(super) fn edits_newest_first(&self) -> impl Iterator<Item = (Key, &[EditVersion])> {
-        self.edits
-            .newest_first()
-            .map(|(key, versions)| (key, versions.as_slice()))
+    pub(super) fn snapshot(&self) -> Snapshot {
+        let kept = self.kept.newest_first();
+        let edits = self.edits.newest_first();
+        Snapshot {
+            kept: kept.map(|(_, row)| row.clone()).collect(),
+            edits: edits.map(|(key, texts)| (key, texts.clone())).collect(),
+        }
     }
 
     /// How many deleted messages are kept, and how many messages have
@@ -343,20 +369,35 @@ impl Session {
             || self.clearing_chat(chat_id)
             || (!shared_prefs().keep_from_bots && self.is_chat_with_bot(chat_id));
         let now = i32::try_from(crate::local_time::now_unix()).unwrap_or(i32::MAX);
+        let mut recent = HashMap::new();
+        self.oxi.recent.remove_all(
+            message_ids.iter().map(|id| (chat_id.0, id.0)),
+            |key, row| {
+                if !refused {
+                    recent.insert(key, row);
+                }
+            },
+        );
+        let mut gone = HashSet::new();
         for id in message_ids {
             let key = (chat_id.0, id.0);
-            let recent = self.oxi.recent.remove(&key);
             let own = self.oxi.own_deletes.remove(&key).is_some()
                 | super::agent_deletes::take(&self.account, chat_id, *id);
             if refused || own {
-                self.oxi.edits.remove(&key);
-                self.oxi.kept.remove(&key);
+                gone.insert(key);
+            }
+        }
+        self.oxi.edits.remove_all(gone.iter().copied(), |_, _| {});
+        self.oxi.kept.remove_all(gone.iter().copied(), |_, _| {});
+        for id in message_ids {
+            let key = (chat_id.0, id.0);
+            if gone.contains(&key) {
                 continue;
             }
             let Some(mut row) = self
                 .loaded_message(chat_id, *id)
                 .cloned()
-                .or(recent)
+                .or_else(|| recent.remove(&key))
                 .filter(may_keep)
             else {
                 continue;
@@ -368,7 +409,7 @@ impl Session {
             self.edit_loaded_message(chat_id, *id, |message| {
                 message.extras.deleted_at = deleted_at;
             });
-            self.oxi.kept.insert(key, row);
+            self.oxi.kept.insert(key, Arc::new(row));
             stay.insert(*id);
         }
         if !stay.is_empty() {
@@ -380,8 +421,8 @@ impl Session {
     /// Put kept rows back where the loaded history covers them: a page that
     /// just loaded came from TDLib, which no longer has them.
     pub(crate) fn restore_kept_messages(&mut self, chat_id: ChatId) {
-        let rows: Vec<HistoryMessage> = self.oxi.kept.of_chat(chat_id).cloned().collect();
-        if rows.is_empty() {
+        let kept = &self.oxi.kept;
+        if kept.of_chat(chat_id).next().is_none() {
             return;
         }
         let latest = self
@@ -396,12 +437,14 @@ impl Session {
                 from_start: history.loaded_complete(),
                 to_end: !history.stops_short_of(latest),
             };
-            for row in &rows {
+            for row in kept.of_chat(chat_id) {
                 if let Some(loaded) = history.messages.get_mut(&row.id.0) {
                     // A page asked for before the deletion brought it back.
                     loaded.extras.deleted_at = row.extras.deleted_at;
                 } else if window.covers(row.id) {
-                    history.messages.insert(row.id.0, row.clone());
+                    history
+                        .messages
+                        .insert(row.id.0, HistoryMessage::clone(row));
                 }
             }
         }
@@ -409,7 +452,7 @@ impl Session {
             if *topic_chat != chat_id.0 {
                 continue;
             }
-            restore_in(topic, &rows, |row| {
+            restore_in(topic, kept.of_chat(chat_id), |row| {
                 row.extras.topic == Some(MessageTopic::Forum(*topic_id))
             });
         }
@@ -427,9 +470,8 @@ impl Session {
                 return;
             };
             let in_thread = Some(MessageTopic::Thread(thread.thread_id));
-            let rows: Vec<HistoryMessage> =
-                session.oxi.kept.of_chat(thread.chat_id).cloned().collect();
-            restore_in(&mut thread.history, &rows, |row| {
+            let rows = session.oxi.kept.of_chat(thread.chat_id);
+            restore_in(&mut thread.history, rows, |row| {
                 row.extras.topic == in_thread
             });
         });
@@ -446,6 +488,7 @@ impl Session {
             .oxi
             .kept
             .of_chat(chat_id)
+            .map(Arc::as_ref)
             .filter(|row| topic.is_none() || row.extras.topic == topic)
             .collect();
         rows.reverse();
@@ -463,10 +506,16 @@ impl Session {
             .iter()
             .copied()
             .partition(|id| self.oxi.is_kept(chat_id, *id));
-        for id in &kept {
-            let key = (chat_id.0, id.0);
-            self.oxi.kept.remove(&key);
-            self.oxi.edits.remove(&key);
+        let keys = || kept.iter().map(|id| (chat_id.0, id.0));
+        self.oxi.kept.remove_all(keys(), |_, _| {});
+        self.oxi.edits.remove_all(keys(), |_, _| {});
+        self.drop_kept_rows(chat_id, &kept);
+        others
+    }
+
+    /// Take rows whose copies are gone off every view.
+    fn drop_kept_rows(&mut self, chat_id: ChatId, kept: &[MessageId]) {
+        for id in kept {
             if let Some(history) = self.histories.get_mut(&chat_id.0) {
                 history.remove(*id, true);
             }
@@ -478,12 +527,11 @@ impl Session {
         }
         if !kept.is_empty() {
             self.in_every_view(|session| {
-                session.thread_remove(chat_id, &kept);
-                session.saved_remove_messages(chat_id, &kept);
+                session.thread_remove(chat_id, kept);
+                session.saved_remove_messages(chat_id, kept);
             });
             self.revision += 1;
         }
-        others
     }
 
     /// What an earlier run saved is back: it joins what this one kept.
@@ -492,8 +540,8 @@ impl Session {
         let rows = saved.kept.into_iter();
         self.oxi
             .kept
-            .prepend(rows.map(|row| ((row.chat_id.0, row.id.0), row)).collect());
-        self.oxi.edits.prepend(saved.edits);
+            .prepend(rows.map(|row| ((row.chat_id.0, row.id.0), row)));
+        self.oxi.edits.prepend(saved.edits.into_iter());
         for chat_id in chats {
             self.restore_kept_messages(ChatId(chat_id));
         }
@@ -507,10 +555,11 @@ impl Session {
         for (chat_id, id) in self.oxi.kept.map.keys() {
             kept.entry(*chat_id).or_default().push(MessageId(*id));
         }
-        for (chat_id, ids) in kept {
-            self.forget_kept_messages(ChatId(chat_id), &ids);
-        }
+        self.oxi.kept.clear();
         self.oxi.edits.clear();
+        for (chat_id, ids) in kept {
+            self.drop_kept_rows(ChatId(chat_id), &ids);
+        }
         self.revision += 1;
     }
 
@@ -563,12 +612,12 @@ impl Session {
         } else {
             row.date
         };
-        let mut versions = self.oxi.edits.map.get(&key).cloned().unwrap_or_default();
+        let mut versions = self.oxi.versions(row.chat_id, row.id).to_vec();
         versions.push(EditVersion { text, date });
         if versions.len() > VERSIONS_MAX {
             versions.remove(0);
         }
-        self.oxi.edits.insert(key, versions);
+        self.oxi.edits.insert(key, versions.into());
     }
 }
 
@@ -583,9 +632,9 @@ fn clears_whole_chat(purpose: RequestPurpose) -> bool {
 }
 
 /// Put the kept `rows` that `belongs` picks back into a topic or thread.
-fn restore_in(
+fn restore_in<'a>(
     topic: &mut TopicHistory,
-    rows: &[HistoryMessage],
+    rows: impl Iterator<Item = &'a Arc<HistoryMessage>>,
     belongs: impl Fn(&HistoryMessage) -> bool,
 ) {
     let window = Window {
@@ -598,7 +647,7 @@ fn restore_in(
         if let Some(loaded) = topic.messages.get_mut(&row.id.0) {
             loaded.extras.deleted_at = row.extras.deleted_at;
         } else if belongs(row) && window.covers(row.id) {
-            topic.messages.insert(row.id.0, row.clone());
+            topic.messages.insert(row.id.0, HistoryMessage::clone(row));
         }
     }
 }

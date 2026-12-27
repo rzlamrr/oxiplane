@@ -162,6 +162,24 @@ fn deleting_every_copy_empties_the_chats_and_the_disk_at_once() {
     assert!(!file(&h).exists());
 }
 
+/// The save may still be on its way to the disk, or not have started.
+#[test]
+fn deleting_every_copy_during_a_save_leaves_no_file() {
+    let mut h = signed_in(Harness::two_chats(), &[58, 59, 60]);
+    settle(&mut h);
+    let disk = crate::settings::hold_deferred_write(&file(&h));
+    deleted(&mut h, ALICE, &[59]);
+    settle(&mut h);
+    let slow = std::thread::spawn(move || drop(disk));
+    h.driver.forget_all_kept();
+    slow.join().unwrap();
+    crate::settings::flush_deferred_writes();
+    assert!(!file(&h).exists());
+    let mut next = restarted(&h, &[58, 60]);
+    settle(&mut next);
+    assert_eq!(next.driver.session.oxi.kept_counts(), (0, 0));
+}
+
 #[test]
 fn with_saving_off_nothing_is_read_or_written() {
     let mut h = signed_in(Harness::two_chats(), &[58, 59, 60]);

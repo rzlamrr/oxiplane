@@ -3,7 +3,8 @@
 //! The atomic write syncs the file, which can stall for tens of
 //! milliseconds on a slow or scanned disk. [`write_json_deferred`]
 //! serializes on the caller's thread (the value is small) and hands the
-//! bytes to a short-lived writer thread. Pending writes are coalesced by
+//! bytes to a short-lived writer thread; [`write_made_deferred`] leaves
+//! making large bytes to that thread too. Pending writes are coalesced by
 //! path, so the newest bytes for a path win and earlier ones are dropped.
 //! Each write is still the atomic temp-file-and-rename, and
 //! [`flush_deferred_writes`] waits for everything queued, for quitting.
@@ -15,13 +16,19 @@ use crate::clock::Instant;
 use serde::Serialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard};
 use std::time::Duration;
 
 /// How long [`flush_deferred_writes`] waits for a write that does not
 /// finish. Each finished write starts the wait again, so a slow disk still
 /// writes the whole queue and only a stuck one is given up on.
 const STALL_BUDGET: Duration = Duration::from_secs(10);
+
+type Made = std::io::Result<Vec<u8>>;
+
+/// What a write puts on disk, made by whoever needs it first: the writer
+/// thread, or a read of a write still queued.
+type Bytes = LazyLock<Made, Box<dyn FnOnce() -> Made + Send>>;
 
 type Sink = dyn Fn(&Path, &[u8]) -> std::io::Result<()> + Send + Sync;
 
@@ -61,14 +68,14 @@ enum Drainer {
 }
 
 enum Queued {
-    Ready(Arc<Vec<u8>>),
+    Ready(Arc<Bytes>),
     /// The last try failed: the writer leaves it until a submit or a
     /// flush asks for another.
-    Failed(Arc<Vec<u8>>),
+    Failed(Arc<Bytes>),
 }
 
 impl Queued {
-    fn bytes(&self) -> &Arc<Vec<u8>> {
+    fn bytes(&self) -> &Arc<Bytes> {
         match self {
             Self::Ready(bytes) | Self::Failed(bytes) => bytes,
         }
@@ -164,12 +171,20 @@ impl DeferredWriter {
 
     /// Queue `bytes` for `path`, replacing anything still queued for it.
     pub(crate) fn submit(&self, path: PathBuf, bytes: Vec<u8>) {
+        self.submit_made(path, move || Ok(bytes));
+    }
+
+    /// [`Self::submit`] for bytes that take a while to make: `make` runs on
+    /// the writer thread, and not at all when a newer write replaces it
+    /// first. If it fails, the file stays as it is.
+    pub(crate) fn submit_made(&self, path: PathBuf, make: impl FnOnce() -> Made + Send + 'static) {
+        let bytes = Arc::new(Bytes::new(Box::new(make)));
         let mut state = self.shared.lock();
         if state.closed.iter().any(|folder| path.starts_with(folder)) {
             return;
         }
         state.retry_failed();
-        state.pending.insert(path, Queued::Ready(Arc::new(bytes)));
+        state.pending.insert(path, Queued::Ready(bytes));
         if !state.writer_running() {
             // Started under the lock, so a submit from another thread sees
             // either a running writer or none, never one that is about to
@@ -187,11 +202,9 @@ impl DeferredWriter {
     /// The bytes still queued for `path`, so a read sees a write that has
     /// not reached the disk yet.
     pub(crate) fn pending(&self, path: &Path) -> Option<Vec<u8>> {
-        self.shared
-            .lock()
-            .pending
-            .get(path)
-            .map(|queued| queued.bytes().as_ref().clone())
+        let bytes = self.shared.lock().pending.get(path)?.bytes().clone();
+        // Made outside the lock: it can take a while.
+        LazyLock::force(&bytes).as_ref().ok().cloned()
     }
 
     /// The latest write that failed since the last call, for the status note.
@@ -240,7 +253,10 @@ impl DeferredWriter {
                     }
                     state.set_in_flight(Some(path.clone()));
                 }
-                let written = (self.shared.sink)(&path, &bytes);
+                let written = match LazyLock::force(&bytes) {
+                    Ok(made) => (self.shared.sink)(&path, made),
+                    Err(err) => Err(std::io::Error::new(err.kind(), err.to_string())),
+                };
                 let mut state = self.shared.lock();
                 state.set_in_flight(None);
                 state.finished += 1;
@@ -475,9 +491,10 @@ pub(crate) fn write_json_deferred<T: Serialize>(path: &Path, value: &T) {
     }
 }
 
-/// [`write_json_deferred`] for bytes that are not JSON.
-pub(crate) fn write_bytes_deferred(path: &Path, bytes: Vec<u8>) {
-    global().submit(path.to_path_buf(), bytes);
+/// [`write_json_deferred`] for bytes that are not JSON, made on the writer
+/// thread.
+pub(crate) fn write_made_deferred(path: &Path, make: impl FnOnce() -> Made + Send + 'static) {
+    global().submit_made(path.to_path_buf(), make);
 }
 
 /// The bytes of `path`, from the queue when a write is still waiting.
@@ -528,6 +545,47 @@ mod tests {
             Ok(())
         }));
         (writer, log)
+    }
+
+    fn queued(bytes: &'static [u8]) -> Arc<super::Bytes> {
+        Arc::new(super::Bytes::new(Box::new(|| Ok(bytes.to_vec()))))
+    }
+
+    #[test]
+    fn bytes_made_by_the_writer_are_made_once_and_only_when_wanted() {
+        let (open, gate) = mpsc::channel();
+        let (entered_tx, entered) = mpsc::channel();
+        let (writer, log) = recording(Some((gate, entered_tx)));
+        let path = PathBuf::from("/x/kept.bin");
+        writer.submit(path.clone(), b"a".to_vec());
+        assert!(entered.recv().is_ok());
+        let made: Arc<Mutex<Vec<&str>>> = Arc::default();
+        for name in ["replaced", "newest"] {
+            let made = made.clone();
+            writer.submit_made(path.clone(), move || {
+                made.lock().unwrap().push(name);
+                Ok(name.as_bytes().to_vec())
+            });
+        }
+        assert_eq!(writer.pending(&path), Some(b"newest".to_vec()));
+        for _ in 0..2 {
+            let _ = open.send(());
+        }
+        writer.flush(super::STALL_BUDGET);
+        assert_eq!(*made.lock().unwrap(), ["newest"]);
+        let written: Vec<Vec<u8>> = log.lock().unwrap().iter().map(|w| w.1.clone()).collect();
+        assert_eq!(written, [b"a".to_vec(), b"newest".to_vec()]);
+    }
+
+    #[test]
+    fn bytes_that_cannot_be_made_leave_the_file_alone() {
+        let (writer, log) = recording(None);
+        let path = PathBuf::from("/x/kept.bin");
+        writer.submit_made(path.clone(), || Err(std::io::ErrorKind::InvalidData.into()));
+        writer.flush(super::STALL_BUDGET);
+        assert!(log.lock().unwrap().is_empty());
+        assert_eq!(writer.pending(&path), None);
+        assert!(writer.take_failure().is_some());
     }
 
     #[test]
@@ -589,7 +647,7 @@ mod tests {
             .shared
             .lock()
             .pending
-            .insert(path.clone(), super::Queued::Ready(Arc::new(b"q".to_vec())));
+            .insert(path.clone(), super::Queued::Ready(queued(b"q")));
         assert_eq!(writer.pending(&path), Some(b"q".to_vec()));
         assert_eq!(log.lock().map(|l| l.len()).unwrap_or(9), 0);
         writer.flush(super::STALL_BUDGET);
@@ -731,7 +789,7 @@ mod tests {
                 .shared
                 .lock()
                 .pending
-                .insert(path.clone(), super::Queued::Failed(Arc::new(b"q".to_vec())));
+                .insert(path.clone(), super::Queued::Failed(queued(b"q")));
         }
         assert!(
             writer

@@ -410,7 +410,47 @@ fn a_full_store_drops_its_oldest_entry() {
     }
     store.insert((7, 2), 20);
     assert_eq!(store.of_chat(ALICE).copied().collect::<Vec<_>>(), [20, 3]);
-    assert_eq!(store.remove(&(7, 2)), Some(20));
-    assert_eq!(store.remove(&(7, 2)), None);
+    let mut taken = Vec::new();
+    for _ in 0..2 {
+        store.remove_all([(7, 2)], |_, value| taken.push(value));
+    }
+    assert_eq!(taken, [20]);
     assert_eq!(store.order, [(7, 3)]);
+}
+
+#[test]
+fn removing_many_keeps_the_order_of_the_rest() {
+    let mut store = Bounded::new(4);
+    for id in [5, 1, 4, 2] {
+        store.insert((7, id), id);
+    }
+    let before = store.changes;
+    store.remove_all([(7, 9), (8, 1)], |_, _| {});
+    assert_eq!(store.changes, before, "nothing was here to take");
+    store.remove_all([(7, 1), (7, 9), (7, 2), (7, 1)], |_, _| {});
+    assert_ne!(store.changes, before);
+    assert_eq!(store.order, [(7, 5), (7, 4)]);
+    for id in [1, 6, 7] {
+        store.insert((7, id), id);
+    }
+    assert_eq!(
+        store.order,
+        [(7, 4), (7, 1), (7, 6), (7, 7)],
+        "5 was oldest"
+    );
+    assert_eq!(store.map.len(), 4);
+}
+
+/// One update names your own deletions and someone else's.
+#[test]
+fn only_the_others_deletions_in_one_update_are_kept() {
+    let mut keeper = Keeper::with_open_chat(OxiPrefs::default());
+    let request = keeper.session.request(RequestPurpose::GetHistory, None);
+    keeper
+        .session
+        .oxi
+        .note_own_delete(request, ALICE, &[MessageId(59)]);
+    keeper.deleted(ALICE.0, &[58, 59, 60], true);
+    assert_eq!(keeper.rows(), [(58, true), (60, true)]);
+    assert_eq!(keeper.session.oxi.kept_counts(), (2, 0));
 }

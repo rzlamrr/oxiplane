@@ -8,7 +8,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::platform::DatabaseKey;
-use chacha20poly1305::aead::{Aead, KeyInit, Payload};
+use chacha20poly1305::aead::{AeadInOut, KeyInit};
 use chacha20poly1305::{Key, XChaCha20Poly1305, XNonce};
 use hkdf::Hkdf;
 use rand::Rng;
@@ -48,39 +48,25 @@ impl Sealer {
         XChaCha20Poly1305::new(<&Key>::from(&*self.key))
     }
 
-    pub(crate) fn seal(&self, plain: &[u8]) -> Option<Vec<u8>> {
+    /// Encrypts `text` where it is, so a large one is not held twice.
+    pub(crate) fn seal(&self, mut text: Vec<u8>) -> Option<Vec<u8>> {
         let mut nonce = [0u8; NONCE_LEN];
         rand::rng().fill_bytes(&mut nonce);
-        let body = self
-            .cipher()
-            .encrypt(
-                <&XNonce>::from(&nonce),
-                Payload {
-                    msg: plain,
-                    aad: self.context,
-                },
-            )
+        self.cipher()
+            .encrypt_in_place(<&XNonce>::from(&nonce), self.context, &mut text)
             .ok()?;
-        let mut out = Vec::with_capacity(MAGIC_LEN + NONCE_LEN + body.len());
-        out.extend_from_slice(self.magic);
-        out.extend_from_slice(&nonce);
-        out.extend_from_slice(&body);
-        Some(out)
+        text.splice(0..0, self.magic.iter().copied().chain(nonce));
+        Some(text)
     }
 
     /// `None`: damaged, cut short, another kind of file or another key.
-    pub(crate) fn open(&self, sealed: &[u8]) -> Option<Vec<u8>> {
+    pub(crate) fn open(&self, mut sealed: Vec<u8>) -> Option<Vec<u8>> {
         let rest = sealed.strip_prefix(self.magic)?;
-        let (nonce, msg) = rest.split_at_checked(NONCE_LEN)?;
-        let nonce = <&XNonce>::try_from(nonce).ok()?;
+        let nonce = XNonce::try_from(rest.get(..NONCE_LEN)?).ok()?;
+        sealed.drain(..MAGIC_LEN + NONCE_LEN);
         self.cipher()
-            .decrypt(
-                nonce,
-                Payload {
-                    msg,
-                    aad: self.context,
-                },
-            )
-            .ok()
+            .decrypt_in_place(&nonce, self.context, &mut sealed)
+            .ok()?;
+        Some(sealed)
     }
 }

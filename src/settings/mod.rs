@@ -26,8 +26,10 @@ pub use auto_download::*;
 pub use badge::*;
 pub use chat_prefs::*;
 pub use chat_windows::*;
+#[cfg(test)]
+pub(crate) use deferred::test_gate::hold as hold_deferred_write;
 pub(crate) use deferred::{
-    close_deferred_writes_under, read_with_pending, write_bytes_deferred, write_json_deferred,
+    close_deferred_writes_under, read_with_pending, write_json_deferred, write_made_deferred,
 };
 pub use deferred::{flush_deferred_writes, take_deferred_write_failure};
 pub use first_run::*;

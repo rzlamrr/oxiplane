@@ -40,13 +40,13 @@ impl LinesFile {
         if std::fs::metadata(&self.path).ok()?.len() > MAX_FILE {
             return None;
         }
-        self.sealer.open(&std::fs::read(&self.path).ok()?)
+        self.sealer.open(std::fs::read(&self.path).ok()?)
     }
 
     pub fn write(&self, layouts: &[u8]) -> std::io::Result<()> {
         let sealed = self
             .sealer
-            .seal(layouts)
+            .seal(layouts.to_vec())
             .ok_or(std::io::ErrorKind::InvalidData)?;
         let partial = self.path.with_extension("partial");
         std::fs::write(&partial, sealed)?;
