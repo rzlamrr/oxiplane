@@ -1,6 +1,7 @@
 //! Build script:
 //! - turns `lang/en/*.strings` into the interface string keys
 //!   (`OUT_DIR/lang_keys.rs`, included by `src/lang/keys.rs`);
+//! - writes the TDLib schema without its documentation (`OUT_DIR/td_api.tl`);
 //! - on Windows, embeds the icon and product metadata and sets an 8 MB stack;
 //! - compiles the vendored ThorVG (`third_party/thorvg`, the animated sticker
 //!   renderer) into a static library.
@@ -18,6 +19,7 @@ fn main() -> Result<(), String> {
     let manifest = PathBuf::from(env("CARGO_MANIFEST_DIR")?);
     let out = PathBuf::from(env("OUT_DIR")?);
     lang_keys(&manifest, &out)?;
+    td_schema(&manifest, &out)?;
     let version = app_version();
     let numeric = numeric_version(&version)?;
     if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() != Ok("wasm32") {
@@ -32,6 +34,25 @@ fn main() -> Result<(), String> {
     let _ = numeric;
     windows_main_stack();
     Ok(())
+}
+
+/// `schema/td_api.tl` without its documentation, as
+/// `OUT_DIR/td_api.tl`: the app reads only the declarations
+/// (src/agent/tools/td_schema.rs), and the comments are three quarters of
+/// the file.
+fn td_schema(manifest: &Path, out: &Path) -> Result<(), String> {
+    let source = manifest.join("schema").join("td_api.tl");
+    println!("cargo:rerun-if-changed={}", source.display());
+    let text =
+        std::fs::read_to_string(&source).map_err(|err| format!("{}: {err}", source.display()))?;
+    let declarations: String = text
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with("//"))
+        .flat_map(|line| [line, "\n"])
+        .collect();
+    let target = out.join("td_api.tl");
+    std::fs::write(&target, declarations).map_err(|err| format!("{}: {err}", target.display()))
 }
 
 /// The version this build is stamped with, as src/version.rs reads it.

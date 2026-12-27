@@ -7,9 +7,11 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-const SCHEMA: &str = include_str!("../../../schema/td_api.tl");
+/// The declarations of `schema/td_api.tl`; `build.rs` leaves out the comments.
+const SCHEMA: &str = include_str!(concat!(env!("OUT_DIR"), "/td_api.tl"));
 
 /// One function or constructor: its fields and their TL types.
+#[cfg_attr(test, derive(Debug, PartialEq))]
 pub struct Entry {
     pub fields: Vec<(String, String)>,
 }
@@ -73,7 +75,15 @@ pub fn get() -> &'static Schema {
 
 #[cfg(test)]
 mod tests {
-    use super::get;
+    use super::{get, parse};
+
+    /// Dropping the comments at build time loses no declaration.
+    #[test]
+    fn the_shipped_schema_equals_the_documented_one() {
+        let documented = parse(include_str!("../../../schema/td_api.tl"));
+        assert_eq!(get().functions, documented.functions);
+        assert_eq!(get().constructors, documented.constructors);
+    }
 
     #[test]
     fn the_schema_knows_methods_and_their_fields() {
