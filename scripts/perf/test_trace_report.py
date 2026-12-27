@@ -187,7 +187,7 @@ class Reports(unittest.TestCase):
 
 
 def burst(**changes):
-    return json.dumps({"events": 1_000, "accounts": 2, "parse_ms": 5.0, "total_ms": 9.0,
+    return json.dumps({"events": 1_000, "accounts": 2, "parse_ms": 5.0, "total_ms": 9.0, "held_bytes": 1_000,
                        "turns": [{"depth": 2_000, "oldest_ms": 0.1, "ms": 8.0},
                                  {"depth": 900, "oldest_ms": 8.1, "ms": 1.0}],
                        "digests": ["a", "a"], "messages": [1_200, 1_200], **changes})

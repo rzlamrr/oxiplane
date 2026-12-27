@@ -44,6 +44,11 @@ unsafe impl GlobalAlloc for Counting {
 #[global_allocator]
 static ALLOCATOR: Counting = Counting;
 
+/// Bytes held now.
+pub fn held() -> usize {
+    LIVE.load(Relaxed)
+}
+
 /// The time and the memory `run` takes. `peak_bytes` is the most held at
 /// once above what was held before.
 pub fn measure(run: impl FnOnce()) -> Value {

@@ -116,6 +116,7 @@ fn digest(session: &Session) -> (String, usize) {
 }
 
 pub fn run() -> Value {
+    let held = crate::heap::held();
     let feed = Feed::new();
     let root = oxi::scratch::unique_dir("oxi-perf-burst");
     let mut accounts: Vec<Driver> = ["primary", "second"]
@@ -158,13 +159,15 @@ pub fn run() -> Value {
             "ms": turn.elapsed().as_secs_f64() * 1000.}));
     }
     let total_ms = arrived.elapsed().as_secs_f64() * 1000.;
+    drop((queues, updates));
+    let held_bytes = crate::heap::held().saturating_sub(held);
     let ends: Vec<_> = accounts
         .iter()
         .map(|driver| digest(&driver.session))
         .collect();
     json!({
         "events": EVENTS, "accounts": accounts.len(), "parse_ms": parse_ms,
-        "total_ms": total_ms, "turns": turns,
+        "total_ms": total_ms, "held_bytes": held_bytes, "turns": turns,
         "digests": ends.iter().map(|end| end.0.clone()).collect::<Vec<_>>(),
         "messages": ends.iter().map(|end| end.1).collect::<Vec<_>>(),
     })

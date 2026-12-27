@@ -219,6 +219,7 @@ def core_metrics(scenario, sample):
     if scenario == "burst":
         turns = sample["turns"]
         return {"parse_ms": sample["parse_ms"], "total_ms": sample["total_ms"],
+                "held_bytes": sample["held_bytes"],
                 "longest_turn_ms": max(turn["ms"] for turn in turns),
                 "oldest_event_ms": turns[-1]["oldest_ms"],
                 "peak_queue_depth": max(turn["depth"] for turn in turns), "turns": len(turns)}

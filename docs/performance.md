@@ -118,7 +118,7 @@ overlay stays off.
 - **Burst**: updates are taken in with the app's own time limits, 8 ms a turn
   for the account on screen and 4 ms for the other. `longest_turn_ms` is how
   long a key press may have to wait for the updates; drawing comes on top and
-  is not in it. Both accounts must end in the same state in every run, or the
+  is not in it. `held_bytes` is the memory both accounts hold afterwards. Both accounts must end in the same state in every run, or the
   report is incomplete.
 - **Kept messages**: of a save, only `rows` (listing what is kept) is on the
   main thread; `lines` (the text), `seal` and `write` are on the settings
