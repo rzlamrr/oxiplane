@@ -90,6 +90,9 @@ jobs:
           PROFILE: ${{ inputs.profile }}
           # The names go to the symbols archive below, not into the package.
           CARGO_PROFILE_RELEASE_STRIP: none
+          # Full LTO for Stable on x86_64 only: arm64 runners run out of
+          # memory (docs/decisions/compiler-settings.md).
+          CARGO_PROFILE_RELEASE_LTO: ${{ inputs.profile == 'release' && matrix.arch == 'x86_64' && 'fat' || 'thin' }}
           OXI_RELEASE_VERSION: ${{ inputs.version }}
           OXI_BUILD_TELEGRAM_API_ID: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_ID || '' }}
           OXI_BUILD_TELEGRAM_API_HASH: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_HASH || '' }}
@@ -98,6 +101,7 @@ jobs:
         env:
           PROFILE: ${{ inputs.profile }}
           CARGO_PROFILE_RELEASE_STRIP: none
+          CARGO_PROFILE_RELEASE_LTO: ${{ inputs.profile == 'release' && matrix.arch == 'x86_64' && 'fat' || 'thin' }}
         run: cargo build --profile "$PROFILE" --locked -p oxi-webview
       # Beta keeps its function names in the executable; Stable has them only
       # in the archive (docs/decisions/compiler-settings.md).
