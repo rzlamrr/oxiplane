@@ -102,7 +102,7 @@ impl UpdatesSync {
     /// matches what happens without one is not kept.
     pub fn choose_silent(&mut self, account: &AccountKey, chat_id: i64, silent: bool) {
         let key = (account.clone(), chat_id);
-        if silent == self.silent_unless_chosen(chat_id) {
+        if silent == self.silent_unless_chosen(account, chat_id) {
             self.silent_choice.remove(&key);
         } else {
             self.silent_choice.insert(key, silent);
@@ -123,11 +123,11 @@ impl UpdatesSync {
     /// else the "Send without sound" option, else the chat's default.
     pub fn sends_silent(&self, account: &AccountKey, chat_id: i64) -> bool {
         self.silent_choice(account, chat_id)
-            .unwrap_or_else(|| self.silent_unless_chosen(chat_id))
+            .unwrap_or_else(|| self.silent_unless_chosen(account, chat_id))
     }
 
-    fn silent_unless_chosen(&self, chat_id: i64) -> bool {
-        crate::oxi::sending::sends_without_sound() || self.is_default_silent(chat_id)
+    fn silent_unless_chosen(&self, account: &AccountKey, chat_id: i64) -> bool {
+        crate::oxi::sending::sends_without_sound(account) || self.is_default_silent(chat_id)
     }
 
     pub fn set_download_totals(&mut self, totals: DownloadTotals) {

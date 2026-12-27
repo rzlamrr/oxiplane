@@ -1,10 +1,11 @@
 //! Ghost mode: what the driver holds back, and "read after reply".
 use super::chat_window::{ALICE, Harness, message_json};
 use crate::composer::ComposerSnapshot;
-use crate::ids::MessageId;
+use crate::ids::{AccountKey, MessageId};
+use crate::oxi::ghost;
 use crate::oxi::prefs::isolate_for_tests;
 use crate::oxi::sending::{self, SendingPrefs, WithoutSound};
-use crate::oxi::{OxiPrefs, set_prefs};
+use crate::oxi::{OxiPrefs, set_shared_prefs};
 
 fn ghost() -> OxiPrefs {
     OxiPrefs {
@@ -16,11 +17,94 @@ fn ghost() -> OxiPrefs {
 /// Alice's chat open with one page, under `prefs`.
 fn open_chat(prefs: OxiPrefs) -> Harness {
     isolate_for_tests();
-    set_prefs(prefs);
+    ghost::isolate_for_tests();
+    set_shared_prefs(prefs);
+    open_alice()
+}
+
+fn open_alice() -> Harness {
     let mut h = Harness::two_chats();
     let page = h.driver.select_chat(ALICE).unwrap().unwrap();
     h.answer(ALICE, page, &[58, 59, 60]);
     h
+}
+
+/// Two accounts with choices of their own: this driver's, and one whose
+/// ghost mode is the other way round.
+fn separate(mine: OxiPrefs, others: OxiPrefs) -> Harness {
+    isolate_for_tests();
+    ghost::isolate_for_tests();
+    set_shared_prefs(OxiPrefs::default());
+    ghost::separate();
+    ghost::set_prefs_of(&AccountKey::primary(), mine);
+    ghost::set_prefs_of(&AccountKey("other".into()), others);
+    let h = open_alice();
+    assert_eq!(h.driver.session.account, AccountKey::primary());
+    h
+}
+
+/// Everything ghost mode holds back, tried once in the chat just opened.
+fn show_yourself(h: &mut Harness) -> Vec<String> {
+    h.driver
+        .view_messages(ALICE, &[MessageId(59), MessageId(60)])
+        .unwrap();
+    h.driver.sync_outgoing_typing("hello", false, 0).unwrap();
+    h.driver.send_watching_animations(ALICE, "👍", 0).unwrap();
+    h.driver.open_story(ALICE, 5).unwrap();
+    h.driver.close_story(ALICE, 5).unwrap();
+    let sent = h.recorder.snapshot();
+    let mut kinds: Vec<String> = sent
+        .iter()
+        .filter_map(|json| serde_json::from_str::<serde_json::Value>(json).ok())
+        .filter_map(|json| json["@type"].as_str().map(str::to_owned))
+        .filter(|kind| {
+            ["viewMessages", "sendChatAction", "openStory", "closeStory"].contains(&kind.as_str())
+        })
+        .collect();
+    kinds.sort();
+    kinds
+}
+
+#[test]
+fn an_accounts_own_ghost_mode_hides_only_that_account() {
+    let mut hidden = separate(ghost(), OxiPrefs::default());
+    assert!(show_yourself(&mut hidden).is_empty());
+    let mut seen = separate(OxiPrefs::default(), ghost());
+    assert_eq!(
+        show_yourself(&mut seen),
+        [
+            "closeStory",
+            "openStory",
+            "sendChatAction",
+            "sendChatAction",
+            "viewMessages"
+        ]
+    );
+}
+
+#[test]
+fn only_the_ghosts_own_messages_wait_and_read_the_chat() {
+    let options = |h: &mut Harness| {
+        sending::isolate_for_tests();
+        sending::set(SendingPrefs {
+            without_sound: WithoutSound::GhostMode,
+            ..delaying()
+        });
+        send_hello(h)
+    };
+    let mut h = separate(ghost(), OxiPrefs::default());
+    let mine = options(&mut h);
+    assert_eq!(mine["disable_notification"], true);
+    assert!(!mine["scheduling_state"].is_null());
+    sent_a_reply(&mut h);
+    assert!(h.driver.read_replied_chats());
+
+    let mut h = separate(OxiPrefs::default(), ghost());
+    let mine = options(&mut h);
+    assert_eq!(mine["disable_notification"], false);
+    assert!(mine["scheduling_state"].is_null());
+    sent_a_reply(&mut h);
+    assert!(!h.driver.read_replied_chats(), "it was read as usual");
 }
 
 fn sent_a_reply(h: &mut Harness) {
@@ -38,7 +122,7 @@ fn ghost_mode_holds_read_receipts_back_until_it_is_off() {
         .unwrap();
     assert!(h.sent("viewMessages", ALICE).is_empty());
 
-    set_prefs(OxiPrefs::default());
+    set_shared_prefs(OxiPrefs::default());
     h.driver.maybe_view_open_messages().unwrap();
     assert_eq!(h.sent("viewMessages", ALICE).len(), 1, "still due");
 }
@@ -49,7 +133,7 @@ fn ghost_mode_sends_no_typing_status() {
     h.driver.sync_outgoing_typing("hello", false, 0).unwrap();
     assert!(h.sent("sendChatAction", ALICE).is_empty());
 
-    set_prefs(OxiPrefs {
+    set_shared_prefs(OxiPrefs {
         hide_typing: false,
         ..ghost()
     });
@@ -61,7 +145,7 @@ fn ghost_mode_sends_no_typing_status() {
 fn turning_ghost_mode_on_takes_the_typing_status_back() {
     let mut h = open_chat(OxiPrefs::default());
     h.driver.sync_outgoing_typing("hello", false, 0).unwrap();
-    set_prefs(ghost());
+    set_shared_prefs(ghost());
     h.driver.sync_outgoing_typing("hello", false, 1).unwrap();
     h.driver.sync_outgoing_typing("hello", false, 2).unwrap();
     let actions: Vec<_> = h
@@ -79,7 +163,7 @@ fn ghost_mode_watches_stories_unseen() {
     assert_eq!(h.driver.close_story(ALICE, 5), Ok(None));
     assert!(h.recorder.snapshot().iter().all(|j| !j.contains("Story\"")));
 
-    set_prefs(OxiPrefs {
+    set_shared_prefs(OxiPrefs {
         hide_story_views: false,
         ..ghost()
     });
@@ -225,7 +309,7 @@ fn a_message_waits_by_the_servers_clock() {
         .unwrap();
     assert!((ahead + 12..ahead + 4_000).contains(&date));
 
-    set_prefs(OxiPrefs::default());
+    set_shared_prefs(OxiPrefs::default());
     assert!(
         send_hello(&mut h)["scheduling_state"].is_null(),
         "only in ghost mode"

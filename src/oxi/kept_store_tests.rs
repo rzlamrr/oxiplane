@@ -1,7 +1,7 @@
 use super::*;
 use crate::ids::FileId;
 use crate::oxi::prefs::isolate_for_tests;
-use crate::oxi::{OxiPrefs, set_prefs};
+use crate::oxi::{OxiPrefs, set_shared_prefs};
 use crate::telegram::envelope::DocumentContent;
 
 fn message(id: i64, content: MessageContent) -> HistoryMessage {
@@ -37,7 +37,7 @@ fn round_trip(rows: Vec<HistoryMessage>) -> Vec<HistoryMessage> {
 
 fn keeping(rows: Vec<HistoryMessage>) -> OxiState {
     isolate_for_tests();
-    set_prefs(OxiPrefs::default());
+    set_shared_prefs(OxiPrefs::default());
     let mut session = crate::state::Session::new(
         crate::ids::AccountKey::primary(),
         std::sync::Arc::new(crate::diagnostics::MemorySink::new()),

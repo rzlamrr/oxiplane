@@ -157,6 +157,7 @@ impl OxiApp {
 
     fn ghost_rows(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let mut ghost: Vec<AnyElement> = GHOST.iter().map(|row| self.oxi_row(row, cx)).collect();
+        ghost.push(self.separate_ghost_row(cx));
         ghost.extend(self.oxi_sending_rows(cx));
         ghost.push(
             div()
@@ -170,6 +171,25 @@ impl OxiApp {
         ghost
     }
 
+    fn separate_ghost_row(&self, cx: &mut Context<Self>) -> AnyElement {
+        const ID: &str = "oxi.ghost_separate";
+        let on = oxi::oxi::ghost::is_per_account();
+        let about = if on {
+            keys::Q_OXI_GHOST_SEPARATE_ON
+        } else {
+            keys::Q_OXI_GHOST_SEPARATE_ABOUT
+        };
+        let switch = switch_row(
+            ID,
+            tr(keys::Q_OXI_GHOST_SEPARATE),
+            Some(tr(about)),
+            on,
+            cx.listener(|this, &on: &bool, _, cx| this.set_separate_ghost(on, cx)),
+            cx,
+        );
+        self.setting_spot(&[ID], switch, cx)
+    }
+
     fn oxi_row(&self, row: &Row, cx: &mut Context<Self>) -> AnyElement {
         let set = row.set;
         let id = row.ids.first().copied().unwrap_or_default();
@@ -177,7 +197,7 @@ impl OxiApp {
             id,
             tr(row.title),
             row.about.map(tr),
-            (row.get)(&oxi::oxi::prefs()),
+            (row.get)(&self.oxi_prefs()),
             cx.listener(move |this, &on: &bool, _, cx| {
                 this.set_oxi_prefs(cx, |prefs| set(prefs, on));
             }),

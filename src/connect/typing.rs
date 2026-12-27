@@ -175,7 +175,8 @@ impl<S: JsonSender> ConnectDriver<S> {
     }
 
     fn typing_chat_allowed(&self, chat_id: ChatId) -> bool {
-        !crate::oxi::hides(crate::oxi::Hide::Typing) && self.typing_chat_known(chat_id)
+        !crate::oxi::hides(&self.session.account, crate::oxi::Hide::Typing)
+            && self.typing_chat_known(chat_id)
     }
 
     fn typing_chat_known(&self, chat_id: ChatId) -> bool {

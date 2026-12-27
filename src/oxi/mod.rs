@@ -6,6 +6,7 @@
 //!
 //! - [`prefs`]: the switches. One process-wide set, read by the driver and
 //!   the views wherever a request would go out.
+//! - [`ghost`]: whose ghost mode it is, everyone's or each account's own.
 //! - [`look`]: fonts, corners, marks and which buttons show.
 //! - [`display`]: which parts of chats, the chat list and the icon show.
 //! - [`options`]: the small options (peer IDs, seconds, questions before
@@ -27,6 +28,7 @@ pub mod chat_since;
 pub mod details;
 pub mod display;
 pub mod filters;
+pub mod ghost;
 pub mod id_search;
 pub mod kept;
 pub mod kept_store;
@@ -40,4 +42,4 @@ pub mod sending;
 pub mod tools;
 
 pub use kept::{EditVersion, OxiState};
-pub use prefs::{Hide, OxiPrefs, hides, prefs, set_prefs};
+pub use prefs::{Hide, OxiPrefs, hides, prefs, set_shared_prefs, shared_prefs};

@@ -43,7 +43,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         } else {
             json
         };
-        if crate::oxi::sending::delays_sending() && self.can_send_later(chat_id) {
+        if crate::oxi::sending::delays_sending(&session.account) && self.can_send_later(chat_id) {
             crate::oxi::sending::delayed(json, session.oxi.server_now())
         } else {
             json

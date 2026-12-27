@@ -59,7 +59,9 @@ impl TrayToggles {
             return TrayToggles::Hidden;
         }
         let look = crate::oxi::look::current();
-        let prefs = crate::oxi::prefs();
+        let prefs = session.map_or_else(crate::oxi::shared_prefs, |session| {
+            crate::oxi::prefs(&session.account)
+        });
         TrayToggles::Shown {
             ghost: (!look.hide_tray_ghost).then_some(prefs.ghost),
             streamer: look.show_tray_streamer.then_some(prefs.streamer),

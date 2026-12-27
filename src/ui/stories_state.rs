@@ -396,6 +396,7 @@ pub(crate) struct StoryUi {
 impl super::on_screen::Farewell for StoryUi {
     fn farewell(app: &mut OxiApp, _: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<OxiApp>) {
         app.leave_live_story_for_switch(cx);
+        app.end_story_ghost_now(cx);
     }
 }
 

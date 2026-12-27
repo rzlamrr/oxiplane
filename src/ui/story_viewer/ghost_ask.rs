@@ -11,28 +11,30 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
 use oxi::clock::unix_now_secs;
+use oxi::ids::AccountKey;
 use oxi::lang::{keys, tr};
 
 /// Room for the three answers in one row.
 const BOX_WIDTH: f32 = 420.;
 
 /// Ghost mode's part in watching stories.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(in crate::ui) enum StoryGhost {
     /// As the user set it.
     #[default]
     Unasked,
     /// This story waits for the answer.
     Asking(PendingStoryOpen),
-    /// On until the viewer closes.
-    OnWhileWatching,
+    /// On for this account until the viewer closes or the account leaves
+    /// the screen.
+    OnWhileWatching(AccountKey),
 }
 
 impl StoryGhost {
-    fn asking(self) -> Option<PendingStoryOpen> {
+    fn asking(&self) -> Option<PendingStoryOpen> {
         match self {
-            Self::Asking(open) => Some(open),
-            Self::Unasked | Self::OnWhileWatching => None,
+            Self::Asking(open) => Some(*open),
+            Self::Unasked | Self::OnWhileWatching(_) => None,
         }
     }
 }
@@ -60,8 +62,10 @@ impl OxiApp {
         let hidden = self
             .session()
             .is_some_and(|session| session.stories.stealth.is_active(unix_now_secs()));
-        if own || hidden || self.stories.viewer.is_open() || !oxi::oxi::sending::asks_before_story()
-        {
+        let asks = self
+            .current_account()
+            .is_some_and(|account| oxi::oxi::sending::asks_before_story(&account));
+        if own || hidden || self.stories.viewer.is_open() || !asks {
             return false;
         }
         // Where the story is going to open.
@@ -81,10 +85,12 @@ impl OxiApp {
         self.stories.ghost = StoryGhost::Unasked;
         match answer {
             Answer::TurnOn => {
-                // box-host: this stage shows no box
-                self.stories.ghost = StoryGhost::OnWhileWatching;
-                // Not saved: quitting mid-story leaves the user's choice.
-                self.apply_oxi_prefs(cx, |prefs| prefs.ghost = true);
+                if let Some(account) = self.current_account() {
+                    // Not saved: quitting mid-story leaves the user's choice.
+                    self.apply_oxi_prefs(Some(&account), cx, |prefs| prefs.ghost = true);
+                    // box-host: this stage shows no box
+                    self.stories.ghost = StoryGhost::OnWhileWatching(account);
+                }
             }
             Answer::JustWatch => {}
             Answer::DontAskAgain => {
@@ -106,10 +112,19 @@ impl OxiApp {
     /// Every frame with no story on its way: the viewer closed, or its story
     /// never came, so the ghost mode turned on for it ends.
     pub(super) fn end_story_ghost(&mut self, cx: &mut Context<Self>) {
-        if self.stories.ghost == StoryGhost::OnWhileWatching && !self.stories.viewer.is_open() {
+        if !self.stories.viewer.is_open() {
+            self.end_story_ghost_now(cx);
+        }
+    }
+
+    /// The same as the account leaves the screen, its story open or not: the
+    /// next account's screen knows nothing of it.
+    pub(in crate::ui) fn end_story_ghost_now(&mut self, cx: &mut Context<Self>) {
+        if let StoryGhost::OnWhileWatching(account) = &self.stories.ghost {
+            let account = account.clone();
             // box-host: this stage shows no box
             self.stories.ghost = StoryGhost::Unasked;
-            self.set_oxi_prefs(cx, |prefs| prefs.ghost = false);
+            self.set_oxi_prefs_of(Some(&account), cx, |prefs| prefs.ghost = false);
         }
     }
 

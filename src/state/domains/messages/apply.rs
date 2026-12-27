@@ -77,7 +77,7 @@ impl Session {
         let read = message.extras.topic.filter(|topic| {
             in_thread || !matches!(topic, crate::telegram::envelope::MessageTopic::Thread(_))
         });
-        self.oxi.note_sent(chat_id, read);
+        self.oxi.note_sent(&self.account, chat_id, read);
     }
 
     /// Applies one messages payload; called by
@@ -290,7 +290,7 @@ impl Session {
                 if message.is_outgoing
                     && message.id.0 > 0
                     && message.scheduling_state.is_none()
-                    && crate::oxi::sending::delays_sending()
+                    && crate::oxi::sending::delays_sending(&self.account)
                 {
                     self.note_reply_sent(&message);
                 }

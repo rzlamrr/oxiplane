@@ -1,5 +1,6 @@
 //! The Oxi switches, persisted in `oxi_prefs.json` and read from
 //! anywhere through a process-wide copy (as `power_saving` does).
+use crate::ids::AccountKey;
 use crate::settings::{AccountPaths, load_json_prefs, save_json_prefs};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -126,14 +127,16 @@ pub fn isolate_for_tests() {
     let _ = LOCAL.try_with(|local| local.set(Some(0)));
 }
 
-/// The switches now.
-pub fn prefs() -> OxiPrefs {
+/// The switches every account shares. Ghost mode can be each account's own:
+/// ask [`prefs`] or [`hides`] about it, never this.
+pub fn shared_prefs() -> OxiPrefs {
     let local = LOCAL.try_with(std::cell::Cell::get).ok().flatten();
     OxiPrefs::from_bits(local.unwrap_or_else(|| CURRENT.load(Ordering::Relaxed)))
 }
 
-/// Replace the switches for this process; [`save`] persists them.
-pub fn set_prefs(prefs: OxiPrefs) {
+/// Replace the shared switches for this process; [`save`] persists them.
+/// What the user changes goes through [`super::ghost::set_prefs_of`].
+pub fn set_shared_prefs(prefs: OxiPrefs) {
     let isolated = LOCAL
         .try_with(|local| {
             let isolated = local.get().is_some();
@@ -148,9 +151,14 @@ pub fn set_prefs(prefs: OxiPrefs) {
     }
 }
 
-/// Whether ghost mode holds `what` back right now.
-pub fn hides(what: Hide) -> bool {
-    prefs().hides(what)
+/// The switches as `account` has them now.
+pub fn prefs(account: &AccountKey) -> OxiPrefs {
+    super::ghost::prefs_of(account)
+}
+
+/// Whether `account`'s ghost mode holds `what` back right now.
+pub fn hides(account: &AccountKey, what: Hide) -> bool {
+    prefs(account).hides(what)
 }
 
 /// The saved switches; a missing or corrupt file reads as the defaults.
@@ -181,15 +189,15 @@ mod tests {
     /// this one don't notice it.
     #[test]
     fn a_change_reaches_every_thread() {
-        let before = prefs();
-        set_prefs(OxiPrefs {
+        let before = shared_prefs();
+        set_shared_prefs(OxiPrefs {
             streamer: true,
             ..before
         });
-        let seen = std::thread::spawn(prefs).join();
-        set_prefs(before);
+        let seen = std::thread::spawn(shared_prefs).join();
+        set_shared_prefs(before);
         assert!(seen.is_ok_and(|seen| seen.streamer));
-        assert_eq!(prefs(), before);
+        assert_eq!(shared_prefs(), before);
     }
 
     #[test]

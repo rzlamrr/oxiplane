@@ -9,8 +9,8 @@
 //! Never kept: messages you delete yourself, secret chats, and messages
 //! with a self-destruct or auto-delete timer. Their sender (or you) chose
 //! that they disappear.
-use super::prefs;
-use crate::ids::{ChatId, MessageId, RequestId};
+use super::shared_prefs;
+use crate::ids::{AccountKey, ChatId, MessageId, RequestId};
 use crate::state::{
     HistoryMessage, PendingRequest, RequestPurpose, Session, ThreadsPurpose, TopicHistory,
 };
@@ -173,7 +173,7 @@ impl OxiState {
 
     /// A new message arrived; `row` is built only when it is remembered.
     pub(crate) fn note_new(&mut self, row: impl FnOnce() -> HistoryMessage) {
-        let prefs = prefs();
+        let prefs = shared_prefs();
         if !prefs.keep_deleted && !prefs.keep_edits {
             return;
         }
@@ -193,8 +193,13 @@ impl OxiState {
         crate::clock::unix_now_secs().saturating_add(self.clock_ahead)
     }
 
-    pub(crate) fn note_sent(&mut self, chat_id: ChatId, topic: Option<MessageTopic>) {
-        let prefs = prefs();
+    pub(crate) fn note_sent(
+        &mut self,
+        account: &AccountKey,
+        chat_id: ChatId,
+        topic: Option<MessageTopic>,
+    ) {
+        let prefs = super::prefs(account);
         if prefs.hides(super::Hide::Read)
             && prefs.read_after_reply
             && !self.replied.contains(&(chat_id, topic))
@@ -333,10 +338,10 @@ impl Session {
         message_ids: &[MessageId],
     ) -> HashSet<MessageId> {
         let mut stay = HashSet::new();
-        let refused = !prefs().keep_deleted
+        let refused = !shared_prefs().keep_deleted
             || self.is_secret_chat(chat_id)
             || self.clearing_chat(chat_id)
-            || (!prefs().keep_from_bots && self.is_chat_with_bot(chat_id));
+            || (!shared_prefs().keep_from_bots && self.is_chat_with_bot(chat_id));
         let now = i32::try_from(crate::local_time::now_unix()).unwrap_or(i32::MAX);
         for id in message_ids {
             let key = (chat_id.0, id.0);
@@ -528,12 +533,12 @@ impl Session {
     ) {
         let key = (chat_id.0, message_id.0);
         if let Some(recent) = self.oxi.recent.map.get(&key)
-            && prefs().keep_edits
+            && shared_prefs().keep_edits
             && self.loaded_message(chat_id, message_id).is_none()
         {
             let row = recent.clone();
             self.push_version(key, &row, next);
-        } else if prefs().keep_edits
+        } else if shared_prefs().keep_edits
             && let Some(row) = self.loaded_message(chat_id, message_id).cloned()
         {
             self.push_version(key, &row, next);

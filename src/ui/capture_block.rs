@@ -116,7 +116,7 @@ pub(super) fn follow_streamer_mode(window: &Window, cx: &mut App) {
     let followers = &mut cx.default_global::<StreamerWindows>().0;
     followers.retain(|follower| open.contains(follower));
     followers.push(handle);
-    if oxi::oxi::prefs().streamer {
+    if oxi::oxi::shared_prefs().streamer {
         apply_streamer_mode(window, FRAMES_TO_TRY);
     }
 }
@@ -125,7 +125,7 @@ pub(super) fn follow_streamer_mode(window: &Window, cx: &mut App) {
 const FRAMES_TO_TRY: u8 = 10;
 
 fn apply_streamer_mode(window: &Window, tries: u8) {
-    if apply_sharing(window, oxi::oxi::prefs().streamer) {
+    if apply_sharing(window, oxi::oxi::shared_prefs().streamer) {
         return;
     }
     match tries.checked_sub(1) {
@@ -160,7 +160,8 @@ impl OxiApp {
             .state
             .current()
             .is_some_and(|item| self.chat_is_secret(item.chat_id.0));
-        oxi::oxi::prefs().streamer || should_block(self.open_chat_is_secret(), viewer_chat_secret)
+        oxi::oxi::shared_prefs().streamer
+            || should_block(self.open_chat_is_secret(), viewer_chat_secret)
     }
 
     /// Called every main-window render; touches AppKit only when the
