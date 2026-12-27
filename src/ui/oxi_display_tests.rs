@@ -27,7 +27,7 @@ fn set_folders(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, ids: &[i32]) {
         .iter()
         .map(|&id| ChatFolderInfo {
             id,
-            name: format!("Folder {id}").into(),
+            name: format!("Folder {id}"),
             icon_name: String::new(),
             color_id: -1,
             is_shareable: false,

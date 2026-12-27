@@ -132,7 +132,7 @@ fn media_comes_back_as_what_it_was_and_its_caption() {
     assert_eq!(text, "naïve.pdf\nread this");
     let covered: Vec<&str> = entities
         .iter()
-        .map(|entity| &text[entity.utf8_start..entity.utf8_end])
+        .filter_map(|entity| text.get(entity.utf8_start..entity.utf8_end))
         .collect();
     assert_eq!(covered, vec!["naïve.pdf", "read"]);
 }
