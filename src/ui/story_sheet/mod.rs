@@ -20,6 +20,7 @@ mod post_as;
 
 use super::app::OxiApp;
 use super::dismiss_layer::DismissLayer;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::Size;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::button::*;
@@ -187,6 +188,7 @@ impl OxiApp {
                     .ghost()
                     .small()
                     .icon(gpui_kit::assets::IconName::X)
+                    .room(24., [12., 12., 12., 4.])
                     .accessibility_label(tr(keys::Q_MEDIA_CLOSE_STORY_COMPOSER))
                     .on_click(cx.listener(|this, _, _, cx| this.close_story_composer(cx))),
             )

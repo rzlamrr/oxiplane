@@ -13,6 +13,7 @@ use super::gift_market_ui::{BoxView, collectible_tile, feature_row, two_line_but
 use super::gift_resale_buy::attribute_row;
 use super::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::progress::ProgressCircle;
@@ -458,6 +459,7 @@ impl OxiApp {
                             div().absolute().bottom_1().right_1().child(
                                 Button::new(("craft-remove", index as u64))
                                     .icon(IconName::Close)
+                                    .room(20., [4., 4., 4., 4.])
                                     .xsmall()
                                     .ghost()
                                     .text_color(panel_ink())

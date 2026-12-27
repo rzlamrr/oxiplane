@@ -10,6 +10,7 @@ use super::message_media::{
 use super::message_text::message_text_block;
 use super::*;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
@@ -118,6 +119,7 @@ pub(super) fn sponsored_message_row(
         .child(
             Button::new(format!("sponsored-menu-{row_id}"))
                 .icon(IconName::Ellipsis)
+                .fill_room(32., [4., 4., 4., 4.])
                 .ghost()
                 .tooltip(tr(keys::Q_OPS_ABOUT_THIS_AD))
                 .accessibility_label(tr(keys::Q_OPS_AD_OPTIONS))
@@ -154,7 +156,8 @@ pub(super) fn sponsored_message_row(
                             },
                         ),
                     )
-                }),
+                })
+                .trigger_style(room_slot([4., 4., 4., 4.])),
         );
     // The sponsored row has no sender photo column.
     let room = crate::ui::history::bubble_width::BubbleRoom::new(look.history, false, look.plain);

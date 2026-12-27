@@ -4,6 +4,7 @@ use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use oxi::lang::{keys, tr, tr_with};
 
 /// The close button's slot beside the search field: the 8 px gap and the
@@ -193,6 +194,7 @@ impl OxiApp {
                     .child(
                         Button::new("chat-search-older")
                             .icon(gpui_kit::assets::IconName::ChevronUp)
+                            .room(32., [8., 2., 4., 2.])
                             .ghost()
                             .tooltip(tr(keys::Q_CHAT_OLDER_MATCH))
                             .accessibility_label(tr(keys::Q_CHAT_OLDER_MATCH))
@@ -203,6 +205,7 @@ impl OxiApp {
                     .child(
                         Button::new("chat-search-newer")
                             .icon(gpui_kit::assets::IconName::ChevronDown)
+                            .room(32., [8., 2., 4., 2.])
                             .ghost()
                             .tooltip(tr(keys::Q_CHAT_NEWER_MATCH))
                             .accessibility_label(tr(keys::Q_CHAT_NEWER_MATCH))
@@ -213,6 +216,7 @@ impl OxiApp {
                     .child(
                         Button::new("chat-search-calendar")
                             .icon(gpui_kit::assets::IconName::Calendar)
+                            .room(32., [8., 2., 4., 2.])
                             .ghost()
                             .tooltip(tr(keys::Q_CHAT_JUMP_TO_DATE))
                             .accessibility_label(tr(keys::Q_CHAT_JUMP_TO_DATE))
@@ -223,6 +227,7 @@ impl OxiApp {
                     .child(
                         Button::new("chat-search-close")
                             .icon(gpui_kit::assets::IconName::X)
+                            .room(32., [8., 12., 4., 2.])
                             .tooltip(tr(keys::Q_CHAT_CLOSE_SEARCH))
                             .accessibility_label(tr(keys::Q_CHAT_CLOSE_SEARCH))
                             .ghost()

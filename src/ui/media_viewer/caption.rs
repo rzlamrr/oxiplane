@@ -25,6 +25,7 @@ use super::*;
 use crate::ui::glass::{GlassRole, GlassSurface as _};
 use crate::ui::message_text::{RichTextSource, custom_emoji_paths, measure_rich_text};
 use crate::ui::motion::Glide;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::scroll::ScrollableElement as _;
 use oxi::clock::Instant;
 use oxi::lang::{keys, tr};
@@ -268,6 +269,7 @@ impl OxiApp {
             .child(
                 Button::new(("media-viewer-caption-fold", row_id))
                     .icon(IconName::ChevronDown)
+                    .room(20., [4., 4., 4., 8.])
                     .xsmall()
                     .ghost()
                     .text_color(gpui_kit::white())

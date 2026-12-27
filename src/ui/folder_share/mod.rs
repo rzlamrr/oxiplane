@@ -8,6 +8,7 @@ use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
@@ -673,6 +674,7 @@ impl OxiApp {
                                 } else {
                                     gpui_kit::assets::IconName::Copy
                                 })
+                                .room(24., [8., 4., 4., 4.])
                                 .ghost()
                                 .small()
                                 .tooltip(tr(keys::CONTEXT_COPY_LINK))
@@ -684,6 +686,7 @@ impl OxiApp {
                         .child(
                             Button::new(format!("folder-link-edit-{url}"))
                                 .icon(gpui_kit::assets::IconName::Pencil)
+                                .room(24., [8., 4., 4., 4.])
                                 .ghost()
                                 .small()
                                 .disabled(busy)
@@ -700,6 +703,7 @@ impl OxiApp {
                         .child(
                             Button::new(format!("folder-link-delete-{url}"))
                                 .icon(gpui_kit::assets::IconName::Trash)
+                                .room(24., [8., 8., 4., 4.])
                                 .ghost()
                                 .small()
                                 .disabled(busy)

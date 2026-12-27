@@ -8,6 +8,7 @@ use super::shell::OxiShell;
 use super::*;
 use crate::ui::scroll_load::scrolled_near_end;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -811,10 +812,12 @@ impl OxiApp {
                 row.child(
                     Button::new(format!("g1-member-more-{}", user_id.unwrap_or_default()))
                         .icon(gpui_kit::assets::IconName::EllipsisVertical)
+                        .fill_room(20., [8., 4., 8., 4.])
                         .ghost()
                         .xsmall()
                         .accessibility_label(tr(keys::Q_PEOPLE_MEMBER_ACTIONS))
-                        .dropdown_menu(move |menu, window, cx| for_button(menu, window, cx)),
+                        .dropdown_menu(move |menu, window, cx| for_button(menu, window, cx))
+                        .trigger_style(room_slot([8., 4., 8., 4.])),
                 )
                 .context_menu(move |menu, window, cx| build(menu, window, cx))
                 .occlude(true)

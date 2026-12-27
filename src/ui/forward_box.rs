@@ -14,6 +14,7 @@ use super::chat_row::{chat_avatar, saved_messages_avatar};
 use super::pressable::PressableDiv;
 use super::scheduled::ScheduleTarget;
 use super::shell::{DialogKind, OxiShell};
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -479,6 +480,7 @@ impl OxiApp {
         };
         Button::new("forward-box-more")
             .icon(IconName::EllipsisVertical)
+            .fill_room(32., [4., 4., 4., 4.])
             .ghost()
             .tooltip(tr(keys::Q_MEDIA_MORE))
             .accessibility_label(tr(keys::Q_MEDIA_MORE))
@@ -546,6 +548,7 @@ impl OxiApp {
                 }
                 menu
             })
+            .trigger_style(room_slot([4., 4., 4., 4.]))
     }
 
     pub(super) fn build_forward_box_dialog(

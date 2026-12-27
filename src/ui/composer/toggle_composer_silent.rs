@@ -3,6 +3,7 @@
 use super::*;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use oxi::lang::{keys, tr};
 
 /// See [`OxiApp::send_options_state`].
@@ -418,6 +419,7 @@ impl OxiApp {
                 .child(
                     Button::new("chip-silent-clear")
                         .icon(gpui_kit::assets::IconName::X)
+                        .room(20., [1., 4., 1., 4.])
                         .xsmall()
                         .ghost()
                         .accessibility_label(tr(keys::Q_CHAT_SEND_WITH_SOUND))
@@ -460,6 +462,7 @@ impl OxiApp {
                 .child(
                     Button::new("chip-schedule-clear")
                         .icon(gpui_kit::assets::IconName::X)
+                        .room(20., [1., 4., 1., 4.])
                         .xsmall()
                         .ghost()
                         .accessibility_label(tr(keys::CONTEXT_SEND_NOW_MSG))
@@ -485,6 +488,7 @@ impl OxiApp {
                 .child(
                     Button::new("chip-preview-clear")
                         .icon(gpui_kit::assets::IconName::X)
+                        .room(20., [1., 4., 1., 4.])
                         .xsmall()
                         .ghost()
                         .accessibility_label(tr(keys::Q_CHAT_SHOW_LINK_PREVIEW))

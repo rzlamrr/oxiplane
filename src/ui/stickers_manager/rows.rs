@@ -4,6 +4,7 @@
 //! (remove, Undo, Add or Added).
 use super::{Kind, ManagerTab};
 use crate::ui::app::OxiApp;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::badge::Badge;
 use gpui_kit::component::button::*;
@@ -107,6 +108,7 @@ impl OxiApp {
             }
             ManagerTab::Installed => Button::new(format!("manager-remove-{id}"))
                 .icon(IconName::Trash)
+                .room(24., [6., 4., 6., 4.])
                 .ghost()
                 .small()
                 .tooltip(tr(keys::BOX_REMOVE))

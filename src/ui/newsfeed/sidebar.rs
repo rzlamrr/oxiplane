@@ -8,6 +8,7 @@ use super::super::app::OxiApp;
 use super::super::chat_row::chat_avatar;
 use super::super::chat_theme::accent_strong;
 use super::super::newsfeed_state::NewsfeedTab;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Input;
@@ -149,6 +150,7 @@ impl OxiApp {
             .child(
                 Button::new("newsfeed-sidebar-search-submit")
                     .icon(IconName::Search)
+                    .room(24., [4., 4., 4., 3.])
                     .small()
                     .ghost()
                     .disabled(!search_has_text)

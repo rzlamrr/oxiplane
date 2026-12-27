@@ -4,6 +4,7 @@
 
 use super::OxiApp;
 use crate::ui::pressable::PressableDiv;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::sidebar::{Sidebar, SidebarMenu, SidebarMenuItem};
@@ -121,6 +122,7 @@ impl OxiApp {
                     .child(
                         Button::new("settings-close")
                             .icon(IconName::ArrowLeft)
+                            .room(24., [16., 4., 6., 13.])
                             .ghost()
                             .small()
                             .tooltip(tr(keys::Q_SETTINGS_BACK_TO_CHATS))

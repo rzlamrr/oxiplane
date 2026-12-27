@@ -13,6 +13,7 @@ use super::*;
 use crate::ui::chat_list_state::SidebarTab;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
@@ -356,7 +357,8 @@ impl OxiApp {
             )
             .child(
                 Button::new("community-mode-clear")
-                    .label("✕")
+                    .icon(gpui_kit::assets::IconName::X)
+                    .room(32., [4., 8., 4., 8.])
                     .ghost()
                     .accessibility_label(tr(keys::Q_CHATLIST_SHOW_ALL_CHATS))
                     .tooltip(tr(keys::Q_CHATLIST_SHOW_ALL_CHATS))

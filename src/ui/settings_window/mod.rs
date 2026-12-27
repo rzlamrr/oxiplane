@@ -47,6 +47,7 @@ pub(in crate::ui) use views::VIEW_LAYER;
 
 use super::actions::{CancelSearch, OpenChatSearch, OpenSearch};
 use super::app::OxiApp;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -402,6 +403,7 @@ impl OxiApp {
                                     this.child(
                                         Button::new("settings-page-back")
                                             .icon(IconName::ArrowLeft)
+                                            .room(32., [12., 8., 12., 16.])
                                             .ghost()
                                             .accessibility_label(oxi::lang::tr(
                                                 oxi::lang::keys::Q_CHAT_BACK,

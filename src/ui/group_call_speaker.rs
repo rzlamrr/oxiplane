@@ -13,6 +13,7 @@
 use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::group_call_panel::{MEMBER_ACTIVE, MEMBER_INACTIVE_STATUS, MEMBER_MUTED_ICON};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::{Icon, Sizable};
 use gpui_kit::prelude::FluentBuilder;
@@ -200,7 +201,7 @@ pub(super) fn muted_speech_hint(
                         .id("group-call-muted-hint-close")
                         .role(Role::Button)
                         .aria_label(tr(keys::CLOSE))
-                        .size(px(20.))
+                        .room(20., [3., 6., 3., 4.])
                         .flex()
                         .items_center()
                         .justify_center()

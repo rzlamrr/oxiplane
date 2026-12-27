@@ -32,6 +32,31 @@ pub(super) trait WideButton: Styled + Sized {
             .mx(px(-x))
             .my(px(-y))
     }
+
+    /// A button with an edge of `base` that takes `[top, right, bottom,
+    /// left]` more, clockwise from the top. The icon stays where it was.
+    fn room(self, base: f32, sides: [f32; 4]) -> Self {
+        self.fill_room(base, sides).take_room(sides)
+    }
+
+    /// The first half of [`WideButton::room`]: the size. For a menu's
+    /// button, whose box takes [`room_slot`].
+    fn fill_room(self, base: f32, [top, right, bottom, left]: [f32; 4]) -> Self {
+        self.w(px(base + left + right))
+            .h(px(base + top + bottom))
+            .pt(px(top))
+            .pr(px(right))
+            .pb(px(bottom))
+            .pl(px(left))
+    }
+
+    /// The second half: reaching past the element's place in the layout.
+    fn take_room(self, [top, right, bottom, left]: [f32; 4]) -> Self {
+        self.mt(px(-top))
+            .mr(px(-right))
+            .mb(px(-bottom))
+            .ml(px(-left))
+    }
 }
 
 impl<E: Styled> WideButton for E {}
@@ -40,6 +65,12 @@ impl<E: Styled> WideButton for E {}
 /// [`WideButton::bar_cell`] fills the bar through it.
 pub(super) fn bar_cell_slot() -> StyleRefinement {
     StyleRefinement::default().flex().flex_none().self_stretch()
+}
+
+/// The style of the box a menu's button sits in, around a
+/// [`WideButton::fill_room`]. The box opens the menu, so it is as large.
+pub(super) fn room_slot(sides: [f32; 4]) -> StyleRefinement {
+    StyleRefinement::default().flex_none().take_room(sides)
 }
 
 /// A button's room in the message box's row.

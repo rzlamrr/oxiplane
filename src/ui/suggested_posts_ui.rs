@@ -11,6 +11,7 @@ use super::suggested_posts_state::{BalanceFor, SuggestTarget};
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::status_note::StatusNote;
 use crate::ui::wall_clock::WallClock;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -258,6 +259,7 @@ impl OxiApp {
                 .child(
                     Button::new("composer-suggest-bar-close")
                         .icon(IconName::X)
+                        .room(24., [4., 8., 4., 6.])
                         .ghost()
                         .small()
                         .tooltip(tr(keys::CANCEL))

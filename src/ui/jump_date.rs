@@ -8,6 +8,7 @@
 use super::OxiApp;
 use super::{DialogKind, OxiShell};
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::*;
@@ -179,6 +180,7 @@ impl OxiApp {
             .child(
                 Button::new("jump-date-prev")
                     .icon(gpui_kit::assets::IconName::ChevronLeft)
+                    .room(32., [4., 8., 4., 4.])
                     .ghost()
                     .disabled(!can_prev)
                     .tooltip(tr(keys::Q_MISC_PREVIOUS_MONTH))
@@ -198,6 +200,7 @@ impl OxiApp {
             .child(
                 Button::new("jump-date-next")
                     .icon(gpui_kit::assets::IconName::ChevronRight)
+                    .room(32., [4., 4., 4., 8.])
                     .ghost()
                     .disabled(!can_next)
                     .tooltip(tr(keys::Q_MISC_NEXT_MONTH))

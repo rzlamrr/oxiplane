@@ -13,6 +13,7 @@ use super::media::{
 };
 use super::transition::{TransitionSample, lerp};
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
@@ -185,6 +186,7 @@ impl OxiApp {
         let about_msg = message.clone();
         Button::new(format!("newsfeed-ad-menu-{ad_id}"))
             .icon(IconName::Ellipsis)
+            .fill_room(20., [2., 2., 2., 2.])
             .xsmall()
             .ghost()
             .dropdown_menu(move |menu, _, _| {
@@ -211,6 +213,7 @@ impl OxiApp {
                 }
                 menu
             })
+            .trigger_style(room_slot([2., 2., 2., 2.]))
     }
 
     fn render_collapsed_sponsored_row(

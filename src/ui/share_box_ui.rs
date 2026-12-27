@@ -12,6 +12,7 @@ use super::*;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::*;
@@ -509,6 +510,7 @@ impl OxiApp {
                             .child(
                                 Button::new("forward-bar-cancel")
                                     .icon(gpui_kit::assets::IconName::X)
+                                    .room(20., [8., 12., 4., 2.])
                                     .xsmall()
                                     .ghost()
                                     .accessibility_label(tr(keys::Q_OPS_CANCEL_FORWARD))

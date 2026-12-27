@@ -10,6 +10,7 @@
 //! pictures are drawn through `emoji_sprites`.
 #![deny(clippy::indexing_slicing)]
 
+use crate::ui::wide_button::WideButton as _;
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -679,6 +680,7 @@ impl OxiApp {
                 row.child(
                     Button::new("emoji-set-remove-custom")
                         .icon(gpui_kit::assets::IconName::Trash)
+                        .room(20., [8., 8., 8., 8.])
                         .ghost()
                         .xsmall()
                         .tooltip(tr(keys::BOX_REMOVE))

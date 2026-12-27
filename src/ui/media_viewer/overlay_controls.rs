@@ -2,6 +2,7 @@
 //! (the video controller is `controller.rs`).
 
 use super::*;
+use crate::ui::wide_button::WideButton as _;
 use oxi::lang::{keys, tr};
 
 impl OxiApp {
@@ -20,6 +21,7 @@ impl OxiApp {
             .child(
                 Button::new(("media-viewer-zoom-out", row_id))
                     .icon(IconName::Minus)
+                    .room(24., [4., 4., 4., 4.])
                     .small()
                     .tooltip(tr(keys::MEDIA_ZOOM_OUT))
                     .accessibility_label(tr(keys::MEDIA_ZOOM_OUT))
@@ -42,6 +44,7 @@ impl OxiApp {
             .child(
                 Button::new(("media-viewer-zoom-in", row_id))
                     .icon(IconName::Plus)
+                    .room(24., [4., 4., 4., 4.])
                     .small()
                     .tooltip(tr(keys::MEDIA_ZOOM_IN))
                     .accessibility_label(tr(keys::MEDIA_ZOOM_IN))

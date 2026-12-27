@@ -3,6 +3,7 @@
 use super::*;
 use crate::ui::send_confirm::{SendAsk, StickerPick};
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::{COMPOSER_INSET_X, WideButton as _};
 use oxi::lang::{keys, tr, tr_with};
 
 impl OxiApp {
@@ -159,6 +160,7 @@ impl OxiApp {
             replace_button,
             Button::new("cancel-edit")
                 .icon(gpui_kit::assets::IconName::X)
+                .room(24., [6., 8. + COMPOSER_INSET_X, 6., 6.])
                 .ghost()
                 .small()
                 .tooltip(tr(keys::Q_CHAT_CANCEL_EDITING))
@@ -651,6 +653,7 @@ impl OxiApp {
                 .child(
                     Button::new("composer-edit-replace-clear")
                         .icon(IconName::X)
+                        .room(20., [4., 8., 4., 4.])
                         .ghost()
                         .xsmall()
                         .tooltip(tr(keys::Q_CHAT_KEEP_THE_ORIGINAL_ATTACHMENT))
@@ -854,6 +857,7 @@ impl OxiApp {
             Some(self.reply_options_button(reply, cx).into_any_element()),
             Button::new("cancel-reply")
                 .icon(gpui_kit::assets::IconName::X)
+                .room(24., [6., 8. + COMPOSER_INSET_X, 6., 6.])
                 .ghost()
                 .small()
                 .tooltip(tr(keys::Q_CHAT_CANCEL_REPLY))

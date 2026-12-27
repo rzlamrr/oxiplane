@@ -22,6 +22,7 @@ use super::playlist_source::PlaylistSource;
 use super::pressable::PressableDiv;
 use super::*;
 use crate::ui::chrome::bars::BarLine;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::slider::{SliderEvent, SliderState};
@@ -600,6 +601,7 @@ impl OxiApp {
         let icon_button = |id: &'static str, icon: IconName, label: &'static str| {
             Button::new(id)
                 .icon(icon)
+                .room(24., [12., 2., 12., 2.])
                 .ghost()
                 .small()
                 .tooltip(label)

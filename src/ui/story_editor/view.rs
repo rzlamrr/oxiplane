@@ -8,6 +8,7 @@ use super::bars::{BAR_HEIGHT, menu_card};
 use super::canvas::{canvas_element, under_element};
 use super::{EnhanceLabel, Mode, Panel, Stage};
 use crate::ui::app::OxiApp;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
@@ -275,6 +276,7 @@ impl OxiApp {
                 div().absolute().left(px(16.)).bottom(px(MARGIN)).child(
                     Button::new("story-editor-keys")
                         .icon(gpui_kit::assets::IconName::Keyboard)
+                        .room(32., [8., 8., 8., 8.])
                         .custom(
                             ButtonCustomVariant::new(cx)
                                 .foreground(gpui_kit::white().opacity(0.7))

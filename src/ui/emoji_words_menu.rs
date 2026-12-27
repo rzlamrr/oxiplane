@@ -6,6 +6,7 @@
 //! off with a note on where to turn them back on.
 #![deny(clippy::indexing_slicing)]
 
+use crate::ui::wide_button::WideButton as _;
 use std::ops::Range;
 
 use super::actions::{EmojiWordBlock, EmojiWordSuggest, EmojiWordsOff};
@@ -272,6 +273,7 @@ impl OxiApp {
                 .child(
                     Button::new(("emoji-word-unblock", index as u64))
                         .icon(IconName::Close)
+                        .room(20., [2., 2., 2., 2.])
                         .xsmall()
                         .ghost()
                         .accessibility_label(tr_with(

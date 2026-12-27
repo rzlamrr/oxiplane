@@ -2,6 +2,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::app::OxiApp;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::*;
@@ -33,6 +34,7 @@ impl OxiApp {
                         } else {
                             IconName::Bell
                         })
+                        .room(32., [8., 12., 8., 8.])
                         .with_size(self.control_size())
                         .ghost()
                         .tooltip(label)

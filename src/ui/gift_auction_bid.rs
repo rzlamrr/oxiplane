@@ -10,6 +10,7 @@ use super::gift_market_state::{BidSliderUi, CustomBidUi, MarketBox};
 use super::gift_market_ui::BoxView;
 use super::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Input, InputState};
@@ -423,6 +424,7 @@ impl OxiApp {
                 .child(
                     Button::new("auction-bid-custom")
                         .icon(IconName::Plus)
+                        .room(24., [4., 4., 4., 4.])
                         .ghost()
                         .small()
                         .tooltip(tr(keys::AUCTION_BID_CUSTOM_TITLE))

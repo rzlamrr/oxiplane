@@ -519,3 +519,12 @@ Changed by the Oxiplane project in 2026 (`src/menu/dropdown_menu.rs`):
   so a menu button can fill the bar it stands in (`src/ui/wide_button.rs`).
 
 Re-apply when re-vendoring.
+
+## A dialog's close button fills its corner
+
+Changed by the Oxiplane project in 2026 (`src/dialog/dialog.rs`):
+
+- The close button reaches the dialog's top and end edges and 4 points past
+  its old square on the other two sides. Its icon stays in place.
+
+Re-apply when re-vendoring.

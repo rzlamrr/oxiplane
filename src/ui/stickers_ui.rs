@@ -5,6 +5,7 @@ use super::pressable::PressableDiv;
 use super::sticker_player::{HeadId, Part, panel_sticker_head};
 use super::*;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
@@ -199,6 +200,7 @@ impl OxiApp {
             }));
         let close = Button::new("sticker-suggestions-close")
             .icon(IconName::Close)
+            .room(20., [4., 4., 4., 2.])
             .xsmall()
             .ghost()
             .accessibility_label(tr(keys::Q_CHAT_STICKER_SUGGESTIONS_CLOSE))
@@ -769,6 +771,7 @@ impl OxiApp {
                             .child(
                                 Button::new("close-sticker-picker")
                                     .icon(gpui_kit::assets::IconName::X)
+                                    .room(24., [8., 12., 4., 2.])
                                     .ghost()
                                     .small()
                                     .tooltip(tr(keys::Q_MEDIA_CLOSE_STICKERS))

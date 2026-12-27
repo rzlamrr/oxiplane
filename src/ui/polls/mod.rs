@@ -7,6 +7,7 @@ use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::dialogs::poll::{PollOptionRow, PollPage, QuizLock};
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::date_picker::DatePicker;
@@ -816,6 +817,7 @@ impl OxiApp {
                 row = row.child(
                     Button::new(format!("poll-remove-option-{index}"))
                         .icon(gpui_kit::assets::IconName::X)
+                        .room(32., [4., 4., 4., 4.])
                         .ghost()
                         .accessibility_label(tr(keys::Q_MEDIA_REMOVE_OPTION))
                         .tooltip(tr(keys::Q_MEDIA_REMOVE_OPTION))

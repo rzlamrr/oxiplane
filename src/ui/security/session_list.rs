@@ -7,6 +7,7 @@ use super::*;
 use crate::ui::confirm_boxes::{Ask, confirm_box};
 use crate::ui::format_helpers::format_session_last_active;
 use crate::ui::settings_window::rows::{group, switch_row};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenu, PopupMenuItem};
 use oxi::privacy::{SESSION_TTL_DAYS, session_ttl_label};
@@ -146,6 +147,7 @@ impl OxiApp {
                 this.child(
                     Button::new(format!("terminate-session-{session_id}"))
                         .icon(IconName::X)
+                        .room(24., [8., 4., 8., 2.])
                         .ghost()
                         .small()
                         .tooltip(tr(keys::SESSIONS_TERMINATE))

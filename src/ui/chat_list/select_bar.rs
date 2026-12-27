@@ -5,6 +5,7 @@
 //! built from `chat_list.selected` on each render and holds no state.
 
 use super::*;
+use crate::ui::wide_button::room_slot;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use oxi::lang::{keys, tr, trn};
@@ -161,6 +162,7 @@ impl OxiApp {
             actions = actions.child(
                 Button::new(action.id())
                     .icon(action.icon(facts))
+                    .room(20., [4., 0., 4., 0.])
                     .ghost()
                     .xsmall()
                     .tooltip(action.label(facts))
@@ -175,6 +177,7 @@ impl OxiApp {
         let close_owner = owner.clone();
         let more = Button::new("select-more")
             .icon(IconName::Ellipsis)
+            .fill_room(20., [4., 1., 4., 1.])
             .ghost()
             .xsmall()
             .tooltip(tr(keys::PROFILE_ACTION_SHORT_MORE))
@@ -194,6 +197,7 @@ impl OxiApp {
                 }
                 menu
             })
+            .trigger_style(room_slot([4., 1., 4., 1.]))
             // Run after `Popover` restores pre-menu focus, so opening `select-more`
             // by mouse from outside the sidebar (e.g. `composer`) keeps that focus.
             .on_open_change(move |open, window, cx| {
@@ -233,6 +237,7 @@ impl OxiApp {
             .child(
                 Button::new("select-cancel")
                     .icon(IconName::X)
+                    .room(20., [4., 6., 4., 1.])
                     .ghost()
                     .xsmall()
                     .tooltip(tr(keys::Q_CHATLIST_EXIT_SELECTION))

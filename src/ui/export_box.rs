@@ -8,6 +8,7 @@ use super::app::OxiApp;
 use super::export_state::ExportBox;
 use super::folder_share::finish_dialog;
 use super::shell::{DialogKind, OxiShell};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
@@ -481,6 +482,7 @@ impl OxiApp {
             .child(
                 Button::new("chat-export-prev")
                     .icon(gpui_kit::assets::IconName::ChevronLeft)
+                    .room(32., [4., 8., 4., 4.])
                     .ghost()
                     .disabled(month <= EARLIEST)
                     .tooltip(tr(keys::Q_OPS_PREVIOUS_MONTH))
@@ -506,6 +508,7 @@ impl OxiApp {
             .child(
                 Button::new("chat-export-next")
                     .icon(gpui_kit::assets::IconName::ChevronRight)
+                    .room(32., [4., 4., 4., 8.])
                     .ghost()
                     .disabled(month >= current)
                     .tooltip(tr(keys::Q_OPS_NEXT_MONTH))

@@ -26,6 +26,7 @@ use crate::ui::composer_sends::SendOnce;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::media_panel::PanelTab;
 use crate::ui::shell::{DialogKind, OxiShell};
+use crate::ui::wide_button::WideButton as _;
 use crate::ui::window_actions::WindowActions;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -278,6 +279,7 @@ impl OxiApp {
         let toggle = Button::new("send-box-emoji")
             .debug_selector(|| "send-box-emoji".to_string())
             .icon(IconName::FaceSlightlySmiling)
+            .room(24., [4., 4., 4., 4.])
             .ghost()
             .small()
             .selected(shown)

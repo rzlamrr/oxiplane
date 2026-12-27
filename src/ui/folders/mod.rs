@@ -7,6 +7,7 @@ use super::*;
 use crate::ui::settings_window::rows::{group, switch_row};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -400,6 +401,7 @@ impl OxiApp {
             let icon_button = |id: String, icon: IconName, label: &'static str| {
                 Button::new(id)
                     .icon(icon)
+                    .room(24., [6., 2., 6., 2.])
                     .ghost()
                     .small()
                     .tooltip(label)
@@ -678,6 +680,7 @@ impl OxiApp {
                 row = row.child(
                     Button::new(("folder-icon", ix))
                         .icon(super::folder_glyphs::folder_glyph(name))
+                        .room(32., [2., 2., 2., 2.])
                         .ghost()
                         .selected(selected)
                         .tooltip(name)

@@ -11,6 +11,7 @@
 use super::layout::{MESSAGE_GAP, MOSAIC_WIDTH, TrayLayout, message_tiles};
 use crate::ui::app::OxiApp;
 use crate::ui::composer_sends::TrayItem;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{ContextMenuExt as _, DropdownMenu, PopupMenu, PopupMenuItem};
@@ -673,6 +674,7 @@ impl OxiApp {
                         Button::new(("send-card-file-quick-look", index as u64))
                             .debug_selector(move || format!("send-card-file-quick-look-{index}"))
                             .icon(IconName::Eye)
+                            .room(20., [8., 6., 8., 6.])
                             .ghost()
                             .xsmall()
                             .tooltip(tr(keys::Q_OPS_QUICK_LOOK))
@@ -685,6 +687,7 @@ impl OxiApp {
                 .child(
                     Button::new(("send-card-file-remove", index as u64))
                         .icon(IconName::X)
+                        .room(20., [8., 4., 8., 6.])
                         .ghost()
                         .xsmall()
                         .tooltip(tr(keys::BOX_REMOVE))

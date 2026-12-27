@@ -66,6 +66,7 @@ impl OxiApp {
             .child(
                 Button::new("action-bar-close")
                     .icon(gpui_kit::assets::IconName::X)
+                    .room(24., [8., 12., 8., 4.])
                     .ghost()
                     .small()
                     .tooltip(tr(keys::Q_CHAT_HIDE))

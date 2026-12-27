@@ -1,6 +1,7 @@
 //! The set box's ⋯ menu and the owned set's "+" cell (tdesktop
 //! `StickerSetBox::prepare` menu and `Inner::paintAddCell`).
 use super::*;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use oxi::lang::{keys, tr};
 use oxi::sticker_set_box::{AddEntry, STICKERS_BOT_LINK};
 
@@ -21,6 +22,7 @@ impl OxiApp {
         let owner = cx.entity().downgrade();
         Button::new("sticker-set-more")
             .icon(IconName::Ellipsis)
+            .fill_room(32., [4., 2., 4., 4.])
             .ghost()
             .tooltip(tr(keys::Q_MEDIA_MORE))
             .accessibility_label(tr(keys::Q_MEDIA_MORE))
@@ -116,6 +118,7 @@ impl OxiApp {
                 }
                 menu
             })
+            .trigger_style(room_slot([4., 2., 4., 4.]))
     }
 
     /// The round "+" cell after an owned set's stickers: a menu that adds

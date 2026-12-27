@@ -6,6 +6,7 @@
 use super::app::OxiApp;
 use super::pressable::PressableDiv;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -297,6 +298,7 @@ impl OxiApp {
                     card.child(
                         Button::new("suggestion-dismiss")
                             .icon(IconName::X)
+                            .room(24., [8., 12., 8., 4.])
                             .ghost()
                             .small()
                             .tooltip(tr(keys::Q_MISC_HIDE))

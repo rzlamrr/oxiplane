@@ -9,6 +9,7 @@ use super::pressable::PressableDiv;
 use super::selectable_text::CopyBreaks;
 use super::sticker_player::StickerView;
 use super::*;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::avatar::Avatar;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -814,6 +815,7 @@ fn pre_block(
                 .child(
                     Button::new(format!("{id}-copy"))
                         .icon(IconName::Copy)
+                        .room(20., [4., 4., 4., 4.])
                         .xsmall()
                         .ghost()
                         .tooltip(tr(keys::Q_MISC_COPY))

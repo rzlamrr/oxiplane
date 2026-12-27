@@ -9,6 +9,7 @@ use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use crate::ui::wallpaper::Wallpaper;
 use crate::ui::wallpaper_preview::PreviewSource;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::checkbox::Checkbox;
 use oxi::lang::{keys, tr, tr_with};
 use oxi::telegram::envelope::Background;
@@ -92,6 +93,7 @@ impl OxiApp {
                             div().absolute().top_0().right_0().child(
                                 Button::new(("appearance-tg-wallpaper-remove", id as u64))
                                     .icon(gpui_kit::assets::IconName::X)
+                                    .room(20., [0., 0., 6., 6.])
                                     .ghost()
                                     .xsmall()
                                     .tooltip(tr(keys::Q_PREFS_REMOVE_FROM_INSTALLED_WALLPAPERS))

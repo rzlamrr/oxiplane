@@ -9,6 +9,7 @@ use crate::ui::message_text::{message_rich_block, rich_text_line};
 use crate::ui::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -681,6 +682,7 @@ impl OxiApp {
                         row.child(
                             Button::new("translate-copy")
                                 .icon(IconName::Copy)
+                                .room(24., [4., 4., 4., 4.])
                                 .ghost()
                                 .small()
                                 .accessibility_label(tr(keys::Q_MISC_COPY_TRANSLATION))

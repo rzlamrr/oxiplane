@@ -7,6 +7,7 @@ use super::marked_link;
 use crate::ui::ai_compose_state::AiComposeView;
 use crate::ui::app::OxiApp;
 use crate::ui::message_text::rich_text_line;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -238,6 +239,7 @@ impl OxiApp {
                                     .ghost()
                                     .xsmall()
                                     .icon(icon)
+                                    .room(20., [10., 12., 4., 8.])
                                     .tooltip(label)
                                     .accessibility_label(label)
                                     .on_click(cx.listener(|this, _, _, cx| {
@@ -306,6 +308,7 @@ impl OxiApp {
                             .ghost()
                             .xsmall()
                             .icon(IconName::Copy)
+                            .room(20., [4., 12., 12., 8.])
                             .tooltip(tr(keys::SR_AI_COMPOSE_COPY_RESULT))
                             .accessibility_label(tr(keys::SR_AI_COMPOSE_COPY_RESULT))
                             .on_click(move |_, _, cx| {

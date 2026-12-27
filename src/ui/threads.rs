@@ -13,6 +13,7 @@ use crate::ui::chrome::bars::BarLine;
 use crate::ui::history_state::ScrollAim;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
@@ -477,6 +478,7 @@ impl OxiApp {
                 .child(
                     Button::new("thread-info-toggle")
                         .icon(gpui_kit::assets::IconName::Info)
+                        .room(32., [6., 12., 6., 4.])
                         .ghost()
                         .tooltip(tr(keys::Q_OPS_THREAD_INFO))
                         .accessibility_label(tr(keys::Q_OPS_THREAD_INFO))

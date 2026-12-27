@@ -14,6 +14,7 @@ use super::message_text::format_unix_date_time;
 use super::premium_ui::sticker_tile;
 use super::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -177,6 +178,7 @@ impl OxiApp {
         let link = state.gift.auction.as_ref().map(|info| info.link());
         let menu = Button::new("auction-menu")
             .icon(IconName::EllipsisVertical)
+            .fill_room(20., [4., 2., 4., 4.])
             .ghost()
             .xsmall()
             .accessibility_label(tr(keys::Q_MONEY_AUCTION_ACTIONS))
@@ -204,7 +206,8 @@ impl OxiApp {
                     );
                 }
                 menu
-            });
+            })
+            .trigger_style(room_slot([4., 2., 4., 4.]));
         Some(menu.into_any_element())
     }
 

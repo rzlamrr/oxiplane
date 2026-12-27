@@ -4,6 +4,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::super::app::OxiApp;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::Sizable;
 use gpui_kit::component::button::*;
@@ -23,6 +24,7 @@ pub(in crate::ui) fn qr_row_button(
     let label = tr(keys::GROUP_INVITE_CONTEXT_QR);
     Button::new(id)
         .icon(IconName::QrCode)
+        .room(24., [6., 8., 6., 8.])
         .ghost()
         .small()
         .tooltip(label)

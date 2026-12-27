@@ -6,6 +6,7 @@
 
 use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
@@ -211,6 +212,7 @@ impl OxiApp {
                 .child(
                     Button::new("admin-links-back")
                         .icon(gpui_kit::assets::IconName::ChevronLeft)
+                        .room(20., [4., 2., 2., 4.])
                         .ghost()
                         .xsmall()
                         .tooltip(tr(keys::Q_OPS_BACK))

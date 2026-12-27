@@ -3,6 +3,7 @@
 use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::checkbox::Checkbox;
 use oxi::clear_history::{DeleteChatTarget, Revoke};
 use oxi::lang::{keys, tr, tr_with};
@@ -468,8 +469,10 @@ impl OxiApp {
         // (`HistoryWidget::setupDirectMessageButton`). The two sides are as
         // wide, so the action stays centred.
         let direct = session.chat_direct_messages_chat(open).map(|direct| {
+            let y = (m.channel_bar - 32.).max(0.) / 2.;
             Button::new("channel-direct-messages")
                 .icon(gpui_kit::assets::IconName::MessagesSquare)
+                .room(32., [y, 8., y, 8.])
                 .ghost()
                 .tooltip(tr(keys::PROFILE_DIRECT_MESSAGES))
                 .accessibility_label(tr(keys::PROFILE_DIRECT_MESSAGES))

@@ -6,6 +6,7 @@
 
 use super::app::OxiApp;
 use super::chat_theme::{text_bright, text_muted};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
@@ -267,6 +268,7 @@ impl OxiApp {
                             .ghost()
                             .small()
                             .icon(gpui_kit::assets::IconName::Close)
+                            .room(24., [4., 4., 4., 4.])
                             .disabled(busy)
                             .tooltip(remove)
                             .accessibility_label(remove)

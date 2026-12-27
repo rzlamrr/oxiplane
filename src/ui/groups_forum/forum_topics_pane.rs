@@ -259,6 +259,7 @@ impl OxiApp {
                         this.child(
                             Button::new("forum-column-back")
                                 .icon(gpui_kit::assets::IconName::ChevronLeft)
+                                .room(32., [8., 4., 8., 12.])
                                 .ghost()
                                 .tooltip(tr(keys::Q_CHAT_BACK))
                                 .accessibility_label(tr(keys::Q_CHAT_BACK))
@@ -271,6 +272,7 @@ impl OxiApp {
                         this.child(
                             Button::new("forum-column-chats")
                                 .icon(gpui_kit::assets::IconName::ChevronLeft)
+                                .room(32., [8., 4., 8., 4.])
                                 .ghost()
                                 .tooltip(tr(keys::Q_PEOPLE_SHOW_CHATS))
                                 .accessibility_label(tr(keys::Q_PEOPLE_SHOW_CHATS))

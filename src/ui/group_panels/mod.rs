@@ -9,6 +9,7 @@ use super::profile_panels::{CopyAction, copy_menu};
 use super::*;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::ContextMenuExt as _;
@@ -481,6 +482,7 @@ impl OxiApp {
                             Button::new("info-panel-close")
                                 .accessibility_label(tr(keys::Q_PEOPLE_CLOSE_INFORMATION_PANEL))
                                 .icon(IconName::X)
+                                .room(32., [8., 12., 8., 8.])
                                 .ghost()
                                 .tooltip(tr(keys::Q_PEOPLE_CLOSE_PANEL))
                                 .on_click(cx.listener(|this, _, _, cx| {

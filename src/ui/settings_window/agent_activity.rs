@@ -13,6 +13,7 @@ use super::agent_access::empty_line;
 use super::rows::group;
 use crate::ui::agent_labels::{agent_label, now_unix, tool_label};
 use crate::ui::agent_state::{ACTIVITY_PAGE, active_account, visible_activity};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
@@ -458,6 +459,7 @@ impl OxiApp {
                 this.child(
                     Button::new(SharedString::from(format!("agent-activity-{index}-open")))
                         .icon(IconName::ArrowUpRight)
+                        .room(24., [2., 4., 2., 2.])
                         .ghost()
                         .small()
                         .accessibility_label(tr(keys::Q_AGENT_PAGE_OPEN))

@@ -9,6 +9,7 @@ use super::super::app::OxiApp;
 use super::super::pressable::PressableDiv;
 use super::super::shell::{DialogKind, OxiShell};
 use super::map::{MAP_COLLAPSED, MAP_HEIGHT};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -90,6 +91,7 @@ impl OxiApp {
                         .child(
                             Button::new("location-search-close")
                                 .icon(IconName::Close)
+                                .room(24., [6., 2., 6., 8.])
                                 .small()
                                 .ghost()
                                 .accessibility_label(tr(keys::Q_LOCATION_CLOSE_SEARCH))
@@ -119,6 +121,7 @@ impl OxiApp {
                         .child(
                             Button::new("location-search-open")
                                 .icon(IconName::Search)
+                                .room(24., [6., 2., 6., 8.])
                                 .small()
                                 .ghost()
                                 .accessibility_label(tr(keys::DLG_FILTER))

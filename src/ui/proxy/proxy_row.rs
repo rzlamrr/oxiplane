@@ -1,6 +1,7 @@
 //! The proxy list's rows (`parity:proxy-settings`, `parity:data-proxy-web`).
 
 use super::*;
+use crate::ui::wide_button::WideButton as _;
 use oxi::proxy_web::WebRowView;
 
 /// What the list row shows under the title: `SOCKS5 · available (ping:
@@ -60,6 +61,7 @@ impl OxiApp {
         let icon_button = |name: &'static str, icon, tip: &'static str| {
             Button::new(SharedString::from(format!("proxy-{name}-{id}")))
                 .icon(icon)
+                .room(20., [8., 4., 8., 4.])
                 .ghost()
                 .xsmall()
                 .tooltip(tip)

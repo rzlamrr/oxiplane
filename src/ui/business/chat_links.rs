@@ -5,6 +5,7 @@
 
 use super::{LinkEditDraft, LinkSave, View};
 use crate::ui::app::OxiApp;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Input, InputState, Textarea, TextareaState};
@@ -260,6 +261,7 @@ impl OxiApp {
             .child(
                 Button::new(("business-link-menu", index as u64))
                     .icon(IconName::EllipsisVertical)
+                    .fill_room(24., [6., 8., 6., 6.])
                     .ghost()
                     .small()
                     .accessibility_label(format!("{} options", link.name()))
@@ -298,7 +300,8 @@ impl OxiApp {
                                 cx.notify();
                             },
                         ))
-                    }),
+                    })
+                    .trigger_style(room_slot([6., 8., 6., 6.])),
             )
     }
 

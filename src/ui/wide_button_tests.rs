@@ -3,11 +3,14 @@
 use crate::ui::app::OxiApp;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::shell::OxiShell;
+use crate::ui::wide_button::WideButton as _;
+use gpui_kit::assets::IconName;
 use gpui_kit::component::Root;
+use gpui_kit::component::button::Button;
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{
-    AppContext as _, Bounds, Entity, Modifiers, Pixels, Point, TestAppContext, VisualTestContext,
-    point, px, size,
+    AppContext as _, Bounds, Context, Entity, IntoElement, Modifiers, ParentElement as _, Pixels,
+    Point, Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point, px, size,
 };
 use oxi::density::Density;
 use oxi::layout_style::LayoutStyle;
@@ -125,4 +128,70 @@ fn a_click_far_from_the_icon_still_counts(cx: &mut TestAppContext) {
         app.read_with(&ui.cx, |app, _| app.chat_search_is_open())
     };
     assert!(open(ui), "the search button's corner opens the search");
+}
+
+/// Two rows alike but for the room their button takes.
+struct TwoRows {
+    pressed: usize,
+}
+
+impl Render for TwoRows {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let button = |id: &'static str| Button::new(id).icon(IconName::X);
+        let row = |id: &'static str, button: Button| {
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .px_3()
+                .py_2()
+                .child(button)
+                .child(Button::new(id).label("next"))
+        };
+        div()
+            .size_full()
+            .child(row("next-plain", button("plain")))
+            .child(row(
+                "next-roomy",
+                button("roomy")
+                    .room(32., [8., 4., 8., 12.])
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.pressed += 1;
+                        cx.notify();
+                    })),
+            ))
+    }
+}
+
+#[gpui_kit::test]
+fn a_button_takes_its_room_and_moves_nothing(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
+    let slot_in = slot.clone();
+    let handle = cx.open_window(size(px(400.), px(200.)), move |window, cx| {
+        let view = cx.new(|_| TwoRows { pressed: 0 });
+        *slot_in.borrow_mut() = Some(view.clone());
+        Root::new(view, window, cx)
+    });
+    let view = slot.borrow().clone().expect("the rows");
+    let mut cx = VisualTestContext::from_window(handle.into(), cx);
+    cx.run_until_parked();
+    let mut bounds = |id: &'static str| {
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.find(id).bounds()
+        })
+    };
+    let (plain, roomy) = (bounds("plain"), bounds("roomy"));
+    let (next_plain, next_roomy) = (bounds("next-plain"), bounds("next-roomy"));
+    assert_eq!(plain.size, size(px(32.), px(32.)));
+    assert_eq!(roomy.size, size(px(48.), px(48.)));
+    assert_eq!(next_plain.left(), next_roomy.left(), "the neighbour stays");
+    assert_eq!(roomy.left(), px(0.), "out to the edge");
+    assert_eq!(roomy.right() + px(4.), next_roomy.left(), "half the gap");
+    // The rows are as tall as before: the second starts where the first ends.
+    assert_eq!(roomy.top(), px(48.));
+
+    cx.simulate_click(roomy.origin + point(px(1.), px(1.)), Modifiers::default());
+    view.read_with(&cx, |view, _| assert_eq!(view.pressed, 1));
 }

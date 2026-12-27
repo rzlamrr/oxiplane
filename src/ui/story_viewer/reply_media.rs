@@ -15,6 +15,7 @@ use crate::ui::recording::RecordMode;
 use crate::ui::recording_state::CaptureFor;
 use crate::ui::status_note::StatusNote;
 use crate::ui::stories_state::PanelKind;
+use crate::ui::wide_button::WideButton as _;
 use gpui_base::input::InputContent;
 use gpui_kit::assets::IconName;
 use oxi::lang::{keys, tr, tr_with};
@@ -159,6 +160,7 @@ impl OxiApp {
                         } else {
                             IconName::Mic
                         })
+                        .room(32., [4., 2., 4., 2.])
                         .ghost()
                         .tooltip(label)
                         .accessibility_label(label)
@@ -176,6 +178,7 @@ impl OxiApp {
             .child(
                 Button::new("story-reply-emoji")
                     .icon(IconName::FaceSlightlySmiling)
+                    .room(32., [4., 2., 4., 2.])
                     .ghost()
                     .selected(panel)
                     .tooltip(tr(keys::Q_MEDIA_EMOJI_STICKERS_AND_GIFS))

@@ -144,8 +144,18 @@ impl OxiApp {
 
     /// Back from a page to the chats.
     fn list_page_back_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let m = self.density();
+        let (above, field, below) = self.search_line();
+        let y = (field - m.icon_button).max(0.) / 2.;
+        // The main menu fills the gap where it leads the line.
+        let left = if self.folder_rail_active() {
+            m.sidebar_inset_x
+        } else {
+            0.
+        };
         Button::new("list-page-back")
             .icon(IconName::ArrowLeft)
+            .room(m.icon_button, [above + y, 4., below + y, left])
             .ghost()
             .with_size(self.control_size())
             .tooltip(tr(keys::Q_SETTINGS_BACK_TO_CHATS))

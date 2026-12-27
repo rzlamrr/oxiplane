@@ -9,6 +9,7 @@ use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -825,6 +826,7 @@ impl OxiApp {
             .child(
                 Button::new("forum-topic-info-toggle")
                     .icon(gpui_kit::assets::IconName::Info)
+                    .room(32., [8., 4., 8., 4.])
                     .ghost()
                     .tooltip(tr(keys::Q_PEOPLE_TOPIC_INFO))
                     .accessibility_label(tr(keys::Q_PEOPLE_TOPIC_INFO))

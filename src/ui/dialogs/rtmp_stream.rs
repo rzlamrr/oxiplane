@@ -16,7 +16,7 @@
 use super::super::app::OxiApp;
 use super::super::shell::{DialogKind, OxiShell};
 use super::super::status_note::StatusNote;
-use super::super::wide_button::{HEADER_CELL, WideButton, bar_cell_slot};
+use super::super::wide_button::{HEADER_CELL, WideButton, bar_cell_slot, room_slot};
 use super::group_call_create::server_error_toast;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants};
@@ -164,6 +164,7 @@ pub(crate) fn rtmp_info_rows(
                 .child(
                     Button::new(format!("{prefix}-rtmp-menu"))
                         .icon(IconName::EllipsisVertical)
+                        .fill_room(24., [6., 4., 3., 8.])
                         .ghost()
                         .small()
                         .accessibility_label(revoke_label)
@@ -172,7 +173,8 @@ pub(crate) fn rtmp_info_rows(
                             menu.item(PopupMenuItem::new(revoke_label).on_click(move |_, _, cx| {
                                 let _ = owner.update(cx, revoke);
                             }))
-                        }),
+                        })
+                        .trigger_style(room_slot([6., 4., 3., 8.])),
                 ),
         )
         .child(

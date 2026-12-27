@@ -3,6 +3,7 @@
 use super::*;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::scroll_load::{loading_row, watch_scroll};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::TestSupportExt;
 use oxi::lang::{keys, tr, tr_with};
 
@@ -499,6 +500,7 @@ impl OxiApp {
                         .child(
                             Button::new("story-page-close")
                                 .icon(gpui_kit::assets::IconName::X)
+                                .room(32., [12., 16., 6., 8.])
                                 .tooltip(tr(keys::CLOSE))
                                 .accessibility_label(tr(keys::CLOSE))
                                 .ghost()

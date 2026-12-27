@@ -10,6 +10,7 @@ use super::group_call_members_view::ROW_HEIGHT;
 use super::group_call_panel::*;
 use super::group_call_speaker::speaker_userpic;
 use super::group_call_state::CallBox;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants};
@@ -140,6 +141,7 @@ impl OxiApp {
             )
             .debug_selector(|| "group-call-menu".into())
             .icon(IconName::EllipsisVertical)
+            .fill_room(24., [10., 10., 8., 10.])
             .tooltip(tr(keys::PROFILE_ACTION_SHORT_MORE))
             .accessibility_label(tr(keys::PROFILE_ACTION_SHORT_MORE))
             .small()
@@ -235,6 +237,7 @@ impl OxiApp {
                 }
                 menu
             })
+            .trigger_style(room_slot([10., 10., 8., 10.]))
     }
 
     /// Leave / End confirmation box over the video chat window (tdesktop
@@ -516,12 +519,14 @@ impl OxiApp {
             .child(
                 Button::new(SharedString::from(format!("{row_id}-more")))
                     .icon(IconName::EllipsisVertical)
+                    .fill_room(20., [8., 4., 8., 4.])
                     .tooltip(tr(keys::PROFILE_ACTION_SHORT_MORE))
                     .accessibility_label(tr(keys::PROFILE_ACTION_SHORT_MORE))
                     .ghost()
                     .xsmall()
                     .text_color(crate::ui::app_theme::call_chrome::group_muted())
-                    .dropdown_menu(build),
+                    .dropdown_menu(build)
+                    .trigger_style(room_slot([8., 4., 8., 4.])),
             )
             .into_any_element()
     }

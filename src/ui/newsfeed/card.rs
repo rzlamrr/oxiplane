@@ -12,6 +12,7 @@ use super::media::{
     render_expanded_media_preview, truncate_expanded_post_with_entities,
 };
 use super::transition::{TransitionSample, lerp};
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
@@ -578,6 +579,7 @@ impl OxiApp {
                     .child(
                         Button::new(format!("newsfeed-copy-{}", message_id.0))
                             .icon(IconName::Link)
+                            .room(20., [4., 2., 2., 2.])
                             .xsmall()
                             .ghost()
                             .tooltip(tr(keys::CONTEXT_COPY_LINK))
@@ -717,6 +719,7 @@ impl OxiApp {
 
         Button::new(format!("newsfeed-card-menu-{}", message_id.0))
             .icon(IconName::Ellipsis)
+            .fill_room(20., [2., 2., 2., 2.])
             .xsmall()
             .ghost()
             .dropdown_menu(move |menu, _, _| {
@@ -814,6 +817,7 @@ impl OxiApp {
                     },
                 ))
             })
+            .trigger_style(room_slot([2., 2., 2., 2.]))
     }
 
     /// Inline Undo card matching tdesktop's `NewsHiddenCard`.

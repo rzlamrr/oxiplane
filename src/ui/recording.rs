@@ -8,6 +8,7 @@ use super::recording_leave::Question;
 use super::recording_state::CaptureFor;
 use super::*;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
@@ -714,6 +715,7 @@ impl OxiApp {
             row = row.child(match control {
                 RecordControl::Lock => Button::new("lock-record")
                     .icon(gpui_kit::assets::IconName::Lock)
+                    .room(32., [4., 2., 4., 2.])
                     .ghost()
                     .selected(self.recording.locked())
                     .tooltip(if self.recording.locked() {
@@ -734,6 +736,7 @@ impl OxiApp {
                         } else {
                             gpui_kit::assets::IconName::Pause
                         })
+                        .room(32., [4., 2., 4., 2.])
                         .ghost()
                         .tooltip(control.label(false))
                         .accessibility_label(control.label(false))
@@ -757,6 +760,7 @@ impl OxiApp {
                     .into_any_element(),
                 RecordControl::Discard => Button::new("cancel-record")
                     .icon(gpui_kit::assets::IconName::Trash)
+                    .room(32., [4., 2., 4., 2.])
                     .ghost()
                     .tooltip(control.label(false))
                     .accessibility_label(control.label(false))
