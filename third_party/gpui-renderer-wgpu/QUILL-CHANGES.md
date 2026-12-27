@@ -357,3 +357,12 @@ Changed by the Oxiplane project in 2026: `src/wgpu_atlas.rs` and
 `src/yuv_surfaces.rs` report the bytes of each texture upload to
 `gpui::profiler::note_texture_upload` (`docs/performance.md`).
 Each atlas texture holds a `gpui::profiler::LiveTexture`, which counts it.
+
+## Pipelines are made on workers
+
+Changed by the Oxiplane project in 2026
+(`docs/decisions/launch-graphics-workers.md`): `src/wgpu_renderer.rs` makes the
+second shader module and the pipelines on workers (`src/side_by_side.rs`), and
+the first draw waits for them. OpenGL and the browser still make them one after
+the other when the renderer is created. `scripts/test-side-by-side.sh` runs the
+unit tests.
