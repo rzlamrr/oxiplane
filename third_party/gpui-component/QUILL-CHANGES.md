@@ -542,3 +542,7 @@ Changed by the Quill project in 2026 (`src/input/input.rs`): with `focus_shown`
 the line of a field turns into the focus colour from the `border_color` the
 caller gave it, not always from the theme's `input`. A field without a line at
 rest then has none when the focus begins to show either.
+## A part outside a `Bubble`'s surface
+Changed by the Quill project in 2026 (`src/bubble.rs`): `Bubble::outside` takes
+one element drawn beside the bubble's surface and not clipped by it. Quill draws
+a bubble's tail there.

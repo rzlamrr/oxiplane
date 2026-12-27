@@ -442,7 +442,13 @@ impl OxiApp {
     /// Current message font size (Settings → Appearance → Message text
     /// size).
     pub(crate) fn msg_font(&self) -> Pixels {
-        px(self.appearance.font_size_px as f32)
+        px(self.bubble_sizes().font)
+    }
+
+    /// The style's sizes of a bubble at the chosen text size.
+    pub(crate) fn bubble_sizes(&self) -> oxi::style::BubbleSizes {
+        self.shape()
+            .bubble_sizes(f32::from(self.appearance.font_size_px))
     }
 
     /// Bubble look for history rows: font size + bubble/plain style.
@@ -450,8 +456,9 @@ impl OxiApp {
     /// Takes `&App` (not `&mut Context`) so callers can keep using `cx`
     /// afterwards.
     pub(crate) fn bubble_look(&self, cx: &App) -> BubbleLook {
+        let sizes = self.bubble_sizes();
         BubbleLook {
-            font: self.msg_font(),
+            font: px(sizes.font),
             plain: !self.appearance.bubbles,
             text: if self.appearance.bubbles {
                 Hsla::from(rgb(0xffffff))
@@ -459,13 +466,13 @@ impl OxiApp {
                 cx.theme().foreground
             },
             joined_above: false,
-            ends_run: true,
-            radius: super::oxi_look::bubble_radius(cx),
+            joined_below: false,
             out_fill: self
                 .chat_look(self.open_chat_id().map(|c| c.0), cx)
                 .outgoing,
             wide: self.chat_wide(),
             history: self.history.measure.get().width(),
+            sizes,
         }
     }
 

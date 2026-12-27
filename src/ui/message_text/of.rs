@@ -1,5 +1,6 @@
 //! Methods moved out of `message_text.rs` to keep files under 1000 lines.
 
+use super::footer::{META_GAP, META_ICON, TIME_MARK, TIME_MARK_GAP};
 use super::*;
 use crate::ui::oxi_look::{Mark, mark_width};
 
@@ -11,6 +12,7 @@ impl FooterMeta {
         signature: Option<String>,
     ) -> Self {
         Self {
+            size: oxi::style::BubbleSizes::built_in().time,
             date: message.date,
             delivery: DeliveryView::of(message.pending(), receipt),
             views,
@@ -24,6 +26,12 @@ impl FooterMeta {
             effect: None,
             forward_drag: None,
         }
+    }
+
+    /// The time line set at this size.
+    pub(in crate::ui) fn at_size(mut self, size: f32) -> Self {
+        self.size = size;
+        self
     }
 
     /// The footer of a message sent with an effect gets its badge.
@@ -86,32 +94,84 @@ impl FooterMeta {
         }
     }
 
-    /// Width the whole footer needs: `base` (time and receipt) plus the
-    /// extras that precede it.
-    pub(in crate::ui) fn reserve(&self, base: Pixels) -> Pixels {
-        let mut width = base;
-        if self.deleted {
-            width += mark_width(Mark::Deleted);
-        } else if self.imported {
-            width += px(44.);
-        } else if self.edited {
-            width += mark_width(Mark::Edited);
+    /// What the whole time line takes when drawn ([`message_footer_meta`]), at
+    /// the size `width` measures in.
+    pub(in crate::ui) fn drawn_width(&self, outgoing: bool, width: impl Fn(&str) -> f32) -> f32 {
+        let time = oxi::state::message_time_hhmm(self.date).unwrap_or_default();
+        let mut all = width(&time);
+        if outgoing {
+            all += TIME_MARK_GAP + TIME_MARK;
+        }
+        match self.mark_before_time() {
+            Some(mark) => all += f32::from(mark_width(mark)),
+            None if self.imported => all += width(tr(keys::IMPORTED)) + META_GAP,
+            None => {}
         }
         if self.pinned {
-            width += px(20.);
+            all += META_ICON + META_GAP;
+        }
+        if let Some(views) = self.views {
+            let count = super::super::statistics::format_view_count(views);
+            all += META_ICON + 2. + width(&count) + META_GAP;
+        }
+        if let Some(forwards) = self.forwards {
+            let count = super::super::statistics::format_view_count(forwards);
+            all += META_ICON + 2. + width(&count) + META_GAP;
+        }
+        all + self.effect_width()
+    }
+
+    /// The room the built-in styles leave for a time line with these parts,
+    /// whatever they measure.
+    pub(in crate::ui) fn usual_width(&self, outgoing: bool) -> f32 {
+        use oxi::clock_style::ClockStyle;
+        // The 12-hour clock's " AM" widens the time.
+        let mut all = match ClockStyle::current() {
+            ClockStyle::Hour24 => 46.,
+            ClockStyle::Hour12 => 66.,
+        };
+        if outgoing {
+            all += 16.;
+        }
+        match self.mark_before_time() {
+            Some(mark) => all += f32::from(mark_width(mark)),
+            None if self.imported => all += 44.,
+            None => {}
+        }
+        if oxi::oxi::options::current().show_message_seconds {
+            // ":07" of Oxi's seconds.
+            all += 18.;
+        }
+        if self.pinned {
+            all += 20.;
         }
         if self.views.is_some() {
-            width += px(48.);
+            all += 48.;
         }
         if self.forwards.is_some() {
-            width += px(48.);
+            all += 48.;
         }
-        if self.effect.is_some() {
-            // The cell and the footer's gap after it (tdesktop
-            // `countEffectMaxWidth`).
-            width += px(crate::ui::message_effect_badge::CELL + 8.0);
+        all + self.effect_width()
+    }
+
+    /// The effect's cell and the footer's gap after it (tdesktop
+    /// `countEffectMaxWidth`).
+    fn effect_width(&self) -> f32 {
+        match self.effect {
+            Some(_) => crate::ui::message_effect_badge::CELL + META_GAP,
+            None => 0.,
         }
-        width
+    }
+
+    /// The mark before the time: "deleted", "imported" or "edited".
+    fn mark_before_time(&self) -> Option<Mark> {
+        if self.deleted {
+            Some(Mark::Deleted)
+        } else if self.imported {
+            None
+        } else {
+            self.edited.then_some(Mark::Edited)
+        }
     }
 
     pub(super) fn plain(&self) -> bool {
@@ -171,6 +231,7 @@ mod tests {
     fn a_mirrored_footer_builds_no_hitboxes(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let meta = FooterMeta {
+            size: 12.,
             date: 1_790_000_000,
             delivery: DeliveryView::Incoming,
             views: None,
@@ -197,9 +258,10 @@ mod tests {
         }
     }
 
-    /// Width of the plain footer of an outgoing read message.
-    fn footer_width(cx: &mut TestAppContext) -> gpui_kit::Pixels {
-        let meta = FooterMeta {
+    /// The plain footer of an outgoing read message.
+    fn read_meta() -> FooterMeta {
+        FooterMeta {
+            size: 12.,
             date: 1_790_000_000,
             delivery: DeliveryView::Read,
             views: None,
@@ -212,7 +274,12 @@ mod tests {
             tooltip: None,
             effect: None,
             forward_drag: None,
-        };
+        }
+    }
+
+    /// Its width as drawn.
+    fn footer_width(cx: &mut TestAppContext) -> gpui_kit::Pixels {
+        let meta = read_meta();
         let window = cx.open_window(size(px(400.), px(100.)), |_, _| Row(meta));
         let mut vcx = VisualTestContext::from_window(window.into(), cx);
         vcx.update(|window, cx| window.render_frame(cx));
@@ -230,8 +297,18 @@ mod tests {
         for style in [ClockStyle::Hour24, ClockStyle::Hour12] {
             let _pin = style.pin();
             let width = footer_width(cx);
-            let reserve = crate::ui::synthetic::footer_reserve(true);
-            assert!(width <= reserve, "{style:?}: {width:?} over {reserve:?}");
+            let meta = read_meta();
+            let sizes = oxi::style::BubbleSizes::built_in();
+            let room = cx
+                .update(|cx| crate::ui::history::bubble_width::time_room(cx, &meta, true, &sizes));
+            assert!(width <= room, "{style:?}: {width:?} over {room:?}");
+            // The bases leave what they always did, also where more is drawn.
+            let usual = if style == ClockStyle::Hour24 {
+                62.
+            } else {
+                82.
+            };
+            assert_eq!(room, px(usual));
         }
     }
 }

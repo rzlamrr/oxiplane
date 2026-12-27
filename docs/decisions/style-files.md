@@ -172,11 +172,105 @@ colours.
 **A filled search field** has the foreground at 6 % and no line until it has the
 focus. High contrast keeps the line: a fill that faint is no edge there.
 
+## Messages and menus (step 4 and part of 7)
+
+**One home for a bubble's sizes.** The padding was known to the kit, to a constant
+for widths and to the media layout; the small corner stood in two files; the room for
+the time was a guess of 46 or 62. `BubbleSizes` (`src/style/bubble.rs`) holds them now,
+made once a frame from the table and the user's text size, and both what draws and what
+measures read it. A menu's are in `MenuSizes`.
+
+**Paddings count from the bubble's edge.** The kit draws a clear line of 1 around a
+bubble's content. `bubble.side_padding: 11` is 11 from the edge to the text, that line
+included, because the edge is what an author sees.
+
+**The text size setting and the file's size.** `message.text.size` is the size at the
+setting's 14; the setting scales it, its line height and the sender's name by as much.
+So a style of 13 is 18.6 at 20, and the setting always does something. Text is never
+under 12. The time and the text of a reply do not scale, as before. The line height is
+a number for that size and is drawn as a factor, so headings and lines of large emoji
+keep their proportion.
+
+**The room for the time is measured** once a file changes the size of the text or of the
+time: from the time's real width, with the icons beside it, and never less than the old
+number. Without such a value the old number is used exactly.
+
+**Corners.** `bubble.small_corner.where` is `always_below` in both bases: the lower
+corner on the sender's side is small in every bubble. `where_joined` makes it small only
+between two bubbles. Pictures that fill a bubble and albums take the bubble's corners
+from one function (`BubbleLook::corners`), and so does a theme's gradient once a file
+changes a corner or the tail.
+
+**The tail** stands outside the bubble, so it takes no part in the layout: rows are as
+high as before and nothing in it can be clicked. The corner over it is square, and it
+is painted from the bubble's own pixel edge, so there is no seam. It has the bubble's
+fill; under a gradient, the slice at its height.
+
+- The last thing in the bubble is a picture, inline buttons or a comments row: the tail
+  stands at the bubble's foot all the same. A picture that fills the bubble has the
+  square corner there, too.
+- Stickers, large emoji and round videos have no bubble and so no tail.
+- Selection, the highlight of a jump and the swipe to reply move or cover the row, and
+  the tail with it.
+- Posts in a channel form runs like any other messages.
+- With "Adaptive layout for wide screens" all bubbles hang on the left, and so do
+  the tails.
+- `message.side_margin` grows to the tail's width and 2. A sender's photo moves away
+  when the tail does not fit between the two.
+
+**Whether a bubble is the last of its run** is asked of the next row when a row is
+drawn, not kept: a new message would otherwise have to rebuild the one before it
+(`Joins`). A date ends a run, and so does every line without a bubble, for the bubbles
+on both sides: service lines, community notices and invitations to a call
+(`service_row::has_no_bubble`). With `always_below` the upper corner under such a line
+stays small, as it was.
+
+**Faults that stay in the built-in styles.** Without a style file nothing may look
+different, repairs included. These stay until a file changes a value they hang on:
+
+- The room for the time is a fixed number, so a long "edited" or "imported", a long
+  view count or a wide font can meet the text. It goes with `message.text.size` and
+  `message.time.text.size`.
+- A small picture leaves 24 beside its time, though the time's pill takes 32. It goes
+  with the same two values.
+- A theme's gradient has its small corners on the right, also where the wide layout
+  hangs the bubble on the left. It goes with the corners and the tail.
+
+**Without bubbles** ("Message bubbles" off) no padding applies, and the time keeps the
+base's place whatever a file writes.
+
+**Beside a picture.** Captions, reactions and buttons under a picture that fills its
+bubble stand 8 from its side in the bases, not 13. They keep that until a file changes
+`bubble.side_padding`, and then line up with other text.
+
+**The time under an album** stands at the bubble's very edge in the bases. In a bubble
+whose padding or corner a file changes it stands where it does under text, or a round
+corner would cut into it.
+
+**Menus.** The message menu shares its surface and rows with the menus of chats,
+folders, stories, the archive, communities, playlists, top people and links, and with
+all their submenus. They follow the same values; a second path would have been a copy.
+The emoji and mention lists over the message field only follow `menu.corner`. The
+reaction strip over the message menu and the column of reactions beside a bubble have
+corners of their own and follow none. The kit's own popovers, drop-downs, dialogs and tooltips stay.
+
+**`menu.row.icon.left` and `menu.row.text.left` count from the menu's edge**, not from
+the row's, so they stay where they are when the rows get a side padding.
+
+**What the rules hold.** A line is at least 1.2 times its text and its time; paddings
+keep the text inside the curve of a corner written as a number or `round`, for `round`
+at the largest text size setting. `auto` is the theme's corner, which the rules do not
+know. A menu's row is as high as its text, and
+its text stands beside the icon.
+
+**Reload.** The history of each window and the open list of pinned messages measure
+their rows again around the row at the top.
+
 ## Left out
 
 - A setting, import and a picker (step 6). Until then names may change.
-- Values for messages, menus and dialogs, and named choices for their
-  shapes (steps 4 to 8).
+- Values for the message field, the header, dialogs and tooltips, bubble shadows and
+  the way menus open (steps 5, 7 and 8).
 - Icons and fonts inside style files. A font will be named, not shipped; the note
   "font not installed" is ready for it.
 - A file watcher on Windows and macOS.

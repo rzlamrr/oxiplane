@@ -9,7 +9,6 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::app::OxiApp;
-use super::synthetic::JOINED_RADIUS;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::InputState;
@@ -117,35 +116,6 @@ pub(in crate::ui) fn bubble_radius(cx: &App) -> Pixels {
         .get()
         .bubble_radius
         .map_or_else(|| cx.theme().radius_2xl(), |radius| px(f32::from(radius)))
-}
-
-/// A bubble's four corners. On the side facing the sender's avatar the
-/// bottom corner is small (the tail of a run's last bubble, the join of the
-/// others) and so is the top corner when the bubble continues the one above.
-pub(in crate::ui) fn bubble_corners(
-    right: bool,
-    joined_above: bool,
-    ends_run: bool,
-    large: Pixels,
-) -> Corners<Pixels> {
-    let small = px(JOINED_RADIUS).min(large);
-    let top = if joined_above { small } else { large };
-    let bottom = if small_bottom(ends_run) { small } else { large };
-    if right {
-        Corners {
-            top_left: large,
-            top_right: top,
-            bottom_right: bottom,
-            bottom_left: large,
-        }
-    } else {
-        Corners {
-            top_left: top,
-            top_right: large,
-            bottom_right: large,
-            bottom_left: bottom,
-        }
-    }
 }
 
 /// Whether the bottom corner at the sender's side is small: always, but for

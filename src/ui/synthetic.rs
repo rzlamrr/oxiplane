@@ -1,9 +1,13 @@
 #![deny(clippy::indexing_slicing)]
+use super::bubble_theme::TailFill;
 use super::chat_theme::*;
+use super::message_media::MediaCorners;
+use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::message_scroller::{MessageScroller, MessageScrollerState};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use oxi::lang::{keys, tr};
+use oxi::style::{SmallCorners, TailSize};
 use std::time::Duration;
 #[derive(Clone)]
 pub enum SyntheticKind {
@@ -167,10 +171,8 @@ pub(crate) struct BubbleLook {
     /// (Telegram Desktop's grouping): its top corner on the avatar side is
     /// small.
     pub joined_above: bool,
-    /// The last bubble of its sender's run: the one with the tail.
-    pub ends_run: bool,
-    /// Radius of the bubble's free corners.
-    pub radius: Pixels,
+    /// The next bubble continues this one: it has no tail.
+    pub joined_below: bool,
     /// The chat's emoji theme: fill of outgoing bubbles.
     pub out_fill: Option<super::bubble_theme::OutgoingFill>,
     /// "Adaptive layout for wide screens" is in effect (`chat_wide`):
@@ -179,6 +181,8 @@ pub(crate) struct BubbleLook {
     /// The history's width at the last paint: a narrow history narrows
     /// the bubbles (`bubble_width::BubbleRoom`).
     pub history: oxi::bubble_layout::HistoryWidth,
+    /// The bubble's paddings, corners, line height and time.
+    pub sizes: oxi::style::BubbleSizes,
 }
 
 impl BubbleLook {
@@ -196,11 +200,65 @@ impl BubbleLook {
     }
 }
 
-/// Radius of a corner that joins a neighbouring bubble or carries the
-/// bubble's tail (tdesktop `bubbleRadiusSmall`).
-pub(in crate::ui) const JOINED_RADIUS: f32 = 5.0;
-
 impl BubbleLook {
+    /// The bubble's corners. On the side it hangs on they are small where the
+    /// style says (`bubble.small_corner.where`), and the lower one is square
+    /// under a tail. The bubble, its gradient and the pictures in it all take
+    /// these.
+    pub(crate) fn corners(&self, right: bool, cx: &App) -> Corners<Pixels> {
+        // Oxi's bubble radius stands in for the theme's; a style file that
+        // sets its own corners still wins.
+        let theme = super::oxi_look::bubble_radius(cx).into();
+        let big = px(self.sizes.corner_in(theme));
+        let small = px(self.sizes.small_corner_in(theme)).min(big);
+        let pick = |on: bool| if on { small } else { big };
+        let above = pick(self.joined_above);
+        // With Oxi's "remove the tail" the last bubble of a run keeps all
+        // its corners round and draws no tail.
+        let below = match self.tail() {
+            Some(_) => px(0.),
+            None if !super::oxi_look::small_bottom(!self.joined_below) => big,
+            None => pick(match self.sizes.small_corners {
+                SmallCorners::AlwaysBelow => true,
+                SmallCorners::WhereJoined => self.joined_below,
+            }),
+        };
+        let side = |on: bool, corner: Pixels| if on { corner } else { big };
+        Corners {
+            top_left: side(!right, above),
+            top_right: side(right, above),
+            bottom_right: side(right, below),
+            bottom_left: side(!right, below),
+        }
+    }
+
+    /// The corners of the gradient a theme lays over the bubble's fill.
+    pub(in crate::ui) fn gradient_corners(&self, right: bool, cx: &App) -> Corners<Pixels> {
+        self.corners(right || !self.sizes.gradient_follows_corners(), cx)
+    }
+
+    /// The corners of media that stands without a bubble: the bubble's, small
+    /// where it joins one. It has no tail.
+    pub(in crate::ui) fn bare_corners(&self, right: bool, cx: &App) -> MediaCorners {
+        let joins_below = match self.sizes.small_corners {
+            SmallCorners::AlwaysBelow => false,
+            SmallCorners::WhereJoined => self.joined_below,
+        };
+        MediaCorners::bare(
+            px(self.sizes.corner_in(cx.theme().radius_2xl().into())),
+            right,
+            self.joined_above,
+            joins_below,
+        )
+    }
+
+    /// The tail of this bubble, where it has one: the last of its run.
+    pub(crate) fn tail(&self) -> Option<TailSize> {
+        self.sizes
+            .tail
+            .filter(|_| !self.plain && !self.joined_below && super::oxi_look::small_bottom(true))
+    }
+
     /// Pre-login synthetic placeholder: today's fixed look.
     pub(crate) fn demo() -> Self {
         Self {
@@ -208,29 +266,13 @@ impl BubbleLook {
             plain: false,
             text: Hsla::from(rgb(0xffffff)),
             joined_above: false,
-            ends_run: true,
-            radius: px(15.),
+            joined_below: false,
             out_fill: None,
             wide: false,
             history: oxi::bubble_layout::HistoryWidth::WIDE,
+            sizes: oxi::style::BubbleSizes::built_in(),
         }
     }
-}
-
-/// The bubble's corners ([`super::oxi_look::bubble_corners`]).
-fn bubble_corners(
-    content: component::bubble::BubbleContent,
-    corners: Corners<Pixels>,
-    plain: bool,
-) -> component::bubble::BubbleContent {
-    if plain {
-        return content;
-    }
-    content
-        .rounded_tl(corners.top_left)
-        .rounded_tr(corners.top_right)
-        .rounded_br(corners.bottom_right)
-        .rounded_bl(corners.bottom_left)
 }
 
 fn row(
@@ -268,10 +310,10 @@ impl Render for SyntheticChat {
                 MessageScroller::new(
                     "synthetic-history",
                     self.scroller.clone(),
-                    move |ix, _, _| {
+                    move |ix, _, cx| {
                         rows.get(ix)
                             .cloned()
-                            .map(message_bubble)
+                            .map(|row| message_bubble(row, cx))
                             .unwrap_or_else(|| div().into_any_element())
                     },
                 )
@@ -337,6 +379,8 @@ pub(crate) struct MessageChrome {
 const MEDIA_PILL_INSET: f32 = 10.;
 /// The time pill's padding beside the time (`px_1p5`).
 const MEDIA_PILL_PAD_X: f32 = 6.;
+/// What the pill needs of the picture's width beside the time in it.
+pub(in crate::ui) const MEDIA_PILL_CHROME: f32 = 2. * (MEDIA_PILL_INSET + MEDIA_PILL_PAD_X);
 
 /// The time on a picture: a dark pill in the bottom-right corner of the
 /// nearest positioned parent (the bubble, or a bubble-less media block).
@@ -369,23 +413,6 @@ pub(crate) fn media_footer_pill(
     }
 }
 
-/// Width the time/receipt footer needs inside a bubble (`21:44 ✓✓` at
-/// `text_xs` plus breathing room). Outgoing rows carry delivery marks; the
-/// 12-hour clock's ` AM` widens the time (as `send_effects::preview`'s).
-pub(crate) fn footer_reserve(outgoing: bool) -> Pixels {
-    let time = match oxi::clock_style::ClockStyle::current() {
-        oxi::clock_style::ClockStyle::Hour24 => px(0.),
-        oxi::clock_style::ClockStyle::Hour12 => px(20.),
-    };
-    // ":07" of Oxi's seconds.
-    let seconds = if oxi::oxi::options::current().show_message_seconds {
-        px(18.)
-    } else {
-        px(0.)
-    };
-    time + seconds + if outgoing { px(62.) } else { px(46.) }
-}
-
 pub(crate) fn session_bubble_quoted(
     chat: oxi::ids::ChatId,
     id: u64,
@@ -395,6 +422,7 @@ pub(crate) fn session_bubble_quoted(
     extra: Option<AnyElement>,
     quote: Option<AnyElement>,
     look: BubbleLook,
+    cx: &App,
 ) -> AnyElement {
     message_bubble_with_quote(
         row(
@@ -410,6 +438,7 @@ pub(crate) fn session_bubble_quoted(
         None,
         chrome,
         look,
+        cx,
     )
 }
 
@@ -422,6 +451,7 @@ pub(crate) fn session_bubble_rich(
     extra: Option<AnyElement>,
     quote: Option<AnyElement>,
     look: BubbleLook,
+    cx: &App,
 ) -> AnyElement {
     message_bubble_with_quote(
         row(
@@ -437,15 +467,16 @@ pub(crate) fn session_bubble_rich(
         Some(body),
         chrome,
         look,
+        cx,
     )
 }
 
-fn message_bubble(row: SyntheticRow) -> AnyElement {
+fn message_bubble(row: SyntheticRow, cx: &App) -> AnyElement {
     let chrome = MessageChrome {
         sender: Some(row.sender.clone()),
         ..Default::default()
     };
-    message_bubble_with_quote(row, None, None, None, chrome, BubbleLook::demo())
+    message_bubble_with_quote(row, None, None, None, chrome, BubbleLook::demo(), cx)
 }
 
 fn message_bubble_with_quote(
@@ -455,6 +486,7 @@ fn message_bubble_with_quote(
     body_el: Option<AnyElement>,
     chrome: MessageChrome,
     look: BubbleLook,
+    cx: &App,
 ) -> AnyElement {
     let image_h = match row.kind {
         SyntheticKind::ImageLoading(_) => px(40.),
@@ -483,8 +515,7 @@ fn message_bubble_with_quote(
         max_width,
     } = chrome;
     let has_sender_status = sender_status.is_some();
-    let room =
-        super::history::bubble_width::BubbleRoom::new(look.history, avatar.is_some(), look.plain);
+    let room = super::history::bubble_width::BubbleRoom::of(&look, avatar.is_some());
     // tdesktop `Element::hasRightLayout`: the wide layout keeps outgoing
     // messages on the left, tail and all; only their colors differ.
     let right = oxi::chat_wide::has_right_layout(row.outgoing, look.wide);
@@ -501,14 +532,25 @@ fn message_bubble_with_quote(
     // Settings → Appearance: font size + bubble/plain style ride on top —
     // `look.text` overrides the text color; plain mode renders the kit
     // `Ghost` variant (no surface, padding, or border).
-    let corners =
-        super::oxi_look::bubble_corners(right, look.joined_above, look.ends_run, look.radius);
     // A theme with several outgoing colors: the bubble shows its slice of
     // the gradient laid over the message area.
-    let gradient = look
+    let corners = look.corners(right, cx);
+    let tail = look.tail().filter(|_| !bubbleless);
+    let gradient_fill = look
         .out_fill
-        .filter(|_| row.outgoing && !look.plain && !bubbleless)
-        .and_then(|fill| super::bubble_theme::gradient_layer(fill, corners));
+        .filter(|fill| row.outgoing && !look.plain && !bubbleless && fill.is_gradient());
+    // The kit's line around the surface shows the fill's mean, and a
+    // gradient ends inside it. Beside a tail the two would not meet, so the
+    // line becomes padding there.
+    let line = match (tail, gradient_fill) {
+        (Some(_), Some(_)) => px(1.),
+        _ => px(0.),
+    };
+    let (pad_x, pad_y) = look.sizes.padding();
+    let beside_picture = px(look.sizes.beside_picture());
+    let gradient = gradient_fill.and_then(|fill| {
+        super::bubble_theme::gradient_layer(fill, look.gradient_corners(right, cx))
+    });
     let bubble_content = component::bubble::BubbleContent::new()
         .relative()
         .children(gradient)
@@ -535,7 +577,15 @@ fn message_bubble_with_quote(
             Hsla::from(text_bright())
         })
         .when(rtl, |this| this.text_right())
-        .map(|this| bubble_corners(this, corners, look.plain))
+        .when(!look.plain, |this| {
+            this.rounded_tl(corners.top_left)
+                .rounded_tr(corners.top_right)
+                .rounded_br(corners.bottom_right)
+                .rounded_bl(corners.bottom_left)
+                .px(px(pad_x) + line)
+                .py(px(pad_y) + line)
+                .when(line > px(0.), |this| this.border_0())
+        })
         // Telegram Desktop names a group sender inside the bubble, on its
         // first line, in the sender's color. Bubble-less rows (stickers,
         // round videos, big emoji) keep the name above instead.
@@ -543,12 +593,13 @@ fn message_bubble_with_quote(
             this.child(
                 div()
                     .id("sender")
+                    .test_support()
                     .role(Role::Label)
                     .aria_label(sender.clone())
-                    .when(media_led, |this| this.px_2().pt_1())
+                    .when(media_led, |this| this.px(beside_picture).pt_1())
                     .pb_0p5()
-                    .text_size(look.font * 0.93)
-                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_size(px(look.sizes.name.size))
+                    .font_weight(FontWeight(look.sizes.name.weight))
                     .when_some(sender_color, |this, color| this.text_color(color))
                     .when_some(sender_status, |this, status| {
                         // The status sits right after the name, which
@@ -598,38 +649,65 @@ fn message_bubble_with_quote(
         // a narrow history (`BubbleRoom`). A wide monospace block lifts it
         // (`monospaceMaxWidth`); the kit bubble's 80% share caps that one.
         .max_w(max_width.unwrap_or(px(room.outer() as f32)))
-        .line_height(relative(1.4))
-        .when(media_led && !look.plain, |this| this.p_0())
+        .line_height(relative(look.sizes.line))
+        .when(media_led && !look.plain, |this| this.p(line))
         .when_some(media_width, |this, width| {
             this.w(super::message_media::bubble_outer_width(
                 width,
                 media_led,
                 look.plain || bubbleless,
+                &look.sizes,
             ))
         })
         .map(|this| match footer {
             Some(footer) if footer_overlay => this.child(media_footer_pill(footer, footer_rebuild)),
             Some(footer) if footer_inline => {
-                this.child(div().absolute().right(px(12.)).bottom(px(7.)).child(footer))
+                let (right, bottom) = look.sizes.time_place(look.plain);
+                this.child(
+                    div()
+                        .id("time-place")
+                        .test_support()
+                        .absolute()
+                        .right(px(right) + line)
+                        .bottom(px(bottom) + line)
+                        .child(footer),
+                )
             }
-            Some(footer) => this.child(
-                div()
-                    .flex()
-                    .justify_end()
-                    .mt_0p5()
-                    // Under a picture the bubble has no padding of its own:
-                    // the line keeps in from the edge as the caption does.
-                    .when(media_led && !look.plain, |line| line.px_2().pb_1())
-                    .child(footer),
-            ),
+            Some(footer) => {
+                let (right, bottom) = match media_led {
+                    true => look.sizes.time_place_under_picture(look.plain),
+                    false => (0., 0.),
+                };
+                this.child(
+                    div()
+                        .flex()
+                        .justify_end()
+                        .mt_0p5()
+                        .pr(px(right))
+                        .pb(px(bottom))
+                        .child(footer),
+                )
+            }
             None => this,
         })
         .when_some(bottom_bar, |this, bar| {
-            this.child(div().when(media_led, |bar| bar.px_2()).child(bar))
+            this.child(
+                div()
+                    .when(media_led, |bar| bar.px(beside_picture))
+                    .child(bar),
+            )
         });
     let mut bubble = component::bubble::Bubble::new()
         .alignment(alignment)
         .content(bubble_content);
+    if let Some(tail) = tail {
+        let fill = match (gradient_fill, row.outgoing) {
+            (Some(fill), _) => TailFill::Slice(fill),
+            (None, true) => TailFill::Plain(look.outgoing_fill().into()),
+            (None, false) => TailFill::Plain(bg_bubble_incoming().into()),
+        };
+        bubble = bubble.outside(super::bubble_theme::tail(row.id, tail, right, fill));
+    }
     // Hover-revealed actions anchored just outside the bubble's side edge
     // (right of incoming, left of outgoing), so they never cover its text
     // or time. The kit's reaction region is the bubble-anchored slot that
@@ -670,7 +748,7 @@ fn message_bubble_with_quote(
                     .id("sender")
                     .role(Role::Label)
                     .aria_label(sender.clone())
-                    .font_weight(FontWeight::SEMIBOLD)
+                    .font_weight(FontWeight(look.sizes.name.weight))
                     .when_some(sender_color, |this, color| this.text_color(color))
                     .child(sender)
                     .into_any_element(),
@@ -684,13 +762,16 @@ fn message_bubble_with_quote(
             component::message::MessageAvatar::new()
                 .bg(gpui_kit::transparent_black())
                 .rounded(px(0.))
+                // A tail fits between the photo and the bubble.
+                .mr(px(look.sizes.beyond_photo_gap()))
                 .child(avatar),
         );
     }
     div()
         .id(("row", row.id))
+        .test_support()
         .w_full()
-        .py_0p5()
+        .py(px(look.sizes.row_padding))
         .child(message)
         .into_any_element()
 }

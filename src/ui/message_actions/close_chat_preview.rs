@@ -1,8 +1,9 @@
 //! Methods moved out of `message_actions.rs` to keep files under 1000 lines.
 
 use super::*;
+use crate::ui::context_menu_keys::MenuItemShape as _;
 use crate::ui::menu_aim::MenuAimRow as _;
-use crate::ui::menu_surface::MenuRowCorners as _;
+
 use crate::ui::status_note::StatusNote;
 use crate::ui::wide_button::WideButton as _;
 use oxi::go_to_message::{GoToTarget, MessageListContext, go_to_message_offered, go_to_target};
@@ -267,14 +268,8 @@ impl OxiApp {
                     div()
                         .id($id)
                         .test_support()
-                        .flex()
-                        .items_center()
-                        .gap_3()
-                        .px_3()
-                        .py_1p5()
-                        .menu_row_corners(&self.frame.menu.items, $cx)
+                        .menu_item(&self.frame.menu.items, $cx)
                         .cursor_pointer()
-                        .text_sm()
                         .text_color(text_menu())
                         .menu_hover(row_hover, &self.frame.menu.items, $cx)
                         .menu_key_target(row_key($order), &self.frame.menu.items, $cx)
@@ -296,14 +291,8 @@ impl OxiApp {
                     div()
                         .id($id)
                         .test_support()
-                        .flex()
-                        .items_center()
-                        .gap_3()
-                        .px_3()
-                        .py_1p5()
-                        .menu_row_corners(&self.frame.menu.items, $cx)
+                        .menu_item(&self.frame.menu.items, $cx)
                         .cursor_pointer()
-                        .text_sm()
                         .text_color(text_menu())
                         .menu_hover(row_hover, &self.frame.menu.items, $cx)
                         .menu_key_target(row_key($order), &self.frame.menu.items, $cx)

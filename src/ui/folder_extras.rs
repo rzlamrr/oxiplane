@@ -234,9 +234,7 @@ impl OxiApp {
             .flex()
             .flex_col()
             .min_w(px(200.))
-            .px_1()
-            .py_1()
-            .menu_surface(self.look(), cx)
+            .menu_panel(self.menu_look(), cx)
             .children(rows);
         DismissLayer::menu(
             "folder-tab-menu-overlay",

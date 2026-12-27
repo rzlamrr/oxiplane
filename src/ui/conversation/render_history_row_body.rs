@@ -4,6 +4,7 @@ use super::*;
 use crate::ui::status_note::StatusNote;
 use oxi::connect::ConnectSendError;
 use oxi::lang::{keys, tr};
+use oxi::style::SmallCorners;
 
 impl OxiApp {
     pub(in crate::ui) fn history_row_seek_bar(
@@ -21,6 +22,7 @@ impl OxiApp {
     pub(in crate::ui) fn render_history_row_body(
         &self,
         row: &HistoryRow,
+        joins: crate::ui::history_row::Joins,
         corner: crate::ui::history::CornerActions,
         can_preview: bool,
         cx: &mut Context<Self>,
@@ -34,17 +36,25 @@ impl OxiApp {
         let files = session.map_or(&no_files, |s| &s.media.files);
         let downloading = session.map_or(&no_ids, |s| &s.media.downloads);
         // Settings → Appearance: font size + bubble/plain style.
-        let look = self.bubble_look(cx);
+        let look = BubbleLook {
+            joined_below: joins.below,
+            ..self.bubble_look(cx)
+        };
+        // Where the lower corner is always small, the upper one keeps the rule
+        // it had there: `base`.
+        let joined_above = |base: bool| match look.sizes.small_corners {
+            SmallCorners::AlwaysBelow => base,
+            SmallCorners::WhereJoined => joins.above,
+        };
         match row {
             HistoryRow::Album {
                 album_id,
                 messages,
                 chrome,
-                spot,
                 ..
             } => {
                 let look = BubbleLook {
-                    ends_run: !spot.next_same_sender,
+                    joined_above: joined_above(false),
                     ..look
                 };
                 for message in messages {
@@ -71,7 +81,7 @@ impl OxiApp {
                         chrome.reply_header.clone(),
                         chrome.forward_header.clone(),
                         chrome.via_bot.clone(),
-                        first.is_outgoing && !look.plain,
+                        &look,
                         session,
                         files,
                         &shared.media_roots,
@@ -189,11 +199,8 @@ impl OxiApp {
                 // A widget fills its bubble edge to edge, inside the
                 // border, as wide as the bubble gets (Telegram Desktop
                 // `HtmlWidget::countCurrentSize`).
-                let room = crate::ui::history::bubble_width::BubbleRoom::new(
-                    look.history,
-                    avatar.is_some(),
-                    look.plain,
-                );
+                let room =
+                    crate::ui::history::bubble_width::BubbleRoom::of(&look, avatar.is_some());
                 let led = chrome.reply_header.is_none()
                     && chrome.forward_header.is_none()
                     && chrome.via_bot.is_none();
@@ -258,8 +265,7 @@ impl OxiApp {
                     // Settings → Appearance: font size + bubble/plain style;
                     // grouping from the neighbouring rows.
                     BubbleLook {
-                        joined_above: inputs.joined_above,
-                        ends_run: !inputs.spot.next_same_sender,
+                        joined_above: joined_above(inputs.joined_above),
                         ..look
                     },
                     corner,

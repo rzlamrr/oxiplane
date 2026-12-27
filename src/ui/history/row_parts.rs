@@ -13,16 +13,25 @@ pub(in crate::ui) fn row_header(
     reply_header: Option<oxi::state::ReplyHeader>,
     forward_header: Option<oxi::state::ForwardHeader>,
     via_bot: Option<String>,
-    on_fill: bool,
+    look: &BubbleLook,
     session: Option<&Session>,
     files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
     cx: &mut Context<OxiApp>,
 ) -> Option<AnyElement> {
+    let on_fill = message.is_outgoing && !look.plain;
     let quote = reply_header.map(|header| {
         let thumb = OxiApp::reply_thumb_path(&header, files, media_roots);
         let pattern = OxiApp::reply_pattern_path(&header, session, files, media_roots);
-        reply_header_strip(message.id, header, thumb, pattern, on_fill, cx)
+        reply_header_strip(
+            message.id,
+            header,
+            thumb,
+            pattern,
+            on_fill,
+            &look.sizes.reply,
+            cx,
+        )
     });
     let has_forward = forward_header.is_some();
     let forward_strip = forward_header.map(|header| {
@@ -70,6 +79,7 @@ pub(super) fn row_footer_meta(
     session: Option<&Session>,
     files: &oxi::state::FileMap,
     media_roots: &[PathBuf],
+    sizes: &oxi::style::BubbleSizes,
 ) -> FooterMeta {
     let views = message
         .interaction_info
@@ -88,6 +98,7 @@ pub(super) fn row_footer_meta(
         .filter(|&count| count > 0 && oxi::oxi::display::current().forward_counts);
     FooterMeta::of(message, receipt, views, signature)
         .with_forwards(forwards)
+        .at_size(sizes.time)
         .with_effect(super::super::message_effect_badge::footer_effect(
             message,
             session,

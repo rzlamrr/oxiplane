@@ -10,7 +10,7 @@ mod shot_picture;
 
 use super::app::OxiApp;
 use super::context_menu_keys::{MenuKeyTarget as _, row_key};
-use super::menu_surface::{MenuRowCorners as _, RowHighlight as _};
+use super::menu_surface::RowHighlight as _;
 use super::message_menu_state::MessageMenuPage;
 use super::message_menu_ui::{MenuRow, menu_row, menu_separator};
 use super::status_note::StatusNote;
@@ -194,7 +194,7 @@ impl OxiApp {
         let mut block = None;
         for detail in details {
             if block.is_some_and(|block| block != detail.kind.block()) {
-                rows.push(menu_separator(order));
+                rows.push(menu_separator(self.menu_look(), order));
                 order += 1;
             }
             block = Some(detail.kind.block());
@@ -217,7 +217,10 @@ impl OxiApp {
             .flex_col()
             .px_3()
             .py_1()
-            .menu_row_corners(items, cx)
+            .rounded(crate::ui::menu_surface::menu_row_radius(
+                self.menu_look(),
+                cx,
+            ))
             .cursor_pointer()
             .text_color(super::chat_theme::text_menu())
             .hover_highlight(row_hover, cx)

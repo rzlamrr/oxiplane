@@ -233,7 +233,7 @@ impl OxiApp {
         let palette = self.history.palette.get();
         let rows = self.shot_rows(shot, prefs);
         let mut lines = Vec::with_capacity(rows.len());
-        for row in &rows {
+        for (ix, row) in rows.iter().enumerate() {
             if prefs.shot_date
                 && let Some(label) = row.day_label()
             {
@@ -245,7 +245,8 @@ impl OxiApp {
             }
             let outgoing = crate::ui::chat_palette::row_is_outgoing(row);
             let body = crate::ui::chat_palette::with_palette(palette, outgoing, || {
-                self.render_history_row_body(row, CornerActions::Absent, false, cx)
+                let joins = crate::ui::history_row::Joins::of(&rows, ix);
+                self.render_history_row_body(row, joins, CornerActions::Absent, false, cx)
             });
             lines.push(div().w_full().child(body).into_any_element());
         }
@@ -273,7 +274,7 @@ impl OxiApp {
                     .flex()
                     .flex_col()
                     .gap_1()
-                    .px(px(oxi::bubble_layout::HISTORY_ROW_INSET as f32))
+                    .px(px(self.shape().message_side_margin))
                     .py_3()
                     .children(lines),
             )

@@ -12,6 +12,7 @@
 //! file needs from a token stands in its entry, so there is no second list.
 #![deny(clippy::indexing_slicing)]
 
+mod bubble;
 mod file;
 mod load;
 mod notes;
@@ -22,13 +23,14 @@ mod tokens;
 mod value;
 mod write;
 
+pub use bubble::{BubbleSizes, LARGEST_SETTING, MenuSizes, ReplySizes, TailSize};
 pub use file::{FILE_LIMIT, Refused, StyleFile};
 pub use load::{FILE_VARIABLE, load, named_file, read, report};
 pub use notes::{Note, NoteKind};
 pub use resolve::{Qualifier, Table};
 pub use rows::{RowSizes, RowText};
-pub use tokens::{ControlSize, FieldFill, OpenFill, RowLines, Shape};
-pub use value::Corner;
+pub use tokens::{BubbleTail, ControlSize, FieldFill, OpenFill, RowLines, Shape, SmallCorners};
+pub use value::{Corner, Paddings};
 
 use crate::density::Density;
 use crate::layout_style::{LayoutStyle, Look};
@@ -239,6 +241,10 @@ mod file_tests;
 #[cfg(test)]
 #[path = "row_tests.rs"]
 mod row_tests;
+
+#[cfg(test)]
+#[path = "message_tests.rs"]
+mod message_tests;
 
 #[cfg(test)]
 #[path = "kind_tests.rs"]

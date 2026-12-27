@@ -29,6 +29,7 @@ impl OxiApp {
         let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
         let when = oxi::local_time::civil_local(i64::from(date));
         let row = info_row(
+            self.menu_look(),
             order::AUDIENCE,
             "menu-original-date",
             Some(IconName::Forward),

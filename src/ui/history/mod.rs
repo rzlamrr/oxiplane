@@ -25,7 +25,7 @@ use super::message_text::{
     message_text_block, rich_text_reserving,
 };
 use super::pressable::PressableDiv;
-use super::synthetic::{BubbleLook, footer_reserve, session_bubble_quoted, session_bubble_rich};
+use super::synthetic::{BubbleLook, session_bubble_quoted, session_bubble_rich};
 use super::*;
 use gpui_kit::component::button::*;
 use gpui_kit::component::skeleton::Skeleton;
@@ -212,14 +212,11 @@ pub(super) fn album_history_row(
     // A narrow history scales the mosaic down (`GroupedMedia::countCurrentSize`).
     // Under a header the mosaic sits inside the bubble's padding, and the
     // bubble keeps to `msgMaxWidth`.
-    let room = bubble_width::BubbleRoom::new(look.history, sender_avatar.is_some(), look.plain);
+    let room = bubble_width::BubbleRoom::of(&look, sender_avatar.is_some());
     let media_max = match header {
         None => room.media(true),
         Some(_) if look.plain => room.media(false),
-        Some(_) => room
-            .media(false)
-            .min(room.outer() - bubble_width::PADDED_CHROME)
-            .max(1),
+        Some(_) => room.media(false).min(room.padded()).max(1),
     };
     let layout = oxi::album::scale_layout(&layout, media_max, oxi::album::ALBUM_SPACING);
     let (box_w, box_h) = oxi::album::layout_bounds(&layout);
@@ -253,7 +250,7 @@ pub(super) fn album_history_row(
         .needs_bubble();
     // Reactions sit under the mosaic, on the chat background when the
     // album has no bubble (`oxi::media_bubble`).
-    let footer_meta = row_footer_meta(first, receipt, session, files, media_roots);
+    let footer_meta = row_footer_meta(first, receipt, session, files, media_roots, &look.sizes);
     let chip_row = album_reactions_owner(messages).and_then(|owner| {
         message_reactions_row(
             owner,
@@ -270,24 +267,18 @@ pub(super) fn album_history_row(
         )
     });
     let corner_base = if bubbleless {
-        MediaCorners::bare(
-            cx,
+        look.bare_corners(
             oxi::chat_wide::has_right_layout(first.is_outgoing, look.wide),
-            look.joined_above,
+            cx,
         )
     } else {
         MediaCorners::in_bubble(
             cx,
             first.is_outgoing,
-            look.plain,
+            &look,
             header.is_none(),
             sender.is_none() && header.is_none(),
             !album_has_caption && chip_row.is_none(),
-        )
-        .joined(
-            oxi::chat_wide::has_right_layout(first.is_outgoing, look.wide),
-            look.joined_above,
-            look.ends_run,
         )
     };
     for (index, message) in messages.iter().enumerate() {
@@ -341,7 +332,12 @@ pub(super) fn album_history_row(
     chrome.footer = message_footer_meta(&footer_meta);
     chrome.media_led = header.is_none();
     chrome.bubbleless = bubbleless;
-    chrome.media_width = Some(media_content_width(px(box_w as f32), px(0.), media_max));
+    chrome.media_width = Some(media_content_width(
+        px(box_w as f32),
+        px(0.),
+        media_max,
+        &look.sizes,
+    ));
     chrome.footer_overlay =
         !has_caption && chip_row.is_none() && reply_bar.is_none() && header.is_none();
     // Bubble-less, the time stays on the picture with reactions under it;
@@ -377,7 +373,7 @@ pub(super) fn album_history_row(
             this.child(
                 div()
                     .w(px(box_w as f32))
-                    .px_2()
+                    .px(px(look.sizes.beside_picture()))
                     .py_1()
                     .child(rich_text_reserving(
                         &text,
@@ -394,7 +390,9 @@ pub(super) fn album_history_row(
             )
         })
         .when_some(chip_row, |this, chips| {
-            this.child(chips.when(!bubbleless, reaction_chip_row::under_media))
+            this.child(chips.when(!bubbleless, |chips| {
+                reaction_chip_row::under_media(chips, &look.sizes)
+            }))
         })
         .into_any_element();
     session_bubble_quoted(
@@ -407,6 +405,7 @@ pub(super) fn album_history_row(
         header,
         // Settings → Appearance: font size + bubble/plain style.
         look,
+        cx,
     )
 }
 

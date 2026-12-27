@@ -1,6 +1,6 @@
 //! The look options in the window (gpui-kit's test support needs the
 //! `demo-capture` feature).
-use super::{Mark, avatar_radius, bubble_corners, mark_width, mono_font, small_bottom};
+use super::{Mark, avatar_radius, mark_width, mono_font, small_bottom};
 use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
 use crate::ui::chat_row::PhotoShape;
@@ -9,6 +9,7 @@ use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::shell::OxiShell;
+use crate::ui::synthetic::BubbleLook;
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
@@ -240,12 +241,22 @@ fn shapes_and_marks_follow_the_options(cx: &mut TestAppContext) {
     assert_eq!(PhotoShape::Forum.radius(40.), px(20.), "as a chat");
     ui.set(|look| look.avatar_corners = 0);
     assert_eq!(PhotoShape::Forum.radius(40.), px(0.));
-    let last = bubble_corners(false, false, true, px(12.));
-    assert_eq!(last.bottom_left, px(12.), "no tail");
-    let middle = bubble_corners(false, true, false, px(12.));
-    assert!(middle.bottom_left < px(12.), "joined to the next");
-    assert!(middle.top_left < px(12.), "joined to the one above");
-    assert_eq!(bubble_corners(true, true, false, px(2.)).top_right, px(2.));
+    let corners = |ui: &mut Ui, joined_above, joined_below| {
+        let look = BubbleLook {
+            joined_above,
+            joined_below,
+            ..BubbleLook::demo()
+        };
+        ui.cx.update(|_, cx| look.corners(false, cx))
+    };
+    let last = corners(&mut ui, false, false);
+    assert_eq!(last.bottom_left, last.top_right, "no tail");
+    let middle = corners(&mut ui, true, true);
+    assert!(middle.bottom_left < middle.top_right, "joined to the next");
+    assert!(
+        middle.top_left < middle.top_right,
+        "joined to the one above"
+    );
     assert!(mark_width(Mark::Deleted) > default_width);
     ui.set(|look| look.deleted_mark = "W".repeat(MARK_MAX_CHARS));
     // DejaVu Sans, a common Linux default, draws a W 11.9px wide at 12px.
