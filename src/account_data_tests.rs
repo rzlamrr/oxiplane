@@ -406,6 +406,8 @@ const KEPT: &[(&str, &str)] = &[
     ),
     ("oxi_prefs.json", "app-wide switches"),
     ("oxi_message_tools.json", "app-wide switches"),
+    ("oxi_display.json", "app-wide switches"),
+    ("oxi_sending.json", "app-wide switches"),
     ("spellcheck_languages.json", "app-wide"),
     ("spellcheck_words.json", "app-wide dictionary"),
     ("translate_prefs.json", "app-wide"),
