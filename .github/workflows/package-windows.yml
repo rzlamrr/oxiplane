@@ -75,6 +75,9 @@ jobs:
           # lacks most functions, and a report would name a neighbor instead.
           CARGO_PROFILE_RELEASE_STRIP: none
           CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
+          # Full LTO (docs/decisions/compiler-settings.md). Beta's profile
+          # inherits release, so only Stable names it.
+          CARGO_PROFILE_RELEASE_LTO: ${{ inputs.profile == 'release' && 'fat' || 'thin' }}
           OXI_RELEASE_VERSION: ${{ inputs.version }}
           OXI_BUILD_TELEGRAM_API_ID: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_ID || '' }}
           OXI_BUILD_TELEGRAM_API_HASH: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_HASH || '' }}
@@ -84,6 +87,7 @@ jobs:
           PROFILE: ${{ inputs.profile }}
           CARGO_PROFILE_RELEASE_STRIP: none
           CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
+          CARGO_PROFILE_RELEASE_LTO: ${{ inputs.profile == 'release' && 'fat' || 'thin' }}
         run: cargo build --profile $env:PROFILE --locked -p oxi-webview
       - name: archive Beta and Stable PDBs
         if: inputs.profile != 'dev'
