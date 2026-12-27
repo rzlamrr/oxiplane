@@ -21,17 +21,16 @@ Topics: telegram, telegram-client, telegram-desktop, rust, gpui, tdlib, desktop-
 
 ## Screenshots
 
-The README, Flatpak listing and website show the real app, captured offline with the synthetic showcase account. Do not use fabricated UI or personal chats, and keep the framing the same.
+The README and Flatpak listing show the real app, captured offline with the synthetic showcase account. Do not use fabricated UI or personal chats, and keep the framing the same.
 
 | Capture | Shows | Used in |
 | --- | --- | --- |
-| `chat-dark` | Group chat, dark theme | README, website hero |
+| `chat-dark` | Group chat, dark theme | README |
 | `channel-light` | Photo channel, light theme | README, Flatpak |
-| `oxi-dark` | Oxi settings, Appearance tab | README, website |
-| `look-dark` | Square bubbles and avatars, own marks, a kept deleted message | README, website |
+| `oxi-dark` | Oxi settings, Appearance tab | README |
+| `look-dark` | Square bubbles and avatars, own marks, a kept deleted message | README |
 | `reactions-light` | Reaction picker and message menu | README |
 | `viewer-dark` | Media viewer | README |
 | `chat-light`, `poll-dark`, `appearance-dark` | Group chat, polls, themes and accent colors | Flatpak |
-| `filters-dark` | Message filter settings | Website |
 
 Take them again when the interface changes, with `scripts/readme-shots.sh OUT_DIR`. The current set was taken on 2026-12-27 on Ubuntu 24.04 (x86_64, X11, Noto Sans) from `main` at 469e513. Write alt text that says what is on screen.

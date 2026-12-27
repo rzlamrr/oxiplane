@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Takes the README and website screenshots from the real app, offline, with
+# Takes the README and Flatpak screenshots from the real app, offline, with
 # invented chats and generated art (the `ready-showcase` demo). Headless Linux:
 # needs Xvfb, ImageMagick and a Vulkan driver (see .claude/skills/quill-run).
 #
@@ -78,4 +78,3 @@ shot chat-light light ready-showcase OXI_DEMO_SHOWCASE=chat
 shot poll-dark dark ready-showcase OXI_DEMO_SHOWCASE=poll
 shot appearance-dark dark ready-showcase OXI_DEMO_SHOWCASE=appearance
 shot oxi-dark dark ready-showcase OXI_DEMO_SHOWCASE=oxi
-shot filters-dark dark ready-message-filters OXI_DEMO_FILTERS=settings
