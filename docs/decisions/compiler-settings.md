@@ -14,8 +14,10 @@ until now a Stable crash report from Windows could not be read at all.
 - **The machine code is the same.** The strip runs on the linked file. Local
   `cargo build --release` keeps the names (`strip = "debuginfo"`).
 - **Beta keeps its names** in the Linux executable, and has line numbers in its
-  archive. Stable's archive has names, and line numbers for the standard
+  archive. Stable's Linux archive has names, and line numbers for the standard
   library only: line tables for everything cost much more build memory.
+- **Windows Stable is built with line tables.** A PDB without them lists only
+  exported functions, and a frame got the name of whatever stood before it.
 - **A panic report also lists its frames as offsets** (`oxi+0x1a2b`,
   `src/native_crash/call_stack.rs`). Without names the standard backtrace is
   only `<unknown>`. Native crash reports had offsets already.

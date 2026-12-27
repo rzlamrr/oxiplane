@@ -71,8 +71,10 @@ jobs:
       - name: build UI
         env:
           PROFILE: ${{ inputs.profile }}
-          # Writes the PDBs that are archived below.
+          # Writes the PDBs that are archived below. Without line tables a PDB
+          # lacks most functions, and a report would name a neighbor instead.
           CARGO_PROFILE_RELEASE_STRIP: none
+          CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
           OXI_RELEASE_VERSION: ${{ inputs.version }}
           OXI_BUILD_TELEGRAM_API_ID: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_ID || '' }}
           OXI_BUILD_TELEGRAM_API_HASH: ${{ inputs.embed_credentials && secrets.TELEGRAM_API_HASH || '' }}
@@ -81,6 +83,7 @@ jobs:
         env:
           PROFILE: ${{ inputs.profile }}
           CARGO_PROFILE_RELEASE_STRIP: none
+          CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
         run: cargo build --profile $env:PROFILE --locked -p oxi-webview
       - name: archive Beta and Stable PDBs
         if: inputs.profile != 'dev'
