@@ -115,7 +115,7 @@ impl OxiApp {
             .gap_6()
             .w_full()
             .child(self.oxi_part_tabs(cx));
-        match self.settings.oxi_part {
+        let page = match self.settings.oxi_part {
             OxiPart::Privacy => page
                 .child(group(Some(tr(keys::Q_OXI_SEC_GHOST)), self.ghost_rows(cx)))
                 .child(group(
@@ -136,7 +136,8 @@ impl OxiApp {
                 .children(self.oxi_display_groups(cx))
                 .child(self.oxi_shown_group(cx)),
             OxiPart::Look => page.children(self.oxi_look_groups(cx)),
-        }
+        };
+        page.child(self.oxi_reset_group(cx))
     }
 
     /// "Delete everything kept", while this account keeps something.

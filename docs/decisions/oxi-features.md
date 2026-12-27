@@ -44,6 +44,11 @@ features do not share a line:
 4. `src/settings_catalog/entries/oxi.rs`: one `Entry` for each row, with the
    same id as its row. Strings go to `lang/en/oxi_<feature>.strings`.
 
+The feature also joins "Reset Oxi settings" (`oxi_reset.rs`), which stands under
+every part of the page and sets each option back to its default after a question.
+Filters, hidden senders and messages, and kept messages are the user's own data,
+so it leaves them.
+
 ## Ghost mode
 
 Off by default. Each status is held back where its request would be sent:

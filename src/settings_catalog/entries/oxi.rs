@@ -198,4 +198,5 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.filters_list", P, keys::Q_OXI_FILTERS_LIST)
         .section(keys::Q_OXI_SEC_FILTERS)
         .keywords(&["regular expression", "import", "export"]),
+    Entry::new("oxi.reset", P, keys::Q_OXI_RESET).keywords(&["default", "restore"]),
 ];

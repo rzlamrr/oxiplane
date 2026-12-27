@@ -171,7 +171,11 @@ impl OxiApp {
 
     /// The single funnel for the small options: change, persist, redraw
     /// every window.
-    fn set_oxi_options(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut SmallOptions)) {
+    pub(super) fn set_oxi_options(
+        &mut self,
+        cx: &mut Context<Self>,
+        f: impl FnOnce(&mut SmallOptions),
+    ) {
         let before = options::current();
         let mut after = before;
         f(&mut after);

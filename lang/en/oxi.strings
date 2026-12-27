@@ -22,6 +22,8 @@
 "qll_oxi_save_kept_about" = "Saved on this device, encrypted. Photos and other media come back as their caption. Turning this off deletes what was saved.";
 "qll_oxi_forget_kept" = "Delete everything kept";
 "qll_oxi_forget_kept_ask" = "The deleted messages and earlier texts kept for this account will be removed from this device. Oxiplane has the only copies, so they can't be brought back.";
+"qll_oxi_reset" = "Reset Oxi settings";
+"qll_oxi_reset_ask" = "Every option on the Oxi page goes back to how it was at first, and ghost mode turns off. Your filters, hidden senders and kept messages stay.";
 "qll_oxi_sec_streamer" = "Streamer mode";
 "qll_oxi_streamer" = "Hide Oxiplane from screen capture";
 "qll_oxi_streamer_about" = "Oxiplane's windows don't show up in recordings, screenshots and screen sharing. Notifications shown by the system still do.";

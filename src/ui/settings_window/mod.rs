@@ -25,6 +25,7 @@ mod oxi_look;
 mod oxi_message_tools;
 mod oxi_options;
 mod oxi_part;
+mod oxi_reset;
 mod oxi_sending;
 #[path = "oxi.rs"]
 mod oxi_settings;
