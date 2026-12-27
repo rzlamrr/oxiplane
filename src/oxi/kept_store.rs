@@ -383,6 +383,10 @@ fn parse(plain: &[u8]) -> Saved {
     saved
 }
 
+#[cfg(feature = "test-support")]
+#[path = "kept_store_probe.rs"]
+pub mod probe;
+
 #[cfg(test)]
 #[path = "kept_store_tests.rs"]
 mod tests;

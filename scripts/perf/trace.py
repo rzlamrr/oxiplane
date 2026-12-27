@@ -4,8 +4,8 @@
     trace.py --out DIR --build base=PATH [--build candidate=PATH] [SCENARIO ...]
 
 Scenarios (all by default): launch-fresh, launch-returning, navigation,
-scroll-text, scroll-albums, scroll-emoji, scroll-animated, idle. DIR must not
-exist yet. Two builds take turns, and swap who goes first each round. Give the
+scroll-text, scroll-albums, scroll-emoji, scroll-animated, idle, soak; with --core
+also filtering, burst, kept. DIR must not exist yet. Two builds take turns, and swap who goes first each round. Give the
 same file twice, with 20 runs, to measure the noise. docs/performance.md has
 the build commands and what each number means.
 
@@ -35,9 +35,10 @@ import trace_report  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WINDOWS, LINUX = os.name == "nt", sys.platform.startswith("linux")
-RUNS = {"launch-fresh": 10, "launch-returning": 10, "navigation": 5, "idle": 1}
-SCENARIOS = ("launch-fresh", "launch-returning", "navigation", "scroll-text", "scroll-albums",
-             "scroll-emoji", "scroll-animated", "idle")
+RUNS = {"launch-fresh": 10, "launch-returning": 10, "idle": 1, "soak": 1, "filtering": 10, "burst": 10, "kept": 10}
+APP_SCENARIOS = ("launch-fresh", "launch-returning", "navigation", "scroll-text", "scroll-albums",
+                 "scroll-emoji", "scroll-animated", "idle", "soak")
+SCENARIOS = APP_SCENARIOS + trace_report.CORE
 # How far the wall clock may move against the steady one during a run.
 CLOCK_STEP_US = 5_000
 
@@ -123,14 +124,18 @@ def has_video_decoder(args, builds):
         for path in builds.values())
 
 
-def describe(args, builds, runs):
+def files(builds):
+    return {label: {"bytes": path.stat().st_size, "sha256": sha256(path)} for label, path in builds.items()}
+
+
+def describe(args, builds, cores, runs):
     software = args.software
     return {
         "schema": trace_report.SCHEMA,
         "fixture": trace_fixture.VERSION, "seed": trace_fixture.SEED,
         "scenarios": args.scenarios, "runs": runs, "quick": args.quick,
         "settings": {"scroll_seconds": args.scroll_seconds, "rate": args.rate, "laps": args.laps,
-                     "idle_settle": args.idle_settle, "idle_seconds": args.idle_seconds},
+                     "idle_settle": args.idle_settle, "idle_seconds": args.idle_seconds, "cycles": args.cycles},
         "build_flags": args.build_flags,
         "software_rendering": software,
         "video_decoder": has_video_decoder(args, builds),
@@ -149,8 +154,8 @@ def describe(args, builds, runs):
             "display_scale": args.scale, "refresh_hz": args.refresh, "power_mode": power_mode(),
             "file_cache": "warm (not controlled)",
         },
-        "builds": {label: {"bytes": path.stat().st_size, "sha256": sha256(path)}
-                   for label, path in builds.items()},
+        "builds": files(builds or cores),
+        "core_builds": files(cores) if builds else {},
     }
 
 
@@ -360,17 +365,18 @@ def demo(bench, binary, scenario, home, log, watch=None, **settings):
         stop(process)
 
 
+def marks(trace):
+    """The names of the marks written so far."""
+    if not trace.exists():
+        return []
+    # What follows the last line break is still being written.
+    whole = trace.read_text().split("\n")[:-1]
+    return [json.loads(line)["name"] for line in whole if '"mark"' in line]
+
+
 def watch_idle(bench, process_readings):
     """Reads the process when a phase starts and when it ends."""
     args = bench.args
-
-    def marks(trace):
-        if not trace.exists():
-            return []
-        # What follows the last line break is still being written.
-        whole = trace.read_text().split("\n")[:-1]
-        lines = [json.loads(line) for line in whole if '"mark"' in line]
-        return [line["name"] for line in lines]
 
     def wait_for(process, trace, count):
         deadline = time.monotonic() + args.idle_settle + args.idle_seconds + args.timeout
@@ -395,8 +401,37 @@ def watch_idle(bench, process_readings):
     return watch
 
 
+def memory(found):
+    return found.get("pss_mb", found.get("private_mb"))
+
+
+def watch_soak(bench, process_readings):
+    """Reads the memory after every cycle, and in between for its peak."""
+    cycles = bench.args.cycles
+
+    def watch(process, trace):
+        after, peak, threads = [], 0.0, []
+        deadline = time.monotonic() + 30 * cycles + bench.args.timeout
+        while len(after) < cycles:
+            check_alive(process)
+            if time.monotonic() > deadline:
+                raise trace_report.Incomplete("the soak cycles did not advance")
+            done = marks(trace).count("cycle")
+            now = reading(process.pid)
+            peak = max(peak, memory(now))
+            if done > len(after):
+                after.append(memory(now))
+                threads.append(len(now["threads"]) if now["threads"] else None)
+            time.sleep(0.2)
+        process_readings.update(after_mb=after, peak_mb=peak, threads=threads)
+
+    return watch
+
+
 def run_one(bench, binary, label, scenario, home, log):
     args = bench.args
+    if scenario in trace_report.CORE:
+        return core(bench, binary, scenario, home, log)
     if scenario.startswith("launch"):
         return launch(bench, binary, home, log)
     if scenario == "navigation":
@@ -407,14 +442,34 @@ def run_one(bench, binary, label, scenario, home, log):
         lines = demo(bench, binary, scenario, home, log, watch=watch_idle(bench, readings),
                      OXI_PERF_SETTLE=args.idle_settle, OXI_PERF_SECONDS=args.idle_seconds + 3)
         return trace_report.idle_sample(lines, readings)
+    if scenario == "soak":
+        readings = {}
+        lines = demo(bench, binary, scenario, home, log, watch=watch_soak(bench, readings),
+                     OXI_PERF_CYCLES=args.cycles)
+        return trace_report.soak_sample(lines, readings, args.cycles)
     lines = demo(bench, binary, scenario, home, log,
                  OXI_PERF_SECONDS=args.scroll_seconds, OXI_PERF_RATE=args.rate)
     return trace_report.scrolling_sample(lines, args.scroll_seconds, args.rate)
 
 
-def record(bench, builds, runs, out):
+def core(bench, binary, scenario, home, log):
+    """One scenario without a window. Its answer is numbers only."""
+    process = subprocess.Popen([*bench.args.wrap, str(binary), scenario], env=bench.environment(home),
+                               stdout=subprocess.PIPE, stderr=log, stdin=subprocess.DEVNULL, cwd=bench.work)
+    try:
+        text, _ = process.communicate(timeout=bench.args.timeout + 600)
+    except subprocess.TimeoutExpired:
+        raise trace_report.Incomplete("the scenario did not end") from None
+    finally:
+        stop(process)
+    ended_well(process, 1)
+    return trace_report.core_sample(scenario, text)
+
+
+def record(bench, app_builds, cores, runs, out):
     complete = True
     for scenario in bench.args.scenarios:
+        builds = cores if scenario in trace_report.CORE else app_builds
         (out / scenario).mkdir()
         profiles = {}
         if scenario == "launch-returning":
@@ -470,15 +525,15 @@ def display(args):
         server.wait()
 
 
-def parse_builds(pairs):
+def parse_builds(option, pairs):
     builds = {}
     for pair in pairs:
         label, separator, path = pair.partition("=")
         if not separator or not re.fullmatch(r"[a-z0-9]+", label) or label in builds:
-            raise SystemExit(f"--build wants name=path, each name once in a-z and 0-9: {pair}")
+            raise SystemExit(f"--{option} wants name=path, each name once in a-z and 0-9: {pair}")
         builds[label] = pathlib.Path(path).resolve()
         if not builds[label].is_file():
-            raise SystemExit(f"no such file for build {label}")
+            raise SystemExit(f"no such file for --{option} {label}")
     return builds
 
 
@@ -495,7 +550,9 @@ def guard_profile(builds, scenarios):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("scenarios", nargs="*", metavar="SCENARIO")
-    parser.add_argument("--build", action="append", required=True, metavar="NAME=PATH")
+    parser.add_argument("--build", action="append", default=[], metavar="NAME=PATH", help="an oxi binary")
+    parser.add_argument("--core", action="append", default=[], metavar="NAME=PATH",
+                        help="the perf_core example of the same sources, for filtering, burst and kept")
     parser.add_argument("--out", required=True, type=pathlib.Path)
     parser.add_argument("--runs", type=int, help="runs per scenario and build")
     parser.add_argument("--quick", action="store_true", help="short runs, to check that it all works")
@@ -513,12 +570,15 @@ def main(argv=None):
     if args.video_lib:
         args.video_lib = args.video_lib.resolve(strict=True)
     args.wrap = args.wrap.split()
-    args.scenarios = args.scenarios or list(SCENARIOS)
+    builds, cores = parse_builds("build", args.build), parse_builds("core", args.core)
+    args.scenarios = args.scenarios or [
+        *(APP_SCENARIOS if builds else ()), *(trace_report.CORE if cores else ())]
     unknown = [name for name in args.scenarios if name not in SCENARIOS]
     if unknown:
         parser.error(f"unknown scenario {unknown[0]}: one of {', '.join(SCENARIOS)}")
     args.laps, args.scroll_seconds = (1, 4) if args.quick else (6, 60)
     args.idle_settle, args.idle_seconds = (2, 4) if args.quick else (30, 120)
+    args.cycles = 3 if args.quick else 30
     args.xvfb = LINUX and not args.desktop
     if args.xvfb:
         found = sorted(pathlib.Path("/usr/share/vulkan/icd.d").glob("lvp_icd*.json"))
@@ -528,14 +588,20 @@ def main(argv=None):
     args.software = "lvp" in os.environ.get("VK_ICD_FILENAMES", "")
     if args.request_log:
         args.request_log = args.request_log.resolve()
-    builds = parse_builds(args.build)
+    for option, needed, given in (
+            ("--build", set(args.scenarios) & set(APP_SCENARIOS), builds),
+            ("--core", set(args.scenarios) & set(trace_report.CORE), cores)):
+        if needed and not given:
+            parser.error(f"{', '.join(sorted(needed))} need {option}")
+    if not args.scenarios or (builds and cores and list(builds) != list(cores)):
+        parser.error("give --build, --core or both, with the same names in the same order")
     guard_profile(builds, args.scenarios)
     runs = {name: args.runs or (2 if args.quick else RUNS.get(name, 5)) for name in args.scenarios}
     args.out.mkdir(parents=True)
-    environment = describe(args, builds, runs)
+    environment = describe(args, builds, cores, runs)
     (args.out / "environment.json").write_text(json.dumps(environment, indent=2) + "\n")
     with tempfile.TemporaryDirectory(prefix="oxi-perf-", ignore_cleanup_errors=True) as work, display(args):
-        record(Bench(args, pathlib.Path(work)), builds, runs, args.out)
+        record(Bench(args, pathlib.Path(work)), builds, cores, runs, args.out)
     text, complete = trace_report.show(args.out)
     print(text)
     return 0 if complete else 1

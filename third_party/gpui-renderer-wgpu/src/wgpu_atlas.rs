@@ -577,6 +577,7 @@ impl WgpuAtlasTextures {
             format,
             texture,
             view,
+            _live: gpui::profiler::LiveTexture::new(),
             live_atlas_keys: 0,
         };
 
@@ -739,6 +740,7 @@ struct WgpuAtlasTexture {
     texture: wgpu::Texture,
     view: wgpu::TextureView,
     format: wgpu::TextureFormat,
+    _live: gpui::profiler::LiveTexture,
     live_atlas_keys: u32,
 }
 

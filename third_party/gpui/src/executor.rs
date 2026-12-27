@@ -49,7 +49,7 @@ impl SendForegroundExecutor {
     }
 }
 
-#[cfg(feature = "test-support")]
+#[cfg(any(feature = "test-support", feature = "profiler"))]
 thread_local! {
     /// [`ForegroundExecutor::live_tasks`].
     static LIVE_TASKS: std::cell::RefCell<
@@ -58,10 +58,10 @@ thread_local! {
 }
 
 /// Counts one foreground task in [`LIVE_TASKS`] while its future exists.
-#[cfg(feature = "test-support")]
+#[cfg(any(feature = "test-support", feature = "profiler"))]
 struct LiveTask(&'static core::panic::Location<'static>);
 
-#[cfg(feature = "test-support")]
+#[cfg(any(feature = "test-support", feature = "profiler"))]
 impl LiveTask {
     #[track_caller]
     fn wrap<R>(future: impl Future<Output = R> + 'static) -> impl Future<Output = R> + 'static {
@@ -75,7 +75,7 @@ impl LiveTask {
     }
 }
 
-#[cfg(feature = "test-support")]
+#[cfg(any(feature = "test-support", feature = "profiler"))]
 impl Drop for LiveTask {
     fn drop(&mut self) {
         let _ = LIVE_TASKS.try_with(|tasks| {
@@ -420,7 +420,7 @@ impl ForegroundExecutor {
     where
         R: 'static,
     {
-        #[cfg(feature = "test-support")]
+        #[cfg(any(feature = "test-support", feature = "profiler"))]
         let future = LiveTask::wrap(future);
         self.inner.spawn(future.boxed_local())
     }
@@ -429,7 +429,7 @@ impl ForegroundExecutor {
     /// neither finished nor been dropped, counted by where they were
     /// spawned. A test reads it to check that closing a surface ends the
     /// tasks opening it started.
-    #[cfg(feature = "test-support")]
+    #[cfg(any(feature = "test-support", feature = "profiler"))]
     pub fn live_tasks(
         &self,
     ) -> std::collections::BTreeMap<&'static core::panic::Location<'static>, usize> {
@@ -447,7 +447,7 @@ impl ForegroundExecutor {
         R: 'static,
     {
         // Priority is ignored for foreground tasks - they run in order on the main thread
-        #[cfg(feature = "test-support")]
+        #[cfg(any(feature = "test-support", feature = "profiler"))]
         let future = LiveTask::wrap(future);
         self.inner.spawn(future)
     }
@@ -473,7 +473,7 @@ impl ForegroundExecutor {
         let dispatcher = self.dispatcher.clone();
         #[cfg(feature = "profiler")]
         let foreground_runnables = self.foreground_runnables.clone();
-        #[cfg(feature = "test-support")]
+        #[cfg(any(feature = "test-support", feature = "profiler"))]
         let future = LiveTask::wrap(future);
         self.inner
             .spawn_with_dispatch(future.boxed_local(), move |runnable| {

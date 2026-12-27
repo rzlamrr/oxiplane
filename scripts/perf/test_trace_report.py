@@ -186,6 +186,59 @@ class Reports(unittest.TestCase):
         self.assertRegex(text, r"draw_p95_ms .*\+0\.0% .*\| 2 \|")
 
 
+def burst(**changes):
+    return json.dumps({"events": 1_000, "accounts": 2, "parse_ms": 5.0, "total_ms": 9.0,
+                       "turns": [{"depth": 2_000, "oldest_ms": 0.1, "ms": 8.0},
+                                 {"depth": 900, "oldest_ms": 8.1, "ms": 1.0}],
+                       "digests": ["a", "a"], "messages": [1_200, 1_200], **changes})
+
+
+def kept(restored):
+    row = {"messages": [2, 2, restored], "edits": [1, 1, 1], "left_after_removal": 0,
+           "file_bytes": 44, "steps": {"seal": {"ms": 1.0, "allocations": 3}}}
+    return json.dumps({"sizes": {"empty": row, "half": row, "near_limit": row}})
+
+
+class Soak(unittest.TestCase):
+    def test_a_line_that_rises_shows_and_a_warm_up_does_not(self):
+        self.assertEqual(report.trend([1, 50, 100, 100, 100, 100, 100, 100, 100, 100]), 0)
+        self.assertEqual(report.trend([1, 9, 10, 12, 14, 16, 18, 20, 22, 24]), 2)
+
+    def test_a_missing_cycle_is_no_result(self):
+        lines = [{"kind": "cycle", "number": number, "textures": 4, "foreground_tasks": 9} for number in (1, 2, 3)]
+        process = {"after_mb": [5.0, 5.0, 5.0], "peak_mb": 6.0, "threads": [3, 3, 3]}
+        found = report.metrics("soak", report.soak_sample(lines, process, 3))
+        self.assertEqual((found["peak_mb"], found["textures_per_cycle"]), (6.0, 0))
+        with self.assertRaises(Incomplete):
+            report.soak_sample(lines[1:], process, 3)
+
+
+class Core(unittest.TestCase):
+    def test_a_burst_that_ends_wrong_is_no_result(self):
+        found = report.metrics("burst", report.core_sample("burst", burst()))
+        self.assertEqual((found["longest_turn_ms"], found["peak_queue_depth"]), (8.0, 2_000))
+        for broken in (burst(digests=["a", "b"]), burst(messages=[1_199, 1_199]), burst(turns=[]), "", "{}"):
+            with self.assertRaises(Incomplete):
+                report.core_sample("burst", broken)
+
+    def test_every_kept_message_has_to_come_back(self):
+        found = report.metrics("kept", report.core_sample("kept", kept(2)))
+        self.assertEqual(found["half_seal_allocations"], 3)
+        with self.assertRaises(Incomplete):
+            report.core_sample("kept", kept(1))
+
+    def test_a_filter_that_hides_other_chats_is_no_result(self):
+        def chats(first):
+            return json.dumps({"chats": {
+                "100": {"hidden": first, "steps": {}},
+                "1000": {"hidden": [20, 100, 1_000], "steps": {}},
+                "10000": {"hidden": [200, 1_000, 10_000], "steps": {}}}})
+
+        report.core_sample("filtering", chats([2, 10, 100]))
+        with self.assertRaises(Incomplete):
+            report.core_sample("filtering", chats([2, 9, 100]))
+
+
 class Fixture(unittest.TestCase):
     def test_the_account_is_the_same_every_time(self):
         first = trace_fixture.tdlib_script()

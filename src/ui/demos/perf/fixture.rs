@@ -274,3 +274,37 @@ pub(super) fn animated(sink: Arc<MemorySink>) -> Session {
         .collect();
     session(sink, Some(messages))
 }
+
+/// Pictures in the open chat, and 40 stickers in the panel.
+pub(super) fn soak(sink: Arc<MemorySink>) -> Session {
+    let mut session = albums(sink.clone());
+    let numbers = AtomicU64::new(session.last_seq);
+    crate::ui::composer_ui::apply_ready_stickers(&mut session, &sink, &numbers);
+    let Some(first) = session
+        .stickers
+        .stickers
+        .selection
+        .stickers
+        .first()
+        .cloned()
+    else {
+        return session;
+    };
+    let sink: Arc<dyn DiagnosticSink> = sink;
+    let root = demo_media_allowlist();
+    let mut stickers = Vec::new();
+    for id in 9_000..9_040 {
+        let picture = file(id, &root.join("demo-sticker.tgs"));
+        let update = json!({"@type": "updateFile", "file": picture});
+        if let Some(owned) = copy_and_parse(&update.to_string(), &numbers, &sink) {
+            session.apply(owned);
+        }
+        let mut sticker = first.clone();
+        sticker.id = i64::from(id);
+        sticker.file_id = FileId(id);
+        sticker.format = StickerFormat::Tgs;
+        stickers.push(sticker);
+    }
+    session.media.media_library.insert(77, stickers);
+    session
+}

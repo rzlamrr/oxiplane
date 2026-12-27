@@ -12,13 +12,13 @@ use serde_json::json;
 use std::time::Duration;
 
 #[cfg(target_os = "macos")]
-const NEXT: &str = "cmd-pagedown";
+pub(super) const NEXT: &str = "cmd-pagedown";
 #[cfg(target_os = "macos")]
-const PREVIOUS: &str = "cmd-pageup";
+pub(super) const PREVIOUS: &str = "cmd-pageup";
 #[cfg(not(target_os = "macos"))]
-const NEXT: &str = "ctrl-pagedown";
+pub(super) const NEXT: &str = "ctrl-pagedown";
 #[cfg(not(target_os = "macos"))]
-const PREVIOUS: &str = "ctrl-pageup";
+pub(super) const PREVIOUS: &str = "ctrl-pageup";
 
 /// Frames to wait for the chat before the switch counts as failed.
 const MAX_FRAMES: u32 = 120;
@@ -65,16 +65,8 @@ async fn switch(
     latest: &mut Option<Vec<MessageId>>,
 ) -> Outcome {
     trace.drain();
-    let keystroke = Keystroke::parse(key).ok()?;
     let input = Instant::now();
-    send(
-        cx,
-        PlatformInput::KeyDown(KeyDownEvent {
-            keystroke,
-            is_held: false,
-            prefer_character_input: false,
-        }),
-    )?;
+    press(cx, key)?;
     let mut stale = 0;
     let mut presented = None;
     for _ in 0..MAX_FRAMES {
@@ -115,6 +107,18 @@ async fn switch(
         "stale_frames": stale, "draft_kept": draft, "place_right": position,
     }));
     Some(())
+}
+
+pub(super) fn press(cx: &mut AsyncWindowContext, key: &'static str) -> Outcome {
+    let keystroke = Keystroke::parse(key).ok()?;
+    send(
+        cx,
+        PlatformInput::KeyDown(KeyDownEvent {
+            keystroke,
+            is_held: false,
+            prefer_character_input: false,
+        }),
+    )
 }
 
 /// Whether the last frame painted `target`'s messages.

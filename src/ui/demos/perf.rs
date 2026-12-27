@@ -13,6 +13,7 @@ mod fixture;
 mod idle;
 mod navigation;
 mod scrolling;
+mod soak;
 mod trace;
 
 use crate::ui::app::OxiApp;
@@ -30,6 +31,7 @@ register_demos![
     DemoSpec::ready("perf-scroll-emoji", fixture::emoji, NOTE).setup(scrolling::start),
     DemoSpec::ready("perf-scroll-animated", fixture::animated, NOTE).setup(scrolling::start),
     DemoSpec::ready("perf-idle", fixture::chats, NOTE).setup(idle::start),
+    DemoSpec::ready("perf-soak", fixture::soak, NOTE).setup(soak::start),
 ];
 
 /// The running scenario, owned by the app until it quits.

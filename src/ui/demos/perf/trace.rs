@@ -2,7 +2,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use gpui_kit::profiler::{
-    FrameEvent, FrameTiming, FrameTimingCollector, set_trace_enabled, uploaded_texture_bytes,
+    FrameEvent, FrameTiming, FrameTimingCollector, live_textures, set_trace_enabled,
+    uploaded_texture_bytes,
 };
 use oxi::clock::{Instant, SystemTime, UNIX_EPOCH};
 use serde_json::{Value, json};
@@ -97,6 +98,15 @@ impl Trace {
             }
         }
         first
+    }
+
+    /// The end of a soak cycle, with what is still held.
+    pub(super) fn cycle(&mut self, number: u64, foreground_tasks: usize) {
+        self.line(json!({
+            "kind": "cycle", "number": number, "textures": live_textures(),
+            "foreground_tasks": foreground_tasks,
+        }));
+        self.mark("cycle");
     }
 
     pub(super) fn end(mut self) {

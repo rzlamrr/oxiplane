@@ -30,6 +30,7 @@ MIN_SWITCHES = 200
 LAUNCH_MARKS = ("main", "first_render", "presented", "auth_ready", "chats_loaded",
                 "chat_list", "chat_list_presented", "conversation", "conversation_presented",
                 "network_ready")
+CORE = ("filtering", "burst", "kept")
 IDLE_PHASES = ("foreground", "background", "tray")
 
 
@@ -165,6 +166,66 @@ def idle_sample(lines, process):
     return sample
 
 
+def soak_sample(lines, process, cycles):
+    """`process` holds the memory the harness read after every cycle."""
+    ends = [line for line in lines if line["kind"] == "cycle"]
+    if [line["number"] for line in ends] != list(range(1, cycles + 1)) or len(
+            process.get("after_mb", ())) != cycles:
+        raise Incomplete("the soak cycles are not complete")
+    return dict(process, textures=[line["textures"] for line in ends],
+                foreground_tasks=[line["foreground_tasks"] for line in ends])
+
+
+def trend(values):
+    """How much a round adds: the median of the slopes between all rounds
+    after the first fifth, which fill the caches."""
+    kept = list(enumerate(values))[len(values) // 5:]
+    return statistics.median((later - first) / (at - start)
+                             for index, (start, first) in enumerate(kept)
+                             for at, later in kept[index + 1:])
+
+
+def core_sample(scenario, text):
+    """What `perf_core` printed, checked to be the whole scenario."""
+    try:
+        sample = json.loads(text)
+        if scenario == "filtering":
+            right = [(int(size), row["hidden"]) for size, row in sample["chats"].items()] == [
+                (chats, [chats // 50, chats // 10, chats]) for chats in (100, 1_000, 10_000)]
+            fault = "a filter hid the wrong chats"
+        elif scenario == "burst":
+            right = (sample["turns"] and sample["events"] == 1_000 and sample["accounts"] == 2
+                     and len(set(sample["digests"])) == 1 and set(sample["messages"]) == {1_200})
+            fault = "an update was lost, doubled or out of order"
+        else:
+            right = list(sample["sizes"]) == ["empty", "half", "near_limit"] and all(
+                len(set(row["messages"])) == 1 and len(set(row["edits"])) == 1
+                and row["left_after_removal"] == 0 for row in sample["sizes"].values())
+            fault = "a kept message did not come back, or stayed after its removal"
+    except (ValueError, KeyError, TypeError):
+        raise Incomplete("the scenario printed no whole result") from None
+    if not right:
+        raise Incomplete(fault)
+    return sample
+
+
+def core_metrics(scenario, sample):
+    if scenario == "burst":
+        turns = sample["turns"]
+        return {"parse_ms": sample["parse_ms"], "total_ms": sample["total_ms"],
+                "longest_turn_ms": max(turn["ms"] for turn in turns),
+                "oldest_event_ms": turns[-1]["oldest_ms"],
+                "peak_queue_depth": max(turn["depth"] for turn in turns), "turns": len(turns)}
+    out = {}
+    for size, row in sample["chats" if scenario == "filtering" else "sizes"].items():
+        for step, cost in row["steps"].items():
+            for name, value in cost.items():
+                out[f"{size}_{step}_{name}"] = value
+        if "file_bytes" in row:
+            out[f"{size}_file_bytes"] = row["file_bytes"]
+    return out
+
+
 def metrics(scenario, sample):
     """One number per metric of a run; what reports and comparisons use."""
     if scenario.startswith("launch"):
@@ -188,12 +249,24 @@ def metrics(scenario, sample):
     if scenario == "idle":
         return {f"{phase}_{name}": value
                 for phase in IDLE_PHASES for name, value in sample[phase].items()}
+    if scenario == "soak":
+        out = {"peak_mb": sample["peak_mb"]}
+        for name in ("after_mb", "textures", "foreground_tasks", "threads"):
+            values = sample[name]
+            if None not in values:
+                out[f"last_{name}"] = values[-1]
+                out[f"{name}_per_cycle"] = trend(values)
+        return out
+    if scenario in CORE:
+        return core_metrics(scenario, sample)
     raise ValueError(scenario)
 
 
 # Metrics near zero: a share of them says nothing, so they compare by count.
 COUNTS = ("stale_frames", "drafts_lost", "wrong_places", "missed_refreshes", "late_events",
-          "frames", "cpu_ms_per_s", "wakeups_per_s", "main_wakeups_per_s")
+          "frames", "cpu_ms_per_s", "wakeups_per_s", "main_wakeups_per_s",
+          "allocations", "queue_depth", "turns",
+          "_per_cycle", "textures", "foreground_tasks", "threads")
 
 
 def is_count(metric):
@@ -242,6 +315,10 @@ def shortfalls(environment, scenarios):
             for run in runs:
                 if "metrics" not in run:
                     problems.append(f"{scenario} {label} run {run['number']}: {run['incomplete']}")
+    ends = {run["sample"]["digests"][0] for runs in scenarios.get("burst", {}).values()
+            for run in runs if "sample" in run}
+    if len(ends) > 1:
+        problems.append("burst: the same updates did not end in the same state in every run")
     return problems
 
 
@@ -291,6 +368,8 @@ def markdown(environment, scenarios, problems, notes):
     out.append(f"| Fixture | version {environment['fixture']}, seed {environment['seed']} |")
     for label, build in environment["builds"].items():
         out.append(f"| Build {label} | {build['bytes']:,} bytes, `{build['sha256'][:16]}` |")
+    for label, build in environment.get("core_builds", {}).items():
+        out.append(f"| Core of {label} | {build['bytes']:,} bytes, `{build['sha256'][:16]}` |")
     for scenario, labels in scenarios.items():
         out += ["", f"## {scenario}", ""]
         for label, runs in labels.items():
@@ -342,7 +421,9 @@ def noise_of(folder):
     """{(scenario, metric): (95th percentile of the differences, pairs)}."""
     environment, scenarios = load(folder)
     builds = list(environment["builds"].values())
-    if len(builds) != 2 or builds[0]["sha256"] != builds[1]["sha256"]:
+    builds += environment.get("core_builds", {}).values()
+    if len(environment["builds"]) != 2 or len({build["sha256"] for build in builds}) != 1 + bool(
+            environment.get("core_builds")):
         raise SystemExit("--noise needs a run of one build against itself")
     if shortfalls(environment, scenarios):
         raise SystemExit("--noise needs a complete run")

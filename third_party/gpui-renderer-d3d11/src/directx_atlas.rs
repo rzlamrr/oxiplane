@@ -60,6 +60,7 @@ struct DirectXAtlasTexture {
     allocator: AtlasAllocator,
     texture: ID3D11Texture2D,
     view: [Option<ID3D11ShaderResourceView>; 1],
+    _live: gpui::profiler::LiveTexture,
     live_atlas_keys: u32,
 }
 
@@ -344,6 +345,7 @@ impl DirectXAtlasTextures {
             allocator: AtlasAllocator::new(device_size_to_etagere(size)),
             texture,
             view,
+            _live: gpui::profiler::LiveTexture::new(),
             live_atlas_keys: 0,
         };
         if let Some(ix) = index {

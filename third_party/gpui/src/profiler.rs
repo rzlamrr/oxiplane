@@ -804,6 +804,39 @@ pub fn uploaded_texture_bytes() -> u64 {
     UPLOADED_BYTES.load(Ordering::Relaxed)
 }
 
+/// Atlas textures on the GPU now.
+#[cfg(feature = "profiler")]
+static LIVE_TEXTURES: AtomicU64 = AtomicU64::new(0);
+
+/// Held by a renderer beside each atlas texture, so they can be counted.
+/// Empty without the `profiler` feature.
+#[derive(Debug)]
+#[non_exhaustive]
+pub struct LiveTexture;
+
+impl LiveTexture {
+    /// Counts one texture until the value is dropped.
+    #[allow(clippy::new_without_default)]
+    pub fn new() -> Self {
+        #[cfg(feature = "profiler")]
+        LIVE_TEXTURES.fetch_add(1, Ordering::Relaxed);
+        Self
+    }
+}
+
+#[cfg(feature = "profiler")]
+impl Drop for LiveTexture {
+    fn drop(&mut self) {
+        LIVE_TEXTURES.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
+/// The [`LiveTexture`]s that exist now.
+#[cfg(feature = "profiler")]
+pub fn live_textures() -> u64 {
+    LIVE_TEXTURES.load(Ordering::Relaxed)
+}
+
 /// Timing for a single drawn window frame.
 #[cfg(feature = "profiler")]
 #[derive(Debug, Copy, Clone)]
