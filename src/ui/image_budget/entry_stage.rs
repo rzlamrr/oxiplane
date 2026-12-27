@@ -26,6 +26,11 @@ impl EntryStage {
         }
     }
 
+    /// Whether its decode has not begun.
+    pub(super) fn is_queued(&self) -> bool {
+        matches!(self, Self::Loading { load: Load::Sized(load) } if load.is_queued())
+    }
+
     pub(super) fn load(&self) -> &Load {
         match self {
             Self::Loading { load } | Self::Ready { load, .. } | Self::Failed { load, .. } => load,

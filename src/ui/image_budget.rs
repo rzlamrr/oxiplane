@@ -711,6 +711,7 @@ impl BoundedImageCache {
     /// Evict down to the scrolling budget. Call at the start of a frame,
     /// before anything renders, so last frame's loads are all counted.
     pub(super) fn trim(&mut self, window: &mut Window, cx: &mut App) {
+        self.cancel_passed();
         let shown = self
             .entries
             .values()
@@ -718,6 +719,30 @@ impl BoundedImageCache {
             .count();
         note_departures(&mut self.shown, shown);
         drop_images_off_ui_thread(self.evict(ACTIVE_BUDGET), Some(window), cx);
+    }
+
+    /// Drop the decodes that have not begun of pictures that left the
+    /// screen (a fast scroll went past them), so the ones on screen do not
+    /// wait behind them. Shown again, they are asked for again. A decode
+    /// under way finishes and is kept.
+    fn cancel_passed(&mut self) {
+        let window = self.window;
+        let before = self.entries.len();
+        self.entries
+            .retain(|_, entry| !entry.stage.is_queued() || entry.may_be_visible(window));
+        if self.entries.len() < before {
+            self.forget_gone_variants();
+        }
+    }
+
+    /// Every picture ever shown at display size left its sizes in
+    /// `variants`: drop those of entries that are gone.
+    fn forget_gone_variants(&mut self) {
+        let entries = &self.entries;
+        self.variants.retain(|_, tracked| {
+            tracked.retain(|(_, hash)| entries.contains_key(hash));
+            !tracked.is_empty()
+        });
     }
 
     /// Nothing new showed for `IDLE_AFTER`: evict down to the idle budget,
@@ -781,12 +806,7 @@ impl BoundedImageCache {
                 images.push(image);
             }
         }
-        // Every picture ever shown at display size left its sizes here.
-        let entries = &self.entries;
-        self.variants.retain(|_, tracked| {
-            tracked.retain(|(_, hash)| entries.contains_key(hash));
-            !tracked.is_empty()
-        });
+        self.forget_gone_variants();
         images
     }
 
@@ -1664,5 +1684,76 @@ mod tests {
         let again = failed_at(&vcx);
         assert!(matches!(again.as_slice(), [Some(_)]), "{again:?}");
         assert_ne!(again, first, "decoded again, and failed again");
+    }
+
+    /// A fast scroll: pictures that left the screen before a background
+    /// thread got to them are not decoded, and are once they show again.
+    #[cfg(feature = "demo-capture")]
+    #[gpui_kit::test]
+    fn a_picture_scrolled_past_is_not_decoded(cx: &mut gpui_kit::TestAppContext) {
+        use super::{BoundedImageCache, CacheScope, SizedSource, sized_image};
+        use gpui_kit::test::TestWindowExt;
+        use gpui_kit::{
+            AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
+            VisualTestContext, Window, div, img, px, size,
+        };
+
+        /// Ten pictures at a time, from `first` on.
+        struct Gallery {
+            cache: Entity<BoundedImageCache>,
+            first: usize,
+        }
+        impl Render for Gallery {
+            fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                self.cache.update(cx, |cache, cx| {
+                    cache.begin_window_frame(super::WindowDraw::Whole, window, cx)
+                });
+                let pictures = (self.first..self.first + 10).map(|at| {
+                    let path = std::path::PathBuf::from(format!("oxi-no-picture-{at}.png"));
+                    let source = SizedSource::Path(path.as_path().into());
+                    img(sized_image(source, px(10.))).size(px(10.))
+                });
+                CacheScope::new(self.cache.clone(), div().children(pictures))
+            }
+        }
+
+        cx.update(gpui_kit::init);
+        let handle = cx.open_window(size(px(200.), px(200.)), |_, cx| Gallery {
+            cache: cx
+                .new(|_| BoundedImageCache::for_window(oxi::ids::ChatId(1), Default::default())),
+            first: 0,
+        });
+        let view = handle.root(cx).expect("the view");
+        let cache = view.read_with(cx, |view, _| view.cache.clone());
+        let mut vcx = VisualTestContext::from_window(handle.into(), cx);
+        // Draws without letting the background threads run.
+        let show = |vcx: &mut VisualTestContext, first: usize| {
+            view.update(vcx, |view, _| view.first = first);
+            vcx.update(|window, cx| window.render_frame(cx));
+        };
+        let held = |vcx: &VisualTestContext| {
+            cache.read_with(vcx, |cache, _| {
+                let queued = cache.entries.values().filter(|e| e.stage.is_queued());
+                (cache.entries.len(), queued.count(), cache.variants.len())
+            })
+        };
+        vcx.run_until_parked();
+        let settled = held(&vcx).0;
+        assert_eq!(held(&vcx).1, 0, "the first ones were decoded");
+        for first in (100..1000).step_by(10) {
+            show(&mut vcx, first);
+        }
+        // The last screenful, and the one before it, which was on screen as
+        // the last frame began.
+        assert_eq!(held(&vcx), (settled + 20, 20, settled + 20));
+        show(&mut vcx, 990);
+        assert_eq!(held(&vcx), (settled + 10, 10, settled + 10));
+        vcx.run_until_parked();
+        assert_eq!(held(&vcx).1, 0, "what stayed on screen was decoded");
+        // Back to some that were passed: asked for again.
+        show(&mut vcx, 500);
+        assert_eq!(held(&vcx).1, 10);
+        vcx.run_until_parked();
+        assert_eq!(held(&vcx).1, 0);
     }
 }

@@ -3,6 +3,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// A display-size decode on the background executor; views that asked
 /// while it ran are notified when it lands (as GPUI's own image loads).
@@ -15,15 +16,22 @@ enum SizedState {
     Loading {
         views: SmallVec<[EntityId; 2]>,
         task: Task<()>,
+        /// Set by the background thread as it picks the decode up.
+        picked_up: Arc<AtomicBool>,
     },
     Loaded(LoadResult),
 }
 
 impl SizedLoad {
     pub(super) fn new(key: SizedKey, cx: &mut App) -> Self {
-        let decode = cx
-            .background_executor()
-            .spawn(async move { decode_sized(&key) });
+        let picked_up = Arc::new(AtomicBool::new(false));
+        let decode = cx.background_executor().spawn({
+            let picked_up = picked_up.clone();
+            async move {
+                picked_up.store(true, Ordering::Relaxed);
+                decode_sized(&key)
+            }
+        });
         let state = Rc::new_cyclic(|weak: &std::rc::Weak<RefCell<SizedState>>| {
             let weak = weak.clone();
             let task = cx.spawn(async move |cx| {
@@ -38,7 +46,7 @@ impl SizedLoad {
                 };
                 let previous = std::mem::replace(&mut *guard, SizedState::Loaded(result));
                 drop(guard);
-                if let SizedState::Loading { views, task } = previous {
+                if let SizedState::Loading { views, task, .. } = previous {
                     // This task is the one running: let it finish.
                     task.detach();
                     cx.update(|cx| {
@@ -51,9 +59,19 @@ impl SizedLoad {
             RefCell::new(SizedState::Loading {
                 views: SmallVec::new(),
                 task,
+                picked_up,
             })
         });
         Self { state }
+    }
+
+    /// Whether the decode still waits for a background thread, so dropping
+    /// the load saves all of its work.
+    pub(super) fn is_queued(&self) -> bool {
+        self.state.try_borrow().is_ok_and(|state| {
+            matches!(&*state, SizedState::Loading { picked_up, .. }
+                if !picked_up.load(Ordering::Relaxed))
+        })
     }
 
     pub(super) fn get(&self) -> Option<LoadResult> {
