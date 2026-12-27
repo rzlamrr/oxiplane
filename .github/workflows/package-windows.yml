@@ -414,7 +414,7 @@ jobs:
             --out dist/sizes/oxi-windows-x86_64-sizes.json `
             --markdown dist/sizes/oxi-windows-x86_64-sizes.md `
             --meta "commit=$env:GITHUB_SHA" --meta "profile=$env:PROFILE" `
-            --meta compressor=zip-optimal --meta signed=no @extra
+            --meta compressor=zip-deflate-7z9 --meta signed=no @extra
           if ($LASTEXITCODE -ne 0) { throw 'package sizes failed' }
           Get-Content -Raw dist/sizes/oxi-windows-x86_64-sizes.md | Add-Content $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v7

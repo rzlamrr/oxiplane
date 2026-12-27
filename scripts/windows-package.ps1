@@ -86,7 +86,16 @@ Copy-Item 'crates/flag-font/assets/LICENSE.txt' (Join-Path $licDir 'twemoji-flag
 & "$PSScriptRoot/check-bundle-pe.ps1" $pkg
 if ($LASTEXITCODE -ne 0) { throw 'check-bundle-pe failed' }
 
-Compress-Archive -Path $pkg -DestinationPath $zip -CompressionLevel Optimal
+# 7-Zip's Deflate is about 7% smaller than Compress-Archive's, and any unzip
+# reads it. A machine without 7-Zip still gets a valid, larger zip.
+if (Get-Command 7z -ErrorAction SilentlyContinue) {
+    Push-Location $out
+    try { Invoke-Native 7z @('a', '-bd', '-bso0', '-tzip', '-mm=Deflate', '-mx=9', "$name.zip", $name) }
+    finally { Pop-Location }
+} else {
+    Write-Warning '7z not found; packing with Compress-Archive'
+    Compress-Archive -Path $pkg -DestinationPath $zip -CompressionLevel Optimal
+}
 $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
 "$hash  $name.zip" | Set-Content -Encoding ascii "$zip.sha256"
 "Packaged $zip ({0:N1} MB)" -f ((Get-Item $zip).Length / 1MB) | Write-Host

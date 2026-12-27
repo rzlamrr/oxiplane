@@ -24,7 +24,7 @@
 #   OXI_CALLS_DIR      scripts/build-tgcalls.sh  (default vendor/quill-calls)
 #   OXI_FFMPEG_PREFIX  scripts/build-ffmpeg.sh   (default vendor/ffmpeg/prefix)
 #   OUT                  output directory          (default dist/linux)
-# Requires patchelf, readelf, ldd, tar.
+# Requires patchelf, readelf, ldd, tar; 7z for the smaller tarball.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -127,6 +127,14 @@ bash scripts/stage-licenses.sh "$PKG"
 
 bash scripts/check-bundle-elf.sh "$PKG"
 
-tar -C "$OUT" --owner=0 --group=0 --numeric-owner -czf "$TARBALL" "$NAME"
+# 7-Zip's gzip is about 4% smaller than gzip's own, and any gunzip reads it.
+# A machine without 7-Zip still gets a valid, larger tarball.
+if command -v 7z >/dev/null; then
+  tar -C "$OUT" --owner=0 --group=0 --numeric-owner -cf - "$NAME" |
+    7z a -bd -bso0 -tgzip -mx=9 -si "$TARBALL"
+else
+  echo "warning: 7z not found; packing with gzip" >&2
+  tar -C "$OUT" --owner=0 --group=0 --numeric-owner -czf "$TARBALL" "$NAME"
+fi
 (cd "$OUT" && sha256sum "$(basename "$TARBALL")" > "$(basename "$TARBALL").sha256")
 echo "Packaged $TARBALL ($(du -h "$TARBALL" | cut -f1))"

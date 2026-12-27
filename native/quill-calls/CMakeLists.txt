@@ -298,6 +298,7 @@ else()
     # Everything we link statically stays private; only qc_* is exported.
     target_link_options(quill_calls PRIVATE
         -Wl,--exclude-libs,ALL
+        -Wl,--gc-sections
         -Wl,--no-undefined
         -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports.map)
     set_target_properties(quill_calls PROPERTIES LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/exports.map)

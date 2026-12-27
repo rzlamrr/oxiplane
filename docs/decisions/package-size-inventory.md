@@ -97,7 +97,7 @@ python3 -I scripts/perf/package_sizes.py --target linux-x86_64 \
   --staging dist/linux/oxi-linux-x86_64 \
   --archive dist/linux/oxi-linux-x86_64-bundle.tar.gz \
   --baseline scripts/perf/baselines/oxi-linux-x86_64-sizes.json \
-  --meta profile=release --meta compressor=tar-gzip-6 --meta signed=no \
+  --meta profile=release --meta compressor=tar-gzip-7z9 --meta signed=no \
   --out sizes.json --markdown sizes.md
 ```
 

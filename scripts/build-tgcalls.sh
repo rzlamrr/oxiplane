@@ -147,6 +147,13 @@ else
   [[ -f "$OPENSSL_INCLUDE/openssl/ssl.h" ]] || { echo "error: OpenSSL 3 headers not found in $OPENSSL_INCLUDE" >&2; exit 2; }
   export CFLAGS="${CFLAGS:-} -fPIC -O2"
   export CXXFLAGS="${CXXFLAGS:-} -fPIC -O2"
+  # A section per function and object, so the link of libquill_calls can
+  # drop what nothing calls (native/quill-calls/CMakeLists.txt). MSVC's /O2
+  # does the same on Windows.
+  if [[ "$OS" == linux ]]; then
+    export CFLAGS="$CFLAGS -ffunction-sections -fdata-sections"
+    export CXXFLAGS="$CXXFLAGS -ffunction-sections -fdata-sections"
+  fi
 fi
 
 mkdir -p "$WORK" "$DEPS"
@@ -192,7 +199,7 @@ apply_patches() {
 # installed, and is skipped while that stamp still matches: a rerun after a
 # failure resumes where it stopped, and a changed pin rebuilds.
 # STAMP_LAYOUT changes when what a build leaves in $DEPS changes.
-STAMP_LAYOUT=4
+STAMP_LAYOUT=5
 # built <name> <key> <library>: the stamp matches and the library is still there.
 built() { [[ "$(cat "$DEPS/.stamp-$1" 2>/dev/null)" == "$STAMP_LAYOUT $2" && -f "$DEPS/lib/$3" ]]; }
 stamp() { printf '%s\n' "$STAMP_LAYOUT $2" > "$DEPS/.stamp-$1"; }

@@ -240,7 +240,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            patchelf file binutils desktop-file-utils \
+            patchelf file binutils desktop-file-utils p7zip-full \
             zlib1g libssl3 libgtk-3-0 libxkbcommon0 libxkbcommon-x11-0 \
             libwebkit2gtk-4.1-0 libsoup-3.0-0 \
             libwayland-client0 libxcb1 libx11-xcb1 libxcb-xkb1 libfontconfig1 \
@@ -326,7 +326,7 @@ jobs:
             --out dist/sizes/oxi-linux-${{ matrix.arch }}-sizes.json \
             --markdown dist/sizes/oxi-linux-${{ matrix.arch }}-sizes.md \
             --meta commit="$GITHUB_SHA" --meta profile="$PROFILE" \
-            --meta compressor=tar-gzip-6 --meta signed=no "${args[@]}"
+            --meta compressor=tar-gzip-7z9 --meta signed=no "${args[@]}"
           cat dist/sizes/*.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
