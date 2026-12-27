@@ -1,11 +1,16 @@
 mod cosmic_text_system;
 mod device_recovery;
+#[cfg(not(target_family = "wasm"))]
+mod prepare;
+mod side_by_side;
 mod wgpu_atlas;
 mod wgpu_context;
 mod wgpu_renderer;
 mod yuv_surfaces;
 
 pub use cosmic_text_system::*;
+#[cfg(not(target_family = "wasm"))]
+pub use prepare::prepare_drivers;
 pub use wgpu;
 pub use wgpu_atlas::*;
 pub use wgpu_context::*;

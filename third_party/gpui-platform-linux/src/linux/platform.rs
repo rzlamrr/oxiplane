@@ -343,6 +343,13 @@ impl LinuxPlatform {
             #[cfg(feature = "wayland")]
             wayland_socket: crate::linux::take_wayland_socket_from_environment(),
         };
+        // Quill: the first window waits for the graphics drivers, so they load
+        // while the fonts are read and the display connects. Only now: loading
+        // them reads the environment changed above.
+        #[cfg(any(feature = "wayland", feature = "x11"))]
+        if select_backend(allowed_modes, &GraphicalEnvironment::detect()).is_some() {
+            gpui_renderer_wgpu::prepare_drivers();
+        }
         let event_loop = EventLoop::try_new().expect("failed to create Linux event loop");
         let (common, main_receiver, power_receiver) = LinuxCommon::new(event_loop.get_signal());
         let common = Rc::new(RefCell::new(common));

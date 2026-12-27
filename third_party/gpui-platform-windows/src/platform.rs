@@ -230,6 +230,10 @@ impl WindowsPlatform {
         unsafe {
             OleInitialize(None).context("unable to initialize Windows OLE")?;
         }
+        // Quill: the display driver loads while the text system starts.
+        if !headless {
+            crate::prepare::prepare_graphics();
+        }
         // A platform that can become windowed needs the real text system from the start: the app
         // keeps the one it's created with.
         let text_system: Arc<dyn PlatformTextSystem> = if !headless {
@@ -292,8 +296,7 @@ impl WindowsPlatform {
             .context("CreateWindowExW did not run correctly")?;
         let handle = result?;
 
-        let disable_direct_composition = std::env::var("GPUI_DISABLE_DIRECT_COMPOSITION")
-            .is_ok_and(|value| value == "true" || value == "1");
+        let disable_direct_composition = crate::prepare::direct_composition_disabled();
         let background_executor = BackgroundExecutor::new(dispatcher.clone());
         let foreground_executor = ForegroundExecutor::new(dispatcher);
         let system_notifications = SystemNotificationState::new(&foreground_executor);
@@ -498,7 +501,11 @@ impl WindowsPlatform {
     }
 
     fn attach_gpu(&self) -> Result<()> {
-        let graphics = GraphicsSession::new(self.disable_direct_composition)?;
+        // Quill: the launch started making it on a worker (`prepare_graphics`).
+        let graphics = match crate::prepare::take_graphics() {
+            Some(graphics) => graphics,
+            None => GraphicsSession::new(self.disable_direct_composition)?,
+        };
         *self.inner.state.graphics.borrow_mut() = Some(graphics);
         if let Err(error) = self.begin_vsync_thread() {
             self.detach_gpu();
