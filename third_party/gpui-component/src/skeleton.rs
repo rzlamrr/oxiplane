@@ -50,6 +50,8 @@ impl RenderOnce for Skeleton {
                 "skeleton",
                 Animation::new(Duration::from_secs(2))
                     .repeat()
+                    // A slow pulse: more frames a second look the same.
+                    .with_max_fps(30.)
                     .with_easing(bounce(ease_in_out)),
                 move |this, delta| {
                     let pulse = 1.0 - delta * 0.5;

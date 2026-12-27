@@ -528,3 +528,12 @@ Changed by the Oxiplane project in 2026 (`src/dialog/dialog.rs`):
   its old square on the other two sides. Its icon stays in place.
 
 Re-apply when re-vendoring.
+
+## A placeholder pulses at 30 frames a second
+
+Changed by the Oxiplane project in 2026 (`src/skeleton.rs`):
+
+- `Skeleton`'s pulse has `with_max_fps(30.)`. It asked for every frame of the
+  display, and each one redrew the view that holds it.
+
+Re-apply when re-vendoring.

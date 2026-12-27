@@ -8,6 +8,10 @@ use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use std::time::Duration;
 
+/// How often the answer button's ring redraws the window while it rings: its
+/// slow fade looks the same at 30 frames a second as at the display's rate.
+const PULSE_FPS: f32 = 30.;
+
 /// One round control: a 44 pt disc and an 11 pt label (tdesktop
 /// `CallButton`, 68 × 79).
 pub(super) fn call_button(
@@ -65,6 +69,7 @@ pub(super) fn call_button(
                             "answer-pulse",
                             Animation::new(Duration::from_millis(1400))
                                 .repeat()
+                                .with_max_fps(PULSE_FPS)
                                 .with_easing(pulsating_between(0.2, 1.0)),
                             |ring, delta| ring.opacity(delta),
                         )

@@ -669,3 +669,17 @@ fn going_back_to_an_inline_query_asks(cx: &mut TestAppContext) {
         assert!(app.composer.read(cx).value().contains("@gifs cat"));
     });
 }
+
+/// The record bar pulses on its own 30 a second timer. It used to ask for
+/// every frame of the display, and each drew the composer again.
+#[gpui_kit::test]
+fn a_recording_does_not_draw_at_the_displays_rate(cx: &mut TestAppContext) {
+    let (app, mut vcx) = demo_app(cx);
+    let vcx = &mut vcx;
+    record(&app, vcx);
+    let _ = crate::ui::frame_clock::frames_over(vcx, 1);
+    let drawn = crate::ui::frame_clock::frames_over(vcx, 2);
+    let count = |kind: &str| drawn.get(kind).copied().unwrap_or(0);
+    assert!(count("composer") > 10, "the bar moves: {drawn:?}");
+    assert_eq!(count("(next frame)"), 0, "{drawn:?}");
+}

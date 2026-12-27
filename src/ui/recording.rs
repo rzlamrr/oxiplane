@@ -620,6 +620,9 @@ impl OxiApp {
                     "record-pulse",
                     Animation::new(std::time::Duration::from_millis(1200))
                         .repeat()
+                        // The slow pulse, the time and the bars look the
+                        // same at 30 frames a second as at the display's.
+                        .with_max_fps(30.)
                         .with_easing(pulsating_between(0.35, 1.0)),
                     |dot, delta| dot.opacity(delta),
                 )
