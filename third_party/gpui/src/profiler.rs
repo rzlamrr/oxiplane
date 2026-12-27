@@ -784,6 +784,26 @@ fn clear_trace_buffers() {
     }
 }
 
+/// Bytes of pixel data copied to the GPU so far (glyphs, images, video).
+#[cfg(feature = "profiler")]
+static UPLOADED_BYTES: AtomicU64 = AtomicU64::new(0);
+
+/// Counts `bytes` of pixel data a renderer copied into a texture. Compiled to
+/// nothing without the `profiler` feature.
+#[inline]
+pub fn note_texture_upload(bytes: usize) {
+    #[cfg(feature = "profiler")]
+    UPLOADED_BYTES.fetch_add(bytes as u64, Ordering::Relaxed);
+    #[cfg(not(feature = "profiler"))]
+    let _ = bytes;
+}
+
+/// Bytes counted by [`note_texture_upload`] since the process started.
+#[cfg(feature = "profiler")]
+pub fn uploaded_texture_bytes() -> u64 {
+    UPLOADED_BYTES.load(Ordering::Relaxed)
+}
+
 /// Timing for a single drawn window frame.
 #[cfg(feature = "profiler")]
 #[derive(Debug, Copy, Clone)]

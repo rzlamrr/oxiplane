@@ -352,6 +352,7 @@ fn upload(context: &ID3D11DeviceContext, slot: &Slot, frame: &SurfaceFrame) -> b
         context.UpdateSubresource(&slot.luma, 0, None, luma.as_ptr().cast(), width, 0);
         context.UpdateSubresource(&slot.chroma, 0, None, chroma.as_ptr().cast(), width, 0);
     }
+    gpui::profiler::note_texture_upload(luma.len() + chroma.len());
     if let Some(started) = started {
         surface_support::trace_upload("nv12", luma.len() + chroma.len(), started);
     }

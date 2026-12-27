@@ -33,6 +33,9 @@ pub(super) fn note_seen(
         }
     }
     drop(painted);
+    if view.is_some() && !shown.is_empty() && oxi::startup_trace::enabled() {
+        oxi::startup_trace::mark("conversation");
+    }
     if let Ok(mut on_screen) = on_screen.try_borrow_mut() {
         *on_screen = shown;
     }

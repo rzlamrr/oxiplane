@@ -29,6 +29,7 @@ mod media;
 mod menu_origin;
 mod messages;
 mod payments;
+mod perf;
 mod platform;
 mod post_summary;
 mod privacy_media;

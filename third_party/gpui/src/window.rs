@@ -4755,6 +4755,7 @@ impl Window {
                 || self.scene_animation_interval.get().is_some(),
             self.scene_animation_interval.get().is_some(),
         );
+        crate::present_hook::frame_presented();
         self.needs_present.set(false);
         profiling::finish_frame!();
     }

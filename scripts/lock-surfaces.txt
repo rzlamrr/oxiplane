@@ -60,6 +60,7 @@ src/ui/screen_chooser_window.rs::open_screen_chooser_window | - | opened from a 
 src/ui/interface_zoom/mod.rs::open_window | - | the platform wrapper every window opens through (interface zoom); a window type the lock layer does not name draws nothing while locked
 src/ui/whats_new.rs::open_window | - | the What's New window shows release notes only; while locked it draws nothing (`lock_layer`, `LockRole::Blank`)
 src/ui/startup_failure.rs::show_alert | - | the startup failure alert, shown before any account or lock exists
+src/ui/demos/perf/idle.rs::cover | - | performance trace only (frame-profiler builds)
 src/ui/demos/media.rs::demo_starting_camera | - | screenshot demo only
 src/ui/sticker_set_box/demo.rs::demo_owned_sticker_set | - | screenshot demo only
 src/ui/background_accounts/calls.rs::answer_background_call | - | a ringing call's Answer switches to the call's account even while locked: calls stay usable under the lock, as tdesktop's call panel does

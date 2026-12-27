@@ -1129,3 +1129,15 @@ calling `dispatch_mouse_event` on a `MouseDownEvent` (matching
 state update hit-test the live layout instead of the previous frame.
 `MouseMove`, `Scroll`, `MouseUp`, and dirtiness caused only by flipping
 `last_input_modality` do not flush.
+
+## Presented-frame hook and texture upload count
+
+Changed by the Oxiplane project in 2026 for the runtime traces
+(`docs/performance.md`).
+
+- `src/present_hook.rs` (new), `src/gpui.rs`: `on_frame_presented` installs one
+  process-wide function; the first caller wins. Without one, a frame costs an
+  atomic load.
+- `src/window.rs` (`Window::present`): calls it after the platform drew.
+- `src/profiler.rs`: `note_texture_upload` and `uploaded_texture_bytes`, which
+  do nothing without the frame profiler's feature.

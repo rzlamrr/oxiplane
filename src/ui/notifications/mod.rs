@@ -12,7 +12,7 @@ use oxi::ids::ChatId;
 use oxi::lang::{keys, tr};
 use oxi::notify::{NotificationAction, NotificationSoundKind, QueuedNotification};
 use oxi::state::RedrawNeed;
-use oxi::telegram::envelope::{AuthorizationState, ChatNotificationSettings};
+use oxi::telegram::envelope::{AuthorizationState, ChatNotificationSettings, ConnectionState};
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
@@ -444,6 +444,9 @@ impl OxiApp {
             }
             if !live.driver.session.main_order.is_empty() {
                 oxi::startup_trace::mark("chats_loaded");
+            }
+            if live.driver.session.connection == ConnectionState::Ready {
+                oxi::startup_trace::mark("network_ready");
             }
         }
         // The receive thread ended on its own (panic or closed channel):

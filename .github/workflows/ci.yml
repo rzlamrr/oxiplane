@@ -98,6 +98,9 @@ jobs:
         run: python3 -m unittest discover -s scripts -p 'test_ci_changes.py'
       - name: shape guard tests
         run: python3 -m unittest discover -s scripts -p 'test_shape_guard.py'
+      # docs/performance.md: an incomplete trace is never read as a result.
+      - name: trace report tests
+        run: python3 -m unittest discover -s scripts/perf -p 'test_trace_report.py'
       # Releases are signed and published through this script.
       - name: release verify tests
         run: |

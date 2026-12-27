@@ -70,8 +70,9 @@ pub fn reached(label: &'static str) -> bool {
     trace().is_some_and(|trace| trace.lock_or_recover().seen.contains(&label))
 }
 
-/// A frame went to the compositor: the first one is `presented`, and the
-/// first after the chat list frame is `chat_list_presented`.
+/// A frame went to the compositor: the first one is `presented`, the
+/// first after the chat list frame is `chat_list_presented`, and the first
+/// after a frame with message rows is `conversation_presented`.
 pub fn frame_presented() {
     if !enabled() {
         return;
@@ -79,6 +80,9 @@ pub fn frame_presented() {
     mark("presented");
     if reached("chat_list") {
         mark("chat_list_presented");
+    }
+    if reached("conversation") {
+        mark("conversation_presented");
     }
 }
 

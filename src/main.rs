@@ -584,6 +584,10 @@ fn oxi_application(interface_scale_pct: u16) -> gpui_kit::Application {
             oxi::startup_trace::mark(label);
         });
     }
+    #[cfg(not(target_os = "macos"))]
+    if oxi::startup_trace::enabled() {
+        gpui_kit::on_frame_presented(oxi::startup_trace::frame_presented);
+    }
     // The kit's theme init lists the installed fonts; started now, the list
     // is ready by then instead of being built on the main thread.
     gpui_kit::component::theme::prefetch_installed_font_names(

@@ -350,3 +350,9 @@ Changed by the Quill project for the interactive WASM website demo
   `target_family = "wasm"` when the WebGPU storage-buffer transport is
   active (while keeping the flat fallback when `uses_texture_instance_data`
   is set on WebGL2).
+
+## Texture upload count
+
+Changed by the Oxiplane project in 2026: `src/wgpu_atlas.rs` and
+`src/yuv_surfaces.rs` report the bytes of each texture upload to
+`gpui::profiler::note_texture_upload` (`docs/performance.md`).

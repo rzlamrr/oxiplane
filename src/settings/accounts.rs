@@ -768,8 +768,9 @@ pub fn safe_app_root() -> Option<PathBuf> {
         return Some(root.clone());
     }
     // Test installs of the self-updater run beside the user's own Oxiplane with
-    // their own data root. Release builds have no such switch.
-    #[cfg(feature = "demo-capture")]
+    // their own data root, and launches are timed on a synthetic profile
+    // (scripts/perf/trace.py). Release builds have no such switch.
+    #[cfg(any(feature = "demo-capture", feature = "frame-profiler"))]
     if let Some(root) = std::env::var_os("OXI_DATA_ROOT").filter(|root| !root.is_empty()) {
         return Some(PathBuf::from(root));
     }

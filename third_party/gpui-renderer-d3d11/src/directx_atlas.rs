@@ -429,6 +429,7 @@ impl DirectXAtlasTexture {
                 0,
             );
         }
+        gpui::profiler::note_texture_upload(expected);
         if let Some(started) = started {
             crate::surface_support::trace_upload("atlas", expected, started);
         }

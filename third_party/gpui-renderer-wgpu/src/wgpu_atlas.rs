@@ -605,6 +605,7 @@ impl WgpuAtlasTextures {
         };
         let data = swizzle_upload_data(bytes, texture.format);
         let bytes_per_pixel = texture.bytes_per_pixel();
+        gpui::profiler::note_texture_upload(data.len());
         self.queue.write_texture(
             wgpu::TexelCopyTextureInfo {
                 texture: &texture.texture,

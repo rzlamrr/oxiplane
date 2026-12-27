@@ -51,3 +51,6 @@ Changes ported from `gpui-pre-windows` 0.3.15:
   timing, and `is_small_image` (`<= 128 px` packed into `512²` textures,
   `129..=512 px` in `1024²`, `> 512 px` dedicated exact textures via upstream's
   `is_image: bool` and `DEDICATED_TEXTURE_THRESHOLD`).
+- `src/directx_atlas.rs`, `src/yuv_surfaces.rs`: report the bytes of each
+  texture upload to `gpui::profiler::note_texture_upload`
+  (`docs/performance.md`). HDR stills (`src/hdr_surfaces.rs`) are not counted.

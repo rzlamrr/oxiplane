@@ -384,6 +384,7 @@ fn upload(queue: &wgpu::Queue, slot: &Slot, frame: &SurfaceFrame) -> bool {
     };
     plane(&slot.luma, luma, (width, height));
     plane(&slot.chroma, chroma, (width / 2, height / 2));
+    gpui::profiler::note_texture_upload(luma.len() + chroma.len());
     true
 }
 
