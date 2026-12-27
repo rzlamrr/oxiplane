@@ -301,6 +301,9 @@ impl OxiApp {
                 self.appearance.accent_rgb = 0x8b5cf6;
             }
             "look" => self.demo_showcase_look(ChatId(sc::HIKERS), cx),
+            "oxi" => {
+                self.open_settings_at(oxi::settings_catalog::Page::Oxi, "oxi.bubble_radius", cx)
+            }
             "calls" => self.demo_showcase_calls(),
             "contacts" => self.demo_showcase_contacts(),
             _ => {}
