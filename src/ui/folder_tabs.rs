@@ -215,6 +215,8 @@ fn folder_tabs_more(
         .xsmall()
         .ghost()
         .dropdown_caret(true)
+        .w(px(STRIP_CELL_WIDTH))
+        .h(px(STRIP_CELL_HEIGHT))
         .accessibility_label(tr(keys::Q_CHATLIST_ALL_FOLDERS))
         .tooltip(tr(keys::Q_CHATLIST_ALL_FOLDERS))
         .aria_has_popup(gpui_kit::accesskit::HasPopup::Menu)
@@ -242,12 +244,20 @@ fn folder_tabs_more(
         .into_any_element()
 }
 
+/// A button at the foot of the folders' column, as wide as the column.
+pub(super) const RAIL_FOOT_CELL: f32 = 40.;
+/// The buttons beside the folder strip.
+const STRIP_CELL_WIDTH: f32 = 28.;
+const STRIP_CELL_HEIGHT: f32 = 32.;
+
 /// The gear that opens Settings > Folders.
 #[inline(never)]
-fn folder_manage_button(weak: WeakEntity<OxiApp>) -> AnyElement {
+fn folder_manage_button(width: Pixels, height: Pixels, weak: WeakEntity<OxiApp>) -> AnyElement {
     Button::new("folder-manage")
         .icon(IconName::Settings)
         .small()
+        .w(width)
+        .h(height)
         .tooltip(tr(keys::Q_CHATLIST_CHAT_FOLDERS))
         .accessibility_label(tr(keys::Q_CHATLIST_MANAGE_CHAT_FOLDERS))
         .ghost()
@@ -582,7 +592,6 @@ impl OxiApp {
             .a11y_tag(oxi::agent::ui_driver::redact::PART_FOLDERS)
             .flex()
             .items_center()
-            .gap_0p5()
             .w_full()
             .min_w_0()
             .child(
@@ -621,7 +630,17 @@ impl OxiApp {
                     .flex_none()
                     .child(folder_tabs_more(&slots, selected, &weak)),
             )
-            .child(div().flex_none().child(folder_manage_button(weak)))
+            // On to the column's edge.
+            .child(
+                div()
+                    .flex_none()
+                    .mr(px(-self.density().sidebar_inset_x))
+                    .child(folder_manage_button(
+                        px(STRIP_CELL_WIDTH + self.density().sidebar_inset_x),
+                        px(STRIP_CELL_HEIGHT),
+                        weak,
+                    )),
+            )
             .into_any_element()
     }
 
@@ -845,21 +864,8 @@ impl OxiApp {
                 )
             })
             .child(
-                // On the search field's line, as tall as it.
-                div()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .justify_center()
-                    .pt(px(self.density().sidebar_inset_y))
-                    .pb(px(self.density().sidebar_gap))
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .h(px(self.row_density().search_field))
-                            .child(self.main_navigation_menu(cx)),
-                    ),
+                // Its icon is on the search field's line.
+                self.main_navigation_menu(cx),
             )
             .child(
                 div()
@@ -881,11 +887,8 @@ impl OxiApp {
                     .flex()
                     .flex_col()
                     .flex_none()
-                    .items_center()
-                    .gap_1()
-                    .py_2()
                     .children(self.header_status_buttons(cx))
-                    .child(folder_manage_button(weak)),
+                    .child(folder_manage_button(px(width), px(RAIL_FOOT_CELL), weak)),
             )
             .into_any_element()
     }

@@ -4,6 +4,7 @@
 
 use super::*;
 use crate::ui::{accent_strong, bg_badge_muted};
+use gpui_kit::base::LogicalStyledExt as _;
 use gpui_kit::component::badge::Badge;
 use oxi::notify_accounts::account_name_in_title;
 use oxi::telegram::envelope::AuthorizationState;
@@ -31,24 +32,34 @@ impl OxiApp {
         session.user(me).map(|user| user.display_name())
     }
 
-    /// The main menu button with tdesktop's unread dot while another
-    /// account has unread messages (`dialogsMenuToggleUnread`, grey when
-    /// all of it is muted).
-    pub(in crate::ui) fn with_other_accounts_dot(&self, button: AnyElement) -> AnyElement {
+    /// tdesktop's unread dot on the main menu button while another account
+    /// has unread messages (`dialogsMenuToggleUnread`, grey when all of it
+    /// is muted), at the icon's upper corner: `end` and `top` in from the
+    /// button's.
+    pub(in crate::ui) fn other_accounts_dot(
+        &self,
+        end: f32,
+        top: f32,
+        cx: &App,
+    ) -> Option<AnyElement> {
         let unread = self.background.total_unread();
         if unread.count == 0 {
-            return button;
+            return None;
         }
         let color = if unread.muted {
             bg_badge_muted()
         } else {
             accent_strong()
         };
-        Badge::new()
-            .dot()
-            .color(color)
-            .child(button)
-            .into_any_element()
+        Some(
+            div()
+                .absolute()
+                .top(px(top))
+                .inset_e(px(end), cx)
+                .size(px(6.))
+                .child(Badge::new().dot().color(color))
+                .into_any_element(),
+        )
     }
 
     /// The other accounts' unread total for the main menu's "Accounts"

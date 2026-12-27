@@ -243,7 +243,17 @@ impl OxiApp {
         cx.stop_propagation();
     }
 
+    /// The main menu's button. It fills its corner of the column: the
+    /// folders' column across, or from the list's edge to the search field.
     pub(super) fn main_navigation_menu(&self, cx: &mut Context<Self>) -> AnyElement {
+        let m = self.density();
+        let (above, field, below) = self.search_line();
+        let rail = self.folder_rail_active();
+        let width = if rail {
+            self.folder_rail_width()
+        } else {
+            m.sidebar_inset_x + m.icon_button + 4.
+        };
         let view = cx.entity().downgrade();
         let content_view = view.clone();
         let focus = self.main_menu.filter.focus_handle(cx);
@@ -264,6 +274,10 @@ impl OxiApp {
                     .icon(IconName::Menu)
                     .ghost()
                     .with_size(self.control_size())
+                    .w(px(width))
+                    .h(px(above + field + below))
+                    .pt(px(above))
+                    .pb(px(below))
                     .tooltip(if self.other_accounts_unread().is_some() {
                         tr(keys::Q_CHATLIST_OTHER_ACCOUNTS_UNREAD)
                     } else {
@@ -277,7 +291,22 @@ impl OxiApp {
                     .unwrap_or_else(|_| div().into_any_element())
             })
             .into_any_element();
-        self.with_other_accounts_dot(popover)
+        div()
+            .relative()
+            .flex_none()
+            .when(!rail, |this| {
+                this.ml(px(-m.sidebar_inset_x))
+                    .mr(px(-4.))
+                    .mt(px(-above))
+                    .mb(px(-below))
+            })
+            .child(popover)
+            .children(self.other_accounts_dot(
+                (width - m.icon_button) / 2.,
+                above + (field - m.icon_button) / 2.,
+                cx,
+            ))
+            .into_any_element()
     }
 
     fn main_menu_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {

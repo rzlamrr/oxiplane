@@ -393,9 +393,11 @@ fn composer_context_bar_rich(
 impl OxiApp {
     /// The paperclip: a menu of what can be attached (Telegram Desktop's
     /// attach button), instead of a permanent row of text buttons.
+    /// `leads`: nothing stands before it in the row.
     pub(super) fn attach_menu_button(
         &self,
         polls_allowed: bool,
+        leads: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let owner = cx.entity().downgrade();
@@ -412,9 +414,12 @@ impl OxiApp {
         // (`updateAttachmentMenuBots`, filtered like tdesktop's
         // `PeerMatchesTypes`).
         let attach_bots = self.attachment_menu_bots_for_open_chat();
+        let cell = self.composer_cell();
+        let cell = if leads { cell.first() } else { cell };
         Button::new("composer-attach")
             .icon(IconName::Paperclip)
             .ghost()
+            .map(|button| cell.fill(button))
             .tooltip(tr(keys::Q_CHAT_ATTACH))
             .accessibility_label(tr(keys::Q_CHAT_ATTACH))
             .on_click(|event, window, cx| {
@@ -425,7 +430,7 @@ impl OxiApp {
                     );
                 }
             })
-            .dropdown_menu(move |mut menu, window, cx| {
+            .dropdown_menu_with_anchor(Anchor::BottomLeft, move |mut menu, window, cx| {
                 for (label, icon, as_files) in [
                     (tr(keys::Q_CHAT_PHOTO_OR_VIDEO), IconName::Image, false),
                     (tr(keys::Q_CHAT_FILE), IconName::File, true),
@@ -545,6 +550,7 @@ impl OxiApp {
                         }),
                 )
             })
+            .trigger_style(cell.slot(StyleRefinement::default()))
     }
 }
 

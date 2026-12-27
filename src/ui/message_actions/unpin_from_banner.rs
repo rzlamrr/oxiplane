@@ -1,9 +1,10 @@
 //! Methods moved out of `message_actions.rs` to keep files under 1000 lines.
 
 use super::*;
-use crate::ui::chrome::bars::BarLine;
+use crate::ui::chrome::bars::{BarLine, PINNED_INSET_X};
 use crate::ui::status_note::StatusNote;
 use crate::ui::surface_reveal::{self, PinnedShown};
+use crate::ui::wide_button::{HEADER_CELL, WideButton};
 use oxi::ids::AccountChat;
 use oxi::ids::TopicId;
 use oxi::lang::{keys, tr, tr_with};
@@ -248,10 +249,7 @@ impl OxiApp {
             div()
                 .id("pinned-message-bar")
                 .flex()
-                .items_center()
-                .gap_2()
-                .px_3()
-                .py(px(m.pinned_inset_y))
+                .items_stretch()
                 .bg(bg_canvas())
                 .map(|this| self.bar_frame(this, BarLine::Under, cx))
                 .map(|this| self.pinned_bar_frame(this))
@@ -263,6 +261,10 @@ impl OxiApp {
                         .gap_2()
                         .min_w_0()
                         .flex_1()
+                        // The message takes the bar up to its button.
+                        .pl(px(PINNED_INSET_X))
+                        .pr_2()
+                        .py(px(m.pinned_inset_y))
                         .role(gpui_kit::Role::Button)
                         .aria_label(tr(keys::Q_CHAT_GO_TO_PINNED_MESSAGE))
                         .tab_index(0)
@@ -327,6 +329,7 @@ fn pinned_bar_close_button(
         .icon(gpui_kit::assets::IconName::X)
         .ghost()
         .small()
+        .bar_cell(HEADER_CELL)
         .tooltip(if can_pin {
             tr(keys::CONTEXT_UNPIN_FROM_TOP)
         } else {
@@ -365,6 +368,7 @@ fn pinned_bar_list_button(open: bool, chat_id: ChatId, cx: &mut Context<OxiApp>)
         .icon(gpui_kit::assets::IconName::List)
         .ghost()
         .small()
+        .bar_cell(HEADER_CELL)
         .selected(open)
         .tooltip(tr(keys::Q_CHAT_PINNED_MESSAGES))
         .accessibility_label(tr(keys::Q_CHAT_PINNED_MESSAGES))

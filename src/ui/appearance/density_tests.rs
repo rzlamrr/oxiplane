@@ -236,9 +236,12 @@ fn the_menu_button_heads_the_folders_beside_the_search_field(cx: &mut TestAppCon
         let m = density.metrics();
         let menu = bounds(vcx, "main-menu");
         let search = bounds(vcx, "sidebar-search");
-        assert_eq!(menu.size.width, px(m.icon_button), "{density:?}");
+        // The whole corner of the rail takes the pointer.
+        let rail = app.read_with(vcx, |app, _| app.folder_rail_width());
+        assert_eq!(menu.size.width, px(rail), "{density:?}");
+        assert_eq!(menu.top(), search.top() - px(m.sidebar_inset_y));
+        assert_eq!(menu.bottom(), search.bottom() + px(m.sidebar_gap));
         assert!(menu.right() < search.left(), "{density:?}: in the rail");
-        assert_eq!(menu.center().y, search.center().y, "{density:?}: one line");
     }
     // With the folders on top it leads the search field's own line.
     app.update(vcx, |app, cx| {
@@ -250,6 +253,7 @@ fn the_menu_button_heads_the_folders_beside_the_search_field(cx: &mut TestAppCon
     frames(vcx);
     let (menu, search) = (bounds(vcx, "main-menu"), bounds(vcx, "sidebar-search"));
     let list = app.read_with(vcx, |app, _| app.chat_list.scroll.bounds());
-    assert_eq!(menu.left(), list.left());
+    let inset = px(Density::Standard.metrics().sidebar_inset_x);
+    assert_eq!(menu.left(), list.left() - inset, "from the pane's edge");
     assert!(menu.right() <= search.left());
 }

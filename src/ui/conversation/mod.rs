@@ -271,8 +271,11 @@ impl OxiApp {
                 self.bot_verify_icon_path(chat)
             })
         };
+        let leading =
+            self.header_leading_buttons(thread_header.is_some(), saved_header.is_some(), cx);
         let identity = self.conversation_identity(
             header_view::HeaderIdentity {
+                follows_button: !leading.is_empty(),
                 title: title_text,
                 verify_icon,
                 badges,
@@ -289,38 +292,17 @@ impl OxiApp {
         });
         let header = div()
             .id("conversation-header")
-            .px(px(self.density().header_inset_x))
-            .py(px(self.density().header_inset_y))
             .map(|this| self.header_frame(this, cx))
             .flex()
-            .items_center()
-            .justify_between()
-            .gap_2()
+            .items_stretch()
             .child(
                 // The title truncates; the action buttons keep their size.
                 div()
                     .flex()
                     .flex_1()
-                    .items_center()
-                    .gap_1()
+                    .items_stretch()
                     .min_w_0()
-                    .children(self.sidebar_toggle_button(cx))
-                    .when(thread_header.is_some(), |this| {
-                        this.child(self.thread_back_button(cx))
-                    })
-                    .when(saved_header.is_some(), |this| {
-                        this.child(self.saved_back_button(cx))
-                    })
-                    .when(thread_header.is_none() && saved_header.is_none(), |this| {
-                        this.children(
-                            self.direct_messages_back_button(cx)
-                                .map(IntoElement::into_any_element)
-                                .or_else(|| self.newsfeed_return_button(cx))
-                                .or_else(|| {
-                                    self.chat_back_button(cx).map(IntoElement::into_any_element)
-                                }),
-                        )
-                    })
+                    .children(leading)
                     .child(identity),
             )
             .when(actions.is_some(), |this| {

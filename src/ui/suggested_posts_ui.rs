@@ -14,6 +14,7 @@ use crate::ui::wall_clock::WallClock;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use oxi::composer::SendOptions;
 use oxi::ids::{ChatId, MessageId};
@@ -157,6 +158,7 @@ impl OxiApp {
                 .icon(IconName::CircleDollarSign)
                 .ghost()
                 .tooltip(tr(keys::Q_MONEY_SUGGEST_A_POST))
+                .map(|button| self.composer_cell().button(button))
                 .accessibility_label(tr(keys::Q_MONEY_SUGGEST_A_POST))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.toggle_suggest_post(chat_id, cx);

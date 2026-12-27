@@ -8,6 +8,8 @@
 
 use super::*;
 use crate::ui::chat_list_state::SidebarTab;
+use crate::ui::folder_tabs::RAIL_FOOT_CELL;
+use crate::ui::wide_button::WideButton;
 use gpui_kit::assets::IconName;
 
 /// A page over the chat list that is not a folder of it.
@@ -98,10 +100,23 @@ impl OxiApp {
     /// The proxy shield and the lock, each only while its feature is used.
     pub(in crate::ui) fn header_status_buttons(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let lock = self.account.passcode.enabled.then(|| self.lock_button(cx));
+        let rail = self
+            .folder_rail_active()
+            .then(|| px(self.folder_rail_width()));
+        let edge = self.density().icon_button;
+        let (_, field, _) = self.search_line();
         self.proxy_shield_button(cx)
             .into_iter()
             .chain(lock)
-            .map(|button| div().flex_none().child(button).into_any_element())
+            .map(|button| {
+                match rail {
+                    Some(width) => button.w(width).h(px(RAIL_FOOT_CELL)),
+                    // Half the row's gap each way, and the field's height.
+                    None => button.reach(edge, 2., (field - edge).max(0.) / 2.),
+                }
+                .flex_none()
+                .into_any_element()
+            })
             .collect()
     }
 

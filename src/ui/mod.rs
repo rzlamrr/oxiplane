@@ -95,6 +95,7 @@ pub mod link_inbox;
 mod wake_wait;
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod wasm_demo_hooks;
+mod wide_button;
 mod widget_bubble;
 mod widget_consent;
 mod widget_runtime;

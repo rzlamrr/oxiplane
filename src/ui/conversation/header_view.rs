@@ -4,10 +4,13 @@
 //! in a debug build (docs/decisions/main-thread-stack.md).
 
 use super::super::pressable::PressableDiv;
+use super::super::wide_button::{HEADER_CELL, WideButton};
 use super::*;
 
 /// What the header's identity block shows.
 pub(super) struct HeaderIdentity {
+    /// A button stands before the block.
+    pub(super) follows_button: bool,
     pub(super) title: String,
     pub(super) verify_icon: Option<PathBuf>,
     pub(super) badges: Vec<oxi::peer_badge::TitleBadge>,
@@ -21,8 +24,51 @@ pub(super) struct HeaderIdentity {
 }
 
 impl OxiApp {
+    /// What leads the header: the sidebar's button, then one way back.
+    #[inline(never)]
+    pub(super) fn header_leading_buttons(
+        &self,
+        thread: bool,
+        saved: bool,
+        cx: &mut Context<Self>,
+    ) -> Vec<AnyElement> {
+        let cell = |button: Button| button.bar_cell(HEADER_CELL).into_any_element();
+        let mut buttons: Vec<AnyElement> = self
+            .sidebar_toggle_button(cx)
+            .map(cell)
+            .into_iter()
+            .collect();
+        if thread {
+            buttons.push(cell(self.thread_back_button(cx)));
+        }
+        if saved {
+            buttons.push(cell(self.saved_back_button(cx)));
+        }
+        if !thread && !saved {
+            buttons.extend(
+                self.direct_messages_back_button(cx)
+                    .map(cell)
+                    .or_else(|| {
+                        // It has a label and a height of its own.
+                        self.newsfeed_return_button(cx).map(|button| {
+                            div()
+                                .flex()
+                                .flex_none()
+                                .items_center()
+                                .pl_1()
+                                .child(button)
+                                .into_any_element()
+                        })
+                    })
+                    .or_else(|| self.chat_back_button(cx).map(cell)),
+            );
+        }
+        buttons
+    }
+
     /// Avatar-less identity: the title with its badges over one status
-    /// line; a click opens the chat's info when it has one.
+    /// line; a click opens the chat's info when it has one. It takes the
+    /// header's free width and full height, so the whole of it answers.
     #[inline(never)]
     pub(super) fn conversation_identity(
         &self,
@@ -30,6 +76,7 @@ impl OxiApp {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let HeaderIdentity {
+            follows_button,
             title,
             verify_icon,
             badges,
@@ -70,9 +117,19 @@ impl OxiApp {
             .id("conversation-identity")
             .debug_selector(|| "conversation-identity".into())
             .flex()
+            .flex_1()
             .items_center()
-            .gap_3()
             .min_w_0()
+            .min_h(px(
+                self.density().icon_button + 2. * self.density().header_inset_y
+            ))
+            .py(px(self.density().header_inset_y))
+            .pl(px(if follows_button {
+                8.
+            } else {
+                self.density().header_inset_x
+            }))
+            .pr_2()
             .child(
                 div()
                     .flex()
@@ -138,8 +195,7 @@ impl OxiApp {
         div()
             .flex()
             .flex_none()
-            .items_center()
-            .gap_1()
+            .items_stretch()
             .when(view_in_chat, |this| {
                 this.child(thread_view_in_chat_button(cx))
             })
@@ -202,6 +258,8 @@ fn thread_view_in_chat_button(cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("thread-view-in-chat")
         .label(tr(keys::Q_CHAT_VIEW_IN_CHAT))
         .ghost()
+        .h_auto()
+        .self_stretch()
         .tooltip(tr(keys::Q_CHAT_SHOW_THE_POST_IN_THE))
         .accessibility_label(tr(keys::Q_CHAT_VIEW_IN_CHAT))
         .on_click(cx.listener(|this, _, _, cx| {
@@ -215,6 +273,7 @@ fn chat_call_button(user_id: i64, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("chat-call")
         .icon(IconName::Phone)
         .ghost()
+        .bar_cell(HEADER_CELL)
         .tooltip(tr(keys::Q_CHAT_CALL))
         .accessibility_label(tr(keys::Q_CHAT_CALL))
         .on_click(cx.listener(move |this, _, _, cx| {
@@ -228,6 +287,7 @@ fn chat_find_button(open: bool, cx: &mut Context<OxiApp>) -> AnyElement {
     Button::new("chat-find")
         .icon(if open { IconName::X } else { IconName::Search })
         .ghost()
+        .bar_cell(HEADER_CELL)
         .tooltip(if open {
             tr(keys::Q_CHAT_CLOSE_SEARCH)
         } else {
@@ -249,6 +309,7 @@ fn chat_info_toggle(target: InfoPanelTarget, open: bool, cx: &mut Context<OxiApp
     Button::new("chat-info-toggle")
         .icon(IconName::PanelRight)
         .ghost()
+        .bar_cell(HEADER_CELL)
         .selected(open)
         .tooltip(if open {
             tr(keys::Q_CHAT_HIDE_INFO)

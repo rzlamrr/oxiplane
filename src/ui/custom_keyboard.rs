@@ -54,6 +54,7 @@ impl OxiApp {
                     gpui_kit::assets::IconName::KeyboardOff
                 })
                 .ghost()
+                .map(|button| self.composer_cell().button(button))
                 .tooltip(label)
                 .accessibility_label(label)
                 .on_click(cx.listener(move |this, _, _, cx| {
@@ -97,6 +98,7 @@ impl OxiApp {
             Button::new("composer-bot-command-start")
                 .icon(gpui_kit::assets::IconName::SquareSlash)
                 .ghost()
+                .map(|button| self.composer_cell().button(button))
                 .tooltip(label)
                 .accessibility_label(label)
                 .on_click(cx.listener(|this, _, window, cx| {

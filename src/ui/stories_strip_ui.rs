@@ -829,6 +829,10 @@ impl OxiApp {
         let muted = cx.theme().muted_foreground;
         let cutout_bg = cx.theme().sidebar;
         const COMPACT_PAD: f32 = 3.0;
+        // Taller than the search field, which it must not push down.
+        let (above, field, below) = self.search_line();
+        let over = above.min(below);
+        let edge = self.search_line_edge(cx);
         let total = tiles
             .iter()
             .filter(|t| t.ring.is_some() || t.open_story.is_some())
@@ -843,7 +847,7 @@ impl OxiApp {
             .flex()
             .flex_none()
             .items_center()
-            .h(px(40.))
+            .h(px(field + 2. * over))
             .px(px(COMPACT_PAD));
         for (i, tile) in tiles.iter().take(shown).enumerate() {
             let avatar = match tile.ring {
@@ -904,7 +908,9 @@ impl OxiApp {
                 .cursor_pointer()
                 .flex_none()
                 .overflow_hidden()
-                .w(px((width + 2. * COMPACT_PAD) * opacity))
+                .w(px((width + 2. * COMPACT_PAD + edge) * opacity))
+                .mr(px(-edge * opacity))
+                .my(px(-over))
                 .opacity(opacity)
                 .child(stack)
                 .on_a11y_action(

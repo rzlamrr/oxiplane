@@ -624,6 +624,8 @@ impl OxiApp {
         motion: crate::ui::search_state::FieldFrame,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
+        let (above, field, below) = self.search_line();
+        let edge = self.search_line_edge(cx);
         div()
             .id("sidebar-search")
             .test_support()
@@ -661,13 +663,20 @@ impl OxiApp {
                         .flex_none()
                         .justify_end()
                         .overflow_hidden()
-                        .w(px(CLOSE_SLOT * motion.open))
+                        .w(px((CLOSE_SLOT + edge) * motion.open))
+                        .mr(px(-edge * motion.open))
+                        .mt(px(-above))
+                        .mb(px(-below))
                         .opacity(motion.open)
                         .child(
                             Button::new("search-clear")
                                 .icon(gpui_kit::assets::IconName::X)
                                 .ghost()
                                 .small()
+                                .w(px(CLOSE_SLOT + edge))
+                                .h(px(above + field + below))
+                                .pt(px(above))
+                                .pb(px(below))
                                 .tooltip(tr(keys::Q_CHAT_CLOSE_SEARCH))
                                 .accessibility_label(tr(keys::Q_CHAT_CLOSE_SEARCH))
                                 .on_click(cx.listener(|this, _, window, cx| {

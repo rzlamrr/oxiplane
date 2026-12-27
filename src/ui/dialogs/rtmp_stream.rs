@@ -16,6 +16,7 @@
 use super::super::app::OxiApp;
 use super::super::shell::{DialogKind, OxiShell};
 use super::super::status_note::StatusNote;
+use super::super::wide_button::{HEADER_CELL, WideButton, bar_cell_slot};
 use super::group_call_create::server_error_toast;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants};
@@ -244,6 +245,7 @@ impl OxiApp {
         let button = Button::new("chat-voice-chat")
             .icon(IconName::AudioLines)
             .ghost()
+            .bar_cell(HEADER_CELL)
             .when(call == ChatCall::Live, |button| button.selected(true))
             .tooltip(label)
             .accessibility_label(label);
@@ -282,6 +284,7 @@ impl OxiApp {
                 }
                 menu
             })
+            .trigger_style(bar_cell_slot())
             .into_any_element()
     }
 

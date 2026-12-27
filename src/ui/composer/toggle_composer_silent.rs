@@ -169,7 +169,8 @@ impl OxiApp {
     /// `textEntities` (`parse_format_markup`).
     pub(in crate::ui) fn format_menu_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let owner = cx.entity().downgrade();
-        Button::new("composer-format-menu")
+        let cell = self.composer_cell();
+        cell.fill(Button::new("composer-format-menu"))
             .icon(IconName::ALargeSmall)
             .ghost()
             .tooltip(tr(keys::Q_CHAT_FORMATTING))
@@ -182,7 +183,7 @@ impl OxiApp {
                     );
                 }
             })
-            .dropdown_menu(move |mut menu, _, _| {
+            .dropdown_menu_with_anchor(Anchor::BottomLeft, move |mut menu, _, _| {
                 // The shortcut is shown next to each item through its
                 // action's key binding; the click handler applies the
                 // format directly because focus is on the menu, not the
@@ -260,6 +261,7 @@ impl OxiApp {
                         }),
                 )
             })
+            .trigger_style(cell.slot(StyleRefinement::default()))
     }
 
     /// What the send options menu shows: silent, previews off, scheduled
