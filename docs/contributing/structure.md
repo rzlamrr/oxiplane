@@ -49,8 +49,9 @@ its chat; the same script checks it. The design:
 ### A screenshot demo
 
 Register it next to its setup code with `register_demos!`. No change to
-`main.rs`, `screenshot_demo.rs` or `app_demo.rs`. Details:
-`docs/decisions/codex-refactor-1.md`. Read the screenshot policy below
+`main.rs`, `screenshot_demo.rs` or `app_demo.rs`. An optimized build has the
+demos only with `--features demo-capture` or `frame-profiler`; a debug build
+always has them. Details: `docs/decisions/codex-refactor-1.md`. Read the screenshot policy below
 before adding one.
 
 ### A dialog

@@ -12,8 +12,9 @@ How to use them: `docs/performance.md`.
 - **Outside macOS "presented" is the handover to the graphics API** through a
   hook in `Window::present`. Reading the display's own time needs a different
   API per compositor. It costs one atomic load when no trace is asked for.
-- **In-app scenarios are `frame-profiler` only.** The other screenshot demos
-  ship in releases; these would add size to them for nothing.
+- **In-app scenarios are `frame-profiler` only.** They would add size to
+  releases for nothing. (Releases have since dropped the other screenshot
+  demos too: `app-code-size.md`.)
 - **Input goes through `Window::dispatch_event`**, so a run does not depend on
   the window manager or the pointer. The system's own input delay is not in the
   numbers.
