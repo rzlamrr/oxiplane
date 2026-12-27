@@ -96,6 +96,9 @@ chats.
 - Never kept: your own deletions, secret chats, and messages with a
   self-destruct or auto-delete timer. A message an agent tool deletes for you
   counts as your own deletion.
+- In a chat with a bot, deleted messages go unless "Keep deleted messages from
+  bots" is on. It is off, as in AyuGram: many bots delete their own menus and
+  prompts. Edit history is kept there either way.
 - Clearing or deleting a chat drops its kept copies too.
 - At most 5,000 messages, and 50 earlier texts each for 2,000 messages, per
   account.

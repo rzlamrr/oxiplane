@@ -14,6 +14,8 @@
 "qll_oxi_sec_kept" = "Deleted and edited messages";
 "qll_oxi_keep_deleted" = "Keep deleted messages";
 "qll_oxi_keep_deleted_about" = "Messages others delete stay in the chat, marked as deleted. Secret chats and messages with a timer are never kept.";
+"qll_oxi_keep_from_bots" = "Keep deleted messages from bots";
+"qll_oxi_keep_from_bots_about" = "Bots often delete their own messages to tidy up a chat.";
 "qll_oxi_keep_edits" = "Keep edit history";
 "qll_oxi_keep_edits_about" = "Right-click an edited message to see its earlier text.";
 "qll_oxi_save_kept" = "Keep them after a restart";

@@ -64,13 +64,20 @@ const GHOST: [Row; 6] = [
     },
 ];
 
-const KEPT: [Row; 3] = [
+const KEPT: [Row; 4] = [
     Row {
         ids: &["oxi.keep_deleted"],
         title: keys::Q_OXI_KEEP_DELETED,
         about: Some(keys::Q_OXI_KEEP_DELETED_ABOUT),
         get: |prefs| prefs.keep_deleted,
         set: |prefs, on| prefs.keep_deleted = on,
+    },
+    Row {
+        ids: &["oxi.keep_from_bots"],
+        title: keys::Q_OXI_KEEP_FROM_BOTS,
+        about: Some(keys::Q_OXI_KEEP_FROM_BOTS_ABOUT),
+        get: |prefs| prefs.keep_from_bots,
+        set: |prefs, on| prefs.keep_from_bots = on,
     },
     Row {
         ids: &["oxi.keep_edits"],

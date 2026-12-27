@@ -319,6 +319,12 @@ impl Session {
         self.oxi.edits.remove_chat(chat_id);
     }
 
+    fn is_chat_with_bot(&self, chat_id: ChatId) -> bool {
+        self.chats
+            .get(&chat_id.0)
+            .is_some_and(|chat| self.is_regular_bot_chat(&chat.kind))
+    }
+
     /// `updateDeleteMessages` for good: keep what may be kept and mark it.
     /// Returns the ids whose rows stay.
     pub(crate) fn keep_deleted_messages(
@@ -327,8 +333,10 @@ impl Session {
         message_ids: &[MessageId],
     ) -> HashSet<MessageId> {
         let mut stay = HashSet::new();
-        let refused =
-            !prefs().keep_deleted || self.is_secret_chat(chat_id) || self.clearing_chat(chat_id);
+        let refused = !prefs().keep_deleted
+            || self.is_secret_chat(chat_id)
+            || self.clearing_chat(chat_id)
+            || (!prefs().keep_from_bots && self.is_chat_with_bot(chat_id));
         let now = i32::try_from(crate::local_time::now_unix()).unwrap_or(i32::MAX);
         for id in message_ids {
             let key = (chat_id.0, id.0);

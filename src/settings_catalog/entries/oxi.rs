@@ -31,6 +31,7 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.keep_deleted", P, keys::Q_OXI_KEEP_DELETED)
         .section(keys::Q_OXI_SEC_KEPT)
         .keywords(&["anti-recall", "antirevoke", "unsend"]),
+    Entry::new("oxi.keep_from_bots", P, keys::Q_OXI_KEEP_FROM_BOTS).section(keys::Q_OXI_SEC_KEPT),
     Entry::new("oxi.keep_edits", P, keys::Q_OXI_KEEP_EDITS).section(keys::Q_OXI_SEC_KEPT),
     Entry::new("oxi.save_kept", P, keys::Q_OXI_SAVE_KEPT)
         .section(keys::Q_OXI_SEC_KEPT)
