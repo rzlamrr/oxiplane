@@ -238,6 +238,19 @@ class Core(unittest.TestCase):
         with self.assertRaises(Incomplete):
             report.core_sample("filtering", chats([2, 9, 100]))
 
+    def test_a_filter_that_forgets_wrongly_is_no_result(self):
+        def turns(hidden):
+            row = {"turn": {"longest_ms": 1.5}, "cost": {"ms": 9.0}, "kept_matched_again": 0}
+            return json.dumps({"kept": {
+                "15000": dict(row, hidden=181_200), "40": dict(row, hidden=hidden),
+                "400": dict(row, hidden=6_000), "4000": dict(row, hidden=49_200)}})
+
+        found = report.metrics("turnover", report.core_sample("turnover", turns(1_800)))
+        self.assertEqual(found["40_longest_ms"], 1.5)
+        self.assertTrue(report.is_count("40_kept_matched_again"))
+        with self.assertRaises(Incomplete):
+            report.core_sample("turnover", turns(1_799))
+
 
 class Fixture(unittest.TestCase):
     def test_the_account_is_the_same_every_time(self):

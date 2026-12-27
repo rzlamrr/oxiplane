@@ -30,7 +30,7 @@ MIN_SWITCHES = 200
 LAUNCH_MARKS = ("main", "first_render", "presented", "auth_ready", "chats_loaded",
                 "chat_list", "chat_list_presented", "conversation", "conversation_presented",
                 "network_ready")
-CORE = ("filtering", "burst", "kept")
+CORE = ("filtering", "turnover", "burst", "kept")
 IDLE_PHASES = ("foreground", "background", "tray")
 
 
@@ -193,6 +193,12 @@ def core_sample(scenario, text):
             right = [(int(size), row["hidden"]) for size, row in sample["chats"].items()] == [
                 (chats, [chats // 50, chats // 10, chats]) for chats in (100, 1_000, 10_000)]
             fault = "a filter hid the wrong chats"
+        elif scenario == "turnover":
+            # 600 turns ask about every kept message and 100 new ones; each
+            # 50th is hidden.
+            right = {int(size): row["hidden"] for size, row in sample["kept"].items()} == {
+                kept: 600 * -(-kept // 50) + 1_200 for kept in (40, 400, 4_000, 15_000)}
+            fault = "a filter hid the wrong messages"
         elif scenario == "burst":
             right = (sample["turns"] and sample["events"] == 1_000 and sample["accounts"] == 2
                      and len(set(sample["digests"])) == 1 and set(sample["messages"]) == {1_200})
@@ -216,6 +222,12 @@ def core_metrics(scenario, sample):
                 "longest_turn_ms": max(turn["ms"] for turn in turns),
                 "oldest_event_ms": turns[-1]["oldest_ms"],
                 "peak_queue_depth": max(turn["depth"] for turn in turns), "turns": len(turns)}
+    if scenario == "turnover":
+        out = {}
+        for size, row in sample["kept"].items():
+            out.update({f"{size}_{name}": value for name, value in {**row["turn"], **row["cost"]}.items()})
+            out[f"{size}_kept_matched_again"] = row["kept_matched_again"]
+        return out
     out = {}
     for size, row in sample["chats" if scenario == "filtering" else "sizes"].items():
         for step, cost in row["steps"].items():
@@ -265,7 +277,7 @@ def metrics(scenario, sample):
 # Metrics near zero: a share of them says nothing, so they compare by count.
 COUNTS = ("stale_frames", "drafts_lost", "wrong_places", "missed_refreshes", "late_events",
           "frames", "cpu_ms_per_s", "wakeups_per_s", "main_wakeups_per_s",
-          "allocations", "queue_depth", "turns",
+          "allocations", "matched_again", "queue_depth", "turns",
           "_per_cycle", "textures", "foreground_tasks", "threads")
 
 

@@ -5,7 +5,7 @@
 
 Scenarios (all by default): launch-fresh, launch-returning, navigation,
 scroll-text, scroll-albums, scroll-emoji, scroll-animated, idle, soak; with --core
-also filtering, burst, kept. DIR must not exist yet. Two builds take turns, and swap who goes first each round. Give the
+also filtering, turnover, burst, kept. DIR must not exist yet. Two builds take turns, and swap who goes first each round. Give the
 same file twice, with 20 runs, to measure the noise. docs/performance.md has
 the build commands and what each number means.
 
@@ -35,7 +35,7 @@ import trace_report  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WINDOWS, LINUX = os.name == "nt", sys.platform.startswith("linux")
-RUNS = {"launch-fresh": 10, "launch-returning": 10, "idle": 1, "soak": 1, "filtering": 10, "burst": 10, "kept": 10}
+RUNS = {"launch-fresh": 10, "launch-returning": 10, "idle": 1, "soak": 1, "filtering": 10, "turnover": 10, "burst": 10, "kept": 10}
 APP_SCENARIOS = ("launch-fresh", "launch-returning", "navigation", "scroll-text", "scroll-albums",
                  "scroll-emoji", "scroll-animated", "idle", "soak")
 SCENARIOS = APP_SCENARIOS + trace_report.CORE

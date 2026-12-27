@@ -62,6 +62,8 @@ pub struct Engine {
     /// Decisions made, by dialog and text: rows and previews ask about the
     /// same messages again and again.
     memo: Mutex<HashMap<(i64, u64), bool>>,
+    #[cfg(any(test, feature = "test-support"))]
+    matched: std::sync::atomic::AtomicUsize,
 }
 
 impl Engine {
@@ -100,7 +102,15 @@ impl Engine {
             excluded,
             banned,
             memo: Mutex::default(),
+            #[cfg(any(test, feature = "test-support"))]
+            matched: std::sync::atomic::AtomicUsize::default(),
         }
+    }
+
+    /// How many texts were matched, rather than remembered.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn matched(&self) -> usize {
+        self.matched.load(std::sync::atomic::Ordering::Relaxed)
     }
 
     pub fn rules(&self) -> &Rules {
@@ -129,6 +139,9 @@ impl Engine {
         if let Some(known) = crate::locks::lock_or_recover(&self.memo).get(&key) {
             return *known;
         }
+        #[cfg(any(test, feature = "test-support"))]
+        self.matched
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let excluded = self.excluded.get(&dialog_id);
         let hidden = self
             .by_dialog

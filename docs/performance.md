@@ -71,6 +71,7 @@ the noise on the same machine with the same options, or `compare` refuses it.
 | `idle` | Untouched for 120 seconds in front, behind another window and in the tray, 30 seconds after each change | 1 |
 | `soak` | 30 cycles of four pictures in the viewer, sticker and emoji panel, search, ten chat switches, and another account and back | 1 |
 | `filtering` | Turning rules on, changing them, blocking a sender, and showing or hiding one chat's messages, with 100, 1,000 and 10,000 chats | 10 |
+| `turnover` | 40 to 15,000 messages asked about at every redraw while 60,000 others pass by, 100 a redraw | 10 |
 | `burst` | 1,000 messages, edits, reactions and deletions at once for each of two accounts | 10 |
 | `kept` | Saving, reading back and removing 0, 2,500 and 5,000 kept messages | 10 |
 
@@ -111,6 +112,9 @@ overlay stays off.
   one build, so a single run shows a change in work. A change of rules judges
   every chat's preview, a change in one chat only that one
   (`session_filters_tests.rs` checks the number).
+- **Turnover**: `longest_ms` is the slowest redraw's filtering, and
+  `kept_matched_again` counts messages that stayed but were matched with the
+  expressions again because their answer had been forgotten.
 - **Burst**: updates are taken in with the app's own time limits, 8 ms a turn
   for the account on screen and 4 ms for the other. `longest_turn_ms` is how
   long a key press may have to wait for the updates; drawing comes on top and
