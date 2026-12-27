@@ -5,6 +5,7 @@
 
 use crate::ui::app::OxiApp;
 use crate::ui::media_panel::{PanelMode, PanelTab};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::{Selectable, Sizable};
@@ -68,6 +69,7 @@ impl OxiApp {
     ) -> AnyElement {
         let toggle = Button::new("group-edit-title-emoji")
             .icon(IconName::FaceSlightlySmiling)
+            .room(20., [4., 4., 4., 4.])
             .ghost()
             .xsmall()
             .selected(self.group_title_emoji_active())

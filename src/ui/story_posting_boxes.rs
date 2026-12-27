@@ -7,6 +7,7 @@ use super::app::OxiApp;
 use super::confirm_boxes::{Ask, confirm_box};
 use super::shell::{DialogKind, OxiShell};
 use super::story_posting::{DraftsFor, PostingBox};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -114,6 +115,7 @@ impl OxiApp {
             .child(
                 Button::new(("story-draft-remove", id))
                     .icon(IconName::X)
+                    .room(24., [6., 8., 6., 6.])
                     .ghost()
                     .small()
                     .tooltip(tr(keys::STORY_DELETE_DRAFT))

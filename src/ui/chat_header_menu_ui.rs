@@ -5,6 +5,7 @@
 
 use super::app::OxiApp;
 use super::navigation::NavigationAction;
+use super::wide_button::{HEADER_CELL, WideButton, bar_cell_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
@@ -126,6 +127,12 @@ impl OxiApp {
                         && c.is_forum_chat()
                         && session.is_some_and(|s| s.chat_can_manage_topics(c.id)),
                     has_discussion: discussion.is_some(),
+                    has_channel: session.is_some_and(|s| s.discussed_channel_id(c.id).is_some()),
+                    can_go_to_beginning: session.is_some_and(|s| s.can_jump_to_beginning(c.id)),
+                    has_kept_messages: session.is_some_and(|s| !s.kept_messages(c.id).is_empty()),
+                    own_messages: session
+                        .filter(|s| s.can_delete_own_messages(c.id))
+                        .map(|s| s.deletes_own_messages(c.id)),
                     auto_delete_ready: ttl_ready,
                     can_delete_by_date: self.delete_by_date_plan_for(c).is_some(),
                     gifts_ok: live
@@ -156,6 +163,7 @@ impl OxiApp {
         Button::new("chat-more-menu")
             .icon(gpui_kit::assets::IconName::EllipsisVertical)
             .ghost()
+            .bar_cell(HEADER_CELL)
             .accessibility_label(tr(keys::Q_CHAT_CHAT_ACTIONS))
             .on_click(|event, window, cx| {
                 if matches!(event, ClickEvent::Keyboard(_)) {
@@ -205,6 +213,7 @@ impl OxiApp {
                 }
                 menu
             })
+            .trigger_style(bar_cell_slot())
             .into_any_element()
     }
 
@@ -242,6 +251,12 @@ impl OxiApp {
                 if let Some(discussion) = discussion {
                     self.select_listed_chat(ChatId(discussion), window, cx);
                 }
+            }
+            HeaderEntry::OpenChannel => self.open_discussed_channel(chat_id, window, cx),
+            HeaderEntry::ToBeginning => self.jump_to_beginning(cx),
+            HeaderEntry::KeptMessages => self.open_kept_box(cx),
+            HeaderEntry::OwnMessages { .. } => {
+                self.delete_or_stop_own_messages(chat_id, window, cx);
             }
             HeaderEntry::AutoDelete => self.open_ttl_picker(chat_id, cx),
             HeaderEntry::DeleteByDate => self.open_delete_by_date_calendar(chat_id, cx),
@@ -283,6 +298,11 @@ fn entry_icon(entry: HeaderEntry, muted: bool, archived: bool) -> IconName {
         HeaderEntry::CreatePoll => IconName::ChartBar,
         HeaderEntry::Wallpaper => IconName::Image,
         HeaderEntry::ViewDiscussion => IconName::MessagesSquare,
+        HeaderEntry::OpenChannel => IconName::Megaphone,
+        HeaderEntry::ToBeginning => IconName::ArrowUpToLine,
+        HeaderEntry::KeptMessages => IconName::MessageCircleDashed,
+        HeaderEntry::OwnMessages { deleting: true } => IconName::CircleStop,
+        HeaderEntry::OwnMessages { deleting: false } => IconName::MessageCircleX,
         HeaderEntry::Export => IconName::Download,
         HeaderEntry::Translate => IconName::Languages,
         HeaderEntry::Report => IconName::Flag,
@@ -335,6 +355,11 @@ fn entry_label(
         HeaderEntry::CreatePoll => (tr(keys::Q_CHAT_CREATE_POLL), None),
         HeaderEntry::Wallpaper => (tr(keys::CHAT_THEME_WALLPAPER), None),
         HeaderEntry::ViewDiscussion => (tr(keys::Q_CHAT_VIEW_DISCUSSION), None),
+        HeaderEntry::OpenChannel => (tr(keys::Q_NEWSFEED_OPEN_CHANNEL), None),
+        HeaderEntry::ToBeginning => (tr(keys::Q_OXI_TO_BEGINNING), None),
+        HeaderEntry::KeptMessages => (tr(keys::ADMIN_LOG_FILTER_MESSAGES_DELETED), None),
+        HeaderEntry::OwnMessages { deleting: true } => (tr(keys::Q_OXI_OWN_STOP), None),
+        HeaderEntry::OwnMessages { deleting: false } => (tr(keys::Q_OXI_OWN_DELETE), None),
         HeaderEntry::Export => (tr(keys::PROFILE_EXPORT_CHAT), Some(N::ExportChat)),
         HeaderEntry::Translate => (tr(keys::CONTEXT_TRANSLATE), None),
         HeaderEntry::Report => (tr(keys::Q_CHAT_REPORT), None),

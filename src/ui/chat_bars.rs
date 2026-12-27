@@ -10,6 +10,7 @@ use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
@@ -360,6 +361,7 @@ impl OxiApp {
                     this.child(
                         Button::new("action-bar-close")
                             .icon(gpui_kit::assets::IconName::X)
+                            .room(24., [8., 12., 8., 4.])
                             .ghost()
                             .small()
                             .tooltip(tr(keys::Q_CHAT_HIDE))

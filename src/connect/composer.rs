@@ -463,21 +463,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         let extra = self
             .session
             .request(RequestPurpose::ViewMessages, Some(chat_id));
-        // A topic view reads its rows as topic history
-        // (`messageSourceForumTopicHistory`, schema 1.8.67 line 3213), so
-        // TDLib advances that topic's read position — as Telegram Desktop
-        // does when a topic's messages are on screen.
-        let source = if let Some(source) = self.direct_view_messages_source(chat_id) {
-            source
-        } else if self.session.thread_for_chat(chat_id).is_some() {
-            "messageSourceMessageThreadHistory"
-        } else if self.session.open_chat_id() == Some(chat_id)
-            && self.session.open_forum_topic().is_some()
-        {
-            "messageSourceForumTopicHistory"
-        } else {
-            "messageSourceChatHistory"
-        };
+        let source = self.shown_messages_source(chat_id);
         match self
             .sender
             .send_json(&view_messages(extra, chat_id, &ids, source, true))
@@ -490,6 +476,25 @@ impl<S: JsonSender> ConnectDriver<S> {
                 self.session.requests.take(extra);
                 Err(err)
             }
+        }
+    }
+
+    /// Where the rows of `chat_id` on screen are read from. A topic view
+    /// reads its rows as topic history (`messageSourceForumTopicHistory`,
+    /// schema 1.8.67 line 3213), so TDLib advances that topic's read
+    /// position — as Telegram Desktop does when a topic's messages are on
+    /// screen.
+    pub(crate) fn shown_messages_source(&self, chat_id: ChatId) -> &'static str {
+        if let Some(source) = self.direct_view_messages_source(chat_id) {
+            source
+        } else if self.session.thread_for_chat(chat_id).is_some() {
+            "messageSourceMessageThreadHistory"
+        } else if self.session.open_chat_id() == Some(chat_id)
+            && self.session.open_forum_topic().is_some()
+        {
+            "messageSourceForumTopicHistory"
+        } else {
+            "messageSourceChatHistory"
         }
     }
 

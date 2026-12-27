@@ -10,6 +10,8 @@
 //!   the homograph trick behind `аpple.com`; the box then marks the
 //!   offending characters.
 //!
+//! The first question can be turned off (`oxi::display`); the second can't.
+//!
 //! The script test is a coarse port: Qt's `QChar::script` becomes the block
 //! table in [`script_of`], which covers the scripts domains realistically
 //! use; every other character counts as its own script.
@@ -42,7 +44,8 @@ pub fn open_decision(link: &LinkTarget) -> OpenDecision {
     let hidden = label
         .as_deref()
         .is_some_and(|label| !same_address(label, url))
-        && !trusted_host(url);
+        && !trusted_host(url)
+        && crate::oxi::display::current().ask_before_links;
     if !hidden && suspicious.is_empty() {
         return OpenDecision::Open;
     }
@@ -344,6 +347,23 @@ mod tests {
         ));
         assert!(matches!(
             open_decision(&text_link("https://telegram.org.evil.com/", "faq")),
+            OpenDecision::Confirm { .. }
+        ));
+    }
+
+    #[test]
+    fn without_the_question_a_look_alike_still_asks() {
+        crate::oxi::display::isolate_for_tests();
+        crate::oxi::display::set(crate::oxi::display::DisplayPrefs {
+            ask_before_links: false,
+            ..Default::default()
+        });
+        assert_eq!(
+            open_decision(&text_link("https://example.com/", "here")),
+            OpenDecision::Open
+        );
+        assert!(matches!(
+            open_decision(&text_link("https://\u{430}pple.com/login", "here")),
             OpenDecision::Confirm { .. }
         ));
     }

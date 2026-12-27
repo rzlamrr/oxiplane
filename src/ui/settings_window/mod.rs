@@ -19,15 +19,20 @@ mod arrival;
 mod log_out;
 mod nav;
 mod notifications;
+mod oxi_display;
 mod oxi_filters;
 mod oxi_look;
 mod oxi_message_tools;
 mod oxi_options;
+mod oxi_part;
+mod oxi_reset;
+mod oxi_sending;
 #[path = "oxi.rs"]
 mod oxi_settings;
 mod pages;
 mod privacy;
 pub(in crate::ui) mod rows;
+mod scale;
 mod search;
 mod sidebar;
 mod view_scroll;
@@ -36,12 +41,14 @@ mod views;
 pub(in crate::ui) use agent_page::AgentPageUi;
 pub(in crate::ui) use arrival::Arrival;
 pub(in crate::ui) use nav::SettingsNav;
+pub(in crate::ui) use oxi_part::OxiPart;
 pub(in crate::ui) use search::SettingsSearch;
 pub(in crate::ui) use view_scroll::ViewScroll;
 pub(in crate::ui) use views::VIEW_LAYER;
 
 use super::actions::{CancelSearch, OpenChatSearch, OpenSearch};
 use super::app::OxiApp;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -54,7 +61,7 @@ use oxi::telegram::requests_privacy::PrivacySettingKey;
 /// Below this window width the page list and a page take turns.
 const NARROW: f32 = 720.;
 /// The readable width of a page's column.
-const PAGE_WIDTH: f32 = 640.;
+const PAGE_WIDTH: f32 = 720.;
 
 /// A page reached from a row of another page, with a back arrow to it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -121,7 +128,7 @@ impl OxiApp {
         }
         self.open_settings(None, cx);
         self.show_settings_page(page, cx);
-        self.settings.arrival = Some(Arrival::new(target, cx.background_executor().now()));
+        self.land_on_setting(target, cx);
     }
 
     /// The one way Settings closes: the page on screen is left, so what it
@@ -278,7 +285,7 @@ impl OxiApp {
         if let Some(page) = page.filter(|_| !searching && self.settings.sub().is_none()) {
             self.restore_view_scroll(page);
         }
-        div()
+        let body = div()
             .id("settings-window")
             .debug_selector(|| "settings-window".into())
             .track_focus(&self.settings.focus)
@@ -286,6 +293,8 @@ impl OxiApp {
             .flex_1()
             .min_h_0()
             .min_w_0()
+            // Text with no size of its own follows the Settings rem too.
+            .text_size(rems(1.))
             .map(|this| crate::ui::chrome::frames::settings_frame(this, &self.chrome(), cx.theme()))
             .capture_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 if this.settings_search_key(event, window, cx) {
@@ -350,8 +359,8 @@ impl OxiApp {
                 this.when_some(page, |this, page| {
                     this.child(self.settings_page_view(page, narrow, cx))
                 })
-            })
-            .into_any_element()
+            });
+        scale::SettingsScale::new(body).into_any_element()
     }
 
     /// The right side: a page title and the page in a readable column.
@@ -395,6 +404,7 @@ impl OxiApp {
                                     this.child(
                                         Button::new("settings-page-back")
                                             .icon(IconName::ArrowLeft)
+                                            .room(32., [12., 8., 12., 16.])
                                             .ghost()
                                             .accessibility_label(oxi::lang::tr(
                                                 oxi::lang::keys::Q_CHAT_BACK,

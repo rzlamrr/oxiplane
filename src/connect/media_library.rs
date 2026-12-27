@@ -304,6 +304,9 @@ impl<S: JsonSender> ConnectDriver<S> {
                     &choice.reaction_type(),
                     !chosen,
                 );
+                if !chosen {
+                    self.read_after_action(chat_id, message_id);
+                }
                 Ok(extra)
             }
             Err(err) => {

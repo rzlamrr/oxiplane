@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::ui::pressable::action_row;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::switch::Switch;
@@ -149,6 +150,7 @@ impl OxiApp {
                 row.child(
                     Button::new(("community-info-chat-remove", chat_id as u64))
                         .icon(IconName::CircleMinus)
+                        .room(24., [4., 8., 4., 6.])
                         .ghost()
                         .small()
                         .tooltip(by_kind(

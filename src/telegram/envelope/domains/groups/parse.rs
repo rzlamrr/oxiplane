@@ -60,6 +60,7 @@ pub(crate) fn parse_groups_payload(
                     )
                     .unwrap_or(0),
                 },
+                date: int53_or_zero(supergroup.get("date")).sat_i32(),
                 member_count: int53(supergroup.get("member_count")).unwrap_or(0).sat_i32(),
                 boost_level: int53_or_zero(supergroup.get("boost_level"))
                     .sat_i32()

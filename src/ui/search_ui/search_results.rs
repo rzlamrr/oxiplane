@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::ui::chat_list_keys::SearchRow;
+use crate::ui::wide_button::WideButton as _;
 use oxi::lang::{keys, tr, tr_with};
 
 impl OxiApp {
@@ -306,6 +307,7 @@ impl OxiApp {
                             .child(
                                 Button::new(("search-recent-remove", id.0 as u64))
                                     .icon(gpui_kit::assets::IconName::X)
+                                    .room(20., [6., 4., 6., 2.])
                                     .ghost()
                                     .xsmall()
                                     .tooltip(tr(keys::Q_CHAT_REMOVE_FROM_RECENT_2))

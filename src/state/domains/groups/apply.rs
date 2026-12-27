@@ -758,6 +758,7 @@ impl Session {
             GroupsPayload::UpdateSupergroup {
                 supergroup_id,
                 verification,
+                date,
                 member_count,
                 boost_level,
                 is_forum,
@@ -806,6 +807,7 @@ impl Session {
                 } else {
                     self.groups.supergroup_restricted.remove(&supergroup_id);
                 }
+                self.groups.supergroup_dates.insert(supergroup_id, date);
                 self.note_supergroup_boost_level(supergroup_id, boost_level);
                 self.set_supergroup_usernames(supergroup_id, usernames);
                 self.groups

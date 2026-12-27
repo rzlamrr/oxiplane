@@ -9,6 +9,9 @@ use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 
+/// A one-line row. In rems, so it grows with the Settings text.
+const ROW_HEIGHT: Rems = Rems(3.);
+
 /// A titled group of rows on an outlined surface (the fill is too close to
 /// the page in dark themes).
 pub(in crate::ui) fn group(
@@ -17,9 +20,45 @@ pub(in crate::ui) fn group(
 ) -> GroupBox {
     GroupBox::new()
         .outline()
-        .content_style(StyleRefinement::default().p_1().gap_0())
+        .content_style(StyleRefinement::default().p_2().gap_0())
         .when_some(title, |this, title| this.title(title))
         .children(rows)
+}
+
+/// A title and caption with a control of its own on the right: a set of
+/// choices, say.
+pub(in crate::ui) fn choice_row(
+    title: &'static str,
+    caption: Option<&'static str>,
+    control: impl IntoElement,
+    cx: &App,
+) -> AnyElement {
+    div()
+        .flex()
+        .items_center()
+        .gap_3()
+        .w_full()
+        .min_h(ROW_HEIGHT)
+        .px_3()
+        .py_3()
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .flex_1()
+                .min_w_0()
+                .child(div().text_sm().child(title))
+                .when_some(caption, |this, caption| {
+                    this.child(
+                        div()
+                            .text_xs()
+                            .text_color(cx.theme().muted_foreground)
+                            .child(caption),
+                    )
+                }),
+        )
+        .child(control)
+        .into_any_element()
 }
 
 /// A row that opens a screen or a page: title, current value, chevron. A
@@ -35,7 +74,7 @@ pub(in crate::ui) fn link_row(
     Button::new(id)
         .ghost()
         .w_full()
-        .h(px(40.))
+        .h(ROW_HEIGHT)
         .accessibility_label(title.clone())
         .child(
             div()
@@ -87,7 +126,7 @@ pub(in crate::ui) fn detail_row(
                 .items_center()
                 .gap_3()
                 .w_full()
-                .py(px(6.))
+                .py_2p5()
                 .child(
                     div()
                         .flex()
@@ -127,7 +166,7 @@ pub(in crate::ui) fn icon_row(
     Button::new(id)
         .ghost()
         .w_full()
-        .h(px(40.))
+        .h(ROW_HEIGHT)
         .accessibility_label(title)
         .child(
             div()
@@ -155,7 +194,7 @@ pub(in crate::ui) fn danger_row(
     Button::new(id)
         .ghost()
         .w_full()
-        .h(px(40.))
+        .h(ROW_HEIGHT)
         .accessibility_label(title)
         .child(
             div()
@@ -181,35 +220,9 @@ pub(in crate::ui) fn switch_row(
     on_change: impl Fn(&bool, &mut Window, &mut App) + 'static,
     cx: &App,
 ) -> AnyElement {
-    div()
-        .flex()
-        .items_center()
-        .gap_3()
-        .w_full()
-        .min_h(px(40.))
-        .px_3()
-        .py_2()
-        .child(
-            div()
-                .flex()
-                .flex_col()
-                .flex_1()
-                .min_w_0()
-                .child(div().text_sm().child(title))
-                .when_some(caption, |this, caption| {
-                    this.child(
-                        div()
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(caption),
-                    )
-                }),
-        )
-        .child(
-            gpui_kit::component::switch::Switch::new(id)
-                .checked(checked)
-                .accessibility_label(title)
-                .on_click(on_change),
-        )
-        .into_any_element()
+    let switch = gpui_kit::component::switch::Switch::new(id)
+        .checked(checked)
+        .accessibility_label(title)
+        .on_click(on_change);
+    choice_row(title, caption, switch, cx)
 }

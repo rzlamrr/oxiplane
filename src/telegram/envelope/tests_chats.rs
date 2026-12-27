@@ -257,6 +257,7 @@ fn update_supergroup_parses_forum_flag() {
         EnvelopePayload::Groups(GroupsPayload::UpdateSupergroup {
             supergroup_id,
             verification: _,
+            date: _,
             member_count: _,
             boost_level: _,
             is_forum,
@@ -306,6 +307,7 @@ fn update_supergroup_parses_username() {
         EnvelopePayload::Groups(GroupsPayload::UpdateSupergroup {
             supergroup_id,
             verification: _,
+            date: _,
             member_count: _,
             boost_level: _,
             is_forum,

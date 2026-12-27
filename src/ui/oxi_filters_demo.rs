@@ -20,7 +20,7 @@ impl OxiApp {
         });
         match std::env::var("OXI_DEMO_FILTERS").as_deref() {
             Ok("list") => self.open_message_filters(Some(chat), cx),
-            Ok("settings") => self.open_settings(Some(Page::Oxi), cx),
+            Ok("settings") => self.open_settings_at(Page::Oxi, "oxi.filters", cx),
             _ => {}
         }
     }

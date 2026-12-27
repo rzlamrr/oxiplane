@@ -610,7 +610,7 @@ impl OxiApp {
     /// The shield button for the sidebar header: shown while a proxy is
     /// enabled (tdesktop's `proxyButton`); a checked shield once
     /// connected, a plain one while connecting.
-    pub(super) fn proxy_shield_button(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(super) fn proxy_shield_button(&self, cx: &mut Context<Self>) -> Option<Button> {
         let session = self.session()?;
         if !session.settings.proxy.shield() {
             return None;
@@ -634,8 +634,7 @@ impl OxiApp {
                     tr(keys::CONNECTION_PROXY_CONNECTING)
                 })
                 .accessibility_label(tr(keys::PROXY_SETTINGS))
-                .on_click(cx.listener(|this, _, _, cx| this.open_proxy_list(cx)))
-                .into_any_element(),
+                .on_click(cx.listener(|this, _, _, cx| this.open_proxy_list(cx))),
         )
     }
 

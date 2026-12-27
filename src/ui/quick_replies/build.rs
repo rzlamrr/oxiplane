@@ -5,6 +5,7 @@ use super::{QuickRepliesDialog, View};
 use crate::ui::app::OxiApp;
 use crate::ui::pressable::action_row;
 use crate::ui::shell::{DialogKind, OxiShell};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -250,6 +251,7 @@ impl OxiApp {
                 row = row.child(
                     Button::new(("quick-reply-edit", index as u64))
                         .icon(IconName::Pencil)
+                        .room(24., [6., 4., 6., 4.])
                         .ghost()
                         .small()
                         .tooltip(tr(keys::Q_OPS_EDIT_MESSAGE))
@@ -263,6 +265,7 @@ impl OxiApp {
                 row = row.child(
                     Button::new(("quick-reply-delete", index as u64))
                         .icon(IconName::Trash)
+                        .room(24., [6., 8., 6., 4.])
                         .ghost()
                         .small()
                         .tooltip(tr(keys::Q_OPS_DELETE_MESSAGE))

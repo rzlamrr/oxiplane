@@ -119,6 +119,22 @@ impl Ui {
         self.frames();
     }
 
+    fn dialog(&mut self) -> Option<DialogKind> {
+        self.shell
+            .read_with(&self.cx, |shell, _| shell.open_dialog.kind())
+    }
+
+    fn open_kept_box(&mut self) {
+        self.app
+            .update(&mut self.cx, |app, cx| app.open_kept_box(cx));
+        self.frames();
+        self.cx
+            .executor()
+            .advance_clock(std::time::Duration::from_millis(300));
+        self.frames();
+        assert_eq!(self.dialog(), Some(DialogKind::KeptMessages));
+    }
+
     fn loaded(&mut self) -> Option<bool> {
         self.app.read_with(&self.cx, |app, _| {
             let message = app.session()?.loaded_message(CHAT, MESSAGE)?;
@@ -127,6 +143,8 @@ impl Ui {
     }
 
     fn open_oxi_page(&mut self) {
+        // Tall enough for the whole page.
+        self.cx.simulate_resize(size(px(1100.), px(2400.)));
         self.app.update(&mut self.cx, |app, cx| {
             app.open_settings(Some(Page::Oxi), cx);
             cx.notify();
@@ -150,6 +168,11 @@ fn a_deleted_message_offers_only_what_works_without_telegram(cx: &mut TestAppCon
     for gone in ["menu-reply", "menu-forward", "menu-pin", "menu-delete"] {
         assert!(!ui.has(gone), "{gone} needs the message on Telegram");
     }
+    // A double click or a swipe doesn't reply either.
+    ui.app.update_in(&mut ui.cx, |app, window, cx| {
+        app.begin_reply_from_message(CHAT, MESSAGE, window, cx);
+        assert!(app.chat_ui.reply().is_none());
+    });
     ui.click("menu-remove-copy");
     assert_eq!(ui.loaded(), None);
 }
@@ -205,4 +228,127 @@ fn streamer_mode_hides_the_window_at_once(cx: &mut TestAppContext) {
     assert_eq!(applied(), Some(true));
     ui.click("oxi.streamer");
     assert_eq!(applied(), Some(false));
+}
+
+#[gpui_kit::test]
+fn the_tray_switches_ghost_and_streamer_mode(cx: &mut TestAppContext) {
+    use oxi::tray::{TrayToggle, TrayToggles};
+    let mut ui = Ui::new(cx);
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.toggle_from_tray(TrayToggle::Ghost, cx);
+        app.toggle_from_tray(TrayToggle::Streamer, cx);
+    });
+    assert!(prefs().ghost && prefs().streamer);
+    let shown = |ui: &mut Ui| {
+        ui.app.read_with(&ui.cx, |app, _| {
+            match TrayToggles::for_session(app.session(), false) {
+                TrayToggles::Shown {
+                    ghost, streamer, ..
+                } => (ghost, streamer),
+                TrayToggles::Hidden => (None, None),
+            }
+        })
+    };
+    assert_eq!(shown(&mut ui), (Some(true), None), "AyuGram's defaults");
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.toggle_from_tray(TrayToggle::Ghost, cx);
+        app.set_look(cx, |look| {
+            look.hide_tray_ghost = true;
+            look.show_tray_streamer = true;
+        });
+    });
+    assert!(!prefs().ghost);
+    assert_eq!(shown(&mut ui), (None, Some(true)));
+}
+
+#[gpui_kit::test]
+fn read_up_to_here_is_offered_while_receipts_are_hidden(cx: &mut TestAppContext) {
+    let mut ui = Ui::new(cx);
+    ui.open_menu();
+    assert!(!ui.has("menu-read-up-to-here"), "receipts are sent anyway");
+    set_prefs(OxiPrefs {
+        ghost: true,
+        ..OxiPrefs::default()
+    });
+    ui.open_menu();
+    assert!(ui.has("menu-read-up-to-here"));
+    ui.someone_deletes_it();
+    ui.open_menu();
+    assert!(!ui.has("menu-read-up-to-here"), "gone from Telegram");
+}
+
+#[gpui_kit::test]
+fn the_deleted_messages_box_lists_finds_and_removes_them(cx: &mut TestAppContext) {
+    let mut ui = Ui::new(cx);
+    let kept = |ui: &mut Ui| {
+        ui.app.read_with(&ui.cx, |app, _| {
+            app.session()
+                .map_or(0, |session| session.kept_messages(CHAT).len())
+        })
+    };
+    assert_eq!(kept(&mut ui), 0);
+    ui.someone_deletes_it();
+    assert_eq!(kept(&mut ui), 1);
+
+    ui.open_kept_box();
+    let row: &'static str = Box::leak(format!("kept-message-{}", MESSAGE.0).into_boxed_str());
+    ui.click(row);
+    assert_eq!(ui.dialog(), None, "the row leads to the message");
+    let jump = ui.app.read_with(&ui.cx, |app, _| {
+        app.session()?.search.chat_search.jump.message_id()
+    });
+    assert_eq!(jump, Some(MESSAGE));
+
+    ui.open_kept_box();
+    ui.click("kept-remove-all");
+    ui.click("kept-remove-cancel");
+    assert_eq!(kept(&mut ui), 1, "asked first");
+    ui.click("kept-remove-all");
+    ui.click("kept-remove-confirm");
+    assert_eq!(kept(&mut ui), 0);
+    assert_eq!(ui.loaded(), None);
+    assert_eq!(ui.dialog(), None);
+}
+
+#[gpui_kit::test]
+fn settings_deletes_everything_kept_after_asking(cx: &mut TestAppContext) {
+    let mut ui = Ui::new(cx);
+    ui.someone_deletes_it();
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.open_settings(Some(Page::Oxi), cx);
+        app.settings.oxi_part = crate::ui::settings_window::OxiPart::Messages;
+        cx.notify();
+    });
+    ui.frames();
+    let kept = |ui: &mut Ui| {
+        ui.app.read_with(&ui.cx, |app, _| {
+            app.session().map(|session| session.oxi.kept_counts())
+        })
+    };
+    ui.click("oxi.forget_kept");
+    ui.click("cancel");
+    assert_eq!(kept(&mut ui), Some((1, 0)), "asked first");
+    ui.click("oxi.forget_kept");
+    ui.click("ok");
+    assert_eq!(kept(&mut ui), Some((0, 0)));
+    assert!(!ui.has("oxi.forget_kept"), "nothing is left to delete");
+}
+
+#[gpui_kit::test]
+fn turning_saving_off_deletes_every_accounts_file(cx: &mut TestAppContext) {
+    let mut ui = Ui::new(cx);
+    let root = oxi::scratch::unique_dir("oxi-kept-off");
+    let file = root.join("accounts/account-3/kept-messages.bin");
+    std::fs::create_dir_all(file.parent().expect("folder")).expect("account folder");
+    std::fs::write(&file, b"OXK1").expect("a file of an account that is not open");
+    let root_in = root.clone();
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.background.test_root = Some(root_in);
+        app.set_oxi_prefs(cx, |prefs| prefs.keep_edits = false);
+    });
+    assert!(file.exists(), "another switch leaves it");
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.set_oxi_prefs(cx, |prefs| prefs.save_kept = false);
+    });
+    assert!(!file.exists());
 }

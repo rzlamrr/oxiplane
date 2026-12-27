@@ -11,6 +11,7 @@ impl SearchPurpose {
             | Self::SearchRecentlyFoundChats
             | Self::SearchPublicChats
             | Self::SearchChatsOnServer
+            | Self::SearchChatById
             | Self::SearchPublicPosts
             | Self::SearchPublicMessagesByTag
             | Self::SearchMessagesMore

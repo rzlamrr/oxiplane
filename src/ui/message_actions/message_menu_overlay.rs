@@ -88,7 +88,7 @@ impl OxiApp {
         // strip in its own pill above the menu, expandable to every
         // reaction it allows.
         let page = self.message_ui.menu.page();
-        let can_react = self.session().is_some_and(|s| s.can_react_to(&message));
+        let can_react = self.session().is_some_and(|s| s.offers_reactions(&message));
         let extended = self.message_ui.menu.extended();
         let look = oxi::oxi::look::current();
         let strip =
@@ -855,6 +855,7 @@ impl OxiApp {
             ));
         }
         rows.extend(self.edit_history_row(chat_id, message_id, cx));
+        rows.extend(self.read_up_to_here_row(&message, &album, cx));
         rows.extend(self.filter_menu_rows(chat_id, &message, cx));
         if message.is_deleted() {
             rows = self.deleted_message_rows(chat_id, &message, cx);

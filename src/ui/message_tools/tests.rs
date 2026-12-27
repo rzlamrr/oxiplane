@@ -8,8 +8,11 @@ use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::shell::{DialogKind, OxiShell};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
-use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
+use gpui_kit::{
+    AppContext, Entity, Focusable, Modifiers, TestAppContext, VisualTestContext, point, px, size,
+};
 use oxi::ids::{ChatId, MessageId};
+use oxi::oxi::look::MenuVisibility;
 use oxi::oxi::tools::{ToolPrefs, prefs, set_prefs};
 
 const CHAT: ChatId = crate::ui::message_menu_ui::origin_rows::TIMES_CHAT;
@@ -103,6 +106,67 @@ impl Ui {
     }
 }
 
+/// Every entry of the menu's own, always.
+fn shown() -> ToolPrefs {
+    ToolPrefs {
+        details: MenuVisibility::Visible,
+        repeat: MenuVisibility::Visible,
+        add_filter: MenuVisibility::Visible,
+        user_messages: MenuVisibility::Visible,
+        hide: MenuVisibility::Visible,
+        ..ToolPrefs::default()
+    }
+}
+
+#[gpui_kit::test]
+fn an_entry_set_to_the_key_shows_only_with_it(cx: &mut TestAppContext) {
+    let mut ui = Ui::new(cx);
+    set_prefs(ToolPrefs::default());
+    ui.open_menu();
+    assert!(!ui.has("menu-details") && !ui.has("menu-hide-message"));
+    ui.app.update(&mut ui.cx, |app, _| app.close_message_menu());
+    ui.cx.simulate_modifiers_change(Modifiers::shift());
+    ui.open_menu();
+    assert!(ui.has("menu-details"), "opened with Shift held");
+    assert!(!ui.has("menu-hide-message"), "never");
+}
+
+#[gpui_kit::test]
+fn a_hidden_message_comes_back_from_the_chats_menu(cx: &mut TestAppContext) {
+    let mut ui = Ui::new(cx);
+    set_prefs(shown());
+    let rows = |ui: &mut Ui| {
+        ui.app.read_with(&ui.cx, |app, _| {
+            app.history
+                .rows
+                .iter()
+                .flat_map(|row| row.messages())
+                .any(|message| message.id == MESSAGE)
+        })
+    };
+    let toggle = |ui: &mut Ui| {
+        ui.app
+            .read_with(&ui.cx, |app, _| app.hidden_messages_toggle(CHAT))
+    };
+    assert!(rows(&mut ui));
+    assert_eq!(toggle(&mut ui), None);
+    ui.open_menu();
+    ui.click("menu-hide-message");
+    assert!(!rows(&mut ui));
+    assert_eq!(toggle(&mut ui), Some(false), "offered with filters off");
+
+    ui.app
+        .update(&mut ui.cx, |app, cx| app.toggle_hidden_messages(CHAT, cx));
+    ui.frames();
+    assert!(rows(&mut ui), "shown for now");
+    ui.open_menu();
+    ui.click("menu-hide-message");
+    ui.app
+        .update(&mut ui.cx, |app, cx| app.toggle_hidden_messages(CHAT, cx));
+    ui.frames();
+    assert!(rows(&mut ui), "no longer hidden");
+}
+
 #[gpui_kit::test]
 fn details_open_in_the_menu_and_copy_their_value(cx: &mut TestAppContext) {
     let mut ui = Ui::new(cx);
@@ -110,7 +174,7 @@ fn details_open_in_the_menu_and_copy_their_value(cx: &mut TestAppContext) {
     assert!(!ui.has("menu-details"), "off in tests until switched on");
     ui.app.update(&mut ui.cx, |app, _| app.close_message_menu());
 
-    set_prefs(ToolPrefs::default());
+    set_prefs(shown());
     ui.open_menu();
     ui.click("menu-details");
     let page = ui

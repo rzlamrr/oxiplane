@@ -11,6 +11,7 @@ use super::super::composer_field::emoji_token;
 use super::super::dialogs::{AttachMode, OptionAttach, OptionMediaSlot, PollPick, Preparing};
 use super::super::media_panel::PanelTab;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_base::input::InputContent;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -122,6 +123,7 @@ impl OxiApp {
     ) -> AnyElement {
         Button::new(format!("poll-emoji-option-{}", target.key()))
             .icon(IconName::FaceSlightlySmiling)
+            .room(32., [4., 4., 4., 4.])
             .ghost()
             .tooltip(tr(keys::Q_MEDIA_EMOJI))
             .on_click(cx.listener(move |this, _, _, cx| this.choose_poll_option_emoji(target, cx)))
@@ -136,6 +138,7 @@ impl OxiApp {
     ) -> AnyElement {
         Button::new(format!("poll-attach-option-{}", target.key()))
             .icon(IconName::Image)
+            .room(32., [4., 4., 4., 4.])
             .ghost()
             .tooltip(tr(keys::Q_MEDIA_ATTACH_A_PICTURE_STICKER_OR))
             .on_click(cx.listener(move |this, _, _, cx| {

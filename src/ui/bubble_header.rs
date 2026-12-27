@@ -35,11 +35,13 @@ pub(super) fn reply_header_strip(
     on_fill: bool,
     cx: &mut Context<OxiApp>,
 ) -> AnyElement {
+    let plain = oxi::oxi::display::current().plain_replies;
     let color = if on_fill {
         text_on_fill().into()
     } else {
         header
             .accent
+            .filter(|_| !plain)
             .map(super::chat_theme::peer_name_color)
             .unwrap_or_else(|| accent().into())
     };
@@ -55,7 +57,7 @@ pub(super) fn reply_header_strip(
     let story = header.story;
     let (target_chat, target_id) = (header.target_chat, header.target_id);
     let rgb = color.to_rgb();
-    let pattern = pattern.map(|path| {
+    let pattern = pattern.filter(|_| !plain).map(|path| {
         let channel = |value: f32| (value.clamp(0., 1.) * 255.).round() as u8;
         (path, [channel(rgb.r), channel(rgb.g), channel(rgb.b)])
     });
@@ -98,7 +100,7 @@ pub(super) fn reply_header_strip(
         .rounded_md()
         .border_l_2()
         .border_color(color)
-        .bg(color.opacity(0.1))
+        .when(!plain, |this| this.bg(color.opacity(0.1)))
         .when_some(pattern, |this, (path, rgb)| {
             this.child(super::reply_pattern::layer(path, rgb, header.is_quote))
         })

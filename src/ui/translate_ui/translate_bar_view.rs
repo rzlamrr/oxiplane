@@ -3,6 +3,7 @@
 use super::pump_scan::PumpKey;
 use super::*;
 use crate::ui::settings_window::rows::{group, link_row, switch_row};
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use oxi::ids::RequestId;
 use oxi::lang::{keys, tr, tr_with, trn};
 
@@ -35,6 +36,7 @@ impl OxiApp {
         let border = theme.border;
         let menu = Button::new("translate-bar-menu")
             .icon(gpui_kit::assets::IconName::EllipsisVertical)
+            .fill_room(24., [8., 4., 8., 4.])
             .ghost()
             .small()
             .accessibility_label(tr(keys::Q_REST_TRANSLATION_OPTIONS))
@@ -81,7 +83,8 @@ impl OxiApp {
                         let _ = hide.update(cx, |this, cx| this.hide_translate_bar(chat_id, cx));
                     },
                 ))
-            });
+            })
+            .trigger_style(room_slot([8., 4., 8., 4.]));
         Some(
             div()
                 .id("translate-bar")

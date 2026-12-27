@@ -4,6 +4,7 @@
 
 use super::OxiApp;
 use crate::ui::pressable::PressableDiv;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::sidebar::{Sidebar, SidebarMenu, SidebarMenuItem};
@@ -12,6 +13,9 @@ use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use oxi::lang::{keys, tr};
 use oxi::settings_catalog::Page;
+
+/// The kit's 255px, grown with the text so page names still fit.
+const SIDEBAR_WIDTH: f32 = 255. * super::scale::SETTINGS_SCALE;
 
 /// The sidebar icon of each page.
 fn page_icon(page: Page) -> IconName {
@@ -83,6 +87,8 @@ impl OxiApp {
                 SidebarMenuItem::new(tr(page.title()))
                     .id(page_id(page))
                     .icon(page_icon(page))
+                    // Over the kit's fixed 28px row.
+                    .min_h(rems(2.25))
                     .active(current == Some(page))
                     .on_click(move |_, _, cx| {
                         let _ = owner.update(cx, |this, cx| this.show_settings_page(page, cx));
@@ -92,10 +98,11 @@ impl OxiApp {
         let fill = self.list_row_fill(cx);
         Sidebar::new("settings-sidebar")
             .collapsible(false)
+            .w(px(SIDEBAR_WIDTH))
             .map(|this| crate::ui::chrome::frames::settings_list(this, &chrome, fill))
             .when(narrow, |this| this.w_full())
             .header(self.settings_sidebar_header(cx))
-            .child(SidebarMenu::new().children(items))
+            .child(SidebarMenu::new().gap_1().children(items))
             .footer(self.settings_sidebar_footer(cx))
             .into_any_element()
     }
@@ -115,6 +122,7 @@ impl OxiApp {
                     .child(
                         Button::new("settings-close")
                             .icon(IconName::ArrowLeft)
+                            .room(24., [16., 4., 6., 13.])
                             .ghost()
                             .small()
                             .tooltip(tr(keys::Q_SETTINGS_BACK_TO_CHATS))
@@ -170,7 +178,8 @@ impl OxiApp {
                 .child(crate::ui::chat_row::chat_avatar(
                     &name,
                     photo.as_deref(),
-                    40.,
+                    // The chat list's photo size.
+                    46.,
                 ))
                 .child(
                     div()

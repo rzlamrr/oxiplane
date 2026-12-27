@@ -11,6 +11,7 @@
 use crate::ui::app::OxiApp;
 use crate::ui::chat_theme::danger;
 use crate::ui::shell::{DialogKind, OxiShell};
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::TestSupportExt;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -420,6 +421,7 @@ impl OxiApp {
             .child(
                 Button::new(SharedString::from(format!("passkey-menu-{}", passkey.id)))
                     .icon(IconName::EllipsisVertical)
+                    .fill_room(24., [6., 4., 6., 6.])
                     .ghost()
                     .small()
                     .disabled(busy)
@@ -437,7 +439,8 @@ impl OxiApp {
                                         .update(cx, |this, cx| this.ask_delete_passkey(id, cx));
                                 }),
                         )
-                    }),
+                    })
+                    .trigger_style(room_slot([6., 4., 6., 6.])),
             )
             .into_any_element()
     }

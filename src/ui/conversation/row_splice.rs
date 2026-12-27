@@ -98,7 +98,7 @@ impl OxiApp {
             .iter()
             .filter_map(|id| list.get(id).cloned())
             .collect();
-        if let Some(session) = self.session().filter(|s| s.filters.is_on()) {
+        if let Some(session) = self.session().filter(|s| s.filters.may_hide()) {
             // An album hides as one, so a change to one of its messages can
             // reach rows outside the splice.
             if changed.iter().any(|message| message.media_album_id != 0) {

@@ -188,11 +188,9 @@ fn send_date(date: i64) -> i32 {
     i32::try_from(date).unwrap_or(if date < 0 { 0 } else { i32::MAX })
 }
 
-/// M1: `messageSendOptions` JSON (TDLib 1.8.67, `schema/td_api.tl:5934`).
-/// `scheduling_state` is `messageSchedulingStateSendAtDate` (`:5902`) or
-/// `messageSchedulingStateSendWhenOnline` (`:5905`); null otherwise.
-pub fn message_send_options(options: &SendOptions) -> Value {
-    let scheduling_state = match options.scheduling {
+/// `MessageSchedulingState` JSON; null for a message sent at once.
+pub fn message_scheduling_state(scheduling: ComposerScheduling) -> Value {
+    match scheduling {
         ComposerScheduling::None => Value::Null,
         ComposerScheduling::SendAtDate {
             date,
@@ -205,7 +203,14 @@ pub fn message_send_options(options: &SendOptions) -> Value {
         ComposerScheduling::SendWhenOnline => {
             json!({"@type": "messageSchedulingStateSendWhenOnline"})
         }
-    };
+    }
+}
+
+/// M1: `messageSendOptions` JSON (TDLib 1.8.67, `schema/td_api.tl:5934`).
+/// `scheduling_state` is `messageSchedulingStateSendAtDate` (`:5902`) or
+/// `messageSchedulingStateSendWhenOnline` (`:5905`); null otherwise.
+pub fn message_send_options(options: &SendOptions) -> Value {
+    let scheduling_state = message_scheduling_state(options.scheduling);
     json!({
         "@type": "messageSendOptions",
         "suggested_post_info": options

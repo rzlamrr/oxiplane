@@ -3,8 +3,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::OxiApp;
-use super::rows::{group, switch_row};
+use super::rows::{choice_row, group, switch_row};
 use gpui_kit::component::button::*;
+use gpui_kit::component::group_box::GroupBox;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
@@ -112,20 +113,18 @@ const PEER_IDS: [(PeerIdDisplay, &str, Key); 3] = [
 ];
 
 impl OxiApp {
-    pub(super) fn oxi_options_groups(&self, cx: &mut Context<Self>) -> Div {
+    pub(super) fn oxi_shown_group(&self, cx: &mut Context<Self>) -> GroupBox {
         let mut shown = vec![self.peer_id_choice_row(cx)];
         shown.extend(SHOWN.iter().map(|row| self.oxi_option_row(row, cx)));
+        group(Some(tr(keys::Q_OXI_SEC_SHOW)), shown)
+    }
+
+    pub(super) fn oxi_asked_group(&self, cx: &mut Context<Self>) -> GroupBox {
         let asked: Vec<AnyElement> = ASKED
             .iter()
             .map(|row| self.oxi_option_row(row, cx))
             .collect();
-        div()
-            .flex()
-            .flex_col()
-            .gap_6()
-            .w_full()
-            .child(group(Some(tr(keys::Q_OXI_SEC_SHOW)), shown))
-            .child(group(Some(tr(keys::Q_OXI_SEC_ASK)), asked))
+        group(Some(tr(keys::Q_OXI_SEC_ASK)), asked)
     }
 
     fn oxi_option_row(&self, row: &Row, cx: &mut Context<Self>) -> AnyElement {
@@ -161,36 +160,22 @@ impl OxiApp {
                     this.set_oxi_options(cx, |options| options.show_peer_id = choice);
                 }
             }));
-        let row = div()
-            .flex()
-            .items_center()
-            .gap_3()
-            .w_full()
-            .min_h(px(40.))
-            .px_3()
-            .py_2()
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w_0()
-                    .child(div().text_sm().child(tr(keys::Q_OXI_PEER_ID_ROW)))
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(tr(keys::Q_OXI_PEER_ID_ROW_ABOUT)),
-                    ),
-            )
-            .child(control)
-            .into_any_element();
+        let row = choice_row(
+            tr(keys::Q_OXI_PEER_ID_ROW),
+            Some(tr(keys::Q_OXI_PEER_ID_ROW_ABOUT)),
+            control,
+            cx,
+        );
         self.setting_spot(&["oxi.peer_id"], row, cx)
     }
 
     /// The single funnel for the small options: change, persist, redraw
     /// every window.
-    fn set_oxi_options(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut SmallOptions)) {
+    pub(super) fn set_oxi_options(
+        &mut self,
+        cx: &mut Context<Self>,
+        f: impl FnOnce(&mut SmallOptions),
+    ) {
         let before = options::current();
         let mut after = before;
         f(&mut after);

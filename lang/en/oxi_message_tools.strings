@@ -14,6 +14,14 @@
 "qll_oxi_details_pack_owner" = "Pack Owner";
 "qll_oxi_details_copied" = "Copied to clipboard.";
 "qll_oxi_repeat_message" = "Repeat Message";
+"qll_oxi_user_messages" = "User Messages";
+"qll_oxi_user_messages_about" = "In groups, finds everything the sender wrote.";
+"qll_oxi_hide_message" = "Hide Message";
+"qll_oxi_hide_message_about" = "Only for you, until you quit Oxiplane. The chat's menu can show hidden messages again.";
+"qll_oxi_unhide_message" = "Show Message Again";
+"qll_oxi_message_hidden" = "Message hidden. To see it, choose Show hidden messages in the chat's menu.";
+"qll_oxi_menu_filters" = "Message filters";
+"qll_oxi_menu_filters_about" = "Filter messages like this one, or hide its sender. Shows while filters are on.";
 "qll_oxi_resend_loading" = "Loading media";
 "qll_oxi_resend_partly" = "Some messages couldn't be copied.";
 "qll_oxi_shot_title" = "Message Shot";
@@ -26,10 +34,8 @@
 "qll_oxi_shot_saved" = "Image saved.";
 "qll_oxi_shot_failed" = "Couldn't make the picture.";
 "qll_oxi_tools_sec" = "Message tools";
-"qll_oxi_tools_details" = "Message details";
-"qll_oxi_tools_details_about" = "Adds Details to the message menu: ID, dates, file facts. Click a line to copy it.";
-"qll_oxi_tools_repeat" = "Repeat message";
-"qll_oxi_tools_repeat_about" = "Adds Repeat Message to the message menu: sends the message to the same chat again. Hold Shift to send it as your own.";
+"qll_oxi_tools_details_about" = "ID, dates and file facts. Click a line to copy it.";
+"qll_oxi_tools_repeat_about" = "Sends it to the same chat again. Hold Shift to send it as your own.";
 "qll_oxi_tools_copy" = "Forward what can't be forwarded";
 "qll_oxi_tools_copy_about" = "Sends messages from protected chats, and kept deleted messages, again as your own. Media is downloaded and uploaded. Secret chats and messages with a timer stay closed.";
 "qll_oxi_tools_shot" = "Message shots";

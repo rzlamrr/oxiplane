@@ -4,6 +4,7 @@ use super::*;
 use crate::ui::glass::{GlassRole, GlassSurface as _};
 use crate::ui::status_note::StatusNote;
 use crate::ui::sticker_player::{Part, panel_sticker_head};
+use crate::ui::wide_button::WideButton as _;
 use oxi::lang::{keys, tr, tr_with};
 
 impl OxiApp {
@@ -461,6 +462,7 @@ impl OxiApp {
             .child(
                 Button::new("media-panel-close")
                     .icon(gpui_kit::assets::IconName::X)
+                    .room(24., [8., 8., 4., 8.])
                     .ghost()
                     .small()
                     .tooltip(tr(keys::CLOSE))

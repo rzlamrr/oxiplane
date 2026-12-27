@@ -9,6 +9,7 @@ use super::language_state::LanguageBox;
 use super::language_state::LanguageFile;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
@@ -606,6 +607,7 @@ impl OxiApp {
             line = line.child(
                 Button::new(SharedString::from(format!("language-menu-{id}")))
                     .icon(gpui_kit::assets::IconName::EllipsisVertical)
+                    .fill_room(24., [6., 12., 6., 6.])
                     .ghost()
                     .small()
                     .dropdown_menu(move |mut menu, _, _| {
@@ -649,7 +651,8 @@ impl OxiApp {
                             ));
                         }
                         menu
-                    }),
+                    })
+                    .trigger_style(room_slot([6., 12., 6., 6.])),
             );
         }
         line.into_any_element()

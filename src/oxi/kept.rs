@@ -34,6 +34,8 @@ struct Bounded<V> {
     /// The keys of `map` in the order they came.
     order: VecDeque<Key>,
     max: usize,
+    /// Counts what was put in or taken out, so a save knows it is due.
+    changes: u64,
 }
 
 impl<V> Bounded<V> {
@@ -42,10 +44,34 @@ impl<V> Bounded<V> {
             map: BTreeMap::new(),
             order: VecDeque::new(),
             max,
+            changes: 0,
         }
     }
 
+    /// Put `older` entries (oldest first) in front of the ones here, which
+    /// win over an older one for the same message and are never dropped for
+    /// them.
+    fn prepend(&mut self, older: Vec<(Key, V)>) {
+        for (key, value) in older.into_iter().rev() {
+            if self.map.len() >= self.max {
+                break;
+            }
+            if let std::collections::btree_map::Entry::Vacant(free) = self.map.entry(key) {
+                free.insert(value);
+                self.order.push_front(key);
+            }
+        }
+    }
+
+    fn newest_first(&self) -> impl Iterator<Item = (Key, &V)> {
+        self.order
+            .iter()
+            .rev()
+            .filter_map(|key| Some((*key, self.map.get(key)?)))
+    }
+
     fn insert(&mut self, key: Key, value: V) {
+        self.changes = self.changes.wrapping_add(1);
         if self.map.insert(key, value).is_none() {
             self.order.push_back(key);
         }
@@ -58,13 +84,21 @@ impl<V> Bounded<V> {
 
     fn remove(&mut self, key: &Key) -> Option<V> {
         let value = self.map.remove(key)?;
+        self.changes = self.changes.wrapping_add(1);
         self.order.retain(|kept| kept != key);
         Some(value)
     }
 
     fn remove_chat(&mut self, chat_id: ChatId) {
+        self.changes = self.changes.wrapping_add(1);
         self.map.retain(|(chat, _), _| *chat != chat_id.0);
         self.order.retain(|(chat, _)| *chat != chat_id.0);
+    }
+
+    fn clear(&mut self) {
+        self.changes = self.changes.wrapping_add(1);
+        self.map.clear();
+        self.order.clear();
     }
 
     fn of_chat(&self, chat_id: ChatId) -> impl Iterator<Item = &V> {
@@ -75,14 +109,21 @@ impl<V> Bounded<V> {
 }
 
 /// One earlier text of an edited message.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EditVersion {
     pub text: String,
     /// When this text was sent or last edited (unix seconds).
     pub date: i32,
 }
 
-/// What one account keeps, for as long as Oxiplane runs.
+/// What an earlier run kept (`super::kept_store`), oldest first.
+#[derive(Debug, Default)]
+pub(crate) struct Saved {
+    pub(super) kept: Vec<HistoryMessage>,
+    pub(super) edits: Vec<(Key, Vec<EditVersion>)>,
+}
+
+/// What one account keeps.
 #[derive(Debug)]
 pub struct OxiState {
     recent: Bounded<HistoryMessage>,
@@ -93,6 +134,10 @@ pub struct OxiState {
     /// Chats (with the forum topic) a message was just sent to, to be read
     /// by the driver's next tick.
     replied: Vec<(ChatId, Option<MessageTopic>)>,
+    /// Groups being cleared of the user's own messages.
+    pub(crate) own_messages: super::own_messages::OwnMessageClears,
+    /// How far Telegram's clock is ahead of this computer's, in seconds.
+    clock_ahead: i64,
 }
 
 impl Default for OxiState {
@@ -103,6 +148,8 @@ impl Default for OxiState {
             edits: Bounded::new(EDITED_MAX),
             own_deletes: HashMap::new(),
             replied: Vec::new(),
+            own_messages: Default::default(),
+            clock_ahead: 0,
         }
     }
 }
@@ -136,6 +183,16 @@ impl OxiState {
         }
     }
 
+    /// TDLib's `unix_time` option, sent when it learns the server's time.
+    pub(crate) fn note_server_time(&mut self, unix_time: i64) {
+        self.clock_ahead = unix_time.saturating_sub(crate::clock::unix_now_secs());
+    }
+
+    /// Telegram's time now, as far as TDLib said.
+    pub(crate) fn server_now(&self) -> i64 {
+        crate::clock::unix_now_secs().saturating_add(self.clock_ahead)
+    }
+
     pub(crate) fn note_sent(&mut self, chat_id: ChatId, topic: Option<MessageTopic>) {
         let prefs = prefs();
         if prefs.hides(super::Hide::Read)
@@ -165,9 +222,36 @@ impl OxiState {
             .map_or(&[], Vec::as_slice)
     }
 
+    /// Moves on with every change to what is saved (`super::kept_store`).
+    pub(crate) fn changes(&self) -> u64 {
+        self.kept.changes.wrapping_add(self.edits.changes)
+    }
+
+    pub(super) fn kept_newest_first(&self) -> impl Iterator<Item = &HistoryMessage> {
+        self.kept.newest_first().map(|(_, row)| row)
+    }
+
+    pub(super) fn edits_newest_first(&self) -> impl Iterator<Item = (Key, &[EditVersion])> {
+        self.edits
+            .newest_first()
+            .map(|(key, versions)| (key, versions.as_slice()))
+    }
+
+    /// How many deleted messages are kept, and how many messages have
+    /// earlier texts.
+    pub fn kept_counts(&self) -> (usize, usize) {
+        (self.kept.map.len(), self.edits.map.len())
+    }
+
     pub fn is_kept(&self, chat_id: ChatId, message_id: MessageId) -> bool {
         self.kept.map.contains_key(&(chat_id.0, message_id.0))
     }
+}
+
+/// Whether Telegram can be told this message was read: someone else's, sent,
+/// and still there.
+pub fn can_be_read(row: &HistoryMessage) -> bool {
+    row.id.0 > 0 && !row.is_outgoing && !row.pending() && !row.is_deleted()
 }
 
 /// Whether this row may outlive its deletion, whatever the chat.
@@ -235,6 +319,12 @@ impl Session {
         self.oxi.edits.remove_chat(chat_id);
     }
 
+    fn is_chat_with_bot(&self, chat_id: ChatId) -> bool {
+        self.chats
+            .get(&chat_id.0)
+            .is_some_and(|chat| self.is_regular_bot_chat(&chat.kind))
+    }
+
     /// `updateDeleteMessages` for good: keep what may be kept and mark it.
     /// Returns the ids whose rows stay.
     pub(crate) fn keep_deleted_messages(
@@ -243,8 +333,10 @@ impl Session {
         message_ids: &[MessageId],
     ) -> HashSet<MessageId> {
         let mut stay = HashSet::new();
-        let refused =
-            !prefs().keep_deleted || self.is_secret_chat(chat_id) || self.clearing_chat(chat_id);
+        let refused = !prefs().keep_deleted
+            || self.is_secret_chat(chat_id)
+            || self.clearing_chat(chat_id)
+            || (!prefs().keep_from_bots && self.is_chat_with_bot(chat_id));
         let now = i32::try_from(crate::local_time::now_unix()).unwrap_or(i32::MAX);
         for id in message_ids {
             let key = (chat_id.0, id.0);
@@ -338,6 +430,23 @@ impl Session {
         });
     }
 
+    /// The deleted messages kept from a chat, newest first; in an open
+    /// forum topic, that topic's.
+    pub fn kept_messages(&self, chat_id: ChatId) -> Vec<&HistoryMessage> {
+        let topic = (self.open_chat_id() == Some(chat_id))
+            .then(|| self.open_forum_topic())
+            .flatten()
+            .map(MessageTopic::Forum);
+        let mut rows: Vec<&HistoryMessage> = self
+            .oxi
+            .kept
+            .of_chat(chat_id)
+            .filter(|row| topic.is_none() || row.extras.topic == topic)
+            .collect();
+        rows.reverse();
+        rows
+    }
+
     /// The user removes kept rows from this device. Returns the other ids,
     /// which are still on Telegram.
     pub fn forget_kept_messages(
@@ -370,6 +479,44 @@ impl Session {
             self.revision += 1;
         }
         others
+    }
+
+    /// What an earlier run saved is back: it joins what this one kept.
+    pub(crate) fn restore_saved(&mut self, saved: Saved) {
+        let chats: HashSet<i64> = saved.kept.iter().map(|row| row.chat_id.0).collect();
+        let rows = saved.kept.into_iter();
+        self.oxi
+            .kept
+            .prepend(rows.map(|row| ((row.chat_id.0, row.id.0), row)).collect());
+        self.oxi.edits.prepend(saved.edits);
+        for chat_id in chats {
+            self.restore_kept_messages(ChatId(chat_id));
+        }
+        self.restore_kept_in_threads();
+        self.revision += 1;
+    }
+
+    /// The user removes every kept copy and earlier text of this account.
+    pub fn forget_all_kept(&mut self) {
+        let mut kept: BTreeMap<i64, Vec<MessageId>> = BTreeMap::new();
+        for (chat_id, id) in self.oxi.kept.map.keys() {
+            kept.entry(*chat_id).or_default().push(MessageId(*id));
+        }
+        for (chat_id, ids) in kept {
+            self.forget_kept_messages(ChatId(chat_id), &ids);
+        }
+        self.oxi.edits.clear();
+        self.revision += 1;
+    }
+
+    /// The account signed out: the next one to sign in here keeps nothing
+    /// of it.
+    pub(crate) fn forget_kept_of_signed_out(&mut self) {
+        let clock_ahead = self.oxi.clock_ahead;
+        *self.oxi = OxiState {
+            clock_ahead,
+            ..OxiState::default()
+        };
     }
 
     /// `updateMessageContent` is about to replace a message's content.

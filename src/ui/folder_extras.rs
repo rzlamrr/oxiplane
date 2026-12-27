@@ -15,6 +15,7 @@ use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::menu_surface::MenuSurface;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -337,6 +338,7 @@ impl OxiApp {
                 .child(
                     Button::new("folder-new-chats-dismiss")
                         .icon(IconName::X)
+                        .room(24., [4., 4., 4., 4.])
                         .small()
                         .ghost()
                         .tooltip(tr(keys::Q_CHATLIST_HIDE))

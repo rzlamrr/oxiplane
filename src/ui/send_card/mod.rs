@@ -4,7 +4,8 @@
 //! them; under those, every send option as a labelled control; then the
 //! caption, which is the message field itself, and Add, Cancel and Send.
 //! `dialog.rs` is the box, `tiles.rs` the previews and what each one
-//! offers, `options.rs` the choices, `layout.rs` the sizes.
+//! offers, `options.rs` the choices, `reorder.rs` the drag that changes
+//! their order, `layout.rs` the sizes.
 #![deny(clippy::indexing_slicing)]
 
 #[cfg(feature = "demo-capture")]
@@ -13,6 +14,7 @@ mod dialog;
 mod file_size;
 mod layout;
 mod options;
+mod reorder;
 mod tiles;
 mod video_preview;
 

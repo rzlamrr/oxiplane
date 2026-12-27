@@ -8,6 +8,7 @@ use crate::ui::group_edit_box::photo::PHOTO_PX;
 use crate::ui::profile_photo_sources::PhotoTarget;
 use crate::ui::shell::{DialogKind, dialog_heading};
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::form::{field, v_form};
@@ -111,6 +112,7 @@ impl OxiApp {
         let owner = cx.entity().downgrade();
         Button::new("new-chat-menu")
             .icon(IconName::EllipsisVertical)
+            .fill_room(24., [4., 6., 4., 4.])
             .ghost()
             .small()
             .accessibility_label(tr(keys::PROFILE_ACTION_SHORT_MORE))
@@ -142,6 +144,7 @@ impl OxiApp {
                     }),
                 )
             })
+            .trigger_style(room_slot([4., 6., 4., 4.]))
             .into_any_element()
     }
 

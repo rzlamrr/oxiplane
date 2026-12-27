@@ -240,7 +240,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             job.style.remove_caption,
             &target.options,
         );
-        let json = self.silenced(target.chat, json);
+        let json = self.as_chosen(target.chat, json);
         if self.send_tool_request(extra, &json) {
             ids
         } else {
@@ -389,7 +389,7 @@ impl<S: JsonSender> ConnectDriver<S> {
                 false,
                 &target.options,
             );
-            let json = self.silenced(chat_id, json);
+            let json = self.as_chosen(chat_id, json);
             self.send_tool_request(extra, &json)
         };
         if sent {

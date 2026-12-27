@@ -12,6 +12,7 @@ use super::agent_page::Spot;
 use super::rows::{group, switch_row};
 use crate::ui::agent_labels::now_unix;
 use crate::ui::agent_state::{GrantTarget, active_account};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
@@ -259,6 +260,7 @@ impl OxiApp {
                     let remove =
                         Button::new(SharedString::from(format!("agent-chat-{chat_id}-remove")))
                             .icon(IconName::X)
+                            .room(24., [4., 4., 4., 4.])
                             .ghost()
                             .small()
                             .accessibility_label(tr(keys::Q_AGENT_CHAT_REMOVE))

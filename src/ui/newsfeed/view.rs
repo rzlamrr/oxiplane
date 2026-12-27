@@ -13,6 +13,7 @@ use super::super::newsfeed_state::{
 use super::media::collect_uncached_media_files;
 use super::sponsored::{InterleavedSlot, MIN_POSTS_PER_TWO_SCREENS, interleave_sponsored};
 use super::transition::{TransitionSample, lerp, newsfeed_animations_enabled};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Input;
@@ -245,6 +246,7 @@ impl OxiApp {
                     .child(
                         Button::new("newsfeed-back-btn")
                             .icon(IconName::ChevronLeft)
+                            .room(24., [4., 4., 4., 4.])
                             .small()
                             .ghost()
                             .tooltip(tr(keys::Q_CHAT_BACK))
@@ -294,6 +296,7 @@ impl OxiApp {
                             .child(
                                 Button::new("newsfeed-view-mode-btn")
                                     .icon(toggle_icon)
+                                    .room(24., [4., 2., 4., 4.])
                                     .small()
                                     .ghost()
                                     .tooltip(toggle_tooltip)
@@ -305,6 +308,7 @@ impl OxiApp {
                     .child(
                         Button::new("newsfeed-refresh-btn")
                             .icon(IconName::RefreshCw)
+                            .room(24., [4., 8., 4., 2.])
                             .small()
                             .ghost()
                             .tooltip(tr(keys::Q_OPS_REFRESH))
@@ -460,6 +464,7 @@ impl OxiApp {
             .child(
                 Button::new("newsfeed-compact-search-submit")
                     .icon(IconName::Search)
+                    .room(24., [4., 4., 4., 3.])
                     .small()
                     .ghost()
                     .disabled(!search_has_text)

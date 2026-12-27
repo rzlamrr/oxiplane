@@ -13,6 +13,7 @@ use super::app::OxiApp;
 use super::chat_theme::bg_canvas;
 use super::motion::{Glide, ease_out_circ};
 use crate::ui::dismiss_layer::DismissLayer;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -316,6 +317,7 @@ impl OxiApp {
                         Button::new("profile-modal-close")
                             .accessibility_label(tr(keys::Q_PEOPLE_CLOSE_PROFILE))
                             .icon(IconName::X)
+                            .room(32., [8., 12., 8., 8.])
                             .ghost()
                             .tooltip(tr(keys::CLOSE))
                             .on_click(cx.listener(|this, _, _, cx| {

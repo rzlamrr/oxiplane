@@ -13,7 +13,8 @@ one is MIT, so the code here is its own; nothing was copied.
   and the Message Shot box. `src/ui/settings_window/oxi_message_tools.rs`: the
   group in Settings.
 
-All four are on by default.
+Forwarding by copy and message shots are on by default. When Details and Repeat
+Message show is a choice of its own (oxi-features.md, "Look").
 
 ## Details
 

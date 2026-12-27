@@ -1,7 +1,9 @@
 //! Ghost mode: what the driver holds back, and "read after reply".
 use super::chat_window::{ALICE, Harness, message_json};
+use crate::composer::ComposerSnapshot;
 use crate::ids::MessageId;
 use crate::oxi::prefs::isolate_for_tests;
+use crate::oxi::sending::{self, SendingPrefs, WithoutSound};
 use crate::oxi::{OxiPrefs, set_prefs};
 
 fn ghost() -> OxiPrefs {
@@ -137,4 +139,126 @@ fn only_a_reply_in_an_open_thread_leaves_the_chat_unread() {
     h.ingest(reply);
     assert!(!h.driver.read_replied_chats());
     assert!(h.sent("viewMessages", ALICE).is_empty());
+}
+
+fn viewed_ids(h: &Harness) -> Vec<serde_json::Value> {
+    h.sent("viewMessages", ALICE)
+        .iter()
+        .map(|sent| sent["message_ids"].clone())
+        .collect()
+}
+
+#[test]
+fn read_up_to_here_reads_only_that_far() {
+    let mut h = open_chat(ghost());
+    let asked = h.driver.read_up_to_message(ALICE, MessageId(59));
+    assert!(asked.is_ok_and(|asked| asked.is_some()));
+    let viewed = h.sent("viewMessages", ALICE);
+    assert_eq!(viewed.len(), 1);
+    assert_eq!(viewed[0]["message_ids"], serde_json::json!([59]));
+    assert_eq!(viewed[0]["force_read"], true);
+    assert_eq!(
+        viewed[0]["source"]["@type"], "messageSourceChatHistory",
+        "read as the open chat"
+    );
+}
+
+#[test]
+fn your_own_message_has_nothing_to_read() {
+    let mut h = open_chat(ghost());
+    sent_a_reply(&mut h);
+    assert_eq!(h.driver.read_up_to_message(ALICE, MessageId(61)), Ok(None));
+    assert!(h.sent("viewMessages", ALICE).is_empty());
+}
+
+#[test]
+fn a_reaction_reads_up_to_its_message() {
+    let mut h = open_chat(ghost());
+    h.driver
+        .add_message_reaction(ALICE, MessageId(59), "👍")
+        .unwrap();
+    assert_eq!(viewed_ids(&h), [serde_json::json!([59])]);
+    h.driver
+        .remove_message_reaction(ALICE, MessageId(59), "👍")
+        .unwrap();
+    assert_eq!(viewed_ids(&h).len(), 1, "taking it back reads nothing");
+}
+
+#[test]
+fn a_reaction_reads_nothing_with_the_switch_off() {
+    let mut h = open_chat(OxiPrefs {
+        read_after_reply: false,
+        ..ghost()
+    });
+    h.driver
+        .add_message_reaction(ALICE, MessageId(59), "👍")
+        .unwrap();
+    assert!(viewed_ids(&h).is_empty());
+}
+
+fn delaying() -> SendingPrefs {
+    SendingPrefs {
+        delay: true,
+        ..SendingPrefs::OFF
+    }
+}
+
+fn send_hello(h: &mut Harness) -> serde_json::Value {
+    let snapshot = ComposerSnapshot::capture(ALICE, crate::ids::ViewGeneration(0), "hello");
+    h.driver.send_snapshot(&snapshot).unwrap();
+    h.sent("sendMessage", ALICE).pop().unwrap()["options"].clone()
+}
+
+#[test]
+fn a_message_waits_by_the_servers_clock() {
+    let mut h = open_chat(ghost());
+    sending::isolate_for_tests();
+    assert!(send_hello(&mut h)["scheduling_state"].is_null(), "off");
+
+    sending::set(delaying());
+    let ahead = crate::clock::unix_now_secs() + 5_000;
+    h.ingest(&format!(
+        r#"{{"@type":"updateOption","name":"unix_time","value":{{"@type":"optionValueInteger","value":"{ahead}"}}}}"#
+    ));
+    let date = send_hello(&mut h)["scheduling_state"]["send_date"]
+        .as_i64()
+        .unwrap();
+    assert!((ahead + 12..ahead + 4_000).contains(&date));
+
+    set_prefs(OxiPrefs::default());
+    assert!(
+        send_hello(&mut h)["scheduling_state"].is_null(),
+        "only in ghost mode"
+    );
+}
+
+#[test]
+fn a_delayed_message_reads_the_chat_once_it_is_out() {
+    let mut h = open_chat(ghost());
+    sending::isolate_for_tests();
+    sending::set(delaying());
+    h.ingest(&format!(
+        r#"{{"@type":"updateNewMessage","message":{}}}"#,
+        message_json(ALICE.0, 61, true)
+    ));
+    assert!(h.driver.read_replied_chats());
+    assert_eq!(h.sent("viewMessages", ALICE).len(), 1);
+}
+
+#[test]
+fn messages_go_without_sound_unless_the_chat_says_otherwise() {
+    let mut h = open_chat(ghost());
+    sending::isolate_for_tests();
+    assert_eq!(send_hello(&mut h)["disable_notification"], false);
+    sending::set(SendingPrefs {
+        without_sound: WithoutSound::GhostMode,
+        ..SendingPrefs::OFF
+    });
+    assert_eq!(send_hello(&mut h)["disable_notification"], true);
+    let account = h.driver.session.account.clone();
+    h.driver
+        .session
+        .sync
+        .choose_silent(&account, ALICE.0, false);
+    assert_eq!(send_hello(&mut h)["disable_notification"], false);
 }

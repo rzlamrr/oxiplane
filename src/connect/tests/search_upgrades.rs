@@ -268,3 +268,66 @@ fn a_refused_frequent_contacts_fetch_is_not_asked_again_until_the_next_open() {
     fx.driver.open_search().unwrap();
     assert_eq!(fx.requests("getTopChats").len(), 2);
 }
+
+/// What the chats section lists.
+fn found(fx: &Fixture) -> Vec<ChatId> {
+    fx.driver.session.search.search.merged_chat_ids()
+}
+
+fn chat_json(head: &str, id: i64, kind: &str) -> String {
+    format!(
+        r#"{{{head}"id":{id},"title":"Someone","type":{kind},"positions":[],"unread_count":0,"last_read_inbox_message_id":0}}"#
+    )
+}
+
+#[test]
+fn a_typed_id_finds_a_person_tdlib_knows() {
+    let mut fx = Fixture::new();
+    commit_typed_search(&mut fx.driver, "123456789");
+    let asked = fx.requests("createPrivateChat");
+    assert_eq!(asked.len(), 1);
+    assert_eq!(asked[0]["user_id"], 123456789);
+    assert!(found(&fx).is_empty());
+    let extra = asked[0]["@extra"].as_str().unwrap().to_string();
+    let answer = chat_json(
+        &format!(r#""@type":"chat","@extra":"{extra}","#),
+        123456789,
+        r#"{"@type":"chatTypePrivate","user_id":123456789}"#,
+    );
+    fx.feed(&answer);
+    assert_eq!(found(&fx), vec![ChatId(123456789)]);
+    // Another query drops it.
+    commit_typed_search(&mut fx.driver, "alice");
+    assert!(found(&fx).is_empty());
+}
+
+#[test]
+fn an_unknown_id_says_nothing() {
+    let mut fx = Fixture::new();
+    commit_typed_search(&mut fx.driver, "-1001234567890");
+    let asked = fx.requests("getChat");
+    assert_eq!(asked.len(), 1);
+    let extra = asked[0]["@extra"].as_str().unwrap().to_string();
+    fx.feed(&format!(
+        r#"{{"@type":"error","@extra":"{extra}","code":400,"message":"Chat not found"}}"#
+    ));
+    assert!(found(&fx).is_empty());
+    assert!(fx.driver.session.chats_state.chat_action_error.is_empty());
+}
+
+#[test]
+fn a_loaded_channel_is_found_by_either_id() {
+    let mut fx = Fixture::new();
+    let chat = chat_json(
+        r#""@type":"chat","#,
+        -1001234567890,
+        r#"{"@type":"chatTypeSupergroup","supergroup_id":1234567890,"is_channel":true}"#,
+    );
+    fx.feed(&format!(r#"{{"@type":"updateNewChat","chat":{chat}}}"#));
+    for query in ["1234567890", "-1001234567890"] {
+        commit_typed_search(&mut fx.driver, query);
+        assert_eq!(found(&fx), vec![ChatId(-1001234567890)], "{query}");
+    }
+    assert!(fx.requests("getChat").is_empty());
+    assert!(fx.requests("createPrivateChat").is_empty());
+}

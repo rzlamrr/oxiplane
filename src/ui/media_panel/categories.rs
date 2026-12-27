@@ -10,6 +10,7 @@
 //! cannot be bought (`PrepareStickers(skipPremium)`).
 
 use super::*;
+use crate::ui::wide_button::WideButton as _;
 use oxi::lang::{keys, tr};
 use oxi::state::StickerSearch;
 use oxi::telegram::EmojiCategorySource;
@@ -166,6 +167,7 @@ impl OxiApp {
         let back = chosen.is_some().then(|| {
             Button::new("sticker-category-back")
                 .icon(gpui_kit::assets::IconName::ChevronLeft)
+                .room(24., [4., 2., 2., 8.])
                 .ghost()
                 .small()
                 .tooltip(tr(keys::Q_MISC_BACK))

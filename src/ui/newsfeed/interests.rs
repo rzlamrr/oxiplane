@@ -6,6 +6,7 @@
 use super::super::app::OxiApp;
 use super::super::newsfeed_state::CompactInterestsDrawer;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -101,6 +102,7 @@ impl OxiApp {
                 this.child(
                     Button::new(format!("{id_prefix}-close"))
                         .icon(IconName::X)
+                        .room(24., [4., 4., 4., 4.])
                         .small()
                         .ghost()
                         .on_click(cx.listener(move |this, _, _, cx| {

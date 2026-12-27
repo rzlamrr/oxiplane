@@ -120,6 +120,11 @@ impl Session {
                     self.calls.recent_calls.clear_done(pending.id);
                 }
             }
+            Some(RequestPurpose::DeleteOwnMessages) => {
+                if let Some(pending) = pending {
+                    self.own_messages_deleted(pending);
+                }
+            }
             Some(RequestPurpose::DeleteChatMessagesBySender) => {
                 self.messages
                     .message_action_note

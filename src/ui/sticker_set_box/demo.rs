@@ -15,7 +15,26 @@ register_demos![
     .setup(OxiApp::demo_owned_sticker_set),
 ];
 
+/// The person of the demo's second chat.
+pub(super) const DEMO_OWNER: i64 = 12;
+
 impl OxiApp {
+    /// The open set as one `user_id` made: Telegram puts the maker's id in
+    /// the upper half of the set's.
+    pub(super) fn demo_set_made_by(&mut self, user_id: i64) {
+        let Some(view) = self
+            .demo_session
+            .as_mut()
+            .and_then(|session| session.stickers.sticker_set_view.as_mut())
+        else {
+            return;
+        };
+        view.set_id = (user_id << 32) | 1;
+        if let StickerSetViewStage::Ready { is_owned, .. } = &mut view.stage {
+            *is_owned = false;
+        }
+    }
+
     fn demo_owned_sticker_set(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         if let Some(session) = self.demo_session.as_mut() {
             self.demo_ui
@@ -91,8 +110,10 @@ impl OxiApp {
         }
         self.sticker_box.host = super::state::SetBoxHost::In(self.windows.scope);
         // `OXI_DEMO_STICKER_BOX=<state>` opens one of the editing states
-        // for its screenshot: reorder, rename, delete, create, editor, video, panel.
+        // for its screenshot: reorder, rename, delete, create, editor, video, panel,
+        // or other, a set someone else made.
         match std::env::var("OXI_DEMO_STICKER_BOX").as_deref() {
+            Ok("other") => self.demo_set_made_by(DEMO_OWNER),
             Ok("reorder") => self.sticker_box.editing.begin_reordering(),
             Ok("rename") => {
                 self.sticker_box.rename_input.update(_cx, |input, cx| {

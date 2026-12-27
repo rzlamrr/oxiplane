@@ -1,11 +1,12 @@
 //! The set box's ⋯ menu and the owned set's "+" cell (tdesktop
 //! `StickerSetBox::prepare` menu and `Inner::paintAddCell`).
 use super::*;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use oxi::lang::{keys, tr};
 use oxi::sticker_set_box::{AddEntry, STICKERS_BOT_LINK};
 
 impl OxiApp {
-    /// The ⋯ button: Share, Copy Link, then for the creator "Edit name"
+    /// The ⋯ button: Share, Copy Link, the set's owner and id, then for the creator "Edit name"
     /// and "Reorder", Archive for an installed sticker set, and the
     /// creator's "Delete Pack" with a pointer to the @stickers bot.
     pub(super) fn sticker_set_more_button(
@@ -19,8 +20,10 @@ impl OxiApp {
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let owner = cx.entity().downgrade();
+        let made_by = self.sticker_set_owner(set_id);
         Button::new("sticker-set-more")
             .icon(IconName::Ellipsis)
+            .fill_room(32., [4., 2., 4., 4.])
             .ghost()
             .tooltip(tr(keys::Q_MEDIA_MORE))
             .accessibility_label(tr(keys::Q_MEDIA_MORE))
@@ -45,6 +48,10 @@ impl OxiApp {
                             });
                         },
                     ));
+                menu = super::owner::owner_items(menu, set_id, made_by, &owner);
+                if is_owned || archivable {
+                    menu = menu.separator();
+                }
                 if is_owned {
                     let rename = owner.clone();
                     let reorder = owner.clone();
@@ -116,6 +123,7 @@ impl OxiApp {
                 }
                 menu
             })
+            .trigger_style(room_slot([4., 2., 4., 4.]))
     }
 
     /// The round "+" cell after an owned set's stickers: a menu that adds

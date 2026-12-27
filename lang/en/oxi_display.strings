@@ -1,0 +1,27 @@
+// What chats, the chat list and the app's icon show (src/oxi/display.rs).
+"qll_oxi_display_reactions_channels" = "Reactions in channels";
+"qll_oxi_display_reactions_groups" = "Reactions in groups";
+"qll_oxi_display_reactions_private" = "Reactions in private chats";
+"qll_oxi_display_reactions_about" = "Where these are off, reactions, their buttons and their notifications don't show.";
+"qll_oxi_display_sec_chats" = "In chats";
+"qll_oxi_display_share" = "Share button beside posts";
+"qll_oxi_display_forward_counts" = "Show how often a post was forwarded";
+"qll_oxi_display_forwards" = "{count} forwards";
+"qll_oxi_display_premium" = "Premium stars and emoji statuses";
+"qll_oxi_display_premium_about" = "The marks beside people's and channels' names.";
+"qll_oxi_display_replies" = "Plain replies";
+"qll_oxi_display_replies_about" = "Without the sender's color and emoji.";
+"qll_oxi_display_fade" = "Fade deleted messages";
+"qll_oxi_display_channel_bar" = "Button under channels";
+"qll_oxi_display_channel_bar_about" = "Channels without a discussion group show Mute. The Join button always shows.";
+"qll_oxi_display_channel_bar_none" = "No button";
+"qll_oxi_display_admin_buttons" = "Admin buttons above the chat";
+"qll_oxi_display_admin_buttons_about" = "Recent actions and Administrators, in channels and groups you run.";
+"qll_oxi_display_greeting" = "Greeting sticker in empty chats";
+"qll_oxi_display_links" = "Ask before opening hidden links";
+"qll_oxi_display_links_about" = "For text that leads to an address it doesn't show. Oxiplane always asks about look-alike addresses.";
+"qll_oxi_display_sec_list" = "Chat list and icon";
+"qll_oxi_display_all_chats" = "All Chats tab";
+"qll_oxi_display_all_chats_about" = "Without it, Oxiplane opens your first folder. It stays while you have no folders.";
+"qll_oxi_display_folder_counters" = "Unread counts on folders";
+"qll_oxi_display_icon_count" = "Unread count on the app's icon";

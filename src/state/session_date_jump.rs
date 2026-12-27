@@ -313,6 +313,17 @@ impl Session {
         self.search.jump_lookups.forget_window(window);
     }
 
+    /// Whether [`FIRST_MESSAGE_ID`] can be jumped to in the view of
+    /// `chat_id`: the chat itself or a topic, with something in it.
+    pub fn can_jump_to_beginning(&self, chat_id: ChatId) -> bool {
+        matches!(
+            self.current_jump_view(chat_id),
+            JumpView::History | JumpView::Topic(_)
+        ) && self
+            .shown_history(chat_id)
+            .is_some_and(|rows| rows.keys().next().is_some())
+    }
+
     /// Start a date jump: the same load-around pipeline as a search hit,
     /// then retarget by `mode`.
     pub fn begin_date_jump(

@@ -13,6 +13,7 @@
 use crate::ui::app::OxiApp;
 use crate::ui::profile_modal::MODAL_WIDTH;
 use crate::ui::shell_layout::INFO_PANEL_WIDTH;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use crate::ui::widget_bubble::{
     cursor_style, fallback_card, frame_scale, stopped_pill, widget_input_layer,
 };
@@ -507,6 +508,7 @@ impl OxiApp {
         let owner = cx.weak_entity();
         let actions_btn = Button::new(("bot-widget-actions", user_id as u64))
             .icon(IconName::Ellipsis)
+            .fill_room(24., [4., 4., 4., 4.])
             .ghost()
             .small()
             .accessibility_label(tr(keys::Q_PEOPLE_BOT_WIDGET_ACTIONS))
@@ -568,7 +570,8 @@ impl OxiApp {
                     ));
                 }
                 menu
-            });
+            })
+            .trigger_style(room_slot([4., 4., 4., 4.]));
 
         let header = div()
             .id(("bot-widget-page-header", user_id as u64))

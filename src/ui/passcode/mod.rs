@@ -779,7 +779,7 @@ impl OxiApp {
 
     /// The chat-list header lock button (tdesktop shows it while a passcode
     /// is set).
-    pub(crate) fn lock_button(&self, cx: &mut Context<Self>) -> AnyElement {
+    pub(crate) fn lock_button(&self, cx: &mut Context<Self>) -> Button {
         Button::new("lock-app")
             .icon(gpui_kit::assets::IconName::Lock)
             .ghost()
@@ -787,7 +787,6 @@ impl OxiApp {
             .tooltip(tr(keys::Q_PREFS_LOCK_OXI))
             .accessibility_label(tr(keys::Q_PREFS_LOCK_OXI))
             .on_click(cx.listener(|this, _, _, cx| this.lock_by_passcode(cx)))
-            .into_any_element()
     }
 
     /// Per-frame work for the lock screen (focus, shake clock).

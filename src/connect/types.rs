@@ -406,6 +406,8 @@ pub struct ConnectDriver<S: JsonSender> {
     /// (`account_data::claim`).
     pub(crate) owner_claim: OwnerClaim,
     pub(crate) database_key: DatabaseKey,
+    /// The file of kept deleted messages (`connect::kept_store`).
+    pub(crate) kept_store: super::kept_store::KeptStore,
     /// Last `chatActionTyping` we sent (Unigram `_lastTypingTime`).
     pub(crate) outgoing_typing: Option<OutgoingTyping>,
     /// Last `chatActionRecordingVoiceNote` (Unigram record button).

@@ -92,6 +92,9 @@ impl Session {
         }
         let settings = self.settings.reaction_notification_settings.as_ref()?;
         let chat = self.chats.get(&chat_id.0)?;
+        if !crate::oxi::display::current().shows_reactions(&chat.kind) {
+            return None;
+        }
         let (sender_name, sender_is_contact) = self.reactor(reaction);
         // In a private chat the title already names who reacted.
         let private = matches!(

@@ -292,6 +292,7 @@ impl Session {
         self.search.search.accept_chats(chat_ids, false);
         self.search.search.accept_messages(Vec::new(), false);
         self.search.search.accept_public_chats(Vec::new(), false);
+        self.match_loaded_id(query);
     }
 
     pub fn begin_close(&mut self) {

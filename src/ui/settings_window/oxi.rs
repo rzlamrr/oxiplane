@@ -1,8 +1,10 @@
-//! The Oxi page: ghost mode, kept messages and streamer mode.
+//! The Oxi page: its parts, and the rows for ghost mode, kept messages and
+//! streamer mode.
 #![deny(clippy::indexing_slicing)]
 
-use super::OxiApp;
-use super::rows::{group, switch_row};
+use super::rows::{danger_row, group, switch_row};
+use super::{OxiApp, OxiPart};
+use gpui_kit::assets::IconName;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::*;
 use oxi::lang::{Key, keys, tr};
@@ -62,7 +64,7 @@ const GHOST: [Row; 6] = [
     },
 ];
 
-const KEPT: [Row; 2] = [
+const KEPT: [Row; 4] = [
     Row {
         ids: &["oxi.keep_deleted"],
         title: keys::Q_OXI_KEEP_DELETED,
@@ -71,11 +73,25 @@ const KEPT: [Row; 2] = [
         set: |prefs, on| prefs.keep_deleted = on,
     },
     Row {
+        ids: &["oxi.keep_from_bots"],
+        title: keys::Q_OXI_KEEP_FROM_BOTS,
+        about: Some(keys::Q_OXI_KEEP_FROM_BOTS_ABOUT),
+        get: |prefs| prefs.keep_from_bots,
+        set: |prefs, on| prefs.keep_from_bots = on,
+    },
+    Row {
         ids: &["oxi.keep_edits"],
         title: keys::Q_OXI_KEEP_EDITS,
         about: Some(keys::Q_OXI_KEEP_EDITS_ABOUT),
         get: |prefs| prefs.keep_edits,
         set: |prefs, on| prefs.keep_edits = on,
+    },
+    Row {
+        ids: &["oxi.save_kept"],
+        title: keys::Q_OXI_SAVE_KEPT,
+        about: Some(keys::Q_OXI_SAVE_KEPT_ABOUT),
+        get: |prefs| prefs.save_kept,
+        set: |prefs, on| prefs.save_kept = on,
     },
 ];
 
@@ -93,7 +109,54 @@ const STREAMER: Row = Row {
 
 impl OxiApp {
     pub(super) fn oxi_page(&self, cx: &mut Context<Self>) -> Div {
+        let page = div()
+            .flex()
+            .flex_col()
+            .gap_6()
+            .w_full()
+            .child(self.oxi_part_tabs(cx));
+        let page = match self.settings.oxi_part {
+            OxiPart::Privacy => page
+                .child(group(Some(tr(keys::Q_OXI_SEC_GHOST)), self.ghost_rows(cx)))
+                .child(group(
+                    Some(tr(keys::Q_OXI_SEC_STREAMER)),
+                    [self.oxi_row(&STREAMER, cx)],
+                ))
+                .child(self.oxi_asked_group(cx)),
+            OxiPart::Messages => {
+                let mut kept: Vec<AnyElement> =
+                    KEPT.iter().map(|row| self.oxi_row(row, cx)).collect();
+                kept.extend(self.forget_kept_row(cx));
+                page.child(group(Some(tr(keys::Q_OXI_SEC_KEPT)), kept))
+                    .child(self.oxi_message_tools_group(cx))
+                    .child(self.oxi_message_menu_group(cx))
+                    .child(self.oxi_filters_group(cx))
+            }
+            OxiPart::Chats => page
+                .children(self.oxi_display_groups(cx))
+                .child(self.oxi_shown_group(cx)),
+            OxiPart::Look => page.children(self.oxi_look_groups(cx)),
+        };
+        page.child(self.oxi_reset_group(cx))
+    }
+
+    /// "Delete everything kept", while this account keeps something.
+    fn forget_kept_row(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let (deleted, edited) = self.session()?.oxi.kept_counts();
+        (deleted + edited > 0).then(|| {
+            danger_row(
+                "oxi.forget_kept",
+                IconName::Trash,
+                tr(keys::Q_OXI_FORGET_KEPT),
+                cx.listener(|this, _, window, cx| this.ask_forget_all_kept(window, cx)),
+                cx,
+            )
+        })
+    }
+
+    fn ghost_rows(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let mut ghost: Vec<AnyElement> = GHOST.iter().map(|row| self.oxi_row(row, cx)).collect();
+        ghost.extend(self.oxi_sending_rows(cx));
         ghost.push(
             div()
                 .px_3()
@@ -103,20 +166,7 @@ impl OxiApp {
                 .child(tr(keys::Q_OXI_RISK))
                 .into_any_element(),
         );
-        let kept: Vec<AnyElement> = KEPT.iter().map(|row| self.oxi_row(row, cx)).collect();
-        let streamer = self.oxi_row(&STREAMER, cx);
-        div()
-            .flex()
-            .flex_col()
-            .gap_6()
-            .w_full()
-            .child(group(Some(tr(keys::Q_OXI_SEC_GHOST)), ghost))
-            .child(group(Some(tr(keys::Q_OXI_SEC_KEPT)), kept))
-            .child(group(Some(tr(keys::Q_OXI_SEC_STREAMER)), [streamer]))
-            .child(self.oxi_message_tools_group(cx))
-            .children(self.oxi_look_groups(cx))
-            .child(self.oxi_options_groups(cx))
-            .child(self.oxi_filters_group(cx))
+        ghost
     }
 
     fn oxi_row(&self, row: &Row, cx: &mut Context<Self>) -> AnyElement {

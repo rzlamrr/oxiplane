@@ -50,8 +50,10 @@ impl OxiApp {
     /// Until the history has painted, lays its bubbles out for `pane`, the
     /// width of the conversation pane it is about to fill, so the first
     /// frame is not the wide layout shrinking a frame later. The paint
-    /// probe is the source of truth from then on.
+    /// probe is the source of truth from then on. The pane's own width is
+    /// noted every frame, for the header.
     pub(in crate::ui) fn seed_history_width(&self, pane: f32) {
+        self.history.pane_width.set(pane);
         if !self.history.measure.get().is_measured() {
             let rows = self.conversation_frame().row_column().width_in(pane);
             self.history

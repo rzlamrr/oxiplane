@@ -6,6 +6,7 @@ use super::pill_radius;
 use crate::ui::ai_compose_state::AiComposeView;
 use crate::ui::app::OxiApp;
 use crate::ui::shell::{DialogKind, OxiShell, dialog_heading, scrollable_dialog_content};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -140,6 +141,7 @@ impl OxiApp {
                     .ghost()
                     .small()
                     .icon(IconName::Info)
+                    .room(24., [6., 3., 6., 3.])
                     .tooltip(tr(keys::SR_AI_COMPOSE_INFO))
                     .accessibility_label(tr(keys::SR_AI_COMPOSE_INFO))
                     .on_click(cx.listener(|this, _, _, cx| {

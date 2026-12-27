@@ -10,6 +10,7 @@ use super::pressable::PressableDiv;
 use super::*;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
@@ -126,6 +127,7 @@ impl OxiApp {
         let owner = cx.entity().downgrade();
         Button::new("reply-options")
             .icon(IconName::EllipsisVertical)
+            .fill_room(24., [6., 6., 6., 6.])
             .ghost()
             .small()
             .tooltip(tr(keys::Q_OPS_REPLY_OPTIONS))
@@ -152,6 +154,7 @@ impl OxiApp {
                 }
                 menu
             })
+            .trigger_style(room_slot([6., 6., 6., 6.]))
     }
 
     pub(super) fn apply_reply_option(

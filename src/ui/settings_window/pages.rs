@@ -21,8 +21,8 @@ pub(super) fn cards(sections: impl IntoIterator<Item = AnyElement>) -> Option<An
             [div()
                 .flex()
                 .flex_col()
-                .gap_5()
-                .p_3()
+                .gap_8()
+                .p_4()
                 .children(sections)
                 .into_any_element()],
         )

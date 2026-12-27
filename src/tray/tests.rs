@@ -9,12 +9,16 @@ fn startup_reveal_waits_then_decides() {
     assert_eq!(tray_startup_reveal(false, false, 10), Some(true));
 }
 #[test]
-fn the_notification_toggles_are_left_out_while_locked() {
+fn the_toggles_are_left_out_while_locked() {
+    crate::oxi::prefs::isolate_for_tests();
+    crate::oxi::look::isolate_for_tests();
     assert_eq!(
         TrayToggles::for_session(None, false),
         TrayToggles::Shown {
             notifications: true,
-            sounds: true
+            sounds: true,
+            ghost: Some(false),
+            streamer: None,
         }
     );
     assert_eq!(TrayToggles::for_session(None, true), TrayToggles::Hidden);
@@ -27,11 +31,19 @@ fn tray_menu_routes_only_its_own_actions() {
     assert_eq!(menu_action("oxi-tray-lock"), Some(TrayAction::Lock));
     assert_eq!(
         menu_action("oxi-tray-notifications"),
-        Some(TrayAction::ToggleNotifications)
+        Some(TrayAction::Toggle(TrayToggle::Notifications))
     );
     assert_eq!(
         menu_action("oxi-tray-sounds"),
-        Some(TrayAction::ToggleSounds)
+        Some(TrayAction::Toggle(TrayToggle::Sounds))
+    );
+    assert_eq!(
+        menu_action("oxi-tray-ghost"),
+        Some(TrayAction::Toggle(TrayToggle::Ghost))
+    );
+    assert_eq!(
+        menu_action("oxi-tray-streamer"),
+        Some(TrayAction::Toggle(TrayToggle::Streamer))
     );
     assert_eq!(menu_action("quit"), None);
     assert_eq!(menu_action(""), None);
@@ -45,6 +57,8 @@ fn tray_menu_words_follow_the_toggles() {
     let texts = TrayMenuTexts::new(TrayToggles::Shown {
         notifications: true,
         sounds: false,
+        ghost: Some(false),
+        streamer: None,
     });
     assert_eq!(texts.open, "Open Oxiplane");
     assert_eq!(texts.quit, "Quit Oxiplane");
@@ -53,17 +67,23 @@ fn tray_menu_words_follow_the_toggles() {
         Some(menu::ToggleTexts {
             notifications: "Disable notifications",
             sounds: "Enable notification sounds",
+            ghost: Some("Enable ghost mode"),
+            streamer: None,
         })
     );
     let flipped = TrayMenuTexts::new(TrayToggles::Shown {
         notifications: false,
         sounds: true,
+        ghost: Some(true),
+        streamer: Some(false),
     });
     assert_eq!(
         flipped.toggles,
         Some(menu::ToggleTexts {
             notifications: "Enable notifications",
             sounds: "Disable notification sounds",
+            ghost: Some("Disable ghost mode"),
+            streamer: Some("Enable streamer mode"),
         })
     );
     let locked = TrayMenuTexts::new(TrayToggles::Hidden);

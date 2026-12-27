@@ -12,6 +12,7 @@
 //! Release builds are unaffected.
 #![deny(clippy::indexing_slicing)]
 
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -41,6 +42,7 @@ pub(super) fn ghost_icon_button(
     let label = label.into();
     Button::new(id)
         .icon(icon)
+        .room(20., [4., 2., 4., 2.])
         .ghost()
         .xsmall()
         .tooltip(label.clone())
@@ -58,6 +60,7 @@ pub(super) fn ghost_icon_button_untitled(
 ) -> AnyElement {
     Button::new(id)
         .icon(icon)
+        .room(20., [4., 2., 4., 2.])
         .ghost()
         .xsmall()
         .accessibility_label(label)

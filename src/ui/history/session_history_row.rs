@@ -140,7 +140,7 @@ pub(in crate::ui) fn session_history_row(
         buttons
     });
     let footer_meta = row_footer_meta(message, receipt, session, files, media_roots);
-    let views = footer_meta.views;
+    let views = footer_meta.views.or(footer_meta.forwards);
     let signature = footer_meta.signature.clone();
     // Telegram Desktop widens a picture to its caption's longest line (the
     // time's skip block included when the caption ends the bubble).
@@ -196,7 +196,8 @@ pub(in crate::ui) fn session_history_row(
         cx,
     );
     let has_chips = chip_row.is_some();
-    let tail = bubble_width::caption_tail(message, reply_bar_el.is_some(), unix_ms_now());
+    let tail =
+        bubble_width::caption_tail(message, has_chips, reply_bar_el.is_some(), unix_ms_now());
     let caption_w = bubble_width::caption_width(
         cx,
         &message.content,
@@ -704,7 +705,9 @@ pub(in crate::ui) fn session_history_row(
     // Bubble-less media keeps it there even with reactions under it.
     let footer_overlay = media_led
         && match &message.content {
-            MessageContent::Widget(_) => time_over_widget(message, reply_bar_el.is_some()),
+            MessageContent::Widget(_) => {
+                time_over_widget(message, has_chips, reply_bar_el.is_some())
+            }
             _ => caption_below_el.is_none() && (reserve_footer || (bubbleless && message.date > 0)),
         };
     let caption_below_el = caption_below_el.map(|caption| {

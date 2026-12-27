@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::ui::scroll_load::{load_due, scrolled_near_end};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::tooltip::Tooltip;
 use oxi::local_path::sandboxed_display_path;
@@ -337,6 +338,7 @@ impl OxiApp {
                     .child(
                         Button::new("story-album-picker-back")
                             .icon(gpui_kit::assets::IconName::ArrowLeft)
+                            .room(32., [4., 4., 4., 4.])
                             .tooltip(tr(keys::Q_MEDIA_ALBUMS))
                             .accessibility_label(tr(keys::Q_MEDIA_ALBUMS))
                             .ghost()

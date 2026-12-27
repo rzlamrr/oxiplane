@@ -128,7 +128,7 @@ impl OxiApp {
             .map(|u| {
                 oxi::peer_badge::header_badges(
                     u.verification,
-                    session.is_some_and(|s| s.wears_premium(u) && s.premium_badges_shown()),
+                    session.is_some_and(|s| s.wears_premium(u) && s.name_marks_shown()),
                     u.emoji_status_id,
                 )
             })

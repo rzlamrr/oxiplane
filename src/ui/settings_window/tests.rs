@@ -112,7 +112,7 @@ fn pages_switch_and_esc_leaves_a_subpage_first(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_box_opens_over_settings_and_closing_it_comes_back(cx: &mut TestAppContext) {
-    let (app, shell, mut vcx) = new_app(cx, 1100.);
+    let (app, shell, mut vcx) = new_app_sized(cx, 1100., 1600.);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         app.open_settings(Some(Page::Account), cx);

@@ -223,10 +223,10 @@ impl OxiApp {
             .unwrap_or_else(|| dialog.to_string())
     }
 
-    /// Whether message filters keep loaded messages out of the view of
+    /// Whether message filters or the user keep loaded messages out of the view of
     /// `chat`, and whether they show for now. `None`: no entry to offer.
     pub(super) fn hidden_messages_toggle(&self, chat: ChatId) -> Option<bool> {
-        let session = self.session().filter(|s| s.filters.is_on())?;
+        let session = self.session().filter(|s| s.filters.may_hide())?;
         if session.filters.shows_hidden(chat) {
             return Some(true);
         }
@@ -315,9 +315,11 @@ impl OxiApp {
         message: &HistoryMessage,
         cx: &mut Context<Self>,
     ) -> Vec<MenuRow> {
+        let extended = self.message_ui.menu.extended();
+        let shown = oxi::oxi::tools::prefs().add_filter.shows(extended);
         let Some(session) = self
             .session()
-            .filter(|s| s.filters.is_on() && !message.is_outgoing)
+            .filter(|s| shown && s.filters.is_on() && !message.is_outgoing)
         else {
             return Vec::new();
         };
@@ -373,7 +375,7 @@ impl OxiApp {
     pub(super) fn seen_with_hidden(&self, chat: ChatId, seen: Vec<MessageId>) -> Vec<MessageId> {
         let Some(session) = self
             .session()
-            .filter(|s| s.filters.is_on() && !s.filters.shows_hidden(chat))
+            .filter(|s| s.filters.may_hide() && !s.filters.shows_hidden(chat))
         else {
             return seen;
         };

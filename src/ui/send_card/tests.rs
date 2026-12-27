@@ -10,8 +10,8 @@ use crate::ui::send_box_tests::{fixture, new_app_sized, own_paid_channel, tray};
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
-    Bounds, Entity, ExternalPaths, FileDropEvent, Focusable, Modifiers, Pixels, PlatformInput,
-    TestAppContext, VisualTestContext, point, px, size,
+    Bounds, Entity, ExternalPaths, FileDropEvent, Focusable, Modifiers, MouseButton, Pixels,
+    PlatformInput, TestAppContext, VisualTestContext, point, px, size,
 };
 use oxi::composer::{AttachmentKind, ComposerAttachment};
 use oxi::ids::ChatId;
@@ -649,4 +649,91 @@ fn album_or_separately_is_set_not_flipped(cx: &mut TestAppContext) {
         app.set_send_card_grouped(true, cx);
         assert!(app.composer_group_media_effective());
     });
+}
+
+fn names(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> Vec<String> {
+    app.read_with(vcx, |app, _| {
+        app.pending_attachments()
+            .iter()
+            .map(|file| file.file_name.clone())
+            .collect()
+    })
+}
+
+fn drag(vcx: &mut VisualTestContext, from: &'static str, to: &'static str) {
+    let (from, to) = (part(vcx, from), part(vcx, to));
+    // Clear of the controls in the corner of a tile and the end of a row.
+    let from = from.origin + point(px(20.), from.size.height - px(12.));
+    let to = to.origin + point(px(20.), to.size.height - px(12.));
+    vcx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
+    vcx.simulate_mouse_move(
+        from + point(px(8.), px(0.)),
+        MouseButton::Left,
+        Modifiers::none(),
+    );
+    vcx.simulate_mouse_move(to, MouseButton::Left, Modifiers::none());
+    frames(vcx);
+    vcx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+    frames(vcx);
+}
+
+#[gpui_kit::test]
+fn files_dragged_onto_each_other_change_places(cx: &mut TestAppContext) {
+    const NOTES: (&str, AttachmentKind) = ("demo-notes.txt", AttachmentKind::Document);
+    const VOICE: (&str, AttachmentKind) = ("demo-voice.ogg", AttachmentKind::Document);
+    const CLIP: (&str, AttachmentKind) = ("demo-clip-12s.mp4", AttachmentKind::Document);
+    let (app, mut vcx) = open_app(cx);
+    let vcx = &mut vcx;
+    show_tray(&app, vcx, &[NOTES, VOICE, CLIP]);
+    drag(vcx, "send-card-file-0", "send-card-file-2");
+    assert_eq!(
+        names(&app, vcx),
+        ["demo-voice.ogg", "demo-clip-12s.mp4", "demo-notes.txt"]
+    );
+    drag(vcx, "send-card-file-2", "send-card-file-1");
+    assert_eq!(
+        names(&app, vcx),
+        ["demo-voice.ogg", "demo-notes.txt", "demo-clip-12s.mp4"]
+    );
+    // Back on itself, nothing moves.
+    drag(vcx, "send-card-file-1", "send-card-file-1");
+    assert_eq!(
+        names(&app, vcx),
+        ["demo-voice.ogg", "demo-notes.txt", "demo-clip-12s.mp4"]
+    );
+}
+
+#[gpui_kit::test]
+fn a_photo_takes_another_photos_place_but_never_a_files(cx: &mut TestAppContext) {
+    const NOTES: (&str, AttachmentKind) = ("demo-notes.txt", AttachmentKind::Document);
+    let (app, mut vcx) = open_app(cx);
+    let vcx = &mut vcx;
+    show_tray(&app, vcx, &[PHOTO, NOTES, VIDEO]);
+    drag(vcx, "send-card-tile-0", "send-card-file-1");
+    assert_eq!(
+        names(&app, vcx),
+        ["demo-thumb.png", "demo-notes.txt", "demo-clip-12s.mp4"]
+    );
+    drag(vcx, "send-card-tile-0", "send-card-tile-2");
+    assert_eq!(
+        names(&app, vcx),
+        ["demo-notes.txt", "demo-clip-12s.mp4", "demo-thumb.png"]
+    );
+}
+
+#[gpui_kit::test]
+fn a_file_gone_from_the_tray_is_not_moved(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open_app(cx);
+    let vcx = &mut vcx;
+    show_tray(&app, vcx, &[PHOTO, VIDEO, PHOTO]);
+    app.update_in(vcx, |app, _, cx| {
+        let (first, second) = (
+            app.tray_item(0).expect("first"),
+            app.tray_item(1).expect("second"),
+        );
+        app.remove_attachment(0, cx);
+        app.move_tray_item(&second, &first, cx);
+        app.move_tray_item(&first, &second, cx);
+    });
+    assert_eq!(names(&app, vcx), ["demo-clip-12s.mp4", "demo-thumb.png"]);
 }

@@ -4,6 +4,7 @@ use super::*;
 use crate::ui::menu_aim::MenuAimRow as _;
 use crate::ui::menu_surface::MenuRowCorners as _;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use oxi::go_to_message::{GoToTarget, MessageListContext, go_to_message_offered, go_to_target};
 use oxi::lang::{keys, tr};
 
@@ -731,6 +732,7 @@ impl OxiApp {
                         .child(
                             Button::new("instant-view-close")
                                 .icon(gpui_kit::assets::IconName::X)
+                                .room(32., [8., 16., 8., 8.])
                                 .tooltip(tr(keys::CLOSE))
                                 .accessibility_label(tr(keys::CLOSE))
                                 .on_click(cx.listener(|this, _, _, cx| {

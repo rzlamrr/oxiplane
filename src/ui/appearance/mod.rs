@@ -443,7 +443,7 @@ impl OxiApp {
         div()
             .flex()
             .flex_col()
-            .gap_1()
+            .gap_2p5()
             .child(div().font_semibold().text_sm().child(title.to_string()))
             .child(control)
             .child(

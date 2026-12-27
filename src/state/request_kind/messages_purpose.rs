@@ -37,6 +37,7 @@ impl MessagesPurpose {
             | Self::GetLinkPreview
             | Self::GetChatScheduledMessages
             | Self::OpenMessageContent
+            | Self::FindOwnMessages
             | Self::GetChatSponsoredMessages
             | Self::ViewSponsoredMessages
             | Self::SearchShareChats
@@ -64,6 +65,7 @@ impl MessagesPurpose {
             | Self::ReportMessages
             | Self::DeletePollOption
             | Self::DeleteChatMessagesBySender
+            | Self::DeleteOwnMessages
             | Self::ReportSupergroupSpam
             | Self::DeleteMessageReactionsFromSender { .. }
             | Self::ResendMessages

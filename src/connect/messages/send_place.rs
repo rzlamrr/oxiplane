@@ -32,18 +32,33 @@ impl<S: JsonSender> ConnectDriver<S> {
         }
     }
 
-    /// A send request for a chat whose messages go without sound, marked
-    /// so. Every outgoing message passes here through [`Self::place_routed`]
-    /// or `thread_routed`, so no kind of send can forget the choice.
-    pub(crate) fn silenced(&self, chat_id: ChatId, json: String) -> String {
-        if !self
-            .session
-            .sync
-            .sends_silent(&self.session.account, chat_id.0)
-        {
-            return json;
+    /// A send request as the user wants messages to `chat_id` to go: without
+    /// sound, and a little later in ghost mode. Every outgoing message passes
+    /// here through [`Self::place_routed`] or `thread_routed`, so no kind of
+    /// send can forget the choice.
+    pub(crate) fn as_chosen(&self, chat_id: ChatId, json: String) -> String {
+        let session = &self.session;
+        let json = if session.sync.sends_silent(&session.account, chat_id.0) {
+            silence_request(json)
+        } else {
+            json
+        };
+        if crate::oxi::sending::delays_sending() && self.can_send_later(chat_id) {
+            crate::oxi::sending::delayed(json, session.oxi.server_now())
+        } else {
+            json
         }
-        silence_request(json)
+    }
+
+    /// Whether Telegram schedules messages to this chat: bots schedule
+    /// nothing, and secret chats, paid messages and channel direct messages
+    /// go out at once.
+    fn can_send_later(&self, chat_id: ChatId) -> bool {
+        let session = &self.session;
+        !session.is_bot_account()
+            && !session.is_secret_chat(chat_id)
+            && session.direct_messages_role(chat_id).is_none()
+            && !session.paid_send_prices().contains_key(&chat_id.0)
     }
 
     /// `place`'s forum topic is closed (TDLib would refuse the send).
@@ -63,7 +78,7 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// a reply in a channel's direct messages All view goes to its
     /// message's conversation, and a send in a thread replies to its root.
     pub(crate) fn place_routed(&self, chat_id: ChatId, place: &SendPlace, json: String) -> String {
-        let json = self.silenced(chat_id, json);
+        let json = self.as_chosen(chat_id, json);
         let in_conversation = matches!(place.topic, Some(TopicId::DirectMessages { .. }));
         let json = if self.session.is_direct_messages_admin(chat_id) && !in_conversation {
             route_into_direct_topic(&json, |message_id| {

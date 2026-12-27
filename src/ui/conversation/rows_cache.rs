@@ -136,7 +136,7 @@ impl OxiApp {
         list: Option<&oxi::state::HistoryMessages>,
         messages: &mut Vec<HistoryMessage>,
     ) {
-        if let Some(session) = self.session().filter(|s| s.filters.is_on())
+        if let Some(session) = self.session().filter(|s| s.filters.may_hide())
             && let Some(list) = list
         {
             messages.retain(|message| {

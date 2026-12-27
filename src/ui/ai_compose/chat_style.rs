@@ -6,6 +6,7 @@ use crate::ui::ai_compose_state::AiComposeView;
 use crate::ui::app::OxiApp;
 use crate::ui::shell::DialogKind;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
@@ -340,6 +341,7 @@ impl OxiApp {
                 .child(
                     Button::new("chip-ai-style-clear")
                         .icon(IconName::X)
+                        .room(20., [1., 4., 1., 4.])
                         .xsmall()
                         .ghost()
                         .accessibility_label(tr(keys::AI_COMPOSE_AUTO_REWRITE_TURN_OFF))

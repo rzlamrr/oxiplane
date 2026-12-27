@@ -86,6 +86,10 @@ pub(super) fn reorder_folder_slots(
     reordered.insert(to, item);
     let tabs: Vec<FolderTab> = reordered.into_iter().filter_map(slot_tab).collect();
     let mut next = FolderOrder::from_tabs(&tabs);
+    if !tabs.contains(&FolderTab::Main) {
+        // Its tab is hidden: it keeps its place.
+        next.main_position = current.main_position;
+    }
     if !premium {
         if current.main_position == 0 && next.main_position != 0 {
             return None;
@@ -269,6 +273,20 @@ mod unit_tests {
         assert_eq!(
             reorder_folder_slots(&expired_slots, 2, 0, &expired_order, false),
             None
+        );
+    }
+
+    #[test]
+    fn a_hidden_all_tab_keeps_its_position() {
+        use FolderSlotKind::*;
+        let slots = [Folder(7), Folder(8), Folder(9)];
+        assert_eq!(
+            reorder_folder_slots(&slots, 0, 2, &order(&[7, 8, 9], 2), true),
+            Some(order(&[8, 9, 7], 2))
+        );
+        assert_eq!(
+            reorder_folder_slots(&slots, 0, 1, &order(&[7, 8, 9], 0), false),
+            Some(order(&[8, 7, 9], 0))
         );
     }
 

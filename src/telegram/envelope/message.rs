@@ -1,9 +1,10 @@
 use super::*;
 use crate::ids::{ChatId, MessageId, UserId};
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// `messageSenderUser` / `messageSenderChat` (TDLib 1.8.67).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum MessageSender {
     User { user_id: i64 },
     Chat { chat_id: i64 },
@@ -18,7 +19,7 @@ pub struct AvailableMessageSender {
 }
 
 /// `message.forward_info.origin` (TDLib 1.8.67 `MessageOrigin`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MessageOrigin {
     User {
         user_id: UserId,
@@ -82,7 +83,7 @@ pub struct MessageExtras {
 }
 
 /// `messageTopic*` (TDLib 1.8.67, lines 3001–3010).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MessageTopic {
     /// `messageTopicForum`: the `forum_topic_id` a reply goes to. Parity
     /// slice 4 routes topic messages into the topic's history.
@@ -170,7 +171,7 @@ impl FactCheck {
 
 /// Typed `messageForwardInfo`. `source` keeps only where the forward was
 /// made from (Saved Messages / Replies), as tdesktop's `savedFromPeer`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MessageForwardInfo {
     pub origin: MessageOrigin,
     pub date: i32,

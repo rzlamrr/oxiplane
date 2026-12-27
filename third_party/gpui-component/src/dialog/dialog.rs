@@ -960,13 +960,21 @@ impl RenderOnce for Dialog {
 
                                             gpui_base::DialogClose::new()
                                                 .absolute()
-                                                .top(top)
-                                                .inset_e(right, cx)
+                                                .top_0()
+                                                .inset_e(px(0.), cx)
                                                 .trigger(|button| {
+                                                    // Out to the corner, with
+                                                    // the icon in its place.
                                                     Button::new("close")
                                                         .with_base(button)
                                                         .small()
                                                         .ghost()
+                                                        .w(px(28.) + right)
+                                                        .h(px(28.) + top)
+                                                        .pt(top)
+                                                        .pb(px(4.))
+                                                        .pe(right, cx)
+                                                        .ps(px(4.), cx)
                                                         .icon(IconName::Close)
                                                         .accessibility_label("Close")
                                                 })

@@ -9,6 +9,7 @@ use super::app::OxiApp;
 use super::direct_messages_state::{DirectConfirm, DirectConfirmKind};
 use super::direct_messages_tabs::{direct_ban_target, sender_userpic};
 use super::shell::{DialogKind, OxiShell};
+use super::wide_button::{HEADER_CELL, WideButton, bar_cell_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::StyledExt as _;
 use gpui_kit::component::button::*;
@@ -118,6 +119,7 @@ impl OxiApp {
             Button::new("direct-topic-menu")
                 .icon(IconName::EllipsisVertical)
                 .ghost()
+                .bar_cell(HEADER_CELL)
                 .accessibility_label(tr(keys::Q_CHAT_CHAT_ACTIONS))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if let Some((channel, user)) = ban
@@ -178,6 +180,7 @@ impl OxiApp {
                     .separator()
                     .item(PopupMenuItem::label(info.clone()))
                 })
+                .trigger_style(bar_cell_slot())
                 .into_any_element(),
         )
     }

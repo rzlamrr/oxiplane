@@ -281,10 +281,17 @@ impl OxiApp {
         }
         let owner = cx.entity().downgrade();
         let accent = cx.theme().accent;
+        // From the field to the column's edge.
+        let (above, field, below) = self.search_line();
+        let edge = self.search_line_edge(cx);
         Some(
             div()
                 .id("add-story-search-drop")
                 .flex_none()
+                .ml(px(-8.))
+                .mr(px(-edge))
+                .mt(px(-above))
+                .mb(px(-below))
                 .rounded_md()
                 .drag_over::<ExternalPaths>(move |style, _, _, _| style.bg(accent))
                 .on_drop(cx.listener(move |this, paths: &ExternalPaths, window, cx| {
@@ -296,6 +303,10 @@ impl OxiApp {
                         .icon(IconName::CirclePlus)
                         .ghost()
                         .small()
+                        .w(px(8. + 24. + edge))
+                        .h(px(above + field + below))
+                        .pt(px(above))
+                        .pb(px(below))
                         .tooltip(tr(keys::STORY_ADD_BUTTON))
                         .accessibility_label(tr(keys::STORY_ADD_BUTTON))
                         .on_click(cx.listener(move |this, _, window, cx| {

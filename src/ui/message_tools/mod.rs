@@ -4,6 +4,7 @@
 //! rules are `oxi::oxi::{details, resend, tools}`.
 #![deny(clippy::indexing_slicing)]
 
+mod find_hide;
 pub(super) mod shot;
 mod shot_picture;
 
@@ -74,10 +75,17 @@ impl OxiApp {
         let copies = !message.pending()
             && resend::needs_copy(session, message)
             && resend::can_copy(session, message);
-        let repeats = resend::repeatable(session, message) && self.composer_restriction().is_none();
-        let details = tools::prefs().details && !message_details(session, message).is_empty();
+        let extended = self.message_ui.menu.extended();
+        let prefs = tools::prefs();
+        let repeats = prefs.repeat.shows(extended)
+            && resend::repeatable(session, message)
+            && self.composer_restriction().is_none();
+        let details =
+            prefs.details.shows(extended) && !message_details(session, message).is_empty();
         let items = &self.frame.menu.items;
         let mut rows = Vec::new();
+        rows.extend(self.user_messages_row(message, extended, cx));
+        rows.extend(self.hide_message_row(message, album, extended, cx));
         if copies {
             let ids = album.to_vec();
             rows.push(menu_row(

@@ -15,6 +15,7 @@ use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::component::{ActiveTheme, Icon};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use oxi::lang::{keys, tr};
 use oxi::oxi::look::{AVATAR_CORNERS_MAX, ComposerButton, LookOptions, MarkStyle};
@@ -248,6 +249,8 @@ impl OxiApp {
         oxi::oxi::look::save(&Self::appearance_paths(), &options);
         let same_sizes = options.same_text_sizes(&before);
         oxi::oxi::look::set(options);
+        // The tray's menu has rows of its own to show or hide.
+        oxi::wake::CHROME.poke();
         apply(cx);
         if same_sizes {
             cx.refresh_windows();
@@ -269,6 +272,7 @@ impl OxiApp {
         Button::new("composer-emoji")
             .icon(IconName::FaceSlightlySmiling)
             .ghost()
+            .map(|button| self.composer_cell().button(button))
             .tooltip(if self.sticker_panel_open() {
                 tr(keys::Q_CHAT_CLOSE_STICKERS)
             } else {

@@ -22,7 +22,9 @@
 use crate::clock::Instant;
 use crate::icon_badge::LatestSlot;
 use crate::locks::LockExt;
-use crate::tray::{TrayAction, TrayMenuTexts, render_tray_icon, rgba_to_argb32, tray_tooltip};
+use crate::tray::{
+    TrayAction, TrayMenuTexts, TrayToggle, render_tray_icon, rgba_to_argb32, tray_tooltip,
+};
 use ksni::{Handle, TrayMethods};
 use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -127,7 +129,9 @@ impl ksni::Tray for SniTray {
             items.push(
                 StandardItem {
                     label: toggles.notifications.into(),
-                    activate: Box::new(|_| push_action(TrayAction::ToggleNotifications)),
+                    activate: Box::new(|_| {
+                        push_action(TrayAction::Toggle(TrayToggle::Notifications))
+                    }),
                     ..Default::default()
                 }
                 .into(),
@@ -135,11 +139,26 @@ impl ksni::Tray for SniTray {
             items.push(
                 StandardItem {
                     label: toggles.sounds.into(),
-                    activate: Box::new(|_| push_action(TrayAction::ToggleSounds)),
+                    activate: Box::new(|_| push_action(TrayAction::Toggle(TrayToggle::Sounds))),
                     ..Default::default()
                 }
                 .into(),
             );
+            for (label, toggle) in [
+                (toggles.ghost, TrayToggle::Ghost),
+                (toggles.streamer, TrayToggle::Streamer),
+            ] {
+                if let Some(label) = label {
+                    items.push(
+                        StandardItem {
+                            label: label.into(),
+                            activate: Box::new(move |_| push_action(TrayAction::Toggle(toggle))),
+                            ..Default::default()
+                        }
+                        .into(),
+                    );
+                }
+            }
         }
         items.extend([
             StandardItem {
@@ -408,6 +427,8 @@ mod tests {
         TrayMenuTexts::new(TrayToggles::Shown {
             notifications,
             sounds: true,
+            ghost: Some(false),
+            streamer: None,
         })
     }
 

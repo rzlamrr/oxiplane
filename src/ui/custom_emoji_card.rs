@@ -5,6 +5,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::app::OxiApp;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -209,6 +210,7 @@ impl OxiApp {
                         .child(
                             Button::new("custom-emoji-card-close")
                                 .icon(gpui_kit::assets::IconName::X)
+                                .room(24., [12., 12., 12., 6.])
                                 .ghost()
                                 .small()
                                 .tooltip(tr(keys::CLOSE))

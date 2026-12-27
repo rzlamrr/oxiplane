@@ -4,6 +4,7 @@
 use super::app::OxiApp;
 use super::chat_row::initials_avatar;
 use super::*;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::component::*;
@@ -203,6 +204,7 @@ impl OxiApp {
                     .child(
                         Button::new("group-call-invite-close")
                             .icon(gpui_kit::assets::IconName::X)
+                            .room(32., [8., 12., 4., 8.])
                             .tooltip(tr(keys::GROUP_CALL_CLOSE))
                             .accessibility_label(tr(keys::GROUP_CALL_CLOSE))
                             .ghost()

@@ -4,6 +4,7 @@
 use super::app::OxiApp;
 use super::message_media::{download_display_name, format_bytes};
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -316,6 +317,7 @@ impl OxiApp {
                         Button::new("downloads-panel-close")
                             .accessibility_label(tr(keys::Q_OPS_CLOSE_DOWNLOADS))
                             .icon(IconName::X)
+                            .room(32., [8., 12., 8., 8.])
                             .ghost()
                             .tooltip(tr(keys::Q_OPS_CLOSE_DOWNLOADS))
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -538,6 +540,7 @@ impl OxiApp {
             Some(
                 Button::new(("download-cancel", file_id as u64))
                     .icon(IconName::X)
+                    .room(24., [6., 8., 6., 6.])
                     .ghost()
                     .small()
                     .tooltip(tr(keys::Q_OPS_CANCEL_DOWNLOAD))
@@ -559,6 +562,7 @@ impl OxiApp {
                             Button::new(("download-quick-look", file_id as u64))
                                 .debug_selector(move || format!("download-quick-look-{file_id}"))
                                 .icon(IconName::Eye)
+                                .room(24., [6., 2., 6., 6.])
                                 .ghost()
                                 .small()
                                 .tooltip(tr(keys::Q_OPS_QUICK_LOOK))
@@ -571,6 +575,7 @@ impl OxiApp {
                     .child(
                         Button::new(("download-reveal", file_id as u64))
                             .icon(IconName::FolderOpen)
+                            .room(24., [6., 8., 6., 2.])
                             .ghost()
                             .small()
                             .tooltip(tr(keys::Q_OPS_SHOW_IN_FOLDER))

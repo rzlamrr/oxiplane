@@ -6,6 +6,7 @@
 use super::{GroupTypeBox, TypeBoxFacts};
 use crate::ui::app::OxiApp;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Input;
@@ -309,6 +310,7 @@ impl OxiApp {
         let menu_link = link.invite_link.clone();
         let menu = Button::new("group-type-link-menu")
             .icon(IconName::Ellipsis)
+            .fill_room(24., [4., 4., 4., 4.])
             .ghost()
             .small()
             .accessibility_label(tr(keys::PROFILE_ACTION_SHORT_MORE))
@@ -333,7 +335,8 @@ impl OxiApp {
                 .item(item(tr(keys::GROUP_INVITE_CONTEXT_REVOKE), |this, t, cx| {
                     this.revoke_invite_link(t.0, &t.1, cx)
                 }))
-            });
+            })
+            .trigger_style(room_slot([4., 4., 4., 4.]));
         let copy_link = link.invite_link.clone();
         let share_link = link.invite_link.clone();
         let joined = if link.member_count > 0 {

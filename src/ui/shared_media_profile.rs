@@ -11,6 +11,7 @@ use super::pressable::{PressableDiv, action_row};
 use super::scroll_load::watch_scroll;
 use super::shared_media_grid_state::PageKey;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::base::{A11yDisabledExt, Scrollbar, ScrollbarAxis};
 use gpui_kit::component::button::{Button, ButtonVariants};
@@ -521,17 +522,12 @@ impl OxiApp {
                     .border_color(cx.theme().border)
                     .child(div().font_semibold().child(title))
                     .child(
-                        div()
-                            .id("playlist-close")
-                            .role(gpui_kit::Role::Button)
-                            .aria_label(tr(keys::Q_OPS_CLOSE_PLAYLIST))
-                            .tab_index(0)
-                            .cursor_pointer()
-                            .px_2()
-                            .py_1()
-                            .rounded_md()
-                            .text_color(cx.theme().muted_foreground)
-                            .child("✕")
+                        Button::new("playlist-close")
+                            .icon(gpui_kit::assets::IconName::X)
+                            .room(32., [8., 12., 8., 8.])
+                            .ghost()
+                            .tooltip(tr(keys::Q_OPS_CLOSE_PLAYLIST))
+                            .accessibility_label(tr(keys::Q_OPS_CLOSE_PLAYLIST))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.close_playlist_ui(cx);
                             })),

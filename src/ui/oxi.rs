@@ -7,19 +7,23 @@ use super::app::OxiApp;
 use super::message_menu_ui::{MenuRow, menu_row};
 use super::message_text::format_unix_date_time;
 use super::shell::{DialogKind, OxiShell};
+use super::status_note::StatusNote;
 use gpui_kit::assets::IconName;
-use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::dialog::Dialog;
+use gpui_kit::component::{ActiveTheme, WindowExt as _};
 use gpui_kit::*;
 use oxi::ids::{ChatId, MessageId};
 use oxi::lang::{keys, tr};
 use oxi::message_menu::order;
-use oxi::oxi::{OxiPrefs, kept::editable_text};
+use oxi::oxi::OxiPrefs;
+use oxi::oxi::kept::{can_be_read, editable_text};
 use oxi::state::HistoryMessage;
 use oxi::telegram::envelope::effective_content;
 
 /// "Edit History" follows Copy Text's block, before Forward.
 const EDIT_HISTORY: u8 = order::COPY_POST_LINK + 1;
+/// "Read Up to Here" follows the replies' block.
+const READ_UP_TO_HERE: u8 = order::VIEW_COMMENTS + 1;
 
 impl OxiApp {
     /// Startup: the saved switches take effect. Tests keep them off, each
@@ -30,6 +34,8 @@ impl OxiApp {
             oxi::oxi::prefs::isolate_for_tests();
             oxi::oxi::look::isolate_for_tests();
             oxi::oxi::options::isolate_for_tests();
+            oxi::oxi::sending::isolate_for_tests();
+            oxi::oxi::display::isolate_for_tests();
             oxi::oxi::filters::engine::isolate_for_tests();
         }
         #[cfg(not(test))]
@@ -38,6 +44,8 @@ impl OxiApp {
             oxi::oxi::set_prefs(oxi::oxi::prefs::load(&paths));
             oxi::oxi::look::set(oxi::oxi::look::load(&paths));
             oxi::oxi::options::install(oxi::oxi::options::load(&paths));
+            oxi::oxi::sending::set(oxi::oxi::sending::load(&paths));
+            oxi::oxi::display::set(oxi::oxi::display::load(&paths));
             oxi::oxi::filters::install(oxi::oxi::filters::rules::load(&paths));
         }
         Self::install_tool_prefs();
@@ -46,16 +54,69 @@ impl OxiApp {
     /// The single funnel for the switches: change, persist, redraw every
     /// window (streamer mode is applied as a window draws).
     pub(super) fn set_oxi_prefs(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut OxiPrefs)) {
+        let saved_kept = oxi::oxi::prefs().save_kept;
+        self.apply_oxi_prefs(cx, f);
+        let prefs = oxi::oxi::prefs();
+        oxi::oxi::prefs::save(&Self::appearance_paths(), &prefs);
+        // Every account's file, open now or not.
+        if saved_kept
+            && !prefs.save_kept
+            && let Some(root) = self.accounts_root()
+        {
+            oxi::oxi::kept_store::forget_all(&root);
+        }
+    }
+
+    /// Settings' "Delete everything kept": asks first.
+    pub(super) fn ask_forget_all_kept(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let app = cx.entity().downgrade();
+        let asked = self.session().map(|session| session.account.clone());
+        window.open_alert_dialog(cx, move |alert, _, _| {
+            let (app, asked) = (app.clone(), asked.clone());
+            alert
+                .description(tr(keys::Q_OXI_FORGET_KEPT_ASK))
+                .ok_text(tr(keys::BOX_DELETE))
+                .cancel_text(tr(keys::CANCEL))
+                .show_cancel(true)
+                .on_ok(move |_, _, cx| {
+                    let _ = app.update(cx, |this, cx| {
+                        // Another account may be on screen by now.
+                        if this.session().map(|session| &session.account) != asked.as_ref() {
+                            return;
+                        }
+                        match this.live.as_mut() {
+                            Some(live) => live.driver.forget_all_kept(),
+                            None => {
+                                if let Some(session) = this.demo_session.as_deref_mut() {
+                                    session.forget_all_kept();
+                                }
+                            }
+                        }
+                        cx.notify();
+                    });
+                    true
+                })
+        });
+    }
+
+    /// [`Self::set_oxi_prefs`] until the next change or start: nothing is
+    /// saved.
+    pub(super) fn apply_oxi_prefs(
+        &mut self,
+        cx: &mut Context<Self>,
+        f: impl FnOnce(&mut OxiPrefs),
+    ) {
         let before = oxi::oxi::prefs();
         let mut prefs = before;
         f(&mut prefs);
         oxi::oxi::set_prefs(prefs);
-        oxi::oxi::prefs::save(&Self::appearance_paths(), &prefs);
         // Hidden or shown again at once, not at the next input.
         self.sync_presence();
         if prefs.streamer != before.streamer {
             super::capture_block::streamer_mode_changed(cx);
         }
+        // The tray's rows say what a click does now.
+        oxi::wake::CHROME.poke();
         cx.notify();
         cx.refresh_windows();
     }
@@ -140,7 +201,43 @@ impl OxiApp {
         ))
     }
 
-    fn oxi_session_mut(&mut self) -> Option<&mut oxi::state::Session> {
+    /// "Read Up to Here", while ghost mode holds read receipts back.
+    /// `album` is what the menu acts on: the message, or its whole album.
+    pub(super) fn read_up_to_here_row(
+        &self,
+        message: &HistoryMessage,
+        album: &[MessageId],
+        cx: &mut Context<Self>,
+    ) -> Option<MenuRow> {
+        let chat_id = message.chat_id;
+        if !oxi::oxi::hides(oxi::oxi::Hide::Read)
+            || !can_be_read(message)
+            || self.session()?.is_saved_messages(chat_id)
+        {
+            return None;
+        }
+        let last = album.iter().copied().max().unwrap_or(message.id);
+        Some(menu_row(
+            READ_UP_TO_HERE,
+            IconName::CheckCheck,
+            "menu-read-up-to-here",
+            tr(keys::Q_OXI_READ_UP_TO_HERE),
+            false,
+            &self.frame.menu.items,
+            cx,
+            move |this, _, cx| {
+                this.close_message_menu();
+                if let Some(live) = this.live.as_mut()
+                    && live.driver.read_up_to_message(chat_id, last).is_err()
+                {
+                    this.set_note(StatusNote::error(tr(keys::Q_OXI_READ_FAILED)));
+                }
+                cx.notify();
+            },
+        ))
+    }
+
+    pub(super) fn oxi_session_mut(&mut self) -> Option<&mut oxi::state::Session> {
         match self.live.as_mut() {
             Some(live) => Some(&mut live.driver.session),
             None => self.demo_session.as_deref_mut(),

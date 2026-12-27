@@ -104,4 +104,10 @@ impl Session {
     pub fn premium_badges_shown(&self) -> bool {
         self.my_is_premium() || self.premium_possible()
     }
+
+    /// Whether names carry Premium stars and emoji statuses: unless the user
+    /// hides them (`oxi::display`).
+    pub fn name_marks_shown(&self) -> bool {
+        self.premium_badges_shown() && crate::oxi::display::current().premium_marks
+    }
 }

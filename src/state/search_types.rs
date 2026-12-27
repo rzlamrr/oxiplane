@@ -188,6 +188,9 @@ pub struct SearchState {
     /// `searchChats` hits (see [`Self::merged_chat_ids`]). They never gate
     /// the status: the server answer is a supplement, not a requirement.
     pub server_chats: crate::state::fetch::Fetch<Vec<ChatId>>,
+    /// The chat whose id was typed, above every other hit; like the
+    /// server's answer it never gates the status.
+    pub(crate) by_id: crate::state::fetch::Fetch<Vec<ChatId>>,
     /// "Frequent contacts" (`getTopChats` users), shown on an empty search.
     /// Only the answer of the `getTopChats` the strip waits for fills it; a
     /// failed one is not asked again until the search is closed.
@@ -226,6 +229,7 @@ impl Default for SearchState {
             community_filter: None,
             filters: crate::search_filters::GlobalSearchFilters::default(),
             server_chats: Default::default(),
+            by_id: Default::default(),
             top_chats: Default::default(),
             top_chats_disabled: false,
             confirm: None,
@@ -268,6 +272,10 @@ impl SearchState {
             RequestPurpose::SearchPublicChats => &mut self.public,
             RequestPurpose::SearchChatsOnServer => {
                 self.server_chats.begin_with(request);
+                return;
+            }
+            RequestPurpose::SearchChatById => {
+                self.by_id.begin_with(request);
                 return;
             }
             _ => return,
@@ -338,6 +346,7 @@ impl SearchState {
         }
         let any = !self.chat_ids.is_empty()
             || !self.server_chats.items().is_empty()
+            || !self.by_id.items().is_empty()
             || !self.messages.is_empty()
             || !self.public_chat_ids.is_empty();
         if any {
@@ -393,6 +402,7 @@ impl SearchState {
         self.messages.clear();
         self.public_chat_ids.clear();
         self.server_chats = Default::default();
+        self.by_id = Default::default();
         self.tabs.reset_paging();
         self.chats = Leg::Idle;
         self.messages_leg = Leg::Idle;
@@ -423,6 +433,7 @@ impl SearchState {
             RequestPurpose::SearchChatsOnServer => {
                 return self.server_chats.waits_for(pending.id);
             }
+            RequestPurpose::SearchChatById => return self.by_id.waits_for(pending.id),
             RequestPurpose::GetPublicPostSearchLimits => {
                 return self.tabs.limits.waits_for(pending.id);
             }
@@ -479,11 +490,11 @@ impl SearchState {
         self.public = Leg::answered(error);
     }
 
-    /// The chats section: the offline hits first, then what only the server
-    /// knew (no duplicates).
+    /// The chats section: the chat whose id was typed, the offline hits,
+    /// then what only the server knew (no duplicates).
     pub fn merged_chat_ids(&self) -> Vec<ChatId> {
-        let mut merged = self.chat_ids.clone();
-        for id in self.server_chats.items() {
+        let mut merged = self.by_id.items().to_vec();
+        for id in self.chat_ids.iter().chain(self.server_chats.items()) {
             if !merged.contains(id) {
                 merged.push(*id);
             }

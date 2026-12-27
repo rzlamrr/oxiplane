@@ -229,6 +229,9 @@ pub struct GroupsState {
     /// `supergroup.boost_level` per supergroup (`updateSupergroup`), keyed by
     /// supergroup id: the last level seen, to tell when it moved.
     pub supergroup_boost_levels: HashMap<i64, i32>,
+    /// `supergroup.date` per supergroup (`updateSupergroup`), keyed by
+    /// supergroup id; read through `Session::chat_since`.
+    pub supergroup_dates: HashMap<i64, i32>,
     /// The chat of each supergroup `updateNewChat` named, so a supergroup
     /// update reaches its chat without a walk over every chat.
     pub supergroup_chat_ids: HashMap<i64, i64>,
@@ -499,6 +502,7 @@ impl GroupsState {
             supergroup_usernames: HashMap::new(),
             supergroup_verification: HashMap::new(),
             supergroup_boost_levels: HashMap::new(),
+            supergroup_dates: HashMap::new(),
             supergroup_chat_ids: HashMap::new(),
             supergroup_member_status: HashMap::new(),
             supergroup_is_forum: HashMap::new(),

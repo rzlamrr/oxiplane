@@ -241,6 +241,7 @@ pub mod schedule;
 #[doc(hidden)]
 pub mod scratch;
 pub mod screen_reader;
+mod sealed;
 pub mod search_filters;
 pub mod search_tabs;
 pub mod section_swipe;

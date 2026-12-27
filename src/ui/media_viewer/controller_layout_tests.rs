@@ -127,11 +127,16 @@ fn faults(h: &mut Harness, width: f32, expected: &[&str]) -> Vec<String> {
         faults.push(format!("{width}: panel spans {left}..{right}"));
     }
     let shown = controls(h);
-    // The row's ends keep their insets from the panel's edges.
+    // The icons at the row's ends keep their insets from the panel's edges.
+    // Their buttons fill those insets (`WideButton::room`).
     for (name, bounds) in &shown {
+        let icon = bounds.center();
+        let half = px(16.);
         let inset = match *name {
-            "media-viewer-mute" => bounds.left() - panel.left() - VOLUME_LEFT,
-            "media-viewer-fullscreen" => panel.right() - bounds.right() - BUTTONS_RIGHT,
+            // The button's room is a little uneven: 6 before, 1 after.
+            "media-viewer-mute" => icon.x + px(2.5) - half - panel.left() - VOLUME_LEFT,
+            // 2 before, 8 after.
+            "media-viewer-fullscreen" => panel.right() - (icon.x - px(3.) + half) - BUTTONS_RIGHT,
             _ => continue,
         };
         if inset < px(-0.5) {

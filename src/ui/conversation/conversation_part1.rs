@@ -3,6 +3,7 @@
 use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::chrome::frame::ConversationFrame;
+use crate::ui::wide_button::COMPOSER_INSET_X;
 use oxi::lang::{keys, tr};
 use oxi::oxi::look::ComposerButton;
 
@@ -322,7 +323,7 @@ impl OxiApp {
                         .child(super::anim_layer::occluder(circle)),
                 )
             })
-            .px_3()
+            .px(px(COMPOSER_INSET_X))
             .py(px(self.density().composer_inset_y))
             .map(|this| self.composer_frame(this, cx))
             .flex()
@@ -444,11 +445,13 @@ impl OxiApp {
                     .items_end()
                     .gap(px(self.density().composer_gap))
                     .when(show_attach, |row| {
-                        row.when_some(self.bot_menu_button(cx), |row, button| row.child(button))
+                        let bot_menu = self.bot_menu_button(cx);
+                        let leads = bot_menu.is_none();
+                        row.when_some(bot_menu, |row, button| row.child(button))
                             .children({
                                 let attach = self
                                     .shows_composer_button(ComposerButton::Attach)
-                                    .then(|| self.attach_menu_button(polls_allowed, cx))
+                                    .then(|| self.attach_menu_button(polls_allowed, leads, cx))
                                     .map(IntoElement::into_any_element);
                                 self.ai_compose_attach_column(attach, cx)
                             })

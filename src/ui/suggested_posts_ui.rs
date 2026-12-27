@@ -11,9 +11,11 @@ use super::suggested_posts_state::{BalanceFor, SuggestTarget};
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::status_note::StatusNote;
 use crate::ui::wall_clock::WallClock;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use oxi::composer::SendOptions;
 use oxi::ids::{ChatId, MessageId};
@@ -157,6 +159,7 @@ impl OxiApp {
                 .icon(IconName::CircleDollarSign)
                 .ghost()
                 .tooltip(tr(keys::Q_MONEY_SUGGEST_A_POST))
+                .map(|button| self.composer_cell().button(button))
                 .accessibility_label(tr(keys::Q_MONEY_SUGGEST_A_POST))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.toggle_suggest_post(chat_id, cx);
@@ -256,6 +259,7 @@ impl OxiApp {
                 .child(
                     Button::new("composer-suggest-bar-close")
                         .icon(IconName::X)
+                        .room(24., [4., 8., 4., 6.])
                         .ghost()
                         .small()
                         .tooltip(tr(keys::CANCEL))

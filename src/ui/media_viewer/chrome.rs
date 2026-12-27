@@ -10,6 +10,7 @@ use super::*;
 use crate::ui::glass::{GlassRole, GlassSurface as _};
 use crate::ui::pressable::PressableDiv;
 use crate::ui::video_player::controls::{hide_cursor, panel_background};
+use crate::ui::wide_button::WideButton as _;
 use oxi::album_pin::AlbumPin;
 use oxi::lang::{keys, tr};
 use oxi::media_viewer::ViewerTtl;
@@ -170,6 +171,7 @@ impl OxiApp {
             |id: (&'static str, u64), icon: gpui_kit::assets::IconName, label: &'static str| {
                 Button::new(id)
                     .icon(icon)
+                    .room(32., [12., 2., 12., 2.])
                     .ghost()
                     .text_color(gpui_kit::white())
                     .tooltip(label)
@@ -344,6 +346,7 @@ impl OxiApp {
                         this.child(
                             Button::new(("media-viewer-pin-album", row_id))
                                 .icon(gpui_kit::assets::IconName::Pin)
+                                .room(32., [12., 2., 12., 2.])
                                 .ghost()
                                 .text_color(gpui_kit::white())
                                 .tooltip(label.clone())
@@ -373,6 +376,8 @@ impl OxiApp {
                             gpui_kit::assets::IconName::X,
                             tr(keys::Q_AV_CLOSE_MEDIA_VIEWER),
                         )
+                        // Out to the window's corner.
+                        .room(32., [12., 16., 12., 2.])
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.close_media_viewer(cx);
                         })),
@@ -393,6 +398,8 @@ impl OxiApp {
                 .tooltip(label)
                 .accessibility_label(label)
                 .on_click(cx.listener(move |this, _, _, cx| {
+                    // The lane around it takes the same press.
+                    cx.stop_propagation();
                     this.step_media_viewer(step, cx);
                 }))
         };
@@ -425,7 +432,26 @@ impl OxiApp {
             hide_cursor();
         }
         let fit = geometry.fit;
-        let arrow_top = px(fit.origin.1 + fit.size.1 / 2.0 - 24.0);
+        let arrow_top = fit.origin.1 + fit.size.1 / 2.0 - 24.0;
+        // An arrow answers in a lane along its side of the picture.
+        let lane_top = (arrow_top - LANE_REACH).max(safe.y + VIEWER_TOP_BAR);
+        let lane = |id: &'static str, step: i32, cx: &mut Context<Self>| {
+            div()
+                .id(id)
+                .on_mouse_move(over_controls(cx))
+                .occlude()
+                .cursor_pointer()
+                .absolute()
+                .top(px(lane_top))
+                .w(px(LANE_WIDTH))
+                .h(px(arrow_top - lane_top + 48. + LANE_REACH))
+                .pt(px(arrow_top - lane_top))
+                .flex()
+                .items_start()
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.step_media_viewer(step, cx);
+                }))
+        };
         let mut parts: Vec<AnyElement> = Vec::new();
         // Faded out, the controls stop taking the pointer: clicks, wheel
         // and double-clicks reach the media under them.
@@ -443,13 +469,9 @@ impl OxiApp {
         if let Some(prev) = prev {
             parts.push(
                 fade_controls(
-                    div()
-                        .id("media-viewer-prev-lane")
-                        .on_mouse_move(over_controls(cx))
-                        .occlude()
-                        .absolute()
-                        .left(px(safe.x + 16.))
-                        .top(arrow_top)
+                    lane("media-viewer-prev-lane", -1, cx)
+                        .left(px(safe.x))
+                        .pl_4()
                         .child(prev),
                     "viewer-prev-fade",
                     fade_gen,
@@ -461,13 +483,10 @@ impl OxiApp {
         if let Some(next) = next {
             parts.push(
                 fade_controls(
-                    div()
-                        .id("media-viewer-next-lane")
-                        .on_mouse_move(over_controls(cx))
-                        .occlude()
-                        .absolute()
-                        .right(px(viewport_w - safe.right() + 16.))
-                        .top(arrow_top)
+                    lane("media-viewer-next-lane", 1, cx)
+                        .right(px(viewport_w - safe.right()))
+                        .pr_4()
+                        .justify_end()
                         .child(next),
                     "viewer-next-fade",
                     fade_gen,

@@ -48,6 +48,7 @@ pub(crate) use speed::{SpeedMenu, speed_pill, speed_pill_trigger, speed_trigger}
 use super::Transport;
 use crate::ui::glass::{GlassRole, GlassSurface as _};
 use crate::ui::media_viewer::{SeekPreview, SeekPreviewDraw};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::component::kbd::Kbd;
@@ -458,6 +459,7 @@ impl RenderOnce for VideoController {
             .child(
                 Button::new(("media-viewer-mute", row_id))
                     .icon(volume_icon(self.level))
+                    .room(32., [4., 1., 8., 6.])
                     .custom(variant)
                     .with_size(SIDE_BUTTON)
                     .flex_none()
@@ -493,6 +495,7 @@ impl RenderOnce for VideoController {
         let pip = actions.pip.clone().map(|pip| {
             Button::new(("media-viewer-pip", row_id))
                 .icon(IconName::PictureInPicture2)
+                .room(32., [4., 2., 8., 2.])
                 .custom(variant)
                 .with_size(SIDE_BUTTON)
                 .tooltip(tr(keys::Q_AV_PICTURE_IN_PICTURE))
@@ -503,6 +506,8 @@ impl RenderOnce for VideoController {
             let label = tr(keys::Q_AV_CONTROLS_SNAP_BACK);
             Button::new(("media-viewer-snap-back", row_id))
                 .icon(IconName::PanelBottom)
+                // First of its side: play touches it in a narrow panel.
+                .room(32., [4., 2., 8., 0.])
                 .custom(variant)
                 .with_size(SIDE_BUTTON)
                 .tooltip(label)
@@ -526,6 +531,7 @@ impl RenderOnce for VideoController {
                     .child(
                         Button::new(("media-viewer-fullscreen", row_id))
                             .icon(fs_icon)
+                            .room(32., [4., 8., 8., 2.])
                             .custom(variant)
                             .with_size(SIDE_BUTTON)
                             .accessibility_label(fs_label)

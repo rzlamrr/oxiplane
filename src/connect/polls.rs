@@ -156,6 +156,9 @@ impl<S: JsonSender> ConnectDriver<S> {
                         shown,
                     });
                 }
+                if !option_ids.is_empty() {
+                    self.read_after_action(chat_id, message_id);
+                }
                 Ok(extra)
             }
             Err(err) => {

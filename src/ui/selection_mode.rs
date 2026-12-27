@@ -331,7 +331,7 @@ impl OxiApp {
     /// Loaded, sent messages the chat's view draws (the open thread's,
     /// topic's or Saved view's own rows), in history order.
     pub(super) fn loaded_selectable_ids(&self, chat_id: ChatId) -> Vec<MessageId> {
-        let filters = self.session().filter(|s| s.filters.is_on());
+        let filters = self.session().filter(|s| s.filters.may_hide());
         self.shown_history(chat_id)
             .map(|messages| {
                 messages

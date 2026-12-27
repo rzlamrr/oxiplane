@@ -137,6 +137,14 @@ impl Session {
                         .chat_available_reactions
                         .insert(chat_id.0, setting);
                 }
+                if let Some(pending) = pending
+                    && self.search.search.awaits(Some(pending))
+                {
+                    self.search
+                        .search
+                        .by_id
+                        .answered(Some(pending.id), vec![chat_id]);
+                }
                 // B7: the answer to `upgradeBasicGroupChatToSupergroupChat`
                 // is the new supergroup chat; remember `old -> new`.
                 if let Some(pending) = pending

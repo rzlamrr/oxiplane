@@ -17,21 +17,7 @@ struct Row {
     set: fn(&mut ToolPrefs, bool),
 }
 
-const ROWS: [Row; 4] = [
-    Row {
-        ids: &["oxi.message_details"],
-        title: keys::Q_OXI_TOOLS_DETAILS,
-        about: keys::Q_OXI_TOOLS_DETAILS_ABOUT,
-        get: |prefs| prefs.details,
-        set: |prefs, on| prefs.details = on,
-    },
-    Row {
-        ids: &["oxi.message_repeat"],
-        title: keys::Q_OXI_TOOLS_REPEAT,
-        about: keys::Q_OXI_TOOLS_REPEAT_ABOUT,
-        get: |prefs| prefs.repeat,
-        set: |prefs, on| prefs.repeat = on,
-    },
+const ROWS: [Row; 2] = [
     Row {
         ids: &["oxi.copy_protected"],
         title: keys::Q_OXI_TOOLS_COPY,

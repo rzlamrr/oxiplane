@@ -11,6 +11,7 @@ use super::chat_theme::{danger, text_muted};
 use super::statistics::{divider, row_text, section_title, stats_row};
 use super::statistics_graph::{OverviewCell, overview_grid};
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::spinner::Spinner;
@@ -339,6 +340,7 @@ impl OxiApp {
             .child(
                 Button::new("stats-back")
                     .icon(IconName::ChevronLeft)
+                    .room(24., [4., 2., 4., 4.])
                     .ghost()
                     .small()
                     .accessibility_label(tr(keys::Q_MONEY_BACK_TO_STATISTICS))

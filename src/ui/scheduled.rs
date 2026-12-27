@@ -565,6 +565,7 @@ impl OxiApp {
             Button::new("composer-scheduled")
                 .icon(gpui_kit::assets::IconName::CalendarClock)
                 .ghost()
+                .map(|button| self.composer_cell().button(button))
                 .tooltip(title)
                 .accessibility_label(title)
                 .on_click(cx.listener(|this, _, _, cx| {

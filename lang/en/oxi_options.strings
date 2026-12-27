@@ -20,8 +20,10 @@
 "qll_oxi_ask_voice" = "Ask before sending a voice message";
 "qll_oxi_ask_round" = "Ask before sending a round video";
 "qll_oxi_peer_id" = "ID";
+"qll_oxi_you_joined" = "You joined";
 "qll_oxi_copy_peer_id" = "Copy ID";
 "qll_oxi_peer_id_copied" = "The ID is on the clipboard.";
+"qll_oxi_pack_owner_id_copied" = "Telegram has not shown this account here, so its ID was copied instead.";
 "qll_oxi_confirm_sticker" = "Send this sticker?";
 "qll_oxi_confirm_gif" = "Send this GIF?";
 "qll_oxi_confirm_voice" = "Send this voice message?";

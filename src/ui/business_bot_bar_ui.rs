@@ -8,6 +8,7 @@ use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::*;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::*;
@@ -49,6 +50,7 @@ impl OxiApp {
         let manage_url = bar.manage_url.clone();
         let menu = Button::new("business-bot-menu")
             .icon(gpui_kit::assets::IconName::EllipsisVertical)
+            .fill_room(24., [8., 12., 8., 6.])
             .ghost()
             .small()
             .tooltip(tr(keys::Q_MEDIA_BOT_ACTIONS))
@@ -67,7 +69,8 @@ impl OxiApp {
                 menu.item(PopupMenuItem::new(remove_label).on_click(move |_, _, cx| {
                     let _ = owner.update(cx, |this, cx| this.remove_bot_from_bar_chat(chat_id, cx));
                 }))
-            });
+            })
+            .trigger_style(room_slot([8., 12., 8., 6.]));
         Some(
             self.bar_shell("business-bot-bar", cx)
                 .gap_3()

@@ -3,6 +3,7 @@
 use super::*;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use oxi::lang::{keys, tr};
 
 /// See [`OxiApp::send_options_state`].
@@ -169,7 +170,8 @@ impl OxiApp {
     /// `textEntities` (`parse_format_markup`).
     pub(in crate::ui) fn format_menu_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let owner = cx.entity().downgrade();
-        Button::new("composer-format-menu")
+        let cell = self.composer_cell();
+        cell.fill(Button::new("composer-format-menu"))
             .icon(IconName::ALargeSmall)
             .ghost()
             .tooltip(tr(keys::Q_CHAT_FORMATTING))
@@ -182,7 +184,7 @@ impl OxiApp {
                     );
                 }
             })
-            .dropdown_menu(move |mut menu, _, _| {
+            .dropdown_menu_with_anchor(Anchor::BottomLeft, move |mut menu, _, _| {
                 // The shortcut is shown next to each item through its
                 // action's key binding; the click handler applies the
                 // format directly because focus is on the menu, not the
@@ -260,6 +262,7 @@ impl OxiApp {
                         }),
                 )
             })
+            .trigger_style(cell.slot(StyleRefinement::default()))
     }
 
     /// What the send options menu shows: silent, previews off, scheduled
@@ -416,6 +419,7 @@ impl OxiApp {
                 .child(
                     Button::new("chip-silent-clear")
                         .icon(gpui_kit::assets::IconName::X)
+                        .room(20., [1., 4., 1., 4.])
                         .xsmall()
                         .ghost()
                         .accessibility_label(tr(keys::Q_CHAT_SEND_WITH_SOUND))
@@ -458,6 +462,7 @@ impl OxiApp {
                 .child(
                     Button::new("chip-schedule-clear")
                         .icon(gpui_kit::assets::IconName::X)
+                        .room(20., [1., 4., 1., 4.])
                         .xsmall()
                         .ghost()
                         .accessibility_label(tr(keys::CONTEXT_SEND_NOW_MSG))
@@ -483,6 +488,7 @@ impl OxiApp {
                 .child(
                     Button::new("chip-preview-clear")
                         .icon(gpui_kit::assets::IconName::X)
+                        .room(20., [1., 4., 1., 4.])
                         .xsmall()
                         .ghost()
                         .accessibility_label(tr(keys::Q_CHAT_SHOW_LINK_PREVIEW))
@@ -748,7 +754,14 @@ impl OxiApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.begin_reply_to(ComposerReplyTo::new(chat_id, message_id), window, cx);
+        // A kept copy (`oxi::kept`) is gone on Telegram: nothing to reply to.
+        let gone = self
+            .session()
+            .and_then(|session| session.loaded_message(chat_id, message_id))
+            .is_some_and(|message| message.is_deleted());
+        if !gone {
+            self.begin_reply_to(ComposerReplyTo::new(chat_id, message_id), window, cx);
+        }
     }
 
     /// "Reply with timecode": reply to the playing voice message and drop

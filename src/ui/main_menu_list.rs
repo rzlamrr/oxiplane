@@ -16,8 +16,9 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use oxi::lang::{keys, tr};
+use oxi::lang::{Key, keys, tr};
 use oxi::main_menu::{ArchiveInMenu, Entry, Step, entries, matches_filter, step};
+use oxi::oxi::OxiPrefs;
 
 /// A row's height, and the text in it.
 const ROW_HEIGHT: f32 = 34.;
@@ -242,7 +243,17 @@ impl OxiApp {
         cx.stop_propagation();
     }
 
+    /// The main menu's button. It fills its corner of the column: the
+    /// folders' column across, or from the list's edge to the search field.
     pub(super) fn main_navigation_menu(&self, cx: &mut Context<Self>) -> AnyElement {
+        let m = self.density();
+        let (above, field, below) = self.search_line();
+        let rail = self.folder_rail_active();
+        let width = if rail {
+            self.folder_rail_width()
+        } else {
+            m.sidebar_inset_x + m.icon_button + 4.
+        };
         let view = cx.entity().downgrade();
         let content_view = view.clone();
         let focus = self.main_menu.filter.focus_handle(cx);
@@ -263,6 +274,10 @@ impl OxiApp {
                     .icon(IconName::Menu)
                     .ghost()
                     .with_size(self.control_size())
+                    .w(px(width))
+                    .h(px(above + field + below))
+                    .pt(px(above))
+                    .pb(px(below))
                     .tooltip(if self.other_accounts_unread().is_some() {
                         tr(keys::Q_CHATLIST_OTHER_ACCOUNTS_UNREAD)
                     } else {
@@ -276,7 +291,22 @@ impl OxiApp {
                     .unwrap_or_else(|_| div().into_any_element())
             })
             .into_any_element();
-        self.with_other_accounts_dot(popover)
+        div()
+            .relative()
+            .flex_none()
+            .when(!rail, |this| {
+                this.ml(px(-m.sidebar_inset_x))
+                    .mr(px(-4.))
+                    .mt(px(-above))
+                    .mb(px(-below))
+            })
+            .child(popover)
+            .children(self.other_accounts_dot(
+                (width - m.icon_button) / 2.,
+                above + (field - m.icon_button) / 2.,
+                cx,
+            ))
+            .into_any_element()
     }
 
     fn main_menu_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -340,14 +370,31 @@ impl OxiApp {
                     )),
             )
             .child(body)
-            .when(look.shows_night_mode() || look.shows_ghost_mode(), |this| {
+            .when(look.shows_a_switch(), |this| {
                 this.child(div().h_px().bg(cx.theme().border))
             })
             .when(look.shows_night_mode(), |this| {
                 this.child(self.night_mode_row(cx))
             })
             .when(look.shows_ghost_mode(), |this| {
-                this.child(self.ghost_mode_row(cx))
+                this.child(self.oxi_switch(
+                    "main-menu-ghost",
+                    IconName::EyeOff,
+                    keys::Q_OXI_GHOST,
+                    oxi::oxi::prefs().ghost,
+                    |prefs, on| prefs.ghost = on,
+                    cx,
+                ))
+            })
+            .when(look.show_streamer_mode, |this| {
+                this.child(self.oxi_switch(
+                    "main-menu-streamer",
+                    IconName::ScreenShareOff,
+                    keys::Q_OXI_STREAMER_MODE,
+                    oxi::oxi::prefs().streamer,
+                    |prefs, on| prefs.streamer = on,
+                    cx,
+                ))
             })
             .into_any_element()
     }
@@ -402,22 +449,29 @@ impl OxiApp {
             .into_any_element()
     }
 
-    /// Ghost mode is switched here too: whoever uses it turns it on and off
-    /// during the day.
-    fn ghost_mode_row(&self, cx: &mut Context<Self>) -> AnyElement {
-        let label = tr(keys::Q_OXI_GHOST);
+    /// Ghost and streamer mode are switched here too: whoever uses them
+    /// turns them on and off during the day.
+    fn oxi_switch(
+        &self,
+        id: &'static str,
+        icon: IconName,
+        label: Key,
+        on: bool,
+        set: fn(&mut OxiPrefs, bool),
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let label = tr(label);
         let theme = cx.theme();
         menu_line()
-            .id("main-menu-ghost-mode")
-            .child(menu_icon(IconName::EyeOff, theme))
+            .id((id, 0usize))
+            .child(menu_icon(icon, theme))
             .child(div().flex_1().min_w_0().truncate().child(label))
             .child(
-                Switch::new("main-menu-ghost-switch")
-                    .checked(oxi::oxi::prefs().ghost)
+                Switch::new((id, 1usize))
+                    .checked(on)
                     .accessibility_label(label)
-                    .on_click(cx.listener(|this, on: &bool, _, cx| {
-                        let on = *on;
-                        this.set_oxi_prefs(cx, |prefs| prefs.ghost = on);
+                    .on_click(cx.listener(move |this, &on: &bool, _, cx| {
+                        this.set_oxi_prefs(cx, |prefs| set(prefs, on));
                     })),
             )
             .into_any_element()

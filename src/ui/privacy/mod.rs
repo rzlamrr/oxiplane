@@ -12,6 +12,7 @@ use super::dismiss_layer::DismissLayer;
 use crate::ui::scroll_load::{load_due, loading_row, scrolled_near_end, watch};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::button::*;
 use gpui_kit::component::switch::Switch;
@@ -174,6 +175,7 @@ impl OxiApp {
                         .child(
                             Button::new(format!("privacy-close-{id}"))
                                 .icon(gpui_kit::assets::IconName::X)
+                                .room(32., [8., 12., 4., 8.])
                                 .tooltip(tr(keys::CLOSE))
                                 .accessibility_label(tr(keys::CLOSE))
                                 .ghost()

@@ -4,6 +4,7 @@
 //! (`NotificationsCount::SampleWidget`).
 
 use super::super::app::OxiApp;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
@@ -263,6 +264,7 @@ impl NotifyView {
                         .ghost()
                         .xsmall()
                         .icon(gpui_kit::assets::IconName::X)
+                        .room(20., [2., 1., 4., 4.])
                         .tooltip(tr(keys::CLOSE))
                         .on_click(cx.listener(|this, _, _, cx| {
                             cx.stop_propagation();
@@ -309,6 +311,7 @@ impl NotifyView {
                     .ghost()
                     .small()
                     .icon(gpui_kit::assets::IconName::Send)
+                    .room(24., [4., 4., 4., 2.])
                     .tooltip(tr(keys::Q_MISC_SEND))
                     .on_click(cx.listener(|this, _, _, cx| {
                         cx.stop_propagation();

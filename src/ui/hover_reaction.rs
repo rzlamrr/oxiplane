@@ -222,7 +222,7 @@ impl OxiApp {
             .filter_map(|id| session.loaded_message(chat, *id))
             .find(|m| !m.reaction_chips().is_empty())
             .unwrap_or(message);
-        if target.pending() || target.id.0 <= 0 || !session.can_react_to(target) {
+        if target.pending() || target.id.0 <= 0 || !session.offers_reactions(target) {
             return None;
         }
         let bubble = match message.media_album_id {

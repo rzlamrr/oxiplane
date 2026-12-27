@@ -5,6 +5,7 @@
 
 use super::app::OxiApp;
 use super::chat_row::{chat_avatar, saved_messages_avatar};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -146,6 +147,7 @@ impl OxiApp {
                             chat_id as u64,
                         ))
                         .icon(IconName::X)
+                        .room(32., [2., 4., 2., 8.])
                         .ghost()
                         .tooltip(tr(keys::FILTERS_REMOVE_YES))
                         .accessibility_label(tr_with(

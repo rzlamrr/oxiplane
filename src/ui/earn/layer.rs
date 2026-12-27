@@ -9,6 +9,7 @@ use super::*;
 use crate::ui::chat_theme::bg_canvas;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::motion::{Glide, ease_out_circ};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use oxi::clock::Instant;
 use oxi::lang::{keys, tr};
@@ -284,6 +285,7 @@ impl OxiApp {
                     .debug_selector(|| "earn-back".into())
                     .accessibility_label(tr(keys::Q_MONEY_BACK))
                     .icon(IconName::ArrowLeft)
+                    .room(32., [12., 2., 12., 8.])
                     .ghost()
                     .on_click(cx.listener(|this, _, window, cx| this.earn_back(window, cx))),
             );
@@ -305,6 +307,7 @@ impl OxiApp {
                     .debug_selector(|| "earn-layer-close".into())
                     .accessibility_label(tr(keys::CLOSE))
                     .icon(IconName::X)
+                    .room(32., [12., 8., 12., 8.])
                     .ghost()
                     .on_click(cx.listener(|this, _, _, cx| this.close_earn_layer(cx))),
             );

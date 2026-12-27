@@ -22,6 +22,7 @@ use super::app::OxiApp;
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::message_text::rich_block_element;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -227,6 +228,7 @@ impl OxiApp {
         Some(
             Button::new("rich-draft-discard")
                 .icon(IconName::Trash)
+                .room(24., [2., 4., 4., 4.])
                 .ghost()
                 .small()
                 .tooltip(tr(keys::RECORD_LOCK_DISCARD))

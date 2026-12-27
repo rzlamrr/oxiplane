@@ -5,6 +5,10 @@ use super::app::OxiApp;
 
 /// Height of the viewer's top bar (title + actions).
 const VIEWER_TOP_BAR: f32 = 56.0;
+/// The lane an arrow answers in: its width, and how far it goes above and
+/// below the arrow.
+const LANE_WIDTH: f32 = 96.0;
+const LANE_REACH: f32 = 160.0;
 /// Width kept free on each side of the media for the prev/next arrows.
 const VIEWER_SIDE_LANE: f32 = 80.0;
 use super::message_media::{

@@ -14,6 +14,7 @@ use super::super::history_row::HistoryRow;
 use super::super::lean_buttons::ghost_text_button;
 use super::super::message_actions::{confirm, confirm_hide_pinned};
 use super::super::*;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::message_scroller::MessageScroller;
@@ -83,6 +84,15 @@ impl OxiApp {
             .child(
                 Button::new("pinned-messages-back")
                     .icon(IconName::ArrowLeft)
+                    .room(
+                        24.,
+                        [
+                            m.header_inset_y,
+                            m.composer_gap / 2.,
+                            m.header_inset_y,
+                            m.header_inset_x,
+                        ],
+                    )
                     .ghost()
                     .small()
                     .tooltip(tr(keys::Q_OPS_BACK))
@@ -522,6 +532,7 @@ impl OxiApp {
             .map(|message_id| {
                 Button::new(("pinned-go-to", message_id.0 as u64))
                     .icon(IconName::ArrowUpRight)
+                    .room(24., [12., 8., 12., 2.])
                     .ghost()
                     .small()
                     .tooltip(tr(keys::Q_CHAT_GO_TO_MESSAGE))

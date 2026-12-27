@@ -67,4 +67,15 @@ fn picking_a_sender_leaves_the_message_query_and_each_picker_starts_empty(cx: &m
         app.toggle_chat_search_picker(window, cx);
     });
     assert_eq!(texts(&app, vcx), ("hello".into(), String::new()));
+
+    // "User Messages" in a message's menu looks for all of them.
+    let sender = MessageSender::User { user_id: 7 };
+    app.update_in(vcx, |app, window, cx| {
+        app.search_messages_of(sender, window, cx);
+    });
+    assert_eq!(texts(&app, vcx).0, "");
+    app.read_with(vcx, |app, _| {
+        let search = &app.session().expect("a session").search.chat_search;
+        assert_eq!(search.sender(), Some(sender));
+    });
 }

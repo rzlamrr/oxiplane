@@ -9,6 +9,7 @@ use super::pressable::PressableDiv;
 use super::scroll_load::watch_scroll;
 use super::shared_media_grid_state::PageKey;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::menu::ContextMenuExt as _;
 use gpui_kit::component::*;
@@ -160,6 +161,7 @@ impl OxiApp {
                                             format!("shared-media-quick-look-{item_ix}")
                                         })
                                         .icon(gpui_kit::assets::IconName::Eye)
+                                        .room(24., [6., 4., 6., 4.])
                                         .ghost()
                                         .small()
                                         .tooltip(tr(keys::Q_OPS_QUICK_LOOK))
@@ -250,6 +252,7 @@ impl OxiApp {
         Some(
             Button::new("shared-media-calendar")
                 .icon(gpui_kit::assets::IconName::Calendar)
+                .room(32., [8., 0., 8., 8.])
                 .ghost()
                 .tooltip(tr(keys::Q_OPS_SHOW_CALENDAR))
                 .accessibility_label(tr(keys::Q_OPS_SHOW_CALENDAR))

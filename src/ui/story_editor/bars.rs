@@ -8,6 +8,7 @@ use super::paint::{Brush, PALETTE};
 use super::{Mode, PaintTool, Panel, Stage, StoryEditor, TextEdit};
 use crate::ui::app::OxiApp;
 use crate::ui::media_panel::PanelTab;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
@@ -443,6 +444,7 @@ impl OxiApp {
             .child(
                 Button::new("story-editor-text-align")
                     .icon(align_icon(look.align))
+                    .room(24., [4., 2., 4., 2.])
                     .small()
                     .custom(on_layer(cx))
                     .tooltip(tr(keys::PHOTO_EDITOR_ALIGN))
@@ -640,6 +642,7 @@ impl OxiApp {
                         };
                         Button::new(("story-editor-shape", shape as u64 * 2 + u64::from(fill)))
                             .icon(shape_icon(shape))
+                            .room(32., [2., 2., 2., 2.])
                             .custom(on_layer(cx))
                             .tooltip(label.clone())
                             .accessibility_label(label)

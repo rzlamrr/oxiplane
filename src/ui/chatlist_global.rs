@@ -6,6 +6,7 @@
 
 use super::app::OxiApp;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
@@ -176,6 +177,7 @@ impl OxiApp {
                                 SortMode::Online => IconName::ArrowDownAZ,
                                 SortMode::Alphabet => IconName::Clock,
                             })
+                            .room(32., [2., 4., 2., 2.])
                             .ghost()
                             .tooltip(sort.switch_label())
                             .accessibility_label(sort.switch_label())

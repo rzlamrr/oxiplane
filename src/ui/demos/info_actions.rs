@@ -71,7 +71,7 @@ impl OxiApp {
                     r#"{{"@type":"updateChatPosition","chat_id":{CHANNEL},"position":{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"80","is_pinned":false}}}}"#
                 ),
                 format!(
-                    r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{CHANNEL},"is_channel":true,"status":{{"@type":"chatMemberStatusLeft"}},"member_count":900}}}}"#
+                    r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{CHANNEL},"is_channel":true,"date":1735689600,"status":{{"@type":"chatMemberStatusLeft"}},"member_count":900}}}}"#
                 ),
                 format!(
                     r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{CHANNEL},"supergroup_full_info":{{"description":"A public channel.","member_count":900}}}}"#

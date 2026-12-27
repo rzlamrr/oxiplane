@@ -373,6 +373,21 @@ impl Session {
             } => supergroup_id,
             _ => return None,
         };
+        self.linked_chat_of(supergroup_id)
+    }
+
+    /// The channel a group discusses, once both are known.
+    pub fn discussed_channel_id(&self, chat_id: ChatId) -> Option<i64> {
+        match self.chats.get(&chat_id.0)?.kind {
+            ChatKind::Supergroup {
+                supergroup_id,
+                is_channel: false,
+            } => self.linked_chat_of(supergroup_id),
+            _ => None,
+        }
+    }
+
+    fn linked_chat_of(&self, supergroup_id: i64) -> Option<i64> {
         let linked = self
             .groups
             .supergroup_full_infos

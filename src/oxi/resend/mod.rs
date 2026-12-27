@@ -247,7 +247,7 @@ fn make_upload(name: &str, from: &Path) -> Option<PathBuf> {
     Some(to)
 }
 
-/// Whether "Repeat Message" is offered: any sent message with content of
+/// Whether "Repeat Message" makes sense: any sent message with content of
 /// its own (no service lines), in a chat between people.
 pub fn repeatable(session: &Session, message: &HistoryMessage) -> bool {
     use crate::telegram::envelope::ChatKind;
@@ -263,8 +263,7 @@ pub fn repeatable(session: &Session, message: &HistoryMessage) -> bool {
                 }
         )
     );
-    super::tools::prefs().repeat
-        && among_people
+    among_people
         && message.id.0 > 0
         && copyable(message)
         && (!needs_copy(session, message) || can_copy(session, message))

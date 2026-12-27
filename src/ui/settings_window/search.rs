@@ -5,6 +5,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::{OxiApp, rows};
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -198,10 +199,7 @@ impl OxiApp {
             if entry.experimental {
                 self.show_settings_sub(super::SubPage::Experimental, cx);
             }
-            self.settings.arrival = Some(super::Arrival::new(
-                entry.id,
-                cx.background_executor().now(),
-            ));
+            self.land_on_setting(entry.id, cx);
         } else {
             self.settings.arrival = None;
         }
@@ -429,6 +427,7 @@ impl OxiApp {
                 this.child(
                     Button::new(("settings-search-forget", ix))
                         .icon(IconName::X)
+                        .room(24., [8., 4., 8., 0.])
                         .ghost()
                         .small()
                         .accessibility_label(tr(keys::Q_SETTINGS_SEARCH_FORGET))

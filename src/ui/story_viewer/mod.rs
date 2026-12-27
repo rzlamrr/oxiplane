@@ -870,6 +870,7 @@ mod ensure_story_download;
 mod reaction_fly;
 pub(in crate::ui) use reaction_fly::StoryReactionFx;
 mod follow;
+mod ghost_ask;
 mod icon_chrome;
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
@@ -926,6 +927,7 @@ mod video_wait_tests;
 mod window_active_tests;
 
 pub(in crate::ui) use clock::StoryClock;
+pub(in crate::ui) use ghost_ask::StoryGhost;
 pub(in crate::ui) use live_state::LiveStoryUi;
 pub(in crate::ui) use open::PendingStoryOpen;
 pub(in crate::ui) use story_open::StoryOpen;

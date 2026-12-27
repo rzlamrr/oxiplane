@@ -264,7 +264,7 @@ impl OxiApp {
         };
         let can_react = session
             .loaded_message(chat_id, message_id)
-            .is_some_and(|m| session.can_react_to(m));
+            .is_some_and(|m| session.offers_reactions(m));
         // The Premium step comes first, as `toggleFavoriteReaction` has it.
         let offered = session
             .react_premium_feature(chat_id, message_id, &choice)

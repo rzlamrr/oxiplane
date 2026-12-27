@@ -95,6 +95,7 @@ pub mod link_inbox;
 mod wake_wait;
 #[cfg(target_arch = "wasm32")]
 pub(crate) mod wasm_demo_hooks;
+mod wide_button;
 mod widget_bubble;
 mod widget_consent;
 mod widget_runtime;
@@ -534,6 +535,8 @@ mod onboarding;
 mod os_menus;
 mod os_open;
 mod ownership;
+mod oxi_chat_menu;
+mod oxi_display;
 mod oxi_filters;
 mod oxi_filters_demo;
 mod oxi_look;

@@ -145,6 +145,7 @@ fn hidden_messages_leave_the_rows_and_come_back(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn a_filter_is_written_from_a_message(cx: &mut TestAppContext) {
     let mut ui = Ui::new(cx);
+    oxi::oxi::tools::set_prefs(oxi::oxi::tools::ToolPrefs::default());
     ui.open_menu();
     assert!(!ui.has("menu-filter-like-this"), "filters are off");
     ui.app.update(&mut ui.cx, |app, _| app.close_message_menu());
@@ -167,9 +168,9 @@ fn a_filter_is_written_from_a_message(cx: &mut TestAppContext) {
 fn settings_switch_filters_and_open_the_list(cx: &mut TestAppContext) {
     let mut ui = Ui::new(cx);
     // Tall enough for the whole page.
-    ui.cx.simulate_resize(size(px(1200.), px(4800.)));
+    ui.cx.simulate_resize(size(px(1200.), px(3200.)));
     ui.app.update(&mut ui.cx, |app, cx| {
-        app.open_settings(Some(Page::Oxi), cx);
+        app.open_settings_at(Page::Oxi, "oxi.filters", cx);
         cx.notify();
     });
     ui.frames();

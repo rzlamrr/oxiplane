@@ -9,6 +9,7 @@ use super::{DialogKind, OxiShell};
 use crate::ui::pickers_state::Debounce;
 use crate::ui::scroll_load::scrolled_near_end;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::Input;
@@ -284,6 +285,7 @@ impl OxiApp {
         let action = if tab == EmojiSetTab::Installed {
             Button::new(format!("emoji-pack-remove-{id}"))
                 .icon(gpui_kit::assets::IconName::X)
+                .room(24., [4., 4., 4., 4.])
                 .ghost()
                 .small()
                 .disabled(working)

@@ -21,7 +21,7 @@ fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, Entity<OxiShell>, Visual
     cx.update(bind_keys);
     let slot = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot_in = slot.clone();
-    let handle = cx.open_window(size(px(1100.), px(1500.)), move |window, cx| {
+    let handle = cx.open_window(size(px(1100.), px(2000.)), move |window, cx| {
         let view = cx.new(|cx| {
             OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named("ready-chats")))
         });

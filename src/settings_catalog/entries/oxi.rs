@@ -19,19 +19,26 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.hide_typing", P, keys::Q_OXI_HIDE_TYPING).section(keys::Q_OXI_SEC_GHOST),
     Entry::new("oxi.read_after_reply", P, keys::Q_OXI_READ_AFTER_REPLY)
         .section(keys::Q_OXI_SEC_GHOST),
+    Entry::new("oxi.send_silent", P, keys::SEND_SILENT_MESSAGE)
+        .section(keys::Q_OXI_SEC_GHOST)
+        .keywords(&["silent", "notification", "mute"]),
+    Entry::new("oxi.send_later", P, keys::Q_OXI_SENDING_DELAY)
+        .section(keys::Q_OXI_SEC_GHOST)
+        .keywords(&["schedule", "delay", "online"]),
+    Entry::new("oxi.ask_story", P, keys::Q_OXI_SENDING_STORY)
+        .section(keys::Q_OXI_SEC_GHOST)
+        .keywords(&["confirm", "seen"]),
     Entry::new("oxi.keep_deleted", P, keys::Q_OXI_KEEP_DELETED)
         .section(keys::Q_OXI_SEC_KEPT)
         .keywords(&["anti-recall", "antirevoke", "unsend"]),
+    Entry::new("oxi.keep_from_bots", P, keys::Q_OXI_KEEP_FROM_BOTS).section(keys::Q_OXI_SEC_KEPT),
     Entry::new("oxi.keep_edits", P, keys::Q_OXI_KEEP_EDITS).section(keys::Q_OXI_SEC_KEPT),
+    Entry::new("oxi.save_kept", P, keys::Q_OXI_SAVE_KEPT)
+        .section(keys::Q_OXI_SEC_KEPT)
+        .keywords(&["database", "save", "clear", "delete", "storage"]),
     Entry::new("oxi.streamer", P, keys::Q_OXI_STREAMER)
         .section(keys::Q_OXI_SEC_STREAMER)
         .keywords(&["obs", "record", "screenshot"]),
-    Entry::new("oxi.message_details", P, keys::Q_OXI_TOOLS_DETAILS)
-        .section(keys::Q_OXI_TOOLS_SEC)
-        .keywords(&["id", "info", "datacenter"]),
-    Entry::new("oxi.message_repeat", P, keys::Q_OXI_TOOLS_REPEAT)
-        .section(keys::Q_OXI_TOOLS_SEC)
-        .keywords(&["+1", "resend"]),
     Entry::new("oxi.copy_protected", P, keys::Q_OXI_TOOLS_COPY)
         .section(keys::Q_OXI_TOOLS_SEC)
         .keywords(&["restricted", "protected", "noforwards"]),
@@ -59,6 +66,8 @@ pub(super) const ENTRIES: &[Entry] = &[
         .section(keys::Q_OXI_LOOK_SEC_MESSAGES),
     Entry::new("oxi.menu_tiles", P, keys::Q_OXI_LOOK_SEC_MENU)
         .keywords(&["hide", "drawer", "tiles"]),
+    Entry::new("oxi.tray_rows", P, keys::Q_OXI_LOOK_SEC_TRAY)
+        .keywords(&["hide", "tray", "ghost", "streamer"]),
     Entry::new("oxi.composer_buttons", P, keys::Q_OXI_LOOK_SEC_COMPOSER).keywords(&[
         "hide",
         "attach",
@@ -72,6 +81,82 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.menu_views", P, keys::Q_OXI_LOOK_VIEWS)
         .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
         .keywords(&["hide", "seen", "context menu"]),
+    Entry::new("oxi.message_details", P, keys::Q_OXI_DETAILS_TITLE)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["id", "info", "datacenter"]),
+    Entry::new("oxi.message_repeat", P, keys::Q_OXI_REPEAT_MESSAGE)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["+1", "resend"]),
+    Entry::new("oxi.menu_user_messages", P, keys::Q_OXI_USER_MESSAGES)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["search", "from", "context menu"]),
+    Entry::new("oxi.menu_hide_message", P, keys::Q_OXI_HIDE_MESSAGE)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["context menu"]),
+    Entry::new("oxi.menu_filters", P, keys::Q_OXI_MENU_FILTERS)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)
+        .keywords(&["regex", "shadow ban", "context menu"]),
+    Entry::new(
+        "oxi.channel_reactions",
+        P,
+        keys::Q_OXI_DISPLAY_REACTIONS_CHANNELS,
+    )
+    .section(keys::NOTIFICATION_REACTIONS)
+    .keywords(&["emoji", "likes"]),
+    Entry::new(
+        "oxi.group_reactions",
+        P,
+        keys::Q_OXI_DISPLAY_REACTIONS_GROUPS,
+    )
+    .section(keys::NOTIFICATION_REACTIONS)
+    .keywords(&["emoji", "likes"]),
+    Entry::new(
+        "oxi.private_reactions",
+        P,
+        keys::Q_OXI_DISPLAY_REACTIONS_PRIVATE,
+    )
+    .section(keys::NOTIFICATION_REACTIONS)
+    .keywords(&["emoji", "likes"]),
+    Entry::new("oxi.side_share", P, keys::Q_OXI_DISPLAY_SHARE)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["forward", "fast share"]),
+    Entry::new("oxi.forward_counts", P, keys::Q_OXI_DISPLAY_FORWARD_COUNTS)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["shares", "counter"]),
+    Entry::new("oxi.premium_marks", P, keys::Q_OXI_DISPLAY_PREMIUM)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["badge"]),
+    Entry::new("oxi.plain_replies", P, keys::Q_OXI_DISPLAY_REPLIES)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["quote", "colorful"]),
+    Entry::new("oxi.fade_deleted", P, keys::Q_OXI_DISPLAY_FADE)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["translucent", "transparent"]),
+    Entry::new("oxi.channel_bar", P, keys::Q_OXI_DISPLAY_CHANNEL_BAR)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["bottom button", "discuss", "mute"]),
+    Entry::new("oxi.admin_buttons", P, keys::Q_OXI_DISPLAY_ADMIN_BUTTONS)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["recent actions", "administrators", "event log", "header"]),
+    Entry::new("oxi.greeting_sticker", P, keys::Q_OXI_DISPLAY_GREETING)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["hello"]),
+    Entry::new("oxi.ask_links", P, keys::Q_OXI_DISPLAY_LINKS)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["url", "confirm", "warning"]),
+    Entry::new("oxi.all_chats_tab", P, keys::Q_OXI_DISPLAY_ALL_CHATS)
+        .section(keys::Q_OXI_DISPLAY_SEC_LIST)
+        .keywords(&["folder", "hide"]),
+    Entry::new(
+        "oxi.folder_counters",
+        P,
+        keys::Q_OXI_DISPLAY_FOLDER_COUNTERS,
+    )
+    .section(keys::Q_OXI_DISPLAY_SEC_LIST)
+    .keywords(&["badge"]),
+    Entry::new("oxi.icon_count", P, keys::Q_OXI_DISPLAY_ICON_COUNT)
+        .section(keys::Q_OXI_DISPLAY_SEC_LIST)
+        .keywords(&["badge", "taskbar", "dock", "tray"]),
     Entry::new("oxi.peer_id", P, keys::Q_OXI_PEER_ID_ROW)
         .section(keys::Q_OXI_SEC_SHOW)
         .keywords(&["user id", "chat id", "bot api"]),
@@ -113,4 +198,5 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.filters_list", P, keys::Q_OXI_FILTERS_LIST)
         .section(keys::Q_OXI_SEC_FILTERS)
         .keywords(&["regular expression", "import", "export"]),
+    Entry::new("oxi.reset", P, keys::Q_OXI_RESET).keywords(&["default", "restore"]),
 ];

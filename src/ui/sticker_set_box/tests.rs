@@ -1055,3 +1055,44 @@ fn the_set_box_fits_the_narrowest_window(cx: &mut TestAppContext) {
         "the grid wraps inside the window: {cell:?}"
     );
 }
+
+#[gpui_kit::test]
+fn pack_owner_opens_the_chat_of_a_known_maker_and_copies_an_unknown_ones_id(
+    cx: &mut TestAppContext,
+) {
+    use super::demo::DEMO_OWNER;
+    use super::owner::SetOwner;
+    const STRANGER: i64 = 777_123;
+    let (app, _shell, mut vcx) = open_demo(cx);
+    let vcx = &mut vcx;
+    let set_of = |user_id: i64| (user_id << 32) | 1;
+    app.update_in(vcx, |app, window, cx| {
+        // The id of the demo's own set names nobody.
+        assert_eq!(app.sticker_set_owner(78), None);
+        app.demo_set_made_by(DEMO_OWNER);
+        assert_eq!(
+            app.sticker_set_owner(set_of(DEMO_OWNER)),
+            Some(SetOwner::Known(DEMO_OWNER))
+        );
+        let stranger = app.sticker_set_owner(set_of(STRANGER)).expect("a maker");
+        assert_eq!(stranger, SetOwner::IdOnly(STRANGER));
+        app.open_sticker_set_owner(stranger, window, cx);
+        assert!(app.sticker_box.host != super::state::SetBoxHost::Closed);
+    });
+    let copied = vcx.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
+    assert_eq!(copied, Some(STRANGER.to_string()));
+
+    app.update_in(vcx, |app, window, cx| {
+        app.open_sticker_set_owner(SetOwner::Known(DEMO_OWNER), window, cx);
+        assert!(app.sticker_box.host == super::state::SetBoxHost::Closed);
+    });
+    frames(vcx);
+    let open = app.read_with(vcx, |app, _| app.session().and_then(|s| s.open_chat_id()));
+    assert_eq!(open, Some(oxi::ids::ChatId(DEMO_OWNER)));
+
+    // Of the user's own set, nothing is offered.
+    app.update_in(vcx, |app, _, _| {
+        app.demo_session.as_mut().expect("demo").my_user_id = Some(DEMO_OWNER);
+        assert_eq!(app.sticker_set_owner(set_of(DEMO_OWNER)), None);
+    });
+}

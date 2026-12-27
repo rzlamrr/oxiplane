@@ -30,6 +30,8 @@ fn line<E: Styled>(this: E, line: BarLine, theme: &Theme) -> E {
 
 /// Extra room under the pinned bar at the foot of Floating's header card.
 const PINNED_CARD_FOOT: f32 = 4.;
+/// The pinned bar's leading padding, which its message takes.
+pub(in crate::ui) const PINNED_INSET_X: f32 = 12.;
 
 /// How far a tinted bar sits in from its card's edge.
 const TINT_INSET: f32 = 6.;
@@ -111,8 +113,8 @@ impl OxiApp {
         match self.look() {
             Look::Lines => this,
             Look::Cards => this
-                .pl(px(m.header_inset_x))
-                .pb(px(m.pinned_inset_y + PINNED_CARD_FOOT)),
+                .pl(px(m.header_inset_x - PINNED_INSET_X))
+                .pb(px(PINNED_CARD_FOOT)),
         }
     }
 
@@ -226,6 +228,15 @@ pub(in crate::ui) fn action_rounding(
     match metrics.look {
         Look::Lines => ButtonRounded::Medium,
         Look::Cards => ButtonRounded::Size(px(PILL)),
+    }
+}
+
+/// How far an outer button's fill stays from a bar's edge: a card's round
+/// corner would cut it.
+pub(in crate::ui) fn corner_inset(metrics: &ChromeMetrics) -> f32 {
+    match metrics.look {
+        Look::Lines => 0.,
+        Look::Cards => 4.,
     }
 }
 

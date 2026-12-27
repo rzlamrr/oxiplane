@@ -61,6 +61,11 @@ impl Session {
                 if let OptionValue::Integer(number) = &value {
                     self.payments.hub.limits.apply_option(&name, *number);
                 }
+                if name == "unix_time"
+                    && let OptionValue::Integer(now) = &value
+                {
+                    self.oxi.note_server_time(*now);
+                }
                 if name == "disable_contact_registered_notifications"
                     && let OptionValue::Boolean(off) = &value
                 {

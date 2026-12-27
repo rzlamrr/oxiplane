@@ -141,6 +141,23 @@ fn with_the_switch_off_a_deleted_message_goes() {
 }
 
 #[test]
+fn a_bots_deleted_message_is_kept_only_when_asked_for() {
+    for keep_from_bots in [false, true] {
+        let mut keeper = Keeper::with_open_chat(OxiPrefs {
+            keep_from_bots,
+            ..OxiPrefs::default()
+        });
+        keeper.apply(
+            r#"{"@type":"updateUser","user":{"id":7,"first_name":"Bot","type":{"@type":"userTypeBot"}}}"#,
+        );
+        keeper.deleted(7, &[59], true);
+        let kept = keeper.rows().contains(&(59, true));
+        assert_eq!(kept, keep_from_bots);
+        assert_eq!(keeper.rows().len(), if keep_from_bots { 3 } else { 2 });
+    }
+}
+
+#[test]
 fn a_kept_message_returns_when_its_page_loads_again() {
     let mut keeper = Keeper::with_open_chat(OxiPrefs::default());
     keeper.deleted(7, &[59], true);

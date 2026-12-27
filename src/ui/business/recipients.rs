@@ -6,6 +6,7 @@
 use super::{PickerDraft, Recipients, View};
 use crate::ui::app::OxiApp;
 use crate::ui::chat_row::chat_avatar;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -377,6 +378,7 @@ impl OxiApp {
             .child(
                 Button::new(SharedString::from(id))
                     .icon(IconName::X)
+                    .room(24., [2., 4., 2., 8.])
                     .ghost()
                     .small()
                     .tooltip(tr(keys::BOX_REMOVE))

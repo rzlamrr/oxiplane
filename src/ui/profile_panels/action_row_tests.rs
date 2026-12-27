@@ -226,3 +226,18 @@ fn auto_delete_opens_for_the_profiles_chat_without_opening_it(cx: &mut TestAppCo
         assert_eq!(app.session().and_then(|s| s.open_chat_id()), shown_chat);
     });
 }
+
+#[gpui_kit::test]
+fn a_channels_profile_says_since_when_it_is_there(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open_demo(cx, "ready-info-channel-left");
+    let vcx = &mut vcx;
+    assert!(vcx.debug_bounds("group-since").is_some());
+    // No row stays behind for a date Telegram did not send.
+    app.update_in(vcx, |app, _, cx| {
+        let session = app.demo_session.as_mut().expect("demo");
+        session.groups.supergroup_dates.clear();
+        cx.notify();
+    });
+    frames(vcx);
+    assert!(vcx.debug_bounds("group-since").is_none());
+}

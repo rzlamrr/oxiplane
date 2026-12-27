@@ -4,6 +4,7 @@
 use super::app::{OxiApp, PaneMode};
 use crate::ui::empty_state::EmptyState;
 use crate::ui::status_note::StatusNote;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::tab::{Tab, TabBar};
@@ -125,17 +126,12 @@ impl OxiApp {
                             .filter(|_| !searching),
                     )
                     .child(
-                        div()
-                            .id("shared-media-close")
-                            .role(gpui_kit::Role::Button)
-                            .aria_label(tr(keys::Q_OPS_CLOSE_SHARED_MEDIA))
-                            .tab_index(0)
-                            .cursor_pointer()
-                            .px_2()
-                            .py_1()
-                            .rounded_md()
-                            .text_color(cx.theme().muted_foreground)
-                            .child("✕")
+                        Button::new("shared-media-close")
+                            .icon(gpui_kit::assets::IconName::X)
+                            .room(32., [8., 12., 8., 0.])
+                            .ghost()
+                            .tooltip(tr(keys::Q_OPS_CLOSE_SHARED_MEDIA))
+                            .accessibility_label(tr(keys::Q_OPS_CLOSE_SHARED_MEDIA))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.close_shared_media_ui(cx);
                             })),

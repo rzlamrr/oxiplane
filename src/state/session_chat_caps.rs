@@ -223,7 +223,7 @@ impl Session {
         match message.sender? {
             MessageSender::User { user_id } => {
                 let user = self.user(user_id)?;
-                (self.wears_premium(user) && self.premium_badges_shown())
+                (self.wears_premium(user) && self.name_marks_shown())
                     .then_some(user.emoji_status_id)
             }
             MessageSender::Chat { chat_id } if chat_id != message.chat_id.0 => self
@@ -231,7 +231,7 @@ impl Session {
                 .chat_looks
                 .get(&chat_id)
                 .map(|look| look.emoji_status_id)
-                .filter(|id| *id != 0 && self.premium_badges_shown()),
+                .filter(|id| *id != 0 && self.name_marks_shown()),
             MessageSender::Chat { .. } => None,
         }
     }
@@ -251,7 +251,7 @@ impl Session {
                 let user = self.user(user_id.0)?;
                 Some((
                     user.verification,
-                    self.wears_premium(user) && self.premium_badges_shown(),
+                    self.wears_premium(user) && self.name_marks_shown(),
                     user.emoji_status_id,
                 ))
             }
@@ -269,7 +269,7 @@ impl Session {
                         .get(&supergroup_id)
                         .copied()
                         .unwrap_or_default(),
-                    status != 0 && self.premium_badges_shown(),
+                    status != 0 && self.name_marks_shown(),
                     status,
                 ))
             }

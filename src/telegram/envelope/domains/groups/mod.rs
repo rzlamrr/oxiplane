@@ -46,6 +46,9 @@ pub enum GroupsPayload {
         username: String,
         /// `supergroup.usernames`: active/disabled/collectible lists.
         usernames: SupergroupUsernames,
+        /// `supergroup.date`: when the user joined, or for a non-member when
+        /// it was created.
+        date: i32,
         /// `supergroup.member_count` — may be 0 until full info is known.
         member_count: i32,
         /// `supergroup.boost_level` ("approximate boost level"): when it

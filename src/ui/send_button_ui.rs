@@ -92,6 +92,21 @@ impl OxiApp {
         }
     }
 
+    fn press_send_button(
+        &mut self,
+        kind: SendButtonKind,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.recording_message_here() {
+            self.send_recording(window, cx);
+        } else if kind.submits() {
+            self.submit_from_send_button(SendOnce::default(), window, cx);
+        } else {
+            self.start_recording(cx);
+        }
+    }
+
     /// The button for the composer's input row.
     pub(super) fn composer_send_button(
         &self,
@@ -165,7 +180,8 @@ impl OxiApp {
             // it; settled states use the kit's own solid variants.
             .when(animating, |b| b.custom(variant))
             .when(!animating && kind.filled(), |b| b.primary())
-            .when(!animating && !kind.filled(), |b| b.ghost())
+            // Its cell draws the hover.
+            .when(!animating && !kind.filled(), |b| b.text())
             .rounded_full()
             .w(px(BUTTON_SIZE))
             .h(px(BUTTON_SIZE))
@@ -180,22 +196,33 @@ impl OxiApp {
             })
             .child(glyphs)
             .on_click(cx.listener(move |this, _, window, cx| {
-                if this.recording_message_here() {
-                    this.send_recording(window, cx);
-                } else if kind.submits() {
-                    this.submit_from_send_button(SendOnce::default(), window, cx);
-                } else {
-                    this.start_recording(cx);
-                }
+                // The room around it takes the same press.
+                cx.stop_propagation();
+                this.press_send_button(kind, window, cx);
             }));
+        let cell = self.composer_cell().last();
+        let hover = if cx.theme().mode.is_dark() {
+            cx.theme().accent.opacity(0.5)
+        } else {
+            cx.theme().accent
+        };
+        let radius = cx.theme().radius;
+        let around = |id: &'static str| {
+            cell.button(div().id(id))
+                .test_support()
+                .when(!kind.filled(), |this| {
+                    this.rounded(radius).hover(|this| this.bg(hover))
+                })
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.press_send_button(kind, window, cx);
+                }))
+        };
 
         if kind.has_send_menu() && !recording {
             // Right-click: send options (silent, schedule, link preview)
             // and, in a chat with a user, the effect picker
             // (`send_effects`).
-            div()
-                .id("composer-send-wrap")
-                .test_support()
+            around("composer-send-wrap")
                 .on_mouse_down(
                     MouseButton::Right,
                     cx.listener(move |this, event: &MouseDownEvent, window, cx| {
@@ -214,8 +241,7 @@ impl OxiApp {
         } else if !kind.submits() {
             // MED2: right-click flips audio/video mode (TGX tap-to-switch,
             // desktop-mapped).
-            div()
-                .id("record-mode-wrap")
+            around("record-mode-wrap")
                 .on_mouse_down(
                     MouseButton::Right,
                     cx.listener(|this, _, _, cx| this.toggle_record_mode(cx)),
@@ -224,8 +250,7 @@ impl OxiApp {
                 .into_any_element()
         } else {
             // Save and the slow-mode counter have no options menu.
-            div()
-                .id("composer-send-wrap")
+            around("composer-send-wrap")
                 .child(button)
                 .into_any_element()
         }

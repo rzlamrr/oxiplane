@@ -8,6 +8,7 @@ use crate::ui::pressable::PressableDiv;
 use crate::ui::scroll_load::{load_due, loading_row, scrolled_near_end};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
+use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use oxi::lang::{keys, tr};
 
@@ -358,6 +359,7 @@ impl OxiApp {
                 this.child(
                     Button::new(("call-again", entry.id.0 as u64))
                         .icon(icon)
+                        .room(32., [6., 6., 6., 6.])
                         .ghost()
                         .tooltip(tr(keys::Q_OPS_CALL_AGAIN))
                         .accessibility_label(tr(keys::Q_OPS_CALL_AGAIN))

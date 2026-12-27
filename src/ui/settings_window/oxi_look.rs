@@ -3,11 +3,13 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::OxiApp;
-use super::rows::{group, switch_row};
+use super::rows::{choice_row, group, switch_row};
+use crate::ui::capture_block::CAPTURE_BLOCK_SUPPORTED;
 use crate::ui::oxi_look::{LookControls, bubble_radius};
+use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
+use gpui_kit::component::group_box::GroupBox;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
-use gpui_kit::component::radio::{Radio, RadioGroup};
 use gpui_kit::component::select::Select;
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::*;
@@ -202,31 +204,23 @@ impl OxiApp {
             )
             .into_any_element(),
             group(
+                Some(tr(keys::Q_OXI_LOOK_SEC_TRAY)),
+                [self.look_tray_rows(&options, cx)],
+            )
+            .into_any_element(),
+            group(
                 Some(tr(keys::Q_OXI_LOOK_SEC_COMPOSER)),
                 [self.look_composer_buttons(&options, cx)],
             )
             .into_any_element(),
-            group(
-                Some(tr(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)),
-                [
-                    self.look_visibility_row(
-                        &["oxi.menu_reactions"],
-                        keys::MANAGE_PEER_REACTIONS,
-                        options.menu_reactions,
-                        |look, shown| look.menu_reactions = shown,
-                        cx,
-                    ),
-                    self.look_visibility_row(
-                        &["oxi.menu_views"],
-                        keys::Q_OXI_LOOK_VIEWS,
-                        options.menu_views,
-                        |look, shown| look.menu_views = shown,
-                        cx,
-                    ),
-                ],
-            )
-            .into_any_element(),
         ]
+    }
+
+    pub(super) fn oxi_message_menu_group(&self, cx: &mut Context<Self>) -> GroupBox {
+        group(
+            Some(tr(keys::Q_OXI_LOOK_SEC_MESSAGE_MENU)),
+            self.message_menu_rows(&current(), cx),
+        )
     }
 
     fn look_message_rows(&self, options: &LookOptions, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -420,8 +414,41 @@ impl OxiApp {
             |look, on| look.hide_ghost_mode = !on,
             cx,
         ));
+        if CAPTURE_BLOCK_SUPPORTED {
+            boxes.push(self.look_checkbox(
+                ("oxi-menu-switch", 2),
+                tr(keys::Q_OXI_STREAMER_MODE),
+                options.show_streamer_mode,
+                |look, on| look.show_streamer_mode = on,
+                cx,
+            ));
+        }
         self.setting_spot(
             &["oxi.menu_tiles"],
+            div().flex().flex_wrap().px_3().py_2().children(boxes),
+            cx,
+        )
+    }
+
+    fn look_tray_rows(&self, options: &LookOptions, cx: &mut Context<Self>) -> AnyElement {
+        let mut boxes = vec![self.look_checkbox(
+            ("oxi-tray-switch", 0),
+            tr(keys::Q_OXI_GHOST),
+            !options.hide_tray_ghost,
+            |look, on| look.hide_tray_ghost = !on,
+            cx,
+        )];
+        if CAPTURE_BLOCK_SUPPORTED {
+            boxes.push(self.look_checkbox(
+                ("oxi-tray-switch", 1),
+                tr(keys::Q_OXI_STREAMER_MODE),
+                options.show_tray_streamer,
+                |look, on| look.show_tray_streamer = on,
+                cx,
+            ));
+        }
+        self.setting_spot(
+            &["oxi.tray_rows"],
             div().flex().flex_wrap().px_3().py_2().children(boxes),
             cx,
         )
@@ -448,33 +475,107 @@ impl OxiApp {
         )
     }
 
+    /// What the message menu shows: its parts, then Oxi's own entries.
+    fn message_menu_rows(&self, options: &LookOptions, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let tools = oxi::oxi::tools::prefs();
+        vec![
+            self.look_visibility_row(
+                &["oxi.menu_reactions"],
+                (keys::MANAGE_PEER_REACTIONS, None),
+                options.menu_reactions,
+                |this, shown, cx| this.set_look(cx, |look| look.menu_reactions = shown),
+                cx,
+            ),
+            self.look_visibility_row(
+                &["oxi.menu_views"],
+                (keys::Q_OXI_LOOK_VIEWS, None),
+                options.menu_views,
+                |this, shown, cx| this.set_look(cx, |look| look.menu_views = shown),
+                cx,
+            ),
+            self.look_visibility_row(
+                &["oxi.message_details"],
+                (
+                    keys::Q_OXI_DETAILS_TITLE,
+                    Some(keys::Q_OXI_TOOLS_DETAILS_ABOUT),
+                ),
+                tools.details,
+                |this, shown, cx| this.set_tool_prefs(cx, |prefs| prefs.details = shown),
+                cx,
+            ),
+            self.look_visibility_row(
+                &["oxi.message_repeat"],
+                (
+                    keys::Q_OXI_REPEAT_MESSAGE,
+                    Some(keys::Q_OXI_TOOLS_REPEAT_ABOUT),
+                ),
+                tools.repeat,
+                |this, shown, cx| this.set_tool_prefs(cx, |prefs| prefs.repeat = shown),
+                cx,
+            ),
+            self.look_visibility_row(
+                &["oxi.menu_user_messages"],
+                (
+                    keys::Q_OXI_USER_MESSAGES,
+                    Some(keys::Q_OXI_USER_MESSAGES_ABOUT),
+                ),
+                tools.user_messages,
+                |this, shown, cx| this.set_tool_prefs(cx, |prefs| prefs.user_messages = shown),
+                cx,
+            ),
+            self.look_visibility_row(
+                &["oxi.menu_hide_message"],
+                (
+                    keys::Q_OXI_HIDE_MESSAGE,
+                    Some(keys::Q_OXI_HIDE_MESSAGE_ABOUT),
+                ),
+                tools.hide,
+                |this, shown, cx| this.set_tool_prefs(cx, |prefs| prefs.hide = shown),
+                cx,
+            ),
+            self.look_visibility_row(
+                &["oxi.menu_filters"],
+                (
+                    keys::Q_OXI_MENU_FILTERS,
+                    Some(keys::Q_OXI_MENU_FILTERS_ABOUT),
+                ),
+                tools.add_filter,
+                |this, shown, cx| this.set_tool_prefs(cx, |prefs| prefs.add_filter = shown),
+                cx,
+            ),
+        ]
+    }
+
+    /// `words`: the title and what it does.
     fn look_visibility_row(
         &self,
         ids: &'static [&'static str],
-        title: Key,
+        words: (Key, Option<Key>),
         shown: MenuVisibility,
-        save: fn(&mut LookOptions, MenuVisibility),
+        save: fn(&mut Self, MenuVisibility, &mut Context<Self>),
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let id = ids.first().copied().unwrap_or_default();
-        let choices = MenuVisibility::ALL;
-        let control = RadioGroup::horizontal(id)
-            .selected_index(choices.iter().position(|choice| *choice == shown))
-            .children(
-                choices
-                    .iter()
-                    .enumerate()
-                    .map(|(at, choice)| Radio::new((id, at)).label(tr(visibility_name(*choice)))),
-            )
-            .on_click(cx.listener(move |this, &at: &usize, _, cx| {
-                if let Some(choice) = MenuVisibility::ALL.get(at).copied() {
-                    this.set_look(cx, |look| save(look, choice));
+        let segments = MenuVisibility::ALL
+            .into_iter()
+            .enumerate()
+            .map(|(at, choice)| {
+                let current = choice == shown;
+                Button::new((id, at))
+                    .label(tr(visibility_name(choice)))
+                    .selected(current)
+                    .when(current, |button| button.primary())
+            });
+        let control = ButtonGroup::new(id)
+            .small()
+            .children(segments)
+            .on_click(cx.listener(move |this, picked: &Vec<usize>, _, cx| {
+                let choice = picked.first().and_then(|&at| MenuVisibility::ALL.get(at));
+                if let Some(&choice) = choice {
+                    save(this, choice, cx);
                 }
             }));
-        self.setting_spot(
-            ids,
-            block(title, None, None, control.into_any_element(), cx),
-            cx,
-        )
+        let row = choice_row(tr(words.0), words.1.map(tr), control, cx);
+        self.setting_spot(ids, row, cx)
     }
 }

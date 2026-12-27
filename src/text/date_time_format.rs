@@ -2,10 +2,11 @@
 //! in a message is shown, kept so a quote can send it back unchanged.
 #![deny(clippy::indexing_slicing)]
 
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 /// How a date entity or rich text is formatted.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash, Serialize, Deserialize)]
 pub enum DateTimeFormat {
     /// No `formatting_type` (null): the reader's full date and time. TDLib
     /// sends null for a date with no format flags.
@@ -20,7 +21,7 @@ pub enum DateTimeFormat {
 }
 
 /// `DateTimePartPrecision`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum DatePartPrecision {
     None,
     Short,

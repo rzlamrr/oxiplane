@@ -32,7 +32,8 @@ impl OxiApp {
         let muted = session.is_some_and(|s| s.topic_is_muted(chat_id, topic));
         let badge = session.map_or(TopicBadge::None, |s| s.topic_badge(chat_id, topic));
         let has_mentions = topic.unread_mention_count > 0;
-        let has_reactions = topic.unread_reaction_count > 0;
+        let has_reactions =
+            topic.unread_reaction_count > 0 && session.is_none_or(|s| s.shows_reactions(chat_id));
         let muted_fg = if selected {
             selected_secondary_fg(cx.theme().foreground)
         } else {

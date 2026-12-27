@@ -1,0 +1,15 @@
+// Oxi features: the open chat's menu.
+"qll_oxi_to_beginning" = "Go to first message";
+"qll_oxi_kept_dates" = "Sent {sent}, deleted {deleted}";
+"qll_oxi_kept_newest" = "The newest {count} are shown.";
+"qll_oxi_kept_clear" = "Remove all";
+"qll_oxi_kept_clear_title" = "Remove deleted messages?";
+"qll_oxi_kept_clear_text" = "Oxiplane has the only copies of these messages. Once removed, they can't be brought back.";
+"qll_oxi_own_delete" = "Delete my messages";
+"qll_oxi_own_stop" = "Stop deleting my messages";
+"qll_oxi_own_ask" = "Delete every message you sent in {group}, for everyone? This can't be undone. It stops if you quit Oxiplane.";
+"qll_oxi_own_deleting" = "Deleting your messages. The chat's menu can stop it.";
+"qll_oxi_own_none" = "You have no messages in this group.";
+"qll_oxi_own_deleted" = "Your messages were deleted: {count}.";
+"qll_oxi_own_deleted_some" = "Your messages were deleted: {count}. Telegram doesn't allow deleting these: {kept}.";
+"qll_oxi_own_stopped" = "Deleting your messages stopped after {count}: {reason}";

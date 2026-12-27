@@ -65,6 +65,21 @@ impl Session {
             .replace_id(old_message_id, message);
     }
 
+    /// The user's own message is out: ghost mode reads its chat if it should.
+    fn note_reply_sent(&mut self, message: &ParsedMessage) {
+        let chat_id = message.chat_id;
+        // Telegram files a reply in a group under the thread it starts. It
+        // is a comment only where that thread is open.
+        let mut in_thread = false;
+        self.in_every_view(|session| {
+            in_thread |= session.thread_for_chat(chat_id).is_some();
+        });
+        let read = message.extras.topic.filter(|topic| {
+            in_thread || !matches!(topic, crate::telegram::envelope::MessageTopic::Thread(_))
+        });
+        self.oxi.note_sent(chat_id, read);
+    }
+
     /// Applies one messages payload; called by
     /// [`Session::apply_payload`].
     pub(crate) fn apply_messages_payload(
@@ -271,6 +286,14 @@ impl Session {
             MessagesPayload::UpdateNewMessage(message) => {
                 self.note_forum_topic_message(&message);
                 self.note_bot_message(&message);
+                // A delayed send becomes a message only now.
+                if message.is_outgoing
+                    && message.id.0 > 0
+                    && message.scheduling_state.is_none()
+                    && crate::oxi::sending::delays_sending()
+                {
+                    self.note_reply_sent(&message);
+                }
                 self.apply_update_new_message(message);
             }
             MessagesPayload::UpdateMessageSendSucceeded {
@@ -285,17 +308,7 @@ impl Session {
                 let topic_id = message.topic_id();
                 let thread_id = message.thread_id();
                 let direct_topic = message.extras.direct_messages_topic_id();
-                // Telegram files a reply in a group under the thread it
-                // starts. It is a comment only where that thread is open.
-                let mut in_thread = false;
-                self.in_every_view(|session| {
-                    in_thread |= session.thread_for_chat(chat_id).is_some();
-                });
-                let read = message.extras.topic.filter(|topic| {
-                    in_thread
-                        || !matches!(topic, crate::telegram::envelope::MessageTopic::Thread(_))
-                });
-                self.oxi.note_sent(chat_id, read);
+                self.note_reply_sent(&message);
                 self.note_last_message_send_state(
                     chat_id,
                     old_message_id,

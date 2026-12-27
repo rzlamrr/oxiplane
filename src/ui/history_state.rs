@@ -225,6 +225,9 @@ pub(crate) struct HistoryUi {
     /// The history's width, class and pane: seeded from the pane it is laid
     /// out in until the paint probe measures it (`chat_wide_ui`).
     pub(super) measure: std::rc::Rc<std::cell::Cell<super::history_anchor::HistoryMeasure>>,
+    /// The conversation pane's width in this frame, from the window's layout.
+    /// Unlike `measure` it is there for a chat without a history too.
+    pub(super) pane_width: std::cell::Cell<f32>,
     /// The pull to the next unread channel (`pull_next_ui`).
     pub(super) pull: super::pull_next_ui::PullUi,
     /// The subsection tab strip over this window's conversation (forum
@@ -329,6 +332,7 @@ impl HistoryUi {
             vanish_clock: Default::default(),
             live_location_tick: None,
             measure: Default::default(),
+            pane_width: Default::default(),
             pull: Default::default(),
             subsection_tabs: Default::default(),
         }
