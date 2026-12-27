@@ -20,6 +20,9 @@ pristine commit leaves out `examples/` and its `[[example]]` tables, as
 before. All 370 code hunks of the 0.3.16 patch were carried: 360 applied
 verbatim and 10 were ported by hand; none was dropped.
 
+- `Cargo.toml`: `jiff` 1.0 instead of 0.2, the version gpui-base and
+  gpui-component use, so one copy (and on Windows one time zone database)
+  is linked. `src/window/a11y/debug.rs` uses its new name `ZonedDateTime`.
 - `src/platform.rs`: upstream added `AtlasInvalidationFlag`,
   `AtlasState::glyphs_invalidated_flag` and
   `PlatformAtlas::take_glyphs_invalidated` (a glyph tile removed or the

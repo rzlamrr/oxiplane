@@ -13,7 +13,7 @@ under `licenses/`.
 
 ## Overview
 
-- MIT License: 662
+- MIT License: 658
 - Apache License 2.0: 42
 - Unicode License v3: 27
 - ISC License: 22
@@ -12299,13 +12299,9 @@ Used by:
 - [encoding_rs_io 0.1.8](https://github.com/BurntSushi/encoding_rs_io)
 - [globset 0.4.22](https://github.com/BurntSushi/ripgrep/tree/master/crates/globset)
 - [ignore 0.4.35](https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore)
-- [jiff-core 0.1.8](https://github.com/BurntSushi/jiff)
 - [jiff-core 1.1.1](https://github.com/BurntSushi/jiff)
-- [jiff-tzdb-platform 0.1.3](https://github.com/BurntSushi/jiff)
 - [jiff-tzdb-platform 1.0.0](https://github.com/BurntSushi/jiff)
-- [jiff-tzdb 0.1.10](https://github.com/BurntSushi/jiff)
 - [jiff-tzdb 1.0.0](https://github.com/BurntSushi/jiff)
-- [jiff 0.2.46](https://github.com/BurntSushi/jiff)
 - [jiff 1.1.1](https://github.com/BurntSushi/jiff)
 - [memchr 2.8.4](https://github.com/BurntSushi/memchr)
 - [walkdir 2.5.1](https://github.com/BurntSushi/walkdir)
