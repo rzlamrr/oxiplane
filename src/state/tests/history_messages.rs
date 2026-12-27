@@ -214,3 +214,14 @@ fn replies_follow_inserts_edits_and_removals() {
     messages.remove(&4);
     assert!(!messages.replies_to(8, 31));
 }
+
+/// Thousands of rows stay loaded, each as large as the largest content: a
+/// rare large part belongs in a `Box`.
+#[test]
+#[cfg(target_pointer_width = "64")]
+fn a_loaded_message_stays_small() {
+    let row = size_of::<crate::state::HistoryMessage>();
+    assert!(row <= 1_100, "{row} bytes");
+    let content = size_of::<MessageContent>();
+    assert!(content <= 240, "{content} bytes");
+}

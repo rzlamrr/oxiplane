@@ -631,7 +631,7 @@ mod tests {
         TextContent {
             text: text.into(),
             entities,
-            link_preview: link,
+            link_preview: link.map(Box::new),
             link_preview_options: None,
             animated: None,
         }

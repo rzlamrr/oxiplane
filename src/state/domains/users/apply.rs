@@ -211,7 +211,7 @@ impl Session {
                     );
                 }
                 self.apply_user_full_info(
-                    bot_info, bio, photo, photo_id, blocked, extras, pending, extra, seq,
+                    bot_info, bio, photo, photo_id, blocked, *extras, pending, extra, seq,
                 );
                 if let Some(info) =
                     user_id.and_then(|id| self.users_state.user_full_infos.get_mut(&id))
@@ -260,7 +260,7 @@ impl Session {
                         photo_file_id,
                         photo_id,
                         blocked,
-                        extras,
+                        extras: *extras,
                         ratings,
                         voice_notes_restricted,
                     },

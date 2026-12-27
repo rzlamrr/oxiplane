@@ -57,7 +57,7 @@ pub enum UsersPayload {
     UserFullInfo {
         /// `userFullInfo.birthdate` and `group_in_common_count` (schema
         /// 1.8.67, line 2468) for the profile panel.
-        extras: UserProfileExtras,
+        extras: Box<UserProfileExtras>,
         bot_info: Option<BotInfo>,
         bio: String,
         /// Preferred size's `photo:file` from `chatPhoto.sizes`
@@ -81,7 +81,7 @@ pub enum UsersPayload {
     /// the user id is explicit here.
     UpdateUserFullInfo {
         user_id: UserId,
-        extras: UserProfileExtras,
+        extras: Box<UserProfileExtras>,
         bot_info: Option<BotInfo>,
         bio: String,
         photo: Option<ParsedFile>,

@@ -99,7 +99,8 @@ pub enum MessageContent {
     /// The card renders the title, text/description, a thumbnail, and
     /// Play / Scores actions. `short_name` feeds
     /// `callbackQueryPayloadGame.game_short_name` (schema:7743) on Play.
-    Game(GameContent),
+    /// Boxed: rare, and every loaded message takes the largest variant's room.
+    Game(Box<GameContent>),
     /// Slice P1: `messageInvoice` (TDLib 1.8.67, `schema/td_api.tl:5270`) —
     /// a bot's invoice card. Only the fields the card renders are kept.
     Invoice(InvoiceContent),
@@ -241,7 +242,8 @@ pub struct SentPreviewOptions {
 pub struct TextContent {
     pub text: String,
     pub entities: Vec<TextEntity>,
-    pub link_preview: Option<LinkPreview>,
+    /// Boxed: few messages have one, and it is over half of a text's size.
+    pub link_preview: Option<Box<LinkPreview>>,
     /// `messageText.link_preview_options`: how the sender asked for the
     /// preview; `None` for the default.
     pub link_preview_options: Option<Box<SentPreviewOptions>>,
@@ -694,7 +696,7 @@ pub(crate) fn parse_formatted_text(value: Option<&Value>) -> String {
 pub(crate) fn parse_message_text(value: &Value) -> (MessageContent, Vec<ParsedFile>) {
     let mut content = parse_text_content(value.get("text"));
     let (preview, files) = parse_link_preview(value.get("link_preview"));
-    content.link_preview = preview.filter(LinkPreview::has_card);
+    content.link_preview = preview.filter(LinkPreview::has_card).map(Box::new);
     content.link_preview_options = value
         .get("link_preview_options")
         .filter(|options| options.is_object())
@@ -744,7 +746,7 @@ pub(crate) fn parse_message_game(value: &Value) -> (MessageContent, Vec<ParsedFi
         files = anim_files;
     }
     (
-        MessageContent::Game(GameContent {
+        MessageContent::Game(Box::new(GameContent {
             short_name: field("short_name"),
             title: field("title"),
             text: parse_text_content(game.and_then(|g| g.get("text"))),
@@ -759,7 +761,7 @@ pub(crate) fn parse_message_game(value: &Value) -> (MessageContent, Vec<ParsedFi
                 has_spoiler: false,
                 minithumbnail: None,
             },
-        }),
+        })),
         files,
     )
 }

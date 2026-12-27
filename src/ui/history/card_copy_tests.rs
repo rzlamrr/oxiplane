@@ -56,7 +56,7 @@ fn end_of(vcx: &mut VisualTestContext, name: &'static str) -> Point<Pixels> {
 
 fn preview(above: bool) -> MessageContent {
     let mut text = TextContent::plain("read this");
-    text.link_preview = Some(LinkPreview {
+    text.link_preview = Some(Box::new(LinkPreview {
         url: "https://example.org/a".into(),
         display_url: "example.org/a".into(),
         site_name: "Example".into(),
@@ -70,7 +70,7 @@ fn preview(above: bool) -> MessageContent {
         photo: None,
         kind: LinkPreviewKind::Plain,
         view_button: None,
-    });
+    }));
     MessageContent::Text(text)
 }
 

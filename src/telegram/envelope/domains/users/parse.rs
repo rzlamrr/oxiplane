@@ -1,5 +1,6 @@
 //! Parses TDLib objects for users, contacts, profiles and secret chats.
 use crate::ids::UserId;
+use crate::telegram::envelope::envelope_types::parse_user_profile_extras;
 use crate::telegram::envelope::*;
 use serde_json::Value;
 
@@ -80,9 +81,7 @@ pub(crate) fn parse_users_payload(
             user: parse_user(value).map(Box::new),
         })),
         "userFullInfo" => Ok(EnvelopePayload::Users(UsersPayload::UserFullInfo {
-            extras: crate::telegram::envelope::envelope_types::parse_user_profile_extras(Some(
-                value,
-            )),
+            extras: Box::new(parse_user_profile_extras(Some(value))),
             bot_info: parse_bot_info(value.get("bot_info")),
             bio: parse_formatted_text(value.get("bio")),
             photo: parse_user_full_info_photo(value),
@@ -94,9 +93,7 @@ pub(crate) fn parse_users_payload(
         })),
         "updateUserFullInfo" => Ok(EnvelopePayload::Users(UsersPayload::UpdateUserFullInfo {
             user_id: UserId(int53(value.get("user_id"))?),
-            extras: crate::telegram::envelope::envelope_types::parse_user_profile_extras(
-                value.get("user_full_info"),
-            ),
+            extras: Box::new(parse_user_profile_extras(value.get("user_full_info"))),
             bot_info: parse_bot_info(
                 value
                     .get("user_full_info")
