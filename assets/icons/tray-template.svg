@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="130 80 822 822" width="1024" height="1024">
-  <!-- One-color tray glyph: the mark of oxiplane.svg without its tile. -->
-  <defs>
-    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-      <rect width="1024" height="1024" fill="#fff"/>
-      <path d="M858 166 L452 428 L574 474 L618 594 Z" fill="#000" stroke="#000" stroke-width="112" stroke-linejoin="round"/>
-    </mask>
-  </defs>
-  <circle cx="474" cy="562" r="246" fill="none" stroke="#000" stroke-width="104" mask="url(#gap)"/>
-  <path d="M858 166 L452 428 L574 474 L618 594 Z" fill="#000" stroke="#000" stroke-width="24" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="130 80 822 822"><defs><mask id="gap" width="1024" height="1024" x="0" y="0" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><path fill="#000" stroke="#000" stroke-linejoin="round" stroke-width="112" d="M858 166 L452 428 L574 474 L618 594 Z"/></mask></defs><circle cx="474" cy="562" r="246" fill="none" stroke="#000" stroke-width="104" mask="url(#gap)"/><path fill="#000" stroke="#000" stroke-linejoin="round" stroke-width="24" d="M858 166 L452 428 L574 474 L618 594 Z"/></svg>
