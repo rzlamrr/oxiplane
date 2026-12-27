@@ -29,7 +29,7 @@ fn new_app(cx: &mut TestAppContext, width: f32) -> (Entity<OxiApp>, VisualTestCo
     let slot_in = slot.clone();
     let demo = ScreenshotDemo::named("ready-chats");
     // Tall enough for the Appearance page down to the layout row.
-    let handle = cx.open_window(size(px(width), px(1900.)), move |window, cx| {
+    let handle = cx.open_window(size(px(width), px(2600.)), move |window, cx| {
         let view = cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(demo)));
         *slot_in.borrow_mut() = Some(view.clone());
         let shell = cx.new(|_| OxiShell::new(view));
