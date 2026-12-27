@@ -58,9 +58,8 @@ never copied. `src/state/session_filters_tests.rs` counts the previews judged
 and compares each change with judging all of them;
 `tests/filter_preview_work.rs` counts allocations.
 
-An album whose other items load after its last one arrived keeps the answer
-its last item got alone, until something judges that chat again. Before, a
-"Show hidden messages" in any other chat did so by chance.
+An album's last item is judged again when another of its items loads, is
+edited or is deleted: together they can hide what one alone does not.
 
 ## Not covered
 

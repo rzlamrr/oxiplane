@@ -280,3 +280,44 @@ fn a_chat_with_no_preview_still_tells_its_views() {
         assert_ne!(chats.session.filters.revision(), filters);
     }
 }
+
+#[test]
+fn an_album_is_judged_again_when_its_other_items_change() {
+    let album = r#""media_album_id":"77","#;
+    let mut chats = Chats::new();
+    chats.group(ALBUM);
+    chats.rules(casino());
+    chats.last(ALBUM, &message(ALBUM, 2, ANN, "photo", album));
+    assert!(!chats.preview_hidden_in(ALBUM), "alone it does not match");
+    chats.session.open_chat(ChatId(ALBUM));
+    let load = |chats: &mut Chats, id: i64, text: &str| {
+        let json = message(ALBUM, id, ANN, text, album);
+        chats.apply(&format!(
+            r#"{{"@type":"updateNewMessage","message":{json}}}"#
+        ));
+    };
+    load(&mut chats, 2, "photo");
+    assert!(!chats.preview_hidden_in(ALBUM));
+    load(&mut chats, 1, "casino");
+    assert!(chats.preview_hidden_in(ALBUM), "another item loaded");
+    chats.edit(ALBUM, 1, "hello");
+    assert!(!chats.preview_hidden_in(ALBUM), "edited away");
+    chats.edit(ALBUM, 1, "casino");
+    assert!(chats.preview_hidden_in(ALBUM), "edited in");
+    chats.apply(&format!(
+        r#"{{"@type":"updateDeleteMessages","chat_id":{ALBUM},"message_ids":[1],"is_permanent":true,"from_cache":false}}"#
+    ));
+    assert!(!chats.preview_hidden_in(ALBUM), "deleted");
+    // Each arrival is judged once for its notification.
+    let arrival = |id: i64, extra: &str| {
+        let json = message(ALBUM, id, ANN, "x", extra);
+        format!(r#"{{"@type":"updateNewMessage","message":{json}}}"#)
+    };
+    for (json, judged) in [
+        (arrival(3, album), 2),
+        (arrival(4, r#""media_album_id":"78","#), 1),
+        (arrival(5, ""), 1),
+    ] {
+        assert_eq!(evaluations(|| chats.apply(&json)), judged, "{json}");
+    }
+}

@@ -304,6 +304,25 @@ impl Session {
         }
     }
 
+    /// The album of the chat's last message, when that message is loaded.
+    fn last_album(&self, chat_id: ChatId) -> Option<i64> {
+        let last = self.chats.get(&chat_id.0)?.last_message()?;
+        let list = &self.histories.get(&chat_id.0)?.messages;
+        Some(list.get(&last.id.0)?.media_album_id).filter(|album| *album != 0)
+    }
+
+    /// Loaded messages of `chat_id` changed: an album hides as one, so its
+    /// other items can decide about the last message. `album` names the one
+    /// that changed, when that is known.
+    pub(crate) fn album_items_changed(&mut self, chat_id: ChatId, album: Option<i64>) {
+        let Some(last) = self.last_album(chat_id) else {
+            return;
+        };
+        if album.is_none_or(|album| album == last) {
+            self.refresh_preview(chat_id);
+        }
+    }
+
     /// What `chat_id` alone hides changed. No other chat's preview depends
     /// on it. The revision moves even without a preview: the chat's rows
     /// changed.

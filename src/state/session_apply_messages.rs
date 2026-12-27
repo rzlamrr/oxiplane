@@ -518,6 +518,8 @@ impl Session {
         {
             last.restyle(preview, style);
             self.refilter_edited_preview(chat_id, &content);
+        } else if loaded {
+            self.album_items_changed(chat_id, None);
         }
     }
 

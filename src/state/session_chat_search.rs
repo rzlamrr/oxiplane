@@ -104,7 +104,9 @@ impl Session {
         };
         let row = hit.into_history();
         self.index_poll(&row);
+        let album = row.media_album_id;
         self.history_entry(chat_id).upsert(row);
+        self.album_items_changed(chat_id, Some(album));
     }
 
     /// Display title for `chat`, showing the localized "Saved Messages"

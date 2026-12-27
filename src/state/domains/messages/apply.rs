@@ -586,6 +586,7 @@ impl Session {
                         history.remove(id, true);
                     }
                 }
+                self.album_items_changed(chat_id, None);
                 // Parity slice 4: the topic view reads only
                 // `topic_histories`, so deletions must reach its rows too.
                 for ((topic_chat_id, _), topic) in self.threads.topic_histories.iter_mut() {

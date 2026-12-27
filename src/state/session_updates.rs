@@ -258,6 +258,7 @@ impl Session {
         self.index_poll(&row);
         let history = self.history_entry(chat_id);
         history.upsert(row.clone());
+        self.album_items_changed(chat_id, Some(row.media_album_id));
         if !self.chat_is_shown(chat_id) {
             if self.chat_history_in_use(chat_id) || self.history_pruning.release_pending(chat_id) {
                 self.trim_history_window(chat_id, WindowEnd::Oldest);
