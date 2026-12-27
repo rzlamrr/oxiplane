@@ -172,6 +172,14 @@ impl Session {
         );
     }
 
+    pub fn has_added_sticker_set(&self, set_id: i64) -> bool {
+        self.stickers
+            .stickers
+            .sets
+            .iter()
+            .any(|set| set.id == set_id)
+    }
+
     /// Slice S12: drop the composer sticker suggestions.
     pub fn clear_sticker_suggestions(&mut self) {
         self.stickers.stickers.suggestions.clear();

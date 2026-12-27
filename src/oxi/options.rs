@@ -67,6 +67,9 @@ pub struct SmallOptions {
     pub collapse_similar_channels: bool,
     /// No similar channels in a channel's profile.
     pub hide_similar_channels: bool,
+    /// The sticker panel's search and categories list only stickers of sets
+    /// the account added.
+    pub search_added_stickers: bool,
     /// The account looks like a Premium one here. Limits, ads, prices and
     /// whatever else the server decides keep to the real status
     /// (`Session::has_paid_premium`).
@@ -86,6 +89,7 @@ impl SmallOptions {
         disable_ads: false,
         collapse_similar_channels: false,
         hide_similar_channels: false,
+        search_added_stickers: false,
         local_premium: false,
     };
 
@@ -212,7 +216,8 @@ mod tests {
             r#"{"showPeerId":1,"showMessageSeconds":true,"stickerConfirmation":true,
                 "gifConfirmation":true,"voiceConfirmation":true,"roundConfirmation":true,
                 "disableStories":true,"disableAds":false,"collapseSimilarChannels":false,
-                "hideSimilarChannels":true,"localPremium":true,"somethingElse":5}"#,
+                "hideSimilarChannels":true,"searchAddedStickers":true,
+                "localPremium":true,"somethingElse":5}"#,
         )
         .unwrap();
         let expected = SmallOptions {
@@ -226,6 +231,7 @@ mod tests {
             disable_ads: false,
             collapse_similar_channels: false,
             hide_similar_channels: true,
+            search_added_stickers: true,
             local_premium: true,
         };
         assert_eq!(read, expected);

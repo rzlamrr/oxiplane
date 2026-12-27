@@ -3,10 +3,18 @@
 use super::*;
 use crate::state::RequestPurpose;
 use crate::telegram::EmojiCategorySource;
-use crate::telegram::requests::{get_premium_stickers, get_sticker_categories, search_stickers};
+use crate::telegram::requests::{
+    get_added_stickers, get_premium_stickers, get_sticker_categories, search_stickers,
+};
 
 /// Stickers asked for when a category is chosen (the TDLib maximum).
 const CATEGORY_LIMIT: i32 = 100;
+/// Stickers asked for among the added sets, which TDLib finds on its own.
+const ADDED_LIMIT: i32 = 200;
+
+fn only_added() -> bool {
+    crate::oxi::options::current().search_added_stickers
+}
 
 impl<S: JsonSender> ConnectDriver<S> {
     /// Ask for the category strip while nothing was asked yet. A failed
@@ -80,10 +88,40 @@ impl<S: JsonSender> ConnectDriver<S> {
         self.sticker_request(RequestPurpose::SearchStickers, |id| {
             if matches!(source, EmojiCategorySource::Premium) {
                 get_premium_stickers(id, CATEGORY_LIMIT)
+            } else if only_added() {
+                get_added_stickers(id, &emojis, ADDED_LIMIT)
             } else {
                 search_stickers(id, &emojis, "", 0, CATEGORY_LIMIT)
             }
         })
         .map(|_| ())
+    }
+
+    /// The sticker panel's typed search: public stickers, or those of the
+    /// added sets alone (Oxi's "Search only stickers you added").
+    pub fn search_panel_stickers(&mut self, query: &str) -> Result<(), ConnectSendError> {
+        if !only_added() || query.trim().is_empty() {
+            return self.search_sticker_picker(query);
+        }
+        if !self.chats_path_active() {
+            return Err(ConnectSendError::InvalidRequest);
+        }
+        self.forget_sticker_search();
+        let search = crate::state::StickerSearchResults::typed(query);
+        let query = search.query.typed().to_string();
+        self.session.stickers.stickers.search = search;
+        self.sticker_request(RequestPurpose::SearchStickers, |id| {
+            get_added_stickers(id, &query, ADDED_LIMIT)
+        })
+        .map(|_| ())
+    }
+
+    /// Drop what the last search found and what it still waits for: the
+    /// panel asks again when it shows a search.
+    pub fn forget_sticker_search(&mut self) {
+        let stickers = &mut self.session.stickers.stickers;
+        stickers.lists.reset_search();
+        stickers.search = Default::default();
+        self.session.revision += 1;
     }
 }

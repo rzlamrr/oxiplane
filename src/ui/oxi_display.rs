@@ -142,6 +142,7 @@ impl OxiApp {
     }
 }
 
-#[cfg(all(test, feature = "demo-capture"))]
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
 #[path = "oxi_display_tests.rs"]
 mod tests;

@@ -333,6 +333,54 @@ fn premium_stickers_are_hidden_where_premium_cannot_be_bought(cx: &mut TestAppCo
     });
 }
 
+/// "Search only stickers you added" leaves out what is found in other sets.
+#[gpui_kit::test]
+fn a_search_can_list_only_stickers_of_added_sets(cx: &mut TestAppContext) {
+    let (app, mut vcx) = new_app(cx);
+    let vcx = &mut vcx;
+    app.update(vcx, |app, _| {
+        seed(app, true);
+        let session = app.demo_session.as_mut().unwrap();
+        session.stickers.stickers.sets = vec![oxi::telegram::envelope::StickerSetInfo {
+            id: 77,
+            title: "Added".into(),
+            name: "Added".into(),
+            size: 1,
+            is_installed: true,
+            is_official: false,
+            is_owned: false,
+            covers: Vec::new(),
+            cover_files: Vec::new(),
+            is_viewed: true,
+        }];
+        session.stickers.stickers.search.stickers = vec![
+            StickerItem {
+                set_id: 77,
+                ..sticker(1, false)
+            },
+            StickerItem {
+                set_id: 900,
+                ..sticker(2, false)
+            },
+        ];
+    });
+    open_stickers(&app, vcx);
+    app.update(vcx, |app, cx| {
+        app.choose_sticker_category(Some(EmojiCategorySource::Premium), cx)
+    });
+    frames(vcx);
+    app.read_with(vcx, |app, _| assert_eq!(found_cells(app), 2));
+    let mut options = oxi::oxi::options::current();
+    options.search_added_stickers = true;
+    oxi::oxi::options::install(options);
+    app.update(vcx, |_, cx| cx.notify());
+    frames(vcx);
+    app.read_with(vcx, |app, _| {
+        assert_eq!(found_cells(app), 1);
+        assert!(app.sticker_listed(StickerSource::Found, 0));
+    });
+}
+
 fn premium_features() -> oxi::premium_hub::PremiumInfo {
     oxi::premium_hub::parse_premium_features(&serde_json::json!({
         "features": [
