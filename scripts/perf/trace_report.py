@@ -335,7 +335,7 @@ def cautions(environment, scenarios):
                     notes.append(f"{scenario} {label}: {events} switches, a result needs {MIN_SWITCHES}")
     if environment.get("quick"):
         notes.append("a quick run: shorter than the scenarios are defined, not for comparisons")
-    if environment.get("software_rendering"):
+    if environment.get("software_rendering") and set(scenarios) - set(CORE):
         notes.append("rendered in software: frame times say little about a real GPU")
     if "scroll-animated" in scenarios and not environment.get("video_decoder"):
         notes.append("scroll-animated: no video decoder was found, so clips and video stickers stood still")

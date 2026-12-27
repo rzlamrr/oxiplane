@@ -559,8 +559,7 @@ def main(argv=None):
     parser.add_argument("--rate", type=int, default=60, help="wheel events a second")
     parser.add_argument("--refresh", type=float, help="the display's refresh rate, for the record")
     parser.add_argument("--scale", type=float, default=1.0, help="the display's scale, for the record")
-    parser.add_argument("--build-flags", default="--release --features frame-profiler",
-                        help="how the builds were made, for the record")
+    parser.add_argument("--build-flags", help="how the builds were made, for the record")
     parser.add_argument("--desktop", action="store_true", help="Linux: this desktop, not a virtual screen")
     parser.add_argument("--timeout", type=int, default=60, help="seconds a launch may take")
     parser.add_argument("--wrap", default="", help="a profiler to start the app under, for attribution")
@@ -573,6 +572,9 @@ def main(argv=None):
     builds, cores = parse_builds("build", args.build), parse_builds("core", args.core)
     args.scenarios = args.scenarios or [
         *(APP_SCENARIOS if builds else ()), *(trace_report.CORE if cores else ())]
+    args.build_flags = args.build_flags or "; ".join(
+        ["--release --features frame-profiler"] * bool(builds)
+        + ["--release --no-default-features --example perf_core"] * bool(cores))
     unknown = [name for name in args.scenarios if name not in SCENARIOS]
     if unknown:
         parser.error(f"unknown scenario {unknown[0]}: one of {', '.join(SCENARIOS)}")
