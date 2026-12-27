@@ -221,6 +221,14 @@ opens the maker's chat. When Telegram has never shown the account here, it copie
 the maker's id instead, where AyuGram asks someone else's bot. The user's own
 sets leave it out, and ids hidden in the settings leave "Copy ID" out.
 
+## Since when
+
+A group's or channel's profile shows under its id the day the user joined it,
+or the day it was created for its creator and for anyone who is not in it
+(`oxi/chat_since.rs`). Telegram sends that one date with the chat. AyuGram also
+asks someone else's bot when a person signed up; Oxiplane leaves that out, as it
+tells the bot whom the user looks at.
+
 ## Display options
 
 These start at Oxiplane's usual look, except the admin buttons and the button

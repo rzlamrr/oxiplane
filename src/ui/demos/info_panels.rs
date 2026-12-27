@@ -75,7 +75,7 @@ fn apply_info_channel(session: &mut Session, sink: &Arc<MemorySink>, seq: &Atomi
             r#"{{"@type":"updateChatPosition","chat_id":{CHANNEL},"position":{{"@type":"chatPosition","list":{{"@type":"chatListMain"}},"order":"80","is_pinned":false}}}}"#
         ),
         format!(
-            r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{CHANNEL},"is_channel":true,"usernames":{{"@type":"usernames","active_usernames":["oxinews"],"disabled_usernames":[],"editable_username":"oxinews","collectible_usernames":[]}},"status":{{"@type":"chatMemberStatusMember"}},"member_count":12345,"verification_status":{{"@type":"verificationStatus","is_verified":true,"is_scam":false,"is_fake":false,"bot_verification_icon_custom_emoji_id":"0"}}}}}}"#
+            r#"{{"@type":"updateSupergroup","supergroup":{{"@type":"supergroup","id":{CHANNEL},"is_channel":true,"usernames":{{"@type":"usernames","active_usernames":["oxinews"],"disabled_usernames":[],"editable_username":"oxinews","collectible_usernames":[]}},"date":1735689600,"status":{{"@type":"chatMemberStatusMember"}},"member_count":12345,"verification_status":{{"@type":"verificationStatus","is_verified":true,"is_scam":false,"is_fake":false,"bot_verification_icon_custom_emoji_id":"0"}}}}}}"#
         ),
         format!(
             r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{CHANNEL},"supergroup_full_info":{{"description":"{CHANNEL_ABOUT}","member_count":12345}}}}"#

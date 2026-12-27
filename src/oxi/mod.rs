@@ -15,6 +15,7 @@
 //! - [`filters`]: messages hidden by the user's rules, a field of `Session`.
 //! - [`kept`]: the messages kept per account, a field of `Session`, and
 //!   [`kept_store`], the encrypted file they are saved in.
+//! - [`chat_since`]: when the user joined a chat, for its profile.
 //! - [`id_search`]: the chat list's search finds a chat by its id.
 //! - `own_messages`: deleting everything you wrote in a group.
 //! - [`details`], [`resend`], [`tools`]: the message tools and their switches
@@ -22,6 +23,7 @@
 #![deny(clippy::indexing_slicing)]
 
 pub(crate) mod agent_deletes;
+pub mod chat_since;
 pub mod details;
 pub mod display;
 pub mod filters;
