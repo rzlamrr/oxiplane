@@ -19,7 +19,8 @@ For each of the three targets:
 - **Since the previous build**: the newest successful `packaging` run on main
   at or before this commit. This shows growth that an earlier saving would
   hide in the total. Its artifacts expire, and then the report says there is
-  none.
+  none. A previous build with another profile, compressor or signing is
+  skipped and listed as not covered.
 
 Archive, installer, unpacked files and main executable are shown with byte and
 percentage changes, then the parts and files that changed most.
