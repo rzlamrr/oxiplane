@@ -9,6 +9,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::layout::{MESSAGE_GAP, MOSAIC_WIDTH, TrayLayout, message_tiles};
+use super::reorder::{BoxList, TrayDrag, reorderable};
 use crate::ui::app::OxiApp;
 use crate::ui::composer_sends::TrayItem;
 use crate::ui::wide_button::WideButton as _;
@@ -90,6 +91,7 @@ impl OxiApp {
             return None;
         }
         let max_width = layout.max_width();
+        let alone = layout.media.iter().map(Vec::len).sum::<usize>() < 2;
         // Messages that do not fit beside each other wrap: the box scrolls
         // down, never sideways.
         let mut strip = div()
@@ -113,7 +115,8 @@ impl OxiApp {
                 .h(px(height as f32));
             for (tile, index) in tiles.iter().zip(message) {
                 let corners = TileCorners::of(tile, (width, height));
-                block = block.child(self.send_card_tile(*index, tile, corners, can_preview, cx));
+                block =
+                    block.child(self.send_card_tile(*index, tile, corners, alone, can_preview, cx));
             }
             let first = message.first().copied().unwrap_or_default();
             // An album taller than its room scrolls (`narrowest_album`). The
@@ -165,6 +168,7 @@ impl OxiApp {
         index: usize,
         tile: &AlbumRect,
         corners: TileCorners,
+        alone: bool,
         can_preview: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
@@ -216,8 +220,15 @@ impl OxiApp {
             .then(|| self.tray_item(index))
             .flatten();
         let preview_owner = cx.entity().downgrade();
+        let drag = self.tray_item(index).map(|item| TrayDrag {
+            item,
+            list: BoxList::Media,
+            name: attachment.file_name.clone().into(),
+            picture: picture.clone(),
+        });
         let inner = div()
             .id(("send-card-tile", index as u64))
+            .debug_selector(move || format!("send-card-tile-{index}"))
             .relative()
             .size_full()
             .map(|this| match picture {
@@ -275,6 +286,7 @@ impl OxiApp {
                 )
             })
             .child(self.send_card_tile_controls(index, attachment, tile.width, cx));
+        let inner = reorderable(inner, drag, alone, cx);
         let content = if let Some(item) = preview_item {
             inner
                 .context_menu(move |menu, _, _| {
@@ -500,7 +512,7 @@ impl OxiApp {
     /// a file between the frame and the click, which shifts every index.
     /// The entry is found by its identity, so the same file attached twice
     /// is two different tiles.
-    fn tray_index_of(&self, item: &TrayItem) -> Option<usize> {
+    pub(super) fn tray_index_of(&self, item: &TrayItem) -> Option<usize> {
         if self.send_slot().as_ref() != Some(&item.slot) {
             return None;
         }
@@ -565,10 +577,11 @@ impl OxiApp {
         if layout.files.is_empty() {
             return None;
         }
+        let alone = layout.files.len() < 2;
         let rows: Vec<AnyElement> = layout
             .files
             .iter()
-            .filter_map(|index| self.send_card_file_row(*index, can_preview, cx))
+            .filter_map(|index| self.send_card_file_row(*index, alone, can_preview, cx))
             .collect();
         Some(
             div()
@@ -587,6 +600,7 @@ impl OxiApp {
     fn send_card_file_row(
         &self,
         index: usize,
+        alone: bool,
         can_preview: bool,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
@@ -622,9 +636,18 @@ impl OxiApp {
             theme.primary,
             theme.muted_foreground,
         );
+        let drag = TrayDrag {
+            item: item.clone(),
+            list: BoxList::Files,
+            name: attachment.file_name.clone().into(),
+            picture: picture.clone(),
+        };
+        let row = div()
+            .id(("send-card-file", index as u64))
+            .debug_selector(move || format!("send-card-file-{index}"))
+            .rounded_md();
         Some(
-            div()
-                .id(("send-card-file", index as u64))
+            reorderable(row, Some(drag), alone, cx)
                 .flex()
                 .items_center()
                 .gap_3()

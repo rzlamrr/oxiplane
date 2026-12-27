@@ -204,6 +204,15 @@ profile shows. Loaded chats are matched here; any other id is asked of TDLib
 once. AyuGram asks someone else's bot about ids it does not know. Oxiplane does
 not, so an account that Telegram never showed on this device is not found.
 
+## The order of files to send
+
+Files in the send box change places by dragging (`send_card/reorder.rs`): a
+photo or video onto another, or a file row onto another. The dragged one takes
+that place and the ones between move up, so the album or the messages go out as
+the box shows them. AyuGram swaps two file rows; here an album is reordered in
+its preview too. A photo is never dropped among the file rows, since the box
+shows the two apart.
+
 ## Display options
 
 These start at Oxiplane's usual look, except the admin buttons and the button
