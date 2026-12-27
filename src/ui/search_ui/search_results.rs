@@ -190,7 +190,7 @@ impl OxiApp {
                 });
             }
         }
-        let m = self.density();
+        let m = self.shape();
         let bar = self.search_filter_bar(cx);
         let body = div()
             .id("search-results-body")
@@ -250,7 +250,7 @@ impl OxiApp {
                     .id("search-chats")
                     .flex()
                     .flex_col()
-                    .gap(px(m.search_gap))
+                    .gap(px(m.search_result_gap))
                     .child(
                         div()
                             .flex()
@@ -288,7 +288,7 @@ impl OxiApp {
                         self.chat_photo_shape(id),
                         saved,
                         self.list_row_corners(cx),
-                        m,
+                        &m,
                         cx,
                         move |this, window, cx| {
                             this.select_search_chat(id, window, cx);
@@ -339,7 +339,7 @@ impl OxiApp {
                     .id("search-public-chats")
                     .flex()
                     .flex_col()
-                    .gap(px(m.search_gap))
+                    .gap(px(m.search_result_gap))
                     .child(
                         div()
                             .text_xs()
@@ -358,7 +358,7 @@ impl OxiApp {
                         self.chat_photo_shape(id),
                         saved,
                         self.list_row_corners(cx),
-                        m,
+                        &m,
                         cx,
                         move |this, window, cx| {
                             this.select_search_chat(id, window, cx);
@@ -384,7 +384,7 @@ impl OxiApp {
                     .id("search-messages")
                     .flex()
                     .flex_col()
-                    .gap(px(m.search_gap))
+                    .gap(px(m.search_result_gap))
                     .child(div().text_xs().font_semibold().child(message_heading));
                 for (chat_id, message_id, title, preview, date, saved) in messages {
                     let photo = self.chat_photo_for_row(chat_id);
@@ -398,7 +398,7 @@ impl OxiApp {
                         self.chat_photo_shape(chat_id),
                         saved,
                         self.list_row_corners(cx),
-                        m,
+                        &m,
                         cx,
                         move |this, window, cx| {
                             this.select_search_message(chat_id, message_id, window, cx);

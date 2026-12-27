@@ -25,7 +25,7 @@ use gpui_kit::*;
 use oxi::clock::Instant;
 use oxi::state::{ConnectionIndicator, connection_indicator};
 
-use super::app::{PaneMode, OxiApp};
+use super::app::{OxiApp, PaneMode};
 use super::glass::{GlassRole, GlassSurface as _};
 use super::shell_layout::ForumPane;
 use super::surface_reveal::{animate, now_in};

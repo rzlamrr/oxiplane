@@ -377,7 +377,7 @@ fn unread_divider(
     wide: bool,
     a11y_focused: bool,
     probe: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
-    metrics: &oxi::layout_style::ChromeMetrics,
+    metrics: &oxi::style::Shape,
     cx: &App,
 ) -> impl IntoElement {
     let text = tr(keys::UNREAD_BAR_SOME);
@@ -599,13 +599,13 @@ impl OxiApp {
             pill: super::chat_palette::service_bg(theme.secondary),
             text: theme.secondary_foreground,
         };
-        let metrics = self.chrome_metrics();
+        let metrics = self.shape();
         super::chrome::history_parts::pane_note(
             || crate::ui::app::pane_placeholder(title, body, cx).into_any_element(),
             title.into(),
             body.into(),
             &ink,
-            metrics,
+            &metrics,
         )
     }
 }

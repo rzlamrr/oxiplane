@@ -69,8 +69,7 @@ fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
         app.demo_ui
             .seq
             .store(session.last_seq, std::sync::atomic::Ordering::SeqCst);
-        if let Some(owned) = oxi::telegram::client::copy_and_parse(&file, &app.demo_ui.seq, &sink)
-        {
+        if let Some(owned) = oxi::telegram::client::copy_and_parse(&file, &app.demo_ui.seq, &sink) {
             session.apply(owned);
         }
         session

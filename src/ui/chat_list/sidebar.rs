@@ -81,7 +81,7 @@ impl OxiApp {
     /// The column itself: its frame, the header and the list caption.
     #[inline(never)]
     fn sidebar_column(&self, mode: PaneMode, cx: &mut Context<Self>) -> Stateful<Div> {
-        let m = self.density();
+        let m = self.shape();
         let chrome = self.chrome();
         div()
             .id("sidebar")
@@ -89,8 +89,8 @@ impl OxiApp {
             .w(self.list_width())
             .flex_none()
             .h_full()
-            .px(px(m.sidebar_inset_x))
-            .py(px(m.sidebar_inset_y))
+            .px(px(m.sidebar_side_padding))
+            .py(px(m.sidebar_vertical_padding))
             .map(|this| {
                 crate::ui::chrome::frames::list_frame(
                     this,
@@ -193,7 +193,7 @@ impl OxiApp {
                 let strip = div()
                     .flex()
                     .flex_col()
-                    .gap(px(self.density().sidebar_gap))
+                    .gap(px(self.shape().sidebar_gap))
                     .children(parts);
                 list = list.children(self.folding_folder_strip(strip, motion));
             }
@@ -217,6 +217,18 @@ impl OxiApp {
         self.sidebar_chats(list, focus_visible, window, cx)
     }
 
+    /// The rows' own space at the sides: they may reach further out than the
+    /// header and search field over them, or less far.
+    fn chat_list_inset(&self, body: Div) -> Div {
+        let m = self.shape();
+        if m.chat_list_side_padding == m.sidebar_side_padding {
+            return body;
+        }
+        // Without a width the column stretches it over the margins.
+        body.w_auto()
+            .mx(px(m.chat_list_side_padding - m.sidebar_side_padding))
+    }
+
     /// The chat rows: the select bar, the empty state, and the main list
     /// and archive section in one virtual list.
     #[inline(never)]
@@ -234,7 +246,8 @@ impl OxiApp {
             .flex_1()
             .min_h_0()
             .w_full()
-            .gap(px(self.density().sidebar_gap));
+            .gap(px(self.shape().sidebar_gap))
+            .map(|body| self.chat_list_inset(body));
         let folder = self.chat_list.view.folder();
         let filter = self.chat_list.view.filter();
         // Parity slice: folder names + tags flag for chat-row chips.
@@ -242,7 +255,7 @@ impl OxiApp {
         let mut chats: Vec<&ChatSummary> = self.listed_main_chats();
         // Slice CL2: the Archived category shows only the archive section.
         let show_main_list = filter != ChatListFilter::Archived;
-        let m = self.row_density();
+        let m = self.shape();
         // Slice CL3: multi-select mode — rows toggle the check instead of
         // opening the chat. Defined once here so the select bar, the main
         // loop, and the archive loop all see it.
@@ -265,7 +278,7 @@ impl OxiApp {
                 // kit Phase 9: skeleton rows while the first chat batch is
                 // still loading.
                 for i in 0..4 {
-                    body = body.child(chat_list_skeleton_row(i, m));
+                    body = body.child(chat_list_skeleton_row(i, &m));
                 }
             } else if !(filter == ChatListFilter::Unread && !archived.is_empty()) {
                 empty_state = Some(self.chat_list_empty(filter, folder, cx));
@@ -282,10 +295,10 @@ impl OxiApp {
                 self.session().map_or(self.appearance.preview_lines, |s| {
                     s.chat_row_lines(chat.id, self.appearance.preview_lines)
                 }),
-                m,
+                &m,
             )
         };
-        let default_height = chat_row_height(false, self.appearance.preview_lines, m);
+        let default_height = chat_row_height(false, self.appearance.preview_lines, &m);
         let mut items: Vec<ChatListItem> = Vec::with_capacity(chats.len() + 2);
         // tdesktop: "Archived chats" is a pinned-top entry of the
         // unfiltered main list, a full row or (with `archiveCollapsed`) a

@@ -31,7 +31,6 @@ use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use oxi::connect::{ChatSearchQueryOutcome, SEARCH_DEBOUNCE, SearchQueryOutcome};
-use oxi::density::DensityMetrics;
 use oxi::diagnostics::{DiagnosticSink, MemorySink};
 use oxi::ids::{ChatId, MessageId};
 use oxi::lang::{keys, tr};
@@ -42,6 +41,7 @@ use oxi::search_tabs::SearchTab;
 use oxi::state::{
     ChatSearchJump, FromPicker, RequestPurpose, SearchConfirm, SearchStateView, Session,
 };
+use oxi::style::Shape;
 use oxi::telegram::client::copy_and_parse;
 use oxi::telegram::envelope::MessageSender;
 use std::sync::Arc;
@@ -68,7 +68,7 @@ pub(super) fn search_result_row(
     shape: super::chat_row::PhotoShape,
     saved: bool,
     corners: Pixels,
-    m: &DensityMetrics,
+    m: &Shape,
     cx: &mut Context<OxiApp>,
     on_pick: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
 ) -> gpui_kit::Stateful<Div> {
@@ -94,9 +94,9 @@ pub(super) fn search_result_row(
         .id(id)
         .flex()
         .items_center()
-        .gap(px(m.row_gap))
-        .px(px(m.row_inset))
-        .py(px(m.search_inset_y))
+        .gap(px(m.chat_row_gap))
+        .px(px(m.chat_row_side_padding))
+        .py(px(m.search_result_vertical_padding))
         .rounded(corners)
         .role(gpui_kit::Role::Button)
         .aria_label(format!("{title} · {preview}"))
@@ -105,9 +105,14 @@ pub(super) fn search_result_row(
         .pressable(cx.theme())
         .on_click(cx.listener(move |this, _, window, cx| on_pick(this, window, cx)))
         .child(if saved {
-            super::chat_row::saved_messages_avatar(m.search_photo)
+            super::chat_row::saved_messages_avatar(m.search_result_photo)
         } else {
-            super::chat_row::shaped_chat_avatar(&title, photo.as_deref(), m.search_photo, shape)
+            super::chat_row::shaped_chat_avatar(
+                &title,
+                photo.as_deref(),
+                m.search_result_photo,
+                shape,
+            )
         })
         .child(
             super::chat_row::row_text_lines(m)
@@ -965,9 +970,7 @@ impl OxiApp {
             .label(label.to_string())
             .ghost()
             .xsmall()
-            .rounded(crate::ui::chrome::bars::action_rounding(
-                self.chrome_metrics(),
-            ))
+            .rounded(crate::ui::chrome::bars::action_rounding(&self.shape()))
             .selected(selected)
             .toggled(selected)
             .on_click(cx.listener(move |this, _, window, cx| on_click(this, window, cx)))

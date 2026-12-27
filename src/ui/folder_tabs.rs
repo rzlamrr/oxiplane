@@ -576,9 +576,8 @@ impl OxiApp {
             false => fades,
         };
         let weak = cx.weak_entity();
-        let use_layered_underline =
-            !super::chrome::list_parts::folder_tabs_pill(self.chrome_metrics())
-                && super::anim_layer::current().is_some();
+        let use_layered_underline = !super::chrome::list_parts::folder_tabs_pill(&self.shape())
+            && super::anim_layer::current().is_some();
         self.folders.rail_indicator.reset();
         if !use_layered_underline {
             self.folders.tabs_underline.reset();
@@ -634,9 +633,9 @@ impl OxiApp {
             .child(
                 div()
                     .flex_none()
-                    .mr(px(-self.density().sidebar_inset_x))
+                    .mr(px(-self.shape().sidebar_side_padding))
                     .child(folder_manage_button(
-                        px(STRIP_CELL_WIDTH + self.density().sidebar_inset_x),
+                        px(STRIP_CELL_WIDTH + self.shape().sidebar_side_padding),
                         px(STRIP_CELL_HEIGHT),
                         weak,
                     )),
@@ -663,7 +662,7 @@ impl OxiApp {
         // The selected tab sits on a solid accent pill in Floating unless
         // the pill is glass (the kit draws a pill with the lit row's
         // `Highlight` glass).
-        let accent_pill = super::chrome::list_parts::folder_tabs_pill(self.chrome_metrics())
+        let accent_pill = super::chrome::list_parts::folder_tabs_pill(&self.shape())
             && !super::glass::draws(super::glass::GlassRole::Highlight, cx);
         let tab_count = slots.len();
         let tabs: Vec<Tab> = slots
@@ -684,7 +683,7 @@ impl OxiApp {
             .children(tabs)
             .selected_index(selected);
         let underline = self.folders.tabs_underline.clone();
-        super::chrome::list_parts::folder_tabs(bar, self.chrome_metrics())
+        super::chrome::list_parts::folder_tabs(bar, &self.shape())
             .with_size(self.control_size())
             .max_width(px(140.))
             .track_scroll(scroll)

@@ -82,7 +82,7 @@ pub(super) fn sponsored_message_row(
     revealed: &crate::ui::message_text::revealed::Revealed,
     // Settings → Appearance: font size + bubble/plain style.
     look: BubbleLook,
-    metrics: &oxi::layout_style::ChromeMetrics,
+    metrics: &oxi::style::Shape,
     can_preview: bool,
     cx: &mut Context<OxiApp>,
 ) -> AnyElement {
@@ -441,7 +441,7 @@ impl OxiApp {
                 &media_roots,
                 &self.message_ui.revealed,
                 look,
-                self.chrome_metrics(),
+                &self.shape(),
                 can_preview,
                 cx,
             );

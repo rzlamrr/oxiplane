@@ -227,7 +227,7 @@ impl OxiApp {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let roots = self.media_display_roots();
-        let metrics = self.chrome_metrics();
+        let metrics = self.shape();
         let file_id = sticker.file_id;
         let emoji = sticker.emoji.clone();
         let display_id = sticker.display_file_id();
@@ -252,15 +252,15 @@ impl OxiApp {
                 .w(px(72.))
                 .h(px(72.))
                 .aspect_ratio(px(72.) / px(72.))
-                .map(|this| crate::ui::chrome::dropdown::sticker_tile(this, metrics))
+                .map(|this| crate::ui::chrome::dropdown::sticker_tile(this, &metrics))
                 .object_fit(ObjectFit::Contain)
                 .with_fallback({
-                    let label = label.clone();
+                    let (label, metrics) = (label.clone(), metrics.clone());
                     move || {
                         div()
                             .w(px(72.))
                             .h(px(72.))
-                            .map(|this| crate::ui::chrome::dropdown::sticker_tile(this, metrics))
+                            .map(|this| crate::ui::chrome::dropdown::sticker_tile(this, &metrics))
                             .bg(fill_muted())
                             .flex()
                             .items_center()
@@ -275,7 +275,7 @@ impl OxiApp {
                 .id(SharedString::from(cell_id))
                 .w(px(72.))
                 .h(px(72.))
-                .map(|this| crate::ui::chrome::dropdown::sticker_tile(this, metrics))
+                .map(|this| crate::ui::chrome::dropdown::sticker_tile(this, &metrics))
                 .bg(bg_subtle())
                 .border_1()
                 .border_color(text_muted())
@@ -297,7 +297,7 @@ impl OxiApp {
             .relative()
             .w(px(72.))
             .h(px(72.))
-            .map(|this| crate::ui::chrome::dropdown::sticker_tile(this, metrics))
+            .map(|this| crate::ui::chrome::dropdown::sticker_tile(this, &metrics))
             .pressable(cx.theme())
             .role(gpui_kit::Role::Button)
             .aria_label(tr_with(

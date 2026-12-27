@@ -15,6 +15,7 @@ use gpui_kit::{AppContext, Bounds, Entity, Pixels, TestAppContext, VisualTestCon
 use oxi::density::Density;
 use oxi::ids::ChatId;
 use oxi::settings_catalog::Page;
+use oxi::style::classic;
 
 fn new_app(cx: &mut TestAppContext, height: f32) -> (Entity<OxiApp>, VisualTestContext) {
     // Saved to a scratch root, never the installed app's settings.
@@ -86,7 +87,7 @@ fn the_compact_switch_saves_the_density_and_the_app_follows_it(cx: &mut TestAppC
     assert_eq!(standard_row, declared(&app, vcx, 11));
     assert_eq!(
         bounds(vcx, "title-bar").size.height,
-        px(oxi::density::STANDARD.title_bar)
+        px(classic(Density::Standard).title_bar_height)
     );
 
     app.update(vcx, |app, cx| app.open_settings(Some(Page::Appearance), cx));
@@ -97,12 +98,15 @@ fn the_compact_switch_saves_the_density_and_the_app_follows_it(cx: &mut TestAppC
     // Saved, and the kit draws the title bar (and keeps its overlays clear
     // of it) at the compact height.
     assert_eq!(OxiApp::load_appearance().density, Density::Compact);
-    let compact = oxi::density::COMPACT;
+    let compact = classic(Density::Compact);
     assert_eq!(
         vcx.update(|_, cx| cx.theme().title_bar_height),
-        px(compact.title_bar)
+        px(compact.title_bar_height)
     );
-    assert_eq!(bounds(vcx, "title-bar").size.height, px(compact.title_bar));
+    assert_eq!(
+        bounds(vcx, "title-bar").size.height,
+        px(compact.title_bar_height)
+    );
 
     vcx.simulate_keystrokes("escape");
     frames(vcx);
@@ -121,7 +125,7 @@ fn the_compact_switch_saves_the_density_and_the_app_follows_it(cx: &mut TestAppC
     assert_eq!(bounds(vcx, chat_row(11)).size.height, standard_row);
     assert_eq!(
         bounds(vcx, "title-bar").size.height,
-        px(oxi::density::STANDARD.title_bar)
+        px(classic(Density::Standard).title_bar_height)
     );
 }
 
@@ -233,13 +237,13 @@ fn the_menu_button_heads_the_folders_beside_the_search_field(cx: &mut TestAppCon
     let vcx = &mut vcx;
     for density in [Density::Standard, Density::Compact] {
         set_density(&app, vcx, density);
-        let m = density.metrics();
+        let m = classic(density);
         let menu = bounds(vcx, "main-menu");
         let search = bounds(vcx, "sidebar-search");
         // The whole corner of the rail takes the pointer.
         let rail = app.read_with(vcx, |app, _| app.folder_rail_width());
         assert_eq!(menu.size.width, px(rail), "{density:?}");
-        assert_eq!(menu.top(), search.top() - px(m.sidebar_inset_y));
+        assert_eq!(menu.top(), search.top() - px(m.sidebar_vertical_padding));
         assert_eq!(menu.bottom(), search.bottom() + px(m.sidebar_gap));
         assert!(menu.right() < search.left(), "{density:?}: in the rail");
     }
@@ -253,7 +257,7 @@ fn the_menu_button_heads_the_folders_beside_the_search_field(cx: &mut TestAppCon
     frames(vcx);
     let (menu, search) = (bounds(vcx, "main-menu"), bounds(vcx, "sidebar-search"));
     let list = app.read_with(vcx, |app, _| app.chat_list.scroll.bounds());
-    let inset = px(Density::Standard.metrics().sidebar_inset_x);
+    let inset = px(classic(Density::Standard).sidebar_side_padding);
     assert_eq!(menu.left(), list.left() - inset, "from the pane's edge");
     assert!(menu.right() <= search.left());
 }

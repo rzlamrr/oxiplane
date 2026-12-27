@@ -4,7 +4,7 @@
 
 use super::super::app::OxiApp;
 use super::super::chrome::WallpaperSeat;
-use super::super::chrome::bars::BarLine;
+use super::super::chrome::bars::{BarLine, bar_padding};
 use super::super::chrome::frame::HistoryInsets;
 use super::super::conversation::day_separator;
 use super::super::conversation::row_build::RowBuild;
@@ -72,11 +72,11 @@ impl OxiApp {
         } else {
             tr(keys::Q_CHAT_PINNED_MESSAGES).to_string()
         };
-        let m = self.density();
+        let m = self.shape();
         div()
             .id("pinned-messages-header")
-            .px(px(m.header_inset_x))
-            .py(px(m.header_inset_y))
+            .px(px(m.header_side_padding))
+            .py(px(m.header_vertical_padding))
             .map(|this| self.header_frame(this, cx))
             .flex()
             .items_center()
@@ -87,10 +87,10 @@ impl OxiApp {
                     .room(
                         24.,
                         [
-                            m.header_inset_y,
+                            m.header_vertical_padding,
                             m.composer_gap / 2.,
-                            m.header_inset_y,
-                            m.header_inset_x,
+                            m.header_vertical_padding,
+                            m.header_side_padding,
                         ],
                     )
                     .ghost()
@@ -159,11 +159,11 @@ impl OxiApp {
                 }),
             )
         };
-        let m = self.density();
+        let m = self.shape();
         div()
             .id("pinned-messages-footer")
-            .px(px(m.header_inset_x))
-            .py(px(m.composer_inset_y))
+            .px(px(m.header_side_padding))
+            .map(|this| bar_padding(this, m.composer_padding()))
             .map(|this| self.bar_frame(this, BarLine::Over, cx))
             .flex()
             .items_center()
@@ -432,7 +432,7 @@ impl OxiApp {
                         .unwrap_or_else(|_| div().into_any_element())
                     },
                 )
-                .with_row_style(StyleRefinement::default().pb(px(self.density().message_gap)))
+                .with_row_style(StyleRefinement::default().pb(px(self.shape().message_gap)))
                 .when(insets != HistoryInsets::ZERO, |scroller| {
                     scroller.with_list_style(
                         StyleRefinement::default()

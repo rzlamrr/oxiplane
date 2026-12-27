@@ -1,7 +1,7 @@
 //! Methods moved out of `groups.rs` to keep files under 1000 lines.
 
 use super::*;
-use crate::ui::chrome::bars::BarLine;
+use crate::ui::chrome::bars::{BarLine, bar_padding};
 use crate::ui::status_note::StatusNote;
 use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::checkbox::Checkbox;
@@ -463,10 +463,10 @@ impl OxiApp {
         }
         let status = chat.member_status();
         let muted = session.effective_muted(chat);
-        let m = self.density();
+        let m = self.shape();
         let footer = div()
             .px_3()
-            .py(px(m.composer_inset_y))
+            .map(|this| bar_padding(this, m.composer_padding()))
             .map(|this| self.bar_frame(this, BarLine::Over, cx))
             .flex()
             .items_center()
@@ -477,7 +477,7 @@ impl OxiApp {
         // (`HistoryWidget::setupDirectMessageButton`). The two sides are as
         // wide, so the action stays centred.
         let direct = session.chat_direct_messages_chat(open).map(|direct| {
-            let y = (m.channel_bar - 32.).max(0.) / 2.;
+            let y = (m.channel_bar_height - 32.).max(0.) / 2.;
             Button::new("channel-direct-messages")
                 .icon(gpui_kit::assets::IconName::MessagesSquare)
                 .room(32., [y, 8., y, 8.])
@@ -491,7 +491,7 @@ impl OxiApp {
         let bar = |action: AnyElement, right: Option<Button>| {
             let side = || div().w(px(CHANNEL_BAR_SIDE)).h_full().flex().items_center();
             div()
-                .h(px(m.channel_bar))
+                .h(px(m.channel_bar_height))
                 .map(|this| self.bar_frame(this, BarLine::Over, cx))
                 .flex()
                 .items_center()
@@ -533,9 +533,7 @@ impl OxiApp {
                         Button::new("channel-join")
                             .label(tr(keys::PROFILE_JOIN_CHANNEL))
                             .primary()
-                            .rounded(crate::ui::chrome::bars::action_rounding(
-                                self.chrome_metrics(),
-                            ))
+                            .rounded(crate::ui::chrome::bars::action_rounding(&self.shape()))
                             .w_full()
                             .max_w(px(360.))
                             .on_click(cx.listener(move |this, _, _, cx| {
@@ -567,9 +565,7 @@ impl OxiApp {
                     let add_to_chats = Button::new("channel-add-to-chats")
                         .label(tr(keys::Q_NEWSFEED_ADD_TO_CHATS))
                         .primary()
-                        .rounded(crate::ui::chrome::bars::action_rounding(
-                            self.chrome_metrics(),
-                        ))
+                        .rounded(crate::ui::chrome::bars::action_rounding(&self.shape()))
                         .w_full()
                         .max_w(px(360.))
                         .on_click(cx.listener(move |this, _, _, cx| {
@@ -596,7 +592,7 @@ impl OxiApp {
                     }));
                 let (wide, beside) = match discuss {
                     Some(discuss) if button == ChannelButton::Discuss => {
-                        let y = (m.channel_bar - 32.).max(0.) / 2.;
+                        let y = (m.channel_bar_height - 32.).max(0.) / 2.;
                         // The bell says how the channel is now, the tooltip
                         // what a click does.
                         let bell = mute

@@ -9,9 +9,9 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use oxi::density::ControlSize;
 use oxi::lang::{keys, tr};
 use oxi::state::DownloadClearScope;
+use oxi::style::ControlSize;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -42,7 +42,7 @@ impl OxiApp {
                 .downloads
                 .all_user_paused(&session.media.files);
         let control_size = self.control_size();
-        let py = if self.density().control == ControlSize::Small {
+        let py = if self.shape().controls == ControlSize::Small {
             px(6.)
         } else {
             px(8.)

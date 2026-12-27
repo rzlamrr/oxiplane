@@ -11,7 +11,8 @@ use crate::ui::app::OxiApp;
 use gpui_kit::component::theme::{ActiveTheme, Theme};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use oxi::layout_style::{ChromeMetrics, Look};
+use oxi::layout_style::Look;
+use oxi::style::{ControlSize, Shape};
 
 /// Where Classic draws a bar's hairline: under it (a bar over the history)
 /// or over it (a bar under the history).
@@ -33,12 +34,25 @@ const PINNED_CARD_FOOT: f32 = 4.;
 /// The pinned bar's leading padding, which its message takes.
 pub(in crate::ui) const PINNED_INSET_X: f32 = 12.;
 
+/// The space above and below what a bar holds.
+pub(in crate::ui) fn bar_padding<E: Styled>(this: E, (above, below): (f32, f32)) -> E {
+    this.pt(px(above)).pb(px(below))
+}
+
+/// The search field in the newsfeed's compact bar, a kit input.
+fn compact_bar_field(controls: ControlSize) -> f32 {
+    match controls {
+        ControlSize::Medium => 40.,
+        ControlSize::Small => 24.,
+    }
+}
+
 /// How far a tinted bar sits in from its card's edge.
 const TINT_INSET: f32 = 6.;
 
-fn tile<E: Styled>(this: E, metrics: &ChromeMetrics, theme: &Theme) -> E {
+fn tile<E: Styled>(this: E, shape: &Shape, theme: &Theme) -> E {
     this.m(px(TINT_INSET))
-        .rounded((card_in(metrics, theme) - px(TINT_INSET)).max(px(0.)))
+        .rounded((card_in(shape, theme) - px(TINT_INSET)).max(px(0.)))
 }
 
 /// The hairline between two rows of a card, inset by the card's padding.
@@ -64,20 +78,20 @@ impl OxiApp {
     /// or a rounded tile inset in its card, concentric with the card's
     /// corners, so its colour never reaches past the card's round ends.
     pub(in crate::ui) fn tinted_bar_frame<E: Styled>(&self, this: E, at: BarLine, cx: &App) -> E {
-        let metrics = self.chrome_metrics();
-        match metrics.look {
+        let shape = self.shape();
+        match shape.at.look {
             Look::Lines => line(this, at, cx.theme()),
-            Look::Cards => tile(this, metrics, cx.theme()),
+            Look::Cards => tile(this, &shape, cx.theme()),
         }
     }
 
     /// A coloured bar with no line in Classic (the call bars): as it is,
     /// or the rounded tile in its card.
     pub(in crate::ui) fn tinted_tile_frame<E: Styled>(&self, this: E, cx: &App) -> E {
-        let metrics = self.chrome_metrics();
-        match metrics.look {
+        let shape = self.shape();
+        match shape.at.look {
             Look::Lines => this,
-            Look::Cards => tile(this, metrics, cx.theme()),
+            Look::Cards => tile(this, &shape, cx.theme()),
         }
     }
 
@@ -93,7 +107,7 @@ impl OxiApp {
         match self.look() {
             Look::Lines => line(this, at, cx.theme()),
             Look::Cards => {
-                let inset = px(self.density().header_inset_x);
+                let inset = px(self.shape().header_side_padding);
                 this.relative().child(
                     card_divider(inset, cx.theme())
                         .absolute()
@@ -109,11 +123,11 @@ impl OxiApp {
     /// starts where the card's hairline does, and it keeps clear of the
     /// card's round lower corners. As it is in Classic.
     pub(in crate::ui) fn pinned_bar_frame<E: Styled>(&self, this: E) -> E {
-        let m = self.density();
+        let m = self.shape();
         match self.look() {
             Look::Lines => this,
             Look::Cards => this
-                .pl(px(m.header_inset_x - PINNED_INSET_X))
+                .pl(px(m.header_side_padding - PINNED_INSET_X))
                 .pb(px(PINNED_CARD_FOOT)),
         }
     }
@@ -122,7 +136,7 @@ impl OxiApp {
     /// glass. Classic has none, so it returns `this`.
     pub(in crate::ui) fn stack_card<E: Styled + FluentBuilder>(&self, this: E, cx: &App) -> E {
         let chrome = self.chrome();
-        match chrome.metrics.look {
+        match chrome.shape.at.look {
             Look::Lines => this,
             Look::Cards => pill(this, &chrome, cx.theme(), self.card_glass(cx).as_ref()),
         }
@@ -146,7 +160,7 @@ impl OxiApp {
     ) -> AnyElement {
         let theme = cx.theme();
         let chrome = self.chrome();
-        let m = self.density();
+        let m = self.shape();
         let has_glass = self.card_glass(cx).is_some();
         let pane_bg = if has_glass {
             transparent_black()
@@ -154,7 +168,7 @@ impl OxiApp {
             theme.background
         };
 
-        match chrome.metrics.look {
+        match chrome.shape.at.look {
             Look::Lines => div()
                 .id(pane_id)
                 .debug_selector(move || pane_id.into())
@@ -170,16 +184,20 @@ impl OxiApp {
                 .child(scroll_body(px(0.)))
                 .into_any_element(),
             Look::Cards => {
-                let gutter = chrome.metrics.gutter;
-                let bar_gap = chrome.metrics.bar_gap;
-                let header_h = m.icon_button + 2. * m.header_inset_y;
+                let gutter = chrome.shape.card_margin;
+                let bar_gap = chrome.shape.card_gap;
+                let header_h = m.controls.icon_button() + 2. * m.header_vertical_padding;
                 let compact_h = if compact_bar.is_some() {
-                    m.search_field + m.icon_button + 2. * m.header_inset_y + m.sidebar_gap + 16.
+                    compact_bar_field(m.controls)
+                        + m.controls.icon_button()
+                        + 2. * m.header_vertical_padding
+                        + m.sidebar_gap
+                        + 16.
                 } else {
                     0.
                 };
                 let top_inset = px(gutter + header_h + compact_h + bar_gap + 6.);
-                let inset = px(m.header_inset_x);
+                let inset = px(m.header_side_padding);
                 let mut card = div()
                     .id(floating_header_id)
                     .debug_selector(move || floating_header_id.into())
@@ -221,11 +239,9 @@ impl OxiApp {
 /// The corners of the one wide button that takes the composer's place
 /// (Join Channel, Start, Unblock): the kit's, or a pill in the composer's
 /// card, as Web K's Join and Unmute fill its pill-shaped input.
-pub(in crate::ui) fn action_rounding(
-    metrics: &ChromeMetrics,
-) -> gpui_kit::component::button::ButtonRounded {
+pub(in crate::ui) fn action_rounding(shape: &Shape) -> gpui_kit::component::button::ButtonRounded {
     use gpui_kit::component::button::ButtonRounded;
-    match metrics.look {
+    match shape.at.look {
         Look::Lines => ButtonRounded::Medium,
         Look::Cards => ButtonRounded::Size(px(PILL)),
     }
@@ -233,8 +249,8 @@ pub(in crate::ui) fn action_rounding(
 
 /// How far an outer button's fill stays from a bar's edge: a card's round
 /// corner would cut it.
-pub(in crate::ui) fn corner_inset(metrics: &ChromeMetrics) -> f32 {
-    match metrics.look {
+pub(in crate::ui) fn corner_inset(shape: &Shape) -> f32 {
+    match shape.at.look {
         Look::Lines => 0.,
         Look::Cards => 4.,
     }
@@ -247,8 +263,8 @@ const PILL: f32 = 9999.;
 /// "2 messages selected"): the kit's corners, or Web K's `$border-radius`
 /// (12) in the composer's card, concentric with its rounded ends at the
 /// strip's inset.
-pub(in crate::ui) fn notice_corners<E: Styled>(this: E, metrics: &ChromeMetrics) -> E {
-    match metrics.look {
+pub(in crate::ui) fn notice_corners<E: Styled>(this: E, shape: &Shape) -> E {
+    match shape.at.look {
         Look::Lines => this.rounded_md(),
         Look::Cards => this.rounded(px(NOTICE_RADIUS)),
     }

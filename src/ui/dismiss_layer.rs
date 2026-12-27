@@ -276,7 +276,7 @@ mod tests {
                         layer.anchored(
                             point(px(100.), px(100.)),
                             panel,
-                            oxi::layout_style::CLASSIC.look,
+                            oxi::style::classic(oxi::density::Density::Standard).at.look,
                             cx,
                         )
                     } else {

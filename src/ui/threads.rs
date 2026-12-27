@@ -12,7 +12,6 @@ use crate::ui::chrome::bars::BarLine;
 use crate::ui::history_state::ScrollAim;
 use crate::ui::recording_leave::MoveTo;
 use crate::ui::status_note::StatusNote;
-use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;

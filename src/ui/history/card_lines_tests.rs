@@ -33,7 +33,7 @@ fn paragraph() -> String {
 
 fn preview(title: &str, description: &str, large: bool) -> MessageContent {
     let mut text = TextContent::plain("watch this");
-    text.link_preview = Some(LinkPreview {
+    text.link_preview = Some(Box::new(LinkPreview {
         url: "https://example.org/a".into(),
         display_url: "example.org/a".into(),
         site_name: "Example".into(),
@@ -61,7 +61,7 @@ fn preview(title: &str, description: &str, large: bool) -> MessageContent {
         }),
         kind: LinkPreviewKind::Plain,
         view_button: None,
-    });
+    }));
     MessageContent::Text(text)
 }
 

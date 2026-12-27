@@ -166,7 +166,7 @@ impl OxiApp {
                                 Textarea::new(&self.chat_list.global.contacts_search)
                                     .aria_label(tr(keys::Q_CHATLIST_SEARCH_CONTACTS))
                                     .with_size(self.control_size())
-                                    .h(px(self.row_density().search_field))
+                                    .h(px(self.shape().search_height))
                                     .center_line(true),
                                 cx.theme(),
                             )),

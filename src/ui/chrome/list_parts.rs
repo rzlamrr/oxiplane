@@ -6,7 +6,8 @@ use gpui_kit::component::input::Input;
 use gpui_kit::component::tab::TabBar;
 use gpui_kit::component::theme::Theme;
 use gpui_kit::{Styled, px, transparent_black};
-use oxi::layout_style::{ChromeMetrics, Look};
+use oxi::layout_style::Look;
+use oxi::style::Shape;
 
 /// The height of the search field over a picker (emoji, stickers, GIFs).
 pub(in crate::ui) const PICKER_SEARCH: f32 = 36.;
@@ -27,8 +28,8 @@ pub(in crate::ui) fn search_input(input: Input, height: f32, theme: &Theme) -> I
 
 /// The folder tabs' indicator: Classic's underline, or a pill that slides
 /// between tabs (the kit's Pill variant), glass when glass effects are on.
-pub(in crate::ui) fn folder_tabs(bar: TabBar, metrics: &ChromeMetrics) -> TabBar {
-    match folder_tabs_pill(metrics) {
+pub(in crate::ui) fn folder_tabs(bar: TabBar, shape: &Shape) -> TabBar {
+    match folder_tabs_pill(shape) {
         false => bar.underline(),
         true => bar.pill().glass_selection(),
     }
@@ -37,16 +38,16 @@ pub(in crate::ui) fn folder_tabs(bar: TabBar, metrics: &ChromeMetrics) -> TabBar
 /// A segmented `TabBar`: Classic's rounded rectangle, or a capsule like
 /// Floating's folder pills. The kit keeps its selected pill concentric with
 /// either.
-pub(in crate::ui) fn segmented_tabs(bar: TabBar, metrics: &ChromeMetrics, theme: &Theme) -> TabBar {
-    match metrics.look {
+pub(in crate::ui) fn segmented_tabs(bar: TabBar, shape: &Shape, theme: &Theme) -> TabBar {
+    match shape.at.look {
         Look::Lines => bar,
         Look::Cards => bar.bar_radius(theme.radius_full()),
     }
 }
 
 /// Whether the folder tabs' selection is a pill.
-pub(in crate::ui) fn folder_tabs_pill(metrics: &ChromeMetrics) -> bool {
-    match metrics.look {
+pub(in crate::ui) fn folder_tabs_pill(shape: &Shape) -> bool {
+    match shape.at.look {
         Look::Lines => false,
         Look::Cards => true,
     }

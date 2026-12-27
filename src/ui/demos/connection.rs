@@ -41,10 +41,8 @@ impl OxiApp {
             "settings" => self.open_settings(None, cx),
             // Set, not toggled: nothing is saved.
             "no-list" => {
-                self.frame.sidebar = crate::ui::sidebar_reveal::SidebarReveal::new(
-                    true,
-                    oxi::clock::Instant::now(),
-                );
+                self.frame.sidebar =
+                    crate::ui::sidebar_reveal::SidebarReveal::new(true, oxi::clock::Instant::now());
             }
             _ => {}
         }

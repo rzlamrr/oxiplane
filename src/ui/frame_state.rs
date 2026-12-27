@@ -208,10 +208,8 @@ impl FrameUi {
                 state.sidebar_width
             }),
         );
-        self.forum_width = px(
-            stored.map_or(oxi::settings::DEFAULT_FORUM_WIDTH, |state| {
-                state.forum_width
-            }),
-        );
+        self.forum_width = px(stored.map_or(oxi::settings::DEFAULT_FORUM_WIDTH, |state| {
+            state.forum_width
+        }));
     }
 }

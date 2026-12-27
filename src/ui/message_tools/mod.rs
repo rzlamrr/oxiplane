@@ -277,14 +277,14 @@ impl OxiApp {
             .gap_2()
             .px_3()
             .py_2()
-            .map(|this| super::chrome::bars::notice_corners(this, self.chrome_metrics()))
+            .map(|this| super::chrome::bars::notice_corners(this, &self.shape()))
             .border_1()
             .border_color(cx.theme().border)
             .bg(cx.theme().secondary)
             .child(div().text_sm().truncate().child(label))
             .child(
                 Button::new("resend-cancel")
-                    .rounded(super::chrome::bars::action_rounding(self.chrome_metrics()))
+                    .rounded(super::chrome::bars::action_rounding(&self.shape()))
                     .label(tr(keys::CANCEL))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if let Some(live) = this.live.as_mut() {

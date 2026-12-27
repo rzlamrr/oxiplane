@@ -31,10 +31,7 @@ use std::rc::Rc;
 
 impl OxiApp {
     /// The user cancelled the Stars confirmation that held `request`.
-    pub(in crate::ui) fn paid_send_cancelled(
-        &self,
-        request: Option<oxi::ids::RequestId>,
-    ) -> bool {
+    pub(in crate::ui) fn paid_send_cancelled(&self, request: Option<oxi::ids::RequestId>) -> bool {
         request
             .zip(self.live.as_ref())
             .is_some_and(|(request, live)| {

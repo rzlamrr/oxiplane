@@ -605,7 +605,7 @@ impl OxiApp {
         }
         let shown = 1. - motion.open;
         // The column's gap under the strip folds with it.
-        let gap = px(self.density().sidebar_gap);
+        let gap = px(self.shape().sidebar_gap);
         Some(
             div()
                 .flex()
@@ -652,7 +652,7 @@ impl OxiApp {
                         Textarea::new(&self.search_ui.input)
                             .aria_label(tr(keys::Q_CHAT_SEARCH))
                             .with_size(self.control_size())
-                            .h(px(self.row_density().search_field))
+                            .h(px(self.shape().search_height))
                             .center_line(true)
                             .focus_shown(motion.focus),
                         cx.theme(),

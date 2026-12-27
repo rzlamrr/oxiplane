@@ -138,19 +138,19 @@ impl OxiApp {
     /// The cells of the message box's row: up to the rows above it, down to
     /// the box's edge, and side by side.
     pub(super) fn composer_cell(&self) -> ComposerCell {
-        let m = self.density();
-        let corner = crate::ui::chrome::bars::corner_inset(self.chrome_metrics());
+        let m = self.shape();
+        let corner = crate::ui::chrome::bars::corner_inset(&self.shape());
         ComposerCell {
             edge: 32.,
             lead: m.composer_gap / 2.,
             trail: m.composer_gap / 2.,
             end: COMPOSER_INSET_X - corner,
-            up: m.composer_inset_y.min(8.),
+            up: m.composer_padding().0.min(8.),
             // The rich editor's bar stands under the row.
             down: if self.chat_ui.rich.editor_open() {
                 0.
             } else {
-                (m.composer_inset_y - corner).max(0.)
+                (m.composer_padding().0 - corner).max(0.)
             },
         }
     }
@@ -158,10 +158,10 @@ impl OxiApp {
     /// The search field's line, from the column's top edge to what is under
     /// the line: `(above, field, below)`.
     pub(super) fn search_line(&self) -> (f32, f32, f32) {
-        let m = self.density();
+        let m = self.shape();
         (
-            m.sidebar_inset_y,
-            self.row_density().search_field,
+            m.sidebar_vertical_padding,
+            self.shape().search_height,
             m.sidebar_gap,
         )
     }
@@ -170,7 +170,7 @@ impl OxiApp {
     /// line's last button takes. None while other buttons follow the line.
     pub(super) fn search_line_edge(&self, cx: &mut Context<Self>) -> f32 {
         if self.folder_rail_active() || self.header_status_buttons(cx).is_empty() {
-            self.density().sidebar_inset_x
+            self.shape().sidebar_side_padding
         } else {
             0.
         }

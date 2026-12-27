@@ -254,7 +254,7 @@ pub(crate) struct FrameTitleBar {
     on_close_window: Option<Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>>,
     /// Overrides [`use_native`] (tests draw both frames on any platform).
     native: Option<bool>,
-    /// The window's strip (`ChromeMetrics::title`).
+    /// The window's strip: a line's or a card's.
     strip: Look,
 }
 
@@ -266,7 +266,7 @@ impl FrameTitleBar {
             children: SmallVec::new(),
             on_close_window: None,
             native: None,
-            strip: oxi::layout_style::CLASSIC.look,
+            strip: oxi::style::classic(oxi::density::Density::Standard).at.look,
         }
     }
 

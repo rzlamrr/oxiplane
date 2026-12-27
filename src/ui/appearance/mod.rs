@@ -62,6 +62,16 @@ const WALLPAPER_PRESETS: &[(u32, Key)] = &[
     (0x141414, keys::Q_LEFTOVERS_WALLPAPER_NEAR_BLACK),
 ];
 
+/// Where a change of the appearance comes from.
+#[derive(Clone, Copy)]
+enum AppearanceSource {
+    /// A person chose it: it is saved.
+    Setting,
+    /// The style file was read. Nothing is saved: the settings on disk may be
+    /// damaged and the ones in memory the defaults that stand in for them.
+    StyleFile,
+}
+
 impl OxiApp {
     /// Closing the window keeps Oxiplane running in the tray.
     pub(crate) fn run_in_background(&self) -> bool {
@@ -116,7 +126,8 @@ impl OxiApp {
 
     /// Load persisted prefs (defaults when the file is missing/corrupt).
     pub(crate) fn load_appearance() -> AppearancePrefs {
-        let prefs = load_appearance_prefs(&Self::appearance_paths());
+        let mut prefs = load_appearance_prefs(&Self::appearance_paths());
+        prefs.style = style_file::early_style();
         oxi::tray::monochrome::set_monochrome(prefs.tray_icon_monochrome);
         prefs
     }
@@ -136,6 +147,7 @@ impl OxiApp {
     /// reverted by the schedule.
     pub(crate) fn apply_appearance(&mut self, cx: &mut Context<Self>) {
         self.sync_night_clock(cx);
+        self.sync_style_file(cx);
         self.apply_title_bar_height(cx);
         let hc = self.appearance.theme == ThemeChoice::HighContrast;
         // The day or night theme (tdesktop keeps one of each and switches
@@ -297,6 +309,17 @@ impl OxiApp {
         cx: &mut Context<Self>,
         f: impl FnOnce(&mut AppearancePrefs),
     ) {
+        self.change_appearance(AppearanceSource::Setting, cx, f);
+    }
+
+    /// The step behind [`Self::set_appearance`], for changes that are no
+    /// setting too.
+    fn change_appearance(
+        &mut self,
+        source: AppearanceSource,
+        cx: &mut Context<Self>,
+        f: impl FnOnce(&mut AppearancePrefs),
+    ) {
         let rows = density::RowLayout::of(&self.appearance);
         let icons = (
             self.appearance.app_icon,
@@ -324,7 +347,12 @@ impl OxiApp {
             self.close_hidden_menu_bar(cx);
         }
         self.appearance.font_size_px = clamp_font_size(self.appearance.font_size_px);
-        save_appearance_prefs(&Self::appearance_paths(), &self.appearance);
+        match source {
+            AppearanceSource::Setting => {
+                save_appearance_prefs(&Self::appearance_paths(), &self.appearance);
+            }
+            AppearanceSource::StyleFile => {}
+        }
         self.apply_appearance(cx);
         if density::RowLayout::of(&self.appearance) != rows {
             self.appearance_layout_changed(cx);
@@ -852,7 +880,9 @@ pub(in crate::ui) use test_prefs::own_appearance_prefs;
 mod new_accent_picker;
 pub(in crate::ui) use new_accent_picker::{AccentSelect, LinkHandlerRecheck};
 mod send_to_menu_section;
+mod style_file;
 pub(in crate::ui) use send_to_menu_section::SendToMenu;
+pub(in crate::ui) use style_file::StyleFileWatch;
 mod telegram_wallpapers;
 
 #[cfg(test)]

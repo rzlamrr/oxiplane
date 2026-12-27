@@ -69,11 +69,19 @@ fn a_forum_row_is_three_lines_and_a_plain_row_keeps_its_height(cx: &mut TestAppC
     let vcx = &mut vcx;
     let forum = shown(vcx, ("chat-row", 71));
     let plain = shown(vcx, ("chat-row", 11));
-    let line = oxi::chatlist_style::chat_row_height_px(false, 3, &oxi::density::STANDARD);
+    let line = oxi::chatlist_style::chat_row_height_px(
+        false,
+        3,
+        oxi::style::classic(oxi::density::Density::Standard),
+    );
     assert_eq!(f32::from(forum.size.height), line);
     assert_eq!(
         f32::from(plain.size.height),
-        oxi::chatlist_style::chat_row_height_px(false, 2, &oxi::density::STANDARD)
+        oxi::chatlist_style::chat_row_height_px(
+            false,
+            2,
+            oxi::style::classic(oxi::density::Density::Standard,)
+        )
     );
     // The topics line sits between the name and the message line.
     let titles = shown(vcx, ("forum-titles", 71));

@@ -219,8 +219,8 @@ impl OxiApp {
         }
 
         let mut right_side = div().flex().items_center().gap_1p5().flex_none();
-        let m = self.density();
-        let thumb_side = px((m.avatar + 12.).clamp(44., 56.));
+        let m = self.shape();
+        let thumb_side = px((m.chat_row_photo + 12.).clamp(44., 56.));
         if let Some(preview) = first_media {
             let file_type = preview.file_type;
             let thumb_selector = format!("newsfeed-collapsed-thumb-{}", message_id.0);
@@ -250,10 +250,10 @@ impl OxiApp {
         right_side = right_side.child(self.build_post_menu_button(meta, recommendation, true, cx));
 
         let row_selector = format!("newsfeed-collapsed-row-{}", message_id.0);
-        let pad_x = px(m.row_inset.max(10.));
+        let pad_x = px(m.chat_row_side_padding.max(10.));
         let pad_y = px(lerp(
-            (m.row_inset * 0.75).max(8.),
-            m.row_inset.max(10.),
+            (m.chat_row_side_padding * 0.75).max(8.),
+            m.chat_row_side_padding.max(10.),
             expansion,
         ));
         let card_bg = if self.card_glass(cx).is_some() {
@@ -268,7 +268,7 @@ impl OxiApp {
             .flex()
             .items_start()
             .justify_between()
-            .gap(px(m.row_gap.max(8.)))
+            .gap(px(m.chat_row_gap.max(8.)))
             .px(pad_x)
             .py(pad_y)
             .rounded_lg()
@@ -605,11 +605,11 @@ impl OxiApp {
             );
 
         let card_selector = format!("newsfeed-expanded-card-{}", message_id.0);
-        let m = self.density();
-        let pad_x = px(m.row_inset.max(10.));
+        let m = self.shape();
+        let pad_x = px(m.chat_row_side_padding.max(10.));
         let pad_y = px(lerp(
-            (m.row_inset * 0.75).max(8.),
-            m.row_inset.max(10.),
+            (m.chat_row_side_padding * 0.75).max(8.),
+            m.chat_row_side_padding.max(10.),
             expansion,
         ));
         let card_bg = if self.card_glass(cx).is_some() {
@@ -623,7 +623,7 @@ impl OxiApp {
             .test_support()
             .flex()
             .flex_col()
-            .gap(px(m.row_gap.max(8.)))
+            .gap(px(m.chat_row_gap.max(8.)))
             .px(pad_x)
             .py(pad_y)
             .rounded_lg()

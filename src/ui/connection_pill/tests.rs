@@ -30,8 +30,8 @@ fn open(
     let slot_in = slot.clone();
     let handle = cx.open_window(size(px(width), px(height)), move |window, cx| {
         window.set_test_snapshots_supported(true);
-        let view = cx
-            .new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
+        let view =
+            cx.new(|cx| OxiApp::new_with_demo(window, cx, None, Some(ScreenshotDemo::named(demo))));
         *slot_in.borrow_mut() = Some(view.clone());
         let shell = cx.new(|_| OxiShell::new(view));
         Root::new(shell, window, cx)

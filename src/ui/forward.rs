@@ -299,7 +299,7 @@ impl OxiApp {
             .gap_2()
             .px_3()
             .py_2()
-            .map(|this| crate::ui::chrome::bars::notice_corners(this, self.chrome_metrics()))
+            .map(|this| crate::ui::chrome::bars::notice_corners(this, &self.shape()))
             .border_1()
             .border_color(success())
             .bg(success_bg_subtle())
@@ -315,9 +315,7 @@ impl OxiApp {
             )
             .child(
                 Button::new("dismiss-forward-success")
-                    .rounded(crate::ui::chrome::bars::action_rounding(
-                        self.chrome_metrics(),
-                    ))
+                    .rounded(crate::ui::chrome::bars::action_rounding(&self.shape()))
                     .label(tr(keys::Q_MISC_DISMISS))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.chat_ui.forward_result = None;
@@ -345,7 +343,7 @@ impl OxiApp {
             .gap_2()
             .px_3()
             .py_2()
-            .map(|this| crate::ui::chrome::bars::notice_corners(this, self.chrome_metrics()))
+            .map(|this| crate::ui::chrome::bars::notice_corners(this, &self.shape()))
             .border_1()
             .border_color(accent())
             .bg(bg_subtle())
@@ -356,9 +354,7 @@ impl OxiApp {
                     .gap_2()
                     .child(
                         Button::new("clear-forward-selection")
-                            .rounded(crate::ui::chrome::bars::action_rounding(
-                                self.chrome_metrics(),
-                            ))
+                            .rounded(crate::ui::chrome::bars::action_rounding(&self.shape()))
                             .label(tr(keys::Q_MISC_CLEAR))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.clear_forward(window, cx);
@@ -366,9 +362,7 @@ impl OxiApp {
                     )
                     .child(
                         Button::new("delete-selection")
-                            .rounded(crate::ui::chrome::bars::action_rounding(
-                                self.chrome_metrics(),
-                            ))
+                            .rounded(crate::ui::chrome::bars::action_rounding(&self.shape()))
                             .label(tr(keys::BOX_DELETE))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.confirm_delete_selection(window, cx);
@@ -377,9 +371,7 @@ impl OxiApp {
                     .when(self.selection_forwardable(draft.from_chat_id), |this| {
                         this.child(
                             Button::new("open-forward-picker")
-                                .rounded(crate::ui::chrome::bars::action_rounding(
-                                    self.chrome_metrics(),
-                                ))
+                                .rounded(crate::ui::chrome::bars::action_rounding(&self.shape()))
                                 .label(tr(keys::CONTEXT_FORWARD_MSG))
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     this.open_forward_picker(window, cx);

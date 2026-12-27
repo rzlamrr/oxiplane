@@ -135,13 +135,13 @@ impl OxiApp {
             .items_center()
             .min_w_0()
             .min_h(px(
-                self.density().icon_button + 2. * self.density().header_inset_y
+                self.shape().controls.icon_button() + 2. * self.shape().header_vertical_padding
             ))
-            .py(px(self.density().header_inset_y))
+            .py(px(self.shape().header_vertical_padding))
             .pl(px(if follows_button {
                 8.
             } else {
-                self.density().header_inset_x
+                self.shape().header_side_padding
             }))
             .pr_2()
             .child(
@@ -150,7 +150,7 @@ impl OxiApp {
                     .flex_col()
                     .min_w_0()
                     .when(adds_line, |this| this.my(px(-ADDED_LINE / 2.)))
-                    .when_some(self.density().line_height, |identity, line| {
+                    .when_some(self.shape().header_line_height, |identity, line| {
                         identity.line_height(px(line))
                     })
                     .child(title_row)

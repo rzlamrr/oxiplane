@@ -247,7 +247,7 @@ impl OxiApp {
                             .size_4()
                             .text_color(cx.theme().muted_foreground),
                     ),
-                self.row_density().search_field,
+                self.shape().search_height,
                 cx.theme(),
             )
             .into_any_element(),

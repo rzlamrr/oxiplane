@@ -103,7 +103,7 @@ impl OxiApp {
         let rail = self
             .folder_rail_active()
             .then(|| px(self.folder_rail_width()));
-        let edge = self.density().icon_button;
+        let edge = self.shape().controls.icon_button();
         let (_, field, _) = self.search_line();
         self.proxy_shield_button(cx)
             .into_iter()
@@ -144,18 +144,18 @@ impl OxiApp {
 
     /// Back from a page to the chats.
     fn list_page_back_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let m = self.density();
+        let m = self.shape();
         let (above, field, below) = self.search_line();
-        let y = (field - m.icon_button).max(0.) / 2.;
+        let y = (field - m.controls.icon_button()).max(0.) / 2.;
         // The main menu fills the gap where it leads the line.
         let left = if self.folder_rail_active() {
-            m.sidebar_inset_x
+            m.sidebar_side_padding
         } else {
             0.
         };
         Button::new("list-page-back")
             .icon(IconName::ArrowLeft)
-            .room(m.icon_button, [above + y, 4., below + y, left])
+            .room(m.controls.icon_button(), [above + y, 4., below + y, left])
             .ghost()
             .with_size(self.control_size())
             .tooltip(tr(keys::Q_SETTINGS_BACK_TO_CHATS))

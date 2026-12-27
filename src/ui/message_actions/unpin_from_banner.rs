@@ -95,7 +95,7 @@ impl OxiApp {
             drawn.shown,
             self.frame.surfaces.pinned_bar_size.height.clone(),
             // The bar's height until it was laid out once.
-            px(self.density().pinned_bar),
+            px(self.shape().pinned_bar_first_guess()),
             px(0.),
             surface_reveal::Attached::Top,
         ))
@@ -218,9 +218,10 @@ impl OxiApp {
                 let lines = (previous.title.clone(), previous.preview.clone());
                 (lines, previous.index < index)
             });
-        let m = self.density();
-        let lines_height = px(m.pinned_lines);
-        let lines = |title, preview| pinned_bar_lines_block(title, preview, m.pinned_line_height);
+        let m = self.shape();
+        let lines_height = px(m.pinned_bar_stripe);
+        let lines =
+            |title, preview| pinned_bar_lines_block(title, preview, m.pinned_bar_line_height);
         let text = match previous {
             None => lines(title, preview).into_any_element(),
             Some(((old_title, old_preview), up)) => {
@@ -269,7 +270,7 @@ impl OxiApp {
                         // The message takes the bar up to its button.
                         .pl(px(PINNED_INSET_X))
                         .pr_2()
-                        .py(px(m.pinned_inset_y))
+                        .py(px(m.pinned_bar_padding().0))
                         .role(gpui_kit::Role::Button)
                         .aria_label(tr(keys::Q_CHAT_GO_TO_PINNED_MESSAGE))
                         .tab_index(0)

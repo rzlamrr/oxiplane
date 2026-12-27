@@ -17,11 +17,12 @@ use oxi::chatlist_style::{
     ChatListRowStyle, ChatPreviewStyle, PREVIEW_LINES_DEFAULT, chat_row_height_px,
     clamp_preview_lines, clip_entities, preview_sender_name, preview_style,
 };
-use oxi::density::{COMPACT, Density, STANDARD};
+use oxi::density::Density;
 use oxi::diagnostics::{DiagnosticSink, MemorySink};
 use oxi::ids::AccountKey;
 use oxi::settings::{AccountPaths, AppearancePrefs, load_appearance_prefs, save_appearance_prefs};
 use oxi::state::Session;
+use oxi::style::{Shape, classic};
 use oxi::telegram::client::copy_and_parse;
 use oxi::telegram::envelope::MessageContent;
 use oxi::text::{TextEntity, TextEntityKind};
@@ -45,6 +46,14 @@ fn prefs_dir(name: &str) -> std::path::PathBuf {
         std::env::temp_dir().join(format!("oxi-chatlist-style-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     dir
+}
+
+fn standard() -> &'static Shape {
+    classic(Density::Standard)
+}
+
+fn compact() -> &'static Shape {
+    classic(Density::Compact)
 }
 
 #[test]
@@ -94,36 +103,15 @@ fn chat_list_style_preview_lines_clamp_on_load() {
 #[test]
 fn row_style_clamps_preview_lines() {
     assert_eq!(
-        ChatListRowStyle::new(
-            0,
-            true,
-            true,
-            Density::Standard,
-            &oxi::layout_style::CLASSIC
-        )
-        .preview_lines,
+        ChatListRowStyle::new(0, true, true, classic(Density::Standard).clone()).preview_lines,
         2
     );
     assert_eq!(
-        ChatListRowStyle::new(
-            3,
-            false,
-            false,
-            Density::Standard,
-            &oxi::layout_style::CLASSIC
-        )
-        .preview_lines,
+        ChatListRowStyle::new(3, false, false, classic(Density::Standard).clone()).preview_lines,
         3
     );
     assert_eq!(
-        ChatListRowStyle::new(
-            9,
-            true,
-            true,
-            Density::Standard,
-            &oxi::layout_style::CLASSIC
-        )
-        .preview_lines,
+        ChatListRowStyle::new(9, true, true, classic(Density::Standard).clone()).preview_lines,
         3
     );
     assert_eq!(clamp_preview_lines(0), 2);
@@ -134,7 +122,7 @@ fn row_style_clamps_preview_lines() {
 fn chat_row_height_reflects_lines_and_tags() {
     // 64px base (avatar 46 + padding), +24px with the folder-tag strip; the
     // third line adds one text_xs line (16px).
-    let m = &STANDARD;
+    let m = standard();
     assert_eq!(chat_row_height_px(false, 2, m), 64.0);
     assert_eq!(chat_row_height_px(true, 2, m), 88.0);
     assert_eq!(chat_row_height_px(false, 3, m), 80.0);
@@ -146,14 +134,14 @@ fn chat_row_height_reflects_lines_and_tags() {
 
 #[test]
 fn compact_rows_are_shorter_by_the_same_rule() {
-    let m = &COMPACT;
+    let m = compact();
     assert_eq!(chat_row_height_px(false, 2, m), 40.0);
     assert_eq!(chat_row_height_px(false, 3, m), 60.0);
     assert_eq!(chat_row_height_px(true, 2, m), 64.0);
     assert_eq!(chat_row_height_px(true, 3, m), 84.0);
     assert_eq!(chat_row_height_px(false, 9, m), 60.0);
     for (tags, lines) in [(false, 2), (true, 2), (false, 3), (true, 3)] {
-        assert!(chat_row_height_px(tags, lines, m) < chat_row_height_px(tags, lines, &STANDARD));
+        assert!(chat_row_height_px(tags, lines, m) < chat_row_height_px(tags, lines, standard()));
     }
 }
 

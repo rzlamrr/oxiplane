@@ -246,13 +246,13 @@ impl OxiApp {
     /// The main menu's button. It fills its corner of the column: the
     /// folders' column across, or from the list's edge to the search field.
     pub(super) fn main_navigation_menu(&self, cx: &mut Context<Self>) -> AnyElement {
-        let m = self.density();
+        let m = self.shape();
         let (above, field, below) = self.search_line();
         let rail = self.folder_rail_active();
         let width = if rail {
             self.folder_rail_width()
         } else {
-            m.sidebar_inset_x + m.icon_button + 4.
+            m.sidebar_side_padding + m.controls.icon_button() + 4.
         };
         let view = cx.entity().downgrade();
         let content_view = view.clone();
@@ -295,15 +295,15 @@ impl OxiApp {
             .relative()
             .flex_none()
             .when(!rail, |this| {
-                this.ml(px(-m.sidebar_inset_x))
+                this.ml(px(-m.sidebar_side_padding))
                     .mr(px(-4.))
                     .mt(px(-above))
                     .mb(px(-below))
             })
             .child(popover)
             .children(self.other_accounts_dot(
-                (width - m.icon_button) / 2.,
-                above + (field - m.icon_button) / 2.,
+                (width - m.controls.icon_button()) / 2.,
+                above + (field - m.controls.icon_button()) / 2.,
                 cx,
             ))
             .into_any_element()
@@ -365,7 +365,7 @@ impl OxiApp {
                             .with_size(self.control_size())
                             // Always focused while the menu shows: the caret says so.
                             .focus_bordered(false),
-                        self.row_density().search_field,
+                        self.shape().search_height,
                         cx.theme(),
                     )),
             )

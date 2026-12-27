@@ -1,0 +1,150 @@
+# Writing a style
+
+A style file sets the shape of Oxiplane: sizes, spacing, corners. It has no
+colors; those come from the theme, and any theme works with any style.
+
+**This is experimental.** There is no setting for it yet. Until there is one,
+names and limits may still change.
+
+## An example
+
+Save this as `mine.oxi-style`, a plain text file:
+
+```text
+format: 1;
+name: "Mine";
+base: classic;
+
+// The chat list
+chat_list.side_padding: 0;
+chat_row.height: 62;
+chat_row.photo: 46;
+chat_row.side_padding: 10;
+search.height: 35;
+
+/* The bars of a chat */
+pinned_bar.height: 49;
+composer.height: 46;
+composer.height@compact: 38;
+
+// The same height as a chat's row
+topic_row.height: chat_row.height;
+```
+
+## Start Oxiplane with it
+
+Close Oxiplane first, also in the tray. Then:
+
+Windows, in PowerShell:
+
+```text
+$env:OXI_STYLE_FILE = "$HOME\Documents\mine.oxi-style"
+& "C:\path\to\oxi.exe"
+```
+
+macOS, in Terminal:
+
+```text
+OXI_STYLE_FILE="$HOME/Documents/mine.oxi-style" /Applications/Quill.app/Contents/MacOS/quill
+```
+
+Linux, in a terminal:
+
+```text
+OXI_STYLE_FILE="$HOME/Documents/mine.oxi-style" quill
+```
+
+Use the place where Oxiplane is on your computer. Without the variable nothing
+changes. While a style file is in use, its base decides between Classic and
+Floating, not the choice in Settings.
+
+Edit the file, save it, and go back to a Oxiplane window: the change shows. If
+Oxiplane cannot use what you saved, it keeps the last style that worked.
+
+## When something does not work
+
+Oxiplane tells you which line it is about:
+
+- in the terminal you started it from. On Windows this works from PowerShell
+  and from the Command Prompt; Oxiplane's lines appear between the prompt's own.
+- in the file `style.log`, in every case. It is written only when there is
+  something to say:
+
+| System | Where |
+| --- | --- |
+| Windows | `%APPDATA%\shinycake\Oxiplane\data\logs\style.log` |
+| macOS | `~/Library/Application Support/org.shinycake.Quill/logs/style.log` |
+| Linux | `~/.local/share/quill/logs/style.log` |
+
+If you report a problem, first try without the file.
+
+## How a file is written
+
+- It begins with `format: 1;`. Then come `name`, `author` (both in quotes) and
+  `base`, if you want them. The base is `classic` or `floating`, and
+  `classic` if you leave it out.
+- Each value is `name: value;`. Everything after `//`, and everything between
+  `/*` and `*/`, is a comment.
+- What you leave out stays as it is in the base.
+- A value can be the name of another value of the same kind. It is then always
+  the same as that one. This works over at most 8 names and not in a circle.
+- `@compact` after a name gives the value for Compact mode. Without it, Compact
+  uses the smaller of your value and the base's Compact value, so it never makes
+  anything larger.
+- A value that is the same as the base's changes nothing. The base's own values
+  for Compact mode and for narrow Floating windows stay with it. For example, rows
+  in Floating are 72 high, and 64 in a narrow window. `chat_row.height: 72;` leaves
+  it so, while 71 or 73 count in a narrow window too.
+- Outside its limits, the nearest allowed value is used.
+- If something does not fit, what is around it grows: a row grows with its
+  picture and its text, a bar with what it holds.
+- Lengths are pixels at an interface scale of 100 %. On your screen they become
+  whole pixels, halves down, and never less than one unless you wrote 0.
+- A file has at most 256 KB and 4,000 values, `format`, `name`, `author` and
+  `base` included.
+
+In a Floating window 600 wide or less, Oxiplane draws one column without cards. The
+`card.` values do nothing there.
+
+## Every value
+
+<!-- values begin -->
+| Name | Takes | Classic | Floating | What it is |
+| --- | --- | --- | --- | --- |
+| `controls.size` | One of: medium, small | medium, compact small | medium, compact small | Buttons, tabs and fields of the side bar, the title bar and the message field. |
+| `title_bar.height` | A number, 24 to 48 | 34, compact 26 | 34, compact 26 | Height of every window's title bar. |
+| `sidebar.side_padding` | A number, 4 to 20 | 12, compact 8 | 12, compact 8 | Space left and right of everything in the side bar but the chats. |
+| `sidebar.vertical_padding` | A number, 0 to 24 | 12, compact 8 | 12, compact 8 | Space above and below everything in the side bar. |
+| `sidebar.gap` | A number, 0 to 24 | 8, compact 4 | 8, compact 4 | Space between the side bar's header, folder tabs, search field and list. |
+| `chat_list.side_padding` | A number, 0 to 20 | 12, compact 8 | 12, compact 8 | Space left and right of the chats' rows; at 0 they run from edge to edge. |
+| `chat_row.height` | A number, 32 to 120 | 64, compact 40 | 72, compact 40 | Height of a chat's row with two lines of text. |
+| `chat_row.extra_line` | A number, 12 to 40 | 16, compact 20 | 16, compact 20 | What each line of text past the second adds to the row. |
+| `chat_row.tags` | A number, 24 to 48 | 24 | 24 | What the strip of folder tags adds to the row. |
+| `chat_row.photo` | A number, 24 to 72 | 46, compact 32 | 54, compact 32 | The chat's picture in its row. |
+| `chat_row.side_padding` | A number, 0 to 20 | 8, compact 4 | 8, compact 4 | Space left and right inside a row. |
+| `chat_row.gap` | A number, 4 to 20 | 12, compact 8 | 12, compact 8 | Space between the picture and the text. |
+| `chat_row.text.gap` | A number, 0 to 12 | 2, compact 0 | 2, compact 0 | Space between the title and the line under it. |
+| `chat_row.text.line_height` | A number, 16 to 32, or auto | auto, compact 18 | auto, compact 18 | Height of one line of a row's text; auto is the font's own. |
+| `archive_row.photo` | A number, 24 to 72 | 46, compact 32 | 46, compact 32 | The picture of the Archived chats row and of a community shown as one chat. |
+| `topic_row.height` | A number, 32 to 120 | 64, compact 40 | 64, compact 40 | Height of a topic's row in a forum's list of topics. |
+| `topic_row.photo` | A number, 24 to 72 | 46, compact 32 | 46, compact 32 | The topic's icon in its row. |
+| `header.side_padding` | A number, 0 to 40 | 16, compact 12 | 16, compact 12 | Space left and right in the bar above a chat. |
+| `header.vertical_padding` | A number, 0 to 24 | 8, compact 4 | 8, compact 4 | Space above and below the title and buttons in that bar. |
+| `header.text.line_height` | A number, 16 to 32, or auto | auto, compact 18 | auto, compact 18 | Height of one line of the title and status; auto is the font's own. |
+| `pinned_bar.height` | A number, 33 to 80 | 55, compact 37 | 55, compact 37 | Height of the pinned message bar, with the line under it. In Floating it has no line and 4 more under the text. |
+| `pinned_bar.stripe` | A number, 16 to 64 | 34, compact 32 | 34, compact 32 | Height of the stripe that shows which pinned message is on. |
+| `pinned_bar.text.line_height` | A number, 16 to 32, or auto | auto, compact 16 | auto, compact 16 | Height of one line of text in the pinned bar; auto is the font's own. |
+| `composer.height` | A number, 32 to 80 | 56, compact 40 | 56, compact 40 | Height of the message field's bar while the message has one line, without the line above it. |
+| `composer.gap` | A number, 0 to 24 | 8, compact 4 | 8, compact 4 | Space between the message field and the buttons beside it. |
+| `channel_bar.height` | A number, 32 to 80 | 52, compact 36 | 52, compact 36 | Height of a channel's bar with Mute in place of the message field, with the line above it. The bar with Join follows `composer.height`. |
+| `message.gap` | A number, 0 to 24 | 4, compact 0 | 4, compact 0 | Space under each message. |
+| `message.run_gap` | A number, 0 to 40 | 8, compact 4 | 8, compact 4 | Extra space above the first message of another sender. |
+| `search.height` | A number, 24 to 56 | 40, compact 24 | 44, compact 24 | Height of the search field over the chat list. |
+| `search_result.photo` | A number, 24 to 64 | 40, compact 32 | 40, compact 32 | The picture of a search result. |
+| `search_result.vertical_padding` | A number, 0 to 16 | 6, compact 2 | 6, compact 2 | Space above and below in a search result. |
+| `search_result.gap` | A number, 0 to 16 | 4, compact 0 | 4, compact 0 | Space between search results. |
+| `frequent_contact.photo` | A number, 24 to 64 | 46, compact 32 | 46, compact 32 | The picture of a frequent contact in the empty search. |
+| `card.margin` | A number, 4 to 32 | not used | 16 | Space around the cards. |
+| `card.gap` | A number, 0 to 24 | not used | 8 | Space between bars that float one over another. |
+| `card.corner` | A factor, 0 to 6 | not used | 4 | Roundness of cards and bars, in multiples of the theme's own corner. |
+<!-- values end -->

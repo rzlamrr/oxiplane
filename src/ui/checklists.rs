@@ -17,9 +17,7 @@ use gpui_kit::component::input::Enter;
 use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::component::*;
 use gpui_kit::*;
-use oxi::checklist::{
-    CHECKLIST_TASKS_MAX, tasks_left, toggle_task_request, validate_added_tasks,
-};
+use oxi::checklist::{CHECKLIST_TASKS_MAX, tasks_left, toggle_task_request, validate_added_tasks};
 use oxi::ids::{ChatId, MessageId, RequestId};
 use oxi::lang::{keys, tr, tr_with};
 use oxi::poll::validate_new_option;

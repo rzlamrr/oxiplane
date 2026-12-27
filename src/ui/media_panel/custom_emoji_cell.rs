@@ -409,7 +409,7 @@ impl OxiApp {
     pub(in crate::ui) fn media_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         self.sync_media_panel_rows(cx);
         let tab = self.pickers.media_panel.tab;
-        let metrics = self.chrome_metrics();
+        let metrics = self.shape();
         // A live story comment takes emoji only (tdesktop's video stream
         // field has no sticker or GIF tabs).
         // The send box's caption too (tdesktop `SendFilesBox`).
@@ -429,7 +429,7 @@ impl OxiApp {
                     .label(label)
                     .ghost()
                     .small()
-                    .rounded(crate::ui::chrome::bars::action_rounding(metrics))
+                    .rounded(crate::ui::chrome::bars::action_rounding(&metrics))
                     .selected(tab == value)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.set_media_panel_tab(value, false, cx);
@@ -592,7 +592,7 @@ impl OxiApp {
                         }),
                         cx,
                     )
-                    .map(|chip| crate::ui::chrome::dropdown::footer_chip(chip, metrics))
+                    .map(|chip| crate::ui::chrome::dropdown::footer_chip(chip, &metrics))
                 }));
             div()
                 .flex_1()
@@ -633,12 +633,12 @@ impl OxiApp {
             .h(px(PANEL_HEIGHT))
             .flex()
             .flex_col()
-            .map(|this| crate::ui::chrome::dropdown::corners(this, metrics))
+            .map(|this| crate::ui::chrome::dropdown::corners(this, &metrics))
             .border_1()
             .glass_or(GlassRole::Panel, cx, |this| {
                 crate::ui::chrome::dropdown::shadow(
                     this.border_color(cx.theme().border).bg(cx.theme().popover),
-                    metrics,
+                    &metrics,
                     cx.theme(),
                 )
             })
