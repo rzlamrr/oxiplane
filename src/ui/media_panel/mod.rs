@@ -106,6 +106,7 @@ pub(super) struct PanelKey {
     usage: PanelUse,
     query: String,
     session_revision: u64,
+    options: oxi::oxi::options::SmallOptions,
     recent_emoji: usize,
     premium: bool,
     category: Option<oxi::telegram::EmojiCategorySource>,
@@ -423,6 +424,7 @@ impl OxiApp {
             usage: self.pickers.media_panel.usage(),
             query: query.clone(),
             session_revision: self.session().map_or(0, |s| s.revision),
+            options: oxi::oxi::options::current(),
             recent_emoji: self
                 .session()
                 .map_or(0, |s| s.settings.media_prefs.recent_emoji.len()),
@@ -501,7 +503,7 @@ impl OxiApp {
         }
         match stickers {
             Some(oxi::state::StickerSearch::Typed(query)) => {
-                let _ = live.driver.search_sticker_picker(&query);
+                let _ = live.driver.search_panel_stickers(&query);
             }
             Some(oxi::state::StickerSearch::Category(source)) => {
                 let _ = live.driver.search_sticker_category(&source);

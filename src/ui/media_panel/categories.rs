@@ -41,15 +41,20 @@ impl OxiApp {
     }
 
     /// Whether the sticker at `ix` of `source` is listed: Premium stickers
-    /// are hidden where Premium is out of reach for the account.
+    /// are hidden where Premium is out of reach for the account, and found
+    /// ones of sets not added where only added ones are asked for.
     pub(super) fn sticker_listed(&self, source: StickerSource, ix: usize) -> bool {
         let Some(session) = self.session() else {
             return true;
         };
-        session.premium_badges_shown()
-            || !self
-                .panel_item(source, ix)
-                .is_some_and(|item| item.requires_premium())
+        let item = self.panel_item(source, ix);
+        if source == StickerSource::Found
+            && oxi::oxi::options::current().search_added_stickers
+            && !item.is_some_and(|item| session.has_added_sticker_set(item.set_id))
+        {
+            return false;
+        }
+        session.premium_badges_shown() || !item.is_some_and(|item| item.requires_premium())
     }
 
     /// What this window's sticker tab lists from the session's found

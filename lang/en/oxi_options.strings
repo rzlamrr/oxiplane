@@ -14,6 +14,8 @@
 "qll_oxi_no_similar" = "Hide similar channels in profiles";
 "qll_oxi_local_premium" = "Local Premium";
 "qll_oxi_local_premium_about" = "Shows Premium features on this device only. Telegram still refuses what needs a paid subscription.";
+"qll_oxi_added_stickers" = "Search only stickers you added";
+"qll_oxi_added_stickers_about" = "The sticker panel's search and categories leave out public packs.";
 "qll_oxi_sec_ask" = "Before sending";
 "qll_oxi_ask_sticker" = "Ask before sending a sticker";
 "qll_oxi_ask_gif" = "Ask before sending a GIF";
