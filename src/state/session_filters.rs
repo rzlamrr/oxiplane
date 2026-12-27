@@ -90,7 +90,7 @@ impl Session {
     /// "Show hidden" / "Hide" in a chat's menu.
     pub fn show_hidden_messages(&mut self, chat_id: ChatId, show: bool) {
         self.filters.set_shows_hidden(chat_id, show);
-        self.refresh_filtered_previews();
+        self.chat_filtering_changed(chat_id);
     }
 
     /// "Hide Message" in a message's menu, and the way back. Hiding one ends
@@ -100,7 +100,7 @@ impl Session {
         if hide {
             self.filters.set_shows_hidden(chat_id, false);
         }
-        self.refresh_filtered_previews();
+        self.chat_filtering_changed(chat_id);
     }
 
     /// TDLib said whether `user_id` is blocked.
@@ -244,6 +244,8 @@ impl Session {
     }
 
     fn preview_hidden(&self, chat_id: ChatId, id: MessageId, filter: &PreviewFilter) -> bool {
+        #[cfg(test)]
+        tests::count_evaluation();
         if self.filters.shows_hidden(chat_id) {
             return false;
         }
@@ -268,45 +270,58 @@ impl Session {
 
     /// The chat's last message was edited to `content`.
     pub(crate) fn refilter_edited_preview(&mut self, chat_id: ChatId, content: &MessageContent) {
-        let Some(mut filter) = self
-            .chats
-            .get(&chat_id.0)
-            .and_then(|chat| chat.last.as_ref())
-            .and_then(|last| last.filter.clone())
-        else {
+        let Some(filter) = self.preview_filter_mut(chat_id) else {
             return;
         };
         filter.text.edited(content);
-        self.set_preview_filter(chat_id, filter);
+        self.refresh_preview(chat_id);
     }
 
-    fn set_preview_filter(&mut self, chat_id: ChatId, mut filter: PreviewFilter) {
-        let Some(id) = self
+    fn preview_filter_mut(&mut self, chat_id: ChatId) -> Option<&mut PreviewFilter> {
+        self.chats
+            .get_mut(&chat_id.0)?
+            .last
+            .as_mut()?
+            .filter
+            .as_mut()
+    }
+
+    /// Judge one chat's last message again, in place: its filter text can
+    /// be long and is never copied.
+    fn refresh_preview(&mut self, chat_id: ChatId) {
+        let judged = self
             .chats
             .get(&chat_id.0)
-            .and_then(|chat| chat.last_message())
-            .map(|last| last.id)
-        else {
-            return;
-        };
-        filter.hidden = self.preview_hidden(chat_id, id, &filter);
-        if let Some(last) = self
-            .chats
-            .get_mut(&chat_id.0)
-            .and_then(|chat| chat.last.as_mut())
+            .and_then(|chat| chat.last.as_ref())
+            .and_then(|last| {
+                let filter = last.filter.as_ref()?;
+                Some(self.preview_hidden(chat_id, last.message.id, filter))
+            });
+        if let Some(hidden) = judged
+            && let Some(filter) = self.preview_filter_mut(chat_id)
         {
-            last.filter = Some(filter);
+            filter.hidden = hidden;
         }
     }
 
+    /// What `chat_id` alone hides changed. No other chat's preview depends
+    /// on it. The revision moves even without a preview: the chat's rows
+    /// changed.
+    fn chat_filtering_changed(&mut self, chat_id: ChatId) {
+        self.refresh_preview(chat_id);
+        self.revision = self.revision.wrapping_add(1);
+    }
+
+    /// The rules or a sender changed, which any chat may show.
     fn refresh_filtered_previews(&mut self) {
-        let filters: Vec<(ChatId, PreviewFilter)> = self
+        let chats: Vec<ChatId> = self
             .chats
             .values()
-            .filter_map(|chat| Some((chat.id, chat.last.as_ref()?.filter.clone()?)))
+            .filter(|chat| chat.last.as_ref().is_some_and(|last| last.filter.is_some()))
+            .map(|chat| chat.id)
             .collect();
-        for (chat_id, filter) in filters {
-            self.set_preview_filter(chat_id, filter);
+        for chat_id in chats {
+            self.refresh_preview(chat_id);
         }
         self.revision = self.revision.wrapping_add(1);
     }
@@ -335,3 +350,7 @@ fn album_members<'a>(
     );
     members
 }
+
+#[cfg(test)]
+#[path = "session_filters_tests.rs"]
+mod tests;

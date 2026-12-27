@@ -49,6 +49,19 @@ brings them back until Quill quits.
   users" is on.
 - **A damaged file is copied aside** before the list starts empty.
 
+## What is judged again
+
+A changed rule or a blocked sender can touch any chat, so every chat's last
+message is judged again. "Show hidden messages" and "Hide Message" are one
+chat's, and judge only that chat's last message, in place: the kept text is
+never copied. `src/state/session_filters_tests.rs` counts the previews judged
+and compares each change with judging all of them;
+`tests/filter_preview_work.rs` counts allocations.
+
+An album whose other items load after its last one arrived keeps the answer
+its last item got alone, until something judges that chat again. Before, a
+"Show hidden messages" in any other chat did so by chance.
+
 ## Not covered
 
 - The shared media pages, search results and the last message of a forum topic
