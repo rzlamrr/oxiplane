@@ -213,6 +213,14 @@ the box shows them. AyuGram swaps two file rows; here an album is reordered in
 its preview too. A photo is never dropped among the file rows, since the box
 shows the two apart.
 
+## Who made a sticker set
+
+The set box's ⋯ menu has "Pack Owner" and "Copy ID" (`sticker_set_box/owner.rs`).
+Telegram builds a set's id from its maker's, so nothing is asked. "Pack Owner"
+opens the maker's chat. When Telegram has never shown the account here, it copies
+the maker's id instead, where AyuGram asks someone else's bot. The user's own
+sets leave it out, and ids hidden in the settings leave "Copy ID" out.
+
 ## Display options
 
 These start at Oxiplane's usual look, except the admin buttons and the button
