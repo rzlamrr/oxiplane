@@ -140,3 +140,56 @@ fn a_category_ask_before_the_chats_path_is_active_fails_too() {
     assert!(categories.error().is_some());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// "Search only stickers you added": both searches of the panel ask for the
+/// added sets alone, and the option leaves the pack finder's search be.
+#[test]
+fn a_panel_search_can_keep_to_the_added_sets() {
+    let _added = crate::oxi::options::SmallOptions {
+        search_added_stickers: true,
+        ..crate::oxi::options::SmallOptions::OFF
+    }
+    .pin();
+    let (dir, prepared) = prepared_tmp(&MemorySecretStore::new());
+    let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
+    let recorder = Arc::new(RecordingSender::new());
+    let seq = AtomicU64::new(0);
+    let mut driver = ready_driver(&recorder, prepared, &sink, &seq);
+    let public = |recorder: &RecordingSender| {
+        recorder
+            .sent
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|json| json.contains("searchSticker"))
+            .count()
+    };
+    driver.search_panel_stickers(" cat ").unwrap();
+    let typed = sent_request(&recorder, "getStickers");
+    assert_eq!(typed["query"], "cat");
+    assert_eq!(public(&recorder), 0);
+    assert_eq!(
+        driver.session.stickers.stickers.search.query,
+        crate::state::StickerSearch::Typed("cat".into())
+    );
+    driver
+        .search_sticker_category(&EmojiCategorySource::Search(vec!["😀".into(), "😄".into()]))
+        .unwrap();
+    assert_eq!(sent_request(&recorder, "getStickers")["query"], "😀 😄");
+    // The category replaced the typed search: its answer comes too late.
+    driver
+        .ingest(
+            copy_and_parse(
+                &json!({"@type":"stickers","@extra":typed["@extra"],"stickers":[sticker(1)]})
+                    .to_string(),
+                &seq,
+                &sink,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+    assert!(driver.session.stickers.stickers.search.stickers.is_empty());
+    driver.search_sticker_picker("cat").unwrap();
+    assert_eq!(public(&recorder), 2);
+    let _ = std::fs::remove_dir_all(dir);
+}

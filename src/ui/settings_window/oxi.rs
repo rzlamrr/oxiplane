@@ -134,6 +134,7 @@ impl OxiApp {
             }
             OxiPart::Chats => page
                 .children(self.oxi_display_groups(cx))
+                .child(self.oxi_stickers_group(cx))
                 .child(self.oxi_shown_group(cx)),
             OxiPart::Look => page.children(self.oxi_look_groups(cx)),
         };
