@@ -628,29 +628,40 @@ where
     F: Fn(DialogContent, &mut Window, &mut App) -> DialogContent + 'static,
 {
     move |content, window, cx| {
-        let available = (window.viewport_size().height - px(180.)).max(px(80.));
         let body = build(DialogContent::new(), window, cx);
-        // A hairline under the scroll region and a little padding above it
-        // make the end of the visible area a deliberate boundary, so
-        // content that continues below reads as scrolled, not cut off.
-        let border = cx.theme().border;
-        content.min_h_0().child(
-            div()
-                .id("dialog-body-scroll")
-                .role(Role::ScrollView)
-                .aria_label(tr(keys::Q_MISC_DIALOG_CONTENT))
-                .w_full()
-                .max_h(available)
-                .overflow_y_scroll()
-                .when_some(scroll.as_ref(), |region, handle| {
-                    region.track_scroll(handle)
-                })
-                .pb_2()
-                .border_b_1()
-                .border_color(border)
-                .child(body),
-        )
+        dialog_scroll_region(content, body, scroll.as_ref(), window, cx)
     }
+}
+
+/// The scroll region around a dialog's body. A function of its own, never
+/// inlined: `scrollable_dialog_content_tracked` is compiled once per dialog.
+#[inline(never)]
+fn dialog_scroll_region(
+    content: DialogContent,
+    body: DialogContent,
+    scroll: Option<&ScrollHandle>,
+    window: &Window,
+    cx: &App,
+) -> DialogContent {
+    let available = (window.viewport_size().height - px(180.)).max(px(80.));
+    // A hairline under the scroll region and a little padding above it
+    // make the end of the visible area a deliberate boundary, so
+    // content that continues below reads as scrolled, not cut off.
+    let border = cx.theme().border;
+    content.min_h_0().child(
+        div()
+            .id("dialog-body-scroll")
+            .role(Role::ScrollView)
+            .aria_label(tr(keys::Q_MISC_DIALOG_CONTENT))
+            .w_full()
+            .max_h(available)
+            .overflow_y_scroll()
+            .when_some(scroll, |region, handle| region.track_scroll(handle))
+            .pb_2()
+            .border_b_1()
+            .border_color(border)
+            .child(body),
+    )
 }
 
 /// A dialog's title, for `Dialog::title`. The kit names the dialog after a
