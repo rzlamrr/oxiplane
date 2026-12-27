@@ -245,13 +245,11 @@ def build(args: argparse.Namespace) -> None:
         for p in PACKAGES
     )
     checksum_lines = "\n".join(f"{info[n]['sha256']}  {n}" for n in sorted(info))
-    install = INSTALL
-    if channel != "stable":
-        install = (
-            "Use the Windows installer or the Linux tarball from this release. Oxiplane Canary then updates itself to newer Canaries."
-            if channel == "canary"
-            else INSTALL + "\nThe separate `*-symbols` archives contain debug symbols for this Beta.\n"
-        )
+    install = (
+        "Use the Windows installer or the Linux tarball from this release. Oxiplane Canary then updates itself to newer Canaries."
+        if channel == "canary"
+        else INSTALL + "\nThe separate `*-symbols` archives are only for reading crash reports. Oxiplane does not need them.\n"
+    )
     body = f"""{whats_new}
 
 ## Downloads

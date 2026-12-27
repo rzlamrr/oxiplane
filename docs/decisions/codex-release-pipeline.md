@@ -18,8 +18,9 @@ ships Flatpak bundles.
 Canary is a Debug build: it keeps its
 data in the `Oxiplane Debug` folder, so it needs its own login, and on Windows
 it opens a console window. Its installer replaces an installed Beta or Stable.
-Beta ships the same optimized package layout as Stable, with
-separate ELF debug files on Linux and PDBs on Windows.
+Beta ships the same optimized package layout as Stable. Both have separate ELF
+debug files on Linux and PDBs on Windows, as `*-symbols` archives beside the
+packages ([compiler settings](compiler-settings.md)).
 
 ## Publishing Beta or Stable
 

@@ -36,6 +36,9 @@ REQUIRED = (
     "oxi-lgpl-sources",
     "oxi-flatpak-x86_64",
     "oxi-flatpak-aarch64",
+    "oxi-linux-x86_64-symbols",
+    "oxi-linux-aarch64-symbols",
+    "oxi-windows-x86_64-symbols",
 )
 
 

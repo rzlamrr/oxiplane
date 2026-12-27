@@ -268,6 +268,13 @@ jobs:
           path: in/flatpak-aarch64
           run-id: ${{ env.REUSE_RUN }}
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        if: env.REUSE_RUN != ''
+        with:
+          pattern: oxi-*-symbols
+          path: in/symbols
+          run-id: ${{ env.REUSE_RUN }}
+          github-token: ${{ github.token }}
       - name: check the file names
         if: env.REUSE_RUN != ''
         run: |
@@ -275,6 +282,8 @@ jobs:
           bash $check files in/sources LGPL-SOURCES.txt 'oxi-source-ffmpeg-*.tar.xz' 'oxi-source-tgcalls-*.tar.xz' 'oxi-source-dav1d-*.tar.xz'
           bash $check files in/flatpak-x86_64 oxi-linux-x86_64.flatpak
           bash $check files in/flatpak-aarch64 oxi-linux-aarch64.flatpak
+          bash $check files in/symbols oxi-linux-x86_64-symbols/oxi-linux-x86_64-symbols.tar.gz \
+            oxi-linux-aarch64-symbols/oxi-linux-aarch64-symbols.tar.gz oxi-windows-x86_64-symbols/oxi-windows-x86_64-symbols.zip
       - uses: actions/upload-artifact@v7
         if: env.REUSE_RUN != ''
         with:
@@ -292,6 +301,24 @@ jobs:
         with:
           name: oxi-flatpak-aarch64
           path: in/flatpak-aarch64/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: env.REUSE_RUN != ''
+        with:
+          name: oxi-linux-x86_64-symbols
+          path: in/symbols/oxi-linux-x86_64-symbols/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: env.REUSE_RUN != ''
+        with:
+          name: oxi-linux-aarch64-symbols
+          path: in/symbols/oxi-linux-aarch64-symbols/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: env.REUSE_RUN != ''
+        with:
+          name: oxi-windows-x86_64-symbols
+          path: in/symbols/oxi-windows-x86_64-symbols/*
           if-no-files-found: error
 
   reuse-linux:
@@ -451,7 +478,7 @@ jobs:
           name: oxi-lgpl-sources
           path: in/sources
       - uses: actions/download-artifact@v8
-        if: env.CHANNEL == 'beta'
+        if: env.CHANNEL != 'canary'
         with:
           pattern: oxi-*-symbols
           merge-multiple: true
@@ -470,7 +497,7 @@ jobs:
             cp "$f" release-out/
           done
           cp in/sources/* release-out/
-          if [ "$CHANNEL" = beta ]; then cp in/symbols/* release-out/; fi
+          if [ "$CHANNEL" != canary ]; then cp in/symbols/* release-out/; fi
           ls -l release-out
       - name: generated changelog (since the previous tag)
         env:
@@ -531,7 +558,7 @@ jobs:
           expected=(LGPL-SOURCES.txt SHA256SUMS.txt latest.json
                     oxi-linux-x86_64-bundle.tar.gz oxi-linux-aarch64-bundle.tar.gz
                     oxi-windows-x86_64.zip oxi-windows-x86_64-setup.exe)
-          if [ "$CHANNEL" = beta ]; then
+          if [ "$CHANNEL" != canary ]; then
             expected+=(oxi-linux-x86_64-symbols.tar.gz oxi-linux-aarch64-symbols.tar.gz oxi-windows-x86_64-symbols.zip)
           fi
           signed=false

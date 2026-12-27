@@ -34,6 +34,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+pub mod call_stack;
 #[cfg(target_os = "macos")]
 mod interrupted_stack;
 #[cfg(unix)]

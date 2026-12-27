@@ -90,7 +90,7 @@ fn first_frame(context: &CONTEXT) -> STACKFRAME64 {
 }
 
 /// `module+0xoffset`, or the bare address outside any module.
-fn describe(address: u64) -> String {
+pub(super) fn describe(address: u64) -> String {
     let mut module: HMODULE = ptr::null_mut();
     // SAFETY: with FROM_ADDRESS the name argument is an address inside the
     // module; UNCHANGED_REFCOUNT means nothing needs freeing.

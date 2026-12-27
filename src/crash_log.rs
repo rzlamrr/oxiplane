@@ -112,9 +112,13 @@ pub fn log_dir(root: &Path) -> PathBuf {
 /// Write the report for `info`. Every failure is ignored: a panic hook that
 /// panics aborts the process.
 fn record_panic(info: &PanicHookInfo<'_>) {
-    let Some(root) = crate::settings::safe_app_root() else {
-        return;
-    };
+    if let Some(root) = crate::settings::safe_app_root() {
+        record_panic_in(&log_dir(&root), info);
+    }
+}
+
+/// [`record_panic`] into a folder of the caller's choice.
+pub fn record_panic_in(dir: &Path, info: &PanicHookInfo<'_>) {
     let current = std::thread::current();
     let now = unix_now();
     let kind = ReportKind::for_current_thread();
@@ -140,8 +144,9 @@ fn record_panic(info: &PanicHookInfo<'_>) {
         thread: current.name().unwrap_or("(unnamed)"),
         unix_secs: now,
         backtrace: &Backtrace::force_capture().to_string(),
+        offsets: &crate::native_crash::call_stack::module_offsets(),
     });
-    let _ = write_report_file(&log_dir(&root), kind, now, &report, KEEP_CRASH_FILES);
+    let _ = write_report_file(dir, kind, now, &report, KEEP_CRASH_FILES);
 }
 
 static CAUGHT_SITES: Mutex<Vec<(String, u64)>> = Mutex::new(Vec::new());
@@ -188,6 +193,8 @@ struct CrashDetails<'a> {
     thread: &'a str,
     unix_secs: u64,
     backtrace: &'a str,
+    /// The same stack as module offsets, for a build without names.
+    offsets: &'a str,
 }
 
 fn format_report(details: &CrashDetails<'_>) -> String {
@@ -199,7 +206,8 @@ fn format_report(details: &CrashDetails<'_>) -> String {
          location: {location}\n\
          message: {message}\n\
          \n\
-         backtrace:\n{backtrace}\n",
+         backtrace:\n{backtrace}\n\
+         offsets:\n{offsets}",
         version = crate::version::APP,
         outcome = match details.kind {
             ReportKind::Crash => "",
@@ -212,6 +220,7 @@ fn format_report(details: &CrashDetails<'_>) -> String {
         location = details.location.as_deref().unwrap_or("(unknown)"),
         message = details.message,
         backtrace = details.backtrace,
+        offsets = details.offsets,
     )
 }
 
@@ -762,6 +771,7 @@ mod tests {
             thread: "worker",
             unix_secs: 1,
             backtrace: "",
+            offsets: "",
         });
         assert!(caught.contains("caught; Oxiplane kept running"));
     }
@@ -775,8 +785,16 @@ mod tests {
             thread: "main",
             unix_secs: 42,
             backtrace: "frames",
+            offsets: "oxi+0x10",
         });
-        for needle in ["boom", "src/x.rs:1:2", "thread: main", "time: 42", "frames"] {
+        for needle in [
+            "boom",
+            "src/x.rs:1:2",
+            "thread: main",
+            "time: 42",
+            "frames",
+            "oxi+0x10",
+        ] {
             assert!(report.contains(needle), "{needle} missing");
         }
         assert!(report.contains(std::env::consts::OS));
