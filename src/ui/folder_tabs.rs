@@ -467,6 +467,7 @@ impl OxiApp {
         // fade marks an edge that hides tabs; wheel and trackpad scroll it.
         div()
             .id("folder-tabs-row")
+            .test_support()
             .role(gpui_kit::Role::Group)
             .a11y_tag(oxi::agent::ui_driver::redact::PART_FOLDERS)
             .flex()
