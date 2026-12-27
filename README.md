@@ -54,16 +54,20 @@ Details and limits are in [ghost mode, kept messages and look](docs/decisions/ox
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/readme/shot-chat-dark.webp" alt="The client showing a group chat in the dark theme, with the chat list, a link preview and replies"/></td>
-    <td><img src="docs/screenshots/readme/shot-channel-light.webp" alt="The client showing a photography channel in the light theme, with photo posts, reactions and view counts"/></td>
+    <td><img src="docs/screenshots/readme/shot-chat-dark.webp" alt="Oxiplane showing a group chat in the dark theme, with the chat list, a photo link preview and replies"/></td>
+    <td><img src="docs/screenshots/readme/shot-channel-light.webp" alt="Oxiplane showing a photography channel in the light theme, with photo posts, reactions and view counts"/></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/readme/shot-reactions-light.webp" alt="The client's reaction picker above a message's context menu"/></td>
-    <td><img src="docs/screenshots/readme/shot-viewer-dark.webp" alt="The client's fullscreen media viewer with zoom, forward and download actions"/></td>
+    <td><img src="docs/screenshots/readme/shot-oxi-dark.webp" alt="The Appearance tab of the Oxi settings page, with sliders for message and profile picture corners"/></td>
+    <td><img src="docs/screenshots/readme/shot-look-dark.webp" alt="The same group chat with square bubbles and avatars, a custom mark on an edited message and a deleted message kept in the chat"/></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/readme/shot-reactions-light.webp" alt="The reaction picker above a message's context menu in the light theme"/></td>
+    <td><img src="docs/screenshots/readme/shot-viewer-dark.webp" alt="The fullscreen media viewer with zoom, forward and download actions"/></td>
   </tr>
 </table>
 
-These captures are from upstream Quill with demo data, not current Oxiplane screenshots. They illustrate the inherited interface. See [the capture plan](docs/branding.md#screenshot-plan) for the replacement checklist.
+These are captures of Oxiplane itself, taken on Linux with invented chats and generated pictures. [`scripts/readme-shots.sh`](scripts/readme-shots.sh) takes them again.
 
 ## Everyday Telegram features
 
