@@ -480,6 +480,7 @@ impl OxiApp {
                     .when(loading, |input| input.suffix(Spinner::new().small()))
                     .aria_label(tr(keys::GIFS_SEARCH)),
                 crate::ui::chrome::list_parts::PICKER_SEARCH,
+                &self.shape(),
                 cx.theme(),
             ));
         let shown = self.gif_shown(panel);

@@ -499,6 +499,7 @@ impl OxiApp {
                     })
                     .h(px(crate::ui::chrome::list_parts::PICKER_SEARCH))
                     .center_line(true),
+                    &metrics,
                     cx.theme(),
                 ));
             // Footer pack icons are each set's first sticker: load the sets

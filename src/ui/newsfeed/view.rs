@@ -458,6 +458,7 @@ impl OxiApp {
                             .with_size(self.control_size())
                             .cleanable(true),
                         self.shape().search_height,
+                        &self.shape(),
                         cx.theme(),
                     )),
             )

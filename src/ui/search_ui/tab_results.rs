@@ -4,6 +4,7 @@
 //! and the "Load more" row of a paged list.
 
 use super::*;
+use crate::ui::chat_row::RowTextStyle;
 use crate::ui::scroll_load::scrolled_near_end;
 use crate::ui::status_note::StatusNote;
 use oxi::agent::ui_driver::redact;
@@ -215,6 +216,7 @@ impl OxiApp {
         };
         let label = one_line_preview(&label);
         let m = self.shape();
+        let sizes = m.result_sizes();
         div()
             .id(super::search_hit_id(
                 "search-media-item",
@@ -247,17 +249,11 @@ impl OxiApp {
                     .child(glyph),
             )
             .child(
-                crate::ui::chat_row::row_text_lines(&m)
+                crate::ui::chat_row::text_column(&sizes)
+                    .child(div().truncate().row_text(sizes.name).child(label))
                     .child(
                         div()
-                            .truncate()
-                            .text_size(crate::ui::chat_row::ROW_TEXT)
-                            .font_semibold()
-                            .child(label),
-                    )
-                    .child(
-                        div()
-                            .text_size(crate::ui::chat_row::ROW_TEXT)
+                            .row_text(sizes.preview)
                             .truncate()
                             .text_color(cx.theme().muted_foreground)
                             .child(crate::ui::bidi_line::one_line_plain(subtitle)),

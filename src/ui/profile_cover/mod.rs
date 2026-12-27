@@ -84,6 +84,7 @@ impl OxiApp {
                 ring,
                 RINGED_COVER,
                 cx.theme().muted_foreground,
+                None,
             ),
             None => still,
         };

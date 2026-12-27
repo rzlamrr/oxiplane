@@ -148,8 +148,9 @@ impl OxiApp {
             .trim()
             .to_string();
         let items = self.contact_items(&query);
-        let stops = section_stops(&items);
-        let total: f32 = items.iter().map(index::item_height).sum();
+        let row = self.shape().contact_sizes().height;
+        let stops = section_stops(&items, row);
+        let total: f32 = items.iter().map(|item| index::item_height(item, row)).sum();
         let toolbar = div()
             .flex()
             .flex_col()
@@ -168,6 +169,7 @@ impl OxiApp {
                                     .with_size(self.control_size())
                                     .h(px(self.shape().search_height))
                                     .center_line(true),
+                                &self.shape(),
                                 cx.theme(),
                             )),
                     )

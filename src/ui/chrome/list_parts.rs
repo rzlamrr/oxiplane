@@ -2,28 +2,54 @@
 //! chat list's, the main menu's, Contacts', Settings' and the pickers') and
 //! the folder tabs' indicator (docs/decisions/floating-layout.md).
 
+use crate::ui::chat_theme::high_contrast;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::tab::TabBar;
 use gpui_kit::component::theme::Theme;
-use gpui_kit::{Styled, px, transparent_black};
+use gpui_kit::{Hsla, Pixels, Styled, px};
 use oxi::layout_style::Look;
-use oxi::style::Shape;
+use oxi::style::{Corner, FieldFill, Shape};
 
 /// The height of the search field over a picker (emoji, stickers, GIFs).
 pub(in crate::ui) const PICKER_SEARCH: f32 = 36.;
 
-/// Every search field, in either layout: a pill filled a shade off the
-/// surface it stands on, with no border until it has the focus.
-pub(in crate::ui) fn search_field<E: Styled>(this: E, theme: &Theme) -> E {
-    this.rounded_full()
-        .border_color(transparent_black())
-        .bg(theme.foreground.opacity(0.07))
-}
-
 /// [`search_field`] over a one-line [`Input`], whose own `h` only sizes a
 /// field of many lines.
-pub(in crate::ui) fn search_input(input: Input, height: f32, theme: &Theme) -> Input {
-    search_field(Styled::h(input, px(height)), theme)
+pub(in crate::ui) fn search_input(
+    input: Input,
+    height: f32,
+    shape: &Shape,
+    theme: &Theme,
+) -> Input {
+    search_field(Styled::h(input, px(height)), shape, theme)
+}
+
+/// A corner of a style in this theme; `Auto` is the theme's own.
+pub(in crate::ui) fn corner(corner: Corner, theme: &Theme) -> Pixels {
+    match corner {
+        Corner::Auto => theme.radius,
+        // GPUI holds a corner to half the height.
+        Corner::Round => px(9999.),
+        Corner::Pixels(corner) => px(corner),
+    }
+}
+
+/// A search field with the style's corners and fill. The kit draws the line
+/// of a focused field over both.
+pub(in crate::ui) fn search_field<E: Styled>(this: E, shape: &Shape, theme: &Theme) -> E {
+    let this = this.rounded(corner(shape.search_corner, theme));
+    match shape.search_fill {
+        FieldFill::Outlined => this,
+        // Neutral on whatever is under it, a card's glass included.
+        FieldFill::Filled if high_contrast() => this.bg(filled_field(theme)),
+        FieldFill::Filled => this
+            .bg(filled_field(theme))
+            .border_color(filled_field(theme).opacity(0.)),
+    }
+}
+
+fn filled_field(theme: &Theme) -> Hsla {
+    theme.foreground.opacity(0.07)
 }
 
 /// The folder tabs' indicator: Classic's underline, or a pill that slides

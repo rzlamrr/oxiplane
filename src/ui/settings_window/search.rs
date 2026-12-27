@@ -248,6 +248,7 @@ impl OxiApp {
                             .text_color(cx.theme().muted_foreground),
                     ),
                 self.shape().search_height,
+                &self.shape(),
                 cx.theme(),
             )
             .into_any_element(),

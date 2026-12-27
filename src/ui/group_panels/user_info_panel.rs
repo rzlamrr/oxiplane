@@ -61,7 +61,7 @@ impl OxiApp {
                     ),
                     _ => None,
                 };
-                crate::ui::chat_row::title_badge_element(badge, glyph, cx)
+                crate::ui::chat_row::title_badge_element(badge, glyph, None, cx)
             })
             .collect()
     }

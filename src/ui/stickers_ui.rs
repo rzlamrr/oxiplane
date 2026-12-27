@@ -803,6 +803,7 @@ impl OxiApp {
                                         .aria_label(tr(keys::Q_MEDIA_SEARCH_STICKERS))
                                         .h(px(crate::ui::chrome::list_parts::PICKER_SEARCH))
                                         .center_line(true),
+                                    &self.shape(),
                                     cx.theme(),
                                 ),
                             ),

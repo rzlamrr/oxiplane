@@ -21,6 +21,7 @@ pub(super) fn one_line_preview(text: &str) -> String {
 }
 
 use super::app::{OxiApp, PaneMode};
+use super::chat_row::{RowTextStyle, text_column};
 use super::pressable::PressableDiv;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
@@ -72,6 +73,7 @@ pub(super) fn search_result_row(
     cx: &mut Context<OxiApp>,
     on_pick: impl Fn(&mut OxiApp, &mut Window, &mut Context<OxiApp>) + 'static,
 ) -> gpui_kit::Stateful<Div> {
+    let sizes = m.result_sizes();
     let preview = one_line_preview(&preview);
     let stamp = date.filter(|date| *date > 0).map(|date| {
         let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
@@ -115,7 +117,7 @@ pub(super) fn search_result_row(
             )
         })
         .child(
-            super::chat_row::row_text_lines(m)
+            text_column(&sizes)
                 .child(
                     div()
                         .flex()
@@ -126,15 +128,14 @@ pub(super) fn search_result_row(
                                 .flex_1()
                                 .min_w_0()
                                 .truncate()
-                                .text_size(super::chat_row::ROW_TEXT)
-                                .font_semibold()
+                                .row_text(sizes.name)
                                 .child(super::bidi_line::name_line(title)),
                         )
                         .when_some(stamp, |this, stamp| {
                             this.child(
                                 div()
                                     .flex_none()
-                                    .text_xs()
+                                    .row_text(sizes.time)
                                     .text_color(cx.theme().muted_foreground)
                                     .child(stamp),
                             )
@@ -142,7 +143,7 @@ pub(super) fn search_result_row(
                 )
                 .child(
                     div()
-                        .text_size(super::chat_row::ROW_TEXT)
+                        .row_text(sizes.preview)
                         .truncate()
                         .text_color(cx.theme().muted_foreground)
                         .child(super::bidi_line::one_line(preview, highlights, Vec::new())),

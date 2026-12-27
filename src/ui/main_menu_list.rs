@@ -366,6 +366,7 @@ impl OxiApp {
                             // Always focused while the menu shows: the caret says so.
                             .focus_bordered(false),
                         self.shape().search_height,
+                        &self.shape(),
                         cx.theme(),
                     )),
             )

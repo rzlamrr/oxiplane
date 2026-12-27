@@ -678,7 +678,7 @@ impl OxiApp {
                     cx.theme().danger,
                 ),
                 (None, Some(ring)) => {
-                    super::story_ring::with_story_ring(face, ring, metrics::FULL_PHOTO, muted)
+                    super::story_ring::with_story_ring(face, ring, metrics::FULL_PHOTO, muted, None)
                 }
                 (None, None) => face(metrics::FULL_PHOTO),
             };
@@ -859,6 +859,7 @@ impl OxiApp {
                     oxi::story_ring::SMALL_READ_WIDTH,
                     Some(cutout_bg),
                     muted,
+                    None,
                 ),
                 None => div()
                     .relative()
