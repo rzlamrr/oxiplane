@@ -183,16 +183,16 @@ impl Session {
             .filter(|_| message.media_album_id != 0)
             .map(|list| album_members(list, message))
             .filter(|members| members.len() > 1);
-        let text = match album {
-            Some(members) => FilterText::album(
-                &members
+        match album {
+            Some(members) => {
+                let texts: Vec<_> = members
                     .into_iter()
                     .map(|member| self.filter_text(member))
-                    .collect::<Vec<_>>(),
-            ),
-            None => self.filter_text(message).single(),
-        };
-        engine.hides_text(dialog, &text)
+                    .collect();
+                engine.hides_text(dialog, &FilterText::album(&texts))
+            }
+            None => engine.hides_text(dialog, self.filter_text(message).single()),
+        }
     }
 
     /// Whether the views leave `message` out. `list`: the messages it is
@@ -265,7 +265,7 @@ impl Session {
         let engine = self.filters.engine();
         self.filters.hides_provenance(dialog, &filter.from)
             || (engine.has_patterns_for(dialog, self.is_broadcast(chat_id))
-                && engine.hides_text(dialog, &filter.text.single()))
+                && engine.hides_text(dialog, filter.text.single()))
     }
 
     /// The chat's last message was edited to `content`.

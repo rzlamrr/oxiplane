@@ -419,12 +419,40 @@ fn filters_see_links_buttons_and_the_type() {
         effective_content(&message.content, None),
         message.reply_markup.as_ref(),
         None,
-    )
-    .single();
+    );
+    let text = text.single();
     assert!(text.starts_with("Look"), "{text}");
     assert!(
         text.contains("<button>Join https://t.me/x</button>"),
         "{text}"
     );
     assert!(text.ends_with("<type>0</type>"), "{text}");
+}
+
+#[test]
+fn an_edit_keeps_the_buttons_and_an_album_reads_as_one() {
+    let mut chats = Chats::new(Rules::default());
+    let markup = r#""reply_markup":{"@type":"replyMarkupInlineKeyboard","rows":[[{"@type":"inlineKeyboardButton","text":"Join","type":{"@type":"inlineKeyboardButtonTypeUrl","url":"https://t.me/x"}}]]},"#;
+    chats.arrives(GROUP, 1, &user(6), "Look", markup);
+    chats.arrives(GROUP, 2, &user(6), "Größer 🙂 und länger", "");
+    chats.arrives(GROUP, 3, &user(6), "", "");
+    let text = |id| {
+        let message = chats.session.loaded_message(ChatId(GROUP), MessageId(id));
+        let message = message.unwrap();
+        FilterText::new(&message.content, message.reply_markup.as_ref(), None)
+    };
+    let (mut first, second, empty) = (text(1), text(2), text(3));
+    let button = "<button>Join https://t.me/x</button>\n";
+    assert_eq!(first.single(), format!("Look{button}\n<type>0</type>"));
+    assert_eq!(empty.single(), "\n<type>0</type>");
+    assert_eq!(
+        FilterText::album(&[first.clone(), empty, second]),
+        format!("Look\nGrößer 🙂 und länger\n{button}\n<type>0</type>")
+    );
+    let longer = chats.session.loaded_message(ChatId(GROUP), MessageId(2));
+    first.edited(&longer.unwrap().content);
+    assert_eq!(
+        first.single(),
+        format!("Größer 🙂 und länger{button}\n<type>0</type>")
+    );
 }

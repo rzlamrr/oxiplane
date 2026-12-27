@@ -10,11 +10,14 @@ use crate::telegram::envelope::{
 };
 use crate::text::{TextEntity, TextEntityKind};
 
-/// The parts of one message's filter text.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+/// One message's filter text, kept whole: matching reads it as it is, and
+/// a chat list with thousands of previews is judged without copying one.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FilterText {
-    body: String,
-    buttons: String,
+    /// The body, the buttons and the type line.
+    text: String,
+    body_end: usize,
+    buttons_end: usize,
     kind: u8,
 }
 
@@ -30,42 +33,62 @@ impl FilterText {
         if let Some(markup) = markup {
             push_buttons(&mut buttons, markup);
         }
+        let body = service.map_or_else(|| body(content), |text| text.trim().to_string());
+        Self::whole(&body, &buttons, message_type(content))
+    }
+
+    fn whole(body: &str, buttons: &str, kind: u8) -> Self {
+        let line = type_line(kind);
         Self {
-            body: service.map_or_else(|| body(content), |text| text.trim().to_string()),
-            buttons,
-            kind: message_type(content),
+            text: [body, buttons, &line].concat(),
+            body_end: body.len(),
+            buttons_end: body.len() + buttons.len(),
+            kind,
         }
     }
 
+    fn body(&self) -> &str {
+        self.text.get(..self.body_end).unwrap_or_default()
+    }
+
+    fn buttons(&self) -> &str {
+        self.text
+            .get(self.body_end..self.buttons_end)
+            .unwrap_or_default()
+    }
+
     /// The whole text of a message that is in no album.
-    pub fn single(&self) -> String {
-        format!("{}{}\n<type>{}</type>", self.body, self.buttons, self.kind)
+    pub fn single(&self) -> &str {
+        &self.text
     }
 
     /// The text of an album, which hides as one: every caption, then each
     /// item's buttons and type.
     pub fn album(items: &[FilterText]) -> String {
         let mut text = String::new();
-        for item in items.iter().filter(|item| !item.body.is_empty()) {
-            text.push_str(&item.body);
+        for item in items.iter().filter(|item| !item.body().is_empty()) {
+            text.push_str(item.body());
             text.push('\n');
         }
         for item in items {
-            text.push_str(&item.buttons);
+            text.push_str(item.buttons());
         }
         let mut kinds: Vec<u8> = items.iter().map(|item| item.kind).collect();
         kinds.dedup();
         for kind in kinds {
-            text.push_str(&format!("\n<type>{kind}</type>"));
+            text.push_str(&type_line(kind));
         }
         text
     }
 
     /// The content was edited; the buttons stay.
     pub(crate) fn edited(&mut self, content: &MessageContent) {
-        self.body = body(content);
-        self.kind = message_type(content);
+        *self = Self::whole(&body(content), self.buttons(), message_type(content));
     }
+}
+
+fn type_line(kind: u8) -> String {
+    format!("\n<type>{kind}</type>")
 }
 
 fn with_links(text: &str, entities: &[TextEntity]) -> String {
