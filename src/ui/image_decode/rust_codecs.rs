@@ -3,8 +3,9 @@
 
 use super::{DecodeError, DecodeSize, area_allowed, contained, unpremultiply};
 use fast_image_resize::{
-    FilterType, PixelType, ResizeAlg, ResizeOptions, Resizer,
-    images::{Image, ImageRef},
+    FilterType, PixelTrait, ResizeAlg, ResizeOptions, Resizer,
+    images::{TypedImage, TypedImageRef},
+    pixels::{U8x3, U8x4},
 };
 use image::{
     DynamicImage, ImageBuffer, ImageDecoder, ImageFormat, ImageReader, Pixel, metadata::Orientation,
@@ -113,23 +114,38 @@ fn shrink<P>(
 where
     P: Pixel<Subpixel = u8> + 'static,
 {
-    let kind = if P::CHANNEL_COUNT == 4 {
-        PixelType::U8x4
+    let source = (image.width(), image.height(), image.as_raw().as_slice());
+    let shrunk = if P::CHANNEL_COUNT == 4 {
+        shrink_simd::<U8x4>(source, (width, height))
     } else {
-        PixelType::U8x3
+        shrink_simd::<U8x3>(source, (width, height))
     };
-    let simd = || {
-        let source = ImageRef::new(image.width(), image.height(), image.as_raw(), kind).ok()?;
-        let mut shrunk = Image::new(width, height, kind);
-        let options = ResizeOptions::new()
-            .resize_alg(ResizeAlg::Convolution(FilterType::Bilinear))
-            .use_alpha(false);
-        Resizer::new().resize(&source, &mut shrunk, &options).ok()?;
-        ImageBuffer::from_raw(width, height, shrunk.into_vec())
-    };
-    simd().unwrap_or_else(|| {
-        image::imageops::resize(image, width, height, image::imageops::FilterType::Triangle)
-    })
+    shrunk
+        .and_then(|pixels| ImageBuffer::from_raw(width, height, pixels))
+        .unwrap_or_else(|| {
+            image::imageops::resize(image, width, height, image::imageops::FilterType::Triangle)
+        })
+}
+
+/// `resize_typed`, not `resize`: the latter picks the pixel type at run time,
+/// which links the resizer for all of them (2 MB more; Oxiplane uses two).
+fn shrink_simd<P: PixelTrait>(
+    (from_width, from_height, pixels): (u32, u32, &[u8]),
+    (width, height): (u32, u32),
+) -> Option<Vec<u8>> {
+    let source = TypedImageRef::<P>::from_buffer(from_width, from_height, pixels).ok()?;
+    let len = (width as usize)
+        .checked_mul(height as usize)?
+        .checked_mul(P::size())?;
+    let mut shrunk = vec![0_u8; len];
+    let mut target = TypedImage::<P>::from_buffer(width, height, &mut shrunk).ok()?;
+    let options = ResizeOptions::new()
+        .resize_alg(ResizeAlg::Convolution(FilterType::Bilinear))
+        .use_alpha(false);
+    Resizer::new()
+        .resize_typed(&source, &mut target, &options)
+        .ok()?;
+    Some(shrunk)
 }
 
 /// Convert pixels in the colour space of `icc` to sRGB in place. A profile
