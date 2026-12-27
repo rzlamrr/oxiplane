@@ -381,6 +381,45 @@ fn a_search_can_list_only_stickers_of_added_sets(cx: &mut TestAppContext) {
     });
 }
 
+/// "Show all recent stickers" lists past the first rows; favorites keep
+/// theirs.
+#[gpui_kit::test]
+fn every_recent_sticker_can_be_listed(cx: &mut TestAppContext) {
+    fn listed(app: &OxiApp, wanted: StickerSource) -> usize {
+        let cells = app.pickers.media_panel.rows.iter().flat_map(|row| {
+            let cells: &[PanelCell] = match row {
+                PanelRow::Cells { cells, .. } => cells,
+                PanelRow::Header { .. } => &[],
+            };
+            cells
+        });
+        cells
+            .filter(|cell| matches!(cell, PanelCell::Sticker { source, .. } if *source == wanted))
+            .count()
+    }
+    let (app, mut vcx) = new_app(cx);
+    let vcx = &mut vcx;
+    app.update(vcx, |app, _| {
+        seed(app, true);
+        let stickers = &mut app.demo_session.as_mut().unwrap().stickers.stickers;
+        stickers.recent = (1..=53).map(|id| sticker(id, false)).collect();
+        stickers.favorites = (101..=130).map(|id| sticker(id, false)).collect();
+    });
+    open_stickers(&app, vcx);
+    app.read_with(vcx, |app, _| {
+        assert_eq!(listed(app, StickerSource::Recent), 20);
+    });
+    let mut options = oxi::oxi::options::current();
+    options.all_recent_stickers = true;
+    oxi::oxi::options::install(options);
+    app.update(vcx, |_, cx| cx.notify());
+    frames(vcx);
+    app.read_with(vcx, |app, _| {
+        assert_eq!(listed(app, StickerSource::Recent), 53);
+        assert_eq!(listed(app, StickerSource::Favorites), 20);
+    });
+}
+
 fn premium_features() -> oxi::premium_hub::PremiumInfo {
     oxi::premium_hub::parse_premium_features(&serde_json::json!({
         "features": [

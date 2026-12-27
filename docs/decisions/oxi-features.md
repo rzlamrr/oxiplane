@@ -200,6 +200,8 @@ hidden and the similar channels strip starts folded. The rest is off.
   category. It asks TDLib for the added sets (`getStickers`), as these are few
   among public results. Where a pack is looked for, public ones still show. The
   emoji panel's search never lists public packs.
+- "Show all recent stickers" lists everything `getRecentStickers` answers with,
+  where the panel otherwise stops at four rows. Favorites keep their four rows.
 
 ## Search by id
 

@@ -66,13 +66,22 @@ const SHOWN: [Row; 6] = [
     },
 ];
 
-const STICKERS: [Row; 1] = [Row {
-    ids: &["oxi.added_stickers"],
-    title: keys::Q_OXI_ADDED_STICKERS,
-    about: Some(keys::Q_OXI_ADDED_STICKERS_ABOUT),
-    get: |options| options.search_added_stickers,
-    set: |options, on| options.search_added_stickers = on,
-}];
+const STICKERS: [Row; 2] = [
+    Row {
+        ids: &["oxi.added_stickers"],
+        title: keys::Q_OXI_ADDED_STICKERS,
+        about: Some(keys::Q_OXI_ADDED_STICKERS_ABOUT),
+        get: |options| options.search_added_stickers,
+        set: |options, on| options.search_added_stickers = on,
+    },
+    Row {
+        ids: &["oxi.recent_stickers"],
+        title: keys::Q_OXI_RECENT_STICKERS,
+        about: Some(keys::Q_OXI_RECENT_STICKERS_ABOUT),
+        get: |options| options.all_recent_stickers,
+        set: |options, on| options.all_recent_stickers = on,
+    },
+];
 
 const ASKED: [Row; 4] = [
     Row {
