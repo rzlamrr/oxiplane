@@ -54,6 +54,9 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.avatar_corners", P, keys::Q_OXI_LOOK_AVATAR_CORNERS)
         .section(keys::Q_OXI_LOOK_SEC_MESSAGES)
         .keywords(&["avatar", "userpic", "radius", "square"]),
+    Entry::new("oxi.same_forum_corners", P, keys::Q_OXI_LOOK_FORUM_CORNERS)
+        .section(keys::Q_OXI_LOOK_SEC_MESSAGES)
+        .keywords(&["forum", "avatar", "single corner radius"]),
     Entry::new("oxi.mono_font", P, keys::Q_OXI_LOOK_MONO_FONT)
         .section(keys::Q_OXI_LOOK_SEC_MESSAGES)
         .keywords(&["monospace", "typeface"]),

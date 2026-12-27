@@ -113,6 +113,9 @@ pub struct LookOptions {
     pub remove_bubble_tail: bool,
     /// 0 square to [`AVATAR_CORNERS_MAX`] circle.
     pub avatar_corners: u8,
+    /// Pictures of groups with topics take the shape of every other picture
+    /// instead of squarer corners.
+    pub same_forum_corners: bool,
     /// Empty = "edited" in the interface language.
     pub edited_mark: String,
     /// Empty = "deleted" in the interface language.
@@ -142,6 +145,7 @@ impl Default for LookOptions {
             bubble_radius: None,
             remove_bubble_tail: false,
             avatar_corners: AVATAR_CORNERS_MAX,
+            same_forum_corners: false,
             edited_mark: String::new(),
             deleted_mark: String::new(),
             mark_style: MarkStyle::Text,
@@ -365,6 +369,7 @@ mod tests {
         let mut options = LookOptions {
             bubble_radius: Some(0),
             avatar_corners: 7,
+            same_forum_corners: true,
             mark_style: MarkStyle::Icon,
             menu_views: MenuVisibility::WithModifier,
             ..LookOptions::default()

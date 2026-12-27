@@ -176,6 +176,9 @@ client has its own branding.
   are off. Unlike in AyuGram, "Show hidden messages" in the chat's menu brings
   it back. Not in Saved Messages.
 - Avatars drawn by the system (notifications, the tray) stay as they are.
+- Pictures of groups with topics keep corners of at most 30% of their width.
+  "Same corners for groups with topics" gives them the shape every other
+  picture has (`PhotoShape::radius`). Communities keep their own stacked shape.
 
 ## Small options
 

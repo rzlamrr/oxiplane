@@ -5,6 +5,8 @@
 "qll_oxi_look_remove_tail_about" = "The last of a sender's messages loses its small corner next to their picture.";
 "qll_oxi_look_avatar_corners" = "Profile picture corners";
 "qll_oxi_look_avatar_corners_about" = "From square to round.";
+"qll_oxi_look_forum_corners" = "Same corners for groups with topics";
+"qll_oxi_look_forum_corners_about" = "Their pictures are squarer than the others unless this is on.";
 "qll_oxi_look_square" = "Square";
 "qll_oxi_look_round" = "Round";
 "qll_oxi_look_mono_font" = "Code font";
