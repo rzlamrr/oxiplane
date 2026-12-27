@@ -37,3 +37,14 @@ that item. Never tag `@shinycake`.
 In the generated list of merged pull requests, `scripts/release-assemble.py`
 drops ` by @shinycake` and keeps every other ` by @<handle>` credit and the
 "made their first contribution" lines.
+
+## Write for Oxiplane users
+
+Keep the opening short and user-facing. Identify the actual release channel and summarize the changes that matter, not every internal commit. Use only sections with relevant changes:
+
+- New and improved: what users can now do.
+- Fixes: what was broken and how behavior changed.
+- Performance: describe the optimization; give numbers only with Oxiplane-specific measurements and method.
+- Known issues and testing: state actual limitations, regressions and platforms verified.
+
+Preserve the existing contributor-credit rules above. Do not copy upstream Quill claims, supported platforms or test results into an Oxiplane release without verification. Do not duplicate the generated download table, checksums, source notices or comparison links; release automation supplies these.
