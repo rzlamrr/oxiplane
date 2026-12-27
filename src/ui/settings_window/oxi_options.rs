@@ -66,6 +66,23 @@ const SHOWN: [Row; 6] = [
     },
 ];
 
+const STICKERS: [Row; 2] = [
+    Row {
+        ids: &["oxi.added_stickers"],
+        title: keys::Q_OXI_ADDED_STICKERS,
+        about: Some(keys::Q_OXI_ADDED_STICKERS_ABOUT),
+        get: |options| options.search_added_stickers,
+        set: |options, on| options.search_added_stickers = on,
+    },
+    Row {
+        ids: &["oxi.recent_stickers"],
+        title: keys::Q_OXI_RECENT_STICKERS,
+        about: Some(keys::Q_OXI_RECENT_STICKERS_ABOUT),
+        get: |options| options.all_recent_stickers,
+        set: |options, on| options.all_recent_stickers = on,
+    },
+];
+
 const ASKED: [Row; 4] = [
     Row {
         ids: &["oxi.ask_sticker"],
@@ -117,6 +134,14 @@ impl OxiApp {
         let mut shown = vec![self.peer_id_choice_row(cx)];
         shown.extend(SHOWN.iter().map(|row| self.oxi_option_row(row, cx)));
         group(Some(tr(keys::Q_OXI_SEC_SHOW)), shown)
+    }
+
+    pub(super) fn oxi_stickers_group(&self, cx: &mut Context<Self>) -> GroupBox {
+        let rows: Vec<AnyElement> = STICKERS
+            .iter()
+            .map(|row| self.oxi_option_row(row, cx))
+            .collect();
+        group(Some(tr(keys::Q_MISC_STICKERS)), rows)
     }
 
     pub(super) fn oxi_asked_group(&self, cx: &mut Context<Self>) -> GroupBox {
@@ -187,8 +212,23 @@ impl OxiApp {
         if before.disable_ads && !after.disable_ads {
             self.load_newsfeed_ads();
         }
+        if before.search_added_stickers != after.search_added_stickers {
+            self.forget_sticker_searches();
+        }
         cx.notify();
         cx.refresh_windows();
+    }
+
+    /// What was found is for the other choice.
+    fn forget_sticker_searches(&mut self) {
+        if let Some(live) = self.live.as_mut() {
+            live.driver.forget_sticker_search();
+        }
+        for client in self.background.clients_mut().iter_mut() {
+            if let Some(live) = client.live_mut() {
+                live.driver.forget_sticker_search();
+            }
+        }
     }
 
     /// Nothing was asked for while stories were hidden.

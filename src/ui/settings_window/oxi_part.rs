@@ -51,6 +51,7 @@ impl OxiPart {
             ],
             Self::Chats => &[
                 keys::NOTIFICATION_REACTIONS,
+                keys::Q_MISC_STICKERS,
                 keys::Q_OXI_DISPLAY_SEC_CHATS,
                 keys::Q_OXI_DISPLAY_SEC_LIST,
                 keys::Q_OXI_SEC_SHOW,

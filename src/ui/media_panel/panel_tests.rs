@@ -333,6 +333,93 @@ fn premium_stickers_are_hidden_where_premium_cannot_be_bought(cx: &mut TestAppCo
     });
 }
 
+/// "Search only stickers you added" leaves out what is found in other sets.
+#[gpui_kit::test]
+fn a_search_can_list_only_stickers_of_added_sets(cx: &mut TestAppContext) {
+    let (app, mut vcx) = new_app(cx);
+    let vcx = &mut vcx;
+    app.update(vcx, |app, _| {
+        seed(app, true);
+        let session = app.demo_session.as_mut().unwrap();
+        session.stickers.stickers.sets = vec![oxi::telegram::envelope::StickerSetInfo {
+            id: 77,
+            title: "Added".into(),
+            name: "Added".into(),
+            size: 1,
+            is_installed: true,
+            is_official: false,
+            is_owned: false,
+            covers: Vec::new(),
+            cover_files: Vec::new(),
+            is_viewed: true,
+        }];
+        session.stickers.stickers.search.stickers = vec![
+            StickerItem {
+                set_id: 77,
+                ..sticker(1, false)
+            },
+            StickerItem {
+                set_id: 900,
+                ..sticker(2, false)
+            },
+        ];
+    });
+    open_stickers(&app, vcx);
+    app.update(vcx, |app, cx| {
+        app.choose_sticker_category(Some(EmojiCategorySource::Premium), cx)
+    });
+    frames(vcx);
+    app.read_with(vcx, |app, _| assert_eq!(found_cells(app), 2));
+    let mut options = oxi::oxi::options::current();
+    options.search_added_stickers = true;
+    oxi::oxi::options::install(options);
+    app.update(vcx, |_, cx| cx.notify());
+    frames(vcx);
+    app.read_with(vcx, |app, _| {
+        assert_eq!(found_cells(app), 1);
+        assert!(app.sticker_listed(StickerSource::Found, 0));
+    });
+}
+
+/// "Show all recent stickers" lists past the first rows; favorites keep
+/// theirs.
+#[gpui_kit::test]
+fn every_recent_sticker_can_be_listed(cx: &mut TestAppContext) {
+    fn listed(app: &OxiApp, wanted: StickerSource) -> usize {
+        let cells = app.pickers.media_panel.rows.iter().flat_map(|row| {
+            let cells: &[PanelCell] = match row {
+                PanelRow::Cells { cells, .. } => cells,
+                PanelRow::Header { .. } => &[],
+            };
+            cells
+        });
+        cells
+            .filter(|cell| matches!(cell, PanelCell::Sticker { source, .. } if *source == wanted))
+            .count()
+    }
+    let (app, mut vcx) = new_app(cx);
+    let vcx = &mut vcx;
+    app.update(vcx, |app, _| {
+        seed(app, true);
+        let stickers = &mut app.demo_session.as_mut().unwrap().stickers.stickers;
+        stickers.recent = (1..=53).map(|id| sticker(id, false)).collect();
+        stickers.favorites = (101..=130).map(|id| sticker(id, false)).collect();
+    });
+    open_stickers(&app, vcx);
+    app.read_with(vcx, |app, _| {
+        assert_eq!(listed(app, StickerSource::Recent), 20);
+    });
+    let mut options = oxi::oxi::options::current();
+    options.all_recent_stickers = true;
+    oxi::oxi::options::install(options);
+    app.update(vcx, |_, cx| cx.notify());
+    frames(vcx);
+    app.read_with(vcx, |app, _| {
+        assert_eq!(listed(app, StickerSource::Recent), 53);
+        assert_eq!(listed(app, StickerSource::Favorites), 20);
+    });
+}
+
 fn premium_features() -> oxi::premium_hub::PremiumInfo {
     oxi::premium_hub::parse_premium_features(&serde_json::json!({
         "features": [

@@ -91,6 +91,21 @@ pub fn search_stickers(
     .to_string()
 }
 
+/// `getStickers`: stickers of the sets the account added, by emoji or
+/// keyword. Favorite, recent and trending ones may be among them. Response
+/// is `stickers`.
+pub fn get_added_stickers(extra: RequestId, query: &str, limit: i32) -> String {
+    json!({
+        "@type": "getStickers",
+        "@extra": extra.as_extra(),
+        "sticker_type": { "@type": "stickerTypeRegular" },
+        "query": query,
+        "limit": limit,
+        "chat_id": 0,
+    })
+    .to_string()
+}
+
 /// `getPremiumStickers` (`schema/td_api.tl:15048`): the Premium stickers of
 /// regular sets, behind the sticker panel's Premium category. `limit` is
 /// 0-100. Response is `stickers`.
