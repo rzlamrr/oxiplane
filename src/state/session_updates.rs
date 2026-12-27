@@ -60,6 +60,7 @@ impl Session {
             self.auth_state.oauth.clear();
         }
         if matches!(state, AuthorizationState::LoggingOut) {
+            self.forget_kept_of_signed_out();
             self.settle_account_requests();
             self.media.folder_saves.clear_persisted();
             self.calls.add_people_search = ShareSearch::default();

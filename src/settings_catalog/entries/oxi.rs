@@ -32,6 +32,9 @@ pub(super) const ENTRIES: &[Entry] = &[
         .section(keys::Q_OXI_SEC_KEPT)
         .keywords(&["anti-recall", "antirevoke", "unsend"]),
     Entry::new("oxi.keep_edits", P, keys::Q_OXI_KEEP_EDITS).section(keys::Q_OXI_SEC_KEPT),
+    Entry::new("oxi.save_kept", P, keys::Q_OXI_SAVE_KEPT)
+        .section(keys::Q_OXI_SEC_KEPT)
+        .keywords(&["database", "save", "clear", "delete", "storage"]),
     Entry::new("oxi.streamer", P, keys::Q_OXI_STREAMER)
         .section(keys::Q_OXI_SEC_STREAMER)
         .keywords(&["obs", "record", "screenshot"]),

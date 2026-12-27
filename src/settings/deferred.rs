@@ -475,6 +475,11 @@ pub(crate) fn write_json_deferred<T: Serialize>(path: &Path, value: &T) {
     }
 }
 
+/// [`write_json_deferred`] for bytes that are not JSON.
+pub(crate) fn write_bytes_deferred(path: &Path, bytes: Vec<u8>) {
+    global().submit(path.to_path_buf(), bytes);
+}
+
 /// The bytes of `path`, from the queue when a write is still waiting.
 pub(crate) fn read_with_pending(path: &Path) -> std::io::Result<Vec<u8>> {
     match global().pending(path) {

@@ -9,8 +9,8 @@ use super::message_text::format_unix_date_time;
 use super::shell::{DialogKind, OxiShell};
 use super::status_note::StatusNote;
 use gpui_kit::assets::IconName;
-use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::dialog::Dialog;
+use gpui_kit::component::{ActiveTheme, WindowExt as _};
 use gpui_kit::*;
 use oxi::ids::{ChatId, MessageId};
 use oxi::lang::{keys, tr};
@@ -54,8 +54,49 @@ impl OxiApp {
     /// The single funnel for the switches: change, persist, redraw every
     /// window (streamer mode is applied as a window draws).
     pub(super) fn set_oxi_prefs(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut OxiPrefs)) {
+        let saved_kept = oxi::oxi::prefs().save_kept;
         self.apply_oxi_prefs(cx, f);
-        oxi::oxi::prefs::save(&Self::appearance_paths(), &oxi::oxi::prefs());
+        let prefs = oxi::oxi::prefs();
+        oxi::oxi::prefs::save(&Self::appearance_paths(), &prefs);
+        // Every account's file, open now or not.
+        if saved_kept
+            && !prefs.save_kept
+            && let Some(root) = self.accounts_root()
+        {
+            oxi::oxi::kept_store::forget_all(&root);
+        }
+    }
+
+    /// Settings' "Delete everything kept": asks first.
+    pub(super) fn ask_forget_all_kept(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let app = cx.entity().downgrade();
+        let asked = self.session().map(|session| session.account.clone());
+        window.open_alert_dialog(cx, move |alert, _, _| {
+            let (app, asked) = (app.clone(), asked.clone());
+            alert
+                .description(tr(keys::Q_OXI_FORGET_KEPT_ASK))
+                .ok_text(tr(keys::BOX_DELETE))
+                .cancel_text(tr(keys::CANCEL))
+                .show_cancel(true)
+                .on_ok(move |_, _, cx| {
+                    let _ = app.update(cx, |this, cx| {
+                        // Another account may be on screen by now.
+                        if this.session().map(|session| &session.account) != asked.as_ref() {
+                            return;
+                        }
+                        match this.live.as_mut() {
+                            Some(live) => live.driver.forget_all_kept(),
+                            None => {
+                                if let Some(session) = this.demo_session.as_deref_mut() {
+                                    session.forget_all_kept();
+                                }
+                            }
+                        }
+                        cx.notify();
+                    });
+                    true
+                })
+        });
     }
 
     /// [`Self::set_oxi_prefs`] until the next change or start: nothing is

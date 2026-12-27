@@ -19,7 +19,7 @@ pub(super) struct Harness {
     pub(super) recorder: Arc<RecordingSender>,
     seq: AtomicU64,
     sink: Arc<dyn DiagnosticSink>,
-    _dir: std::path::PathBuf,
+    pub(super) dir: std::path::PathBuf,
 }
 
 pub(super) const ALICE: ChatId = ChatId(7);
@@ -30,6 +30,11 @@ impl Harness {
     pub(super) fn two_chats() -> Self {
         let store = MemorySecretStore::new();
         let (dir, prepared) = prepared_tmp(&store);
+        Self::two_chats_in(dir, prepared)
+    }
+
+    /// [`Self::two_chats`] in an account folder an earlier client used.
+    pub(super) fn two_chats_in(dir: std::path::PathBuf, prepared: PreparedConnect) -> Self {
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
         let recorder = Arc::new(RecordingSender::new());
         let session = Session::new(AccountKey::primary(), sink.clone());
@@ -39,7 +44,7 @@ impl Harness {
             recorder,
             seq: AtomicU64::new(0),
             sink,
-            _dir: dir,
+            dir,
         };
         h.ingest(r#"{"@type":"updateAuthorizationState","authorization_state":{"@type":"authorizationStateReady"}}"#);
         for (id, title) in [(ALICE.0, "Alice"), (BOB.0, "Bob")] {

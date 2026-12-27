@@ -34,6 +34,8 @@ struct Bounded<V> {
     /// The keys of `map` in the order they came.
     order: VecDeque<Key>,
     max: usize,
+    /// Counts what was put in or taken out, so a save knows it is due.
+    changes: u64,
 }
 
 impl<V> Bounded<V> {
@@ -42,10 +44,34 @@ impl<V> Bounded<V> {
             map: BTreeMap::new(),
             order: VecDeque::new(),
             max,
+            changes: 0,
         }
     }
 
+    /// Put `older` entries (oldest first) in front of the ones here, which
+    /// win over an older one for the same message and are never dropped for
+    /// them.
+    fn prepend(&mut self, older: Vec<(Key, V)>) {
+        for (key, value) in older.into_iter().rev() {
+            if self.map.len() >= self.max {
+                break;
+            }
+            if let std::collections::btree_map::Entry::Vacant(free) = self.map.entry(key) {
+                free.insert(value);
+                self.order.push_front(key);
+            }
+        }
+    }
+
+    fn newest_first(&self) -> impl Iterator<Item = (Key, &V)> {
+        self.order
+            .iter()
+            .rev()
+            .filter_map(|key| Some((*key, self.map.get(key)?)))
+    }
+
     fn insert(&mut self, key: Key, value: V) {
+        self.changes = self.changes.wrapping_add(1);
         if self.map.insert(key, value).is_none() {
             self.order.push_back(key);
         }
@@ -58,13 +84,21 @@ impl<V> Bounded<V> {
 
     fn remove(&mut self, key: &Key) -> Option<V> {
         let value = self.map.remove(key)?;
+        self.changes = self.changes.wrapping_add(1);
         self.order.retain(|kept| kept != key);
         Some(value)
     }
 
     fn remove_chat(&mut self, chat_id: ChatId) {
+        self.changes = self.changes.wrapping_add(1);
         self.map.retain(|(chat, _), _| *chat != chat_id.0);
         self.order.retain(|(chat, _)| *chat != chat_id.0);
+    }
+
+    fn clear(&mut self) {
+        self.changes = self.changes.wrapping_add(1);
+        self.map.clear();
+        self.order.clear();
     }
 
     fn of_chat(&self, chat_id: ChatId) -> impl Iterator<Item = &V> {
@@ -75,14 +109,21 @@ impl<V> Bounded<V> {
 }
 
 /// One earlier text of an edited message.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EditVersion {
     pub text: String,
     /// When this text was sent or last edited (unix seconds).
     pub date: i32,
 }
 
-/// What one account keeps, for as long as Oxiplane runs.
+/// What an earlier run kept (`super::kept_store`), oldest first.
+#[derive(Debug, Default)]
+pub(crate) struct Saved {
+    pub(super) kept: Vec<HistoryMessage>,
+    pub(super) edits: Vec<(Key, Vec<EditVersion>)>,
+}
+
+/// What one account keeps.
 #[derive(Debug)]
 pub struct OxiState {
     recent: Bounded<HistoryMessage>,
@@ -179,6 +220,27 @@ impl OxiState {
             .map
             .get(&(chat_id.0, message_id.0))
             .map_or(&[], Vec::as_slice)
+    }
+
+    /// Moves on with every change to what is saved (`super::kept_store`).
+    pub(crate) fn changes(&self) -> u64 {
+        self.kept.changes.wrapping_add(self.edits.changes)
+    }
+
+    pub(super) fn kept_newest_first(&self) -> impl Iterator<Item = &HistoryMessage> {
+        self.kept.newest_first().map(|(_, row)| row)
+    }
+
+    pub(super) fn edits_newest_first(&self) -> impl Iterator<Item = (Key, &[EditVersion])> {
+        self.edits
+            .newest_first()
+            .map(|(key, versions)| (key, versions.as_slice()))
+    }
+
+    /// How many deleted messages are kept, and how many messages have
+    /// earlier texts.
+    pub fn kept_counts(&self) -> (usize, usize) {
+        (self.kept.map.len(), self.edits.map.len())
     }
 
     pub fn is_kept(&self, chat_id: ChatId, message_id: MessageId) -> bool {
@@ -409,6 +471,44 @@ impl Session {
             self.revision += 1;
         }
         others
+    }
+
+    /// What an earlier run saved is back: it joins what this one kept.
+    pub(crate) fn restore_saved(&mut self, saved: Saved) {
+        let chats: HashSet<i64> = saved.kept.iter().map(|row| row.chat_id.0).collect();
+        let rows = saved.kept.into_iter();
+        self.oxi
+            .kept
+            .prepend(rows.map(|row| ((row.chat_id.0, row.id.0), row)).collect());
+        self.oxi.edits.prepend(saved.edits);
+        for chat_id in chats {
+            self.restore_kept_messages(ChatId(chat_id));
+        }
+        self.restore_kept_in_threads();
+        self.revision += 1;
+    }
+
+    /// The user removes every kept copy and earlier text of this account.
+    pub fn forget_all_kept(&mut self) {
+        let mut kept: BTreeMap<i64, Vec<MessageId>> = BTreeMap::new();
+        for (chat_id, id) in self.oxi.kept.map.keys() {
+            kept.entry(*chat_id).or_default().push(MessageId(*id));
+        }
+        for (chat_id, ids) in kept {
+            self.forget_kept_messages(ChatId(chat_id), &ids);
+        }
+        self.oxi.edits.clear();
+        self.revision += 1;
+    }
+
+    /// The account signed out: the next one to sign in here keeps nothing
+    /// of it.
+    pub(crate) fn forget_kept_of_signed_out(&mut self) {
+        let clock_ahead = self.oxi.clock_ahead;
+        *self.oxi = OxiState {
+            clock_ahead,
+            ..OxiState::default()
+        };
     }
 
     /// `updateMessageContent` is about to replace a message's content.

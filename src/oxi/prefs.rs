@@ -22,6 +22,8 @@ pub struct OxiPrefs {
     pub read_after_reply: bool,
     pub keep_deleted: bool,
     pub keep_edits: bool,
+    /// Save what is kept, encrypted, so it is there after a restart.
+    pub save_kept: bool,
     /// Keep Oxiplane's windows out of screen capture.
     pub streamer: bool,
 }
@@ -37,6 +39,7 @@ impl Default for OxiPrefs {
             read_after_reply: true,
             keep_deleted: true,
             keep_edits: true,
+            save_kept: true,
             streamer: false,
         }
     }
@@ -78,6 +81,7 @@ impl OxiPrefs {
             keep_deleted: bits & (1 << 6) != 0,
             keep_edits: bits & (1 << 7) != 0,
             streamer: bits & (1 << 8) != 0,
+            save_kept: bits & (1 << 9) != 0,
         }
     }
 
@@ -92,6 +96,7 @@ impl OxiPrefs {
             self.keep_deleted,
             self.keep_edits,
             self.streamer,
+            self.save_kept,
         ]
         .into_iter()
         .enumerate()
@@ -157,7 +162,7 @@ mod tests {
 
     #[test]
     fn every_switch_survives_the_process_wide_copy() {
-        for bit in 0..9 {
+        for bit in 0..10 {
             let prefs = OxiPrefs::from_bits(1 << bit);
             assert_eq!(prefs.bits(), 1 << bit);
             assert_ne!(prefs, OxiPrefs::OFF, "bit {bit} names a switch");

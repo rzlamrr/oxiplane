@@ -97,9 +97,25 @@ chats.
   self-destruct or auto-delete timer. A message an agent tool deletes for you
   counts as your own deletion.
 - Clearing or deleting a chat drops its kept copies too.
-- Copies live in memory, at most 5,000 messages and 50 earlier texts each for
-  2,000 messages, and are gone when Quill quits. Saving them needs an encrypted
-  file per account, with a way to clear it.
+- At most 5,000 messages, and 50 earlier texts each for 2,000 messages, per
+  account.
+- "Keep them after a restart" (on, as in AyuGram) saves them in
+  `accounts/<id>/kept-messages.bin` (`src/oxi/kept_store.rs`), encrypted with a
+  key derived from the account's database key (`src/sealed.rs`), so a local
+  passcode locks it with the database. The driver reads it on a worker once the
+  account folder's owner is checked, and writes it two seconds after the first
+  change and when it closes (`src/connect/kept_store.rs`), the newest 8 MB. A
+  damaged file, or one sealed with another key, counts as none; a file that is
+  there but can't be read is left alone for that run.
+- A saved message comes back as its words. TDLib numbers files anew at each
+  start and no longer knows the message, so a photo, a voice note or a sticker
+  comes back as what it was and its caption; reactions, buttons and link
+  previews don't. AyuGram also keeps the media files. That is left out: it would
+  copy other people's photos to a place Telegram's own cache limits don't reach.
+- Turning the switch off deletes every account's file at once. "Delete
+  everything kept" (shown while there is something) empties the account on
+  screen, in memory and on disk. Logging out or removing an account drops its
+  file too (`account_data::forget`).
 - Media that was not downloaded before the deletion may no longer load.
 - "Deleted messages" in the chat's menu lists what is kept from it, or from the
   open topic, newest first: a click goes to the message, "Remove all" asks and

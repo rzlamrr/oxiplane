@@ -309,3 +309,46 @@ fn the_deleted_messages_box_lists_finds_and_removes_them(cx: &mut TestAppContext
     assert_eq!(ui.loaded(), None);
     assert_eq!(ui.dialog(), None);
 }
+
+#[gpui_kit::test]
+fn settings_deletes_everything_kept_after_asking(cx: &mut TestAppContext) {
+    let mut ui = Ui::new(cx);
+    ui.someone_deletes_it();
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.open_settings(Some(Page::Oxi), cx);
+        app.settings.oxi_part = crate::ui::settings_window::OxiPart::Messages;
+        cx.notify();
+    });
+    ui.frames();
+    let kept = |ui: &mut Ui| {
+        ui.app.read_with(&ui.cx, |app, _| {
+            app.session().map(|session| session.oxi.kept_counts())
+        })
+    };
+    ui.click("oxi.forget_kept");
+    ui.click("cancel");
+    assert_eq!(kept(&mut ui), Some((1, 0)), "asked first");
+    ui.click("oxi.forget_kept");
+    ui.click("ok");
+    assert_eq!(kept(&mut ui), Some((0, 0)));
+    assert!(!ui.has("oxi.forget_kept"), "nothing is left to delete");
+}
+
+#[gpui_kit::test]
+fn turning_saving_off_deletes_every_accounts_file(cx: &mut TestAppContext) {
+    let mut ui = Ui::new(cx);
+    let root = oxi::scratch::unique_dir("oxi-kept-off");
+    let file = root.join("accounts/account-3/kept-messages.bin");
+    std::fs::create_dir_all(file.parent().expect("folder")).expect("account folder");
+    std::fs::write(&file, b"OXK1").expect("a file of an account that is not open");
+    let root_in = root.clone();
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.background.test_root = Some(root_in);
+        app.set_oxi_prefs(cx, |prefs| prefs.keep_edits = false);
+    });
+    assert!(file.exists(), "another switch leaves it");
+    ui.app.update(&mut ui.cx, |app, cx| {
+        app.set_oxi_prefs(cx, |prefs| prefs.save_kept = false);
+    });
+    assert!(!file.exists());
+}

@@ -77,6 +77,7 @@ mod inline_members;
 mod installed_backgrounds;
 mod invite_admin;
 mod invoice_checkout;
+mod kept_store;
 mod language;
 mod latest_query_wins;
 mod link_info;

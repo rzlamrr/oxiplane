@@ -13,7 +13,8 @@
 //! - [`sending`]: sending without sound or a little later, and the question
 //!   before a story.
 //! - [`filters`]: messages hidden by the user's rules, a field of `Session`.
-//! - [`kept`]: the messages kept per account, a field of `Session`.
+//! - [`kept`]: the messages kept per account, a field of `Session`, and
+//!   [`kept_store`], the encrypted file they are saved in.
 //! - `own_messages`: deleting everything you wrote in a group.
 //! - [`details`], [`resend`], [`tools`]: the message tools and their switches
 //!   (docs/decisions/oxi-message-tools.md).
@@ -24,6 +25,7 @@ pub mod details;
 pub mod display;
 pub mod filters;
 pub mod kept;
+pub mod kept_store;
 pub mod look;
 pub mod options;
 pub(crate) mod own_messages;

@@ -3,25 +3,19 @@
 //!
 //! A layout holds its line's text: chat names and message previews. TDLib
 //! keeps that text in a database encrypted with the account's key, so the
-//! layouts are encrypted with a key derived from it (HKDF-SHA-256, then
-//! XChaCha20-Poly1305) in `accounts/<id>/launch-lines.bin`. With a local
+//! layouts are encrypted with a key derived from it (`crate::sealed`) in
+//! `accounts/<id>/launch-lines.bin`. With a local
 //! passcode the database key is wrapped by the passcode, and so are the
 //! layouts. Without the key (a locked launch) they are not read or written.
 #![deny(clippy::indexing_slicing)]
 
 use crate::platform::DatabaseKey;
+use crate::sealed::Sealer;
 use crate::settings::AccountPaths;
-use chacha20poly1305::aead::{Aead, KeyInit, Payload};
-use chacha20poly1305::{Key, XChaCha20Poly1305, XNonce};
-use hkdf::Hkdf;
-use rand::Rng;
-use sha2::Sha256;
 use std::path::PathBuf;
-use zeroize::Zeroizing;
 
 const FILE: &str = "launch-lines.bin";
 const MAGIC: &[u8; 4] = b"QLL1";
-const NONCE_LEN: usize = 24;
 const CONTEXT: &[u8] = b"oxi-launch-lines-v1";
 /// A sealed file larger than this is not read.
 const MAX_FILE: u64 = 4 << 20;
@@ -29,18 +23,14 @@ const MAX_FILE: u64 = 4 << 20;
 /// Where the active account's layouts live, and the key that seals them.
 pub struct LinesFile {
     path: PathBuf,
-    key: Zeroizing<[u8; 32]>,
+    sealer: Sealer,
 }
 
 impl LinesFile {
     pub fn new(paths: &AccountPaths, database_key: &DatabaseKey) -> Self {
-        let mut key = Zeroizing::new([0u8; 32]);
-        // 32 bytes is always a valid HKDF-SHA-256 output length.
-        let _ =
-            Hkdf::<Sha256>::new(None, database_key.as_bytes()).expand(CONTEXT, key.as_mut_slice());
         Self {
             path: paths.root.join(FILE),
-            key,
+            sealer: Sealer::new(database_key, MAGIC, CONTEXT),
         }
     }
 
@@ -50,47 +40,17 @@ impl LinesFile {
         if std::fs::metadata(&self.path).ok()?.len() > MAX_FILE {
             return None;
         }
-        self.open(&std::fs::read(&self.path).ok()?)
+        self.sealer.open(&std::fs::read(&self.path).ok()?)
     }
 
     pub fn write(&self, layouts: &[u8]) -> std::io::Result<()> {
-        let sealed = self.seal(layouts).ok_or(std::io::ErrorKind::InvalidData)?;
+        let sealed = self
+            .sealer
+            .seal(layouts)
+            .ok_or(std::io::ErrorKind::InvalidData)?;
         let partial = self.path.with_extension("partial");
         std::fs::write(&partial, sealed)?;
         std::fs::rename(&partial, &self.path)
-    }
-
-    fn cipher(&self) -> XChaCha20Poly1305 {
-        XChaCha20Poly1305::new(<&Key>::from(&*self.key))
-    }
-
-    fn seal(&self, plain: &[u8]) -> Option<Vec<u8>> {
-        let mut nonce = [0u8; NONCE_LEN];
-        rand::rng().fill_bytes(&mut nonce);
-        let body = self
-            .cipher()
-            .encrypt(
-                <&XNonce>::from(&nonce),
-                Payload {
-                    msg: plain,
-                    aad: CONTEXT,
-                },
-            )
-            .ok()?;
-        let mut out = Vec::with_capacity(MAGIC.len() + NONCE_LEN + body.len());
-        out.extend_from_slice(MAGIC);
-        out.extend_from_slice(&nonce);
-        out.extend_from_slice(&body);
-        Some(out)
-    }
-
-    fn open(&self, sealed: &[u8]) -> Option<Vec<u8>> {
-        let rest = sealed.strip_prefix(MAGIC)?;
-        let (nonce, msg) = rest.split_at_checked(NONCE_LEN)?;
-        let nonce = <&XNonce>::try_from(nonce).ok()?;
-        self.cipher()
-            .decrypt(nonce, Payload { msg, aad: CONTEXT })
-            .ok()
     }
 }
 

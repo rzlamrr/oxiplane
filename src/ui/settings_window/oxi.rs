@@ -2,8 +2,9 @@
 //! streamer mode.
 #![deny(clippy::indexing_slicing)]
 
-use super::rows::{group, switch_row};
+use super::rows::{danger_row, group, switch_row};
 use super::{OxiApp, OxiPart};
+use gpui_kit::assets::IconName;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::*;
 use oxi::lang::{Key, keys, tr};
@@ -63,7 +64,7 @@ const GHOST: [Row; 6] = [
     },
 ];
 
-const KEPT: [Row; 2] = [
+const KEPT: [Row; 3] = [
     Row {
         ids: &["oxi.keep_deleted"],
         title: keys::Q_OXI_KEEP_DELETED,
@@ -77,6 +78,13 @@ const KEPT: [Row; 2] = [
         about: Some(keys::Q_OXI_KEEP_EDITS_ABOUT),
         get: |prefs| prefs.keep_edits,
         set: |prefs, on| prefs.keep_edits = on,
+    },
+    Row {
+        ids: &["oxi.save_kept"],
+        title: keys::Q_OXI_SAVE_KEPT,
+        about: Some(keys::Q_OXI_SAVE_KEPT_ABOUT),
+        get: |prefs| prefs.save_kept,
+        set: |prefs, on| prefs.save_kept = on,
     },
 ];
 
@@ -109,7 +117,9 @@ impl OxiApp {
                 ))
                 .child(self.oxi_asked_group(cx)),
             OxiPart::Messages => {
-                let kept: Vec<AnyElement> = KEPT.iter().map(|row| self.oxi_row(row, cx)).collect();
+                let mut kept: Vec<AnyElement> =
+                    KEPT.iter().map(|row| self.oxi_row(row, cx)).collect();
+                kept.extend(self.forget_kept_row(cx));
                 page.child(group(Some(tr(keys::Q_OXI_SEC_KEPT)), kept))
                     .child(self.oxi_message_tools_group(cx))
                     .child(self.oxi_message_menu_group(cx))
@@ -120,6 +130,20 @@ impl OxiApp {
                 .child(self.oxi_shown_group(cx)),
             OxiPart::Look => page.children(self.oxi_look_groups(cx)),
         }
+    }
+
+    /// "Delete everything kept", while this account keeps something.
+    fn forget_kept_row(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let (deleted, edited) = self.session()?.oxi.kept_counts();
+        (deleted + edited > 0).then(|| {
+            danger_row(
+                "oxi.forget_kept",
+                IconName::Trash,
+                tr(keys::Q_OXI_FORGET_KEPT),
+                cx.listener(|this, _, window, cx| this.ask_forget_all_kept(window, cx)),
+                cx,
+            )
+        })
     }
 
     fn ghost_rows(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {

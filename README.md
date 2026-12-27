@@ -17,7 +17,7 @@ Oxiplane is unofficial and not affiliated with Telegram or the Quill maintainers
 ## What Oxiplane adds
 
 - **Ghost mode:** holds back read receipts, story views, online status and typing. Off by default. Telegram's [API terms](https://core.telegram.org/api/terms) forbid hiding these statuses.
-- **Kept messages:** messages that others delete stay visible, with their edit history, until you quit. On by default.
+- **Kept messages:** messages that others delete stay visible, with their edit history, also after a restart (saved encrypted on this device). On by default.
 - **Streamer mode:** blocks screen capture of the app's windows on Windows.
 - **Message filters:** hide messages that match a regular expression, or that come from blocked or hidden senders.
 - **Message tools:** message details, Repeat Message, sending protected or deleted messages again as new ones, and message shots saved as PNG.

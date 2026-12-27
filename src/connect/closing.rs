@@ -88,6 +88,7 @@ pub(crate) fn begin_close<S: JsonSender>(driver: &mut ConnectDriver<S>) {
         return;
     }
     driver.flush_export_requests();
+    driver.save_kept_now();
     if matches!(driver.session.auth, AuthorizationState::Ready) {
         driver.bot_account_tick(u64::MAX);
         driver.hang_up_for_close();
