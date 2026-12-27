@@ -1,0 +1,721 @@
+{
+ "archive": {
+  "bytes": 89808427,
+  "name": "oxi-linux-x86_64-bundle.tar.gz",
+  "sha256": "ea6c5fd8dc065650940324b60131cb29a4df8ec7d54fca053e8096b58ecf16a4"
+ },
+ "build": {
+  "commit": "2636660048a6e599715c53f172e4b461ba7a92cd",
+  "compressor": "tar-gzip-6",
+  "profile": "release",
+  "signed": "no"
+ },
+ "downloads": [],
+ "duplicates": [
+  {
+   "bytes": 35149,
+   "extra_bytes": 35149,
+   "paths": [
+    "licenses/GPL-3.0.txt",
+    "licenses/quill-calls/licenses/tgcalls/GPL-3.0.txt"
+   ],
+   "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  {
+   "bytes": 1581,
+   "extra_bytes": 1581,
+   "paths": [
+    "licenses/quill-calls/licenses/rnnoise-tg_owt/COPYING",
+    "licenses/quill-calls/licenses/rnnoise/COPYING"
+   ],
+   "sha256": "e2f59ff41d9d03adc3dcf3deff170f8c8cf4a6eb4a9b174762a7656d23200ffa"
+  },
+  {
+   "bytes": 1317,
+   "extra_bytes": 1317,
+   "paths": [
+    "licenses/ffmpeg/DAV1D-COPYING",
+    "licenses/quill-calls/licenses/dav1d/COPYING"
+   ],
+   "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
+  }
+ ],
+ "extracted_bytes": 246292548,
+ "files": [
+  {
+   "bytes": 1066,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 646,
+   "path": "LICENSE",
+   "sha256": "05a295553738c9aa730606c7740fb852ad1ac5b64a32a506a51fc5b6514ea9f0"
+  },
+  {
+   "bytes": 2437,
+   "group": "install",
+   "kind": "file",
+   "packed_bytes": 1249,
+   "path": "README.txt",
+   "sha256": "23f2096335404c108cc19b91c9829b65912d2b6bc04a5fb86c28c4b6bb2b494e"
+  },
+  {
+   "bytes": 14546,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 5495,
+   "path": "THIRD_PARTY.md",
+   "sha256": "20f6ca02b067c8238005b24f13b93d86ffbfbeba3db73a9992e46759e69d326d"
+  },
+  {
+   "bytes": 596034,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 49347,
+   "path": "THIRD_PARTY_LICENSES.md",
+   "sha256": "6e297b87a35001ebd69d0633395e3f3446d33d538f44903ce333a1469e738661"
+  },
+  {
+   "bytes": 496832,
+   "group": "ffmpeg-tools",
+   "kind": "file",
+   "packed_bytes": 205105,
+   "path": "ffmpeg",
+   "sha256": "ca763c31c087fd6e922c47795669ffb897d5a6fbb19adac8fdba8e04e0295f94"
+  },
+  {
+   "bytes": 236640,
+   "group": "ffmpeg-tools",
+   "kind": "file",
+   "packed_bytes": 86334,
+   "path": "ffprobe",
+   "sha256": "2d4b92ce91d54470870d3878023fb8e06c307340928d3a608392ad0290e19fce"
+  },
+  {
+   "bytes": 2373,
+   "group": "install",
+   "kind": "file",
+   "packed_bytes": 1084,
+   "path": "install.sh",
+   "sha256": "157a7f80dd26fe13d0182798cece149ffd10abe543a99f6bf453e36532bca978"
+  },
+  {
+   "bytes": 9002800,
+   "group": "ffmpeg-libs",
+   "kind": "file",
+   "packed_bytes": 3431704,
+   "path": "lib/libavcodec.so.63",
+   "sha256": "7045ed8a7309034f7e791840ae6028b9f205c27818ea3a294ef231ae05399552"
+  },
+  {
+   "bytes": 78912,
+   "group": "ffmpeg-libs",
+   "kind": "file",
+   "packed_bytes": 27354,
+   "path": "lib/libavdevice.so.63",
+   "sha256": "a2377ad040d1b393ecaea824a7d4c35deeba48411f76db8383f034767544c9d9"
+  },
+  {
+   "bytes": 326040,
+   "group": "ffmpeg-libs",
+   "kind": "file",
+   "packed_bytes": 129857,
+   "path": "lib/libavfilter.so.12",
+   "sha256": "b20e06b3d64ba40790f1a42499de267f7d52ba5ece821fbb0409d763518ccfed"
+  },
+  {
+   "bytes": 1133968,
+   "group": "ffmpeg-libs",
+   "kind": "file",
+   "packed_bytes": 538685,
+   "path": "lib/libavformat.so.63",
+   "sha256": "778e917d2433943e1d3998dea9a040c73944e975d1808b3cd73fab6ed8ebdd7c"
+  },
+  {
+   "bytes": 1027592,
+   "group": "ffmpeg-libs",
+   "kind": "file",
+   "packed_bytes": 375166,
+   "path": "lib/libavutil.so.61",
+   "sha256": "8a1d0aaef4b0fed5f2c718198b9bd0076b76e11c8ce476d9787125fcbe937ee5"
+  },
+  {
+   "bytes": 4615768,
+   "group": "openssl",
+   "kind": "file",
+   "packed_bytes": 1825739,
+   "path": "lib/libcrypto.so.3",
+   "sha256": "3e467f58a3744df5e1ac676f1c38fbcc79ceb795ab122ad722f434e2553b9fc2"
+  },
+  {
+   "bytes": 19652888,
+   "group": "calls",
+   "kind": "file",
+   "packed_bytes": 8710853,
+   "path": "lib/libquill_calls.so",
+   "sha256": "4884e8b18f171d648e2930254542c213cb2727fdf30f0d45db3bb36d47fe4617"
+  },
+  {
+   "bytes": 35488,
+   "group": "ffmpeg-libs",
+   "kind": "file",
+   "packed_bytes": 15907,
+   "path": "lib/libquillvideo.so",
+   "sha256": "9477a6174960e6c72d6deb990a25d2d49efd4785fa994cf267a96fba4a193e4e"
+  },
+  {
+   "bytes": 701432,
+   "group": "openssl",
+   "kind": "file",
+   "packed_bytes": 267490,
+   "path": "lib/libssl.so.3",
+   "sha256": "983b1d208e528cb5a430231afb53894588cc24526939b7f50f0891a445345ec8"
+  },
+  {
+   "bytes": 133200,
+   "group": "ffmpeg-libs",
+   "kind": "file",
+   "packed_bytes": 50523,
+   "path": "lib/libswresample.so.7",
+   "sha256": "7db6356236f222ea087379bce13969626a3c5a4afe5f6d04543efad08530fd88"
+  },
+  {
+   "bytes": 1277352,
+   "group": "ffmpeg-libs",
+   "kind": "file",
+   "packed_bytes": 392127,
+   "path": "lib/libswscale.so.10",
+   "sha256": "7c700dff6a3c764147b5fc41afb3c07036eb9ce5fe07815d2d437f4bd46201b0"
+  },
+  {
+   "bytes": 33497296,
+   "group": "tdlib",
+   "kind": "file",
+   "packed_bytes": 12694292,
+   "path": "lib/libtdjson.so",
+   "sha256": "c833842290238b9e71fde94e68693b5971f8268c92e0b34bddfbe1cae746c979"
+  },
+  {
+   "bytes": 35149,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 12130,
+   "path": "licenses/GPL-3.0.txt",
+   "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  {
+   "bytes": 26517,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 9359,
+   "path": "licenses/ffmpeg/COPYING.LGPLv2.1",
+   "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+  },
+  {
+   "bytes": 1317,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 724,
+   "path": "licenses/ffmpeg/DAV1D-COPYING",
+   "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
+  },
+  {
+   "bytes": 2361,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 1151,
+   "path": "licenses/ffmpeg/FFMPEG-SOURCE.txt",
+   "sha256": "a0c770f6988c4ca11aac2414110b4e4a0d592907d3f5de8f51210d45a0dd9ca8"
+  },
+  {
+   "bytes": 4352,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 1771,
+   "path": "licenses/ffmpeg/LICENSE.md",
+   "sha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8"
+  },
+  {
+   "bytes": 3208,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 1500,
+   "path": "licenses/lucide-ISC.txt",
+   "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+  },
+  {
+   "bytes": 20605,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 6054,
+   "path": "licenses/message-widgets.txt",
+   "sha256": "2f99dbea3b838b37d855805b7994bd83a3c0051ba45dedbc9f8481c1af01b789"
+  },
+  {
+   "bytes": 816,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 465,
+   "path": "licenses/msvc-runtime.txt",
+   "sha256": "5d0f2f5e91d7cb1e9a1278fbd517ed6c173e47ffafa4d6d33389c19a99bd4064"
+  },
+  {
+   "bytes": 10395,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 3671,
+   "path": "licenses/openssl-Apache-2.0.txt",
+   "sha256": "cad2a6704c57ce900f6ea7a4d328e9b253bf9651f1aacc2340c204590b90c247"
+  },
+  {
+   "bytes": 1161,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 650,
+   "path": "licenses/quill-calls/SOURCES.txt",
+   "sha256": "b91e2c2cf08f62dff7dba03858a625291b3972f6728ee7059a2ba791612be6ae"
+  },
+  {
+   "bytes": 11361,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 3967,
+   "path": "licenses/quill-calls/licenses/abseil-cpp/LICENSE",
+   "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
+  },
+  {
+   "bytes": 1317,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 724,
+   "path": "licenses/quill-calls/licenses/dav1d/COPYING",
+   "sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5"
+  },
+  {
+   "bytes": 1125,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 683,
+   "path": "licenses/quill-calls/licenses/fft/LICENSE",
+   "sha256": "6fdbabd2c95c5efc6f1e46175278239afb9343120a3022ed0e0cb04267a6aeb3"
+  },
+  {
+   "bytes": 429,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 296,
+   "path": "licenses/quill-calls/licenses/g711/LICENSE",
+   "sha256": "b29c8f13f91feb2dab7d6655444369fa9f29c0d7121a52dab90ff97e40343a85"
+  },
+  {
+   "bytes": 611,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 394,
+   "path": "licenses/quill-calls/licenses/g722/LICENSE",
+   "sha256": "61862327fd00d6a4deb2c1276577782c2500f4fe103e072018fc369d8e37e876"
+  },
+  {
+   "bytes": 1115,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 655,
+   "path": "licenses/quill-calls/licenses/json11/LICENSE",
+   "sha256": "58b531e2b9868431df48a7cf47415dfbed4b903235b829491b2ea2eb86342174"
+  },
+  {
+   "bytes": 1614,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 836,
+   "path": "licenses/quill-calls/licenses/libsrtp/LICENSE",
+   "sha256": "8e19d42a1eec9561f3f347253ddf2e385c55f392f025bb0fd41b88dbf38db5ae"
+  },
+  {
+   "bytes": 1537,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 810,
+   "path": "licenses/quill-calls/licenses/libvpx/LICENSE",
+   "sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615"
+  },
+  {
+   "bytes": 1436,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 682,
+   "path": "licenses/quill-calls/licenses/libvpx/PATENTS",
+   "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+  },
+  {
+   "bytes": 1506,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 797,
+   "path": "licenses/quill-calls/licenses/libyuv/LICENSE",
+   "sha256": "2b2cc1180c7e6988328ad2033b04b80117419db9c4c584918bbb3cfec7e9364f"
+  },
+  {
+   "bytes": 1387,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 648,
+   "path": "licenses/quill-calls/licenses/libyuv/PATENTS",
+   "sha256": "4da84211f947c6f9f7dd8fbce513e1522e01833407ae732b8c9a2bbb75fed495"
+  },
+  {
+   "bytes": 5213,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 2059,
+   "path": "licenses/quill-calls/licenses/mozjpeg/LICENSE.md",
+   "sha256": "60c756742db3ad1913304e8b13f0e86e22e51adb50cc0b3333c163f7e45ceec1"
+  },
+  {
+   "bytes": 272,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 222,
+   "path": "licenses/quill-calls/licenses/ooura/LICENSE",
+   "sha256": "25b7731b70c77ecd5f3bb19303fbaa99be18860f81d44f71da670fdcd04829db"
+  },
+  {
+   "bytes": 1295,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 691,
+   "path": "licenses/quill-calls/licenses/openh264/LICENSE",
+   "sha256": "dd5c1c9668512530fa5a96e4c29ac4033d70a7eeb0eed7a42fddb6dd794ebdbb"
+  },
+  {
+   "bytes": 1945,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 1042,
+   "path": "licenses/quill-calls/licenses/opus/COPYING",
+   "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551"
+  },
+  {
+   "bytes": 1919,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 1031,
+   "path": "licenses/quill-calls/licenses/pffft/LICENSE",
+   "sha256": "a46200592eb193853527250da098e6bb0c75424e7a2c7db8da526c4f301c3d88"
+  },
+  {
+   "bytes": 1218,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 742,
+   "path": "licenses/quill-calls/licenses/pipewire/COPYING",
+   "sha256": "8909c319a7e27dbb33a15b9035f89ab3b7b2f6a12f8bcddc755206a8db1ada44"
+  },
+  {
+   "bytes": 1581,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 835,
+   "path": "licenses/quill-calls/licenses/rnnoise-tg_owt/COPYING",
+   "sha256": "e2f59ff41d9d03adc3dcf3deff170f8c8cf4a6eb4a9b174762a7656d23200ffa"
+  },
+  {
+   "bytes": 1581,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 835,
+   "path": "licenses/quill-calls/licenses/rnnoise/COPYING",
+   "sha256": "e2f59ff41d9d03adc3dcf3deff170f8c8cf4a6eb4a9b174762a7656d23200ffa"
+  },
+  {
+   "bytes": 2734,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 1231,
+   "path": "licenses/quill-calls/licenses/sframe/LICENSE",
+   "sha256": "55942e3b6ebf4df940d32e2fc8ce7ba59cdd4b32babcf479c1a9b5bb45bbad40"
+  },
+  {
+   "bytes": 915,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 522,
+   "path": "licenses/quill-calls/licenses/spl_sqrt_floor/LICENSE",
+   "sha256": "41d791701e3e1c1073470403de7e342442d1e6a2af72681023b13a2f45f2125c"
+  },
+  {
+   "bytes": 1511,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 800,
+   "path": "licenses/quill-calls/licenses/tg_owt/LICENSE",
+   "sha256": "ab00a482b6a3902e40211b43c5d0441962ea99b6cc7c25c0f243fa270b78d482"
+  },
+  {
+   "bytes": 1388,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 649,
+   "path": "licenses/quill-calls/licenses/tg_owt/PATENTS",
+   "sha256": "01462e2068d1a04c2274f3389773014c14ed9bc3446b28303543bd3e3c064145"
+  },
+  {
+   "bytes": 35149,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 12130,
+   "path": "licenses/quill-calls/licenses/tgcalls/GPL-3.0.txt",
+   "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  {
+   "bytes": 7651,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 2635,
+   "path": "licenses/quill-calls/licenses/tgcalls/LICENSE",
+   "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+  },
+  {
+   "bytes": 909,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 523,
+   "path": "licenses/spellcheck-wordlist.txt",
+   "sha256": "ae04337942b2323d876dbe4f329d19d5884f0492fd5232db5f157898b89e1bd6"
+  },
+  {
+   "bytes": 1496,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 876,
+   "path": "licenses/tdlib-BSL-1.0.txt",
+   "sha256": "deebbc85bf0506b415863c622716860ed00fe33a70e5eb5066f2a94f3f9cd036"
+  },
+  {
+   "bytes": 1077,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 652,
+   "path": "licenses/thorvg/LICENSE",
+   "sha256": "74242cdc4ccaebc73fa04fbd52a538429eae2be7a231f9eaf1dbf59d2bedc16b"
+  },
+  {
+   "bytes": 1273,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 783,
+   "path": "licenses/thorvg/rapidjson-LICENSE",
+   "sha256": "01b0d15338bb72e2ced401051b4037a5bd4d464d2d8a25728f25ce6b99eb86af"
+  },
+  {
+   "bytes": 1995,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 1063,
+   "path": "licenses/unicode-emoji/LICENSE.txt",
+   "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+  },
+  {
+   "bytes": 3044,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 1445,
+   "path": "licenses/winpthreads.txt",
+   "sha256": "12de2fca9bbc870fdc2a5a0b60638cf55fe29279dbc52e0bafa793144112525d"
+  },
+  {
+   "bytes": 9235,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 2124,
+   "path": "licenses/xkeyboard-config-COPYING.txt",
+   "sha256": "cdba4e9f8b6e034db53274030ee439d0d1eff252290e545f2c5de87197ab6b0a"
+  },
+  {
+   "bytes": 1119,
+   "group": "notices",
+   "kind": "file",
+   "packed_bytes": 619,
+   "path": "licenses/zlib.txt",
+   "sha256": "97abf019f4f779e2f46307115e803307a7a117c04223620b2e40aac101206689"
+  },
+  {
+   "bytes": 170577840,
+   "group": "app",
+   "kind": "file",
+   "packed_bytes": 59575561,
+   "path": "oxi",
+   "sha256": "217518b9c5760c9ed800ffcad25fc6a70cdd8308e0e2d45a6694acf8b2af89ed"
+  },
+  {
+   "bytes": 2117064,
+   "group": "webview",
+   "kind": "file",
+   "packed_bytes": 776481,
+   "path": "oxi-webview",
+   "sha256": "3a9f04fc3111a6185f93bfdf095345a2157dddfe1c0ce190245fe96f34047bc5"
+  },
+  {
+   "bytes": 327,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 242,
+   "path": "share/applications/id.my.rzlamrr.oxi.desktop",
+   "sha256": "e10bdc0cdbae28dc0e1e55835805858c4b35dda10acf179afa758078ca963759"
+  },
+  {
+   "bytes": 410115,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 355291,
+   "path": "share/icons/hicolor/1024x1024/apps/oxi.png",
+   "sha256": "2b8f5757f6951d956df8cf656c603180c25ba210ecd34bdbcba752f304a94bfa"
+  },
+  {
+   "bytes": 10514,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 10537,
+   "path": "share/icons/hicolor/128x128/apps/oxi.png",
+   "sha256": "06fb6223d103d20463dd262e678f8592d58cf5b35783d32f78a016da56672b24"
+  },
+  {
+   "bytes": 816,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 839,
+   "path": "share/icons/hicolor/16x16/apps/oxi.png",
+   "sha256": "96df710ec3bbb125c5ddde3519049cf47635022056503e7f58b7b87212173259"
+  },
+  {
+   "bytes": 1215,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 1238,
+   "path": "share/icons/hicolor/22x22/apps/oxi.png",
+   "sha256": "e3615f580836eb0cc47335c5980f983a479ff0d7e0b2354ed8cf3d992d509ea7"
+  },
+  {
+   "bytes": 1370,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 1393,
+   "path": "share/icons/hicolor/24x24/apps/oxi.png",
+   "sha256": "d578bd72e1a99ffd2bf32181815488a0255b4e01e383df29e5d689d2bc9921f2"
+  },
+  {
+   "bytes": 29513,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 29322,
+   "path": "share/icons/hicolor/256x256/apps/oxi.png",
+   "sha256": "58d3bd9d92f40230db6f554a978947757ac9df99246c3b522695a87dc6bb3b51"
+  },
+  {
+   "bytes": 1996,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 2019,
+   "path": "share/icons/hicolor/32x32/apps/oxi.png",
+   "sha256": "9b9beabee065d304997a52de9228d50301cbd2c3ddcdef5490baeed090b87b5e"
+  },
+  {
+   "bytes": 3304,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 3327,
+   "path": "share/icons/hicolor/48x48/apps/oxi.png",
+   "sha256": "738d49f6c03de37a56cac71379ee24bf167782b4e068338bfd9412707eb723fb"
+  },
+  {
+   "bytes": 87370,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 85962,
+   "path": "share/icons/hicolor/512x512/apps/oxi.png",
+   "sha256": "cb2b0e182ac48afcc29c10a8defc835d2e36a66d880ee7a2f0eff2b6bfb6ecc0"
+  },
+  {
+   "bytes": 4601,
+   "group": "assets",
+   "kind": "file",
+   "packed_bytes": 4624,
+   "path": "share/icons/hicolor/64x64/apps/oxi.png",
+   "sha256": "4756d8e039fde9cbba34046fbd06e50e0ad878d1958894c9318ce0d883f8ba77"
+  }
+ ],
+ "groups": {
+  "app": {
+   "bytes": 170577840,
+   "files": 1,
+   "packed_bytes": 59575561
+  },
+  "assets": {
+   "bytes": 551141,
+   "files": 11,
+   "packed_bytes": 494794
+  },
+  "calls": {
+   "bytes": 19652888,
+   "files": 1,
+   "packed_bytes": 8710853
+  },
+  "cli": {
+   "bytes": 0,
+   "files": 0,
+   "packed_bytes": 0
+  },
+  "ffmpeg-libs": {
+   "bytes": 13015352,
+   "files": 8,
+   "packed_bytes": 4961323
+  },
+  "ffmpeg-tools": {
+   "bytes": 733472,
+   "files": 2,
+   "packed_bytes": 291439
+  },
+  "install": {
+   "bytes": 4810,
+   "files": 2,
+   "packed_bytes": 2333
+  },
+  "notices": {
+   "bytes": 825485,
+   "files": 46,
+   "packed_bytes": 136964
+  },
+  "openssl": {
+   "bytes": 5317200,
+   "files": 2,
+   "packed_bytes": 2093229
+  },
+  "tdlib": {
+   "bytes": 33497296,
+   "files": 1,
+   "packed_bytes": 12694292
+  },
+  "unknown": {
+   "bytes": 0,
+   "files": 0,
+   "packed_bytes": 0
+  },
+  "webview": {
+   "bytes": 2117064,
+   "files": 1,
+   "packed_bytes": 776481
+  }
+ },
+ "largest": [
+  "oxi",
+  "lib/libtdjson.so",
+  "lib/libquill_calls.so",
+  "lib/libavcodec.so.63",
+  "lib/libcrypto.so.3"
+ ],
+ "packed_bytes_exact": false,
+ "schema": 1,
+ "staged_bytes": 246292548,
+ "symbols": [],
+ "target": "linux-x86_64",
+ "unknown": []
+}
