@@ -366,6 +366,36 @@ jobs:
           if (Test-Path $app) { throw "uninstall left $app" }
           if (Test-Path $key) { throw 'uninstall left its Settings > Apps entry' }
           Get-Item $setup | Format-Table Name, Length
+      # Every shipped file with its size and digest
+      # (docs/decisions/package-size-inventory.md). Beta symbols are listed
+      # beside the package, never inside its totals.
+      - uses: actions/download-artifact@v8
+        if: inputs.profile == 'release-symbols'
+        with:
+          name: oxi-windows-x86_64-symbols
+          path: ${{ runner.temp }}/symbols
+      - name: package sizes
+        shell: pwsh
+        env:
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          $extra = @()
+          if ($env:PROFILE -eq 'release-symbols') { $extra = '--symbols', "$env:RUNNER_TEMP/symbols/oxi-windows-x86_64-symbols.zip" }
+          python -I scripts/perf/package_sizes.py --target windows-x86_64 `
+            --staging dist/windows/oxi-windows-x86_64 `
+            --archive dist/windows/oxi-windows-x86_64.zip `
+            --download dist/windows/oxi-windows-x86_64-setup.exe `
+            --out dist/sizes/oxi-windows-x86_64-sizes.json `
+            --markdown dist/sizes/oxi-windows-x86_64-sizes.md `
+            --meta "commit=$env:GITHUB_SHA" --meta "profile=$env:PROFILE" `
+            --meta compressor=zip-optimal --meta signed=no @extra
+          if ($LASTEXITCODE -ne 0) { throw 'package sizes failed' }
+          Get-Content -Raw dist/sizes/oxi-windows-x86_64-sizes.md | Add-Content $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: oxi-windows-x86_64-sizes
+          path: dist/sizes/*
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           name: oxi-windows-x86_64

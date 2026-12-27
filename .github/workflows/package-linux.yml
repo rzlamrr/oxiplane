@@ -290,6 +290,33 @@ jobs:
             --expect-encoder mpeg4 --expect-encoder aac --expect-encoder mjpeg --expect-encoder png
           grep -q "^Exec=$RUNNER_TEMP/prefix/opt/oxi/oxi" "$RUNNER_TEMP/prefix/share/applications/id.my.rzlamrr.oxi.desktop"
           grep -qx "Exec=$RUNNER_TEMP/prefix/opt/oxi/oxi --quit" "$RUNNER_TEMP/prefix/share/applications/id.my.rzlamrr.oxi.desktop"
+      # Every shipped file with its size and digest
+      # (docs/decisions/package-size-inventory.md). Beta symbols are listed
+      # beside the package, never inside its totals.
+      - uses: actions/download-artifact@v8
+        if: inputs.profile == 'release-symbols'
+        with:
+          name: oxi-linux-${{ matrix.arch }}-symbols
+          path: ${{ runner.temp }}/symbols
+      - name: package sizes
+        env:
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          args=()
+          [ "$PROFILE" = release-symbols ] && args+=(--symbols "$RUNNER_TEMP/symbols/oxi-linux-${{ matrix.arch }}-symbols.tar.gz")
+          python3 -I scripts/perf/package_sizes.py --target linux-${{ matrix.arch }} \
+            --staging dist/linux/oxi-linux-${{ matrix.arch }} \
+            --archive dist/linux/oxi-linux-${{ matrix.arch }}-bundle.tar.gz \
+            --out dist/sizes/oxi-linux-${{ matrix.arch }}-sizes.json \
+            --markdown dist/sizes/oxi-linux-${{ matrix.arch }}-sizes.md \
+            --meta commit="$GITHUB_SHA" --meta profile="$PROFILE" \
+            --meta compressor=tar-gzip-6 --meta signed=no "${args[@]}"
+          cat dist/sizes/*.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: oxi-linux-${{ matrix.arch }}-sizes
+          path: dist/sizes/*
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           name: oxi-linux-${{ matrix.arch }}-bundle
