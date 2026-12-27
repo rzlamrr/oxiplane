@@ -42,9 +42,9 @@ right function name back. On Linux it also compares build IDs.
 
 ## Optimization level and link-time optimization
 
-Stable executables for x86_64 (Linux and Windows) are linked with full LTO.
-Everything else keeps the profile in `Cargo.toml`: optimization level 3, thin
-LTO, one codegen unit. Canary, Beta, arm64 and local builds do not change.
+The Linux x86_64 Stable executable is linked with full LTO. Everything else
+keeps the profile in `Cargo.toml`: optimization level 3, thin LTO, one codegen
+unit. Windows, arm64, Canary, Beta and local builds do not change.
 
 ### What was tried
 
@@ -58,7 +58,7 @@ Each row is one release build of the app, against the settings in `Cargo.toml`.
 | Level `z` everywhere | -30% | -39% | not measured: `s` is already slower | no |
 | Level `s` for dependencies only | -5% | | scrolling frames 10% slower | no |
 | Level `s` for the `oxi` crate only | -19% | -24% | see below | no |
-| Full LTO | -5% | -3.5% | same or faster | **x86_64 Stable** |
+| Full LTO | -5% | -3.5% | same or faster | **Linux x86_64 Stable** |
 
 Level `s` for `oxi` alone left launch and scrolling nearly unchanged, but the
 code the crate generates from its dependencies' generics is built at `s` too.
@@ -70,6 +70,11 @@ Full LTO, 10 to 12 pairs of runs: a burst of updates 7% faster, the first line
 of `main` 9% sooner, text scrolling frames 5 to 7% shorter. Chat switching,
 albums, filters and kept messages did not differ beyond noise. The build takes
 about half again as long on Linux and needs 9.8 GB of memory instead of 7.6.
+
+**Windows keeps thin LTO.** With full LTO, the UI build on GitHub's Windows
+runner was still running when the job reached its 90-minute limit, so no
+package was made. The Windows size above comes from a trial build without the
+line tables that crash reports need, which took 55 minutes.
 
 **arm64 keeps thin LTO.** Three of four full-LTO builds killed GitHub's 16 GB
 arm64 runner, the level 3 one among them. The one that passed was at level `s`
