@@ -22,6 +22,7 @@ NOT_CODE = {
     | {".md", ".txt", ".html", ".css", ".js", ".json", ".xml", ".woff2", ".mp4", ".webm"},
     "parity-fragments/": {".md"},
     "audit-fragments/": {".md"},
+    ".claude/agents/": {".md"},
     ".claude/skills/": {".md"},
 }
 # Compiled or tested, although it looks like documentation.

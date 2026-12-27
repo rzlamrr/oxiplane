@@ -35,7 +35,10 @@ Rules every person and coding agent follows in this repository.
   worktrees for merged work yourself. Long-lived branches are `main`,
   `sweep/register` and `codex/dashboard-data` only.
 
-Before pushing, run the CI checks locally:
+GitHub Actions runs the ten checks below on branch pushes and pull requests.
+Local runs are optional. Feature branch pushes get the guard job, while
+pull requests and pushes to `main` or `cursor/**` also follow the existing
+build and test rules. Pushes that change only release notes are excluded.
 
 ```bash
 python3 scripts/check-implicit-state.py

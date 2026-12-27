@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, "cursor/**"]
+    branches: ["**"]
     paths-ignore: ["release-notes/**"]
   pull_request:
 
@@ -15,11 +15,11 @@ env:
   RUST_BACKTRACE: 1
 
 jobs:
-  # A pull request that changes no code skips the jobs that compile
-  # (scripts/ci-changes.py says what counts). Every push runs them all. If this
-  # job fails they run anyway, and the required check fails.
+  # Run the full suite on main and cursor branch pushes. On PRs, skip
+  # compilation for docs-only changes. Other branch pushes run linux-guards.
   changes:
     name: changes
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/cursor/')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -125,8 +125,14 @@ jobs:
       - name: drained notes
         run: python3 scripts/check-drained-notes.py
       - name: hotspots
-        if: github.event_name == 'pull_request'
-        run: bash scripts/check-hotspots.sh ${{ github.event.pull_request.base.sha }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # A new branch has no previous tip. A force push can leave it unavailable.
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE=origin/main
+          fi
+          bash scripts/check-hotspots.sh "$BASE"
       # Clippy's in-tests allowances only see a plain `#[cfg(test)]`.
       - name: test cfg form
         run: "! grep -rn 'cfg(all(test' src crates --include='*.rs'"
@@ -142,7 +148,7 @@ jobs:
   linux-core:
     name: linux-core
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -180,7 +186,7 @@ jobs:
   linux-ui-clippy:
     name: linux-ui-clippy
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -256,7 +262,7 @@ jobs:
   linux-ui-lib-tests:
     name: linux-ui-lib-tests
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -295,7 +301,7 @@ jobs:
   linux-ui-tests:
     name: linux-ui-tests (${{ matrix.shard }}/4)
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -332,7 +338,7 @@ jobs:
   linux:
     name: linux-fmt-clippy-test
     needs: [changes, linux-guards, linux-core, linux-ui-clippy, linux-ui-lib-tests, linux-ui-tests]
-    if: always()
+    if: ${{ always() && needs.changes.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -362,7 +368,7 @@ jobs:
   windows-check:
     name: windows-check
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -386,7 +392,7 @@ jobs:
   windows-core-text:
     name: windows-core-text
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -425,6 +431,8 @@ jobs:
   # longer matches Cargo.lock.
   licenses:
     name: licenses
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -449,7 +457,7 @@ jobs:
   wasm-demo:
     name: wasm-demo-check
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
