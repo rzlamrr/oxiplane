@@ -670,11 +670,18 @@ impl OxiApp {
                 label: label.into(),
                 set_id: None,
             });
+            let shown = if source == StickerSource::Recent
+                && oxi::oxi::options::current().all_recent_stickers
+            {
+                len
+            } else {
+                STICKER_COLS * 4
+            };
             push_grid(
                 &mut rows,
                 (0..len)
                     .filter(|ix| self.sticker_listed(source, *ix))
-                    .take(STICKER_COLS * 4)
+                    .take(shown)
                     .map(|ix| PanelCell::Sticker { source, ix }),
                 STICKER_COLS,
                 true,

@@ -160,6 +160,9 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.added_stickers", P, keys::Q_OXI_ADDED_STICKERS)
         .section(keys::Q_MISC_STICKERS)
         .keywords(&["installed", "panel", "public"]),
+    Entry::new("oxi.recent_stickers", P, keys::Q_OXI_RECENT_STICKERS)
+        .section(keys::Q_MISC_STICKERS)
+        .keywords(&["unlimited", "panel", "used"]),
     Entry::new("oxi.peer_id", P, keys::Q_OXI_PEER_ID_ROW)
         .section(keys::Q_OXI_SEC_SHOW)
         .keywords(&["user id", "chat id", "bot api"]),
