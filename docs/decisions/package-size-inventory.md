@@ -108,7 +108,8 @@ on a branch. Tests: `python3 -m unittest discover -s scripts/perf -p
 
 ## Left out
 
-- CI records sizes but compares nothing and has no limit: that is P13. The
-  baselines change only by a commit that says why.
+- Nothing fails on growth. The comparison is
+  [regression-reporting.md](regression-reporting.md). The baselines change only
+  by a commit that says why.
 - Beta packages were not built, so the symbols step has only been tested
   with fixture files.

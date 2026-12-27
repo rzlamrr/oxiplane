@@ -1,0 +1,69 @@
+name: size-report
+# Reusable: compares the packages' size reports with the committed Stable
+# baselines and with the last packaging run before this commit, and puts one
+# advisory report in the run summary (docs/decisions/regression-reporting.md).
+# Called by packaging.yml and, for Stable, release.yml. It builds nothing. It
+# fails only when the report is incomplete, never because something grew.
+
+on:
+  workflow_call:
+    inputs:
+      run_id:
+        description: 'Run holding the oxi-<target>-sizes artifacts; empty for this run'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  size-report:
+    name: size-report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # Full history: a baseline must be an ancestor of what it is compared with.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: oxi-*-sizes
+          path: ${{ runner.temp }}/now
+          run-id: ${{ inputs.run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      # The newest successful packaging run on main at or before this commit
+      # that measured anything. None is fine: the report says so.
+      - name: find the previous build
+        run: |
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/packaging.yml/runs?branch=main&status=success&per_page=30" \
+            --jq '.workflow_runs[] | "\(.id) \(.head_sha)"')"
+          while read -r id sha; do
+            [ -n "$id" ] && [ "$sha" != "$GITHUB_SHA" ] || continue
+            git merge-base --is-ancestor "$sha" "$GITHUB_SHA" 2>/dev/null || continue
+            rm -rf "$RUNNER_TEMP/previous"
+            if gh run download "$id" --repo "$GITHUB_REPOSITORY" --pattern 'oxi-*-sizes' --dir "$RUNNER_TEMP/previous"; then
+              echo "previous build: run $id, commit $sha"
+              echo "PREVIOUS=$RUNNER_TEMP/previous" >> "$GITHUB_ENV"
+              break
+            fi
+          done <<< "$runs"
+      - name: report
+        run: |
+          args=()
+          [ -n "${PREVIOUS:-}" ] && args+=(--previous "$PREVIOUS")
+          python3 -I scripts/perf/regression_report.py --sizes "$RUNNER_TEMP/now" \
+            --markdown "$RUNNER_TEMP/size-report.md" "${args[@]}"
+      - name: summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/size-report.md" ]; then cat "$RUNNER_TEMP/size-report.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: oxi-size-report
+          path: ${{ runner.temp }}/size-report.md
+          if-no-files-found: error

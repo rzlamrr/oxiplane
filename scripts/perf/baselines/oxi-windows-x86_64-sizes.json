@@ -630,6 +630,7 @@
   "avcodec-63.dll",
   "swscale-10.dll"
  ],
+ "main_commit": "c4ab291ee1a0d1adaf26c07d90b1f4d624f9b915",
  "packed_bytes_exact": true,
  "schema": 1,
  "staged_bytes": 230366563,

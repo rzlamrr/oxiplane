@@ -463,7 +463,10 @@ def verdict(delta, metric, noise):
     return "worse" if worse else "better"
 
 
-def compare(folder, base, candidate, noise_folder=None):
+def judged(folder, base, candidate, noise_folder=None):
+    """(environment, problems, rows) of one build against another. A row is one
+    metric of one scenario with both medians, the median difference, the noise
+    estimate (or None) and the verdict."""
     environment, scenarios = load(folder)
     problems = shortfalls(environment, scenarios)
     for label in (base, candidate):
@@ -475,15 +478,10 @@ def compare(folder, base, candidate, noise_folder=None):
         differs = [key for key in SAME_GROUND if other.get(key) != environment.get(key)]
         if differs:
             raise SystemExit("the noise was measured under other conditions: " + ", ".join(differs))
-    out = [f"# {candidate} against {base}", "",
-           "**Incomplete: not a result.**" if problems else "All runs are complete.", ""]
-    out += [f"- {line}" for line in problems]
+    rows = []
     for scenario, labels in scenarios.items():
         if base not in labels or candidate not in labels:
             continue
-        out += ["", f"## {scenario}", "",
-                f"| Metric | {base} | {candidate} | Median difference | Noise | Pairs | |",
-                "|---|--:|--:|--:|--:|--:|---|"]
         good = [run["metrics"] for run in labels[base] if "metrics" in run]
         for metric in good[0] if good else ():
             pairs = paired(labels[base], labels[candidate], metric)
@@ -492,13 +490,36 @@ def compare(folder, base, candidate, noise_folder=None):
                 continue
             delta = statistics.median(found)
             estimate = noise.get((scenario, metric))
-            shape = (lambda value: f"{value:+,.2f}") if is_count(metric) else (
-                lambda value: f"{value:+.1%}")
-            out.append(
-                f"| {metric} | {number(statistics.median(pair[0] for pair in pairs))} "
-                f"| {number(statistics.median(pair[1] for pair in pairs))} | {shape(delta)} "
-                f"| {shape(estimate[0])[1:] if estimate else 'unknown'} | {len(found)} "
-                f"| {verdict(delta, metric, estimate)} |")
+            rows.append({"scenario": scenario, "metric": metric,
+                         "base": statistics.median(pair[0] for pair in pairs),
+                         "candidate": statistics.median(pair[1] for pair in pairs),
+                         "delta": delta, "noise": estimate, "pairs": len(found),
+                         "verdict": verdict(delta, metric, estimate)})
+    return environment, problems, rows
+
+
+def shown_delta(value, metric):
+    return f"{value:+,.2f}" if is_count(metric) else f"{value:+.1%}"
+
+
+def compare(folder, base, candidate, noise_folder=None):
+    _, problems, rows = judged(folder, base, candidate, noise_folder)
+    out = [f"# {candidate} against {base}", "",
+           "**Incomplete: not a result.**" if problems else "All runs are complete.", ""]
+    out += [f"- {line}" for line in problems]
+    scenario = None
+    for row in rows:
+        if row["scenario"] != scenario:
+            scenario = row["scenario"]
+            out += ["", f"## {scenario}", "",
+                    f"| Metric | {base} | {candidate} | Median difference | Noise | Pairs | |",
+                    "|---|--:|--:|--:|--:|--:|---|"]
+        metric, noise = row["metric"], row["noise"]
+        out.append(
+            f"| {metric} | {number(row['base'])} | {number(row['candidate'])} "
+            f"| {shown_delta(row['delta'], metric)} "
+            f"| {shown_delta(noise[0], metric)[1:] if noise else 'unknown'} | {row['pairs']} "
+            f"| {row['verdict']} |")
     return "\n".join(out) + "\n", not problems
 
 

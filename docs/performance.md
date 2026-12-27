@@ -141,6 +141,9 @@ A run folder holds `environment.json` (commit, lock hash, toolchain, build
 flags, machine, build hashes), one JSON file per run with every sample, and
 `report.json` and `report.md`. Keep the whole folder with any claim you make.
 
+To put a comparison in one report with the package sizes, see
+[decisions/regression-reporting.md](decisions/regression-reporting.md).
+
 ## Find the cause
 
 Use a build with symbols and the same optimization. Do not use its timings as

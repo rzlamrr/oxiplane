@@ -426,6 +426,20 @@ jobs:
           path: ahead.json
           if-no-files-found: error
 
+  # What grew, against the Stable baselines. Advisory: nothing waits for it. A
+  # reusing release reads the sizes the ahead run measured.
+  size-report:
+    name: size-report
+    needs: [prepare, linux, windows]
+    if: >-
+      !cancelled() && needs.prepare.outputs.channel == 'stable' && needs.prepare.outputs.ahead != 'true'
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/size-report.yml
+    with:
+      run_id: ${{ needs.prepare.outputs.reuse_run }}
+
   release:
     name: assemble release
     needs: [prepare, linux, windows, sources, reuse-inputs, reuse-linux, reuse-windows]

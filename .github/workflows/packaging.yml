@@ -66,3 +66,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/package-windows.yml
+
+  # What grew, on every target. A package job that failed leaves it incomplete.
+  size-report:
+    name: size-report
+    needs: [changes, linux-package, windows]
+    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}
+    uses: ./.github/workflows/size-report.yml
