@@ -37,6 +37,7 @@ struct Shape {
     bubble_radius: Option<u8>,
     remove_bubble_tail: bool,
     avatar_corners: u8,
+    same_forum_corners: bool,
     mark_style: MarkStyle,
 }
 
@@ -55,6 +56,7 @@ thread_local! {
             bubble_radius: None,
             remove_bubble_tail: false,
             avatar_corners: AVATAR_CORNERS_MAX,
+            same_forum_corners: false,
             mark_style: MarkStyle::Text,
         })
     };
@@ -79,6 +81,7 @@ pub(in crate::ui) fn apply(cx: &App) {
         bubble_radius: options.bubble_radius,
         remove_bubble_tail: options.remove_bubble_tail,
         avatar_corners: options.avatar_corners,
+        same_forum_corners: options.same_forum_corners,
         mark_style: options.mark_style,
     });
     let own = |mark: &str| (!mark.is_empty()).then(|| SharedString::from(mark.to_string()));
@@ -101,6 +104,11 @@ pub(in crate::ui) fn avatar_radius(size: Pixels) -> Pixels {
         SHAPE.get().avatar_corners,
         size.into(),
     ))
+}
+
+/// Whether the picture of a group with topics is shaped as every other one.
+pub(in crate::ui) fn same_forum_corners() -> bool {
+    SHAPE.get().same_forum_corners
 }
 
 /// The radius of a message bubble's free corners.

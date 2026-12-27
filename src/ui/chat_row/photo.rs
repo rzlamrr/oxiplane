@@ -1,6 +1,6 @@
 //! A chat's photo in the lists: round, and a rounded square for a group
 //! with topics (tdesktop `ForumUserpicRadiusMultiplier`), which so needs no
-//! label of its own.
+//! label of its own. A look option gives it the shape of the others.
 
 use super::*;
 
@@ -26,11 +26,13 @@ impl PhotoShape {
     }
 
     /// The corner radius of a photo `size` wide. The corners picked in
-    /// Settings are the most a forum's take.
+    /// Settings are the most a forum's take, and exactly what they take with
+    /// the option for it on.
     pub(in crate::ui) fn radius(self, size: f32) -> Pixels {
         let picked = crate::ui::oxi_look::avatar_radius(px(size));
         match self {
             Self::Chat => picked,
+            Self::Forum if crate::ui::oxi_look::same_forum_corners() => picked,
             Self::Forum => picked.min(px(size * Self::FORUM_CORNERS)),
         }
     }

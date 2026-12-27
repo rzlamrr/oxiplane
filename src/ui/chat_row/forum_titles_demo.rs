@@ -17,6 +17,11 @@ register_demos![
         "screenshot demo — chat list: forum topic titles"
     )
     .setup(OxiApp::demo_forum_row_topics),
+    DemoSpec::chats(
+        "ready-forum-row-same-corners",
+        "screenshot demo — chat list: forum pictures shaped as the others"
+    )
+    .setup(OxiApp::demo_forum_row_same_corners),
 ];
 
 fn topic(chat: i64, id: i32, name: &str, unread: u32) -> String {
@@ -28,6 +33,11 @@ fn topic(chat: i64, id: i32, name: &str, unread: u32) -> String {
 }
 
 impl OxiApp {
+    fn demo_forum_row_same_corners(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.demo_forum_row_topics(window, cx);
+        self.set_look(cx, |look| look.same_forum_corners = true);
+    }
+
     pub(in crate::ui) fn demo_forum_row_topics(
         &mut self,
         _window: &mut Window,

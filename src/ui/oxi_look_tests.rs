@@ -3,6 +3,7 @@
 use super::{Mark, avatar_radius, bubble_corners, mark_width, mono_font, small_bottom};
 use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
+use crate::ui::chat_row::PhotoShape;
 use crate::ui::demos::reaction_fixtures::seed_reaction_options;
 use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::MessageMenuState;
@@ -16,7 +17,8 @@ use gpui_kit::{
 use oxi::ids::{ChatId, MessageId};
 use oxi::main_menu::Entry;
 use oxi::oxi::look::{
-    ComposerButton, LookOptions, MARK_MAX_CHARS, MarkStyle, MenuVisibility, current, load,
+    AVATAR_CORNERS_MAX, ComposerButton, LookOptions, MARK_MAX_CHARS, MarkStyle, MenuVisibility,
+    current, load,
 };
 use oxi::settings_catalog::Page;
 
@@ -200,11 +202,13 @@ fn the_settings_page_changes_and_saves_the_look(cx: &mut TestAppContext) {
     ui.frames();
     ui.click("oxi.remove_tail");
     ui.click("oxi.mark_icons");
+    ui.click("oxi.same_forum_corners");
     ui.click(("oxi-menu-tile", 0usize));
     ui.click(("oxi-composer-button", 0usize));
     let saved = load(&OxiApp::appearance_paths());
     assert_eq!(saved, *current());
     assert!(saved.remove_bubble_tail);
+    assert!(saved.same_forum_corners);
     assert_eq!(saved.mark_style, MarkStyle::Icon);
     assert!(!saved.shows_entry(Entry::MyProfile));
     assert!(!saved.shows_button(ComposerButton::Attach));
@@ -225,6 +229,17 @@ fn shapes_and_marks_follow_the_options(cx: &mut TestAppContext) {
         look.mono_font = "No Such Font".into();
     });
     assert_eq!(avatar_radius(px(40.)), px(0.));
+    assert_eq!(PhotoShape::Forum.radius(40.), px(0.), "never rounder");
+    ui.set(|look| look.avatar_corners = AVATAR_CORNERS_MAX);
+    assert_eq!(
+        PhotoShape::Forum.radius(40.),
+        px(12.),
+        "squarer than a chat"
+    );
+    ui.set(|look| look.same_forum_corners = true);
+    assert_eq!(PhotoShape::Forum.radius(40.), px(20.), "as a chat");
+    ui.set(|look| look.avatar_corners = 0);
+    assert_eq!(PhotoShape::Forum.radius(40.), px(0.));
     let last = bubble_corners(false, false, true, px(12.));
     assert_eq!(last.bottom_left, px(12.), "no tail");
     let middle = bubble_corners(false, true, false, px(12.));

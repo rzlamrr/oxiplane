@@ -299,6 +299,20 @@ impl OxiApp {
                 cx,
             ),
             self.setting_spot(
+                &["oxi.same_forum_corners"],
+                switch_row(
+                    "oxi.same_forum_corners",
+                    tr(keys::Q_OXI_LOOK_FORUM_CORNERS),
+                    Some(tr(keys::Q_OXI_LOOK_FORUM_CORNERS_ABOUT)),
+                    options.same_forum_corners,
+                    cx.listener(|this, &on: &bool, _, cx| {
+                        this.set_look(cx, |look| look.same_forum_corners = on);
+                    }),
+                    cx,
+                ),
+                cx,
+            ),
+            self.setting_spot(
                 &["oxi.mono_font"],
                 block(
                     keys::Q_OXI_LOOK_MONO_FONT,
