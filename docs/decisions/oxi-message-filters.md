@@ -51,8 +51,10 @@ brings them back until Quill quits.
 
 ## What is judged again
 
-A changed rule or a blocked sender can touch any chat, so every chat's last
-message is judged again. "Show hidden messages" and "Hide Message" are one
+A changed rule can touch any chat, so every chat's last message is judged
+again. A block judges only the last messages that person sent, wrote or, as an
+inline bot, carried. A preview keeps its filter text whole, so judging it
+copies nothing. "Show hidden messages" and "Hide Message" are one
 chat's, and judge only that chat's last message, in place: the kept text is
 never copied. `src/state/session_filters_tests.rs` counts the previews judged
 and compares each change with judging all of them;

@@ -84,7 +84,7 @@ impl Session {
     /// The user changed the rules, here or in another account.
     pub fn set_message_filters(&mut self, engine: Arc<Engine>) {
         self.filters.set_engine(engine);
-        self.refresh_filtered_previews();
+        self.refresh_filtered_previews(|_| true);
     }
 
     /// "Show hidden" / "Hide" in a chat's menu.
@@ -106,7 +106,7 @@ impl Session {
     /// TDLib said whether `user_id` is blocked.
     pub(crate) fn note_user_blocked(&mut self, user_id: i64, blocked: bool) {
         if self.filters.note_blocked(user_id, blocked) {
-            self.refresh_filtered_previews();
+            self.refresh_filtered_previews(|from| from.names_user(user_id));
         }
     }
 
@@ -132,12 +132,13 @@ impl Session {
 
     /// A page of the block list came.
     pub(crate) fn note_blocked_page(&mut self, user_ids: &[i64]) {
-        let mut news = false;
-        for user_id in user_ids {
-            news |= self.filters.note_blocked(*user_id, true);
-        }
-        if news {
-            self.refresh_filtered_previews();
+        let news: Vec<i64> = user_ids
+            .iter()
+            .copied()
+            .filter(|user_id| self.filters.note_blocked(*user_id, true))
+            .collect();
+        if !news.is_empty() {
+            self.refresh_filtered_previews(|from| news.iter().any(|id| from.names_user(*id)));
         }
     }
 
@@ -331,12 +332,16 @@ impl Session {
         self.revision = self.revision.wrapping_add(1);
     }
 
-    /// The rules or a sender changed, which any chat may show.
-    fn refresh_filtered_previews(&mut self) {
+    /// The rules or a sender changed, which any chat may show: judge again
+    /// the last messages that come from someone `concerned`.
+    fn refresh_filtered_previews(&mut self, concerned: impl Fn(&Provenance) -> bool) {
         let chats: Vec<ChatId> = self
             .chats
             .values()
-            .filter(|chat| chat.last.as_ref().is_some_and(|last| last.filter.is_some()))
+            .filter(|chat| {
+                let filter = chat.last.as_ref().and_then(|last| last.filter.as_ref());
+                filter.is_some_and(|filter| concerned(&filter.from))
+            })
             .map(|chat| chat.id)
             .collect();
         for chat_id in chats {

@@ -19,6 +19,14 @@ pub struct Provenance {
     pub via_bot_user_id: i64,
 }
 
+impl Provenance {
+    /// Whether blocking `user_id` can hide or show the message.
+    pub fn names_user(&self, user_id: i64) -> bool {
+        let user = Some(MessageSender::User { user_id });
+        self.sender == user || self.forwarded_from == user || self.via_bot_user_id == user_id
+    }
+}
+
 /// The author a forward names; `None` when it hides them.
 pub fn forward_author(origin: &MessageOrigin) -> Option<MessageSender> {
     match origin {

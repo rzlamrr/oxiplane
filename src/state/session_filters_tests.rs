@@ -241,7 +241,7 @@ fn each_change_reads_as_a_full_refresh() {
     for (name, step) in STEPS {
         step(&mut chats);
         step(&mut reference);
-        reference.session.refresh_filtered_previews();
+        reference.session.refresh_filtered_previews(|_| true);
         assert_eq!(chats.shown(), reference.shown(), "{name}");
     }
 }
@@ -261,8 +261,37 @@ fn one_chats_change_judges_one_preview_however_many_there_are() {
 
         let all = usize::try_from(count).unwrap();
         assert_eq!(evaluations(|| chats.rules(casino())), all, "rules");
-        assert_eq!(evaluations(|| chats.block(BLOCKED, true)), all, "a block");
+        assert_eq!(
+            evaluations(|| chats.block(BLOCKED, true)),
+            0,
+            "sent nothing"
+        );
+        chats.last(one, &message(one, 2, BLOCKED, "hi", ""));
+        assert_eq!(evaluations(|| chats.block(BLOCKED, false)), 1);
+        assert_eq!(evaluations(|| chats.block(ANN, true)), all - 1);
     }
+}
+
+#[test]
+fn a_block_reaches_those_who_wrote_or_carried_the_message() {
+    let forwarded = format!(
+        r#""forward_info":{{"@type":"messageForwardInfo","date":1,"origin":{{"@type":"messageOriginUser","sender_user_id":{BLOCKED}}}}},"#
+    );
+    let carried = format!(r#""via_bot_user_id":{BLOCKED},"#);
+    let mut chats = Chats::new();
+    chats.rules(casino());
+    for (id, extra) in [(ALBUM, &*forwarded), (OWN, &*carried), (PLAIN, "")] {
+        chats.group(id);
+        chats.last(id, &message(id, 1, ANN, "hi", extra));
+    }
+    let hidden = |chats: &Chats| [ALBUM, OWN, PLAIN].map(|id| chats.preview_hidden_in(id));
+    assert_eq!(evaluations(|| chats.block(BLOCKED, true)), 2);
+    assert_eq!(hidden(&chats), [true, true, false]);
+    assert_eq!(evaluations(|| chats.block(BLOCKED, false)), 2);
+    assert_eq!(hidden(&chats), [false; 3]);
+    let page = || chats.session.note_blocked_page(&[BLOCKED, 8, 9]);
+    assert_eq!(evaluations(page), 2, "a page of the block list");
+    assert_eq!(hidden(&chats), [true, true, false]);
 }
 
 #[test]
