@@ -16,6 +16,9 @@ pub(in crate::ui) struct SendOptionsState {
     kind: oxi::schedule::ScheduleKind,
     pub(in crate::ui) has_ai_chat_style: bool,
     pub(in crate::ui) ai_compose_available: bool,
+    /// "Send when online" stands in the menu (tdesktop
+    /// `SendMenu::Type::ScheduledToUser`).
+    pub(in crate::ui) when_online: bool,
 }
 
 impl OxiApp {
@@ -43,7 +46,11 @@ impl OxiApp {
         let send = self.pending_send();
         SendOptions {
             disable_notification: self.composer_effective_silent() || once.silent,
-            scheduling: send.scheduling,
+            scheduling: if once.when_online {
+                ComposerScheduling::SendWhenOnline
+            } else {
+                send.scheduling
+            },
             link_preview_disabled: send.preview.disabled,
             link_preview_above_text: send.preview.above_text,
             link_preview_media: send.preview.media,
@@ -292,6 +299,7 @@ impl OxiApp {
             preview_off: self.pending_send().preview.disabled,
             scheduled: !matches!(self.pending_send().scheduling, ComposerScheduling::None),
             can_schedule: self.open_chat_takes_scheduled(),
+            when_online: self.can_send_when_online(),
             kind: self.schedule_kind(),
             has_ai_chat_style,
             ai_compose_available,
@@ -311,12 +319,14 @@ impl OxiApp {
             preview_off,
             scheduled,
             can_schedule,
+            when_online,
             kind,
             has_ai_chat_style,
             ai_compose_available,
         } = state;
         let toggle_silent = owner.clone();
         let schedule = owner.clone();
+        let online = owner.clone();
         let toggle_preview = owner.clone();
         let turn_off_ai = owner.clone();
         let open_ai = owner;
@@ -343,6 +353,15 @@ impl OxiApp {
                     });
                 },
             ));
+        }
+        if can_schedule && when_online {
+            menu = menu.item(
+                PopupMenuItem::new(tr(keys::SCHEDULED_SEND_UNTIL_ONLINE)).on_click(
+                    move |_, window, cx| {
+                        let _ = online.update(cx, |this, cx| this.send_when_online(window, cx));
+                    },
+                ),
+            );
         }
         menu = menu.item(
             PopupMenuItem::new(tr(keys::Q_CHAT_LINK_PREVIEW))
