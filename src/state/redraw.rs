@@ -40,6 +40,10 @@ pub enum RedrawNeed {
     /// Anything may change but nothing is urgent (automatic downloads,
     /// user and group records): a coalesced full redraw.
     Later,
+    /// A picture the app fetched by itself arrived (an avatar, a
+    /// thumbnail, a sticker): a full redraw now, or a moment later while
+    /// many arrive together.
+    Soon,
     /// The open chat or something the user is waiting for: redraw now.
     Now,
 }
@@ -271,9 +275,11 @@ fn interaction_need(session: &Session, chat_id: ChatId, message_id: MessageId) -
 /// panel too); the open chat's automatic media downloads show it in their
 /// row, so only one on screen redraws at once. Other automatic downloads
 /// (avatars, thumbnails, stickers) draw nothing while in flight, so their
-/// progress redraws in batches; the update that completes one redraws at
-/// once, as the picture appears wherever it is shown. A file Oxiplane is not
-/// downloading at all (an upload, a generated file) redraws at once.
+/// progress redraws in batches; the update that completes one redraws
+/// everything, as the picture appears wherever it is shown, but a screenful
+/// that completes one by one shares its redraws ([`RedrawNeed::Soon`]). A
+/// file Oxiplane is not downloading at all (an upload, a generated file)
+/// redraws at once.
 fn file_need(session: &Session, file: &ParsedFile) -> RedrawNeed {
     let id = file.id.0;
     let completes = file.local.is_downloading_completed()
@@ -291,16 +297,16 @@ fn file_need(session: &Session, file: &ParsedFile) -> RedrawNeed {
             .views_shown()
             .any(|view| view.window.is_some() && view.draws_chat(chat))
     });
-    if completes || session.media.downloads.is_user(id) {
+    let ours = open_chat || session.media.downloads.is_requested(id);
+    if session.media.downloads.is_user(id) || (completes && !ours) {
         RedrawNeed::Now
+    } else if completes {
+        RedrawNeed::Soon
     } else if in_chat_window
         || (open_chat && session.row_on_screen(|rows| rows.auto_download_files.contains(&id)))
     {
         RedrawNeed::Conversation
-    } else if open_chat
-        || session.media.downloads.is_requested(id)
-        || file.local.is_downloading_completed()
-    {
+    } else if ours || file.local.is_downloading_completed() {
         RedrawNeed::Later
     } else {
         RedrawNeed::Now

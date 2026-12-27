@@ -57,6 +57,12 @@ const CHAT_LIST_REDRAW: (Duration, Duration) =
 const LATER_REDRAW: (Duration, Duration) =
     (Duration::from_millis(1000), Duration::from_millis(4000));
 
+/// Full redraws for pictures that arrive by themselves
+/// ([`RedrawNeed::Soon`]) while the window is active: the first of a burst
+/// draws at once, the rest at most this often. Behind another app they
+/// wait as urgent updates do.
+const SOON_REDRAW: Duration = Duration::from_millis(50);
+
 /// The poll loop's pace. TDLib updates do not wait for the ceiling (the
 /// receive thread pokes [`oxi::wake::UPDATES`]); it only bounds the
 /// time-driven checks in `poll_live` (request sweeps, presence, proxy).
@@ -92,8 +98,8 @@ pub(super) struct PolledRedraw {
 /// `take_conversation`).
 #[derive(Debug)]
 struct Owed {
-    /// The most urgent full redraw not drawn yet (`Nothing`, `Later` or
-    /// `Now`).
+    /// The most urgent full redraw not drawn yet (`Nothing`, `Later`,
+    /// `Soon` or `Now`).
     full: RedrawNeed,
     /// A chat-list redraw is owed.
     list: bool,
@@ -148,7 +154,8 @@ impl PolledRedraw {
     fn full_gap(&self, active: bool) -> Option<Duration> {
         match self.owed.full {
             RedrawNeed::Now if active => Some(Duration::ZERO),
-            RedrawNeed::Now => Some(INACTIVE_REDRAW),
+            RedrawNeed::Soon if active => Some(SOON_REDRAW),
+            RedrawNeed::Now | RedrawNeed::Soon => Some(INACTIVE_REDRAW),
             RedrawNeed::Later => Some(gap_for(LATER_REDRAW, active)),
             RedrawNeed::Nothing | RedrawNeed::ChatList | RedrawNeed::Conversation => None,
         }
@@ -178,7 +185,9 @@ impl PolledRedraw {
             RedrawNeed::ChatList => self.owed.list = true,
             RedrawNeed::Conversation if active => self.owed.conversation = true,
             RedrawNeed::Conversation => self.owed.full = self.owed.full.max(RedrawNeed::Now),
-            RedrawNeed::Later | RedrawNeed::Now => self.owed.full = self.owed.full.max(need),
+            RedrawNeed::Later | RedrawNeed::Soon | RedrawNeed::Now => {
+                self.owed.full = self.owed.full.max(need);
+            }
         }
     }
 
@@ -762,11 +771,14 @@ mod tests {
             (RedrawNeed::ChatList, false, PolledAction::ChatList),
             (RedrawNeed::Later, true, PolledAction::Full),
             (RedrawNeed::Later, false, PolledAction::Full),
+            (RedrawNeed::Soon, true, PolledAction::Full),
+            (RedrawNeed::Soon, false, PolledAction::Full),
             (RedrawNeed::Now, false, PolledAction::Full),
         ];
         for (need, active, drawn) in cases {
             let start = Instant::now();
-            let arrived = start + ms(100);
+            // Inside every grade's interval, the shortest being `SOON_REDRAW`.
+            let arrived = start + ms(20);
             let mut redraw = PolledRedraw::new(start);
             assert_eq!(redraw.decide(need, active, arrived), PolledAction::Wait);
             let wait = redraw.next_due(active, arrived);
@@ -822,6 +834,35 @@ mod tests {
         }
         assert_eq!(fulls, 0);
         assert!((20..=25).contains(&lists), "{lists} chat-list redraws");
+    }
+
+    #[test]
+    fn pictures_arriving_together_share_their_redraws() {
+        // A hundred avatars, one every 10 ms, after a quiet moment.
+        let start = Instant::now();
+        let quiet = ms(1000);
+        let mut redraw = PolledRedraw::new(start);
+        assert_eq!(
+            redraw.decide(RedrawNeed::Soon, true, start + quiet),
+            PolledAction::Full,
+            "the first shows at once"
+        );
+        let mut fulls = 1;
+        for tick in 1..100_u64 {
+            let at = start + quiet + ms(tick * 10);
+            if redraw.decide(RedrawNeed::Soon, true, at) == PolledAction::Full {
+                fulls += 1;
+            }
+        }
+        assert_eq!(fulls, 20, "a hundred before they shared");
+        // The last ones are still owed, and something urgent takes them along.
+        let last = start + quiet + ms(990);
+        assert_eq!(redraw.next_due(true, last), Some(ms(10)));
+        assert_eq!(
+            redraw.decide(RedrawNeed::Now, true, last + ms(1)),
+            PolledAction::Full
+        );
+        assert_eq!(redraw.next_due(true, last + ms(1)), None);
     }
 
     #[test]
@@ -964,14 +1005,15 @@ mod tests {
                 _ if due.is_some() => RedrawNeed::Nothing,
                 0..=4 => RedrawNeed::Nothing,
                 5..=7 => RedrawNeed::ChatList,
-                8 => RedrawNeed::Later,
+                8 if next(2) == 0 => RedrawNeed::Later,
+                8 => RedrawNeed::Soon,
                 _ => RedrawNeed::Now,
             };
             match need {
                 RedrawNeed::ChatList => {
                     owed_list.get_or_insert(at);
                 }
-                RedrawNeed::Later | RedrawNeed::Now => {
+                RedrawNeed::Later | RedrawNeed::Soon | RedrawNeed::Now => {
                     let owed = owed_full.get_or_insert((at, need));
                     owed.1 = owed.1.max(need);
                 }
@@ -999,7 +1041,8 @@ mod tests {
             if let Some((since, need)) = owed_full {
                 let limit = match (need, active) {
                     (RedrawNeed::Now, true) => Duration::ZERO,
-                    (RedrawNeed::Now, false) => super::INACTIVE_REDRAW,
+                    (RedrawNeed::Soon, true) => super::SOON_REDRAW,
+                    (RedrawNeed::Now | RedrawNeed::Soon, false) => super::INACTIVE_REDRAW,
                     (_, true) => super::LATER_REDRAW.0,
                     (_, false) => super::LATER_REDRAW.1,
                 };

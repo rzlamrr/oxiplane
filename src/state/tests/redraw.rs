@@ -178,7 +178,8 @@ fn ungraded_updates_redraw_now() {
 fn needs_order_from_nothing_to_now() {
     assert!(RedrawNeed::Nothing < RedrawNeed::ChatList);
     assert!(RedrawNeed::ChatList < RedrawNeed::Later);
-    assert!(RedrawNeed::Later < RedrawNeed::Now);
+    assert!(RedrawNeed::Later < RedrawNeed::Soon);
+    assert!(RedrawNeed::Soon < RedrawNeed::Now);
 }
 
 fn new_message(chat: i64) -> String {
@@ -337,12 +338,16 @@ fn group_records_and_online_counts_redraw_now_for_the_open_group() {
 }
 
 #[test]
-fn a_finished_download_redraws_now_wherever_it_shows() {
+fn a_finished_automatic_download_redraws_everything_soon() {
     let mut session = two_chats();
     session.begin_download(crate::ids::FileId(5));
     // An avatar or thumbnail in flight draws nothing yet.
     assert_eq!(need(&session, &file(5, false)), RedrawNeed::Later);
-    // The update that completes it shows the picture at once.
+    // The update that completes it shows the picture wherever it is.
+    assert_eq!(need(&session, &file(5, true)), RedrawNeed::Soon);
+    // One the user asked for, or that is no download of ours, does not wait.
+    assert_eq!(need(&session, &file(6, true)), RedrawNeed::Now);
+    session.begin_user_download(crate::ids::FileId(5));
     assert_eq!(need(&session, &file(5, true)), RedrawNeed::Now);
 }
 
@@ -354,7 +359,7 @@ fn the_open_chats_media_downloads_show_live_progress() {
     // Progress shows in the conversation only; the update that finishes
     // it can show the picture elsewhere too.
     assert_eq!(need(&session, &file(5, false)), RedrawNeed::Conversation);
-    assert_eq!(need(&session, &file(5, true)), RedrawNeed::Now);
+    assert_eq!(need(&session, &file(5, true)), RedrawNeed::Soon);
     // One the user started also shows in the Downloads panel.
     session.begin_user_download(crate::ids::FileId(5));
     assert_eq!(need(&session, &file(5, false)), RedrawNeed::Now);
@@ -386,7 +391,7 @@ fn progress_of_a_row_off_screen_waits_for_a_batched_redraw() {
     session.note_rows_on_screen(Some(&[MessageId(21)]));
     assert_eq!(need(&session, &file(5, false)), RedrawNeed::Conversation);
     assert_eq!(need(&session, &file(6, false)), RedrawNeed::Later);
-    assert_eq!(need(&session, &file(6, true)), RedrawNeed::Now);
+    assert_eq!(need(&session, &file(6, true)), RedrawNeed::Soon);
     session.note_rows_on_screen(None);
     assert_eq!(need(&session, &file(6, false)), RedrawNeed::Conversation);
 }
