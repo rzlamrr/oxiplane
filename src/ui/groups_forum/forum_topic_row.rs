@@ -92,7 +92,7 @@ impl OxiApp {
             .id(("forum-topic-row", topic_id as u64))
             .w_full()
             .h(px(m.topic_row_height))
-            .when(m.topic_row_holds(), |row| row.flex_none())
+            .flex_none()
             .px(px(m.chat_row_side_padding))
             .flex()
             .flex_col()
@@ -114,6 +114,15 @@ impl OxiApp {
                 cx.theme().sidebar
             })
             .on_click(cx.listener(move |this, _, _, cx| {
+                // Clicked where it is: nothing to bring into view.
+                this.history
+                    .topic_list
+                    .revealed
+                    .set(Some((chat_id, topic_id)));
+                this.history
+                    .topic_list
+                    .follow
+                    .set(crate::ui::history_state::Follow::Left);
                 this.select_topic_ui(topic_id, cx);
             }))
             .context_menu(menu)

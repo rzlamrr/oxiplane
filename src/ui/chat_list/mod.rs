@@ -845,7 +845,7 @@ impl OxiApp {
 
 mod drop_on_row;
 mod drop_on_row_tests;
-mod drop_topic;
+pub(in crate::ui) mod drop_topic;
 mod folder_slide;
 mod forward_drop_tests;
 mod media_drag_tests;

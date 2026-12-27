@@ -210,6 +210,7 @@ impl OxiApp {
                     .items_center()
                     .gap_3()
                     .h(px(48.))
+                    .flex_none()
                     .px_2()
                     .rounded_md()
                     .role(gpui_kit::Role::MenuItemRadio)
