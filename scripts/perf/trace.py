@@ -150,7 +150,7 @@ def describe(args, builds, cores, runs):
             "target": re.sub(r"(?s).*host: (\S+).*", r"\1", command_output("rustc", "-vV") or "unknown"),
             "os": os_name(), "cpu": cpu_name(), "cpu_count": os.cpu_count(),
             "memory_gb": memory_gb(), "gpu": gpu_name(software),
-            "display": "Xvfb 1400x900" if args.xvfb else "the desktop's own",
+            "display": "Xvfb 1400x900" if args.xvfb else "the desktop's own" if builds else "none",
             "display_scale": args.scale, "refresh_hz": args.refresh, "power_mode": power_mode(),
             "file_cache": "warm (not controlled)",
         },
@@ -581,7 +581,7 @@ def main(argv=None):
     args.laps, args.scroll_seconds = (1, 4) if args.quick else (6, 60)
     args.idle_settle, args.idle_seconds = (2, 4) if args.quick else (30, 120)
     args.cycles = 3 if args.quick else 30
-    args.xvfb = LINUX and not args.desktop
+    args.xvfb = LINUX and bool(builds) and not args.desktop
     if args.xvfb:
         found = sorted(pathlib.Path("/usr/share/vulkan/icd.d").glob("lvp_icd*.json"))
         if not found:
