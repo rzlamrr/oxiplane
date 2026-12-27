@@ -11,7 +11,7 @@ use gpui_kit::test::TestWindowExt;
 use gpui_kit::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
 use oxi::diagnostics::{DiagnosticSink, MemorySink};
 use oxi::ids::{ChatId, MessageId};
-use oxi::oxi::{OxiPrefs, prefs, set_prefs};
+use oxi::oxi::{OxiPrefs, set_shared_prefs, shared_prefs};
 use oxi::settings_catalog::Page;
 use oxi::telegram::client::copy_and_parse;
 use std::sync::Arc;
@@ -46,7 +46,7 @@ impl Ui {
             Root::new(shell, window, cx)
         });
         let (app, shell) = slot.borrow().clone().expect("app view");
-        set_prefs(OxiPrefs::default());
+        set_shared_prefs(OxiPrefs::default());
         let mut ui = Self {
             app,
             shell,
@@ -211,11 +211,49 @@ fn an_edited_message_shows_its_earlier_text(cx: &mut TestAppContext) {
 fn the_settings_page_switches_ghost_mode_and_saves_it(cx: &mut TestAppContext) {
     let mut ui = Ui::new(cx);
     ui.open_oxi_page();
-    assert!(!prefs().ghost);
+    assert!(!shared_prefs().ghost);
     ui.click("oxi.ghost");
-    assert!(prefs().ghost);
+    assert!(shared_prefs().ghost);
     let saved = oxi::oxi::prefs::load(&OxiApp::appearance_paths());
     assert!(saved.ghost, "kept for the next start");
+}
+
+/// The menu, the tray and the page change and show the account on screen.
+#[gpui_kit::test]
+fn separate_ghost_mode_is_the_viewed_accounts(cx: &mut TestAppContext) {
+    use oxi::ids::AccountKey;
+    use oxi::oxi::{ghost, prefs};
+    use oxi::tray::{TrayToggle, TrayToggles};
+    let mut ui = Ui::new(cx);
+    ui.open_oxi_page();
+    ui.click("oxi.ghost_separate");
+    ui.click("oxi.ghost");
+    let (first, second) = (AccountKey::primary(), AccountKey("second".into()));
+    assert!(prefs(&first).ghost && !prefs(&second).ghost);
+    let paths = OxiApp::appearance_paths();
+    assert_eq!(ghost::load(&paths), ghost::current());
+
+    ui.app.update(&mut ui.cx, |app, cx| {
+        if let Some(session) = app.demo_session.as_mut() {
+            session.account = second.clone();
+        }
+        let tray = |app: &OxiApp| match TrayToggles::for_session(app.session(), false) {
+            TrayToggles::Shown { ghost, .. } => ghost,
+            TrayToggles::Hidden => None,
+        };
+        assert!(!app.oxi_prefs().ghost);
+        assert_eq!(tray(app), Some(false));
+        app.set_oxi_prefs(cx, |prefs| prefs.hide_typing = false);
+        app.toggle_from_tray(TrayToggle::Ghost, cx);
+        assert_eq!(tray(app), Some(true));
+        app.toggle_from_tray(TrayToggle::Ghost, cx);
+    });
+    assert!(prefs(&first).ghost && prefs(&first).hide_typing);
+    assert!(!prefs(&second).ghost && !prefs(&second).hide_typing);
+
+    ui.click("oxi.ghost_separate");
+    assert!(!prefs(&first).ghost, "what the page showed is everyone's");
+    assert!(!shared_prefs().hide_typing);
 }
 
 #[gpui_kit::test]
@@ -238,7 +276,7 @@ fn the_tray_switches_ghost_and_streamer_mode(cx: &mut TestAppContext) {
         app.toggle_from_tray(TrayToggle::Ghost, cx);
         app.toggle_from_tray(TrayToggle::Streamer, cx);
     });
-    assert!(prefs().ghost && prefs().streamer);
+    assert!(shared_prefs().ghost && shared_prefs().streamer);
     let shown = |ui: &mut Ui| {
         ui.app.read_with(&ui.cx, |app, _| {
             match TrayToggles::for_session(app.session(), false) {
@@ -257,7 +295,7 @@ fn the_tray_switches_ghost_and_streamer_mode(cx: &mut TestAppContext) {
             look.show_tray_streamer = true;
         });
     });
-    assert!(!prefs().ghost);
+    assert!(!shared_prefs().ghost);
     assert_eq!(shown(&mut ui), (None, Some(true)));
 }
 
@@ -266,7 +304,7 @@ fn read_up_to_here_is_offered_while_receipts_are_hidden(cx: &mut TestAppContext)
     let mut ui = Ui::new(cx);
     ui.open_menu();
     assert!(!ui.has("menu-read-up-to-here"), "receipts are sent anyway");
-    set_prefs(OxiPrefs {
+    set_shared_prefs(OxiPrefs {
         ghost: true,
         ..OxiPrefs::default()
     });

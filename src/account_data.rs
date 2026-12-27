@@ -125,6 +125,7 @@ pub fn forget_after_helper(
         crate::web_app::trust::forget_account(account);
         crate::notify_volume::forget_account(account);
         crate::settings::forget_chat_windows_of(account);
+        crate::oxi::ghost::forget_account(app_root, key);
     }
     let paths = AccountPaths::for_root(app_root, key);
     forget_folder_data(&paths);

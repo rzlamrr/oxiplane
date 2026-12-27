@@ -8,6 +8,7 @@ Quill's own; nothing was copied.
 
 - `src/oxi/prefs.rs`: the switches, saved in `oxi_prefs.json`. One
   process-wide set, for every account.
+- `src/oxi/ghost.rs`: whose ghost mode it is, saved in `oxi_ghost.json`.
 - `src/oxi/kept.rs`: what one account keeps (`Session::oxi`).
 - `src/oxi/sending.rs`: sending without sound or later, and the question before
   a story (`src/ui/story_viewer/ghost_ask.rs`).
@@ -60,6 +61,20 @@ Off by default. Each status is held back where its request would be sent:
 | Online | the `online` option stays false |
 | Typing | `sendChatAction`; watching an animated emoji |
 
+- "Separate for each account" (off by default) gives each account its own ghost
+  mode: the switch, the four statuses above and "Read the chat when you reply".
+  The page, the main menu, the tray and the question before a story then act on
+  the account on screen; an account in the background keeps going by its own.
+  - Turning it on changes nothing by itself: an account goes by the shared
+    choices until one is changed on it. Turning it off makes the choices of the
+    account on screen everyone's, so the page shows the same before and after.
+  - "Send without sound", "Send a little later" and the question before a story
+    stay one setting, but look at the ghost mode of the account that sends.
+  - Code asks `oxi::prefs(&account)` or `oxi::hides(&account, …)`, with the
+    account of its `Session`. `shared_prefs()` is for the switches that are
+    everyone's, and is wrong for ghost mode.
+  - Logging out or removing an account drops its choices, as its key is given
+    out again. Signed in anew, it goes by the shared ones.
 - Messages that were not read stay due: the open chat is read when ghost mode
   is turned off.
 - "Mark as read" in the chat list still reads. It is an explicit request.

@@ -48,6 +48,8 @@ impl OxiApp {
     /// Through each option's own funnel, so that everything a switch does
     /// by hand happens here too.
     fn reset_oxi(&mut self, cx: &mut Context<Self>) {
+        // For every account, not only the one on screen.
+        self.set_separate_ghost(false, cx);
         self.set_oxi_prefs(cx, |prefs| *prefs = OxiPrefs::default());
         self.set_sending_prefs(cx, |prefs| *prefs = SendingPrefs::default());
         self.set_tool_prefs(cx, |prefs| *prefs = ToolPrefs::default());
@@ -65,12 +67,14 @@ mod tests {
     use crate::ui::task_rig_tests::{demo_app, frames};
     use gpui_kit::test::TestWindowExt;
     use gpui_kit::{Entity, TestAppContext, VisualTestContext, px, size};
+    use oxi::ids::AccountKey;
     use oxi::oxi::display::{self, ChannelButton, DisplayPrefs};
+    use oxi::oxi::ghost::{self, GhostScope};
     use oxi::oxi::look::{self, LookOptions};
     use oxi::oxi::options::{self, SmallOptions};
     use oxi::oxi::sending::{self, SendingPrefs, WithoutSound};
     use oxi::oxi::tools::{self, ToolPrefs};
-    use oxi::oxi::{OxiPrefs, prefs};
+    use oxi::oxi::{OxiPrefs, prefs, shared_prefs};
     use oxi::settings_catalog::Page;
 
     fn page(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
@@ -81,6 +85,7 @@ mod tests {
         vcx.simulate_resize(size(px(1200.), px(3200.)));
         app.update(&mut vcx, |app, cx| {
             app.open_settings_at(Page::Oxi, "oxi.reset", cx);
+            app.set_separate_ghost(true, cx);
             app.set_oxi_prefs(cx, |prefs| {
                 prefs.ghost = true;
                 prefs.keep_edits = false;
@@ -116,12 +121,17 @@ mod tests {
 
         click(vcx, "oxi.reset");
         click(vcx, "cancel");
-        assert!(prefs().ghost, "a refusal changes nothing");
+        assert!(
+            prefs(&AccountKey::primary()).ghost,
+            "a refusal changes nothing"
+        );
 
         click(vcx, "oxi.reset");
         click(vcx, "ok");
         let paths = OxiApp::appearance_paths();
-        assert_eq!(prefs(), OxiPrefs::default());
+        assert_eq!(shared_prefs(), OxiPrefs::default());
+        assert_eq!(ghost::current(), GhostScope::Shared);
+        assert_eq!(ghost::load(&paths), GhostScope::Shared);
         assert_eq!(oxi::oxi::prefs::load(&paths), OxiPrefs::default());
         assert_eq!(sending::current(), SendingPrefs::default());
         assert_eq!(sending::load(&paths), SendingPrefs::default());

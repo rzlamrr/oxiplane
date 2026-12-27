@@ -6,7 +6,7 @@ use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
 use oxi::ids::ChatId;
 use oxi::oxi::sending::{self, SendingPrefs};
-use oxi::oxi::{OxiPrefs, prefs, set_prefs};
+use oxi::oxi::{OxiPrefs, set_shared_prefs, shared_prefs};
 use oxi::story_viewer::StoryOpenScope;
 
 const MAYA: ChatId = ChatId(52);
@@ -14,7 +14,7 @@ const MAYA: ChatId = ChatId(52);
 fn press_a_story(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = open_app(cx, "ready-story-viewer");
     app.update(&mut vcx, |app, cx| app.close_story_viewer(cx));
-    set_prefs(OxiPrefs::default());
+    set_shared_prefs(OxiPrefs::default());
     sending::set(SendingPrefs::default());
     app.update(&mut vcx, |app, cx| {
         app.open_story_viewer(MAYA, 5, StoryOpenScope::Tray, cx);
@@ -38,17 +38,32 @@ fn ghost_mode_turned_on_for_a_story_ends_with_it(cx: &mut TestAppContext) {
     assert!(!watching(&app, &vcx), "it waits for the answer");
     press(&mut vcx, "story-ghost-on");
     assert!(watching(&app, &vcx));
-    assert!(prefs().ghost);
+    assert!(shared_prefs().ghost);
     app.update(&mut vcx, |app, cx| app.close_story_viewer(cx));
     frames(&mut vcx);
-    assert!(!prefs().ghost);
+    assert!(!shared_prefs().ghost);
+}
+
+/// The next account's screen has a story state of its own, so what was turned
+/// on for this one has to end as it leaves.
+#[gpui_kit::test]
+fn ghost_mode_for_a_story_ends_as_its_account_leaves(cx: &mut TestAppContext) {
+    let (app, mut vcx) = press_a_story(cx);
+    oxi::oxi::ghost::separate();
+    press(&mut vcx, "story-ghost-on");
+    let account = oxi::ids::AccountKey::primary();
+    assert!(oxi::oxi::prefs(&account).ghost && !shared_prefs().ghost);
+    app.update_in(&mut vcx, |app, window, cx| {
+        app.end_account_surfaces(window, cx);
+    });
+    assert!(!oxi::oxi::prefs(&account).ghost);
 }
 
 #[gpui_kit::test]
 fn just_watching_leaves_ghost_mode_off(cx: &mut TestAppContext) {
     let (app, mut vcx) = press_a_story(cx);
     press(&mut vcx, "story-ghost-off");
-    assert!(watching(&app, &vcx) && !prefs().ghost);
+    assert!(watching(&app, &vcx) && !shared_prefs().ghost);
     assert!(sending::current().ask_before_story, "asked again next time");
 }
 

@@ -432,7 +432,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             return Ok(None);
         }
         // Ghost mode: the ids stay due, so the chat is read once it is off.
-        if crate::oxi::hides(crate::oxi::Hide::Read) {
+        if crate::oxi::hides(&self.session.account, crate::oxi::Hide::Read) {
             return Ok(None);
         }
         if !self

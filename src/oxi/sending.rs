@@ -8,6 +8,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::composer::ComposerScheduling;
+use crate::ids::AccountKey;
 use crate::settings::{AccountPaths, load_json_prefs, save_json_prefs};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -112,25 +113,25 @@ pub fn save(paths: &AccountPaths, prefs: &SendingPrefs) {
     save_json_prefs(paths, FILE, prefs);
 }
 
-/// Whether a message goes without sound where the user chose nothing for
-/// the chat.
-pub fn sends_without_sound() -> bool {
+/// Whether a message of `account` goes without sound where the user chose
+/// nothing for the chat.
+pub fn sends_without_sound(account: &AccountKey) -> bool {
     match current().without_sound {
         WithoutSound::Never => false,
-        WithoutSound::GhostMode => super::prefs().ghost,
+        WithoutSound::GhostMode => super::prefs(account).ghost,
         WithoutSound::Always => true,
     }
 }
 
-/// Whether ghost mode sends messages later.
-pub fn delays_sending() -> bool {
-    current().delay && super::prefs().ghost
+/// Whether `account`'s ghost mode sends messages later.
+pub fn delays_sending(account: &AccountKey) -> bool {
+    current().delay && super::prefs(account).ghost
 }
 
 /// Whether opening someone's story asks about ghost mode first: it is off,
 /// and turning it on would hide the view.
-pub fn asks_before_story() -> bool {
-    let prefs = super::prefs();
+pub fn asks_before_story(account: &AccountKey) -> bool {
+    let prefs = super::prefs(account);
     current().ask_before_story && !prefs.ghost && prefs.hide_story_views
 }
 
@@ -285,13 +286,14 @@ mod tests {
             delay: true,
             ask_before_story: true,
         });
+        let me = &AccountKey::primary();
         let on = crate::oxi::OxiPrefs::default();
-        crate::oxi::set_prefs(on);
-        assert!(!sends_without_sound() && !delays_sending());
-        assert!(asks_before_story());
-        crate::oxi::set_prefs(crate::oxi::OxiPrefs { ghost: true, ..on });
-        assert!(sends_without_sound() && delays_sending());
-        assert!(!asks_before_story(), "nothing to suggest");
+        crate::oxi::set_shared_prefs(on);
+        assert!(!sends_without_sound(me) && !delays_sending(me));
+        assert!(asks_before_story(me));
+        crate::oxi::set_shared_prefs(crate::oxi::OxiPrefs { ghost: true, ..on });
+        assert!(sends_without_sound(me) && delays_sending(me));
+        assert!(!asks_before_story(me), "nothing to suggest");
     }
 
     #[test]

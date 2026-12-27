@@ -381,7 +381,7 @@ impl OxiApp {
                     "main-menu-ghost",
                     IconName::EyeOff,
                     keys::Q_OXI_GHOST,
-                    oxi::oxi::prefs().ghost,
+                    self.oxi_prefs().ghost,
                     |prefs, on| prefs.ghost = on,
                     cx,
                 ))
@@ -391,7 +391,7 @@ impl OxiApp {
                     "main-menu-streamer",
                     IconName::ScreenShareOff,
                     keys::Q_OXI_STREAMER_MODE,
-                    oxi::oxi::prefs().streamer,
+                    self.oxi_prefs().streamer,
                     |prefs, on| prefs.streamer = on,
                     cx,
                 ))

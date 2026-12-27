@@ -150,7 +150,7 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// button: the chat is read up to the message acted on. The action went
     /// out already, so a failed read is let go.
     pub(crate) fn read_after_action(&mut self, chat_id: ChatId, message_id: MessageId) {
-        let prefs = crate::oxi::prefs();
+        let prefs = crate::oxi::prefs(&self.session.account);
         if prefs.hides(crate::oxi::Hide::Read) && prefs.read_after_reply {
             let _ = self.read_up_to_message(chat_id, message_id);
         }

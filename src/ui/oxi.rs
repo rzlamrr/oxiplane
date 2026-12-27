@@ -12,7 +12,7 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::{ActiveTheme, WindowExt as _};
 use gpui_kit::*;
-use oxi::ids::{ChatId, MessageId};
+use oxi::ids::{AccountKey, ChatId, MessageId};
 use oxi::lang::{keys, tr};
 use oxi::message_menu::order;
 use oxi::oxi::OxiPrefs;
@@ -32,6 +32,7 @@ impl OxiApp {
         #[cfg(test)]
         {
             oxi::oxi::prefs::isolate_for_tests();
+            oxi::oxi::ghost::isolate_for_tests();
             oxi::oxi::look::isolate_for_tests();
             oxi::oxi::options::isolate_for_tests();
             oxi::oxi::sending::isolate_for_tests();
@@ -41,7 +42,8 @@ impl OxiApp {
         #[cfg(not(test))]
         {
             let paths = Self::appearance_paths();
-            oxi::oxi::set_prefs(oxi::oxi::prefs::load(&paths));
+            oxi::oxi::set_shared_prefs(oxi::oxi::prefs::load(&paths));
+            oxi::oxi::ghost::set(oxi::oxi::ghost::load(&paths));
             oxi::oxi::look::set(oxi::oxi::look::load(&paths));
             oxi::oxi::options::install(oxi::oxi::options::load(&paths));
             oxi::oxi::sending::set(oxi::oxi::sending::load(&paths));
@@ -51,13 +53,31 @@ impl OxiApp {
         Self::install_tool_prefs();
     }
 
+    /// The switches as the account on screen has them.
+    pub(super) fn oxi_prefs(&self) -> OxiPrefs {
+        self.current_account()
+            .map_or_else(oxi::oxi::shared_prefs, |account| oxi::oxi::prefs(&account))
+    }
+
     /// The single funnel for the switches: change, persist, redraw every
-    /// window (streamer mode is applied as a window draws).
+    /// window (streamer mode is applied as a window draws). Ghost mode is
+    /// changed for the account on screen, or for all: `oxi::oxi::ghost`.
     pub(super) fn set_oxi_prefs(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut OxiPrefs)) {
-        let saved_kept = oxi::oxi::prefs().save_kept;
-        self.apply_oxi_prefs(cx, f);
-        let prefs = oxi::oxi::prefs();
-        oxi::oxi::prefs::save(&Self::appearance_paths(), &prefs);
+        let account = self.current_account();
+        self.set_oxi_prefs_of(account.as_ref(), cx, f);
+    }
+
+    /// [`Self::set_oxi_prefs`] for `account`, on screen or not.
+    pub(super) fn set_oxi_prefs_of(
+        &mut self,
+        account: Option<&AccountKey>,
+        cx: &mut Context<Self>,
+        f: impl FnOnce(&mut OxiPrefs),
+    ) {
+        let saved_kept = oxi::oxi::shared_prefs().save_kept;
+        self.apply_oxi_prefs(account, cx, f);
+        Self::save_oxi_prefs();
+        let prefs = oxi::oxi::shared_prefs();
         // Every account's file, open now or not.
         if saved_kept
             && !prefs.save_kept
@@ -65,6 +85,30 @@ impl OxiApp {
         {
             oxi::oxi::kept_store::forget_all(&root);
         }
+    }
+
+    /// The shared switches first: they hold what every account goes by once
+    /// the scope says so.
+    fn save_oxi_prefs() {
+        let paths = Self::appearance_paths();
+        oxi::oxi::prefs::save(&paths, &oxi::oxi::shared_prefs());
+        oxi::oxi::ghost::save(&paths, &oxi::oxi::ghost::current());
+    }
+
+    /// "Separate for each account". Neither way changes what the account on
+    /// screen has: every account starts from the shared choices, and turned
+    /// off, this account's are everyone's.
+    pub(super) fn set_separate_ghost(&mut self, on: bool, cx: &mut Context<Self>) {
+        if on {
+            oxi::oxi::ghost::separate();
+        } else if let Some(account) = self.current_account() {
+            oxi::oxi::ghost::share_from(&account);
+        } else {
+            oxi::oxi::ghost::set(oxi::oxi::ghost::GhostScope::Shared);
+        }
+        Self::save_oxi_prefs();
+        cx.notify();
+        cx.refresh_windows();
     }
 
     /// Settings' "Delete everything kept": asks first.
@@ -99,17 +143,21 @@ impl OxiApp {
         });
     }
 
-    /// [`Self::set_oxi_prefs`] until the next change or start: nothing is
+    /// [`Self::set_oxi_prefs_of`] until the next change or start: nothing is
     /// saved.
     pub(super) fn apply_oxi_prefs(
         &mut self,
+        account: Option<&AccountKey>,
         cx: &mut Context<Self>,
         f: impl FnOnce(&mut OxiPrefs),
     ) {
-        let before = oxi::oxi::prefs();
+        let before = account.map_or_else(oxi::oxi::shared_prefs, oxi::oxi::prefs);
         let mut prefs = before;
         f(&mut prefs);
-        oxi::oxi::set_prefs(prefs);
+        match account {
+            Some(account) => oxi::oxi::ghost::set_prefs_of(account, prefs),
+            None => oxi::oxi::set_shared_prefs(prefs),
+        }
         // Hidden or shown again at once, not at the next input.
         self.sync_presence();
         if prefs.streamer != before.streamer {
@@ -210,7 +258,7 @@ impl OxiApp {
         cx: &mut Context<Self>,
     ) -> Option<MenuRow> {
         let chat_id = message.chat_id;
-        if !oxi::oxi::hides(oxi::oxi::Hide::Read)
+        if !self.oxi_prefs().hides(oxi::oxi::Hide::Read)
             || !can_be_read(message)
             || self.session()?.is_saved_messages(chat_id)
         {

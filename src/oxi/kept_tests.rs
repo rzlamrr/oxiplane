@@ -2,7 +2,7 @@ use super::*;
 use crate::diagnostics::{DiagnosticSink, MemorySink};
 use crate::ids::AccountKey;
 use crate::oxi::prefs::isolate_for_tests;
-use crate::oxi::{OxiPrefs, set_prefs};
+use crate::oxi::{OxiPrefs, set_shared_prefs};
 use crate::telegram::client::copy_and_parse;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
@@ -27,7 +27,7 @@ impl Keeper {
     /// Alice's chat known, nothing of it loaded.
     fn with_chat(prefs: OxiPrefs) -> Self {
         isolate_for_tests();
-        set_prefs(prefs);
+        set_shared_prefs(prefs);
         let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
         let mut keeper = Self {
             session: Session::new(AccountKey::primary(), sink.clone()),

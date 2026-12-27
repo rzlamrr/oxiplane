@@ -351,6 +351,7 @@ const DROPPED: &[&str] = &[
     "saved_documents.json",
     "bot_chats.json",
     "kept-messages.bin",
+    "oxi_ghost.json",
 ];
 
 /// Every other file name production code reads or writes, and why a

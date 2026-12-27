@@ -19,6 +19,9 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.hide_typing", P, keys::Q_OXI_HIDE_TYPING).section(keys::Q_OXI_SEC_GHOST),
     Entry::new("oxi.read_after_reply", P, keys::Q_OXI_READ_AFTER_REPLY)
         .section(keys::Q_OXI_SEC_GHOST),
+    Entry::new("oxi.ghost_separate", P, keys::Q_OXI_GHOST_SEPARATE)
+        .section(keys::Q_OXI_SEC_GHOST)
+        .keywords(&["multiple accounts", "per account"]),
     Entry::new("oxi.send_silent", P, keys::SEND_SILENT_MESSAGE)
         .section(keys::Q_OXI_SEC_GHOST)
         .keywords(&["silent", "notification", "mute"]),

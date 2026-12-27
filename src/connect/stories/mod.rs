@@ -296,7 +296,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             return Err(ConnectSendError::InvalidRequest);
         }
         // Ghost mode: the story plays without its poster hearing of it.
-        if crate::oxi::hides(crate::oxi::Hide::StoryViews) {
+        if crate::oxi::hides(&self.session.account, crate::oxi::Hide::StoryViews) {
             return Ok(None);
         }
         let extra = self
@@ -327,7 +327,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             return Err(ConnectSendError::InvalidRequest);
         }
         // Ghost mode: the story plays without its poster hearing of it.
-        if crate::oxi::hides(crate::oxi::Hide::StoryViews) {
+        if crate::oxi::hides(&self.session.account, crate::oxi::Hide::StoryViews) {
             return Ok(None);
         }
         let extra = self

@@ -104,7 +104,7 @@ impl OxiApp {
         // A locked window is not in use: offline until unlocked.
         // Ghost mode never says so.
         let desired = should_be_online(active && !self.account.passcode.is_locked(), idle_ms())
-            && !oxi::oxi::hides(oxi::oxi::Hide::Online);
+            && !oxi::oxi::hides(&live.driver.session.account, oxi::oxi::Hide::Online);
         if let Some(value) = self.screen.connection.presence.next(desired)
             && live.driver.set_online(value).is_err()
         {

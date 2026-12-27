@@ -5,13 +5,13 @@ use super::chat_window::{ALICE, BOB, Harness};
 use crate::clock::Instant;
 use crate::ids::{ChatId, MessageId};
 use crate::oxi::prefs::isolate_for_tests;
-use crate::oxi::{OxiPrefs, set_prefs};
+use crate::oxi::{OxiPrefs, set_shared_prefs};
 use std::time::Duration;
 
 /// A client signed in as user 1, with Alice's chat open and loaded.
 fn signed_in(mut h: Harness, ids: &[i64]) -> Harness {
     isolate_for_tests();
-    set_prefs(OxiPrefs::default());
+    set_shared_prefs(OxiPrefs::default());
     h.ingest(r#"{"@type":"updateOption","name":"my_id","value":{"@type":"optionValueInteger","value":"1"}}"#);
     let page = h.driver.select_chat(ALICE).unwrap().unwrap();
     h.answer(ALICE, page, ids);
@@ -165,7 +165,7 @@ fn deleting_every_copy_empties_the_chats_and_the_disk_at_once() {
 #[test]
 fn with_saving_off_nothing_is_read_or_written() {
     let mut h = signed_in(Harness::two_chats(), &[58, 59, 60]);
-    set_prefs(OxiPrefs {
+    set_shared_prefs(OxiPrefs {
         save_kept: false,
         ..OxiPrefs::default()
     });

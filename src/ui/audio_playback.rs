@@ -836,7 +836,7 @@ impl OxiApp {
                 .session
                 .loaded_message(chat_id, message_id)
                 .is_some_and(|message| message.self_destruct.is_some());
-            if timed || !oxi::oxi::hides(oxi::oxi::Hide::Read) {
+            if timed || !oxi::oxi::hides(&live.driver.session.account, oxi::oxi::Hide::Read) {
                 let _ = live.driver.open_voice_content(chat_id, message_id);
             }
             return;

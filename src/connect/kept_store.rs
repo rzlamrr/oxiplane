@@ -50,7 +50,8 @@ impl<S: JsonSender> ConnectDriver<S> {
     /// Read the file once, then write it a moment after a change. True when
     /// messages came back.
     pub(crate) fn kept_store_tick(&mut self, now: Instant) -> bool {
-        if !crate::oxi::prefs().save_kept || !matches!(self.session.auth, AuthorizationState::Ready)
+        if !crate::oxi::shared_prefs().save_kept
+            || !matches!(self.session.auth, AuthorizationState::Ready)
         {
             self.kept_store = KeptStore::Unread;
             return false;
