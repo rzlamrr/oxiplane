@@ -1,0 +1,62 @@
+# Temporary: measures launch on a hosted Windows machine. Not for main.
+name: measure-windows-launch
+on:
+  push:
+    branches: [chore/measure-windows-launch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        include:
+          - label: base
+            ref: 249dd941d7ef213141277450a864282702196582
+          - label: new
+            ref: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - run: cargo build --locked --release --features frame-profiler --bin oxi
+      - shell: bash
+        run: mkdir out && cp target/release/oxi.exe out/${{ matrix.label }}.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: exe-${{ matrix.label }}
+          path: out
+          retention-days: 3
+  measure:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: actions/download-artifact@v8
+        with:
+          path: exe
+          merge-multiple: true
+      - name: noise
+        run: python scripts/perf/marks.py --runs 20 --build a=exe/base.exe --build b=exe/base.exe --out noise launch-returning
+      - name: pair
+        if: always()
+        run: python scripts/perf/marks.py --runs 20 --build base=exe/base.exe --build new=exe/new.exe --out pair launch-returning launch-fresh
+      - name: compare
+        if: always()
+        run: python scripts/perf/trace_report.py compare pair base new --noise noise
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: measurements
+          path: |
+            noise
+            pair
+          retention-days: 14
