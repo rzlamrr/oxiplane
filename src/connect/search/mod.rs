@@ -20,6 +20,7 @@ use crate::telegram::requests::{
     view_messages, view_sponsored_chat,
 };
 
+mod by_id;
 mod chat_search;
 mod shared_media_calendar;
 mod shared_media_search;
@@ -300,6 +301,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             self.session.requests.take(server_extra);
             self.session.search.search.server_chats.cancel();
         }
+        self.search_by_id(trimmed);
         match self
             .sender
             .send_json(&search_public_chats(public_extra, trimmed))

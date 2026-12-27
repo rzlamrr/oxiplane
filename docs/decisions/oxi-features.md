@@ -197,6 +197,13 @@ hidden and the similar channels strip starts folded. The rest is off.
 - A story opened from a link or a message still opens while stories are hidden.
 - The chat list and search keep short times, as the bubble has the seconds.
 
+## Search by id
+
+An id typed into the chat list's search puts its chat first, in either form a
+profile shows. Loaded chats are matched here; any other id is asked of TDLib
+once. AyuGram asks someone else's bot about ids it does not know. Oxiplane does
+not, so an account that Telegram never showed on this device is not found.
+
 ## Display options
 
 These start at Oxiplane's usual look, except the admin buttons and the button

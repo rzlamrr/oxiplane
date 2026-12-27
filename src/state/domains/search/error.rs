@@ -64,6 +64,7 @@ impl Session {
                 Some(RequestPurpose::SearchChatsOnServer) => {
                     self.search.search.server_chats.cancel();
                 }
+                Some(RequestPurpose::SearchChatById) => self.search.search.by_id.cancel(),
                 // No quota line: the search goes on without it.
                 Some(RequestPurpose::GetPublicPostSearchLimits) => {
                     self.search.search.tabs.limits.cancel();

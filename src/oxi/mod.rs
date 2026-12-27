@@ -15,6 +15,7 @@
 //! - [`filters`]: messages hidden by the user's rules, a field of `Session`.
 //! - [`kept`]: the messages kept per account, a field of `Session`, and
 //!   [`kept_store`], the encrypted file they are saved in.
+//! - [`id_search`]: the chat list's search finds a chat by its id.
 //! - `own_messages`: deleting everything you wrote in a group.
 //! - [`details`], [`resend`], [`tools`]: the message tools and their switches
 //!   (docs/decisions/oxi-message-tools.md).
@@ -24,6 +25,7 @@ pub(crate) mod agent_deletes;
 pub mod details;
 pub mod display;
 pub mod filters;
+pub mod id_search;
 pub mod kept;
 pub mod kept_store;
 pub mod look;

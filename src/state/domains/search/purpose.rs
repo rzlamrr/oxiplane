@@ -15,6 +15,9 @@ pub enum SearchPurpose {
     /// `searchChatsOnServer`: the server's title/username hits, merged
     /// behind `SearchChats` (never gates the search status).
     SearchChatsOnServer,
+    /// `createPrivateChat` or `getChat` for a typed id; the chat goes above
+    /// the other hits (never gates the search status).
+    SearchChatById,
     /// `searchPublicPosts` (the "Public posts" scope of a plain query).
     SearchPublicPosts,
     /// `searchPublicMessagesByTag` (the "Public posts" scope of a hashtag).
@@ -68,6 +71,7 @@ flat_purposes!(Search(SearchPurpose) {
     SearchPublicChats,
     AddRecentlyFoundChat,
     SearchChatsOnServer,
+    SearchChatById,
     SearchPublicPosts,
     SearchPublicMessagesByTag,
     SearchMessagesMore,
