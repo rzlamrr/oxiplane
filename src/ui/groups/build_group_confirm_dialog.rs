@@ -7,6 +7,7 @@ use crate::ui::wide_button::WideButton as _;
 use gpui_kit::component::checkbox::Checkbox;
 use oxi::clear_history::{DeleteChatTarget, Revoke};
 use oxi::lang::{keys, tr, tr_with};
+use oxi::oxi::display::{self, ChannelButton};
 
 /// The width of each side of the channel bar around its action.
 const CHANNEL_BAR_SIDE: f32 = 96.;
@@ -544,6 +545,7 @@ impl OxiApp {
             Some(ChannelMemberStatus::Member) => {
                 let hidden_from_chats =
                     self.newsfeed_tab_visible() && session.chat_is_hidden_from_chat_lists(open);
+                let button = display::current().channel_bar;
                 let discuss = session.discussion_chat_id(open).map(|discussion| {
                     Button::new("channel-discuss")
                         .label(tr(keys::Q_PEOPLE_DISCUSS))
@@ -568,14 +570,12 @@ impl OxiApp {
                         }));
                     return Some(bar(add_to_chats.into_any_element(), discuss).into_any_element());
                 }
-                if !oxi::oxi::display::current().channel_bar {
+                if button == ChannelButton::Hidden {
                     return None;
                 }
+                let label = oxi::chat_bottom_bar::BottomBar::MuteUnmute { muted }.label();
                 let mute = Button::new("channel-mute-toggle")
-                    .label(oxi::chat_bottom_bar::BottomBar::MuteUnmute { muted }.label())
                     .ghost()
-                    .size_full()
-                    .rounded_none()
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.apply_chat_mute(
                             open,
@@ -587,7 +587,26 @@ impl OxiApp {
                             cx,
                         );
                     }));
-                Some(bar(mute.into_any_element(), discuss).into_any_element())
+                let (wide, beside) = match discuss {
+                    Some(discuss) if button == ChannelButton::Discuss => {
+                        let y = (m.channel_bar - 32.).max(0.) / 2.;
+                        // The bell says how the channel is now, the tooltip
+                        // what a click does.
+                        let bell = mute
+                            .icon(if muted {
+                                gpui_kit::assets::IconName::BellOff
+                            } else {
+                                gpui_kit::assets::IconName::Bell
+                            })
+                            .room(32., [y, 8., y, 8.])
+                            .tooltip(label)
+                            .accessibility_label(label);
+                        (discuss, Some(bell))
+                    }
+                    discuss => (mute.label(label), discuss),
+                };
+                let wide = wide.size_full().rounded_none();
+                Some(bar(wide.into_any_element(), beside).into_any_element())
             }
             Some(ChannelMemberStatus::Administrator) => {
                 let can_post = chat.channel_admin_can_post();

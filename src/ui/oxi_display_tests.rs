@@ -7,7 +7,7 @@ use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext, px, size};
 use oxi::ids::ChatId;
 use oxi::notify_accounts::total_unread;
-use oxi::oxi::display::{self, DisplayPrefs};
+use oxi::oxi::display::{self, ChannelButton, DisplayPrefs};
 use oxi::telegram::envelope::{ChannelMemberStatus, ChatFolderInfo, ChatKind};
 
 fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
@@ -176,4 +176,65 @@ fn who_runs_a_channel_gets_its_admin_buttons(cx: &mut TestAppContext) {
     assert_eq!(shown(vcx), [true, true]);
     change(&app, vcx, |prefs| prefs.admin_buttons = false);
     assert_eq!(shown(vcx), [false, false]);
+}
+
+#[gpui_kit::test]
+fn a_channel_leads_to_its_discussion_or_to_mute(cx: &mut TestAppContext) {
+    const CHANNEL: ChatId = ChatId(13);
+    let (app, mut vcx) = open(cx);
+    let vcx = &mut vcx;
+    let group = app.update(vcx, |app, cx| {
+        cx.notify();
+        let session = app.demo_session.as_mut()?;
+        session.open_chat(CHANNEL);
+        let group = session.chats.keys().copied().find(|&id| id != CHANNEL.0)?;
+        let chat = session.chats.get_mut(&CHANNEL.0)?;
+        chat.assume_member_status(Some(ChannelMemberStatus::Member));
+        let ChatKind::Supergroup { supergroup_id, .. } = chat.kind else {
+            return None;
+        };
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> =
+            std::sync::Arc::new(oxi::diagnostics::MemorySink::new());
+        let json = format!(
+            r#"{{"@type":"updateSupergroupFullInfo","supergroup_id":{supergroup_id},"supergroup_full_info":{{"@type":"supergroupFullInfo","linked_chat_id":{group}}}}}"#
+        );
+        let seq = std::sync::atomic::AtomicU64::new(1_000_000);
+        session.apply(oxi::telegram::client::copy_and_parse(&json, &seq, &sink)?);
+        Some(group)
+    });
+    let group = group.expect("the demo channel and another chat");
+    frames(vcx);
+    // How wide each button is; none where it does not show.
+    let widths = |vcx: &mut VisualTestContext| {
+        ["channel-discuss", "channel-mute-toggle"].map(|id| {
+            vcx.update(|window, _| {
+                window
+                    .try_find(id)
+                    .map(|found| f32::from(found.bounds().size.width))
+            })
+        })
+    };
+    let [discuss, mute] = widths(vcx).map(Option::unwrap_or_default);
+    assert!(
+        discuss > 200. && mute > 0. && mute < 96.,
+        "{discuss} {mute}"
+    );
+
+    change(&app, vcx, |prefs| prefs.channel_bar = ChannelButton::Mute);
+    let [discuss, mute] = widths(vcx).map(Option::unwrap_or_default);
+    assert!(
+        mute > 200. && discuss > 0. && discuss < 200.,
+        "{discuss} {mute}"
+    );
+
+    change(&app, vcx, |prefs| prefs.channel_bar = ChannelButton::Hidden);
+    assert_eq!(widths(vcx), [None, None]);
+
+    change(&app, vcx, |prefs| {
+        prefs.channel_bar = ChannelButton::Discuss
+    });
+    vcx.update(|window, cx| window.click("channel-discuss", cx));
+    frames(vcx);
+    let opened = app.read_with(vcx, |app, _| app.session()?.open_chat_id());
+    assert_eq!(opened, Some(ChatId(group)));
 }

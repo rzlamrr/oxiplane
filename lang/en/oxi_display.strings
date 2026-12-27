@@ -12,8 +12,9 @@
 "qll_oxi_display_replies" = "Plain replies";
 "qll_oxi_display_replies_about" = "Without the sender's color and emoji.";
 "qll_oxi_display_fade" = "Fade deleted messages";
-"qll_oxi_display_channel_bar" = "Mute bar under channels";
-"qll_oxi_display_channel_bar_about" = "You can still mute a channel from its menu. The Join button always shows.";
+"qll_oxi_display_channel_bar" = "Button under channels";
+"qll_oxi_display_channel_bar_about" = "Channels without a discussion group show Mute. The Join button always shows.";
+"qll_oxi_display_channel_bar_none" = "No button";
 "qll_oxi_display_admin_buttons" = "Admin buttons above the chat";
 "qll_oxi_display_admin_buttons_about" = "Recent actions and Administrators, in channels and groups you run.";
 "qll_oxi_display_greeting" = "Greeting sticker in empty chats";

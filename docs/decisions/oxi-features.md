@@ -194,8 +194,8 @@ hidden and the similar channels strip starts folded. The rest is off.
 
 ## Display options
 
-Every one but the admin buttons starts at Oxiplane's usual look, not at
-AyuGram's default.
+These start at Oxiplane's usual look, except the admin buttons and the button
+under channels, which start as in AyuGram.
 
 - Reactions can be hidden in channels, groups or private chats. Where they are
   hidden, the chips, the buttons that add one and their notifications go too.
@@ -203,7 +203,9 @@ AyuGram's default.
 - "Plain replies" drops the sender's color and emoji from a quote.
 - "Ask before opening hidden links" covers text that leads to an address it
   does not show. An address with look-alike letters always asks.
-- "Mute bar under channels" hides only Mute and Unmute. Join always shows.
+- "Button under channels" is Discuss, which opens the discussion group and leaves
+  Mute as a bell beside it, or Mute with Discuss beside it. A channel without a
+  group shows Mute. "No button" takes the bar away; Join always shows.
 - "Admin buttons above the chat" (on, as in AyuGram) puts Recent actions and
   Administrators in the header of a channel or supergroup you run. AyuGram shows
   Administrators to every member of a group too; here that stays in the group's

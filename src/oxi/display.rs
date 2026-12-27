@@ -2,8 +2,8 @@
 //! switched off, or a rarely wanted one on.
 //!
 //! Saved in `oxi_display.json` with a process-wide copy, as [`super::prefs`]
-//! does. Every default but `admin_buttons` is Oxiplane as it is without these
-//! options.
+//! does. Every default is Oxiplane as it is without these options, but for
+//! `admin_buttons` and `channel_bar`, which start as in AyuGram.
 #![deny(clippy::indexing_slicing)]
 
 use crate::settings::{AccountPaths, load_json_prefs, save_json_prefs};
@@ -13,6 +13,44 @@ use std::cell::Cell;
 use std::sync::RwLock;
 
 const FILE: &str = "oxi_display.json";
+
+/// The wide button under a channel one follows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(from = "SavedChannelButton")]
+pub enum ChannelButton {
+    /// Its discussion group, with Mute beside it. Mute without a group.
+    #[default]
+    Discuss,
+    /// Mute, with the discussion group beside it.
+    Mute,
+    Hidden,
+}
+
+impl ChannelButton {
+    pub const ALL: [Self; 3] = [Self::Discuss, Self::Mute, Self::Hidden];
+}
+
+/// What a file may hold: a choice by name, or the switch it was before.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum SavedChannelButton {
+    Switch(bool),
+    Name(String),
+}
+
+impl From<SavedChannelButton> for ChannelButton {
+    fn from(saved: SavedChannelButton) -> Self {
+        match saved {
+            SavedChannelButton::Switch(false) => Self::Hidden,
+            SavedChannelButton::Switch(true) => Self::default(),
+            SavedChannelButton::Name(name) => match name.as_str() {
+                "Mute" => Self::Mute,
+                "Hidden" => Self::Hidden,
+                _ => Self::default(),
+            },
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -34,8 +72,7 @@ pub struct DisplayPrefs {
     /// Ask before a link whose text is not its address. A look-alike address
     /// is asked about either way.
     pub ask_before_links: bool,
-    /// The Mute bar under a channel one follows.
-    pub channel_bar: bool,
+    pub channel_bar: ChannelButton,
     /// Recent actions and Administrators in the header of a channel or group
     /// one runs.
     pub admin_buttons: bool,
@@ -60,7 +97,7 @@ impl DisplayPrefs {
         plain_replies: false,
         fade_deleted: false,
         ask_before_links: true,
-        channel_bar: true,
+        channel_bar: ChannelButton::Discuss,
         admin_buttons: true,
         greeting_sticker: true,
         folder_counters: true,
@@ -157,6 +194,25 @@ mod tests {
             ..DisplayPrefs::DEFAULT
         };
         assert!(prefs.shows_reactions(&channel) && !prefs.shows_reactions(&group));
+    }
+
+    #[test]
+    fn the_channel_button_reads_the_switch_it_was_before() {
+        let read = |json: &str| {
+            let prefs: DisplayPrefs = serde_json::from_str(json).unwrap();
+            prefs.channel_bar
+        };
+        assert_eq!(read("{}"), ChannelButton::Discuss);
+        assert_eq!(read(r#"{"channel_bar":true}"#), ChannelButton::Discuss);
+        assert_eq!(read(r#"{"channel_bar":false}"#), ChannelButton::Hidden);
+        assert_eq!(read(r#"{"channel_bar":"Later"}"#), ChannelButton::Discuss);
+        for choice in ChannelButton::ALL {
+            let saved = serde_json::to_string(&choice).unwrap();
+            assert_eq!(
+                serde_json::from_str::<ChannelButton>(&saved).unwrap(),
+                choice
+            );
+        }
     }
 
     #[test]

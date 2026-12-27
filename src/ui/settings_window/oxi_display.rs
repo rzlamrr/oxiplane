@@ -2,11 +2,22 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::OxiApp;
-use super::rows::{group, switch_row};
+use super::rows::{choice_row, group, switch_row};
+use gpui_kit::component::button::*;
 use gpui_kit::component::group_box::GroupBox;
+use gpui_kit::component::*;
+use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use oxi::lang::{Key, keys, tr};
-use oxi::oxi::display::{self, DisplayPrefs};
+use oxi::oxi::display::{self, ChannelButton, DisplayPrefs};
+
+fn channel_choice(choice: ChannelButton) -> (&'static str, Key) {
+    match choice {
+        ChannelButton::Discuss => ("oxi-channel-discuss", keys::Q_PEOPLE_DISCUSS),
+        ChannelButton::Mute => ("oxi-channel-mute", keys::MUTE_MENU_MUTE),
+        ChannelButton::Hidden => ("oxi-channel-none", keys::Q_OXI_DISPLAY_CHANNEL_BAR_NONE),
+    }
+}
 
 /// One switch: its catalog id, its words and its option.
 struct Row {
@@ -41,7 +52,7 @@ const REACTIONS: [Row; 3] = [
     },
 ];
 
-const CHATS: [Row; 9] = [
+const CHATS: [Row; 8] = [
     Row {
         ids: &["oxi.side_share"],
         title: keys::Q_OXI_DISPLAY_SHARE,
@@ -76,13 +87,6 @@ const CHATS: [Row; 9] = [
         about: None,
         get: |prefs| prefs.fade_deleted,
         set: |prefs, on| prefs.fade_deleted = on,
-    },
-    Row {
-        ids: &["oxi.channel_bar"],
-        title: keys::Q_OXI_DISPLAY_CHANNEL_BAR,
-        about: Some(keys::Q_OXI_DISPLAY_CHANNEL_BAR_ABOUT),
-        get: |prefs| prefs.channel_bar,
-        set: |prefs, on| prefs.channel_bar = on,
     },
     Row {
         ids: &["oxi.admin_buttons"],
@@ -134,17 +138,49 @@ const LIST: [Row; 3] = [
 impl OxiApp {
     pub(super) fn oxi_display_groups(&self, cx: &mut Context<Self>) -> [GroupBox; 3] {
         [
-            (keys::NOTIFICATION_REACTIONS, REACTIONS.as_slice()),
-            (keys::Q_OXI_DISPLAY_SEC_CHATS, CHATS.as_slice()),
-            (keys::Q_OXI_DISPLAY_SEC_LIST, LIST.as_slice()),
+            (keys::NOTIFICATION_REACTIONS, REACTIONS.as_slice(), None),
+            (
+                keys::Q_OXI_DISPLAY_SEC_CHATS,
+                CHATS.as_slice(),
+                Some(self.channel_button_row(cx)),
+            ),
+            (keys::Q_OXI_DISPLAY_SEC_LIST, LIST.as_slice(), None),
         ]
-        .map(|(title, rows)| {
-            let rows: Vec<AnyElement> = rows
-                .iter()
-                .map(|row| self.oxi_display_row(row, cx))
-                .collect();
+        .map(|(title, rows, first)| {
+            let mut first: Vec<AnyElement> = first.into_iter().collect();
+            first.extend(rows.iter().map(|row| self.oxi_display_row(row, cx)));
+            let rows = first;
             group(Some(tr(title)), rows)
         })
+    }
+
+    /// Which button fills the bar under a channel.
+    fn channel_button_row(&self, cx: &mut Context<Self>) -> AnyElement {
+        let now = display::current().channel_bar;
+        let segments = ChannelButton::ALL.map(|choice| {
+            let (id, label) = channel_choice(choice);
+            let current = choice == now;
+            Button::new(id)
+                .label(tr(label))
+                .selected(current)
+                .when(current, |button| button.primary())
+        });
+        let choices = ButtonGroup::new("oxi-channel-bar")
+            .small()
+            .children(segments)
+            .on_click(cx.listener(|this, picked: &Vec<usize>, _, cx| {
+                let choice = picked.first().and_then(|&at| ChannelButton::ALL.get(at));
+                if let Some(&choice) = choice {
+                    this.set_display_prefs(cx, |prefs| prefs.channel_bar = choice);
+                }
+            }));
+        let row = choice_row(
+            tr(keys::Q_OXI_DISPLAY_CHANNEL_BAR),
+            Some(tr(keys::Q_OXI_DISPLAY_CHANNEL_BAR_ABOUT)),
+            choices,
+            cx,
+        );
+        self.setting_spot(&["oxi.channel_bar"], row, cx)
     }
 
     fn oxi_display_row(&self, row: &Row, cx: &mut Context<Self>) -> AnyElement {
