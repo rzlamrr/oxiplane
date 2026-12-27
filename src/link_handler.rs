@@ -19,7 +19,7 @@
 //!   off restores nothing: xdg has no "previous" handler.
 //! * Windows: per-user keys under `HKCU\Software\Classes\tg`, like
 //!   tdesktop's `psRegisterCustomScheme`. Turning off removes only a
-//!   registration whose command launches a Oxiplane executable.
+//!   registration whose command launches an Oxiplane executable.
 //!
 //! Everything that decides something (parsing, the entry table, the
 //! ownership rule) is pure so every platform tests it.
@@ -166,9 +166,11 @@ pub fn linux_desktop_entry(exe: &std::path::Path) -> String {
         "[Desktop Entry]\nType=Application\nName=Oxiplane\n\
          Comment=Unofficial Telegram desktop client\n\
          Exec={exec} %u\nIcon=oxi\nTerminal=false\nStartupNotify=true\nStartupWMClass={wm_class}\n\
-         Categories=Network;Chat;\nMimeType={LINUX_SCHEME_MIME};\nActions=quit;\n\n\
+         Categories=Network;Chat;\nMimeType={LINUX_SCHEME_MIME};\nActions=classic;quit;\n\n\
+         [Desktop Action classic]\nName=Start with Classic\nExec={exec} {classic}\n\n\
          [Desktop Action quit]\nName=Quit Oxiplane\nExec={exec} --quit\nIcon=application-exit\n",
         exec = crate::autostart::desktop_exec(exe),
+        classic = crate::style::start::CLASSIC_OPTION,
         wm_class = crate::desktop_app_id::DEFAULT,
     )
 }
@@ -235,7 +237,7 @@ fn command_file_name(command: &str) -> String {
         .to_string()
 }
 
-/// Whether `command` launches a Oxiplane build (any install path), so the
+/// Whether `command` launches an Oxiplane build (any install path), so the
 /// registration is ours to refresh or remove.
 pub fn is_oxi_command(command: &str) -> bool {
     let file = command_file_name(command);
@@ -360,7 +362,7 @@ mod windows_impl {
         Ok(())
     }
 
-    /// Removes the registration only when it is a Oxiplane's.
+    /// Removes the registration only when it is an Oxiplane's.
     pub fn release() -> io::Result<()> {
         if state() == LinkHandlerState::Ours {
             winreg::delete_tree(&format!("{CLASSES}tg"))?;
@@ -1040,7 +1042,10 @@ mod tests {
         assert!(plain.contains("Exec=/opt/oxi/oxi %u\n"));
         assert!(plain.contains("MimeType=x-scheme-handler/tg;\n"));
         // tdesktop's desktop entry offers "Quit Telegram" (`-quit`).
-        assert!(plain.contains("Actions=quit;\n"));
+        assert!(plain.contains("Actions=classic;quit;\n"));
+        assert!(plain.contains(
+            "[Desktop Action classic]\nName=Start with Classic\nExec=/opt/oxi/oxi --start-classic\n"
+        ));
         assert!(
             plain.contains("[Desktop Action quit]\nName=Quit Oxiplane\nExec=/opt/oxi/oxi --quit\n")
         );

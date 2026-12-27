@@ -98,3 +98,4 @@ src/ui/oxi_look.rs SHAPE | the corner and mark options of the whole app, set fro
 src/ui/oxi_look.rs TEXTS | the code font and own marks of the whole app, set from oxi_look.json; no window state
 src/ui/storage_holds.rs HELD | the cache files the process's video players have open, whichever window plays them; no window state
 src/ui/storage_holds.rs HANDED_OUT | the cache files handed to other apps, from any window, kept until Oxiplane quits; no window state
+src/ui/appearance/style_file.rs EARLY | the chosen style read while Oxiplane starts: a setting of the app, the same for every window

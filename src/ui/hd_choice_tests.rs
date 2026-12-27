@@ -63,9 +63,9 @@ fn send(rig: &mut Live) {
         app.submit_composer(String::new(), SendOnce::default(), window, cx)
     });
     frames(&mut rig.vcx);
-    let left = rig.app.read_with(&rig.vcx, |app: &OxiApp, _| {
-        app.pending_attachments().len()
-    });
+    let left = rig
+        .app
+        .read_with(&rig.vcx, |app: &OxiApp, _| app.pending_attachments().len());
     assert_eq!(left, 0, "the send went and took the tray");
 }
 

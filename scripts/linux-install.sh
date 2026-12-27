@@ -26,8 +26,8 @@ cp -a "$HERE" "$DEST.new"
 rm -rf "$DEST"
 mv "$DEST.new" "$DEST"
 ln -sf "$DEST/oxi" "$PREFIX/bin/oxi"
-# The entry's own Exec takes links; its "Quit Oxiplane" action passes --quit.
-sed -e "s|^Exec=oxi --quit$|Exec=$DEST/oxi --quit|" -e "s|^Exec=oxi %u$|Exec=$DEST/oxi %u|" \
+# The entry's own Exec takes links; its actions pass an option.
+sed -e "s|^Exec=oxi \(--[a-z-]*\)$|Exec=$DEST/oxi \1|" -e "s|^Exec=oxi %u$|Exec=$DEST/oxi %u|" \
   "$HERE/share/applications/id.my.rzlamrr.oxi.desktop" > "$APPS/id.my.rzlamrr.oxi.desktop"
 # Older installs (and a tg:// default chosen with them) used oxi.desktop. The
 # window app_id is id.my.rzlamrr.oxi, so the new name is the real entry; keep

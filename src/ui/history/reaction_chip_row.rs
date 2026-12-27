@@ -76,6 +76,15 @@ pub(in crate::ui) fn chip_box<E: Styled>(chip: E, tag: bool, photos: bool) -> E 
     }
 }
 
+/// Whether the message has a row of reactions to show: it can have one and
+/// reactions are not hidden for this kind of chat.
+pub(in crate::ui) fn shows_reaction_row(
+    message: &HistoryMessage,
+    session: Option<&Session>,
+) -> bool {
+    has_reactions(message) && session.is_none_or(|s| s.shows_reactions(message.chat_id))
+}
+
 /// The reaction row under `message`, `None` when it has no reactions.
 pub(in crate::ui) fn message_reactions_row(
     message: &HistoryMessage,
@@ -86,7 +95,7 @@ pub(in crate::ui) fn message_reactions_row(
     art: &ReactionChipArt,
     cx: &mut Context<OxiApp>,
 ) -> Option<Stateful<Div>> {
-    if !has_reactions(message) || session.is_some_and(|s| !s.shows_reactions(message.chat_id)) {
+    if !shows_reaction_row(message, session) {
         return None;
     }
     let mut chips = message.reaction_chips();

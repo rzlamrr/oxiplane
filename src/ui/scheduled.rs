@@ -457,12 +457,10 @@ impl OxiApp {
                 self.resume_scheduled_dialog(cx);
             }
             ScheduleTarget::Poll => {
-                let options = self
-                    .open_chat_id()
-                    .map(|chat| oxi::composer::SendOptions {
-                        scheduling,
-                        ..self.send_options_to(chat)
-                    });
+                let options = self.open_chat_id().map(|chat| oxi::composer::SendOptions {
+                    scheduling,
+                    ..self.send_options_to(chat)
+                });
                 self.submit_poll_dialog_with(options, window, cx);
             }
             ScheduleTarget::Share => {
