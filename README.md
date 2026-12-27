@@ -1,18 +1,41 @@
-# Oxiplane: a Telegram desktop client with extra controls
+<p align="center"><img src="docs/branding/readme-banner.svg" alt="Oxiplane — Make Telegram yours. Native performance. Thoughtful controls. Built with Rust." width="100%"/></p>
 
-<p align="center"><img src="assets/icons/hicolor/256x256/apps/oxi.png" width="128" alt="The Oxiplane icon: an O with a plane leaving it"/></p>
+<h1 align="center">Oxiplane</h1>
+<p align="center"><strong>Make Telegram yours.</strong><br/>A native Telegram desktop client built with Rust for speed, personalization, and more control.</p>
 
-[![CI](https://github.com/rzlamrr/oxiplane/actions/workflows/ci.yml/badge.svg)](https://github.com/rzlamrr/oxiplane/actions/workflows/ci.yml)
-![Rust 1.100](https://img.shields.io/badge/rust-1.100-orange)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
+<p align="center">
+  <a href="https://github.com/rzlamrr/oxiplane/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rzlamrr/oxiplane/actions/workflows/ci.yml/badge.svg?branch=main"/></a>
+  <a href="https://github.com/rzlamrr/oxiplane/releases"><img alt="Release including prereleases" src="https://img.shields.io/github/v/release/rzlamrr/oxiplane?include_prereleases&amp;label=release&amp;color=f57647"/></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/rzlamrr/oxiplane"/></a>
+  <a href="rust-toolchain.toml"><img alt="Rust" src="https://img.shields.io/badge/Rust-1.100.1-E4572D?logo=rust"/></a>
+  <a href="https://github.com/rzlamrr/oxiplane/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/rzlamrr/oxiplane?style=flat"/></a>
+</p>
 
-Oxiplane is a free, open-source Telegram desktop client for Windows and Linux, written in Rust. It is a fork of [Quill](https://github.com/shinycake/quill) that adds options in the style of [AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop): ghost mode, kept deleted messages, message filters and more.
+<p align="center"><a href="https://oxi.rzlamrr.my.id/"><strong>Website</strong></a> · <a href="https://github.com/rzlamrr/oxiplane/releases"><strong>Downloads</strong></a> · <a href="#build-from-source">Build from source</a> · <a href="https://github.com/rzlamrr/oxiplane/issues">Report an issue</a></p>
 
-Oxiplane is unofficial and not affiliated with Telegram or the Quill maintainers. It is early software, so keep an official Telegram app installed ([full disclaimer](#disclaimer)).
+Oxiplane is an independent, free and open-source Telegram client for Windows and Linux. Built on [Quill](https://github.com/shinycake/quill) and inspired by [AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop), it combines a native Rust foundation with additional controls for everyday messaging.
 
-<p align="center"><img src="docs/screenshots/demo.gif" width="880" alt="A short recording of the client, under its Quill name, opening chats and typing a reply in the dark theme"/></p>
+> [!IMPORTANT]
+> Oxiplane is experimental and unofficial. Keep an official Telegram app installed. Some optional controls conflict with Telegram's API terms; see the [disclaimer](#disclaimer) and [questions](#questions).
 
-[Visit the Oxiplane website](https://oxi.rzlamrr.my.id/).
+## Built natively, designed for you
+
+| Native performance | Personalization | More control |
+| --- | --- | --- |
+| Rust and GPU-rendered [GPUI](https://www.gpui.rs); no browser engine in the main window. | Tune bubbles, avatars, typography, themes and chat controls. | Local filters, message tools and optional presence controls with documented limits. |
+
+Oxiplane uses Telegram's [TDLib](https://core.telegram.org/tdlib) for real chats and accounts. Bot mini apps use a separate web view helper. Performance is a design goal, not a claim of measured superiority over other clients.
+
+## Install
+
+See the [website](https://oxi.rzlamrr.my.id/) for the recommended download when a verified Stable or Beta release is available. The [GitHub releases page](https://github.com/rzlamrr/oxiplane/releases) also lists experimental Canary builds.
+
+| Platform | Packages |
+| --- | --- |
+| Windows 10+ (x64) | Installer or ZIP archive |
+| Linux (x86_64 / arm64, glibc 2.35+) | Tarball bundle |
+
+Canary builds are prereleases intended for testing. Read the release notes and checksums before installing; keep backups and an official client. For source builds, see [Build from source](#build-from-source). Do not use Quill packages to install Oxiplane.
 
 ## What Oxiplane adds
 
@@ -27,12 +50,6 @@ Oxiplane is unofficial and not affiliated with Telegram or the Quill maintainers
 
 Details and limits are in [ghost mode, kept messages and look](docs/decisions/oxi-features.md), [message tools](docs/decisions/oxi-message-tools.md), [message filters](docs/decisions/oxi-message-filters.md), [translation](docs/decisions/translate-providers.md) and [bot sign-in](docs/decisions/bot-token-sign-in.md).
 
-## Install
-
-Oxiplane has no releases or packages yet, so [build it from source](#build-from-source). The install scripts in this repository work once it has. Quill's own packages install Quill, not Oxiplane.
-
-The built-in update check looks at Oxiplane's releases, not Quill's. There are none yet, so it finds nothing, and in-app installation stays off until Oxiplane has its own release signing key. To update, pull the latest source and build again.
-
 ## Screenshots
 
 <table>
@@ -46,9 +63,9 @@ The built-in update check looks at Oxiplane's releases, not Quill's. There are n
   </tr>
 </table>
 
-Captured from upstream Quill, signed in to a demo account.
+These captures are from upstream Quill with demo data, not current Oxiplane screenshots. They illustrate the inherited interface. See [the capture plan](docs/branding.md#screenshot-plan) for the replacement checklist.
 
-## Features from Quill
+## Everyday Telegram features
 
 Quill, the base of Oxiplane, is written from scratch in Rust. You sign in with your normal Telegram account and get your real chats, groups, channels and calls. It talks to Telegram through [TDLib](https://core.telegram.org/tdlib), Telegram's own client library, and draws its interface on the GPU with [GPUI](https://www.gpui.rs), the UI framework from the Zed editor. The main window has no browser engine or web view; bot mini apps open in a separate web view helper.
 
@@ -91,7 +108,7 @@ Without credentials, `cargo run --features ui` opens a synthetic demo chat. To s
 
 On Linux, building the UI also needs the GTK 3 and ALSA development packages (`libgtk-3-dev` and `libasound2-dev` on Debian and Ubuntu).
 
-Toolchain: Rust 1.100.1, pinned in `rust-toolchain.toml` (also the minimum supported version). UI: gpui-kit 1.1.0 on the standalone gpui 0.3.0 crates. TDLib: 1.8.72 (commit `ba53e6ae`), pinned in `src/pins.rs`.
+Toolchain: Rust 1.100.1, pinned in `rust-toolchain.toml`. UI: gpui-kit 1.1.0 on the standalone gpui 0.3.0 crates. TDLib: 1.8.72 (commit `ba53e6ae`), pinned in `src/pins.rs`.
 
 ## Name and data
 
