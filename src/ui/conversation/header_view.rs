@@ -163,8 +163,8 @@ impl OxiApp {
             .into_any_element()
     }
 
-    /// The buttons at the header's end: View in Chat, call, search, voice
-    /// chat, the info column toggle and the chat menu.
+    /// The buttons at the header's end: View in Chat, call, search, an
+    /// admin's own two, voice chat, the info column toggle and the chat menu.
     #[inline(never)]
     pub(super) fn conversation_header_actions(
         &self,
@@ -203,6 +203,9 @@ impl OxiApp {
                 this.child(chat_call_button(user_id, cx))
             })
             .child(chat_find_button(chat_search_open, cx))
+            .when(thread_header.is_none(), |this| {
+                this.children(self.admin_buttons(chat_id, cx))
+            })
             .when(voice_ok, |this| {
                 this.child(self.chat_voice_chat_button(chat_id, call, cx))
             })

@@ -14,6 +14,8 @@
 "qll_oxi_display_fade" = "Fade deleted messages";
 "qll_oxi_display_channel_bar" = "Mute bar under channels";
 "qll_oxi_display_channel_bar_about" = "You can still mute a channel from its menu. The Join button always shows.";
+"qll_oxi_display_admin_buttons" = "Admin buttons above the chat";
+"qll_oxi_display_admin_buttons_about" = "Recent actions and Administrators, in channels and groups you run.";
 "qll_oxi_display_greeting" = "Greeting sticker in empty chats";
 "qll_oxi_display_links" = "Ask before opening hidden links";
 "qll_oxi_display_links_about" = "For text that leads to an address it doesn't show. Oxiplane always asks about look-alike addresses.";

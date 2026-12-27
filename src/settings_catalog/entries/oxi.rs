@@ -135,6 +135,9 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry::new("oxi.channel_bar", P, keys::Q_OXI_DISPLAY_CHANNEL_BAR)
         .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
         .keywords(&["bottom button", "discuss"]),
+    Entry::new("oxi.admin_buttons", P, keys::Q_OXI_DISPLAY_ADMIN_BUTTONS)
+        .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
+        .keywords(&["recent actions", "administrators", "event log", "header"]),
     Entry::new("oxi.greeting_sticker", P, keys::Q_OXI_DISPLAY_GREETING)
         .section(keys::Q_OXI_DISPLAY_SEC_CHATS)
         .keywords(&["hello"]),

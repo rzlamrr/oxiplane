@@ -1,16 +1,26 @@
 //! The display options in the interface (`oxi::display`): changing them, the
-//! faint deleted messages, the counts in a post's footer and the folder that
+//! faint deleted messages, an admin's buttons in the header, the counts in a post's footer and the folder that
 //! stands in for a hidden "All chats".
 #![deny(clippy::indexing_slicing)]
 
 use super::app::{ChatListFilter, OxiApp};
+use super::dialogs::group_admin_settings::GroupSettingsView;
+use super::wide_button::{HEADER_CELL, WideButton as _};
+use gpui_kit::assets::IconName;
+use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{Icon, Sizable as _};
 use gpui_kit::*;
+use oxi::ids::ChatId;
+use oxi::lang::{keys, tr};
 use oxi::oxi::display::{self, DisplayPrefs};
 use oxi::state::HistoryMessage;
+use oxi::telegram::envelope::ChatKind;
 
 /// How visible a faded message stays.
 pub(super) const FADED: f32 = 0.55;
+
+/// The narrowest pane whose header still has room for an admin's buttons.
+const ADMIN_BUTTONS_FROM: f32 = 640.;
 
 /// Whether `message` is a kept copy the user wants drawn faint.
 pub(super) fn faded(message: &HistoryMessage) -> bool {
@@ -21,7 +31,7 @@ pub(super) fn faded(message: &HistoryMessage) -> bool {
 pub(super) fn footer_count(
     id: &'static str,
     label: SharedString,
-    icon: gpui_kit::assets::IconName,
+    icon: IconName,
     count: i32,
     alpha: f32,
 ) -> AnyElement {
@@ -60,6 +70,53 @@ impl OxiApp {
         // another window's state is in place.
         self.in_window_scope(None, cx, |app, cx| app.appearance_layout_changed(cx));
         cx.notify();
+    }
+
+    /// Recent actions and Administrators for the header of `chat_id`: none
+    /// unless one runs the channel or supergroup, or where a narrow pane
+    /// needs the room for the title.
+    pub(super) fn admin_buttons(&self, chat_id: ChatId, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let runs_it = display::current().admin_buttons
+            && self.history.pane_width.get() >= ADMIN_BUTTONS_FROM
+            && self.session().is_some_and(|session| {
+                session.chat_can_view_event_log(chat_id)
+                    && session
+                        .chats
+                        .get(&chat_id.0)
+                        .is_some_and(|chat| matches!(chat.kind, ChatKind::Supergroup { .. }))
+            });
+        if !runs_it {
+            return Vec::new();
+        }
+        let button = |id: &'static str, icon: IconName, label: SharedString| {
+            Button::new(id)
+                .icon(icon)
+                .ghost()
+                .bar_cell(HEADER_CELL)
+                .tooltip(label.clone())
+                .accessibility_label(label)
+        };
+        vec![
+            button(
+                "chat-recent-actions",
+                IconName::ListClock,
+                tr(keys::MANAGE_PEER_RECENT_ACTIONS).into(),
+            )
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.ensure_event_log_search(chat_id, window, cx);
+                this.open_group_settings_view(chat_id, GroupSettingsView::RecentActions, cx);
+            }))
+            .into_any_element(),
+            button(
+                "chat-administrators",
+                IconName::ShieldCheck,
+                tr(keys::MANAGE_PEER_ADMINISTRATORS).into(),
+            )
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.open_group_settings_view(chat_id, GroupSettingsView::Administrators, cx);
+            }))
+            .into_any_element(),
+        ]
     }
 
     /// The folder shown where "All chats" would be: the first one, while the

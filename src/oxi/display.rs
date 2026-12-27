@@ -2,7 +2,8 @@
 //! switched off, or a rarely wanted one on.
 //!
 //! Saved in `oxi_display.json` with a process-wide copy, as [`super::prefs`]
-//! does. Every default is Oxiplane as it is without these options.
+//! does. Every default but `admin_buttons` is Oxiplane as it is without these
+//! options.
 #![deny(clippy::indexing_slicing)]
 
 use crate::settings::{AccountPaths, load_json_prefs, save_json_prefs};
@@ -35,6 +36,9 @@ pub struct DisplayPrefs {
     pub ask_before_links: bool,
     /// The Mute bar under a channel one follows.
     pub channel_bar: bool,
+    /// Recent actions and Administrators in the header of a channel or group
+    /// one runs.
+    pub admin_buttons: bool,
     /// The hello sticker in an empty private chat.
     pub greeting_sticker: bool,
     /// Unread counts on the folder tabs.
@@ -57,6 +61,7 @@ impl DisplayPrefs {
         fade_deleted: false,
         ask_before_links: true,
         channel_bar: true,
+        admin_buttons: true,
         greeting_sticker: true,
         folder_counters: true,
         icon_count: true,

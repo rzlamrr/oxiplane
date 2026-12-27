@@ -1,12 +1,14 @@
 //! What the display options change on screen.
 use crate::ui::app::OxiApp;
+use crate::ui::dialogs::group_admin_settings::GroupSettingsView;
 use crate::ui::folder_tabs::FolderSlotKind;
 use crate::ui::task_rig_tests::{demo_app, frames};
-use gpui_kit::{Entity, TestAppContext, VisualTestContext};
+use gpui_kit::test::TestWindowExt;
+use gpui_kit::{Entity, TestAppContext, VisualTestContext, px, size};
 use oxi::ids::ChatId;
 use oxi::notify_accounts::total_unread;
 use oxi::oxi::display::{self, DisplayPrefs};
-use oxi::telegram::envelope::{ChatFolderInfo, ChatKind};
+use oxi::telegram::envelope::{ChannelMemberStatus, ChatFolderInfo, ChatKind};
 
 fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let root = oxi::scratch::process_dir("oxi-oxi-display-ui");
@@ -127,4 +129,51 @@ fn a_change_is_saved(cx: &mut TestAppContext) {
     let (app, mut vcx) = open(cx);
     change(&app, &mut vcx, |prefs| prefs.plain_replies = true);
     assert!(display::load(&OxiApp::appearance_paths()).plain_replies);
+}
+
+#[gpui_kit::test]
+fn who_runs_a_channel_gets_its_admin_buttons(cx: &mut TestAppContext) {
+    const CHANNEL: ChatId = ChatId(13);
+    let (app, mut vcx) = open(cx);
+    let vcx = &mut vcx;
+    let shown = |vcx: &mut VisualTestContext| {
+        frames(vcx);
+        ["chat-recent-actions", "chat-administrators"]
+            .map(|id| vcx.update(|window, _| window.try_find(id).is_some()))
+    };
+    let status = |vcx: &mut VisualTestContext, status: ChannelMemberStatus| {
+        app.update(vcx, |app, cx| {
+            if let Some(session) = app.demo_session.as_mut() {
+                session.open_chat(CHANNEL);
+                if let Some(chat) = session.chats.get_mut(&CHANNEL.0) {
+                    chat.assume_member_status(Some(status));
+                }
+            }
+            cx.notify();
+        });
+    };
+    vcx.simulate_resize(size(px(1400.), px(900.)));
+    status(vcx, ChannelMemberStatus::Member);
+    assert_eq!(shown(vcx), [false, false], "a reader has nothing to run");
+    status(vcx, ChannelMemberStatus::Creator);
+    assert_eq!(shown(vcx), [true, true]);
+
+    vcx.update(|window, cx| window.click("chat-recent-actions", cx));
+    frames(vcx);
+    let page = |vcx: &mut VisualTestContext| {
+        app.update(vcx, |app, cx| {
+            let dialog = app.admin.group_settings_dialog.as_ref();
+            let page = dialog.map(|dialog| (dialog.chat_id, dialog.view.clone()));
+            app.close_group_settings_dialog(cx);
+            page
+        })
+    };
+    assert_eq!(page(vcx), Some((CHANNEL, GroupSettingsView::RecentActions)));
+
+    vcx.simulate_resize(size(px(600.), px(900.)));
+    assert_eq!(shown(vcx), [false, false], "the title needs the room");
+    vcx.simulate_resize(size(px(1400.), px(900.)));
+    assert_eq!(shown(vcx), [true, true]);
+    change(&app, vcx, |prefs| prefs.admin_buttons = false);
+    assert_eq!(shown(vcx), [false, false]);
 }

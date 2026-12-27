@@ -194,7 +194,8 @@ hidden and the similar channels strip starts folded. The rest is off.
 
 ## Display options
 
-Every one starts at Oxiplane's usual look, not at AyuGram's default.
+Every one but the admin buttons starts at Oxiplane's usual look, not at
+AyuGram's default.
 
 - Reactions can be hidden in channels, groups or private chats. Where they are
   hidden, the chips, the buttons that add one and their notifications go too.
@@ -203,6 +204,11 @@ Every one starts at Oxiplane's usual look, not at AyuGram's default.
 - "Ask before opening hidden links" covers text that leads to an address it
   does not show. An address with look-alike letters always asks.
 - "Mute bar under channels" hides only Mute and Unmute. Join always shows.
+- "Admin buttons above the chat" (on, as in AyuGram) puts Recent actions and
+  Administrators in the header of a channel or supergroup you run. AyuGram shows
+  Administrators to every member of a group too; here that stays in the group's
+  profile. The buttons go while the chat is narrower than 640 points, so the
+  title keeps its room, and in comment threads.
 - Without the All Chats tab the app opens the first folder. The tab stays while
   there are no folders, and keeps its place in Telegram's order when the shown
   folders are moved.

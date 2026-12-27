@@ -41,7 +41,7 @@ const REACTIONS: [Row; 3] = [
     },
 ];
 
-const CHATS: [Row; 8] = [
+const CHATS: [Row; 9] = [
     Row {
         ids: &["oxi.side_share"],
         title: keys::Q_OXI_DISPLAY_SHARE,
@@ -83,6 +83,13 @@ const CHATS: [Row; 8] = [
         about: Some(keys::Q_OXI_DISPLAY_CHANNEL_BAR_ABOUT),
         get: |prefs| prefs.channel_bar,
         set: |prefs, on| prefs.channel_bar = on,
+    },
+    Row {
+        ids: &["oxi.admin_buttons"],
+        title: keys::Q_OXI_DISPLAY_ADMIN_BUTTONS,
+        about: Some(keys::Q_OXI_DISPLAY_ADMIN_BUTTONS_ABOUT),
+        get: |prefs| prefs.admin_buttons,
+        set: |prefs, on| prefs.admin_buttons = on,
     },
     Row {
         ids: &["oxi.greeting_sticker"],
