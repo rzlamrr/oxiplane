@@ -81,7 +81,8 @@ try {
         if (-not $tag) {
             try { $tag = (Get-Url "$site/release-tag.txt").Trim() } catch { Fail "couldn't fetch the current release ($($_.Exception.Message))" }
         }
-        if ($tag -notmatch '^v\d+\.\d+\.\d+$') { Fail "not a release tag: $tag" }
+        # -beta.N: the site may still offer a release of the retired Beta channel.
+        if ($tag -notmatch '^v\d+\.\d+\.\d+(-beta\.\d+)?$') { Fail "not a release tag: $tag" }
         $base = "https://github.com/$repo/releases/download/$tag"
         $zipUrl = "$base/$asset"
         $sumsUrl = "$site/sums/$tag.txt"
