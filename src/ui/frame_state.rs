@@ -87,6 +87,9 @@ pub(crate) struct FrameUi {
     pub(super) motion: super::motion::MotionState,
     /// Chat list column width (drag its right edge; double-click resets).
     pub(super) sidebar_width: Pixels,
+    /// Whether the chat list is the column of pictures, and the glide
+    /// between the two widths.
+    pub(super) list_column: super::chat_list::pictures::ListColumn,
     /// Forum topic column width, dragged and reset like the chat list's.
     pub(super) forum_width: Pixels,
     /// Whether the chat list column is hidden, and its slide and peek.
@@ -158,6 +161,16 @@ impl FrameUi {
 
     pub(super) fn new(cx: &mut Context<OxiApp>) -> Self {
         let stored = oxi::settings::load_window_state();
+        // Tests share one state file, and the chat list another left narrow
+        // (or at its smallest) would change every row and header of this
+        // one: each starts with the default list, and one that wants the
+        // saved list restores it.
+        #[cfg(test)]
+        let stored = stored.map(|state| oxi::settings::WindowState {
+            sidebar_width: oxi::settings::DEFAULT_SIDEBAR_WIDTH,
+            sidebar_narrow: false,
+            ..state
+        });
         let mut frame = Self {
             animation_demand: Default::default(),
             animation_targets: Default::default(),
@@ -181,6 +194,7 @@ impl FrameUi {
             layers_drawn: Default::default(),
             motion: Default::default(),
             sidebar_width: px(oxi::settings::DEFAULT_SIDEBAR_WIDTH),
+            list_column: super::chat_list::pictures::ListColumn::new(Default::default()),
             forum_width: px(oxi::settings::DEFAULT_FORUM_WIDTH),
             sidebar: super::sidebar_reveal::SidebarReveal::new(
                 stored.is_some_and(|state| state.sidebar_hidden),
@@ -203,6 +217,7 @@ impl FrameUi {
 
     /// The column widths as the window was left, else the defaults.
     pub(super) fn restore_columns(&mut self, stored: Option<oxi::settings::WindowState>) {
+        self.list_column = super::chat_list::pictures::ListColumn::restored(stored);
         self.sidebar_width = px(
             stored.map_or(oxi::settings::DEFAULT_SIDEBAR_WIDTH, |state| {
                 state.sidebar_width

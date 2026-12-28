@@ -5,7 +5,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::app::OxiApp;
-use crate::ui::scroll_bar::{KeptClear, scroll_bar};
+use crate::ui::scroll_bar::kept_bar;
 use crate::ui::status_note::StatusNote;
 use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
@@ -225,12 +225,11 @@ impl OxiApp {
         }));
         let letters = index::index_shown(&stops).then(|| self.index_bar(&stops, total, cx));
         // The bar stands left of the letters, which take their own presses.
-        let bar = scroll_bar(&KeptClear {
-            scroll: self.chat_list.global.contacts_scroll.clone(),
-            top: px(0.),
-            right: px(if letters.is_some() { BAR_WIDTH } else { 0. }),
-            held: Default::default(),
-        });
+        let bar = kept_bar(
+            &self.chat_list.global.contacts_scroll,
+            px(0.),
+            px(if letters.is_some() { BAR_WIDTH } else { 0. }),
+        );
         div()
             .flex()
             .flex_col()

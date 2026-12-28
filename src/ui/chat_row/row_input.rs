@@ -2,6 +2,7 @@
 
 use super::super::userpic_videos::UserpicFrame;
 use super::*;
+use crate::ui::chat_list::pictures::ListForm;
 use gpui_kit::assets::IconName;
 use oxi::chatlist_style::ChatListRowStyle;
 use oxi::peer_badge::TitleBadge;
@@ -88,4 +89,6 @@ pub(in crate::ui) struct ChatRowInput<'a> {
     /// in place of its fill. The row under the pointer keeps the plain
     /// hover fill, so the two stay apart.
     pub(in crate::ui) glass: Option<LensStyle>,
+    /// The whole row, or its picture and marks alone (the narrow list).
+    pub(in crate::ui) form: ListForm,
 }

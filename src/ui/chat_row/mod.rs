@@ -228,6 +228,7 @@ pub(super) fn session_chat_row(
         rest_fill,
         corners,
         glass,
+        form,
     } = input;
     let id = chat.id;
     // The open row's colours: Classic's tint, the solid accent row, or on
@@ -370,6 +371,49 @@ pub(super) fn session_chat_row(
         true => height,
         false => height - px(m.chat_row_tags),
     };
+    let face = with_presence_dot_scaled(
+        with_call_badge(
+            match story_ring {
+                Some(ring) => super::story_ring::with_story_ring(
+                    |size| {
+                        if saved {
+                            saved_messages_avatar(size)
+                        } else {
+                            UserpicFrame::over(
+                                video.as_ref(),
+                                chat_avatar(&title, photo_path, size).into_any_element(),
+                                size,
+                                PhotoShape::Chat.radius(size),
+                            )
+                        }
+                    },
+                    ring,
+                    avatar_size,
+                    muted_fg,
+                    on_fill,
+                ),
+                None if saved => saved_messages_avatar(avatar_size),
+                None => UserpicFrame::over(
+                    video.as_ref(),
+                    shaped_chat_avatar(&title, photo_path, avatar_size, shape),
+                    avatar_size,
+                    shape.radius(avatar_size),
+                ),
+            },
+            oxi::peer_badge::shows_call_badge(chat.video_chat.as_ref()),
+            m,
+            ink.ring,
+            cx,
+        ),
+        fx.online,
+        sizes.online,
+        ink.ring,
+        cx,
+    )
+    .into_any_element();
+    let pinned = chat.is_pinned_in(archived);
+    // The narrow list names its pictures on hover.
+    let name_tip = (form == ListForm::Pictures).then(|| SharedString::from(title.clone()));
     div()
         .id(("chat-row", id.0 as u64))
         .a11y_tag(oxi::agent::ui_driver::redact::chat_tag(id.0))
@@ -469,6 +513,38 @@ pub(super) fn session_chat_row(
                 this.message_ui.menu.cancel_press();
             }),
         )
+        .when_some(name_tip, named)
+        .map(|this| match form {
+            ListForm::Pictures => this.child(picture_cell(
+                face,
+                row_badges::picture_marks(
+                    row_badges::PictureCounts {
+                        id: ("unread-pill", id.0 as u64).into(),
+                        unread: unread_indicator,
+                        muted: badge_muted,
+                        reactions: has_reactions,
+                        mentions: has_mentions,
+                        pin: pinned.then_some(muted_fg),
+                        // What the online dot or the call mark takes of
+                        // the bottom.
+                        taken: match oxi::peer_badge::shows_call_badge(chat.video_chat.as_ref())
+                        {
+                            true => m.call_mark(),
+                            false if fx.online > 0. => sizes.online,
+                            false => 0.,
+                        },
+                        scale: fx.badge,
+                    },
+                    ink.badges,
+                    avatar_size,
+                    m,
+                    cx,
+                ),
+                // The row's own fill, over the list's where it lets through.
+                cx.theme().sidebar.blend(ink.fill),
+                avatar_size,
+            )),
+            ListForm::Full => this
         .child(
             row_body(m, &sizes, body_height)
                 // Photos and names line up whatever is under them.
@@ -487,45 +563,7 @@ pub(super) fn session_chat_row(
                             .child(select_check(id, checked, ink.badges)),
                     )
                 })
-                .child(with_presence_dot_scaled(
-                    with_call_badge(
-                    match story_ring {
-                        Some(ring) => super::story_ring::with_story_ring(
-                            |size| {
-                                if saved {
-                                    saved_messages_avatar(size)
-                                } else {
-                                    UserpicFrame::over(
-                                        video.as_ref(),
-                                        chat_avatar(&title, photo_path, size).into_any_element(),
-                                        size,
-                                        PhotoShape::Chat.radius(size),
-                                    )
-                                }
-                            },
-                            ring,
-                            avatar_size,
-                            muted_fg,
-                            on_fill,
-                        ),
-                        None if saved => saved_messages_avatar(avatar_size),
-                        None => UserpicFrame::over(
-                            video.as_ref(),
-                            shaped_chat_avatar(&title, photo_path, avatar_size, shape),
-                            avatar_size,
-                            shape.radius(avatar_size),
-                        ),
-                    },
-                    oxi::peer_badge::shows_call_badge(chat.video_chat.as_ref()),
-                    m,
-                    ink.ring,
-                    cx,
-                    ),
-                    fx.online,
-                    sizes.online,
-                    ink.ring,
-                    cx,
-                ))
+                .child(face)
                 .child(
                     row_lines(m, &sizes, [
                         Some(
@@ -782,6 +820,7 @@ pub(super) fn session_chat_row(
                         ),
                 ),
             )
+        }),
         })
         // Slice CL2: pin-drag reorder — dropping a pinned chat onto
         // another pinned row moves it to that row's slot (TGX
@@ -825,6 +864,8 @@ impl Render for PinnedChatDrag {
 /// for it plus vertical padding.
 pub(in crate::ui) const CHAT_ROW_AVATAR: f32 = 46.;
 
+use crate::ui::chat_list::pictures::{ListForm, named, picture_cell};
+
 mod album_pictures;
 mod folder_tag_context;
 mod photo;
@@ -836,7 +877,9 @@ pub(in crate::ui) use photo::{
 mod row_input;
 mod row_marks_demo;
 mod row_text;
-pub(in crate::ui) use placeholder_rows::{chat_list_skeleton_row, static_chat_row};
+pub(in crate::ui) use placeholder_rows::{
+    chat_list_skeleton_row, picture_skeleton_row, static_chat_row,
+};
 pub(in crate::ui) use presence_dot::{with_presence_dot, with_presence_dot_scaled};
 pub(in crate::ui) use row_input::ChatRowInput;
 pub(in crate::ui) use row_text::{RowTextStyle, row_body, row_lines, text_column};

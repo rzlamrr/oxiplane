@@ -199,13 +199,13 @@ fn folder_tabs_fade(start: bool, width: f32, color: Hsla) -> Div {
         ))
 }
 
-/// The chevron beside the strip: every tab in a menu, the selected one
-/// checked.
-#[inline(never)]
-fn folder_tabs_more(
+/// `button` opening every tab in a menu, the selected one checked.
+fn folder_menu(
+    button: Button,
     slots: &[FolderSlot],
     selected: usize,
     weak: &WeakEntity<OxiApp>,
+    anchor: Anchor,
 ) -> AnyElement {
     let menu_kinds: Vec<FolderSlotKind> = slots.iter().map(|s| s.kind).collect();
     let menu_labels: Vec<SharedString> = slots
@@ -213,12 +213,7 @@ fn folder_tabs_more(
         .map(|s| SharedString::from(s.name.clone()))
         .collect();
     let menu_weak = weak.clone();
-    Button::new("folder-tabs-more")
-        .xsmall()
-        .ghost()
-        .dropdown_caret(true)
-        .w(px(STRIP_CELL_WIDTH))
-        .h(px(STRIP_CELL_HEIGHT))
+    button
         .accessibility_label(tr(keys::Q_CHATLIST_ALL_FOLDERS))
         .tooltip(tr(keys::Q_CHATLIST_ALL_FOLDERS))
         .aria_has_popup(gpui_kit::accesskit::HasPopup::Menu)
@@ -242,7 +237,7 @@ fn folder_tabs_more(
             }
             menu
         })
-        .anchor(Anchor::TopRight)
+        .anchor(anchor)
         .into_any_element()
 }
 
@@ -251,6 +246,22 @@ pub(super) const RAIL_FOOT_CELL: f32 = 40.;
 /// The buttons beside the folder strip.
 const STRIP_CELL_WIDTH: f32 = 28.;
 const STRIP_CELL_HEIGHT: f32 = 32.;
+
+/// The chevron beside the strip.
+#[inline(never)]
+fn folder_tabs_more(
+    slots: &[FolderSlot],
+    selected: usize,
+    weak: &WeakEntity<OxiApp>,
+) -> AnyElement {
+    let button = Button::new("folder-tabs-more")
+        .xsmall()
+        .ghost()
+        .dropdown_caret(true)
+        .w(px(STRIP_CELL_WIDTH))
+        .h(px(STRIP_CELL_HEIGHT));
+    folder_menu(button, slots, selected, weak, Anchor::TopRight)
+}
 
 /// The gear that opens Settings > Folders.
 #[inline(never)]
@@ -336,6 +347,19 @@ impl OxiApp {
             }
         }
         slots
+    }
+
+    /// The folders on top, as the narrow chat list reaches them.
+    pub(in crate::ui) fn pictures_folder_menu(&self, cx: &mut Context<Self>) -> AnyElement {
+        let slots = self.folder_slots();
+        let selected = self.selected_folder_slot(&slots);
+        let button = Button::new("chat-list-pictures-folders")
+            .icon(IconName::Folder)
+            .ghost()
+            .with_size(self.control_size())
+            .debug_selector(|| "chat-list-pictures-folders".into());
+        let weak = cx.weak_entity();
+        folder_menu(button, &slots, selected, &weak, Anchor::TopLeft)
     }
 
     pub(super) fn selected_folder_slot(&self, slots: &[FolderSlot]) -> usize {

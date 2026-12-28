@@ -9,12 +9,15 @@
 //! (docs/decisions/main-thread-stack.md).
 
 use super::*;
+use crate::ui::chat_list::pictures::ListForm;
 use crate::ui::chat_list_state::SidebarTab;
+use crate::ui::chat_row::picture_skeleton_row;
 use crate::ui::empty_state::EmptyState;
 use crate::ui::scroll_bar::ScrollBarred as _;
-use crate::ui::scroll_bar::{KeptClear, scroll_bar};
+use crate::ui::scroll_bar::kept_bar;
 use crate::ui::section_swipe_ui::SwipeSurface;
 use gpui_kit::assets::IconName;
+use gpui_kit::component::tooltip::Tooltip;
 use oxi::community_row::{GroupedEntry, ListedChat, group_main_list};
 use oxi::lang::{keys, tr};
 
@@ -44,7 +47,10 @@ impl OxiApp {
             PaneMode::Ready => self.sidebar_ready(list, focus_visible, window, cx),
         };
         let list = if mode == PaneMode::Ready {
-            list.children(self.agent_connected_strip(cx))
+            list.children(match self.list_is_pictures() {
+                true => self.agent_connected_mark(cx),
+                false => self.agent_connected_strip(cx),
+            })
         } else {
             list
         };
@@ -114,9 +120,13 @@ impl OxiApp {
             .flex()
             .flex_col()
             .gap(px(m.sidebar_gap))
-            .children(self.sidebar_header(mode, cx))
+            .children(if self.list_is_pictures() {
+                Some(self.pictures_header(cx))
+            } else {
+                self.sidebar_header(mode, cx)
+            })
             .when_some(
-                (self.chat_list.tab == SidebarTab::Chats)
+                (self.chat_list.tab == SidebarTab::Chats && !self.list_is_pictures())
                     .then(|| chat_list_caption(mode, self.session()))
                     .flatten(),
                 |this, caption| {
@@ -142,7 +152,9 @@ impl OxiApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        if (self.chat_list.tab != SidebarTab::Chats || self.newsfeed.is_open())
+        if (self.chat_list.tab != SidebarTab::Chats
+            || self.newsfeed.is_open()
+            || self.list_is_pictures())
             && (self.stories.strip.focus_story_tray.is_focused(window)
                 || self.stories.strip.story_compact_focus.is_focused(window))
         {
@@ -175,6 +187,11 @@ impl OxiApp {
             return self.chat_list_header_over(list, navigator, cx);
         }
         let motion = self.search_field_frame(window, cx);
+        // The narrow list is the rows alone under its header.
+        if self.list_is_pictures() {
+            self.refresh_story_tiles();
+            return self.sidebar_chats(list, focus_visible, window, cx);
+        }
         // Stories strip: its tiles, and the collapsed stack that takes its
         // place beside the search field once the list scrolls the strip
         // away.
@@ -287,7 +304,10 @@ impl OxiApp {
                 // kit Phase 9: skeleton rows while the first chat batch is
                 // still loading.
                 for i in 0..4 {
-                    body = body.child(chat_list_skeleton_row(i, &m));
+                    body = body.child(match folder_tags.form {
+                        ListForm::Full => chat_list_skeleton_row(i, &m).into_any_element(),
+                        ListForm::Pictures => picture_skeleton_row(i, &m),
+                    });
                 }
             } else if !(filter == ChatListFilter::Unread && !archived.is_empty()) {
                 empty_state = Some(self.chat_list_empty(filter, folder, cx));
@@ -298,15 +318,8 @@ impl OxiApp {
         // elements. `open`, photos, pin-drag and multi-select state resolve
         // per visible row in `chat_list_item_element`. Rebuilt every
         // render; the list below only reads it.
-        let row_height = |chat: &ChatSummary| {
-            chat_row_height(
-                chat_row_has_tags(chat, &folder_tags.names, folder_tags.show, folder),
-                self.session().map_or(self.appearance.preview_lines, |s| {
-                    s.chat_row_lines(chat.id, self.appearance.preview_lines)
-                }),
-                &m,
-            )
-        };
+        let pictures = folder_tags.form == ListForm::Pictures;
+        let row_height = |chat: &ChatSummary| self.listed_row_height(chat, &folder_tags);
         let default_height = chat_row_height(false, self.appearance.preview_lines, &m);
         let mut items: Vec<ChatListItem> = Vec::with_capacity(chats.len() + 2);
         // tdesktop: "Archived chats" is a pinned-top entry of the
@@ -318,7 +331,7 @@ impl OxiApp {
         // tdesktop's stories strip: collapsed at rest, pulled open at the
         // top of the list, then the first row (it scrolls away with the
         // list and collapses).
-        if self.stories.strip.pull.expanded() {
+        if self.stories.strip.pull.expanded() && !pictures {
             items.push(ChatListItem::StoryStrip);
         }
         match oxi::chatlist_archive::row_mode(
@@ -444,6 +457,7 @@ impl OxiApp {
             .iter()
             .map(ChatListItem::height)
             .fold(px(0.), |acc, h| acc + h);
+        self.keep_top_over_form(folder_tags.form);
         self.restore_chat_list_top(&items);
         self.chat_list.begin_row_pass();
         self.chat_list.items = items;
@@ -461,6 +475,9 @@ impl OxiApp {
             Some(state) => (None, Some(state)),
             None => (None, None),
         };
+        let empty_mark = empty_description
+            .clone()
+            .filter(|_| pictures && total_selectable_rows == 0);
         let rows = self.chat_list_rows(
             sizes,
             focus_visible,
@@ -477,7 +494,11 @@ impl OxiApp {
             .relative()
             .child(self.section_swipe_listener(SwipeSurface::ChatList, cx))
             .child(rows)
-            .when_some(empty_overlay, |body, state| {
+            // No text in the narrow list: a mark, with the reason on it.
+            .when_some(empty_mark, |body, reason| {
+                body.child(empty_mark_under(items_height, reason, cx))
+            })
+            .when_some(empty_overlay.filter(|_| !pictures), |body, state| {
                 body.child(
                     div()
                         .absolute()
@@ -581,12 +602,17 @@ impl OxiApp {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let content_height = sizes.iter().fold(px(0.), |acc, s| acc + s.height);
-        let story_tray_overlay = self.story_tray_overlay(content_height, window, cx);
+        let pictures = self.chat_list.folder_tags.form == ListForm::Pictures;
+        let story_tray_overlay = (!pictures)
+            .then(|| self.story_tray_overlay(content_height, window, cx))
+            .flatten();
         let stories_height = match story_tray_overlay {
             Some(_) => px(oxi::stories_strip::FULL_HEIGHT),
             None => px(0.),
         };
-        let pull_gap = self.story_pull_gap(window, cx);
+        let pull_gap = (!pictures)
+            .then(|| self.story_pull_gap(window, cx))
+            .flatten();
         self.players.userpic_videos.begin_render(
             super::userpic_videos::Surface::ChatList,
             self.slices.current(),
@@ -671,12 +697,7 @@ impl OxiApp {
                 .children(pull_gap)
                 // Under the stories at the top of the list, which lie over
                 // its first row and take their own presses.
-                .child(scroll_bar(&KeptClear {
-                    scroll: self.chat_list.scroll.clone(),
-                    top: stories_height,
-                    right: px(0.),
-                    held: self.chat_list.bar_held.clone(),
-                })),
+                .child(kept_bar(&self.chat_list.scroll, stories_height, px(0.))),
         );
         let reordering = self.chat_list.pin.held().is_some();
         div()
@@ -898,6 +919,27 @@ impl OxiApp {
             )
         })
     }
+}
+
+/// Why the narrow list has no rows, as a mark under what it has.
+fn empty_mark_under(top: Pixels, reason: SharedString, cx: &App) -> impl IntoElement {
+    let tip = reason.clone();
+    div()
+        .absolute()
+        .top(top + px(12.))
+        .left_0()
+        .right_0()
+        .flex()
+        .justify_center()
+        .child(
+            div()
+                .id("chat-list-empty-mark")
+                .debug_selector(|| "chat-list-empty-mark".into())
+                .role(gpui_kit::Role::Image)
+                .aria_label(reason)
+                .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+                .child(Icon::new(IconName::Inbox).text_color(cx.theme().muted_foreground)),
+        )
 }
 
 /// The two fixed rows of the synthetic (no account) column.

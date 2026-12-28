@@ -360,9 +360,6 @@ pub(crate) struct ChatListUi {
     /// kit Phase 3: chat-list virtualization — scroll handle owned by the
     /// app so scroll position survives re-renders (scroll restoration).
     pub(super) scroll: VirtualListScrollHandle,
-    /// What the scrollbar keeps clear of while its thumb is held
-    /// (`scroll_bar::KeptClear`).
-    pub(super) bar_held: std::rc::Rc<std::cell::Cell<Option<super::scroll_bar::Grab>>>,
     /// kit Phase 3: chat-list virtualization — the flat item list the
     /// `VirtualList` renders (main rows + archive section).
     pub(super) items: Vec<ChatListItem>,
@@ -418,6 +415,11 @@ pub(crate) struct ChatListUi {
     /// put back on top by the next build of the list. Another view or
     /// leaving the rows (`show_view`, `leave_rows`) drops it.
     pub(super) keep_top: Option<super::chat_list::ListTop>,
+    /// The top row as the rows left the screen, with the form they had.
+    pub(super) left_top: Option<(
+        super::chat_list::ListTop,
+        super::chat_list::pictures::ListForm,
+    )>,
     /// Floating's folder pages sliding (`chat_list/folder_slide.rs`).
     pub(super) folder_slide: super::page_cross::PageStage<super::folder_tabs::FolderSlotKind>,
     /// Focus handle of `#chat-rows` (single tab-stop for the chat list).
@@ -444,7 +446,6 @@ impl ChatListUi {
         Self {
             // kit Phase 3: chat list + message history virtualization.
             scroll: VirtualListScrollHandle::new(),
-            bar_held: Default::default(),
             items: Vec::new(),
             folder_tags: Default::default(),
             swipe: Default::default(),
@@ -464,6 +465,7 @@ impl ChatListUi {
             drop_topic: None,
             keys: Default::default(),
             keep_top: None,
+            left_top: None,
             folder_slide: Default::default(),
             focus_chat_list,
             _focus_chat_list_subs,

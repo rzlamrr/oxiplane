@@ -259,6 +259,10 @@ pub struct WindowState {
     /// The chat list column is hidden (the conversation fills the window).
     #[serde(default)]
     pub sidebar_hidden: bool,
+    /// The chat list is the narrow column of pictures. An older Oxiplane
+    /// skips the field and shows the list at `sidebar_width`.
+    #[serde(default)]
+    pub sidebar_narrow: bool,
 }
 
 fn default_sidebar_width() -> f32 {
@@ -380,6 +384,7 @@ mod tests {
             sidebar_width: 9000.,
             forum_width: 9000.,
             sidebar_hidden: true,
+            sidebar_narrow: false,
         };
         assert_eq!(state.sanitized().unwrap().sidebar_width, MAX_SIDEBAR_WIDTH);
         assert!(state.sanitized().unwrap().sidebar_hidden);
