@@ -8,6 +8,7 @@ use super::pressable::PressableDiv;
 use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::chrome::bars::BarLine;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::status_note::StatusNote;
 use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
@@ -456,7 +457,8 @@ impl OxiApp {
                     .flex_col()
                     .gap_1()
                     .max_h(px(320.))
-                    .overflow_y_scroll();
+                    .overflow_y_scroll()
+                    .with_scrollbar();
                 for topic in &topics {
                     list = list.child(this.forum_topic_manage_row(chat_id, topic, cx));
                 }
@@ -543,6 +545,7 @@ impl OxiApp {
             .gap_1()
             .max_h(px(200.))
             .overflow_y_scroll()
+            .with_scrollbar()
             .role(Role::List)
             .aria_label(tr(keys::Q_PEOPLE_TOPIC_ICONS))
             .child(

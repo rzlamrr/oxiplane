@@ -25,6 +25,7 @@ use crate::ui::app::{OxiApp, PaneMode};
 use crate::ui::composer_sends::SendOnce;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::media_panel::PanelTab;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::shell::{DialogKind, OxiShell};
 use crate::ui::wide_button::WideButton as _;
 use crate::ui::window_actions::WindowActions;
@@ -475,6 +476,7 @@ impl OxiApp {
                             .w_full()
                             .max_h(available)
                             .overflow_y_scroll()
+                            .with_scrollbar()
                             .pb_2()
                             .border_b_1()
                             .border_color(border)

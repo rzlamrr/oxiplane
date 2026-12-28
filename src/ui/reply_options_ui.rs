@@ -9,6 +9,7 @@ use super::app::OxiApp;
 use super::pressable::PressableDiv;
 use super::*;
 use crate::ui::recording_leave::MoveTo;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::status_note::StatusNote;
 use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
@@ -318,7 +319,8 @@ impl OxiApp {
             .flex_col()
             .gap_1()
             .max_h(px(220.))
-            .overflow_y_scroll();
+            .overflow_y_scroll()
+            .with_scrollbar();
         for (index, part) in text.segments().into_iter().enumerate() {
             let selected = picked
                 .as_ref()

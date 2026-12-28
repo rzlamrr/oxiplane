@@ -11,6 +11,7 @@ use super::app::OxiApp;
 use super::pressable::PressableDiv;
 use super::shell::{DialogKind, OxiShell};
 use super::*;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::dialog::Dialog;
@@ -437,6 +438,7 @@ impl OxiApp {
             .gap_1()
             .max_h(px(160.))
             .overflow_y_scroll()
+            .with_scrollbar()
             .role(Role::List)
             .aria_label(tr(keys::Q_MISC_ICONS))
             .child(

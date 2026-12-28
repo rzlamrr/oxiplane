@@ -7,6 +7,7 @@
 use super::app::OxiApp;
 use super::chat_row::chat_avatar;
 use super::shell::{DialogKind, OxiShell};
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -221,6 +222,7 @@ impl OxiApp {
             .flex_col()
             .max_h(px(420.))
             .overflow_y_scroll()
+            .with_scrollbar()
             .children(rows)
             .into_any_element()
     }

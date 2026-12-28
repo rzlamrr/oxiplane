@@ -48,6 +48,7 @@ pub(in crate::ui) use views::VIEW_LAYER;
 
 use super::actions::{CancelSearch, OpenChatSearch, OpenSearch};
 use super::app::OxiApp;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -383,47 +384,47 @@ impl OxiApp {
         let chrome = self.chrome();
         let glass = self.card_glass(cx);
         let frame = div().flex_1().min_w_0().h_full();
-        crate::ui::chrome::frames::page_card(frame, &chrome, cx.theme(), glass.as_ref()).child(
-            div()
-                .id(SharedString::from(format!("settings-page-{}", page.id())))
-                .debug_selector(move || format!("settings-page-{}", page.id()))
-                .track_scroll(self.settings_scroll(page))
-                .size_full()
-                .overflow_y_scroll()
-                .child(
-                    div()
-                        .flex()
-                        .flex_col()
-                        .gap_6()
-                        .w_full()
-                        .max_w(px(PAGE_WIDTH))
-                        .mx_auto()
-                        .px_6()
-                        .py_6()
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap_2()
-                                .when(back, |this| {
-                                    this.child(
-                                        Button::new("settings-page-back")
-                                            .icon(IconName::ArrowLeft)
-                                            .room(32., [12., 8., 12., 16.])
-                                            .ghost()
-                                            .accessibility_label(oxi::lang::tr(
-                                                oxi::lang::keys::Q_CHAT_BACK,
-                                            ))
-                                            .on_click(cx.listener(move |this, _, _, cx| {
-                                                this.settings_back(narrow, cx);
-                                            })),
-                                    )
-                                })
-                                .child(div().text_xl().font_semibold().child(title)),
-                        )
-                        .child(body),
-                ),
-        )
+        let area = div()
+            .id(SharedString::from(format!("settings-page-{}", page.id())))
+            .debug_selector(move || format!("settings-page-{}", page.id()))
+            .size_full()
+            .overflow_y_scroll()
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_6()
+                    .w_full()
+                    .max_w(px(PAGE_WIDTH))
+                    .mx_auto()
+                    .px_6()
+                    .py_6()
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_2()
+                            .when(back, |this| {
+                                this.child(
+                                    Button::new("settings-page-back")
+                                        .icon(IconName::ArrowLeft)
+                                        .room(32., [12., 8., 12., 16.])
+                                        .ghost()
+                                        .accessibility_label(oxi::lang::tr(
+                                            oxi::lang::keys::Q_CHAT_BACK,
+                                        ))
+                                        .on_click(cx.listener(move |this, _, _, cx| {
+                                            this.settings_back(narrow, cx);
+                                        })),
+                                )
+                            })
+                            .child(div().text_xl().font_semibold().child(title)),
+                    )
+                    .child(body),
+            );
+        let scroll = self.settings_scroll(page);
+        crate::ui::chrome::frames::page_card(frame, &chrome, cx.theme(), glass.as_ref())
+            .child(area.scrollbar_for(scroll))
     }
 }
 
@@ -608,3 +609,8 @@ mod close_tests;
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 mod newsfeed_link_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+#[path = "scrollbar_tests.rs"]
+mod scrollbar_tests;

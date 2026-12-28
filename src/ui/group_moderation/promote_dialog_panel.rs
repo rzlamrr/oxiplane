@@ -1,6 +1,7 @@
 //! Methods moved out of `group_moderation.rs` to keep files under 1000 lines.
 
 use super::*;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use oxi::lang::{keys, tr, tr_with};
 
 impl OxiApp {
@@ -153,7 +154,8 @@ impl OxiApp {
                     let list = div()
                         .id("admin-promote-list")
                         .max_h(px(200.))
-                        .overflow_y_scroll();
+                        .overflow_y_scroll()
+                        .with_scrollbar();
                     panel = panel.child(
                         list.child(
                             RadioGroup::vertical("admin-promote-member")

@@ -5,6 +5,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::app::OxiApp;
+use crate::ui::scroll_bar::{KeptClear, scroll_bar};
 use crate::ui::status_note::StatusNote;
 use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
@@ -211,6 +212,7 @@ impl OxiApp {
             ));
         let mut scroll = div()
             .id("contacts-scroll")
+            .debug_selector(|| "contacts-scroll".into())
             .size_full()
             .overflow_y_scroll()
             .track_scroll(&self.chat_list.global.contacts_scroll)
@@ -221,7 +223,14 @@ impl OxiApp {
         } else {
             0.
         }));
-        let bar = index::index_shown(&stops).then(|| self.index_bar(&stops, total, cx));
+        let letters = index::index_shown(&stops).then(|| self.index_bar(&stops, total, cx));
+        // The bar stands left of the letters, which take their own presses.
+        let bar = scroll_bar(&KeptClear {
+            scroll: self.chat_list.global.contacts_scroll.clone(),
+            top: px(0.),
+            right: px(if letters.is_some() { BAR_WIDTH } else { 0. }),
+            held: Default::default(),
+        });
         div()
             .flex()
             .flex_col()
@@ -235,7 +244,8 @@ impl OxiApp {
                     .flex_1()
                     .min_h_0()
                     .child(scroll)
-                    .children(bar),
+                    .child(bar)
+                    .children(letters),
             )
             .into_any_element()
     }
@@ -279,6 +289,7 @@ impl OxiApp {
         let (muted, active) = (theme.muted_foreground, theme.primary);
         let mut bar = div()
             .id("contacts-index")
+            .debug_selector(|| "contacts-index".into())
             .absolute()
             .top_0()
             .right_0()

@@ -20,6 +20,7 @@ mod post_as;
 
 use super::app::OxiApp;
 use super::dismiss_layer::DismissLayer;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::wide_button::WideButton as _;
 use gpui_kit::Size;
 use gpui_kit::TestSupportExt;
@@ -111,6 +112,7 @@ impl OxiApp {
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
+                    .with_scrollbar()
                     .px_4()
                     .pb_4()
                     .flex()

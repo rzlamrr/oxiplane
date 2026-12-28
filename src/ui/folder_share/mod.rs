@@ -6,6 +6,7 @@
 use super::app::OxiApp;
 use super::shell::{DialogKind, OxiShell};
 use super::*;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use crate::ui::wide_button::WideButton as _;
@@ -873,7 +874,8 @@ impl OxiApp {
             .flex_col()
             .gap_1()
             .max_h(px(260.))
-            .overflow_y_scroll();
+            .overflow_y_scroll()
+            .with_scrollbar();
         for chat_id in choices {
             let checked = form.selected.contains(&chat_id);
             list = list.child(

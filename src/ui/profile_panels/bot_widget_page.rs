@@ -12,6 +12,7 @@
 
 use crate::ui::app::OxiApp;
 use crate::ui::profile_modal::MODAL_WIDTH;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::shell_layout::INFO_PANEL_WIDTH;
 use crate::ui::wide_button::{WideButton as _, room_slot};
 use crate::ui::widget_bubble::{
@@ -701,6 +702,7 @@ impl OxiApp {
                             .min_w_0()
                             .w_full()
                             .overflow_y_scroll()
+                            .with_scrollbar()
                             .child(canvas_el),
                     ),
             );

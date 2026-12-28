@@ -9,6 +9,7 @@
 use super::app::OxiApp;
 use super::dialogs::GroupConfirmAction;
 use super::dismiss_layer::DismissLayer;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::scroll_load::{load_due, loading_row, scrolled_near_end, watch};
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
@@ -152,6 +153,7 @@ impl OxiApp {
         .content(
             div()
                 .id(format!("privacy-dialog-{id}"))
+                .debug_selector(|| "privacy-dialog-body".into())
                 .test_support()
                 .flex()
                 .flex_col()
@@ -184,7 +186,8 @@ impl OxiApp {
                                 })),
                         ),
                 )
-                .child(body),
+                .child(body)
+                .with_scrollbar(),
         )
         .into_any_element()
     }
@@ -384,7 +387,7 @@ impl OxiApp {
                     .id("privacy-blocked-rows")
                     .max_h(px(BLOCKED_ROWS_HEIGHT))
                     .overflow_y_scroll()
-                    .track_scroll(&self.privacy.blocked_scroll)
+                    .scrollbar_for(&self.privacy.blocked_scroll)
                     .child(watch(rows, cx, Self::blocked_more)),
             );
         }

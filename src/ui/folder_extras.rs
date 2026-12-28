@@ -13,6 +13,7 @@ use super::shell::{DialogKind, OxiShell};
 use super::*;
 use crate::ui::dismiss_layer::DismissLayer;
 use crate::ui::menu_surface::MenuSurface;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use crate::ui::wide_button::WideButton as _;
@@ -556,7 +557,8 @@ impl OxiApp {
                 .flex_col()
                 .gap_1()
                 .max_h(px(240.))
-                .overflow_y_scroll();
+                .overflow_y_scroll()
+                .with_scrollbar();
             for chat_id in chats {
                 let checked = state.selected.contains(&chat_id);
                 list = list.child(

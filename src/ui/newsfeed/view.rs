@@ -13,6 +13,7 @@ use super::super::newsfeed_state::{
 use super::media::collect_uncached_media_files;
 use super::sponsored::{InterleavedSlot, MIN_POSTS_PER_TWO_SCREENS, interleave_sponsored};
 use super::transition::{TransitionSample, lerp, newsfeed_animations_enabled};
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -191,7 +192,7 @@ impl OxiApp {
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
-                    .track_scroll(&scroll_handle)
+                    .scrollbar_for(&scroll_handle)
                     .on_scroll(on_scroll)
                     .px(pad_x)
                     .pt(top_inset + pad_y)

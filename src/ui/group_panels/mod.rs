@@ -7,6 +7,7 @@ use super::chat_row::{compact_count, shaped_chat_avatar};
 use super::pressable::action_row;
 use super::profile_panels::{CopyAction, copy_menu};
 use super::*;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use crate::ui::wide_button::WideButton as _;
@@ -508,13 +509,17 @@ impl OxiApp {
                         .flex_col()
                         .overflow_hidden()
                         .child(content)
+                        .into_any_element()
                 } else {
                     div()
                         .id("info-panel-body")
+                        .debug_selector(|| "info-panel-body".into())
                         .flex_1()
                         .min_h_0()
                         .overflow_y_scroll()
+                        .with_scrollbar()
                         .child(content)
+                        .into_any_element()
                 })
                 .into_any_element(),
         )

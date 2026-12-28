@@ -3,6 +3,7 @@
 
 use super::app::OxiApp;
 use super::chat_window::{Shown, ShownDialog};
+use crate::ui::scroll_bar::ScrollBarred as _;
 use gpui_kit::component::dialog::{Dialog, DialogContent};
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
@@ -656,7 +657,7 @@ fn dialog_scroll_region(
             .w_full()
             .max_h(available)
             .overflow_y_scroll()
-            .when_some(scroll, |region, handle| region.track_scroll(handle))
+            .scrollbar_maybe(scroll)
             .pb_2()
             .border_b_1()
             .border_color(border)

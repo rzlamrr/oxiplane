@@ -5,6 +5,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::{OxiApp, rows};
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -340,7 +341,7 @@ impl OxiApp {
                     .collect(),
             ),
         };
-        div()
+        let area = div()
             .id("settings-search-results")
             .debug_selector(|| "settings-search-results".into())
             .flex_1()
@@ -366,8 +367,8 @@ impl OxiApp {
                         )
                     })
                     .when(!rows.is_empty(), |this| this.child(rows::group(None, rows))),
-            )
-            .into_any_element()
+            );
+        area.with_scrollbar().into_any_element()
     }
 
     /// One result: the title with its matched letters bold, the path to it

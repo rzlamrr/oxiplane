@@ -347,7 +347,7 @@ impl OxiApp {
                 .gap_2()
                 .max_h(px(SECTION_MAX_HEIGHT))
                 .overflow_y_scroll()
-                .track_scroll(&posted_scroll)
+                .scrollbar_for(&posted_scroll)
                 .on_scroll(watch_scroll(cx, Self::story_posted_more));
             for story_id in &chat_page_ids {
                 let story_id = *story_id;
@@ -423,7 +423,7 @@ impl OxiApp {
                 .gap_2()
                 .max_h(px(SECTION_MAX_HEIGHT))
                 .overflow_y_scroll()
-                .track_scroll(&archive_scroll)
+                .scrollbar_for(&archive_scroll)
                 .on_scroll(watch_scroll(cx, Self::story_archive_more));
             for story_id in &archived_ids {
                 let story_id = *story_id;
@@ -481,6 +481,7 @@ impl OxiApp {
                 .max_w(px(560.))
                 .max_h_full()
                 .overflow_y_scroll()
+                .with_scrollbar()
                 .rounded_lg()
                 .bg(cx.theme().popover)
                 .child(

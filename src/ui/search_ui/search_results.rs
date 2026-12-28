@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::ui::chat_list_keys::SearchRow;
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::wide_button::WideButton as _;
 use oxi::lang::{keys, tr, tr_with};
 
@@ -200,7 +201,7 @@ impl OxiApp {
             .flex_1()
             .min_h_0()
             .overflow_y_scroll()
-            .track_scroll(&self.search_ui.results_scroll)
+            .scrollbar_for(&self.search_ui.results_scroll)
             .on_scroll(cx.listener(|this, _, _, cx| {
                 if this
                     .session()

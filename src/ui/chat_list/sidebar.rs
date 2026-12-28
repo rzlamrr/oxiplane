@@ -11,6 +11,8 @@
 use super::*;
 use crate::ui::chat_list_state::SidebarTab;
 use crate::ui::empty_state::EmptyState;
+use crate::ui::scroll_bar::ScrollBarred as _;
+use crate::ui::scroll_bar::{KeptClear, scroll_bar};
 use crate::ui::section_swipe_ui::SwipeSurface;
 use gpui_kit::assets::IconName;
 use oxi::community_row::{GroupedEntry, ListedChat, group_main_list};
@@ -70,12 +72,18 @@ impl OxiApp {
                 cx,
             )
         };
-        root.track_focus(&self.focus_sidebar)
+        let root = root
+            .track_focus(&self.focus_sidebar)
             .when(self.search_is_open(), |this| {
                 this.key_context(crate::ui::chat_list_keys::CHAT_LIST_CONTEXT)
             })
-            .map(|this| self.chat_list_key_handlers(this, cx))
-            .into_any_element()
+            .map(|this| self.chat_list_key_handlers(this, cx));
+        // Signing in, the whole column scrolls.
+        if mode == PaneMode::Ready {
+            root.into_any_element()
+        } else {
+            root.with_scrollbar().into_any_element()
+        }
     }
 
     /// The column itself: its frame, the header and the list caption.
@@ -150,7 +158,7 @@ impl OxiApp {
                 .flex_1()
                 .min_h_0()
                 .overflow_y_scroll()
-                .track_scroll(&self.call_boxes.history_scroll)
+                .scrollbar_for(&self.call_boxes.history_scroll)
                 .on_scroll(crate::ui::scroll_load::watch_scroll(
                     cx,
                     Self::calls_history_more,
@@ -574,6 +582,10 @@ impl OxiApp {
     ) -> AnyElement {
         let content_height = sizes.iter().fold(px(0.), |acc, s| acc + s.height);
         let story_tray_overlay = self.story_tray_overlay(content_height, window, cx);
+        let stories_height = match story_tray_overlay {
+            Some(_) => px(oxi::stories_strip::FULL_HEIGHT),
+            None => px(0.),
+        };
         let pull_gap = self.story_pull_gap(window, cx);
         self.players.userpic_videos.begin_render(
             super::userpic_videos::Surface::ChatList,
@@ -656,7 +668,15 @@ impl OxiApp {
                 .w_full()
                 .children(story_tray_overlay)
                 .child(chat_rows)
-                .children(pull_gap),
+                .children(pull_gap)
+                // Under the stories at the top of the list, which lie over
+                // its first row and take their own presses.
+                .child(scroll_bar(&KeptClear {
+                    scroll: self.chat_list.scroll.clone(),
+                    top: stories_height,
+                    right: px(0.),
+                    held: self.chat_list.bar_held.clone(),
+                })),
         );
         let reordering = self.chat_list.pin.held().is_some();
         div()

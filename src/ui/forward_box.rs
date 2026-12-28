@@ -14,6 +14,7 @@ use super::chat_row::{chat_avatar, saved_messages_avatar};
 use super::pressable::PressableDiv;
 use super::scheduled::ScheduleTarget;
 use super::shell::{DialogKind, OxiShell};
+use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::wide_button::{WideButton as _, room_slot};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
@@ -176,6 +177,7 @@ pub(super) fn chooser_row(
             },
             id.0 as u64,
         ))
+        .debug_selector(move || format!("chooser-row-{}", id.0))
         .flex()
         .flex_none()
         .items_center()
@@ -362,10 +364,12 @@ impl OxiApp {
         let search = self.chooser_search(tr(keys::Q_OPS_SEARCH_FORWARDING_DESTINATIONS), cx);
         let mut list = div()
             .id("forward-dest-list")
+            .debug_selector(|| "forward-dest-list".into())
             .flex()
             .flex_col()
             .h(list_height(viewport))
-            .overflow_y_scroll();
+            .overflow_y_scroll()
+            .with_scrollbar();
         if rows.is_empty() {
             list = list.child(
                 div()

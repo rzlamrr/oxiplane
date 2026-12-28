@@ -11,6 +11,7 @@
 use super::app::OxiApp;
 use super::first_run_state::{CARD_IN, FirstRun};
 use super::motion::{ease_out_circ, elapsed_since, progress};
+use crate::ui::scroll_bar::ScrollBarred as _;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
@@ -105,6 +106,7 @@ impl OxiApp {
                 .items_center()
                 .justify_center()
                 .overflow_y_scroll()
+                .with_scrollbar()
                 .p_6()
                 .bg(cx.theme().background)
                 .child(
