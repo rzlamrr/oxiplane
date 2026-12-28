@@ -85,7 +85,7 @@ jobs:
           CARGO_PROFILE_RELEASE_STRIP: none
           CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
         run: cargo build --profile $env:PROFILE --locked -p oxi-webview
-      - name: archive Beta and Stable PDBs
+      - name: archive Canary and Stable PDBs
         if: inputs.profile != 'dev'
         run: |
           $symbols = foreach ($name in 'oxi', 'oxi-cli', 'oxi-webview') {
@@ -349,7 +349,7 @@ jobs:
           . scripts/windows-common.ps1
           $pkg = (Resolve-Path dist/windows/oxi-windows-x86_64).Path
           $version = ((Invoke-OxiExe (Join-Path $pkg 'oxi.exe') @('--version')) -replace '^Oxiplane ', '').Trim()
-          if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-(?:beta|canary)\.(\d+))?$') { throw "unexpected version '$version'" }
+          if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-canary\.(\d+))?$') { throw "unexpected version '$version'" }
           # The same four numbers as oxi.exe's (build.rs).
           $numeric = "$($Matches[1]).$(if ($Matches[2]) { $Matches[2] } else { 0 })"
           & $iscc /Q "/DVersion=$version" "/DNumericVersion=$numeric" "/DPackage=$pkg" "/DOutputDir=$((Resolve-Path dist/windows).Path)" packaging/windows/oxi.iss
@@ -373,7 +373,7 @@ jobs:
           if (Test-Path $key) { throw 'uninstall left its Settings > Apps entry' }
           Get-Item $setup | Format-Table Name, Length
       # Every shipped file with its size and digest
-      # (docs/decisions/package-size-inventory.md). Beta symbols are listed
+      # (docs/decisions/package-size-inventory.md). Canary symbols are listed
       # beside the package, never inside its totals.
       - uses: actions/download-artifact@v8
         if: inputs.profile != 'dev'

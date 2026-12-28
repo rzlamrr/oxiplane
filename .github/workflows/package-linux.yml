@@ -103,9 +103,9 @@ jobs:
           CARGO_PROFILE_RELEASE_STRIP: none
           CARGO_PROFILE_RELEASE_LTO: ${{ inputs.profile == 'release' && matrix.arch == 'x86_64' && 'fat' || 'thin' }}
         run: cargo build --profile "$PROFILE" --locked -p oxi-webview
-      # Beta keeps its function names in the executable; Stable has them only
+      # Canary keeps its function names in the executable; Stable has them only
       # in the archive (docs/decisions/compiler-settings.md).
-      - name: split debug symbols from Beta and Stable executables
+      - name: split debug symbols from Canary and Stable executables
         if: inputs.profile != 'dev'
         env:
           STRIP: ${{ inputs.profile == 'release' && '--strip-all' || '--strip-debug' }}

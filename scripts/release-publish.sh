@@ -2,7 +2,7 @@
 # Publishes a draft release after checking that every file on it is exactly
 # what the release workflow built (docs/decisions/release-secrets.md).
 #
-#   scripts/release-publish.sh v0.1.0-beta.1 [--check-only]
+#   scripts/release-publish.sh v0.1.0 [--check-only]
 #
 # Anyone with write access can replace a draft's files, and published
 # releases are immutable, so a swap made before publishing would stay. The
@@ -10,7 +10,7 @@
 # artifact (plus, for Stable, the two Flatpak bundles and their signatures), from a
 # release.yml run on main, each with the same SHA-256, each uploaded by
 # github-actions; then every file's signature must verify. Owners publish
-# Stable and Beta. The Canary job passes RELEASE_RUN_ID to publish its own draft.
+# Stable. The Canary job passes RELEASE_RUN_ID to publish its own draft.
 set -euo pipefail
 TAG=${1:?usage: release-publish.sh <tag> [--check-only]}
 VERSION=${TAG#v}
@@ -22,7 +22,7 @@ trap 'rm -rf "$work"' EXIT
 die() { echo "release-publish: $*" >&2; exit 1; }
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 
-[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(beta|canary)\.[0-9]+)?$ ]] || die "unexpected release tag $TAG"
+[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(canary)\.[0-9]+)?$ ]] || die "unexpected release tag $TAG"
 channel=${BASH_REMATCH[2]:-stable}
 [ "$(gh release view "$TAG" -R "$REPO" --json isDraft --jq .isDraft)" = true ] || die "$TAG is not a draft"
 

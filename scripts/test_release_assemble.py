@@ -55,9 +55,8 @@ class Channels(unittest.TestCase):
         self.assertNotIn("linux-web-install.sh", notes)
         self.assertNotIn("Flatpak", notes)
 
-    def test_beta_lists_its_symbols(self):
-        latest, notes = self.build("0.1.0-beta.1", self.SYMBOLS)
-        self.assertEqual((latest["tag"], latest["channel"]), ("v0.1.0-beta.1", "beta"))
+    def test_canary_lists_its_symbols(self):
+        latest, notes = self.build("0.1.0-canary.7600", self.SYMBOLS)
         self.assertEqual([s["asset"] for s in latest["symbols"]], list(self.SYMBOLS))
         self.assertIn("`*-symbols` archives", notes)
 
@@ -66,11 +65,6 @@ class Channels(unittest.TestCase):
         self.assertEqual(latest["tag"], "v0.1.0")
         self.assertEqual([s["asset"] for s in latest["symbols"]], list(self.SYMBOLS))
         self.assertIn("`*-symbols` archives", notes)
-
-    def test_canary_has_no_symbols(self):
-        latest, notes = self.build("0.1.0-canary.7600")
-        self.assertEqual(latest["symbols"], [])
-        self.assertNotIn("`*-symbols` archives", notes)
 
     def test_only_a_credential_free_build_explains_credentials(self):
         heading = "\n\n## Telegram API credentials\n\n**This is a credential-free build.**"

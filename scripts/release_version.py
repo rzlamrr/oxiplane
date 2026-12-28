@@ -2,15 +2,14 @@
 """Oxiplane's version rules (docs/decisions/versioning.md).
 
     X.Y.Z-canary.COMMITS   every push to main
-    X.Y.Z-beta.N           the Nth Beta of X.Y.Z
     X.Y.Z                  Stable
 
 X.Y.Z is `Cargo.toml`'s version: the one being worked towards. The tag is the
 version with a `v` in front.
 
-    release_version.py compute stable|beta|canary   this commit's version; every
+    release_version.py compute stable|canary        this commit's version; every
                                                     release's tag on stdin
-    release_version.py channel VERSION              stable, beta or canary
+    release_version.py channel VERSION              stable or canary
     release_version.py previous VERSION             the tag its changes start from
                                                     (reachable from HEAD), if any
     release_version.py prune-canaries [--dry-run]   delete all but the newest
@@ -27,9 +26,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPO = os.environ.get("GITHUB_REPOSITORY", "rzlamrr/oxiplane")
 NUMBER = r"(0|[1-9]\d*)"
-VERSION = re.compile(rf"{NUMBER}\.{NUMBER}\.{NUMBER}(?:-(beta|canary)\.{NUMBER})?")
+VERSION = re.compile(rf"{NUMBER}\.{NUMBER}\.{NUMBER}(?:-(canary)\.{NUMBER})?")
 # Semver's order of one X.Y.Z: suffixes by name, then the plain version.
-ORDER = {"beta": 0, "canary": 1, "stable": 2}
+ORDER = {"canary": 0, "stable": 1}
 KEEP_CANARIES = 10
 
 
@@ -61,17 +60,13 @@ def compute(channel: str, base: str, commits: int, tags) -> str:
     taken = [p for p in map(of_tag, tags) if p]
     if core in taken:
         raise ValueError(f"v{base} is already released: raise the version in Cargo.toml and Cargo.lock")
-    if channel == "stable":
-        return base
-    betas = [p[4] for p in taken if p[:4] == (*core[:3], "beta")]
-    return f"{base}-beta.{max(betas, default=0) + 1}"
+    return base
 
 
 def previous(version: str, tags):
     """The newest earlier tag users of this release may come from."""
     this = parse(version)
-    channels = {"canary": ("canary",), "beta": ("beta", "stable"), "stable": ("stable",)}[this[3]]
-    earlier = [(key(p), t) for t in tags if (p := of_tag(t)) and p[3] in channels and key(p) < key(this)]
+    earlier = [(key(p), t) for t in tags if (p := of_tag(t)) and p[3] == this[3] and key(p) < key(this)]
     return max(earlier)[1] if earlier else None
 
 
@@ -107,7 +102,7 @@ def prune_canaries(dry_run: bool) -> int:
 
 def main(argv) -> int:
     match argv:
-        case ["compute", ("stable" | "beta" | "canary") as channel]:
+        case ["compute", ("stable" | "canary") as channel]:
             base = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
             commits = int(run("git", "rev-list", "--count", "HEAD"))
             try:
@@ -116,7 +111,7 @@ def main(argv) -> int:
                 sys.exit(f"::error::{error}")
         case ["channel", version]:
             if not (parsed := parse(version)):
-                sys.exit(f"::error::{version} is not X.Y.Z, X.Y.Z-beta.N or X.Y.Z-canary.N")
+                sys.exit(f"::error::{version} is not X.Y.Z or X.Y.Z-canary.N")
             print(parsed[3])
         case ["previous", version] if parse(version):
             print(previous(version, run("git", "tag", "--merged", "HEAD").split()) or "")

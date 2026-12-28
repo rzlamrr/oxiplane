@@ -28,7 +28,7 @@ Oxiplane uses Telegram's [TDLib](https://core.telegram.org/tdlib) for real chats
 
 ## Install
 
-See the [website](https://oxi.rzlamrr.my.id/) for the recommended download when a verified Stable or Beta release is available. The [GitHub releases page](https://github.com/rzlamrr/oxiplane/releases) also lists experimental Canary builds.
+See the [website](https://oxi.rzlamrr.my.id/) for the recommended download when a verified Stable release is available. The [GitHub releases page](https://github.com/rzlamrr/oxiplane/releases) also lists Canary preview builds.
 
 | Platform | Packages |
 | --- | --- |

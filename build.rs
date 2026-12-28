@@ -81,14 +81,14 @@ fn app_version() -> String {
         .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_owned())
 }
 
-/// `X.Y.Z`, `X.Y.Z-beta.N` or `X.Y.Z-canary.N` as Windows' four numbers, N
+/// `X.Y.Z` or `X.Y.Z-canary.N` as Windows' four numbers, N
 /// last (0 for Stable). Anything else fails the build: an unknown suffix would
 /// have no channel to update from (docs/decisions/versioning.md).
 fn numeric_version(version: &str) -> Result<String, String> {
-    let bad = || format!("version {version} is not X.Y.Z, X.Y.Z-beta.N or X.Y.Z-canary.N");
+    let bad = || format!("version {version} is not X.Y.Z or X.Y.Z-canary.N");
     let (core, build) = match version.split_once('-') {
         Some((core, pre)) => {
-            let build = pre.strip_prefix("beta.").or(pre.strip_prefix("canary."));
+            let build = pre.strip_prefix("canary.");
             (core, build.ok_or_else(bad)?)
         }
         None => (version, "0"),

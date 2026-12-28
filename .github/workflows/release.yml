@@ -3,8 +3,8 @@ name: release
 # notes and latest.json, then creates a draft GitHub release.
 # docs/decisions/codex-release-pipeline.md
 #
-#   every push to main                            -> publish a Debug Canary
-#   gh workflow run release.yml -f release=true   -> draft Beta (owner publishes it)
+#   every push to main                            -> publish a Canary
+#   gh workflow run release.yml -f release=true   -> publish a Canary by hand
 #   gh workflow run release.yml -f release=true -f channel=stable
 #                                                 -> draft Stable release
 #   gh workflow run release.yml [-f channel=...]  -> dry run: same build, artifacts only
@@ -17,13 +17,13 @@ name: release
 # itself otherwise.
 #
 # Versions (scripts/release_version.py, docs/decisions/versioning.md):
-# Cargo.toml's X.Y.Z for Stable, X.Y.Z-beta.N for the Nth Beta and
-# X.Y.Z-canary.COMMITS for a Canary. The workflow stamps it into the binaries
-# (OXI_RELEASE_VERSION, src/version.rs), which read their channel from it and
-# update only within it. Beta and Canary carry GitHub's pre-release flag.
+# Cargo.toml's X.Y.Z for Stable and X.Y.Z-canary.COMMITS for a Canary. The
+# workflow stamps it into the binaries (OXI_RELEASE_VERSION, src/version.rs),
+# which read their channel from it and update only within it. A Canary is an
+# optimized build with debug symbols and carries GitHub's pre-release flag.
 # Pushing a vX.Y.Z tag by hand also cuts a Stable release.
 #
-# Stable and Beta drafts are published by the owner. Canary drafts are
+# Stable drafts are published by the owner. Canary drafts are
 # verified and published by the workflow, which then deletes all but the
 # newest Canaries. Only Stable ships Flatpak bundles.
 #
@@ -43,11 +43,11 @@ on:
         default: false
         type: boolean
       channel:
-        description: 'Beta (with debug symbols, a pre-release) or Stable'
+        description: 'Canary (with debug symbols, a pre-release) or Stable'
         required: false
-        default: beta
+        default: canary
         type: choice
-        options: [beta, stable]
+        options: [canary, stable]
       embed_credentials:
         description: 'Dry runs only: embed the Telegram credential secrets'
         required: false
@@ -87,7 +87,7 @@ jobs:
       # The ahead run whose packages this run takes; empty means a full build.
       reuse_run: ${{ steps.reuse.outputs.run_id }}
     permissions:
-      # Only write access lists drafts, whose Beta numbers are taken too.
+      # Only write access lists drafts, whose versions are taken too.
       contents: write
       # To read earlier runs and their artifact lists.
       actions: read
@@ -133,8 +133,7 @@ jobs:
             fi
           fi
           case "$channel" in
-            canary) profile=dev ;;
-            beta) profile=release-symbols ;;
+            canary) profile=release-symbols ;;
             stable) profile=release ;;
             *) echo "::error::unknown channel $channel"; exit 1 ;;
           esac
@@ -492,7 +491,6 @@ jobs:
           name: oxi-lgpl-sources
           path: in/sources
       - uses: actions/download-artifact@v8
-        if: env.CHANNEL != 'canary'
         with:
           pattern: oxi-*-symbols
           merge-multiple: true
@@ -511,7 +509,7 @@ jobs:
             cp "$f" release-out/
           done
           cp in/sources/* release-out/
-          if [ "$CHANNEL" != canary ]; then cp in/symbols/* release-out/; fi
+          cp in/symbols/* release-out/
           ls -l release-out
       - name: generated changelog (since the previous tag)
         env:
@@ -571,10 +569,8 @@ jobs:
         run: |
           expected=(LGPL-SOURCES.txt SHA256SUMS.txt latest.json
                     oxi-linux-x86_64-bundle.tar.gz oxi-linux-aarch64-bundle.tar.gz
-                    oxi-windows-x86_64.zip oxi-windows-x86_64-setup.exe)
-          if [ "$CHANNEL" != canary ]; then
-            expected+=(oxi-linux-x86_64-symbols.tar.gz oxi-linux-aarch64-symbols.tar.gz oxi-windows-x86_64-symbols.zip)
-          fi
+                    oxi-windows-x86_64.zip oxi-windows-x86_64-setup.exe
+                    oxi-linux-x86_64-symbols.tar.gz oxi-linux-aarch64-symbols.tar.gz oxi-windows-x86_64-symbols.zip)
           signed=false
           compgen -G 'release-out/*.sig' >/dev/null && signed=true
           if [ "$signed" = true ]; then

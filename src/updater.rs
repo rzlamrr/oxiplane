@@ -628,7 +628,7 @@ mod tests {
             ));
         }
         assert!(matches!(
-            interpret_release(200, &release("v0.2.0-beta.1"), "0.1.0"),
+            interpret_release(200, &release("v0.2.0-canary.1"), "0.1.0"),
             UpdateState::Failed(_)
         ));
         assert!(matches!(
