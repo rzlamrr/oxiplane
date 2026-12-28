@@ -283,6 +283,11 @@ impl SearchState {
         *leg = Leg::Pending { request };
     }
 
+    /// The in-flight `searchChats` / `searchRecentlyFoundChats` request, if any.
+    pub fn chats_request(&self) -> Option<RequestId> {
+        self.chats.request()
+    }
+
     /// The global search is open.
     pub fn is_open(&self) -> bool {
         self.surface != SearchSurface::Closed
@@ -502,14 +507,17 @@ impl SearchState {
         merged
     }
 
-    /// The public-chats section without anything already in the chats one.
+    /// The public-chats section without anything already in the chats one (no
+    /// duplicates).
     pub fn public_only_chat_ids(&self) -> Vec<ChatId> {
         let merged = self.merged_chat_ids();
-        self.public_chat_ids
-            .iter()
-            .copied()
-            .filter(|id| !merged.contains(id))
-            .collect()
+        let mut public = Vec::with_capacity(self.public_chat_ids.len());
+        for &id in &self.public_chat_ids {
+            if !merged.contains(&id) && !public.contains(&id) {
+                public.push(id);
+            }
+        }
+        public
     }
 
     /// `searchChatsOnServer` answer: late hits can turn "no results" into
