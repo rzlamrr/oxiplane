@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble an Oxiplane GitHub release: checksums, release notes and latest.json.
 
-    scripts/release-assemble.py --assets DIR --version X.Y.Z[-beta.N|-canary.N] --repo OWNER/NAME \
+    scripts/release-assemble.py --assets DIR --version X.Y.Z[-canary.N] --repo OWNER/NAME \
         --changes CHANGES.md [--curated release-notes/vX.Y.Z.md] \
         [--previous-tag vA.B.C]
         --credentials embedded|none --notes-out NOTES.md
@@ -246,10 +246,12 @@ def build(args: argparse.Namespace) -> None:
     )
     checksum_lines = "\n".join(f"{info[n]['sha256']}  {n}" for n in sorted(info))
     install = (
-        "Use the Windows installer or the Linux tarball from this release. Oxiplane Canary then updates itself to newer Canaries."
+        "Use the Windows installer or the Linux tarball from this release. Oxiplane Canary then updates itself to newer Canaries.\n\n"
+        "Coming from 0.1.0-canary.7687 or older? Sign in again: those Canaries kept their data in a separate `Oxiplane Debug` folder.\n"
         if channel == "canary"
-        else INSTALL + "\nThe separate `*-symbols` archives are only for reading crash reports. Oxiplane does not need them.\n"
+        else INSTALL
     )
+    install += "\nThe separate `*-symbols` archives are only for reading crash reports. Oxiplane does not need them.\n"
     body = f"""{whats_new}
 
 ## Downloads
@@ -304,8 +306,8 @@ def main() -> None:
     ap.add_argument("--date")
     ap.add_argument("--notes-out", required=True)
     args = ap.parse_args()
-    if not re.fullmatch(r"\d+\.\d+\.\d+(-(beta|canary)\.\d+)?", args.version):
-        sys.exit(f"release-assemble: version must be X.Y.Z[-beta.N|-canary.N], got {args.version!r}")
+    if not re.fullmatch(r"\d+\.\d+\.\d+(-canary\.\d+)?", args.version):
+        sys.exit(f"release-assemble: version must be X.Y.Z[-canary.N], got {args.version!r}")
     build(args)
 
 

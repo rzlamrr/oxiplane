@@ -137,13 +137,13 @@ def fetch(url: str, open_url=urllib.request.urlopen, wait=time.sleep) -> bytes:
 
 
 def version_key(tag: str):
-    """Orders Stable (vX.Y.Z) and Beta (vX.Y.Z-beta.N) releases, a Beta before
-    its Stable. None for anything else, Canaries included."""
-    m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?", tag)
+    """Orders Stable (vX.Y.Z) and Canary (vX.Y.Z-canary.N) releases, a Canary
+    before its Stable. None for anything else."""
+    m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)(?:-canary\.(\d+))?", tag)
     if not m:
         return None
-    x, y, z, beta = m.groups()
-    return int(x), int(y), int(z), beta is None, int(beta or 0)
+    x, y, z, canary = m.groups()
+    return int(x), int(y), int(z), canary is None, int(canary or 0)
 
 
 def failures(key: bytes, release: dict, names=None) -> list:

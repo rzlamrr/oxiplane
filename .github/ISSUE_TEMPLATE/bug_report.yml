@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Oxiplane version and release channel
-      placeholder: "Version, Canary/Beta/Stable, or commit SHA"
+      placeholder: "Version, Canary/Stable, or commit SHA"
     validations:
       required: true
   - type: dropdown

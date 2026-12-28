@@ -38,7 +38,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-  BUILD_DIR: target/${{ inputs.profile == 'dev' && 'debug' || inputs.profile }}
+  BUILD_DIR: target/${{ inputs.profile }}
 
 jobs:
   calls:
@@ -85,8 +85,7 @@ jobs:
           CARGO_PROFILE_RELEASE_STRIP: none
           CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
         run: cargo build --profile $env:PROFILE --locked -p oxi-webview
-      - name: archive Beta and Stable PDBs
-        if: inputs.profile != 'dev'
+      - name: archive the PDBs
         run: |
           $symbols = foreach ($name in 'oxi', 'oxi-cli', 'oxi-webview') {
             $pdb = Get-ChildItem -LiteralPath $env:BUILD_DIR -File -Filter '*.pdb' |
@@ -97,7 +96,6 @@ jobs:
           }
           Compress-Archive -LiteralPath $symbols -DestinationPath "$env:RUNNER_TEMP/oxi-windows-x86_64-symbols.zip"
       - uses: actions/upload-artifact@v7
-        if: inputs.profile != 'dev'
         with:
           name: oxi-windows-x86_64-symbols
           path: ${{ runner.temp }}/oxi-windows-x86_64-symbols.zip
@@ -349,7 +347,7 @@ jobs:
           . scripts/windows-common.ps1
           $pkg = (Resolve-Path dist/windows/oxi-windows-x86_64).Path
           $version = ((Invoke-OxiExe (Join-Path $pkg 'oxi.exe') @('--version')) -replace '^Oxiplane ', '').Trim()
-          if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-(?:beta|canary)\.(\d+))?$') { throw "unexpected version '$version'" }
+          if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-canary\.(\d+))?$') { throw "unexpected version '$version'" }
           # The same four numbers as oxi.exe's (build.rs).
           $numeric = "$($Matches[1]).$(if ($Matches[2]) { $Matches[2] } else { 0 })"
           & $iscc /Q "/DVersion=$version" "/DNumericVersion=$numeric" "/DPackage=$pkg" "/DOutputDir=$((Resolve-Path dist/windows).Path)" packaging/windows/oxi.iss
@@ -373,15 +371,13 @@ jobs:
           if (Test-Path $key) { throw 'uninstall left its Settings > Apps entry' }
           Get-Item $setup | Format-Table Name, Length
       # Every shipped file with its size and digest
-      # (docs/decisions/package-size-inventory.md). Beta symbols are listed
+      # (docs/decisions/package-size-inventory.md). Symbols are listed
       # beside the package, never inside its totals.
       - uses: actions/download-artifact@v8
-        if: inputs.profile != 'dev'
         with:
           name: oxi-windows-x86_64-symbols
           path: ${{ runner.temp }}/symbols
       - name: a crash report gets its names back
-        if: inputs.profile != 'dev'
         shell: pwsh
         run: |
           $exe = (Resolve-Path dist/windows/oxi-windows-x86_64/oxi.exe).Path
@@ -405,8 +401,6 @@ jobs:
         env:
           PROFILE: ${{ inputs.profile }}
         run: |
-          $extra = @()
-          if ($env:PROFILE -ne 'dev') { $extra = '--symbols', "$env:RUNNER_TEMP/symbols/oxi-windows-x86_64-symbols.zip" }
           python -I scripts/perf/package_sizes.py --target windows-x86_64 `
             --staging dist/windows/oxi-windows-x86_64 `
             --archive dist/windows/oxi-windows-x86_64.zip `
@@ -414,7 +408,8 @@ jobs:
             --out dist/sizes/oxi-windows-x86_64-sizes.json `
             --markdown dist/sizes/oxi-windows-x86_64-sizes.md `
             --meta "commit=$env:GITHUB_SHA" --meta "profile=$env:PROFILE" `
-            --meta compressor=zip-deflate-7z9 --meta signed=no @extra
+            --meta compressor=zip-deflate-7z9 --meta signed=no `
+            --symbols "$env:RUNNER_TEMP/symbols/oxi-windows-x86_64-symbols.zip"
           if ($LASTEXITCODE -ne 0) { throw 'package sizes failed' }
           Get-Content -Raw dist/sizes/oxi-windows-x86_64-sizes.md | Add-Content $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v7

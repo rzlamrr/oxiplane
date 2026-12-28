@@ -4,9 +4,8 @@
 
 | Channel | Version | Trigger | Cargo profile | Publication |
 |---|---|---|---|---|
-| Canary | `X.Y.Z-canary.COMMITS` | Every push to `main` | `dev` | Automatic GitHub pre-release |
-| Beta | `X.Y.Z-beta.N` | Manual dispatch with `release=true` | `release-symbols` | Owner publishes the verified pre-release draft |
-| Stable | `X.Y.Z` | Manual dispatch with `release=true` and `channel=stable`, or a version tag | `release` | Owner publishes the verified draft |
+| Canary | `X.Y.Z-canary.COMMITS` | Push to `main` | `canary` | Automatic GitHub pre-release |
+| Stable | `X.Y.Z` | Manual dispatch with `release=true`, or a version tag | `release` | Owner publishes the verified draft |
 
 [Versions and release channels](versioning.md) has the version rules, what each
 channel updates to, and why old Canaries are deleted.
@@ -15,27 +14,28 @@ Canary publishes after the installer, the zip, both Linux tarballs and their
 signatures are verified against artifacts from the current run. Only Stable
 ships Flatpak bundles.
 
-Canary is a Debug build: it keeps its
-data in the `Oxiplane Debug` folder, so it needs its own login, and on Windows
-it opens a console window. Its installer replaces an installed Beta or Stable.
-Beta ships the same optimized package layout as Stable. Both have separate ELF
-debug files on Linux and PDBs on Windows, as `*-symbols` archives beside the
-packages ([compiler settings](compiler-settings.md)).
+One Canary builds at a time. Of the pushes that come in meanwhile, only the
+newest gets the next one; its notes list the commits of the others too.
 
-## Publishing Beta or Stable
+Both channels ship the same package layout, keep their data in the same
+`Oxiplane` folder, and have separate ELF debug files on Linux and PDBs on
+Windows, as `*-symbols` archives beside the packages. One replaces the other
+when installed. Canary is optimized a little less, so that it builds faster
+([compiler settings](compiler-settings.md)).
+
+## Publishing Stable
 
 1. Merge the changes for the release, including curated release notes if needed.
-2. Run `gh workflow run release.yml --ref main -f release=true` for Beta, and add
-   `-f channel=stable` for Stable.
+2. Run `gh workflow run release.yml --ref main -f release=true`.
 3. Review the draft on GitHub, then run `scripts/release-publish.sh <tag>` to
    verify and publish it.
-4. After a Stable release, raise the version in `Cargo.toml` and `Cargo.lock`.
+4. After the release, raise the version in `Cargo.toml` and `Cargo.lock`.
 
 Run `gh workflow run release.yml --ref <branch>` for a dry run. It uploads
 `oxi-release-<tag>` and, for Stable, separate artifacts for the Flatpak bundles
 without creating a tag or a draft. Set `-f embed_credentials=true` to request a build
-with the Telegram credentials. It builds a Beta unless you add
-`-f channel=stable`.
+with the Telegram credentials. It builds Stable unless you add
+`-f channel=canary`.
 
 ## Workflows
 
@@ -68,8 +68,7 @@ alongside the Windows installer and Linux tarballs.
 
 ## Building a release ahead
 
-Ahead builds can be reused by Stable. Beta builds compile the symbols for the
-target version, and Canary builds compile the Debug profile on each push.
+Only Stable reuses ahead builds.
 
 Almost all of a release is one compile of Quill, and the version and login
 values are compiled in. So the packages can be built before the release notes
@@ -80,7 +79,7 @@ to `main` as one commit, and start the release once the ahead run has passed.
 
 ```sh
 gh workflow run release.yml --ref main -f ahead=true
-gh workflow run release.yml --ref main -f release=true -f channel=stable
+gh workflow run release.yml --ref main -f release=true
 ```
 
 An ahead run builds the Stable version in `Cargo.toml`, embeds the login values, and runs everything except Mac signing, assembly

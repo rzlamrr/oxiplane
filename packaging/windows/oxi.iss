@@ -3,7 +3,7 @@
 ; (%LOCALAPPDATA%\Programs\Oxiplane), with a Start menu shortcut and a Settings >
 ; Apps entry. The Chocolatey package installs this file. docs/decisions/distribution-channels.md
 ;
-;   iscc /DVersion=0.1.0-beta.1 /DNumericVersion=0.1.0.1 /DPackage=dist\windows\oxi-windows-x86_64 ^
+;   iscc /DVersion=0.1.0-canary.7700 /DNumericVersion=0.1.0.7700 /DPackage=dist\windows\oxi-windows-x86_64 ^
 ;        /DOutputDir=dist\windows packaging\windows\oxi.iss
 
 #ifndef Version

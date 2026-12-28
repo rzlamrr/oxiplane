@@ -94,8 +94,7 @@ are checked. Never use a real account in an automated fixture.
 ## Left out
 
 - No limit fails a build. That needs the report to have been quiet for a while.
-- Canary and Beta packages are not compared: there is no baseline for their
-  profiles.
+- Canary packages are not compared: there is no baseline for their profile.
 - A stable release does not yet keep its sizes as the next baseline; that is a
   commit by hand.
 - The touched parity areas are not worked out from the changed files.

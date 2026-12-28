@@ -7,8 +7,8 @@ changes.
 part, size and SHA-256, and compares two such lists. The Linux and Windows
 package jobs run it on what they just packed, put the tables in the run
 summary and keep JSON and Markdown as `oxi-<target>-sizes`. So Canary,
-Beta, Stable and nightly packages all have one, and nothing extra is built,
-signed or published for it.
+Stable and nightly packages all have one, and nothing extra is built, signed
+or published for it.
 
 ## What counts
 
@@ -19,7 +19,7 @@ signed or published for it.
   to more. A symlink has no bytes, and must end inside the package.
 - "In the zip" is exact. A tar.gz is one stream, so each file is gzipped
   alone instead: right for ranking, not a sum of the archive.
-- Beta's separate debug symbols are listed but never in a total.
+- The separate debug symbols are listed but never in a total.
 - A missing, empty or unreadable input, a missing part, or an archive that
   differs from the staging folder fails the job, and no report is written.
 - A file no rule knows is counted under `unknown` with a warning. It does not
@@ -76,11 +76,12 @@ What this suggests for the next tasks. None of it has been tried:
 - P06: TDLib is the largest native library on every target, then the call
   library, then `avcodec`.
 
-## Canary packages are debug builds
+## Canary packages have their own profile
 
-`release.yml` builds Canaries with the `dev` profile, and they are the only
-packages published so far. They are much larger than Stable would be, and
-their sizes or speed say nothing about Stable. 0.1.0-canary.7630:
+Canaries up to 0.1.0-canary.7687 were debug builds, much larger than Stable.
+Later ones use the `canary` profile, which is optimized less than Stable
+([compiler settings](compiler-settings.md)). Neither says how large or fast
+Stable is. The debug build 0.1.0-canary.7630:
 
 | Bytes | Windows x64 | Linux x64 | Linux arm64 |
 |---|---:|---:|---:|
@@ -111,5 +112,3 @@ on a branch. Tests: `python3 -m unittest discover -s scripts/perf -p
 - Nothing fails on growth. The comparison is
   [regression-reporting.md](regression-reporting.md). The baselines change only
   by a commit that says why.
-- Beta packages were not built, so the symbols step has only been tested
-  with fixture files.

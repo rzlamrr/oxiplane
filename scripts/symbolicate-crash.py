@@ -4,7 +4,7 @@
     python3 scripts/symbolicate-crash.py crash-1766800000.txt oxi-linux-x86_64-symbols.tar.gz
     python3 scripts/symbolicate-crash.py crash-1766800000.txt oxi-windows-x86_64-symbols.zip --exe oxi.exe
 
-The symbols must come from the release the report names: each Beta and Stable
+The symbols must come from the release the report names: each Canary and Stable
 release has them for its own files only. An unpacked folder works too.
 Windows also needs that release's oxi.exe (from the zip), because a PDB alone
 does not say where the code is.

@@ -1,9 +1,8 @@
-//! Update checks of the Beta and Canary channels. Stable asks for GitHub's
-//! latest release instead (`check_latest_release`).
+//! Update checks of the Canary channel. Stable asks for GitHub's latest
+//! release instead (`check_latest_release`), which is never a Canary.
 //!
-//! The releases list is mostly Canaries, one for every push, so a Beta may not
-//! be on the pages worth asking for. The tags name every version with its
-//! channel, and `release.yml` deletes old Canaries, which keeps them few.
+//! The tags name every version with its channel, and `release.yml` deletes old
+//! Canaries, which keeps them few.
 #![deny(clippy::indexing_slicing)]
 use super::{Fetch, MAX_RESPONSE_BYTES, RELEASES_API_URL, UpdateState, interpret_for};
 use crate::version::Channel;
@@ -129,48 +128,30 @@ mod tests {
     /// What `channel` running `current` is offered.
     fn offered(channel: Channel, current: &str, tags: &[&str]) -> Result<String, Box<UpdateState>> {
         let tags = tags.iter().map(|tag| tag.to_string()).collect();
-        match check(channel, current, github(tags, "v0.3.0-beta.9")) {
+        match check(channel, current, github(tags, "v0.3.0-canary.9")) {
             UpdateState::Available(release) => Ok(release.version),
             other => Err(Box::new(other)),
         }
     }
 
     #[test]
-    fn each_channel_is_offered_its_own_newest_release() {
-        let tags = [
-            "v0.1.0-beta.9",
-            "v0.1.0-beta.10",
-            "v0.1.0-canary.7600",
-            "v0.1.0-canary.7601",
-        ];
-        let offer = |channel, current| offered(channel, current, &tags);
+    fn a_canary_is_offered_the_newest_canary() {
+        let tags = ["v0.1.0-beta.1", "v0.1.0-canary.999", "v0.1.0-canary.7601"];
+        let offer = |current| offered(Channel::Canary, current, &tags);
+        assert_eq!(offer("0.1.0-canary.7000"), Ok("0.1.0-canary.7601".into()));
         assert_eq!(
-            offer(Channel::Beta, "0.1.0-beta.1"),
-            Ok("0.1.0-beta.10".into())
+            offer("0.1.0-canary.7601"),
+            Err(Box::new(UpdateState::UpToDate))
         );
-        assert_eq!(
-            offer(Channel::Canary, "0.1.0-canary.7000"),
-            Ok("0.1.0-canary.7601".into())
-        );
-        for (channel, newest) in [
-            (Channel::Beta, "0.1.0-beta.10"),
-            (Channel::Canary, "0.1.0-canary.7601"),
-        ] {
-            assert_eq!(offer(channel, newest), Err(Box::new(UpdateState::UpToDate)));
-        }
     }
 
     #[test]
-    fn a_beta_moves_on_to_stable_and_then_to_the_next_beta() {
-        let beta = |tags: &[&str]| offered(Channel::Beta, "0.1.0-beta.3", tags);
-        assert_eq!(beta(&["v0.1.0-beta.3", "v0.1.0"]), Ok("0.1.0".into()));
+    fn a_canary_passes_over_stable_to_the_next_canary() {
+        let canary = |tags: &[&str]| offered(Channel::Canary, "0.1.0-canary.7600", tags);
+        assert_eq!(canary(&["v0.1.0"]), Err(Box::new(UpdateState::NoRelease)));
         assert_eq!(
-            beta(&["v0.1.0", "v0.2.0-beta.1"]),
-            Ok("0.2.0-beta.1".into())
-        );
-        assert_eq!(
-            offered(Channel::Canary, "0.1.0-canary.7600", &["v0.1.0"]),
-            Err(Box::new(UpdateState::NoRelease))
+            canary(&["v0.1.0", "v0.2.0-canary.7700"]),
+            Ok("0.2.0-canary.7700".into())
         );
     }
 
@@ -178,27 +159,25 @@ mod tests {
     fn a_tag_whose_release_is_gone_is_passed_over() {
         assert_eq!(
             offered(
-                Channel::Beta,
-                "0.1.0-beta.1",
-                &["v0.3.0-beta.8", "v0.3.0-beta.9"]
+                Channel::Canary,
+                "0.1.0-canary.1",
+                &["v0.3.0-canary.8", "v0.3.0-canary.9"]
             ),
-            Ok("0.3.0-beta.8".into())
+            Ok("0.3.0-canary.8".into())
         );
     }
 
     #[test]
     fn a_failed_request_is_a_failed_check() {
-        for channel in [Channel::Beta, Channel::Canary] {
-            for answer in [
-                Ok((403, Vec::new())),
-                Ok((200, b"not json".to_vec())),
-                Err(Fetch::Unreachable),
-            ] {
-                assert!(matches!(
-                    check(channel, "0.1.0", |_| answer.clone()),
-                    UpdateState::Failed(_)
-                ));
-            }
+        for answer in [
+            Ok((403, Vec::new())),
+            Ok((200, b"not json".to_vec())),
+            Err(Fetch::Unreachable),
+        ] {
+            assert!(matches!(
+                check(Channel::Canary, "0.1.0", |_| answer.clone()),
+                UpdateState::Failed(_)
+            ));
         }
     }
 }

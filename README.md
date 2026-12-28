@@ -28,14 +28,14 @@ Oxiplane uses Telegram's [TDLib](https://core.telegram.org/tdlib) for real chats
 
 ## Install
 
-See the [website](https://oxi.rzlamrr.my.id/) for the recommended download when a verified Stable or Beta release is available. The [GitHub releases page](https://github.com/rzlamrr/oxiplane/releases) also lists experimental Canary builds.
+See the [website](https://oxi.rzlamrr.my.id/) for the recommended download: the newest verified Stable release, or the newest Canary until there is one. The [GitHub releases page](https://github.com/rzlamrr/oxiplane/releases) lists both channels.
 
 | Platform | Packages |
 | --- | --- |
 | Windows 10+ (x64) | Installer or ZIP archive |
 | Linux (x86_64 / arm64, glibc 2.35+) | Tarball bundle |
 
-Canary builds are prereleases intended for testing. Read the release notes and checksums before installing; keep backups and an official client. For source builds, see [Build from source](#build-from-source). Do not use Quill packages to install Oxiplane.
+Canary builds are made automatically from the newest changes and update themselves to newer Canaries. They are prereleases intended for testing. `0.1.0-beta.1` is not offered Canaries: install a Canary yourself, or wait for Stable `0.1.0`. Read the release notes and checksums before installing; keep backups and an official client. For source builds, see [Build from source](#build-from-source). Do not use Quill packages to install Oxiplane.
 
 ## What Oxiplane adds
 

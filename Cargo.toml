@@ -340,10 +340,13 @@ lto = "thin"
 codegen-units = 1
 strip = "debuginfo"
 
-# Beta: function names and line numbers for crash reports. Full debug info
-# with LTO is suspected of exhausting GitHub's Linux build machines.
-[profile.release-symbols]
+# Canary, built on pushes to main: optimized like Stable, but compiled in
+# parallel and without LTO across crates, so a build takes minutes less
+# (docs/decisions/compiler-settings.md). Line numbers are for crash reports.
+[profile.canary]
 inherits = "release"
+lto = false
+codegen-units = 16
 debug = "line-tables-only"
 strip = "none"
 

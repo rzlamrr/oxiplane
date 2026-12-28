@@ -7,13 +7,13 @@ Performance roadmap, task P05.
 The Linux `oxi` carried a table of its function names, only read when a crash
 report is written. The release build now links with everything, puts the table
 in `oxi-linux-<arch>-symbols.tar.gz`, and strips it from the shipped files.
-Stable releases get these archives as release files, as Beta already did, and
+Stable releases get these archives as release files, as Canary does, and
 `oxi-windows-x86_64-symbols.zip` with the PDBs. Windows never shipped names, so
 until now a Stable crash report from Windows could not be read at all.
 
 - **The machine code is the same.** The strip runs on the linked file. Local
   `cargo build --release` keeps the names (`strip = "debuginfo"`).
-- **Beta keeps its names** in the Linux executable, and has line numbers in its
+- **Canary keeps its names** in the Linux executable, and has line numbers in its
   archive. Stable's Linux archive has names, and line numbers for the standard
   library only: line tables for everything cost much more build memory.
 - **Windows Stable is built with line tables.** A PDB without them lists only
@@ -36,7 +36,7 @@ python3 scripts/symbolicate-crash.py crash-1766800000.txt oxi-windows-x86_64-sym
 It needs `llvm-symbolizer`, or `addr2line` for Linux reports. The names are
 wrong when the archive is from another version.
 
-Each Beta and Stable package job crashes the packaged app twice
+Each package job crashes the packaged app twice
 (`oxi --test-crash panic|native <dir>`), and fails unless both reports get the
 right function name back. On Linux it also compares build IDs.
 
@@ -44,7 +44,8 @@ right function name back. On Linux it also compares build IDs.
 
 The Linux x86_64 Stable executable is linked with full LTO. Everything else
 keeps the profile in `Cargo.toml`: optimization level 3, thin LTO, one codegen
-unit. Windows, arm64, Canary, Beta and local builds do not change.
+unit. Windows, arm64 and local builds do not change. Canary has its own profile,
+below.
 
 ### What was tried
 

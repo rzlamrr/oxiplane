@@ -60,9 +60,9 @@ class ReleaseGuard(unittest.TestCase):
                 self.api.assert_called_once_with(f"repos/{rv.REPO}/releases?per_page=100")
 
     def test_key_required_for_every_published_release(self):
-        for beta in (True, False):
+        for prerelease in (True, False):
             with self.assertRaisesRegex(SystemExit, "published releases"):
-                self.audit([dict(self.release, prerelease=beta)])
+                self.audit([dict(self.release, prerelease=prerelease)])
 
     def test_strict_commands(self):
         for command in ("file", "check", "pick", "public-key", "legacy"):
@@ -84,17 +84,17 @@ class ReleaseGuard(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "API unavailable"):
             self.audit([])
 
-    def signed_release(self, beta):
+    def signed_release(self, prerelease):
         self.configure(f'Some("{self.key}")')
-        return dict(self.release, prerelease=beta, assets=[
+        return dict(self.release, prerelease=prerelease, assets=[
             dict(name="SHA256SUMS.txt", digest="sha256:" + "a" * 64),
             dict(name="SHA256SUMS.txt.sig", browser_download_url=URL),
         ])
 
     def test_invalid_signature_including_prerelease(self):
         with patch.object(rv, "fetch", return_value=b"invalid"):
-            for beta in (True, False):
-                self.assertEqual(self.audit([self.signed_release(beta)]), 1)
+            for prerelease in (True, False):
+                self.assertEqual(self.audit([self.signed_release(prerelease)]), 1)
         self.assertEqual(self.api.call_count, 2)
 
     def test_latest_only_for_verified_stable(self):
@@ -114,9 +114,9 @@ class ReleaseGuard(unittest.TestCase):
         self.assertIsNone(rv.pick(b"k", [canary, {**canary, "prerelease": False}]))
 
     def test_order_and_what_counts_as_stable(self):
-        tags = ["v0.1.0-beta.9", "v0.1.0-beta.10", "v0.1.0", "v0.2.0-beta.1"]
+        tags = ["v0.1.0-canary.9", "v0.1.0-canary.10", "v0.1.0", "v0.2.0-canary.11"]
         self.assertEqual(sorted(reversed(tags), key=rv.version_key), tags)
-        for tag in ("v0.1.0-canary.1", "v0.1.0-rc.1", "0.1.0"):
+        for tag in ("v0.1.0-beta.1", "v0.1.0-rc.1", "0.1.0"):
             self.assertIsNone(rv.version_key(tag))
         releases = [dict(tag_name=t, draft=False, prerelease=False) for t in tags]
         self.assertEqual([r["tag_name"] for r in rv.stable(releases)], ["v0.1.0"])

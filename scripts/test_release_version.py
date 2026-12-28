@@ -11,35 +11,29 @@ spec.loader.exec_module(rv)
 class Compute(unittest.TestCase):
     def test_each_channel(self):
         self.assertEqual(rv.compute("canary", "0.1.0", 7600, []), "0.1.0-canary.7600")
-        self.assertEqual(rv.compute("beta", "0.1.0", 7600, []), "0.1.0-beta.1")
-        self.assertEqual(rv.compute("stable", "0.1.0", 7600, ["v0.1.0-beta.4"]), "0.1.0")
-
-    def test_the_beta_number_counts_up_within_its_version(self):
-        tags = ["v0.1.0-beta.9", "v0.1.0-beta.10", "v0.2.0-beta.3", "v0.1.0-canary.99", "v0.0.9", "emoji-sets-v1"]
-        self.assertEqual(rv.compute("beta", "0.1.0", 1, tags), "0.1.0-beta.11")
+        tags = ["v0.1.0-canary.99", "v0.1.0-beta.1", "v0.0.9", "emoji-sets-v1"]
+        self.assertEqual(rv.compute("stable", "0.1.0", 7600, tags), "0.1.0")
 
     def test_a_released_version_needs_a_new_number(self):
-        for channel in ("beta", "stable"):
-            with self.assertRaisesRegex(ValueError, "already released"):
-                rv.compute(channel, "0.1.0", 1, ["v0.1.0"])
+        with self.assertRaisesRegex(ValueError, "already released"):
+            rv.compute("stable", "0.1.0", 1, ["v0.1.0"])
+        # Pushes keep making Canaries until Cargo.toml has the next version.
         self.assertEqual(rv.compute("canary", "0.1.0", 1, ["v0.1.0"]), "0.1.0-canary.1")
 
     def test_cargo_holds_a_plain_version(self):
-        for base in ("0.1.0-beta.1", "0.1", "01.0.0"):
+        for base in ("0.1.0-canary.1", "0.1", "01.0.0"):
             with self.assertRaisesRegex(ValueError, "must be X.Y.Z"):
                 rv.compute("canary", base, 1, [])
 
 
 class Previous(unittest.TestCase):
-    TAGS = ["v0.1.0", "v0.1.0-beta.2", "v0.1.0-beta.10", "v0.1.0-canary.50", "v0.2.0-beta.1", "other"]
+    TAGS = ["v0.1.0", "v0.1.0-beta.1", "v0.1.0-canary.9", "v0.1.0-canary.50", "other"]
 
     def test_changes_start_at_the_last_release_its_users_had(self):
         for version, want in (
             ("0.2.0", "v0.1.0"),
-            ("0.2.0-beta.2", "v0.2.0-beta.1"),
-            ("0.2.0-beta.1", "v0.1.0"),
-            ("0.1.0-beta.10", "v0.1.0-beta.2"),
             ("0.2.0-canary.60", "v0.1.0-canary.50"),
+            ("0.1.0-canary.50", "v0.1.0-canary.9"),
             ("0.1.0", None),
         ):
             self.assertEqual(rv.previous(version, self.TAGS), want, version)

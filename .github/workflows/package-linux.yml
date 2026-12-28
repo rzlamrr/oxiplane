@@ -35,7 +35,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-  BUILD_DIR: target/${{ inputs.profile == 'dev' && 'debug' || inputs.profile }}
+  BUILD_DIR: target/${{ inputs.profile }}
 
 jobs:
   # The call library this package ships (docs/decisions/tgcalls-engine.md).
@@ -103,10 +103,9 @@ jobs:
           CARGO_PROFILE_RELEASE_STRIP: none
           CARGO_PROFILE_RELEASE_LTO: ${{ inputs.profile == 'release' && matrix.arch == 'x86_64' && 'fat' || 'thin' }}
         run: cargo build --profile "$PROFILE" --locked -p oxi-webview
-      # Beta keeps its function names in the executable; Stable has them only
+      # Canary keeps its function names in the executable; Stable has them only
       # in the archive (docs/decisions/compiler-settings.md).
-      - name: split debug symbols from Beta and Stable executables
-        if: inputs.profile != 'dev'
+      - name: split debug symbols from the executables
         env:
           STRIP: ${{ inputs.profile == 'release' && '--strip-all' || '--strip-debug' }}
         run: |
@@ -120,7 +119,6 @@ jobs:
           done
           tar -czf "$RUNNER_TEMP/oxi-linux-${{ matrix.arch }}-symbols.tar.gz" -C "$RUNNER_TEMP/symbols" .
       - uses: actions/upload-artifact@v7
-        if: inputs.profile != 'dev'
         with:
           name: oxi-linux-${{ matrix.arch }}-symbols
           path: ${{ runner.temp }}/oxi-linux-${{ matrix.arch }}-symbols.tar.gz
@@ -305,12 +303,10 @@ jobs:
       # (docs/decisions/package-size-inventory.md). Symbols are listed
       # beside the package, never inside its totals.
       - uses: actions/download-artifact@v8
-        if: inputs.profile != 'dev'
         with:
           name: oxi-linux-${{ matrix.arch }}-symbols
           path: ${{ runner.temp }}/symbols
       - name: a crash report gets its names back
-        if: inputs.profile != 'dev'
         run: |
           bash scripts/check-crash-symbols.sh dist/linux/oxi-linux-${{ matrix.arch }} \
             "$RUNNER_TEMP/symbols/oxi-linux-${{ matrix.arch }}-symbols.tar.gz"
@@ -318,15 +314,14 @@ jobs:
         env:
           PROFILE: ${{ inputs.profile }}
         run: |
-          args=()
-          [ "$PROFILE" != dev ] && args+=(--symbols "$RUNNER_TEMP/symbols/oxi-linux-${{ matrix.arch }}-symbols.tar.gz")
           python3 -I scripts/perf/package_sizes.py --target linux-${{ matrix.arch }} \
             --staging dist/linux/oxi-linux-${{ matrix.arch }} \
             --archive dist/linux/oxi-linux-${{ matrix.arch }}-bundle.tar.gz \
             --out dist/sizes/oxi-linux-${{ matrix.arch }}-sizes.json \
             --markdown dist/sizes/oxi-linux-${{ matrix.arch }}-sizes.md \
             --meta commit="$GITHUB_SHA" --meta profile="$PROFILE" \
-            --meta compressor=tar-gzip-7z9 --meta signed=no "${args[@]}"
+            --meta compressor=tar-gzip-7z9 --meta signed=no \
+            --symbols "$RUNNER_TEMP/symbols/oxi-linux-${{ matrix.arch }}-symbols.tar.gz"
           cat dist/sizes/*.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:

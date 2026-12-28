@@ -146,12 +146,14 @@ To put a comparison in one report with the package sizes, see
 
 ## Find the cause
 
-Use a build with symbols and the same optimization. Do not use its timings as
+Use a build with symbols and the same optimization: `release` with line tables,
+not `canary`, which is optimized less. Do not use its timings as
 the result: confirm an improvement with a run that has no profiler attached.
 
 ```bash
-cargo build --locked --profile release-symbols --features frame-profiler --bin oxi
-B=target/release-symbols/oxi
+export CARGO_PROFILE_RELEASE_DEBUG=line-tables-only CARGO_PROFILE_RELEASE_STRIP=none
+cargo build --locked --release --features frame-profiler --bin oxi
+B=target/release/oxi
 python3 scripts/perf/trace.py --runs 1 --build base=$B --out /tmp/p1 --wrap "perf record -g -o /tmp/perf.data" scroll-text
 python3 scripts/perf/trace.py --runs 1 --build base=$B --out /tmp/p2 --wrap "samply record --save-only -o /tmp/profile.json" scroll-text
 python3 scripts/perf/trace.py --runs 1 --build base=$B --out /tmp/p3 --wrap "heaptrack -o /tmp/heap" --timeout 600 scroll-text
@@ -160,11 +162,12 @@ python3 scripts/perf/trace.py --runs 1 --build base=$B --out /tmp/p3 --wrap "hea
 Windows, in an administrator PowerShell, with the Windows Performance Toolkit:
 
 ```powershell
-cargo build --locked --profile release-symbols --features frame-profiler --bin oxi
+$env:CARGO_PROFILE_RELEASE_DEBUG = "line-tables-only"
+cargo build --locked --release --features frame-profiler --bin oxi
 wpr -start CPU -start GPU -filemode
-python scripts\perf\trace.py --runs 1 --build base=target\release-symbols\oxi.exe --out C:\perf\p1 scroll-text
+python scripts\perf\trace.py --runs 1 --build base=target\release\oxi.exe --out C:\perf\p1 scroll-text
 wpr -stop C:\perf\scroll.etl
-$env:_NT_SYMBOL_PATH = "$PWD\target\release-symbols"
+$env:_NT_SYMBOL_PATH = "$PWD\target\release"
 wpa C:\perf\scroll.etl
 ```
 

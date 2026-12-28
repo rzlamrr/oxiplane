@@ -48,29 +48,19 @@ class Channels(unittest.TestCase):
             return json.loads((assets / "latest.json").read_text(encoding="utf-8")), notes.read_text(encoding="utf-8")
 
     def test_canary_is_named_by_its_version(self):
-        latest, notes = self.build("0.1.0-canary.7600")
+        latest, notes = self.build("0.1.0-canary.7600", self.SYMBOLS)
         self.assertEqual((latest["tag"], latest["channel"]), ("v0.1.0-canary.7600", "canary"))
         self.assertTrue(latest["release_url"].endswith("/tag/v0.1.0-canary.7600"))
-        # The one-line installers fetch the site's release, never a Canary.
+        # The one-line installers fetch the site's release, which may be another.
         self.assertNotIn("linux-web-install.sh", notes)
         self.assertNotIn("Flatpak", notes)
 
-    def test_beta_lists_its_symbols(self):
-        latest, notes = self.build("0.1.0-beta.1", self.SYMBOLS)
-        self.assertEqual((latest["tag"], latest["channel"]), ("v0.1.0-beta.1", "beta"))
-        self.assertEqual([s["asset"] for s in latest["symbols"]], list(self.SYMBOLS))
-        self.assertIn("`*-symbols` archives", notes)
-
-    def test_stable_lists_its_symbols(self):
-        latest, notes = self.build("0.1.0", self.SYMBOLS)
-        self.assertEqual(latest["tag"], "v0.1.0")
-        self.assertEqual([s["asset"] for s in latest["symbols"]], list(self.SYMBOLS))
-        self.assertIn("`*-symbols` archives", notes)
-
-    def test_canary_has_no_symbols(self):
-        latest, notes = self.build("0.1.0-canary.7600")
-        self.assertEqual(latest["symbols"], [])
-        self.assertNotIn("`*-symbols` archives", notes)
+    def test_every_channel_lists_its_symbols(self):
+        for version, channel in (("0.1.0-canary.7600", "canary"), ("0.1.0", "stable")):
+            latest, notes = self.build(version, self.SYMBOLS)
+            self.assertEqual((latest["tag"], latest["channel"]), (f"v{version}", channel))
+            self.assertEqual([s["asset"] for s in latest["symbols"]], list(self.SYMBOLS))
+            self.assertIn("`*-symbols` archives", notes)
 
     def test_only_a_credential_free_build_explains_credentials(self):
         heading = "\n\n## Telegram API credentials\n\n**This is a credential-free build.**"
