@@ -128,7 +128,7 @@ impl OxiApp {
                         && c.is_forum_chat()
                         && session.is_some_and(|s| s.chat_can_manage_topics(c.id)),
                     has_discussion: discussion.is_some(),
-                    has_channel: session.is_some_and(|s| s.discussed_channel_id(c.id).is_some()),
+                    has_channel: session.is_some_and(|s| s.linked_channel_id(c.id).is_some()),
                     can_go_to_beginning: session.is_some_and(|s| s.can_jump_to_beginning(c.id)),
                     has_kept_messages: session.is_some_and(|s| !s.kept_messages(c.id).is_empty()),
                     own_messages: session
@@ -402,3 +402,8 @@ fn entry_label(
         }
     }
 }
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+#[path = "linked_channel_tests.rs"]
+mod tests;

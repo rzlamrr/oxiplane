@@ -88,7 +88,7 @@ impl OxiApp {
     ) {
         if let Some(channel) = self
             .session()
-            .and_then(|session| session.discussed_channel_id(chat_id))
+            .and_then(|session| session.linked_channel_id(chat_id))
         {
             self.select_listed_chat(ChatId(channel), window, cx);
         }

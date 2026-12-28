@@ -402,6 +402,19 @@ mod tests {
     }
 
     #[test]
+    fn a_discussion_group_offers_its_channel() {
+        let kind = supergroup(false);
+        let mut f = facts(&kind);
+        assert!(!header_entries(&f).contains(&E::OpenChannel));
+        f.has_channel = true;
+        f.exportable = true;
+        let entries = header_entries(&f);
+        let channel = entries.iter().position(|e| *e == E::OpenChannel);
+        let export = entries.iter().position(|e| *e == E::Export);
+        assert!(channel.is_some() && channel < export, "{entries:?}");
+    }
+
+    #[test]
     fn order_follows_tdesktop() {
         let kind = supergroup(false);
         let mut f = facts(&kind);
