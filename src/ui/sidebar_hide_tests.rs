@@ -168,9 +168,7 @@ fn a_click_in_the_margin_around_the_drawers_card_closes_it(cx: &mut TestAppConte
     let (app, mut vcx) = open(cx, 800.);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
-        app.set_appearance(cx, |a| {
-            a.layout = oxi::layout_style::LayoutStyle::Floating
-        });
+        app.set_appearance(cx, |a| a.layout = oxi::layout_style::LayoutStyle::Floating);
     });
     frames(vcx);
     assert!(app.read_with(vcx, |app, _| app.shell_layout().drawer()));

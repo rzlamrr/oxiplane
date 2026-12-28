@@ -256,6 +256,7 @@ impl OxiApp {
                         .px_2()
                         .child(
                             div()
+                                .min_w_0()
                                 .text_sm()
                                 .child(tr(keys::Q_PREFS_SUGGEST_FREQUENT_CONTACTS)),
                         )

@@ -306,7 +306,7 @@ impl Session {
     }
 
     /// The album of the chat's last message, when that message is loaded.
-    fn last_album(&self, chat_id: ChatId) -> Option<i64> {
+    fn last_album_id(&self, chat_id: ChatId) -> Option<i64> {
         let last = self.chats.get(&chat_id.0)?.last_message()?;
         let list = &self.histories.get(&chat_id.0)?.messages;
         Some(list.get(&last.id.0)?.media_album_id).filter(|album| *album != 0)
@@ -316,7 +316,7 @@ impl Session {
     /// other items can decide about the last message. `album` names the one
     /// that changed, when that is known.
     pub(crate) fn album_items_changed(&mut self, chat_id: ChatId, album: Option<i64>) {
-        let Some(last) = self.last_album(chat_id) else {
+        let Some(last) = self.last_album_id(chat_id) else {
             return;
         };
         if album.is_none_or(|album| album == last) {

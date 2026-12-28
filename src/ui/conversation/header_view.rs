@@ -6,12 +6,14 @@
 use super::super::pressable::PressableDiv;
 use super::super::wide_button::{HEADER_CELL, WideButton};
 use super::*;
-use oxi::style::BarButton;
+use oxi::style::{BarButton, Shown};
 
 /// What the header's identity block shows.
 pub(super) struct HeaderIdentity {
     /// A button stands before the block.
     pub(super) follows_button: bool,
+    /// The chat's picture before its title (`header.narrow_photo`).
+    pub(super) photo: Option<AnyElement>,
     pub(super) title: String,
     pub(super) verify_icon: Option<PathBuf>,
     pub(super) badges: Vec<oxi::peer_badge::TitleBadge>,
@@ -81,6 +83,7 @@ impl OxiApp {
     ) -> AnyElement {
         let HeaderIdentity {
             follows_button,
+            photo,
             title,
             verify_icon,
             badges,
@@ -127,7 +130,13 @@ impl OxiApp {
                     ),
                     _ => None,
                 };
-                super::super::chat_row::title_badge_element(badge, emoji, None, cx)
+                super::super::chat_row::title_badge_element(
+                    badge,
+                    emoji,
+                    None,
+                    crate::ui::status_emoji::STATUS_SIZE,
+                    cx,
+                )
             }));
         div()
             .id("conversation-identity")
@@ -147,6 +156,7 @@ impl OxiApp {
                 self.shape().header_side_padding
             }))
             .pr_2()
+            .children(photo)
             .child(
                 div()
                     .flex()
@@ -172,6 +182,39 @@ impl OxiApp {
             })
             .test_support()
             .into_any_element()
+    }
+
+    /// The picture of `chat_id` for a header with no list beside it, where
+    /// the style shows it. A bar of any height has room for it: it holds a
+    /// button as high.
+    pub(super) fn header_photo(&self, chat_id: ChatId, title: &str) -> Option<AnyElement> {
+        if self.shape().header_narrow_photo == Shown::Hidden
+            || self.windows.scope.is_some()
+            || !self.shell_layout().chat_back()
+        {
+            return None;
+        }
+        let session = self.session()?;
+        let photo = if session.is_saved_messages(chat_id) {
+            super::super::chat_row::saved_messages_avatar(HEADER_PHOTO)
+        } else {
+            let path = session
+                .chat_photo_path(chat_id)
+                .and_then(|path| sandboxed_display_path(path, &self.history.shared.media_roots));
+            super::super::chat_row::shaped_chat_avatar(
+                title,
+                path.as_deref(),
+                HEADER_PHOTO,
+                self.chat_photo_shape(chat_id),
+            )
+        };
+        Some(
+            div()
+                .debug_selector(|| "header-photo".into())
+                .flex_none()
+                .child(photo)
+                .into_any_element(),
+        )
     }
 
     /// The buttons at the header's end: View in Chat, call, search, an
@@ -240,6 +283,9 @@ impl OxiApp {
 /// The height of a status line added under a title that had none: short
 /// enough for both to fit the compact header.
 const ADDED_LINE: f32 = 16.;
+
+/// The chat's picture in the header.
+const HEADER_PHOTO: f32 = 32.;
 
 /// The connection in the status line's place: a spinner and the state
 /// (tdesktop `TopBarWidget::paintConnectingState`).

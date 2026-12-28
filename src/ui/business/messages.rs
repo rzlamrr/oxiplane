@@ -174,7 +174,7 @@ impl OxiApp {
             .justify_between()
             .gap_3()
             .py_1()
-            .child(div().text_sm().child(label))
+            .child(div().min_w_0().text_sm().child(label))
             .child(
                 Switch::new(id)
                     .checked(on)

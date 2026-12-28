@@ -44,7 +44,7 @@ fn say(app: &Entity<OxiApp>, vcx: &mut VisualTestContext, id: u64, ours: bool, t
 }
 
 /// A message with this content, given as TDLib writes it.
-pub(super) fn send(
+pub(in crate::ui) fn send(
     app: &Entity<OxiApp>,
     vcx: &mut VisualTestContext,
     id: u64,
@@ -69,7 +69,10 @@ fn apply(app: &mut OxiApp, json: &str) {
     session.apply(owned);
 }
 
-pub(super) fn open(cx: &mut TestAppContext, height: f32) -> (Entity<OxiApp>, VisualTestContext) {
+pub(in crate::ui) fn open(
+    cx: &mut TestAppContext,
+    height: f32,
+) -> (Entity<OxiApp>, VisualTestContext) {
     let (app, mut vcx) = open_demo(cx, "ready-reactions", height);
     app.update(&mut vcx, |app, cx| {
         app.close_message_menu();

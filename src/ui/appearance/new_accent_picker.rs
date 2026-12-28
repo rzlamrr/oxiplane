@@ -332,6 +332,7 @@ impl OxiApp {
             .gap_2()
             .child(
                 div()
+                    .min_w_0()
                     .flex()
                     .flex_col()
                     .child(div().text_sm().child(title.to_string()))

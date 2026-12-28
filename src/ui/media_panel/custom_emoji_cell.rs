@@ -631,7 +631,7 @@ impl OxiApp {
             .test_support()
             .occlude()
             .a11y_tag(oxi::agent::ui_driver::redact::REGION_CHAT)
-            .w(px(PANEL_WIDTH))
+            .w(px(self.media_panel_width()))
             .h(px(PANEL_HEIGHT))
             .flex()
             .flex_col()

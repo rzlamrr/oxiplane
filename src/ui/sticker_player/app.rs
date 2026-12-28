@@ -651,7 +651,7 @@ impl OxiApp {
         (emoji, icon)
     }
 
-    fn sidebar_emoji_images(
+    pub(in crate::ui) fn sidebar_emoji_images(
         &self,
         entities: &[oxi::text::TextEntity],
         cx: &mut Context<OxiApp>,

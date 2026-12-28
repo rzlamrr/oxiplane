@@ -330,6 +330,10 @@ impl OxiApp {
                     cx.notify();
                 }
             );
+            let look = self.menu_look();
+            if look.sizes.line_under_new_window {
+                rows.push(crate::ui::message_menu_ui::menu_separator(look, 5));
+            }
         }
         // tdesktop `Filler::addHidePromotion`: announcements only.
         if hideable {

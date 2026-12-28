@@ -520,9 +520,7 @@ mod tests {
                         })),
                 )
                 .when(self.probe.open, |root| {
-                    let look = oxi::style::classic(oxi::density::Density::Standard)
-                        .at
-                        .look;
+                    let look = oxi::style::classic(oxi::density::Density::Standard).at.look;
                     root.child(DismissLayer::menu("layer", dismiss).anchored_stack(
                         point(px(100.), px(100.)),
                         surfaces,

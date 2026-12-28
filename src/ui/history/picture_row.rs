@@ -3,12 +3,15 @@
 //! inline player, which decodes for the picture's frame, both ask here.
 #![deny(clippy::indexing_slicing)]
 
-use super::bubble_width::{self, TimeWidth};
+use super::around_picture;
+use super::bubble_width::{self, BubbleRoom, TimeWidth};
 use crate::ui::history_row::RowChrome;
+use crate::ui::message_media::single_media_frame;
 use crate::ui::message_text::caption_above_media;
-use crate::ui::synthetic::BubbleLook;
-use gpui_kit::App;
+use crate::ui::synthetic::{BubbleLook, MEDIA_PILL_CHROME};
+use gpui_kit::{App, Pixels, px};
 use oxi::state::{HistoryMessage, Session};
+use oxi::style::{BubbleSizes, ReactionPlace, TimePlace};
 use oxi::telegram::envelope::{MessageContent, effective_content};
 
 /// What a row draws beside its content that the message alone does not tell.
@@ -20,8 +23,12 @@ pub(in crate::ui) struct RowParts {
     pub(in crate::ui) sender_name: bool,
     /// The comments / replies bar.
     pub(in crate::ui) comments_bar: bool,
-    /// The row of reactions.
-    pub(in crate::ui) reactions: bool,
+    /// Whether the row of reactions shows at all.
+    pub(in crate::ui) reaction_row: bool,
+    /// Where the reactions of a picture stand ([`Self::placed`]).
+    pub(in crate::ui) reactions: ReactionPlace,
+    /// Where the time of a picture or sticker without a bubble stands.
+    pub(in crate::ui) time: TimePlace,
 }
 
 impl RowParts {
@@ -39,14 +46,107 @@ impl RowParts {
                 }),
             sender_name: chrome.sender.is_some(),
             comments_bar: super::row_parts::reply_bar_kind(message, session).is_some(),
-            reactions: super::reaction_chip_row::shows_reaction_row(message, session),
+            reaction_row: super::reaction_chip_row::shows_reaction_row(message, session),
+            ..Self::default()
         }
+    }
+
+    /// The same with what the style moves around the picture, as far as this
+    /// picture has room for it.
+    pub(in crate::ui) fn placed(
+        self,
+        cx: &App,
+        message: &HistoryMessage,
+        look: &BubbleLook,
+        room: BubbleRoom,
+        time: TimeWidth,
+        now_ms: u64,
+    ) -> Self {
+        let sizes = &look.sizes;
+        let mut parts = self;
+        if !around_picture::moved(sizes) {
+            return parts;
+        }
+        let least = match message.content {
+            MessageContent::Sticker(_) => Some(oxi::bubble_layout::MAX_STICKER_SIZE),
+            MessageContent::VideoNote(_) => Some(oxi::bubble_layout::MAX_VIDEO_MESSAGE_SIZE),
+            _ if parts.bubbleless(message, look.plain, now_ms)
+                && parts.time_on_picture(message, look.plain, now_ms) =>
+            {
+                Some(around_picture::LEAST_BESIDE)
+            }
+            _ => None,
+        };
+        let widest = room.media(!self.header);
+        if least.is_some_and(|least| around_picture::beside(time, sizes, widest, least).is_some())
+            && message.date > 0
+        {
+            parts.time = TimePlace::Beside;
+        }
+        if sizes.media_reactions == ReactionPlace::OnPicture
+            && leads(message)
+            && !matches!(message.content, MessageContent::Widget(_))
+            && parts.reaction_row
+        {
+            parts.reactions = ReactionPlace::OnPicture;
+            let caption = parts.caption_width(cx, message, look, time, now_ms);
+            let shown = effective_content(&message.content, message.ephemeral.as_ref());
+            let widest = parts.media_max(room, time, sizes);
+            let on = parts.time_taken(message, look, time, now_ms);
+            let count = message.reaction_chips().len() + 1;
+            let fits = single_media_frame(shown, caption, widest)
+                .is_some_and(|frame| around_picture::reactions_fit(count, frame, on));
+            if !fits {
+                parts.reactions = ReactionPlace::Under;
+            }
+        }
+        parts
+    }
+
+    /// The widest the row's picture is drawn: what its bubble leaves it, less
+    /// a time beside it.
+    pub(in crate::ui) fn media_max(
+        self,
+        room: BubbleRoom,
+        time: TimeWidth,
+        sizes: &BubbleSizes,
+    ) -> i32 {
+        let widest = room.media(!self.header);
+        widest - self.beside(time, sizes, widest)
+    }
+
+    /// What the time takes beside the picture; 0 where it stands on it.
+    pub(in crate::ui) fn beside(self, time: TimeWidth, sizes: &BubbleSizes, widest: i32) -> i32 {
+        match self.time {
+            TimePlace::OnPicture => 0,
+            TimePlace::Beside => around_picture::beside(time, sizes, widest, 0).unwrap_or(0),
+        }
+    }
+
+    /// What the time's pill takes of the picture's width.
+    pub(in crate::ui) fn time_taken(
+        self,
+        message: &HistoryMessage,
+        look: &BubbleLook,
+        time: TimeWidth,
+        now_ms: u64,
+    ) -> Pixels {
+        match self.time_on_picture(message, look.plain, now_ms) {
+            true => time.drawn + px(MEDIA_PILL_CHROME),
+            false => px(0.),
+        }
+    }
+
+    /// A row of reactions stands under the content.
+    fn reactions_under(self) -> bool {
+        self.reaction_row && self.reactions == ReactionPlace::Under
     }
 
     /// Nothing is drawn after the text or the caption, so the time can share
     /// its last line. Views and a signature take a line of their own.
     pub(in crate::ui) fn nothing_after(self, message: &HistoryMessage, now_ms: u64) -> bool {
-        let tail = bubble_width::caption_tail(message, self.reactions, self.comments_bar, now_ms);
+        let tail =
+            bubble_width::caption_tail(message, self.reactions_under(), self.comments_bar, now_ms);
         !tail.rows_after
             && !tail.footer_own_line
             && message.extras.fact_check.is_none()
@@ -90,11 +190,12 @@ impl RowParts {
             return !self.header
                 && crate::ui::widget_bubble::time_over_widget(
                     message,
-                    self.reactions,
+                    self.reactions_under(),
                     self.comments_bar,
                 );
         }
         !self.header
+            && self.time == TimePlace::OnPicture
             && leads(message)
             && message.date > 0
             && (!has_caption(message) || caption_above_media(&message.content))
@@ -112,7 +213,8 @@ impl RowParts {
         time: TimeWidth,
         now_ms: u64,
     ) -> i32 {
-        let tail = bubble_width::caption_tail(message, self.reactions, self.comments_bar, now_ms);
+        let tail =
+            bubble_width::caption_tail(message, self.reactions_under(), self.comments_bar, now_ms);
         let room = bubble_width::caption_ends_bubble(tail).then_some(time.room);
         let caption = bubble_width::caption_width(cx, &message.content, look, room);
         if self.time_on_picture(message, look.plain, now_ms) {

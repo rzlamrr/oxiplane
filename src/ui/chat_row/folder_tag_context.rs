@@ -181,6 +181,11 @@ impl OxiApp {
                     let now = oxi::clock::Instant::now();
                     (view.offset(chat.id.0, now), view.lift(chat.id.0, now))
                 });
+                let shape = self.shape();
+                let album = match shape.chat_row_album {
+                    oxi::style::AlbumLine::One => None,
+                    oxi::style::AlbumLine::Three => self.session().and_then(|s| s.last_album(chat)),
+                };
                 let row = session_chat_row(
                     ChatRowInput {
                         corners: self.list_row_corners(cx),
@@ -206,7 +211,7 @@ impl OxiApp {
                             }),
                             self.appearance.chat_list_media_icons,
                             self.appearance.chat_list_rich_preview,
-                            self.shape(),
+                            shape,
                         ),
                         height,
                         saved,
@@ -214,7 +219,11 @@ impl OxiApp {
                         is_bot,
                         muted: !saved && self.session().is_some_and(|s| s.effective_muted(chat)),
                         preview_sender: self.session().and_then(|s| s.chat_preview_sender(chat)),
-                        preview_emoji: self.preview_emoji_images(chat, cx),
+                        preview_emoji: match album.as_ref().and_then(|a| a.caption.as_ref()) {
+                            Some((_, style)) => self.sidebar_emoji_images(&style.entities, cx),
+                            None => self.preview_emoji_images(chat, cx),
+                        },
+                        album,
                         kind_icon: match chat.kind {
                             ChatKind::BasicGroup { .. }
                             | ChatKind::Supergroup {

@@ -42,7 +42,8 @@ pub struct Token<T: 'static> {
     pub old_names: &'static [&'static str],
     pub kind: Kind,
     pub help: &'static [&'static str],
-    /// The Oxiplane version that first knew it.
+    /// The Oxiplane version that first knew it, or `after` the last one that did
+    /// not.
     pub since: &'static str,
     /// Set for a value that only one base draws.
     pub only: Option<LayoutStyle>,

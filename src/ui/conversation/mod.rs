@@ -276,6 +276,12 @@ impl OxiApp {
         let identity = self.conversation_identity(
             header_view::HeaderIdentity {
                 follows_button: !leading.is_empty(),
+                photo: actions
+                    .filter(|_| thread_header.is_none() && saved_header.is_none())
+                    .and_then(|(chat_id, _, _, _)| {
+                        let chat_id = self.direct_messages_channel().unwrap_or(chat_id);
+                        self.header_photo(chat_id, &title_text)
+                    }),
                 title: title_text,
                 verify_icon,
                 badges,

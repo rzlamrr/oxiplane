@@ -301,7 +301,8 @@ pub(in crate::ui) fn has_inline_keyboard(message: &HistoryMessage) -> bool {
 /// `bottom_bar` says whether a comments / replies bar renders under it.
 pub(in crate::ui) fn caption_tail(
     message: &HistoryMessage,
-    // Whether the row of reactions shows.
+    // Whether a row of reactions shows under it: reactions on the picture
+    // are not under its caption.
     reactions: bool,
     bottom_bar: bool,
     now_ms: u64,
