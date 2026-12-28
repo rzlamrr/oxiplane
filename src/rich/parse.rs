@@ -248,16 +248,16 @@ fn document_image(document: &Value, width: i64, height: i64, caption: String) ->
     let file = document.get("document")?;
     let mut sizes = Vec::new();
     let mut dimensions = (width.max(1), height.max(1));
-    if let Some(thumb) = document.get("thumbnail") {
-        if let Some(file) = thumb.get("file") {
-            dimensions.0 = dimensions
-                .0
-                .max(thumb.get("width").and_then(Value::as_i64).unwrap_or(1));
-            dimensions.1 = dimensions
-                .1
-                .max(thumb.get("height").and_then(Value::as_i64).unwrap_or(1));
-            sizes.push(json!({"type": "m", "width": thumb.get("width"), "height": thumb.get("height"), "photo": file}));
-        }
+    if let Some(thumb) = document.get("thumbnail")
+        && let Some(file) = thumb.get("file")
+    {
+        dimensions.0 = dimensions
+            .0
+            .max(thumb.get("width").and_then(Value::as_i64).unwrap_or(1));
+        dimensions.1 = dimensions
+            .1
+            .max(thumb.get("height").and_then(Value::as_i64).unwrap_or(1));
+        sizes.push(json!({"type": "m", "width": thumb.get("width"), "height": thumb.get("height"), "photo": file}));
     }
     sizes.push(json!({"type": "x", "width": dimensions.0, "height": dimensions.1, "photo": file}));
     let photo = json!({"photo": {"sizes": sizes, "minithumbnail": document.get("minithumbnail")}});
@@ -325,19 +325,19 @@ fn append_block(value: &Value, depth: usize, blocks: &mut Vec<RichBlock>) {
         }
         _ => {
             let block = parse_page_block_at(value, depth);
-            if block_type(value) == "pageBlockParagraph" {
-                if let Some(text) = value.get("text") {
-                    let mut icons = Vec::new();
-                    collect_icons(text, depth + 1, &mut icons);
-                    // An image-only paragraph needs no blank line above it.
-                    if icons.is_empty()
-                        || !matches!(&block, RichBlock::Paragraph { text, buttons, .. } if text.is_empty() && buttons.is_empty())
-                    {
-                        blocks.push(block);
-                    }
-                    blocks.extend(icons);
-                    return;
+            if block_type(value) == "pageBlockParagraph"
+                && let Some(text) = value.get("text")
+            {
+                let mut icons = Vec::new();
+                collect_icons(text, depth + 1, &mut icons);
+                // An image-only paragraph needs no blank line above it.
+                if icons.is_empty()
+                    || !matches!(&block, RichBlock::Paragraph { text, buttons, .. } if text.is_empty() && buttons.is_empty())
+                {
+                    blocks.push(block);
                 }
+                blocks.extend(icons);
+                return;
             }
             blocks.push(block);
         }
