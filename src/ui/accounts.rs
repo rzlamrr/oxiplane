@@ -26,7 +26,7 @@ use oxi::ids::AccountKey;
 use oxi::lang::{keys, tr, tr_with};
 use oxi::settings::{
     AccountRecord, active_account, add_account_to_sign_in, list_accounts, rename_account,
-    safe_app_root, set_active_account,
+    set_active_account,
 };
 use std::cell::Cell;
 use std::rc::Rc;
@@ -423,7 +423,7 @@ impl OxiApp {
             cx.notify();
             return;
         }
-        let Some(root) = safe_app_root() else {
+        let Some(root) = self.accounts_root() else {
             self.fail_accounts_dialog(tr(keys::Q_OPS_ACCOUNTS_ARE_UNAVAILABLE_NO_APP).into());
             cx.notify();
             return;
@@ -639,7 +639,7 @@ impl OxiApp {
                 this.close_accounts(window, cx);
             });
         app.update(cx, |this, cx| {
-            let root = safe_app_root();
+            let root = this.accounts_root();
             let accounts: Vec<AccountRecord> = root
                 .as_ref()
                 .map(|root| list_accounts(root))
