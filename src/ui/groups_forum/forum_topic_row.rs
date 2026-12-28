@@ -13,6 +13,7 @@ use crate::ui::chat_row::{
     tinted_open_row_hover_fill,
 };
 use crate::ui::chatlist_style::chat_list_preview_line_layered;
+use crate::ui::line_room::LineRoom;
 use crate::ui::pressable::PressableDiv;
 use oxi::lang::{keys, tr_with};
 use oxi::state::TopicBadge;
@@ -160,6 +161,7 @@ impl OxiApp {
                                                 .row_text(sizes.name)
                                                 .min_w_0()
                                                 .truncate()
+                                                .line_room(sizes.name.size, sizes.line)
                                                 .child(
                                                     crate::ui::emoji_sprites::one_line(
                                                         &name,

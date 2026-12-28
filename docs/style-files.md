@@ -350,6 +350,40 @@ An album in the chat list shows what Oxiplane has of it: all of it when it came 
 Oxiplane was running or when you have opened the chat, and the last picture alone
 otherwise. Oxiplane asks Telegram for nothing more.
 
+## Font, presses, shadows and movement
+
+```text
+format: 1;
+name: "Lively";
+base: classic;
+
+font.family: "Open Sans";
+press.effect: ripple;
+bubble.shadow: soft;
+bubble.shadow.size: 2;
+bubble.shadow.strength: 0.2;
+menu.opening: pop;
+motion.length: 0.8;
+```
+
+**The font** is for the whole of Oxiplane. Its name stands in quotes. It can be any font on
+your computer, and Open Sans, which Oxiplane brings along. A font you choose yourself, in
+Settings > Appearance, wins over the one in the style. If someone else opens your style and
+does not have the font, Oxiplane uses its usual one and says so in Settings. Letters a font
+does not have come from another font of your computer. Open Sans has Latin, Greek, Cyrillic
+and Hebrew ones; Arabic and Chinese, for example, look as they do now. A style file cannot contain a font.
+
+**A ripple** is a wave that starts where you press and fills the button or the row. It is
+there for buttons, chats, rows of menus and most other things you can press.
+
+**A shadow** under messages is a soft line below each bubble. Messages without a bubble,
+such as stickers, have none.
+
+**Movement.** `menu.opening` says how a menu appears, and `motion.length` how long the
+short movements take that Oxiplane has anyway: 0.5 is half as long as usual, 2 twice as long. If
+your computer asks for less motion, or you turned interface animations off in Settings >
+Battery and Animations, there is no ripple and nothing slides, whatever the style says.
+
 ## Another way: name the file at the start
 
 You can also tell Oxiplane at the start which file to use, wherever the file is. This is
@@ -554,6 +588,9 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | `reply.corner` | A number, 0 to 24, or auto or round | 6 | 6 | Corners of a reply's strip; auto is the theme's, round makes its ends half circles. |
 | `reply.padding` | One number for every side or four (top right bottom left), each 0 to 24 | 4 8 4 10 | 4 8 4 10 | From the edge of a reply's strip to its text; the line at its left counts. |
 | `reply.text.size` | A number, 10 to 18 | 14 | 14 | Size of the name and the text in a reply's strip. |
+| `bubble.shadow` | One of: none, soft | none | none | Under a message bubble: nothing, or a soft line below it. High contrast has none. |
+| `bubble.shadow.size` | A number, 1 to 6 | 2 | 2 | How far that line reaches below the bubble. |
+| `bubble.shadow.strength` | A factor, 0.05 to 0.5 | 0.2 | 0.2 | How dark it is: 0.05 can hardly be seen, 0.5 is strong. |
 | `menu.corner` | A number, 0 to 24, or auto or round | auto | 16 | Corners of the menus of messages, chats and links; auto is the theme's, round is the largest corner a file can write. |
 | `menu.side_padding` | A number, 0 to 16 | 4 | 4 | Space left and right of a menu's rows; at 0 they run from edge to edge. |
 | `menu.vertical_padding` | A number, 0 to 24 | 4 | 4 | Space above the first and below the last row of a menu. |
@@ -563,7 +600,11 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | `menu.row.icon.left` | A number, 4 to 40 | 16 | 16 | From the menu's edge to a row's icon. |
 | `menu.row.text.left` | A number, 24 to 90 | 44 | 44 | From the menu's edge to a row's text. |
 | `menu.divider.gap` | A number, 0 to 16 | 4 | 4 | Space above and below a dividing line. |
+| `menu.opening` | One of: rise, pop, at_once | rise | pop | How the menus of messages, chats and links open, and the lists of choices: rising a little, growing out of their corner, or at once. |
 | `menu.new_window.line` | One of: shown, hidden | hidden | hidden | A line under Open in new window in a chat's menu. |
+| `font.family` | The name of an installed font in quotes | "" | "" | The font of the whole interface, by its name in quotes: one that is installed, or "Open Sans", which Oxiplane brings along. "" is Oxiplane's usual one. A font chosen in Settings wins. |
+| `press.effect` | One of: fill, ripple | fill | fill | What a press on a button, a chat or a row of a menu shows: a fill, or a wave that starts at the pointer. |
+| `motion.length` | A factor, 0.5 to 2 | 1 | 1 | How long short movements take, against the usual: 0.5 is half as long, 2 twice. Menus, bars, buttons that come and go, new messages. |
 | `button.corner` | A number, 0 to 24, or auto or round | auto | auto | Corners of buttons; auto is the theme's, round is half the height. Buttons in the bars around a chat have their own. |
 | `button.height` | A number, 24 to 48 | 32 | 32 | Height of a button with a text, in dialogs and Settings. Small ones keep theirs. |
 | `button.side_padding` | A number, 4 to 20 | 10 | 10 | Space left and right of that text. At the foot of a narrow dialog it is less. |

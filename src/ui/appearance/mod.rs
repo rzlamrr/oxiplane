@@ -202,7 +202,11 @@ impl OxiApp {
             self.preferences.system_accent.color(),
         );
         let scale = self.appearance.interface_scale_pct;
-        let family = super::appearance_power::interface_font(&self.appearance.font_family, cx);
+        let family = super::appearance_power::interface_font(
+            &self.appearance.font_family,
+            self.style().font(),
+            cx,
+        );
         let look = if painted {
             palette.fingerprint()
         } else {

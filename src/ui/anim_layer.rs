@@ -62,7 +62,7 @@ pub(super) use occluder::occluder;
 
 #[path = "anim_layer_mirror.rs"]
 mod mirrors;
-use mirrors::RowCopy;
+use mirrors::{RowCopy, waiting_copies};
 pub(super) use mirrors::{mirror, mirror_above};
 
 #[path = "anim_layer_effects.rs"]
@@ -121,6 +121,24 @@ pub(super) type DrivenPaintFn = Rc<dyn Fn(Bounds<Pixels>, &mut Window, &App)>;
 /// the pointer is on the item.
 pub(super) type BuildFn = Rc<dyn Fn(bool) -> Option<AnyElement>>;
 
+/// What a live tile draws, afresh each frame.
+pub(super) trait TileContent {
+    /// Builds it, told whether the pointer is on the tile.
+    fn build(&self, hovered: bool) -> Option<AnyElement>;
+
+    /// Whether it covers what the row painted there: a clip that has no
+    /// picture yet does not. Asked only where a copy waits for it.
+    fn covers(&self) -> bool {
+        true
+    }
+}
+
+impl<F: Fn(bool) -> Option<AnyElement>> TileContent for F {
+    fn build(&self, hovered: bool) -> Option<AnyElement> {
+        self(hovered)
+    }
+}
+
 /// What a layered item draws.
 #[derive(Clone)]
 pub(super) enum Content {
@@ -134,7 +152,10 @@ pub(super) enum Content {
     /// A live tile (an inline video and the badges over it), rebuilt from
     /// the player's current frame; the row draws the same tile from the
     /// frame it rendered with, underneath.
-    Tile { build: BuildFn, fps: u32 },
+    Tile {
+        content: Rc<dyn TileContent>,
+        fps: u32,
+    },
     /// A copy of something the row paints over layered content (the time
     /// pill on a video), redrawn above it. Static.
     Mirror { build: BuildFn, row: RowCopy },
@@ -156,6 +177,16 @@ impl Content {
             Content::Paint { .. } | Content::Tile { .. } => true,
             Content::DrivenPaint { fps, .. } => fps() > 0,
             Content::Mirror { .. } => false,
+        }
+    }
+
+    /// Whether it covers what the row painted under it, `built` for one that
+    /// had its element made.
+    fn covers(&self, built: bool) -> bool {
+        match self {
+            Content::Tile { content, .. } => built && content.covers(),
+            Content::Mirror { .. } => false,
+            _ => true,
         }
     }
 
@@ -250,6 +281,12 @@ impl Item {
             seq: next_seq(),
             opacity: window.element_opacity(),
         });
+    }
+
+    fn hovered(&self, window: &Window) -> bool {
+        self.hitbox
+            .as_ref()
+            .is_some_and(|hitbox| hitbox.is_hovered(window))
     }
 
     /// The part of it that can show.
@@ -502,15 +539,9 @@ impl Layer {
             .zip(plan)
             .map(|(item, build)| {
                 let element = match &item.content {
-                    Content::Tile { build: element, .. }
-                    | Content::Mirror { build: element, .. }
-                        if build =>
-                    {
-                        let hovered = item
-                            .hitbox
-                            .as_ref()
-                            .is_some_and(|hitbox| hitbox.is_hovered(window));
-                        element(hovered)
+                    Content::Tile { content, .. } if build => content.build(item.hovered(window)),
+                    Content::Mirror { build: element, .. } if build => {
+                        element(item.hovered(window))
                     }
                     _ => None,
                 };
@@ -551,11 +582,14 @@ impl Layer {
             .map(|occluders| occluders.clone())
             .unwrap_or_default();
         let painter_opacity = window.element_opacity();
+        let waiting = waiting_copies(&items, &order, |ix| {
+            built.get(ix).is_some_and(Option::is_some)
+        });
         for (ix, _, item_opacity) in order {
             let Some(item) = items.get(ix) else {
                 continue;
             };
-            if item.visible().is_none() {
+            if item.visible().is_none() || waiting.contains(&ix) {
                 continue;
             }
             let opacity = (painter_opacity > 0.).then(|| item_opacity / painter_opacity);
@@ -681,9 +715,18 @@ pub(super) fn hover_tile(
     fps: u32,
     build: impl Fn(bool) -> Option<AnyElement> + 'static,
 ) -> Layered {
+    tile_of(child, fps, build)
+}
+
+/// A [`hover_tile`] of `content`.
+pub(super) fn tile_of(
+    child: impl IntoElement,
+    fps: u32,
+    content: impl TileContent + 'static,
+) -> Layered {
     let mut tile = Layered::new(
         Content::Tile {
-            build: Rc::new(build),
+            content: Rc::new(content),
             fps,
         },
         Some(child.into_any_element()),
@@ -966,7 +1009,7 @@ mod tests {
 
     fn tile() -> Content {
         Content::Tile {
-            build: Rc::new(|_| None),
+            content: Rc::new(|_: bool| None),
             fps: 30,
         }
     }

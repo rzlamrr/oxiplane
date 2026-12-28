@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::ui::chrome::bars::{BarLine, PINNED_INSET_X, bar_button};
+use crate::ui::line_room::LineRoom;
 use crate::ui::status_note::StatusNote;
 use crate::ui::surface_reveal::{self, PinnedShown};
 use crate::ui::wide_button::{HEADER_CELL, WideButton};
@@ -31,8 +32,10 @@ fn pinned_bar_lines_block(title: String, preview: String, sizes: &PinnedSizes) -
         )
         .child(
             div()
+                .debug_selector(|| "pinned-preview".into())
                 .text_size(px(sizes.preview))
                 .truncate()
+                .line_room(sizes.preview, sizes.line_height)
                 .text_color(match sizes.color {
                     PinnedText::Text => text_primary(),
                     PinnedText::Muted => text_muted(),
