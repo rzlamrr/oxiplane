@@ -603,6 +603,7 @@ Commands:
         "  call <tool>   Call any tool: oxi agent call <tool> --json '{…}'
   describe      Every tool, resource and exit code as JSON
   guide         The guide for agents (also the oxi://guide resource)
+  check-style   What Oxiplane says about a style file; needs no running Oxiplane
   install-command
                 Put the oxi command on your PATH (oxi-cli on Windows)
   install-skill Install the Oxiplane skill for Claude Code
@@ -688,6 +689,18 @@ again is safe; it reports where the command already is.
 An existing oxi that is not a link to Oxiplane is left alone. --print prints
 the command that does the same, to run yourself. The same button is in
 Oxiplane: Settings > Agent access > Terminal command.
+"
+        }
+        "check-style" => {
+            "oxi agent check-style <file> [--json]
+
+Reads one .oxi-style file as Oxiplane does and prints the notes Settings would
+show, with line numbers. It opens no window and touches no account and no
+settings, and works when Oxiplane is not running and Agent access is off. It
+ends with 0 when Oxiplane can use the file, also with notes, and with 8 when it
+cannot. Whether a font is on the computer shows only in Settings.
+
+How to write one: docs/style-files.md in Oxiplane's repository.
 "
         }
         "install-skill" => {

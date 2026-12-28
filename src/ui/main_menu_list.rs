@@ -360,7 +360,7 @@ impl OxiApp {
                     .pb_1()
                     .child(crate::ui::chrome::list_parts::search_input(
                         Input::new(&self.main_menu.filter)
-                            .prefix(IconName::Search)
+                            .prefix(Icon::new(IconName::Search))
                             .cleanable(true)
                             .with_size(self.control_size())
                             // Always focused while the menu shows: the caret says so.
