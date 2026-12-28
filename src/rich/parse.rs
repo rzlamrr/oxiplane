@@ -220,12 +220,141 @@ impl JoinedLines {
     }
 }
 
-fn join_blocks(blocks: &Value) -> JoinedLines {
+fn join_blocks(blocks: Vec<RichBlock>) -> JoinedLines {
     let mut lines = JoinedLines::default();
-    for block in blocks.as_array().into_iter().flatten() {
-        lines.push_block(parse_page_block(block));
+    for block in blocks {
+        lines.push_block(block);
     }
     lines
+}
+
+fn children(value: &Value, depth: usize) -> Vec<RichBlock> {
+    let mut blocks = Vec::new();
+    for block in value
+        .get("blocks")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        append_block(block, depth + 1, &mut blocks);
+    }
+    blocks
+}
+
+/// A document-backed image (including `richTextIcon`) has one real file.
+/// Represent it as a single-size photo so the same guarded image renderer
+/// and download pipeline can display it.
+fn document_image(document: &Value, width: i64, height: i64, caption: String) -> Option<RichBlock> {
+    let file = document.get("document")?;
+    let mut sizes = Vec::new();
+    let mut dimensions = (width.max(1), height.max(1));
+    if let Some(thumb) = document.get("thumbnail") {
+        if let Some(file) = thumb.get("file") {
+            dimensions.0 = dimensions
+                .0
+                .max(thumb.get("width").and_then(Value::as_i64).unwrap_or(1));
+            dimensions.1 = dimensions
+                .1
+                .max(thumb.get("height").and_then(Value::as_i64).unwrap_or(1));
+            sizes.push(json!({"type": "m", "width": thumb.get("width"), "height": thumb.get("height"), "photo": file}));
+        }
+    }
+    sizes.push(json!({"type": "x", "width": dimensions.0, "height": dimensions.1, "photo": file}));
+    let photo = json!({"photo": {"sizes": sizes, "minithumbnail": document.get("minithumbnail")}});
+    let (content, files) = crate::telegram::envelope::parse_message_photo(&photo);
+    let crate::telegram::envelope::MessageContent::Photo(content) = content else {
+        return None;
+    };
+    (!files.is_empty()).then(|| RichBlock::Photo {
+        caption,
+        media: Some(Box::new(RichMedia { content, files })),
+        local_path: None,
+    })
+}
+
+/// Icons are document-backed images; plain-text flattening cannot carry them.
+/// Keep them adjacent to their containing paragraph in the block reader.
+fn collect_icons(value: &Value, depth: usize, blocks: &mut Vec<RichBlock>) {
+    if depth >= 64 {
+        return;
+    }
+    if block_type(value) == "richTextIcon" {
+        if let Some(block) = value.get("document").and_then(|document| {
+            document_image(
+                document,
+                value.get("width").and_then(Value::as_i64).unwrap_or(320),
+                value.get("height").and_then(Value::as_i64).unwrap_or(240),
+                String::new(),
+            )
+        }) {
+            blocks.push(block);
+        }
+        return;
+    }
+    if let Some(text) = value.get("text") {
+        collect_icons(text, depth + 1, blocks);
+    }
+    for text in value
+        .get("texts")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        collect_icons(text, depth + 1, blocks);
+    }
+}
+
+/// Keep a slideshow's children in reading order until its player exists.
+fn append_block(value: &Value, depth: usize, blocks: &mut Vec<RichBlock>) {
+    if depth >= 64 {
+        return;
+    }
+    match block_type(value) {
+        "pageBlockSlideshow" => {
+            blocks.extend(children(value, depth));
+            if let Some(text) = value.get("caption").and_then(|c| c.get("text")) {
+                let (text, entities, buttons) = rich_text_to_parts(text);
+                if !text.is_empty() {
+                    blocks.push(RichBlock::Paragraph {
+                        text,
+                        entities,
+                        buttons,
+                    });
+                }
+            }
+        }
+        _ => {
+            let block = parse_page_block_at(value, depth);
+            if block_type(value) == "pageBlockParagraph" {
+                if let Some(text) = value.get("text") {
+                    let mut icons = Vec::new();
+                    collect_icons(text, depth + 1, &mut icons);
+                    // An image-only paragraph needs no blank line above it.
+                    if icons.is_empty()
+                        || !matches!(&block, RichBlock::Paragraph { text, buttons, .. } if text.is_empty() && buttons.is_empty())
+                    {
+                        blocks.push(block);
+                    }
+                    blocks.extend(icons);
+                    return;
+                }
+            }
+            blocks.push(block);
+        }
+    }
+}
+
+/// Keep the old text-only editor representation for simple paragraphs;
+/// anything else needs the original block order in the reader.
+fn structured_body(blocks: Vec<RichBlock>) -> (JoinedLines, Vec<RichBlock>) {
+    if blocks
+        .iter()
+        .all(|block| matches!(block, RichBlock::Paragraph { buttons, .. } if buttons.is_empty()))
+    {
+        (join_blocks(blocks), Vec::new())
+    } else {
+        (JoinedLines::default(), blocks)
+    }
 }
 
 /// The part of `entities` inside `range`, relative to its start.
@@ -269,26 +398,42 @@ fn quoted(lines: JoinedLines) -> RichBlock {
 /// An expandable quote: its first line is the header, the rest the body.
 /// `pageBlockExpandableBlockQuote`: since TDLib 1.8.71 it holds `blocks`
 /// like `pageBlockBlockQuote`; its first line stays the header.
-fn expandable_quote(value: &Value) -> RichBlock {
-    let JoinedLines { text, entities, .. } =
-        join_blocks(value.get("blocks").unwrap_or(&Value::Null));
-    let (header, body, body_at) = match text.split_once('\n') {
-        Some((header, body)) => (header, body, header.len() + 1),
-        None => (text.as_str(), "", text.len()),
-    };
-    let header_entities = entities_within(&entities, 0..header.len());
-    let body_entities = entities_within(&entities, body_at..text.len());
+fn expandable_quote(value: &Value, depth: usize) -> RichBlock {
+    let mut blocks = children(value, depth);
+    let mut header = String::new();
+    let mut header_entities = Vec::new();
+    if let Some(RichBlock::Paragraph {
+        text,
+        entities,
+        buttons,
+    }) = blocks.first_mut()
+    {
+        let (first, rest) = text.split_once('\n').unwrap_or((text.as_str(), ""));
+        header = first.to_owned();
+        header_entities = entities_within(entities, 0..first.len());
+        *entities = entities_within(entities, first.len().saturating_add(1)..text.len());
+        *text = rest.to_owned();
+        if text.is_empty() && buttons.is_empty() {
+            blocks.remove(0);
+        }
+    }
+    let (body, body_blocks) = structured_body(blocks);
     RichBlock::Collapsible {
-        header: if header.is_empty() { "Quote" } else { header }.to_string(),
+        header: if header.is_empty() {
+            "Quote".into()
+        } else {
+            header
+        },
         header_entities,
-        body: body.to_string(),
-        body_entities,
+        body: body.text,
+        body_entities: body.entities,
+        body_blocks,
         open: false,
     }
 }
 
-fn list_item(item: &Value) -> RichListItem {
-    let lines = join_blocks(item.get("blocks").unwrap_or(&Value::Null));
+fn list_item(item: &Value, depth: usize) -> RichListItem {
+    let lines = join_blocks(children(item, depth));
     RichListItem {
         label: field_str(item, "label"),
         text: lines.text,
@@ -307,6 +452,15 @@ fn list_item(item: &Value) -> RichListItem {
 
 /// Parse one incoming `pageBlock*` object.
 pub fn parse_page_block(value: &Value) -> RichBlock {
+    parse_page_block_at(value, 0)
+}
+
+fn parse_page_block_at(value: &Value, depth: usize) -> RichBlock {
+    if depth >= 64 {
+        return RichBlock::Unsupported {
+            type_name: block_type(value).into(),
+        };
+    }
     match block_type(value) {
         "pageBlockTitle" => heading(1, value, "title"),
         "pageBlockSubtitle" => heading(2, value, "subtitle"),
@@ -365,21 +519,26 @@ pub fn parse_page_block(value: &Value) -> RichBlock {
             RichBlock::List {
                 // Schema `pageBlockListItem`: `type` is empty for unordered lists.
                 ordered: items.iter().any(|item| !field_str(item, "type").is_empty()),
-                items: items.iter().map(list_item).collect(),
+                items: items.iter().map(|item| list_item(item, depth)).collect(),
             }
         }
-        "pageBlockBlockQuote" => quoted(join_blocks(value.get("blocks").unwrap_or(&Value::Null))),
-        "pageBlockExpandableBlockQuote" => expandable_quote(value),
+        "pageBlockBlockQuote" => quoted(join_blocks(children(value, depth))),
+        "pageBlockExpandableBlockQuote" => expandable_quote(value, depth),
+        "pageBlockCollage" => RichBlock::Collage {
+            blocks: children(value, depth),
+            caption: block_caption(value),
+        },
         "pageBlockPullQuote" => paragraph(value),
         "pageBlockDetails" => {
             let (header, header_entities, _) =
                 rich_text_to_parts(value.get("header").unwrap_or(&Value::Null));
-            let body = join_blocks(value.get("blocks").unwrap_or(&Value::Null));
+            let (body, body_blocks) = structured_body(children(value, depth));
             RichBlock::Collapsible {
                 header,
                 header_entities,
                 body: body.text,
                 body_entities: body.entities,
+                body_blocks,
                 open: value
                     .get("is_open")
                     .and_then(Value::as_bool)
@@ -388,6 +547,18 @@ pub fn parse_page_block(value: &Value) -> RichBlock {
         }
         "pageBlockDocument" => {
             let document = value.get("document").unwrap_or(&Value::Null);
+            if document
+                .get("mime_type")
+                .and_then(Value::as_str)
+                .is_some_and(|mime| mime.starts_with("image/"))
+            {
+                let thumb = document.get("thumbnail").unwrap_or(&Value::Null);
+                let width = thumb.get("width").and_then(Value::as_i64).unwrap_or(320);
+                let height = thumb.get("height").and_then(Value::as_i64).unwrap_or(240);
+                if let Some(image) = document_image(document, width, height, block_caption(value)) {
+                    return image;
+                }
+            }
             RichBlock::Document {
                 file_name: field_str(document, "file_name"),
                 caption: block_caption(value),
@@ -397,10 +568,32 @@ pub fn parse_page_block(value: &Value) -> RichBlock {
         // Schema :4279 (`pageBlockPhoto`) and :4287 (`pageBlockVideo`).
         "pageBlockPhoto" => RichBlock::Photo {
             caption: block_caption(value),
+            media: {
+                let (content, files) = crate::telegram::envelope::parse_message_photo(value);
+                match content {
+                    crate::telegram::envelope::MessageContent::Photo(content)
+                        if !files.is_empty() =>
+                    {
+                        Some(Box::new(RichMedia { content, files }))
+                    }
+                    _ => None,
+                }
+            },
             local_path: None,
         },
         "pageBlockVideo" => RichBlock::Video {
             caption: block_caption(value),
+            media: {
+                let (content, files) = crate::telegram::envelope::parse_message_video(value);
+                match content {
+                    crate::telegram::envelope::MessageContent::Video(content)
+                        if !files.is_empty() =>
+                    {
+                        Some(Box::new(RichMedia { content, files }))
+                    }
+                    _ => None,
+                }
+            },
             local_path: None,
         },
         "pageBlockButtonRow" => {
@@ -447,11 +640,15 @@ pub fn parse_page_block(value: &Value) -> RichBlock {
 /// Known simplification (DECISIONS.md): `is_rtl` is ignored — Hebrew/Arabic
 /// rich messages render LTR.
 pub fn parse_rich_message(value: &Value) -> (Vec<RichBlock>, bool) {
-    let blocks = value
+    let mut blocks = Vec::new();
+    for block in value
         .get("blocks")
         .and_then(Value::as_array)
-        .map(|blocks| blocks.iter().map(parse_page_block).collect())
-        .unwrap_or_default();
+        .into_iter()
+        .flatten()
+    {
+        append_block(block, 0, &mut blocks);
+    }
     let is_full = value
         .get("is_full")
         .and_then(Value::as_bool)
@@ -592,6 +789,7 @@ mod tests {
             parse_page_block(&photo),
             RichBlock::Photo {
                 caption: "sunset".into(),
+                media: None,
                 local_path: None,
             }
         );
@@ -609,8 +807,97 @@ mod tests {
             parse_page_block(&video),
             RichBlock::Video {
                 caption: "clip".into(),
+                media: None,
                 local_path: None,
             }
+        );
+    }
+
+    #[test]
+    fn collapsible_keeps_collage_and_document_backed_images() {
+        let plain = |text: &str| json!({"@type": "richTextPlain", "text": text});
+        let photo = |id: i32| {
+            json!({"@type": "pageBlockPhoto", "photo": {"sizes": [
+                {"type": "m", "width": 320, "height": 240, "photo": {"id": id}}
+            ]}})
+        };
+        let message = json!({"blocks": [{"@type": "pageBlockDetails", "header": plain("More"),
+        "is_open": false, "blocks": [
+            {"@type": "pageBlockCollage", "blocks": [photo(1), photo(2)]},
+            {"@type": "pageBlockParagraph", "text": {"@type": "richTextIcon", "width": 120,
+                "height": 80, "document": {"document": {"id": 3}}}},
+            {"@type": "pageBlockDocument", "document": {"mime_type": "image/png",
+                "document": {"id": 4}}}
+        ]}]});
+        let (blocks, _) = parse_rich_message(&message);
+        assert!(
+            matches!(blocks.first(), Some(RichBlock::Collapsible { body_blocks, .. }) if matches!(body_blocks.first(), Some(RichBlock::Collage { blocks, .. }) if blocks.len() == 2))
+        );
+        let mut files = Vec::new();
+        let mut thumbs = Vec::new();
+        for block in &blocks {
+            block.collect_files(&mut files);
+            block.collect_thumbs(&mut thumbs);
+        }
+        assert_eq!(
+            files.iter().map(|file| file.id.0).collect::<Vec<_>>(),
+            [1, 2, 3, 4]
+        );
+        assert_eq!(
+            thumbs.iter().map(|id| id.0).collect::<Vec<_>>(),
+            [1, 2, 3, 4]
+        );
+    }
+
+    #[test]
+    fn nested_rich_media_is_preserved_in_reading_order() {
+        let plain = |text: &str| json!({ "@type": "richTextPlain", "text": text });
+        let photo = json!({
+            "@type": "pageBlockPhoto",
+            "photo": { "@type": "photo", "sizes": [{ "@type": "photoSize", "type": "m",
+                "width": 320, "height": 180, "photo": { "@type": "file", "id": 42 } }] },
+            "caption": { "text": plain("Image caption") },
+            "has_spoiler": false,
+        });
+        let details = json!({"@type": "pageBlockExpandableBlockQuote", "blocks": [
+            {"@type": "pageBlockParagraph", "text": plain("Summary\nBefore image")},
+            photo,
+            {"@type": "pageBlockParagraph", "text": plain("After image")},
+        ]});
+        let block = parse_page_block(&details);
+        let RichBlock::Collapsible {
+            header,
+            body_blocks,
+            open,
+            ..
+        } = &block
+        else {
+            panic!("expected disclosure");
+        };
+        assert_eq!(header, "Summary");
+        assert!(!open);
+        assert!(matches!(body_blocks.as_slice(), [
+            RichBlock::Paragraph { text: before, .. },
+            RichBlock::Photo { media: Some(_), .. },
+            RichBlock::Paragraph { text: after, .. },
+        ] if before == "Before image" && after == "After image"));
+        let mut files = Vec::new();
+        block.collect_files(&mut files);
+        assert_eq!(files.iter().map(|file| file.id.0).collect::<Vec<_>>(), [42]);
+        let mut thumbs = Vec::new();
+        block.collect_thumbs(&mut thumbs);
+        assert_eq!(thumbs, [crate::ids::FileId(42)]);
+        assert_eq!(block.block_span(), 4);
+        let (content, files) = crate::telegram::envelope::parse_message_rich_message(&json!({
+            "message": {"blocks": [details], "is_full": true}
+        }));
+        assert_eq!(files.iter().map(|file| file.id.0).collect::<Vec<_>>(), [42]);
+        let crate::telegram::envelope::MessageContent::RichMessage(rich) = content else {
+            panic!("expected rich message");
+        };
+        assert_eq!(
+            rich.copy_text(),
+            "Summary\nBefore image\nImage caption\nAfter image"
         );
     }
 
@@ -646,6 +933,7 @@ mod tests {
                 header_entities: Vec::new(),
                 body: "body".into(),
                 body_entities: Vec::new(),
+                body_blocks: Vec::new(),
                 open: true,
             }
         );

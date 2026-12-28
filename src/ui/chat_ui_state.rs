@@ -159,6 +159,8 @@ pub(crate) struct ChatUi {
     /// `Factcheck::expanded`, held by the view's own message element): each
     /// window has its own, and a chat change starts them collapsed.
     pub(super) fact_check_expanded: std::collections::HashSet<i64>,
+    /// Rich-message disclosure overrides, reset on every chat visit.
+    pub(super) rich_folds: super::message_text::RichFolds,
     /// Where the last jump-down press towards unread messages got to.
     pub(super) unread_seek: super::conversation::unread_jump::UnreadSeek,
     /// The message whose earlier texts the Edit History box shows.

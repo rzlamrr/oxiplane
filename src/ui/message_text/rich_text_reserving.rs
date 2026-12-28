@@ -903,6 +903,7 @@ pub(in crate::ui) fn message_rich_block(
     message_id: MessageId,
     rich: &oxi::telegram::envelope::RichMessageContent,
     revealed: &super::revealed::Revealed,
+    history: Option<&RichRenderContext<'_>>,
     // Whether "Load full message" of this message is out (the button waits).
     loading_full: bool,
     // Settings → Appearance: message font size.
@@ -916,12 +917,14 @@ pub(in crate::ui) fn message_rich_block(
         .flex_col()
         .gap_2();
     let pieces = Cell::new(0);
-    for (index, block) in rich.blocks.iter().enumerate() {
+    let mut index = 0;
+    for block in &rich.blocks {
         if let Some(child) = rich_block_element(
-            &pieces, index, block, msg_key, chat_id, message_id, revealed, font, cx,
+            &pieces, index, block, msg_key, chat_id, message_id, revealed, history, font, cx,
         ) {
             stack = stack.child(child);
         }
+        index += block.block_span();
     }
     if !rich.is_full {
         stack = stack.child(

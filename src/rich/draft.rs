@@ -105,9 +105,13 @@ impl RichDraft {
                 RichBlock::Table { .. }
                 | RichBlock::Photo { .. }
                 | RichBlock::Video { .. }
+                | RichBlock::Collage { .. }
                 | RichBlock::Document { .. }
                 | RichBlock::ButtonRow { .. }
                 | RichBlock::Unsupported { .. } => return None,
+                RichBlock::Collapsible { body_blocks, .. } if !body_blocks.is_empty() => {
+                    return None;
+                }
                 block => summary_lines(block, &mut lines),
             }
         }
@@ -146,9 +150,17 @@ fn summary_lines(block: &RichBlock, lines: &mut Vec<String>) {
                 push(format!("{prefix}{}", item.text));
             }
         }
-        RichBlock::Collapsible { header, body, .. } => {
+        RichBlock::Collapsible {
+            header,
+            body,
+            body_blocks,
+            ..
+        } => {
             push(header.clone());
             push(body.clone());
+            for block in body_blocks {
+                summary_lines(block, lines);
+            }
         }
         RichBlock::Table { rows } => {
             for row in rows {
@@ -170,6 +182,14 @@ fn summary_lines(block: &RichBlock, lines: &mut Vec<String>) {
         }),
         RichBlock::Photo { caption, .. } | RichBlock::Video { caption, .. } => {
             push(caption.clone())
+        }
+        RichBlock::Collage { blocks, caption } => {
+            for block in blocks {
+                summary_lines(block, lines);
+            }
+            if !caption.trim().is_empty() {
+                lines.push(caption.clone());
+            }
         }
         RichBlock::ButtonRow { buttons } => {
             for button in buttons {
@@ -219,12 +239,14 @@ fn editor_block(block: &RichBlock) -> RichBlock {
             header_entities,
             body,
             body_entities,
+            body_blocks,
             open,
         } => RichBlock::Collapsible {
             header: crate::composer::entities_to_markup(header, header_entities),
             header_entities: Vec::new(),
             body: crate::composer::entities_to_markup(body, body_entities),
             body_entities: Vec::new(),
+            body_blocks: body_blocks.iter().map(editor_block).collect(),
             open: *open,
         },
         other => other.clone(),

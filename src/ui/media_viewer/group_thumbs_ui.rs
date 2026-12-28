@@ -125,10 +125,10 @@ impl OxiApp {
 
     /// A click on a thumb: open its item, as the arrows do.
     pub(super) fn open_viewer_group_item(&mut self, index: usize, cx: &mut Context<Self>) {
-        let before = self.viewer_item_key();
+        let before = self.viewer_item_identity();
         self.viewer.state.go_to(index);
         self.viewer_note_activity(cx);
-        if self.viewer_item_key() != before {
+        if self.viewer_item_identity() != before {
             self.reset_viewer_item_state(cx);
         }
         cx.notify();

@@ -46,6 +46,24 @@ fn the_load_is_loading_until_the_answer_and_gone_after_it() {
 }
 
 #[test]
+fn full_rich_answer_registers_nested_media_files() {
+    let (mut driver, extra, _) = asked();
+    let answer = serde_json::json!({
+        "@type": "richMessage", "@extra": extra.to_string(), "is_full": true,
+        "blocks": [{"@type": "pageBlockDetails", "header": {"@type": "richTextPlain", "text": "More"},
+            "is_open": false, "blocks": [{"@type": "pageBlockPhoto", "photo": {"@type": "photo",
+                "sizes": [{"@type": "photoSize", "type": "m", "width": 320, "height": 240,
+                    "photo": {"@type": "file", "id": 9042}}]}}]}]
+    });
+    let seq = AtomicU64::new(1_000);
+    let sink: Arc<dyn DiagnosticSink> = Arc::new(MemorySink::new());
+    driver
+        .ingest(copy_and_parse(&answer.to_string(), &seq, &sink).unwrap())
+        .unwrap();
+    assert!(driver.session.file(crate::ids::FileId(9042)).is_some());
+}
+
+#[test]
 fn a_failed_load_is_failed_and_can_be_asked_again() {
     let (mut driver, extra, key) = asked();
     let error = format!(r#"{{"@type":"error","@extra":"{extra}","code":500,"message":"X"}}"#);

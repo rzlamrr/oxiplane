@@ -88,6 +88,31 @@ impl OxiApp {
         cx.notify();
     }
 
+    /// Open a specific image or clip in one rich message's own gallery.
+    pub(in crate::ui) fn open_rich_media(
+        &mut self,
+        chat: ChatId,
+        message: MessageId,
+        file: FileId,
+        cx: &mut Context<Self>,
+    ) {
+        let items = self
+            .session()
+            .and_then(|s| s.loaded_message(chat, message))
+            .map(oxi::media_viewer::rich_media_items)
+            .unwrap_or_default();
+        let Some(index) = items
+            .iter()
+            .position(|item| item.play_file_id.unwrap_or(item.download_file_id) == file)
+        else {
+            return;
+        };
+        self.viewer.state = MediaViewer::open(items, index);
+        self.viewer_note_activity(cx);
+        self.reset_viewer_item_state(cx);
+        cx.notify();
+    }
+
     /// Open the viewer on a photo, video or GIF of the Shared Media panel,
     /// paging over that tab's list (tdesktop `SharedMediaWithLastSlice`).
     /// The list loads older pages as the user pages toward its start.
@@ -356,15 +381,23 @@ impl OxiApp {
         Some(oxi::ids::ChatMessage::new(item.chat_id, item.message_id))
     }
 
+    pub(super) fn viewer_item_identity(&self) -> Option<(oxi::ids::ChatMessage, FileId)> {
+        let item = self.viewer.state.current()?;
+        Some((
+            self.viewer_item_key()?,
+            item.play_file_id.unwrap_or(item.download_file_id),
+        ))
+    }
+
     pub(in crate::ui) fn step_media_viewer(&mut self, delta: i32, cx: &mut Context<Self>) {
-        let before = self.viewer_item_key();
+        let before = self.viewer_item_identity();
         if delta < 0 {
             self.viewer.state.prev();
         } else {
             self.viewer.state.next();
         }
         self.viewer_note_activity(cx);
-        if self.viewer_item_key() != before {
+        if self.viewer_item_identity() != before {
             self.reset_viewer_item_state(cx);
         }
         cx.notify();

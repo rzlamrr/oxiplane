@@ -190,13 +190,27 @@ pub fn input_page_block_json(block: &RichBlock) -> Option<Value> {
             Some(json!({ "@type": "inputPageBlockList", "items": inputs }))
         }
         RichBlock::Collapsible {
-            header, body, open, ..
-        } => Some(json!({
-            "@type": "inputPageBlockDetails",
-            "header": block_rich_text(header),
-            "blocks": [{ "@type": "inputPageBlockParagraph", "text": block_rich_text(body) }],
-            "is_open": *open,
-        })),
+            header,
+            body,
+            body_blocks,
+            open,
+            ..
+        } => {
+            let blocks = if body_blocks.is_empty() {
+                vec![json!({ "@type": "inputPageBlockParagraph", "text": block_rich_text(body) })]
+            } else {
+                body_blocks
+                    .iter()
+                    .map(input_page_block_json)
+                    .collect::<Option<Vec<_>>>()?
+            };
+            Some(json!({
+                "@type": "inputPageBlockDetails",
+                "header": block_rich_text(header),
+                "blocks": blocks,
+                "is_open": *open,
+            }))
+        }
         RichBlock::Document {
             file_name: _,
             caption,
@@ -217,6 +231,7 @@ pub fn input_page_block_json(block: &RichBlock) -> Option<Value> {
         RichBlock::Photo {
             caption,
             local_path,
+            ..
         } => {
             let path = local_path.as_ref()?.to_string_lossy().into_owned();
             Some(json!({
@@ -240,6 +255,7 @@ pub fn input_page_block_json(block: &RichBlock) -> Option<Value> {
         RichBlock::Video {
             caption,
             local_path,
+            ..
         } => {
             let path = local_path.as_ref()?.to_string_lossy().into_owned();
             Some(json!({
@@ -297,7 +313,10 @@ pub fn input_page_block_json(block: &RichBlock) -> Option<Value> {
         RichBlock::Divider => Some(json!({ "@type": "inputPageBlockDivider" })),
         // The editor never creates button rows (buttons are bot-side), and
         // invisible/unsupported blocks have no input mapping.
-        RichBlock::ButtonRow { .. } | RichBlock::Empty | RichBlock::Unsupported { .. } => None,
+        RichBlock::ButtonRow { .. }
+        | RichBlock::Collage { .. }
+        | RichBlock::Empty
+        | RichBlock::Unsupported { .. } => None,
     }
 }
 
@@ -323,11 +342,25 @@ fn block_texts(block: &RichBlock) -> Vec<&str> {
     match block {
         RichBlock::Paragraph { text, .. } | RichBlock::Heading { text, .. } => vec![text],
         RichBlock::List { items, .. } => items.iter().map(|item| item.text.as_str()).collect(),
-        RichBlock::Collapsible { header, body, .. } => vec![header, body],
+        RichBlock::Collapsible {
+            header,
+            body,
+            body_blocks,
+            ..
+        } => {
+            let mut texts = vec![header.as_str(), body.as_str()];
+            texts.extend(body_blocks.iter().flat_map(block_texts));
+            texts
+        }
         RichBlock::Document {
             file_name, caption, ..
         } => vec![caption, file_name],
         RichBlock::Photo { caption, .. } | RichBlock::Video { caption, .. } => vec![caption],
+        RichBlock::Collage { blocks, caption } => blocks
+            .iter()
+            .flat_map(block_texts)
+            .chain(std::iter::once(caption.as_str()))
+            .collect(),
         RichBlock::Table { rows } => rows.iter().flatten().map(String::as_str).collect(),
         RichBlock::ButtonRow { .. }
         | RichBlock::Divider
@@ -504,6 +537,7 @@ mod tests {
             (
                 RichBlock::Photo {
                     caption: "cap".into(),
+                    media: None,
                     local_path: None,
                 },
                 "inputPageBlockPhoto",
@@ -511,6 +545,7 @@ mod tests {
             (
                 RichBlock::Video {
                     caption: "cap".into(),
+                    media: None,
                     local_path: None,
                 },
                 "inputPageBlockVideo",
@@ -520,6 +555,7 @@ mod tests {
         }
         let photo = RichBlock::Photo {
             caption: "cap".into(),
+            media: None,
             local_path: Some(PathBuf::from("/tmp/p.jpg")),
         };
         let json = input_page_block_json(&photo).expect("photo");
@@ -532,6 +568,7 @@ mod tests {
 
         let video = RichBlock::Video {
             caption: String::new(),
+            media: None,
             local_path: Some(PathBuf::from("/tmp/v.mp4")),
         };
         let json = input_page_block_json(&video).expect("video");
@@ -599,6 +636,7 @@ mod tests {
                 header_entities: Vec::new(),
                 body: "g".into(),
                 body_entities: Vec::new(),
+                body_blocks: Vec::new(),
                 open: true,
             },
             RichBlock::Document {

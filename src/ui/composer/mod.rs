@@ -530,10 +530,12 @@ impl OxiApp {
             match attachment.kind {
                 AttachmentKind::Photo => blocks.push(oxi::rich::RichBlock::Photo {
                     caption: String::new(),
+                    media: None,
                     local_path: Some(attachment.photo_file().to_path_buf()),
                 }),
                 AttachmentKind::Video => blocks.push(oxi::rich::RichBlock::Video {
                     caption: String::new(),
+                    media: None,
                     local_path: Some(attachment.path.clone()),
                 }),
                 _ => {}

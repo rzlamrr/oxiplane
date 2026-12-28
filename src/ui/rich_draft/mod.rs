@@ -179,6 +179,7 @@ impl OxiApp {
                 ChatId(0),
                 MessageId(0),
                 &revealed,
+                None,
                 font,
                 cx,
             ) {

@@ -770,32 +770,38 @@ impl Session {
             // and draft rich AI methods; `translateRichMessage`,
             // `translateMessageRichMessage`, and `fixRecognizedRichMessageWithAi`
             // settle strictly by `RequestId` here.
-            MessagesPayload::RichMessage { rich } => match pending {
-                Some(p)
-                    if p.purpose == RequestPurpose::Messages(MessagesPurpose::TranslateRichJob) =>
-                {
-                    self.finish_translation(p.id, Translation::DoneRich(rich));
+            MessagesPayload::RichMessage { rich } => {
+                for file in rich.media_files() {
+                    self.upsert_file(file, false);
                 }
-                Some(p)
-                    if p.purpose
-                        == RequestPurpose::Messages(MessagesPurpose::AiCompose(
-                            AiComposePurpose::FixRecognizedRichMessage,
-                        )) =>
-                {
-                    if let Some(chat) = p.chat_id {
-                        self.messages.ai_answers.push(AiAnswer {
-                            request: p.id,
-                            window: p.asked_in.chat(),
-                            chat,
-                            result: super::AiResult::Blocks(
-                                rich,
-                                "AI cleaned up recognized speech",
-                            ),
-                        });
+                match pending {
+                    Some(p)
+                        if p.purpose
+                            == RequestPurpose::Messages(MessagesPurpose::TranslateRichJob) =>
+                    {
+                        self.finish_translation(p.id, Translation::DoneRich(rich));
                     }
+                    Some(p)
+                        if p.purpose
+                            == RequestPurpose::Messages(MessagesPurpose::AiCompose(
+                                AiComposePurpose::FixRecognizedRichMessage,
+                            )) =>
+                    {
+                        if let Some(chat) = p.chat_id {
+                            self.messages.ai_answers.push(AiAnswer {
+                                request: p.id,
+                                window: p.asked_in.chat(),
+                                chat,
+                                result: super::AiResult::Blocks(
+                                    rich,
+                                    "AI cleaned up recognized speech",
+                                ),
+                            });
+                        }
+                    }
+                    _ => {}
                 }
-                _ => {}
-            },
+            }
             // MED4: `webPageInstantView` — captured by the driver before
             // `apply` into `Session::instant_view` (success) or
             // `MessagesState::instant_view_fallbacks` (error); nothing to

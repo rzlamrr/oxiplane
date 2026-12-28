@@ -17,6 +17,11 @@ register_demos![
         "screenshot demo — a selected rich message offers Save as HTML (injected)"
     )
     .setup(OxiApp::demo_save_html),
+    DemoSpec::chats(
+        "ready-rich-media",
+        "screenshot demo - expandable rich message with inline photo (injected)"
+    )
+    .setup(OxiApp::demo_rich_media),
 ];
 
 pub(super) const CHAT: ChatId = ChatId(41);
@@ -95,6 +100,63 @@ pub(super) fn rich_blocks() -> Value {
 }
 
 impl OxiApp {
+    fn demo_rich_media(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.demo_save_html(window, cx);
+        self.share.forward = crate::ui::forward_stage::ForwardStage::None;
+        let Some(session) = self.demo_session.as_mut() else {
+            return;
+        };
+        let photo = super::demo::demo_file_json(9042, &super::demo::demo_thumb_png_path(), true);
+        let Ok(photo) = serde_json::from_str::<Value>(&photo) else {
+            return;
+        };
+        use base64::Engine as _;
+        let mini = std::fs::read(super::demo::demo_thumb_png_path())
+            .ok()
+            .map(|bytes| base64::engine::general_purpose::STANDARD.encode(bytes))
+            .unwrap_or_default();
+        let screenshots: Vec<_> = (0..10)
+            .filter_map(|index| {
+                let path = if index % 3 == 0 {
+                    super::demo::demo_thumb_png_path()
+                } else {
+                    String::new()
+                };
+                let file = super::demo::demo_file_json(9050 + index, &path, index % 3 == 0);
+                let file = serde_json::from_str::<Value>(&file).ok()?;
+                Some(
+                    json!({"@type": "pageBlockPhoto", "photo": {"@type": "photo", "sizes": [
+                {"type": "m", "width": 320, "height": 480, "photo": file}],
+                "minithumbnail": {"@type": "minithumbnail", "width": 32, "height": 32, "data": mini}}, "has_spoiler": false}),
+                )
+            })
+            .collect();
+        // Allow a capture of the contents independently of scripted input.
+        let open = std::env::var_os("OXI_DEMO_RICH_OPEN").is_some();
+        let content = json!({"@type": "messageRichMessage", "message": {
+            "@type": "richMessage", "is_full": true, "blocks": [
+                {"@type": "pageBlockSectionHeading", "size": 1, "text": plain("Rich media")},
+                {"@type": "pageBlockParagraph", "text": {"@type": "richTextIcon", "width": 320, "height": 180,
+                        "document": {"@type": "document", "mime_type": "image/png", "document": photo}}},
+                {"@type": "pageBlockDetails", "is_open": open, "header": plain("Screenshots"), "blocks": [
+                    {"@type": "pageBlockCollage", "blocks": screenshots}
+                ]},
+                {"@type": "pageBlockParagraph", "text": plain("Always visible")}
+            ]
+        }});
+        let update = json!({"@type": "updateMessageContent", "chat_id": CHAT.0, "message_id": RICH.0, "new_content": content});
+        let sink: std::sync::Arc<dyn oxi::diagnostics::DiagnosticSink> = self.demo_ui.sink.clone();
+        if let Some(owned) =
+            oxi::telegram::client::copy_and_parse(&update.to_string(), &self.demo_ui.seq, &sink)
+        {
+            session.apply(owned);
+        }
+        self.sync_chat_ui(cx);
+        if std::env::var_os("OXI_DEMO_RICH_VIEWER").is_some() {
+            self.open_rich_media(CHAT, RICH, oxi::ids::FileId(9042), cx);
+        }
+    }
+
     fn demo_save_html(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {
         let Some(session) = self.demo_session.as_mut() else {
             return;

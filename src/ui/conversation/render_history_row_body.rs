@@ -251,6 +251,7 @@ impl OxiApp {
                     inline,
                     widget,
                     &self.message_ui.revealed,
+                    &self.chat_ui.rich_folds,
                     inputs.is_secret,
                     inputs.fact_check_expanded,
                     self.session(),

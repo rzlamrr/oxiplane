@@ -858,6 +858,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             self.update_sticker_suggestions(&emoji)?;
         }
         if thumbs_after
+            || full_rich_key.is_some()
             || self.session.stickers.stickers.open
             || self.session.stickers.gifs.open
             || self.session.stickers.emoji.open

@@ -35,6 +35,7 @@ pub(in crate::ui) fn session_history_row(
     // A widget message's card (`OxiApp::widget_bubble`).
     widget: Option<crate::ui::widget_bubble::WidgetCard>,
     revealed: &crate::ui::message_text::revealed::Revealed,
+    rich_folds: &crate::ui::message_text::RichFolds,
     // Phase B4: whether the row's chat is a secret chat — selects the
     // "Self-destruct" vs "Auto-delete" service-row wording.
     _is_secret: bool,
@@ -844,6 +845,13 @@ pub(in crate::ui) fn session_history_row(
             message.id,
             rich,
             revealed,
+            Some(&crate::ui::message_text::RichRenderContext {
+                folds: rich_folds,
+                files,
+                downloading,
+                roots: media_roots,
+                width: room.media(false),
+            }),
             session.is_some_and(|s| s.full_rich_loading(message.chat_id, message.id)),
             // Settings → Appearance: message font size.
             look.font,

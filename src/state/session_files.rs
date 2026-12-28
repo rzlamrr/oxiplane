@@ -369,6 +369,17 @@ impl Session {
                 }
             }
             match &message.content {
+                MessageContent::RichMessage(rich) => {
+                    let mut thumbs = Vec::new();
+                    for block in &rich.blocks {
+                        block.collect_thumbs(&mut thumbs);
+                    }
+                    for file in thumbs {
+                        if self.should_download(file) && !ids.contains(&file) {
+                            ids.push(file);
+                        }
+                    }
+                }
                 MessageContent::Photo(photo) => {
                     if photo.is_secret || photo.has_spoiler {
                         continue;

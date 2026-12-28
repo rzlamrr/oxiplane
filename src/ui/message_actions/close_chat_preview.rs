@@ -759,6 +759,7 @@ impl OxiApp {
                             MessageId(0),
                             &page.rich,
                             &crate::ui::message_text::revealed::Revealed::default(),
+                            None,
                             false,
                             // Settings → Appearance: message font size.
                             self.msg_font(),

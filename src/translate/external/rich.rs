@@ -25,14 +25,23 @@ fn slots(blocks: &mut [RichBlock]) -> Vec<Slot<'_>> {
                 header_entities,
                 body,
                 body_entities,
+                body_blocks,
                 ..
             } => {
                 slots.push((header, Some(header_entities)));
-                slots.push((body, Some(body_entities)));
+                if body_blocks.is_empty() {
+                    slots.push((body, Some(body_entities)));
+                } else {
+                    slots.extend(self::slots(body_blocks));
+                }
             }
             RichBlock::Document { caption, .. }
             | RichBlock::Photo { caption, .. }
             | RichBlock::Video { caption, .. } => slots.push((caption, None)),
+            RichBlock::Collage { blocks, caption } => {
+                slots.extend(self::slots(blocks));
+                slots.push((caption, None));
+            }
             RichBlock::Table { rows } => {
                 slots.extend(rows.iter_mut().flatten().map(|cell| (cell, None)));
             }

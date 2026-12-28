@@ -974,6 +974,7 @@ mod rich_text_reserving;
 #[allow(unused_imports)]
 pub use rich_text_reserving::*;
 mod rich_block_element;
+mod rich_media;
 #[allow(unused_imports)]
 pub use rich_block_element::*;
 

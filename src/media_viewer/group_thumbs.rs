@@ -38,6 +38,8 @@ pub enum ViewerGroup {
     Album(i64),
     /// A bought paid-media album: one message holding every item.
     PaidMedia(MessageId),
+    /// Images and clips embedded in a rich message.
+    RichMedia(MessageId),
     /// A user's, group's or channel's photos: the viewer pages over one
     /// gallery, so every item is in it (tdesktop's `ComputeContext` gives
     /// every photo of `UserPhotosSlice`, and every `ChatPhoto` entry, the

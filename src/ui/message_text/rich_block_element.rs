@@ -4,6 +4,31 @@ use super::*;
 use oxi::lang::{keys, tr, tr_with};
 use std::cell::Cell;
 
+/// Overrides the server's initial disclosure state, for one chat visit.
+#[derive(Default)]
+pub(in crate::ui) struct RichFolds(std::collections::HashSet<(MessageId, usize)>);
+
+impl RichFolds {
+    fn is_open(&self, key: (MessageId, usize), default_open: bool) -> bool {
+        default_open ^ self.0.contains(&key)
+    }
+
+    fn toggle(&mut self, key: (MessageId, usize)) {
+        if !self.0.remove(&key) {
+            self.0.insert(key);
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(in crate::ui) struct RichRenderContext<'a> {
+    pub folds: &'a RichFolds,
+    pub files: &'a oxi::state::FileMap,
+    pub downloading: &'a oxi::state::DownloadIntents,
+    pub roots: &'a [PathBuf],
+    pub width: i32,
+}
+
 /// M2: one `RichBlock` as an element. `None` for invisible/unsupported
 /// blocks (`pageBlockAnchor`, unknown types) — parsed, never rendered as
 /// fake content.
@@ -16,6 +41,7 @@ pub(in crate::ui) fn rich_block_element(
     chat_id: ChatId,
     message_id: MessageId,
     revealed: &super::revealed::Revealed,
+    history: Option<&RichRenderContext<'_>>,
     // Settings → Appearance: message font size.
     font: Pixels,
     cx: &mut Context<OxiApp>,
@@ -156,7 +182,8 @@ pub(in crate::ui) fn rich_block_element(
             header_entities,
             body,
             body_entities,
-            ..
+            body_blocks,
+            open,
         } => {
             let part = |part| RichPart {
                 pieces,
@@ -172,30 +199,105 @@ pub(in crate::ui) fn rich_block_element(
                 font,
                 cx,
             );
-            let body_line =
-                rich_part_line(part(1), body, body_entities, msg_key, revealed, font, cx);
-            Some(
-                div()
-                    .id(format!("rich-details-{row_id}-{index}"))
-                    .flex()
-                    .flex_col()
-                    .gap_1()
-                    .child(
-                        div()
-                            .flex()
-                            .gap_1()
-                            .font_semibold()
-                            .child(div().text_size(font).child("▾"))
-                            .child(div().flex_1().min_w_0().child(header_line)),
-                    )
-                    .child(
-                        div()
-                            .ml_4()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(body_line),
-                    )
-                    .into_any_element(),
-            )
+            let key = (message_id, index);
+            let expanded = history.is_none_or(|history| history.folds.is_open(key, *open));
+            let mut header_row = div()
+                .id(format!("rich-toggle-{row_id}-{index}"))
+                .flex()
+                .w_full()
+                .items_center()
+                .gap_1()
+                .font_semibold()
+                .child(div().flex_1().min_w_0().child(header_line));
+            if history.is_some() {
+                header_row =
+                    header_row
+                        .role(Role::Button)
+                        .aria_expanded(expanded)
+                        .tab_index(0)
+                        .cursor_pointer()
+                        .rounded_sm()
+                        .hover(|style| style.bg(fill_muted()))
+                        // The history row's press can start a drag-selection
+                        // and rebuild the row before the button's release.
+                        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                        .on_click(cx.listener(move |this, event, _, cx| {
+                            if !super::super::selectable_text::was_drag(event)
+                                && this.chat_ui.made_for() == Some(chat_id)
+                            {
+                                this.chat_ui.rich_folds.toggle(key);
+                                // The virtual history caches row heights. A
+                                // fold changes only this row, not the history.
+                                if let Some(ix) = this
+                                    .history
+                                    .rows
+                                    .iter()
+                                    .position(|row| row.first_id() == Some(message_id))
+                                {
+                                    this.history.scroller.update(cx, |state, cx| {
+                                        let _ = state.remeasure_items(ix..ix + 1, cx);
+                                    });
+                                }
+                                cx.notify();
+                            }
+                        }))
+                        .child(div().flex_shrink_0().px_2().py_1().text_sm().child(tr(
+                            if expanded {
+                                keys::Q_MISC_SHOW_LESS
+                            } else {
+                                keys::Q_MISC_SHOW_MORE
+                            },
+                        )));
+            }
+            let mut section = div()
+                .id(format!("rich-details-{row_id}-{index}"))
+                .flex()
+                .flex_col()
+                .gap_1()
+                .min_w_0()
+                .border_l_2()
+                .border_color(accent())
+                .pl_2()
+                .child(header_row);
+            if expanded {
+                let mut content = div().flex().flex_col().gap_2().min_w_0();
+                if body_blocks.is_empty() {
+                    content = content.child(rich_part_line(
+                        part(1),
+                        body,
+                        body_entities,
+                        msg_key,
+                        revealed,
+                        font,
+                        cx,
+                    ));
+                } else {
+                    let mut child_index = index + 1;
+                    let nested_history = history.map(|history| RichRenderContext {
+                        width: (history.width - 12).max(1),
+                        ..*history
+                    });
+                    for child in body_blocks {
+                        if let Some(element) = rich_block_element(
+                            pieces,
+                            child_index,
+                            child,
+                            msg_key,
+                            chat_id,
+                            message_id,
+                            revealed,
+                            nested_history.as_ref(),
+                            font,
+                            cx,
+                        ) {
+                            content = content.child(element);
+                        }
+                        child_index += child.block_span();
+                    }
+                }
+                section = section.child(content);
+            }
+            Some(section.into_any_element())
         }
         RichBlock::Document {
             file_name, caption, ..
@@ -218,14 +320,52 @@ pub(in crate::ui) fn rich_block_element(
             }
             Some(col.into_any_element())
         }
-        // Inline photos/videos mirror the document tile: emoji + caption.
-        // (Thumbnails need `media_roots` plumbing through both render call
-        // sites — future work, not needed for parity here.)
         RichBlock::Photo { caption, .. } => {
+            if let Some(element) = history.and_then(|history| {
+                super::rich_media::single(block, index, chat_id, message_id, history, cx)
+            }) {
+                return Some(element);
+            }
             Some(rich_media_tile(row_id, index, "photo", "📷", caption))
         }
         RichBlock::Video { caption, .. } => {
+            if let Some(element) = history.and_then(|history| {
+                super::rich_media::single(block, index, chat_id, message_id, history, cx)
+            }) {
+                return Some(element);
+            }
             Some(rich_media_tile(row_id, index, "video", "🎬", caption))
+        }
+        RichBlock::Collage { blocks, caption } => {
+            if let Some(element) = history.and_then(|history| {
+                super::rich_media::collage(blocks, caption, index, chat_id, message_id, history, cx)
+            }) {
+                return Some(element);
+            }
+            let mut column = div().flex().flex_col().gap_1();
+            let mut child_index = index + 1;
+            for child in blocks {
+                column = column.children(rich_block_element(
+                    pieces,
+                    child_index,
+                    child,
+                    msg_key,
+                    chat_id,
+                    message_id,
+                    revealed,
+                    history,
+                    font,
+                    cx,
+                ));
+                child_index += child.block_span();
+            }
+            Some(
+                column
+                    .when(!caption.is_empty(), |this| {
+                        this.child(div().text_sm().child(caption.clone()))
+                    })
+                    .into_any_element(),
+            )
         }
         RichBlock::Table { rows } => {
             // Compact bordered grid: hairline dividers, tight cell padding,
@@ -452,6 +592,22 @@ mod reveal_tests {
     use super::super::{InlineAction, RichPart, paragraph_text};
     use oxi::text::{TextEntity, TextEntityKind, TextRun, styled_runs};
     use std::collections::HashMap;
+
+    #[test]
+    fn rich_folds_honor_each_default_and_toggle_independently() {
+        let mut folds = super::RichFolds::default();
+        let a = (oxi::ids::MessageId(1), 0);
+        let b = (oxi::ids::MessageId(1), 2);
+        assert!(!folds.is_open(a, false));
+        assert!(folds.is_open(b, true));
+        folds.toggle(a);
+        assert!(folds.is_open(a, false));
+        assert!(folds.is_open(b, true));
+        folds.toggle(b);
+        assert!(!folds.is_open(b, true));
+        folds.toggle(a);
+        assert!(!folds.is_open(a, false));
+    }
 
     fn spoiler() -> Vec<TextRun> {
         styled_runs(

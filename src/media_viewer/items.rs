@@ -117,6 +117,75 @@ fn photo_item(
     })
 }
 
+/// The gallery of one rich message in document order, excluding covered
+/// media. Multiple items share the message id but have distinct files.
+pub fn rich_media_items(message: &HistoryMessage) -> Vec<MediaViewerItem> {
+    use crate::rich::RichBlock;
+    let MessageContent::RichMessage(rich) =
+        crate::telegram::envelope::effective_content(&message.content, message.ephemeral.as_ref())
+    else {
+        return Vec::new();
+    };
+    let mut remaining: Vec<_> = rich.blocks.iter().rev().collect();
+    let mut result = Vec::new();
+    while let Some(block) = remaining.pop() {
+        let item = match block {
+            RichBlock::Collapsible { body_blocks, .. }
+            | RichBlock::Collage {
+                blocks: body_blocks,
+                ..
+            } => {
+                remaining.extend(body_blocks.iter().rev());
+                None
+            }
+            RichBlock::Photo {
+                media: Some(media),
+                caption,
+                ..
+            } if !media.content.has_spoiler && !media.content.is_secret => {
+                photo_item(message.chat_id, message.id, &media.content).map(|mut item| {
+                    item.caption = caption.clone();
+                    item
+                })
+            }
+            RichBlock::Video {
+                media: Some(media),
+                caption,
+                ..
+            } if !media.content.has_spoiler && !media.content.is_secret => {
+                let video = &media.content;
+                let thumb = video.thumb_file_id();
+                video.play_file_id().map(|file| MediaViewerItem {
+                    group: None,
+                    file_name: None,
+                    chat_id: message.chat_id,
+                    message_id: message.id,
+                    kind: MediaViewerKind::Video,
+                    display_file_ids: thumb.into_iter().collect(),
+                    download_file_id: thumb.unwrap_or(file),
+                    play_file_id: Some(file),
+                    duration_secs: Some(video.duration.max(0)),
+                    mime_type: Some(video.mime_type.clone()),
+                    start_timestamp: Some(video.start_timestamp),
+                    caption: caption.clone(),
+                    caption_entities: Vec::new(),
+                    duration_label: Some(format_voice_duration(video.duration)),
+                    supports_streaming: video.supports_streaming,
+                    quality_options: Vec::new(),
+                    natural_size: (video.width > 0 && video.height > 0)
+                        .then_some((video.width, video.height)),
+                })
+            }
+            _ => None,
+        };
+        if let Some(mut item) = item {
+            item.group = Some(ViewerGroup::RichMedia(message.id));
+            result.push(item);
+        }
+    }
+    result
+}
+
 /// The viewer item of a photo or video with a self-destruct timer or
 /// view-once (`messageSelfDestructTypeImmediately`), which opens alone
 /// (tdesktop shows timed/view-once media without paging to its neighbours,
@@ -367,6 +436,40 @@ mod tests {
                 alternatives: Vec::new(),
             }),
         )
+    }
+
+    #[test]
+    fn rich_gallery_keeps_header_and_collage_order_without_revealing_spoilers() {
+        let photo = |id: i32, spoiler: bool| {
+            serde_json::json!({"@type": "pageBlockPhoto", "has_spoiler": spoiler,
+            "photo": {"sizes": [{"type": "m", "width": 320, "height": 480, "photo": {"id": id}}]}})
+        };
+        let rich = serde_json::json!({"blocks": [photo(10, false), {"@type": "pageBlockDetails", "blocks": [
+            {"@type": "pageBlockCollage", "blocks": [photo(20, false), photo(30, true), photo(40, false)]}
+        ]}]});
+        let (blocks, is_full) = crate::rich::parse_rich_message(&rich);
+        let message = test_message(
+            7,
+            8,
+            MessageContent::RichMessage(crate::telegram::envelope::RichMessageContent {
+                blocks,
+                is_full,
+                quote_texts: Default::default(),
+            }),
+        );
+        let items = rich_media_items(&message);
+        assert_eq!(
+            items
+                .iter()
+                .map(|item| item.download_file_id.0)
+                .collect::<Vec<_>>(),
+            [10, 20, 40]
+        );
+        assert!(
+            items
+                .iter()
+                .all(|item| item.group == Some(ViewerGroup::RichMedia(MessageId(8))))
+        );
     }
 
     #[test]

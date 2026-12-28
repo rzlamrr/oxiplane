@@ -176,11 +176,20 @@ pub struct RichMessageContent {
 }
 
 impl RichMessageContent {
+    pub fn media_files(&self) -> Vec<ParsedFile> {
+        let mut files = Vec::new();
+        for block in &self.blocks {
+            block.collect_files(&mut files);
+        }
+        files
+    }
+
     /// Plain-text form of the blocks for "Copy" — every text-ish block
     /// joined with newlines. Buttons/dividers contribute nothing.
     pub fn copy_text(&self) -> String {
         let mut parts: Vec<String> = Vec::new();
-        for block in &self.blocks {
+        let mut remaining: Vec<_> = self.blocks.iter().rev().collect();
+        while let Some(block) = remaining.pop() {
             match block {
                 RichBlock::Paragraph { text, .. } | RichBlock::Heading { text, .. } => {
                     parts.push(text.clone())
@@ -188,9 +197,15 @@ impl RichMessageContent {
                 RichBlock::List { items, .. } => {
                     parts.extend(items.iter().map(|item| item.text.clone()))
                 }
-                RichBlock::Collapsible { header, body, .. } => {
+                RichBlock::Collapsible {
+                    header,
+                    body,
+                    body_blocks,
+                    ..
+                } => {
                     parts.push(header.clone());
                     parts.push(body.clone());
+                    remaining.extend(body_blocks.iter().rev());
                 }
                 RichBlock::Document {
                     file_name, caption, ..
@@ -200,6 +215,10 @@ impl RichMessageContent {
                 }
                 RichBlock::Photo { caption, .. } | RichBlock::Video { caption, .. } => {
                     parts.push(caption.clone());
+                }
+                RichBlock::Collage { blocks, caption } => {
+                    parts.push(caption.clone());
+                    remaining.extend(blocks.iter().rev());
                 }
                 RichBlock::Table { rows } => parts.extend(rows.iter().map(|row| row.join(" "))),
                 RichBlock::ButtonRow { .. }
@@ -812,14 +831,13 @@ pub(crate) fn parse_message_widget(value: &Value) -> (MessageContent, Vec<Parsed
 pub(crate) fn parse_message_rich_message(value: &Value) -> (MessageContent, Vec<ParsedFile>) {
     let message = value.get("message").unwrap_or(&Value::Null);
     let (blocks, is_full) = parse_rich_message(message);
-    (
-        MessageContent::RichMessage(RichMessageContent {
-            blocks,
-            is_full,
-            quote_texts: crate::rich::rich_message_quote_texts(message).into(),
-        }),
-        Vec::new(),
-    )
+    let rich = RichMessageContent {
+        blocks,
+        is_full,
+        quote_texts: crate::rich::rich_message_quote_texts(message).into(),
+    };
+    let files = rich.media_files();
+    (MessageContent::RichMessage(rich), files)
 }
 
 /// M2: `ephemeralMessageContent` (schema 1.8.67, line 3115). `None` when

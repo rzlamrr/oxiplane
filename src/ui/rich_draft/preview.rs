@@ -103,6 +103,7 @@ impl OxiApp {
             ids.0,
             ids.1,
             &revealed,
+            None,
             font,
             cx,
         )

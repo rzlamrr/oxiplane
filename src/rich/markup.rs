@@ -118,6 +118,7 @@ pub fn markup_to_blocks(text: &str) -> Vec<RichBlock> {
                 header_entities: Vec::new(),
                 body: body.join("\n").trim().to_string(),
                 body_entities: Vec::new(),
+                body_blocks: Vec::new(),
                 open: false,
             });
         } else if trimmed.is_empty() {
@@ -263,6 +264,7 @@ fn block_to_markup(block: &RichBlock) -> Option<String> {
         RichBlock::Photo { caption, .. } | RichBlock::Video { caption, .. } => {
             nonempty_lines(&[caption])
         }
+        RichBlock::Collage { caption, .. } => nonempty_lines(&[caption]),
         RichBlock::ButtonRow { .. } | RichBlock::Empty | RichBlock::Unsupported { .. } => None,
     }
 }
@@ -389,7 +391,11 @@ pub fn preview_block(block: RichBlock) -> RichBlock {
                 .collect(),
         },
         RichBlock::Collapsible {
-            header, body, open, ..
+            header,
+            body,
+            body_blocks,
+            open,
+            ..
         } => {
             let (header, header_entities) = markup_preview_text(&header);
             let (body, body_entities) = markup_preview_text(&body);
@@ -398,6 +404,7 @@ pub fn preview_block(block: RichBlock) -> RichBlock {
                 header_entities,
                 body,
                 body_entities,
+                body_blocks: body_blocks.into_iter().map(preview_block).collect(),
                 open,
             }
         }
