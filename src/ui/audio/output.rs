@@ -21,15 +21,12 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use oxi::advanced::debug_mode::debug_log;
-use oxi::cpal_stream::StreamErrors;
-use rodio::cpal::traits::{DeviceTrait, HostTrait};
 use rodio::mixer::{Mixer, MixerSource};
 use rodio::queue::SourcesQueueOutput;
 use rodio::source::SeekError;
-use rodio::{
-    ChannelCount, CpalError, DeviceSinkBuilder, DeviceSinkError, MixerDeviceSink, Player,
-    SampleRate, Source,
-};
+use rodio::{ChannelCount, MixerDeviceSink, Player, SampleRate, Source};
+
+use super::output_open::{open_default_output, output_error_callback};
 
 #[cfg(test)]
 use gate::Gate;
@@ -213,7 +210,8 @@ struct AppMixer {
 struct Device {
     /// The open stream; `None` only for a test's stand-in ([`Gate`]).
     _sink: Option<MixerDeviceSink>,
-    /// Set from cpal's audio thread when the stream ended.
+    /// Set from cpal's audio thread when the stream ended, and by the watch
+    /// that closes the device: its [`Feed`] then takes no more sound.
     stale: Arc<AtomicBool>,
     /// Tests: tells the gate when the device is dropped.
     #[cfg(test)]
@@ -553,7 +551,7 @@ impl OutputState {
         for parked in self.parked.drain(..) {
             app.mixer.add(parked.queue);
         }
-        let feed = Feed::new(app.sound.clone(), output.pulled.clone());
+        let feed = Feed::new(&app.sound, &output.pulled, &sink.stale);
         self.link = DeviceLink::Up {
             device: sink.play(feed),
             watch: Watch::Unstarted,
@@ -757,6 +755,10 @@ fn look(output: &Arc<Output>, stop: &WatchStop, quiet: &mut Quiet, now: Instant)
         return true;
     }
     let closed = state.link.take_device();
+    // The stream still runs while it stops, and the next one may be up first.
+    if let Some(device) = &closed {
+        device.stale.store(true, Ordering::Relaxed);
+    }
     drop(state);
     // Dropped unlocked, as stopping a stream takes a while.
     drop(closed);
@@ -838,6 +840,7 @@ impl<S: Source> Source for Heard<S> {
 struct Feed {
     sound: Arc<Mutex<MixerSource>>,
     pulled: Arc<AtomicBool>,
+    stale: Arc<AtomicBool>,
     channels: ChannelCount,
     rate: SampleRate,
     block: Vec<f32>,
@@ -845,15 +848,20 @@ struct Feed {
 }
 
 impl Feed {
-    fn new(sound: Arc<Mutex<MixerSource>>, pulled: Arc<AtomicBool>) -> Self {
+    fn new(
+        sound: &Arc<Mutex<MixerSource>>,
+        pulled: &Arc<AtomicBool>,
+        stale: &Arc<AtomicBool>,
+    ) -> Self {
         let (channels, rate) = {
             let sound = sound.lock().unwrap_or_else(PoisonError::into_inner);
             (sound.channels(), sound.sample_rate())
         };
         let len = FEED_FRAMES * usize::from(channels.get());
         Self {
-            sound,
-            pulled,
+            sound: sound.clone(),
+            pulled: pulled.clone(),
+            stale: stale.clone(),
             channels,
             rate,
             block: vec![0.0; len],
@@ -866,6 +874,9 @@ impl Iterator for Feed {
     type Item = f32;
 
     fn next(&mut self) -> Option<f32> {
+        if self.stale.load(Ordering::Relaxed) {
+            return Some(0.0);
+        }
         if self.at >= self.block.len() {
             let mut sound = self.sound.lock().unwrap_or_else(PoisonError::into_inner);
             for slot in &mut self.block {
@@ -902,95 +913,6 @@ impl Source for Feed {
             underlying_source: std::any::type_name::<Self>(),
         })
     }
-}
-
-/// rodio's own callback prints every error to stderr, xruns and reroutes
-/// included. This one logs through Oxiplane's debug log, rate-limited, and
-/// marks the output stale when the stream ended.
-fn output_error_callback(stale: Arc<AtomicBool>) -> impl FnMut(CpalError) + Send + Clone + 'static {
-    let mut errors = StreamErrors::new("output");
-    move |err| {
-        if errors.check(err).is_some() {
-            stale.store(true, Ordering::Relaxed);
-        }
-    }
-}
-
-/// `DeviceSinkBuilder::open_default_sink` with `on_error` in place of
-/// rodio's printing callback: the default device first, then any other
-/// output that is not the null device.
-fn open_default_output<E>(on_error: E) -> Result<MixerDeviceSink, DeviceSinkError>
-where
-    E: FnMut(CpalError) + Send + Clone + 'static,
-{
-    let host = rodio::cpal::default_host();
-    host.default_output_device()
-        .ok_or(DeviceSinkError::NoDevice)
-        .and_then(|device| open_device(device, &on_error, false))
-        .or_else(|first| {
-            let devices = match host.output_devices() {
-                Ok(devices) => devices,
-                Err(err) => {
-                    debug_log(&format!("audio: output: can't list output devices: {err}"));
-                    return Err(first);
-                }
-            };
-            devices
-                .filter(|device| {
-                    device
-                        .description()
-                        .is_ok_and(|desc| desc.driver().is_some_and(|driver| driver != "null"))
-                })
-                .find_map(|device| open_device(device, &on_error, true).ok())
-                .ok_or(first)
-        })
-}
-
-/// Open `device` in its default configuration, or as stereo on a surround
-/// device (>2 channels) so the OS and driver upmix it; `fallback` allows other configs.
-fn open_device<E>(
-    device: rodio::cpal::Device,
-    on_error: &E,
-    fallback: bool,
-) -> Result<MixerDeviceSink, DeviceSinkError>
-where
-    E: FnMut(CpalError) + Send + Clone + 'static,
-{
-    let stereo = device
-        .default_output_config()
-        .ok()
-        .and_then(|config| stereo_on_surround(config.channels()));
-    let open = |channels: Option<ChannelCount>, with_fallback: bool| {
-        let mut builder = DeviceSinkBuilder::from_device(device.clone())?;
-        if let Some(channels) = channels {
-            builder = builder.with_channels(channels);
-        }
-        let builder = builder.with_error_callback(on_error.clone());
-        if with_fallback {
-            builder.open_sink_or_fallback()
-        } else {
-            builder.open_stream()
-        }
-    };
-    open_attempts(stereo, fallback, open)
-}
-
-/// The opens `open_device` tries: stereo without the fallback scan, then default.
-fn open_attempts<T, E>(
-    stereo: Option<ChannelCount>,
-    fallback: bool,
-    mut open: impl FnMut(Option<ChannelCount>, bool) -> Result<T, E>,
-) -> Result<T, E> {
-    match stereo {
-        Some(channels) => open(Some(channels), false).or_else(|_| open(None, fallback)),
-        None => open(None, fallback),
-    }
-}
-
-/// Stereo for a device whose default layout is surround; `None` keeps it.
-fn stereo_on_surround(default_channels: u16) -> Option<ChannelCount> {
-    let surround = default_channels > 2;
-    surround.then_some(2).and_then(ChannelCount::new)
 }
 
 /// Tests: a stand-in for the system's output device.
@@ -1143,6 +1065,11 @@ mod gate {
             }
         }
 
+        /// The open device's side, for a test that pulls it itself.
+        pub(super) fn take_feed(&self) -> Option<Feed> {
+            self.lock().feed.take()
+        }
+
         /// The open device takes `samples` from the app mixer (none with
         /// no device).
         pub(in crate::ui) fn pull(&self, samples: usize) -> Vec<f32> {
@@ -1159,7 +1086,7 @@ mod gate {
 mod tests {
     use super::{
         DeviceLink, Feed, Heard, QUIET_FOR, Quiet, SharedOutput, Watch, WatchEnded, WatchHandle,
-        WatchStop, look, open_attempts, stereo_on_surround,
+        WatchStop, look,
     };
     use oxi::clock::Instant;
     use rodio::buffer::SamplesBuffer;
@@ -1426,6 +1353,41 @@ mod tests {
         assert!(gate.pull(9600).iter().any(|s| *s > 0.4), "plays on");
     }
 
+    /// Stopping a stream takes longer than opening one, so a sound that
+    /// starts as the silent device closes plays on the new device while the
+    /// old one still asks for sound: the old one gets none of it.
+    #[test]
+    fn a_closing_device_takes_no_sound_from_the_next() {
+        let (channels, rate) = mono(48_000);
+        let (output, gate) = SharedOutput::gated();
+        let first = output.outlet().unwrap().player();
+        gate.answer_device(1, 48_000);
+        output.settle_device();
+        let mut closing = gate.take_feed().unwrap();
+        gate.hold_drops(true);
+        let watched = output.0.clone();
+        let closer = std::thread::spawn(move || {
+            watched.pulled.store(true, Ordering::Relaxed);
+            watched.heard.store(false, Ordering::Relaxed);
+            let mut quiet = Quiet {
+                since: Instant::now().checked_sub(QUIET_FOR),
+            };
+            look(&watched, &WatchStop::default(), &mut quiet, Instant::now())
+        });
+        gate.wait_dropped(1);
+        drop(first);
+
+        let ramp: Vec<f32> = (1..=2048u16).map(|i| f32::from(i) / 4096.0).collect();
+        let player = output.outlet().unwrap().player();
+        player.append(SamplesBuffer::new(channels, rate, ramp.clone()));
+        gate.answer_device(1, 48_000);
+        output.settle_device();
+        assert!(closing.by_ref().take(1024).all(|sample| sample == 0.0));
+        assert_eq!(gate.pull(ramp.len()), ramp);
+        gate.hold_drops(false);
+        assert!(!closer.join().unwrap());
+    }
+
     #[test]
     fn a_watch_that_panics_lets_a_new_one_start() {
         let (output, gate) = SharedOutput::gated();
@@ -1544,7 +1506,7 @@ mod tests {
         let (channels, rate) = mono(8000);
         let (mixer, sound) = mixer(channels, rate);
         let pulled = Arc::new(AtomicBool::new(false));
-        let mut feed = Feed::new(Arc::new(Mutex::new(sound)), pulled.clone());
+        let mut feed = Feed::new(&Arc::new(Mutex::new(sound)), &pulled, &Arc::default());
         assert_eq!(feed.channels(), channels);
         assert_eq!(feed.sample_rate(), rate);
         mixer.add(SamplesBuffer::new(channels, rate, vec![0.25; 300]));
@@ -1553,57 +1515,6 @@ mod tests {
         assert!(played.iter().skip(300).all(|s| *s == 0.0));
         assert!(feed.next().is_some());
         assert!(pulled.load(Ordering::Relaxed), "the device asked");
-    }
-
-    /// A surround output (more than two channels) is opened as stereo so the
-    /// OS and the driver upmix it; stereo and mono layouts stay as they are.
-    #[test]
-    fn a_surround_output_is_opened_as_stereo() {
-        let stereo = ChannelCount::new(2);
-        assert_eq!(stereo_on_surround(8), stereo);
-        assert_eq!(stereo_on_surround(6), stereo);
-        assert_eq!(stereo_on_surround(2), None);
-        assert_eq!(stereo_on_surround(1), None);
-    }
-
-    /// The stereo attempt never uses the supported-config scan; only the
-    /// default-layout retry does, and only when the caller asked for fallback.
-    #[test]
-    fn a_surround_open_tries_stereo_first_without_the_fallback_scan() {
-        let stereo = ChannelCount::new(2);
-        let run = |stereo, fallback, stereo_fails: bool| {
-            let mut attempts = Vec::new();
-            let result = open_attempts(stereo, fallback, |channels, with_fallback| {
-                attempts.push((channels, with_fallback));
-                if stereo_fails && channels.is_some() {
-                    Err("stereo refused")
-                } else {
-                    Ok(())
-                }
-            });
-            (attempts, result)
-        };
-        // Stereo opens: one attempt, no fallback scan.
-        assert_eq!(run(stereo, true, false), (vec![(stereo, false)], Ok(())));
-        // Stereo refused: the default layout is retried with the caller's flag.
-        assert_eq!(
-            run(stereo, true, true),
-            (vec![(stereo, false), (None, true)], Ok(()))
-        );
-        assert_eq!(
-            run(stereo, false, true),
-            (vec![(stereo, false), (None, false)], Ok(()))
-        );
-        // A stereo device is opened straight away with the caller's flag.
-        assert_eq!(run(None, true, false), (vec![(None, true)], Ok(())));
-        // Both failing stops after the two attempts and keeps the error.
-        let mut attempts = Vec::new();
-        let failed: Result<(), &str> = open_attempts(stereo, true, |channels, with_fallback| {
-            attempts.push((channels, with_fallback));
-            Err("refused")
-        });
-        assert_eq!(failed, Err("refused"));
-        assert_eq!(attempts, [(stereo, false), (None, true)]);
     }
 
     #[test]
