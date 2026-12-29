@@ -10,6 +10,7 @@ use crate::ui::anim_layer;
 use crate::ui::chrome::frame::HistoryInsets;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::button::Button;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use oxi::corner_buttons::{Area, Beside, Placement, SIZE, Side, place};
 use oxi::ids::MessageId;
@@ -85,16 +86,8 @@ impl CornerColumn {
         let seen = self.place.hover.is_some();
         let shown = self.buttons.shown.into_iter();
         CornerElement {
-            buttons: shown
-                .map(|button| match seen {
-                    true => button,
-                    false => div().invisible().child(button).into_any_element(),
-                })
-                .collect(),
-            unseen: self
-                .buttons
-                .unseen
-                .map(|button| div().invisible().child(button).into_any_element()),
+            buttons: shown.map(|button| untabbed(button, seen)).collect(),
+            unseen: self.buttons.unseen.map(|button| untabbed(button, false)),
             reaction: self.buttons.reaction,
             layer: anim_layer::current().filter(|_| seen),
             place: self.place,
@@ -102,6 +95,15 @@ impl CornerColumn {
             on,
         }
     }
+}
+
+/// Keeps a button that only the pointer brings out of the Tab cycle.
+fn untabbed(button: AnyElement, seen: bool) -> AnyElement {
+    div()
+        .skip_tab_stops(true)
+        .when(!seen, |this| this.invisible())
+        .child(button)
+        .into_any_element()
 }
 
 pub(in crate::ui) struct CornerElement {

@@ -171,7 +171,7 @@ impl OxiApp {
     }
 
     /// Whether the focused element sits under one of these key contexts.
-    fn focus_is_within(window: &Window, names: &[&str]) -> bool {
+    pub(super) fn focus_is_within(window: &Window, names: &[&str]) -> bool {
         window
             .context_stack()
             .iter()
@@ -438,7 +438,7 @@ impl OxiApp {
         let Some(focus) = focus else {
             return false;
         };
-        self.chat_ui.focus = A11yFocus::Row(focus);
+        self.chat_ui.focus.set_focus(A11yFocus::Row(focus));
         // An album's row toggles the album as one (`changeSelectionAsGroup`).
         self.toggle_select_group(chat_id, self.album_of(chat_id, focus), cx);
         self.set_selection_anchor(focus);
@@ -452,7 +452,8 @@ impl OxiApp {
 
     /// Keys while the history rows have focus (a row press, a drag or
     /// Ctrl+Space put it there; `HistoryInner::keyPressEvent`): Space
-    /// toggles the focused message while selecting, and typing goes to
+    /// toggles the focused message while selecting, Enter/Space on a focused
+    /// day separator opens the jump-to-date calendar, and typing goes to
     /// the composer (`tryProcessKeyInput`), so a selection never swallows
     /// what the user types.
     pub(in crate::ui) fn history_key_down(
@@ -461,18 +462,30 @@ impl OxiApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if !self.message_ui.history_focus.is_focused(window) {
+            return;
+        }
         let keystroke = &event.keystroke;
         let modifiers = keystroke.modifiers;
         if modifiers.platform || modifiers.control || modifiers.alt || modifiers.function {
             return;
         }
+        let selecting = self
+            .session()
+            .and_then(|s| s.open_chat_id())
+            .is_some_and(|chat| self.selecting_in(chat));
+        if (keystroke.key == "enter" || keystroke.key == "space")
+            && !modifiers.shift
+            && !selecting
+            && self.chat_ui.focus.day().is_some()
+        {
+            self.open_jump_date_ui(cx);
+            cx.stop_propagation();
+            return;
+        }
         if keystroke.key == "space" && !modifiers.shift {
-            let selecting = self
-                .session()
-                .and_then(|s| s.open_chat_id())
-                .is_some_and(|chat| self.selecting_in(chat));
             // Space toggles the selection when there is one, else plays the
-            // focused media for a screen reader (`playPauseFocusedMedia`).
+            // focused media (`playPauseFocusedMedia`).
             let handled = if selecting {
                 self.toggle_focused_selection_by_key(window, cx)
             } else {
@@ -583,9 +596,9 @@ impl OxiApp {
         } else {
             self.set_selection_anchor(new);
         }
-        self.chat_ui.focus = A11yFocus::Row(new);
+        self.chat_ui.focus.set_focus(A11yFocus::Row(new));
         self.scroll_selection_focus_into_view(new, cx);
-        cx.notify();
+        self.notify_conversation(cx);
         true
     }
 
