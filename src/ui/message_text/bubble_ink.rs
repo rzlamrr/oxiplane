@@ -4,9 +4,8 @@
 //! Each is made darker or lighter until it can be read on the bubble.
 #![deny(clippy::indexing_slicing)]
 
-use crate::ui::chat_theme::{
-    accent, bg_bubble_incoming, bg_code, fill_muted, success, text_bright,
-};
+use super::selection_ink::{self, OnSurface};
+use crate::ui::chat_theme::{accent, bg_bubble_incoming, bg_code, success, text_bright};
 use crate::ui::synthetic::BubbleLook;
 use gpui_kit::{App, Hsla, Rgba};
 use oxi::style::{BubbleSizes, CodeColor, CodeFill, MetaColor, PreviewFill, Shown};
@@ -173,10 +172,12 @@ fn hex(color: Rgba) -> u32 {
 
 /// The bubble around the text built now, where the style draws some of it on
 /// the bubble itself or in its own colors.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy)]
 struct Around {
     code: Option<Bubble>,
     code_color: Option<Hsla>,
+    /// The style's choice behind `code_color`, for a quote to read again.
+    code_choice: CodeColor,
     block: Option<Bubble>,
     block_color: Option<Hsla>,
     block_line: Option<Hsla>,
@@ -186,13 +187,14 @@ struct Around {
 impl Around {
     /// What a style draws of code and previews in this `bubble`. A code color
     /// is read on what is right behind it: the code's own fill, or the bubble.
-    fn of(sizes: &BubbleSizes, bubble: Bubble) -> Self {
+    /// `chip` is what filled inline code stands on ([`code_chip_on`]).
+    fn of(sizes: &BubbleSizes, bubble: Bubble, chip: Bubble) -> Self {
         let filled = |fill: Rgba| Bubble {
             fill,
             text: text_bright().into(),
         };
         let code = match sizes.code_fill {
-            CodeFill::Filled => filled(fill_muted()),
+            CodeFill::Filled => chip,
             CodeFill::None => bubble,
         };
         let block = match sizes.code_block_fill {
@@ -202,6 +204,7 @@ impl Around {
         Self {
             code: (sizes.code_fill == CodeFill::None).then_some(bubble),
             code_color: code.code(sizes.code_color),
+            code_choice: sizes.code_color,
             block: (sizes.code_block_fill == CodeFill::None).then_some(bubble),
             block_color: block.code(sizes.code_block_color),
             block_line: (sizes.code_block_line == Shown::Shown).then(|| block.readable(accent())),
@@ -215,6 +218,7 @@ thread_local! {
         Cell::new(Around {
             code: None,
             code_color: None,
+            code_choice: CodeColor::Text,
             block: None,
             block_color: None,
             block_line: None,
@@ -224,29 +228,78 @@ thread_local! {
 }
 
 /// Puts back what was around before, however the row's builder ends.
-pub(in crate::ui) struct InBubble(Around);
+pub(in crate::ui) struct InBubble {
+    was: Around,
+    _surface: OnSurface,
+}
 
 impl Drop for InBubble {
     fn drop(&mut self) {
-        AROUND.with(|around| around.set(self.0));
+        AROUND.with(|around| around.set(self.was));
     }
 }
 
-/// What is built until the result is dropped is in this bubble. `None` where
-/// the style leaves code and previews as they are.
-pub(in crate::ui) fn enter(look: &BubbleLook, outgoing: bool, cx: &App) -> Option<InBubble> {
-    let sizes = &look.sizes;
-    let plain = sizes.code_fill == CodeFill::Filled
-        && sizes.code_block_fill == CodeFill::Filled
-        && sizes.code_color == CodeColor::Text
-        && sizes.code_block_color == CodeColor::Text
-        && sizes.code_block_line == Shown::Hidden
-        && sizes.preview_fill == PreviewFill::Own;
-    if plain {
+/// What is built until the result is dropped is in this bubble: its fill
+/// for the selection (`selection_ink`), and for what the style draws on it.
+pub(in crate::ui) fn enter(look: &BubbleLook, outgoing: bool, cx: &App) -> InBubble {
+    let bubble = Bubble::of(look, outgoing, cx);
+    let gradient = look
+        .out_fill
+        .filter(|fill| outgoing && !look.plain && fill.is_gradient());
+    let stops: Vec<Rgba> = gradient.map_or_else(
+        || vec![bubble.fill],
+        |fill| fill.colors().iter().map(|c| gpui_kit::rgb(*c)).collect(),
+    );
+    let surface = selection_ink::in_bubble(&stops, bubble.text, outgoing && !look.plain);
+    // The chip is chosen from the surface, so that is entered first.
+    let around = Around::of(&look.sizes, bubble, code_chip_on(bubble));
+    InBubble {
+        was: AROUND.with(|now| now.replace(around)),
+        _surface: surface,
+    }
+}
+
+/// What inline code with a fill of its own stands on in `bubble`, and the ink
+/// there. In an outgoing bubble that is a tint over the bubble
+/// (`selection_ink::code_chip`), under the bubble's text.
+fn code_chip_on(bubble: Bubble) -> Bubble {
+    let chip = selection_ink::over(bubble.fill, selection_ink::code_chip().into());
+    let text = match selection_ink::outgoing() {
+        true => bubble.text,
+        false => text_bright().into(),
+    };
+    Bubble { fill: chip, text }
+}
+
+/// In an outgoing message's quote the inline code stands on the quote's
+/// `fill`, not on the bubble, and its color is read there. Call it with the
+/// quote's surface entered. Received messages stay as the bubble has them.
+pub(super) fn in_quote(fill: Rgba, ink: Hsla) -> Option<InQuote> {
+    if !selection_ink::outgoing() {
         return None;
     }
-    let around = Around::of(sizes, Bubble::of(look, outgoing, cx));
-    Some(InBubble(AROUND.with(|now| now.replace(around))))
+    let was = AROUND.with(Cell::get);
+    let quote = Bubble { fill, text: ink };
+    let under = match was.code {
+        Some(_) => quote,
+        None => code_chip_on(quote),
+    };
+    AROUND.with(|now| {
+        now.set(Around {
+            code_color: under.code(was.code_choice),
+            ..was
+        })
+    });
+    Some(InQuote(was))
+}
+
+/// Puts the bubble's own code color back after its quote.
+pub(super) struct InQuote(Around);
+
+impl Drop for InQuote {
+    fn drop(&mut self) {
+        AROUND.with(|around| around.set(self.0));
+    }
 }
 
 /// The bubble inline code is drawn on without a fill of its own.

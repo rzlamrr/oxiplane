@@ -352,18 +352,7 @@ pub(super) fn inline_paragraph(
     let rtl = oxi::text::is_rtl_text(&text);
     let fill = (is_caption || fill_all) && oxi::text::has_rtl_text(&text);
     if let Some(reserve) = reserve {
-        // Em spaces track the font size, so `reserve / font` of them span
-        // the footer's width at any text size.
-        let count = (reserve / font).ceil().max(1.) as usize;
-        let range = text.len()..text.len() + count * '\u{2003}'.len_utf8();
-        text.extend(std::iter::repeat_n('\u{2003}', count));
-        highlights.push((
-            range,
-            HighlightStyle {
-                color: Some(gpui_kit::transparent_black()),
-                ..Default::default()
-            },
-        ));
+        super::paragraph::keep_footer_room(&mut text, &mut highlights, reserve, font);
     }
     let full: SharedString = text.clone().into();
     let bidi_source = (highlights.clone(), mono.clone());
@@ -386,7 +375,6 @@ pub(super) fn inline_paragraph(
     .bidi(bidi_source.0, bidi_source.1)
     .when(fill, |this| this.fill_width())
     .source_map(source)
-    .selection_color(accent().opacity(0.35).into())
     .message(msg_key)
     // Messages read top to bottom by id; paragraphs within one in order.
     .document_order(order)
@@ -411,7 +399,7 @@ pub(super) fn inline_paragraph(
     })
     .spoilers(spoilers)
     .inline_emoji(inline_emoji)
-    .link_underline(link_flags, accent_info().into())
+    .link_underline(link_flags, super::selection_ink::link().color)
     .on_secondary_press(move |ix, position, _, cx| {
         if let Some(InlineAction::Link(link)) = press_actions.get(ix) {
             let link = link.clone();
@@ -635,6 +623,7 @@ pub(in crate::ui) fn link_preview_card(
     };
     let small = font * (12.0 / 14.0);
     let ink = CardInk::of(super::bubble_ink::under_preview());
+    let _on_card = super::selection_ink::on_fill(ink.fill, ink.text);
     let thumb = preview.photo.as_ref().map(|photo| {
         let frame = preview_frame(preview, photo, font, small, room, cx);
         preview_thumb(row_id, photo, frame, files, downloading, media_roots)

@@ -513,10 +513,20 @@ impl LineWrapper {
         (text, Cow::Borrowed(runs))
     }
 
-    /// The byte offsets in `text` at which a line break is allowed.
+    /// The byte offsets in `text` at which a line break is allowed. None is
+    /// inside a link ([`link_spans`]): a link that fits on a line stays whole,
+    /// and a longer one breaks where the line ends.
     pub(crate) fn break_indices(text: &str) -> impl Iterator<Item = usize> {
+        let links = link_spans(text);
         icu_segmenter::LineSegmenter::new_for_non_complex_scripts(Default::default())
             .segment_str(text)
+            .filter(move |&ix| {
+                let before = links.partition_point(|link| link.start < ix);
+                before
+                    .checked_sub(1)
+                    .and_then(|last| links.get(last))
+                    .is_none_or(|link| ix >= link.end)
+            })
     }
 
     /// The width of one character on its own, cached for this font and size.
@@ -537,6 +547,60 @@ impl LineWrapper {
             .map(|character| self.width_for_char(character))
             .sum()
     }
+}
+
+/// The links in `text`, in order: each unbroken stretch of [`in_link`]
+/// characters that holds `://` or starts with a domain name
+/// (`example.com/path`, `пример.рф`). Words joined by a slash are not links.
+fn link_spans(text: &str) -> Vec<Range<usize>> {
+    let mut links = Vec::new();
+    if !text.contains(['.', '/']) {
+        return links;
+    }
+    let mut at = 0;
+    for piece in text.split_inclusive(|c: char| !in_link(c)) {
+        let word = piece.trim_end_matches(|c: char| !in_link(c));
+        let host = host_of(word);
+        let domain = host.rsplit_once('.').is_some_and(|(name, ending)| {
+            !name.is_empty()
+                && ending.chars().count() >= 2
+                && ending.chars().all(char::is_alphabetic)
+        });
+        if domain || word.contains("://") {
+            links.push(at..at + word.len());
+        }
+        at += piece.len();
+    }
+    links
+}
+
+/// What `word` names before any path: without the sentence's punctuation
+/// around it and without a port.
+fn host_of(word: &str) -> &str {
+    let punctuation = |c: char| !c.is_alphanumeric();
+    let host = word.split(['/', '?', '#']).next().unwrap_or_default();
+    let host = host.trim_matches(punctuation);
+    match host.rsplit_once(':') {
+        Some((name, port)) if port.bytes().all(|b| b.is_ascii_digit()) => {
+            name.trim_end_matches(punctuation)
+        }
+        _ => host,
+    }
+}
+
+/// Whether a link can run on through `c`: anything but a space, and but the
+/// Chinese and Japanese characters and punctuation that stand against a link
+/// with no space, and break between themselves.
+fn in_link(c: char) -> bool {
+    !(c.is_whitespace()
+        || c.is_control()
+        || matches!(c,
+            '\u{200B}'
+            | '\u{2E80}'..='\u{9FFF}'
+            | '\u{F900}'..='\u{FAFF}'
+            | '\u{FE30}'..='\u{FE4F}'
+            | '\u{FF00}'..='\u{FFEF}'
+            | '\u{20000}'..='\u{3FFFF}'))
 }
 
 fn trim_truncation_end(text: &str) -> &str {

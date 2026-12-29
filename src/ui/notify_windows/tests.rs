@@ -3,14 +3,17 @@
 //! all", and clicks. Nothing leaves the app: no connection, and the app
 //! data root is a temp directory.
 use super::ViewEvent;
+use super::hold::Hold;
 use crate::ui::app::OxiApp;
+use crate::ui::notifications::attention_asks;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
 use gpui_kit::{AppContext, Entity, TestAppContext, VisualTestContext, px, size};
-use oxi::ids::ChatId;
+use oxi::ids::{AccountKey, ChatId};
 use oxi::notify::custom::NotifyPlatform;
-use oxi::notify::{NotificationAction, OsNotification};
+use oxi::notify::{NotificationAction, OsNotification, QueuedNotification};
+use oxi::notify_accounts::NotifyDrain;
 
 fn new_app(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
     let root = oxi::scratch::process_dir("oxi-notify-windows");
@@ -49,6 +52,89 @@ fn message(chat: i64) -> OsNotification {
         title: format!("Chat {chat}"),
         body: "Hello".into(),
     }
+}
+
+thread_local! {
+    static OS_STATE: std::cell::Cell<i32> = const { std::cell::Cell::new(5) };
+}
+
+/// A full-screen game (state 3): a new message of the account on screen, and
+/// of one in the background, opens no popup and asks for no flash. Back on
+/// the desktop (5) both come again.
+#[gpui_kit::test]
+fn nothing_opens_or_flashes_over_a_full_screen_app(cx: &mut TestAppContext) {
+    let (app, mut vcx) = new_app(cx);
+    let vcx = &mut vcx;
+    let other = AccountKey("account-2".into());
+    let drain = |chat: i64| NotifyDrain {
+        notifications: vec![QueuedNotification {
+            chat_id: ChatId(chat),
+            message_id: None,
+            reacted_message: None,
+            topic_id: None,
+            title: format!("Chat {chat}"),
+            body: "Hello".into(),
+            count: 1,
+            sound: None,
+            photo: None,
+        }],
+        attention: true,
+        ..NotifyDrain::default()
+    };
+    app.update(vcx, |app, _| {
+        app.delivery.windows.os_state = || Some(OS_STATE.with(std::cell::Cell::get));
+    });
+    for (state, open) in [(3, 0), (5, 2)] {
+        OS_STATE.with(|now| now.set(state));
+        attention_asks::take();
+        app.update(vcx, |app, cx| {
+            // Each frame notes the real window's platform, so set it here.
+            app.delivery.windows.platform = NotifyPlatform::Windows;
+            assert!(app.custom_notifications_active());
+            app.hand_out_notifications(drain(1), None, cx);
+            app.deliver_background(&other, drain(2), cx);
+        });
+        vcx.run_until_parked();
+        app.read_with(vcx, |app, _| {
+            assert_eq!(app.delivery.windows.live(), open, "state {state}");
+            assert_eq!(app.delivery.windows.queue.len(), 0, "state {state}");
+        });
+        assert_eq!(attention_asks::take(), open as u32, "state {state}");
+    }
+}
+
+/// Busy (2, full screen but not exclusive): a popup opens and fades without
+/// waiting for input. A full-screen game (3) then takes what still waits for
+/// room.
+#[gpui_kit::test]
+fn busy_popups_linger_and_a_game_drops_the_queued(cx: &mut TestAppContext) {
+    let (app, mut vcx) = new_app(cx);
+    let vcx = &mut vcx;
+    let me = app.read_with(vcx, |app, _| app.notification_account(None));
+    app.update(vcx, |app, _| {
+        app.delivery.windows.os_state = || Some(OS_STATE.with(std::cell::Cell::get));
+    });
+    OS_STATE.with(|now| now.set(2));
+    app.update(vcx, |app, cx| {
+        app.delivery.windows.platform = NotifyPlatform::Windows;
+        for chat in 1..=4 {
+            app.show_custom_notification(&me, message(chat), None, None, false, false, cx);
+        }
+        let windows = &app.delivery.windows;
+        assert_eq!((windows.live(), windows.queue.len()), (3, 1));
+        assert!(
+            windows
+                .shown
+                .iter()
+                .all(|s| matches!(s.hold, Hold::Lingering { .. }))
+        );
+    });
+    OS_STATE.with(|now| now.set(3));
+    app.update(vcx, |app, cx| {
+        app.clear_custom_notifications(&me, ChatId(1), cx);
+        let windows = &app.delivery.windows;
+        assert_eq!((windows.live(), windows.queue.len()), (2, 0));
+    });
 }
 
 #[gpui_kit::test]

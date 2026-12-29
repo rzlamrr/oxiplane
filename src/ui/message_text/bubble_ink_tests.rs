@@ -1,8 +1,9 @@
-use super::{Around, Bubble, hex};
+use super::{AROUND, Around, Bubble, code_chip_on, code_color, hex, in_quote};
 use crate::ui::chat_theme::{
-    accent, bg_bubble_incoming, bg_bubble_outgoing, bg_code, fill_muted, set_high_contrast,
+    accent, bg_bubble_incoming, bg_bubble_outgoing, bg_canvas, bg_code, fill_muted, set_high_contrast,
     set_theme_mode, text_bright, text_on_fill,
 };
+use crate::ui::message_text::selection_ink;
 use gpui_kit::component::ThemeMode;
 use gpui_kit::{Hsla, Rgba, TestAppContext};
 use oxi::style::{BubbleSizes, CodeColor, CodeFill, MetaColor, Shown};
@@ -92,7 +93,11 @@ fn code_on_its_own_fill_can_be_read_there(cx: &mut TestAppContext) {
             sizes.code_color = color;
             sizes.code_block_color = color;
             sizes.code_block_line = Shown::Shown;
-            let around = Around::of(&sizes, outgoing);
+            let chip = Bubble {
+                fill: fill_muted(),
+                text: text_bright().into(),
+            };
+            let around = Around::of(&sizes, outgoing, chip);
             let read = |ink: Option<Hsla>, fill: Rgba| {
                 let ink = Rgba::from(ink.expect("a color"));
                 let best = contrast(hex(text_bright()), hex(fill));
@@ -106,10 +111,49 @@ fn code_on_its_own_fill_can_be_read_there(cx: &mut TestAppContext) {
             let mut unfilled = sizes;
             unfilled.code_fill = CodeFill::None;
             unfilled.code_block_fill = CodeFill::None;
-            let bare = Around::of(&unfilled, outgoing);
+            let bare = Around::of(&unfilled, outgoing, chip);
             assert_eq!(bare.code_color, outgoing.code(color));
             assert_eq!(bare.block_color, outgoing.code(color));
             assert_eq!(bare.block_line, Some(outgoing.readable(accent())));
+        }
+    }
+}
+
+/// Filled inline code in an outgoing bubble stands on a tint of the bubble,
+/// and in its quote on a tint of the quote: a code color is read there, not on
+/// the grey chip a received message has.
+#[gpui_kit::test]
+fn an_outgoing_inline_codes_color_is_read_on_its_chip(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    for mode in [ThemeMode::Light, ThemeMode::Dark] {
+        cx.update(|cx| set_theme_mode(mode, None, cx));
+        let [_, outgoing] = bubbles();
+        let _surface = selection_ink::in_bubble(&[outgoing.fill], outgoing.text, true);
+        for color in [CodeColor::Accent, CodeColor::SoftAccent] {
+            let mut sizes = BubbleSizes::built_in();
+            sizes.code_color = color;
+            let reads = |ink: Option<Hsla>, fill: Rgba, text: Hsla, what: &str| {
+                // The chip as it is painted over `fill`.
+                let chip = selection_ink::over(fill, selection_ink::code_chip().into());
+                let read = contrast(hex(ink.expect("a color").into()), hex(chip));
+                let best = contrast(hex(text.into()), hex(chip));
+                assert!(
+                    read >= WCAG_AA.min(best),
+                    "{mode:?} {color:?} {what}: {read:.2}"
+                );
+            };
+            let around = Around::of(&sizes, outgoing, code_chip_on(outgoing));
+            reads(around.code_color, outgoing.fill, outgoing.text, "bubble");
+
+            let was = AROUND.with(|now| now.replace(around));
+            {
+                let ink = selection_ink::ink_on(bg_canvas().into());
+                let _quote = selection_ink::on_fill(bg_canvas().into(), ink);
+                let _code = in_quote(bg_canvas(), ink);
+                reads(code_color(), bg_canvas(), ink, "quote");
+            }
+            assert_eq!(code_color(), around.code_color, "back after the quote");
+            AROUND.with(|now| now.set(was));
         }
     }
 }

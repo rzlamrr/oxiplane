@@ -157,7 +157,7 @@ pub(super) fn paragraph_text(
                 highlight.color = super::bubble_ink::code_color();
                 highlight.background_color = super::bubble_ink::under_code()
                     .is_none()
-                    .then(|| fill_muted().into());
+                    .then(super::selection_ink::code_chip);
                 mono.push((range.clone(), super::code_look::font()));
             }
             // tdesktop hides spoiler text under drifting specks of its color;
@@ -180,7 +180,14 @@ pub(super) fn paragraph_text(
                     action: InlineAction::RevealSpoiler(key),
                 });
             } else if let Some(link) = &run.link {
-                highlight.color = Some(accent_info().into());
+                let ink = super::selection_ink::link();
+                highlight.color = Some(ink.color);
+                if ink.underline {
+                    highlight.underline = Some(UnderlineStyle {
+                        thickness: px(1.),
+                        ..Default::default()
+                    });
+                }
                 targets.push(ClickTarget {
                     range: range.clone(),
                     action: InlineAction::Link(link.clone()),
@@ -207,7 +214,33 @@ pub(super) fn paragraph_text(
     }
 }
 
+/// Ends `text` with `reserve` of invisible room for the time.
+pub(super) fn keep_footer_room(
+    text: &mut String,
+    highlights: &mut Vec<(std::ops::Range<usize>, HighlightStyle)>,
+    reserve: Pixels,
+    font: Pixels,
+) {
+    // Em spaces track the font size, so `reserve / font` of them span the
+    // footer's width at any text size.
+    let count = (reserve / font).ceil().max(1.) as usize;
+    let range = text.len()..text.len() + count * '\u{2003}'.len_utf8();
+    text.extend(std::iter::repeat_n('\u{2003}', count));
+    highlights.push((
+        range,
+        HighlightStyle {
+            color: Some(gpui_kit::transparent_black()),
+            ..Default::default()
+        },
+    ));
+}
+
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 #[path = "paragraph_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+#[path = "link_wrap_tests.rs"]
+mod link_wrap_tests;

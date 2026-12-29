@@ -1206,6 +1206,24 @@ focus-lost listener cannot tell from a blur on purpose. Quill's keyboard
 home moves the keyboard after the first and leaves the second (issue 1765,
 `src/ui/keyboard_home.rs`; tests `src/ui/account_focus_tests.rs`).
 
+## A font family on part of a run
+
+`src/elements/text.rs`: `StyledText::apply_font_family_overrides` cuts a run
+where a range starts or ends inside it, and is public. Upstream changes only
+runs that lie wholly inside a range, so inline code with no highlight of its
+own (`message.code.fill: none`) stayed in the text font. Quill's measurement
+and bidi lines call the same function.
+
+## No line break inside a link
+
+`src/text_system/line_wrapper.rs`: `LineWrapper::break_indices` offers no
+break inside an unbroken stretch that holds `://` or starts with a domain name,
+in any script; Chinese and Japanese characters end it. The domain is read
+without the punctuation around it and without a port.
+Upstream breaks after `https://`, and the room Quill keeps for a message's
+time is glued to the word before it, so a link that fitted was cut in two.
+A link longer than a line breaks where the line ends.
+
 ## `aria_active_descendant_for` for non-ancestor focus owners
 
 Added by the Quill project in 2026 so comboboxes whose options live in a sibling list or deferred overlay (such as

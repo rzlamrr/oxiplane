@@ -584,12 +584,15 @@ fn paint_text_run(
     } else if style.code {
         // On the bubble itself where the style says so; its space stays.
         let fill = bubble_ink::under_code().is_none();
-        el = el.when(fill, |el| el.bg(fill_muted())).rounded_sm().px_1();
+        el = el
+            .when(fill, |el| el.bg(selection_ink::code_chip()))
+            .rounded_sm()
+            .px_1();
         el = el.when_some(bubble_ink::code_color(), |el, color| el.text_color(color));
     }
     if let Some(link) = run.link.clone() {
         el = el
-            .text_color(accent_info())
+            .text_color(selection_ink::link().color)
             .underline()
             .cursor_pointer()
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -650,13 +653,17 @@ fn pre_block(
             StyledText::new(code.clone())
         }
     };
+    // Code with a fill of its own is selected on that fill.
+    let ink = on_bubble
+        .is_none()
+        .then(|| selection_ink::ink_on(background.into()));
+    let _on_code = ink.map(|ink| selection_ink::on_fill(background.into(), ink));
     // The code takes part in the text selection like any paragraph.
     let body = super::selectable_text::SelectableRichText::new(
         format!("{id}-text"),
         code.clone().into(),
         styled,
     )
-    .selection_color(accent().opacity(0.35).into())
     .message(msg_key)
     .document_order(order)
     .copy_breaks(breaks);
@@ -669,7 +676,7 @@ fn pre_block(
         })
         .relative()
         .w_full()
-        .when(on_bubble.is_none(), |this| this.bg(background))
+        .when_some(ink, |this, ink| this.bg(background).text_color(ink))
         .rounded_md()
         .px_2()
         .py_1()
@@ -765,6 +772,12 @@ fn quote_block(
     } else {
         group.to_vec()
     };
+    // The quote has a fill of its own, and an ink that reads on it: its words,
+    // links, code and selection all go by that.
+    let ink = selection_ink::ink_on(bg_canvas().into());
+    let outgoing = selection_ink::outgoing();
+    let _on_quote = selection_ink::on_fill(bg_canvas().into(), ink);
+    let _code_in_quote = bubble_ink::in_quote(bg_canvas(), ink);
     let runs_row = inline_paragraph(
         order,
         breaks,
@@ -792,6 +805,7 @@ fn quote_block(
         .when(!quote_rtl, |this| this.border_l_2())
         .border_color(accent())
         .bg(bg_canvas())
+        .text_color(ink)
         .child(runs_row);
     if collapsible {
         let label = if expanded {
@@ -799,10 +813,22 @@ fn quote_block(
         } else {
             tr(keys::Q_MISC_SHOW_MORE)
         };
+        let id = format!("msg-quote-toggle-{}-{start}", msg_key.1);
+        #[cfg(test)]
+        if outgoing {
+            selection_ink::drawn::note(selection_ink::drawn::Drawn {
+                id: id.clone(),
+                selection: gpui_kit::transparent_black(),
+                ink,
+                link: ink,
+            });
+        }
         block = block.child(
-            Button::new(format!("msg-quote-toggle-{}-{start}", msg_key.1))
+            Button::new(id)
                 .label(label)
                 .ghost()
+                // In an outgoing bubble the label takes the quote's ink.
+                .when(outgoing, |button| button.text_color(ink))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.message_ui.revealed.toggle_quote(key);
                     cx.notify();
@@ -863,6 +889,7 @@ pub(in crate::ui) use footer::{DeliveryView, FooterMeta, message_footer, message
 mod link_preview_tile;
 mod measure;
 pub(in crate::ui) mod revealed;
+pub(in crate::ui) mod selection_ink;
 pub(in crate::ui) use measure::{RichTextSource, measure_rich_text};
 mod of;
 mod paragraph;
