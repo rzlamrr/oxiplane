@@ -8,6 +8,7 @@ use super::{
     shell_layout,
 };
 use crate::ui::app::{OxiApp, PaneMode};
+use crate::ui::chat_list::pictures::ListForm;
 use crate::ui::column_resize::ColumnEdge;
 use crate::ui::panel_reveal::PanelSet;
 use gpui_kit::component::button::*;
@@ -252,7 +253,11 @@ impl OxiApp {
             )
             .when_some(list, |this, (_, column)| {
                 this.child(column).when(layout.resize_handle(), |this| {
-                    this.child(self.column_resize_handle(ColumnEdge::ChatList, cx))
+                    let from = match self.list_is_pictures() {
+                        true => ListForm::Pictures,
+                        false => ListForm::Full,
+                    };
+                    this.child(self.column_resize_handle(ColumnEdge::ChatList { from }, cx))
                 })
             })
             .children(forum)
