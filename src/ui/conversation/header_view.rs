@@ -4,7 +4,7 @@
 //! in a debug build (docs/decisions/main-thread-stack.md).
 
 use super::super::pressable::PressableDiv;
-use super::super::wide_button::{HEADER_CELL, WideButton};
+use super::super::wide_button::{HEADER_CELL, WideButton, styled_button};
 use super::*;
 use crate::ui::line_room::LineRoom;
 use oxi::style::{BarButton, Shown};
@@ -158,11 +158,14 @@ impl OxiApp {
             .flex_1()
             .items_center()
             .min_w_0()
-            // A style file may set the header's height.
-            .min_h(px(self.shape().header_height.unwrap_or(
-                self.shape().controls.icon_button() + 2. * self.shape().header_vertical_padding,
-            )))
-            .py(px(self.shape().header_vertical_padding))
+            // Without a height from a style file the block gives the header its
+            // room; with one it takes the header's.
+            .when(self.shape().header_height.is_none(), |this| {
+                this.min_h(px(
+                    self.shape().controls.icon_button() + 2. * self.shape().header_vertical_padding
+                ))
+                .py(px(self.shape().header_vertical_padding))
+            })
             .pl(px(if follows_button {
                 8.
             } else {
@@ -225,6 +228,11 @@ impl OxiApp {
             div()
                 .debug_selector(|| "header-photo".into())
                 .flex_none()
+                // The picture stands in the identity's padding, so the bar
+                // is as high with it as without.
+                .when(self.shape().header_height.is_none(), |this| {
+                    this.my(px(-self.shape().header_vertical_padding))
+                })
                 .child(photo)
                 .into_any_element(),
         )
@@ -260,20 +268,24 @@ impl OxiApp {
         let view_in_chat = thread_header.is_some_and(|(_, _, comments)| *comments);
         let chat_search_open = self.chat_search_is_open();
         let sizes = self.shape().header_sizes();
+        let button_sizes = self.style_file_button(sizes.button);
         div()
             .flex()
             .flex_none()
             .items_stretch()
+            .when(button_sizes.is_some(), |this| {
+                this.items_center().gap(px(self.shape().header_gap))
+            })
             .when(view_in_chat, |this| {
                 this.child(thread_view_in_chat_button(cx))
             })
             .when(thread_header.is_some(), |this| {
-                this.child(thread_info_button(sizes.button, cx))
+                this.child(thread_info_button(button_sizes, cx))
             })
             .when_some(call_user, |this, user_id| {
-                this.child(chat_call_button(user_id, sizes.button, cx))
+                this.child(chat_call_button(user_id, button_sizes, cx))
             })
-            .child(chat_find_button(chat_search_open, sizes.button, cx))
+            .child(chat_find_button(chat_search_open, button_sizes, cx))
             .when(thread_header.is_none(), |this| {
                 this.children(self.admin_buttons(chat_id, cx))
             })
@@ -286,7 +298,7 @@ impl OxiApp {
                 let open = self
                     .session()
                     .is_some_and(|s| s.users_state.open_info_panel == Some(target));
-                this.child(chat_info_toggle(target, open, sizes.button, cx))
+                this.child(chat_info_toggle(target, open, button_sizes, cx))
             })
             .children(self.header_menu(cx))
             .into_any_element()
@@ -377,7 +389,7 @@ fn conversation_status_line(
 /// The thread's info card. In the header, as the root post's bar is only
 /// there while the post is off screen.
 #[inline(never)]
-fn thread_info_button(sizes: BarButton, cx: &mut Context<OxiApp>) -> AnyElement {
+fn thread_info_button(sizes: Option<BarButton>, cx: &mut Context<OxiApp>) -> AnyElement {
     let button = Button::new("thread-info-toggle")
         .icon(IconName::Info)
         .ghost()
@@ -387,7 +399,7 @@ fn thread_info_button(sizes: BarButton, cx: &mut Context<OxiApp>) -> AnyElement 
             this.chat_ui.info_card.toggle_thread();
             cx.notify();
         }));
-    bar_button(button, sizes).into_any_element()
+    styled_button(button, sizes).into_any_element()
 }
 
 #[inline(never)]
@@ -406,7 +418,11 @@ fn thread_view_in_chat_button(cx: &mut Context<OxiApp>) -> AnyElement {
 }
 
 #[inline(never)]
-fn chat_call_button(user_id: i64, sizes: BarButton, cx: &mut Context<OxiApp>) -> AnyElement {
+fn chat_call_button(
+    user_id: i64,
+    sizes: Option<BarButton>,
+    cx: &mut Context<OxiApp>,
+) -> AnyElement {
     let button = Button::new("chat-call")
         .icon(IconName::Phone)
         .ghost()
@@ -416,11 +432,11 @@ fn chat_call_button(user_id: i64, sizes: BarButton, cx: &mut Context<OxiApp>) ->
         .on_click(cx.listener(move |this, _, _, cx| {
             this.start_call_for_user(user_id, false, cx);
         }));
-    bar_button(button, sizes).into_any_element()
+    styled_button(button, sizes).into_any_element()
 }
 
 #[inline(never)]
-fn chat_find_button(open: bool, sizes: BarButton, cx: &mut Context<OxiApp>) -> AnyElement {
+fn chat_find_button(open: bool, sizes: Option<BarButton>, cx: &mut Context<OxiApp>) -> AnyElement {
     let button = Button::new("chat-find")
         .icon(if open { IconName::X } else { IconName::Search })
         .ghost()
@@ -438,14 +454,14 @@ fn chat_find_button(open: bool, sizes: BarButton, cx: &mut Context<OxiApp>) -> A
                 this.open_chat_search_ui(window, cx);
             }
         }));
-    bar_button(button, sizes).into_any_element()
+    styled_button(button, sizes).into_any_element()
 }
 
 #[inline(never)]
 fn chat_info_toggle(
     target: InfoPanelTarget,
     open: bool,
-    sizes: BarButton,
+    sizes: Option<BarButton>,
     cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let button = Button::new("chat-info-toggle")
@@ -466,5 +482,5 @@ fn chat_info_toggle(
                 this.open_info_panel_target(target, window, cx);
             }
         }));
-    bar_button(button, sizes).into_any_element()
+    styled_button(button, sizes).into_any_element()
 }

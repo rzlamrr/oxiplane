@@ -451,7 +451,8 @@ fn a_narrow_window_has_the_chat_s_picture_in_its_header(cx: &mut TestAppContext)
             let photo = named(vcx, "header-photo".into()).expect("the picture");
             let header = named(vcx, "conversation-header".into()).expect("the header");
             assert_eq!(photo.size, size(px(32.), px(32.)));
-            assert!(header.top() < photo.top() && photo.bottom() < header.bottom());
+            // Oxiplane's Compact bar is just as high as the picture.
+            assert!(header.top() <= photo.top() && photo.bottom() <= header.bottom());
             let identity = bounds(vcx, "conversation-identity");
             assert!(identity.contains(&photo.center()), "it opens the info too");
             let search = bounds(vcx, "chat-find");

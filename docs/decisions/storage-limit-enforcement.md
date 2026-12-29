@@ -4,7 +4,7 @@ TDLib's optimizer runs at most once a day (`StorageManager::schedule_next_gc`,
 source at `ba53e6ae`), and changing a limit does not start it. Telegram
 Desktop's cache (`lib_storage`, `storage_cache_database_object.cpp`) checks
 its limits when they change and after writes, and removes the least recently
-used data soon after the total goes over. Quill now does the same, per
+used data soon after the total goes over. Oxiplane now does the same, per
 account (`storage_cleanup::Cleaner`, sent from the poll ticks).
 
 ## When
@@ -28,7 +28,7 @@ removal can get under it. One run then removes the rest, with no retries,
 and there is no other until a limit changes or a later folder read finds that
 the kept files fit again. This lasts for the session. "Clear files older than"
 is then left to TDLib's daily run for that session, and the emptying run
-happens again at each start of Quill.
+happens again at each start of Oxiplane.
 
 ## What may go
 
@@ -50,9 +50,9 @@ folder waits for a later run, so usage can stay over the limit while, for
 example, a track is loaded.
 
 A file opened in another app, previewed, or shown in its folder is held until
-Quill quits, because Quill cannot see when the other app lets go of it, and
+Oxiplane quits, because Oxiplane cannot see when the other app lets go of it, and
 removing a document being edited would lose the edits. The cost: that whole
-folder (`documents`, `videos`, ...) is not cleaned by Quill until the next
+folder (`documents`, `videos`, ...) is not cleaned by Oxiplane until the next
 start.
 
 ## Unfinished downloads
@@ -62,7 +62,7 @@ count against the limit, so the usage page can stay over it by their size.
 Leaving `fileTypeUnknown` out of `file_types` is not enough: TDLib saves a
 partial download in its database under its final type (`FileDownloader.cpp`)
 and `FileStatsWorker` takes the type from there. So for the length of a
-removal Quill sets the modification time of the files in the two `temp`
+removal Oxiplane sets the modification time of the files in the two `temp`
 folders to now, which `immunity_delay` then covers, and sets it back after.
 TDLib does not check a partial file's time
 (`check_partial_local_location`). TDLib's daily cleanup still removes old

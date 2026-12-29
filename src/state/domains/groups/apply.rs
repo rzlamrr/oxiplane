@@ -4,8 +4,7 @@ use crate::telegram::envelope::GroupsPayload;
 
 impl Session {
     /// An `ok` for a request of a group save. One sent after an upgrade is
-    /// forgotten: only its refusal is told, by the error handler, which
-    /// takes the id itself. All of them answer `ok`.
+    /// forgotten: the error handler tells its refusal and takes the id.
     pub(crate) fn settle_group_save(&mut self, id: RequestId) {
         self.groups.new_chats.type_save_done(id);
         self.groups.sent_after_upgrade.remove(&id);

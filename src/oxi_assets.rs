@@ -57,6 +57,12 @@ gpui_kit::assets::icon_assets!(
         PenLine,
         ShieldCheck,
         MessagesSquare,
+        // The Oxiplane chat menu: to the beginning, kept and own messages.
+        ArrowUpToLine,
+        ListFilter,
+        MessageCircleDashed,
+        MessageCircleX,
+        ScreenShareOff,
         Hand,
         LogOut,
         RotateCw,

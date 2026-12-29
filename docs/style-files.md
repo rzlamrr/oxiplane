@@ -458,7 +458,7 @@ oxi agent check-style mine.oxi-style
 ```
 
 On Windows it is `oxi-cli.exe`, next to `oxi.exe`. On macOS, if the terminal does not know
-`quill`, write `/Applications/Quill.app/Contents/MacOS/quill`.
+`oxi`, write `/Applications/Oxiplane.app/Contents/MacOS/oxi`.
 
 If you report a problem, first try with Classic or Floating.
 
@@ -524,11 +524,11 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | `chat_row.lines` | One of: centred, fixed | centred | centred | Where a row's lines of text stand: together in its middle, or each at its own place from the top. |
 | `chat_row.name.top` | A number, 0 to 60 | 10, compact 2 | 14, compact 2 | From the top of the row to the top of the name's line, when the lines are fixed. |
 | `chat_row.preview.top` | A number, 12 to 100 | 34, compact 21 | 38, compact 21 | From the top of the row to the top of the second line, when the lines are fixed. A third line stands `chat_row.extra_line` under it. |
-| `chat_row.name.text.size` | A number, 10 to 18 | 14 | 14 | Size of the name. |
+| `chat_row.name.text.size` | A number, 10 to 18 | 13 | 13 | Size of the name. |
 | `chat_row.name.text.weight` | A font weight, 100 to 900 | 600 | 600 | Weight of the name; 400 is regular, 600 semibold, 700 bold. |
 | `chat_row.name.emoji.size` | A number, 10 to 24 | 14 | 14 | Size of the emoji a person has set behind their name. |
-| `chat_row.muted.bell` | One of: shown, hidden | shown | shown | The bell behind the name of a muted chat. Without it a screen reader still says that the chat is muted. |
-| `chat_row.preview.text.size` | A number, 10 to 18 | 12 | 12 | Size of the lines under the name: message, draft, typing, topics. |
+| `chat_row.muted.bell` | One of: shown, hidden | hidden | hidden | The bell behind the name of a muted chat. Without it a screen reader still says that the chat is muted. |
+| `chat_row.preview.text.size` | A number, 10 to 18 | 13 | 13 | Size of the lines under the name: message, draft, typing, topics. |
 | `chat_row.preview.text.weight` | A font weight, 100 to 900 | 400 | 400 | Weight of the lines under the name. |
 | `chat_row.label.color` | One of: muted, accent | muted | muted | Color of the word that stands for a picture or file without a text, such as Photo. |
 | `chat_row.album` | One of: one, three | one | one | An album under the name: the picture of its last message, or up to three pictures and its caption. Oxiplane shows those that came while it was running or are in a chat you opened. |
@@ -566,11 +566,11 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | `pinned_bar.picture` | One of: shown, hidden | hidden | hidden | A small picture before the text when the pinned message has one. |
 | `pinned_bar.button.press_area` | A number, 24 to 56 | 24 | 24 | The square of the pinned bar's button that lights under the pointer and takes the click. |
 | `pinned_bar.button.corner` | A number, 0 to 28, or auto or round | auto | auto | Corners of that square; auto is the theme's, round makes it a circle. |
-| `folder_rail.width` | A number, 60 to 120 | 68 | 68 | Width of the column of folders beside the chat list. |
+| `folder_rail.width` | A number, 60 to 120 | 72 | 72 | Width of the column of folders beside the chat list. |
 | `folder_rail.icons.width` | A number, 44 to 120 | 52 | 52 | Width of that column when it shows the folders' pictures alone. |
 | `folder_rail.item.height` | A number, 32 to 120, or auto | auto | auto | Least height of a folder in the column; auto fits its picture and name with 8 above and below. A long name makes it higher. In Compact it is auto unless the file has a value for Compact. |
-| `folder_rail.item.text.size` | A number, 10 to 16 | 10 | 10 | Size of the folders' names in the column. |
-| `folder_rail.item.text.weight` | A font weight, 100 to 900 | 400 | 400 | Weight of these names; 400 is regular, 600 semibold. |
+| `folder_rail.item.text.size` | A number, 10 to 16 | 11 | 11 | Size of the folders' names in the column. |
+| `folder_rail.item.text.weight` | A font weight, 100 to 900 | 500 | 500 | Weight of these names; 400 is regular, 600 semibold. |
 | `folder_rail.mark` | One of: bar, tile | bar | bar | The open folder in the column: a bar at its edge, or a tint behind all of it. |
 | `folder_rail.counter.ring` | A number, 0 to 4 | 0 | 0 | The ring in the column's color around a counter, which counts for nothing in its height. |
 | `folder_tabs.height` | A number, 24 to 56, or auto | auto | auto | Height of a folder in the strip over the chat list; auto is the strip's own. In Compact it is auto unless the file has a value for Compact. |
@@ -675,9 +675,9 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | `dropdown.row.height` | A number, 24 to 56 | 26 | 26 | Height of its rows. |
 | `dropdown.row.corner` | A number, 0 to 24, or auto | auto | auto | Corners of a row under the pointer; auto fits the menu's. |
 | `dropdown.row.text.size` | A number, 10 to 18 | 14 | 14 | Size of the text in its rows. |
-| `search.height` | A number, 24 to 56 | 40, compact 24 | 44, compact 24 | Height of the search field over the chat list. |
-| `search.corner` | A number, 0 to 36, or auto or round | auto | round | Corners of the search fields over the chat list, in a chat, in Settings, and over forwards, emoji and stickers; auto is the theme's, round makes the ends half circles. The field in Contacts keeps the theme's. |
-| `search.fill` | One of: outlined, filled | outlined | outlined | The look of the same search fields: a line around it, or a neutral fill without a line until it has the focus. High contrast keeps the line. |
+| `search.height` | A number, 24 to 56 | 36, compact 24 | 44, compact 24 | Height of the search field over the chat list. |
+| `search.corner` | A number, 0 to 36, or auto or round | round | round | Corners of the search fields over the chat list, in a chat, in Settings, and over forwards, emoji and stickers; auto is the theme's, round makes the ends half circles. The field in Contacts keeps the theme's. |
+| `search.fill` | One of: outlined, filled | filled | filled | The look of the same search fields: a line around it, or a neutral fill without a line until it has the focus. High contrast keeps the line. |
 | `search_result.photo` | A number, 24 to 64 | 40, compact 32 | 40, compact 32 | The picture of a search result. |
 | `search_result.vertical_padding` | A number, 0 to 16 | 6, compact 2 | 6, compact 2 | Space above and below in a search result. |
 | `search_result.gap` | A number, 0 to 16 | 4, compact 0 | 4, compact 0 | Space between search results. |

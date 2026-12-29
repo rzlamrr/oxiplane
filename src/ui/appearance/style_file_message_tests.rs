@@ -5,7 +5,7 @@
 use super::tests::{Named, bounds, come_back, follow, frames, open_demo};
 use crate::ui::app::OxiApp;
 use crate::ui::appearance::own_appearance_prefs;
-use crate::ui::chat_theme::{accent_strong, bg_bubble_incoming};
+use crate::ui::chat_theme::{bg_bubble_incoming, bg_bubble_outgoing};
 use crate::ui::menu_states::MessageMenuState;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Bounds, Entity, Hsla, Pixels, Quad, TestAppContext, VisualTestContext, point, px};
@@ -98,7 +98,7 @@ pub(in crate::ui) fn open(
 fn bubble(vcx: &mut VisualTestContext, id: u64) -> (Bounds<Pixels>, Quad) {
     let row = bounds(vcx, ("row", id));
     let fill = Hsla::from(if OURS.contains(&id) {
-        accent_strong()
+        bg_bubble_outgoing()
     } else {
         bg_bubble_incoming()
     });

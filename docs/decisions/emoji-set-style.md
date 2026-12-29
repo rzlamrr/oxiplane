@@ -230,7 +230,7 @@ Users can build and load their own sprite packs through Settings → Chats →
 - Covered: message text and captions (with big emoji), reply strips, the
   chat-list preview line and titles, reaction chips, the reaction picker
   and quick-reaction strip, and the emoji panel. Everything else is covered
-  at paint time (next section). On Windows the system glyphs include flags from Quill's flag
+  at paint time (next section). On Windows the system glyphs include flags from Oxiplane's flag
   font (`windows-flags.md`).
 - Packs are stored zips (WebP is already compressed), so the `zip` crate
   is used without compression features.
@@ -267,11 +267,11 @@ Not covered:
 
 - What the system draws: notifications, native menus, window and taskbar
   titles.
-- Pictures and files Quill writes. This includes the story editor's text,
+- Pictures and files Oxiplane writes. This includes the story editor's text,
   also while editing, since it is rasterized with cosmic-text.
 - Message widgets, which have their own HTML renderer and rasterizer.
 - Text painted from a bare `LineLayout` or with `paint_glyph` (no such use
-  in Quill today; the kit's unused `Shimmer` is one).
+  in Oxiplane today; the kit's unused `Shimmer` is one).
 - Characters that are text by default, without U+FE0F, stay text.
 
 ## How verified

@@ -1,6 +1,6 @@
 use super::{Bubble, hex};
 use crate::ui::chat_theme::{
-    accent, accent_strong, bg_bubble_incoming, set_high_contrast, set_theme_mode, text_bright,
+    accent, bg_bubble_incoming, bg_bubble_outgoing, set_high_contrast, set_theme_mode, text_bright,
     text_on_fill,
 };
 use gpui_kit::component::ThemeMode;
@@ -15,7 +15,7 @@ fn bubbles() -> [Bubble; 2] {
             text: text_bright().into(),
         },
         Bubble {
-            fill: accent_strong(),
+            fill: bg_bubble_outgoing(),
             text: text_on_fill().into(),
         },
     ]

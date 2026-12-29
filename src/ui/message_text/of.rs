@@ -2,7 +2,7 @@
 
 use super::footer::{META_GAP, META_ICON, SIGNATURE_MAX, TIME_MARK, TIME_MARK_GAP};
 use super::*;
-use crate::ui::oxi_look::{Mark, mark_width};
+use crate::ui::oxi_look::{Mark, mark_drawn_width, mark_width};
 
 impl FooterMeta {
     pub(in crate::ui) fn of(
@@ -121,7 +121,7 @@ impl FooterMeta {
             all += TIME_MARK_GAP + TIME_MARK;
         }
         match self.mark_before_time() {
-            Some(mark) => all += f32::from(mark_width(mark)),
+            Some(mark) => all += mark_drawn_width(mark, &width),
             None if self.imported => all += width(tr(keys::IMPORTED)) + META_GAP,
             None => {}
         }

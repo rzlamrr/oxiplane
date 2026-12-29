@@ -431,7 +431,10 @@ pub(super) fn session_chat_row(
         .h(height)
         .flex()
         .flex_col()
-        .pt(px((m.chat_row_height - avatar_size) / 2.))
+        .map(|row| match m.chat_row_lines {
+            RowLines::Centred => row.pt(px((m.chat_row_height - avatar_size) / 2.)),
+            RowLines::Fixed => row.justify_center(),
+        })
         .rounded(corners)
         .when_some(glass.filter(|_| selected), |this, lens| {
             this.backdrop_glass(Some(lens))
@@ -547,8 +550,9 @@ pub(super) fn session_chat_row(
             ListForm::Full => this
         .child(
             row_body(m, &sizes, body_height)
-                // Photos and names line up whatever is under them.
-                .items_start()
+                // Photos and names line up whatever is under them. A style
+                // file's fixed lines place themselves.
+                .when(m.chat_row_lines == RowLines::Centred, |body| body.items_start())
                 // Parity slice: circular chat photo or colored initials for
                 // every chat-list row / chat type.
                 // Slice CL3: the select-mode check circle precedes the
@@ -794,8 +798,9 @@ pub(super) fn session_chat_row(
                         ),
                     ].into_iter().flatten())
                     // Two lines are centered on the photo.
-                    .min_h(px(avatar_size))
-                    .justify_center(),
+                    .when(m.chat_row_lines == RowLines::Centred, |lines| {
+                        lines.min_h(px(avatar_size)).justify_center()
+                    }),
                 ),
         )
         .when(!tags.is_empty(), |this| {

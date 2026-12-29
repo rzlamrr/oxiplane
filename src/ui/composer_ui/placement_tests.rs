@@ -40,7 +40,10 @@ fn the_bot_s_menu_is_level_with_the_buttons_beside_it(cx: &mut TestAppContext) {
             draw_in(&app, vcx, layout, density, 1100.);
             let menu = bounds(vcx, "bot-menu");
             let attach = bounds(vcx, "composer-attach");
-            assert_eq!(menu.center().y, attach.center().y, "{layout:?} {density:?}");
+            // Send has no more room than it draws, so its centre is where
+            // the row's pictures are.
+            let send = bounds(vcx, "composer-send");
+            assert_eq!(menu.center().y, send.center().y, "{layout:?} {density:?}");
             assert!(menu.right() <= attach.left(), "{layout:?} {density:?}");
         }
     }

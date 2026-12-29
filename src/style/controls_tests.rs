@@ -26,7 +26,7 @@ const BEFORE: &[(&str, &str, &str)] = &[
     ("sidebar.bottom_padding", "12", "8"),
     ("avatar.line", "shown", "shown"),
     ("chat_row.name.emoji.size", "14", "14"),
-    ("chat_row.muted.bell", "shown", "shown"),
+    ("chat_row.muted.bell", "hidden", "hidden"),
     ("chat_row.label.color", "muted", "muted"),
     ("chat_row.album", "one", "one"),
     ("header.narrow_photo", "hidden", "hidden"),

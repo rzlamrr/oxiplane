@@ -2387,8 +2387,8 @@ fn floating_menu_words_lie_on_the_search_pill(cx: &mut TestAppContext) {
     use oxi::density::Density;
     use oxi::glass::{GlassCoverage, Glassiness, Material};
     use oxi::layout_style::LayoutStyle;
-    let _prefs = crate::ui::appearance::own_appearance_prefs("quill-menu-pill");
-    let (app, mut vcx) = open_quill_demo(cx);
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-menu-pill");
+    let (app, mut vcx) = open_oxi_demo(cx);
     let vcx = &mut vcx;
     app.update(vcx, |app, cx| {
         app.set_appearance(cx, |a| a.layout = LayoutStyle::Classic);

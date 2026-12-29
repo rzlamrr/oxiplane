@@ -2594,12 +2594,18 @@ fn clicking_sidebar_padding_beside_search_results_keeps_focus_and_keys_working(
     frames(vcx);
 
     let results_bounds = app.read_with(vcx, |app, _| app.search_ui.results_scroll.bounds());
-    let list_width = app.read_with(vcx, |app, _| app.list_width());
+    // Oxiplane's folders stand in a column left of the list.
+    let (rail, list_width) = app.read_with(vcx, |app, _| {
+        (px(app.shape().folder_rail_width), app.list_width())
+    });
     assert!(
-        results_bounds.left() > px(2.) && results_bounds.right() < list_width,
+        results_bounds.left() > rail + px(2.) && results_bounds.right() < rail + list_width,
         "expected non-zero sidebar horizontal padding around #search-results ({results_bounds:?}, list_width={list_width:?})"
     );
-    let pad_pt = gpui_kit::point(results_bounds.left() * 0.5, results_bounds.center().y);
+    let pad_pt = gpui_kit::point(
+        (rail + results_bounds.left()) * 0.5,
+        results_bounds.center().y,
+    );
     assert!(
         pad_pt.x > px(0.) && pad_pt.x < results_bounds.left() && !results_bounds.contains(&pad_pt),
         "test point {pad_pt:?} must lie in sidebar left padding outside #search-results ({results_bounds:?})"

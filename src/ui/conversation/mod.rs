@@ -8,7 +8,6 @@ use super::history::{album_history_row, history_skeleton, session_history_row};
 use super::history_state::ReportedVisible;
 use super::synthetic::BubbleLook;
 use super::*;
-use crate::ui::chrome::bars::bar_button;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Textarea;
@@ -304,9 +303,18 @@ impl OxiApp {
         let header = div()
             .id("conversation-header")
             .debug_selector(|| "conversation-header".into())
+            // A style file may set the header's height; else its contents do.
+            .when_some(self.shape().header_height, |this, height| {
+                this.h(px(height))
+            })
             .map(|this| self.header_frame(this, cx))
             .flex()
             .items_stretch()
+            // A style file's buttons have their own size: centred, with the
+            // bar's side padding after the last one.
+            .when(self.appearance.style.is_some(), |this| {
+                this.items_center().pr(px(self.shape().header_side_padding))
+            })
             .child(
                 // The title truncates; the action buttons keep their size.
                 div()

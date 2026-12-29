@@ -494,10 +494,16 @@ impl OxiApp {
                     // Show / hide the bot's reply keyboard, or
                     // tdesktop's `/` button.
                     .when_some(self.composer_bot_button(cx), |row, bot| {
-                        row.child(field_button(bot, button))
+                        row.child(match self.style_file_button(button) {
+                            Some(sizes) => field_button(bot, sizes),
+                            None => bot,
+                        })
                     })
                     .when_some(self.suggest_post_toggle(cx), |row, toggle| {
-                        row.child(field_button(toggle, button))
+                        row.child(match self.style_file_button(button) {
+                            Some(sizes) => field_button(toggle, sizes),
+                            None => toggle,
+                        })
                     })
                     // "Send as" identity of the chat
                     // (`chat.message_sender_id`).

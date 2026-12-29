@@ -1,11 +1,11 @@
 //! Methods moved out of `message_actions.rs` to keep files under 1000 lines.
 
 use super::*;
-use crate::ui::chrome::bars::{BarLine, PINNED_INSET_X, bar_button};
+use crate::ui::chrome::bars::{BarLine, PINNED_INSET_X};
 use crate::ui::line_room::LineRoom;
 use crate::ui::status_note::StatusNote;
 use crate::ui::surface_reveal::{self, PinnedShown};
-use crate::ui::wide_button::{HEADER_CELL, WideButton};
+use crate::ui::wide_button::{HEADER_CELL, WideButton, styled_button};
 use oxi::ids::AccountChat;
 use oxi::ids::TopicId;
 use oxi::lang::{keys, tr, tr_with};
@@ -223,12 +223,19 @@ impl OxiApp {
             Some(pinned_picture(preview_picture(content)?, side))
         });
         let right = if count == 1 {
-            pinned_bar_close_button(can_pin, chat_id, message_id, newest, sizes.button, cx)
+            pinned_bar_close_button(
+                can_pin,
+                chat_id,
+                message_id,
+                newest,
+                self.style_file_button(sizes.button),
+                cx,
+            )
         } else {
             pinned_bar_list_button(
                 self.pinned_view_open_for(chat_id),
                 chat_id,
-                sizes.button,
+                self.style_file_button(sizes.button),
                 cx,
             )
         };
@@ -373,7 +380,7 @@ fn pinned_bar_close_button(
     chat_id: ChatId,
     message_id: MessageId,
     newest: MessageId,
-    sizes: BarButton,
+    sizes: Option<BarButton>,
     cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let button = Button::new("pinned-bar-close")
@@ -409,7 +416,7 @@ fn pinned_bar_close_button(
                 confirm_hide_pinned(window, cx, app, chat_id, newest);
             }
         }));
-    bar_button(button, sizes).into_any_element()
+    styled_button(button, sizes).into_any_element()
 }
 
 /// The pinned bar's list button when several messages are pinned: opens the
@@ -417,7 +424,7 @@ fn pinned_bar_close_button(
 fn pinned_bar_list_button(
     open: bool,
     chat_id: ChatId,
-    sizes: BarButton,
+    sizes: Option<BarButton>,
     cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let button = Button::new("pinned-bar-list")
@@ -431,5 +438,5 @@ fn pinned_bar_list_button(
         .on_click(cx.listener(move |this, _, _, cx| {
             this.open_pinned_messages_view(chat_id, cx);
         }));
-    bar_button(button, sizes).into_any_element()
+    styled_button(button, sizes).into_any_element()
 }

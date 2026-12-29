@@ -209,7 +209,7 @@ impl OxiApp {
         };
         let radius = cx.theme().radius;
         let around = |id: &'static str| {
-            cell.button(div().id(id))
+            cell.around(div().id(id))
                 .test_support()
                 .when(!kind.filled(), |this| {
                     this.rounded(radius).hover(|this| this.bg(hover))

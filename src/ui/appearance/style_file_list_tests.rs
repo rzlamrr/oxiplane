@@ -181,7 +181,8 @@ fn every_choice_goes_both_ways_on_both_bases(cx: &mut TestAppContext) {
             assert_eq!(drawn.a == 1., fill == "solid", "{base} {fill}");
             let name = bounds(vcx, ("row-name", 21_u64)).center().y - row.top();
             match lines {
-                "fixed" => close(name, 3. + 11.3),
+                // Half of a line at Oxiplane's 13.
+                "fixed" => close(name, 3. + 10.5),
                 _ => assert!(name > px(24.) && name < px(35.), "{name:?}"),
             }
             let search = bounds(vcx, "sidebar-search-field");
@@ -195,7 +196,8 @@ fn every_choice_goes_both_ways_on_both_bases(cx: &mut TestAppContext) {
         app.read_with(vcx, |app, _| {
             let shape = app.shape();
             assert_eq!(shape.chat_row_lines, RowLines::Centred);
-            assert_eq!(shape.search_fill, FieldFill::Outlined);
+            // Oxiplane's search field is filled.
+            assert_eq!(shape.search_fill, FieldFill::Filled);
             assert_eq!(
                 shape.chat_row_open_fill == OpenFill::Solid,
                 base == "floating"

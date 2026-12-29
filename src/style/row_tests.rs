@@ -84,9 +84,8 @@ fn a_fixed_line_moves_down_and_the_note_names_its_line() {
         chat_row.extra_line: 22;",
     );
     let m = shape(&loaded, Density::Standard);
-    // 22.7 for the name at 14, and a quarter for the counter of 20 over a
-    // line of 19.5.
-    assert!((m.chat_row_preview_top - 32.95).abs() < 0.01);
+    // The name's line at 13, then room for the counter over the preview.
+    assert!((m.chat_row_preview_top - 31.1).abs() < 0.01);
     assert_eq!(m.chat_row_height, 64.);
     let noted: Vec<_> = loaded
         .notes
@@ -100,7 +99,7 @@ fn a_fixed_line_moves_down_and_the_note_names_its_line() {
 
     // Low places make the row grow.
     let m = standard("chat_row.lines: fixed; chat_row.preview.top: 60;");
-    assert!((m.chat_row_height - 79.75).abs() < 0.01);
+    assert!((m.chat_row_height - 81.1).abs() < 0.01);
     // In the middle the places say nothing.
     let m = standard("chat_row.preview.top: 60;");
     assert_eq!(m.chat_row_height, 64.);
@@ -146,7 +145,7 @@ fn weights_corners_and_choices_stay_in_compact() {
         assert_eq!(m.chat_row_lines, RowLines::Fixed);
         assert_eq!(m.search_fill, FieldFill::Filled);
         // Sizes are the smaller ones.
-        assert_eq!(m.chat_row_name_size, 14.);
+        assert_eq!(m.chat_row_name_size, 13.);
         assert_eq!(m.chat_row_counter_height, 20.);
     }
 }
@@ -175,18 +174,18 @@ fn rows_with_sizes_of_their_own_follow_what_a_file_changes() {
     for base in BASES {
         let m = standard(&format!(
             "base: {base}; chat_row.height: 66; chat_row.photo: 40; chat_row.side_padding: 10;
-            chat_row.name.text.size: 13; chat_row.name.text.weight: 700;
-            chat_row.preview.text.size: 13; chat_row.online.size: 10;"
+            chat_row.name.text.size: 12; chat_row.name.text.weight: 700;
+            chat_row.preview.text.size: 12; chat_row.online.size: 10;"
         ));
         for row in [m.contact_sizes(), m.saved_sizes()] {
             assert_eq!((row.height, row.photo, row.side_padding), (66., 40., 10.));
-            assert_eq!((row.name.size, row.name.weight), (13., 700.));
-            assert_eq!((row.preview.size, row.online), (13., 14.));
+            assert_eq!((row.name.size, row.name.weight), (12., 700.));
+            assert_eq!((row.preview.size, row.online), (12., 14.));
             // What the file leaves alone stays theirs.
             assert_eq!((row.time.size, row.gap), (12., 12.));
         }
         assert_eq!(m.result_sizes().name.weight, 700.);
-        let m = standard(&format!("base: {base}; chat_row.name.text.size: 13;"));
+        let m = standard(&format!("base: {base}; chat_row.name.text.size: 12;"));
         assert_eq!(m.contact_sizes().height, 56.);
         assert_eq!(m.result_sizes().name.weight, 500.);
     }

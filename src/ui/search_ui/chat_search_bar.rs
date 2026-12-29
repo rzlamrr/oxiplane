@@ -8,8 +8,7 @@ use crate::ui::status_note::StatusNote;
 use crate::ui::wide_button::WideButton as _;
 use oxi::lang::{keys, tr, tr_with};
 
-/// The close button's slot beside the search field: the 8 px gap and the
-/// kit's Small icon button (24 px, `size_6`).
+/// The close button's slot: the 8 px gap and the kit's Small icon button.
 const CLOSE_SLOT: f32 = 8. + 24.;
 
 impl OxiApp {
@@ -67,8 +66,7 @@ impl OxiApp {
             SearchStateView::Idle if query.is_empty() => {
                 tr(keys::Q_CHAT_TYPE_TO_SEARCH_THIS_CHAT).to_string()
             }
-            // Typed, waiting for the debounce: the search is on its way, so
-            // say so instead of asking for typing that already happened.
+            // Waiting for the debounce: say the search is on its way.
             SearchStateView::Idle | SearchStateView::Searching => {
                 tr_with(keys::Q_CHAT_SEARCHING, &[("subject", &subject.to_string())])
             }

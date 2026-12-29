@@ -126,8 +126,8 @@ fn the_example_s_bars_are_drawn_on_both_bases(cx: &mut TestAppContext) {
         close(send.left() - emoji.left(), 44.);
         assert!(!drawn(vcx, "composer-format-menu"));
 
-        // The strip of folders.
-        close(bounds(vcx, "folder-tabs-strip").size.height, 33.);
+        // Oxiplane keeps the folders in the column, with no strip.
+        assert!(!drawn(vcx, "folder-tabs-strip"));
     }
 }
 
@@ -405,7 +405,8 @@ fn the_folder_column_follows_the_file(cx: &mut TestAppContext) {
     for base in BASES {
         file.write(&format!("base: {base};"));
         follow(&app, vcx, &file);
-        close(bounds(vcx, "folder-rail").size.width, 68.);
+        // Oxiplane's own column is a little wider than Quill's 68.
+        close(bounds(vcx, "folder-rail").size.width, 72.);
         let natural = bounds(vcx, item).size.height;
         file.write(&example(base));
         follow(&app, vcx, &file);

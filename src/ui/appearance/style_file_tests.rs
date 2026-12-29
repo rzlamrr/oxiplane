@@ -163,10 +163,12 @@ fn a_file_sets_what_the_window_draws(cx: &mut TestAppContext) {
     let row = bounds(vcx, chat_row(11));
     assert_eq!(f32::from(row.size.height), 70.);
     assert_eq!(declared(&app, vcx), 70.);
-    assert_eq!(row.left() - window.left(), px(3.));
-    // The rows reach further out than the header over them.
-    let menu = bounds(vcx, "main-menu");
-    assert_eq!(menu.left() - window.left(), px(9.));
+    // The list starts after Oxiplane's column of folders.
+    let rail = bounds(vcx, "folder-rail").size.width;
+    assert_eq!(row.left() - window.left(), rail + px(3.));
+    // The rows reach further out than the search field over them.
+    let search = bounds(vcx, "sidebar-search-field");
+    assert_eq!(search.left() - window.left(), rail + px(9.));
     let list = app.read_with(vcx, |app, _| app.list_width());
     assert!((f32::from(row.size.width) - (f32::from(list) - 6.)).abs() <= 1.);
     app.read_with(vcx, |app, _| assert_eq!(app.shape().chat_row_photo, 58.));

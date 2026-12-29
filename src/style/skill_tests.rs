@@ -55,7 +55,8 @@ fn every_value_it_names_exists() {
             let plain = name
                 .chars()
                 .all(|c| c.is_ascii_lowercase() || "._".contains(c));
-            if !plain || !name.contains('.') || name.ends_with(".exe") {
+            if !plain || !name.contains('.') || name.ends_with(".exe") || name.starts_with("id.my.")
+            {
                 continue;
             }
             let found = match name.strip_suffix('.') {

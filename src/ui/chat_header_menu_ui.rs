@@ -5,7 +5,7 @@
 
 use super::app::OxiApp;
 use super::navigation::NavigationAction;
-use super::wide_button::{HEADER_CELL, WideButton, bar_cell_slot};
+use super::wide_button::{HEADER_CELL, WideButton, bar_cell_slot, styled_button};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
@@ -161,11 +161,13 @@ impl OxiApp {
             .iter()
             .map(|entry| self.header_menu_icon(entry_icon(*entry, muted, archived)))
             .collect::<Vec<_>>();
-        Button::new("chat-more-menu")
+        let sizes = self.style_file_button(self.shape().header_sizes().button);
+        let button = Button::new("chat-more-menu")
             .icon(gpui_kit::assets::IconName::EllipsisVertical)
             .ghost()
             .bar_cell(HEADER_CELL)
-            .accessibility_label(tr(keys::Q_CHAT_CHAT_ACTIONS))
+            .accessibility_label(tr(keys::Q_CHAT_CHAT_ACTIONS));
+        styled_button(button, sizes)
             .on_click(|event, window, cx| {
                 if matches!(event, ClickEvent::Keyboard(_)) {
                     window.dispatch_action(

@@ -2,15 +2,21 @@
 //! icon goes here or into the table; a test holds the two against the icons
 //! Oxiplane has (`src/ui/appearance/filled_icon_tests.rs`).
 
+const ADDED: &str = "Oxiplane's own row; no filled symbol is shipped for it";
 const SPINS: &str = "turns while something loads";
 const WINDOW: &str = "a button of the window, which looks as the system's do";
 const STATE: &str = "its shape says which way the list is sorted, and no symbol does";
 
 /// The icons that stay, and why.
 pub const STAYS: &[(&str, &str)] = &[
+    ("arrow-up-to-line", ADDED),
     ("github", "a brand's own mark"),
+    ("list-filter", ADDED),
     ("loader", SPINS),
     ("loader-circle", SPINS),
+    ("message-circle-dashed", ADDED),
+    ("message-circle-x", ADDED),
+    ("screen-share-off", ADDED),
     ("sort-ascending", STATE),
     ("sort-descending", STATE),
     ("square-slash", "no symbol for a bot's commands"),

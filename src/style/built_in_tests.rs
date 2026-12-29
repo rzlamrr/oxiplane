@@ -45,7 +45,6 @@ struct Before {
     bar_gap: f32,
     radius: f32,
     open_row: OpenFill,
-    search_corner: Corner,
 }
 
 const CLASSIC_STANDARD: Before = Before {
@@ -87,7 +86,6 @@ const CLASSIC_STANDARD: Before = Before {
     bar_gap: 0.,
     radius: 0.,
     open_row: OpenFill::Tint,
-    search_corner: Corner::Auto,
 };
 
 const CLASSIC_COMPACT: Before = Before {
@@ -129,7 +127,6 @@ const CLASSIC_COMPACT: Before = Before {
     bar_gap: 0.,
     radius: 0.,
     open_row: OpenFill::Tint,
-    search_corner: Corner::Auto,
 };
 
 const FLOATING_STANDARD: Before = Before {
@@ -141,7 +138,6 @@ const FLOATING_STANDARD: Before = Before {
     bar_gap: 8.,
     radius: 4.,
     open_row: OpenFill::Solid,
-    search_corner: Corner::Round,
     ..CLASSIC_STANDARD
 };
 
@@ -151,7 +147,6 @@ const FLOATING_COMPACT: Before = Before {
     bar_gap: 8.,
     radius: 4.,
     open_row: OpenFill::Solid,
-    search_corner: Corner::Round,
     ..CLASSIC_COMPACT
 };
 
@@ -375,10 +370,11 @@ fn classic_and_floating_keep_every_value_they_had() {
         assert_eq!(chat_row_corner, Corner::Auto);
         assert_eq!(chat_row_open_fill, was.open_row);
         assert_eq!(chat_row_lines, RowLines::Centred);
-        assert_eq!((chat_row_name_size, chat_row_name_weight), (14., 600.));
+        // Oxiplane's list is set a little smaller.
+        assert_eq!((chat_row_name_size, chat_row_name_weight), (13., 600.));
         assert_eq!(
             (chat_row_preview_size, chat_row_preview_weight),
-            (12., 400.)
+            (13., 400.)
         );
         assert_eq!((chat_row_time_size, chat_row_time_weight), (12., 400.));
         assert_eq!(chat_row_counter_height, 20.);
@@ -389,8 +385,9 @@ fn classic_and_floating_keep_every_value_they_had() {
         );
         assert_eq!((chat_row_online_size, chat_row_call_size), (9., 14.));
         assert_eq!(chat_row_mention_size, 16.);
-        assert_eq!(search_corner, was.search_corner);
-        assert_eq!(search_fill, FieldFill::Outlined);
+        // Oxiplane's search field is a filled pill.
+        assert_eq!(search_corner, Corner::Round);
+        assert_eq!(search_fill, FieldFill::Filled);
         assert_eq!(archive_row_photo, was.own_scale_avatar);
         assert_eq!(topic_row_height, was.own_scale_row);
         assert_eq!(topic_row_photo, was.own_scale_avatar);
@@ -414,11 +411,11 @@ fn classic_and_floating_keep_every_value_they_had() {
             (14., 24.)
         );
         assert_eq!(pinned_bar_button_corner, Corner::Auto);
-        assert_eq!((folder_rail_width, folder_rail_icons_width), (68., 52.));
+        assert_eq!((folder_rail_width, folder_rail_icons_width), (72., 52.));
         assert_eq!(folder_rail_item_height, None);
         assert_eq!(
             (folder_rail_item_size, folder_rail_item_weight),
-            (10., 400.)
+            (11., 500.)
         );
         assert_eq!(
             (folder_rail_mark, folder_rail_counter_ring),
@@ -492,7 +489,16 @@ fn classic_and_floating_keep_every_value_they_had() {
             (4. + 12., 4. + 12. + 16. + 12.)
         );
         assert_eq!(menu_divider_gap, 4.);
-        assert_eq!(search_height, was.search_field);
+        // Oxiplane's standard Classic search field is 36 high.
+        let standard_classic = was.look == Look::Lines && was.search_field == 40.;
+        assert_eq!(
+            search_height,
+            if standard_classic {
+                36.
+            } else {
+                was.search_field
+            }
+        );
         assert_eq!(search_result_photo, was.search_photo);
         assert_eq!(search_result_vertical_padding, was.search_inset_y);
         assert_eq!(search_result_gap, was.search_gap);
@@ -532,8 +538,8 @@ fn contacts_saved_chats_and_results_keep_their_sizes() {
         assert_eq!((row.name.size, row.name.weight), (14., 600.));
         assert_eq!((row.preview.size, row.time.size), (14., 12.));
         let row = m.result_sizes();
-        assert_eq!((row.name.size, row.name.weight), (14., 500.));
-        assert_eq!((row.preview.size, row.time.size), (12., 12.));
+        assert_eq!((row.name.size, row.name.weight), (13., 500.));
+        assert_eq!((row.preview.size, row.time.size), (13., 12.));
         assert_eq!((m.unread_dot(), m.call_mark()), (12., 18.));
         assert_eq!(m.chat_sizes().online, 13.);
     }

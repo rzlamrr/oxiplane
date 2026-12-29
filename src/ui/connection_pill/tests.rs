@@ -207,7 +207,7 @@ fn the_proxy_link_in_the_pill_opens_the_proxy_settings(cx: &mut TestAppContext) 
 fn a_click_beside_the_pill_reaches_the_chat_list(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("quill-pill-beside");
     // Short enough that the rows reach the bottom of the window.
-    let (app, mut vcx) = open(cx, "ready-chats", 1180., 420.);
+    let (app, mut vcx) = open(cx, "ready-chats", 1180., 330.);
     wait(&mut vcx, START_QUIET);
     connect(&app, &mut vcx, ConnectionState::Connecting);
     wait(&mut vcx, DELAY);

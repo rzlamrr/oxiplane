@@ -145,9 +145,11 @@ fn the_conversation_keeps_its_minimum(cx: &mut TestAppContext) {
     let vcx = &mut vcx;
     drag(vcx, "forum-resize-hit", 900.);
     let (list, forum) = widths(&app, vcx);
+    // Oxiplane's folders stand in a column left of the list.
+    let rail = app.read_with(vcx, |app, _| app.shape().folder_rail_width);
     assert_eq!(
         forum,
-        1150. - list - crate::ui::shell_layout::CHAT_MIN_WIDTH
+        1150. - rail - list - crate::ui::shell_layout::CHAT_MIN_WIDTH
     );
     assert!(forum < MAX_FORUM_WIDTH);
     let (left, _) = app.read_with(vcx, |app, _| app.chat_insets());

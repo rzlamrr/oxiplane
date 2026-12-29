@@ -857,8 +857,7 @@ impl ChatSummary {
         (!text.is_empty() || reply).then_some(DraftPreview { text, reply })
     }
 
-    /// What the row's preview line shows: a plain string, or a draft
-    /// (drawn with a red "Draft:" prefix).
+    /// The row's preview line: a string, or a draft (red "Draft:" prefix).
     pub fn sidebar_line(&self) -> SidebarLine {
         if let Some(reason) = self.kind.gate_reason() {
             return SidebarLine::Text(reason.to_string());

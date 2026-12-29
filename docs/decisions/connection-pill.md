@@ -30,7 +30,7 @@ switch starts the wait over.
 
 Unlike tdesktop:
 
-- tdesktop's header also says it in wide layouts. Quill does not, because
+- tdesktop's header also says it in wide layouts. Oxiplane does not, because
   the pill already does.
 - The header status has no delay of its own in tdesktop. Here it waits with
   the pill.

@@ -10,7 +10,10 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::app::OxiApp;
+use crate::ui::chrome::bars::{bar_button, beside_line};
+use gpui_kit::component::button::Button;
 use gpui_kit::*;
+use oxi::style::{BarButton, Corner};
 
 /// The message box's side padding.
 pub(super) const COMPOSER_INSET_X: f32 = 12.;
@@ -61,6 +64,15 @@ pub(super) trait WideButton: Styled + Sized {
 
 impl<E: Styled> WideButton for E {}
 
+/// A style file's size for a bar's button. Without one the button keeps the
+/// room it was given.
+pub(super) fn styled_button(button: Button, sizes: Option<BarButton>) -> Button {
+    match sizes {
+        Some(sizes) => bar_button(button, sizes),
+        None => button,
+    }
+}
+
 /// The style of the box a menu's button sits in, so that a
 /// [`WideButton::bar_cell`] fills the bar through it.
 pub(super) fn bar_cell_slot() -> StyleRefinement {
@@ -84,6 +96,8 @@ pub(super) struct ComposerCell {
     end: f32,
     up: f32,
     down: f32,
+    /// The button of a style file, which has its own size and no more room.
+    styled: Option<BarButton>,
 }
 
 impl ComposerCell {
@@ -110,6 +124,18 @@ impl ComposerCell {
     /// The cell's size, with the button's content where it was. What holds
     /// it takes [`Self::slot`].
     pub(super) fn fill<E: Styled>(self, button: E) -> E {
+        if let Some(sizes) = self.styled {
+            let button = button
+                .w(px(sizes.press))
+                .h(px(sizes.press))
+                .mx(px(sizes.beside()))
+                .my(px(beside_line(sizes)));
+            return match sizes.corner {
+                Corner::Auto => button,
+                Corner::Round => button.rounded_full(),
+                Corner::Pixels(corner) => button.rounded(px(corner)),
+            };
+        }
         button
             .w(px(self.width()))
             .h(px(self.edge + self.up + self.down))
@@ -121,6 +147,9 @@ impl ComposerCell {
 
     /// Lets a filled box reach past its place in the row.
     pub(super) fn slot<E: Styled>(self, slot: E) -> E {
+        if self.styled.is_some() {
+            return slot.flex_none();
+        }
         slot.flex_none()
             .ml(px(-self.lead))
             .mr(px(-self.trail))
@@ -132,9 +161,22 @@ impl ComposerCell {
     pub(super) fn button<E: Styled>(self, button: E) -> E {
         self.slot(self.fill(button))
     }
+
+    /// The box around a button that has the style's size itself.
+    pub(super) fn around<E: Styled>(self, around: E) -> E {
+        match self.styled {
+            Some(_) => around.flex_none(),
+            None => self.button(around),
+        }
+    }
 }
 
 impl OxiApp {
+    /// The bar button's size when a style file is drawn.
+    pub(super) fn style_file_button(&self, sizes: BarButton) -> Option<BarButton> {
+        self.appearance.style.is_some().then_some(sizes)
+    }
+
     /// The cells of the message box's row: up to the rows above it, down to
     /// the box's edge, and side by side.
     pub(super) fn composer_cell(&self) -> ComposerCell {
@@ -152,6 +194,7 @@ impl OxiApp {
             } else {
                 (m.composer_padding().0 - corner).max(0.)
             },
+            styled: self.style_file_button(m.composer_button()),
         }
     }
 

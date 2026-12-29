@@ -178,6 +178,15 @@ const ICON_MARK_WIDTH: f32 = 20.;
 /// The gap between two parts of the footer (`gap_2`).
 const MARK_GAP: f32 = 8.;
 
+/// [`mark_width`] with the default word measured, for a line that has to
+/// hold it in every language.
+pub(in crate::ui) fn mark_drawn_width(mark: Mark, width: impl Fn(&str) -> f32) -> f32 {
+    match (SHAPE.get().mark_style, mark.own_text()) {
+        (MarkStyle::Text, None) => width(mark.words()) + MARK_GAP,
+        _ => f32::from(mark_width(mark)),
+    }
+}
+
 /// The most a character takes at the footer's 12px, by the widest interface
 /// fonts: more than an em for emoji and CJK.
 fn letter_width(c: char) -> f32 {

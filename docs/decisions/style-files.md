@@ -1,18 +1,18 @@
 # Style files
 
-Issue #1749. A style file sets the shape of Quill: sizes, spacing, corners.
+Issue #1749. A style file sets the shape of Oxiplane: sizes, spacing, corners.
 Colors stay in theme files, and any theme works with any style. This record
 grows with the work; each section names the step that landed it.
 
 ## One style object (step 1)
 
-Quill had two tables of sizes: `layout_style::ChromeMetrics` (Classic and
+Oxiplane had two tables of sizes: `layout_style::ChromeMetrics` (Classic and
 Floating) and `density::DensityMetrics` (Standard, Compact, and Standard with
 Floating's rows). Drawing code took some numbers from one and some from the
 other. Both are gone. `src/style/` holds one:
 
 - `Shape` is what drawing code reads: a plain field for each value, finished
-  for one look and one density. `QuillApp::shape()` gives the one of the
+  for one look and one density. `OxiApp::shape()` gives the one of the
   window being drawn. It is a shared pointer: reading costs one counter step
   and no lookup by name.
 - `Style` is a whole style: its base and a `Shape` for each look and density.
@@ -44,7 +44,7 @@ meanings, the new one follows what a person sees:
 
 **Why typed values and not a style language.** Rules with selectors ("every
 button in a menu") would tie styles to how our elements are nested, and any
-change inside Quill could break them. Here a file only gives values to names. It
+change inside Oxiplane could break them. Here a file only gives values to names. It
 can still go far: more freedom is another value in the table.
 
 **One table.** An entry in `src/style/tokens.rs` has the field, its name in a
@@ -114,7 +114,7 @@ layout chosen in Settings when there was none.
 reference steps. No expressions, imports, addresses or paths. Only a regular file
 is opened. Names are cleaned like theme names before they are shown.
 
-**Notes** carry the line. They go to stderr and to `logs/style.log` in Quill's
+**Notes** carry the line. They go to stderr and to `logs/style.log` in Oxiplane's
 data folder. A Windows release build has no console of its own, but attaches to
 the one it is started from. The always-on `platform.log` was no place for them:
 it keeps one line per source line and minute, so a second save would be silent.
@@ -227,7 +227,7 @@ stays small, as it was.
 
 **Three old faults of the built-in styles** were left as they were in this step and
 repaired in step 6. With the marks on the solid row (step 3) and the tick on selected
-chats (step 4) these are the only places where a Quill without a style file looks
+chats (step 4) these are the only places where an Oxiplane without a style file looks
 different from before:
 
 - The room for the time was a fixed number, so a long "edited" or "imported", a long
@@ -350,8 +350,8 @@ attach menu opened over its own button.
 **What is stored.** `style_name` in `appearance_prefs.json`, the name of a file in
 `styles/` next to `themes/`. `layout` is set to the layout the style names, and follows
 when an edit changes that. So whoever does not know or cannot use the style shows its
-base: an older Quill, which ignores a field it does not know, and this one when the file is
-gone. An older Quill that saves its settings drops the field; the file stays.
+base: an older Oxiplane, which ignores a field it does not know, and this one when the file is
+gone. An older Oxiplane that saves its settings drops the field; the file stays.
 
 **The picker** shows one choice: Classic, Floating or a style. A chosen style has "Based
 on Floating" under its name; neither of the two layouts is marked beside it. The
@@ -367,10 +367,10 @@ stranger needs and themes do not have today:
 - Only a regular file is read, by itself: a link or a pipe is refused, also one that takes
   the file's place meanwhile.
 - The copy is written beside its place and renamed, so it is whole or not there. It is the
-  file byte for byte, with its comments and with names this Quill does not know.
+  file byte for byte, with its comments and with names this Oxiplane does not know.
 
-**Editing is done on Quill's copy.** "Show the file" opens the folder; what is saved there
-shows when a Quill window comes to the front, by the same reader as before. That is one
+**Editing is done on Oxiplane's copy.** "Show the file" opens the folder; what is saved there
+shows when an Oxiplane window comes to the front, by the same reader as before. That is one
 step on every system and needs no second import. The alternatives were worse: an export and
 an import under the same name need a question ("replace?"), and following the imported file
 where it was, as themes do, breaks when it lay in a download folder that is emptied, and on
@@ -390,7 +390,7 @@ the window is being made. Nothing waits for it.
 
 **Starting with Classic** changes nothing that is stored. Three ways:
 
-- `--start-classic`. A second start with it reaches a Quill that is already running, which
+- `--start-classic`. A second start with it reaches an Oxiplane that is already running, which
   matters most: with a style that hides half of the window, quitting first is hard, too.
 - Shift held at the start, on macOS (`CGEventSourceFlagsState`, which needs no permission),
   Windows (`GetAsyncKeyState`) and X11 (`QueryPointer`). It counts only when a style is in
@@ -411,7 +411,7 @@ Floating's previews are as they were.
 **One object in the kit's theme.** The kit draws buttons, fields, switches, marks,
 sliders, dialogs, tooltips, scrollbars and its own menus. They read their sizes from
 `Theme::shape` (`PartShape`), where every field is empty by default: the kit then draws
-what it always drew. Quill fills it in one place (`appearance/part_shape.rs`), beside the
+what it always drew. Oxiplane fills it in one place (`appearance/part_shape.rs`), beside the
 title bar's height, from the shape all windows share. A value that is the base's too stays
 empty, so a style that changes one of them changes nothing else, and without a style no
 part takes another path than before.
@@ -461,7 +461,7 @@ day's date and the count of commits. So a value that is in no release yet says `
 last release without it. That stays true whenever the next one is built, and nothing has
 to be changed for it.
 
-**Albums in the chat list** come from the messages Quill holds (`Session::last_album`).
+**Albums in the chat list** come from the messages Oxiplane holds (`Session::last_album`).
 TDLib gives a chat's last message only, and asking for the others would be a request for
 each such chat. So an album from before the start shows its last picture until the chat is
 opened. A screen reader hears the caption the row shows.
@@ -489,7 +489,7 @@ opened. A screen reader hears the caption the row shows.
 
 **The ripple is part of the vendored GPUI** (`elements/press.rs`), because only the element
 itself knows all it needs: where the press is, its corners, a click from the keyboard,
-reduced motion. An element drawn on top by Quill would have to be told each of them at more
+reduced motion. An element drawn on top by Oxiplane would have to be told each of them at more
 than 60 places. A place asks for a ripple through the theme (`PartShape::press`), so without a
 style nothing is asked for and nothing is drawn.
 
@@ -507,7 +507,7 @@ It is drawn outside the bubble's box, so nothing is measured differently. A tail
 it: blurring is a sum, so a few boxes in the tail's shape, with the same blur, and the bubble's
 own shadow make one shadow with no edge between them. High contrast has none.
 
-**Openings are the ones Quill had**: Classic's rise, Floating's growing out of the corner,
+**Openings are the ones Oxiplane had**: Classic's rise, Floating's growing out of the corner,
 and none. A glass menu does not grow, since its lens would not scale; it rises instead, as
 before. `motion.length` is a factor and not a time, because the movements have different
 times that belong together. It counts for menus, bars and buttons that come and go, new
@@ -560,28 +560,28 @@ around the same middle. Icons that take turns in one place, such as a bell and a
 share a scale, so nothing jumps. The box, the color and the spoken name belong to the place
 that shows the icon and are not touched.
 
-**Direction.** Quill mirrors no icon by turning its picture. For right-to-left it picks the
+**Direction.** Oxiplane mirrors no icon by turning its picture. For right-to-left it picks the
 opposite one (the chevron to the left for the one to the right), and each of the two has its
 own symbol.
 
 **What stays** is in `src/filled_icons/stays.rs`, each with its reason. A test compares both
-lists with the icons Quill has, so a new icon cannot be forgotten.
+lists with the icons Oxiplane has, so a new icon cannot be forgotten.
 
 ## A skill for agents
 
-`skills/quill-style/SKILL.md` takes an AI agent from a wish to a style file. It is for people
-who use Quill, so it stands beside the guide and not among the skills for working on Quill. It
+`skills/oxi-style/SKILL.md` takes an AI agent from a wish to a style file. It is for people
+who use Oxiplane, so it stands beside the guide and not among the skills for working on Oxiplane. It
 points to the generated list of values and has none of its own, so it cannot fall behind; a
 test loads its examples and looks up each value it names.
 
-An agent must not open the person's Quill to check a file. `quill agent check-style` reads one
+An agent must not open the person's Oxiplane to check a file. `oxi agent check-style` reads one
 as "Import a style" does (`style::read_itself`), so a link is refused there too, and prints the
-notes. It is under `quill agent`
-because that is the command line Quill has, with its exit codes and, on Windows, its console
-program; it needs neither Agent access nor a running Quill. It cannot know which fonts the
+notes. It is under `oxi agent`
+because that is the command line Oxiplane has, with its exit codes and, on Windows, its console
+program; it needs neither Agent access nor a running Oxiplane. It cannot know which fonts the
 computer has, and says so.
 
 ## Left out
 
-- Icons and fonts inside style files. A font is named; Quill has one of its own to name.
+- Icons and fonts inside style files. A font is named; Oxiplane has one of its own to name.
 - A file watcher on Windows and macOS.

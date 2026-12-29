@@ -82,6 +82,10 @@ fn all_reactions_at(
     vcx: &mut VisualTestContext,
     at: Point<Pixels>,
 ) -> Bounds<Pixels> {
+    // The demo opens with a menu up; Oxiplane's is taller and reaches the
+    // point clicked here.
+    vcx.simulate_keystrokes("escape");
+    frames(vcx);
     vcx.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
     vcx.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
     frames(vcx);

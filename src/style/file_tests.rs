@@ -156,7 +156,7 @@ fn a_reference_keeps_its_own_limits() {
 #[test]
 fn a_reference_to_nothing_is_the_bases_and_noted() {
     let body = "search.height: chat_row.nothing;";
-    assert_eq!(standard(body).search_height, 40.);
+    assert_eq!(standard(body).search_height, 36.);
     assert_eq!(notes(body)[0].0, Some(2));
 }
 
@@ -169,7 +169,7 @@ fn a_circle_gives_each_the_bases_value_and_notes_each() {
     let shape = standard(body);
     assert_eq!(shape.chat_row_height, 64.);
     assert_eq!(shape.topic_row_height, 64.);
-    assert_eq!(shape.search_height, 40.);
+    assert_eq!(shape.search_height, 36.);
     // Leads into the circle without being part of it.
     assert_eq!(shape.chat_row_photo, 64.);
     let circles: Vec<_> = parse(body)
@@ -659,8 +659,8 @@ fn a_hundred_rows_do_not_drift() {
     let loaded = parse("chat_row.photo: 40; chat_row.height: 44;");
     let at = Situation::of(Look::Lines, Density::Standard);
     let shape = loaded.style.shape_at_scale(at, 2.);
-    // The text needs 44.7, so 90 device pixels hold it.
-    assert_eq!(shape.chat_row_height * 2., 90.);
+    // The text needs a little over 44, so 89 device pixels hold it.
+    assert_eq!(shape.chat_row_height * 2., 89.);
     let drawn = 100. * value::device_pixels(shape.chat_row_height, 2.);
     assert_eq!(100. * shape.chat_row_height * 2., drawn);
 }
