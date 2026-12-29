@@ -741,17 +741,16 @@ pub(in crate::ui) fn session_history_row(
         }),
         _ => caption_below_el,
     };
-    let caption_below_el = caption_below_el.map(|caption| {
-        if media_led {
-            div()
-                .px(beside_picture)
-                .py_1()
-                .child(caption)
-                .into_any_element()
-        } else {
-            caption
-        }
-    });
+    let off_the_picture = |caption: AnyElement| match media_led {
+        true => div()
+            .px(beside_picture)
+            .py_1()
+            .child(caption)
+            .into_any_element(),
+        false => caption,
+    };
+    let caption_above_el = caption_above_el.map(off_the_picture);
+    let caption_below_el = caption_below_el.map(off_the_picture);
     let extra_media = match parts.corner {
         Some(TimeHost::File) => extra_media.map(|media| match corner_footer.take() {
             Some(footer) => time_corner::in_corner(media, footer),

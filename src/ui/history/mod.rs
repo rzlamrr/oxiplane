@@ -225,11 +225,13 @@ pub(super) fn album_history_row(
         Some(_) if look.plain => room.media(false),
         Some(_) => room.media(false).min(room.padded()).max(1),
     };
-    let album_has_caption = messages.iter().any(|message| match &message.content {
-        MessageContent::Photo(photo) => !photo.caption.is_empty(),
-        MessageContent::Video(video) => !video.caption.is_empty(),
-        _ => false,
-    });
+    // The item whose caption is the album's; it also says where that goes.
+    let captioned = messages
+        .iter()
+        .rev()
+        .find(|message| picture_row::has_caption(message));
+    let caption_above = captioned.is_some_and(|message| caption_above_media(&message.content));
+    let caption_below = captioned.is_some() && !caption_above;
     // The comments or replies bar of the album: on the first item that
     // has one (Telegram Desktop reads the group's first item).
     let reply_bar = messages
@@ -239,7 +241,7 @@ pub(super) fn album_history_row(
     // on its own (`GroupedMedia::computeNeedBubble`; `oxi::media_bubble`).
     let bubbleless = !look.plain
         && !oxi::media_bubble::MediaSurroundings {
-            caption: album_has_caption,
+            caption: captioned.is_some(),
             header: header.is_some(),
             comments_bar: reply_bar.is_some(),
             sender_name: sender.is_some(),
@@ -276,8 +278,8 @@ pub(super) fn album_history_row(
         .filter(|_| in_corner && !bubbleless)
         .and_then(|time| time_corner::room_for(&look, room, time));
     let time_on_mosaic = beside.is_none()
-        && (corner_room.is_some() && !album_has_caption
-            || header.is_none() && (bubbleless || (!album_has_caption && reply_bar.is_none())));
+        && (corner_room.is_some() && !caption_below
+            || header.is_none() && (bubbleless || (!caption_below && reply_bar.is_none())));
     let taken = match time.filter(|_| time_on_mosaic) {
         Some(time) => time.drawn + px(crate::ui::synthetic::MEDIA_PILL_CHROME),
         None => px(0.),
@@ -321,8 +323,8 @@ pub(super) fn album_history_row(
             first.is_outgoing,
             &look,
             header.is_none() || to_edge,
-            sender.is_none() && header.is_none(),
-            !album_has_caption && chip_row.is_none(),
+            sender.is_none() && header.is_none() && !caption_above,
+            !caption_below && chip_row.is_none(),
         )
     };
     let corner_base = MediaCorners {
@@ -354,34 +356,18 @@ pub(super) fn album_history_row(
         );
         mosaic = mosaic.child(tile);
     }
-    let caption = messages.iter().rev().find_map(|message| {
-        let (text, entities) = match &message.content {
-            MessageContent::Photo(photo) => (&photo.caption, &photo.caption_entities),
-            MessageContent::Video(video) => (&video.caption, &video.caption_entities),
-            _ => return None,
-        };
-        if text.is_empty() {
-            None
-        } else {
-            Some((message.chat_id, message.id, text.clone(), entities.clone()))
-        }
-    });
     // Media-led like single photos: the mosaic sits on a thin inset and,
-    // without a caption, the time rides on the picture.
-    let has_caption = caption.is_some();
+    // without a caption under it, the time rides on the picture.
     // Reactions in the bubble carry the time themselves.
     let corner_room = corner_room.filter(|_| {
         chip_row.is_none()
-            && !(has_caption
-                && caption
-                    .as_ref()
-                    .is_some_and(|(_, _, text, _)| oxi::text::last_line_is_rtl(text)))
+            && !(caption_below && captioned.is_some_and(|message| picture_row::ends_rtl(message)))
     });
     let mosaic_footer = corner_room
-        .filter(|_| !has_caption)
+        .filter(|_| !caption_below)
         .and_then(|_| message_footer_meta(&footer_meta.on_picture()));
     let mut caption_footer = corner_room
-        .filter(|_| has_caption)
+        .filter(|_| caption_below)
         .and_then(|_| message_footer_meta(&footer_meta));
     let in_content = mosaic_footer.is_some() || caption_footer.is_some();
     let avatar_link = avatar_link(&sender_avatar, first, cx);
@@ -404,7 +390,7 @@ pub(super) fn album_history_row(
         && messages
             .iter()
             .all(|message| hover_time::hides(&look.sizes, &message.content));
-    chrome.footer_overlay = !has_caption
+    chrome.footer_overlay = !caption_below
         && !on_hover
         && chip_row.is_none()
         && reply_bar.is_none()
@@ -479,41 +465,48 @@ pub(super) fn album_history_row(
     chrome.actions = corner.mount(|| message_actions_button(first.chat_id, first.id, cx));
     let emoji: HashMap<i64, ImageSource> = HashMap::new();
     let layered: HashMap<i64, super::sticker_player::StickerView> = HashMap::new();
+    let caption = captioned.map(|message| {
+        let (text, entities) = bubble_width::caption_parts(&message.content);
+        // Same paragraph path as a single photo. A plain string is GPUI's
+        // left-to-right layout, so a Hebrew caption reads backwards.
+        div()
+            .w(px(box_w as f32))
+            .px(px(look.sizes.beside_picture()))
+            .pt_1()
+            // Over the mosaic the column's gap is all it keeps from it.
+            .when(caption_below, |this| this.pb_1())
+            .child({
+                let text = rich_text_reserving(
+                    text,
+                    entities,
+                    (message.chat_id.0, message.id.0 as u64),
+                    true,
+                    revealed,
+                    look.font,
+                    &emoji,
+                    &layered,
+                    // Over the mosaic it leaves the time to the pictures.
+                    corner_room.filter(|_| caption_below).map(|room| room.width),
+                    cx,
+                );
+                match caption_footer.take() {
+                    Some(footer) => time_corner::in_corner(text, footer),
+                    None => text,
+                }
+            })
+    });
+    let (over, under) = match caption_above {
+        true => (caption, None),
+        false => (None, caption),
+    };
     let extra = div()
         .id(("album-extra", album_id as u64))
         .flex()
         .flex_col()
         .gap_1()
+        .children(over)
         .child(mosaic)
-        .when_some(caption, |this, (chat_id, message_id, text, entities)| {
-            // Same paragraph path as a single photo. A plain string is
-            // GPUI's left-to-right layout, so a Hebrew caption reads
-            // backwards.
-            this.child(
-                div()
-                    .w(px(box_w as f32))
-                    .px(px(look.sizes.beside_picture()))
-                    .py_1()
-                    .child({
-                        let text = rich_text_reserving(
-                            &text,
-                            &entities,
-                            (chat_id.0, message_id.0 as u64),
-                            true,
-                            revealed,
-                            look.font,
-                            &emoji,
-                            &layered,
-                            corner_room.map(|room| room.width),
-                            cx,
-                        );
-                        match caption_footer.take() {
-                            Some(footer) => time_corner::in_corner(text, footer),
-                            None => text,
-                        }
-                    }),
-            )
-        })
+        .children(under)
         .when_some(chip_row, |this, chips| {
             this.child(chips.when(!bubbleless, |chips| {
                 reaction_chip_row::under_media(chips, &look.sizes)

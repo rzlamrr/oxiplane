@@ -17,7 +17,7 @@ use oxi::album::{
 use oxi::lang::{keys, tr_with};
 use oxi::payment_invoice::InputInvoice;
 use oxi::state::HistoryMessage;
-use oxi::telegram::envelope::{MessageContent, PaidMediaPreview};
+use oxi::telegram::envelope::{MessageContent, PaidCaption, PaidMediaPreview};
 
 /// The checkout a press on a locked card opens.
 pub(in crate::ui) fn paid_media_invoice(chat_id: ChatId, message_id: MessageId) -> InputInvoice {
@@ -115,7 +115,7 @@ pub(in crate::ui) fn paid_media_card(
     message_id: MessageId,
     stars: i64,
     locked: &[PaidMediaPreview],
-    caption: &str,
+    caption: &PaidCaption,
     width_max: i32,
     cx: &mut Context<OxiApp>,
 ) -> AnyElement {
@@ -149,6 +149,7 @@ pub(in crate::ui) fn paid_media_card(
     let corners = MediaCorners::small();
     let mut tile = div()
         .id(("paid-media", row_id))
+        .test_support()
         .relative()
         .w(width)
         .h(height)
@@ -188,14 +189,33 @@ pub(in crate::ui) fn paid_media_card(
         tile = tile.child(part);
     }
     tile = tile.child(unlock_overlay(stars));
+    captioned(message_id, tile, caption)
+}
+
+/// The pictures of a paid-media card with their caption over or under them.
+fn captioned(
+    message_id: MessageId,
+    pictures: impl IntoElement,
+    caption: &PaidCaption,
+) -> AnyElement {
+    let text = (!caption.text.is_empty()).then(|| {
+        div()
+            .id(("paid-caption", message_id.0 as u64))
+            .test_support()
+            .text_sm()
+            .child(caption.text.clone())
+    });
+    let (above, below) = match caption.above_media {
+        true => (text, None),
+        false => (None, text),
+    };
     div()
         .flex()
         .flex_col()
         .gap_1()
-        .child(tile)
-        .when(!caption.is_empty(), |this| {
-            this.child(div().text_sm().child(caption.to_string()))
-        })
+        .children(above)
+        .child(pictures)
+        .children(below)
         .into_any_element()
 }
 
@@ -205,7 +225,7 @@ pub(in crate::ui) fn paid_album_card(
     message: &HistoryMessage,
     session: Option<&Session>,
     unlocked: &[MessageContent],
-    caption: &str,
+    caption: &PaidCaption,
     files: &oxi::state::FileMap,
     downloading: &oxi::state::DownloadIntents,
     media_roots: &[PathBuf],
@@ -216,6 +236,7 @@ pub(in crate::ui) fn paid_album_card(
     let (layout, (box_w, box_h)) = paid_album_layout(&sizes, width_max);
     let mut mosaic = div()
         .id(("paid-album", message.id.0 as u64))
+        .test_support()
         .relative()
         .w(px(box_w as f32))
         .h(px(box_h as f32))
@@ -242,15 +263,7 @@ pub(in crate::ui) fn paid_album_card(
             cx,
         ));
     }
-    div()
-        .flex()
-        .flex_col()
-        .gap_1()
-        .child(mosaic)
-        .when(!caption.is_empty(), |this| {
-            this.child(div().text_sm().child(caption.to_string()))
-        })
-        .into_any_element()
+    captioned(message.id, mosaic, caption)
 }
 
 #[cfg(test)]

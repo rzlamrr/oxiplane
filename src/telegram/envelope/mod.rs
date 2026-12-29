@@ -173,6 +173,7 @@ pub use message_sponsored::*;
 pub use message_sticker::*;
 pub use message_thread::*;
 pub use newsfeed_settings::*;
+pub use paid_media::PaidCaption;
 pub(crate) use payload::*;
 pub use payments::*;
 pub use poll_option_media::*;
