@@ -210,7 +210,14 @@ gpui_kit::assets::icon_assets!(
         TextAlignCenter,
         TextAlignEnd,
         Circle,
-        RectangleHorizontal
+        RectangleHorizontal,
+        // Message filters: the header menu and "filter like this".
+        ListFilter,
+        // The reply bar's options menu (`ui::reply_options_ui`).
+        TextQuote,
+        Locate,
+        // Live story comments hidden (`ui::story_viewer::live_composer`).
+        MessageSquareOff
     ]
 );
 
@@ -364,5 +371,86 @@ impl gpui_kit::gpui::AssetSource for OxiAssets {
         let mut out = WasmKitIcons.list(path)?;
         out.extend(OxiIcons.list(path)?);
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::OxiAssets;
+    use gpui_kit::assets::IconName;
+    use gpui_kit::gpui::AssetSource as _;
+    use std::borrow::Cow;
+    use std::collections::{BTreeSet, HashMap};
+    use std::path::Path;
+
+    /// How the UI spells `gpui_kit::assets::IconName`, aliases included.
+    const SPELLINGS: [&str; 3] = ["IconName::", "Lucide::", "I::"];
+
+    /// Every `<spelling><Variant>` named in a `.rs` file under `dir`.
+    fn named_icons(dir: &Path, found: &mut BTreeSet<String>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                named_icons(&path, found);
+                continue;
+            }
+            if path.extension().is_none_or(|ext| ext != "rs") {
+                continue;
+            }
+            for line in std::fs::read_to_string(&path).unwrap().lines() {
+                let code = line.split("//").next().unwrap_or_default();
+                for spelling in SPELLINGS {
+                    for (at, _) in code.match_indices(spelling) {
+                        let before = code[..at].chars().next_back();
+                        if before.is_some_and(|c| c.is_alphanumeric() || c == '_') {
+                            continue;
+                        }
+                        let name = code[at + spelling.len()..]
+                            .chars()
+                            .take_while(char::is_ascii_alphanumeric)
+                            .collect();
+                        found.insert(name);
+                    }
+                }
+            }
+        }
+    }
+
+    /// An icon missing from the bundle draws as an empty space, with no error.
+    #[test]
+    fn every_icon_the_ui_names_is_bundled() {
+        let icons: HashMap<String, IconName> = IconName::ALL
+            .iter()
+            .map(|&icon| (format!("{icon:?}"), icon))
+            .collect();
+        let mut named = BTreeSet::new();
+        named_icons(
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+            &mut named,
+        );
+        assert!(named.contains("Reply"), "the scan found no icons");
+        let missing: Vec<&String> = named
+            .iter()
+            .filter(|name| {
+                icons
+                    .get(*name)
+                    .is_some_and(|icon| !matches!(OxiAssets.load(&icon.path()), Ok(Some(_))))
+            })
+            .collect();
+        assert!(missing.is_empty(), "add these to OxiIcons: {missing:?}");
+    }
+
+    /// An icon read from disk exists only on the machine that built the app,
+    /// so a published debug build (Canary) would draw nothing for it.
+    #[test]
+    fn every_bundled_icon_is_embedded_in_the_binary() {
+        let paths = OxiAssets.list("icons/").unwrap();
+        assert!(!paths.is_empty());
+        for path in paths {
+            assert!(
+                matches!(OxiAssets.load(&path), Ok(Some(Cow::Borrowed(_)))),
+                "{path} is read from disk"
+            );
+        }
     }
 }
