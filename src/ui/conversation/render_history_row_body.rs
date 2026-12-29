@@ -423,7 +423,14 @@ impl OxiApp {
         if let Some(live) = self.live.as_mut()
             && (in_thread || live.driver.session.threads.thread.is_none())
             && live.driver.session.threads.saved.sublist.is_none()
-            && live.driver.session.threads.saved.tag_search.is_none()
+            && live
+                .driver
+                .session
+                .threads
+                .saved
+                .tag_view
+                .search()
+                .is_none()
         {
             // Thread and topic windows page forward on their own.
             let sent = if in_thread {
@@ -463,7 +470,8 @@ impl OxiApp {
         // message, so it never stops short of it; the chat's own history
         // under it is not this view's.
         let in_sublist = self.session().is_some_and(|session| {
-            session.threads.saved.sublist.is_some() || session.threads.saved.tag_search.is_some()
+            session.threads.saved.sublist.is_some()
+                || session.threads.saved.tag_view.search().is_some()
         });
         let replaced = if in_sublist {
             false
@@ -588,7 +596,15 @@ impl OxiApp {
         }
         if let Some(live) = self.live.as_mut() {
             // Phase 5.1: a topic view pages its own history.
-            let result = if live.driver.session.threads.saved.tag_search.is_some() {
+            let result = if live
+                .driver
+                .session
+                .threads
+                .saved
+                .tag_view
+                .search()
+                .is_some()
+            {
                 live.driver.fetch_saved_tag_page()
             } else if live.driver.session.threads.saved.sublist.is_some() {
                 live.driver.fetch_saved_sublist_history()

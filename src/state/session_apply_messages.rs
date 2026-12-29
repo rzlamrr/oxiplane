@@ -542,6 +542,11 @@ impl Session {
             self.upsert_message(message, false);
             return;
         }
+        // Only this client's sends arrive as still sending.
+        if message.send_state == crate::telegram::envelope::MessageSendState::Pending {
+            let (chat_id, id) = (message.chat_id, message.id);
+            self.in_every_view(|session| session.leave_tag_filter_for_sent(chat_id, id));
+        }
         self.note_conference_invite(&message, crate::local_time::now_unix());
         if !self.is_secret_chat(message.chat_id) {
             self.oxi

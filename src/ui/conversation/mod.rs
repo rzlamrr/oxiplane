@@ -204,6 +204,7 @@ impl OxiApp {
         } else {
             None
         };
+        let mut tag_status = (!typing).then(|| self.saved_tag_status()).flatten();
         let (status_line, status_accent): (Option<String>, bool) = if typing {
             (
                 Some(activity_line.map_or_else(|| tr(keys::Q_CHAT_TYPING).to_string(), |l| l.text)),
@@ -211,6 +212,8 @@ impl OxiApp {
             )
         } else if let Some((_, line, _)) = thread_header.clone() {
             (Some(line), false)
+        } else if let Some((line, _)) = &tag_status {
+            (Some(line.clone()), false)
         } else if let Some((_, line)) = saved_header.clone() {
             (Some(line), false)
         } else if let Some((_, line)) = topic_header.filter(|(_, line)| !line.is_empty()) {
@@ -287,6 +290,7 @@ impl OxiApp {
                 badges,
                 status_owner: chat_id_for_status,
                 status_line,
+                status_tail: tag_status.take().map(|(_, tail)| tail),
                 status_accent,
                 status_indicator,
                 info_target,
@@ -359,7 +363,7 @@ impl OxiApp {
                         let closed = session.is_some_and(|s| s.topic_closed_to_viewer(c.id, &t));
                         c.can_post() && !closed && writes && !restricted
                     }
-                    // Saved sublists and tag filters are read-only views.
+                    // Saved sublists, filtered or not, are read-only views.
                     (Some(_), None) if self.saved_readonly() => false,
                     (Some(c), None) if !in_topic => {
                         c.can_post() && !restricted && self.bottom_action().is_none()
@@ -558,7 +562,7 @@ mod history_scroll_memory;
 mod history_viewport;
 pub(super) use history_viewport::HistoryViewport;
 mod album_row_frame;
-pub(super) mod landing;
+pub(in crate::ui) mod landing;
 mod older_retry;
 mod render_history_row_body;
 pub(in crate::ui) mod row_build;

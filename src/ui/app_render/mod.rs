@@ -604,7 +604,9 @@ impl Render for OxiApp {
                 self.pickers.media_panel.selector_anchor(),
                 |this, position| {
                     let panel = self.media_panel(cx);
+                    let panel = self.movable_selector(panel, cx);
                     let panel = self.selector_panel(panel);
+                    let at = self.pickers.media_panel.selector_stands_at();
                     this.child(
                         DismissLayer::menu(
                             "reaction-selector-layer",
@@ -612,7 +614,7 @@ impl Render for OxiApp {
                                 this.close_media_panel(cx);
                             }),
                         )
-                        .anchored(position, panel, self.look(), cx)
+                        .anchored_at(position, at.unwrap_or(position), panel, self.look(), cx)
                         .decorations(self.panel_painter()),
                     )
                 },
