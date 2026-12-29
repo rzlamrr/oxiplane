@@ -244,6 +244,7 @@ impl LastPreview {
             style,
             sender,
             thumb,
+            forwarded: message.forward_info.is_some(),
             message: ChatLastMessage {
                 id: message.id,
                 date: message.date,

@@ -45,6 +45,8 @@ pub use rows::{RowSizes, RowText};
 pub use tokens::Shape;
 pub use value::{Corner, FontName, Paddings};
 
+pub use bars::PostLook;
+
 use crate::density::Density;
 use crate::layout_style::{LayoutStyle, Look};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -301,6 +303,9 @@ mod messages_tests;
 #[cfg(test)]
 #[path = "motion_tests.rs"]
 mod motion_tests;
+#[cfg(test)]
+#[path = "rest_tests.rs"]
+mod rest_tests;
 #[cfg(test)]
 #[path = "skill_tests.rs"]
 mod skill_tests;

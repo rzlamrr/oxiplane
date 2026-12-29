@@ -1,6 +1,7 @@
 #![deny(clippy::indexing_slicing)]
 use oxi::ids::MessageId;
-use oxi::state::{HistoryMessage, OutboxReceiptView};
+use oxi::state::{HistoryMessage, OutboxReceiptView, Session};
+use std::borrow::Cow;
 use std::path::PathBuf;
 /// kit Phase 3: everything `session_history_row` needs for one message,
 /// snapshotted when the rows are built so the `MessageScroller` renderer
@@ -35,6 +36,35 @@ pub(crate) struct HistoryRowInputs {
     pub(crate) vanishing: bool,
 }
 
+impl RowChrome {
+    /// `messages` as their row draws them: a post of yours that looks like the
+    /// others (`channel_post.own`) is a received one there and nowhere else.
+    /// A notice has no side and keeps its words.
+    pub(crate) fn drawn<'a>(&self, messages: &'a [HistoryMessage]) -> Cow<'a, [HistoryMessage]> {
+        let turned = !self.outgoing
+            && messages.iter().any(|message| {
+                message.is_outgoing && !super::service_row::has_no_bubble(&message.content)
+            });
+        if !turned {
+            return Cow::Borrowed(messages);
+        }
+        let as_received = |message: &HistoryMessage| HistoryMessage {
+            is_outgoing: false,
+            ..message.clone()
+        };
+        Cow::Owned(messages.iter().map(as_received).collect())
+    }
+}
+
+/// Whether `message` is yours, also where its row draws it as a received one
+/// ([`RowChrome::drawn`]): the session has it as it is.
+pub(crate) fn is_yours(message: &HistoryMessage, session: Option<&Session>) -> bool {
+    message.is_outgoing
+        || session
+            .and_then(|session| session.loaded_message(message.chat_id, message.id))
+            .is_some_and(|message| message.is_outgoing)
+}
+
 /// The part of a row derived from the session rather than from its
 /// messages (`conversation::row_chrome`): after a session change only this
 /// is derived again.
@@ -44,6 +74,9 @@ pub(crate) struct RowChrome {
     /// `None` for outgoing rows and when the header collapses (same
     /// direction as the previous row).
     pub(crate) sender: Option<SenderLabel>,
+    /// The row looks like your own messages. Your posts in a channel need not
+    /// (`channel_post.own`).
+    pub(crate) outgoing: bool,
     pub(crate) receipt: OutboxReceiptView,
     /// kit Phase 4: `(name, photo)` for the kit `Message` avatar slot.
     /// `None` where the sender can't be identified (groups) or the row is

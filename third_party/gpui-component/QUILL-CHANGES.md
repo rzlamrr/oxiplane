@@ -592,7 +592,12 @@ rest then has none when the focus begins to show either.
 ## A part outside a `Bubble`'s surface
 Changed by the Quill project in 2026 (`src/bubble.rs`): `Bubble::outside` takes
 one element drawn beside the bubble's surface and not clipped by it. Quill draws
-a bubble's tail there.
+a bubble's tail there. `MessageContent::bubble_within` (`src/message.rs`) takes a bubble
+that stands in an element with other parts, such as a bot's buttons below it, and still
+tells the message's header and footer that the bubble is a ghost.
+
+Re-apply when re-vendoring.
+
 ## Tabs with sizes of their own
 Changed by the Quill project in 2026 (`src/tab/tab.rs`, `src/tab/tab_bar.rs`):
 `TabBar::metrics` gives the tabs a height, a text size and a weight in place of the
@@ -627,5 +632,7 @@ changes nothing. Read by:
 - `src/popover.rs`, `src/popover_shape.rs`: how a list of choices opens
   (`MenuEnter::AtOnce` is new) and, with `src/theme/motion.rs` (`MotionTokens::scaled`),
   how long the kit's movements take.
+- `src/menu/app_menu_bar.rs`: a menu's button is never higher than the title bar over its
+  line.
 
 Re-apply when re-vendoring.

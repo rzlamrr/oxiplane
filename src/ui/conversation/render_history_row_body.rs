@@ -57,6 +57,8 @@ impl OxiApp {
                     joined_above: joined_above(false),
                     ..look
                 };
+                let drawn = chrome.drawn(messages);
+                let messages: &[HistoryMessage] = &drawn;
                 for message in messages {
                     self.tick_media_spoiler(message, cx);
                 }
@@ -197,6 +199,8 @@ impl OxiApp {
                 let inline = self
                     .inline_frame(message, Some(chrome), cx)
                     .map(|frame| self.with_speed_pill(frame, cx));
+                let drawn = inputs.chrome.drawn(std::slice::from_ref(message));
+                let message = drawn.first().unwrap_or(message);
                 let animation_playing = self.gif_playing(message.chat_id, message.id);
                 let animation = animation_playing
                     .then(|| self.playback.gif_play())

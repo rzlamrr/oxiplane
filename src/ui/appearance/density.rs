@@ -64,6 +64,15 @@ impl OxiApp {
         }
     }
 
+    /// The same for the title bar: all of a bar that is lower than these where
+    /// the style's buttons go down with it (`title_bar.buttons`).
+    pub(in crate::ui) fn title_control_size(&self) -> Size {
+        match self.shape().low_title_button() {
+            Some(side) => Size::Size(px(side)),
+            None => self.control_size(),
+        }
+    }
+
     /// The kit draws its own parts for all windows alike: the title bar's
     /// height (dialogs, sheets and notifications keep clear of it), and the
     /// buttons, fields, dialogs and the rest (`part_shape`).
@@ -71,6 +80,7 @@ impl OxiApp {
         let shape = self.style().at_full_width(self.appearance.density);
         let high_contrast = self.appearance.theme == ThemeChoice::HighContrast;
         super::part_shape::apply(&shape.control_sizes(), high_contrast, cx);
+        crate::ui::style_look::apply(shape);
         let height = px(shape.title_bar_height);
         if cx
             .try_global::<Theme>()

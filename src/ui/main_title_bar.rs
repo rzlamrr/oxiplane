@@ -77,7 +77,7 @@ pub(super) fn main_title_bar(
                 .children(update)
                 .when(mode == PaneMode::Ready || show_cycle, |row| {
                     row.child(strip_buttons(
-                        mode, search, show_cycle, actions, control, cx,
+                        strip, mode, search, show_cycle, actions, control, cx,
                     ))
                 }),
         )
@@ -116,6 +116,7 @@ pub(super) fn menu_bar_peek_strip(
 /// Floating's pill (`StripActions::frame`), a size down there
 /// (`frames::strip_action_fit`).
 fn strip_buttons(
+    strip: Look,
     mode: PaneMode,
     search: TitleBarSearch,
     show_cycle: bool,
@@ -123,7 +124,10 @@ fn strip_buttons(
     control: Size,
     cx: &mut Context<OxiApp>,
 ) -> Div {
-    let button = actions.button_size(control);
+    let (button, side) = (
+        actions.button_size(control),
+        super::chrome::frames::low_strip_button(strip, control),
+    );
     actions
         .frame(
             div()
@@ -150,6 +154,7 @@ fn strip_buttons(
                     })
                     .ghost()
                     .with_size(button)
+                    .when_some(side, |button, side| button.size(side))
                     .tab_stop(search.tab_stop)
                     .disabled(!search.usable)
                     .tooltip(label)
@@ -169,6 +174,7 @@ fn strip_buttons(
                     .icon(IconName::RotateCcw)
                     .ghost()
                     .with_size(button)
+                    .when_some(side, |button, side| button.size(side))
                     .tooltip(tr(keys::Q_MISC_CYCLE_AUTH_STATE))
                     .accessibility_label(tr(keys::Q_MISC_CYCLE_AUTH_STATE))
                     .on_click(cx.listener(|this, _, _, cx| this.cycle_auth(cx))),

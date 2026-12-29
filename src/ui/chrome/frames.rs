@@ -491,6 +491,19 @@ pub(in crate::ui) struct StripActionFit {
     pub(in crate::ui) inset_y: Pixels,
 }
 
+/// The side of the strip's buttons where a style takes them down with a low bar
+/// (`OxiApp::title_control_size`): Classic's fill it, a pill has its own
+/// small ones.
+pub(in crate::ui) fn low_strip_button(look: Look, control: Size) -> Option<Pixels> {
+    match (look, control) {
+        (Look::Lines, Size::Size(side)) => Some(side),
+        _ => None,
+    }
+}
+
+/// What Floating's pill takes with its inset and the buttons of the usual size.
+const PILL_ROOM: Pixels = px(30.);
+
 /// The strip's buttons at the density's `control` size, which is as tall
 /// as the strip less its line (32 px in a 34 px strip, 24 in 26). Classic
 /// draws them bare at that size. Floating's pill adds a 1 px edge, so at
@@ -500,9 +513,20 @@ pub(in crate::ui) struct StripActionFit {
 /// sides have room for an inset).
 pub(in crate::ui) fn strip_action_fit(look: Look, control: Size) -> StripActionFit {
     match (look, control) {
+        // As high as the strip ([`low_strip_button`]), with a small picture.
+        (Look::Lines, Size::Size(_)) => StripActionFit {
+            button: Size::Small,
+            inset_x: px(0.),
+            inset_y: px(0.),
+        },
         (Look::Lines, control) => StripActionFit {
             button: control,
             inset_x: px(0.),
+            inset_y: px(0.),
+        },
+        (Look::Cards, Size::Size(side)) if side < PILL_ROOM => StripActionFit {
+            button: Size::XSmall,
+            inset_x: px(2.),
             inset_y: px(0.),
         },
         (Look::Cards, Size::Large | Size::Medium | Size::Size(_)) => StripActionFit {

@@ -3,6 +3,7 @@
 use super::*;
 use crate::ui::chat_list::pictures::ListForm;
 use crate::ui::chat_list_keys::ListRow;
+use oxi::style::{AlbumLabel, AlbumLine};
 use std::rc::Rc;
 
 /// What the chat rows need to draw folder tag chips: built once per list
@@ -190,10 +191,12 @@ impl OxiApp {
                     (view.offset(chat.id.0, now), view.lift(chat.id.0, now))
                 });
                 let shape = self.shape();
-                let album = match shape.chat_row_album {
-                    oxi::style::AlbumLine::One => None,
-                    oxi::style::AlbumLine::Three => self.session().and_then(|s| s.last_album(chat)),
-                };
+                let several = shape.chat_row_album == AlbumLine::Three;
+                let album = (several || shape.chat_row_album_label == AlbumLabel::Count)
+                    .then(|| self.session().and_then(|s| s.last_album(chat)))
+                    .flatten();
+                let label = oxi::chat_row_words::label(chat, album.as_ref(), &shape);
+                let album = album.filter(|_| several);
                 let row = session_chat_row(
                     ChatRowInput {
                         corners: self.list_row_corners(cx),
@@ -232,6 +235,7 @@ impl OxiApp {
                             None => self.preview_emoji_images(chat, cx),
                         },
                         album,
+                        label,
                         kind_icon: match chat.kind {
                             ChatKind::BasicGroup { .. }
                             | ChatKind::Supergroup {

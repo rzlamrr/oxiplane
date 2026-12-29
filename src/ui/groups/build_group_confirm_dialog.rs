@@ -8,6 +8,7 @@ use gpui_kit::component::checkbox::Checkbox;
 use oxi::clear_history::{DeleteChatTarget, Revoke};
 use oxi::lang::{keys, tr, tr_with};
 use oxi::oxi::display::{self, ChannelButton};
+use oxi::style::Shown;
 
 /// The width of each side of the channel bar around its action.
 const CHANNEL_BAR_SIDE: f32 = 96.;
@@ -614,6 +615,9 @@ impl OxiApp {
             }
             Some(ChannelMemberStatus::Administrator) => {
                 let can_post = chat.channel_admin_can_post();
+                if can_post && m.channel_bar_posting_as == Shown::Hidden {
+                    return None;
+                }
                 let note = if can_post {
                     tr_with(
                         keys::Q_PEOPLE_POSTING_AS,
@@ -641,6 +645,7 @@ impl OxiApp {
                         .into_any_element(),
                 )
             }
+            Some(ChannelMemberStatus::Creator) if m.channel_bar_posting_as == Shown::Hidden => None,
             Some(ChannelMemberStatus::Creator) => Some(
                 footer
                     .child(

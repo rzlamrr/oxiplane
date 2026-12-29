@@ -8,7 +8,7 @@ use crate::ui::chrome::frame::ConversationFrame;
 use crate::ui::wide_button::COMPOSER_INSET_X;
 use oxi::lang::{keys, tr};
 use oxi::oxi::look::ComposerButton;
-use oxi::style::EmojiPlace;
+use oxi::style::{EmojiPlace, KeyboardPlace};
 
 impl OxiApp {
     /// One part of the open chat's column: the composer
@@ -302,6 +302,11 @@ impl OxiApp {
             || rich_preview.is_some()
             || (!boxed && !self.composer.read(cx).value().trim().is_empty());
         let shape = self.shape();
+        let keyboard = self.custom_keyboard_panel(cx);
+        let (keyboard_over, keyboard_under) = match shape.bot_keyboard_place {
+            KeyboardPlace::AboveField => (keyboard, None),
+            KeyboardPlace::BelowField => (None, keyboard),
+        };
         let button = shape.composer_button();
         let emoji = (show_attach && self.shows_composer_button(ComposerButton::Emoji))
             .then(|| self.composer_emoji_button(cx));
@@ -377,9 +382,7 @@ impl OxiApp {
             .when_some(self.reply_quote_panel(cx), |this, panel| this.child(panel))
             // B1: bot custom keyboard (`replyMarkupShowKeyboard`)
             // above the composer.
-            .when_some(self.custom_keyboard_panel(cx), |this, panel| {
-                this.child(panel)
-            })
+            .children(keyboard_over)
             // Force-reply keyboard bar (`replyMarkupForceReply`)
             // above the composer.
             .when_some(self.force_reply_panel(cx), |this, panel| this.child(panel))
@@ -528,6 +531,7 @@ impl OxiApp {
             .when(self.chat_ui.rich.editor_open(), |this| {
                 this.child(self.rich_editor_bar(cx))
             })
+            .children(keyboard_under)
             .into_any_element()
     }
 

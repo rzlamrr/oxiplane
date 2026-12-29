@@ -340,6 +340,7 @@ fn a_forward_shows_who_it_is_from(cx: &mut TestAppContext) {
                 .expect("the forward");
             let chrome = RowChrome {
                 sender: None,
+                outgoing: false,
                 receipt: oxi::state::OutboxReceiptView::None,
                 sender_avatar: None,
                 reply_header: None,

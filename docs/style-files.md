@@ -326,6 +326,11 @@ base: classic;
 // The chat list
 sidebar.bottom_padding: 0;
 avatar.line: hidden;
+avatar.fill: bright;
+chat_list.icon.set: filled;
+chat_row.album.label: count;
+chat_row.sticker.label: word;
+chat_row.forward.arrow: shown;
 chat_row.label.color: accent;
 chat_row.album: three;
 chat_row.muted.bell: hidden;
@@ -345,6 +350,30 @@ message.link_preview.fill: bubble;
 pinned_bar.picture: shown;
 pinned_bar.preview.color: muted;
 header.narrow_photo: shown;
+
+// Bots and channels
+message.buttons.place: below;
+message.buttons.width: equal;
+message.buttons.fill: filled;
+bot_keyboard.place: below_field;
+bot_keyboard.fill: filled;
+channel_post.own: incoming;
+channel_post.name: shown;
+channel_bar.posting_as: hidden;
+reaction.star.zero: hidden;
+
+// Dates and notices, and the menu of a message
+service.text.size: 13;
+service.text.weight: 600;
+service.padding: 3 12 4 12;
+service.fill: neutral;
+menu.icon.color: muted;
+menu.delete.color: text;
+menu.date.divider: band;
+
+// A low title bar
+title_bar.height: 24;
+title_bar.buttons: fit;
 ```
 
 Where a picture has no room for its reactions, or no room beside it for the time, they
@@ -352,7 +381,15 @@ stay where they usually are.
 
 An album in the chat list shows what Oxiplane has of it: all of it when it came while
 Oxiplane was running or when you have opened the chat, and the last picture alone
-otherwise. Oxiplane asks Telegram for nothing more.
+otherwise. Oxiplane asks Telegram for nothing more. The number in `chat_row.album.label: count;`
+is of the same pictures, and the word for the last one stands there while Oxiplane knows only that.
+
+Your posts in a channel stay yours where they look like the others: their menu, and what you may
+do with them, does not change. Without the bar that says who you post as, you still choose that
+with the picture beside the message field, where Telegram gives you a choice.
+
+A title bar lower than its buttons grows to hold them, unless `title_bar.buttons: fit;` takes
+them down with it.
 
 ## Messages, files and media
 
@@ -444,6 +481,9 @@ base: floating;
 
 icon.set: filled;
 ```
+
+The rows of the chat list can have the other set: with `chat_list.icon.set: filled;` alone the
+icons of groups, channels and bots are filled there, and all others stay drawn in lines.
 
 `outlined` are Oxiplane's usual icons, drawn in lines. `filled` are solid ones, from Google's
 Material Symbols. They mean the same, are as large and stand in the same places, in all of
@@ -552,6 +592,7 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | --- | --- | --- | --- | --- |
 | `controls.size` | One of: medium, small | medium, compact small | medium, compact small | Buttons, tabs and fields of the side bar, the title bar and the message field. |
 | `title_bar.height` | A number, 24 to 48 | 34, compact 26 | 34, compact 26 | Height of every window's title bar. |
+| `title_bar.buttons` | One of: own, fit | own | own | The buttons in that bar: as large as `controls.size` has them, which the bar grows to hold, or as high as the bar where it is lower. |
 | `sidebar.side_padding` | A number, 4 to 20 | 12, compact 8 | 12, compact 8 | Space left and right of everything in the side bar but the chats. |
 | `sidebar.vertical_padding` | A number, 0 to 24 | 12, compact 8 | 12, compact 8 | Space above and below everything in the side bar. |
 | `sidebar.bottom_padding` | A number, 0 to 24 | 12, compact 8 | 12, compact 8 | Space under everything in the side bar; as `sidebar.vertical_padding` unless the file sets it. At 0 the list goes down to the edge. |
@@ -562,6 +603,7 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | `chat_row.tags` | A number, 24 to 48 | 24 | 24 | What the strip of folder tags adds to the row. |
 | `chat_row.photo` | A number, 24 to 72 | 46, compact 32 | 54, compact 32 | The chat's picture in its row. |
 | `avatar.line` | One of: shown, hidden | shown | shown | The thin line around profile pictures, here and everywhere. |
+| `avatar.fill` | One of: soft, bright | soft | soft | The circle with letters in place of a missing picture, here and everywhere: a soft tint, or a strong color with white letters. |
 | `chat_row.side_padding` | A number, 0 to 20 | 8, compact 4 | 8, compact 4 | Space left and right inside a row. |
 | `chat_row.gap` | A number, 4 to 20 | 12, compact 8 | 12, compact 8 | Space between the picture and the text. |
 | `chat_row.text.gap` | A number, 0 to 12 | 2, compact 0 | 2, compact 0 | Space between the title and the line under it. |
@@ -579,6 +621,10 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | `chat_row.preview.text.weight` | A font weight, 100 to 900 | 400 | 400 | Weight of the lines under the name. |
 | `chat_row.label.color` | One of: muted, accent | muted | muted | Color of the word that stands for a picture or file without a text, such as Photo. |
 | `chat_row.album` | One of: one, three | one | one | An album under the name: the picture of its last message, or up to three pictures and its caption. Oxiplane shows those that came while it was running or are in a chat you opened. |
+| `chat_row.album.label` | One of: one, count | one | one | What stands for an album without a caption: the word for its last picture, or how many it has, such as 2 photos. Oxiplane counts those that came while it was running or are in a chat you opened. |
+| `chat_row.sticker.label` | One of: emoji, word | emoji | emoji | What stands for a sticker: its emoji, or the emoji and the word Sticker. |
+| `chat_row.forward.arrow` | One of: shown, hidden | hidden | hidden | An arrow before a last message that was forwarded. |
+| `chat_list.icon.set` | One of: outlined, filled | outlined | outlined | The icons in the chat list's rows, such as those of groups, channels and bots; as `icon.set` unless the file sets it. |
 | `chat_row.time.text.size` | A number, 10 to 16 | 12 | 12 | Size of the time. |
 | `chat_row.time.text.weight` | A font weight, 100 to 900 | 400 | 400 | Weight of the time. |
 | `chat_row.counter.height` | A number, 14 to 28 | 20 | 20 | Height of the unread counter, and its least width. The dot of a chat marked as unread is 0.6 of it. |
@@ -642,6 +688,9 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | `composer.send.shape` | One of: circle, picture | circle | circle | Send as a picture on a filled circle, or as the picture alone in the accent. |
 | `composer_bar.height` | A number, 46 to 80, or auto | auto | auto | Height of the bar over the message field for a reply, an edit or a forward; auto fits its text. With a height the options of a forward are in a menu on that bar. In Compact it is auto unless the file has a value for Compact. |
 | `channel_bar.height` | A number, 32 to 80 | 52, compact 36 | 52, compact 36 | Height of a channel's bar with Mute in place of the message field, with the line above it. The bar with Join has the same height. |
+| `channel_bar.posting_as` | One of: shown, hidden | shown | shown | The bar under the message field of your own channel that says who you post as. Without it the picture beside the field still chooses that where there is a choice, and Leave Channel is in the channel's menu. |
+| `bot_keyboard.place` | One of: above_field, below_field | above_field | above_field | A bot's keyboard: over the message field, or below it. |
+| `bot_keyboard.fill` | One of: own, filled | own | own | Its buttons: as Oxiplane's other buttons, or filled without a line around them. |
 | `bottom_bar.height` | A number, 36 to 80, or auto | auto | auto | Height of the bar with Start, Join, Unblock or Restart in place of the message field, with the line above it; auto is the button with 12 around it. In Compact it is auto unless the file has a value for Compact. |
 | `bottom_bar.action` | One of: button, bar | button | button | The bars with Join, Start, Unblock and the like hold a button, or are one from edge to edge. |
 | `message.gap` | A number, 0 to 24 | 4, compact 0 | 4, compact 0 | Space under each message. |
@@ -696,6 +745,17 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | `reply.corner` | A number, 0 to 24, or auto or round | 6 | 6 | Corners of a reply's strip; auto is the theme's, round makes its ends half circles. |
 | `reply.padding` | One number for every side or four (top right bottom left), each 0 to 24 | 4 8 4 10 | 4 8 4 10 | From the edge of a reply's strip to its text; the line at its left counts. |
 | `reply.text.size` | A number, 10 to 18 | 14 | 14 | Size of the name and the text in a reply's strip. |
+| `message.buttons.place` | One of: in_bubble, below | in_bubble | in_bubble | The buttons under a bot's message: in its bubble, or below it, where the time stays in the bubble. |
+| `message.buttons.width` | One of: by_text, equal | by_text | by_text | The buttons of one row: each as wide as its text needs, or all the same. |
+| `message.buttons.fill` | One of: own, filled | own | own | These buttons: as Oxiplane's other buttons, or filled without a line around them. A color a bot gives a button stays. |
+| `channel_post.own` | One of: outgoing, incoming | outgoing | outgoing | Your own posts in a channel: as your messages elsewhere, or at the left like the posts of others. |
+| `channel_post.name` | One of: shown, hidden | hidden | hidden | The channel's name in the first of its posts that follow each other. Your own have it where they look like the others. |
+| `reaction.star.zero` | One of: shown, hidden | shown | shown | The 0 beside the star under a post nobody gave stars yet. |
+| `service.text.size` | A number, 10 to 16 | 12 | 12 | Size of the text in the pills between messages: dates and notices such as who joined. |
+| `service.text.weight` | A font weight, 100 to 900 | 500 | 500 | Weight of that text; 400 is regular, 500 medium, 600 semibold. |
+| `service.padding` | One number for every side or four (top right bottom left), each 0 to 24 | 2 12 2 12 | 2 12 2 12 | From the edge of such a pill to its text. |
+| `service.corner` | A number, 0 to 24, or auto or round | auto | auto | Corners of these pills; auto is round for dates and 12 for notices, round makes the ends of a pill with one line half circles. |
+| `service.fill` | One of: own, neutral | own | own | What is behind that text: the theme's fill in the tone of the wallpaper, or a grey without it. |
 | `bubble.shadow` | One of: none, soft | none | none | Under a message bubble: nothing, or a soft line below it. High contrast has none. |
 | `bubble.shadow.size` | A number, 1 to 6 | 2 | 2 | How far that line reaches below the bubble. |
 | `bubble.shadow.strength` | A factor, 0.05 to 0.5 | 0.2 | 0.2 | How dark it is: 0.05 can hardly be seen, 0.5 is strong. |
@@ -708,6 +768,9 @@ In a Floating window 600 wide or less, Oxiplane draws one column without cards. 
 | `menu.row.icon.left` | A number, 4 to 40 | 16 | 16 | From the menu's edge to a row's icon. |
 | `menu.row.text.left` | A number, 24 to 90 | 44 | 44 | From the menu's edge to a row's text. |
 | `menu.divider.gap` | A number, 0 to 16 | 4 | 4 | Space above and below a dividing line. |
+| `menu.icon.color` | One of: text, muted | text | text | Color of the icons in these menus: the text's, or a muted one. |
+| `menu.delete.color` | One of: danger, text | danger | danger | Color of Delete in a message's menu: red, or as the other rows. |
+| `menu.date.divider` | One of: line, band | line | line | What stands over the date in a message's menu: a thin line, or a wide band from edge to edge. |
 | `menu.opening` | One of: rise, pop, at_once | rise | pop | How the menus of messages, chats and links open, and the lists of choices: rising a little, growing out of their corner, or at once. |
 | `menu.new_window.line` | One of: shown, hidden | hidden | hidden | A line under Open in new window in a chat's menu. |
 | `font.family` | The name of an installed font in quotes | "" | "" | The font of the whole interface, by its name in quotes: one that is installed, or "Open Sans", which Oxiplane brings along. "" is Oxiplane's usual one. A font chosen in Settings wins. |
