@@ -110,7 +110,7 @@ the `=` pinned crates. Updates there are deliberate and visually verified.
   `scripts/build-tgcalls.sh` to the ones tdesktop's `dev` uses, check that
   Quill's patches in `native/quill-calls/patches` still apply, and run the
   quill-calls workflow (docs/decisions/tgcalls-engine.md).
-- **zbus 5** stays next to zbus 6 until ksni, accesskit_unix, atspi and ashpd 0.13 are on 6;
+- **zbus 5** stays next to zbus 6 until accesskit_unix, atspi and ashpd 0.13 are on 6;
   fixes for it still come out as 5.19.x. `cargo test --lib dbus_header` (Linux) checks that
   messages with fields and flags it does not know do not close the connection
   (RUSTSEC-2026-0724).

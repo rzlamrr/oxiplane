@@ -468,6 +468,7 @@ impl OxiApp {
                 .title(tr(keys::Q_CHAT_REPORT_SPAM))
                 .description(text)
                 .ok_text(tr(keys::Q_CHAT_REPORT))
+                .ok_variant(ButtonVariant::Danger)
                 .cancel_text(tr(keys::CANCEL))
                 .show_cancel(true)
                 .on_ok(move |_, _, cx| {

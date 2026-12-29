@@ -4,6 +4,7 @@
 
 use super::*;
 use crate::ui::status_note::StatusNote;
+use gpui_kit::component::button::ButtonVariant;
 use gpui_kit::component::checkbox::Checkbox;
 use oxi::clear_history::{DeleteByDatePlan, date_range_timestamps, delete_by_date_plan};
 use oxi::lang::{keys, tr, tr_with};
@@ -107,6 +108,7 @@ impl OxiApp {
                     })
                 })
                 .ok_text(tr(keys::BOX_DELETE))
+                .ok_variant(ButtonVariant::Danger)
                 .cancel_text(tr(keys::CANCEL))
                 .show_cancel(true)
                 .on_ok(move |_, _, cx| {

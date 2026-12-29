@@ -209,6 +209,14 @@ fn an_unknown_field_of_32_arrays_is_ignored() {
     assert_ignored(BIG, arrays(BIG, 32));
 }
 
+/// A string that is not UTF-8 and a boolean of 2: zbus does not look into the
+/// value of a field it ignores, so neither ends the connection.
+#[test]
+fn a_bad_value_in_an_unknown_field_is_ignored() {
+    assert_ignored(LITTLE, vec![UNKNOWN, 1, b's', 0, 1, 0, 0, 0, 0xff, 0]);
+    assert_ignored(LITTLE, number(LITTLE, UNKNOWN, b'b', 2));
+}
+
 /// 64 containers around a value, with the list of fields and the field.
 #[test]
 fn a_value_in_more_than_64_containers_is_an_error() {

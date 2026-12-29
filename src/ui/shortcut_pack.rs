@@ -146,6 +146,8 @@ impl OxiApp {
     /// owns the window, and before the account is signed in.
     pub(super) fn shortcut_blocked(&self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         self.pane_mode() != PaneMode::Ready
+            // The SIM card page covers the chats.
+            || self.sim_restricted()
             || self.account.passcode.is_locked()
             // The onboarding is the main window's, over the live app.
             || (self.windows.scope.is_none() && self.first_run_active())

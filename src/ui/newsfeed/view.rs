@@ -19,6 +19,7 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::*;
+use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use oxi::lang::{keys, tr};
 use oxi::settings::NewsfeedViewMode;
@@ -130,14 +131,15 @@ impl OxiApp {
         // Collect visible messages for ViewMetricsTracker, media downloads, and sponsored views.
         let (body, visible_msgs, viewed_ads, read_mark) = match active_tab {
             NewsfeedTab::ForYou => self.render_for_you_body(&sample, list_gap_px, cx),
-            NewsfeedTab::Channels { folder_id } => {
-                self.render_channels_body(folder_id, &sample, list_gap_px, cx)
-            }
+            NewsfeedTab::Channels => self.render_channels_body(&sample, list_gap_px, cx),
         };
 
         if !visible_msgs.is_empty() {
             let refs: Vec<&ParsedMessage> = visible_msgs.iter().collect();
             self.record_newsfeed_visible(&refs);
+        }
+        if active_tab == NewsfeedTab::ForYou {
+            self.translate_newsfeed_posts(&visible_msgs);
         }
         if let Some(session) = self.session() {
             let media_roots = self.media_display_roots();
@@ -154,8 +156,8 @@ impl OxiApp {
         for ad in &viewed_ads {
             self.mark_newsfeed_sponsored_viewed(ad.message_id);
         }
-        if let Some((folder_id, newest)) = read_mark {
-            self.mark_newsfeed_read(folder_id, &newest);
+        if let Some(newest) = read_mark {
+            self.mark_newsfeed_read(&newest);
         }
 
         let compact_bar =
@@ -205,17 +207,20 @@ impl OxiApp {
         )
     }
 
+    /// The folder's name when the feed covers exactly one.
     fn active_feed_title(&self, active_tab: NewsfeedTab) -> String {
         match active_tab {
             NewsfeedTab::ForYou => tr(keys::Q_NEWSFEED_TAB_FOR_YOU).to_string(),
-            NewsfeedTab::Channels { folder_id: 0 } => tr(keys::FILTERS_TYPE_CHANNELS).to_string(),
-            NewsfeedTab::Channels { folder_id } => self
+            NewsfeedTab::Channels => self
                 .session()
                 .and_then(|s| {
+                    let [folder_id] = s.newsfeed.sources().chat_folder_ids.as_slice() else {
+                        return None;
+                    };
                     s.chat_list
                         .chat_folders
                         .iter()
-                        .find(|f| f.id == folder_id)
+                        .find(|f| f.id == *folder_id)
                         .map(|f| f.name.clone())
                 })
                 .filter(|name| !name.is_empty())
@@ -305,6 +310,22 @@ impl OxiApp {
                                     })),
                             ),
                     )
+                    .when(
+                        self.session().is_some_and(|s| s.newsfeed_available()),
+                        |buttons| {
+                            buttons.child(
+                                Button::new("newsfeed-settings-btn")
+                                    .icon(IconName::Settings)
+                                    .small()
+                                    .ghost()
+                                    .tooltip(tr(keys::Q_NEWSFEED_SETTINGS_TITLE))
+                                    .accessibility_label(tr(keys::Q_NEWSFEED_SETTINGS_TITLE))
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        this.open_newsfeed_settings(window, cx);
+                                    })),
+                            )
+                        },
+                    )
                     .child(
                         Button::new("newsfeed-refresh-btn")
                             .icon(IconName::RefreshCw)
@@ -331,7 +352,8 @@ impl OxiApp {
     ) -> AnyElement {
         let theme = cx.theme().clone();
         let for_you_active = active_tab == NewsfeedTab::ForYou;
-        let channels_active = active_tab == (NewsfeedTab::Channels { folder_id: 0 });
+        let channels_active =
+            active_tab == NewsfeedTab::Channels && self.newsfeed_covers_all_channels();
         let interests_open = self.newsfeed.compact_interests == CompactInterestsDrawer::Open;
         let folders: Vec<(i32, String)> = self
             .session()
@@ -369,7 +391,7 @@ impl OxiApp {
                 b.outline()
             }
             .on_click(cx.listener(|this, _, _, cx| {
-                this.switch_newsfeed_tab(NewsfeedTab::Channels { folder_id: 0 }, cx);
+                this.select_newsfeed_channels(cx);
             }))
         };
         let interests_btn = {
@@ -412,7 +434,7 @@ impl OxiApp {
                     .child(channels_btn),
             );
         for (fid, name) in folders {
-            let active = active_tab == (NewsfeedTab::Channels { folder_id: fid });
+            let active = active_tab == NewsfeedTab::Channels && self.newsfeed_folder_picked(fid);
             let b = Button::new(format!("newsfeed-compact-folder-btn-{fid}"))
                 .label(name)
                 .xsmall()
@@ -545,7 +567,7 @@ impl OxiApp {
         AnyElement,
         Vec<ParsedMessage>,
         Vec<SponsoredMessage>,
-        Option<(i32, ParsedMessage)>,
+        Option<ParsedMessage>,
     ) {
         let theme = cx.theme();
         let mut col = div()
@@ -773,7 +795,6 @@ impl OxiApp {
 
     fn render_channels_body(
         &self,
-        folder_id: i32,
         sample: &TransitionSample,
         list_gap: Pixels,
         cx: &mut Context<Self>,
@@ -781,7 +802,7 @@ impl OxiApp {
         AnyElement,
         Vec<ParsedMessage>,
         Vec<SponsoredMessage>,
-        Option<(i32, ParsedMessage)>,
+        Option<ParsedMessage>,
     ) {
         let theme = cx.theme();
         let mut col = div()
@@ -792,10 +813,10 @@ impl OxiApp {
             .mx_auto()
             .w_full();
 
-        let feed = self
+        let feed = self.session().map(|s| s.newsfeed.feed.clone());
+        let changing_sources = self
             .session()
-            .and_then(|s| s.newsfeed.feed(folder_id))
-            .cloned();
+            .is_some_and(|s| !s.newsfeed.source_changes.is_empty());
         let ads = self
             .session()
             .filter(|_| !oxi::oxi::options::current().disable_ads)
@@ -837,6 +858,7 @@ impl OxiApp {
             let msg = match &feed.page {
                 Fetch::Loading { .. } => tr(keys::Q_NEWSFEED_LOADING).to_string(),
                 Fetch::Failed { error, .. } => error.clone(),
+                _ if changing_sources => tr(keys::Q_NEWSFEED_LOADING).to_string(),
                 _ => tr(keys::Q_NEWSFEED_EMPTY_CHANNELS).to_string(),
             };
             col = col.child(
@@ -849,7 +871,7 @@ impl OxiApp {
             );
         } else {
             if let Some(newest) = feed.items.first() {
-                read_mark = Some((folder_id, newest.clone()));
+                read_mark = Some(newest.clone());
             }
             let plan =
                 interleave_sponsored(feed.items.len(), ads.as_ref(), MIN_POSTS_PER_TWO_SCREENS);
