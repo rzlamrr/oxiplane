@@ -11,7 +11,9 @@
 
 use super::closing::CloseWait;
 use super::*;
+use crate::ui::connect_ui::ConnectStage;
 use crate::ui::status_note::StatusNote;
+use oxi::auth::StartupFailure;
 use oxi::lang::tr_with;
 use oxi::platform::SecretStore;
 use oxi::settings::{
@@ -292,6 +294,73 @@ impl OxiApp {
                     this.set_note(StatusNote::silent(tr(
                         keys::Q_REST_RESTART_OXI_TO_FINISH_LOGGING_OUT,
                     )));
+                }
+            },
+            cx,
+        );
+    }
+
+    /// The sign-in card's "Sign in again": no key opens `account`'s data, so
+    /// delete it and connect afresh. The folder is recorded first, as in
+    /// [`Self::begin_local_wipe`]; other accounts and the passcode stay.
+    pub(in crate::ui) fn begin_account_wipe(
+        &mut self,
+        root: PathBuf,
+        account: AccountKey,
+        cx: &mut Context<Self>,
+    ) {
+        if self.background.wiping() || self.background.deleting.contains_key(&account) {
+            return;
+        }
+        if let Err(e) = mark_for_deletion(&root, std::slice::from_ref(&account)) {
+            self.auth_demo.stage = ConnectStage::Blocked(StartupFailure::DataFolder {
+                detail: Some(e.to_string()),
+            });
+            cx.notify();
+            return;
+        }
+        self.connect.replace_client();
+        // The card of the data that goes: "Connecting" until it is gone.
+        self.auth_demo.stage = ConnectStage::Idle;
+        // TDLib refused the key: its client still has the folder open.
+        self.close_screen_client(cx);
+        self.wipe_account_when_closed(root, account, cx);
+        cx.notify();
+    }
+
+    fn wipe_account_when_closed(
+        &mut self,
+        root: PathBuf,
+        account: AccountKey,
+        cx: &mut Context<Self>,
+    ) {
+        let again = (root.clone(), account.clone());
+        self.delete_after_close(
+            root,
+            vec![account],
+            move |this, deletion, cx| {
+                let (root, account) = again;
+                match deletion {
+                    Deletion::Done { error: None } => {
+                        this.disk_account_switched(account, cx);
+                        this.start_connection(cx);
+                    }
+                    // Still recorded: Retry sweeps the folder again before
+                    // it connects.
+                    Deletion::Done { error } => {
+                        this.background.local = LocalData::Fresh;
+                        this.auth_demo.stage =
+                            ConnectStage::Blocked(StartupFailure::DataFolder { detail: error });
+                    }
+                    // Only slow to close: wait for it again.
+                    Deletion::Deferred if !this.background.closing.unconfirmed(&account) => {
+                        this.wipe_account_when_closed(root, account, cx);
+                    }
+                    // The next start deletes it before connecting.
+                    Deletion::Deferred => {
+                        this.auth_demo.stage =
+                            ConnectStage::Blocked(StartupFailure::CloseUnconfirmed);
+                    }
                 }
             },
             cx,

@@ -223,6 +223,8 @@ impl super::app::OxiApp {
         }
         oxi::startup_trace::mark("connect_start");
         self.connect.replace_client();
+        // A question about the card that goes now is not the next card's.
+        self.auth_ui.fresh_sign_in = Default::default();
         let credentials = self.credentials.clone();
         // A connection already being made ends with its stage.
         self.auth_demo.stage = ConnectStage::Idle;

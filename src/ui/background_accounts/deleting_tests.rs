@@ -7,7 +7,10 @@
 use super::closing_tests::{Fake, account, run_for};
 use super::tests::new_app;
 use crate::ui::app::OxiApp;
+use crate::ui::connect_ui::ConnectStage;
+use gpui_kit::test::TestWindowExt;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext};
+use oxi::auth::StartupFailure;
 use oxi::clock::Instant;
 use oxi::credentials::TelegramCredentials;
 use oxi::ids::AccountKey;
@@ -534,5 +537,109 @@ fn a_lock_screen_log_out_that_cannot_start_the_wipe_stays_locked(cx: &mut TestAp
     });
     assert!(config.exists(), "the passcode stays on disk");
     assert!(folder(&root, &AccountKey::primary()), "nothing was wiped");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// `app` on the card of the primary account, whose data has no key.
+fn show_key_missing(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
+    app.update_in(vcx, |app, _, cx| {
+        app.demo_session = None;
+        app.auth_demo.stage = ConnectStage::Blocked(StartupFailure::KeyMissing);
+        cx.notify();
+    });
+}
+
+/// A returning user whose key is gone: the confirmed "Sign in again"
+/// deletes that account's data, leaves the others and the passcode alone,
+/// and connects afresh.
+#[gpui_kit::test]
+fn signing_in_again_deletes_only_the_account_without_a_key(cx: &mut TestAppContext) {
+    let (app, mut vcx) = new_app(cx);
+    let root = temp_root();
+    let store = isolate(&app, &mut vcx, &root, &[account(1)]);
+    let config = oxi::passcode::config_path(&root);
+    std::fs::write(&config, b"{}").unwrap();
+    show_key_missing(&app, &mut vcx);
+    let generation = app.update_in(&mut vcx, |app, _, cx| {
+        app.ask_fresh_sign_in(cx);
+        app.connect.generation
+    });
+    vcx.run_until_parked();
+    assert!(
+        folder(&root, &AccountKey::primary()),
+        "only asked: nothing is deleted yet"
+    );
+    vcx.update(|window, cx| {
+        window.render_frame(cx);
+        window.click("confirm-box-ok", cx);
+    });
+    run_for(&mut vcx, 200);
+    assert!(!folder(&root, &AccountKey::primary()));
+    assert!(pending_deletes(&root).is_empty());
+    assert!(registered(&root, &AccountKey::primary()), "still listed");
+    assert!(folder(&root, &account(1)), "other accounts keep their data");
+    assert!(store.get(&account(1)).unwrap().is_some());
+    assert!(config.exists(), "the passcode stays");
+    app.read_with(&vcx, |app, _| {
+        assert!(app.connect.generation > generation, "connects afresh");
+        assert!(app.background.deleting.is_empty());
+        assert!(
+            !matches!(app.auth_demo.stage, ConnectStage::Blocked(_)),
+            "the card is gone"
+        );
+    });
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// TDLib refused the key, so its client still had the folder open: the
+/// data goes only once that client has closed.
+#[gpui_kit::test]
+fn signing_in_again_waits_for_the_refused_client_to_close(cx: &mut TestAppContext) {
+    let (app, mut vcx) = new_app(cx);
+    let root = temp_root();
+    isolate(&app, &mut vcx, &root, &[AccountKey::primary()]);
+    show_key_missing(&app, &mut vcx);
+    let refused = Fake::default();
+    app.update_in(&mut vcx, |app, _, cx| {
+        app.background
+            .closing
+            .push(AccountKey::primary(), refused.boxed(), false);
+        app.begin_account_wipe(root.clone(), AccountKey::primary(), cx);
+    });
+    run_for(&mut vcx, 300);
+    assert!(
+        folder(&root, &AccountKey::primary()),
+        "TDLib may still write"
+    );
+    assert_eq!(pending_deletes(&root), vec![AccountKey::primary()]);
+    refused.close();
+    run_for(&mut vcx, 100);
+    assert!(!folder(&root, &AccountKey::primary()));
+    assert!(pending_deletes(&root).is_empty());
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// With the record unwritable nothing is deleted, and the card says why.
+#[gpui_kit::test]
+fn signing_in_again_that_cannot_be_recorded_deletes_nothing(cx: &mut TestAppContext) {
+    let (app, mut vcx) = new_app(cx);
+    let root = temp_root();
+    isolate(&app, &mut vcx, &root, &[]);
+    let record = root.join("accounts.json");
+    std::fs::remove_file(&record).unwrap();
+    std::fs::create_dir_all(record.join("held")).unwrap();
+    show_key_missing(&app, &mut vcx);
+    app.update_in(&mut vcx, |app, _, cx| {
+        app.begin_account_wipe(root.clone(), AccountKey::primary(), cx);
+    });
+    run_for(&mut vcx, 100);
+    assert!(folder(&root, &AccountKey::primary()));
+    app.read_with(&vcx, |app, _| {
+        assert!(matches!(
+            app.auth_demo.stage,
+            ConnectStage::Blocked(StartupFailure::DataFolder { detail: Some(_) })
+        ));
+        assert!(app.background.deleting.is_empty());
+    });
     let _ = std::fs::remove_dir_all(&root);
 }

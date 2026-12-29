@@ -16,6 +16,14 @@ register_demos![
         )
     })
     .auth_inputs(false),
+    // Data on disk and no key for it: Retry, and the way out.
+    DemoSpec::signed_out("startup-key-missing", || {
+        (
+            ConnectStage::Blocked(StartupFailure::KeyMissing),
+            String::new(),
+        )
+    })
+    .auth_inputs(false),
     DemoSpec::signed_out("wait-code", || {
         (
             ConnectStage::Shown(AuthorizationState::WaitCode {

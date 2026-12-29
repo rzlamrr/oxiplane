@@ -26,6 +26,8 @@ pub(crate) struct AuthUi {
     /// the sign-in screen: the account reaching Ready ends it
     /// (`follow_auth`), so it does not return if the pane connects again.
     pub(super) proxy_list_open: bool,
+    /// "Sign in again" on the card of an account whose data has no key.
+    pub(super) fresh_sign_in: super::fresh_sign_in::FreshSignIn,
     pub(super) registration_notify_contacts: bool,
     pub(super) email_input: Entity<TextareaState>,
     pub(super) phone_input: Entity<TextareaState>,
@@ -280,6 +282,7 @@ impl AuthUi {
             registration: RegistrationStep::Idle,
             submit: AuthSubmit::Idle,
             proxy_list_open: false,
+            fresh_sign_in: Default::default(),
             registration_notify_contacts: false,
             email_input,
             phone_input,

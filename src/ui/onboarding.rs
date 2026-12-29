@@ -212,6 +212,15 @@ impl OxiApp {
                     .on_click(cx.listener(|this, _, _, cx| this.restart_live_connection(cx))),
             );
         }
+        if signin_open && self.offers_fresh_sign_in() {
+            form = form.child(
+                Button::new("sign-in-again")
+                    .label(tr(keys::Q_STARTUP_SIGN_IN_AGAIN))
+                    .ghost()
+                    .w_full()
+                    .on_click(cx.listener(|this, _, _, cx| this.ask_fresh_sign_in(cx))),
+            );
+        }
         if let AuthAction::UnsupportedHalt { reason } = &auth.action {
             form = form.child(
                 div()

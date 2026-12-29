@@ -10,3 +10,7 @@
 "qll_startup_close_unconfirmed" = "Oxiplane 沒辦法確認這個帳號上次的連線已經關閉。請結束 Oxiplane 再重新開啟，才能使用這個帳號。";
 "qll_startup_owner_stuck_title" = "Oxiplane 沒有回應";
 "qll_startup_owner_stuck_body" = "Oxiplane 已經在執行，但沒有回應。強制結束它，然後再開啟 Oxiplane。";
+"qll_startup_sign_in_again" = "重新登入";
+"qll_startup_sign_in_again_title" = "要重新登入嗎？";
+"qll_startup_sign_in_again_text" = "沒有金鑰，這個帳號在這台裝置上的資料就打不開。重新登入會刪除這些資料，包括秘密聊天和已下載的媒體。其他聊天仍保存在 Telegram。";
+"qll_startup_sign_in_again_confirm" = "刪除並登入";

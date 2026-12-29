@@ -36,6 +36,8 @@ pub(super) const HARD_DIALOGS: &[&str] = &[
     // Answering switches to the ringing account and takes the call.
     "BackgroundCall",
     "LogOut",
+    // Deletes the account's data on this device.
+    "FreshSignIn",
     // Settings → Connection on the sign-in screen; Settings is hard too.
     "ProxyList",
     "AccountLifecycle",
