@@ -58,7 +58,12 @@ Apps entry (`Quill_is1`) replaces the PowerShell installer's `Quill` entry,
 and the PowerShell installer no longer writes its own entry when the setup's
 is present. The uninstaller quits Quill first and removes the `tg:` handler
 and the start-at-login entry only when they point at this install. Account
-data in `%APPDATA%` is kept. `package-windows.yml` builds it, then installs,
+data in `%APPDATA%` is kept.
+
+The folder can be changed on a first install (the wizard's folder page, or
+`/DIR=`); an upgrade keeps it. Uninstalling deletes the whole folder, so setup
+accepts only a new or empty one, or one that is already Oxiplane's, and refuses
+Program Files, which the updater could not write to. `package-windows.yml` builds it, then installs,
 runs and uninstalls it silently, the way Chocolatey drives it.
 
 The installer is not code-signed. SmartScreen asks once for a browser
