@@ -16,15 +16,10 @@ use std::sync::Arc;
 /// The two options, in the order they are shown.
 pub(super) const OPTIONS: [LayoutStyle; 2] = [LayoutStyle::Classic, LayoutStyle::Floating];
 
-/// The preview's size in a tile: Settings' tiles, and the onboarding
-/// card's larger ones, which carry the card.
+/// The preview's size in a tile.
 pub(super) const PREVIEW: gpui_kit::Size<Pixels> = gpui_kit::Size {
     width: px(160.),
     height: px(100.),
-};
-pub(in crate::ui) const ONBOARDING_PREVIEW: gpui_kit::Size<Pixels> = gpui_kit::Size {
-    width: px(232.),
-    height: px(145.),
 };
 
 /// Room for two lines of a tile's description.
@@ -84,14 +79,10 @@ pub(in crate::ui) fn tile_selector(style: LayoutStyle) -> &'static str {
 
 impl OxiApp {
     /// Classic and Floating, as the onboarding card shows them.
-    pub(in crate::ui) fn layout_picker(
-        &self,
-        preview: gpui_kit::Size<Pixels>,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
+    pub(in crate::ui) fn layout_picker(&self, cx: &mut Context<Self>) -> AnyElement {
         let chosen = LayoutChoice::Layout(self.layout_choice());
         let tiles = OPTIONS.map(LayoutTile::built_in).into();
-        self.layout_tiles(preview, tiles, &chosen, cx)
+        self.layout_tiles(PREVIEW, tiles, &chosen, cx)
     }
 
     /// The tiles, each a radio, a `preview`-sized drawing, its name
@@ -178,6 +169,8 @@ impl OxiApp {
         RadioGroup::horizontal("appearance-layout")
             // A centred parent would shrink the group to one tile's width.
             .w_full()
+            // One tile's longer line does not leave the other one shorter.
+            .items_stretch()
             .selected_index(selected)
             .children(radios)
             .on_click(cx.listener(move |this, &ix, _, cx| match choices.get(ix) {
@@ -192,11 +185,9 @@ impl OxiApp {
     /// Floating chosen and no wallpaper set, one quiet row offers the
     /// account's Telegram wallpaper. Derived, no state of its own:
     /// accepting sets the wallpaper and the row's condition is gone;
-    /// declining is not pressing it. `onboarding` adds that the wallpaper
-    /// arrives after sign-in.
+    /// declining is not pressing it.
     pub(in crate::ui) fn layout_wallpaper_offer(
         &self,
-        onboarding: bool,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let wanted = self.layout_choice() == LayoutStyle::Floating
@@ -206,8 +197,8 @@ impl OxiApp {
         if !wanted {
             return None;
         }
-        // A pattern for an account that never changed its background (or
-        // before sign-in, when none is known); its own wallpaper otherwise.
+        // A pattern for an account that never changed its background; its
+        // own wallpaper otherwise.
         let dark = cx.theme().is_dark();
         let label = match self.account_telegram_wallpaper(dark) {
             None | Some(super::super::wallpaper::Wallpaper::Pattern { .. }) => {
@@ -216,32 +207,19 @@ impl OxiApp {
             Some(_) => keys::Q_PREFS_LAYOUT_WALLPAPER_USE_YOURS,
         };
         let muted = cx.theme().muted_foreground;
-        // Settings: the note beside its button. Onboarding: one centred
-        // block under the tiles, the note over the button.
         let hint = div()
-            .flex()
-            .flex_col()
+            .flex_1()
             .min_w_0()
             .text_xs()
             .text_color(muted)
-            .map(|hint| match onboarding {
-                true => hint.items_center().text_center(),
-                false => hint.flex_1().gap_0p5(),
-            })
-            .child(tr(keys::Q_PREFS_LAYOUT_WALLPAPER_HINT))
-            .when(onboarding, |hint| {
-                hint.child(tr(keys::Q_FIRST_RUN_STYLE_WALLPAPER_LATER))
-            });
+            .child(tr(keys::Q_PREFS_LAYOUT_WALLPAPER_HINT));
         Some(
             div()
                 .debug_selector(|| "layout-wallpaper-offer".into())
                 .w_full()
                 .flex()
                 .items_center()
-                .map(|row| match onboarding {
-                    true => row.flex_col().gap_2(),
-                    false => row.gap_3(),
-                })
+                .gap_3()
                 .child(hint)
                 .child(
                     Button::new("layout-wallpaper-use")

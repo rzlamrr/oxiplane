@@ -889,7 +889,6 @@ pub(in crate::ui) use app_icon_row::demo_custom_icon;
 mod appearance_keybindings_section;
 mod density;
 mod layout_row;
-pub(in crate::ui) use layout_row::ONBOARDING_PREVIEW;
 #[cfg(test)]
 mod test_prefs;
 #[cfg(test)]

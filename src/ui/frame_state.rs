@@ -98,6 +98,8 @@ pub(crate) struct FrameUi {
     /// (`DismissLayer::focus_trap`), distinct from `focus_sidebar` so the same
     /// handle is never tracked twice in one frame.
     pub(in crate::ui) focus_drawer: FocusHandle,
+    /// Keeps Tab in the onboarding cards over the app (`first_run_ui`).
+    pub(in crate::ui) focus_first_run: FocusHandle,
     /// The side panel column's slide (`panel_reveal`).
     pub(super) panels: super::panel_reveal::PanelReveal,
     /// Surfaces that come and go with their state (`surface_reveal`), of
@@ -201,6 +203,7 @@ impl FrameUi {
                 oxi::clock::Instant::now(),
             ),
             focus_drawer: cx.focus_handle(),
+            focus_first_run: cx.focus_handle(),
             panels: super::panel_reveal::PanelReveal::new(oxi::clock::Instant::now()),
             surfaces: super::surface_reveal::Surfaces::new(oxi::clock::Instant::now()),
             main_width: px(0.),

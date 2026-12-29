@@ -105,7 +105,7 @@ impl OxiApp {
             .children(self.started_with_classic(cx))
             .children(self.named_by_variable(cx))
             .child(picker)
-            .children(self.layout_wallpaper_offer(false, cx))
+            .children(self.layout_wallpaper_offer(cx))
             .children(self.style_said_rows(cx))
             .child(self.style_actions(&chosen, cx));
         self.setting_spot(&["appearance.layout"], section, cx)

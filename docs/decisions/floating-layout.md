@@ -81,17 +81,28 @@ cards, rounded).
 
 ## Onboarding (step 4)
 
-After the highlights a third card, `FirstRun::Style { since }`, shows the
-same picker as Settings (`layout_picker`), so the two cannot differ. Its
-ways out: Start Messaging, Escape (an `esc_stack` layer), and the window
-closing. Picking a tile writes the Appearance pref at once and stays on the
-card. The highlights' button now reads Continue and leads to it.
+Only the experimental notice comes before sign-in (`FirstRun::Notice`, then
+`FirstRun::SignIn` while the sign-in screen shows): it is a warning to read
+before handing over an account. The highlights and the layout card come
+after it, over the signed-in app, because a layout can only be judged on
+real chats. The highlights dim the app. The layout card is small, stands at
+the bottom and does not dim, so the app behind it is the preview.
+
+The layout card, `FirstRun::Style { since }`, shows the same tiles as
+Settings (`layout_picker`), so the two cannot differ. Its ways out: Start
+Messaging, Escape (an `esc_stack` layer), signing out (back to `SignIn`),
+and the window closing. Picking a tile writes the Appearance pref at once,
+changes the app behind the card and stays on the card. The highlights'
+button reads Continue and leads to it, and so does Escape.
+
+The app behind the cards takes no input: the layer occludes it, Tab stays
+in the card (`frame.focus_first_run`), and `shortcut_blocked` holds the
+shortcuts back. An install quit before the last card starts again from the
+notice; with the account signed in, the cards follow it at once.
 
 The wallpaper offer is derived, not stored: it shows while Floating is the
-choice, the wallpaper source is the theme's and the theme has none. During
-onboarding no account is signed in yet, so the card says the wallpaper
-appears after sign-in. Enter acts on the focused button only; the card has
-no key binding of its own.
+choice, the wallpaper source is the theme's and the theme has none. Enter
+acts on the focused button only; the card has no key binding of its own.
 
 What's New gets a Highlights line in the sample notes; the release notes
 line is in the PR description.

@@ -110,10 +110,8 @@ impl OxiApp {
             bottom: INSET,
             max_width: MAX_WIDTH,
         };
-        // Sign-in, and the first run (also replayed from Settings).
-        if self.pane_mode() != PaneMode::Ready
-            || !matches!(self.first_run, super::first_run_state::FirstRun::Done)
-        {
+        // Sign-in, and the first run's notice (also replayed from Settings).
+        if self.pane_mode() != PaneMode::Ready || self.first_run_page_up() {
             return Place::Pill(page);
         }
         if self.settings.open() {

@@ -91,6 +91,7 @@ impl Render for OxiApp {
         self.main_window.handle = Some(window.window_handle());
         self.release_viewer_key_probe(window, cx);
         self.sync_update_pill();
+        self.follow_first_run(window, cx);
         self.main_frame_starts(window, super::image_budget::WindowDraw::Whole, cx);
         self.sync_emoji_style(cx);
         let image_cache = self.slices.image_cache();
@@ -431,8 +432,8 @@ impl Render for OxiApp {
                             && !self.shows_disk_screen(),
                         |this| {
                             // Sign-in replaces the chat layout until the account is
-                            // ready; the first-run onboarding comes before it.
-                            let page = match self.first_run_view(cx) {
+                            // ready; the first run's notice comes before it.
+                            let page = match self.first_run_page(cx) {
                                 Some(first_run) => first_run,
                                 None => self.onboarding(
                                     &auth,
@@ -449,9 +450,10 @@ impl Render for OxiApp {
                     .when(
                         self.pane_mode() != super::app::PaneMode::Connecting,
                         |this| {
-                            // The onboarding replayed from Settings takes the
-                            // signed-in layout's place until it is finished.
-                            match self.first_run_view(cx) {
+                            // The notice replayed from Settings takes the
+                            // signed-in layout's place; the cards after it
+                            // stand over the layout.
+                            match self.first_run_page(cx) {
                                 Some(first_run) => {
                                     this.child(div().flex_1().min_h_0().child(first_run))
                                 }
@@ -471,7 +473,8 @@ impl Render for OxiApp {
                             }
                         },
                     )
-                    .children(self.connection_pill(connection, connection_lost, cx)),
+                    .children(self.connection_pill(connection, connection_lost, cx))
+                    .children(self.first_run_overlay(cx)),
             )
             // Screenshot demos keep their caption as a fixed footer line
             // (`OXI_DEMO_HIDE_STATUS=1` hides it, for recordings). The
@@ -718,13 +721,17 @@ impl OxiApp {
             super::main_title_bar::TitleBarSearch {
                 open: search_open,
                 tab_stop: self.title_bar_search_tab_stop(search_open),
+                usable: !self.first_run_active(),
             },
             self.title_bar_update_button(cx),
             // kit Phase 7: the in-window menu bar on Linux/Windows leads
             // the title row (macOS uses the native menu bar installed by
             // `setup_app_menus`).
-            (cfg!(not(target_os = "macos")) && self.appearance.show_menu_bar)
-                .then(|| self.menu_bar.clone()),
+            // Its menus act on the app, so it waits for the onboarding.
+            (cfg!(not(target_os = "macos"))
+                && self.appearance.show_menu_bar
+                && !self.first_run_active())
+            .then(|| self.menu_bar.clone()),
             self.look(),
             self.strip_actions(cx),
             cx,

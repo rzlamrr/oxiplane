@@ -15,7 +15,6 @@
 use super::agent_state::{active_account, is_secret_chat_id};
 use super::app::{OxiApp, PaneMode};
 use super::esc_stack::ESC_LAYERS;
-use super::first_run_state::FirstRun;
 use super::on_screen::ScreenEpoch;
 use super::shell::OxiShell;
 use gpui_kit::{App, Entity, Window};
@@ -351,7 +350,7 @@ impl OxiApp {
         if self.account.passcode.is_locked() {
             return blocked("the passcode lock screen");
         }
-        if !matches!(self.first_run, FirstRun::Done) {
+        if self.first_run_active() {
             return blocked("the welcome screen");
         }
         if self.settings.open() {

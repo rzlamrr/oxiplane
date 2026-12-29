@@ -1,5 +1,6 @@
-//! Screenshot demos of the first-run onboarding: the experimental
-//! notice, the highlights and the layout choice.
+//! Screenshot demos of the first-run onboarding: the experimental notice
+//! before sign-in, then the highlights and the layout choice over the
+//! signed-in app.
 #![deny(clippy::indexing_slicing)]
 
 use super::connect_ui::ConnectStage;
@@ -22,13 +23,13 @@ register_demos![
             since: now.checked_sub(CARD_IN).unwrap_or(now),
         };
     }),
-    DemoSpec::signed_out("first-run-highlights", signed_out).setup(|app, _, _| {
+    DemoSpec::chat_list("first-run-highlights").setup(|app, _, _| {
         let now = Instant::now();
         app.first_run = FirstRun::Highlights {
             since: now.checked_sub(CARD_IN).unwrap_or(now),
         };
     }),
-    DemoSpec::signed_out("first-run-style", signed_out).setup(|app, _, _| {
+    DemoSpec::chat_list("first-run-style").setup(|app, _, _| {
         let now = Instant::now();
         app.first_run = FirstRun::Style {
             since: now.checked_sub(CARD_IN).unwrap_or(now),

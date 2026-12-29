@@ -147,6 +147,8 @@ impl OxiApp {
     pub(super) fn shortcut_blocked(&self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         self.pane_mode() != PaneMode::Ready
             || self.account.passcode.is_locked()
+            // The onboarding is the main window's, over the live app.
+            || (self.windows.scope.is_none() && self.first_run_active())
             || self.main_menu_bar_active(cx)
             || self.viewer.state.is_open()
             // The story viewer is the main window's: a chat window's

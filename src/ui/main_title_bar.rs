@@ -9,7 +9,7 @@ use super::window_frame::FrameTitleBar;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::menu::AppMenuBar;
-use gpui_kit::component::{ActiveTheme, Sizable, Size, StyledExt};
+use gpui_kit::component::{ActiveTheme, Disableable, Sizable, Size, StyledExt};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use oxi::lang::{keys, tr};
@@ -23,6 +23,9 @@ pub(super) struct TitleBarSearch {
     /// the sidebar's own search field is hidden; otherwise `#sidebar-search-field`
     /// and its adjacent `search-clear` already own keyboard access.
     pub(super) tab_stop: bool,
+    /// Whether the button works: not under an onboarding card, which leaves
+    /// the title bar uncovered for the window's own buttons.
+    pub(super) usable: bool,
 }
 
 /// `control` sizes the bar's buttons with the density
@@ -148,6 +151,7 @@ fn strip_buttons(
                     .ghost()
                     .with_size(button)
                     .tab_stop(search.tab_stop)
+                    .disabled(!search.usable)
                     .tooltip(label)
                     .accessibility_label(label)
                     .on_click(cx.listener(|this, _, window, cx| {

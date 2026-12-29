@@ -39,9 +39,9 @@ macro_rules! layer {
 /// popups above the panels they were opened from.
 pub(super) static ESC_LAYERS: &[EscLayer] = &[
     layer!(
-        "first-run-style",
-        |app| app.first_run.in_style(),
-        |app, _, cx| app.finish_first_run(cx)
+        "first-run-card",
+        |app| app.first_run.in_cards(),
+        |app, _, cx| app.next_first_run_card(cx)
     ),
     layer!(
         "context-menus",
@@ -428,7 +428,7 @@ const UNDER_SETTINGS_LAYERS: &[&str] = &[
 /// unless it is listed here. The onboarding's layer is here only because
 /// `first_run_active` blocks the bar for the whole onboarding.
 const MENU_BAR_OPEN_LAYERS: &[&str] = &[
-    "first-run-style",
+    "first-run-card",
     "settings-view",
     "sidebar-peek",
     "shared-media",
