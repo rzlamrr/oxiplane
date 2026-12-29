@@ -87,3 +87,34 @@ and used 15.6 GB.
   arm64 were not timed.
 - Sizes of the rejected settings are from builds on GitHub's runners; speed is
   from the same executables.
+
+## Canary builds faster
+
+Canary is built from pushes to `main`, and with Beta's settings (thin LTO, one
+codegen unit) a run took about 52 minutes. The `canary` profile splits each
+crate into 16 codegen units, and has no LTO across crates. Optimization stays at
+level 3.
+
+2026-12-29, one run each on GitHub's runners. "Beta" is the
+`0.1.0-beta.1` run; both others have 16 codegen units and one commit more, which
+changes no code outside the release channels.
+
+| | Beta | 16 units, thin LTO | 16 units, no LTO across crates |
+|---|--:|--:|--:|
+| Build, Windows | 45 min 8 s | 25 min 28 s | **25 min 35 s** |
+| Build, Linux x64 | 28 min 24 s | 20 min 7 s | **15 min 34 s** |
+| Build, Linux arm64 | 24 min 25 s | 14 min 12 s | **15 min 23 s** |
+| Zip, Windows | 76.3 MB | 77.7 MB | **76.0 MB** |
+| Tarball, Linux x64 | 83.2 MB | 88.4 MB | **87.3 MB** |
+| Tarball, Linux arm64 | 80.5 MB | 89.6 MB | **88.0 MB** |
+| `oxi.exe` | 150.8 MB | 157.8 MB | **154.6 MB** |
+| `oxi`, Linux x64 | 164.0 MB | 197.0 MB | **195.2 MB** |
+| `oxi`, Linux arm64 | 151.6 MB | 187.9 MB | **184.3 MB** |
+
+The codegen units save most of the time. LTO across crates made every package
+larger and did not clearly change the build time: two runs with Beta's settings
+differed by up to 4 minutes on their own. So it is off. A whole run took about
+34 minutes.
+
+Not measured: how much slower Canary runs than Stable. Do not judge Stable's
+speed or size by a Canary.
