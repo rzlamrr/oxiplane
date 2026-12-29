@@ -4,13 +4,14 @@
 //! them; under those, every send option as a labelled control; then the
 //! caption, which is the message field itself, and Add, Cancel and Send.
 //! `dialog.rs` is the box, `tiles.rs` the previews and what each one
-//! offers, `options.rs` the choices, `reorder.rs` the drag that changes
-//! their order, `layout.rs` the sizes.
+//! offers, `reorder.rs` dragging a tile to another place, `file_reorder.rs`
+//! the same for a file row, `options.rs` the choices, `layout.rs` the sizes.
 #![deny(clippy::indexing_slicing)]
 
 #[cfg(feature = "demo-capture")]
 mod demo;
 mod dialog;
+mod file_reorder;
 mod file_size;
 mod layout;
 mod options;
@@ -20,9 +21,13 @@ mod video_preview;
 
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
+mod reorder_tests;
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
 mod tests;
 
 pub(in crate::ui) use options::Quality;
+pub(in crate::ui) use reorder::TileDrag;
 pub(crate) use video_preview::VideoPreview;
 pub(in crate::ui) use video_preview::discard as discard_preview;
 pub(in crate::ui) use video_preview::read_preview;
