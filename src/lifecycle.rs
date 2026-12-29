@@ -109,6 +109,24 @@ mod tests {
     }
 
     #[test]
+    fn restore_mints_a_key_when_only_cached_media_is_left() {
+        let dir = std::env::temp_dir().join(format!("oxi-restore-media-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let account = AccountKey::primary();
+        let stickers = AccountPaths::for_root(&dir, &account)
+            .tdlib_database
+            .join("stickers");
+        fs::create_dir_all(&stickers).unwrap();
+        fs::write(stickers.join("1.webp"), b"x").unwrap();
+        let store = MemorySecretStore::new();
+        let plan = plan_restore(&dir, account.clone(), &store, Some(1), Some("not-a-sample"))
+            .expect("a fresh sign-in");
+        assert!(!plan.database_exists);
+        assert!(store.get(&account).unwrap().is_some());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn close_is_not_logout() {
         assert_eq!(
             shutdown_request(ShutdownKind::CloseOnly),

@@ -9,3 +9,7 @@
 "qll_startup_close_unconfirmed" = "Oxiplane couldn't confirm that this account's last connection closed. Quit Oxiplane and open it again to use this account.";
 "qll_startup_owner_stuck_title" = "Oxiplane isn't responding";
 "qll_startup_owner_stuck_body" = "Oxiplane is already running, but it didn't answer. Force it to quit, then open Oxiplane again.";
+"qll_startup_sign_in_again" = "Sign in again";
+"qll_startup_sign_in_again_title" = "Sign in again?";
+"qll_startup_sign_in_again_text" = "Without its key, this account's data on this device can't be opened. Signing in again deletes that data, including secret chats and downloaded media. Your other chats stay in Telegram.";
+"qll_startup_sign_in_again_confirm" = "Delete and sign in";

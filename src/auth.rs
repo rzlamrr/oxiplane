@@ -126,6 +126,20 @@ impl StartupFailure {
         }
     }
 
+    /// The local data is there but no key opens it, so trying again changes
+    /// nothing unless the user restores the key. The card then also offers
+    /// to delete that data and sign in again.
+    pub fn data_has_no_key(&self) -> bool {
+        match self {
+            Self::KeyMissing | Self::KeyUnreadable | Self::WrongKey => true,
+            Self::KeyLocked
+            | Self::DataFolder { .. }
+            | Self::Library
+            | Self::NoThread
+            | Self::CloseUnconfirmed => false,
+        }
+    }
+
     /// The card's text: the reason, and TDLib's words on a line under it.
     pub fn body(&self) -> String {
         match self {

@@ -31,18 +31,26 @@ impl AccountPaths {
         }
     }
 
+    /// Whether TDLib left a database here, which only its key opens.
+    ///
+    /// TDLib also keeps folders of stickers, thumbnails and profile photos
+    /// next to the database. None of them is encrypted, so a folder that
+    /// holds only those has nothing a missing key could lose
+    /// (docs/decisions/startup-key-recovery.md).
     pub fn database_exists(&self) -> bool {
-        self.tdlib_database.join("db.sqlite").exists()
-            || self.tdlib_database.join("td.binlog").exists()
-            || directory_nonempty(&self.tdlib_database)
+        std::fs::read_dir(&self.tdlib_database).is_ok_and(|entries| {
+            entries
+                .flatten()
+                .any(|entry| is_database_file(&entry.file_name().to_string_lossy()))
+        })
     }
 }
 
-fn directory_nonempty(path: &Path) -> bool {
-    std::fs::read_dir(path)
-        .ok()
-        .map(|mut it| it.next().is_some())
-        .unwrap_or(false)
+/// TDLib's database files: `db.sqlite` and `td.binlog`, `db_test.sqlite` and
+/// `td_test.binlog` for the test servers, and what SQLite and a binlog
+/// rewrite put beside them (`-wal`, `-shm`, `-journal`, `.new`).
+fn is_database_file(name: &str) -> bool {
+    name.contains(".sqlite") || name.contains(".binlog")
 }
 
 /// Multi-account registry (`accounts.json` at the app root, next to
@@ -851,6 +859,40 @@ mod tests {
         fs::create_dir_all(dir.join("accounts/primary/tdlib")).unwrap();
         let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
         assert!(!paths.database_exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// An install that lost its database and key but kept a cached sticker
+    /// asked for the key at every start, with nothing left to open.
+    #[test]
+    fn leftover_media_is_not_an_existing_database() {
+        let dir = std::env::temp_dir().join(format!("oxi-leftover-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
+        fs::create_dir_all(paths.tdlib_database.join("temp")).unwrap();
+        fs::create_dir_all(paths.tdlib_database.join("stickers")).unwrap();
+        fs::write(paths.tdlib_database.join("stickers/1.webp"), b"x").unwrap();
+        assert!(!paths.database_exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn each_database_file_alone_is_an_existing_database() {
+        let dir = std::env::temp_dir().join(format!("oxi-dbfiles-{}", std::process::id()));
+        for name in [
+            "db.sqlite",
+            "db.sqlite-wal",
+            "td.binlog",
+            "td.binlog.new",
+            "db_test.sqlite",
+            "td_test.binlog",
+        ] {
+            let _ = fs::remove_dir_all(&dir);
+            let paths = AccountPaths::for_root(&dir, &AccountKey::primary());
+            fs::create_dir_all(&paths.tdlib_database).unwrap();
+            fs::write(paths.tdlib_database.join(name), b"x").unwrap();
+            assert!(paths.database_exists(), "{name}");
+        }
         let _ = fs::remove_dir_all(&dir);
     }
 

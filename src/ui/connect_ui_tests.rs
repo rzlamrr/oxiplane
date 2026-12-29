@@ -1,5 +1,6 @@
 use crate::ui::app::{OxiApp, PaneMode};
 use crate::ui::connect_ui::ConnectStage;
+use crate::ui::fresh_sign_in::FreshSignIn;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
@@ -10,6 +11,8 @@ use oxi::connect::ConnectBlocker;
 use oxi::telegram::envelope::AuthorizationState;
 
 const RETRY: &str = "retry-connection";
+const SIGN_IN_AGAIN: &str = "sign-in-again";
+const CONFIRM: &str = "confirm-box-ok";
 const PHONE_FORM: &str = "country-select";
 
 fn open(cx: &mut TestAppContext) -> (Entity<OxiApp>, VisualTestContext) {
@@ -132,4 +135,52 @@ fn trying_again_leaves_the_card_for_a_new_connection(cx: &mut TestAppContext) {
         generation + 1
     );
     vcx.run_until_parked();
+}
+
+#[gpui_kit::test]
+fn only_data_without_a_key_offers_to_sign_in_again(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open(cx);
+    for (failure, offered) in [
+        (StartupFailure::KeyMissing, true),
+        (StartupFailure::KeyUnreadable, true),
+        (StartupFailure::WrongKey, true),
+        (StartupFailure::KeyLocked, false),
+        (StartupFailure::DataFolder { detail: None }, false),
+        (StartupFailure::Library, false),
+        (StartupFailure::NoThread, false),
+        (StartupFailure::CloseUnconfirmed, false),
+    ] {
+        app.update(&mut vcx, |app, cx| {
+            app.auth_demo.stage = ConnectStage::Blocked(failure.clone());
+            cx.notify();
+        });
+        assert!(shown(&mut vcx, RETRY));
+        assert_eq!(shown(&mut vcx, SIGN_IN_AGAIN), offered, "{failure:?}");
+    }
+}
+
+#[gpui_kit::test]
+fn signing_in_again_asks_first_and_cancel_changes_nothing(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open(cx);
+    app.update(&mut vcx, |app, cx| {
+        app.open_client(Err(ConnectBlocker::MissingKeyAgainstExistingDb), cx);
+    });
+    let generation = app.read_with(&vcx, |app, _| app.connect.generation);
+    assert!(!shown(&mut vcx, CONFIRM));
+    vcx.update(|window, cx| {
+        window.render_frame(cx);
+        window.click(SIGN_IN_AGAIN, cx);
+    });
+    vcx.run_until_parked();
+    assert!(shown(&mut vcx, CONFIRM));
+    vcx.update(|window, cx| window.click("confirm-box-cancel", cx));
+    vcx.run_until_parked();
+    app.read_with(&vcx, |app, _| {
+        assert_eq!(app.auth_ui.fresh_sign_in, FreshSignIn::Idle);
+        assert_eq!(app.connect.generation, generation, "nothing started");
+        assert!(matches!(
+            app.auth_demo.stage,
+            ConnectStage::Blocked(StartupFailure::KeyMissing)
+        ));
+    });
 }

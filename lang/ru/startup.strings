@@ -9,3 +9,7 @@
 "qll_startup_close_unconfirmed" = "Oxiplane не смог убедиться, что последнее подключение этого аккаунта закрыто. Завершите Oxiplane и откройте его снова, чтобы использовать этот аккаунт.";
 "qll_startup_owner_stuck_title" = "Oxiplane не отвечает";
 "qll_startup_owner_stuck_body" = "Oxiplane уже запущен, но не отвечает. Принудительно завершите его, затем откройте Oxiplane снова.";
+"qll_startup_sign_in_again" = "Войти заново";
+"qll_startup_sign_in_again_title" = "Войти заново?";
+"qll_startup_sign_in_again_text" = "Без ключа данные этого аккаунта на этом устройстве открыть нельзя. При повторном входе они будут удалены, включая секретные чаты и загруженные медиафайлы. Остальные чаты сохранятся в Telegram.";
+"qll_startup_sign_in_again_confirm" = "Удалить и войти";
