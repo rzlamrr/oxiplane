@@ -9115,7 +9115,7 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [quill 0.1.0](https://github.com/shinycake/quill)
+- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
 - [zbus 5.19.0](https://github.com/z-galaxy/zbus/)
 - [zbus 6.9.0](https://github.com/z-galaxy/zbus/)
 - [zbus_macros 5.19.0](https://github.com/z-galaxy/zbus/)
