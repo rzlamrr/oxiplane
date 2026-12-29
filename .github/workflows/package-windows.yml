@@ -369,6 +369,25 @@ jobs:
           for ($i = 0; $i -lt 20 -and (Test-Path $app); $i++) { Start-Sleep -Milliseconds 500 }
           if (Test-Path $app) { throw "uninstall left $app" }
           if (Test-Path $key) { throw 'uninstall left its Settings > Apps entry' }
+          # A folder chosen by the user (the wizard's folder page, /DIR=).
+          $custom = Join-Path $env:RUNNER_TEMP 'custom\My Oxiplane'
+          $quiet = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-'
+          $p = Start-Process -FilePath $setup -ArgumentList ($quiet + "/DIR=`"$custom`"") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "setup with /DIR exited with $($p.ExitCode)" }
+          $v = Invoke-OxiExe (Join-Path $custom 'oxi.exe') @('--version')
+          if ($v -ne "Oxiplane $version") { throw "custom folder --version: $v" }
+          if (Test-Path $app) { throw "setup with /DIR also wrote $app" }
+          $un = Start-Process -FilePath (Join-Path $custom 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          if ($un.ExitCode -ne 0) { throw "custom folder uninstall exited with $($un.ExitCode)" }
+          for ($i = 0; $i -lt 20 -and (Test-Path $custom); $i++) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path $custom) { throw "uninstall left $custom" }
+          # A folder with someone's files is refused and left as it was.
+          $other = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP 'other-files')
+          Set-Content (Join-Path $other 'keep.txt') 'keep'
+          $p = Start-Process -FilePath $setup -ArgumentList ($quiet + "/DIR=`"$other`"") -Wait -PassThru
+          if ($p.ExitCode -eq 0) { throw 'setup accepted a folder with other files' }
+          $left = @(Get-ChildItem -Force $other)
+          if ($left.Count -ne 1 -or $left[0].Name -ne 'keep.txt') { throw "setup touched ${other}: $($left.Name -join ', ')" }
           Get-Item $setup | Format-Table Name, Length
       # Every shipped file with its size and digest
       # (docs/decisions/package-size-inventory.md). Symbols are listed

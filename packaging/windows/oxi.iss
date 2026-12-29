@@ -36,7 +36,10 @@ VersionInfoProductName=Oxiplane
 VersionInfoDescription=Oxiplane installer
 PrivilegesRequired=lowest
 DefaultDirName={userpf}\Oxiplane
-DisableDirPage=yes
+; Asked on a first install only; an upgrade keeps the folder it has. DirProblem
+; refuses a folder that holds other files, because uninstalling deletes it.
+DisableDirPage=auto
+DirExistsWarning=no
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
 UsePreviousAppDir=yes
@@ -87,6 +90,72 @@ Filename: "{app}\oxi.exe"; Parameters: "--quit"; Flags: runhidden waituntiltermi
 Type: filesandordirs; Name: "{app}"
 
 [Code]
+// Whether Dir has nothing in it, or does not exist yet.
+function DirIsFree(const Dir: String): Boolean;
+var
+  Found: TFindRec;
+begin
+  Result := not FileExists(Dir);
+  if Result and FindFirst(AddBackslash(Dir) + '*', Found) then
+  begin
+    try
+      repeat
+        if (Found.Name <> '.') and (Found.Name <> '..') then
+          Result := False;
+      until not Result or not FindNext(Found);
+    finally
+      FindClose(Found);
+    end;
+  end;
+end;
+
+function SameDir(const A, B: String): Boolean;
+begin
+  Result := CompareText(RemoveBackslashUnlessRoot(A), RemoveBackslashUnlessRoot(B)) = 0;
+end;
+
+function IsUnder(const Dir, Root: String): Boolean;
+begin
+  Result := Pos(Lowercase(AddBackslash(Root)), Lowercase(AddBackslash(Dir))) = 1;
+end;
+
+// Why Oxiplane cannot go into Dir; empty when it can. The uninstaller deletes
+// the whole folder, so it must be a new or empty one, or already Oxiplane's.
+function DirProblem(const Dir: String): String;
+var
+  Previous: String;
+begin
+  Result := '';
+  if IsUnder(Dir, ExpandConstant('{commonpf}')) or IsUnder(Dir, ExpandConstant('{commonpf32}')) or
+     IsUnder(Dir, ExpandConstant('{win}')) then
+    Result := 'Oxiplane installs without administrator rights and updates itself, so it cannot go into a Windows or Program Files folder.'
+  else if not (DirIsFree(Dir) or FileExists(AddBackslash(Dir) + 'oxi.exe') or
+     SameDir(Dir, ExpandConstant('{userpf}\Oxiplane')) or
+     (RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\id.my.rzlamrr.oxi_is1',
+        'Inno Setup: App Path', Previous) and SameDir(Dir, Previous))) then
+    Result := 'This folder already has other files, and uninstalling Oxiplane would delete them. Choose a new or empty folder.';
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  Problem: String;
+begin
+  Result := True;
+  if CurPageID = wpSelectDir then
+  begin
+    Problem := DirProblem(WizardDirValue);
+    Result := Problem = '';
+    if not Result then
+      SuppressibleMsgBox(Problem, mbError, MB_OK, IDOK);
+  end;
+end;
+
+// The same check when the folder page is not shown (an upgrade, or /DIR=).
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := DirProblem(ExpandConstant('{app}'));
+end;
+
 // Whether the user PATH lacks {app} (compared without case or a trailing \).
 function PathHasApp(const Path: String): Boolean;
 var
