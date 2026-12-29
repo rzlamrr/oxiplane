@@ -533,6 +533,7 @@ impl OxiApp {
         }
         self.chat_list.keys.clear_search();
         self.enter_chat_ui(chat_id, cx);
+        self.reveal_opened_chat(chat_id);
         self.restore_open_draft(window, cx);
         self.search_ui
             .input
@@ -595,6 +596,7 @@ impl OxiApp {
         }
         self.chat_list.keys.clear_search();
         self.enter_chat_ui(chat_id, cx);
+        self.reveal_opened_chat(chat_id);
         self.restore_open_draft(window, cx);
         self.search_ui
             .input

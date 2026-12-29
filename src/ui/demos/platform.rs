@@ -102,7 +102,12 @@ impl OxiApp {
             UpdateDemo::Downloading => {
                 let progress = oxi::updater::DownloadProgress::default();
                 progress.add(19 * 1024 * 1024);
-                oxi::updater::UpdateState::Downloading(release, progress, Default::default())
+                oxi::updater::UpdateState::Downloading(
+                    release,
+                    progress,
+                    oxi::updater::DownloadOrigin::Automatic,
+                    Default::default(),
+                )
             }
             UpdateDemo::Staged => oxi::updater::UpdateState::Staged(
                 oxi::updater::ReleaseInfo {

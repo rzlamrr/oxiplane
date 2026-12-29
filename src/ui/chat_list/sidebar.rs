@@ -479,6 +479,7 @@ impl OxiApp {
         self.chat_list.begin_row_pass();
         self.chat_list.items = items;
         let total_selectable_rows = self.reconcile_list_highlight(window);
+        self.chat_list.scroll_to_opened();
         let rows_selecting = self.rows_selecting();
         self.chat_list.folder_tags = folder_tags;
         let (empty_description, empty_overlay) = match empty_state {

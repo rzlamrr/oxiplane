@@ -254,6 +254,7 @@ impl OxiApp {
                 session.begin_jump_from(message_id, oxi::state::JumpOrigin::Outside);
             }
         }
+        self.reveal_opened_chat(chat_id);
         if reselect {
             self.reselect_open_chat(cx);
         }
@@ -871,6 +872,7 @@ pub(in crate::ui) use drop_topic::DropTopic;
 mod header_fit;
 mod header_glass;
 mod keep_top;
+mod reveal;
 pub(in crate::ui) use keep_top::ListTop;
 mod listed;
 mod view;
