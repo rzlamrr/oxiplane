@@ -1,4 +1,4 @@
-//! Whether the first-run onboarding (intro clip, notice, highlights) was
+//! Whether the first-run onboarding (notice, highlights, layout) was
 //! finished, app-wide in `first_run.json` under the app data root.
 
 use super::{AccountPaths, active_account, write_json_atomic};

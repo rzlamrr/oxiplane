@@ -1,5 +1,5 @@
-//! Screenshot demos of the first-run onboarding: the intro clip, the
-//! experimental notice, the highlights and the layout choice.
+//! Screenshot demos of the first-run onboarding: the experimental
+//! notice, the highlights and the layout choice.
 #![deny(clippy::indexing_slicing)]
 
 use super::connect_ui::ConnectStage;
@@ -16,11 +16,11 @@ fn signed_out() -> (ConnectStage, String) {
 }
 
 register_demos![
-    DemoSpec::signed_out("first-run-intro", signed_out).setup(|app, _, cx| {
-        app.first_run = super::first_run_ui::start_intro(cx);
-    }),
     DemoSpec::signed_out("first-run-notice", signed_out).setup(|app, _, _| {
-        app.first_run = FirstRun::welcome(None, Instant::now());
+        let now = Instant::now();
+        app.first_run = FirstRun::Notice {
+            since: now.checked_sub(CARD_IN).unwrap_or(now),
+        };
     }),
     DemoSpec::signed_out("first-run-highlights", signed_out).setup(|app, _, _| {
         let now = Instant::now();

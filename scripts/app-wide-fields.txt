@@ -178,9 +178,7 @@ main_window.place * | the main window's place
 main_window.cascade | the chat window cascade count
 main_window.quit_gate | the Quit held behind the Stop and quit alert, which is the window's
 main_window._key_scope | the key-scope interceptor
-first_run.Writing * | the first-run intro's clip write and timing, before any account
-first_run.Playing * | the first-run intro's player and timing, before any account
-first_run.Leaving * | the first-run intro's way out, before any account
+first_run.Notice * | the first-run notice's timing, before any account
 first_run.Highlights * | the first-run highlights' timing, before any account
 first_run.Style * | the first-run layout card's timing, before any account
 composer_sends.prep * | prep jobs keyed by their SendSlot, whose account field names the account; a job whose screen or window is gone finishes through that account's client (send_prep.rs live_of)

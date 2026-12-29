@@ -1,9 +1,9 @@
 //! The first-run onboarding, drawn from `OxiApp::first_run`
-//! (`ui/first_run_state.rs`): the intro clip edge to edge, crossfading
-//! into a notice that Oxiplane is experimental, then three highlights, then
+//! (`ui/first_run_state.rs`): a notice that Oxiplane is experimental, then
+//! three highlights, then the layout choice (`ui/first_run_style.rs`), then
 //! the sign-in screen. It shows once per install, never to someone who was
 //! already signed in (`oxi::settings::first_run_pending`), unless it is
-//! replayed from Settings › Advanced, where it plays over the signed-in
+//! replayed from Settings › Advanced, where it shows over the signed-in
 //! app. A build made with `OXI_ONBOARDING_EVERY_LAUNCH` set shows it on
 //! every launch (for trying it out).
 #![deny(clippy::indexing_slicing)]
@@ -11,20 +11,15 @@
 use super::app::OxiApp;
 use super::first_run_state::{CARD_IN, FirstRun};
 use super::motion::{ease_out_circ, elapsed_since, progress};
-use super::video_player::{Purpose, VideoPlayer, video_frame};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::*;
 use gpui_kit::*;
 use oxi::clock::Instant;
 use oxi::lang::{Key, keys, tr};
-use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
-static INTRO_MP4: &[u8] = include_bytes!("../../assets/onboarding/intro.mp4");
 static LOGO_PNG: &[u8] = include_bytes!("../../assets/icons/hicolor/128x128/apps/oxi.png");
-/// The intro's length, shown until the file reports its own.
-const INTRO_SECONDS: f64 = 6.04;
 const CARD_WIDTH: f32 = 400.;
 /// How far a card rises while it fades in.
 const CARD_RISE: f32 = 12.;
@@ -47,18 +42,12 @@ const HIGHLIGHTS: [(IconName, Key, Key); 3] = [
     ),
 ];
 
-/// macOS keeps its traffic lights above the window's content, so the
-/// intro covers the whole window. Elsewhere the in-window title bar holds
-/// the window controls, and the intro fills the page below it.
-const COVERS_TITLE_BAR: bool = cfg!(target_os = "macos");
-
 /// Where the app starts: the onboarding on a first run, otherwise done.
 /// Screenshot demos start done (they set their own step), and so does a
 /// build without API credentials (its synthetic screen has no sign-in).
 pub(super) fn initial_first_run(
     demo: bool,
     credentials: &Option<oxi::credentials::TelegramCredentials>,
-    cx: &mut Context<OxiApp>,
 ) -> FirstRun {
     let every_launch = option_env!("OXI_ONBOARDING_EVERY_LAUNCH").is_some();
     let pending = !demo
@@ -69,94 +58,7 @@ pub(super) fn initial_first_run(
     if !pending {
         return FirstRun::Done;
     }
-    start_intro(cx)
-}
-
-/// The onboarding's welcome: the intro on black while its clip is hashed
-/// and written out off the UI thread, then the clip playing with its
-/// sound. With interface animations off, the notice at once.
-pub(super) fn start_intro(cx: &mut Context<OxiApp>) -> FirstRun {
-    let now = Instant::now();
-    if super::motion::interface_animations_off() {
-        return FirstRun::welcome(None, now);
-    }
-    let written = cx.background_spawn(async { intro_file() });
-    // The write belongs to the stage it starts: a replay or a skip drops
-    // the stage and with it this wait, so it never installs its player
-    // into a later welcome.
-    let write = cx.spawn(async move |this, cx| {
-        let path = written.await;
-        let _ = this.update(cx, |this, cx| {
-            let player = path.and_then(|path| open_intro(&path, cx));
-            this.first_run.intro_written(player);
-            cx.notify();
-        });
-    });
-    FirstRun::writing_intro(now, write)
-}
-
-/// The intro clip at `path`, playing with its sound; `None` when it can't
-/// be opened.
-fn open_intro(path: &std::path::Path, cx: &mut Context<OxiApp>) -> Option<VideoPlayer> {
-    let player = VideoPlayer::open(path, Purpose::Viewer, Some(INTRO_SECONDS), cx).ok()?;
-    player.play();
-    player.watch(cx.entity_id());
-    Some(player)
-}
-
-/// The bundled clip as a file the player can open (the players read
-/// files, not memory), written once into the app's own data folder under
-/// a name that changes with its content.
-fn intro_file() -> Option<PathBuf> {
-    static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    let dir = oxi::settings::safe_app_root()?.join("intro");
-    write_clip(&dir, INTRO_MP4, &WRITING, |file, bytes| {
-        std::io::Write::write_all(file, bytes)
-    })
-}
-
-/// `bytes` as `dir/intro-<hash>.mp4`. One write at a time under `writing`:
-/// Replay while the first write runs waits for it and finds the file
-/// written, where a second rename onto the clip the player holds open
-/// would fail on Windows.
-fn write_clip(
-    dir: &std::path::Path,
-    bytes: &[u8],
-    writing: &std::sync::Mutex<()>,
-    write: impl FnOnce(&mut std::fs::File, &[u8]) -> std::io::Result<()>,
-) -> Option<PathBuf> {
-    let _one_at_a_time = oxi::locks::lock_or_recover(writing);
-    let hash = bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
-        (hash ^ u64::from(*byte)).wrapping_mul(0x0100_0000_01b3)
-    });
-    let path = dir.join(format!("intro-{hash:016x}.mp4"));
-    if std::fs::metadata(&path).is_ok_and(|meta| meta.len() == bytes.len() as u64) {
-        return Some(path);
-    }
-    std::fs::create_dir_all(dir).ok()?;
-    let partial = dir.join(format!(
-        "intro-{hash:016x}.{}-{}.part",
-        std::process::id(),
-        oxi::clock::SystemTime::now()
-            .duration_since(oxi::clock::UNIX_EPOCH)
-            .map_or(0, |since| since.as_nanos())
-    ));
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&partial)
-        .ok()?;
-    let written = write(&mut file, bytes).and_then(|()| file.sync_all());
-    drop(file);
-    match written
-        .and_then(|()| oxi::fs_retry::rename_retrying(&partial, &path, oxi::fs_retry::SHORT))
-    {
-        Ok(()) => Some(path),
-        Err(_) => {
-            let _ = std::fs::remove_file(&partial);
-            None
-        }
-    }
+    FirstRun::welcome(Instant::now())
 }
 
 /// The app icon, shared by the welcome card and the sign-in card.
@@ -175,8 +77,15 @@ impl OxiApp {
     /// The onboarding in place of the sign-in screen, while it runs.
     pub(super) fn first_run_view(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let now = Instant::now();
-        self.settle_first_run(now, cx);
+        // Frames keep coming while a card rises.
+        if self.first_run.animating(now) {
+            self.request_animation_tick(60, cx);
+        }
         let (card, shown) = match &self.first_run {
+            FirstRun::Notice { since } => (
+                self.first_run_notice(cx),
+                progress(elapsed_since(*since, now), CARD_IN),
+            ),
             FirstRun::Highlights { since } => (
                 self.first_run_highlights(cx),
                 progress(elapsed_since(*since, now), CARD_IN),
@@ -186,149 +95,36 @@ impl OxiApp {
                 progress(elapsed_since(*since, now), CARD_IN),
             ),
             FirstRun::Done => return None,
-            _ => (
-                self.first_run_notice(cx),
-                self.first_run.intro_look(now).card,
-            ),
         };
         let eased = ease_out_circ(shown);
-        let curtain = if COVERS_TITLE_BAR {
-            None
-        } else {
-            self.first_run_curtain(cx)
-        };
         Some(
             div()
+                .id("first-run")
                 .size_full()
-                .relative()
+                .flex()
+                .items_center()
+                .justify_center()
+                .overflow_y_scroll()
+                .p_6()
+                .bg(cx.theme().background)
                 .child(
                     div()
-                        .id("first-run")
-                        .size_full()
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .overflow_y_scroll()
-                        .p_6()
-                        .bg(cx.theme().background)
-                        .child(
-                            div()
-                                .relative()
-                                .top(px(CARD_RISE * (1. - eased)))
-                                .opacity(eased)
-                                .child(card),
-                        ),
+                        .relative()
+                        .top(px(CARD_RISE * (1. - eased)))
+                        .opacity(eased)
+                        .child(card),
                 )
-                .children(curtain)
                 .into_any_element(),
         )
     }
 
-    /// The intro's cover where it spans the whole window (macOS).
-    pub(super) fn first_run_window_cover(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        if COVERS_TITLE_BAR {
-            self.first_run_curtain(cx)
-        } else {
-            None
-        }
-    }
-
-    /// The intro on black: it rises out of black, plays with its sound,
-    /// sinks back to black, and the black lifts off the notice.
-    fn first_run_curtain(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let now = Instant::now();
-        self.settle_first_run(now, cx);
-        if !self.first_run.in_welcome() {
-            return None;
-        }
-        let look = self.first_run.intro_look(now);
-        if look.curtain <= 0. {
-            return None;
-        }
-        let player = self.first_run.intro_player();
-        if let Some(player) = player {
-            player.set_volume(look.volume);
-        }
-        // A GPU surface ignores element opacity: the clip is darkened by
-        // the veil over it, and drawn only while the cover is opaque.
-        let clip = player.filter(|_| look.curtain >= 1.).map(|player| {
-            div()
-                .absolute()
-                .inset_0()
-                .flex()
-                .items_center()
-                .justify_center()
-                .child(
-                    div()
-                        .h_full()
-                        .max_w_full()
-                        .aspect_square()
-                        .child(video_frame(player).object_fit(ObjectFit::Contain)),
-                )
-                .child(
-                    div()
-                        .absolute()
-                        .inset_0()
-                        .bg(gpui_kit::black())
-                        .opacity(look.veil),
-                )
-        });
-        let mut cover = div()
-            .id("first-run-curtain")
-            .absolute()
-            .inset_0()
-            .occlude()
-            .bg(gpui_kit::black())
-            .opacity(look.curtain)
-            // Escape reaches the app's key bindings through the cover
-            // (the chat list that usually holds this focus is not drawn
-            // before sign-in).
-            .track_focus(&self.focus_sidebar)
-            .children(clip);
-        if look.skippable {
-            cover = cover
-                .cursor_pointer()
-                .on_click(cx.listener(|this, _, _, cx| this.skip_first_run_intro(cx)))
-                // The whole cover skips; the label says so. Light on the
-                // black cover whatever the theme.
-                .child(
-                    div()
-                        .id("first-run-skip")
-                        .role(Role::Button)
-                        .aria_label(tr(keys::Q_OPS_SKIP))
-                        .absolute()
-                        .bottom(px(24.))
-                        .right(px(24.))
-                        .text_sm()
-                        .text_color(gpui_kit::white().opacity(0.7))
-                        .child(tr(keys::Q_OPS_SKIP)),
-                );
-        }
-        Some(cover.into_any_element())
-    }
-
-    /// Bring the onboarding up to `now` before drawing it, and keep frames
-    /// coming while a transition runs. Both draw paths call it, since the
-    /// macOS cover is drawn in every pane mode; doing it twice is harmless.
-    fn settle_first_run(&mut self, now: Instant, cx: &mut Context<Self>) {
-        self.first_run.settle(now);
-        if self.first_run.animating(now) {
-            self.request_animation_tick(60, cx);
-        }
-    }
-
-    /// Play the onboarding again from the start (Settings › Advanced): the
-    /// settings dialog closes so nothing sits over it, and Esc reaches the
-    /// intro through the focus its cover holds.
+    /// Show the onboarding again from the start (Settings › Advanced): the
+    /// settings dialog closes so nothing sits over it, and the focus leaves
+    /// it for the app.
     pub(super) fn replay_first_run(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.close_settings();
-        self.first_run = start_intro(cx);
+        self.first_run = FirstRun::welcome(Instant::now());
         window.focus(&self.focus_sidebar, cx);
-        cx.notify();
-    }
-
-    pub(super) fn skip_first_run_intro(&mut self, cx: &mut Context<Self>) {
-        self.first_run.skip_intro(Instant::now());
         cx.notify();
     }
 
@@ -464,41 +260,4 @@ fn highlight_row(icon: IconName, title: &'static str, body: &'static str, cx: &A
                 )
                 .child(paragraph(body, cx.theme().muted_foreground)),
         )
-}
-
-#[cfg(test)]
-mod intro_file_tests {
-    use super::write_clip;
-    use std::sync::Mutex;
-
-    /// Replay pressed while the first write of the clip runs: the second
-    /// write cannot start until the first is done, and then finds the clip
-    /// there and leaves the file the player holds alone.
-    #[test]
-    fn a_replay_during_the_first_write_waits_and_reuses_the_written_clip() {
-        static WRITING: Mutex<()> = Mutex::new(());
-        let dir = oxi::scratch::process_dir("oxi-intro-race");
-        let _ = std::fs::remove_dir_all(&dir);
-        let clip = b"not really an mp4";
-        let first = write_clip(&dir, clip, &WRITING, |file, bytes| {
-            assert!(
-                WRITING.try_lock().is_err(),
-                "a second write could start while this one runs"
-            );
-            std::io::Write::write_all(file, bytes)
-        })
-        .expect("the clip is written");
-        let second = write_clip(&dir, clip, &WRITING, |_, _| panic!("written twice"));
-        assert_eq!(second.as_ref(), Some(&first));
-        assert_eq!(std::fs::read(&first).unwrap(), clip);
-        let leftovers = std::fs::read_dir(&dir)
-            .unwrap()
-            .filter(|entry| {
-                entry
-                    .as_ref()
-                    .is_ok_and(|entry| entry.path().extension().is_some_and(|ext| ext == "part"))
-            })
-            .count();
-        assert_eq!(leftovers, 0);
-    }
 }

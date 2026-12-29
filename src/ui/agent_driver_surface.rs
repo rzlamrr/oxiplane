@@ -89,7 +89,6 @@ pub(super) const HARD_DIALOGS: &[&str] = &[
 
 /// Hand-drawn layers (`esc_stack::ESC_LAYERS` names) blocked in any mode.
 pub(super) const HARD_LAYERS: &[&str] = &[
-    "first-run-intro",
     "payment-dialog",
     "payment-receipt",
     "sessions",
@@ -281,7 +280,6 @@ fn layer_name(layer: &str) -> String {
         "media-viewer" => "the media viewer".to_string(),
         "info-panel" | "shared-media" => "a chat's info".to_string(),
         "forward-picker" => "the forward picker".to_string(),
-        "first-run-intro" => "the welcome screen".to_string(),
         other => format!("an overlay ({})", other.replace('-', " ")),
     }
 }

@@ -567,7 +567,6 @@ impl Render for OxiApp {
             .when(self.viewer.state.is_open(), |this| {
                 this.child(self.media_viewer_overlay(window, cx))
             })
-            .children(self.first_run_window_cover(cx))
             // Live: the latest status note is a transient toast floating
             // above the composer — no layout shift, no click capture, gone
             // after a few seconds. It paints above the media viewer too
