@@ -3,7 +3,7 @@
 //! The first-run onboarding in the UI (needs the `demo-capture` feature
 //! for gpui-kit's test support): the notice leads to the highlights, the
 //! highlights to the sign-in screen, and finishing is remembered; the
-//! replay from Settings › Advanced plays it over the signed-in app.
+//! replay from Settings › Advanced shows it over the signed-in app.
 
 use crate::ui::app::OxiApp;
 use crate::ui::first_run_state::FirstRun;
@@ -73,7 +73,7 @@ fn the_notice_then_the_highlights_lead_to_sign_in(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
-fn the_replay_from_settings_plays_over_the_signed_in_app(cx: &mut TestAppContext) {
+fn the_replay_from_settings_shows_over_the_signed_in_app(cx: &mut TestAppContext) {
     let (app, mut vcx) = new_app(cx, "ready-settings-advanced");
     frames(&mut vcx);
     assert!(vcx.debug_bounds("first-run-understand").is_none());
@@ -81,16 +81,9 @@ fn the_replay_from_settings_plays_over_the_signed_in_app(cx: &mut TestAppContext
     frames(&mut vcx);
     vcx.read(|cx| {
         let app = app.read(cx);
-        assert!(app.first_run.in_welcome());
+        assert!(matches!(app.first_run, FirstRun::Notice { .. }));
         assert!(!app.settings.open(), "the settings dialog closes");
     });
-    // Without its clip the notice shows at once; then the highlights.
-    vcx.update(|_, cx| {
-        app.update(cx, |app, _| {
-            app.first_run = FirstRun::welcome(None, oxi::clock::Instant::now());
-        });
-    });
-    frames(&mut vcx);
     click(&mut vcx, "first-run-understand");
     click(&mut vcx, "first-run-continue");
     click(&mut vcx, "first-run-start");

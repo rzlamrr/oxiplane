@@ -39,11 +39,6 @@ macro_rules! layer {
 /// popups above the panels they were opened from.
 pub(super) static ESC_LAYERS: &[EscLayer] = &[
     layer!(
-        "first-run-intro",
-        |app| app.first_run.intro_skippable(oxi::clock::Instant::now()),
-        |app, _, cx| app.skip_first_run_intro(cx)
-    ),
-    layer!(
         "first-run-style",
         |app| app.first_run.in_style(),
         |app, _, cx| app.finish_first_run(cx)
@@ -423,10 +418,9 @@ const UNDER_SETTINGS_LAYERS: &[&str] = &[
 /// beside the conversation, searches, message selection and the composer's
 /// reply/edit/forward banners leave the window in use, unlike a modal or a
 /// popup. Every other layer keeps the bar shut, so a new layer blocks it
-/// unless it is listed here. The onboarding's layers are here only because
+/// unless it is listed here. The onboarding's layer is here only because
 /// `first_run_active` blocks the bar for the whole onboarding.
 const MENU_BAR_OPEN_LAYERS: &[&str] = &[
-    "first-run-intro",
     "first-run-style",
     "settings-view",
     "sidebar-peek",

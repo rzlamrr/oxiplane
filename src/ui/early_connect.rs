@@ -14,7 +14,7 @@ use oxi::connect::{ConnectBlocker, LiveConnect, start_prepared_live_connect};
 use oxi::credentials::TelegramCredentials;
 use oxi::diagnostics::DiscardSink;
 use std::cell::Cell;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 /// How far the first connection got before `OxiApp` asked for it.
@@ -40,10 +40,11 @@ pub fn begin(credentials: Option<TelegramCredentials>) {
     // An account the last run was still signing in to goes before anything
     // reads the startup account or sweeps folders (#1590): Oxiplane opens on
     // the account it was added from, never on its sign-in.
-    if let Some(root) = oxi::settings::safe_app_root()
-        && let Err(err) = oxi::settings::abandon_sign_ins(&root)
-    {
-        eprintln!("oxi: could not drop unfinished sign-ins: {err}");
+    if let Some(root) = oxi::settings::safe_app_root() {
+        if let Err(err) = oxi::settings::abandon_sign_ins(&root) {
+            eprintln!("oxi: could not drop unfinished sign-ins: {err}");
+        }
+        record_first_run(&root, credentials.is_some());
     }
     let (done, early) = oneshot::channel();
     let spawned = oxi::thread_guard::spawn_guarded("oxi-early-connect", move || {
@@ -53,6 +54,16 @@ pub fn begin(credentials: Option<TelegramCredentials>) {
     });
     if spawned.is_ok() {
         FIRST.set(Some(First::Preparing(early)));
+    }
+}
+
+/// Write down that a fresh install's onboarding started, before the worker
+/// lets TDLib make its database: `OxiApp::new` looks later, and would take
+/// that database for an install from before the onboarding and skip it.
+/// Without credentials there is no sign-in and no onboarding to record.
+fn record_first_run(root: &Path, has_credentials: bool) {
+    if has_credentials {
+        let _ = oxi::settings::first_run_pending(root);
     }
 }
 
@@ -106,4 +117,48 @@ pub fn open_if_ready() {
 /// The early connection, for the run's first connection only.
 pub(super) fn take() -> Option<First> {
     FIRST.take()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::record_first_run;
+    use oxi::ids::AccountKey;
+    use oxi::settings::{AccountPaths, FirstRun, first_run_pending, first_run_stage};
+
+    fn temp_root(name: &str) -> std::path::PathBuf {
+        let root = oxi::scratch::process_dir("oxi-early-connect").join(name);
+        let _ = std::fs::remove_dir_all(&root);
+        root
+    }
+
+    fn make_database(root: &std::path::Path) {
+        let paths = AccountPaths::for_root(root, &AccountKey::primary());
+        std::fs::create_dir_all(&paths.tdlib_database).expect("database dir");
+        std::fs::write(paths.tdlib_database.join("td.binlog"), b"x").expect("binlog");
+    }
+
+    /// TDLib's database, made while the window is built, does not hide the
+    /// onboarding of a fresh install.
+    #[test]
+    fn the_early_connection_does_not_skip_a_fresh_installs_onboarding() {
+        let root = temp_root("fresh");
+        record_first_run(&root, true);
+        make_database(&root);
+        assert!(first_run_pending(&root));
+    }
+
+    #[test]
+    fn an_install_from_before_the_onboarding_still_skips_it() {
+        let root = temp_root("upgraded");
+        make_database(&root);
+        record_first_run(&root, true);
+        assert!(!first_run_pending(&root));
+    }
+
+    #[test]
+    fn nothing_is_recorded_without_credentials() {
+        let root = temp_root("no-credentials");
+        record_first_run(&root, false);
+        assert_eq!(first_run_stage(&root), FirstRun::NotStarted);
+    }
 }

@@ -30,6 +30,11 @@ the TDLib chain only started inside `QuillApp::new`, once the window existed.
 The client, its call engine and the poll loop are the same objects on the same thread as
 before; only the moments they start moved earlier.
 
+The early client makes TDLib's database before `OxiApp::new` asks whether this is a first
+run, and a database without `first_run.json` means an install from before the onboarding. So
+`begin` writes the first run down before it starts the worker; without that a fresh install
+could skip the welcome intro.
+
 ## Measuring
 `scripts/launch-bench.py`, seven alternating warm runs per side on an M1 Pro (load average 7
 to 9 from other builds), against the font-fix build:
