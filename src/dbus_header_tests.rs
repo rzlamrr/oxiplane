@@ -1,7 +1,7 @@
-//! Header fields and flags zbus does not know (RUSTSEC-2026-0724, the patch in
-//! third_party/zbus): a peer at the other end of a socket pair, without a bus,
-//! sends messages byte for byte and reads the answers. They are Oxiplane's own
-//! tests, so they also fail when the patched copy is no longer the one in use.
+//! Header fields and flags zbus does not know (RUSTSEC-2026-0724, fixed in
+//! 5.19.1): a peer at the other end of a socket pair, without a bus, sends
+//! messages byte for byte and reads the answers. They are Oxiplane's own
+//! tests, so they also fail when a zbus without the fix comes back.
 
 use async_io::Async;
 use futures_lite::{StreamExt, future::block_on};
@@ -270,37 +270,74 @@ fn the_connection_still_answers_after_such_messages() {
     }
 }
 
+/// A call without an interface, which tells it from [`ping`], with `field` as
+/// its last one, so that nothing after it can be taken for its end.
+fn ending_in(field: Vec<u8>) -> Vec<u8> {
+    let path = text(LITTLE, 1, b'o', "/");
+    message(
+        LITTLE,
+        CALL,
+        0,
+        &[path, text(LITTLE, 3, b's', "Ping"), field],
+    )
+}
+
+/// What the connection reads first when a good call follows `bytes`, so that
+/// there is something to read when it ignores them.
+fn read_before_a_ping(bytes: &[u8]) -> zbus::Result<Message> {
+    read(&[bytes, &ping(LITTLE, 0, &[])].concat())
+}
+
+/// Another program on the bus can send these, so they cost their own message
+/// and not the connection.
 #[test]
-fn a_malformed_field_is_still_an_error() {
+fn a_message_with_a_wrong_field_is_dropped_and_the_next_one_read() {
     for field in [
         // The code that is never valid.
         text(LITTLE, 0, b's', "zero"),
         // A known field of another type, and a name that is none.
         number(LITTLE, 6, b'u', 7),
         text(LITTLE, 6, b's', "not a name"),
-        // Unknown ones: a string and an array past the end of the fields.
+    ] {
+        let bytes = ending_in(field);
+        assert!(parse(bytes.clone()).is_err(), "{bytes:?}");
+        let next = read_before_a_ping(&bytes).unwrap_or_else(|e| panic!("{bytes:?}: {e}"));
+        assert!(next.header().interface().is_some(), "{bytes:?}");
+    }
+}
+
+/// Where such a field ends is not known, and a bus does not pass it on.
+#[test]
+fn a_field_that_cannot_be_laid_out_is_an_error() {
+    for field in [
+        // A string and an array past the end of the fields.
         vec![UNKNOWN, 1, b's', 0, 0xff, 0, 0, 0, b'a', 0],
         vec![UNKNOWN, 2, b'a', b'y', 0, 0, 0, 0, 0xff, 0, 0, 0, 1],
-        // No type, half a type, a string that is not UTF-8, a boolean of 2.
+        // No type, and half a type.
         vec![UNKNOWN, 0, 0],
         vec![UNKNOWN, 1, b'(', 0, 0, 0, 0, 0],
         // GVariant's "maybe", which zvariant only reads with its `gvariant`.
         vec![UNKNOWN, 2, b'm', b'y', 0, 0, 0, 0, 1],
         vec![UNKNOWN, 3, b'a', b'm', b'y', 0, 0, 0, 0, 0, 0, 0],
+    ] {
+        let bytes = ending_in(field);
+        assert!(parse(bytes.clone()).is_err(), "{bytes:?}");
+        assert!(read_before_a_ping(&bytes).is_err(), "{bytes:?}");
+    }
+}
+
+/// The value of an unknown field is skipped, not checked.
+#[test]
+fn a_wrong_value_in_an_unknown_field_is_ignored() {
+    for field in [
+        // A string that is not UTF-8, and a boolean of 2.
         vec![UNKNOWN, 1, b's', 0, 1, 0, 0, 0, 0xff, 0],
         number(LITTLE, UNKNOWN, b'b', 2),
     ] {
-        // The last one, so that nothing after it can be taken for its end.
-        let bytes = message(
-            LITTLE,
-            CALL,
-            0,
-            &[
-                text(LITTLE, 1, b'o', "/"),
-                text(LITTLE, 3, b's', "Ping"),
-                field,
-            ],
-        );
-        assert!(read(&bytes).is_err(), "{bytes:?}");
+        let bytes = ending_in(field);
+        let message = read_before_a_ping(&bytes).unwrap_or_else(|e| panic!("{bytes:?}: {e}"));
+        let header = message.header();
+        assert_eq!(header.member().map(|name| name.as_str()), Some("Ping"));
+        assert!(header.interface().is_none(), "{bytes:?}");
     }
 }
