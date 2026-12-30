@@ -9115,15 +9115,14 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [oxi 0.1.0](https://github.com/rzlamrr/oxiplane)
-- [zbus 5.19.0](https://github.com/z-galaxy/zbus/)
-- [zbus 6.9.0](https://github.com/z-galaxy/zbus/)
-- [zbus_macros 5.19.0](https://github.com/z-galaxy/zbus/)
-- [zbus_macros 6.9.0](https://github.com/z-galaxy/zbus/)
+- [zbus 5.19.2](https://github.com/z-galaxy/zbus/)
+- [zbus 6.10.0](https://github.com/z-galaxy/zbus/)
+- [zbus_macros 5.19.2](https://github.com/z-galaxy/zbus/)
+- [zbus_macros 6.10.0](https://github.com/z-galaxy/zbus/)
 - [zbus_names 4.3.5](https://github.com/z-galaxy/zbus/)
-- [zbus_utils 6.2.0](https://github.com/z-galaxy/zbus/)
+- [zbus_utils 6.2.1](https://github.com/z-galaxy/zbus/)
 - [zbus_xml 5.2.1](https://github.com/z-galaxy/zbus/)
-- [zvariant 5.15.1](https://github.com/z-galaxy/zbus/)
+- [zvariant 5.15.2](https://github.com/z-galaxy/zbus/)
 - [zvariant_derive 5.15.1](https://github.com/z-galaxy/zbus/)
 
 ````text
@@ -9330,7 +9329,8 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [zocket 0.2.1](https://github.com/z-galaxy/zocket)
+- [zocket 0.2.3](https://github.com/z-galaxy/zocket)
+- [zocket 0.3.0](https://github.com/z-galaxy/zocket)
 
 ````text
 Copyright (c) 2026 Zeeshan Ali Khan & zocket contributors
@@ -9364,7 +9364,7 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [zruntime 0.2.5](https://github.com/z-galaxy/zruntime)
+- [zruntime 0.3.1](https://github.com/z-galaxy/zruntime)
 
 ````text
 Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors
@@ -9393,9 +9393,10 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-The broadcast channel (`src/broadcast.rs`), its tests (`src/tests/broadcast.rs`) and its
-benchmark (`benches/broadcast.rs`) come from the async-broadcast crate
-(https://github.com/smol-rs/async-broadcast), under the license above and this notice:
+The broadcast channel (`src/broadcast/` and `src/sync/broadcast.rs`), its tests
+(`src/tests/broadcast.rs`) and its benchmark (`benches/broadcast.rs`) come from the
+async-broadcast crate (https://github.com/smol-rs/async-broadcast), under the license above and
+this notice:
 
 Copyright (c) 2020 Yoshua Wuyts, Stjepan Glavina & Zeeshan Ali Khan
 
@@ -11929,7 +11930,7 @@ Used by:
 - [zbus-lockstep 0.5.2](https://github.com/luukvanderduim/zbus-lockstep)
 - [zed-font-kit 0.3.0](https://github.com/servo/font-kit)
 - [zmij 1.0.23](https://github.com/dtolnay/zmij)
-- [zvariant_utils 4.2.0](https://github.com/z-galaxy/zbus/)
+- [zvariant_utils 4.2.1](https://github.com/z-galaxy/zbus/)
 
 ````text
 Permission is hereby granted, free of charge, to any

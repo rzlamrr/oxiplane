@@ -32,9 +32,6 @@ ignore = [
   { id = "RUSTSEC-2026-0371", reason = "zbus_names: zbus 5, held" },
   { id = "RUSTSEC-2026-0370", reason = "zvariant: zbus 5, held" },
   { id = "RUSTSEC-2026-0372", reason = "zvariant_derive: zbus 5, held" },
-  # Fixed only in zbus 6.9. zbus 5 stays with accesskit_unix and GPUI, so this covers that copy.
-  # A program on the same session bus can cut Oxiplane off from D-Bus (Linux only).
-  { id = "RUSTSEC-2026-0724", reason = "zbus 5, held" },
   # Through GPUI and GPUI Kit (gpui, gpui_scheduler, gpui-base, gpui-component); Quill does not use chrono itself.
   { id = "RUSTSEC-2026-0543", reason = "chrono: only via GPUI and GPUI Kit" },
 ]

@@ -1,7 +1,7 @@
-//! Header fields and flags zbus does not know (RUSTSEC-2026-0724, the patch in
-//! third_party/zbus): a peer at the other end of a socket pair, without a bus,
-//! sends messages byte for byte and reads the answers. They are Oxiplane's own
-//! tests, so they also fail when the patched copy is no longer the one in use.
+//! Header fields and flags zbus does not know (RUSTSEC-2026-0724, fixed in
+//! zbus 5.19.1): a peer at the other end of a socket pair, without a bus, sends
+//! messages byte for byte and reads the answers. They are Oxiplane's own tests,
+//! so they also fail when an older zbus is back in the lockfile.
 
 use async_io::Async;
 use futures_lite::{StreamExt, future::block_on};
