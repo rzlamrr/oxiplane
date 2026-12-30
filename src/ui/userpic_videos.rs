@@ -737,32 +737,24 @@ pub(crate) struct UserpicFrame {
     videos: Rc<UserpicVideos>,
     key: Key,
     player: VideoPlayer,
-    /// The color behind the circle, painted over a GPU surface's corners.
-    behind: Hsla,
 }
 
 impl UserpicFrame {
-    pub(super) fn new(
-        videos: Rc<UserpicVideos>,
-        key: Key,
-        player: VideoPlayer,
-        behind: Hsla,
-    ) -> Self {
+    pub(super) fn new(videos: Rc<UserpicVideos>, key: Key, player: VideoPlayer) -> Self {
         Self {
             videos,
             key,
             player,
-            behind,
         }
     }
 
-    fn picture(player: &VideoPlayer, size: f32, radius: Pixels, behind: Hsla) -> AnyElement {
+    fn picture(player: &VideoPlayer, size: f32, radius: Pixels) -> AnyElement {
         div()
             .size(px(size))
             .child(
                 video_frame(player)
                     .object_fit(ObjectFit::Cover)
-                    .corner_radii(Corners::all(radius), behind),
+                    .corner_radii(Corners::all(radius)),
             )
             .into_any_element()
     }
@@ -778,16 +770,13 @@ impl UserpicFrame {
         let Some(this) = this else {
             return still;
         };
-        let (videos, key, behind) = (this.videos.clone(), this.key, this.behind);
-        let tile = super::anim_layer::tile(
-            Self::picture(&this.player, size, radius, behind),
-            0,
-            move || {
+        let (videos, key) = (this.videos.clone(), this.key);
+        let tile =
+            super::anim_layer::tile(Self::picture(&this.player, size, radius), 0, move || {
                 videos
                     .current(key)
-                    .map(|player| Self::picture(&player, size, radius, behind))
-            },
-        );
+                    .map(|player| Self::picture(&player, size, radius))
+            });
         div()
             .relative()
             .flex_none()
