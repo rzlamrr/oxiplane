@@ -45,6 +45,7 @@ impl Session {
                 let full_info_group = pending
                     .filter(|p| p.purpose == RequestPurpose::GetSupergroupFullInfo)
                     .and_then(|p| p.supergroup_id());
+                self.touch_protected_supergroups_for(full_info_group);
                 self.apply_supergroup_full_info(
                     description,
                     member_count,
@@ -81,9 +82,7 @@ impl Session {
                     );
                 }
             }
-            // Parity slice: `updateSupergroupFullInfo` — the update carries
-            // its own id, so it applies whenever it arrives (no pending
-            // correlation).
+            // `updateSupergroupFullInfo` carries its own id (no pending correlation).
             GroupsPayload::UpdateSupergroupFullInfo {
                 supergroup_id,
                 description,
@@ -114,6 +113,7 @@ impl Session {
                     GroupCommandsKey::Supergroup(supergroup_id),
                     bot_commands,
                 );
+                self.touch_protected_supergroups_for(Some(supergroup_id));
                 self.apply_update_supergroup_full_info(
                     supergroup_id,
                     description,

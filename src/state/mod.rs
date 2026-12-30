@@ -91,6 +91,7 @@ mod history_types;
 mod info_types;
 mod login_url;
 mod logout_notes;
+mod lru_map;
 mod map_thumbs;
 mod media_library;
 mod member_fetch_types;
@@ -152,6 +153,7 @@ mod sponsored_state;
 mod sponsored_types;
 mod submit;
 mod supergroup_facts;
+mod tombstones;
 mod topic_history;
 mod unread_revision;
 mod view_book;
@@ -249,6 +251,7 @@ pub use history_trim::{
 pub use history_types::*;
 pub use info_types::*;
 pub use login_url::*;
+pub use lru_map::{LruEntry, LruMap};
 pub use map_thumbs::{
     MAP_THUMB_HEIGHT, MAP_THUMB_SCALE, MAP_THUMB_WIDTH, MAP_THUMB_ZOOM, MapKey, MapThumbs,
 };
@@ -324,6 +327,7 @@ pub use story_uploads::{StoryUpload, StoryUploads, UploadId, UploadStage};
 pub use submit::{Submit, SubmitView};
 pub use supergroup_facts::*;
 pub use thread_types::*;
+pub use tombstones::{TOMBSTONES_MAX, TombstoneSet};
 pub use topic_history::*;
 pub use updates_sync::*;
 pub use view_book::{HistoryViewId, ViewBook, ViewStage};
