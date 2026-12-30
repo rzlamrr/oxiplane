@@ -611,12 +611,15 @@ impl Session {
                     .collect();
                 if !message_ids.is_empty() {
                     self.forget_bot_messages(chat_id, &message_ids);
-                    self.history_entry(chat_id)
-                        .forget_deleted_latest(&message_ids);
+                    if let Some(history) = self.histories.get_mut(&chat_id.0) {
+                        history.forget_deleted_latest(&message_ids);
+                    }
                     self.messages
                         .ai_compose
                         .forget_transcript_fixes(chat_id, &message_ids);
                 }
+                let record_tombstone = self.histories.contains_key(&chat_id.0)
+                    || self.users_state.chat_photo_history.contains_key(&chat_id.0);
                 for id in message_ids.iter().copied() {
                     if is_permanent {
                         self.forget_deleted_widget(chat_id, id);
@@ -625,8 +628,8 @@ impl Session {
                 for id in gone.iter().copied() {
                     // Permanent or "became inaccessible": either way the
                     // row must not come back from a stale page.
-                    if let Some(history) = self.histories.get_mut(&chat_id.0) {
-                        history.remove(id, true);
+                    if record_tombstone {
+                        self.history_entry(chat_id).remove(id, true);
                     }
                 }
                 self.album_items_changed(chat_id, None);
