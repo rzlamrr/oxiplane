@@ -403,10 +403,17 @@ pub(super) fn message_chrome(
     }
 }
 
-/// Custom emoji ids in `entities` → downloaded sticker image paths, via the
+/// Logical edge for static custom emoji decoding: covers 14–24 pt × 1.25
+/// inline text and 36 pt × 1.25 jumbo emoji (= 45 pt) while staying inside the
+/// 128 px small-image atlas even at 2× HiDPI.
+const CUSTOM_EMOJI_DECODE_EDGE: f32 = 48.;
+
+/// Custom emoji ids in `entities` → downloaded sticker image sources, via the
 /// EmojiPanel's `getCustomEmojiStickers` cache (thumbnail first, else static
-/// WEBP — `StickerItem::display_file_id`). Ids without a resolved, downloaded
-/// sticker are absent; the renderer falls back to the span text.
+/// WEBP — `StickerItem::display_file_id`). Routed through `image_budget` at
+/// display edge so full-size 512×512 static WebPs never bloat RAM/VRAM. Ids
+/// without a resolved, downloaded sticker are absent; the renderer falls back
+/// to the span text.
 pub(in crate::ui) fn custom_emoji_paths(
     entities: &[TextEntity],
     stickers: Option<&oxi::emoji::CustomEmojiStickers>,
@@ -414,6 +421,7 @@ pub(in crate::ui) fn custom_emoji_paths(
     media_roots: &[PathBuf],
 ) -> HashMap<i64, ImageSource> {
     let mut out = HashMap::new();
+    let edge = px(CUSTOM_EMOJI_DECODE_EDGE);
     for entity in entities {
         let TextEntityKind::CustomEmoji { custom_emoji_id } = entity.kind else {
             continue;
@@ -428,7 +436,15 @@ pub(in crate::ui) fn custom_emoji_paths(
             .and_then(|f| f.usable_path())
             .and_then(|path| sandboxed_display_path(path, media_roots));
         if let Some(path) = path {
-            out.insert(custom_emoji_id, ImageSource::from(path));
+            out.insert(
+                custom_emoji_id,
+                super::image_budget::sized_media(
+                    &path,
+                    (edge, edge),
+                    None,
+                    super::image_budget::Fit::Contain,
+                ),
+            );
         }
     }
     out
