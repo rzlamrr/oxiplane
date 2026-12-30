@@ -311,10 +311,17 @@ impl OxiApp {
             let include_muted = session.settings.badge_prefs.include_muted_folders;
             for slot in &mut slots {
                 let pair = match slot.kind {
-                    FolderSlotKind::All => session.chat_list.unread_totals.main.chats,
-                    FolderSlotKind::Folder(id) => {
-                        session.chat_list.folder_unread_chats.get(&id).copied()
-                    }
+                    FolderSlotKind::All => session
+                        .chat_list
+                        .unread_totals
+                        .main
+                        .chats
+                        .map(|pair| session.tab_unread_pair(None, pair)),
+                    FolderSlotKind::Folder(id) => session
+                        .chat_list
+                        .folder_unread_chats
+                        .get(&id)
+                        .map(|pair| session.tab_unread_pair(Some(id), *pair)),
                     FolderSlotKind::Newsfeed
                     | FolderSlotKind::Category(_)
                     | FolderSlotKind::Unread
@@ -870,3 +877,8 @@ impl OxiApp {
 #[cfg(feature = "demo-capture")]
 #[path = "folder_tabs_tests.rs"]
 mod indicator_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+#[path = "folder_badge_tests.rs"]
+mod badge_tests;

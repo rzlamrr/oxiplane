@@ -211,7 +211,7 @@ pub(super) fn chooser_row(
         .when(row.checked, |this| this.bg(selected_fill))
         .pressable(cx.theme())
         .on_click(cx.listener(move |this, _, window, cx| match pick {
-            RowPick::Toggle => this.toggle_share_destination(id, cx),
+            RowPick::Toggle => this.toggle_share_destination(id, window, cx),
             RowPick::Reply | RowPick::ReplyAuthor => {
                 this.choose_reply_chat(id, window, cx);
                 this.close_kit_dialog_if_done(DialogKind::ReplyElsewhere, window, cx);
@@ -319,7 +319,10 @@ impl OxiApp {
             photo: session
                 .chat_photo_path(chat.id)
                 .and_then(|path| oxi::local_path::sandboxed_display_path(path, roots)),
-            status: session.share_row_status(chat),
+            status: self
+                .ticked_topic_name(chat.id)
+                .map(|topic| (topic, false))
+                .or_else(|| session.share_row_status(chat)),
             checked: self.share.is_ticked(chat.id),
             archived: chat.in_archive()
                 && !chat.in_main_list()
@@ -499,6 +502,9 @@ impl OxiApp {
         {
             // Schedule is a step of the box, not a second dialog over it.
             return self.schedule_popup(cx);
+        }
+        if let Some(chat_id) = self.forward_topic_step() {
+            return self.forward_topic_body(chat_id, cx);
         }
         let query = self.share.search_input.read(cx).value().to_string();
         let folder = self.active_forward_folder();
@@ -691,9 +697,12 @@ impl OxiApp {
             .schedule_picker
             .as_ref()
             .is_some_and(|picker| picker.target == ScheduleTarget::Share);
-        let footer = (!scheduling)
+        // Asking for a topic, nothing may act on the chats already ticked.
+        let asking = app.read(cx).forward_topic_step().is_some();
+        let footer = (!scheduling && !asking)
             .then(|| app.update(cx, |this, cx| this.forward_box_footer(owner.clone(), cx)));
         let body_app = app.clone();
+        let cancel_app = app.clone();
         let dialog = dialog
             .overlay(true)
             .w(px(BOX_WIDTH))
@@ -715,7 +724,23 @@ impl OxiApp {
             Some(footer) => dialog.footer(footer),
             None => dialog,
         };
-        dialog.on_close(on_close)
+        // Escape steps back from the topic list and keeps the box; the close
+        // button and the backdrop still close it. The kit sends all three
+        // here, so the last input tells them apart.
+        dialog
+            .on_cancel(move |_, window, cx| {
+                if !window.last_input_was_keyboard() {
+                    return true;
+                }
+                cancel_app.update(cx, |this, cx| {
+                    let asking = this.forward_topic_step().is_some();
+                    if asking {
+                        this.leave_forward_topic_step(window, cx);
+                    }
+                    !asking
+                })
+            })
+            .on_close(on_close)
     }
 }
 
