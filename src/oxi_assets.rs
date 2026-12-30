@@ -401,11 +401,13 @@ mod tests {
                 let code = line.split("//").next().unwrap_or_default();
                 for spelling in SPELLINGS {
                     for (at, _) in code.match_indices(spelling) {
-                        let before = code[..at].chars().next_back();
+                        let before = code.get(..at).and_then(|s| s.chars().next_back());
                         if before.is_some_and(|c| c.is_alphanumeric() || c == '_') {
                             continue;
                         }
-                        let name = code[at + spelling.len()..]
+                        let name = code
+                            .get(at + spelling.len()..)
+                            .unwrap_or_default()
                             .chars()
                             .take_while(char::is_ascii_alphanumeric)
                             .collect();
