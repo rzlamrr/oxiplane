@@ -23,8 +23,8 @@ use oxi::telegram::envelope::ChatList;
 use std::collections::{BTreeMap, HashMap};
 
 /// Count how many chats belong to each folder in a single O(N) pass over chats.
-fn count_folder_memberships<'a>(
-    folder_maps: impl IntoIterator<Item = &'a BTreeMap<i32, i64>>,
+fn count_folder_memberships<'a, V: 'a>(
+    folder_maps: impl IntoIterator<Item = &'a BTreeMap<i32, V>>,
     folder_hint: usize,
 ) -> HashMap<i32, usize> {
     let mut counts = HashMap::with_capacity(folder_hint);

@@ -20,6 +20,7 @@ use gpui_kit::assets::IconName;
 use gpui_kit::component::tooltip::Tooltip;
 use oxi::community_row::{GroupedEntry, ListedChat, group_main_list};
 use oxi::lang::{keys, tr};
+use oxi::telegram::envelope::ChatList;
 
 impl OxiApp {
     pub(in crate::ui) fn sidebar(
@@ -374,7 +375,7 @@ impl OxiApp {
             // rows while dragging); stable, so unpinned rows keep their
             // place.
             if let Some(drag) = self.chat_list.pin.held()
-                && !drag.archived
+                && drag.list != ChatList::Archive
                 && let reorder = &drag.reorder
             {
                 chats.sort_by_key(|chat| reorder.position(chat.id.0).unwrap_or(usize::MAX));
@@ -423,7 +424,7 @@ impl OxiApp {
         if folder.is_none() && matches!(filter, ChatListFilter::Archived | ChatListFilter::Unread) {
             if filter != ChatListFilter::Unread
                 && let Some(drag) = self.chat_list.pin.held()
-                && drag.archived
+                && drag.list == ChatList::Archive
                 && let reorder = &drag.reorder
             {
                 archived.sort_by_key(|chat| reorder.position(chat.id.0).unwrap_or(usize::MAX));

@@ -278,7 +278,8 @@ fn a_pinned_picture_is_dragged_by_its_own_height(cx: &mut TestAppContext) {
     frames(vcx);
     let pinned = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
-            app.session().map(|s| s.pinned_chat_ids(false))
+            app.session()
+                .map(|s| s.pinned_chat_ids(oxi::telegram::envelope::ChatList::Main))
         })
         .expect("a session")
     };
@@ -477,7 +478,8 @@ fn a_pinned_picture_of_a_forum_is_dragged_by_its_own_height(cx: &mut TestAppCont
     }));
     let pinned = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
         app.read_with(vcx, |app, _| {
-            app.session().map(|s| s.pinned_chat_ids(false))
+            app.session()
+                .map(|s| s.pinned_chat_ids(oxi::telegram::envelope::ChatList::Main))
         })
         .expect("a session")
     };

@@ -2,6 +2,7 @@
 //! every update. Cheap derived checks agree with the lists they shortcut.
 use super::common::*;
 use super::*;
+use crate::telegram::envelope::ChatList;
 
 fn position_json(chat_id: i64, order: i64, pinned: bool) -> String {
     format!(
@@ -83,19 +84,19 @@ fn cheap_list_checks_agree_with_the_lists() {
     let (mut session, sink) = session();
     let seq = AtomicU64::new(0);
     assert!(!session.has_archived_chats());
-    assert!(!session.has_two_pinned_chats(false));
+    assert!(!session.has_two_pinned_chats(ChatList::Main));
     feed(&mut session, &sink, &seq);
     assert_eq!(
-        session.has_two_pinned_chats(false),
-        session.pinned_chat_ids(false).len() >= 2
+        session.has_two_pinned_chats(ChatList::Main),
+        session.pinned_chat_ids(ChatList::Main).len() >= 2
     );
     session
         .chats
         .entry(6)
         .or_insert_with(|| placeholder_chat(ChatId(6)));
     apply_json(&mut session, &seq, &sink, &position_json(6, 80, true));
-    assert!(session.has_two_pinned_chats(false));
-    assert_eq!(session.pinned_chat_ids(false).len(), 2);
+    assert!(session.has_two_pinned_chats(ChatList::Main));
+    assert_eq!(session.pinned_chat_ids(ChatList::Main).len(), 2);
     assert_eq!(
         session.has_archived_chats(),
         !session.ordered_archived_chats().is_empty()
@@ -280,10 +281,10 @@ fn pinned_index_and_zero_alloc_folder_diff_stay_exact() {
     }
     // Pin 1 & 2 in main, 2 & 3 in archive.
     apply_json(&mut session, &seq, &sink, &position_json(1, 100, true));
-    assert!(!session.has_two_pinned_chats(false));
+    assert!(!session.has_two_pinned_chats(ChatList::Main));
     apply_json(&mut session, &seq, &sink, &position_json(2, 90, true));
-    assert!(session.has_two_pinned_chats(false));
-    assert!(!session.has_two_pinned_chats(true));
+    assert!(session.has_two_pinned_chats(ChatList::Main));
+    assert!(!session.has_two_pinned_chats(ChatList::Archive));
     for id in [2i64, 3] {
         apply_json(
             &mut session,
@@ -294,7 +295,7 @@ fn pinned_index_and_zero_alloc_folder_diff_stay_exact() {
             ),
         );
     }
-    assert!(session.has_two_pinned_chats(true));
+    assert!(session.has_two_pinned_chats(ChatList::Archive));
 
     // Replacing positions via updateChatLastMessage drops main pin for chat 2 and updates folders.
     apply_json(
@@ -303,11 +304,11 @@ fn pinned_index_and_zero_alloc_folder_diff_stay_exact() {
         &sink,
         r#"{"@type":"updateChatLastMessage","chat_id":2,"last_message":null,"positions":[{"@type":"chatPosition","list":{"@type":"chatListArchive"},"order":"50","is_pinned":true},{"@type":"chatPosition","list":{"@type":"chatListFolder","chat_folder_id":7},"order":"20","is_pinned":false},{"@type":"chatPosition","list":{"@type":"chatListFolder","chat_folder_id":8},"order":"30","is_pinned":false}]}"#,
     );
-    assert!(!session.has_two_pinned_chats(false));
-    assert!(session.has_two_pinned_chats(true));
+    assert!(!session.has_two_pinned_chats(ChatList::Main));
+    assert!(session.has_two_pinned_chats(ChatList::Archive));
     let chat2 = session.chats.get(&2).expect("chat 2");
-    assert_eq!(chat2.folder_positions.get(&7), Some(&20));
-    assert_eq!(chat2.folder_positions.get(&8), Some(&30));
+    assert_eq!(chat2.order_in(ChatList::Folder(7)), 20);
+    assert_eq!(chat2.order_in(ChatList::Folder(8)), 30);
 
     // Drop folder 7, keep folder 8, add folder 9; then drop all folders.
     apply_json(
@@ -316,11 +317,11 @@ fn pinned_index_and_zero_alloc_folder_diff_stay_exact() {
         &sink,
         r#"{"@type":"updateChatLastMessage","chat_id":2,"last_message":null,"positions":[{"@type":"chatPosition","list":{"@type":"chatListFolder","chat_folder_id":8},"order":"35","is_pinned":false},{"@type":"chatPosition","list":{"@type":"chatListFolder","chat_folder_id":9},"order":"40","is_pinned":false}]}"#,
     );
-    assert!(!session.has_two_pinned_chats(true));
+    assert!(!session.has_two_pinned_chats(ChatList::Archive));
     let chat2 = session.chats.get(&2).expect("chat 2");
     assert!(!chat2.folder_positions.contains_key(&7));
-    assert_eq!(chat2.folder_positions.get(&8), Some(&35));
-    assert_eq!(chat2.folder_positions.get(&9), Some(&40));
+    assert_eq!(chat2.order_in(ChatList::Folder(8)), 35);
+    assert_eq!(chat2.order_in(ChatList::Folder(9)), 40);
 
     apply_json(
         &mut session,
@@ -340,21 +341,21 @@ fn pinned_index_and_zero_alloc_folder_diff_stay_exact() {
     // Direct optimistic pin toggle & rollback (as done by ConnectDriver / RequestRollback)
     // stays exact without any duplicate pin index.
     apply_json(&mut session, &seq, &sink, &position_json(3, 50, false));
-    assert!(!session.has_two_pinned_chats(false));
+    assert!(!session.has_two_pinned_chats(ChatList::Main));
     if let Some(pos) = session
         .chats
         .get_mut(&3)
-        .and_then(|chat| chat.position_mut(false))
+        .and_then(|chat| chat.position_mut(ChatList::Main))
     {
         pos.is_pinned = true;
     }
-    assert!(session.has_two_pinned_chats(false));
+    assert!(session.has_two_pinned_chats(ChatList::Main));
     if let Some(pos) = session
         .chats
         .get_mut(&3)
-        .and_then(|chat| chat.position_mut(false))
+        .and_then(|chat| chat.position_mut(ChatList::Main))
     {
         pos.is_pinned = false;
     }
-    assert!(!session.has_two_pinned_chats(false));
+    assert!(!session.has_two_pinned_chats(ChatList::Main));
 }

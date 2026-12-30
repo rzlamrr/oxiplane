@@ -20,6 +20,7 @@ use oxi::local_path::sandboxed_display_path;
 use oxi::peer_badge::TitleBadge;
 use oxi::state::{ChatSummary, RowStatusIcon, Session, SidebarLine};
 use oxi::style::{LabelColor, RowLines, Shown};
+use oxi::telegram::envelope::ChatList;
 use oxi::telegram::envelope::{
     ChatKind, EphemeralMessageContent, MessageContent, effective_content,
 };
@@ -196,6 +197,7 @@ pub(super) fn session_chat_row(
 ) -> impl IntoElement + Styled + StatefulInteractiveElement + use<> {
     let row_label = a11y::chat_row_label(&input);
     let forward_arrow = input.forward_arrow();
+    let list = input.pin_list();
     let ChatRowInput {
         chat,
         selected,
@@ -204,7 +206,7 @@ pub(super) fn session_chat_row(
         show_tags,
         photo_path,
         draggable,
-        archived,
+        archived: _,
         selecting,
         checked,
         fx,
@@ -337,6 +339,7 @@ pub(super) fn session_chat_row(
     };
     let has_reactions =
         chat.unread_reaction_count > 0 && oxi::oxi::display::current().shows_reactions(&chat.kind);
+    let pinned = chat.is_pinned_in(list);
     // The counters at the trailing edge: on the topics line of a forum row,
     // else on the preview line.
     let badge_muted = match forum.as_ref().map(|line| &line.forum) {
@@ -345,7 +348,7 @@ pub(super) fn session_chat_row(
     };
     let badges = row_badges::row_badges(
         ("unread-pill", id.0 as u64).into(),
-        chat.is_pinned_in(archived),
+        pinned,
         ink.badges,
         muted_fg,
         badge_muted,
@@ -415,7 +418,6 @@ pub(super) fn session_chat_row(
         cx,
     )
     .into_any_element();
-    let pinned = chat.is_pinned_in(archived);
     // The narrow list names its pictures on hover.
     let name_tip = (form == ListForm::Pictures).then(|| SharedString::from(title.clone()));
     div()
@@ -849,7 +851,7 @@ pub(super) fn session_chat_row(
         .when(draggable, |this| {
             let drag = PinnedChatDrag {
                 chat_id: id,
-                archived,
+                list,
             };
             this.on_drag(drag, |drag: &PinnedChatDrag, _, _, cx| cx.new(|_| drag.clone()))
                 .drag_start_distance(px(oxi::selection_drag::START_DRAG_DISTANCE))
@@ -871,7 +873,7 @@ pub(super) fn session_chat_row(
 #[derive(Clone)]
 pub(super) struct PinnedChatDrag {
     pub(super) chat_id: ChatId,
-    pub(super) archived: bool,
+    pub(super) list: ChatList,
 }
 
 impl Render for PinnedChatDrag {

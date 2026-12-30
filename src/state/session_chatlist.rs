@@ -56,21 +56,14 @@ impl Session {
     /// existing ones permuted). Returns the previous `(chat_id,
     /// order)` pairs for rollback; returns an empty vec and changes
     /// nothing when the id set doesn't match the currently pinned set.
-    /// Slice CL2: ordered pinned chat ids for a list (main or archive),
-    /// highest first — the canonical order `setPinnedChats` expects.
-    pub fn pinned_chat_ids(&self, archived: bool) -> Vec<i64> {
+    /// Slice CL2: ordered pinned chat ids of `list` (main, archive or a
+    /// folder), highest first — the canonical order `setPinnedChats` expects.
+    pub fn pinned_chat_ids(&self, list: ChatList) -> Vec<i64> {
         let mut pinned: Vec<(i64, i64)> = self
             .chats
             .values()
-            .filter(|c| Self::is_pinned_in(c, archived))
-            .map(|c| {
-                let order = if archived {
-                    c.archive_order()
-                } else {
-                    c.order()
-                };
-                (c.id.0, order)
-            })
+            .filter(|c| c.is_pinned_in(list))
+            .map(|c| (c.id.0, c.order_in(list)))
             .collect();
         // Canonical current order: highest order first, matching
         // `rebuild_main_order`'s sort.
@@ -78,54 +71,42 @@ impl Session {
         pinned.into_iter().map(|(id, _)| id).collect()
     }
 
-    fn is_pinned_in(chat: &ChatSummary, archived: bool) -> bool {
-        if archived {
-            chat.in_archive() && chat.archive_is_pinned()
-        } else {
-            chat.in_main_list() && chat.is_pinned()
-        }
-    }
-
-    /// Whether `pinned_chat_ids(archived)` would hold at least two chats
+    /// Whether `pinned_chat_ids(list)` would hold at least two chats
     /// (the pin drag needs a pair), without sorting them or duplicating pin
-    /// state. Walks the already-ordered list first (pinned chats sit at the
-    /// front, so two pinned chats short-circuit in two lookups).
-    pub fn has_two_pinned_chats(&self, archived: bool) -> bool {
-        let order = if archived {
-            &self.archive_order
-        } else {
-            &self.main_order
+    /// state. Main and archive walk the already-ordered list first (pinned
+    /// chats sit at the front, so two pinned chats short-circuit in two
+    /// lookups).
+    pub fn has_two_pinned_chats(&self, list: ChatList) -> bool {
+        let order = match list {
+            ChatList::Main => Some(&self.main_order),
+            ChatList::Archive => Some(&self.archive_order),
+            ChatList::Folder(_) | ChatList::Unknown => None,
         };
-        if !self.in_update_batch()
+        if let Some(order) = order
+            && !self.in_update_batch()
             && self.chat_order_sync.moved.is_empty()
             && (!order.is_empty() || self.chats.is_empty())
         {
             return order
                 .iter()
                 .filter_map(|id| self.chats.get(&id.0))
-                .filter(|c| Self::is_pinned_in(c, archived))
+                .filter(|c| c.is_pinned_in(list))
                 .nth(1)
                 .is_some();
         }
         self.chats
             .values()
-            .filter(|c| Self::is_pinned_in(c, archived))
+            .filter(|c| c.is_pinned_in(list))
             .nth(1)
             .is_some()
     }
 
-    pub fn reorder_pinned_chats(&mut self, archived: bool, new_ids: &[i64]) -> Vec<(i64, i64)> {
+    pub fn reorder_pinned_chats(&mut self, list: ChatList, new_ids: &[i64]) -> Vec<(i64, i64)> {
         let current: Vec<(i64, i64)> = self
-            .pinned_chat_ids(archived)
+            .pinned_chat_ids(list)
             .into_iter()
             .map(|id| {
-                let order = self.chats.get(&id).map(|c| {
-                    if archived {
-                        c.archive_order()
-                    } else {
-                        c.order()
-                    }
-                });
+                let order = self.chats.get(&id).map(|c| c.order_in(list));
                 (id, order.unwrap_or(0))
             })
             .collect();
@@ -141,13 +122,24 @@ impl Session {
             if let Some(position) = self
                 .chats
                 .get_mut(id)
-                .and_then(|chat| chat.position_mut(archived))
+                .and_then(|chat| chat.position_mut(list))
             {
                 position.order = *order;
             }
         }
-        self.rebuild_main_order();
+        self.pinned_order_changed(list);
         current
+    }
+
+    /// Orders of `list` were rewritten locally: what is derived from them
+    /// is computed again.
+    pub(crate) fn pinned_order_changed(&mut self, list: ChatList) {
+        match list {
+            ChatList::Folder(folder_id) => {
+                self.chat_order_sync.folder_orders.invalidate(folder_id);
+            }
+            _ => self.rebuild_main_order(),
+        }
     }
 
     pub(crate) fn rebuild_main_order(&mut self) {
