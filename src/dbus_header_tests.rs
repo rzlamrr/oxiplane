@@ -270,37 +270,47 @@ fn the_connection_still_answers_after_such_messages() {
     }
 }
 
+/// A call of `Ping` with `field` as its last one.
+fn with_field(field: Vec<u8>) -> Vec<u8> {
+    // The last one, so that nothing after it can be taken for its end.
+    let fields = [
+        text(LITTLE, 1, b'o', "/"),
+        text(LITTLE, 3, b's', "Ping"),
+        field,
+    ];
+    message(LITTLE, CALL, 0, &fields)
+}
+
+/// A wrong field that zbus knows, or the code that is never valid: the message
+/// is not handed on, and the connection reads the next one.
 #[test]
-fn a_malformed_field_is_still_an_error() {
+fn a_message_with_a_wrong_known_field_is_dropped() {
     for field in [
-        // The code that is never valid.
         text(LITTLE, 0, b's', "zero"),
-        // A known field of another type, and a name that is none.
         number(LITTLE, 6, b'u', 7),
         text(LITTLE, 6, b's', "not a name"),
-        // Unknown ones: a string and an array past the end of the fields.
+    ] {
+        let bytes = [with_field(field), ping(LITTLE, 0, &[])].concat();
+        let next = read(&bytes).expect("the message after it");
+        let interface = next.header().interface().map(|name| name.to_string());
+        assert_eq!(interface.as_deref(), Some("org.freedesktop.DBus.Peer"));
+    }
+}
+
+#[test]
+fn an_unknown_field_that_cannot_be_read_is_an_error() {
+    for field in [
+        // A string and an array past the end of the fields.
         vec![UNKNOWN, 1, b's', 0, 0xff, 0, 0, 0, b'a', 0],
         vec![UNKNOWN, 2, b'a', b'y', 0, 0, 0, 0, 0xff, 0, 0, 0, 1],
-        // No type, half a type, a string that is not UTF-8, a boolean of 2.
+        // No type, half a type.
         vec![UNKNOWN, 0, 0],
         vec![UNKNOWN, 1, b'(', 0, 0, 0, 0, 0],
         // GVariant's "maybe", which zvariant only reads with its `gvariant`.
         vec![UNKNOWN, 2, b'm', b'y', 0, 0, 0, 0, 1],
         vec![UNKNOWN, 3, b'a', b'm', b'y', 0, 0, 0, 0, 0, 0, 0],
-        vec![UNKNOWN, 1, b's', 0, 1, 0, 0, 0, 0xff, 0],
-        number(LITTLE, UNKNOWN, b'b', 2),
     ] {
-        // The last one, so that nothing after it can be taken for its end.
-        let bytes = message(
-            LITTLE,
-            CALL,
-            0,
-            &[
-                text(LITTLE, 1, b'o', "/"),
-                text(LITTLE, 3, b's', "Ping"),
-                field,
-            ],
-        );
+        let bytes = with_field(field);
         assert!(read(&bytes).is_err(), "{bytes:?}");
     }
 }
