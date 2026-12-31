@@ -1,6 +1,6 @@
 //! Appearance › Layout: the picker between Classic and Floating, shared by
-//! the Settings card, which adds the imported styles (`style_rows.rs`), and
-//! the onboarding card. A click writes the pref through `set_appearance`, so
+//! the Settings card and the onboarding card; `style_rows.rs` draws the
+//! imported styles with the same tiles. A click writes the pref through `set_appearance`, so
 //! the two cards and the pref cannot disagree
 //! (docs/decisions/floating-layout.md).
 
@@ -82,7 +82,7 @@ impl OxiApp {
     pub(in crate::ui) fn layout_picker(&self, cx: &mut Context<Self>) -> AnyElement {
         let chosen = LayoutChoice::Layout(self.layout_choice());
         let tiles = OPTIONS.map(LayoutTile::built_in).into();
-        self.layout_tiles(PREVIEW, tiles, &chosen, cx)
+        self.layout_tiles("appearance-layout", PREVIEW, tiles, &chosen, cx)
     }
 
     /// The tiles, each a radio, a `preview`-sized drawing, its name
@@ -90,6 +90,7 @@ impl OxiApp {
     /// Tab reaches it, the arrows move the choice.
     pub(super) fn layout_tiles(
         &self,
+        group: &'static str,
         preview: gpui_kit::Size<Pixels>,
         tiles: Vec<LayoutTile>,
         chosen: &LayoutChoice,
@@ -166,7 +167,7 @@ impl OxiApp {
                         ),
                 )
         });
-        RadioGroup::horizontal("appearance-layout")
+        RadioGroup::horizontal(group)
             // A centred parent would shrink the group to one tile's width.
             .w_full()
             // One tile's longer line does not leave the other one shorter.

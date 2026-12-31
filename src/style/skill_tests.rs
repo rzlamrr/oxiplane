@@ -14,7 +14,10 @@ fn skill() -> String {
 fn it_is_an_agent_skill_that_points_at_the_guide() {
     let skill = skill();
     assert!(skill.starts_with("---\nname: oxi-style\ndescription: "));
-    // The guide of the person's version, never the newest one.
+    // The guide of the person's version: the one Oxiplane writes beside it, or
+    // else that version's on the web, never the newest one.
+    assert!(skill.contains("](style-files.md)"));
+    assert!(skill.contains("oxi agent install-style-skill"));
     assert!(skill.contains("/oxiplane/blob/v<version>/docs/style-files.md"));
     assert!(!skill.contains("/blob/main/"));
     assert!(skill.contains(&crate::settings_account::version_line("2026.")));
@@ -70,4 +73,16 @@ fn every_value_it_names_exists() {
         }
     }
     assert!(named > 20, "{named} names");
+}
+
+/// Every value the table has is in the guide that ships with the skill.
+#[test]
+fn it_ships_every_value() {
+    let skill = skill();
+    let [(_, shipped), (_, guide)] = crate::agent::cli::STYLE_SKILL_FILES;
+    assert_eq!(shipped.replace("\r\n", "\n"), skill);
+    for token in Shape::TOKENS {
+        let row = format!("| `{}` |", token.name);
+        assert!(guide.contains(&row), "{} is not in the guide", token.name);
+    }
 }

@@ -6,8 +6,10 @@
 
 use crate::ui::app::OxiApp;
 use crate::ui::chat_list_keys::{ListRow, SearchRow};
+use crate::ui::chat_list_state::SidebarTab;
 use crate::ui::chat_row::ChatListItem;
 use crate::ui::keybindings::bind_keys;
+use crate::ui::navigation::NavigationAction;
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::shell::OxiShell;
 use gpui_kit::component::Root;
@@ -291,6 +293,48 @@ fn escape_in_the_list_goes_back_to_the_open_chat(cx: &mut TestAppContext) {
     press(vcx, "escape");
     assert_eq!(open_chat(&app, vcx), opened);
     assert!(composer_focused(&app, vcx));
+}
+
+/// Contacts and Calls, opened over an open chat: Escape leads back to the
+/// chats and leaves the chat open; from inside the chat it closes the chat.
+#[gpui_kit::test]
+fn escape_leads_back_from_contacts_and_calls(cx: &mut TestAppContext) {
+    let (app, mut vcx) = open(cx, "ready-chats-composer", 800.);
+    let vcx = &mut vcx;
+    let tab = |vcx: &mut VisualTestContext| app.read_with(vcx, |app, _| app.chat_list.tab);
+    let compose = |vcx: &mut VisualTestContext| {
+        app.update_in(vcx, |app, window, cx| {
+            app.composer.update(cx, |input, cx| input.focus(window, cx));
+        });
+        frames(vcx);
+    };
+    let chat = open_chat(&app, vcx);
+    assert!(chat.is_some(), "the demo opens a chat");
+    for (action, to) in [
+        (NavigationAction::Contacts, SidebarTab::Contacts),
+        (NavigationAction::Calls, SidebarTab::Calls),
+    ] {
+        compose(vcx);
+        app.update_in(vcx, |app, window, cx| app.navigate(action, window, cx));
+        frames(vcx);
+        assert_eq!(tab(vcx), to);
+        press(vcx, "escape");
+        assert_eq!(tab(vcx), SidebarTab::Chats, "{to:?}");
+        assert_eq!(open_chat(&app, vcx), chat, "{to:?} closed the chat");
+    }
+    // The shortcut for Contacts does the same.
+    compose(vcx);
+    app.update_in(vcx, |app, window, cx| app.open_contacts_by_key(window, cx));
+    frames(vcx);
+    press(vcx, "escape");
+    assert_eq!(tab(vcx), SidebarTab::Chats, "the shortcut");
+    assert_eq!(open_chat(&app, vcx), chat, "the shortcut closed the chat");
+    // With the keyboard back in the chat, Escape closes the chat.
+    app.update(vcx, |app, cx| app.open_calls_tab(cx));
+    compose(vcx);
+    press(vcx, "escape");
+    assert_eq!(open_chat(&app, vcx), None);
+    assert_eq!(tab(vcx), SidebarTab::Calls);
 }
 
 #[gpui_kit::test]

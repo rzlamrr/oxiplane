@@ -7,13 +7,18 @@ colors; those come from the theme, and any theme works with any style.
 
 ## Use a style
 
-Open **Settings > Appearance** and go to **Layout**. Behind Classic and Floating
-stand the styles you have.
+Open **Settings > Appearance**, go to the bottom to **Custom Style** and turn it
+on. The switch is off until you do, unless you already used a style. While it is
+off, Oxiplane shows the Classic or Floating layout you chose; your style files stay.
+
+Your styles stand there as tiles. To have an AI agent make one with you, press
+**Copy Agent Setup Prompt** and paste it into the agent.
 
 - **Import a style** asks for a file. Oxiplane checks it, keeps a copy of its own and
   uses it at once. The file you chose stays where it is and is no longer needed. If
   something is wrong with the file, nothing changes and the reason stands there.
-- **Choose another tile** to change the style, or go back to Classic or Floating.
+- **Choose another tile** to change the style, or go back to Classic or Floating
+  under **Layout**.
 - **Remove the style** deletes Oxiplane's copy of the chosen one. The layout it is based
   on is left.
 
@@ -58,9 +63,18 @@ style.
 
 # Writing a style
 
-An AI agent such as Claude Code can write one for you from a description or a picture. Give
-it the skill [`skills/oxi-style`](../skills/oxi-style/SKILL.md): for Claude Code, copy
-that folder to `.claude/skills/` in your home folder.
+An AI agent such as Claude Code can write one for you from a description or a picture. The
+skill for it, [`skills/oxi-style`](../skills/oxi-style/SKILL.md), comes inside Oxiplane.
+**Copy Agent Setup Prompt** in **Custom Style** gives an agent the steps, or install the skill
+yourself:
+
+```text
+oxi agent install-style-skill
+```
+
+It writes `SKILL.md` and this guide, of your Oxiplane's version, to `.claude/skills/oxi-style/`
+in your home folder. `--dir FOLDER` chooses another place and `--print` writes both to the
+terminal. Neither this nor `check-style` needs Agent access.
 
 ## An example
 

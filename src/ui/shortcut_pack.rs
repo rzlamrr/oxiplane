@@ -667,6 +667,7 @@ impl OxiApp {
             return false;
         }
         self.open_contacts_tab(cx);
+        self.focus_chat_list(window, cx);
         true
     }
 

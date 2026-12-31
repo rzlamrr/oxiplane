@@ -808,6 +808,15 @@ impl OxiApp {
             return;
         }
         let open = self.session().and_then(|s| s.open_chat_id());
+        // Contacts and Calls are pages over the chats: Escape is a way back
+        // from them. An open chat closes first when it has the keyboard.
+        if self.chat_list.tab != SidebarTab::Chats
+            && (open.is_none() || self.focus_sidebar.contains_focused(window, cx))
+        {
+            self.open_chats_tab(cx);
+            self.focus_chat_list(window, cx);
+            return;
+        }
         if !self.focus_sidebar.contains_focused(window, cx) {
             // `HistoryWidget::escape` → `handleHistoryBack`: close the chat
             // (`clearSectionStack`) and give the list the keyboard; in a
