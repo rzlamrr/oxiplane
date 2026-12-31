@@ -21,7 +21,7 @@ impl OxiApp {
         }
         let others = self
             .background
-            .clients
+            .clients()
             .iter()
             .filter(|client| client.live().is_some())
             .count();

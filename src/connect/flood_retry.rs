@@ -119,6 +119,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         self.watch_call_sound(now);
         // Translations a provider other than Telegram answered.
         changed |= self.external_translate_tick();
+        let mut dropped_pending = false;
         if !self.flood_retries.is_empty() {
             let (due, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut self.flood_retries)
                 .into_iter()
@@ -136,6 +137,7 @@ impl<S: JsonSender> ConnectDriver<S> {
                     self.flood_attempts.remove(&retry.extra.0);
                     if let Some(pending) = self.session.requests.take(retry.extra) {
                         self.session.settle_lost_request(pending);
+                        dropped_pending = true;
                     }
                     changed = true;
                 }
@@ -143,6 +145,8 @@ impl<S: JsonSender> ConnectDriver<S> {
         }
         if self.custom_emoji_hold.is_some_and(|until| until <= now) {
             self.custom_emoji_hold = None;
+            // Nothing else may arrive in a quiet chat to look again.
+            let _ = self.sync_open_chat_custom_emoji();
             changed = true;
         }
         // A ringing conference invitation whose settling update never came.
@@ -156,13 +160,22 @@ impl<S: JsonSender> ConnectDriver<S> {
         let sweep_due = self
             .last_request_sweep
             .is_none_or(|last| now.saturating_duration_since(last) >= SWEEP_EVERY);
+        let mut swept = false;
         if sweep_due {
             self.last_request_sweep = Some(now);
             let waiting: Vec<RequestId> = self.flood_retries.iter().map(|r| r.extra).collect();
-            changed |= self
+            swept = self
                 .session
                 .sweep_stale_requests(now, PENDING_REQUEST_TTL, |id| waiting.contains(&id));
+            changed |= swept;
             self.forget_flood_attempts_of_gone_requests();
+        }
+        if swept || dropped_pending {
+            self.requeue_lost_forum_preloads();
+            self.drain_forum_preloads();
+            if !self.is_background() {
+                let _ = self.maybe_download_chat_list_photos();
+            }
         }
         changed
     }

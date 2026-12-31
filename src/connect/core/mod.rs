@@ -24,7 +24,9 @@ use std::path::{Path, PathBuf};
 
 mod answer_captures;
 pub(crate) mod batch;
+mod emoji_filter;
 mod lifecycle;
+pub(crate) mod mode;
 mod pumps;
 mod stale_fetches;
 
@@ -223,8 +225,8 @@ impl<S: JsonSender> ConnectDriver<S> {
                 // so without this they waited for an unrelated update.
                 | EnvelopePayload::Bots(BotsPayload::InlineQueryResults(_))
             );
-        let emoji_neutral = batch::adds_no_custom_emoji(&owned.envelope.payload)
-            && !self.stops_waiting_emoji_file(&owned.envelope.payload);
+        let needs_custom_emoji = self.needs_custom_emoji_pass(&owned.envelope);
+        let attach_bots_changed = batch::changes_attach_bots(&owned.envelope.payload);
         // Only the first page jumps to its first hit; "older" pages append.
         let chat_search_hits = matches!(
             owned.envelope.payload,
@@ -500,13 +502,11 @@ impl<S: JsonSender> ConnectDriver<S> {
                 }),
             _ => None,
         };
-        let recent_packs = self.session.settings.media_prefs.recent_emoji_packs.clone();
-        let recent_emoji = self
-            .session
-            .settings
-            .media_prefs
-            .recent_custom_emoji_ids
-            .clone();
+        let recent_emoji_snapshot = self.snapshot_recent_emoji_prefs(
+            &owned.envelope.payload,
+            answered,
+            !used_emoji.is_empty(),
+        );
         let topic_chat = Self::possible_topic_chat(&owned.envelope.payload);
         let forum_supergroup = Self::possible_forum_supergroup(&owned.envelope.payload);
         let topic_refresh = self.possible_topic_refresh(&owned.envelope.payload);
@@ -618,19 +618,15 @@ impl<S: JsonSender> ConnectDriver<S> {
         }
         self.close_dropped_web_apps();
         self.maybe_preload_topics(topic_chat, forum_supergroup);
-        if listed_topics {
+        if answered == Some(RequestPurpose::GetForumTopics) || listed_topics {
+            self.drain_forum_preloads();
+        }
+        if listed_topics && !self.is_background() {
             self.ask_unlisted_open_topics();
         }
         self.maybe_refresh_forum_topics(topic_refresh);
         self.ask_owed_topics();
-        if self.session.last_seq != previous_seq {
-            self.session.remember_emoji_pack_usage(&used_emoji);
-        }
-        if recent_packs != self.session.settings.media_prefs.recent_emoji_packs
-            || recent_emoji != self.session.settings.media_prefs.recent_custom_emoji_ids
-        {
-            self.save_media_prefs();
-        }
+        self.sync_recent_emoji_prefs(recent_emoji_snapshot, previous_seq, &used_emoji);
         self.persist_data_storage_if_dirty();
         if cleared_download_cache {
             let _ = self.maybe_fetch_storage_statistics();
@@ -749,7 +745,9 @@ impl<S: JsonSender> ConnectDriver<S> {
         if let Some(folder_id) = folder_load_ok {
             self.maybe_load_folder_chats(folder_id)?;
         }
-        if let Some(list) = story_page_ok {
+        if !self.is_background()
+            && let Some(list) = story_page_ok
+        {
             self.maybe_load_active_stories(list)?;
         }
         // Parity slice: queued remove-from-folder edits go out once the
@@ -764,16 +762,20 @@ impl<S: JsonSender> ConnectDriver<S> {
             // Phase 9.1: the story tray needs `updateChatActiveStories`
             // updates, which only cover what `loadActiveStories` reached.
             self.session.stories.reset_active_stories_paging();
-            self.maybe_load_active_stories(StoryListView::Main)?;
-            self.maybe_load_active_stories(StoryListView::Archive)?;
+            if !self.is_background() {
+                self.maybe_load_active_stories(StoryListView::Main)?;
+                self.maybe_load_active_stories(StoryListView::Archive)?;
+            }
             // Parity slice: saved notification sounds (picker + custom-sound
             // playback) and per-scope default settings (`use_default_*`
             // fallback), once per Ready.
             let _ = self.maybe_fetch_notification_sounds();
             let _ = self.maybe_fetch_scope_notification_settings();
-            // Quick reply shortcuts, so the first `/` already lists them
-            // (tdesktop preloads them with the dialogs).
-            let _ = self.ensure_quick_reply_shortcuts();
+            if !self.is_background() {
+                // Quick reply shortcuts, so the first `/` already lists them
+                // (tdesktop preloads them with the dialogs).
+                let _ = self.ensure_quick_reply_shortcuts();
+            }
             let _ = self.maybe_seed_storage_limits();
             let _ = self.maybe_fetch_call_packet_recovery_model();
         }
@@ -847,7 +849,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         self.refresh_open_mask_lists()?;
         self.apply_resolved_enable_sharing()?;
         self.maybe_resolve_emoji_status_choices()?;
-        if !emoji_neutral {
+        if needs_custom_emoji {
             self.sync_open_chat_custom_emoji()?;
         }
         if gif_bot_changed {
@@ -880,13 +882,18 @@ impl<S: JsonSender> ConnectDriver<S> {
         {
             self.sync_shown_media()?;
         }
-        // Parity slice: chat-list avatars download on every ingest; each
-        // photo is requested at most once (in-flight / completed dedupe).
-        self.maybe_download_chat_list_photos()?;
-        self.maybe_download_profile_thumbs()?;
+        if !self.is_background() {
+            // Parity slice: chat-list avatars download with bounded concurrency;
+            // each photo is requested at most once (in-flight / completed dedupe).
+            self.maybe_download_chat_list_photos()?;
+            self.maybe_download_profile_thumbs()?;
+        }
+        self.maybe_download_notification_photos();
         let _ = self.refresh_stale_playlists();
         self.pump_sticker_manager();
-        let _ = self.maybe_download_attach_bot_icons();
+        if !self.is_background() && (attach_bots_changed || became_ready) {
+            let _ = self.maybe_download_attach_bot_icons();
+        }
         let _ = self.pump_location_picker();
         // Phase B1: secret chats whose state never arrived via
         // `updateSecretChat` (e.g. loaded from the local DB) resolve it
