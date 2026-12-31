@@ -95,7 +95,9 @@ fn player(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) -> (bool, PlayState
 }
 
 fn press_toggle(app: &Entity<OxiApp>, vcx: &mut VisualTestContext) {
-    app.update(vcx, |app, _| app.viewer.visibility.show());
+    app.update(vcx, |app, cx| {
+        app.viewer.visibility.show(cx.background_executor().now())
+    });
     settle(vcx);
     vcx.update(|window, cx| window.click(ElementId::from(TOGGLE), cx));
     settle(vcx);
