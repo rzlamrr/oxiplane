@@ -6,8 +6,9 @@
 //! is pure so the permission gating can be tested without a session.
 #![deny(clippy::indexing_slicing)]
 
+use crate::ids::MessageId;
 use crate::lang::{keys, tr};
-use crate::telegram::envelope::ChannelMemberStatus;
+use crate::telegram::envelope::{ChannelMemberStatus, ChatPermissions, MessageSender};
 
 /// TDLib treats a ban shorter than 30 seconds or longer than 366 days as
 /// "forever" (`banChatMember` docs); tdesktop caps the picker the same way
@@ -152,6 +153,8 @@ pub struct MemberMenuContext {
     pub viewer_can_restrict: bool,
     pub viewer_can_manage_tags: bool,
     pub viewer_can_add: bool,
+    /// Owner of a basic group: restricting there upgrades it first.
+    pub viewer_can_upgrade: bool,
     /// The member list belongs to the chat that is open in the composer
     /// (needed for Mention and Search messages).
     pub chat_is_open: bool,
@@ -169,6 +172,54 @@ impl MemberMenuContext {
             && !self.target_is_owner()
             && (self.target_status != ChannelMemberStatus::Administrator
                 || self.target_can_be_edited)
+    }
+}
+
+/// Whether restricting an unrestricted member to `kept` stops them doing
+/// anything the group's `defaults` let them do. When not, the restriction
+/// takes nothing away (TDLib turns an all-allowed one into plain
+/// membership).
+pub fn restriction_takes_away(defaults: &ChatPermissions, kept: &ChatPermissions) -> bool {
+    let (defaults, kept) = (defaults.to_json(), kept.to_json());
+    defaults.as_object().is_some_and(|fields| {
+        fields
+            .iter()
+            .any(|(name, allowed)| allowed == true && kept.get(name) != Some(allowed))
+    })
+}
+
+/// The permissions that send something: text, every media kind, stickers
+/// and GIFs, polls, link previews and reactions. Not invite, pin, change
+/// info, tags or topics.
+fn sending(permissions: &mut ChatPermissions) -> [&mut bool; 11] {
+    [
+        &mut permissions.can_send_basic_messages,
+        &mut permissions.can_send_audios,
+        &mut permissions.can_send_documents,
+        &mut permissions.can_send_photos,
+        &mut permissions.can_send_videos,
+        &mut permissions.can_send_video_notes,
+        &mut permissions.can_send_voice_notes,
+        &mut permissions.can_send_polls,
+        &mut permissions.can_send_other_messages,
+        &mut permissions.can_add_link_previews,
+        &mut permissions.can_react_to_messages,
+    ]
+}
+
+/// Whether `permissions` let the member send nothing at all (the "Mute
+/// everything" switch is on).
+pub fn is_muted_entirely(mut permissions: ChatPermissions) -> bool {
+    sending(&mut permissions).iter().all(|allowed| !**allowed)
+}
+
+/// The "Mute everything" switch: on takes away everything that sends; off
+/// gives back what the `group` itself allows, not more. The other
+/// permissions stay as they are.
+pub fn set_muted_entirely(permissions: &mut ChatPermissions, muted: bool, group: &ChatPermissions) {
+    let mut group = *group;
+    for (field, allowed) in sending(permissions).into_iter().zip(sending(&mut group)) {
+        *field = !muted && *allowed;
     }
 }
 
@@ -221,7 +272,9 @@ pub fn member_menu_actions(ctx: &MemberMenuContext) -> Vec<MemberAction> {
     if ctx.viewer_can_restrict && is_member_now {
         // `chatMemberStatusRestricted` is not supported in basic groups
         // and channels (schema 2510).
-        if ctx.flavor == GroupFlavor::Supergroup {
+        if ctx.flavor == GroupFlavor::Supergroup
+            || (ctx.flavor == GroupFlavor::BasicGroup && ctx.viewer_can_upgrade)
+        {
             out.push(MemberAction::Restrict);
         }
         if ctx.target_status == ChannelMemberStatus::Restricted {
@@ -323,6 +376,101 @@ pub fn moderate_options(input: &ModerateInput) -> ModerateOptions {
     }
 }
 
+/// One message of a selection, as the delete box judges it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SelectedMessage {
+    pub id: MessageId,
+    pub sender: Option<MessageSender>,
+    /// Sent by the viewer.
+    pub outgoing: bool,
+}
+
+/// Who the viewer is in the selection's chat.
+#[derive(Debug, Clone, Copy)]
+pub struct SelectionViewer {
+    pub flavor: GroupFlavor,
+    pub chat_id: i64,
+    /// A group's discussion channel.
+    pub linked_chat_id: Option<i64>,
+    pub me: Option<i64>,
+    pub can_delete_messages: bool,
+    pub can_restrict: bool,
+}
+
+/// One person or channel of a selection, with their selected messages.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SelectionSender {
+    pub sender: MessageSender,
+    pub message_ids: Vec<MessageId>,
+}
+
+/// What the delete box of a selection offers.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SelectionModeration {
+    pub senders: Vec<SelectionSender>,
+    pub options: ModerateOptions,
+    /// "Only restrict" needs people: a channel can only be banned.
+    pub can_restrict_instead: bool,
+}
+
+/// Telegram Desktop's `CalculateModerateOptions`: an action is offered only
+/// when it applies to every selected message. Nothing at all outside a
+/// supergroup, or when one was sent as the chat itself (an anonymous
+/// administrator) or as its linked channel. `untouchable` says whether a
+/// user is known to be an owner or administrator the viewer cannot edit.
+pub fn selection_moderation(
+    viewer: &SelectionViewer,
+    messages: &[SelectedMessage],
+    untouchable: impl Fn(i64) -> bool,
+) -> Option<SelectionModeration> {
+    if viewer.flavor != GroupFlavor::Supergroup || messages.is_empty() {
+        return None;
+    }
+    let mut senders: Vec<SelectionSender> = Vec::new();
+    let mut delete_all = viewer.can_delete_messages;
+    let mut ban = viewer.can_restrict;
+    let mut only_people = true;
+    for message in messages {
+        let sender = message.sender?;
+        match sender {
+            MessageSender::Chat { chat_id } => {
+                if chat_id == viewer.chat_id || Some(chat_id) == viewer.linked_chat_id {
+                    return None;
+                }
+                only_people = false;
+            }
+            MessageSender::User { user_id } => {
+                if viewer.me == Some(user_id) {
+                    return None;
+                }
+                ban &= !untouchable(user_id);
+            }
+        }
+        if message.outgoing {
+            return None;
+        }
+        match senders.iter_mut().find(|known| known.sender == sender) {
+            Some(known) => known.message_ids.push(message.id),
+            None => senders.push(SelectionSender {
+                sender,
+                message_ids: vec![message.id],
+            }),
+        }
+    }
+    delete_all &= !senders.is_empty();
+    let options = ModerateOptions {
+        report_spam: delete_all || ban,
+        delete_all,
+        delete_reactions: false,
+        ban_or_restrict: ban,
+    };
+    options.any().then_some(SelectionModeration {
+        senders,
+        options,
+        can_restrict_instead: ban && only_people,
+    })
+}
+
 /// What the admin ticked in the delete box.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct ModerateChoice {
@@ -394,6 +542,7 @@ mod tests {
 
     fn ctx(flavor: GroupFlavor, status: S) -> MemberMenuContext {
         MemberMenuContext {
+            viewer_can_upgrade: false,
             flavor,
             target_is_user: true,
             target_is_self: false,
@@ -699,5 +848,113 @@ mod tests {
             Some(&ModerationStep::Restrict)
         );
         assert!(plan_moderation(ModerateChoice::default()).is_empty());
+    }
+
+    #[test]
+    fn mute_everything_takes_what_sends_and_gives_back_only_what_the_group_allows() {
+        let group = ChatPermissions {
+            can_send_polls: false,
+            can_pin_messages: false,
+            ..ChatPermissions::all()
+        };
+        let mut member = ChatPermissions {
+            can_invite_users: false,
+            ..group
+        };
+        assert!(!is_muted_entirely(member));
+        set_muted_entirely(&mut member, true, &group);
+        assert!(is_muted_entirely(member));
+        assert!(!member.can_send_basic_messages && !member.can_react_to_messages);
+        assert!(member.can_change_info && member.can_edit_tag && member.can_create_topics);
+        assert!(!member.can_invite_users && !member.can_pin_messages);
+        set_muted_entirely(&mut member, false, &group);
+        assert_eq!(
+            member,
+            ChatPermissions {
+                can_invite_users: false,
+                ..group
+            }
+        );
+    }
+
+    fn viewer() -> SelectionViewer {
+        SelectionViewer {
+            flavor: GroupFlavor::Supergroup,
+            chat_id: -100,
+            linked_chat_id: Some(-200),
+            me: Some(1),
+            can_delete_messages: true,
+            can_restrict: true,
+        }
+    }
+
+    fn from(id: i64, sender: MessageSender) -> SelectedMessage {
+        SelectedMessage {
+            id: MessageId(id),
+            sender: Some(sender),
+            outgoing: false,
+        }
+    }
+
+    fn user(user_id: i64) -> MessageSender {
+        MessageSender::User { user_id }
+    }
+
+    #[test]
+    fn a_selection_offers_what_applies_to_every_message() {
+        let messages = [from(1, user(5)), from(2, user(6)), from(3, user(5))];
+        let offer = selection_moderation(&viewer(), &messages, |_| false).unwrap();
+        assert_eq!(offer.senders.len(), 2);
+        assert_eq!(offer.senders[0].message_ids, [MessageId(1), MessageId(3)]);
+        assert!(offer.options.report_spam && offer.options.delete_all);
+        assert!(offer.options.ban_or_restrict && offer.can_restrict_instead);
+
+        // One untouchable administrator takes the ban from all of them.
+        let offer = selection_moderation(&viewer(), &messages, |id| id == 6).unwrap();
+        assert!(!offer.options.ban_or_restrict && offer.options.delete_all);
+    }
+
+    #[test]
+    fn your_own_message_or_the_chats_own_takes_every_option() {
+        let none =
+            |messages: &[SelectedMessage]| selection_moderation(&viewer(), messages, |_| false);
+        let mut own = from(2, user(1));
+        own.outgoing = true;
+        assert_eq!(none(&[from(1, user(5)), own]), None);
+        for chat_id in [-100, -200] {
+            let as_chat = from(2, MessageSender::Chat { chat_id });
+            assert_eq!(none(&[from(1, user(5)), as_chat]), None);
+        }
+    }
+
+    #[test]
+    fn another_channel_can_be_banned_but_not_restricted() {
+        let messages = [from(1, MessageSender::Chat { chat_id: -300 })];
+        let offer = selection_moderation(&viewer(), &messages, |_| false).unwrap();
+        assert!(offer.options.ban_or_restrict && !offer.can_restrict_instead);
+    }
+
+    #[test]
+    fn rights_and_chat_kind_bound_the_offer() {
+        let messages = [from(1, user(5))];
+        for flavor in [GroupFlavor::BasicGroup, GroupFlavor::Channel] {
+            let viewer = SelectionViewer { flavor, ..viewer() };
+            assert_eq!(selection_moderation(&viewer, &messages, |_| false), None);
+        }
+        let member = SelectionViewer {
+            can_delete_messages: false,
+            can_restrict: false,
+            ..viewer()
+        };
+        assert_eq!(selection_moderation(&member, &messages, |_| false), None);
+    }
+
+    #[test]
+    fn a_basic_group_offers_restrict_only_to_who_can_upgrade_it() {
+        let mut ctx = ctx(GroupFlavor::BasicGroup, S::Member);
+        ctx.viewer_can_restrict = true;
+        assert!(!member_menu_actions(&ctx).contains(&MemberAction::Restrict));
+        ctx.viewer_can_upgrade = true;
+        assert!(member_menu_actions(&ctx).contains(&MemberAction::Restrict));
     }
 }

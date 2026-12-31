@@ -41,6 +41,14 @@ pub enum AdminFollowup {
     /// The basic group `old` was upgraded: link the new supergroup to
     /// `channel` (tdesktop migrates first, `EditDiscussionLinkBox`).
     LinkAfterUpgrade { old: ChatId, channel: ChatId },
+    /// The basic group `old` was upgraded: restrict `user_id` in the new
+    /// supergroup, the only kind of group that can.
+    RestrictAfterUpgrade {
+        old: ChatId,
+        user_id: i64,
+        until_date: i32,
+        permissions: crate::telegram::envelope::ChatPermissions,
+    },
 }
 
 /// Why the Topics control can't be switched on.
@@ -446,7 +454,13 @@ impl Session {
     /// the person, as a refused request does.
     pub fn drop_admin_followups_of_lost(&mut self, request: RequestId) {
         let mut linking = None;
+        let mut restriction = None;
         while let Some(followup) = self.take_admin_followup(request) {
+            // Left for the upgrade's error arm, which the caller runs next.
+            if matches!(followup, AdminFollowup::RestrictAfterUpgrade { .. }) {
+                restriction = Some(followup);
+                continue;
+            }
             let is_link = matches!(
                 followup,
                 AdminFollowup::LinkAfterHistory { .. } | AdminFollowup::LinkAfterUpgrade { .. }
@@ -458,6 +472,19 @@ impl Session {
                 .chat_action_error
                 .push(admin_followup_failure_note(linking));
         }
+        if let Some(restriction) = restriction {
+            self.queue_admin_followup(request, restriction);
+        }
+    }
+
+    /// Take the restrictions waiting for the upgrade `request`, which did
+    /// not happen; whether there was one.
+    pub(crate) fn take_restrictions_after_upgrade(&mut self, request: RequestId) -> bool {
+        let before = self.groups.admin_followups.len();
+        self.groups.admin_followups.retain(|(id, followup)| {
+            *id != request || !matches!(followup, AdminFollowup::RestrictAfterUpgrade { .. })
+        });
+        self.groups.admin_followups.len() != before
     }
 
     /// Phase D3a: invite-link / join-request gate for a chat. The

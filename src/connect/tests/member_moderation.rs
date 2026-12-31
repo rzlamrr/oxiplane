@@ -191,7 +191,18 @@ fn restrict_instead_leaves_the_member_view_only() {
         .unwrap();
     let delete = sent_request(&recorder, "deleteChatMessagesBySender");
     assert_eq!(delete["sender_id"]["user_id"], 8);
+    // Whether they are still in the group decides `is_member`.
+    assert_eq!(count_sent(&recorder, "setChatMemberStatus"), 0);
+    answer(
+        &mut driver,
+        &recorder,
+        &seq,
+        &sink,
+        "getChatMember",
+        r#"{"@type":"chatMember","member_id":{"@type":"messageSenderUser","user_id":8},"status":{"@type":"chatMemberStatusLeft"}}"#,
+    );
     let status = sent_request(&recorder, "setChatMemberStatus");
+    assert_eq!(status["status"]["is_member"], false);
     assert_eq!(status["status"]["@type"], "chatMemberStatusRestricted");
     assert_eq!(status["status"]["restricted_until_date"], 0);
     assert_eq!(
@@ -534,4 +545,59 @@ fn a_failed_owner_lookup_is_reported() {
             .get(&-100),
         Some(OwnerLookup::Failed(_))
     ));
+}
+
+/// Ban two people after a report, with `refused` requests never leaving: the
+/// notes that show.
+fn batch_notes(refused: &'static str, restrict: bool) -> Vec<String> {
+    use crate::moderation::SelectionSender;
+    let (mut driver, recorder, sink, seq) = group_driver();
+    feed(&mut driver, &seq, &sink, GROUP_CHAT);
+    feed(&mut driver, &seq, &sink, &supergroup_status(ADMIN));
+    let person = |user_id: i64, name: &str| {
+        (
+            SelectionSender {
+                sender: MessageSender::User { user_id },
+                message_ids: vec![MessageId(user_id)],
+            },
+            name.to_string(),
+        )
+    };
+    recorder.refuse(Some(refused));
+    driver
+        .moderate_selection(
+            ChatId(-100),
+            &[person(8, "Ada"), person(9, "Bob")],
+            ModerationChoice {
+                report_spam: true,
+                delete_all: true,
+                ban: true,
+                restrict_instead: restrict,
+                ..ModerationChoice::default()
+            },
+        )
+        .unwrap();
+    driver.session.chats_state.chat_action_error.take_all()
+}
+
+fn assert_each_named_once(notes: &[String]) {
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    for name in ["Ada (", "Bob ("] {
+        assert_eq!(notes[0].matches(name).count(), 1, "{notes:?}");
+    }
+}
+
+#[test]
+fn a_ban_that_cannot_be_sent_is_reported_once_per_person() {
+    assert_each_named_once(&batch_notes("setChatMemberStatus", false));
+}
+
+#[test]
+fn a_restriction_that_cannot_be_sent_is_reported_once_per_person() {
+    assert_each_named_once(&batch_notes("getChatMember", true));
+}
+
+#[test]
+fn a_person_whose_ban_was_skipped_is_still_named() {
+    assert_each_named_once(&batch_notes("deleteChatMessagesBySender", false));
 }

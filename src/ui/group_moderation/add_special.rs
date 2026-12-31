@@ -169,6 +169,9 @@ impl OxiApp {
             // arrives (`settle_member_changes`).
             Some(live) => match live.driver.ban_chat_member(chat_id, user_id, 0) {
                 Ok(Some(request)) => {
+                    live.driver
+                        .session
+                        .show_member_refusal_in(request, oxi::state::RefusalShownIn::Note);
                     self.admin.member_changes.push(super::MemberChange {
                         request,
                         kind: super::MemberChangeKind::Kick,

@@ -515,6 +515,18 @@ impl<S: JsonSender> ConnectDriver<S> {
             return None;
         }
         let ok = !matches!(owned.envelope.payload, EnvelopePayload::Error(_));
+        let mut followups = followups;
+        if !ok {
+            // A restriction waiting on a refused upgrade stays queued: the
+            // error arm says it, instead of the general note.
+            followups.retain(|followup| {
+                let restriction = matches!(followup, AdminFollowup::RestrictAfterUpgrade { .. });
+                if restriction {
+                    self.session.queue_admin_followup(extra, *followup);
+                }
+                !restriction
+            });
+        }
         Some((followups, ok))
     }
 
@@ -539,6 +551,16 @@ impl<S: JsonSender> ConnectDriver<S> {
                 .send_discussion_link(channel, group)
                 .map(|sent| sent.is_some()),
             _ if !ok => return,
+            AdminFollowup::RestrictAfterUpgrade {
+                old,
+                user_id,
+                until_date,
+                permissions,
+            } => {
+                // Says its own outcome.
+                self.restrict_after_upgrade(old, user_id, until_date, &permissions);
+                return;
+            }
             AdminFollowup::LinkAfterUpgrade { old, channel } => {
                 match self.session.upgraded_chat_for(old) {
                     Some(new) => self

@@ -29,10 +29,14 @@ use crate::telegram::requests::{
 
 mod admins;
 mod invites;
+mod member_lookup;
 mod members;
 mod members_more;
 mod ownership_open;
 mod permissions;
+mod selection;
+mod upgrade_restrict;
+pub(crate) use selection::MemberRequest;
 
 impl<S: JsonSender> ConnectDriver<S> {
     /// `canTransferOwnership`: the 2-step-verification and session-age

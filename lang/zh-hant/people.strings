@@ -38,7 +38,12 @@
 "qll_people_back_to_topics" = "返回話題";
 "qll_people_background" = "背景 {index_1}";
 "qll_people_ban" = "封鎖";
+"qll_people_ban_senders" = "封鎖所選傳送者";
 "qll_people_banned_until" = "封鎖至";
+"qll_people_batch_banned" = "已封鎖：{names}";
+"qll_people_batch_not_banned" = "無法封鎖：{names}";
+"qll_people_batch_not_restricted" = "無法限制：{names}";
+"qll_people_batch_restricted" = "已限制：{names}";
 "qll_people_bio_copied_to_clipboard" = "個人簡介已複製到剪貼簿";
 "qll_people_birthday" = "生日";
 "qll_people_birthday_removed" = "生日已移除";
@@ -139,6 +144,12 @@
 "qll_people_could_not_update_community_permissions" = "社群權限更新不了";
 "qll_people_could_not_update_member_status" = "成員狀態更新不了";
 "qll_people_could_not_update_permissions" = "權限更新不了";
+"qll_people_couldnt_load_permissions" = "無法載入目前權限：{reason}";
+"qll_people_delete_all_from_senders" = "刪除所選傳送者的全部訊息";
+"qll_people_loading_permissions" = "正在載入目前權限…";
+"qll_people_member_badge_restricted" = "受限";
+"qll_people_mute_everything" = "全部禁言";
+"qll_people_mute_everything_about" = "文字、媒體、貼圖和 GIF、投票、連結預覽和回應。";
 "qll_people_permissions_partial" = "有些改動已儲存，但{part}改不了";
 "qll_people_permissions_part_slow_mode" = "慢速模式";
 "qll_people_permissions_part_boosts" = "繞過限制所需的助推數";
@@ -389,6 +400,7 @@
 "qll_people_restarting_bot" = "正在重啟機器人…";
 "qll_people_restrict" = "限制";
 "qll_people_restrict_members" = "限制成員";
+"qll_people_restrict_upgrades_the_group" = "限制本群成員會將群組升級為超級群組，且無法復原。";
 "qll_people_restricted_until" = "限制至";
 "qll_people_retake" = "重拍";
 "qll_people_retry" = "重試";
@@ -415,6 +427,7 @@
 "qll_people_send_video_notes" = "傳送視訊訊息";
 "qll_people_send_videos" = "傳送影片";
 "qll_people_send_voice_notes" = "傳送語音訊息";
+"qll_people_senders" = "已選傳送者：{count}";
 "qll_people_set_username" = "設定使用者名稱";
 "qll_people_share_contact" = "分享聯絡人";
 "qll_people_sharon" = "Sharon";
@@ -432,6 +445,7 @@
 "qll_people_subscribers_can_use_any_emoji" = "訂閱者可以用任何表情符號對貼文做出反應。";
 "qll_people_subscribers_can_use_only_certain" = "訂閱者只能用經過核准的表情符號對貼文做出反應。";
 "qll_people_subscribers_cant_add_any_reactions" = "訂閱者不能對貼文做出任何反應。";
+"qll_people_switch_a_permission_off_first" = "這樣什麼都不會限制。請先關閉一項權限。";
 "qll_people_switch_this_on_to_let" = "開啟後，訂閱者就能用 Telegram 星星對貼文做出反應。";
 "qll_people_tag" = "標籤 {name}";
 "qll_people_tag_2" = "標籤";
@@ -483,7 +497,10 @@
 "qll_people_unpin" = "取消置頂";
 "qll_people_updating_community_permissions" = "正在更新社群權限…";
 "qll_people_upgrade" = "升級";
+"qll_people_upgrade_and_restrict" = "升級並限制";
+"qll_people_upgrade_failed" = "無法升級群組：{reason}。其他內容沒有更動。";
 "qll_people_upgrade_to_supergroup" = "升級為超級群組";
+"qll_people_upgraded_but_not_restricted" = "群組已升級為超級群組，但限制遭拒：{reason}";
 "qll_people_use_an_emoji" = "使用表情符號…";
 "qll_people_use_an_emoji_or_sticker" = "用表情符號或貼圖當你的照片";
 "qll_people_user" = "使用者 {user_id}";
