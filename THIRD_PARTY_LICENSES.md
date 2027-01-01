@@ -13,7 +13,7 @@ under `licenses/`.
 
 ## Overview
 
-- MIT License: 658
+- MIT License: 663
 - Apache License 2.0: 42
 - Unicode License v3: 27
 - ISC License: 22
@@ -9115,12 +9115,12 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [zbus 5.19.2](https://github.com/z-galaxy/zbus/)
-- [zbus 6.10.0](https://github.com/z-galaxy/zbus/)
-- [zbus_macros 5.19.2](https://github.com/z-galaxy/zbus/)
-- [zbus_macros 6.10.0](https://github.com/z-galaxy/zbus/)
+- [zbus 5.19.3](https://github.com/z-galaxy/zbus/)
+- [zbus 6.12.0](https://github.com/z-galaxy/zbus/)
+- [zbus_macros 5.19.3](https://github.com/z-galaxy/zbus/)
+- [zbus_macros 6.12.0](https://github.com/z-galaxy/zbus/)
 - [zbus_names 4.3.5](https://github.com/z-galaxy/zbus/)
-- [zbus_utils 6.2.1](https://github.com/z-galaxy/zbus/)
+- [zbus_utils 6.3.0](https://github.com/z-galaxy/zbus/)
 - [zbus_xml 5.2.1](https://github.com/z-galaxy/zbus/)
 - [zvariant 5.15.2](https://github.com/z-galaxy/zbus/)
 - [zvariant_derive 5.15.1](https://github.com/z-galaxy/zbus/)
@@ -9294,8 +9294,8 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [zgvariant 2.0.0](https://github.com/z-galaxy/zgvariant/)
-- [zgvariant_derive 2.0.0](https://github.com/z-galaxy/zgvariant/)
+- [zgvariant 2.1.0](https://github.com/z-galaxy/zgvariant/)
+- [zgvariant_derive 2.1.0](https://github.com/z-galaxy/zgvariant/)
 
 ````text
 Copyright (c) 2026 Zeeshan Ali Khan & zgvariant contributors
@@ -9329,7 +9329,7 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [zocket 0.2.1](https://github.com/z-galaxy/zocket)
+- [zocket 0.3.0](https://github.com/z-galaxy/zocket)
 
 ````text
 Copyright (c) 2026 Zeeshan Ali Khan & zocket contributors
@@ -9363,7 +9363,47 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [zruntime 0.3.0](https://github.com/z-galaxy/zruntime)
+- [zruntime 0.2.5](https://github.com/z-galaxy/zruntime)
+
+````text
+Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+The broadcast channel (`src/broadcast.rs`), its tests (`src/tests/broadcast.rs`) and its
+benchmark (`benches/broadcast.rs`) come from the async-broadcast crate
+(https://github.com/smol-rs/async-broadcast), under the license above and this notice:
+
+Copyright (c) 2020 Yoshua Wuyts, Stjepan Glavina & Zeeshan Ali Khan
+
+````
+
+### MIT License
+
+Used by:
+- [zruntime 0.3.1](https://github.com/z-galaxy/zruntime)
 
 ````text
 Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors
@@ -11459,10 +11499,14 @@ Used by:
 - [windows-result 0.4.1](https://github.com/microsoft/windows-rs)
 - [windows-strings 0.5.1](https://github.com/microsoft/windows-rs)
 - [windows-sys 0.101.0](https://github.com/microsoft/windows-rs)
+- [windows-sys 0.48.0](https://github.com/microsoft/windows-rs)
 - [windows-sys 0.61.2](https://github.com/microsoft/windows-rs)
+- [windows-targets 0.48.5](https://github.com/microsoft/windows-rs)
 - [windows-threading 0.2.1](https://github.com/microsoft/windows-rs)
 - [windows-version 0.1.7](https://github.com/microsoft/windows-rs)
 - [windows 0.62.2](https://github.com/microsoft/windows-rs)
+- [windows_x86_64_gnu 0.48.5](https://github.com/microsoft/windows-rs)
+- [windows_x86_64_msvc 0.48.5](https://github.com/microsoft/windows-rs)
 - [zed-xim-ctext 0.3.0](https://github.com/Riey/xim-rs)
 - [zed-xim-parser 0.3.0](https://github.com/Riey/xim-rs)
 
