@@ -15,6 +15,7 @@
 
 use super::app::OxiApp;
 use super::image_budget::{BoundedImageCache, CacheScope};
+use super::settings_window::scale;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
 
@@ -35,14 +36,17 @@ pub(super) fn of_window(app: &OxiApp, window: &Window) -> Option<Entity<BoundedI
 }
 
 /// `dialog`, drawing its surface through the cache of the window it opens
-/// in.
-pub(super) fn cover(dialog: Dialog, app: &OxiApp, window: &Window) -> Dialog {
-    match of_window(app, window) {
-        Some(cache) => {
-            dialog.wrap_surface(move |surface| CacheScope::new(cache, surface).into_any_element())
+/// in, and in the text size of Settings (`over_settings`) when it opens over
+/// them.
+pub(super) fn cover(dialog: Dialog, app: &OxiApp, over_settings: bool, window: &Window) -> Dialog {
+    let cache = of_window(app, window);
+    dialog.wrap_surface(move |surface| {
+        let surface = scale::over_settings(surface, over_settings);
+        match cache {
+            Some(cache) => CacheScope::new(cache, surface).into_any_element(),
+            None => surface,
         }
-        None => dialog,
-    }
+    })
 }
 
 #[cfg(test)]

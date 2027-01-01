@@ -467,7 +467,9 @@ impl OxiShell {
                         .max_h((window.viewport_size().height - px(48.)).max(px(120.)));
                     // Every dialog's pictures go through the main window's
                     // bounded image cache, so closing one lets them go.
-                    let dialog = super::dialog_image_cache::cover(dialog, app_c.read(cx), window);
+                    let app = app_c.read(cx);
+                    let settings = host.is_none() && app.settings.open();
+                    let dialog = super::dialog_image_cache::cover(dialog, app, settings, window);
                     app_c.update(cx, |app, _| app.set_window_scope(outer));
                     dialog
                 });

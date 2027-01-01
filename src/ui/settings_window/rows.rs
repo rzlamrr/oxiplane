@@ -5,6 +5,7 @@
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::group_box::{GroupBox, GroupBoxVariants};
+use gpui_kit::component::radio::Radio;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
@@ -23,6 +24,61 @@ pub(in crate::ui) fn group(
         .content_style(StyleRefinement::default().p_2().gap_0())
         .when_some(title, |this, title| this.title(title))
         .children(rows)
+}
+
+/// The heading of a few rows inside a group or a popup.
+pub(in crate::ui) fn heading(text: impl Into<SharedString>, cx: &App) -> Div {
+    div()
+        .px_3()
+        .pt_2()
+        .text_sm()
+        .text_color(cx.theme().muted_foreground)
+        .child(text.into())
+}
+
+/// A line that explains the rows above it, or stands in for rows that are
+/// not there.
+pub(in crate::ui) fn note(text: impl Into<SharedString>, cx: &App) -> Div {
+    div()
+        .px_3()
+        .py_2()
+        .text_xs()
+        .text_color(cx.theme().muted_foreground)
+        .child(text.into())
+}
+
+/// One choice of several, with an optional line under it. `mark` stands
+/// after the title (a lock on a choice that needs Premium).
+pub(in crate::ui) fn radio_row(
+    id: impl Into<ElementId>,
+    title: &'static str,
+    caption: Option<SharedString>,
+    mark: Option<IconName>,
+    selected: bool,
+    on_pick: impl Fn(&bool, &mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Radio {
+    let muted = cx.theme().muted_foreground;
+    Radio::new(id)
+        .checked(selected)
+        .accessibility_label(title)
+        .w_full()
+        .px_3()
+        .py_2()
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(title)
+                .when_some(mark, |this, mark| {
+                    this.child(Icon::new(mark).size_3().text_color(muted))
+                }),
+        )
+        .when_some(caption, |this, caption| {
+            this.child(div().text_xs().text_color(muted).child(caption))
+        })
+        .on_click(on_pick)
 }
 
 /// A title and caption with a control of its own on the right: a set of
@@ -74,6 +130,7 @@ pub(in crate::ui) fn link_row(
     Button::new(id)
         .ghost()
         .w_full()
+        .px_3()
         .h(ROW_HEIGHT)
         .accessibility_label(title.clone())
         .child(
@@ -118,6 +175,7 @@ pub(in crate::ui) fn detail_row(
     Button::new(id)
         .ghost()
         .w_full()
+        .px_3()
         .h_auto()
         .accessibility_label(title.clone())
         .child(
@@ -166,6 +224,7 @@ pub(in crate::ui) fn icon_row(
     Button::new(id)
         .ghost()
         .w_full()
+        .px_3()
         .h(ROW_HEIGHT)
         .accessibility_label(title)
         .child(
@@ -194,6 +253,7 @@ pub(in crate::ui) fn danger_row(
     Button::new(id)
         .ghost()
         .w_full()
+        .px_3()
         .h(ROW_HEIGHT)
         .accessibility_label(title)
         .child(

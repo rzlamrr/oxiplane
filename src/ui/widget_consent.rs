@@ -17,7 +17,6 @@ use super::widgets_state::{Consent, Presence};
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
-use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::*;
 use oxi::lang::{keys, tr};
@@ -150,43 +149,21 @@ impl OxiApp {
     /// Settings › Privacy and Security: the switch. Off turns widgets off
     /// at once; on opens the warning, and the switch shows on only after it.
     pub(in crate::ui) fn message_widgets_section(&self, cx: &mut Context<Self>) -> AnyElement {
-        let row = div()
-            .flex()
-            .items_center()
-            .justify_between()
-            .gap_2()
-            .px_2()
-            .child(
-                div()
-                    .min_w_0()
-                    .text_sm()
-                    .child(tr(keys::Q_CHAT_WIDGETS_SETTING)),
-            )
-            .child(
-                Switch::new("privacy-message-widgets")
-                    .checked(self.widgets_allowed())
-                    .accessibility_label(tr(keys::Q_CHAT_WIDGETS_SETTING))
-                    .on_click(cx.listener(|this, &on: &bool, _, cx| {
-                        if on {
-                            this.ask_to_allow_widgets(cx);
-                        } else {
-                            this.turn_off_widgets(cx);
-                        }
-                    })),
-            );
-        div()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .child(self.setting_spot(&["privacy.message_widgets"], row, cx))
-            .child(
-                div()
-                    .text_xs()
-                    .px_2()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(tr(keys::Q_CHAT_WIDGETS_SETTING_ABOUT)),
-            )
-            .into_any_element()
+        let row = crate::ui::settings_window::rows::switch_row(
+            "privacy-message-widgets",
+            tr(keys::Q_CHAT_WIDGETS_SETTING),
+            Some(tr(keys::Q_CHAT_WIDGETS_SETTING_ABOUT)),
+            self.widgets_allowed(),
+            cx.listener(|this, &on: &bool, _, cx| {
+                if on {
+                    this.ask_to_allow_widgets(cx);
+                } else {
+                    this.turn_off_widgets(cx);
+                }
+            }),
+            cx,
+        );
+        self.setting_spot(&["privacy.message_widgets"], row, cx)
     }
 
     fn build_widget_consent_dialog(

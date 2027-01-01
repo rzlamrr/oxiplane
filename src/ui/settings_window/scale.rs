@@ -1,8 +1,9 @@
 //! Settings reads larger than the rest of the app, so its many rows get the
 //! air the chat list has. The kit sizes text, icons, controls and spacing in
 //! rems, so a bigger rem for this subtree grows every page together without
-//! each page knowing. Dialogs over Settings are drawn elsewhere and keep the
-//! app's size.
+//! each page knowing. Dialogs and privacy popups over Settings are drawn
+//! elsewhere and take the same rem ([`over_settings`]), so a setting reads the
+//! same on its page and in the box it opens.
 
 use gpui_kit::*;
 
@@ -11,15 +12,24 @@ use gpui_kit::*;
 pub(super) const SETTINGS_SCALE: f32 = 1.125;
 
 /// `child`, laid out and painted with the Settings rem.
-pub(super) struct SettingsScale {
+pub(in crate::ui) struct SettingsScale {
     child: AnyElement,
 }
 
 impl SettingsScale {
-    pub(super) fn new(child: impl IntoElement) -> Self {
+    pub(in crate::ui) fn new(child: impl IntoElement) -> Self {
         Self {
             child: child.into_any_element(),
         }
+    }
+}
+
+/// `surface` in the Settings rem when it opens over Settings.
+pub(in crate::ui) fn over_settings(surface: AnyElement, settings: bool) -> AnyElement {
+    if settings {
+        SettingsScale::new(surface).into_any_element()
+    } else {
+        surface
     }
 }
 

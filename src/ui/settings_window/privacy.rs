@@ -119,16 +119,11 @@ impl OxiApp {
             .child(group(Some(tr(keys::Q_SETTINGS_PRIVACY_SECURITY)), security))
             .child(group(Some(tr(keys::Q_PREFS_WHO_CAN_SEE)), seen))
             .child(group(Some(tr(keys::Q_PREFS_WHO_CAN_CONTACT_ME)), contact))
-            .children(super::pages::cards([self.privacy_blocked_section(cx)]))
-            .children(super::pages::cards([
-                self.archive_privacy_section(cx),
-                self.privacy_frequent_contacts_section(cx),
-            ]))
-            .children(super::pages::cards([
-                self.privacy_security_section(cx),
-                self.message_widgets_section(cx),
-                self.privacy_payments_section(cx),
-            ]))
+            .child(self.privacy_blocked_section(cx))
+            .child(self.archive_privacy_section(cx))
+            .child(self.privacy_frequent_contacts_section(cx))
+            .child(self.privacy_security_section(cx))
+            .child(self.privacy_payments_section(cx))
     }
 
     /// One rule: its name and who it allows now; opens the rule's editor.
